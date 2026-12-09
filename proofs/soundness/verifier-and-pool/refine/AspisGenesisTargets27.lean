@@ -82,7 +82,7 @@ theorem genesis_counter27 (master : Array U8 32#usize) (laneId bump : U8) (empty
 /-- The genesis lane at index 0: its image encodes and decodes; the first
 append through the unchanged prepare target yields leaf index 0, sequence 1
 and a canonical root. Every byte is an emitted-encoder result. -/
-theorem genesis_lane_targets27 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+theorem genesis_lane_targets27
     (master : Array U8 32#usize) (laneId bump : U8) (leaf : Digest12)
     (nonzero : master.val ≠ List.replicate 32 (0#u8)) (laneRange : laneId.val < 8)
     (leafCanonical : CanonicalWords11 leaf) :
@@ -111,7 +111,7 @@ theorem genesis_lane_targets27 (row : AspisContracts.CoreArraySliceOps.poolSlice
     prepared,leafIndex,?_,rootOk⟩
   · exact lane_encode3 master laneId bump (GenesisTree27 empty') empty' nonzero laneRange
       (by simp [GenesisTree27]) valid
-  · exact lane_decode3 row master laneId bump (GenesisTree27 empty') empty' nonzero laneRange
+  · exact lane_decode3 master laneId bump (GenesisTree27 empty') empty' nonzero laneRange
       (by simp [GenesisTree27]) rootCanonical frontierCanonical valid
   · simpa using sequence
 

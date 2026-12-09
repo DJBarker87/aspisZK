@@ -183,7 +183,7 @@ theorem prepare_rollover40rt (fixed : Fixed10)
     pair_forest.prepare_deposit_writable_page_v1 solana pool (Entry30 a) (a 1) (a 2)
       (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 bump) false 4#usize rent () = .ok (.Ok (3#usize,some 8256#usize,none),()) := by
   dsimp only
-  have asRef := fixed.2.2.2.2.2.2.2.2.1 (raw 1).key laneBytes keyBytes
+  have asRef := fixed.2.2.2.2.1 (raw 1).key laneBytes keyBytes
   have payer := payer30 fixed pool token loader system nativeLoader raw key10 systemId nativeId
   have create := create_or_allocate40rt fixed pool system nativeLoader (Accounts30 pool token loader system nativeLoader raw)
     systemId nativeId cloneRow rentS m L ixT ixA ixG (CreatedPage30 pool lam) (SeedsBump30 laneBytes 1#u64 bump) c0 c1 c2 b0 b1 b2
@@ -221,7 +221,7 @@ theorem prepare_rollover40ra (fixed : Fixed10)
     pair_forest.prepare_deposit_writable_page_v1 solana pool (Entry30 a) (a 1) (a 2)
       (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 bump) false 4#usize rent () = .ok (.Ok (3#usize,some 8256#usize,none),()) := by
   dsimp only
-  have asRef := fixed.2.2.2.2.2.2.2.2.1 (raw 1).key laneBytes keyBytes
+  have asRef := fixed.2.2.2.2.1 (raw 1).key laneBytes keyBytes
   have payer := payer30 fixed pool token loader system nativeLoader raw key10 systemId nativeId
   have create := create_or_allocate40ra fixed pool system nativeLoader (Accounts30 pool token loader system nativeLoader raw)
     systemId nativeId cloneRow rentS m L ixA ixG (CreatedPage30 pool lam) (SeedsBump30 laneBytes 1#u64 bump) c0 c1 c2 b0 b1 b2

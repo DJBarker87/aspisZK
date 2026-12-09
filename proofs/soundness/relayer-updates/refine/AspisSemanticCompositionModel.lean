@@ -66,8 +66,6 @@ theorem composition_parts_fee_bound (p : SemanticPublic)
 /-- Accepted native composition consumer. Kernel facts concern precisely the
 separately owned digest and copy evaluations; no composition identity is a premise. -/
 theorem composition_parts_model_refines
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (p : SemanticPublic) (claims : Array aspis_core.field.QM31 84#usize)
     (point : Array aspis_core.field.QM31 10#usize) (lambda chi theta : aspis_core.field.QM31)
     (cc : ∀ j, CanonQM31 (arrayAt claims j)) (cp : ∀ j, CanonQM31 (arrayAt point j))
@@ -112,9 +110,9 @@ theorem composition_parts_model_refines
   have ccc : ∀ j, CanonQM31 (arrayAt c j) := by intro j; rw [ec]; exact cc _
   let o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings := ⟨a,b,c⟩
   obtain ⟨s,hs,ch,cl,_,hr⟩ := point_selectors_model point cp
-  obtain ⟨ps,hps,cps,cpl,eps,epl⟩ := poseidon_selectors_refines ContractClone s ch cl
-  obtain ⟨po,hpo,cpo,epo⟩ := state_projected_poseidon_oracle_refines ContractMap o ps cca ccb ccc cpl cps
-  obtain ⟨se,hse,cse,ese⟩ := semantic_packed_model_refines ContractMap ContractClone p o s point cp hs
+  obtain ⟨ps,hps,cps,cpl,eps,epl⟩ := poseidon_selectors_refines s ch cl
+  obtain ⟨po,hpo,cpo,epo⟩ := state_projected_poseidon_oracle_refines o ps cca ccb ccc cpl cps
+  obtain ⟨se,hse,cse,ese⟩ := semantic_packed_model_refines p o s point cp hs
     cca ccb ccc ca cw hfee (SemBFact_public_digest_packed o s cca ccb ccc ch cl)
   let h1v := arrayAt claims ⟨26,by scalar_tac⟩
   obtain ⟨copy,hcopy,ccopy,cactive,ecopy,eactive⟩ := SemBFact_evaluate_with_selectors a h1v s cca (cc _) ch cl

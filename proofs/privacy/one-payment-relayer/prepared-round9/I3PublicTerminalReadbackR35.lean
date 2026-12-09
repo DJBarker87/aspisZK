@@ -12,7 +12,6 @@ open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
 theorem public_terminal_polynomial_r35 (platform : I1.PlatformWord64)
-    (mapRow : MapRows35S7) (cloneRow : StdRangeCloneUsize19)
     (self : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (sp : DigestPublic) (cpub : DigestPublicCanonicalS7 sp)
     (hsp : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic self=ok sp)
@@ -32,7 +31,7 @@ theorem public_terminal_polynomial_r35 (platform : I1.PlatformWord64)
       (fun i => absQM31 c.zc[i.val]!) (flattenPolynomial p) coord).eval x := by
   obtain ⟨selected,c1,mask,g,hselected,hterminal⟩ := public_terminal_calls self sp claims point c out hsp success
   obtain ⟨cs,es⟩ := flatten_selected_polynomial claims cc p x ep selected hselected
-  exact complete_terminal_parts_polynomial_r35 platform mapRow cloneRow sp cpub selected point
+  exact complete_terminal_parts_polynomial_r35 platform sp cpub selected point
     c.lambda c.chi c.theta c.mu out g c.zc czc cmu c1 mask cs cpoint clambda cchi ctheta ca cw
     (flattenPolynomial p) coord x es ecoord hterminal
 

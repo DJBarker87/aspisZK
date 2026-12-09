@@ -210,8 +210,6 @@ decreasing_by
 private theorem nv_encode_late_statement_spec (d : HonestSpend.Data)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8)
     (hdom : (bytes32Of d.domain).val ≠ List.replicate 32 0#u8)
-    (hOptEq : core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU64
-      (some 1#u64) (some 1#u64) = .ok true)
     (output : Slice U8) (hlen : output.val.length = 1520) :
     encode_pool_v1_pair_late_public_statement_v1 (nvLaneTransition d) output
       ⦃ fun out => out.1 = .Ok () ∧ out.2.val.length = 1520 ⦄ := by
@@ -234,7 +232,7 @@ private theorem nv_encode_late_statement_spec (d : HonestSpend.Data)
   unfold encode_pool_v1_pair_late_public_statement_v1
   simp only [len, nv_late_bytes_eq, bind_ok, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte,
     hbefore, hafter_idx,
-    hadd, core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default, hOptEq,
+    hadd,
     hafter, core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch,
     nv_afterstate_bytes_eq, POOL_V1_PAIR_LATE_PUBLIC_STATEMENT_HEADER_BYTES,
     POOL_V1_PAIR_LIVE_SNAPSHOT_BYTES, hoff, Aeneas.Std.lift,
@@ -254,26 +252,22 @@ private theorem nv_encode_late_statement_spec (d : HonestSpend.Data)
 theorem nv_encode_late_statement (d : HonestSpend.Data)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8)
     (hdom : (bytes32Of d.domain).val ≠ List.replicate 32 0#u8)
-    (hOptEq : core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU64
-      (some 1#u64) (some 1#u64) = .ok true)
     (output : Slice U8) (hlen : output.val.length = 1520) :
     ∃ lateOut, encode_pool_v1_pair_late_public_statement_v1 (nvLaneTransition d) output =
       .ok (.Ok (), lateOut) ∧ lateOut.val.length = 1520 := by
-  obtain ⟨⟨r, out⟩, he, hr, hl⟩ := spec_res_nv (nv_encode_late_statement_spec d hpool hdom hOptEq output hlen)
+  obtain ⟨⟨r, out⟩, he, hr, hl⟩ := spec_res_nv (nv_encode_late_statement_spec d hpool hdom output hlen)
   subst hr
   exact ⟨out, he, hl⟩
 
 theorem nv_encode_late_statement_zero (d : HonestSpend.Data)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8)
-    (hdom : (bytes32Of d.domain).val ≠ List.replicate 32 0#u8)
-    (hOptEq : core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU64
-      (some 1#u64) (some 1#u64) = .ok true) :
+    (hdom : (bytes32Of d.domain).val ≠ List.replicate 32 0#u8) :
     ∃ lateOut, encode_pool_v1_pair_late_public_statement_v1 (nvLaneTransition d)
       (Array.to_slice (Array.repeat 1520#usize 0#u8)) = .ok (.Ok (), lateOut) := by
   have hlen : (Array.to_slice (Array.repeat 1520#usize 0#u8)).val.length = 1520 := by
     have hp := (Array.repeat 1520#usize 0#u8).property
     simp only [Array.to_slice, Slice.from_val, hp, UScalar.ofNatCore_val_eq]
-  obtain ⟨lateOut, he, _⟩ := nv_encode_late_statement d hpool hdom hOptEq _ hlen
+  obtain ⟨lateOut, he, _⟩ := nv_encode_late_statement d hpool hdom _ hlen
   exact ⟨lateOut, he⟩
 
 #check @nv_validate_live_snapshot

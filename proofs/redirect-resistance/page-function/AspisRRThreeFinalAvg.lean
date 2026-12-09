@@ -111,12 +111,8 @@ private theorem own_rust_redirect_mass_le_closed
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWireA))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWireA EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100) (hc : b.calls ≤ 2^20)
     (hC : OwnInClass own b C)
     (hdom : rrTableCarrier rows fallback entry side initial simInitial cost charges serialize exposed
@@ -149,7 +145,7 @@ private theorem own_rust_redirect_mass_le_closed
     have hCtx : CtxInClass b Cctx := ctxInClass_inlineFree (fun _ _ => ()) own b C () 0 hC
     have hDis := disagreeSym_mass_le_rust rows fallback entry side initial simInitial
       cost charges serialize exposed D d0 pad rest b dom Cctx
-      ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
       hBox hw hs hc hCtx hdom
     dsimp only [realLog]
     dsimp only at hDis
@@ -159,7 +155,7 @@ private theorem own_rust_redirect_mass_le_closed
       law_mass_eq_zero_of_false lawB _ (fun d =>
         not_redirectContract_ctxRealLog_of_false RP.base realSourceParser
           (fun _ _ => ()) (pubOf d0) rustVerdict () Cctx d
-          (fun s => rustVerdict_false_of_not_claimsBoxOK ContractNe hBox s d.oracle))
+          (fun s => rustVerdict_false_of_not_claimsBoxOK hBox s d.oracle))
     have hModelNN : 0 ≤ lawB.mass (fun d => RedirectContract RP.base realSourceParser
         (realLog RP Env () Cmod d)) :=
       law_mass_nonneg lawB _
@@ -197,12 +193,8 @@ theorem redirect_resistance_final_averaged_public_of_dom
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (camp : List TypedPublic →
       OwnCampaign AspisRR.Public W ManySpend.Request RplWireA EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100) (hc : b.calls ≤ 2^20)
     (hinit : initial.nonces.length + simInitial.nonces.length ≤ 2^32)
@@ -434,7 +426,7 @@ theorem redirect_resistance_final_averaged_public_of_dom
       (rest (pdOfCompiled sched hnonempty i).1)
       (own (pdOfCompiled sched hnonempty i).1) b dom
       (camp (pdOfCompiled sched hnonempty i).1)
-      ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
       hw hs hc (hC i hi) hdom_i
   rw [tableLawExp_add_final, tableLawExp_const_final] at hlhs
   have hHalf :
@@ -471,12 +463,8 @@ theorem redirect_resistance_final_averaged_public
     (b : HonestCall.Budget)
     (camp : List TypedPublic →
       OwnCampaign AspisRR.Public W ManySpend.Request RplWireA EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100) (hc : b.calls ≤ 2^20)
     (hinit : initial.nonces.length + simInitial.nonces.length ≤ 2^32)
@@ -624,7 +612,7 @@ theorem redirect_resistance_final_averaged_public
     platform reserve trailing
     mu nu walletKeys initial simInitial cost charges serialize exposed
     D d0 pad x0 X' hDom rest own b _ camp
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     hpos hw hs hc hinit hm hdistinct hreturned hwt het hmu hnu hguards hready hC
     (Finset.Subset.refl _)
 

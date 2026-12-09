@@ -959,9 +959,9 @@ theorem parse_packed_shape_reduces_to_magic_ne
     (do
       let b ←
         core.cmp.impls.PartialEqShared.ne
-          (Slice.Insts.CoreCmpPartialEqArray 8#usize core.cmp.PartialEqU8)
+          (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8)
           (Array.to_slice verifier.candidate.one_tx.format.MAGIC)
-          verifier.candidate.one_tx.format.MAGIC
+          (Array.to_slice verifier.candidate.one_tx.format.MAGIC)
       if b then ok (core.result.Result.Err verifier.Error.Parse)
       else ok (core.result.Result.Ok ())) := by
   obtain ⟨hplen, hp_len, hp_take8, hp_slice8, _, _⟩ :=
@@ -975,7 +975,8 @@ theorem parse_packed_shape_reduces_to_magic_ne
   split at hps1
   · cases res_ok_inj hps1
   · obtain ⟨sm, _, hps2⟩ := res_bind_eq_ok hps1
-    obtain ⟨bm, _, hps3⟩ := res_bind_eq_ok hps2
+    obtain ⟨sm1, _, hps2'⟩ := res_bind_eq_ok hps2
+    obtain ⟨bm, _, hps3⟩ := res_bind_eq_ok hps2'
     split at hps3
     · cases res_ok_inj hps3
     · obtain ⟨b8, hb8, hps4⟩ := res_bind_eq_ok hps3
@@ -984,7 +985,8 @@ theorem parse_packed_shape_reduces_to_magic_ne
       · cases res_ok_inj hps5
       · rename_i hb8_eq
         obtain ⟨s9_16, hs9_16, hps6⟩ := res_bind_eq_ok hps5
-        obtain ⟨b9_16, hb9_16, hps7⟩ := res_bind_eq_ok hps6
+        obtain ⟨s3, hs3, hps6'⟩ := res_bind_eq_ok hps6
+        obtain ⟨b9_16, hb9_16, hps7⟩ := res_bind_eq_ok hps6'
         split at hps7
         · cases res_ok_inj hps7
         · rename_i hb9_16_false
@@ -1007,7 +1009,7 @@ theorem parse_packed_shape_reduces_to_magic_ne
             rw [Slice.eq_iff]
             simp [List.slice, alloc.vec.Vec.deref, Array.to_slice, h8u, hp_take8]
           rw [h08_packed]
-          simp only [bind_tc_eq, bind_ok]
+          simp only [Aeneas.Std.lift, bind_tc_eq, bind_ok]
           congr 1; funext b
           cases b with
           | true => rfl
@@ -1032,6 +1034,8 @@ theorem parse_packed_shape_reduces_to_magic_ne
             rw [hb8_packed, htagS2]
             simp only [bind_tc_eq, bind_ok, hb8_eq, ↓reduceIte]
             rw [hs9_16_packed]
+            simp only [bind_tc_eq, bind_ok]
+            rw [hs3]
             simp only [bind_tc_eq, bind_ok]
             rw [hb9_16]
             simp only [bind_tc_eq, bind_ok, hb9_16_false, ↓reduceIte]

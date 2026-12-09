@@ -64,8 +64,6 @@ def semanticPackedValue (p : SemanticPublic)
 /-- Complete native semantic_packed, conditional only on the separately owned
 digest kernel and the actual arithmetic/library input domains. -/
 theorem semantic_packed_refines
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (p : SemanticPublic)
     (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
     (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j))
@@ -86,14 +84,14 @@ theorem semantic_packed_refines
     intro j
     simp only [zero,arrayAt,Array.repeat,Array.from_val,List.getElem_replicate]
     exact qm31_zero_canon
-  obtain ⟨a,ha,cca,ea⟩ := add_schedule_refines ContractClone p o s zero ch cl cz cp
-  obtain ⟨b,hb,ccb,eb⟩ := add_path_refines ContractClone o s a ch cl cz cu cca
+  obtain ⟨a,ha,cca,ea⟩ := add_schedule_refines p o s zero ch cl cz cp
+  obtain ⟨b,hb,ccb,eb⟩ := add_path_refines o s a ch cl cz cu cca
   have cfee : CanonM31 p.fee_amount := by
     have hlt := hfee
     rw [show (2:Nat) ^ 30 = 1073741824 from rfl] at hlt
     change p.fee_amount.val < 2147483647
     omega
-  obtain ⟨c,hc,ccc,ec⟩ := add_value_refines ContractMap p.fee_amount cfee o s b ch cl cz cu cv ccb
+  obtain ⟨c,hc,ccc,ec⟩ := add_value_refines p.fee_amount cfee o s b ch cl cz cu cv ccb
   obtain ⟨d,hd,ccd,ed⟩ := add_occupancy_refines p o s c ch cl cz ccc
   obtain ⟨digests,hdig,cdig,edig⟩ := SemBFact_public_digest_packed
   obtain ⟨e,he,cce,ee⟩ := digest_insert_refines d digests ccd cdig

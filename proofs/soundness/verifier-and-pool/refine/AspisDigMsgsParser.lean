@@ -10,22 +10,20 @@ open AspisR1 OraclePortCompactDraft
 
 /-- Use the landed parser equivalence at the concrete scratch-buffer cut. -/
 theorem packed_parsed
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
     (hsource : Parser.packedBufferedParsePath proof source) :
     AspisOneTx.parseSummed (codecModelBytes proof) =
       some (Parser.abstractPackedParsed proof source) := by
-  exact (Parser.packed_buffered_parse_iff Contract_sliceArrayNe proof _).mp
+  exact (Parser.packed_buffered_parse_iff proof _).mp
     ⟨source,hsource,rfl⟩
 
 /-- Wire identity and length are consequences, rather than parser premises. -/
 theorem packed_wire_length
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
     (hsource : Parser.packedBufferedParsePath proof source) :
     (Parser.abstractPackedParsed proof source).wire = codecModelBytes proof ∧
       (codecModelBytes proof).length = 55815 := by
-  have hp := packed_parsed Contract_sliceArrayNe proof source hsource
+  have hp := packed_parsed proof source hsource
   exact ⟨rfl, by simpa only [Parser.abstractPackedParsed, Parser.modelBytes, codecModelBytes, List.length_map] using
     AspisOneTx.parsedSummed_length _ _ hp⟩
 

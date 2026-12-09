@@ -26,8 +26,6 @@ attribute [local irreducible] mean R0C.V3.hitsChain3
 /-- The emitted-Rust circle-sample coincidence predicate implies the model-side
 `circlePointsCoincideCtx` predicate on any `callerFilter`-admitted context. -/
 theorem circlePointsCoincide_of_w15
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (d : Input) (c : EntryContext) (H : Bytes → State)
     (hS : callerFilter c = false)
     (hco : AspisBlitzRustConvW15.CirclePointsCoincide c H) :
@@ -42,11 +40,11 @@ theorem circlePointsCoincide_of_w15
   obtain ⟨mpub, _, hpub, _, hstored, hstmt, _⟩ := himg
   obtain ⟨initial, t, challenges, running, alpha, t1, hinit, hbegin, hrounds,
     vr25, vr26, z0, z1, t2, t3, hvr25, hvr26, hz0, hz1, hz_eq⟩ := hcoAt
-  have path := (Parser.packed_buffered_path_iff ContractNe proof source).mp hbuf
-  have root := Parser.packed_parse_path_root ContractNe proof source path
+  have path := (Parser.packed_buffered_path_iff proof source).mp hbuf
+  have root := Parser.packed_parse_path_root proof source path
   have hp : AspisOneTx.parseSummed (codecModelBytes proof) =
       some (Messages.prefixParsed (codecModelBytes proof) source.2) :=
-    Messages.packed_parsed ContractNe proof source hbuf
+    Messages.packed_parsed proof source hbuf
   have hr : FinalRows.stateOfBytes source.2.c1_root =
       Messages.rootState (codecModelBytes proof) :=
     Messages.root_state_of_bytes _ _ root
@@ -58,9 +56,9 @@ theorem circlePointsCoincide_of_w15
   subst initial
   rw [SemanticTranscript.validated_record_success source.2 _ vr25 hvr25] at hz0
   rw [SemanticTranscript.validated_record_success source.2 _ vr26 hvr26] at hz1
-  obtain ⟨_, ez0⟩ := SemanticTranscript.circle_row_value ContractUnwrap H t1 t2
+  obtain ⟨_, ez0⟩ := SemanticTranscript.circle_row_value H t1 t2
     (SemanticTranscript.recordAt source.2 25#u8) .First z0 hz0
-  obtain ⟨_, ez1⟩ := SemanticTranscript.circle_row_value ContractUnwrap H t2 t3
+  obtain ⟨_, ez1⟩ := SemanticTranscript.circle_row_value H t2 t3
     (SemanticTranscript.recordAt source.2 26#u8) .Second z1 hz1
   rw [e25, e1, ht] at ez1
   rw [e1, ht] at ez0
@@ -104,12 +102,12 @@ theorem converseOffFilter2_circle
     (box3 : AspisBlitzRustConvW6.ProposedClaimsBoxArray3Success) :
     ConverseOffFilter D X AspisBlitzRustConvW15.callerFilter2 (callerImage d)
       (AspisBlitzRustBad.circlePointsCoincideCtx d) := by
-  intro ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone alloc
+  intro ContractAny ContractReserve alloc
     c H hS2 himg hnbad hncoinc hmodel
   exact AspisBlitzRustConvW15.converseOffFilter2 D X d box3
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone alloc
+      ContractAny ContractReserve alloc
     c H hS2 himg hnbad
-    (fun hw15 => hncoinc (circlePointsCoincide_of_w15 ContractNe ContractUnwrap d c H
+    (fun hw15 => hncoinc (circlePointsCoincide_of_w15 d c H
       (AspisBlitzRustConvW15.callerFilter2_false_parts c hS2).1 hw15))
     hmodel
 
@@ -127,12 +125,8 @@ under the six adopted library rows and the two named owner proposals ONLY
 (no `ConverseOffFilter` residual remaining). -/
 theorem rust_campaign_soundness
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : AspisBlitzRustConvW4.ProposedVerifierTryReserveExactSuccess25015)
     (box3 : AspisBlitzRustConvW6.ProposedClaimsBoxArray3Success)
     (adv : Adversary Bytes State EntryContext) (k Q : Nat) (hk : 1 ≤ k)
@@ -147,10 +141,10 @@ theorem rust_campaign_soundness
   have hsub : ∀ c, AspisBlitzRustConvW15.callerFilter2 c = false → callerFilter c = false :=
     fun c h => (AspisBlitzRustConvW15.callerFilter2_false_parts c h).1
   have hrej : ∀ c, AspisBlitzRustConvW15.callerFilter2 c = true → ∀ H, rustVerdict H c = false :=
-    fun c h H => AspisBlitzRustConvW15.callerFilter2_verdict_false ContractNe c h H
+    fun c h H => AspisBlitzRustConvW15.callerFilter2_verdict_false c h H
   have h := rust_campaign_soundness_conditional_bad_F AspisBlitzRustConvW15.callerFilter2
     hsub hrej D X d (AspisBlitzRustBad.circlePointsCoincideCtx d)
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+      ContractAny ContractReserve
     alloc (converseOffFilter2_circle D X d box3) adv k Q hk budget g
     ((Q : ℚ) * AspisPerStep.RowStarts.capMax +
       (k : ℚ) * AspisRowStarts40.verifierCharge40 +
@@ -180,12 +174,8 @@ private theorem rustCampaignMass_le_one (D : LiteralByteProtocol.Decoder) (d : I
 `prefixCollision` branches pointwise before averaging). -/
 theorem rust_campaign_soundness_split
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : AspisBlitzRustConvW4.ProposedVerifierTryReserveExactSuccess25015)
     (box3 : AspisBlitzRustConvW6.ProposedClaimsBoxArray3Success)
     (adv : Adversary Bytes State EntryContext) (k Q : Nat)
@@ -202,9 +192,9 @@ theorem rust_campaign_soundness_split
   have hsub : ∀ c, S c = false → callerFilter c = false :=
     fun c h => (AspisBlitzRustConvW15.callerFilter2_false_parts c h).1
   have hrej : ∀ c, S c = true → ∀ H, rustVerdict H c = false :=
-    fun c h H => AspisBlitzRustConvW15.callerFilter2_verdict_false ContractNe c h H
+    fun c h H => AspisBlitzRustConvW15.callerFilter2_verdict_false c h H
   have cov := disagreement_covered_bad_F S hsub hrej D X d (circlePointsCoincideCtx d)
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone alloc
+      ContractAny ContractReserve alloc
     (converseOffFilter2_circle D X d box3) adv k Q (fun H => budget H _)
   have hcoll : mean (fun h : {q // q ∈ embDomainF S D d adv k} → State =>
       indicator (prefixCollision SelectedTranscriptParams.params.iv (Q + k * 1111)
@@ -337,12 +327,8 @@ the `prefixCollision` branches pointwise and absorbing `Q * capMax + k * verifie
 into the slack between `campaign_bound_final` (`0.03Q + 0.152k + 0.1`) and `(Q + k)`. -/
 theorem rust_campaign_soundness_d4
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : AspisBlitzRustConvW4.ProposedVerifierTryReserveExactSuccess25015)
     (box3 : AspisBlitzRustConvW6.ProposedClaimsBoxArray3Success)
     (adv : Adversary Bytes State EntryContext) (k Q : Nat) (hk : 1 ≤ k)
@@ -362,8 +348,8 @@ theorem rust_campaign_soundness_d4
     linarith
   · have hQ : Q ≤ 2 ^ 100 := by omega
     have hkle : k ≤ 2 ^ 100 := by omega
-    have hsplit := rust_campaign_soundness_split D X d ContractNe ContractMap ContractAny
-      ContractUnwrap ContractReserve ContractClone alloc box3 adv k Q budget g
+    have hsplit := rust_campaign_soundness_split D X d ContractAny
+      ContractReserve alloc box3 adv k Q budget g
     have hwin := AspisRR.RoundKSC5.campaign_bound_final D
       (embed (paddedModelF AspisBlitzRustConvW15.callerFilter2 D d) adv (callerImage d))
       k Q hQ hkle (embed_reads_F AspisBlitzRustConvW15.callerFilter2 D d adv k Q budget)

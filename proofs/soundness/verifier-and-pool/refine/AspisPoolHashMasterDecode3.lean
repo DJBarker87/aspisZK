@@ -38,7 +38,7 @@ open aspis_statement.pool_v1.pair_forest_accounts
     masterBytes3,List.slice,Array.to_slice,Array.repeat,Slice.eq_iff,
     List.take_append,List.drop_append,POOL_V1_PAIR_FOREST_MASTER_MAGIC,Slice.index_usize]
 
- theorem master_decode3 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+ theorem master_decode3
     (id : aspis_statement.pool_v1.format.PoolIdentityV1)
     (registry authority binding : Array U8 32#usize) (bump : U8)
     (nonzero : ∀ bytes ∈ [id.pool,id.asset_mint,id.token_program,id.deployment_domain,
@@ -52,21 +52,21 @@ open aspis_statement.pool_v1.pair_forest_accounts
   have hr := nonzero registry (by simp)
   have ha := nonzero authority (by simp)
   have hb := nonzero binding (by simp)
-  have idDecode := identity_decode3 row id canonical
-  have policyDecode := policy_decode3 row registry authority binding hr ha hb
+  have idDecode := identity_decode3 id canonical
+  have policyDecode := policy_decode3 registry authority binding hr ha hb
   have valid := master_valid3 id registry authority binding bump nonzero
   unfold masterValue3 at valid ⊢
   unfold decode_pool_v1_pair_forest_master_v1
   simp only [array_len12,POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES,bne_self_eq_false,
     Bool.false_eq_true,ite_false]
-  simp only [magic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
+  simp only [magic,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false,
     version,POOL_V1_PAIR_FOREST_MASTER_VERSION,bne_self_eq_false]
   unfold POOL_V1_PAIR_FOREST_LANE_COUNT
   simp only [count,cast8_3,lift,bind_ok,bne_self_eq_false,Bool.false_eq_true,ite_false,
     encoding,aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION]
   simp only [reserved,zero_byte_scan3,bind_ok,Bool.false_eq_true,ite_false,
-    reserved2,compare_self3 row]
-  simp only [format,binding_success3,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false]
+    reserved2,full_slice2,slice_ne_self2]
+  simp only [format,binding_success3,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false]
   unfold MASTER_HAS_CHECKPOINT_OFFSET MASTER_IDENTITY_OFFSET MASTER_LAST_SEQUENCES_OFFSET
     MASTER_INITIALIZED_MASK_OFFSET MASTER_NEXT_CHECKPOINT_OFFSET
   simp only [has,bind_ok,policy_offset3,identity,idDecode,core.result.Result.map_err,
@@ -76,11 +76,11 @@ open aspis_statement.pool_v1.pair_forest_accounts
   simp [UScalar.ofNatCore]
 
  theorem master_codec3 : MasterCodecGoal12 := by
-  intro row pool mint token deployment registry authority binding asset bump nonzero canonical
+  intro pool mint token deployment registry authority binding asset bump nonzero canonical
   let id : aspis_statement.pool_v1.format.PoolIdentityV1 := ⟨pool,mint,token,asset,deployment⟩
   refine ⟨masterBytes3 bindingBytes3 (identityBytes3 id) (policyBytes3 registry authority binding) bump,?_,?_⟩
   · exact master_encode3 id registry authority binding bump nonzero
-  · exact master_decode3 row id registry authority binding bump nonzero canonical
+  · exact master_decode3 id registry authority binding bump nonzero canonical
 
 #print axioms master_parts3
 #print axioms master_decode3

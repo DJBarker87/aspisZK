@@ -62,7 +62,7 @@ def main():
                        .replace('<CARGO_TARGET_DIR>', str(target)).replace('<LLBC>', str(E / 'C/out.llbc'))
                        .replace('<CARGO_BIN>', cargo_bin)) if isinstance(x, str) else x
     cmd = [fill(x) for x in rec['cmd']]
-    assert cmd.count('aspis_r1_cert_check') == 1 and cmd.count('aspis_r1_cert_build') == 1
+    assert all(c not in cmd for c in ('aspis_z4b_probe', 'aspis_r1_cert_check', 'aspis_r1_cert_build'))
     if p == 'client-quick':
         cmd[cmd.index('--features') + 1] += ',aspis-r1-cost-probe/release-quick'
     env = os.environ.copy()

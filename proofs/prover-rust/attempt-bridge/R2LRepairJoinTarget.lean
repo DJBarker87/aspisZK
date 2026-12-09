@@ -148,59 +148,39 @@ theorem tapeSecret_eq_wrappedSecrets
 discharging `hRevTotal`, `hactive_masks`, and duplicate `hres`. -/
 private theorem mkJoinRows
     (platform : I1.PlatformWord64)
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : PTOP.R2L.StdTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (hAlloc57 : NativeAllocationSuccess Stage57AllocationRequirements)
     (halloc : Stage4AllocSuccess)
     (havail8 : NativeAllocationSuccess Stage8AllocationRequirements) : JoinRows := {
   platform := platform
-  mapRow := mapRow
   contents_exact := contents_exact
   reserve72 := reserve72
   hco := hco
   htz := htz
   hrange := hrange
-  hpair := hpair
   sortTotal := sortTotal
   sortAdopted := sortAdopted
   dedupTotal := dedupTotal
   dedupAdopted := dedupAdopted
   intoIter := intoIter
-  mt1 := mt1
-  mt2 := mt2
-  mt3 := mt3
   zRow := zRow
   hrev := hrev
   htry_arr := htry_arr
-  hmap := hmap
-  hclone := hclone
-  hopt64 := hopt64
-  hunwrap := hunwrap
   guard2 := guard2
-  hmapQ := hmapQ
   hRevSpec := hRevSpec
   hRevTotal := reverseBitsTotal_of_hrev hrev
   hres := contents_exact
@@ -224,31 +204,21 @@ theorem attempt_outcome_target_quick_allSlots
     -- Platform
     (platform : I1.PlatformWord64)
     -- Adopted 64-bit Rust stdlib rows (`I1`/`I2`/`I3`/AspisContracts)
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : PTOP.R2L.StdTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     -- Named monomorphic Rust stdlib, `zeroize`, and nonce-store trait rows
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (row32 : Asm.ZeroizingArrayRow 32#usize wrap32)
@@ -272,10 +242,10 @@ theorem attempt_outcome_target_quick_allSlots
       (fun k : Fin 8 => (c.effects.data k.val).available)
       (Asm.tapeSecret wrap32 (fun k : Fin 8 => (c.effects.data k.val).available) failure)
       PTOP.R2L.S8.compactPayloadFn realFatal := by
-  let L := mkJoinRows platform mapRow contents_exact reserve72
-    hco htz hrange hpair sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev htry_arr
-    hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec
+  let L := mkJoinRows platform contents_exact reserve72
+    hco htz hrange sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+    guard2 hRevSpec
     hAlloc57 halloc havail8
   let avail : Fin 8 → Fin 16 → Bool := fun k => (c.effects.data k.val).available
   have hts_nonce : ∀ (pc : PC50) (k : Fin 8) (sec : Secrets),
@@ -322,8 +292,8 @@ theorem attempt_outcome_target_quick_allSlots
   exact attempt_outcome_target_r8_generic (rowOf c realModelGuard4) st
     PTOP.R2L.Asm3.nonDegenerateCheckInst realModelNonDegenerateCheck
     c.payment c.compiled platform guard2.toTryReserveContents reserve72
-    hrange hpair sortTotal (sortPerm_of_adopted sortAdopted) dedupTotal
-    (dedupMem_of_adopted dedupAdopted) intoIter mt1 mt2 mt3
+    hrange sortTotal (sortPerm_of_adopted sortAdopted) dedupTotal
+    (dedupMem_of_adopted dedupAdopted) intoIter
     L.zRow halloc returned avail wrap32 (Asm.tapeSecret wrap32 avail failure) realFatal
     (rowOf_publicInput c realModelGuard4) (rowOf_variant c realModelGuard4)
     (fun k => rowOf_available c realModelGuard4 k.val)
@@ -356,31 +326,21 @@ theorem emitted_retrying_equals_model_quick_allSlots
     -- Platform
     (platform : I1.PlatformWord64)
     -- Adopted 64-bit Rust stdlib rows (`I1`/`I2`/`I3`/AspisContracts)
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : PTOP.R2L.StdTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     -- Named monomorphic Rust stdlib, `zeroize`, and nonce-store trait rows
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -416,10 +376,10 @@ theorem emitted_retrying_equals_model_quick_allSlots
     (I3.publicOf32 c.payment c.compiled) c.compiled platform
     (fun k : Fin 8 => (c.effects.data k.val).available) failure
     wrap32 wrap64 row32 row64 PTOP.R2L.S8.compactPayloadFn realFatal
-    (attempt_outcome_target_quick_allSlots c st platform mapRow
-      contents_exact reserve72 hco htz hrange hpair
-      sortTotal sortAdopted dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev
-      htry_arr hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec wrap32
+    (attempt_outcome_target_quick_allSlots c st platform
+      contents_exact reserve72 hco htz hrange
+      sortTotal sortAdopted dedupTotal dedupAdopted intoIter zRow hrev
+      htry_arr guard2 hRevSpec wrap32
       row32 hasref32 hres_agree hAlloc57 halloc havail8 haw hae returned htg failure)
     (fun k => rowOf_available c realModelGuard4 k.val)
     (fun pc' => rowQuickInputAllSlots_publicPrecheck21 (fun _ : Fin 1 => compiledRow c)
@@ -439,31 +399,21 @@ theorem emittedRetryReplyAndStore_eq_model_quick_allSlots
     -- Platform
     (platform : I1.PlatformWord64)
     -- Adopted 64-bit Rust stdlib rows (`I1`/`I2`/`I3`/AspisContracts)
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : PTOP.R2L.StdTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     -- Named monomorphic Rust stdlib, `zeroize`, and nonce-store trait rows
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -493,10 +443,10 @@ theorem emittedRetryReplyAndStore_eq_model_quick_allSlots
     (AttProvider.nativeReply (payloadSerializer compactProofVecOfPublication) x pc z.2, z.2.store) := by
   have hcp : PTOP.R2L.S8.compactPayloadFn = fun _ p => (compactProofVecOfPublication p, canonicalAudit) := by
     funext _ p; unfold PTOP.R2L.S8.compactPayloadFn PTOP.R2L.S8.compactPayload; rfl
-  have hatt := attempt_outcome_target_quick_allSlots c stStore platform mapRow
-    contents_exact reserve72 hco htz hrange hpair
-    sortTotal sortAdopted dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev
-    htry_arr hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec wrap32
+  have hatt := attempt_outcome_target_quick_allSlots c stStore platform
+    contents_exact reserve72 hco htz hrange
+    sortTotal sortAdopted dedupTotal dedupAdopted intoIter zRow hrev
+    htry_arr guard2 hRevSpec wrap32
     row32 hasref32 hres_agree hAlloc57 halloc havail8 haw hae returned htg failure
   rw [hcp] at hatt
   exact emittedRetryReplyAndStore_eq_model (rowOf c realModelGuard4) stStore
@@ -709,31 +659,21 @@ theorem emitted_quick_campaign_obs_eq_real_allSlots
     -- Platform
     (platform : I1.PlatformWord64)
     -- Adopted 64-bit Rust stdlib rows (`I1`/`I2`/`I3`/AspisContracts)
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : PTOP.R2L.StdTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     -- Named monomorphic Rust stdlib, `zeroize`, and nonce-store trait rows
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -782,10 +722,10 @@ theorem emitted_quick_campaign_obs_eq_real_allSlots
           { rowOf c realModelGuard4 with publicCheck := realModelNonDegenerateCheck } := rfl
       rw [havail_eq, hrow_eq, hqnd_eq]
       exact emittedRetryReplyAndStore_eq_model_quick_allSlots c stStore platform
-        mapRow contents_exact reserve72 hco htz
-        hrange hpair sortTotal sortAdopted dedupTotal
-        dedupAdopted intoIter mt1 mt2 mt3 zRow hrev htry_arr hmap
-        hclone hopt64 hunwrap guard2 hmapQ hRevSpec wrap32 wrap64 row32
+        contents_exact reserve72 hco htz
+        hrange sortTotal sortAdopted dedupTotal
+        dedupAdopted intoIter zRow hrev htry_arr
+        guard2 hRevSpec wrap32 wrap64 row32
         row64 hasref32 hres_agree hAlloc57 halloc havail8 (haw c hc) (hae c hc)
         (returned c hc) (htg c hc) failure (rows idx).publicInput H pc store)
     env C d

@@ -123,7 +123,7 @@ theorem equal_circle_points_emitted_cond (z0 z1 : aspis_core.circle.SecureCircle
 /-- On variant `.S2`, `prover.public_check` delegates directly to `AttemptCheckInst.accepted`
 and maps `false` to `verifier.Error.Rejected` (the exact retry trigger in `R2LCallModel`). -/
 theorem public_check_s2 {C : Type} (AttemptCheckInst : prover.AttemptCheck C)
-    (challenges : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges)
+    (challenges : aspis_prover.R1PublicChallenges)
     (c1_root : Array U8 32#usize) (check : C) :
     prover.public_check AttemptCheckInst .S2 challenges c1_root check = (do
       let (b1, check1) ← AttemptCheckInst.accepted check challenges

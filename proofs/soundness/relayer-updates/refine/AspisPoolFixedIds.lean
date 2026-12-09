@@ -1,7 +1,6 @@
 import AspisPoolWithdrawalAuthority
 import AspisPoolWithdrawalIdentity
 import AspisPayoutModel
-import contracts.CoreOptionResultCombinators_poolIsOkAnd
 import contracts.SdkAddressDerivation_poolFindCreate
 
 namespace AspisRefine.Pool
@@ -57,13 +56,11 @@ noncomputable def fixedPoolIds (program : solana_pubkey.Pubkey)
 is smuggled into the fixed directory or assumed about a selected plan. -/
 theorem stored_match_address
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
     (seeds : Slice (Slice U8)) (program key : solana_pubkey.Pubkey)
     (h : registry.stored_bump_address_matches seeds program key = .ok true) :
     solana_pubkey.Pubkey.create_program_address seeds program = .ok (.Ok key) := by
   unfold registry.stored_bump_address_matches at h
   obtain ⟨r,hr,h⟩ := bind_ok_inv _ _ _ h
-  rw [okAnd] at h
   cases r with
   | Err e => simp at h
   | Ok actual =>
@@ -76,7 +73,6 @@ theorem stored_match_address
 stored-bump address. -/
 theorem vault_check_stored_address
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
     (program pool key : solana_pubkey.Pubkey) (hints : vault.VaultBumpHintsV1)
     (h : vault.withdrawal_vault_address_ok_v1 program pool key (some hints) = .ok true) :
     storedAddress program pool vault.POOL_V1_VAULT_TOKEN_ACCOUNT_SEED hints.vault_token_account =
@@ -84,7 +80,7 @@ theorem vault_check_stored_address
   unfold vault.withdrawal_vault_address_ok_v1 at h
   obtain ⟨s,hs,h⟩ := bind_ok_inv _ _ _ h
   simp only [Aeneas.Std.lift,bind_ok] at h
-  have hc := stored_match_address eqContract okAnd _ program key h
+  have hc := stored_match_address eqContract _ program key h
   simp only [storedAddress,hs,bind_ok]
   exact hc
 
@@ -93,7 +89,6 @@ fixed directory; it does not merely accept an arbitrary authority key. -/
 theorem authority_check_stored_address
     (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
     (program pool key owner authority : solana_pubkey.Pubkey)
     (executable signer writable empty : Bool) (hints : vault.VaultBumpHintsV1) (bump : U8)
     (h : vault.withdrawal_vault_authority_v1 program pool key owner executable signer writable empty
@@ -123,7 +118,6 @@ This theorem does not authenticate the directory against a loaded master. -/
 theorem identity_plan_fixed_keys
     (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
     (program pool destination : solana_pubkey.Pubkey)
     (identity : solana_pubkey.Pubkey → aspis_statement.pool_v1.format.PoolIdentityV1)
     (hints : solana_pubkey.Pubkey → vault.VaultBumpHintsV1)
@@ -142,7 +136,7 @@ theorem identity_plan_fixed_keys
       vstate.amount dstate.amount decimals bump p h
     have hv : storedAddress program pool vault.POOL_V1_VAULT_TOKEN_ACCOUNT_SEED
         (hints pool).vault_token_account = .ok (.Ok vaultKey) :=
-      vault_check_stored_address eqContract okAnd _ _ _ _ (by assumption)
+      vault_check_stored_address eqContract _ _ _ _ (by assumption)
     have ha : storedAddress program pool vault.POOL_V1_VAULT_AUTHORITY_SEED
         (hints pool).vault_authority = .ok (.Ok authKey) := by
       apply_rules [authority_check_stored_address]

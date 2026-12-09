@@ -45,10 +45,7 @@ theorem lane_boundary13 (pool master : solana_pubkey.Pubkey)
     (info : solana_account_info.AccountInfo) (masterBytes : Array U8 32#usize)
     (laneId bump : U8) (tree : Tree12) (empty : EmptyRoots12)
     (bytes : Array U8 768#usize) (fixed : Fixed10)
-    (sliceComparisonTotality13 : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (pubkeyEqTotality13 : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (isOkAndTotality13 : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
-    (optionResultTotality13 : AspisContracts.CoreOptionResultCombinators.poolDeposit10)
     (asRefTotality13 : AspisContracts.SdkTypeModels.poolAsRef10) (laneRange : laneId.val < 8)
     (owner : info.owner = pool) (writable : info.is_writable = true)
     (signer : info.is_signer = false) (executable : info.executable = false)
@@ -65,10 +62,7 @@ theorem lane_boundary13 (pool master : solana_pubkey.Pubkey)
       .ok (.Ok ⟨bump,masterBytes,laneId,tree⟩) := by
   have eqRow := pubkeyEqTotality13
   have asRef := asRefTotality13 master masterBytes keyBytes
-  have combinator := isOkAndTotality13
-  have optionRow := optionResultTotality13.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at combinator
   have stored := decoded_lane_bump13 bytes empty _ decoded
   have range : ¬ core.convert.num.FromUsizeU8.from laneId ≥
       aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_COUNT := by
@@ -83,9 +77,7 @@ theorem lane_boundary13 (pool master : solana_pubkey.Pubkey)
     pair_forest.stored_lane_bump,borrow,read,array_len12,lane_size12,stored,
     pair_forest.lane_address_matches,
     aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_COUNT,rangeNat,asRef,registry.stored_bump_address_matches,
-    pda,combinator,optionRow,emptyOk,decoded,keyBytes,
-    registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-    registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,
+    pda,emptyOk,decoded,keyBytes,
     core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,
     core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
     core.slice.cmp.PartialEqSlice.eq,byte_zip_self12,lift,bind_tc_eq]

@@ -6,7 +6,7 @@ open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 
-theorem packed_group_step (platform : I1.PlatformWord64) (mapRow : StdArrayMapExtensionLimbs19)
+theorem packed_group_step (platform : I1.PlatformWord64)
     (input : Array aspis_core.field.QM31 16#usize) (before after : Array aspis_core.field.QM31 4#usize)
     (group next : Usize) (hg : group.val<4)
     (ci : ∀ q ∈ input.val, CanonQM31 q) (cb : ∀ q ∈ before.val, CanonQM31 q)
@@ -44,7 +44,7 @@ theorem packed_group_step (platform : I1.PlatformWord64) (mapRow : StdArrayMapEx
   have c2 := I1.array_index_preserves CanonQM31 input ci _ q2 h2
   have c3 := I1.array_index_preserves CanonQM31 input ci _ q3 h3
   have cq : ∀ q ∈ (Array.make 4#usize [q0,q1,q2,q3]).val, CanonQM31 q := by simp [Array.make_val,c0,c1,c2,c3]
-  obtain ⟨cpacked,epacked⟩ := external_local_packed_polynomial mapRow (Array.make 4#usize [q0,q1,q2,q3]) packed cq
+  obtain ⟨cpacked,epacked⟩ := external_local_packed_polynomial (Array.make 4#usize [q0,q1,q2,q3]) packed cq
     (fun i => p (4*group.val+i)) x (by
       intro i hi
       have cases4 : i=0 ∨ i=1 ∨ i=2 ∨ i=3 := by omega

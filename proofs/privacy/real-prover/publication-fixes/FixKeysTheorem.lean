@@ -157,29 +157,18 @@ theorem emitted_rust_upload_keys_hop_bound
     (U : List CompiledPayment) (c0 : CompiledPayment) (h0 : c0 ∈ U)
     (hdistinct : U.Pairwise (fun a b => anyPub a ≠ anyPub b))
     (platform : I1.PlatformWord64)
-    (mapRow : I3.StdArrayMapPointwise19)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
-    (optBranch : PTOP.R2L.C.OptionTryBranchSome)
     (revBits : PTOP.R2L.C.StdU32ReverseBits)
-    (hmapQ : ArrayMapQueryWords8)
     (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents)
     (sortTotal : GlueSortUnstableU16Total)
     (dedupTotal : GlueVecDedupU16Total)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (zRow : ZeroizingArray32Row)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -270,13 +259,12 @@ theorem emitted_rust_upload_keys_hop_bound
     have hjoin := emitted_quick_campaign_obs_eq_real_allSlots
       U' fallback entry side rel st0 blankStore A hA' realModelEarlyGuard realModelTraceGuard
       cost charges exposed stStore platform
-      mapRow (contents_exact_of_tryReserve tryReserveContents)
-      reserve72 hco htz hrange hpair
+      (contents_exact_of_tryReserve tryReserveContents)
+      reserve72 hco htz hrange
       sortTotal sortAdopted dedupTotal dedupAdopted
-      intoIter mt1 mt2 mt3 zRow (hrev_of_revBits revBits) htry_arr
-      hmap hclone hopt64 hunwrap
-      (mkGuardLibraryRows2 platform tryReserveContents hmap sortAdopted dedupAdopted optBranch revBits)
-      hmapQ (hRevSpec_of_revBits revBits)
+      intoIter zRow (hrev_of_revBits revBits) htry_arr
+      (mkGuardLibraryRows2 platform tryReserveContents sortAdopted dedupAdopted revBits)
+      (hRevSpec_of_revBits revBits)
       wrap32 wrap64 row32 row64 hasref32 hres_agree
       hAlloc57 hallocGlue havail8 hreturned' htg' haw' hae' failure env C d
     have hprov := quickProviderAllSlots_pobservation_real_eq rows fallback entry side rel
@@ -389,31 +377,20 @@ theorem privacy_many_payments_emitted_rust_upload_keys
     (hdistinct : U.Pairwise (fun a b => anyPub a ≠ anyPub b))
     -- Platform (1)
     (platform : I1.PlatformWord64)
-    -- Adopted Rust stdlib rows (11)
-    (mapRow : I3.StdArrayMapPointwise19)
+    -- Adopted Rust stdlib rows (7)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
-    (optBranch : PTOP.R2L.C.OptionTryBranchSome)
     (revBits : PTOP.R2L.C.StdU32ReverseBits)
-    (hmapQ : ArrayMapQueryWords8)
-    -- New monomorphic Rust stdlib & `zeroize` rows (16 + wrap32/wrap64)
+    -- New monomorphic Rust stdlib & `zeroize` rows (9 + wrap32/wrap64)
     (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents)
     (sortTotal : GlueSortUnstableU16Total)
     (dedupTotal : GlueVecDedupU16Total)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (zRow : ZeroizingArray32Row)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -493,10 +470,10 @@ theorem privacy_many_payments_emitted_rust_upload_keys
       ((q + k + n + p : Nat) : ℚ) / 2^100 := by
   intro U' c0' h0' schedule fallback entry rows distinct serialize side rel RPq env ownLaw Dbig L_upload L_ideal
   have hhop := emitted_rust_upload_keys_hop_bound U c0 h0 hdistinct
-    platform mapRow reserve72 hco htz hrange hpair
-    sortAdopted dedupAdopted optBranch revBits hmapQ
-    tryReserveContents sortTotal dedupTotal intoIter mt1 mt2 mt3 htry_arr
-    hmap hclone hopt64 hunwrap zRow wrap32 wrap64 row32 row64 hasref32
+    platform reserve72 hco htz hrange
+    sortAdopted dedupAdopted revBits
+    tryReserveContents sortTotal dedupTotal intoIter htry_arr
+    zRow wrap32 wrap64 row32 row64 hasref32
     stStore hres_agree hAlloc57 halloc havail8 weights_total evaluation_total returned A hA htg
     hmu hnu st0 ownWallet ownEffects cost charges exposed D q k n p outside tailSeed base program
     failure C hclass test
@@ -527,13 +504,12 @@ theorem privacy_many_payments_emitted_rust_upload_keys
     have hjoin := emitted_quick_campaign_obs_eq_real_allSlots
       U' fallback entry side rel st0 blankStore A hA' realModelEarlyGuard realModelTraceGuard
       cost charges exposed stStore platform
-      mapRow (contents_exact_of_tryReserve tryReserveContents)
-      reserve72 hco htz hrange hpair
+      (contents_exact_of_tryReserve tryReserveContents)
+      reserve72 hco htz hrange
       sortTotal sortAdopted dedupTotal dedupAdopted
-      intoIter mt1 mt2 mt3 zRow (hrev_of_revBits revBits) htry_arr
-      hmap hclone hopt64 hunwrap
-      (mkGuardLibraryRows2 platform tryReserveContents hmap sortAdopted dedupAdopted optBranch revBits)
-      hmapQ (hRevSpec_of_revBits revBits)
+      intoIter zRow (hrev_of_revBits revBits) htry_arr
+      (mkGuardLibraryRows2 platform tryReserveContents sortAdopted dedupAdopted revBits)
+      (hRevSpec_of_revBits revBits)
       wrap32 wrap64 row32 row64 hasref32 hres_agree
       hAlloc57 hallocGlue havail8 hreturned' htg' haw' hae' failure env C d
     have hprov := quickProviderAllSlots_pobservation_real_eq rows fallback entry side rel

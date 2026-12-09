@@ -1,12 +1,13 @@
 //! Worker-only balance calculation over the complete finalized Pool history.
 //! No RPC and no proof/protocol changes. Callers retain inputs and recovered keys locally.
-use crate::local_payment::*;
+use crate::{balance_summary::summarize_balance, local_payment::*};
 use aspis_pool::*;
 use aspis_statement::{encode_digest_canonical, pool_v1::*};
 use aspis_wallet::{
     ciphertext_carrier::*,
     envelope::{note_matches_spending_key_v1, NoteContextV1, ScanResultV1},
     notes::{scan_note_any, NoteScanKeys},
+    received::ReceivedNoteEntry,
     ChangeNoteKey, ViewingSecretKeyV1, XWingDecapsulationKey,
 };
 use base64::{engine::general_purpose::STANDARD,Engine};
@@ -44,10 +45,10 @@ pub fn flow_balance(config:&str,identity:&str,spending:&str,transactions:&str,ma
   if m.pool==master.to_bytes() && m.deployment_domain==[5;32] {
    let nf=encode_digest_canonical(&m.nullifier);
    if row["pubkey"]!=pool_v1_pair_forest_nullifier_marker_address(&d.pool,&master,&nf).map_err(err)?.0.to_string(){return Err(err("marker address"))}
-   spent.insert(hex(&nf));
+   spent.insert(nf);
   }
  }
- let mut events=vec![];let mut counts=[0u64;8];let mut recovered=BTreeMap::new();let mut seen=BTreeSet::new();let mut carriers=0usize;
+ let mut events=vec![];let mut counts=[0u64;8];let mut recovered=vec![];let mut seen=BTreeSet::new();let mut carriers=0usize;
  for t in txs {
   if t.is_null() || t["meta"].is_null(){return Err(err("missing transaction history; balance unavailable"))}
   if !t["meta"]["err"].is_null(){continue}
@@ -104,8 +105,17 @@ pub fn flow_balance(config:&str,identity:&str,spending:&str,transactions:&str,ma
       if !note_matches_spending_key_v1(&opening,&secret).map_err(err)?{continue}
       let salt=aspis_statement::decode_digest_canonical(opening.salt()).map_err(err)?;
       let nf=pool_v1_nullifier(&aspis_statement::decode_digest_canonical(&secret).map_err(err)?,&salt);
-      let commitment=hex(&encode_digest_canonical(&cm));
-      recovered.insert(commitment.clone(),json!({"key":hex(&secret),"owner":hex(opening.owner_key()),"salt":hex(opening.salt()),"value":opening.value(),"asset":opening.asset_id(),"commitment":commitment,"spent":spent.contains(&hex(&encode_digest_canonical(&nf))),"slot":t["slot"],"received_at":t["blockTime"]}));
+      let cm_bytes=encode_digest_canonical(&cm);
+      let nf_bytes=encode_digest_canonical(&nf);
+      let commitment=hex(&cm_bytes);
+      let nullifier=hex(&nf_bytes);
+      recovered.push(ReceivedNoteEntry {
+       commitment: cm_bytes,
+       nullifier: nf_bytes,
+       value: opening.value(),
+       asset_id: opening.asset_id(),
+       meta: json!({"key":hex(&secret),"owner":hex(opening.owner_key()),"salt":hex(opening.salt()),"value":opening.value(),"asset":opening.asset_id(),"commitment":commitment,"nullifier":nullifier,"slot":t["slot"],"received_at":t["blockTime"]}),
+      });
       break;
      }
     }
@@ -118,11 +128,6 @@ pub fn flow_balance(config:&str,identity:&str,spending:&str,transactions:&str,ma
   let state=lanes.get(&lane).ok_or_else(||err("Pool lane missing from bulk snapshot"))?;
   if state.tree.next_leaf_index!=counts[lane] || state.tree.root!=root_and_path(&leaves[lane],0).0 {return Err(err(format!("Pool history incomplete or reordered: lane {lane}, history {}, snapshot {}, transactions {}; retry bulk scan",counts[lane],state.tree.next_leaf_index,seen.len())))}
  }
- let mut totals=BTreeMap::<u32,u64>::new();let mut display=vec![];let mut private=vec![];
- for (_,mut n) in recovered {
-  let asset=n["asset"].as_u64().unwrap() as u32;let total=totals.entry(asset).or_default();
-  if n["spent"]==false {*total=total.checked_add(n["value"].as_u64().unwrap()).ok_or_else(||err("balance overflow"))?;}
-  private.push(n.clone());for name in ["key","owner","salt"]{n.as_object_mut().unwrap().remove(name);}display.push(n);
- }
- Ok(json!({"display":{"totals":totals.into_iter().map(|(asset,value)|json!({"asset":asset,"value":value.to_string()})).collect::<Vec<_>>(),"notes":display,"ciphertexts":carriers,"transactions":seen.len()},"private":private}).to_string())
+ let summary=summarize_balance(recovered,spent,carriers,seen.len()).map_err(err)?;
+ Ok(summary.to_string())
 }

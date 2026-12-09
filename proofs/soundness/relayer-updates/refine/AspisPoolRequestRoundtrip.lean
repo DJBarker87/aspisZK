@@ -36,14 +36,13 @@ theorem payment_codec_roundtrip (p : PoolV1PairForestTerminalPaymentV1) (b : Arr
 
 /-- Actual pinned Pool request codec identity on its encoder's entire image. -/
 theorem request_codec_roundtrip
-    (hne : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (r : PoolV1PairForestTerminalRequestV1) (b : Array U8 388#usize)
     (h : encode_pool_v1_pair_forest_terminal_request_v1 r = .ok (.Ok b)) :
     decode_pool_v1_pair_forest_terminal_request_v1 (Array.to_slice b) = .ok (.Ok r) := by
   obtain ⟨h0,h1,h2,_,_⟩ := request_encode_calls r b h
   obtain ⟨payment,hp,hwire⟩ := request_encode_layout r b h
   rw [hwire]
-  exact request_decode_wire_of_calls hne r payment h0 h1 h2 (payment_codec_roundtrip _ _ hp)
+  exact request_decode_wire_of_calls r payment h0 h1 h2 (payment_codec_roundtrip _ _ hp)
 
 #print axioms transfer_codec_roundtrip
 #print axioms withdrawal_codec_roundtrip

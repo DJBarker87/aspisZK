@@ -78,16 +78,15 @@ theorem claims_box_of_ok (p : r1_wire.Prefix)
 
 /-- Every accepting run of the emitted Rust verifier implies `ClaimsBoxOK`. -/
 theorem rustAccepts_implies_claimsBoxOK
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (c : EntryContext) (H : Bytes → State) (input : Input)
     (h : RustAccepts c H input) :
     ClaimsBoxOK := by
   obtain ⟨pub, proof, _, hvh, _⟩ := rust_accepts_cut c H input h
   obtain ⟨_, prepared, gout, scratch, _, source, _, _, hpath, _, hcont, _⟩ :=
-    Parser.verify_success_parser_cut ContractNe (dig H) pub proof () .NONE hvh
+    Parser.verify_success_parser_cut (dig H) pub proof () .NONE hvh
   have hbuf := Parser.allocated_cut_buffered proof scratch source hpath
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hprefix⟩ :=
-    (Parser.packed_buffered_path_iff ContractNe proof source).mp hbuf
+    (Parser.packed_buffered_path_iff proof source).mp hbuf
   obtain ⟨sem, hs, _⟩ := Parser.prepare_prefix_success (dig H) pub () .NONE _ gout source prepared hcont
   have hverify := Parser.prefix_semantic_call (dig H) pub () source sem hprefix hs
   obtain ⟨p, _, _, _, _, _, _, claims, _, _, _, _, _, _, _, _, _, hclaims, _⟩ :=
@@ -96,12 +95,11 @@ theorem rustAccepts_implies_claimsBoxOK
 
 /-- If `¬ ClaimsBoxOK`, the emitted Rust verifier rejects every entry context under every oracle. -/
 theorem not_claimsBoxOK_verdict_false
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (hnb : ¬ ClaimsBoxOK) (c : EntryContext) (H : Bytes → State) :
     rustVerdict H c = false := by
   unfold rustVerdict
   exact decide_eq_false (fun ⟨input, hacc⟩ =>
-    hnb (rustAccepts_implies_claimsBoxOK ContractNe c H input hacc))
+    hnb (rustAccepts_implies_claimsBoxOK c H input hacc))
 
 private theorem shadow_reply_eq_clean {I A C : Type} (V : C → Program I A Bool) (R : C → Bool)
     (adv : Adversary I A C) (H : I → A) (n : Nat)
@@ -118,7 +116,6 @@ private theorem shadow_reply_eq_clean {I A C : Type} (V : C → Program I A Bool
 
 /-- If `¬ ClaimsBoxOK`, `rustCampaignMassF S` is identically `0` for every filter `S`. -/
 theorem rustCampaignMassF_eq_zero_of_not_claimsBoxOK
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (hnb : ¬ ClaimsBoxOK)
     (S : EntryContext → Bool) (D : LiteralByteProtocol.Decoder) (d : Input)
     (adv : Adversary Bytes State EntryContext) (k : Nat) (g : Bytes → State) :
@@ -142,7 +139,7 @@ theorem rustCampaignMassF_eq_zero_of_not_claimsBoxOK
         have hrep := shadow_reply_eq_clean (paddedModelF S D d)
           (rustVerdict (extendWith (embDomainF S D d adv k) h g)) adv
           (extendWith (embDomainF S D d adv k) h g) k [] [] [] r hr
-        have hfv := not_claimsBoxOK_verdict_false ContractNe hnb r.context
+        have hfv := not_claimsBoxOK_verdict_false hnb r.context
           (extendWith (embDomainF S D d adv k) h g)
         rw [hfv] at hrep
         exact Bool.noConfusion (hfail.1.symm.trans hrep)

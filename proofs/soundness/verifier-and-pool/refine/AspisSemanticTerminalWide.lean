@@ -5,8 +5,6 @@ open Aeneas Aeneas.Std AspisX1
 open aspis_statement.pool_v1.pair_forest_semantic_terminal
 /-- The native terminal wrapper in the existing wide carrier and concrete basis. -/
 theorem terminal_qm31_wide_refines
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (p : SemanticPublic) (claims : Array (Array aspis_core.field.QM31 29#usize) 3#usize)
     (point : Array aspis_core.field.QM31 10#usize) (c : aspis_core.state_only_prefix.r0.Challenges)
     (cc : ∀ r j, CanonQM31 (arrayAt (arrayAt claims r) j)) (cp : ∀ j, CanonQM31 (arrayAt point j))
@@ -39,7 +37,7 @@ theorem terminal_qm31_wide_refines
         (fun j => maskEmbed (absQM31 (arrayAt c.zc j))) AspisR1.ConcretePackBasis.basis
         (fun r j => maskEmbed (absQM31 (arrayAt (arrayAt claims r) j)))
         (fun j => maskEmbed (absQM31 (arrayAt point j))) := by
-  obtain ⟨co,eo⟩ := terminal_qm31_model_refines ContractMap ContractClone p claims point c
+  obtain ⟨co,eo⟩ := terminal_qm31_model_refines p claims point c
     cc cp ct ca cw SemBFact_public_digest_packed SemBFact_evaluate_with_selectors pub hp czc cmu out h
   refine ⟨co,?_⟩
   exact (congrArg maskEmbed eo).trans (terminalValue_wide (semanticPublic p)

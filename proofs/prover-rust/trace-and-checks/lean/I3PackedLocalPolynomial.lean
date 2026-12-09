@@ -19,13 +19,13 @@ theorem packedLocalPolynomial_degree (p : Nat → Polynomial QM31Exact) (d : Nat
   intro i hi
   simpa only [zero_add] using externalMatrixRow_degree i _ _ _ _ d (hp 0 (by decide)) (hp 1 (by decide)) (hp 2 (by decide)) (hp 3 (by decide))
 
-theorem external_local_packed_polynomial (mapRow : StdArrayMapExtensionLimbs19)
+theorem external_local_packed_polynomial
     (input : Array aspis_core.field.QM31 4#usize) (out : aspis_core.field.QM31)
     (ci : ∀ q ∈ input.val, CanonQM31 q) (p : Nat → Polynomial QM31Exact) (x : QM31Exact)
     (ep : ∀ i, i<4 → (p i).eval x=absQM31 input[i]!)
     (success : aspis_statement.state_only_poseidon.external_local_packed input=ok out) :
     CanonQM31 out ∧ absQM31 out=(packedLocalPolynomial p).eval x := by
-  obtain ⟨co,eo⟩ := external_local_packed_readback mapRow input out ci success
+  obtain ⟨co,eo⟩ := external_local_packed_readback input out ci success
   refine ⟨co,?_⟩
   rw [eo]
   unfold packedLocalExact packedLocalPolynomial

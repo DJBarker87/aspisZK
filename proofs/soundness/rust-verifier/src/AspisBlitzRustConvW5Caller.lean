@@ -44,10 +44,6 @@ theorem entry_caller_inputs {α : Type}
   · simp at h
   ·
     rw [AspisRefine.Parser.bind_eq_ok_iff] at h
-    obtain ⟨magic,hmagic,h⟩ := h
-    rw [AspisRefine.Parser.bind_eq_ok_iff] at h
-    obtain ⟨request,hrequest,h⟩ := h
-    rw [AspisRefine.Parser.bind_eq_ok_iff] at h
     obtain ⟨bad,hbad,h⟩ := h
     split at h
     · simp at h
@@ -225,28 +221,20 @@ theorem callerFilter_verdict_false (c : EntryContext) (hS : callerFilter c = tru
 
 /-- Per-input forward direction under the lane's adopted rows (all six). -/
 theorem forward_lib (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
-    (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone) :
+    (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact) :
     ∀ c H input, RustAccepts c H input → ¬ Bad D X c H input → Transport.ModelAccepts D H input :=
   rust_refines_offCollision_oca_six D X
     (fun pub proof H => Messages.hsem_with_library_digest
-      ContractNe ContractMap ContractClone ContractUnwrap D X pub proof H
+      D X pub proof H
       (fun sp _ lambda chi cl cc =>
-        SemBFact_evaluate_with_selectors ContractMap sp lambda chi cl cc))
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve
+        SemBFact_evaluate_with_selectors sp lambda chi cl cc))
+    ContractAny ContractReserve
 
 /-- Under a runtime digest identification, the verdict bit is the raw deployed acceptance. -/
 theorem rustVerdict_iff_deployed (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (c : EntryContext) (H : Bytes → State)
     (runtime : AspisContracts.RuntimeSha256Value.digest H) :
     (∃ input, RustAccepts c H input) ↔
@@ -256,22 +244,18 @@ theorem rustVerdict_iff_deployed (D : LiteralByteProtocol.Decoder) (X : LiteralB
   · rintro ⟨input,o,ho,_⟩
     exact (observed_runtime_iff c H runtime).mp ⟨o,ho⟩
   · intro accepted
-    obtain ⟨input,ha,_⟩ := deployed_acceptance_oca_lib D X ContractNe ContractMap ContractAny
-      ContractUnwrap ContractReserve ContractClone c H runtime accepted
+    obtain ⟨input,ha,_⟩ := deployed_acceptance_oca_lib D X ContractAny
+      ContractReserve c H runtime accepted
     exact ⟨input,ha⟩
 
 /-- OPEN residual (named, not proved, not adopted): the reverse direction at an
 admitted entry, off the forward bad event and a reverse bad event Bad', under the
-six adopted rows and the PROPOSED allocation row. -/
+adopted rows and the PROPOSED allocation row. -/
 def ConverseOffFilter (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (S : EntryContext → Bool) (image : EntryContext → Input)
     (Bad' : EntryContext → (Bytes → State) → Prop) : Prop :=
-  AspisContracts.CoreArraySliceOps.sliceArrayNe →
-  AspisContracts.CoreArraySliceOps.arrayMap →
   AspisContracts.CoreIteratorAny.chunksExactU8 →
-  AspisContracts.CoreOptionResultCombinators.unwrapOrElse →
   AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
-  AspisContracts.TrustedStd.rangeClone →
   AspisBlitzRustConvW4.ProposedVerifierTryReserveExactSuccess25015 →
   ∀ c H, S c = false → EntryImage c (image c) → ¬ Bad D X c H (image c) → ¬ Bad' c H →
     Transport.ModelAccepts D H (image c) → RustAccepts c H (image c)
@@ -282,12 +266,8 @@ theorem rust_model_verdict_eq_off_of_converse
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (S : EntryContext → Bool) (image : EntryContext → Input)
     (Bad' : EntryContext → (Bytes → State) → Prop)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : AspisBlitzRustConvW4.ProposedVerifierTryReserveExactSuccess25015)
     (conv : ConverseOffFilter D X S image Bad')
     (c : EntryContext) (H : Bytes → State)
@@ -295,10 +275,10 @@ theorem rust_model_verdict_eq_off_of_converse
     (hb : ¬ Bad D X c H (image c)) (hb' : ¬ Bad' c H) :
     rustVerdict H c = (eval H (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (image c))).2 := by
   rw [rustVerdict_image c H (image c) himg]
-  have fwd := forward_lib D X ContractNe ContractMap ContractAny ContractUnwrap
-    ContractReserve ContractClone c H (image c)
-  have rev := conv ContractNe ContractMap ContractAny ContractUnwrap ContractReserve
-    ContractClone alloc c H hS himg hb hb'
+  have fwd := forward_lib D X ContractAny
+    ContractReserve c H (image c)
+  have rev := conv ContractAny ContractReserve
+    alloc c H hS himg hb hb'
   cases hm : (eval H (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (image c))).2
   · apply decide_eq_false
     intro hr

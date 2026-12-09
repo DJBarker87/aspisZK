@@ -12,7 +12,7 @@ open Aeneas Aeneas.Std Aeneas.Std.WP AspisX2 AspisRefine.PoolHash1
 open aspis_statement.pool_v1.delivery_digest AspisRefine.Carrier26
 open AspisRefine.Pool AspisRefine.BorrowFix14
 
-theorem carrier_accepts31 (row : OptionTry26) (s : Slice U8)
+theorem carrier_accepts31 (s : Slice U8)
     (authority pool proof requestHash change program : Array U8 32#usize) (f0 : U8) (cipher metas wire : List U8)
     (hc : cipher.length = 136) (hm : metas.length = 627) (hw : wire.length = 392)
     (hs : s.val = image31 authority f0 pool proof requestHash change program cipher metas wire)
@@ -20,13 +20,13 @@ theorem carrier_accepts31 (row : OptionTry26) (s : Slice U8)
     (hh : solana_sha256_hasher.hashv (hashInput26 cipher (by rw [hc]; scalar_tac)) = .ok H)
     (ht : solana_hash.Hash.to_bytes H = .ok digest) :
     pair_forest.check_delivery_carrier_bytes_v1 s program true digest = .ok (.Ok ()) := by
-  rw [check_model26 row, hs, image_model31 authority f0 pool proof requestHash change program cipher metas wire hc hm hw]
+  rw [check_model26, hs, image_model31 authority f0 pool proof requestHash change program cipher metas wire hc hm hw]
   have hl : cipher.length ≤ Usize.max := by rw [hc]; scalar_tac
   simp only [outcomeR26, hl, _root_.dite_true, digestR26, lift, bind_ok]
   unfold hashInput26 at hh
   simp only [hh, bind_ok, ht, arr_ne_self26, Bool.false_eq_true, ite_false]
 
-theorem require_carrier31 (row : OptionTry26) (keyRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+theorem require_carrier31 (keyRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (pool : solana_pubkey.Pubkey) (sysvar : solana_account_info.AccountInfo)
     (request : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
     (w : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
@@ -53,7 +53,7 @@ theorem require_carrier31 (row : OptionTry26) (keyRow : AspisContracts.SdkTypeMo
   unfold pair_forest.require_delivery_carrier_v1
   simp only [hid, bind_ok, keyNe, Bool.false_eq_true, ite_false, nw, ns, hreq, borrow, Aeneas.Std.uncurry]
   simp only [deref, programOk, bind_ok]
-  exact carrier_accepts31 row s authority carrierPool proof requestHash change program f0 cipher metas wire
+  exact carrier_accepts31 s authority carrierPool proof requestHash change program f0 cipher metas wire
     hc hm hw hs H w.delivery_digest hh ht
 
 /-- Observations at the carrier check on the instructions-sysvar account of the fee withdrawal (v2 136-byte ciphertext). -/
@@ -75,7 +75,7 @@ def ObsCarrier31 (pool : solana_pubkey.Pubkey) (sysvar : solana_account_info.Acc
     solana_sha256_hasher.hashv (hashInput26 cipher (by rw [hc]; scalar_tac)) = .ok H ∧
     solana_hash.Hash.to_bytes H = .ok delivery
 
-theorem carrier_of_obs31 (row : OptionTry26) (keyRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+theorem carrier_of_obs31 (keyRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (pool : solana_pubkey.Pubkey) (sysvar : solana_account_info.AccountInfo)
     (request : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
     (w : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
@@ -89,12 +89,12 @@ theorem carrier_of_obs31 (row : OptionTry26) (keyRow : AspisContracts.SdkTypeMod
     pair_forest.require_delivery_carrier_v1 pool sysvar request = .ok (.Ok ()) := by
   obtain ⟨mrow,-,hid,borrow,deref,programOk,authority,carrierPool,proof,requestHash,change,f0,cipher,hc,
     hw,hs,hh,ht⟩ := obs
-  exact require_carrier31 row keyRow pool sysvar request w hreq hid nw ns g r s borrow deref
+  exact require_carrier31 keyRow pool sysvar request w hreq hid nw ns g r s borrow deref
     authority carrierPool proof requestHash change program f0 cipher (metasOf31 ser a kb) wire hc
     (metas_len31 ser a kb msgSigner msgWritable mrow) hw programOk hs H hh ht
 
 open AspisRefine.Carrier26.Fixtures in
-theorem stage2_withdrawal37_accepts31 (row : OptionTry26) (s : Slice U8) (f0 : U8) (metas wire : List U8)
+theorem stage2_withdrawal37_accepts31 (s : Slice U8) (f0 : U8) (metas wire : List U8)
     (hm : metas.length = 627) (hw : wire.length = 392)
     (hs : s.val = image31 stage2Authority f0 w37Pool stage2ProofAccount w37RequestHash w37ChangeCommitment
       stage2PoolProgram stage2ChangeCipherV2 metas wire)
@@ -102,7 +102,7 @@ theorem stage2_withdrawal37_accepts31 (row : OptionTry26) (s : Slice U8) (f0 : U
     (hh : solana_sha256_hasher.hashv (hashInput26 stage2ChangeCipherV2 (by rw [stage2ChangeCipherV2_len]; scalar_tac)) = .ok H)
     (ht : solana_hash.Hash.to_bytes H = .ok w37DeliveryDigest) :
     pair_forest.check_delivery_carrier_bytes_v1 s stage2PoolProgram true w37DeliveryDigest = .ok (.Ok ()) :=
-  carrier_accepts31 row s stage2Authority w37Pool stage2ProofAccount w37RequestHash w37ChangeCommitment
+  carrier_accepts31 s stage2Authority w37Pool stage2ProofAccount w37RequestHash w37ChangeCommitment
     stage2PoolProgram f0 stage2ChangeCipherV2 metas wire stage2ChangeCipherV2_len hm hw hs H w37DeliveryDigest hh ht
 
 #print axioms carrier_accepts31

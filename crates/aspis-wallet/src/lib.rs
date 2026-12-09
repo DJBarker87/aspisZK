@@ -34,6 +34,7 @@ pub mod keeper;
 #[cfg(not(target_arch = "wasm32"))] pub mod ledger;
 pub mod native;
 pub mod notes;
+pub mod received;
 pub mod session;
 pub mod relayer;
 pub mod spend;

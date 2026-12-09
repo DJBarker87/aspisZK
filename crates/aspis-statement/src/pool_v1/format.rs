@@ -143,13 +143,13 @@ pub fn decode_pool_identity_v1(bytes: &[u8]) -> Result<PoolIdentityV1, PoolV1For
     if bytes.len() != POOL_V1_IDENTITY_BYTES {
         return Err(PoolV1FormatError::WrongLength);
     }
-    if bytes[..4] != POOL_V1_IDENTITY_MAGIC {
+    if bytes[..4] != POOL_V1_IDENTITY_MAGIC[..] {
         return Err(PoolV1FormatError::WrongMagic);
     }
     if bytes[4] != POOL_V1_IDENTITY_VERSION {
         return Err(PoolV1FormatError::WrongVersion);
     }
-    if bytes[5..8] != [0u8; 3] || bytes[108..112] != [0u8; 4] {
+    if bytes[5..8] != [0u8; 3][..] || bytes[108..112] != [0u8; 4][..] {
         return Err(PoolV1FormatError::NonZeroReserved);
     }
     let raw_asset_id = u32::from_le_bytes(bytes[104..108].try_into().unwrap());
@@ -202,13 +202,13 @@ pub fn decode_verifier_policy_v1(bytes: &[u8]) -> Result<VerifierPolicyV1, PoolV
     if bytes.len() != POOL_V1_VERIFIER_POLICY_BYTES {
         return Err(PoolV1FormatError::WrongLength);
     }
-    if bytes[..4] != POOL_V1_VERIFIER_POLICY_MAGIC {
+    if bytes[..4] != POOL_V1_VERIFIER_POLICY_MAGIC[..] {
         return Err(PoolV1FormatError::WrongMagic);
     }
     if bytes[4] != POOL_V1_VERIFIER_POLICY_VERSION {
         return Err(PoolV1FormatError::WrongVersion);
     }
-    if bytes[6..8] != [0u8; 2] {
+    if bytes[6..8] != [0u8; 2][..] {
         return Err(PoolV1FormatError::NonZeroReserved);
     }
     let policy = VerifierPolicyV1 {

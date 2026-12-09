@@ -678,8 +678,8 @@ private theorem post_stage4_branch_accepted
     fun cc hcc => commitmentWordsLenOk_of_clean cc (hc1_words cc hcc)
   have hc2_ok : ∀ cc, backend2.c2 = some cc → PTOP.R2L.S8.CommitmentWordsLenOk cc :=
     fun cc hcc => commitmentWordsLenOk_of_clean cc (hc2_words cc hcc)
-  have hs8 := prove_from_semantics_eq_closedOpening6_sameRun L.platform L.hmapQ L.guard2
-    L.hRevSpec L.hRevTotal L.hrange L.hpair hasref32 L.hres L.havail8 L.hactive_masks
+  have hs8 := prove_from_semantics_eq_closedOpening6_sameRun L.platform L.guard2
+    L.hRevSpec L.hRevTotal L.hrange hasref32 L.hres L.havail8 L.hactive_masks
     (protocolLayout (PR c)) (WR c).pre (WR c).index (WR c).variant
     (compiledRow c).aw (compiledRow c).ae haw hae
     H pub (I3.publicOf32 c.payment c.compiled) built backend2 w14.reserved
@@ -877,16 +877,16 @@ private theorem post_stage4_join_at
     change ((rowOf c realModelGuard4).padding (restrictReady21 ready)).active i = _
     rw [rowOf_padding_eq]
     exact (h1 i).trans (copy_active_row_masks_bit_iff_forestActiveNatSet i.val i.isLt)
-  have h57 := stages5to7_to_stage8_values_clean L.guard2 L.mapRow L.reserve72
-    L.hco L.htz (stdIteratorAnyRangeUsize_of_adopted L.hrange) L.hpair
-    L.sortTotal L.dedupTotal L.hmap L.hclone L.hopt64 L.hunwrap L.hAlloc57
+  have h57 := stages5to7_to_stage8_values_clean L.guard2 L.reserve72
+    L.hco L.htz (stdIteratorAnyRangeUsize_of_adopted L.hrange)
+    L.sortTotal L.dedupTotal L.hAlloc57
     c.payment c.compiled returned (hst_of_return32 c.payment c.compiled returned)
     w14.noised_c1' w14.val1.mask_only_c1 w14.d_arr w14.g_arr w14.h1_pad_arr
     w14.c1_salts w14.c2_salts w14.domain w14.messages0 ready pad
     hEntry hdom_vals.xy_len hpad_act
     (maskFrame23_of_witness L.platform w14)
     (maskFrameCopy27_of_witness L.platform w14)
-    (maskFramePartial_of_witness L.platform L.hrange L.hpair w14)
+    (maskFramePartial_of_witness L.platform L.hrange w14)
     L.hactive_masks H
     (received (eval H (preludeProgram14m (modelAttemptData s' k.val store) pub)).1)
     (nonceId (modelAttemptData s' k.val store).coins.1)

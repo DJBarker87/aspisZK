@@ -9,7 +9,7 @@ open Aeneas Aeneas.Std Result ProverAspis PVQM31 Polynomial
 open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
-theorem digest_append_polynomial_r35 (platform : I1.PlatformWord64) (mapRow : MapRows35)
+theorem digest_append_polynomial_r35 (platform : I1.PlatformWord64)
     (source : DigestSource) (opened : SixteenQ)
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors)
     (cf : ∀ a ∈ source.frontier.val, ∀ q ∈ a.val, CanonM31 q)
@@ -29,8 +29,8 @@ theorem digest_append_polynomial_r35 (platform : I1.PlatformWord64) (mapRow : Ma
   · simp only [h,ite_true] at success
     obtain ⟨q,hq,success⟩ := I1.bind_returns _ _ _ success
     obtain ⟨a,ha,success⟩ := I1.bind_returns _ _ _ success
-    obtain ⟨ca,ea⟩ := empty_root_readback_r35 mapRow _ a ha
-    have ae := empty_root_eq_r35 mapRow _ a ha
+    obtain ⟨ca,ea⟩ := empty_root_readback_r35 _ a ha
+    have ae := empty_root_eq_r35 _ a ha
     obtain ⟨co,eo⟩ := digest_selected_binding_polynomial platform selectors opened (digestEmptyRow n)
       aspis_statement.poseidon2.RATE a true ch cl cz ca (by simp [aspis_statement.poseidon2.RATE]) high low z old x eh el ez before out cb eb q hq success
     refine ⟨co,?_⟩

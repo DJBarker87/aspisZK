@@ -60,7 +60,6 @@ theorem native_opening_start (H : Oracle) (s : State) (variant : transport.Varia
 opening constructor supply the causal state after row 26. No alignment fact
 is a hypothesis. The array-map contract is not needed for this state result. -/
 theorem packed_semantic_opening_state
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
     (H : Oracle) (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
     (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
@@ -72,9 +71,9 @@ theorem packed_semantic_opening_state
       .ok (⟨bytesOf (UnifiedSampler.stateOf SelectedTranscriptParams.params
         (transcript D E mpub (codecModelBytes proof)
           (Parser.abstractPackedParsed proof source) H 27)),()⟩ : transcript.Transcript Unit) := by
-  have hpath := (Parser.packed_buffered_path_iff Contract_sliceArrayNe proof source).mp hsource
-  have hroot := Parser.packed_parse_path_root Contract_sliceArrayNe proof source hpath
-  have hp := packed_parsed Contract_sliceArrayNe proof source hsource
+  have hpath := (Parser.packed_buffered_path_iff proof source).mp hsource
+  have hroot := Parser.packed_parse_path_root proof source hpath
+  have hp := packed_parsed proof source hsource
   have hparsed : Parser.abstractPackedParsed proof source = prefixParsed (codecModelBytes proof) source.2 := by
     rfl
   have hp' : AspisOneTx.parseSummed (codecModelBytes proof) =

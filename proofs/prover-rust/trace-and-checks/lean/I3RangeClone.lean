@@ -5,9 +5,6 @@ open Aeneas Aeneas.Std Result ProverAspis
 def RangeCloneRow (clone : core.ops.range.Range Usize → Result (core.ops.range.Range Usize)) : Prop :=
   ∀ input out, clone input=ok out → out=input
 
-def StdRangeCloneUsize19 : Prop := RangeCloneRow
-  (core.ops.range.Range.Insts.CoreCloneClone.clone core.clone.CloneUsize)
-
 def rangeCloneModel (input : core.ops.range.Range Usize) : Result (core.ops.range.Range Usize) := ok input
 
 theorem rangeCloneModel_satisfies : RangeCloneRow rangeCloneModel := by

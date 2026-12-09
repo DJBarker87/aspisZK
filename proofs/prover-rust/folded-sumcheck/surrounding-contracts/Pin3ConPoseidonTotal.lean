@@ -637,55 +637,54 @@ private theorem internal_rows_bounds :
   intro i
   exact of_decide_eq_true (List.all_eq_true.mp h i.val (List.mem_range.mpr i.isLt))
 
-theorem interpolated_internal_pair_total (hmap : StdArrayMapTotal)
+theorem interpolated_internal_pair_total
     (state loc : Array aspis_core.field.QM31 16#usize) :
     ∃ out, aspis_statement.state_only_poseidon.interpolated_internal_pair state loc = ok out := by
   unfold aspis_statement.state_only_poseidon.interpolated_internal_pair
-  obtain ⟨weights, hweights, _⟩ := hmap
+  have hrow_eq : ∀ (i : Usize) (hi : i.val < (7#usize).val) (r : Usize),
+      Array.index_usize aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS i = ok r →
+      r = aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS[i.val]! := by
+    intro i hi r hr
+    have hl : i.val < aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS.val.length := by
+      rw [Array.property]; exact hi
+    simp [Array.index_usize, List.getElem?_eq_getElem hl] at hr
+    rw [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD, List.getElem?_eq_getElem hl]
+    exact hr.symm
+  obtain ⟨weights, hweights⟩ := from_fn_total_usize 7#usize
     aspis_statement.state_only_poseidon.interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-    aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS loc
-    (fun r => Array.index_usize loc r)
-    (fun r => by
-      simp [aspis_statement.state_only_poseidon.interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31,
-        aspis_statement.state_only_poseidon.interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut])
-    (fun i => by
-      have ⟨_, hlt⟩ := internal_rows_bounds i
-      exact array_index_total' loc _ (by change _ < 16; omega))
-  obtain ⟨even_c, heven_c, _⟩ := hmap
+    loc (fun i hi => by
+      unfold aspis_statement.state_only_poseidon.interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
+        aspis_statement.state_only_poseidon.interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
+      obtain ⟨r, hr⟩ := array_index_total' aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS i hi
+      have er := hrow_eq i hi r hr
+      have ⟨_, hlt⟩ := internal_rows_bounds ⟨i.val, hi⟩
+      have hrb : r.val < 16 := by rw [er]; exact Nat.lt_trans hlt (by decide)
+      obtain ⟨q, hq⟩ := array_index_total' loc r hrb
+      exact ⟨q, by simp [hr, hq, bind_tc_eq, bind_ok]⟩)
+  obtain ⟨even_c, heven_c⟩ := from_fn_total_usize 7#usize
     aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31
-    aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS ()
-    (fun r => do
-      let i ← lift (Std.Usize.wrapping_sub r 2#usize)
-      let i1 ← lift (Std.Usize.wrapping_mul 2#usize i)
-      Array.index_usize aspis_statement.poseidon2.INTERNAL i1)
-    (fun r => by
-      simp [aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31,
-        aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31.call_mut,
-        lift, bind_tc_eq, bind_ok])
-    (fun i => by
-      have ⟨hge, hlt⟩ := internal_rows_bounds i
-      set r := aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS[i.val]!
+    () (fun i hi => by
+      unfold aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31
+        aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31.call_mut
+      obtain ⟨r, hr⟩ := array_index_total' aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS i hi
+      have er := hrow_eq i hi r hr
+      have ⟨hge, hlt⟩ := internal_rows_bounds ⟨i.val, hi⟩
+      rw [← er] at hge hlt
       set d := Std.Usize.wrapping_sub r 2#usize
       have hd : d.val = r.val - 2 := usize_sub_val_p r 2#usize (by change 2 ≤ r.val; omega)
       set idx := Std.Usize.wrapping_mul 2#usize d
       have hidx : idx.val = 2 * d.val := usize_mul_val_p 2#usize d (by change 2 * d.val < 2 ^ 32; omega)
       obtain ⟨m, hm⟩ := array_index_total' aspis_statement.poseidon2.INTERNAL idx (by change idx.val < 14; omega)
-      exact ⟨m, by simp [lift, bind_tc_eq, bind_ok, hm, d, idx]⟩)
-  obtain ⟨odd_c, hodd_c, _⟩ := hmap
+      exact ⟨m, by simp [hr, lift, bind_tc_eq, bind_ok, hm, d, idx]⟩)
+  obtain ⟨odd_c, hodd_c⟩ := from_fn_total_usize 7#usize
     aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31
-    aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS ()
-    (fun r => do
-      let i ← lift (Std.Usize.wrapping_sub r 2#usize)
-      let i1 ← lift (Std.Usize.wrapping_mul 2#usize i)
-      let i2 ← lift (Std.Usize.wrapping_add i1 1#usize)
-      Array.index_usize aspis_statement.poseidon2.INTERNAL i2)
-    (fun r => by
-      simp [aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31,
-        aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31.call_mut,
-        lift, bind_tc_eq, bind_ok])
-    (fun i => by
-      have ⟨hge, hlt⟩ := internal_rows_bounds i
-      set r := aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS[i.val]!
+    () (fun i hi => by
+      unfold aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31
+        aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31.call_mut
+      obtain ⟨r, hr⟩ := array_index_total' aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS i hi
+      have er := hrow_eq i hi r hr
+      have ⟨hge, hlt⟩ := internal_rows_bounds ⟨i.val, hi⟩
+      rw [← er] at hge hlt
       set d := Std.Usize.wrapping_sub r 2#usize
       have hd : d.val = r.val - 2 := usize_sub_val_p r 2#usize (by change 2 ≤ r.val; omega)
       set idx0 := Std.Usize.wrapping_mul 2#usize d
@@ -693,7 +692,7 @@ theorem interpolated_internal_pair_total (hmap : StdArrayMapTotal)
       set idx := Std.Usize.wrapping_add idx0 1#usize
       have hidx : idx.val = idx0.val + 1 := usize_add_one_val_p idx0 (by omega)
       obtain ⟨m, hm⟩ := array_index_total' aspis_statement.poseidon2.INTERNAL idx (by change idx.val < 14; omega)
-      exact ⟨m, by simp [lift, bind_tc_eq, bind_ok, hm, d, idx0, idx]⟩)
+      exact ⟨m, by simp [hr, lift, bind_tc_eq, bind_ok, hm, d, idx0, idx]⟩)
   obtain ⟨ev, hev⟩ := qm31_m31_dot_7_total (Array.to_slice weights) (Array.to_slice even_c)
     (by simp [Array.to_slice, weights.property]) (by simp [Array.to_slice, even_c.property])
   obtain ⟨od, hod⟩ := qm31_m31_dot_7_total (Array.to_slice weights) (Array.to_slice odd_c)
@@ -754,7 +753,7 @@ theorem interpolate_three_constant_columns_total
   unfold aspis_statement.state_only_poseidon.interpolate_three_constant_columns
   exact hloop 16 0#usize (Array.repeat 16#usize aspis_core.field.QM31.ZERO) (by decide)
 
-theorem external_local_packed_raw_total (hmap : StdArrayMapTotal)
+theorem external_local_packed_raw_total
     (input : Array aspis_core.field.QM31 4#usize) :
     ∃ out, aspis_statement.state_only_poseidon.external_local_packed_raw input = ok out := by
   have hbound : ∃ b, aspis_statement.state_only_poseidon.EXTERNAL_LOCAL_LIMB_MODULUS_BOUND = ok b := by
@@ -814,12 +813,15 @@ theorem external_local_packed_raw_total (hmap : StdArrayMapTotal)
       unfold aspis_statement.state_only_poseidon.external_local_packed_raw_loop0.body
       simp [hlt, hb1, lift, bind_tc_eq, bind_ok, output1]
   unfold aspis_statement.state_only_poseidon.external_local_packed_raw
-  obtain ⟨input1, hinput1, _⟩ := hmap
-    P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324 input
-    aspis_statement.state_only_poseidon.extension_limbs
-    aspis_statement.state_only_poseidon.extension_limbs
-    (fun a => by simp [P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324, P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324.call_mut])
-    (fun _ => extension_limbs_total _)
+  obtain ⟨qi0, hqi0⟩ := array_index_total' input 0#usize (by decide)
+  obtain ⟨li0, hli0⟩ := extension_limbs_total qi0
+  obtain ⟨qi1, hqi1⟩ := array_index_total' input 1#usize (by decide)
+  obtain ⟨li1, hli1⟩ := extension_limbs_total qi1
+  obtain ⟨qi2, hqi2⟩ := array_index_total' input 2#usize (by decide)
+  obtain ⟨li2, hli2⟩ := extension_limbs_total qi2
+  obtain ⟨qi3, hqi3⟩ := array_index_total' input 3#usize (by decide)
+  obtain ⟨li3, hli3⟩ := extension_limbs_total qi3
+  set input1 := Array.make 4#usize [li0, li1, li2, li3]
   obtain ⟨loc, hloc⟩ := from_fn_total_usize 4#usize
     aspis_statement.state_only_poseidon.external_local_packed_raw.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayU644
     input1 (fun out_i hout_i => by
@@ -865,20 +867,20 @@ theorem external_local_packed_raw_total (hmap : StdArrayMapTotal)
   obtain ⟨x31, hx31⟩ := array_index_total' a3 1#usize (by decide)
   obtain ⟨x32, hx32⟩ := array_index_total' a3 2#usize (by decide)
   obtain ⟨x33, hx33⟩ := array_index_total' a3 3#usize (by decide)
-  exact ⟨_, by simp only [hinput1, hloc, hcheck, hb, ha0, ha1, ha2, ha3,
+  exact ⟨_, by simp only [hqi0, hli0, hqi1, hli1, hqi2, hli2, hqi3, hli3, hloc, hcheck, hb, ha0, ha1, ha2, ha3,
     hx00, hx01, hx02, hx03, hx10, hx11, hx12, hx13,
     hx20, hx21, hx22, hx23, hx30, hx31, hx32, hx33,
-    lift, bind_tc_eq, bind_ok]; rfl⟩
+    lift, bind_tc_eq, bind_ok, input1]; rfl⟩
 
-theorem external_local_packed_total (hmap : StdArrayMapTotal)
+theorem external_local_packed_total
     (input : Array aspis_core.field.QM31 4#usize) :
     ∃ q, aspis_statement.state_only_poseidon.external_local_packed input = ok q := by
   unfold aspis_statement.state_only_poseidon.external_local_packed
-  obtain ⟨a, ha⟩ := external_local_packed_raw_total hmap input
+  obtain ⟨a, ha⟩ := external_local_packed_raw_total input
   obtain ⟨q, hq⟩ := extension_from_raw_limbs_total a
   exact ⟨q, by simp only [ha, hq, bind_tc_eq, bind_ok]⟩
 
-theorem external_linear_packed_total (hmap : StdArrayMapTotal)
+theorem external_linear_packed_total
     (state : Array aspis_core.field.QM31 16#usize) :
     ∃ out, aspis_statement.state_only_poseidon.external_linear_packed state = ok out := by
   have hloop : ∀ (k : Nat) (grp : Usize) (lp : Array aspis_core.field.QM31 4#usize),
@@ -910,7 +912,7 @@ theorem external_linear_packed_total (hmap : StdArrayMapTotal)
       obtain ⟨q1, hq1⟩ := array_index_total' state i0 (by change i0.val < 16; omega)
       obtain ⟨q2, hq2⟩ := array_index_total' state i1 (by change i1.val < 16; omega)
       obtain ⟨q3, hq3⟩ := array_index_total' state i2 (by change i2.val < 16; omega)
-      obtain ⟨q4, hq4⟩ := external_local_packed_total hmap (Array.make 4#usize [q, q1, q2, q3])
+      obtain ⟨q4, hq4⟩ := external_local_packed_total (Array.make 4#usize [q, q1, q2, q3])
       obtain ⟨lp1, hlp1⟩ := array_update_total' lp grp q4 (by change grp.val < 4; omega)
       set grp1 : Usize := Std.Usize.wrapping_add grp 1#usize
       have hgrp1 : grp1.val = grp.val + 1 := usize_add_one_val_p grp (by omega)
@@ -929,16 +931,14 @@ theorem external_linear_packed_total (hmap : StdArrayMapTotal)
   obtain ⟨q5, hq5⟩ := qm31_add_total q3 q4
   obtain ⟨q6, hq6⟩ := array_index_total' lp1 3#usize (by decide)
   obtain ⟨tot, htot⟩ := qm31_add_total q5 q6
-  obtain ⟨out, hout, _⟩ := hmap
-    aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnMutTupleQM31QM31
-    lp1 tot (fun a => aspis_core.field.QM31.add a tot)
-    (fun a => by
-      simp [aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnMutTupleQM31QM31,
-        aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnMutTupleQM31QM31.call_mut])
-    (fun _ => qm31_add_total _ tot)
-  exact ⟨out, by simp only [hlp1, hq0, hq1, hq2, hq3, hq4, hq5, hq6, htot, hout, bind_tc_eq, bind_ok]⟩
+  obtain ⟨q7, hq7⟩ := qm31_add_total q0 tot
+  obtain ⟨q8, hq8⟩ := qm31_add_total q2 tot
+  obtain ⟨q9, hq9⟩ := qm31_add_total q4 tot
+  obtain ⟨q10, hq10⟩ := qm31_add_total q6 tot
+  exact ⟨Array.make 4#usize [q7, q8, q9, q10],
+    by simp only [hlp1, hq0, hq1, hq2, hq3, hq4, hq5, hq6, htot, hq7, hq8, hq9, hq10, bind_tc_eq, bind_ok]⟩
 
-theorem full_round_packed_total (hmap : StdArrayMapTotal)
+theorem full_round_packed_total
     (state constants : Array aspis_core.field.QM31 16#usize) :
     ∃ out, aspis_statement.state_only_poseidon.full_round_packed state constants = ok out := by
   have hloop : ∀ (k : Nat) (it : core.ops.range.Range Usize) (st : Array aspis_core.field.QM31 16#usize),
@@ -972,7 +972,7 @@ theorem full_round_packed_total (hmap : StdArrayMapTotal)
   obtain ⟨st1, hst1⟩ := hloop 16
     { start := 0#usize, «end» := aspis_statement.poseidon2.POSEIDON2_WIDTH } state
     (by unfold aspis_statement.poseidon2.POSEIDON2_WIDTH; decide) (by decide)
-  obtain ⟨out, hout⟩ := external_linear_packed_total hmap st1
+  obtain ⟨out, hout⟩ := external_linear_packed_total st1
   exact ⟨out, by simp only [hst1, hout, bind_tc_eq, bind_ok]⟩
 
 theorem external_linear_lazy_row_total
@@ -998,7 +998,7 @@ theorem external_linear_lazy_row_total
   obtain ⟨q, hq⟩ := extension_from_raw_limbs_total raw
   exact ⟨q, by simp only [hraw, hq, bind_tc_eq, bind_ok]⟩
 
-theorem external_linear_lazy_total (hmap : StdArrayMapTotal)
+theorem external_linear_lazy_total
     (state : Array aspis_core.field.QM31 16#usize) :
     ∃ out, aspis_statement.state_only_poseidon.external_linear_lazy state = ok out := by
   have hloop0 : ∀ (k : Nat) (grp : Usize) (st : Array aspis_core.field.QM31 16#usize),
@@ -1030,12 +1030,15 @@ theorem external_linear_lazy_total (hmap : StdArrayMapTotal)
       obtain ⟨q1, hq1⟩ := array_index_total' st i0 (by change i0.val < 16; omega)
       obtain ⟨q2, hq2⟩ := array_index_total' st i1 (by change i1.val < 16; omega)
       obtain ⟨q3, hq3⟩ := array_index_total' st i2 (by change i2.val < 16; omega)
-      obtain ⟨inp, hinp, _⟩ := hmap
-        P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324 (Array.make 4#usize [q, q1, q2, q3])
-        aspis_statement.state_only_poseidon.extension_limbs
-        aspis_statement.state_only_poseidon.extension_limbs
-        (fun a => by simp [P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324, P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324.call_mut])
-        (fun _ => extension_limbs_total _)
+      obtain ⟨qa0, hqa0⟩ := array_index_total' (Array.make 4#usize [q, q1, q2, q3]) 0#usize (by decide)
+      obtain ⟨la0, hla0⟩ := extension_limbs_total qa0
+      obtain ⟨qa1, hqa1⟩ := array_index_total' (Array.make 4#usize [q, q1, q2, q3]) 1#usize (by decide)
+      obtain ⟨la1, hla1⟩ := extension_limbs_total qa1
+      obtain ⟨qa2, hqa2⟩ := array_index_total' (Array.make 4#usize [q, q1, q2, q3]) 2#usize (by decide)
+      obtain ⟨la2, hla2⟩ := extension_limbs_total qa2
+      obtain ⟨qa3, hqa3⟩ := array_index_total' (Array.make 4#usize [q, q1, q2, q3]) 3#usize (by decide)
+      obtain ⟨la3, hla3⟩ := extension_limbs_total qa3
+      set inp := Array.make 4#usize [la0, la1, la2, la3]
       obtain ⟨q4, hq4⟩ := external_linear_lazy_row_total inp 0#usize (by decide)
       obtain ⟨st1, hst1⟩ := array_update_total' st s0 q4 (by change s0.val < 16; omega)
       obtain ⟨q5, hq5⟩ := external_linear_lazy_row_total inp 1#usize (by decide)
@@ -1050,8 +1053,9 @@ theorem external_linear_lazy_total (hmap : StdArrayMapTotal)
       refine ⟨out, Pin3Fold.loop_cont_step _ _ (st4, grp1) _ ?_ hout⟩
       dsimp only
       unfold aspis_statement.state_only_poseidon.external_linear_lazy_loop0.body
-      simp [hlt, hq, hq1, hq2, hq3, hinp, hq4, hst1, hq5, hst2, hq6, hst3, hq7, hst4,
-        lift, bind_tc_eq, bind_ok, s0, i0, i1, i2, grp1]
+      simp [hlt, hq, hq1, hq2, hq3, hqa0, hla0, hqa1, hla1, hqa2, hla2, hqa3, hla3,
+        hq4, hst1, hq5, hst2, hq6, hst3, hq7, hst4,
+        lift, bind_tc_eq, bind_ok, s0, i0, i1, i2, grp1, inp]
   have hloop1 : ∀ (sums : Array (Array U64 4#usize) 4#usize) (k : Nat) (idx : Usize)
       (st : Array aspis_core.field.QM31 16#usize),
       idx.val + k = 16 →
@@ -1134,7 +1138,7 @@ theorem external_linear_lazy_total (hmap : StdArrayMapTotal)
   obtain ⟨out, hout⟩ := hloop1 sums 16 0#usize st1 (by decide)
   exact ⟨out, by simp only [hst1, hsums, hout, bind_tc_eq, bind_ok]⟩
 
-theorem full_round_total (hmap : StdArrayMapTotal)
+theorem full_round_total
     (state constants : Array aspis_core.field.QM31 16#usize) :
     ∃ out, aspis_statement.state_only_poseidon.full_round state constants = ok out := by
   have hloop : ∀ (k : Nat) (it : core.ops.range.Range Usize) (st : Array aspis_core.field.QM31 16#usize),
@@ -1168,10 +1172,10 @@ theorem full_round_total (hmap : StdArrayMapTotal)
   obtain ⟨st1, hst1⟩ := hloop 16
     { start := 0#usize, «end» := aspis_statement.poseidon2.POSEIDON2_WIDTH } state
     (by unfold aspis_statement.poseidon2.POSEIDON2_WIDTH; decide) (by decide)
-  obtain ⟨out, hout⟩ := external_linear_lazy_total hmap st1
+  obtain ⟨out, hout⟩ := external_linear_lazy_total st1
   exact ⟨out, by simp only [hst1, hout, bind_tc_eq, bind_ok]⟩
 
-theorem interpolated_full_pair_packed_total (hmap : StdArrayMapTotal)
+theorem interpolated_full_pair_packed_total
     (state loc : Array aspis_core.field.QM31 16#usize) :
     ∃ out, aspis_statement.state_only_poseidon.interpolated_full_pair_packed state loc = ok out := by
   unfold aspis_statement.state_only_poseidon.interpolated_full_pair_packed
@@ -1186,11 +1190,11 @@ theorem interpolated_full_pair_packed_total (hmap : StdArrayMapTotal)
   obtain ⟨a4, ha4⟩ := array_index_total' aspis_statement.poseidon2.EXTERNAL_FINAL 1#usize (by decide)
   obtain ⟨a5, ha5⟩ := array_index_total' aspis_statement.poseidon2.EXTERNAL_FINAL 3#usize (by decide)
   obtain ⟨od, hod⟩ := interpolate_three_constant_columns_total (Array.make 3#usize [q, q1, q2]) a3 a4 a5
-  obtain ⟨a6, ha6⟩ := full_round_total hmap state ev
-  obtain ⟨out, hout⟩ := full_round_packed_total hmap a6 od
+  obtain ⟨a6, ha6⟩ := full_round_total state ev
+  obtain ⟨out, hout⟩ := full_round_packed_total a6 od
   exact ⟨out, by simp only [hq, hq1, hq2, ha, ha1, ha2, hev, ha3, ha4, ha5, hod, ha6, hout, bind_tc_eq, bind_ok]⟩
 
-theorem full_round_m31_constants_total (hmap : StdArrayMapTotal)
+theorem full_round_m31_constants_total
     (state : Array aspis_core.field.QM31 16#usize) (constants : Array U32 16#usize) :
     ∃ out, aspis_statement.state_only_poseidon.full_round_m31_constants state constants = ok out := by
   have hloop : ∀ (k : Nat) (it : core.ops.range.Range Usize) (st : Array aspis_core.field.QM31 16#usize),
@@ -1227,10 +1231,10 @@ theorem full_round_m31_constants_total (hmap : StdArrayMapTotal)
   obtain ⟨st1, hst1⟩ := hloop 16
     { start := 0#usize, «end» := aspis_statement.poseidon2.POSEIDON2_WIDTH } state
     (by unfold aspis_statement.poseidon2.POSEIDON2_WIDTH; decide) (by decide)
-  obtain ⟨out, hout⟩ := external_linear_lazy_total hmap st1
+  obtain ⟨out, hout⟩ := external_linear_lazy_total st1
   exact ⟨out, by simp only [hst1, hout, bind_tc_eq, bind_ok]⟩
 
-theorem full_round_m31_constants_packed_total (hmap : StdArrayMapTotal)
+theorem full_round_m31_constants_packed_total
     (state : Array aspis_core.field.QM31 16#usize) (constants : Array U32 16#usize) :
     ∃ out, aspis_statement.state_only_poseidon.full_round_m31_constants_packed state constants = ok out := by
   have hloop : ∀ (k : Nat) (it : core.ops.range.Range Usize) (st : Array aspis_core.field.QM31 16#usize),
@@ -1267,10 +1271,10 @@ theorem full_round_m31_constants_packed_total (hmap : StdArrayMapTotal)
   obtain ⟨st1, hst1⟩ := hloop 16
     { start := 0#usize, «end» := aspis_statement.poseidon2.POSEIDON2_WIDTH } state
     (by unfold aspis_statement.poseidon2.POSEIDON2_WIDTH; decide) (by decide)
-  obtain ⟨out, hout⟩ := external_linear_packed_total hmap st1
+  obtain ⟨out, hout⟩ := external_linear_packed_total st1
   exact ⟨out, by simp only [hst1, hout, bind_tc_eq, bind_ok]⟩
 
-theorem leading_pair_packed_total (hmap : StdArrayMapTotal)
+theorem leading_pair_packed_total
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) :
     ∃ out, aspis_statement.state_only_poseidon.leading_pair_packed openings = ok out := by
   have hloop : ∀ (k : Nat) (it : core.ops.range.Range Usize) (st : Array aspis_core.field.QM31 16#usize),
@@ -1302,11 +1306,11 @@ theorem leading_pair_packed_total (hmap : StdArrayMapTotal)
   unfold aspis_statement.state_only_poseidon.leading_pair_packed
   obtain ⟨st, hst⟩ := hloop 8 { start := 0#usize, «end» := aspis_statement.poseidon2.RATE } openings.z
     (by unfold aspis_statement.poseidon2.RATE; decide) (by decide)
-  obtain ⟨st1, hst1⟩ := external_linear_lazy_total hmap st
+  obtain ⟨st1, hst1⟩ := external_linear_lazy_total st
   obtain ⟨a, ha⟩ := array_index_total' aspis_statement.poseidon2.EXTERNAL_INITIAL 0#usize (by decide)
-  obtain ⟨a1, ha1⟩ := full_round_m31_constants_total hmap st1 a
+  obtain ⟨a1, ha1⟩ := full_round_m31_constants_total st1 a
   obtain ⟨a2, ha2⟩ := array_index_total' aspis_statement.poseidon2.EXTERNAL_INITIAL 1#usize (by decide)
-  obtain ⟨out, hout⟩ := full_round_m31_constants_packed_total hmap a1 a2
+  obtain ⟨out, hout⟩ := full_round_m31_constants_packed_total a1 a2
   exact ⟨out, by simp only [hst, hst1, ha, ha1, ha2, hout, bind_tc_eq, bind_ok]⟩
 
 /-! ## Top-level `evaluate_state_only_poseidon_oracle_projected` totality -/
@@ -1326,7 +1330,6 @@ private theorem array_slice_range_total {α : Type} {n : Usize} (a : Array α n)
   · exfalso; rename_i hneg; exact hneg hcond
 
 theorem evaluate_state_only_poseidon_oracle_projected_total
-    (hmap : StdArrayMapTotal)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
     (selectors : aspis_statement.state_only_poseidon.StateOnlyPoseidonSelectors) :
     ∃ out, aspis_statement.state_only_poseidon.evaluate_state_only_poseidon_oracle_projected
@@ -1353,17 +1356,13 @@ theorem evaluate_state_only_poseidon_oracle_projected_total
   obtain ⟨q16, hq16⟩ := qm31_add_total q14 q15
   obtain ⟨q17, hq17⟩ := array_index_total' selectors.local 8#usize (by decide)
   obtain ⟨il, hil⟩ := qm31_add_total q16 q17
-  obtain ⟨leading, hleading⟩ := leading_pair_packed_total hmap openings
-  obtain ⟨full, hfull⟩ := interpolated_full_pair_packed_total hmap openings.z selectors.local
-  obtain ⟨internal, hinternal⟩ := interpolated_internal_pair_total hmap openings.z selectors.local
-  obtain ⟨pw, hpw, _⟩ := hmap
-    P.Insts.CoreOpsFunctionFnMutTupleQM31PreparedQm31Multiplier
-    (Array.make 3#usize [ll, fl, il])
-    aspis_core.field.PreparedQm31Multiplier.new
-    aspis_core.field.PreparedQm31Multiplier.new
-    (fun a => by simp [P.Insts.CoreOpsFunctionFnMutTupleQM31PreparedQm31Multiplier,
-      P.Insts.CoreOpsFunctionFnMutTupleQM31PreparedQm31Multiplier.call_mut])
-    (fun _ => prepared_qm31_new_total _)
+  obtain ⟨leading, hleading⟩ := leading_pair_packed_total openings
+  obtain ⟨full, hfull⟩ := interpolated_full_pair_packed_total openings.z selectors.local
+  obtain ⟨internal, hinternal⟩ := interpolated_internal_pair_total openings.z selectors.local
+  obtain ⟨pw0, hpw0⟩ := prepared_qm31_new_total ll
+  obtain ⟨pw1, hpw1⟩ := prepared_qm31_new_total fl
+  obtain ⟨pw2, hpw2⟩ := prepared_qm31_new_total il
+  set pw := Array.make 3#usize [pw0, pw1, pw2]
   obtain ⟨pb, hpb⟩ := prepared_qm31_new_total selectors.block
   obtain ⟨out, hout⟩ := from_fn_total_usize 4#usize
     aspis_statement.state_only_poseidon.evaluate_state_only_poseidon_oracle_projected.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
@@ -1408,8 +1407,8 @@ theorem evaluate_state_only_poseidon_oracle_projected_total
         ok (q6, (openings, internal, pb, pw, leading, full))) = _
       simp only [hs, htgt, hs1, hintg, hlq, hd1, hfq, hd2, hd3, hsp, hres, bind_tc_eq, bind_ok])
   exact ⟨out, by simp only [hll, hq, hq1, hq2, hq3, hq4, hfl, hq5, hq6, hq7, hq8, hq9, hq10,
-    hq11, hq12, hq13, hq14, hq15, hq16, hq17, hil, hleading, hfull, hinternal, hpw, hpb, hout,
-    bind_tc_eq, bind_ok]⟩
+    hq11, hq12, hq13, hq14, hq15, hq16, hq17, hil, hleading, hfull, hinternal, hpw0, hpw1, hpw2, hpb, hout,
+    bind_tc_eq, bind_ok, pw]⟩
 
 #print axioms array_from_fn_copy_total
 #print axioms qm31_pack_base4_total

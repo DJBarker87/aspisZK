@@ -506,7 +506,7 @@ theorem note_digest26_spec (platform : I1.PlatformWord64)
 /-- `CopyRecords.nullifier` and `format.pool_v1_nullifier` are both total on canonical inputs
 and return the exact same digest. -/
 theorem copy_records_nullifier_eq_fn (platform : I1.PlatformWord64)
-    (arrayMap : StdArrayMapPure) (sliceChunks : StdSliceChunks)
+    (sliceChunks : StdSliceChunks)
     (input : PoolV1PairForestInputNoteWitnessV1)
     (out_value : U32) (recipient : Option payment_relation.PoolV1OutputNoteWitnessV1)
     (change : payment_relation.PoolV1OutputNoteWitnessV1)
@@ -530,7 +530,7 @@ theorem copy_records_nullifier_eq_fn (platform : I1.PlatformWord64)
   refine ⟨d, ?_, hnf_fn, fun j hj => (hd_val j hj).2⟩
   unfold CopyRecords.nullifier
   rw [hd, bind_ok]
-  exact digest_eq_ok_self arrayMap d
+  exact digest_eq_ok_self d
 
 #print axioms pool_v1_nullifier_spec
 #print axioms copy_records_nullifier_eq_fn

@@ -19,9 +19,7 @@ open verifier.candidate.one_tx
 instantiated through their two external contracts; WeightsEndpoint is
 consumed exactly where the unchanged FinalSumcheckEndpoint places it. -/
 theorem hfinal
-    (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap) :
+    (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) :
     ∀ pub proof H mpub parsed p g q i,
       Context D X pub proof H mpub parsed p g q i →
       ∀ geometry openings, FoldContext proof p geometry openings →
@@ -32,9 +30,9 @@ theorem hfinal
           i.data q (SelectedChallengeMap.rhoOf i.rho) := by
   intro pub proof H mpub parsed p g q i ctx geometry openings fc v hv certificate hcert claim rhs
   intro cc cr ec er hwts hcall
-  obtain ⟨estate,erho⟩ := Messages.context_saved_state_rho ContractNe ContractMap D X pub proof H mpub parsed p g q i ctx
+  obtain ⟨estate,erho⟩ := Messages.context_saved_state_rho D X pub proof H mpub parsed p g q i ctx
   have eq := decoded_query_values p.queries q
-    (Messages.DigFact_queryIdentity ContractNe ContractMap D X pub proof H mpub parsed p g q i ctx)
+    (Messages.DigFact_queryIdentity D X pub proof H mpub parsed p g q i ctx)
   have hq : ∀ j : Fin 22, (p.queries.val.getD j.val 0#u32).val < 262144 := by
     intro j
     rw [eq j]

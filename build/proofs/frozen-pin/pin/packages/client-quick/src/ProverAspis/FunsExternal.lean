@@ -21,36 +21,6 @@ set_option maxHeartbeats 1000000
 set_option maxRecDepth 16384
 open ProverAspis
 
-/-- [core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}::ne]:
-    Source: '/rustc/library/core/src/array/equality.rs', lines 55:4-55:40
-    Name pattern: [core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::ne]
-    Visibility: public -/
-@[rust_fun "core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::ne"]
-axiom Slice.Insts.CoreCmpPartialEqArray.ne
-  {T : Type _} {U : Type _} {N : Std.Usize} (cmpPartialEqInst :
-  core.cmp.PartialEq T U) :
-  Slice T → Array U N → Result Bool
-
-/-- [core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}::eq]:
-    Source: '/rustc/library/core/src/array/equality.rs', lines 48:4-48:40
-    Name pattern: [core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::eq]
-    Visibility: public -/
-@[rust_fun "core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::eq"]
-axiom Slice.Insts.CoreCmpPartialEqArray.eq
-  {T : Type _} {U : Type _} {N : Std.Usize} (cmpPartialEqInst :
-  core.cmp.PartialEq T U) :
-  Slice T → Array U N → Result Bool
-
-/-- [core::array::{[T; N]}::map]:
-    Source: '/rustc/library/core/src/array/mod.rs', lines 609:4-613:28
-    Name pattern: [core::array::{[@T; @N]}::map]
-    Visibility: public -/
-@[rust_fun "core::array::{[@T; @N]}::map"]
-axiom core.array.Array.map
-  {T : Type _} {F : Type _} {U : Type _} {N : Std.Usize}
-  (opsfunctionFnMutFTupleTUInst : core.ops.function.FnMut F T U) :
-  Array T N → F → Result (Array U N)
-
 /-- [core::io::error::{impl core::clone::Clone for core::io::error::ErrorKind}::clone]:
     Source: '/rustc/library/core/src/io/error.rs', lines 764:9-764:14
     Name pattern: [core::io::error::{core::clone::Clone<core::io::error::ErrorKind>}::clone]
@@ -84,26 +54,6 @@ axiom core.iter.traits.iterator.Iterator.all.default
   Clause0_Item Bool) :
   Self → F → Result (Bool × Self)
 
-/-- [core::mem::take]:
-    Source: '/rustc/library/core/src/mem/mod.rs', lines 894:0-894:56
-    Name pattern: [core::mem::take]
-    Visibility: public -/
-@[rust_fun "core::mem::take"]
-axiom core.mem.take
-  {T : Type _} (defaultDefaultInst : core.default.Default T) :
-  T → Result (T × T)
-
-/-- [core::num::error::{impl core::fmt::Debug for core::num::error::TryFromIntError}::fmt]:
-    Source: '/rustc/library/core/src/num/error.rs', lines 8:9-8:14
-    Name pattern: [core::num::error::{core::fmt::Debug<core::num::error::TryFromIntError>}::fmt]
-    Visibility: public -/
-@[rust_fun
-  "core::num::error::{core::fmt::Debug<core::num::error::TryFromIntError>}::fmt"]
-axiom core.num.error.TryFromIntError.Insts.CoreFmtDebug.fmt
-  :
-  core.num.error.TryFromIntError → core.fmt.Formatter → Result
-    ((core.result.Result Unit core.fmt.Error) × core.fmt.Formatter)
-
 /-- [core::num::{u16}::count_ones]:
     Source: '/rustc/library/core/src/num/uint_macros.rs', lines 84:8-84:44; this code is generated from a macro invocation at: '/rustc/library/core/src/num/mod.rs', lines 1236:4-1260:5
     Name pattern: [core::num::{u16}::count_ones]
@@ -125,16 +75,6 @@ axiom core.num.U16.trailing_zeros : Std.U16 → Result Std.U32
 @[rust_fun "core::num::{u32}::reverse_bits"]
 axiom core.num.U32.reverse_bits : Std.U32 → Result Std.U32
 
-/-- [core::ops::range::{impl core::clone::Clone for core::ops::range::Range<Idx>}::clone]:
-    Source: '/rustc/library/core/src/ops/range.rs', lines 84:15-84:20
-    Name pattern: [core::ops::range::{core::clone::Clone<core::ops::range::Range<@Idx>>}::clone]
-    Visibility: public -/
-@[rust_fun
-  "core::ops::range::{core::clone::Clone<core::ops::range::Range<@Idx>>}::clone"]
-axiom core.ops.range.Range.Insts.CoreCloneClone.clone
-  {Idx : Type _} (cloneCloneInst : core.clone.Clone Idx) :
-  core.ops.range.Range Idx → Result (core.ops.range.Range Idx)
-
 /-- [core::option::{impl core::clone::Clone for core::option::Option<T>}::clone]:
     Source: '/rustc/library/core/src/option.rs', lines 2278:4-2278:27
     Name pattern: [core::option::{core::clone::Clone<core::option::Option<@T>>}::clone]
@@ -145,52 +85,12 @@ axiom core.option.Option.Insts.CoreCloneClone.clone
   {T : Type _} (cloneCloneInst : core.clone.Clone T) :
   Option T → Result (Option T)
 
-/-- [core::option::{impl core::cmp::PartialEq<core::option::Option<T>> for core::option::Option<T>}::eq]:
-    Source: '/rustc/library/core/src/option.rs', lines 2441:4-2441:38
-    Name pattern: [core::option::{core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>}::eq]
-    Visibility: public -/
-@[rust_fun
-  "core::option::{core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>}::eq"]
-axiom core.option.Option.Insts.CoreCmpPartialEqOption.eq
-  {T : Type _} (cmpPartialEqInst : core.cmp.PartialEq T T) :
-  Option T → Option T → Result Bool
-
-/-- [core::option::{impl core::ops::try_trait::Try for core::option::Option<T>}::branch]:
-    Source: '/rustc/library/core/src/option.rs', lines 2875:4-2875:64
-    Name pattern: [core::option::{core::ops::try_trait::Try<core::option::Option<@T>>}::branch]
-    Visibility: public -/
-@[rust_fun
-  "core::option::{core::ops::try_trait::Try<core::option::Option<@T>>}::branch"]
-axiom core.option.Option.Insts.CoreOpsTry_traitTry.branch
-  {T : Type _} :
-  Option T → Result (core.ops.control_flow.ControlFlow (Option Never) T)
-
-/-- [core::option::{impl core::ops::try_trait::FromResidual<core::option::Option<!>> for core::option::Option<T>}::from_residual]:
-    Source: '/rustc/library/core/src/option.rs', lines 2889:4-2889:49
-    Name pattern: [core::option::{core::ops::try_trait::FromResidual<core::option::Option<@T>, core::option::Option<!>>}::from_residual]
-    Visibility: public -/
-@[rust_fun
-  "core::option::{core::ops::try_trait::FromResidual<core::option::Option<@T>, core::option::Option<!>>}::from_residual"]
-axiom
-  core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-  (T : Type _) : Option Never → Result (Option T)
-
 /-- [core::ptr::write_volatile]:
     Source: '/rustc/library/core/src/ptr/mod.rs', lines 2258:0-2258:58
     Name pattern: [core::ptr::write_volatile]
     Visibility: public -/
 @[rust_fun "core::ptr::write_volatile"]
 axiom core.ptr.write_volatile {T : Type _} : MutRawPtr T → T → Result Unit
-
-/-- [core::result::{core::result::Result<T, E>}::unwrap_or_else]:
-    Source: '/rustc/library/core/src/result.rs', lines 1613:4-1615:53
-    Name pattern: [core::result::{core::result::Result<@T, @E>}::unwrap_or_else]
-    Visibility: public -/
-@[rust_fun "core::result::{core::result::Result<@T, @E>}::unwrap_or_else"]
-axiom core.result.Result.unwrap_or_else
-  {T : Type _} {E : Type _} {F : Type _} (opsfunctionFnOnceFTupleETInst :
-  core.ops.function.FnOnce F E T) :
-  core.result.Result T E → F → Result T
 
 /-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::all]:
     Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 304:12-307:45; this code is generated from a macro invocation at: '/rustc/library/core/src/slice/iter.rs', lines 140:0-148:2
@@ -250,26 +150,6 @@ axiom core.slice.Slice.sort_unstable
 axiom core.sync.atomic.compiler_fence
   : core.sync.atomic.Ordering → Result Unit
 
-/-- [core::tuple::{impl core::cmp::PartialEq<(U, T)> for (U, T)}::ne]:
-    Source: '/rustc/library/core/src/tuple.rs', lines 34:16-34:55; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 238:0-238:37
-    Name pattern: [core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::ne]
-    Visibility: public -/
-@[rust_fun "core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::ne"]
-axiom Pair.Insts.CoreCmpPartialEqPair.ne
-  {U : Type _} {T : Type _} (cmpPartialEqInst : core.cmp.PartialEq U U)
-  (cmpPartialEqInst1 : core.cmp.PartialEq T T) :
-  (U × T) → (U × T) → Result Bool
-
-/-- [core::tuple::{impl core::cmp::PartialEq<(U, T)> for (U, T)}::eq]:
-    Source: '/rustc/library/core/src/tuple.rs', lines 30:16-30:55; this code is generated from a macro invocation at: '/rustc/library/core/src/tuple.rs', lines 238:0-238:37
-    Name pattern: [core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::eq]
-    Visibility: public -/
-@[rust_fun "core::tuple::{core::cmp::PartialEq<(@U, @T), (@U, @T)>}::eq"]
-axiom Pair.Insts.CoreCmpPartialEqPair.eq
-  {U : Type _} {T : Type _} (cmpPartialEqInst : core.cmp.PartialEq U U)
-  (cmpPartialEqInst1 : core.cmp.PartialEq T T) :
-  (U × T) → (U × T) → Result Bool
-
 /-- [std::path::{impl core::convert::AsRef<std::path::Path> for std::path::PathBuf}::as_ref]:
     Source: '/rustc/library/std/src/path.rs', lines 3926:4-3926:29
     Name pattern: [std::path::{core::convert::AsRef<std::path::PathBuf, std::path::Path>}::as_ref]
@@ -289,14 +169,6 @@ axiom BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from
   {T : Type _} (N : Std.Usize) :
   Slice T → Result (core.result.Result (Array T N) (Slice T))
 
-/-- [alloc::slice::{[T]}::sort]:
-    Source: '/rustc/library/alloc/src/slice.rs', lines 131:4-133:15
-    Name pattern: [alloc::slice::{[@T]}::sort]
-    Visibility: public -/
-@[rust_fun "alloc::slice::{[@T]}::sort"]
-axiom alloc.slice.Slice.sort
-  {T : Type _} (corecmpOrdInst : core.cmp.Ord T) : Slice T → Result (Slice T)
-
 /-- [alloc::vec::{alloc::vec::Vec<T>}::try_reserve_exact]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1578:4-1578:89
     Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::try_reserve_exact]
@@ -314,15 +186,6 @@ axiom alloc.vec.Vec.try_reserve_exact
 @[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::into_boxed_slice"]
 axiom alloc.vec.Vec.into_boxed_slice
   {T : Type _} (A : Type _) : alloc.vec.Vec T → Result (Slice T)
-
-/-- [alloc::vec::{alloc::vec::Vec<T>}::truncate]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 1816:4-1816:42
-    Name pattern: [alloc::vec::{alloc::vec::Vec<@T>}::truncate]
-    Visibility: public -/
-@[rust_fun "alloc::vec::{alloc::vec::Vec<@T>}::truncate"]
-axiom alloc.vec.Vec.truncate
-  {T : Type _} (A : Type _) :
-  alloc.vec.Vec T → Std.Usize → Result (alloc.vec.Vec T)
 
 /-- [alloc::vec::{alloc::vec::Vec<T>}::dedup]:
     Source: '/rustc/library/alloc/src/vec/mod.rs', lines 3802:4-3802:27
@@ -344,17 +207,8 @@ axiom MutAVec.Insts.CoreIterTraitsCollectIntoIteratorMutATIterMut.into_iter
   alloc.vec.Vec T → Result ((core.slice.iter.IterMut T) ×
     (core.slice.iter.IterMut T → alloc.vec.Vec T))
 
-/-- [alloc::vec::{impl core::default::Default for alloc::vec::Vec<T>}::default]:
-    Source: '/rustc/library/alloc/src/vec/mod.rs', lines 4417:4-4417:26
-    Name pattern: [alloc::vec::{core::default::Default<alloc::vec::Vec<@T>>}::default]
-    Visibility: public -/
-@[rust_fun
-  "alloc::vec::{core::default::Default<alloc::vec::Vec<@T>>}::default"]
-axiom alloc.vec.Vec.Insts.CoreDefaultDefault.default
-  (T : Type _) : Result (alloc.vec.Vec T)
-
 /-- [aspis_prover::host_hashv]:
-    Source: '<SOURCE_TREE>/crates/aspis-prover/src/lib.rs', lines 82:0-82:47
+    Source: '<SOURCE_TREE>/crates/aspis-prover/src/lib.rs', lines 95:0-95:47
     Name pattern: [aspis_prover::host_hashv]
     Visibility: public -/
 @[rust_fun "aspis_prover::host_hashv"]
@@ -604,10 +458,4 @@ axiom
     Source: 'src/host_commitment.rs', lines 91:0-94:1 -/
 axiom host_commitment.clear_private_salt
   : Array Std.U8 32#usize → Result (Array Std.U8 32#usize)
-
-/-- [aspis_r1_cost_probe::prover::r1p_verdict_or_reject]:
-    Source: 'src/prover.rs', lines 811:0-813:1
-    Visibility: public -/
-axiom prover.r1p_verdict_or_reject
-  : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges → Result Bool
 

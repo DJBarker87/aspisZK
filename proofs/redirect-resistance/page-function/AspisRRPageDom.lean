@@ -450,7 +450,6 @@ theorem redirect_resistance_page_table_of_dom {S W : Type}
     -- Platform (forwarded only; never unfolded)
     (platform : I1.PlatformWord64)
     -- Adopted prover stdlib contracts
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -458,24 +457,15 @@ theorem redirect_resistance_page_table_of_dom {S W : Type}
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -515,12 +505,8 @@ theorem redirect_resistance_page_table_of_dom {S W : Type}
     (base program : Fin b.calls → State)
     (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
     -- Adopted verifier stdlib contracts
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     -- Schedule tags & guards & budget bounds
     (hrowsTag : ∀ j : Fin schedule.length, (compiledRows schedule j).publicInput.tag = 2)
     (hearly : ∀ j : Fin schedule.length, (compiledRows schedule j).protocol.earlyGuard = realModelEarlyGuard)
@@ -606,16 +592,16 @@ theorem redirect_resistance_page_table_of_dom {S W : Type}
           by_cases hkf : KeysFresh (seen s0) K
           · right
             have hall := (fnLog_page_redirect_iff_allSlots_of_keysFresh schedule fallback entry distinct
-              stStore seen ioOk wc platform   mapRow  contents_exact reserve72
-               hco htz    hrange hpair  sortTotal sortAdopted
-              dedupTotal dedupAdopted intoIter mt1 mt2 mt3  zRow hrev  htry_arr
-               hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec  wrap32 wrap64
+              stStore seen ioOk wc platform  contents_exact reserve72
+               hco htz    hrange  sortTotal sortAdopted
+              dedupTotal dedupAdopted intoIter  zRow hrev  htry_arr
+               guard2 hRevSpec  wrap32 wrap64
               row32 row64 hasref32 hAlloc57 halloc havail8 haw hae returned htg hg4 callLive avail
               havLive havDead failure dupAbort side initial simInitial hinitEmpty cost charges exposed
               d0 rustVerdict own dom b rest s0 A hA H K rc hkf).mp hbad
             exact fnLog_allSlots_rust_imp_pureModelBad rows fallback entry distinct side initial simInitial
-              cost charges serialize exposed D d0 own ContractNe ContractMap ContractAny ContractUnwrap
-              ContractReserve ContractClone hBox hearly hsuff b A' hA'
+              cost charges serialize exposed D d0 own ContractAny
+              ContractReserve hBox hearly hsuff b A' hA'
               (drawWithUploadKeys (MultiTable.protocols rows) dom b.calls rest H K rc) hall
           · exact Or.inl hkf
         simp [hbad, hcomb]
@@ -781,7 +767,7 @@ theorem redirect_resistance_page_table_of_dom {S W : Type}
         rw [if_neg (not_idxRedirectContract_fnLog_of_false RP.base.publicOf RP.base.allowed
           RP.base.allowedDecidable (fun sd : MultiTable.Seed rows => sd.realCoins)
           (Fpage schedule fallback stStore avail failure dupAbort) (pubOfIdx d0) rustVerdict
-          (fun H c => rustVerdict_false_of_not_claimsBoxOK ContractNe hBox c H)
+          (fun H c => rustVerdict_false_of_not_claimsBoxOK hBox c H)
           own (0, s0) A d)]
       simp_rw [h0]
       exact expectation_const lawPage 0

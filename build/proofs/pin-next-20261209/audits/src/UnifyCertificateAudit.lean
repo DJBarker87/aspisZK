@@ -1,0 +1,33 @@
+import AspisPrivacyCertificate62w22
+import AspisPrivacyCertificate62w24
+import AspisPrivacyCertificate62t1
+import AspisPrivacyCertificate62t2
+import AspisPrivacyCertificate62j
+import AspisPrivacyCertificate62q1
+import AspisPrivacyCertificate62u0
+import AspisPrivacyCertificate58eP
+import AspisPrivacyCertificate63_67z
+import Lean
+
+#check PTOP.AspisPrivacyCertificate62.privacy_final62
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_final62
+#check PTOP.AspisPrivacyCertificate62.privacy_final62_distinct
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_final62_distinct
+#check PTOP.AspisPrivacyCertificate62.b1_finite62
+#print axioms PTOP.AspisPrivacyCertificate62.b1_finite62
+#check PTOP.AspisPrivacyCertificate62.lawFinite62
+#print axioms PTOP.AspisPrivacyCertificate62.lawFinite62
+#check PTOP.AspisPrivacyCertificate62.extended_approxW62
+#print axioms PTOP.AspisPrivacyCertificate62.extended_approxW62
+#check PTOP.AspisPrivacyCertificate62.wholeCallCover62
+#print axioms PTOP.AspisPrivacyCertificate62.wholeCallCover62
+#check PTOP.AspisPrivacyCertificate62.classMap_count62
+#print axioms PTOP.AspisPrivacyCertificate62.classMap_count62
+#check PTOP.AspisPrivacyCertificate58eP.privacy_final58
+#print axioms PTOP.AspisPrivacyCertificate58eP.privacy_final58
+#check PTOP.AspisPrivacyCertificate62.privacy_native_final65_distinct_conditional
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_native_final65_distinct_conditional
+#check PTOP.AspisPrivacyCertificate62.common_inventory_impossible66
+#print axioms PTOP.AspisPrivacyCertificate62.common_inventory_impossible66
+#check PTOP.AspisPrivacyCertificate62.wallet_numeric_charged67
+#print axioms PTOP.AspisPrivacyCertificate62.wallet_numeric_charged67

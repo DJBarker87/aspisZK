@@ -39,21 +39,17 @@ theorem page_boundary20 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
       .ok (.Ok ⟨(a 2).key,0#u64,0#u64,2#u16⟩) := by
   obtain ⟨borrow,read,bytes,pda⟩ := obs
   have ctor := fixed.2.1.1 (a 2).key laneBytes bytes
-  obtain ⟨decoded,retained⟩ := page_image_decodes3 fixed.2.2.2.2.1 fixed.2.2.2.2.2.2.2.1 fixed.1
+  obtain ⟨decoded,retained⟩ := page_image_decodes3 fixed.1
     (a 2).key laneBytes ZeroDigest11 lane.tree.root _ _ zero_canonical11 canonical ctor
     (digest_encoder_returns _) (digest_encoder_returns _)
-  have asRef := fixed.2.2.2.2.2.2.2.2.1 (a 2).key laneBytes bytes
+  have asRef := fixed.2.2.2.2.1 (a 2).key laneBytes bytes
   have eqRow := fixed.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  have combinator := fixed.2.2.2.2.2.1
-  unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at combinator
   simp only [PageSeeds20] at pda
   have address : history.require_root_page_address_with_bump pool (a 2).key (0#u64) bump (a 3) =
       .ok (.Ok ()) := by
     simp [history.require_root_page_address_with_bump,registry.stored_bump_address_matches,asRef,
-      pda,combinator,
-      registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-      registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,
+      pda,
       eqRow,lift,bind_tc_eq]
   simp [pair_forest.validate_lane_current_page,indexOne,locations_one_two19.1,
     history.require_program_account,owner,writable,signer,executable,

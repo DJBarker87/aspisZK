@@ -35,12 +35,10 @@ test passes whenever the run reaches it:
       sumcheck `Boundary 0..9` / `Terminal` sites (no fire at any reachable loop state; `prove_sumcheck` returns `Ok`).
 Each conjunct is an implication whose antecedent is the evaluation chain reaching the site (stage equalities of the emitted
 code); none assumes the final `Ok` return of the attempt. -/
-theorem checks_never_fire38 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM31ReturnsOld)
-    (t2 : StdMemTakeArrVecM31ReturnsOld) (t3 : StdMemTakeVecQM31ReturnsOld)
+theorem checks_never_fire38 (platform : I1.PlatformWord64)
     (contents : StdVecTryReserveExactContents) (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (trailing : StdU16TrailingZerosAdopted16Nov)
- (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
-    (mapRowG : MapRows35S7) (cloneRow : StdRangeCloneUsize19)
+ (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
     {H C T2 T1 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2) (store : StateOnlyMaskNonceStore T1)
     (payment : Payment32) (compiled : I1.Compilation) (hcomp : CompileReturn32 payment compiled)
@@ -140,9 +138,9 @@ theorem checks_never_fire38 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM3
   have hspend : SpendInputPair28 pub compiled := by
     subst hpub; exact spendinput32 payment compiled hcomp
   have hinvc : Inv37 compiled.semantic_c1 := inv37_of_compile38 platform payment compiled hcomp
-  obtain ⟨active, hactc, hI, hmo, hdc, hgc, hpc, hz, hps⟩ := prefix_facts_38 platform t1 t2 t3 dg chk st store compiled hinvc
+  obtain ⟨active, hactc, hI, hmo, hdc, hgc, hpc, hz, hps⟩ := prefix_facts_38 platform dg chk st store compiled hinvc
     attempt hash binding ctx ns0 ns1 reserved material noised_c1 noised_c11 val1 val2 val3 val4 g h1p hres hcl happ hmask hd htf hg hh
-  refine ⟨padding_site_37 platform t1 t2 t3 dg chk st store compiled hinvc attempt hash binding ctx ns0 ns1
+  refine ⟨padding_site_37 platform dg chk st store compiled hinvc attempt hash binding ctx ns0 ns1
     reserved material noised_c1 noised_c11 val1 val2 val3 val4 g h1p hres hcl happ hmask hd htf hg hh, ?_, ?_, ?_⟩
   · intro c1 hfrom
     exact helper_public_site38 platform dg _ noised_c11 val1.mask_only_c1 c1 val4 g hfrom hI hmo hdc hgc
@@ -153,12 +151,12 @@ theorem checks_never_fire38 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM3
     have hpad : ∀ r, r < 1024 → CanonQM31 h1p.val[r]! := by
       intro r hr; simpa [Array.to_slice] using hpc r hr
     obtain ⟨hag23, hagC, hcz, hlane, hcp, hlam, hchi, hex, hshape, hdn⟩ :=
-      execution_facts38 platform t3 contents sortRow dedupRow trailing anyR pairEq dg chk st pub compiled
+      execution_facts38 platform contents sortRow dedupRow trailing anyR dg chk st pub compiled
         variant hash hspend sp hsp noised_c1 noised_c11 material val1 val4 g h1p built commitments be' hcl happ hpad hbm
     refine ⟨?_, ?_⟩
     · intro v1 hv1 o b ho hb
       exact prover_helper_sum_site38 platform built.columns hshape hlane v1 hv1 o ho b hb
-    · exact entry_sumcheck_corollary38 platform t3 contents sortRow dedupRow trailing anyR pairEq mapRowG cloneRow
+    · exact entry_sumcheck_corollary38 platform contents sortRow dedupRow trailing anyR
         dg chk st pub compiled variant hash hspend sp hsp noised_c1 noised_c11 material val1 val4 g h1p built commitments be'
         hcl happ hpad hbm
 

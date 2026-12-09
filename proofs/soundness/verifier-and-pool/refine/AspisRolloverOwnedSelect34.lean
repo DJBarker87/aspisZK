@@ -49,7 +49,7 @@ theorem select_rollover34
     pair_forest.select_deposit_page_mode_v1 pool (Entry30 a) (a 1) (a 2) lane sequence false =
       .ok (.Ok (.FreshRollover .ProgramOwnedZeroed 1#u64 bump,4#usize,11#usize)) := by
   obtain ⟨keyBytes,borrow,read,find0,find1,borrow3,read3⟩ := obs
-  obtain ⟨sliceComparisonTotality13,pubkeyEqTotality13,isOkAndTotality13,optionResultTotality13,asRefTotality13⟩ :=
+  obtain ⟨pubkeyEqTotality13,asRefTotality13⟩ :=
     five_premises_from_fixed14 fixed
   have asRef := asRefTotality13 (a 1).key laneBytes keyBytes
   have findNext : history.pool_v1_root_page_address pool (a 1).key (1#u64) = .ok ((a 3).key,bump) := by

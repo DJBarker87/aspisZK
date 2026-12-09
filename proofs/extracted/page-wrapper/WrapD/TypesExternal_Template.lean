@@ -19,6 +19,20 @@ set_option maxHeartbeats 1000000
 /- You can set the `maxRecDepth` value with the `-max-recdepth` CLI option -/
 set_option maxRecDepth 16384
 
+/-- [aspis_core::field::wide_exact::WideExact]
+    Source: '<SOURCE_TREE>/crates/aspis-core/src/field/wide_exact.rs', lines 28:0-28:20
+    Name pattern: [aspis_core::field::wide_exact::WideExact]
+    Visibility: public -/
+@[rust_type "aspis_core::field::wide_exact::WideExact"]
+axiom aspis_core.field.wide_exact.WideExact : Type
+
+/-- [aspis_core::field::QM31]
+    Source: '<SOURCE_TREE>/crates/aspis-core/src/field.rs', lines 432:0-432:15
+    Name pattern: [aspis_core::field::QM31]
+    Visibility: public -/
+@[rust_type "aspis_core::field::QM31"]
+axiom aspis_core.field.QM31 : Type
+
 /-- [getrandom#2::error::Error]
     Source: '<HOME>/.cargo/registry/src/index.crates.io-1949cf8c6b5b557f/getrandom-0.3.4/src/error.rs', lines 36:0-36:16
     Name pattern: [getrandom#2::error::Error]
@@ -89,14 +103,6 @@ axiom aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLiveSnapshotV1 : Type
   "aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1"]
 axiom aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifiedAfterstateV1 :
   Type
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::R1PublicChallenges]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 26:0-26:29
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::R1PublicChallenges]
-    Visibility: public -/
-@[rust_type
-  "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::R1PublicChallenges"]
-axiom aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges : Type
 
 /-- [aspis_statement::state_only_trace::StateOnlyTraceFoundation]
     Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_trace.rs', lines 75:0-75:35

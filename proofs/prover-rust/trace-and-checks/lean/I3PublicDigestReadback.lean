@@ -8,7 +8,7 @@ open Aeneas Aeneas.Std Result ProverAspis PVQM31 Polynomial
 open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
-theorem public_digest_polynomial (platform : I1.PlatformWord64) (mapRow : StdArrayMapPointwise19)
+theorem public_digest_polynomial (platform : I1.PlatformWord64)
     (sp : DigestPublic) (cp : DigestPublicCanonical sp)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors)
@@ -31,7 +31,7 @@ theorem public_digest_polynomial (platform : I1.PlatformWord64) (mapRow : StdArr
   obtain ⟨d6,hd6,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨carry,hcarry,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨c4,e4⟩ := public_digest_prefix_polynomial platform openings.z selectors ch cl cz high low z x eh el ez sp cp d4 hp
-  obtain ⟨esource,c5,e5⟩ := digest_walk_polynomial platform mapRow sp.transition.live_snapshot openings.z selectors
+  obtain ⟨esource,c5,e5⟩ := digest_walk_polynomial platform sp.transition.live_snapshot openings.z selectors
     cp.frontier ch cl cz high low z (digestPublicPrefixPolynomial sp high low z) x eh el ez d4 d5 c4 e4 source hwalk
   have hfinal := success
   subst source

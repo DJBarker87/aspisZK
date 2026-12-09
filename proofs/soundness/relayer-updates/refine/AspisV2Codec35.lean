@@ -112,7 +112,7 @@ theorem registry_v2_parts35 (pool binding registryProgram loader programdata has
     List.take_of_length_le (by simp : (core.num.U64.to_le_bytes generation).val.length ≤ 8),
     List.take_of_length_le (by simp : (core.num.U64.to_le_bytes delay).val.length ≤ 8)]
 
-theorem registry_v2_decode35 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+theorem registry_v2_decode35
     (pool binding registryProgram loader programdata hash : Array U8 32#usize)
     (bump pbump : U8) (generation delay : U64)
     (nonzero : ∀ b ∈ [pool,binding,registryProgram,loader,programdata,hash], NonzeroBytes18 b)
@@ -125,7 +125,7 @@ theorem registry_v2_decode35 (row : AspisContracts.CoreArraySliceOps.poolSliceAr
   have valid := registry_v2_valid35 pool binding registryProgram loader programdata hash bump pbump generation delay nonzero positive
   unfold decode_verifier_registry_v2
   simp only [array_len12,POOL_V1_VERIFIER_REGISTRY_V2_BYTES,bind_ok,bne_self_eq_false,Bool.false_eq_true,ite_false,
-    magic,compare_self3 row,version,POOL_V1_VERIFIER_REGISTRY_V2_VERSION,mode,
+    magic,full_slice2,slice_ne_self2,version,POOL_V1_VERIFIER_REGISTRY_V2_VERSION,mode,
     POOL_V1_VERIFIER_DEPLOYMENT_MODE_IMMUTABLE_LOADER_V3,reserved,flags,bumpRead,pbumpRead,
     poolRead,authorityRead,bindingRead,generationRead,delayRead,programRead,loaderRead,dataRead,hashRead,
     copy_array_slice10,core.result.Result.unwrap,u64_bytes_roundtrip,lift,bind_ok]

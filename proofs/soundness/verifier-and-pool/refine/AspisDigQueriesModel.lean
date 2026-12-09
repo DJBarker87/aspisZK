@@ -23,14 +23,14 @@ theorem finish_exact (s : S) (h : Invariant s) :
   | vis e k => simp [he] at hf
   | div => simp [he] at hf
 
-theorem pairs_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem pairs_model
     (H : Oracle) (a : State) :
     ∃ r st,
       aspis_core.r0_transcript.queries_from_pairs (blocks H a) (advances H a) =
         .ok (pairFinish r (bytesOf st)) ∧
       finishValue r = some (Q22SamplerProgram.challengeRun H a).2.1 ∧
       st = (Q22SamplerProgram.challengeRun H a).2.2 := by
-  obtain ⟨out,st,he,ho,hm⟩ := loop_model contract H a 8 0#usize initial
+  obtain ⟨out,st,he,ho,hm⟩ := loop_model H a 8 0#usize initial
     (by simp) initial_invariant (by rfl)
   obtain ⟨r,hr,hv⟩ := finish_exact out ho
   refine ⟨r,st,?_,?_,?_⟩
@@ -88,7 +88,7 @@ theorem queriesFinish_exact (a st : DigestBytes) (bs xs : Array DigestBytes 8#us
 
 /-- Full value refinement: successful indices and continuation state agree;
 clean exhaustion maps to Transcript and retains the absorbed state. -/
-theorem queries_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem queries_model
     (H : Oracle) (s : State) (row : U8) (bounded : row.val<96) (payload : Slice U8) :
     let a := H (AspisR1.RawTranscriptFrameBytes.absorb s row.val
       (AspisR1.RawTranscriptFrameBytes.lengthBytes payload.val.length ++ payload.val.map byteOf))
@@ -100,13 +100,13 @@ theorem queries_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
   dsimp only
   let a := H (AspisR1.RawTranscriptFrameBytes.absorb s row.val
     (AspisR1.RawTranscriptFrameBytes.lengthBytes payload.val.length ++ payload.val.map byteOf))
-  obtain ⟨r,st,he,hr,hs⟩ := pairs_model contract H a
+  obtain ⟨r,st,he,hr,hs⟩ := pairs_model H a
   refine ⟨r,st,?_,hr,hs⟩
   rw [(queries_byte_behavior H s row bounded payload).1]
   apply queriesFinish_exact
   exact he
 
-theorem queries_deployed_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem queries_deployed_model
     (H : Oracle) (runtime : AspisContracts.RuntimeSha256Value.digest H)
     (s : State) (row : U8) (bounded : row.val<96) (payload : Slice U8) :
     let a := H (AspisR1.RawTranscriptFrameBytes.absorb s row.val
@@ -118,7 +118,7 @@ theorem queries_deployed_model (contract : AspisContracts.CoreArraySliceOps.arra
       QueryScan.finishValue r = some (Q22SamplerProgram.challengeRun H a).2.1 ∧
       st = (Q22SamplerProgram.challengeRun H a).2.2 := by
   rw [solana_instance_eq H runtime]
-  exact queries_model contract H s row bounded payload
+  exact queries_model H s row bounded payload
 
 #print axioms QueryPairs.finish_exact
 #print axioms QueryPairs.pairs_model

@@ -29,15 +29,10 @@ variable
           (absQM31 h1) (absSelectors s) (absQM31 lambda) (absQM31 chi)
           sp.transition.live_snapshot.next_pair_index.val (absVariant sp.variant)).1 ∧
         absQM31 copy.active=R0P.copyActiveLiteral (absSelectors s))
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
 
-include D X SemBFact_evaluate_with_selectors ContractNe ContractMap ContractAny
-  ContractUnwrap ContractReserve ContractClone
+include D X SemBFact_evaluate_with_selectors ContractAny ContractReserve
 
 /-- Seven endpoint families instantiated with the library-backed semantic digest. -/
 theorem rust_failure_bound_oca_seven_ctx (P : Prover) (Q : Nat)
@@ -53,9 +48,9 @@ theorem rust_failure_bound_oca_seven_ctx (P : Prover) (Q : Nat)
           1/(2:ℚ)^126 + 1/(2:ℚ)^454 :=
   rust_failure_bound_oca_six_ctx D X
     (fun pub proof H => Messages.hsem_with_library_digest
-      ContractNe ContractMap ContractClone ContractUnwrap D X pub proof H
+      D X pub proof H
       (SemBFact_evaluate_with_selectors pub))
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve P Q hq ctx g
+    ContractAny ContractReserve P Q hq ctx g
 
 /-- Seven endpoint families instantiated with the library-backed semantic digest. -/
 theorem rust_failure_bound_oca_seven (P : Prover) (Q : Nat)
@@ -71,9 +66,9 @@ theorem rust_failure_bound_oca_seven (P : Prover) (Q : Nat)
           1/(2:ℚ)^126 + 1/(2:ℚ)^454 :=
   rust_failure_bound_oca_six D X
     (fun pub proof H => Messages.hsem_with_library_digest
-      ContractNe ContractMap ContractClone ContractUnwrap D X pub proof H
+      D X pub proof H
       (SemBFact_evaluate_with_selectors pub))
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve P Q hq c g
+    ContractAny ContractReserve P Q hq c g
 
 /-- Seven endpoint families instantiated with the library-backed semantic digest. -/
 theorem deployed_acceptance_oca_seven (c : EntryContext) (H : Bytes → State)
@@ -84,9 +79,9 @@ theorem deployed_acceptance_oca_seven (c : EntryContext) (H : Bytes → State)
       (Transport.ModelAccepts D H input ∨ Bad D X c H input) :=
   deployed_acceptance_oca_six D X
     (fun pub proof H => Messages.hsem_with_library_digest
-      ContractNe ContractMap ContractClone ContractUnwrap D X pub proof H
+      D X pub proof H
       (SemBFact_evaluate_with_selectors pub))
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve c H runtime accepted
+    ContractAny ContractReserve c H runtime accepted
 
 set_option pp.universes true
 set_option pp.fullNames true

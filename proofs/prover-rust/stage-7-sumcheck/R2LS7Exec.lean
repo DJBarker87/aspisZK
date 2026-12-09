@@ -250,25 +250,12 @@ theorem stage7_exec_forward
     -- [Class 1: Adopted 64-bit Rust standard library rows]
     (R : GuardLibraryRows2)
       -- Satisfied by 64-bit Rust stdlib (`GuardLibraryRows2` in `R2LGuards2CallSites`).
-    (mapRow : I3.StdArrayMapPointwise19)
-      -- Satisfied by `[T; N]::map` (`I3`).
     (hco : I3.StdU16CountOnesAdopted16Nov)
       -- Satisfied by `u16::count_ones` (`I3`).
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
       -- Satisfied by `u16::trailing_zeros` (`I3`).
     (hAny : StdIteratorAnyRangeUsize)
       -- Satisfied by `AspisContracts.CoreIteratorAny.rangeUsizeProver`.
-    (hPair : StdPairEqUsize)
-      -- Satisfied by `AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver`.
-    -- [Class 2: Monomorphic Rust standard library contracts]
-    (hmap : Pin3Con.StdArrayMapTotal)
-      -- Satisfied by `core::array::map` (`Pin3ConFieldTotal`).
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-      -- Satisfied by `Range<usize>::clone` (`Pin3ConFieldTotal`).
-    (hopt64 : StdOptionEqU64)
-      -- Satisfied by `Option<u64>::eq` (`R2LX8ValidPublic`).
-    (hunwrap : StdResultUnwrapOrElseCircle)
-      -- Satisfied by `Result::unwrap_or_else` at `sampler::circle_sample` (`R2LS57Sampler`).
     -- [Class 3: Real payment compilation & Stage 1–4 mask/guard invariants]
     (returned : I3.CompileReturn32 payment compiled)
       -- Satisfied by real `.S2` payment compilation (`I3.CompileReturn32`).
@@ -320,8 +307,8 @@ theorem stage7_exec_forward
   unfold Stage7Outcome
   simp only []
   rw [hcols4_eq]
-  have hsc_split := stage7_sumcheck_rounds_split R mapRow hmap hclone hco htz
-    hopt64 hAny hPair hactive_masks returned hst
+  have hsc_split := stage7_sumcheck_rounds_split R hco htz
+    hAny hactive_masks returned hst
     hEntry hframe23 hframeCopy hframePartial h7
   rcases hsc_split with
     ⟨finalPoint, tr25, bytes24, hpole, hprove_err, hsc_cps, hsc_cut⟩ |
@@ -383,7 +370,7 @@ theorem stage7_exec_forward
       (by rw [hr4_eq]; exact hsuf) hsc_cut hr4_eq
       (by rw [hr4_eq]; rfl) stages5to7_refusal_error_map.1
   · -- Sumcheck accepted → invoke `stage7_circle_tail_split` for rows 25–26 & circle split
-    have htail := stage7_circle_tail_split R hunwrap H payment compiled hst
+    have htail := stage7_circle_tail_split R H payment compiled hst
       noised_c1 mask_only d_arr g_arr h1_pad_arr c1_salts c2_salts domain messages0
       a c0 store0 hist0 witness0 ready pad prior H_call n_pre helper
       val4 val6 val12 val14 val16 val18 val20 val22 val24 val26 val28 val30 val32 val34 eta

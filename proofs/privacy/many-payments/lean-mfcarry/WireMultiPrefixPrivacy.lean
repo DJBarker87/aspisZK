@@ -65,7 +65,7 @@ This theorem is still before endpoint/campaign-law transport. -/
 def privacy_prefix {Pi R : Type} [Fintype Pi]
     (publish0 : PVSim.Causal.Publication → Pi) {Q1 Q2 : Nat} (sel : R → Candidate p)
     (ob : PTOP.PrivacyGame.Chain.TwoPhase (AU a) State (RawObservation Pi) R Q1 Q2) :=
-  MultiStartPrivacy.privacy_starts rows fallback mu nu epsChk starts
+  WireMultiStartPrivacy.privacy_starts rows fallback mu nu epsChk starts
     (fun i => prefix_hypotheses W rows fallback entry distinct side initial simInitial cost charges serialize exposed
       env k d C i) side.keys publish0 sel ob
 

@@ -83,7 +83,6 @@ theorem model_accepts_details
 /-- From `parseSummed`, construct header/scan acceptance and the allocated
 parser cut for `prepare_packed` under the proposed 25,015-byte allocation row. -/
 theorem parseSummed_source_cut
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
     (alloc : ProposedVerifierTryReserveExactSuccess25015)
     (proof : Slice U8) (parsed : Parsed)
@@ -100,7 +99,7 @@ theorem parseSummed_source_cut
   obtain ⟨scratch, hscratch, _⟩ := filled_success 25015 alloc ContractReserve
     .byte core.marker.CopyU8 14759#usize 0#u8 rfl (by decide)
   have hp' : AspisOneTx.parseSummed (Parser.modelBytes proof) = some parsed := hp
-  obtain ⟨source, hcut, habs⟩ := (Parser.allocated_cut_parse_iff ContractNe proof scratch
+  obtain ⟨source, hcut, habs⟩ := (Parser.allocated_cut_parse_iff proof scratch
     (Parser.filled_scratch_length scratch hscratch) parsed).mpr hp'
   refine ⟨hcut.1, hcut.2.1, scratch, source, hscratch, hcut, habs, ?_⟩
   intro H pub g

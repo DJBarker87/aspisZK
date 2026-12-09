@@ -148,7 +148,7 @@ theorem suffix_query_exhausted {A C : Type}
 /-- Branch: late guard 1 (`trace_guard`) refused AFTER row 32, BEFORE `guard4` and `public_check`. -/
 theorem suffix_trace_guard_refused {A Ch C : Type}
     (AttemptCheckInst : prover.AttemptCheck C)
-    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize)
     (payload : PTOP.GuardModel.Public Ch)
     (H : Hash) (backend : prover.Backend Hash)
     (sem : host_semantic.BuiltSemantics Hash) (hP3 : Package3SemanticInputsCanonical sem)
@@ -186,7 +186,7 @@ theorem suffix_trace_guard_refused {A Ch C : Type}
   · exact prove_semantics_suffix_queries_after_row32 AttemptCheckInst H .S2 backend sem check scp
       y1 w inactive val1 gamma kappa alpha0 alpha1 c0bytes c1bytes fbytes root val2 val3 val4
       queries t5 next hnext
-  · have htr := B_trace_at_call_site2 R hAny hPair payload oracleDigest sem hP3 t4 t5 s22
+  · have htr := B_trace_at_call_site2 R hAny payload oracleDigest sem hP3 t4 t5 s22
       gamma kappa alpha0 alpha1 w queries hw_new hqueries
     rw [decide_eq_false htrace_false, if_neg Bool.false_ne_true] at htr
     unfold proveSemanticsSuffixProgram
@@ -198,7 +198,7 @@ theorem suffix_trace_guard_refused {A Ch C : Type}
 /-- Branch: late guard 2 (`guard4`) refused AFTER row 32, BEFORE `public_check`. -/
 theorem suffix_guard4_refused {A Ch C : Type}
     (AttemptCheckInst : prover.AttemptCheck C)
-    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize)
     (hactive_masks : ActiveRowMasksReturned)
     (payload : PTOP.GuardModel.Public Ch)
     (H : Hash) (backend : prover.Backend Hash)
@@ -245,7 +245,7 @@ theorem suffix_guard4_refused {A Ch C : Type}
   · exact prove_semantics_suffix_queries_after_row32 AttemptCheckInst H .S2 backend sem check scp
       y1 w inactive val1 gamma kappa alpha0 alpha1 c0bytes c1bytes fbytes root val2 val3 val4
       queries t5 next hnext
-  · have htr := B_trace_at_call_site2 R hAny hPair payload oracleDigest sem hP3 t4 t5 s22
+  · have htr := B_trace_at_call_site2 R hAny payload oracleDigest sem hP3 t4 t5 s22
       gamma kappa alpha0 alpha1 w queries hw_new hqueries
     rw [decide_eq_true htrace_true] at htr; simp only [↓reduceIte] at htr
     have hg4 := B_guard4_at_call_site2 R hactive_masks payload oracleDigest sem hP3
@@ -262,7 +262,7 @@ theorem suffix_guard4_refused {A Ch C : Type}
 /-- Branch: `public_check` rejected AFTER row 32 (both late guards passed). -/
 theorem suffix_public_check_rejected {A Ch C : Type}
     (AttemptCheckInst : prover.AttemptCheck C)
-    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize)
     (hactive_masks : ActiveRowMasksReturned)
     (payload : PTOP.GuardModel.Public Ch)
     (H : Hash) (backend : prover.Backend Hash)
@@ -319,7 +319,7 @@ theorem suffix_public_check_rejected {A Ch C : Type}
   · exact prove_semantics_suffix_queries_after_row32 AttemptCheckInst H .S2 backend sem check scp
       y1 w inactive val1 gamma kappa alpha0 alpha1 c0bytes c1bytes fbytes root val2 val3 val4
       queries t5 next hnext
-  · have htr := B_trace_at_call_site2 R hAny hPair payload oracleDigest sem hP3 t4 t5 s22
+  · have htr := B_trace_at_call_site2 R hAny payload oracleDigest sem hP3 t4 t5 s22
       gamma kappa alpha0 alpha1 w queries hw_new hqueries
     rw [decide_eq_true htrace_true] at htr; simp only [↓reduceIte] at htr
     have hg4 := B_guard4_at_call_site2 R hactive_masks payload oracleDigest sem hP3
@@ -344,7 +344,7 @@ theorem suffix_public_check_rejected {A Ch C : Type}
 /-- Branch: `published` AFTER row 32 (both late guards passed and `public_check` accepted). -/
 theorem suffix_published {A Ch C : Type}
     (AttemptCheckInst : prover.AttemptCheck C)
-    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize)
     (hactive_masks : ActiveRowMasksReturned)
     (payload : PTOP.GuardModel.Public Ch)
     (H : Hash) (backend : prover.Backend Hash)
@@ -411,7 +411,7 @@ theorem suffix_published {A Ch C : Type}
   · exact prove_semantics_suffix_queries_after_row32 AttemptCheckInst H .S2 backend sem check scp
       y1 w inactive val1 gamma kappa alpha0 alpha1 c0bytes c1bytes fbytes root val2 val3 val4
       queries t5 next hnext
-  · have htr := B_trace_at_call_site2 R hAny hPair payload oracleDigest sem hP3 t4 t5 s22
+  · have htr := B_trace_at_call_site2 R hAny payload oracleDigest sem hP3 t4 t5 s22
       gamma kappa alpha0 alpha1 w queries hw_new hqueries
     rw [decide_eq_true htrace_true] at htr; simp only [↓reduceIte] at htr
     have hg4 := B_guard4_at_call_site2 R hactive_masks payload oracleDigest sem hP3

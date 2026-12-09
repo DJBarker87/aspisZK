@@ -211,9 +211,9 @@ theorem stage1To4DataOf_eq_some
       } := by
   simp only [stage1To4DataOf, stage3EvalOf, stage4C1EvalOf, stage4C2EvalOf,
     h2, resultToOption_ok, hp.hclone, hp.happly, hp.hd_ok,
-    hp.hd_fn prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck,
-    hp.hg_fn prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck,
-    hp.hh1_fn prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck,
+    hp.hd_fn prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck,
+    hp.hg_fn prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck,
+    hp.hh1_fn prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck,
     hp.hc1_ok, hp.hc2_ok, hp.hdom, hp.hmsgs]
 
 /-- Deterministic, oracle-free Stage 8 prefix Rust helper returns and sub-program `ok` returns.
@@ -459,7 +459,7 @@ inductive EmittedAttemptOutcome
             StateOnlyMaskBuildError)
           prover.mask_error = ok (.Err e') →
         let ev := eval H (compiledSingleAttemptProgram st
-          prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+          prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
           payment compiled H (secret pc k) (nonceOf pc k) store ()
           (fun out => .done (ok out)))
         ev.1 = readsThroughStage2Of st payment compiled secret nonceOf pc H store k ∧
@@ -473,7 +473,7 @@ inductive EmittedAttemptOutcome
       (e : r1_wire.Error) (backend1 : prover.Backend Hash)
       (hemit : ∀ (e' : verifier.Error), prover.semantic_error e = ok e' →
         let ev := eval H (compiledSingleAttemptProgram st
-          prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+          prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
           payment compiled H (secret pc k) (nonceOf pc k) store ()
           (fun out => .done (ok out)))
         ev.1 = readsThroughStage7Of st payment compiled secret nonceOf pc H store k ∧
@@ -485,11 +485,11 @@ inductive EmittedAttemptOutcome
         (stage1Ctx payment compiled nonceOf pc H k))
       (hw8_reads : w8.reads = w8ReadsOf st payment compiled secret nonceOf pc H store k)
       (hreduce :
-        let next0 : (core.result.Result AttemptValue verifier.Error) × Store × prover.CoreCheck →
+        let next0 : (core.result.Result AttemptValue verifier.Error) × Store × prover.NonDegenerateCheck →
             Program Bytes State (Result ((core.result.Result AttemptValue verifier.Error) ×
-              Store × prover.CoreCheck)) := fun out => .done (ok out)
+              Store × prover.NonDegenerateCheck)) := fun out => .done (ok out)
         let suf := proveSemanticsSuffixProgram
-          prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+          prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
           .S2 backend1 built () w8.scp w8.y1 w8.w w8.inactive w8.val1
           w8.gamma w8.kappa w8.alpha0 w8.alpha1 w8.c0bytes w8.c1bytes w8.fbytes
           w8.root w8.val2 w8.val3 w8.val4 w8.qres w8.t5
@@ -503,7 +503,7 @@ inductive EmittedAttemptOutcome
                   h1_padding_inactive_balanced := true,
                   h1_total_balanced := true }), w.store1, p16.2))
         let ev := eval H (compiledSingleAttemptProgram st
-          prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+          prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
           payment compiled H (secret pc k) (nonceOf pc k) store () next0)
         ev.1 = readsThroughStage8PrefixOf st payment compiled secret nonceOf pc H store k ++
           (eval H suf).1 ∧
@@ -547,7 +547,7 @@ theorem emitted_attempt_case_split
     | Err e =>
       refine EmittedAttemptOutcome.stage2Err e store1 h2 (fun e' hmap => ?_)
       have hexit := compiled_attempt_stage2_err_exit st
-        prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+        prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
         payment compiled H (secret pc k) (nonceOf pc k) store store1 () e e'
         (r2Of st payment compiled secret nonceOf pc H store k)
         (fun kf => cps_bind_law_of_ok H _
@@ -589,7 +589,7 @@ theorem emitted_attempt_case_split
         | Err e =>
           refine EmittedAttemptOutcome.stage57SemanticErr w e backend1 (fun e' hsem => ?_)
           have hexit := compiled_attempt_stage5_to_7_err_exit st
-            prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+            prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
             payment compiled H (secret pc k) (nonceOf pc k) store () w e e' backend1
             (r57Of st payment compiled secret nonceOf pc H store k)
             (fun kf => by
@@ -616,7 +616,7 @@ theorem emitted_attempt_case_split
             simp only [w8ReadsOf, hd_eq, h57_eval, h57, resultToOption_ok]
             exact h1
           have h17 := compiled_attempt_stage1_to_7_ok_reduce st
-            prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+            prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
             payment compiled H (secret pc k) (nonceOf pc k) store () w built backend1
             (r57Of st payment compiled secret nonceOf pc H store k)
             (fun kf => by
@@ -630,7 +630,7 @@ theorem emitted_attempt_case_split
           · dsimp only at h17 ⊢
             rw [h17.1]
             rw [(prove_from_semantics_to_suffix
-              prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+              prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
               H backend1 built w.reserved
               (timedSourceContext
                 (sourceState (answer H (ExtraFrame.statement (Compile.sourcePublic (I3.publicOf32 payment compiled)).pubBytes)))
@@ -643,7 +643,7 @@ theorem emitted_attempt_case_split
           · dsimp only at h17 ⊢
             rw [h17.2]
             exact (prove_from_semantics_to_suffix
-              prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+              prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
               H backend1 built w.reserved
               (timedSourceContext
                 (sourceState (answer H (ExtraFrame.statement (Compile.sourcePublic (I3.publicOf32 payment compiled)).pubBytes)))

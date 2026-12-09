@@ -1135,7 +1135,6 @@ theorem Fwallet_fresh_nz_step {S UA : Type}
     (stStore : StateOnlyMaskNonceStore S) (seen : S → Finset State)
     (availState : S → UA) (ioOk : UA → Bool) (ioNext : UA → UA)
     (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -1143,21 +1142,14 @@ theorem Fwallet_fresh_nz_step {S UA : Type}
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
@@ -1205,9 +1197,6 @@ theorem Fwallet_fresh_nz_step {S UA : Type}
     seen resP.2.2 ⊆ seen s ∪ batchNonces pc ∧
     pairStoreSeen resM.2 ⊆ pairStoreSeen stM ∪ batchNonces pc := by
   intro rows j c rC sC resP resM visCore
-  have mapRow : I3.StdArrayMapPointwise19 := stdArrayMapPointwise19_of_arrayMapProver harrayMap
-  have hmap : Pin3Con.StdArrayMapTotal := stdArrayMapTotal_of_arrayMapProver harrayMap
-  have hmapQ : ArrayMapQueryWords8 := arrayMapQueryWords8_of_arrayMapProver harrayMap
   have hkd : keysDistinct pc := keysDistinct_of_batchFresh hfresh
   have hdupF : (dupAbort && decide (¬ keysDistinct pc)) = false := by simp [hkd]
   have hj : j = entry r.note := Multi.allowed_lookup rows fallback entry distinct r hallow
@@ -1231,26 +1220,26 @@ theorem Fwallet_fresh_nz_step {S UA : Type}
   have hGlueAlloc : PTOP.R2L.Glue.Stage4AllocSuccess :=
     halloc.toGlue platformWord_holds hrev hcex
   have hlive := PTOP.R2L.Fix32.oneCall_live_step_general c stStore seen availState ioOk ioNext wc
-    platformWord_holds   mapRow  hcex reserve72 
-    hco htz    hrange hpair  sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter mt1 mt2 mt3  zRow hrev  htry_arr
-     hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec 
+    platformWord_holds  hcex reserve72 
+    hco htz    hrange  sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter  zRow hrev  htry_arr
+     guard2 hRevSpec 
     wrap32 wrap64 row32 row64 hasref32 hAlloc57 hGlueAlloc havail8
     A (haw j) (hae j) (returned j) (htg j) (hA j) hwf hvalid
     (rngCap idx) (avail idx) (havBelow idx) (havFail idx) (failure idx)
     r.publicInput H pc s stM hfresh hnz
   have hfem := Femitted_eq_FmodelAllSlots schedule fallback entry distinct modelNonceStore
-    platformWord_holds   mapRow  (i2_tryReserveContents_of_c contents_exact) reserve72 
-    hco htz    hrange hpair  sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter mt1 mt2 mt3  zRow hrev  htry_arr
-     hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec 
+    platformWord_holds  (i2_tryReserveContents_of_c contents_exact) reserve72 
+    hco htz    hrange  sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter  zRow hrev  htry_arr
+     guard2 hRevSpec 
     wrap32 wrap64 row32 row64 hasref32 modelNonceStore_res_agree
     hAlloc57 hGlueAlloc havail8 haw hae returned htg hg4 (fun _ => failure idx) r hallow H pc stM
   have hmod := emittedRetryReplyAndStore_eq_model_quick_allSlots c modelNonceStore
-    platformWord_holds   mapRow  hcex reserve72 
-    hco htz    hrange hpair  sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter mt1 mt2 mt3  zRow hrev  htry_arr
-     hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec 
+    platformWord_holds  hcex reserve72 
+    hco htz    hrange  sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter  zRow hrev  htry_arr
+     guard2 hRevSpec 
     wrap32 wrap64 row32 row64 hasref32 modelNonceStore_res_agree
     hAlloc57 hGlueAlloc havail8 (haw j) (hae j) (returned j) (htg j) (failure idx)
     r.publicInput H pc stM
@@ -1315,7 +1304,6 @@ theorem fnLog_wallet_logsMatch_allSlots_of_keysFresh_nz {S UA W : Type}
     (stStore : StateOnlyMaskNonceStore S) (seen : S → Finset State)
     (availState : S → UA) (ioOk : UA → Bool) (ioNext : UA → UA)
     (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -1323,21 +1311,14 @@ theorem fnLog_wallet_logsMatch_allSlots_of_keysFresh_nz {S UA W : Type}
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
@@ -1469,10 +1450,10 @@ theorem fnLog_wallet_logsMatch_allSlots_of_keysFresh_nz {S UA W : Type}
         by_cases hallowD : @decide (RP.base.allowed () r) (RP.base.allowedDecidable () r) = true
         · have hallow : Allowed (Multi.schedulePolicy rows entry) r := of_decide_eq_true hallowD
           have hstep := Fwallet_fresh_nz_step schedule fallback entry
-            distinct stStore seen availState ioOk ioNext wc  harrayMap 
-            contents_exact reserve72  hco htz    hrange hpair
-             sortTotal sortAdopted dedupTotal dedupAdopted intoIter mt1 mt2 mt3 
-            zRow hrev  htry_arr  hclone hopt64 hunwrap guard2 hRevSpec 
+            distinct stStore seen availState ioOk ioNext wc 
+            contents_exact reserve72  hco htz    hrange
+             sortTotal sortAdopted dedupTotal dedupAdopted intoIter 
+            zRow hrev  htry_arr guard2 hRevSpec 
             wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8 A hA haw hae returned
             htg hg4 side rngCap avail havBelow havFail failure dupAbort idx r hallow
             d.oracle (d.samplerCoins i).realCoins s stM hbf hnz_i
@@ -1554,7 +1535,6 @@ theorem fnLog_wallet_redirect_iff_allSlots_of_keysFresh_nz {S UA W : Type}
     (stStore : StateOnlyMaskNonceStore S) (seen : S → Finset State)
     (availState : S → UA) (ioOk : UA → Bool) (ioNext : UA → UA)
     (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -1562,21 +1542,14 @@ theorem fnLog_wallet_redirect_iff_allSlots_of_keysFresh_nz {S UA W : Type}
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
@@ -1636,10 +1609,10 @@ theorem fnLog_wallet_redirect_iff_allSlots_of_keysFresh_nz {S UA W : Type}
         (fun _ _ => ()) (pubOfIdx d0) verdict own initial.nonces () C' d) := by
   exact logsMatch_fnRedirectContract_iff wireIStatement realSourceParser
     (fnLog_wallet_logsMatch_allSlots_of_keysFresh_nz postProg hpostEval hpostQ schedule fallback entry
-      distinct stStore seen availState ioOk ioNext wc  harrayMap  contents_exact
-      reserve72  hco htz    hrange hpair  sortTotal sortAdopted
-      dedupTotal dedupAdopted intoIter mt1 mt2 mt3  zRow hrev  htry_arr 
-      hclone hopt64 hunwrap guard2 hRevSpec  wrap32 wrap64 row32 row64 hasref32
+      distinct stStore seen availState ioOk ioNext wc  contents_exact
+      reserve72  hco htz    hrange  sortTotal sortAdopted
+      dedupTotal dedupAdopted intoIter  zRow hrev  htry_arr 
+      guard2 hRevSpec  wrap32 wrap64 row32 row64 hasref32
       hAlloc57 halloc havail8 A hA haw hae returned htg hg4 rngCap avail havBelow havFail failure
       dupAbort side initial simInitial hinitEmpty cost charges exposed d0 verdict own rest dom
       b s0 C hC H K rc hfresh hnz)

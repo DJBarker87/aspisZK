@@ -22,7 +22,7 @@ open AspisRefine.BorrowFix11 AspisRefine.BorrowFix25 AspisRefine.BorrowFix7Proof
 
 /-- Layer 2 of the fee withdrawal. The vault is debited by exactly the withdrawal amount plus the
 fee amount, as the two Pool-signed Token transfers of the effective receipts. -/
-theorem withdraw_fee_layer2_30 (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
+theorem withdraw_fee_layer2_30
     (pool token : solana_pubkey.Pubkey) (a : Fin 19 → solana_account_info.AccountInfo)
     (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)
     (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
@@ -42,7 +42,7 @@ theorem withdraw_fee_layer2_30 (thenRow : AspisContracts.CoreOptionResultCombina
     SolvencyConclusion4 pool token (a 12).key [rss] t.1.before t.1.after ∧
     ∃ (plan fplan : vault.LegacyWithdrawalTransferPlanV1), 0 < plan.amount.val ∧ 0 < fplan.amount.val ∧
       debits16 pool token (a 12).key rss.flatten = plan.amount.val + fplan.amount.val := by
-  have result := withdraw_fee_layer1_30 thenRow pool token a data slot rent runtime runtimeOut cells lamports root
+  have result := withdraw_fee_layer1_30 pool token a data slot rent runtime runtimeOut cells lamports root
     entryIx depth top n h
   obtain ⟨physical0,_,inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,
     source,publicEq,program,vaultEq,mint,destination,authority,amount,positive,built,operation,feeEq,feePositive,

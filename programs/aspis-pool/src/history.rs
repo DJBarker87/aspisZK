@@ -152,12 +152,12 @@ pub(crate) fn validate_root_page_bytes(
     expected_page_number: u64,
 ) -> Result<RootPageHeaderV1, ProgramError> {
     if data.len() != POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES
-        || data[..4] != POOL_V1_ROOT_HISTORY_PAGE_MAGIC
+        || data[..4] != POOL_V1_ROOT_HISTORY_PAGE_MAGIC[..]
         || data[4] != POOL_V1_ROOT_HISTORY_PAGE_VERSION
         || data[5] != POOL_V1_ROOT_HISTORY_CAPACITY_LOG2
         || data[6] != POOL_V1_DIGEST_ENCODING_VERSION
         || data[7] != 0
-        || data[58..64] != [0u8; 6]
+        || data[58..64] != [0u8; 6][..]
     {
         return Err(PoolV1ProgramError::InvalidAccountType.into());
     }
@@ -195,8 +195,11 @@ pub(crate) fn validate_root_page_bytes(
     let mut roots_canonical = true;
     while slot < usize::from(filled) && roots_canonical {
         let start = PAGE_ROOTS_OFFSET + slot * 32;
-        if decode_digest_canonical(data[start..start + 32].try_into().unwrap()).is_err() {
-            roots_canonical = false;
+        match decode_digest_canonical(data[start..start + 32].try_into().unwrap()) {
+            Ok(_) => {}
+            Err(_) => {
+                roots_canonical = false;
+            }
         }
         slot += 1;
     }
@@ -228,12 +231,12 @@ pub(crate) fn validate_root_page_bytes_from_program_invariant(
     expected_page_number: u64,
 ) -> Result<RootPageHeaderV1, ProgramError> {
     if data.len() != POOL_V1_ROOT_HISTORY_PAGE_ACCOUNT_BYTES
-        || data[..4] != POOL_V1_ROOT_HISTORY_PAGE_MAGIC
+        || data[..4] != POOL_V1_ROOT_HISTORY_PAGE_MAGIC[..]
         || data[4] != POOL_V1_ROOT_HISTORY_PAGE_VERSION
         || data[5] != POOL_V1_ROOT_HISTORY_CAPACITY_LOG2
         || data[6] != POOL_V1_DIGEST_ENCODING_VERSION
         || data[7] != 0
-        || data[58..64] != [0u8; 6]
+        || data[58..64] != [0u8; 6][..]
     {
         return Err(PoolV1ProgramError::InvalidAccountType.into());
     }

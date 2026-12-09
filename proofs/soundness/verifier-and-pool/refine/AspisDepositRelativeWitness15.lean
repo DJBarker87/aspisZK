@@ -41,11 +41,11 @@ theorem fixed_empty_chain15 (empty : EmptyRoots12)
 
 /-- The unchanged witness wire is inside the corrected request domain.
 The request bytes are identified by the already proved encoder equation. -/
-theorem request_wire_decodes15 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe) :
+theorem request_wire_decodes15 :
     ∃ request, pair_forest.decode_pair_forest_deposit_instruction_v1 OneData10 = .ok (.Ok request) ∧
       request.owner_key = ZeroDigest11 ∧ request.salt = ZeroDigest11 ∧ request.amount = 1#u32 := by
   obtain ⟨bytes,request,encoded,_,decoded,owner,salt,amount⟩ :=
-    request_codec14 row ZeroDigest11 ZeroDigest11 (1#u32)
+    request_codec14 ZeroDigest11 ZeroDigest11 (1#u32)
       zero_canonical11 zero_canonical11 (by decide) (by decide)
   have equal := Result.ok_injective (encoded.symm.trans request_wire13)
   subst bytes

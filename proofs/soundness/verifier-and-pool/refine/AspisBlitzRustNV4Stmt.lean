@@ -40,13 +40,11 @@ theorem nv_validate_statement (d : HonestSpend.Data)
     (hdom : (bytes32Of d.domain).val ≠ List.replicate 32 0#u8)
     (hdest : (bytes32Of d.destination).val ≠ List.replicate 32 0#u8)
     (hckpt : ckpt.val ≠ List.replicate 32 0#u8)
-    (hlane : lane.val ≠ List.replicate 32 0#u8)
-    (hOptEq : core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU64
-      (some 1#u64) (some 1#u64) = .ok true) :
+    (hlane : lane.val ≠ List.replicate 32 0#u8) :
     validate_pool_v1_pair_forest_terminal_statement_v1 (nvStatementWith d ckpt lane) = .ok (.Ok ()) := by
   have hLane := nv_output_lane_ok d
   obtain ⟨wOut, hwOut⟩ := nv_encode_withdrawal_ok d hpool hdom hdest
-  obtain ⟨lateOut, hlateOut⟩ := nv_encode_late_statement_zero d hpool hdom hOptEq
+  obtain ⟨lateOut, hlateOut⟩ := nv_encode_late_statement_zero d hpool hdom
   have hlt8 : ¬ ((⟨BitVec.setWidth UScalarTy.Usize.numBits (nvOutputLane d).bv⟩ : Usize) ≥ 8#usize) := by
     change ¬ (UScalar.cast UScalarTy.Usize (nvOutputLane d) ≥ 8#usize)
     have h1 := nv_output_lane_lt d

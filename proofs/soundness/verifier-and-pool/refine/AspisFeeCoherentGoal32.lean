@@ -33,7 +33,6 @@ def CoherentGoal32
     (lamports : PoolCellLamports) (rest : PhysicalAccountState) (slot : U64)
     (g : Fin 19 → Guard14) (r : Fin 19 → Release14) (back : Fin 19 → solana_account_info.AccountInfo → Unit)
     (fixed : Fixed10) (total : PubkeyBytesTotality14)
-    (candidateC : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
     (different : pool ≠ token) (verifierPool : (raw 9).key ≠ pool) (verifierToken : (raw 9).key ≠ token)
     (unique : Function.Injective (fun i => (raw i).key))
     (systemKey : (raw 6).key = system) (tokenKey : (raw 15).key = token)

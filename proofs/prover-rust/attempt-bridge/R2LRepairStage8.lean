@@ -121,7 +121,7 @@ theorem nonDegenerateValues_iff_c1_ne_zero
 equals `ok (decide (NonDegenerateValues (absWide ch.kappa) (absWide ch.alpha0)), ())` on
 canonical challenges. -/
 theorem emitted_nonDegenerateCheckInst_accepted_eq
-    (chObj : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges)
+    (chObj : aspis_prover.R1PublicChallenges)
     (hk : PVQM31.CanonQM31 chObj.kappa.c1) (ha : PVQM31.CanonQM31 chObj.alpha0.c1) :
     PTOP.R2L.Asm3.nonDegenerateCheckInst.accepted () chObj =
       ok (decide (PTOP.GuardModel.NonDegenerateValues (absWide chObj.kappa) (absWide chObj.alpha0)), ()) := by
@@ -439,12 +439,10 @@ theorem rawWeightModel_eq_functionals {Ch : Type}
 `PTOP.R2L.S8.nonDegenerateCheckInst` in `R2LS8FinalNonDeg.prove_from_semantics_outcome_eq_nonDegenerateCheck_final`. -/
 theorem prove_from_semantics_outcome_eq_emittedNonDeg_final
     (platform : I1.PlatformWord64)
-    (hmap : ArrayMapQueryWords8)
     (R : GuardLibraryRows2)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (hRev : ReverseBitsTotal)
     (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     {wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize)}
     (hasref : ZeroizingAsRef32Row wrap32)
     (hres : StdTryReserveExactContents)
@@ -596,8 +594,8 @@ theorem prove_from_semantics_outcome_eq_emittedNonDeg_final
     PTOP.Satisfier.Native.queryPoint foldPoint ch
   have hpay_all := fun (w8 : Stage8PrefixWitness H backend built reserved context) =>
     stage8_transcript_payloads_eq platform hasref hres havail hRev H x hI domainNode hdom g w8
-  apply prove_from_semantics_outcome_eq PTOP.R2L.Asm3.nonDegenerateCheckInst () platform hmap
-    hasref R anyR pairEq hres havail hactive_masks H pub built backend reserved context m5
+  apply prove_from_semantics_outcome_eq PTOP.R2L.Asm3.nonDegenerateCheckInst () platform
+    hasref R anyR hres havail hactive_masks H pub built backend reserved context m5
     semState ctx saltSeed o columnsModel hI mv.p27 mv.p28 mv.p29 mv.p30 mv.p31 s
     (decide (PTOP.GuardModel.traceGuard s))
     (decide (PTOP.GuardModel.guard4Fixed s))
@@ -606,7 +604,7 @@ theorem prove_from_semantics_outcome_eq_emittedNonDeg_final
   · intro w8; exact (hpay_all w8).1
   · intro w8 queries hqres
     obtain ⟨hp, hgam, hkap, ha0, ha1, _⟩ := hpay_all w8
-    have hchain := stage8_transcript_chain_eq platform hmap H hI w8 mv.p27 mv.p28 mv.p29 mv.p30 mv.p31 hp
+    have hchain := stage8_transcript_chain_eq platform H hI w8 mv.p27 mv.p28 mv.p29 mv.p30 mv.p31 hp
     dsimp only at hchain
     obtain ⟨_, _, _, _, ht4_eq, _, _, _, _, hq_src, _⟩ := hchain
     rw [hqres] at hq_src
@@ -616,7 +614,7 @@ theorem prove_from_semantics_outcome_eq_emittedNonDeg_final
       have h5 := (w8.ht5 (fun out => .done (ok out))).2
       rw [ht4_eq, hqres] at h5; exact h5
     have hq_pos : queries.val.map UScalar.val = qr.outcome.positions := by
-      have h := transcript_queries_positions_eq_model platform hmap H b1.advanced
+      have h := transcript_queries_positions_eq_model platform H b1.advanced
         (alloc.vec.Vec.deref w8.fbytes) (by simpa [alloc.vec.Vec.deref] using hp.p31_len)
         queries w8.t5 hq_eval
       have hfmap : (alloc.vec.Vec.deref w8.fbytes).val.map sourceByte = mv.p31 := by
@@ -632,7 +630,7 @@ theorem prove_from_semantics_outcome_eq_emittedNonDeg_final
   · -- Actual emitted `PTOP.R2L.Asm3.nonDegenerateCheckInst` discharged via `R2LJoinNonDegCheckBridge`!
     intro w8 queries qv hqres _
     obtain ⟨hp, hgam, hkap, ha0, ha1, _⟩ := hpay_all w8
-    have hchain := stage8_transcript_chain_eq platform hmap H hI w8 mv.p27 mv.p28 mv.p29 mv.p30 mv.p31 hp
+    have hchain := stage8_transcript_chain_eq platform H hI w8 mv.p27 mv.p28 mv.p29 mv.p30 mv.p31 hp
     dsimp only at hchain
     obtain ⟨_, _, _, _, ht4_eq, _, _, _, _, hq_src, _⟩ := hchain
     rw [hqres] at hq_src
@@ -642,7 +640,7 @@ theorem prove_from_semantics_outcome_eq_emittedNonDeg_final
       have h5 := (w8.ht5 (fun out => .done (ok out))).2
       rw [ht4_eq, hqres] at h5; exact h5
     have hq_pos : queries.val.map UScalar.val = qr.outcome.positions := by
-      have h := transcript_queries_positions_eq_model platform hmap H b1.advanced
+      have h := transcript_queries_positions_eq_model platform H b1.advanced
         (alloc.vec.Vec.deref w8.fbytes) (by simpa [alloc.vec.Vec.deref] using hp.p31_len)
         queries w8.t5 hq_eval
       have hfmap : (alloc.vec.Vec.deref w8.fbytes).val.map sourceByte = mv.p31 := by
@@ -659,7 +657,7 @@ theorem prove_from_semantics_outcome_eq_emittedNonDeg_final
     rw [emitted_nonDegenerateCheckInst_accepted_eq _ hck hca, ← hg.2.2]
   · intro w8 queries hqres _ _ _
     obtain ⟨hp, hgam, hkap, ha0, ha1, hinact, hc1b, hroot, hval2_len, hval2_at, hval3, hval4_len, hval4_lv, hval4_at⟩ := hpay_all w8
-    have hchain := stage8_transcript_chain_eq platform hmap H hI w8 mv.p27 mv.p28 mv.p29 mv.p30 mv.p31 hp
+    have hchain := stage8_transcript_chain_eq platform H hI w8 mv.p27 mv.p28 mv.p29 mv.p30 mv.p31 hp
     dsimp only at hchain
     obtain ⟨_, _, _, _, ht4_eq, _, _, _, _, hq_src, _⟩ := hchain
     rw [hqres] at hq_src
@@ -670,7 +668,7 @@ theorem prove_from_semantics_outcome_eq_emittedNonDeg_final
       rw [ht4_eq, hqres] at h5
       exact h5
     have hq_pos : queries.val.map UScalar.val = qr.outcome.positions := by
-      have h := transcript_queries_positions_eq_model platform hmap H b1.advanced
+      have h := transcript_queries_positions_eq_model platform H b1.advanced
         (alloc.vec.Vec.deref w8.fbytes) (by simpa [alloc.vec.Vec.deref] using hp.p31_len)
         queries w8.t5 hq_eval
       have hfmap : (alloc.vec.Vec.deref w8.fbytes).val.map sourceByte = mv.p31 := by

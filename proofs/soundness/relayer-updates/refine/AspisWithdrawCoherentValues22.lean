@@ -22,7 +22,6 @@ def Closed22c : Prop :=
   ClosedLoad19 ∧ ClosedMarker21 ∧ RegistryImagesGoal21 ∧ ClosedValues22c ∧ WithdrawalWireTagGoal22
 
 theorem continuation_values_final22c (fixed : Fixed10)
-    (candidateC : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
     (closed : ClosedValues22c)
     (master checkpoint lane deployment destination : Array U8 32#usize) (old : Lane12) (output : U8)
     (nonzero : ∀ b ∈ [master,checkpoint,lane,deployment,destination], NonzeroBytes18 b)
@@ -43,10 +42,10 @@ theorem continuation_values_final22c (fixed : Fixed10)
   obtain ⟨empty,emptyOk,emptyCanonical⟩ := empty_roots_success
   have frontier := empty_frontier22 empty emptyCanonical 2#u64
   let result := ResultValue22 master lane output empty
-  obtain ⟨valid,against⟩ := closed.1 candidateC master checkpoint lane deployment destination delivery fee payout old output empty
+  obtain ⟨valid,against⟩ := closed.1 master checkpoint lane deployment destination delivery fee payout old output empty
     nonzero feeShape oldIndex rootCanonical nodes routed emptyOk emptyCanonical
   obtain ⟨next,nextOk,nextMaster,nextBump,nextId,nextIndex,nextRoot,nextFrontier⟩ :=
-    closed.2.1 candidateC old result empty emptyOk (by rw [oldIndex]; decide)
+    closed.2.1 old result empty emptyOk (by rw [oldIndex]; decide)
       (by simp [result,ResultValue22,oldIndex]) frontier.2
   have nextNonzero : NonzeroBytes18 next.master := by rw [nextMaster,oldMaster]; exact nonzero _ (by simp)
   have nextRange : next.lane_id.val < 8 := by rw [nextId]; exact oldRange
@@ -60,7 +59,7 @@ theorem continuation_values_final22c (fixed : Fixed10)
   obtain ⟨nextImage,nextEncoded⟩ := closed.2.2.1 next empty emptyOk nextNonzero nextRange nextPositive nextBound nextCanonical nextNodes nextShape
   obtain ⟨resultImage,resultEncoded⟩ := closed.2.2.2.1 result valid
   exact ⟨result,next,nextImage,resultImage,rfl,against,nextOk,nextEncoded,resultEncoded,
-    closed.2.2.2.2 fixed.2.2.2.2.1 result resultImage resultEncoded⟩
+    closed.2.2.2.2 result resultImage resultEncoded⟩
 
 #print axioms Closed22c
 #print axioms continuation_values_final22c

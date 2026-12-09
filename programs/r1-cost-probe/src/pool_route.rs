@@ -14,7 +14,10 @@ pub(super) fn is_close_checkpoint(data: &[u8]) -> bool {
 }
 
 pub(super) fn admitted(data: &[u8]) -> bool {
-    data == [3, 10] || data == [3, 11] || data.starts_with(b"ASQ8") || is_close_checkpoint(data)
+    data == &[3u8, 10][..]
+        || data == &[3u8, 11][..]
+        || (data.len() >= 4 && data[0] == b'A' && data[1] == b'S' && data[2] == b'Q' && data[3] == b'8')
+        || is_close_checkpoint(data)
 }
 
 #[cfg(test)]
@@ -74,5 +77,25 @@ mod tests {
         assert!(!admitted(&[7, 1, b'x', b'y']));
         // The tag-6 lifecycle finalizer stays outside the surface in this form.
         assert!(!admitted(&[6, 1, b'x']));
+    }
+
+    /// S2-3: the byte-by-byte test equals `starts_with(b"ASQ8")` for every prefix length and every
+    /// single-byte change of the magic.
+    #[test]
+    fn asq8_prefix_test_equals_starts_with() {
+        let magic = *b"ASQ8";
+        for len in 0..=6usize {
+            for flip in 0..=len.min(5) {
+                for delta in [0u8, 1, 0x20, 0xff] {
+                    let mut data = [magic[0], magic[1], magic[2], magic[3], 9, 9];
+                    if flip < 6 {
+                        data[flip] ^= delta;
+                    }
+                    let d = &data[..len];
+                    let new = d.len() >= 4 && d[0] == b'A' && d[1] == b'S' && d[2] == b'Q' && d[3] == b'8';
+                    assert_eq!(d.starts_with(b"ASQ8"), new, "{len} {flip} {delta}");
+                }
+            }
+        }
     }
 }

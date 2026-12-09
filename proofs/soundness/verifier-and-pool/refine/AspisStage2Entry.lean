@@ -27,19 +27,7 @@ def entry {α : Type}
     ok (core.result.Result.Err
       solana_program_error.ProgramError.InvalidInstructionData)
   else
-    let o ←
-      core.slice.Slice.get (core.slice.index.SliceIndexRangeToUsizeSlice
-        Std.U8) data { «end» := 4#usize }
-    let s ←
-      core.array.Array.index (core.ops.index.IndexSlice
-        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
-        aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC
-        ()
-    let b ←
-      core.cmp.PartialEq.ne.trait_default
-        (core.option.Option.Insts.CoreCmpPartialEqOption
-        (core.cmp.PartialEqShared (Slice.Insts.CoreCmpPartialEqSlice
-        core.cmp.PartialEqU8))) o (some s)
+    let b ← r1_pool_adapter.owned.terminal_request_magic_differs data
     if b
     then
       ok (core.result.Result.Err
@@ -150,10 +138,6 @@ theorem entry_success {α : Type}
   split at h
   · simp at h
   ·
-    rw [AspisRefine.Parser.bind_eq_ok_iff] at h
-    obtain ⟨magic,hmagic,h⟩ := h
-    rw [AspisRefine.Parser.bind_eq_ok_iff] at h
-    obtain ⟨request,hrequest,h⟩ := h
     rw [AspisRefine.Parser.bind_eq_ok_iff] at h
     obtain ⟨bad,hbad,h⟩ := h
     split at h

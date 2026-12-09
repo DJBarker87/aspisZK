@@ -14,7 +14,7 @@ def pathSelectorPolynomial (high low : Nat → Polynomial QM31Exact) :=
 def pathPackedPolynomial (high low p ps old : Nat → Polynomial QM31Exact) :=
   preweightedPolynomial old (pathPrefixPolynomial (pathSelectorPolynomial high low) (p 0) p ps 8) 32 17
 
-theorem path_packed_polynomial (platform : I1.PlatformWord64) (cloneRow : StdRangeCloneUsize19)
+theorem path_packed_polynomial (platform : I1.PlatformWord64)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors)
     (before out : Array aspis_core.field.QM31 24#usize)
@@ -40,7 +40,7 @@ theorem path_packed_polynomial (platform : I1.PlatformWord64) (cloneRow : StdRan
   obtain ⟨s2,hs2,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨selector,hselector,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨path,hpath,success⟩ := I1.bind_returns _ _ _ success
-  obtain ⟨cHigh,eHigh0⟩ := sum_high_polynomial cloneRow selectors _ highSum ch (by
+  obtain ⟨cHigh,eHigh0⟩ := sum_high_polynomial selectors _ highSum ch (by
     intro r hr
     simp only [Array.to_slice,Slice.from_val,Array.make_val,List.mem_cons,List.not_mem_nil,or_false] at hr
     subst r

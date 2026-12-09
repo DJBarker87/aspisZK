@@ -59,14 +59,13 @@ theorem maskFrameCopy27_of_witness {S : Type}
 theorem maskFramePartial_of_witness {S : Type}
     (platform : I1.PlatformWord64)
     (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     {st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S}
     {payment : I3.Payment32} {compiled : I1.Compilation}
     {H : Hash} {attempt : aspis_prover.state_only_entropy.StateOnlyAttemptSecrets}
     {nonce : State} {store : S}
     (w : Stage1To4SuccessWitness st payment compiled H attempt nonce store) :
     I3.MaskFramePartial w.noised_c1' compiled :=
-  I3.mask_frame_partial platform anyR pairEq compiled w.noised_c1 w.noised_c1' w.material
+  I3.mask_frame_partial platform anyR compiled w.noised_c1 w.noised_c1' w.material
     w.val1 w.hclone w.happly
 
 #print axioms maskFrame23_of_witness

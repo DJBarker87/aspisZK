@@ -19,8 +19,7 @@ theorem remaining_positive_targets3 : PrepareAppendGoal12 ∧ EntryLaneCodecGoal
 theorem corrected_append_targets3 : TreeAppendCoherentGoal3 ∧ LaneEncodingCoherentGoal3 :=
   ⟨append_coherent3,lane_encoding_coherent3⟩
 
-theorem original_append_findings3 : (¬TreeAppendGoal12) ∧
-    (AspisContracts.CoreArraySliceOps.poolSliceArrayNe → ¬LaneEncodingGoal12) :=
+theorem original_append_findings3 : (¬TreeAppendGoal12) ∧ (¬LaneEncodingGoal12) :=
   ⟨unrestricted_tree_append_false3,unrestricted_lane_encoding_false3⟩
 
 theorem adopted_hash_targets3 : HashFieldsGoal12 ∧ NoteCommitmentGoal12 :=

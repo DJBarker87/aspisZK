@@ -175,16 +175,18 @@ pub fn gamma_sample(block: &[u8; 32]) -> WideExact {
 /// row fallback. No retry, including for CM31 parameters and poles ±i.
 /// Coordinates are QM31; `WideExact::from_qm31` is their model embedding.
 pub fn circle_sample(block: &[u8; 32], row: CircleRow) -> SecureCirclePoint {
-    secure_ood_circle_point_from_parameter(qm31_sample(block)).unwrap_or_else(|_| {
-        circle_fallback_point(match row {
+    match secure_ood_circle_point_from_parameter(qm31_sample(block)) {
+        Ok(point) => point,
+        Err(_) => circle_fallback_point(match row {
             CircleRow::First => 0,
             CircleRow::Second => 1,
-        })
-    })
+        }),
+    }
 }
 
 fn query_words(block: &[u8; 32]) -> [u32; 8] {
-    block_rank(block).map(|word| word & (QUERY_BOUND - 1))
+    let rank = block_rank(block);
+    core::array::from_fn(|i| rank[i] & (QUERY_BOUND - 1))
 }
 
 // Fixed-capacity implementation of Q22WordScan.ScanState. Private fields
@@ -319,3 +321,27 @@ pub fn queries_from_pairs(
 
 #[cfg(test)]
 mod tests;
+
+#[cfg(test)]
+mod shared_prep_array_map_tests {
+    use super::*;
+
+    /// A-1: `query_words` (array::from_fn) equals the old `block_rank(block).map(..)` on deterministic blocks.
+    #[test]
+    fn query_words_from_fn_matches_map() {
+        let mut state = 0x0123_4567_89ab_cdefu64;
+        for _ in 0..20_000 {
+            let mut block = [0u8; 32];
+            for byte in block.iter_mut() {
+                state ^= state << 13;
+                state ^= state >> 7;
+                state ^= state << 17;
+                *byte = (state >> 24) as u8;
+            }
+            assert_eq!(query_words(&block), block_rank(&block).map(|word| word & (QUERY_BOUND - 1)));
+        }
+        for block in [[0u8; 32], [0xffu8; 32]] {
+            assert_eq!(query_words(&block), block_rank(&block).map(|word| word & (QUERY_BOUND - 1)));
+        }
+    }
+}

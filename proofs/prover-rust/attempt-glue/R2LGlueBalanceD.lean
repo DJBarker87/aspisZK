@@ -228,10 +228,7 @@ private theorem inactiveSum_qm31_val (platform : I1.PlatformWord64)
 theorem balanceZeroFactorD_ok_and_zero (platform : I1.PlatformWord64)
     (sampled : alloc.vec.Vec aspis_core.field.QM31)
     (hlen : sampled.val.length = 1024)
-    (hcanon : ∀ q ∈ sampled.val, CanonQM31 q)
-    (htake : ∀ v : alloc.vec.Vec aspis_core.field.QM31,
-      ∃ empty, core.mem.take (alloc.vec.Vec.Insts.CoreDefaultDefault aspis_core.field.QM31) v =
-        ok (v, empty)) :
+    (hcanon : ∀ q ∈ sampled.val, CanonQM31 q) :
     ∃ d_vec : alloc.vec.Vec aspis_core.field.QM31,
       balanceZeroFactorD aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS sampled = ok (.Ok d_vec) ∧
       d_vec.val.length = 1024 ∧
@@ -275,7 +272,6 @@ theorem balanceZeroFactorD_ok_and_zero (platform : I1.PlatformWord64)
     change (sback repl).val = sampled.val.set 0 repl
     simp [hsback_spec.2, h0u]
     rfl
-  obtain ⟨empty, htake_eq⟩ := htake updated
   have hupd_len : updated.val.length = 1024 := by rw [hupd_val, List.length_set, hlen]
   have hupd_canon : ∀ q ∈ updated.val, CanonQM31 q := by
     intro q hq
@@ -323,10 +319,7 @@ theorem balanceZeroFactorD_ok_and_zero (platform : I1.PlatformWord64)
     rw [hsum]; simp only [bind_ok]
     rw [hrepl]; simp only [bind_ok]
     rw [himut_eq]; simp only [bind_ok]
-    change Aeneas.Std.bind (core.mem.take
-        (alloc.vec.Vec.Insts.CoreDefaultDefault aspis_core.field.QM31) updated)
-      (fun (result, _) => ok (core.result.Result.Ok result)) = ok (.Ok updated)
-    rw [htake_eq]; simp only [bind_ok]
+    rfl
   · unfold prover.inactive_sum_k
     rw [hloop, hres_eq]
 

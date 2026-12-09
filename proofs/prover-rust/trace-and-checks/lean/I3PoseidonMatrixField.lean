@@ -23,10 +23,9 @@ theorem limbProjection_matrix (l : Fin 4) (output : Nat) (a b c d : QM31Exact) :
   split <;> simp only [map_add,two,three]
 
 theorem mapped_matrix_row_readback (platform : I1.PlatformWord64)
-    (mapRow : StdArrayMapExtensionLimbs19) (row : FourQ) (input : FourLimbs)
+    (row : FourQ) (input : FourLimbs)
     (output : Usize) (out : aspis_core.field.QM31) (ho : output.val<4)
-    (mapped : core.array.Array.map P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324 row
-      aspis_statement.state_only_poseidon.extension_limbs=ok input)
+    (mapped : extensionMapModel row = ok input)
     (success : aspis_statement.state_only_poseidon.external_linear_lazy_row input output=ok out) :
     CanonQM31 out ∧ absQM31 out=externalMatrixRow output.val (absQM31 row[0]!) (absQM31 row[1]!)
       (absQM31 row[2]!) (absQM31 row[3]!) := by
@@ -36,10 +35,10 @@ theorem mapped_matrix_row_readback (platform : I1.PlatformWord64)
         (absQM31 row[2]!) (absQM31 row[3]!)) := by
     intro l
     rw [eo l,limbProjection_matrix]
-    have m0 := mapRow row input mapped (0 : Fin 4) l
-    have m1 := mapRow row input mapped (1 : Fin 4) l
-    have m2 := mapRow row input mapped (2 : Fin 4) l
-    have m3 := mapRow row input mapped (3 : Fin 4) l
+    have m0 := extensionMapModel_satisfies row input mapped (0 : Fin 4) l
+    have m1 := extensionMapModel_satisfies row input mapped (1 : Fin 4) l
+    have m2 := extensionMapModel_satisfies row input mapped (2 : Fin 4) l
+    have m3 := extensionMapModel_satisfies row input mapped (3 : Fin 4) l
     change (input[0]!)[l.val]! =limbWord row[0]! l.val at m0
     change (input[1]!)[l.val]! =limbWord row[1]! l.val at m1
     change (input[2]!)[l.val]! =limbWord row[2]! l.val at m2

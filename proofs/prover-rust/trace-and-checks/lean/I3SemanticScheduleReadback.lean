@@ -9,7 +9,7 @@ open Aeneas Aeneas.Std Result ProverAspis PVQM31 Polynomial
 open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
-theorem semantic_schedule_polynomial (platform : I1.PlatformWord64) (cloneRow : StdRangeCloneUsize19)
+theorem semantic_schedule_polynomial (platform : I1.PlatformWord64)
     (sp : aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors)
@@ -145,7 +145,7 @@ theorem semantic_schedule_polynomial (platform : I1.PlatformWord64) (cloneRow : 
   let p_chunk_two1 := p_chunk_two+p_private_chunk_two
   let p_q38 := low 12
   let p_absorption := absorptionLanePolynomial p_q38 p_fixed p_chunk_two1 p_chunk_eight1 p_nodes opening
-  obtain ⟨c_nodes,e_nodes0⟩ := sum_high_polynomial cloneRow selectors _ nodes ch (by
+  obtain ⟨c_nodes,e_nodes0⟩ := sum_high_polynomial selectors _ nodes ch (by
     intro r hr
     simp only [Array.to_slice,Slice.from_val,Array.make_val,List.mem_cons,List.not_mem_nil,or_false] at hr
     rcases hr with rfl | rfl <;> decide +kernel) high x eh h_nodes

@@ -36,7 +36,7 @@ theorem guard_native_private_rank (platform : I1.PlatformWord64)
 
 /-- The two native rank suppliers require only bounded width and canonical
 raw words. The literal source matrix initializer supplies its own condition. -/
-theorem guard_native_lane_zero_rank (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem guard_native_lane_zero_rank (hAny : StdIteratorAnyRangeUsize)
     (platform : I1.PlatformWord64)
     (raw : GuardRaw) (lane n : Usize) (width : n.val ≤ 112)
     (canonical : ∀ r,r<1024 → ∀ k,k<112 → CanonM31 (raw[r]!)[k]!) :
@@ -44,7 +44,7 @@ theorem guard_native_lane_zero_rank (hAny : StdIteratorAnyRangeUsize) (hPair : S
       let (count,out) ← prover.guard_lane_matrix raw lane n guardZeroMatrix
       prover.guard_lane_rank out count n)=ok rank ∧
       rank.val=Module.finrank M31Exact (Submodule.span M31Exact (guardNativeLaneSet raw lane n)) := by
-  exact guard_native_lane_rank hAny hPair platform raw lane n guardZeroMatrix width canonical guard_zero_matrix_canonical
+  exact guard_native_lane_rank hAny platform raw lane n guardZeroMatrix width canonical guard_zero_matrix_canonical
 
 #print axioms guard_zero_matrix_canonical
 #print axioms guard_native_private_rank

@@ -19,12 +19,8 @@ structure GuardLibraryRowsSpec
     (TryReserveErr : Type)
     (vecTryReserveExact : {T : Type} → Type → alloc.vec.Vec T → Usize →
       Result ((core.result.Result Unit TryReserveErr) × (alloc.vec.Vec T)))
-    (arrayMap : {T F U : Type} → {N : Usize} → core.ops.function.FnMut F T U →
-      Array T N → F → Result (Array U N))
     (sliceSortU16 : Slice U16 → Result (Slice U16))
     (vecDedupU16 : alloc.vec.Vec U16 → Result (alloc.vec.Vec U16))
-    (optBranch : {α : Type} → Option α →
-      Result (core.ops.control_flow.ControlFlow (Option Never) α))
     (revBits : U32 → Result U32) : Prop where
   platform : numBits = 32 ∨ numBits = 64
   reserve72 : ∀ v : alloc.vec.Vec aspis_statement.pool_v1.pair_tree_hiding.PoolV1PairCopyRowLinkV1,
@@ -32,20 +28,12 @@ structure GuardLibraryRowsSpec
   tryReserveContents : ∀ (T A : Type) (v v' : alloc.vec.Vec T) (n : Usize)
     (r : core.result.Result Unit TryReserveErr),
     vecTryReserveExact A v n = ok (r, v') → v'.val = v.val
-  arrayMapElem : ∀ {T F U : Type} {N : Usize} (inst : core.ops.function.FnMut F T U)
-    (a : Array T N) (f : F) (b : Array U N),
-    arrayMap inst a f = ok b →
-    ∀ (i : Nat) (hi : i < N.val),
-      ∃ f' f'', inst.call_mut f' (a.val[i]'(by rw [a.property]; exact hi)) =
-        ok (b.val[i]'(by rw [b.property]; exact hi), f'')
   sortTotal : ∀ s : Slice U16, ∃ s', sliceSortU16 s = ok s'
   sortRow : ∀ (s s' : Slice U16), sliceSortU16 s = ok s' →
     List.Perm s'.val s.val ∧ List.Pairwise (fun a b => a.val ≤ b.val) s'.val
   dedupTotal : ∀ v : alloc.vec.Vec U16, ∃ v', vecDedupU16 v = ok v'
   dedupRow : ∀ (v v' : alloc.vec.Vec U16), vecDedupU16 v = ok v' →
     v'.val = I3.dedupConsec26 v.val
-  hbranch : ∀ {α : Type} (x : α),
-    optBranch (some x) = ok (core.ops.control_flow.ControlFlow.Continue x)
   hRev : ∀ x : U32, ∃ y : U32, revBits x = ok y
 
 /-- Instantiation of `GuardLibraryRowsSpec` at the actual Aeneas-emitted
@@ -55,10 +43,8 @@ abbrev GuardLibraryRows : Prop :=
     System.Platform.numBits
     alloc.collections.TryReserveError
     @alloc.vec.Vec.try_reserve_exact
-    @core.array.Array.map
     (core.slice.Slice.sort_unstable core.cmp.OrdU16)
     (alloc.vec.Vec.dedup alloc.alloc.Global core.cmp.PartialEqU16)
-    @core.option.Option.Insts.CoreOpsTry_traitTry.branch
     core.num.U32.reverse_bits
 
 /-- Contract for `alloc::vec::Vec::try_reserve_exact`: preserves elements. -/
@@ -67,28 +53,16 @@ def StdVecTryReserveExactContents : Prop :=
     (r : core.result.Result Unit alloc.collections.TryReserveError),
     alloc.vec.Vec.try_reserve_exact A v n = ok (r, v') → v'.val = v.val
 
-/-- Contract for `core::array::[T; N]::map`: each output element is produced by `f`. -/
-def StdArrayMapElementwise : Prop :=
-  ∀ {T F U : Type} {N : Usize} (inst : core.ops.function.FnMut F T U)
-    (a : Array T N) (f : F) (b : Array U N),
-    core.array.Array.map inst a f = ok b →
-    ∀ (i : Nat) (hi : i < N.val),
-      ∃ f' f'', inst.call_mut f' (a.val[i]'(by rw [a.property]; exact hi)) =
-        ok (b.val[i]'(by rw [b.property]; exact hi), f'')
-
 /-! ### Exact projections to the named library rows -/
 
 theorem GuardLibraryRows.toPlatform (R : GuardLibraryRows) : I1.PlatformWord64 := R.platform
 theorem GuardLibraryRows.toReserve72 (R : GuardLibraryRows) : I2.StdVecTryReserveExactRows72Success := R.reserve72
 theorem GuardLibraryRows.toTryReserveContents (R : GuardLibraryRows) : StdVecTryReserveExactContents :=
   R.tryReserveContents
-theorem GuardLibraryRows.toArrayMap (R : GuardLibraryRows) : StdArrayMapElementwise :=
-  R.arrayMapElem
 theorem GuardLibraryRows.toSortTotal (R : GuardLibraryRows) : StdSortUnstableU16Total := R.sortTotal
 theorem GuardLibraryRows.toSortRow (R : GuardLibraryRows) : I3.StdSortUnstableU16Adopted16Nov := R.sortRow
 theorem GuardLibraryRows.toDedupTotal (R : GuardLibraryRows) : StdVecDedupU16Total := R.dedupTotal
 theorem GuardLibraryRows.toDedupRow (R : GuardLibraryRows) : I3.StdVecDedupU16Adopted16Nov := R.dedupRow
-theorem GuardLibraryRows.toOptBranch (R : GuardLibraryRows) : OptionTryBranchSome := R.hbranch
 theorem GuardLibraryRows.toRevBits (R : GuardLibraryRows) : ReverseBitsTotal := R.hRev
 
 /-! ### Real Lean function model for `GuardLibraryRowsSpec` -/
@@ -272,23 +246,14 @@ theorem guardLibraryRows_model :
       64
       Unit
       @vecTryReserveExactModel
-      @arrayMapModel
       sliceSortU16Model
       vecDedupU16Model
-      @optBranchModel
       revBitsModel where
   platform := Or.inr rfl
   reserve72 := fun v _ => ⟨v, rfl⟩
   tryReserveContents := fun _ _ _ _ _ _ h => by
     have := Prod.mk.inj (Result.ok_injective h)
     rw [this.2]
-  arrayMapElem := fun inst a f b h i hi => by
-    unfold arrayMapModel at h
-    obtain ⟨r, hmap, h⟩ := I1.bind_returns _ _ _ h
-    have hb : Array.from r.val (r.property.trans a.property) = b := Result.ok_injective h
-    subst hb
-    simpa only [Array.from_val] using
-      mapListFnMut_getElem inst a.val f r hmap i (by rw [a.property]; exact hi)
   sortTotal := fun s => ⟨_, rfl⟩
   sortRow := fun s s' h => by
     cases Result.ok_injective h
@@ -297,7 +262,6 @@ theorem guardLibraryRows_model :
   dedupRow := fun v v' h => by
     cases Result.ok_injective h
     simp only [alloc.vec.Vec.from_val]
-  hbranch := fun _ => rfl
   hRev := fun x => ⟨UScalar.ofNatCore (revBits32Nat x.val) (revBits32Nat_lt x.val), rfl⟩
 
 #print axioms guardLibraryRows_model

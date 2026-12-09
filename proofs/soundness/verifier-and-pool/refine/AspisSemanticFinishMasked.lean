@@ -15,8 +15,6 @@ attribute [local irreducible] R0P.SemSource.terminalValue R0P.Mask.maskValue
 /-- Accepted finish arithmetic at its actual carried claim and extra arrays.
 Canonical input domains are local reader obligations, not an endpoint premise. -/
 theorem verify_finish_masked_model
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (H : Oracle) (pub : Semantic.EmittedPublic) (p : r1_wire.Prefix) (t : T)
     (c : aspis_core.state_only_prefix.r0.Challenges) (sem : r1_semantic.Verified Unit)
     (sp : SemanticPublic) (hp : r0.Public.semantic pub=.ok sp)
@@ -74,7 +72,7 @@ theorem verify_finish_masked_model
   have ce' : ∀ j, CanonQM31 (arrayAt extra j) := by rw [← ee]; exact ce
   have cp : ∀ j, CanonQM31 (arrayAt alpha j) :=
     by simpa only [Relation.arrayAt,Semantic.arrayAt] using (semantic_rounds_values H p t t1 running alpha hr).1
-  obtain ⟨cterm,eterm⟩ := terminal_qm31_wide_refines ContractMap ContractClone sp claims alpha c
+  obtain ⟨cterm,eterm⟩ := terminal_qm31_wide_refines sp claims alpha c
     cc' cp ct ca cw SemBFact_public_digest_packed SemBFact_evaluate_with_selectors pub hp czc cmu terminal ht
   obtain ⟨a',ha',ea⟩ := finish_openings_read H claims
   have eaa : a'=a := Result.ok_injective (ha'.symm.trans ha)

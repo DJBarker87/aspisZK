@@ -52,10 +52,9 @@ theorem validate_asq8_success (program : solana_pubkey.Pubkey)
                 | Err e => simp [core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,bind_ok,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
                 | Ok auth =>
                   simp only [core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
-                  obtain ⟨first,_,h⟩ := bind_ok_inv _ _ _ h
-                  cases first with
-                  | none => have he := Result.ok_injective h; cases he
-                  | some account =>
+                  split at h
+                  · have he := Result.ok_injective h; cases he
+                  · obtain ⟨account,_,h⟩ := bind_ok_inv _ _ _ h
                     obtain ⟨proofResult,_,h⟩ := bind_ok_inv _ _ _ h
                     cases proofResult with
                     | Err e => simp [core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,bind_ok,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h

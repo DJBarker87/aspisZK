@@ -10,44 +10,31 @@ open AspisRefine.BorrowFix13 AspisRefine.BorrowFix14 AspisRefine.BorrowFix18 Asp
 open AspisRefine.BorrowFix20 AspisRefine.PoolHash2 AspisRefine.PoolHash3
 attribute [local instance] Classical.propDecidable
 
-/-- Exact additional row instance reached by the next-lane continuation.
-Candidate C remains separate from the adopted rows and from Closed. -/
+/-- Exact condition reached by the next-lane continuation (Option.eq replaced by plain match). -/
 def CandidateCAt21 (result : TerminalResult18) : Prop :=
-  core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU64
-    (some 2#u64) (some result.verified_afterstate.next_pair_index) = .ok true
+  result.verified_afterstate.next_pair_index = 2#u64
 
-/-- Success of the actual next-lane helper forces the displayed primitive
-Option comparison. No success is inferred from an opaque declaration. -/
+/-- Success of the actual next-lane helper forces the displayed next-pair-index
+equality directly. -/
 theorem next_requires_candidate21 (lane next : Lane12) (result : TerminalResult18)
     (index : lane.tree.next_leaf_index = 1#u64)
     (success : pair_forest.next_pair_forest_lane_v1 lane result = .ok (.Ok next)) :
     CandidateCAt21 result := by
   have add : U64.checked_add 1#u64 1#u64 = some 2#u64 := by decide
   unfold pair_forest.next_pair_forest_lane_v1 at success
-  simp only [index,add,lift,bind_ok,core.cmp.PartialEq.ne.trait_default,
-    core.cmp.PartialEq.ne.default,core.option.Option.Insts.CoreCmpPartialEqOption] at success
+  simp only [index,add,lift,bind_ok] at success
   unfold CandidateCAt21
-  obtain ⟨x,hx,h1⟩ := bind_ok_inv _ _ _ success
-  obtain ⟨b,hb,hxb⟩ := bind_ok_inv _ _ _ hx
-  have hxv := Result.ok_injective hxb
-  by_cases hxt : x = true
-  · rw [if_pos hxt] at h1
-    obtain ⟨pe,_,h2⟩ := bind_ok_inv _ _ _ h1
-    have := Result.ok_injective h2
-    cases this
-  · cases b with
-    | true => exact hb
-    | false => exact absurd (hxv.symm.trans (by simp)) hxt
+  by_cases hne : (2#u64 != result.verified_afterstate.next_pair_index) = true
+  · simp only [hne,ite_true] at success
+    obtain ⟨pe,_,h2⟩ := bind_ok_inv _ _ _ success
+    cases Result.ok_injective h2
+  · simp only [bne_iff_ne,ne_eq,decide_eq_true_eq,not_not] at hne
+    exact hne.symm
 
-/-- The adopted-row inventory cannot silently supply C: applying the
-separately proposed row gives its exact occurrence, conditional on the
-plain expected next index. This theorem does not assert adoption. -/
-theorem candidate_instance21 (row : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
+/-- Direct instance from the plain expected next index. -/
+theorem candidate_instance21
     (result : TerminalResult18) (index : result.verified_afterstate.next_pair_index = 2#u64) :
-    CandidateCAt21 result := by
-  unfold CandidateCAt21
-  rw [index,row]
-  rfl
+    CandidateCAt21 result := index
 
 /-- The exact remaining positive continuation, excluded from Closed and Obs.
 It names every source member still needed after the common preparation. -/

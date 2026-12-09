@@ -40,10 +40,12 @@ theorem append_children_expr12 (platform : I1.PlatformWord64) w p level (hl : le
     rw [wrap_sub_small platform _ _ (by change 34≤(appendNode12 level).val; omega),append_cast_val12 platform level hl,value]
     change 34+level.val-34=level.val
     omega
+  have cast_back : UScalar.cast .U32 (UScalar.cast .Usize level) = level := by
+    apply UScalar.eq_of_val_eq
+    rw [UScalar.cast_val_mod_pow_of_inBounds_eq .U32 _ (by rw [append_cast_val12 platform level hl]; change level.val < 4294967296; omega)]
+    exact append_cast_val12 platform level hl
   unfold children
-  simp only [h4,h24,h54,h33,h34,h53,↓reduceIte,lift,bind_ok,sub]
-  rw [append_try_from12 platform level hl]
-  simp only [core.result.Result.unwrap,bind_ok]
+  simp only [h4,h24,h54,h33,h34,h53,↓reduceIte,lift,bind_ok,sub,cast_back]
 
 #print axioms append_children_expr12
 end I2

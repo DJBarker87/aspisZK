@@ -602,12 +602,9 @@ theorem children_ok (platform : I1.PlatformWord64) (w : RW) (p : RP) (hcan : RWC
               let sub34 : Usize := Std.Usize.wrapping_sub h 34#usize
               have hsub34 : sub34.val = h.val - 34 :=
                 usize_sub_lit2 h 34#usize 34 rfl hge34_nat
-              have htry_spec := core.convert.num.ptr_try_from_impls.TryFromU32Usize.try_from.step_spec sub34
-              obtain ⟨res, hres, hres_ok, _⟩ := I2.spec_to_ok29 htry_spec
-              have hle_u32max : sub34.val ≤ U32.max := by
-                have : U32.max = 2 ^ 32 - 1 := by simp [U32.max, UScalar.max, U32.numBits]
-                omega
-              obtain ⟨level, hres_eq, hlevel_val⟩ := hres_ok hle_u32max
+              let level : U32 := UScalar.cast .U32 sub34
+              have hlevel_val : level.val = sub34.val :=
+                I2.usize_cast_u32_30 platform sub34 (by omega)
               have hlevel_lt20 : level.val < 20 := by
                 rw [hlevel_val, hsub34]
                 exact Nat.sub_lt_left_of_lt_add hge34_nat (by omega)
@@ -619,7 +616,7 @@ theorem children_ok (platform : I1.PlatformWord64) (w : RW) (p : RP) (hcan : RWC
               obtain ⟨l, r, hlr, hl, hr⟩ := hord a a1
                 ((Std.U64.wrapping_shr p.next_pair_index level &&& 1#u64) != 0#u64) ha_can ha1_can
               refine ⟨l, r, ?_, hl, hr⟩
-              simp [lift, sub34, hres, hres_eq, core.result.Result.unwrap, ha, ha1, hb, hlr]
+              simp [lift, sub34, level, ha, ha1, hb, hlr]
             · rw [if_neg hle53]
               exact ⟨ZERO8, ZERO8, rfl, digCanon_zero8, digCanon_zero8⟩
           · rw [if_neg hge34]

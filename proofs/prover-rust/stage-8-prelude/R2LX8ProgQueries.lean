@@ -92,7 +92,7 @@ theorem transcript_scalar_program_state_hash (platform : I1.PlatformWord64)
 /-- Exit #24 (`ht5_ok`): `transcriptQueriesProgram` always succeeds with `ok p` for any
 transcript `{ state := sourceState s, hash := H }` and payload of length `< 2 ^ 32`. -/
 theorem transcript_queries_program_total (platform : I1.PlatformWord64)
-    (hmap : ArrayMapQueryWords8) (H : Hash) (s : State) (payload : Slice U8)
+    (H : Hash) (s : State) (payload : Slice U8)
     (hlen : payload.val.length < 2 ^ 32) :
     ∃ p, (eval H (transcriptQueriesProgram { state := sourceState s, hash := H } 31#u8 payload
       (fun p => .done (ok p)))).2 = ok p := by
@@ -216,7 +216,7 @@ theorem transcript_queries_program_total (platform : I1.PlatformWord64)
     | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 => rfl
     | j + 8 => omega
   obtain ⟨res, trOut, hpost, _⟩ :=
-    queries_post_step_matches_model platform hmap H s p blocks15 blocks16 h15 h16
+    queries_post_step_matches_model platform H s p blocks15 blocks16 h15 h16
   unfold transcriptQueriesProgram queriesBodyProgram
   rw [eval_ask_snd_x8, habsorb]
   rw [eval_ask_snd_x8, hsq]

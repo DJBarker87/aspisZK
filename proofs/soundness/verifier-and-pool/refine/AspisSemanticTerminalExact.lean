@@ -11,8 +11,6 @@ attribute [local irreducible] absQM31 arrayAt semanticPublic semanticOpenings
   R0P.copyActiveLiteral R0P.copySelectors
 /-- Native wrapper at its actual three physical 29-column claim rows. -/
 theorem terminal_qm31_model_refines
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (p : SemanticPublic) (claims : Array (Array aspis_core.field.QM31 29#usize) 3#usize)
     (point : Array aspis_core.field.QM31 10#usize) (c : aspis_core.state_only_prefix.r0.Challenges)
     (cc : ∀ r j, CanonQM31 (arrayAt (arrayAt claims r) j)) (cp : ∀ j, CanonQM31 (arrayAt point j))
@@ -60,7 +58,7 @@ theorem terminal_qm31_model_refines
     rw [ed]
     exact cc _ _
   obtain ⟨o,s,hs,_,_,_,_,eo,eu,ev,_,_,co,eqn⟩ := terminal_parts_rows_refines
-    ContractMap ContractClone p selected point c.lambda c.chi c.theta cs cp ct ca cw
+    p selected point c.lambda c.chi c.theta cs cp ct ca cw
     SemBFact_public_digest_packed SemBFact_evaluate_with_selectors c.zc c.mu czc cmu out a m g ht
   rw [compositionModelValue_lanes p o s point cp hs] at eqn
   have ez (j : Fin 16) : arrayAt o.z j=arrayAt (arrayAt claims ⟨0,by scalar_tac⟩) ⟨j.val,by have := j.isLt; scalar_tac⟩ := by

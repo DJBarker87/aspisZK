@@ -207,8 +207,7 @@ def balanceZeroFactorD (masks : Array U16 64#usize)
     let (_, writeBack) ← alloc.vec.Vec.index_mut
       (core.slice.index.SliceIndexUsizeSlice aspis_core.field.QM31) sampled dependent
     let updated := writeBack replacement
-    let (result, _) ← core.mem.take (alloc.vec.Vec.Insts.CoreDefaultDefault aspis_core.field.QM31) updated
-    ok (.Ok result)
+    ok (.Ok updated)
 
 /-- Complete Program for derive_pool_v1_zero_factor_d, preserving context validation,
 fingerprint check, repeated attemptBinding, dSeed, Profile21SourceExpander.new,

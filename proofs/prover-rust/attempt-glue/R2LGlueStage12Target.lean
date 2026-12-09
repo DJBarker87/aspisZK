@@ -176,7 +176,6 @@ theorem stage12_exit_mask_exhausted_target {C D : Type}
     (contents : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortPerm : GlueSortUnstableU16Perm)
     (dedupTotal : GlueVecDedupU16Total)
@@ -213,7 +212,7 @@ theorem stage12_exit_mask_exhausted_target {C D : Type}
         (eval H (attemptCode21 (withCoins50 { s with publicCheck := dec } pc) k.val store)).2 := by
   rw [emitted_timed_attempt_eq_eval st chk payment compiled platform returned
     H (secret pc k.val) sec.nonce hattempt_nonce store]
-  obtain ⟨hcells, hactive⟩ := pin3_mask_layout_counts platform contents reserve72 hrange hpair
+  obtain ⟨hcells, hactive⟩ := pin3_mask_layout_counts platform contents reserve72 hrange
     sortTotal sortPerm dedupTotal dedupMem
   have hroot : nonzero sec.root := (getSecrets_ok_props (coinsOf50 pc k) (available k) sec hsec).1
   let pub := Compile.sourcePublic (I3.publicOf32 payment compiled)

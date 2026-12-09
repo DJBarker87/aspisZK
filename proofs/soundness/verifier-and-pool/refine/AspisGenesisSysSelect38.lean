@@ -33,7 +33,7 @@ theorem select_genesis_system38
     pair_forest.select_deposit_page_mode_v1 pool (Entry28 a) (a 1) (a 2) lane sequence false =
       .ok (.Ok (.FreshGenesis .CreateOrAllocateSystemOwned bump,3#usize,10#usize)) := by
   obtain ⟨systemId,keyBytes,find,emptyOk⟩ := obs
-  obtain ⟨neRow,eqRow,_,optionRow,asRefRow⟩ := five_premises_from_fixed14 fixed
+  obtain ⟨eqRow,asRefRow⟩ := five_premises_from_fixed14 fixed
   obtain ⟨loc0,loc0Ok,_,_⟩ := AspisRefine.PoolHash2.root_location_success (0#u64)
   obtain ⟨loc2,loc2Ok,_,_⟩ := AspisRefine.PoolHash2.root_location_success sequence
   have asRef := asRefRow (a 1).key laneBytes keyBytes

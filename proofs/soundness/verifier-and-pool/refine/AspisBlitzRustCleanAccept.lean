@@ -28,14 +28,6 @@ open AspisBlitzRustConvW14 AspisBlitzRustConvW15 AspisBlitzRustBad
 open AspisBlitzRustFinal AspisBlitzRustAlloc
 attribute [local instance] Classical.propDecidable
 
-/-- Positive contract for `Option::<&[u8]>::eq` reflexivity (used by `entry` to check the
-4-byte request magic prefix). Stated ONLY as a hypothesis of non-vacuity. -/
-def OptionSliceU8EqPositive : Prop :=
-  ∀ s : Slice U8,
-    core.option.Option.Insts.CoreCmpPartialEqOption.eq
-      (core.cmp.PartialEqShared (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8))
-      (some s) (some s) = .ok true
-
 /-- Positive contract for `r1_pool_adapter.owned.validate_asq8` on entry context `c`
 (bundling the opaque Solana entry externals `Pubkey.create_program_address`, `Pubkey.eq`,
 `Pubkey.new_from_array`, `Pubkey.to_bytes`, `Pubkey.as_ref`, `bpf_loader_upgradeable.id`,
@@ -43,14 +35,13 @@ def OptionSliceU8EqPositive : Prop :=
 def ValidateAsq8Positive (c : EntryContext) (val : r1_pool_adapter.ValidatedAsqa) : Prop :=
   r1_pool_adapter.owned.validate_asq8 c.program_id c.accounts c.data c.current_slot = .ok (.Ok val)
 
-/-- Entry-preflight bridge: under `OptionSliceU8EqPositive` and `ValidateAsq8Positive`,
+/-- Entry-preflight bridge: under `ValidateAsq8Positive`,
 the 7-account / 688+55815-byte entry layout plus statement validation and `InputImage`
 yields `EntryImage c input`. -/
 theorem entryImage_of_positive_contracts
     (c : EntryContext) (val : r1_pool_adapter.ValidatedAsqa)
     (pub : Join.Public) (proof : Slice U8) (input : Input)
     (oa0 oa6 : r1_pool_adapter.owned.OwnedAccount) (acc0Data acc6Data : Slice U8)
-    (hOptEq : OptionSliceU8EqPositive)
     (hValAsq8 : ValidateAsq8Positive c val)
     (hAccLen : c.accounts.val.length = 7)
     (hMagic : core.slice.Slice.get (core.slice.index.SliceIndexRangeToUsizeSlice U8) c.data
@@ -85,24 +76,23 @@ theorem entryImage_of_positive_contracts
     simp! only [core.array.Array.index, core.ops.index.IndexSlice,
       core.slice.index.Slice.index, core.slice.index.SliceIndexRangeFullSlice,
       core.slice.index.SliceIndexRangeFullSlice.index]
-  have hne_magic : core.cmp.PartialEq.ne.trait_default
-      (core.option.Option.Insts.CoreCmpPartialEqOption
-        (core.cmp.PartialEqShared (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8)))
-      (some (Array.to_slice
-        aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC))
-      (some (Array.to_slice
-        aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC)) =
-      .ok false := by
-    change (do let b ← core.option.Option.Insts.CoreCmpPartialEqOption.eq
-                 (core.cmp.PartialEqShared (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8))
-                 (some (Array.to_slice
-                   aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC))
-                 (some (Array.to_slice
-                   aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC))
-               Result.ok (!b)) = .ok false
-    rw [hOptEq]
-    simp only [bind_tc_eq, bind_ok]
-    rfl
+  have hne_magic : r1_pool_adapter.owned.terminal_request_magic_differs c.data = .ok false := by
+    unfold r1_pool_adapter.owned.terminal_request_magic_differs
+    rw [hMagic]; simp only [bind_tc_eq, bind_ok, hidx_magic]
+    have hwp := core.slice.cmp.PartialEqSlice.eq_homo_spec core.cmp.PartialEqU8
+      (Array.to_slice aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC)
+      (Array.to_slice aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC)
+      (by intro x y; simp [core.cmp.PartialEq.ne.default, bind_tc_eq])
+    cases hres : core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8
+      (Array.to_slice aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC)
+      (Array.to_slice aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC) with
+    | ret b =>
+      have hb : b = true := by simpa [hres] using hwp
+      subst hb
+      change (do let b ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 _ _; Result.ok (!b)) = .ok false
+      rw [hres]; simp
+    | vis _ _ => simp [hres] at hwp
+    | div => simp [hres] at hwp
   have hAfterstate :
       aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES = .ok 688#usize := by
     rw [aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES,
@@ -114,7 +104,7 @@ theorem entryImage_of_positive_contracts
     apply UScalar.val_eq_imp
     simpa [Slice.len] using hAcc0Len
   simp! only [hlen7, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte,
-    hMagic, bind_tc_eq, pure_tc_eq, bind_ok, hidx_magic, hne_magic, hValAsq8,
+    hne_magic, bind_tc_eq, pure_tc_eq, bind_ok, hValAsq8,
     core.result.Result.Insts.CoreOpsTry.branch,
     hAcc0, hAcc0Data, hAcc6, hAcc6Data,
     hAfterstate, hProofLen, hadd, lift,
@@ -127,12 +117,8 @@ the six adopted library rows, and the two positive runtime contracts (`VerifierS
 `ClaimsBoxOK`) is accepted by the emitted Rust verifier (`rustVerdict H c = true`). -/
 theorem rustVerdict_true_of_model_accepted
     (D : LiteralByteProtocol.Decoder)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hAlloc : VerifierSevenAllocsOK)
     (hBox : ClaimsBoxOK)
     (c : EntryContext) (H : Bytes → State) (input : Input)
@@ -164,7 +150,7 @@ theorem rustVerdict_true_of_model_accepted
       ¬ CirclePointsCoincideAt H pub source.2 := by
     intro source hbuf hco
     have hco_img : CirclePointsCoincide H (callerImage input c) :=
-      circlePointsCoincide_of_w15 ContractNe ContractUnwrap input c H hF1
+      circlePointsCoincide_of_w15 input c H hF1
         ⟨s, pub, proof, source, hci, hbuf, hco⟩
     obtain ⟨s2, pub2, proof2, hci2, hinput_img2⟩ := callerImage_spec input c hF1
     have e2 : (Result.ok (core.result.Result.Ok (s, pub, proof)) :
@@ -182,10 +168,10 @@ theorem rustVerdict_true_of_model_accepted
     unfold AspisBlitzRustBad.CirclePointsCoincide at hco_img ⊢
     rw [hst, hstm] at hco_img
     exact hco_img
-  have hvh := verify_hooked_converse_off_clean D X ContractNe ContractMap ContractAny ContractUnwrap
-    ContractReserve ContractClone hAlloc hBox c H pub proof input
+  have hvh := verify_hooked_converse_off_clean D X ContractAny
+    ContractReserve hAlloc hBox c H pub proof input
     hpre hcons_pub hinput_img hnbad hncoinc_at hmodel
-  obtain ⟨out, hout⟩ := AspisBlitzRustConvW9.emit_result_converse ContractNe s hvalid
+  obtain ⟨out, hout⟩ := AspisBlitzRustConvW9.emit_result_converse s hvalid
   have hfin : finish (dig H) s pub proof = .ok (.Ok out) := by
     unfold finish verifier.candidate.one_tx.verify_unobserved
     simp! only [hvh, core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch,

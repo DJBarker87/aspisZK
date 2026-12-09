@@ -42,7 +42,7 @@ theorem early_raw_decode (w : weights.Weights) (values : Nat → Nat → K)
 
 /-- Native balancing now exposes the exact model-tower limbs of each weight.
 The only remaining model work concerns the weight functions and inactivity. -/
-theorem early16_decoded_buffer (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem early16_decoded_buffer (hAny : StdIteratorAnyRangeUsize)
     (platform : PlatformWord64)
     (alpha : Array K 10#usize) (ca : ValuePointCanonical alpha) :
     ∃ (w : weights.Weights) (raw : GuardRaw),
@@ -59,7 +59,7 @@ theorem early16_decoded_buffer (hAny : StdIteratorAnyRangeUsize) (hPair : StdPai
         if guardNativeInactive r then row r.val-row 1023 else row r.val) ∧
       prover.trace_guard_early16 alpha=ok (decide (guardRawCoveredFrom raw 16#usize 0)) := by
   obtain ⟨w,values,raw,hw,hp,he,formulas,build,canonical,cells,result⟩ :=
-    early16_native_buffer_decision hAny hPair platform alpha ca
+    early16_native_buffer_decision hAny platform alpha ca
   have decode := early_raw_decode w values raw
     (fun j kind hj lower upper => (formulas j kind hj lower upper).2.2)
     (by intro r hr k hk;simpa only [hk,ite_true] using cells r hr k (by omega))

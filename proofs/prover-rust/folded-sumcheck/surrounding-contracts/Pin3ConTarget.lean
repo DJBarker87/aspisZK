@@ -33,9 +33,6 @@ theorem prove_sumcheck_folded_complete_host
       (core.result.Result (alloc.vec.Vec aspis_core.field.QM31) r1_wire.Error))
     (commit : host_semantic.Commitments T2)
     (platform : I1.PlatformWord64)
-    (mapRow : I3.StdArrayMapPointwise19)
-    (hmap : StdArrayMapTotal)
-    (hclone : StdRangeCloneUsizeTotal)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (self : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
@@ -84,7 +81,7 @@ theorem prove_sumcheck_folded_complete_host
     (self, c, eta, coefficients)
     (fun arg r f' h => host_closure_3_preserves_capture digest fn commit (self, c, eta, coefficients) arg r f' h)
     (host_compose_spec_at_discharged digest fn commit self c eta coefficients
-      platform mapRow hmap hclone hco htz sp cpub hsp hvalid clambda cchi ctheta cmu czc ceta cd ca cw)
+      platform hco htz sp cpub hsp hvalid clambda cchi ctheta cmu czc ceta cd ca cw)
     hpoly columns hcols ccols hpc roundPoly hrp
     transcript output initial_claim cclaim eclaim
     (folded_sumcheck_honest_discharged digest hdigest_total hpoly
@@ -101,9 +98,6 @@ theorem prove_sumcheck_folded_complete_host_r35
       (core.result.Result (alloc.vec.Vec aspis_core.field.QM31) r1_wire.Error))
     (commit : host_semantic.Commitments T2)
     (platform : I1.PlatformWord64)
-    (mapRow : I3.MapRows35S7)
-    (hmap : StdArrayMapTotal)
-    (hclone : StdRangeCloneUsizeTotal)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (self : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
@@ -152,7 +146,7 @@ theorem prove_sumcheck_folded_complete_host_r35
     (self, c, eta, coefficients)
     (fun arg r f' h => host_closure_3_preserves_capture digest fn commit (self, c, eta, coefficients) arg r f' h)
     (host_compose_spec_at_discharged_r35 digest fn commit self c eta coefficients
-      platform mapRow hmap hclone hco htz sp cpub hsp hvalid clambda cchi ctheta cmu czc ceta cd ca cw)
+      platform hco htz sp cpub hsp hvalid clambda cchi ctheta cmu czc ceta cd ca cw)
     hpoly columns hcols ccols hpc roundPoly hrp
     transcript output initial_claim cclaim eclaim
     (folded_sumcheck_honest_discharged digest hdigest_total hpoly

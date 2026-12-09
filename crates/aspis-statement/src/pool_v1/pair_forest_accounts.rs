@@ -260,7 +260,7 @@ pub fn decode_pool_v1_pair_forest_master_v1(
     if bytes.len() != POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES {
         return Err(PoolV1PairForestAccountErrorV1::WrongLength);
     }
-    if bytes[..4] != POOL_V1_PAIR_FOREST_MASTER_MAGIC {
+    if bytes[..4] != POOL_V1_PAIR_FOREST_MASTER_MAGIC[..] {
         return Err(PoolV1PairForestAccountErrorV1::WrongMagic);
     }
     if bytes[4] != POOL_V1_PAIR_FOREST_MASTER_VERSION {
@@ -272,10 +272,10 @@ pub fn decode_pool_v1_pair_forest_master_v1(
     if bytes[6] != POOL_V1_DIGEST_ENCODING_VERSION {
         return Err(PoolV1PairForestAccountErrorV1::WrongDigestEncoding);
     }
-    if any_nonzero_byte(&bytes[50..64]) || bytes[312..320] != [0u8; 8] {
+    if any_nonzero_byte(&bytes[50..64]) || bytes[312..320] != [0u8; 8][..] {
         return Err(PoolV1PairForestAccountErrorV1::NonZeroReserved);
     }
-    if bytes[8..40] != POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING {
+    if bytes[8..40] != POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING[..] {
         return Err(PoolV1PairForestAccountErrorV1::WrongFormatBinding);
     }
     let has_checkpoint = match bytes[MASTER_HAS_CHECKPOINT_OFFSET] {
@@ -339,7 +339,7 @@ pub fn decode_pool_v1_pair_forest_lane_state_v1(
     if bytes.len() != POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES {
         return Err(PoolV1PairForestAccountErrorV1::WrongLength);
     }
-    if bytes[..4] != POOL_V1_PAIR_FOREST_LANE_MAGIC {
+    if bytes[..4] != POOL_V1_PAIR_FOREST_LANE_MAGIC[..] {
         return Err(PoolV1PairForestAccountErrorV1::WrongMagic);
     }
     if bytes[4] != POOL_V1_PAIR_FOREST_LANE_VERSION {
@@ -354,7 +354,7 @@ pub fn decode_pool_v1_pair_forest_lane_state_v1(
     if bytes[7] != POOL_V1_TREE_DEPTH as u8 {
         return Err(PoolV1PairForestAccountErrorV1::WrongDepth);
     }
-    if bytes[8..40] != POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING {
+    if bytes[8..40] != POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING[..] {
         return Err(PoolV1PairForestAccountErrorV1::WrongFormatBinding);
     }
     let master: [u8; 32] = bytes[LANE_MASTER_OFFSET..72].try_into().unwrap();
@@ -422,7 +422,7 @@ pub fn decode_pool_v1_pair_forest_checkpoint_v1(
     if bytes.len() != POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES {
         return Err(PoolV1PairForestAccountErrorV1::WrongLength);
     }
-    if bytes[..4] != POOL_V1_PAIR_FOREST_CHECKPOINT_MAGIC {
+    if bytes[..4] != POOL_V1_PAIR_FOREST_CHECKPOINT_MAGIC[..] {
         return Err(PoolV1PairForestAccountErrorV1::WrongMagic);
     }
     if bytes[4] != POOL_V1_PAIR_FOREST_CHECKPOINT_VERSION {

@@ -155,8 +155,6 @@ theorem host_compose_total
     (fn : core.ops.function.FnOnce T1 (aspis_core.field.QM31 × aspis_core.field.QM31)
       (core.result.Result (alloc.vec.Vec aspis_core.field.QM31) r1_wire.Error))
     (commit : host_semantic.Commitments T2)
-    (hmap : StdArrayMapTotal)
-    (hclone : StdRangeCloneUsizeTotal)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (self : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
@@ -171,7 +169,7 @@ theorem host_compose_total
         digest fn commit (self, c, eta, coefficients) (claims, point) =
         ok (core.result.Result.Ok out, (self, c, eta, coefficients)) := by
   unfold host_semantic.build_with_helper_mode.closure_3.Insts.CoreOpsFunctionFnMutPairShared5ArrayArrayQM31293Shared6ArrayQM3110ResultQM31Error.call_mut
-  obtain ⟨val, hterm⟩ := public_terminal_qm31_total hmap hclone hco htz self hvalid claims point c
+  obtain ⟨val, hterm⟩ := public_terminal_qm31_total hco htz self hvalid claims point c
   obtain ⟨a1, ha1⟩ := from_fn_total_usize 16#usize
     (host_semantic.build_with_helper_mode.closure_3.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 digest fn commit)
     claims (fun i hi => by
@@ -216,9 +214,6 @@ theorem host_compose_spec_at_discharged
     (c : aspis_core.state_only_prefix.r0.Challenges) (eta : aspis_core.field.QM31)
     (coefficients : Std.Array aspis_core.field.QM31 1024#usize)
     (platform : I1.PlatformWord64)
-    (mapRow : I3.StdArrayMapPointwise19)
-    (hmap : StdArrayMapTotal)
-    (hclone : StdRangeCloneUsizeTotal)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (sp : I3.DigestPublic) (cpub : I3.DigestPublicCanonicalS7 sp)
@@ -233,10 +228,10 @@ theorem host_compose_spec_at_discharged
       (self, c, eta, coefficients)
       (Pin3Redo.hostEvalCompose sp c eta coefficients) := by
   exact Pin3Redo.host_compose_spec_at digest fn commit self c eta coefficients
-    platform mapRow (stdRangeCloneUsize19_of_total hclone)
+    platform
     sp cpub hsp clambda cchi ctheta cmu czc ceta cd ca cw
     (fun claims point _ _ => by
-      obtain ⟨out, hout⟩ := host_compose_total digest fn commit hmap hclone hco htz
+      obtain ⟨out, hout⟩ := host_compose_total digest fn commit hco htz
         self ⟨sp, hsp, hvalid⟩ c eta coefficients claims point
       exact ⟨out, (self, c, eta, coefficients), hout⟩)
 
@@ -251,9 +246,6 @@ theorem host_compose_spec_at_discharged_r35
     (c : aspis_core.state_only_prefix.r0.Challenges) (eta : aspis_core.field.QM31)
     (coefficients : Std.Array aspis_core.field.QM31 1024#usize)
     (platform : I1.PlatformWord64)
-    (mapRow : I3.MapRows35S7)
-    (hmap : StdArrayMapTotal)
-    (hclone : StdRangeCloneUsizeTotal)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (sp : I3.DigestPublic) (cpub : I3.DigestPublicCanonicalS7 sp)
@@ -268,11 +260,11 @@ theorem host_compose_spec_at_discharged_r35
       (self, c, eta, coefficients)
       (Pin3Redo.hostEvalCompose sp c eta coefficients) := by
   intro claims pt cclaims cpt
-  obtain ⟨out, hcall⟩ := host_compose_total digest fn commit hmap hclone hco htz
+  obtain ⟨out, hcall⟩ := host_compose_total digest fn commit hco htz
     self ⟨sp, hsp, hvalid⟩ c eta coefficients claims pt
   obtain ⟨_, cout, eout⟩ := Pin3Redo.host_compose_eval_r35 digest fn commit self c eta coefficients
     claims pt out (self, c, eta, coefficients)
-    platform mapRow (stdRangeCloneUsize19_of_total hclone)
+    platform
     sp cpub hsp cclaims cpt clambda cchi ctheta cmu czc ceta cd ca cw hcall
   exact ⟨out, hcall, cout, eout⟩
 

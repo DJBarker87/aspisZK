@@ -169,7 +169,12 @@ fn external_linear_lazy(state: &mut [QM31; POSEIDON2_WIDTH]) {
             state[start + 2],
             state[start + 3],
         ];
-        let input = input.map(extension_limbs);
+        let input = [
+            extension_limbs(input[0]),
+            extension_limbs(input[1]),
+            extension_limbs(input[2]),
+            extension_limbs(input[3]),
+        ];
         state[start] = external_linear_lazy_row(input, 0);
         state[start + 1] = external_linear_lazy_row(input, 1);
         state[start + 2] = external_linear_lazy_row(input, 2);
@@ -219,7 +224,12 @@ const _: () = assert!(8 * EXTERNAL_LOCAL_LIMB_MODULUS_BOUND < (1u64 << 62));
 /// `28P`. Thus one final reduction per output limb is sufficient.
 #[inline(always)]
 fn external_local_packed_raw(input: [QM31; 4]) -> [u64; 4] {
-    let input = input.map(extension_limbs);
+    let input = [
+        extension_limbs(input[0]),
+        extension_limbs(input[1]),
+        extension_limbs(input[2]),
+        extension_limbs(input[3]),
+    ];
     let local: [[u64; 4]; 4] = core::array::from_fn(|output| {
         core::array::from_fn(|limb| {
             let a = u64::from(input[0][limb]);
@@ -301,7 +311,12 @@ fn external_linear_packed(state: [QM31; POSEIDON2_WIDTH]) -> [QM31; 4] {
         .add(local_packed[1])
         .add(local_packed[2])
         .add(local_packed[3]);
-    local_packed.map(|value| value.add(sum))
+    [
+        local_packed[0].add(sum),
+        local_packed[1].add(sum),
+        local_packed[2].add(sum),
+        local_packed[3].add(sum),
+    ]
 }
 
 #[inline(never)]
@@ -530,9 +545,9 @@ fn interpolated_internal_pair(
     local: &[QM31; 16],
 ) -> [QM31; POSEIDON2_WIDTH] {
     const ROWS: [usize; 7] = [2, 3, 4, 5, 6, 7, 8];
-    let weights = ROWS.map(|row| local[row]);
-    let even_constants = ROWS.map(|row| M31(INTERNAL[2 * (row - 2)]));
-    let odd_constants = ROWS.map(|row| M31(INTERNAL[2 * (row - 2) + 1]));
+    let weights: [QM31; 7] = core::array::from_fn(|i| local[ROWS[i]]);
+    let even_constants: [M31; 7] = core::array::from_fn(|i| M31(INTERNAL[2 * (ROWS[i] - 2)]));
+    let odd_constants: [M31; 7] = core::array::from_fn(|i| M31(INTERNAL[2 * (ROWS[i] - 2) + 1]));
     let even = qm31_m31_dot(&weights, &even_constants);
     let odd = qm31_m31_dot(&weights, &odd_constants);
     internal_round(internal_round(state, even), odd)
@@ -598,7 +613,11 @@ pub fn evaluate_state_only_poseidon_oracle_projected(
     let leading = leading_pair_packed(openings);
     let full = interpolated_full_pair_packed(openings.z, &selectors.local);
     let internal = interpolated_internal_pair(openings.z, &selectors.local);
-    let prepared_weights = [leading_low, full_low, internal_low].map(PreparedQm31Multiplier::new);
+    let prepared_weights = [
+        PreparedQm31Multiplier::new(leading_low),
+        PreparedQm31Multiplier::new(full_low),
+        PreparedQm31Multiplier::new(internal_low),
+    ];
     let prepared_block = PreparedQm31Multiplier::new(selectors.block);
 
     core::array::from_fn(|group| {

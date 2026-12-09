@@ -116,7 +116,7 @@ theorem withdrawal_compile_returns_pinned (std : StdRows2)
   have hfront_can : Compile.DigestsTail s.frontier 0 :=
     hcanon.2.2.2.2.2.2.2.2.2.2.2.2
   obtain ⟨compiled, hforest⟩ := compile_forest_from_copies_withdrawal_ok
-    std.platform (optBranchUnit_of_std std.optBranch)
+    std.platform
     w.input p.amount w.change (withdrawalForestPublic p) anchor s rfl
     (fun records empty hrec hemp => by
       obtain ⟨empty', hemp', hempty_can⟩ := pair_empty_roots_ok std.platform
@@ -124,18 +124,18 @@ theorem withdrawal_compile_returns_pinned (std : StdRows2)
       subst hemp_eq
       have hspec := copy_records_new_spec std.platform w.input p.amount none w.change s p.asset_id
         records empty hrec hemp hempty_can hcanon hin_val_lt hout_val_lt hchg_val_lt
-      obtain ⟨d_in, hd_in, _⟩ := copy_records_input_leaf_ok std.platform std.arrayMap records hspec.canon
+      obtain ⟨d_in, hd_in, _⟩ := copy_records_input_leaf_ok std.platform records hspec.canon
       have hd_in_eq := hm.input_leaf_matches records d_in hrec hd_in
       have hin_eq : CopyRecords.input_leaf records =
           ok (if w.input.pair.selected_second then w.input.pair.pair_leaf.second_commitment
               else w.input.pair.pair_leaf.first_commitment) := by rw [hd_in, hd_in_eq]
-      obtain ⟨nf, hnf_copy, hnf_fn, _⟩ := copy_records_nullifier_eq_fn std.platform std.arrayMap
+      obtain ⟨nf, hnf_copy, hnf_fn, _⟩ := copy_records_nullifier_eq_fn std.platform
         std.sliceChunks w.input p.amount none w.change s p.asset_id records empty hspec hnk_can hsalt_can
       have hnf_eq := hm.nullifier_matches nf hnf_fn
-      obtain ⟨d_chg, hd_chg, _⟩ := copy_records_change_ok std.platform std.arrayMap records hspec.canon
+      obtain ⟨d_chg, hd_chg, _⟩ := copy_records_change_ok std.platform records hspec.canon
       have hchg_eq := hm.change_matches records d_chg hrec hd_chg
-      obtain ⟨op, hop, hop_can⟩ := copy_records_output_pair_ok std.platform std.arrayMap records hspec.canon
-      obtain ⟨d_anc, hd_anc, _⟩ := copy_records_path_digest_ok std.platform std.arrayMap records hspec.canon
+      obtain ⟨op, hop, hop_can⟩ := copy_records_output_pair_ok std.platform records hspec.canon
+      obtain ⟨d_anc, hd_anc, _⟩ := copy_records_path_digest_ok std.platform records hspec.canon
         24#usize (by decide)
       have hanc_eq := hm.anchor_matches records d_anc hrec hd_anc
       have hsnap_emp := hm.snap_empty_root empty hemp
@@ -143,10 +143,10 @@ theorem withdrawal_compile_returns_pinned (std : StdRows2)
         input_leaf_eq := hin_eq
         leaf_wf := wf_outer.leaf_wf
         path1_eq := fun ld hld =>
-          path1_eq_leaf_digest std.platform std.arrayMap w.input p.amount none w.change s p.asset_id
+          path1_eq_leaf_digest std.platform w.input p.amount none w.change s p.asset_id
             records empty hspec wf_outer.leaf_wf hin_eq ld hld
         path21_eq :=
-          path21_eq_lane_root std.platform std.arrayMap w.input p.amount none w.change s p.asset_id
+          path21_eq_lane_root std.platform w.input p.amount none w.change s p.asset_id
             records empty hspec wf_outer.leaf_wf hsibs_can hin_eq anchor hlane
         nullifier_copy_eq := by dsimp only [withdrawalForestPublic]; rw [hnf_copy, hnf_eq]
         nullifier_fn_eq := by dsimp only [withdrawalForestPublic]; rw [hnf_fn, hnf_eq]
@@ -161,7 +161,7 @@ theorem withdrawal_compile_returns_pinned (std : StdRows2)
         snap_root0 := fun _ => hsnap_emp.1
         snap_root_nz := fun hnz => absurd hm.snap_next_zero hnz
         append_root_eq := fun op' next receipt hop' happ =>
-          append_root_eq_append_one_zero std.platform std.arrayMap w.input p.amount none w.change
+          append_root_eq_append_one_zero std.platform w.input p.amount none w.change
             s p.asset_id records empty hspec hm.snap_next_zero hempty_can op' hop' next receipt happ
         super_root_canon := hsuper_can
         path24_eq := by dsimp only [withdrawalForestPublic]; rw [hd_anc, hanc_eq]
@@ -194,7 +194,7 @@ theorem transfer_compile_returns_pinned (std : StdRows2)
   have hfront_can : Compile.DigestsTail s.frontier 0 :=
     hcanon.2.2.2.2.2.2.2.2.2.2.2.2
   obtain ⟨compiled, hforest⟩ := compile_forest_from_copies_transfer_ok
-    std.platform (optBranchUnit_of_std std.optBranch)
+    std.platform
     w.input w.recipient.value w.recipient w.change (transferForestPublic p) anchor s
     p.recipient_commitment rfl
     (fun records empty hrec hemp => by
@@ -203,21 +203,21 @@ theorem transfer_compile_returns_pinned (std : StdRows2)
       subst hemp_eq
       have hspec := copy_records_new_spec std.platform w.input w.recipient.value (some w.recipient)
         w.change s p.asset_id records empty hrec hemp hempty_can hcanon hin_val_lt hout_val_lt hchg_val_lt
-      obtain ⟨d_in, hd_in, _⟩ := copy_records_input_leaf_ok std.platform std.arrayMap records hspec.canon
+      obtain ⟨d_in, hd_in, _⟩ := copy_records_input_leaf_ok std.platform records hspec.canon
       have hd_in_eq := hm.input_leaf_matches records d_in hrec hd_in
       have hin_eq : CopyRecords.input_leaf records =
           ok (if w.input.pair.selected_second then w.input.pair.pair_leaf.second_commitment
               else w.input.pair.pair_leaf.first_commitment) := by rw [hd_in, hd_in_eq]
-      obtain ⟨nf, hnf_copy, hnf_fn, _⟩ := copy_records_nullifier_eq_fn std.platform std.arrayMap
+      obtain ⟨nf, hnf_copy, hnf_fn, _⟩ := copy_records_nullifier_eq_fn std.platform
         std.sliceChunks w.input w.recipient.value (some w.recipient) w.change s p.asset_id
         records empty hspec hnk_can hsalt_can
       have hnf_eq := hm.nullifier_matches nf hnf_fn
-      obtain ⟨d_rec, hd_rec, _⟩ := copy_records_recipient_ok std.platform std.arrayMap records hspec.canon
+      obtain ⟨d_rec, hd_rec, _⟩ := copy_records_recipient_ok std.platform records hspec.canon
       have hrec_eq := hm.recipient_matches records d_rec hrec hd_rec
-      obtain ⟨d_chg, hd_chg, _⟩ := copy_records_change_ok std.platform std.arrayMap records hspec.canon
+      obtain ⟨d_chg, hd_chg, _⟩ := copy_records_change_ok std.platform records hspec.canon
       have hchg_eq := hm.change_matches records d_chg hrec hd_chg
-      obtain ⟨op, hop, hop_can⟩ := copy_records_output_pair_ok std.platform std.arrayMap records hspec.canon
-      obtain ⟨d_anc, hd_anc, _⟩ := copy_records_path_digest_ok std.platform std.arrayMap records hspec.canon
+      obtain ⟨op, hop, hop_can⟩ := copy_records_output_pair_ok std.platform records hspec.canon
+      obtain ⟨d_anc, hd_anc, _⟩ := copy_records_path_digest_ok std.platform records hspec.canon
         24#usize (by decide)
       have hanc_eq := hm.anchor_matches records d_anc hrec hd_anc
       have hsnap_emp := hm.snap_empty_root empty hemp
@@ -225,10 +225,10 @@ theorem transfer_compile_returns_pinned (std : StdRows2)
         input_leaf_eq := hin_eq
         leaf_wf := wf_outer.leaf_wf
         path1_eq := fun ld hld =>
-          path1_eq_leaf_digest std.platform std.arrayMap w.input w.recipient.value (some w.recipient)
+          path1_eq_leaf_digest std.platform w.input w.recipient.value (some w.recipient)
             w.change s p.asset_id records empty hspec wf_outer.leaf_wf hin_eq ld hld
         path21_eq :=
-          path21_eq_lane_root std.platform std.arrayMap w.input w.recipient.value (some w.recipient)
+          path21_eq_lane_root std.platform w.input w.recipient.value (some w.recipient)
             w.change s p.asset_id records empty hspec wf_outer.leaf_wf hsibs_can hin_eq anchor hlane
         nullifier_copy_eq := by dsimp only [transferForestPublic]; rw [hnf_copy, hnf_eq]
         nullifier_fn_eq := by dsimp only [transferForestPublic]; rw [hnf_fn, hnf_eq]
@@ -247,7 +247,7 @@ theorem transfer_compile_returns_pinned (std : StdRows2)
         snap_root0 := fun _ => hsnap_emp.1
         snap_root_nz := fun hnz => absurd hm.snap_next_zero hnz
         append_root_eq := fun op' next receipt hop' happ =>
-          append_root_eq_append_one_zero std.platform std.arrayMap w.input w.recipient.value
+          append_root_eq_append_one_zero std.platform w.input w.recipient.value
             (some w.recipient) w.change s p.asset_id records empty hspec hm.snap_next_zero hempty_can
             op' hop' next receipt happ
         super_root_canon := hsuper_can
@@ -518,12 +518,12 @@ theorem withdrawal_compile_return32_inhabited (std : StdRows2) :
   have hspec0 := copy_records_new_spec std.platform w0.input 1#u32 none w0.change snap0 0#u32
     records0 empty hrec0 hempty hempty_can hwcanon
     (by change (1#u32).val < I2.pM25; decide) (by decide) (by change (0#u32).val < I2.pM25; decide)
-  obtain ⟨nf0, _, hnf0_fn, hnf0_can⟩ := copy_records_nullifier_eq_fn std.platform std.arrayMap
+  obtain ⟨nf0, _, hnf0_fn, hnf0_can⟩ := copy_records_nullifier_eq_fn std.platform
     std.sliceChunks w0.input 1#u32 none w0.change snap0 0#u32 records0 empty hspec0
     zeroDigest_canon zeroDigest_canon
-  obtain ⟨chg_c0, hchg_c0, hchg_c0_can⟩ := copy_records_change_ok std.platform std.arrayMap
+  obtain ⟨chg_c0, hchg_c0, hchg_c0_can⟩ := copy_records_change_ok std.platform
     records0 hspec0.canon
-  obtain ⟨anc0, hanc0, _⟩ := copy_records_path_digest_ok std.platform std.arrayMap
+  obtain ⟨anc0, hanc0, _⟩ := copy_records_path_digest_ok std.platform
     records0 hspec0.canon 24#usize (by decide)
   let p0 : payment_relation.PoolV1WithdrawalPublicV1 :=
     { pool := oneBytes32,
@@ -573,7 +573,7 @@ theorem withdrawal_compile_return32_inhabited (std : StdRows2) :
           exact hin_leaf
         have hcopy_eq : CopyRecords.input_leaf records = ok in_leaf := by
           unfold CopyRecords.input_leaf
-          rw [hleaf_eq, bind_ok, digest_eq_ok_self std.arrayMap]
+          rw [hleaf_eq, bind_ok, digest_eq_ok_self]
         exact Result.ok_injective (hcopy_eq.symm.trans hd)
       nullifier_matches := fun nf hnf =>
         Result.ok_injective (hnf0_fn.symm.trans hnf)
@@ -630,20 +630,20 @@ theorem transfer_compile_return32_inhabited (std : StdRows2)
     (by change (2#u32).val < I2.pM25; decide) (by decide) (by change (1#u32).val < I2.pM25; decide)
   obtain ⟨hco, hcv, hcs, hca⟩ := copy_records_new_change_fields w0.input 1#u32
     (some w0.recipient) w0.change snap0 0#u32 records0 hrec0
-  obtain ⟨nf0, _, hnf0_fn, hnf0_can⟩ := copy_records_nullifier_eq_fn std.platform std.arrayMap
+  obtain ⟨nf0, _, hnf0_fn, hnf0_can⟩ := copy_records_nullifier_eq_fn std.platform
     std.sliceChunks w0.input 1#u32 (some w0.recipient) w0.change snap0 0#u32 records0 empty hspec0
     zeroDigest_canon zeroDigest_canon
-  obtain ⟨rec_c0, hrec_c0, hrec_c0_can⟩ := copy_records_recipient_ok std.platform std.arrayMap
+  obtain ⟨rec_c0, hrec_c0, hrec_c0_can⟩ := copy_records_recipient_ok std.platform
     records0 hspec0.canon
   obtain ⟨chg_d0, hchg_d0, hchg_d0_can⟩ := change_dr_ok std.platform records0.w records0.p hspec0.canon
   have hchg_c0 : CopyRecords.change records0 = ok chg_d0 := by
     unfold CopyRecords.change
-    rw [hchg_d0, bind_ok, digest_eq_ok_self std.arrayMap]
+    rw [hchg_d0, bind_ok, digest_eq_ok_self]
   have hchg_d0_proto : change_dr (protoRW 2#u32 1#u32) (protoRP true) = ok chg_d0 := by
     rw [← change_dr_indep records0.w (protoRW 2#u32 1#u32) records0.p (protoRP true) hco hcv hcs hca]
     exact hchg_d0
   have hchg_d0_nz : chg_d0[7]! ≠ aspis_core.field.M31.ZERO := hchg_nz chg_d0 hchg_d0_proto
-  obtain ⟨anc0, hanc0, _⟩ := copy_records_path_digest_ok std.platform std.arrayMap
+  obtain ⟨anc0, hanc0, _⟩ := copy_records_path_digest_ok std.platform
     records0 hspec0.canon 24#usize (by decide)
   let p0 : payment_relation.PoolV1PrivateTransferPublicV1 :=
     { pool := oneBytes32,
@@ -692,7 +692,7 @@ theorem transfer_compile_return32_inhabited (std : StdRows2)
           exact hin_leaf
         have hcopy_eq : CopyRecords.input_leaf records = ok in_leaf := by
           unfold CopyRecords.input_leaf
-          rw [hleaf_eq, bind_ok, digest_eq_ok_self std.arrayMap]
+          rw [hleaf_eq, bind_ok, digest_eq_ok_self]
         exact Result.ok_injective (hcopy_eq.symm.trans hd)
       nullifier_matches := fun nf hnf =>
         Result.ok_injective (hnf0_fn.symm.trans hnf)

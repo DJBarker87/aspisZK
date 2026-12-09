@@ -1,5 +1,4 @@
 import AspisPoolRequestDomain
-import contracts.CoreArraySliceOps_poolSliceArrayNe
 
 namespace AspisRefine.Pool
 open Aeneas Aeneas.Std AspisX2

@@ -41,18 +41,14 @@ theorem checkpoint_from_image19
     pair_forest.decode_terminal_checkpoint_box_v1 pool master (CheckpointInfo19 pool raw) = .ok (.Ok c) := by
   obtain ⟨borrow,read,bytes,pda⟩ := obs
   have eqRow := fixed.1
-  have combinator := fixed.2.2.2.2.2.1
-  have asRef := fixed.2.2.2.2.2.2.2.2.1 master c.master bytes
+  have asRef := fixed.2.2.2.2.1 master c.master bytes
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at combinator
   simp only [CheckpointSeeds19] at pda
   simp [pair_forest.decode_terminal_checkpoint_box_v1,
     pair_forest.decode_retained_pair_forest_checkpoint_account_v1,
     history.require_program_account,CheckpointInfo19,MasterInfo12,
     core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,eqRow,
-    borrow,read,decoded,bytes,asRef,pda,combinator,registry.stored_bump_address_matches,
-    registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-    registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,
+    borrow,read,decoded,bytes,asRef,pda,registry.stored_bump_address_matches,
     core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,
     core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
     core.slice.cmp.PartialEqSlice.eq,byte_zip_self12,lift,bind_tc_eq] at *
@@ -116,7 +112,7 @@ theorem checkpoint_image_relative19
         pair_forest.decode_terminal_checkpoint_box_v1 pool master (CheckpointInfo19 pool raw) = .ok (.Ok c) := by
   dsimp only
   have bindings := checkpoint_request_bindings19 masterBytes deployment destination bump
-  obtain ⟨image,encoded,decoded⟩ := codec fixed.2.2.2.2.1
+  obtain ⟨image,encoded,decoded⟩ := codec
     (CheckpointValue19 masterBytes deployment bump) nonzeroMaster nonzeroDeployment zero_canonical11 bindings.2.2.2.2
   exact ⟨image,encoded,bindings.1,bindings.2.1,bindings.2.2.1,bindings.2.2.2.1,
     fun guard release obs => checkpoint_from_image19 pool master raw _ image fixed guard release decoded obs⟩

@@ -70,7 +70,7 @@ theorem counter_255_30 : littleEndian1 (core.num.U64.to_le_bytes (255#u64)).val 
 /-- The lane at index 255: its image encodes and decodes; the next append
 through the unchanged prepare target yields leaf index 255, sequence 256 and a
 canonical root. Every byte is an emitted-encoder result. -/
-theorem rollover_lane_targets30 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+theorem rollover_lane_targets30
     (master : Array U8 32#usize) (laneId bump : U8) (leaf : Digest12)
     (nonzero : master.val ≠ List.replicate 32 (0#u8)) (laneRange : laneId.val < 8)
     (leafCanonical : CanonicalWords11 leaf) :
@@ -99,7 +99,7 @@ theorem rollover_lane_targets30 (row : AspisContracts.CoreArraySliceOps.poolSlic
   refine ⟨empty',tree,append,nextImage,source,canonical,chain,indexEq,h.root,h.frontier,h.shape,h.valid,?_,?_,?_,
     ?_,?_,?_,rootOk⟩
   · exact lane_encode3 master laneId bump tree empty' nonzero laneRange (by rw [h.index]; norm_num) h.valid
-  · exact lane_decode3 row master laneId bump tree empty' nonzero laneRange (by rw [h.index]; norm_num)
+  · exact lane_decode3 master laneId bump tree empty' nonzero laneRange (by rw [h.index]; norm_num)
       h.root h.frontier h.valid
   · rw [lane_counter30,indexEq]; exact counter_255_30
   · rw [treeEta]; exact prepared

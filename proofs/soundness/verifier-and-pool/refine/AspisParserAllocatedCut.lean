@@ -61,7 +61,6 @@ theorem allocated_cut_buffered (proof : Slice U8) (scratch : alloc.vec.Vec U8)
 /-- Every actual scratch of the allocated length realizes the model parser
 cut. No contents invariant on the initial scratch is needed. -/
 theorem allocated_cut_parse_iff
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (proof : Slice U8) (scratch : alloc.vec.Vec U8) (hl : scratch.val.length=14759)
     (p : Parsed) :
     (∃ source, packedAllocatedParsePath proof scratch source ∧
@@ -69,12 +68,12 @@ theorem allocated_cut_parse_iff
       AspisOneTx.parseSummed (modelBytes proof)=some p := by
   constructor
   · rintro ⟨source,hcut,ha⟩
-    exact (packed_buffered_parse_iff Contract_sliceArrayNe proof p).mp
+    exact (packed_buffered_parse_iff proof p).mp
       ⟨source,allocated_cut_buffered proof scratch source hcut,ha⟩
   · intro hm
-    rw [parseSummed_source_checks_codec_closed Contract_sliceArrayNe] at hm
+    rw [parseSummed_source_checks_codec_closed] at hm
     obtain ⟨hh,hs,hr,hwire⟩ := hm
-    have hp := packed_header_length Contract_sliceArrayNe proof hh
+    have hp := packed_header_length proof hh
     obtain ⟨so,yo,back,hsp,hso,hyo,hsv,hyv,hjoin⟩ := packed_buffer_join scratch hl
     obtain ⟨hread,hyread⟩ := packed_reads proof (by omega)
     obtain ⟨semantic,hexp,hsl,hroot,hrows⟩ :=

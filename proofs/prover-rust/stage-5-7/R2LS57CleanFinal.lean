@@ -198,8 +198,6 @@ theorem stages5to7_to_stage8_values_clean
     -- [Class 1: Adopted 64-bit Rust standard library rows]
     (guard2 : GuardLibraryRows2)
       -- Satisfied by 64-bit Rust stdlib (`R2LGuards2CallSites.GuardLibraryRows2`).
-    (mapRow : I3.StdArrayMapPointwise19)
-      -- Satisfied by `[T; N]::map` (`I3`).
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
       -- Satisfied by `Vec::try_reserve_exact` for 72 active rows (`I2`).
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -208,21 +206,11 @@ theorem stages5to7_to_stage8_values_clean
       -- Satisfied by `u16::trailing_zeros` (`I3`).
     (hAny : StdIteratorAnyRangeUsize)
       -- Satisfied by `AspisContracts.CoreIteratorAny.rangeUsizeProver`.
-    (hPair : StdPairEqUsize)
-      -- Satisfied by `AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver`.
     -- [Class 2: Named monomorphic Rust standard library contracts]
     (sortTotal : GlueSortUnstableU16Total)
       -- Satisfied by `[u16]::sort_unstable` (`R2LGlueActiveRowMasks`).
     (dedupTotal : GlueVecDedupU16Total)
       -- Satisfied by `Vec<u16>::dedup` (`R2LGlueActiveRowMasks`).
-    (hmap : Pin3Con.StdArrayMapTotal)
-      -- Satisfied by `core::array::map` (`Pin3ConFieldTotal`).
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-      -- Satisfied by `Range<usize>::clone` (`Pin3ConFieldTotal`).
-    (hopt64 : StdOptionEqU64)
-      -- Satisfied by `Option<u64>::eq` (`R2LX8ValidPublic`).
-    (hunwrap : StdResultUnwrapOrElseCircle)
-      -- Satisfied by `Result::unwrap_or_else` at `sampler::circle_sample` (`R2LS57Sampler`).
     -- [Class 3: Finite allocation fact]
     (hAlloc : NativeAllocationSuccess Stage57AllocationRequirements)
       -- Satisfied by host RAM for finite Stage 5–6 `try_reserve_exact` calls (`R2LS57Stage5Exec`,
@@ -287,8 +275,8 @@ theorem stages5to7_to_stage8_values_clean
   | accepted val4 val6 val12 val14 val16 val18 val20 val22 val24 val26 val28 val30 val32 val34 eta
       bytes15 backend2 tr15 columns dc initial_claim val val10 semSucc hbuild h7 hc1w hc2w hbal =>
     have h7out := stage7_exec_forward (witness0 := witness0)
-      guard2 mapRow hco htz hAny hPair
-      hmap hclone hopt64 hunwrap hcomp hst hframe23 hframeCopy hframePartial hactive_masks
+      guard2 hco htz hAny
+      hcomp hst hframe23 hframeCopy hframePartial hactive_masks
       H hEntry h7
     dsimp only [Stage7Outcome] at h7out
     cases h7out with

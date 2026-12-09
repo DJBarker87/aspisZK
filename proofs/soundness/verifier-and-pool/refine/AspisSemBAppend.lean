@@ -6,7 +6,6 @@ open AspisV8R15.ExactTowerBase
 open aspis_statement.pool_v1.pair_forest_semantic_terminal
 
 theorem SemBFact_append_levels_packed_selector_tensor
-    (contract : AspisContracts.CoreArraySliceOps.arrayMap)
     (index : U64) (frontier : Array (Array aspis_core.field.M31 8#usize) 20#usize)
     (opened : Array aspis_core.field.QM31 16#usize) (high : Array aspis_core.field.QM31 64#usize)
     (co : ∀ j, CanonQM31 (arrayAt opened j)) (ch : ∀ j, CanonQM31 (arrayAt high j))
@@ -19,7 +18,7 @@ theorem SemBFact_append_levels_packed_selector_tensor
   have cz : ∀ j, CanonQM31 (arrayAt zero j) := by
     intro j
     simpa only [zero,arrayAt,Array.repeat,Array.from_val,List.getElem_replicate] using qm31_zero_canon
-  obtain ⟨out,ho,cout,eout⟩ := semB_append_loop contract index frontier opened high zero zero 0#usize co ch cf cz cz
+  obtain ⟨out,ho,cout,eout⟩ := semB_append_loop index frontier opened high zero zero 0#usize co ch cf cz cz
   refine ⟨out,ho,cout,?_⟩
   intro side j
   rw [eout]

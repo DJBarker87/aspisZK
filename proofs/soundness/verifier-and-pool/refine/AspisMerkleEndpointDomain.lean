@@ -31,7 +31,6 @@ theorem context_wire_length
 parse discharges caller admission; the returned Parsed is identified by parser
 uniqueness. No semantic endpoint is assumed. -/
 theorem context_prepared_source
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Bytes → State)
     (mpub : Semantic.ModelPublic) (parsed : Parsed) (p : verifier.Prepared) (g : Join.G)
@@ -44,16 +43,16 @@ theorem context_prepared_source
       verifier.Prepared.new (dig H) sem source.1 ()
         (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO) = .ok (.Ok p,g) := by
   have hp : AspisOneTx.parseSummed (Parser.modelBytes proof) = some parsed := h.2.1
-  have checks := (Parser.parseSummed_source_checks_iff ContractNe
+  have checks := (Parser.parseSummed_source_checks_iff
     Parser.codecFact_M31_accepts Parser.codecFact_QM31_accepts_prefix
     Parser.codecFact_WideExact_accepts_exact proof parsed).mp hp
   have admit : Parser.PackedCallerAdmitted proof := ⟨checks.1,checks.2.1⟩
   obtain ⟨scratch,parsed',source,ha,hparse,hpath,habs,hcont⟩ :=
-    (Parser.prepare_packed_ok_iff ContractNe (dig H) pub proof () .NONE _ g p admit).mp h.2.2.1
+    (Parser.prepare_packed_ok_iff (dig H) pub proof () .NONE _ g p admit).mp h.2.2.1
   have equal : parsed' = parsed := Option.some.inj (hparse.symm.trans hp)
   have abstracted := habs.trans equal
   have buffered := Parser.allocated_cut_buffered proof scratch source hpath
-  have nativePrefix := (Parser.packed_buffered_path_iff ContractNe proof source).mp buffered
+  have nativePrefix := (Parser.packed_buffered_path_iff proof source).mp buffered
   obtain ⟨sem,hs,hn⟩ := Parser.prepare_prefix_success (dig H) pub () .NONE _ g source p hcont
   refine ⟨source,sem,buffered,abstracted,?_,hn⟩
   obtain ⟨_,_,encoded,compactY1,semanticOut,y1Out,semantic,y1,

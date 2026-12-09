@@ -23,10 +23,6 @@ attribute [local irreducible] R0P.Mask.terminalZ R0P.Mask.maskClaimsR0
 /-- The buffered source guard reaches the actual masked native terminal, with all required
 domains and successes derived before the model-reader representation join. -/
 theorem source_finish_model
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Oracle)
     (SemBFact_public_digest_packed : ∀ (sp : SemanticPublic), r0.Public.semantic pub=.ok sp →
@@ -87,8 +83,8 @@ R0P.Mask.terminalZ (R0P.Mask.maskClaimsR0 AspisR1.ConcretePackBasis.basis)
           (fun j => maskEmbed (absQM31 (arrayAt sem.extra j)))
           (fun j => maskEmbed (absQM31 (arrayAt sem.alpha j))) := by
   obtain ⟨source,sem,hsource,ha,hverify,hn,canon,claims,extra⟩ :=
-    source_semantic_claims ContractNe D X pub proof H mpub parsed p g q i source sem hpub hp hsource ha hverify hn hq hi
-  obtain ⟨initial,t,hbegin,hfinish,_⟩ := packed_begin_record_values ContractNe H pub mpub proof source sem hpub hsource hverify
+    source_semantic_claims D X pub proof H mpub parsed p g q i source sem hpub hp hsource ha hverify hn hq hi
+  obtain ⟨initial,t,hbegin,hfinish,_⟩ := packed_begin_record_values H pub mpub proof source sem hpub hsource hverify
   obtain ⟨clambda,cchi,ctheta,czc,cmu,ceta⟩ := begin_challenge_canonical H source.2 initial t sem.challenges hbegin
   have hp : ∃ sp, r0.Public.semantic pub=.ok sp := by
     as_aux_lemma => cases pub <;> exact ⟨_,rfl⟩
@@ -101,7 +97,7 @@ R0P.Mask.terminalZ (R0P.Mask.maskClaimsR0 AspisR1.ConcretePackBasis.basis)
     as_aux_lemma => simpa only [arrayAt,Relation.arrayAt] using canon.1
   have ce : ∀ j, CanonQM31 (arrayAt sem.extra j) := by
     as_aux_lemma => simpa only [arrayAt,Relation.arrayAt] using canon.2.1
-  obtain ⟨running,t1,hr,eterm⟩ := verify_finish_masked_model ContractMap ContractClone H pub source.2 t
+  obtain ⟨running,t1,hr,eterm⟩ := verify_finish_masked_model H pub source.2 t
     sem.challenges sem sp hsp cc ce ctheta cmu ceta czc ca cw
     (SemBFact_public_digest_packed sp hsp can cn crecip cchange cf croot cf2)
     (SemBFact_evaluate_with_selectors sp hsp sem.challenges.lambda sem.challenges.chi clambda cchi) hfinish

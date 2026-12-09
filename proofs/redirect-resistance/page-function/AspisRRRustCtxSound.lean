@@ -67,11 +67,7 @@ consistent with `H` of length ≤ `N`, the combined log
 `pre ++ (progRun H (verifyI D i)).2` contains a `BinCombinedMerkleCollision.Coll`
 at threshold `N + 1111`. -/
 theorem bad_to_log_coll (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (c : EntryContext) (H : Bytes → State) (i : Input)
     (pre : List (Bytes × State)) (N : Nat)
     (hcons : ∀ a ∈ pre, a.2 = H a.1) (hlen : pre.length ≤ N)
@@ -86,8 +82,8 @@ theorem bad_to_log_coll (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtoc
     exact hlen
   have hP2 : (eval H P).2 = i := replayProver_eval_snd H _ i
   have hP1 : (eval H P).1 = pre := replayProver_eval_fst H pre i hcons
-  have hc := AspisBlitzRustEmb.bad_join D X ContractNe ContractMap ContractAny ContractUnwrap
-    ContractClone P N hq c H (by rwa [hP2]) (by rwa [hP2]) (by rwa [hP2])
+  have hc := AspisBlitzRustEmb.bad_join D X ContractAny
+      P N hq c H (by rwa [hP2]) (by rwa [hP2]) (by rwa [hP2])
   have hc' := AspisBlitzRustEmb.coll_mono SelectedTranscriptParams.params.iv le_rfl _ () hc
   have hlog : (eval H (AspisR33.HitMass.original D AspisR33.dV_aspisR33 P)).1 =
       pre ++ (progRun H (verifyI D i)).2 := by
@@ -99,37 +95,32 @@ theorem bad_to_log_coll (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtoc
 /-- Unconditional admissibility of any Rust-accepted context (under `ContractNe`
 and `ContractReserve`). -/
 theorem rustVerdict_true_adm
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
     (c : EntryContext) (H : Bytes → State)
     (hacc : rustVerdict H c = true) : adm c = true := by
   cases hf : callerFilter3 c
   · exact (adm_eq_true_iff c).mpr hf
-  · rw [callerFilter3_verdict_false ContractNe ContractReserve c hf H] at hacc
+  · rw [callerFilter3_verdict_false ContractReserve c hf H] at hacc
     exact absurd hacc (by decide)
 
 /-- Sound direction off `Bad`: if `rustVerdict H c = true` and `¬ Bad D X c H (rustInput d c)`,
 then `adm c = true` and `verifyI D (rustInput d c)` accepts on `H`. -/
 theorem rustVerdict_sound_offBad
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (c : EntryContext) (H : Bytes → State)
     (hacc : rustVerdict H c = true)
     (hnbad : ¬ Bad D X c H (rustInput d c)) :
     adm c = true ∧ (progRun H (verifyI D (rustInput d c))).1 = true := by
-  have hadm := rustVerdict_true_adm ContractNe ContractReserve c H hacc
+  have hadm := rustVerdict_true_adm ContractReserve c H hacc
   have hf := adm_implies_callerFilter_false c hadm
   have himg := entryImage_rustInput d c hf
   have hrust : RustAccepts c H (rustInput d c) := by
     rw [rustVerdict_image c H (rustInput d c) himg] at hacc
     exact of_decide_eq_true hacc
-  have hmodel := forward_lib D X ContractNe ContractMap ContractAny ContractUnwrap
-    ContractReserve ContractClone c H (rustInput d c) hrust hnbad
+  have hmodel := forward_lib D X ContractAny
+    ContractReserve c H (rustInput d c) hrust hnbad
   exact ⟨hadm, (verifyI_eval_iff_modelAccepts D H (rustInput d c)).mpr hmodel⟩
 
 /-- Sound direction with prefix log: under only the six adopted library rows,
@@ -137,12 +128,8 @@ theorem rustVerdict_sound_offBad
 evaluates to `true` on `H` or a Merkle collision occurs in `pre ++ verifierLog`. -/
 theorem rustVerdict_sound_or_coll
     (D : LiteralByteProtocol.Decoder) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (c : EntryContext) (H : Bytes → State)
     (pre : List (Bytes × State)) (N : Nat)
     (hcons : ∀ a ∈ pre, a.2 = H a.1) (hlen : pre.length ≤ N)
@@ -152,7 +139,7 @@ theorem rustVerdict_sound_or_coll
         BinCombinedMerkleCollision.Coll SelectedTranscriptParams.params.iv (N + 1111)
           (pre ++ (progRun H (verifyI D (rustInput d c))).2, ())) := by
   let X := (AspisRows40.Protocol.protocol D).extract
-  have hadm := rustVerdict_true_adm ContractNe ContractReserve c H hacc
+  have hadm := rustVerdict_true_adm ContractReserve c H hacc
   refine ⟨hadm, ?_⟩
   by_cases hb : Bad D X c H (rustInput d c)
   · right
@@ -161,21 +148,17 @@ theorem rustVerdict_sound_or_coll
     have hrust : RustAccepts c H (rustInput d c) := by
       rw [rustVerdict_image c H (rustInput d c) himg] at hacc
       exact of_decide_eq_true hacc
-    exact bad_to_log_coll D X ContractNe ContractMap ContractAny ContractUnwrap ContractClone
+    exact bad_to_log_coll D X ContractAny
       c H (rustInput d c) pre N hcons hlen himg hb (Or.inl hrust)
   · left
-    exact (rustVerdict_sound_offBad D X d ContractNe ContractMap ContractAny ContractUnwrap
-      ContractReserve ContractClone c H hacc hb).2
+    exact (rustVerdict_sound_offBad D X d ContractAny
+        ContractReserve c H hacc hb).2
 
 /-- Own-log specialization (`pre = []`, `N = 0`) of `rustVerdict_sound_or_coll`. -/
 theorem rustVerdict_sound_or_own_coll
     (D : LiteralByteProtocol.Decoder) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (c : EntryContext) (H : Bytes → State)
     (hacc : rustVerdict H c = true) :
     adm c = true ∧
@@ -183,8 +166,8 @@ theorem rustVerdict_sound_or_own_coll
         BinCombinedMerkleCollision.Coll SelectedTranscriptParams.params.iv 1111
           ((progRun H (verifyI D (rustInput d c))).2, ())) := by
   simpa only [List.nil_append, Nat.zero_add] using
-    rustVerdict_sound_or_coll D d ContractNe ContractMap ContractAny ContractUnwrap
-      ContractReserve ContractClone c H [] 0 (fun _ h => nomatch h) (Nat.le_refl 0) hacc
+    rustVerdict_sound_or_coll D d ContractAny
+        ContractReserve c H [] 0 (fun _ h => nomatch h) (Nat.le_refl 0) hacc
 
 #check @rustVerdict_true_adm
 #print axioms rustVerdict_true_adm

@@ -45,7 +45,6 @@ variable {pool token : solana_pubkey.Pubkey} {a : Fin 18 → solana_account_info
 
 theorem registered_key24
     (h : WithdrawAntecedent18 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
     (mode : LegacyRegistryMode24 pool a data) :
     CallProjection24 pool a data slot rent runtime runtimeOut (fun dispatch _ =>
       dispatch.selected_verifier = (a 9).key ∧
@@ -55,7 +54,7 @@ theorem registered_key24
       aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v1 entryImage = .ok (.Ok entry) ∧
       solana_pubkey.Pubkey.to_bytes dispatch.selected_verifier = .ok entry.verifier_program) := by
   obtain ⟨inputs,header,marker,plan,verified,dispatch,append,pub,masterBytes,destination,
-    source,publicEq,keyBytes,identityPlan,writes,invoked⟩ := source24 h thenRow
+    source,publicEq,keyBytes,identityPlan,writes,invoked⟩ := source24 h
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
     samePage,markerZero,nonnative,carried,entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,
     reached,height,topSdk,accepted,topOne,allSuccess,handler⟩

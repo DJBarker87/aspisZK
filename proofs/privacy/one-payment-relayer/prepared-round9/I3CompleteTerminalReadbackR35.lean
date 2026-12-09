@@ -12,7 +12,6 @@ open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
 theorem complete_terminal_parts_polynomial_r35 (platform : I1.PlatformWord64)
-    (mapRow : MapRows35S7) (cloneRow : StdRangeCloneUsize19)
     (sp : DigestPublic) (cpub : DigestPublicCanonicalS7 sp)
     (claims : Array aspis_core.field.QM31 84#usize) (point : Array aspis_core.field.QM31 10#usize)
     (lambda chi theta mu out g : aspis_core.field.QM31)
@@ -30,7 +29,7 @@ theorem complete_terminal_parts_polynomial_r35 (platform : I1.PlatformWord64)
     CanonQM31 out ∧ absQM31 out=(completeTerminalPolynomial sp lambda (absQM31 chi) (absQM31 theta) (absQM31 mu)
       (fun i => absQM31 zc[i.val]!) p coord).eval x := by
   obtain ⟨comp,helper,active,hcomp⟩ := terminal_composition_calls sp claims point zc lambda chi theta mu out g c1 mask success
-  obtain ⟨ccmp,ch,ca1,ecmp,eh,ea⟩ := complete_composition_polynomial_r35 platform mapRow cloneRow sp cpub claims point
+  obtain ⟨ccmp,ch,ca1,ecmp,eh,ea⟩ := complete_composition_polynomial_r35 platform sp cpub claims point
     lambda chi theta comp g helper active c1 mask cc cpoint clambda cchi ctheta ca cw p coord x ep ecoord hcomp
   exact terminal_parts_polynomial platform sp claims point zc lambda chi theta mu comp helper active g out c1 mask
     ccmp ch ca1 cmu cpoint czc (fun i => coord i.val) _ _ _ x

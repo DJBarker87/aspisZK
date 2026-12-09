@@ -72,7 +72,10 @@ pub(super) fn partial_bit_cell(base: usize, bit: usize) -> (usize, usize) {
 }
 
 pub(super) fn is_partial_bit_cell(base: usize, row: usize, column: usize) -> bool {
-    (0..30).any(|bit| partial_bit_cell(base, bit) == (row, column))
+    (0..30).any(|bit| {
+        let (cell_row, cell_column) = partial_bit_cell(base, bit);
+        cell_row == row && cell_column == column
+    })
 }
 
 pub(super) fn partial_range_native(columns: &[Vec<M31>;16], base: usize) -> [M31;31] {
@@ -88,3 +91,34 @@ pub(super) fn partial_range_native(columns: &[Vec<M31>;16], base: usize) -> [M31
     residuals
 }
 // Note: partial bit 0 at row 1014 column 3 is also used as an inverse by the research adapter positive_transfer.rs, which must never be enabled with this circuit.
+
+#[cfg(test)]
+mod shared_prep_cell_tests {
+    use super::*;
+
+    /// The pre-rewrite body of `is_partial_bit_cell` (tuple equality inside `Iterator::any`).
+    fn is_partial_bit_cell_reference(base: usize, row: usize, column: usize) -> bool {
+        (0..30).any(|bit| partial_bit_cell(base, bit) == (row, column))
+    }
+
+    /// A-9 and A-8: every (row, column) in a window around the cells, for several bases, agrees with the old body.
+    #[test]
+    fn is_partial_bit_cell_matches_reference() {
+        for base in [0usize, 1, 1008, 1014, 5000] {
+            for row in 0..base.saturating_add(16).min(5016) {
+                for column in 0..40 {
+                    assert_eq!(
+                        is_partial_bit_cell(base, row, column),
+                        is_partial_bit_cell_reference(base, row, column),
+                        "{base} {row} {column}"
+                    );
+                }
+            }
+        }
+        // Exactly the 30 distinct cells are true.
+        let base = 1008;
+        let mut hits = 0;
+        for row in 0..2048 { for column in 0..64 { if is_partial_bit_cell(base, row, column) { hits += 1; } } }
+        assert_eq!(hits, 30);
+    }
+}

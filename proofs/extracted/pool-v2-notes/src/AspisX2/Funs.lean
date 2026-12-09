@@ -36,17 +36,6 @@ def Array.Insts.CoreCmpPartialEqArray {T : Type _} {U : Type _} (N : Std.Usize)
   ne := core.array.equality.PartialEqArray.ne cmpPartialEqInst
 }
 
-/-- Trait implementation: [core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}]
-    Source: '/rustc/library/core/src/array/equality.rs', lines 43:0-45:28
-    Name pattern: [core::cmp::PartialEq<[@T], [@U; @N]>] -/
-@[reducible, rust_trait_impl "core::cmp::PartialEq<[@T], [@U; @N]>"]
-def Slice.Insts.CoreCmpPartialEqArray {T : Type _} {U : Type _} (N : Std.Usize)
-  (cmpPartialEqInst : core.cmp.PartialEq T U) : core.cmp.PartialEq (Slice T)
-  (Array U N) := {
-  eq := Slice.Insts.CoreCmpPartialEqArray.eq cmpPartialEqInst
-  ne := Slice.Insts.CoreCmpPartialEqArray.ne cmpPartialEqInst
-}
-
 /-- Trait implementation: [core::clone::impls::{impl core::clone::Clone for &'_0 T}]
     Source: '/rustc/library/core/src/clone.rs', lines 780:4-780:44
     Name pattern: [core::clone::Clone<&'0 @T>] -/
@@ -61,19 +50,6 @@ def Shared0T.Insts.CoreCloneClone (T : Type _) : core.clone.Clone T := {
 @[reducible, rust_trait_impl "core::marker::Copy<&'0 @T>"]
 def Shared0T.Insts.CoreMarkerCopy (T : Type _) : core.marker.Copy T := {
   cloneInst := Shared0T.Insts.CoreCloneClone T
-}
-
-/-- Trait implementation: [core::option::{impl core::cmp::PartialEq<core::option::Option<T>> for core::option::Option<T>}]
-    Source: '/rustc/library/core/src/option.rs', lines 2439:0-2439:56
-    Name pattern: [core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>] -/
-@[reducible, rust_trait_impl
-  "core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>"]
-impl_def core.option.Option.Insts.CoreCmpPartialEqOption {T : Type _}
-  (cmpPartialEqInst : core.cmp.PartialEq T T) : core.cmp.PartialEq (Option T)
-  (Option T) := {
-  eq := core.option.Option.Insts.CoreCmpPartialEqOption.eq cmpPartialEqInst
-  ne := core.cmp.PartialEq.ne.trait_default
-    (core.option.Option.Insts.CoreCmpPartialEqOption cmpPartialEqInst)
 }
 
 /-- Trait implementation: [core::slice::cmp::{impl core::cmp::PartialEq<[U]> for [T]}]
@@ -752,9 +728,13 @@ def aspis_statement.pool_v1.format.decode_pool_identity_v1
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        aspis_statement.pool_v1.format.POOL_V1_IDENTITY_MAGIC ()
     let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
-        aspis_statement.pool_v1.format.POOL_V1_IDENTITY_MAGIC
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -766,37 +746,45 @@ def aspis_statement.pool_v1.format.decode_pool_identity_v1
         ok (core.result.Result.Err
           aspis_statement.pool_v1.format.PoolV1FormatError.WrongVersion)
       else
-        let s1 ←
+        let s2 ←
           core.slice.index.Slice.index
             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
             { start := 5#usize, «end» := 8#usize }
         let a := Array.repeat 3#usize 0#u8
+        let s3 ←
+          core.array.Array.index (core.ops.index.IndexSlice
+            (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
         let b1 ←
-          Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+          core.cmp.PartialEq.ne.trait_default
+            (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
         if b1
         then
           ok (core.result.Result.Err
             aspis_statement.pool_v1.format.PoolV1FormatError.NonZeroReserved)
         else
-          let s2 ←
+          let s4 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 108#usize, «end» := 112#usize }
           let a1 := Array.repeat 4#usize 0#u8
+          let s5 ←
+            core.array.Array.index (core.ops.index.IndexSlice
+              (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a1 ()
           let b2 ←
-            Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s2 a1
+            core.cmp.PartialEq.ne.trait_default
+              (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s4 s5
           if b2
           then
             ok (core.result.Result.Err
               aspis_statement.pool_v1.format.PoolV1FormatError.NonZeroReserved)
           else
-            let s3 ←
+            let s6 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 104#usize, «end» := 108#usize }
             let r ←
               core.array.TryFromArrayCopySlice.try_from 4#usize
-                core.marker.CopyU8 s3
+                core.marker.CopyU8 s6
             let a2 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
             let raw_asset_id ← lift (core.num.U32.from_le_bytes a2)
@@ -805,40 +793,40 @@ def aspis_statement.pool_v1.format.decode_pool_identity_v1
               ok (core.result.Result.Err
                 aspis_statement.pool_v1.format.PoolV1FormatError.NonCanonicalAssetId)
             else
-              let s4 ←
+              let s7 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 8#usize, «end» := 40#usize }
               let r1 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s4
+                  core.marker.CopyU8 s7
               let a3 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
-              let s5 ←
+              let s8 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 40#usize, «end» := 72#usize }
               let r2 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s5
+                  core.marker.CopyU8 s8
               let a4 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
-              let s6 ←
+              let s9 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 72#usize, «end» := 104#usize }
               let r3 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s6
+                  core.marker.CopyU8 s9
               let a5 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
-              let s7 ←
+              let s10 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 112#usize, «end» := 144#usize }
               let r4 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s7
+                  core.marker.CopyU8 s10
               let a6 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r4
               ok (core.result.Result.Ok
@@ -994,9 +982,13 @@ def aspis_statement.pool_v1.format.decode_verifier_policy_v1
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        aspis_statement.pool_v1.format.POOL_V1_VERIFIER_POLICY_MAGIC ()
     let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
-        aspis_statement.pool_v1.format.POOL_V1_VERIFIER_POLICY_MAGIC
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -1008,44 +1000,48 @@ def aspis_statement.pool_v1.format.decode_verifier_policy_v1
         ok (core.result.Result.Err
           aspis_statement.pool_v1.format.PoolV1FormatError.WrongVersion)
       else
-        let s1 ←
+        let s2 ←
           core.slice.index.Slice.index
             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
             { start := 6#usize, «end» := 8#usize }
         let a := Array.repeat 2#usize 0#u8
+        let s3 ←
+          core.array.Array.index (core.ops.index.IndexSlice
+            (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
         let b1 ←
-          Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+          core.cmp.PartialEq.ne.trait_default
+            (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
         if b1
         then
           ok (core.result.Result.Err
             aspis_statement.pool_v1.format.PoolV1FormatError.NonZeroReserved)
         else
           let i2 ← Slice.index_usize bytes 5#usize
-          let s2 ←
+          let s4 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 8#usize, «end» := 40#usize }
           let r ←
             core.array.TryFromArrayCopySlice.try_from 32#usize
-              core.marker.CopyU8 s2
+              core.marker.CopyU8 s4
           let a1 ←
             core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
-          let s3 ←
+          let s5 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 40#usize, «end» := 72#usize }
           let r1 ←
             core.array.TryFromArrayCopySlice.try_from 32#usize
-              core.marker.CopyU8 s3
+              core.marker.CopyU8 s5
           let a2 ←
             core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
-          let s4 ←
+          let s6 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 72#usize, «end» := 104#usize }
           let r2 ←
             core.array.TryFromArrayCopySlice.try_from 32#usize
-              core.marker.CopyU8 s4
+              core.marker.CopyU8 s6
           let a3 ←
             core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
           let r3 ←
@@ -1566,7 +1562,7 @@ def aspis_statement.poseidon2.pow5
   aspis_core.field.M31.mul m value
 
 /-- [aspis_statement::poseidon2::permute_optimized_untraced]: loop body 1:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 416:8-418:9
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 422:8-424:9
     Name pattern: [aspis_statement::poseidon2::permute_optimized_untraced] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::poseidon2::permute_optimized_untraced"]
@@ -1589,7 +1585,7 @@ def aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0.body
     ok (cont (iter1, a))
 
 /-- [aspis_statement::poseidon2::permute_optimized_untraced]: loop 1:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 416:8-418:9
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 422:8-424:9
     Name pattern: [aspis_statement::poseidon2::permute_optimized_untraced] -/
 @[rust_loop, rust_fun "aspis_statement::poseidon2::permute_optimized_untraced"]
 def aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0
@@ -1605,7 +1601,7 @@ def aspis_statement.poseidon2.permute_optimized_untraced_loop0_loop0
     (iter, state)
 
 /-- [aspis_statement::poseidon2::permute_optimized_untraced]: loop body 0:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 414:4-420:5
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 420:4-426:5
     Name pattern: [aspis_statement::poseidon2::permute_optimized_untraced] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::poseidon2::permute_optimized_untraced"]
@@ -1629,7 +1625,7 @@ def aspis_statement.poseidon2.permute_optimized_untraced_loop0.body
     ok (cont (iter1, state2))
 
 /-- [aspis_statement::poseidon2::permute_optimized_untraced]: loop 0:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 414:4-420:5
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 420:4-426:5
     Name pattern: [aspis_statement::poseidon2::permute_optimized_untraced] -/
 @[rust_loop, rust_fun "aspis_statement::poseidon2::permute_optimized_untraced"]
 def aspis_statement.poseidon2.permute_optimized_untraced_loop0
@@ -1644,7 +1640,7 @@ def aspis_statement.poseidon2.permute_optimized_untraced_loop0
     (iter, state)
 
 /-- [aspis_statement::poseidon2::permute_optimized_untraced]: loop body 2:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 421:4-424:5
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 427:4-430:5
     Name pattern: [aspis_statement::poseidon2::permute_optimized_untraced] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::poseidon2::permute_optimized_untraced"]
@@ -1668,7 +1664,7 @@ def aspis_statement.poseidon2.permute_optimized_untraced_loop1.body
     ok (cont (iter1, state2))
 
 /-- [aspis_statement::poseidon2::permute_optimized_untraced]: loop 2:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 421:4-424:5
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 427:4-430:5
     Name pattern: [aspis_statement::poseidon2::permute_optimized_untraced] -/
 @[rust_loop, rust_fun "aspis_statement::poseidon2::permute_optimized_untraced"]
 def aspis_statement.poseidon2.permute_optimized_untraced_loop1
@@ -1683,7 +1679,7 @@ def aspis_statement.poseidon2.permute_optimized_untraced_loop1
     (iter, state)
 
 /-- [aspis_statement::poseidon2::permute_optimized_untraced]: loop body 4:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 427:8-429:9
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 433:8-435:9
     Name pattern: [aspis_statement::poseidon2::permute_optimized_untraced] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::poseidon2::permute_optimized_untraced"]
@@ -1706,7 +1702,7 @@ def aspis_statement.poseidon2.permute_optimized_untraced_loop2_loop0.body
     ok (cont (iter1, a))
 
 /-- [aspis_statement::poseidon2::permute_optimized_untraced]: loop 4:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 427:8-429:9
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 433:8-435:9
     Name pattern: [aspis_statement::poseidon2::permute_optimized_untraced] -/
 @[rust_loop, rust_fun "aspis_statement::poseidon2::permute_optimized_untraced"]
 def aspis_statement.poseidon2.permute_optimized_untraced_loop2_loop0
@@ -1722,7 +1718,7 @@ def aspis_statement.poseidon2.permute_optimized_untraced_loop2_loop0
     (iter, state)
 
 /-- [aspis_statement::poseidon2::permute_optimized_untraced]: loop body 3:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 425:4-431:5
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 431:4-437:5
     Name pattern: [aspis_statement::poseidon2::permute_optimized_untraced] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::poseidon2::permute_optimized_untraced"]
@@ -1746,7 +1742,7 @@ def aspis_statement.poseidon2.permute_optimized_untraced_loop2.body
     ok (cont (iter1, state2))
 
 /-- [aspis_statement::poseidon2::permute_optimized_untraced]: loop 3:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 425:4-431:5
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 431:4-437:5
     Name pattern: [aspis_statement::poseidon2::permute_optimized_untraced] -/
 @[rust_loop, rust_fun "aspis_statement::poseidon2::permute_optimized_untraced"]
 def aspis_statement.poseidon2.permute_optimized_untraced_loop2
@@ -1761,7 +1757,7 @@ def aspis_statement.poseidon2.permute_optimized_untraced_loop2
     (iter, state)
 
 /-- [aspis_statement::poseidon2::permute_optimized_untraced]:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 412:0-412:52
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 418:0-418:52
     Name pattern: [aspis_statement::poseidon2::permute_optimized_untraced] -/
 @[rust_fun "aspis_statement::poseidon2::permute_optimized_untraced"]
 def aspis_statement.poseidon2.permute_optimized_untraced
@@ -1792,7 +1788,7 @@ def aspis_statement.poseidon2.permute_optimized_untraced
 def aspis_statement.poseidon2.RATE : Std.Usize := 8#usize
 
 /-- [aspis_statement::poseidon2::hash_fields]: loop body 1:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 506:12-508:13
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 512:12-514:13
     Name pattern: [aspis_statement::poseidon2::hash_fields] -/
 @[rust_loop_body, rust_fun "aspis_statement::poseidon2::hash_fields"]
 def aspis_statement.poseidon2.hash_fields_loop0_loop0.body
@@ -1815,7 +1811,7 @@ def aspis_statement.poseidon2.hash_fields_loop0_loop0.body
     ok (cont (iter1, a))
 
 /-- [aspis_statement::poseidon2::hash_fields]: loop 1:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 506:12-508:13
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 512:12-514:13
     Name pattern: [aspis_statement::poseidon2::hash_fields] -/
 @[rust_loop, rust_fun "aspis_statement::poseidon2::hash_fields"]
 def aspis_statement.poseidon2.hash_fields_loop0_loop0
@@ -1829,7 +1825,7 @@ def aspis_statement.poseidon2.hash_fields_loop0_loop0
     (iter, state)
 
 /-- [aspis_statement::poseidon2::hash_fields]: loop body 0:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 505:8-510:9
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 511:8-516:9
     Name pattern: [aspis_statement::poseidon2::hash_fields] -/
 @[rust_loop_body, rust_fun "aspis_statement::poseidon2::hash_fields"]
 def aspis_statement.poseidon2.hash_fields_loop0.body
@@ -1854,7 +1850,7 @@ def aspis_statement.poseidon2.hash_fields_loop0.body
     ok (cont (iter1, state2))
 
 /-- [aspis_statement::poseidon2::hash_fields]: loop 0:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 505:8-510:9
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 511:8-516:9
     Name pattern: [aspis_statement::poseidon2::hash_fields] -/
 @[rust_loop, rust_fun "aspis_statement::poseidon2::hash_fields"]
 def aspis_statement.poseidon2.hash_fields_loop0
@@ -1868,7 +1864,7 @@ def aspis_statement.poseidon2.hash_fields_loop0
     (iter, state)
 
 /-- [aspis_statement::poseidon2::hash_fields]:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 496:0-496:63
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 502:0-502:63
     Name pattern: [aspis_statement::poseidon2::hash_fields] -/
 @[rust_fun "aspis_statement::poseidon2::hash_fields"]
 def aspis_statement.poseidon2.hash_fields
@@ -1943,7 +1939,7 @@ def aspis_statement.pool_v1.format.pool_v1_note_commitment
   aspis_statement.spend.note_commitment owner_key value asset_id salt
 
 /-- [aspis_statement::poseidon2::MERKLE_NODE_COMPRESSION_V3_TWEAK]
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 553:0-553:47
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 559:0-559:47
     Name pattern: [aspis_statement::poseidon2::MERKLE_NODE_COMPRESSION_V3_TWEAK]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -1969,7 +1965,7 @@ def aspis_statement.poseidon2.DIGEST_ELEMS : Std.Usize := 8#usize
 def aspis_statement.poseidon2.POSEIDON2_WIDTH : Std.Usize := 16#usize
 
 /-- [aspis_statement::poseidon2::merkle_node_compress_v3]:
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 583:0-583:71
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 589:0-589:71
     Name pattern: [aspis_statement::poseidon2::merkle_node_compress_v3]
     Visibility: public -/
 @[rust_fun "aspis_statement::poseidon2::merkle_node_compress_v3"]
@@ -2229,9 +2225,13 @@ def aspis_statement.pool_v1.incremental_merkle.decode_tree_image_unvalidated
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        aspis_statement.pool_v1.incremental_merkle.POOL_V1_TREE_STATE_MAGIC ()
     let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
-        aspis_statement.pool_v1.incremental_merkle.POOL_V1_TREE_STATE_MAGIC
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -2266,22 +2266,22 @@ def aspis_statement.pool_v1.incremental_merkle.decode_tree_image_unvalidated
               ok (core.result.Result.Err
                 aspis_statement.pool_v1.incremental_merkle.PoolV1TreeError.WrongDigestEncoding)
             else
-              let s1 ←
+              let s2 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 8#usize, «end» := 16#usize }
               let r ←
                 core.array.TryFromArrayCopySlice.try_from 8#usize
-                  core.marker.CopyU8 s1
+                  core.marker.CopyU8 s2
               let a ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
               let next_leaf_index ← lift (core.num.U64.from_le_bytes a)
-              let s2 ←
+              let s3 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 16#usize, «end» := 48#usize }
               let r1 ←
-                core.array.TryFromSharedArraySlice.try_from 32#usize s2
+                core.array.TryFromSharedArraySlice.try_from 32#usize s3
               let a1 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
               let r2 ←
@@ -3344,9 +3344,14 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.nullifier_marker.POOL_V1_NULLIFIER_MARKER_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -3375,7 +3380,7 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
               ok (core.result.Result.Err
                 aspis_statement.pool_v1.nullifier_marker.PoolV1NullifierMarkerFormatError.NonZeroReserved)
             else
-              let s1 ←
+              let s2 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   {
@@ -3384,7 +3389,7 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                     «end» :=
                       aspis_statement.pool_v1.nullifier_marker.MARKER_ANCHOR_SEQUENCE_OFFSET
                   }
-              let r ← core.array.TryFromSharedArraySlice.try_from 32#usize s1
+              let r ← core.array.TryFromSharedArraySlice.try_from 32#usize s2
               let a ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
               let r1 ←
@@ -3396,7 +3401,7 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
               let cf ← core.result.Result.Insts.CoreOpsTry.branch r2
               match cf with
               | core.ops.control_flow.ControlFlow.Continue val =>
-                let s2 ←
+                let s3 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                     {
@@ -3406,7 +3411,7 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                         aspis_statement.pool_v1.nullifier_marker.MARKER_PROFILE_OFFSET
                     }
                 let r3 ←
-                  core.array.TryFromSharedArraySlice.try_from 32#usize s2
+                  core.array.TryFromSharedArraySlice.try_from 32#usize s3
                 let a1 ←
                   core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
                 let r4 ←
@@ -3418,7 +3423,7 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                 let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r5
                 match cf1 with
                 | core.ops.control_flow.ControlFlow.Continue val1 =>
-                  let s3 ←
+                  let s4 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -3429,11 +3434,11 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                       }
                   let r6 ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s3
+                      core.marker.CopyU8 s4
                   let a2 ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError
                       r6
-                  let s4 ←
+                  let s5 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -3444,11 +3449,11 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                       }
                   let r7 ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s4
+                      core.marker.CopyU8 s5
                   let a3 ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError
                       r7
-                  let s5 ←
+                  let s6 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -3459,12 +3464,12 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                       }
                   let r8 ←
                     core.array.TryFromArrayCopySlice.try_from 8#usize
-                      core.marker.CopyU8 s5
+                      core.marker.CopyU8 s6
                   let a4 ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError
                       r8
                   let i5 ← lift (core.num.U64.from_le_bytes a4)
-                  let s6 ←
+                  let s7 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -3475,11 +3480,11 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                       }
                   let r9 ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s6
+                      core.marker.CopyU8 s7
                   let a5 ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError
                       r9
-                  let s7 ←
+                  let s8 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
                       bytes
@@ -3489,7 +3494,7 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                       }
                   let r10 ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s7
+                      core.marker.CopyU8 s8
                   let a6 ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError
                       r10
@@ -3553,7 +3558,7 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
               ok (core.result.Result.Err
                 aspis_statement.pool_v1.nullifier_marker.PoolV1NullifierMarkerFormatError.NonZeroReserved)
             else
-              let s1 ←
+              let s2 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   {
@@ -3562,7 +3567,7 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                     «end» :=
                       aspis_statement.pool_v1.nullifier_marker.MARKER_ANCHOR_SEQUENCE_OFFSET
                   }
-              let r ← core.array.TryFromSharedArraySlice.try_from 32#usize s1
+              let r ← core.array.TryFromSharedArraySlice.try_from 32#usize s2
               let a ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
               let r1 ←
@@ -3574,7 +3579,7 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
               let cf ← core.result.Result.Insts.CoreOpsTry.branch r2
               match cf with
               | core.ops.control_flow.ControlFlow.Continue val =>
-                let s2 ←
+                let s3 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                     {
@@ -3584,7 +3589,7 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                         aspis_statement.pool_v1.nullifier_marker.MARKER_PROFILE_OFFSET
                     }
                 let r3 ←
-                  core.array.TryFromSharedArraySlice.try_from 32#usize s2
+                  core.array.TryFromSharedArraySlice.try_from 32#usize s3
                 let a1 ←
                   core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
                 let r4 ←
@@ -3596,7 +3601,7 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                 let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r5
                 match cf1 with
                 | core.ops.control_flow.ControlFlow.Continue val1 =>
-                  let s3 ←
+                  let s4 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -3607,11 +3612,11 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                       }
                   let r6 ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s3
+                      core.marker.CopyU8 s4
                   let a2 ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError
                       r6
-                  let s4 ←
+                  let s5 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -3622,11 +3627,11 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                       }
                   let r7 ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s4
+                      core.marker.CopyU8 s5
                   let a3 ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError
                       r7
-                  let s5 ←
+                  let s6 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -3637,12 +3642,12 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                       }
                   let r8 ←
                     core.array.TryFromArrayCopySlice.try_from 8#usize
-                      core.marker.CopyU8 s5
+                      core.marker.CopyU8 s6
                   let a4 ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError
                       r8
                   let i5 ← lift (core.num.U64.from_le_bytes a4)
-                  let s6 ←
+                  let s7 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -3653,11 +3658,11 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                       }
                   let r9 ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s6
+                      core.marker.CopyU8 s7
                   let a5 ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError
                       r9
-                  let s7 ←
+                  let s8 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
                       bytes
@@ -3667,7 +3672,7 @@ def aspis_statement.pool_v1.nullifier_marker.decode_pool_v1_nullifier_marker
                       }
                   let r10 ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s7
+                      core.marker.CopyU8 s8
                   let a6 ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError
                       r10
@@ -4731,9 +4736,14 @@ def
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_MASTER_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -4762,38 +4772,47 @@ def
             ok (core.result.Result.Err
               aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.WrongDigestEncoding)
           else
-            let s1 ←
+            let s2 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 50#usize, «end» := 64#usize }
             let b1 ←
-              aspis_statement.pool_v1.pair_forest_accounts.any_nonzero_byte s1
+              aspis_statement.pool_v1.pair_forest_accounts.any_nonzero_byte s2
             if b1
             then
               ok (core.result.Result.Err
                 aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.NonZeroReserved)
             else
-              let s2 ←
+              let s3 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 312#usize, «end» := 320#usize }
               let a := Array.repeat 8#usize 0#u8
+              let s4 ←
+                core.array.Array.index (core.ops.index.IndexSlice
+                  (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
               let b2 ←
-                Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s2 a
+                core.cmp.PartialEq.ne.trait_default
+                  (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s3
+                  s4
               if b2
               then
                 ok (core.result.Result.Err
                   aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.NonZeroReserved)
               else
-                let s3 ←
+                let s5 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                     { start := 8#usize, «end» := 40#usize }
                 let a1 ←
                   aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING
+                let s6 ←
+                  core.array.Array.index (core.ops.index.IndexSlice
+                    (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a1 ()
                 let b3 ←
-                  Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s3
-                    a1
+                  core.cmp.PartialEq.ne.trait_default
+                    (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s5
+                    s6
                 if b3
                 then
                   ok (core.result.Result.Err
@@ -4806,7 +4825,7 @@ def
                   | 0#uscalar =>
                     let i6 ←
                       aspis_statement.pool_v1.pair_forest_accounts.MASTER_POLICY_OFFSET
-                    let s4 ←
+                    let s7 ←
                       core.slice.index.Slice.index
                         (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                         bytes
@@ -4816,7 +4835,7 @@ def
                           «end» := i6
                         }
                     let r ←
-                      aspis_statement.pool_v1.format.decode_pool_identity_v1 s4
+                      aspis_statement.pool_v1.format.decode_pool_identity_v1 s7
                     let r1 ←
                       core.result.Result.map_err
                         aspis_statement.pool_v1.pair_forest_accounts.decode_pool_v1_pair_forest_master_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1FormatErrorPoolV1PairForestAccountErrorV1
@@ -4824,13 +4843,13 @@ def
                     let cf ← core.result.Result.Insts.CoreOpsTry.branch r1
                     match cf with
                     | core.ops.control_flow.ControlFlow.Continue val =>
-                      let s5 ←
+                      let s8 ←
                         core.slice.index.Slice.index
                           (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                           bytes { start := i6, «end» := 312#usize }
                       let r2 ←
                         aspis_statement.pool_v1.format.decode_verifier_policy_v1
-                          s5
+                          s8
                       let r3 ←
                         core.result.Result.map_err
                           aspis_statement.pool_v1.pair_forest_accounts.decode_pool_v1_pair_forest_master_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1FormatErrorPoolV1PairForestAccountErrorV1
@@ -4846,7 +4865,7 @@ def
                         let i8 ←
                           Slice.index_usize bytes
                             aspis_statement.pool_v1.pair_forest_accounts.MASTER_INITIALIZED_MASK_OFFSET
-                        let s6 ←
+                        let s9 ←
                           core.slice.index.Slice.index
                             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                             bytes
@@ -4858,7 +4877,7 @@ def
                             }
                         let r4 ←
                           core.array.TryFromArrayCopySlice.try_from 8#usize
-                            core.marker.CopyU8 s6
+                            core.marker.CopyU8 s9
                         let a2 ←
                           core.result.Result.unwrap
                             core.fmt.DebugTryFromSliceError r4
@@ -4909,7 +4928,7 @@ def
                   | 1#uscalar =>
                     let i6 ←
                       aspis_statement.pool_v1.pair_forest_accounts.MASTER_POLICY_OFFSET
-                    let s4 ←
+                    let s7 ←
                       core.slice.index.Slice.index
                         (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                         bytes
@@ -4919,7 +4938,7 @@ def
                           «end» := i6
                         }
                     let r ←
-                      aspis_statement.pool_v1.format.decode_pool_identity_v1 s4
+                      aspis_statement.pool_v1.format.decode_pool_identity_v1 s7
                     let r1 ←
                       core.result.Result.map_err
                         aspis_statement.pool_v1.pair_forest_accounts.decode_pool_v1_pair_forest_master_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1FormatErrorPoolV1PairForestAccountErrorV1
@@ -4927,13 +4946,13 @@ def
                     let cf ← core.result.Result.Insts.CoreOpsTry.branch r1
                     match cf with
                     | core.ops.control_flow.ControlFlow.Continue val =>
-                      let s5 ←
+                      let s8 ←
                         core.slice.index.Slice.index
                           (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                           bytes { start := i6, «end» := 312#usize }
                       let r2 ←
                         aspis_statement.pool_v1.format.decode_verifier_policy_v1
-                          s5
+                          s8
                       let r3 ←
                         core.result.Result.map_err
                           aspis_statement.pool_v1.pair_forest_accounts.decode_pool_v1_pair_forest_master_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1FormatErrorPoolV1PairForestAccountErrorV1
@@ -4949,7 +4968,7 @@ def
                         let i8 ←
                           Slice.index_usize bytes
                             aspis_statement.pool_v1.pair_forest_accounts.MASTER_INITIALIZED_MASK_OFFSET
-                        let s6 ←
+                        let s9 ←
                           core.slice.index.Slice.index
                             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                             bytes
@@ -4961,7 +4980,7 @@ def
                             }
                         let r4 ←
                           core.array.TryFromArrayCopySlice.try_from 8#usize
-                            core.marker.CopyU8 s6
+                            core.marker.CopyU8 s9
                         let a2 ←
                           core.result.Result.unwrap
                             core.fmt.DebugTryFromSliceError r4
@@ -5142,9 +5161,14 @@ def
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -5183,20 +5207,25 @@ def
               ok (core.result.Result.Err
                 aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.WrongDepth)
             else
-              let s1 ←
+              let s2 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 8#usize, «end» := 40#usize }
               let a ←
                 aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING
+              let s3 ←
+                core.array.Array.index (core.ops.index.IndexSlice
+                  (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
               let b1 ←
-                Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+                core.cmp.PartialEq.ne.trait_default
+                  (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2
+                  s3
               if b1
               then
                 ok (core.result.Result.Err
                   aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.WrongFormatBinding)
               else
-                let s2 ←
+                let s4 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                     {
@@ -5206,7 +5235,7 @@ def
                     }
                 let r ←
                   core.array.TryFromArrayCopySlice.try_from 32#usize
-                    core.marker.CopyU8 s2
+                    core.marker.CopyU8 s4
                 let master ←
                   core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
                 let a1 := Array.repeat 32#usize 0#u8
@@ -5218,7 +5247,7 @@ def
                   ok (core.result.Result.Err
                     aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.ZeroRequiredBinding)
                 else
-                  let s3 ←
+                  let s5 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -5228,13 +5257,13 @@ def
                       }
                   let b3 ←
                     aspis_statement.pool_v1.pair_forest_accounts.any_nonzero_byte
-                      s3
+                      s5
                   if b3
                   then
                     ok (core.result.Result.Err
                       aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.NonZeroReserved)
                   else
-                    let s4 ←
+                    let s6 ←
                       core.slice.index.Slice.index
                         (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
                         bytes
@@ -5244,7 +5273,7 @@ def
                         }
                     let r1 ←
                       aspis_statement.pool_v1.incremental_merkle.IncrementalMerkleTreeV1.decode_with_empty_roots
-                        s4 pair_empty_roots
+                        s6 pair_empty_roots
                     let cf ← core.result.Result.Insts.CoreOpsTry.branch r1
                     match cf with
                     | core.ops.control_flow.ControlFlow.Continue val =>
@@ -5501,9 +5530,14 @@ def
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_CHECKPOINT_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -5532,18 +5566,18 @@ def
             ok (core.result.Result.Err
               aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.WrongDigestEncoding)
           else
-            let s1 ←
+            let s2 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) bytes
                 { start := 176#usize }
             let b1 ←
-              aspis_statement.pool_v1.pair_forest_accounts.any_nonzero_byte s1
+              aspis_statement.pool_v1.pair_forest_accounts.any_nonzero_byte s2
             if b1
             then
               ok (core.result.Result.Err
                 aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.NonZeroReserved)
             else
-              let s2 ←
+              let s3 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   {
@@ -5554,10 +5588,10 @@ def
                   }
               let r ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s2
+                  core.marker.CopyU8 s3
               let master ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
-              let s3 ←
+              let s4 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   {
@@ -5568,7 +5602,7 @@ def
                   }
               let r1 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s3
+                  core.marker.CopyU8 s4
               let deployment_domain ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
               let a := Array.repeat 32#usize 0#u8
@@ -5589,7 +5623,7 @@ def
                   ok (core.result.Result.Err
                     aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.ZeroRequiredBinding)
                 else
-                  let s4 ←
+                  let s5 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -5599,7 +5633,7 @@ def
                           aspis_statement.pool_v1.pair_forest_accounts.CHECKPOINT_LANE_SEQUENCES_OFFSET
                       }
                   let r2 ←
-                    core.array.TryFromSharedArraySlice.try_from 32#usize s4
+                    core.array.TryFromSharedArraySlice.try_from 32#usize s5
                   let a2 ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError
                       r2
@@ -5625,7 +5659,7 @@ def
                         aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.InvalidMasterState)
                     else
                       let i5 ← Slice.index_usize bytes 7#usize
-                      let s5 ←
+                      let s6 ←
                         core.slice.index.Slice.index
                           (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                           bytes
@@ -5637,7 +5671,7 @@ def
                           }
                       let r5 ←
                         core.array.TryFromArrayCopySlice.try_from 8#usize
-                          core.marker.CopyU8 s5
+                          core.marker.CopyU8 s6
                       let a3 ←
                         core.result.Result.unwrap
                           core.fmt.DebugTryFromSliceError r5
@@ -7119,7 +7153,7 @@ def
       residual
 
 /-- [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1> for aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{closure#1}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 582:21-582:28
+    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 583:21-583:28
     Name pattern: [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>}::call_once"]
@@ -7137,7 +7171,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1> for aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{closure#1}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 582:21-582:28
+    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 583:21-583:28
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>"]
@@ -7153,7 +7187,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotErrorV1,), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1> for aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 579:13-579:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 580:13-580:20
     Name pattern: [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>}::call_once"]
@@ -7171,7 +7205,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotErrorV1,), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1> for aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 579:13-579:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 580:13-580:20
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>"]
@@ -7888,10 +7922,12 @@ def
   else
     let o ←
       lift (U64.checked_add statement.live_snapshot.next_pair_index 1#u64)
-    let b ←
-      core.cmp.PartialEq.ne.trait_default
-        (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU64)
-        o (some statement.candidate_afterstate.next_pair_index)
+    let (pvpvav, b) ←
+      match o with
+      | none => ok (statement.candidate_afterstate, true)
+      | some next =>
+        ok (statement.candidate_afterstate, next !=
+          statement.candidate_afterstate.next_pair_index)
     if b
     then
       ok (core.result.Result.Err
@@ -7975,7 +8011,7 @@ def
       | core.ops.control_flow.ControlFlow.Continue _ =>
         let r2 ←
           aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1
-            statement.candidate_afterstate
+            pvpvav
         let r3 ←
           core.result.Result.map_err
             aspis_statement.pool_v1.pair_tree_profile.encode_pool_v1_pair_late_public_statement_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairVerifierTransportErrorV1PoolV1PairLatePublicStatementErrorV1
@@ -9505,9 +9541,14 @@ def
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -9543,7 +9584,7 @@ def
               |
                 aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.PrivateTransfer
                 =>
-                let s1 ←
+                let s2 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
                     bytes
@@ -9553,7 +9594,7 @@ def
                     }
                 let r1 ←
                   aspis_statement.pool_v1.payment_relation.decode_pool_v1_private_transfer_public_v1
-                    s1
+                    s2
                 let r2 ←
                   core.result.Result.map_err
                     P.Insts.CoreOpsFunctionFnOnceTuplePoolV1PaymentStatementFormatErrorPoolV1PairForestTerminalFormatErrorV1
@@ -9562,7 +9603,7 @@ def
                 let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r2
                 match cf1 with
                 | core.ops.control_flow.ControlFlow.Continue val1 =>
-                  let s2 ←
+                  let s3 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -9573,7 +9614,7 @@ def
                       }
                   let r3 ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s2
+                      core.marker.CopyU8 s3
                   let r4 ←
                     core.result.Result.map_err
                       aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -9581,7 +9622,7 @@ def
                   let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r4
                   match cf2 with
                   | core.ops.control_flow.ControlFlow.Continue val2 =>
-                    let s3 ←
+                    let s4 ←
                       core.slice.index.Slice.index
                         (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                         bytes
@@ -9593,7 +9634,7 @@ def
                         }
                     let r5 ←
                       core.array.TryFromArrayCopySlice.try_from 32#usize
-                        core.marker.CopyU8 s3
+                        core.marker.CopyU8 s4
                     let r6 ←
                       core.result.Result.map_err
                         aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -9601,7 +9642,7 @@ def
                     let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r6
                     match cf3 with
                     | core.ops.control_flow.ControlFlow.Continue val3 =>
-                      let s4 ←
+                      let s5 ←
                         core.slice.index.Slice.index
                           (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                           bytes
@@ -9613,7 +9654,7 @@ def
                           }
                       let r7 ←
                         core.array.TryFromArrayCopySlice.try_from 32#usize
-                          core.marker.CopyU8 s4
+                          core.marker.CopyU8 s5
                       let r8 ←
                         core.result.Result.map_err
                           aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -9684,7 +9725,7 @@ def
               |
                 aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal
                 =>
-                let s1 ←
+                let s2 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
                     bytes
@@ -9694,7 +9735,7 @@ def
                     }
                 let r1 ←
                   aspis_statement.pool_v1.payment_relation.decode_pool_v1_withdrawal_public_v1
-                    s1
+                    s2
                 let r2 ←
                   core.result.Result.map_err
                     P.Insts.CoreOpsFunctionFnOnceTuplePoolV1PaymentStatementFormatErrorPoolV1PairForestTerminalFormatErrorV1
@@ -9703,7 +9744,7 @@ def
                 let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r2
                 match cf1 with
                 | core.ops.control_flow.ControlFlow.Continue val1 =>
-                  let s2 ←
+                  let s3 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -9714,7 +9755,7 @@ def
                       }
                   let r3 ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s2
+                      core.marker.CopyU8 s3
                   let r4 ←
                     core.result.Result.map_err
                       aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -9722,7 +9763,7 @@ def
                   let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r4
                   match cf2 with
                   | core.ops.control_flow.ControlFlow.Continue val2 =>
-                    let s3 ←
+                    let s4 ←
                       core.slice.index.Slice.index
                         (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                         bytes
@@ -9734,7 +9775,7 @@ def
                         }
                     let r5 ←
                       core.array.TryFromArrayCopySlice.try_from 32#usize
-                        core.marker.CopyU8 s3
+                        core.marker.CopyU8 s4
                     let r6 ←
                       core.result.Result.map_err
                         aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -9742,7 +9783,7 @@ def
                     let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r6
                     match cf3 with
                     | core.ops.control_flow.ControlFlow.Continue val3 =>
-                      let s4 ←
+                      let s5 ←
                         core.slice.index.Slice.index
                           (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                           bytes
@@ -9754,7 +9795,7 @@ def
                           }
                       let r7 ←
                         core.array.TryFromArrayCopySlice.try_from 32#usize
-                          core.marker.CopyU8 s4
+                          core.marker.CopyU8 s5
                       let r8 ←
                         core.result.Result.map_err
                           aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -10773,9 +10814,14 @@ def
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -10801,7 +10847,7 @@ def
             ok (core.result.Result.Err
               aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.WrongDigestEncoding)
           else
-            let s1 ←
+            let s2 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 {
@@ -10812,7 +10858,7 @@ def
                 }
             let r1 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s1
+                core.marker.CopyU8 s2
             let r2 ←
               core.result.Result.map_err
                 aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_result_v1.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -10820,7 +10866,7 @@ def
             let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r2
             match cf1 with
             | core.ops.control_flow.ControlFlow.Continue val1 =>
-              let s2 ←
+              let s3 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   {
@@ -10831,7 +10877,7 @@ def
                   }
               let r3 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s2
+                  core.marker.CopyU8 s3
               let r4 ←
                 core.result.Result.map_err
                   aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_result_v1.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -10840,7 +10886,7 @@ def
               match cf2 with
               | core.ops.control_flow.ControlFlow.Continue val2 =>
                 let i5 ← Slice.index_usize bytes 7#usize
-                let s3 ←
+                let s4 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                     {
@@ -10850,7 +10896,7 @@ def
                         aspis_statement.pool_v1.pair_forest_terminal.RESULT_AFTERSTATE_OFFSET
                     }
                 let r5 ←
-                  core.array.TryFromSharedArraySlice.try_from 32#usize s3
+                  core.array.TryFromSharedArraySlice.try_from 32#usize s4
                 let r6 ←
                   core.result.Result.map_err
                     aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_result_v1.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -10868,7 +10914,7 @@ def
                   let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r8
                   match cf4 with
                   | core.ops.control_flow.ControlFlow.Continue val4 =>
-                    let s4 ←
+                    let s5 ←
                       core.slice.index.Slice.index
                         (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
                         bytes
@@ -10878,7 +10924,7 @@ def
                         }
                     let r9 ←
                       aspis_statement.pool_v1.pair_terminal.decode_pool_v1_pair_verified_afterstate_v1
-                        s4
+                        s5
                     let r10 ←
                       core.result.Result.map_err
                         aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_result_v1.closure_4.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairVerifierTransportErrorV1PoolV1PairForestTerminalFormatErrorV1
@@ -11704,9 +11750,14 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v1
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -11725,13 +11776,17 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v1
           ok (core.result.Result.Err
             aspis_statement.pool_v1.verifier_registry.PoolV1VerifierRegistryFormatError.NonZeroReserved)
         else
-          let s1 ←
+          let s2 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 120#usize, «end» := 128#usize }
           let a := Array.repeat 8#usize 0#u8
+          let s3 ←
+            core.array.Array.index (core.ops.index.IndexSlice
+              (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
           let b1 ←
-            Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+            core.cmp.PartialEq.ne.trait_default
+              (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
           if b1
           then
             ok (core.result.Result.Err
@@ -11739,50 +11794,50 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v1
           else
             let i3 ← Slice.index_usize bytes 5#usize
             let i4 ← Slice.index_usize bytes 6#usize
-            let s2 ←
+            let s4 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 8#usize, «end» := 40#usize }
             let r ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s2
+                core.marker.CopyU8 s4
             let a1 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
-            let s3 ←
+            let s5 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 40#usize, «end» := 72#usize }
             let r1 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s3
+                core.marker.CopyU8 s5
             let a2 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
-            let s4 ←
+            let s6 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 72#usize, «end» := 104#usize }
             let r2 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s4
+                core.marker.CopyU8 s6
             let a3 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
-            let s5 ←
+            let s7 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 104#usize, «end» := 112#usize }
             let r3 ←
               core.array.TryFromArrayCopySlice.try_from 8#usize
-                core.marker.CopyU8 s5
+                core.marker.CopyU8 s7
             let a4 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
             let i5 ← lift (core.num.U64.from_le_bytes a4)
-            let s6 ←
+            let s8 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 112#usize, «end» := 120#usize }
             let r4 ←
               core.array.TryFromArrayCopySlice.try_from 8#usize
-                core.marker.CopyU8 s6
+                core.marker.CopyU8 s8
             let a5 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r4
             let i6 ← lift (core.num.U64.from_le_bytes a5)
@@ -11909,9 +11964,14 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v1
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_ENTRY_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -11924,13 +11984,17 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v1
         ok (core.result.Result.Err
           aspis_statement.pool_v1.verifier_registry.PoolV1VerifierRegistryFormatError.WrongVersion)
       else
-        let s1 ←
+        let s2 ←
           core.slice.index.Slice.index
             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
             { start := 184#usize, «end» := 192#usize }
         let a := Array.repeat 8#usize 0#u8
+        let s3 ←
+          core.array.Array.index (core.ops.index.IndexSlice
+            (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
         let b1 ←
-          Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+          core.cmp.PartialEq.ne.trait_default
+            (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
         if b1
         then
           ok (core.result.Result.Err
@@ -11945,69 +12009,69 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v1
           | core.ops.control_flow.ControlFlow.Continue val =>
             let i3 ← Slice.index_usize bytes 6#usize
             let i4 ← Slice.index_usize bytes 7#usize
-            let s2 ←
+            let s4 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 8#usize, «end» := 40#usize }
             let r1 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s2
+                core.marker.CopyU8 s4
             let a1 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
-            let s3 ←
+            let s5 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 40#usize, «end» := 72#usize }
             let r2 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s3
+                core.marker.CopyU8 s5
             let a2 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
-            let s4 ←
+            let s6 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 72#usize, «end» := 104#usize }
             let r3 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s4
+                core.marker.CopyU8 s6
             let a3 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
-            let s5 ←
+            let s7 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 104#usize, «end» := 136#usize }
             let r4 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s5
+                core.marker.CopyU8 s7
             let a4 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r4
-            let s6 ←
+            let s8 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 136#usize, «end» := 144#usize }
             let r5 ←
               core.array.TryFromArrayCopySlice.try_from 8#usize
-                core.marker.CopyU8 s6
+                core.marker.CopyU8 s8
             let a5 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r5
             let i5 ← lift (core.num.U64.from_le_bytes a5)
-            let s7 ←
+            let s9 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 144#usize, «end» := 152#usize }
             let r6 ←
               core.array.TryFromArrayCopySlice.try_from 8#usize
-                core.marker.CopyU8 s7
+                core.marker.CopyU8 s9
             let a6 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r6
             let i6 ← lift (core.num.U64.from_le_bytes a6)
-            let s8 ←
+            let s10 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 152#usize, «end» := 184#usize }
             let r7 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s8
+                core.marker.CopyU8 s10
             let a7 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r7
             let r8 ←
@@ -12161,9 +12225,14 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v2
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_V2_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -12183,13 +12252,17 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v2
           ok (core.result.Result.Err
             aspis_statement.pool_v1.verifier_registry.PoolV1VerifierRegistryFormatError.InvalidDeploymentMode)
         else
-          let s1 ←
+          let s2 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 249#usize, «end» := 256#usize }
           let a := Array.repeat 7#usize 0#u8
+          let s3 ←
+            core.array.Array.index (core.ops.index.IndexSlice
+              (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
           let b1 ←
-            Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+            core.cmp.PartialEq.ne.trait_default
+              (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
           if b1
           then
             ok (core.result.Result.Err
@@ -12197,88 +12270,88 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v2
           else
             let i3 ← Slice.index_usize bytes 5#usize
             let i4 ← Slice.index_usize bytes 7#usize
-            let s2 ←
+            let s4 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 8#usize, «end» := 40#usize }
             let r ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s2
+                core.marker.CopyU8 s4
             let a1 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
-            let s3 ←
+            let s5 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 40#usize, «end» := 72#usize }
             let r1 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s3
+                core.marker.CopyU8 s5
             let a2 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
-            let s4 ←
+            let s6 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 72#usize, «end» := 104#usize }
             let r2 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s4
+                core.marker.CopyU8 s6
             let a3 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
-            let s5 ←
+            let s7 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 104#usize, «end» := 112#usize }
             let r3 ←
               core.array.TryFromArrayCopySlice.try_from 8#usize
-                core.marker.CopyU8 s5
+                core.marker.CopyU8 s7
             let a4 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
             let i5 ← lift (core.num.U64.from_le_bytes a4)
-            let s6 ←
+            let s8 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 112#usize, «end» := 120#usize }
             let r4 ←
               core.array.TryFromArrayCopySlice.try_from 8#usize
-                core.marker.CopyU8 s6
+                core.marker.CopyU8 s8
             let a5 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r4
             let i6 ← lift (core.num.U64.from_le_bytes a5)
-            let s7 ←
+            let s9 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 120#usize, «end» := 152#usize }
             let r5 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s7
+                core.marker.CopyU8 s9
             let a6 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r5
-            let s8 ←
+            let s10 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 152#usize, «end» := 184#usize }
             let r6 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s8
+                core.marker.CopyU8 s10
             let a7 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r6
-            let s9 ←
+            let s11 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 184#usize, «end» := 216#usize }
             let r7 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s9
+                core.marker.CopyU8 s11
             let a8 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r7
             let i7 ← Slice.index_usize bytes 248#usize
-            let s10 ←
+            let s12 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 216#usize, «end» := 248#usize }
             let r8 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s10
+                core.marker.CopyU8 s12
             let a9 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r8
             let r9 ←
@@ -12447,9 +12520,14 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v2
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_ENTRY_V2_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -12469,13 +12547,17 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v2
           ok (core.result.Result.Err
             aspis_statement.pool_v1.verifier_registry.PoolV1VerifierRegistryFormatError.InvalidDeploymentMode)
         else
-          let s1 ←
+          let s2 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 314#usize, «end» := 320#usize }
           let a := Array.repeat 6#usize 0#u8
+          let s3 ←
+            core.array.Array.index (core.ops.index.IndexSlice
+              (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
           let b1 ←
-            Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+            core.cmp.PartialEq.ne.trait_default
+              (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
           if b1
           then
             ok (core.result.Result.Err
@@ -12490,106 +12572,106 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v2
             | core.ops.control_flow.ControlFlow.Continue val =>
               let i4 ← Slice.index_usize bytes 6#usize
               let i5 ← Slice.index_usize bytes 312#usize
-              let s2 ←
+              let s4 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 8#usize, «end» := 40#usize }
               let r1 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s2
+                  core.marker.CopyU8 s4
               let a1 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
-              let s3 ←
+              let s5 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 40#usize, «end» := 72#usize }
               let r2 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s3
+                  core.marker.CopyU8 s5
               let a2 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
-              let s4 ←
+              let s6 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 72#usize, «end» := 104#usize }
               let r3 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s4
+                  core.marker.CopyU8 s6
               let a3 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
-              let s5 ←
+              let s7 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 104#usize, «end» := 136#usize }
               let r4 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s5
+                  core.marker.CopyU8 s7
               let a4 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r4
-              let s6 ←
+              let s8 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 136#usize, «end» := 168#usize }
               let r5 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s6
+                  core.marker.CopyU8 s8
               let a5 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r5
-              let s7 ←
+              let s9 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 168#usize, «end» := 200#usize }
               let r6 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s7
+                  core.marker.CopyU8 s9
               let a6 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r6
               let i6 ← Slice.index_usize bytes 313#usize
-              let s8 ←
+              let s10 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 200#usize, «end» := 232#usize }
               let r7 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s8
+                  core.marker.CopyU8 s10
               let a7 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r7
-              let s9 ←
+              let s11 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 232#usize, «end» := 264#usize }
               let r8 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s9
+                  core.marker.CopyU8 s11
               let a8 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r8
-              let s10 ←
+              let s12 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 264#usize, «end» := 272#usize }
               let r9 ←
                 core.array.TryFromArrayCopySlice.try_from 8#usize
-                  core.marker.CopyU8 s10
+                  core.marker.CopyU8 s12
               let a9 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r9
               let i7 ← lift (core.num.U64.from_le_bytes a9)
-              let s11 ←
+              let s13 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 272#usize, «end» := 280#usize }
               let r10 ←
                 core.array.TryFromArrayCopySlice.try_from 8#usize
-                  core.marker.CopyU8 s11
+                  core.marker.CopyU8 s13
               let a10 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r10
               let i8 ← lift (core.num.U64.from_le_bytes a10)
-              let s12 ←
+              let s14 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 280#usize, «end» := 312#usize }
               let r11 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s12
+                  core.marker.CopyU8 s14
               let a11 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r11
               let r12 ←
@@ -12867,9 +12949,12 @@ def deposit_transport.decode_deposit_instruction_with_magic_v1
         core.slice.index.Slice.index
           (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
           { «end» := 4#usize }
+      let s1 ←
+        core.array.Array.index (core.ops.index.IndexSlice
+          (core.slice.index.SliceIndexRangeFullSlice Std.U8)) expected_magic ()
       let b ←
-        Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
-          expected_magic
+        core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+          core.cmp.PartialEqU8) s s1
       if b
       then
         ok (core.result.Result.Err
@@ -12887,25 +12972,29 @@ def deposit_transport.decode_deposit_instruction_with_magic_v1
             ok (core.result.Result.Err
               deposit_transport.DepositInstructionFormatErrorV1.NonZeroReserved)
           else
-            let s1 ←
+            let s2 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 44#usize, «end» := 48#usize }
             let a := Array.repeat 4#usize 0#u8
+            let s3 ←
+              core.array.Array.index (core.ops.index.IndexSlice
+                (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
             let b1 ←
-              Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+              core.cmp.PartialEq.ne.trait_default
+                (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
             if b1
             then
               ok (core.result.Result.Err
                 deposit_transport.DepositInstructionFormatErrorV1.NonZeroReserved)
             else
-              let s2 ←
+              let s4 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 6#usize, «end» := 8#usize }
               let r ←
                 core.array.TryFromArrayCopySlice.try_from 2#usize
-                  core.marker.CopyU8 s2
+                  core.marker.CopyU8 s4
               let r1 ←
                 core.result.Result.map_err
                   deposit_transport.decode_deposit_instruction_with_magic_v1.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorDepositInstructionFormatErrorV1
@@ -12940,7 +13029,7 @@ def deposit_transport.decode_deposit_instruction_with_magic_v1
                       ok (core.result.Result.Err
                         deposit_transport.DepositInstructionFormatErrorV1.WrongLength)
                     else
-                      let s3 ←
+                      let s5 ←
                         core.slice.index.Slice.index
                           (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                           bytes
@@ -12951,7 +13040,7 @@ def deposit_transport.decode_deposit_instruction_with_magic_v1
                               deposit_transport.INSTRUCTION_AMOUNT_OFFSET
                           }
                       let r2 ←
-                        core.array.TryFromSharedArraySlice.try_from 32#usize s3
+                        core.array.TryFromSharedArraySlice.try_from 32#usize s5
                       let r3 ←
                         core.result.Result.map_err
                           deposit_transport.decode_deposit_instruction_with_magic_v1.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorDepositInstructionFormatErrorV1
@@ -12959,7 +13048,7 @@ def deposit_transport.decode_deposit_instruction_with_magic_v1
                       let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r3
                       match cf1 with
                       | core.ops.control_flow.ControlFlow.Continue val1 =>
-                        let s4 ←
+                        let s6 ←
                           core.slice.index.Slice.index
                             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                             bytes
@@ -12971,7 +13060,7 @@ def deposit_transport.decode_deposit_instruction_with_magic_v1
                             }
                         let r4 ←
                           core.array.TryFromSharedArraySlice.try_from 32#usize
-                            s4
+                            s6
                         let r5 ←
                           core.result.Result.map_err
                             deposit_transport.decode_deposit_instruction_with_magic_v1.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorDepositInstructionFormatErrorV1
@@ -13003,7 +13092,7 @@ def deposit_transport.decode_deposit_instruction_with_magic_v1
                             match cf4 with
                             | core.ops.control_flow.ControlFlow.Continue val4
                               =>
-                              let s5 ←
+                              let s7 ←
                                 core.slice.index.Slice.index
                                   (core.slice.index.SliceIndexRangeUsizeSlice
                                   Std.U8) bytes
@@ -13014,7 +13103,7 @@ def deposit_transport.decode_deposit_instruction_with_magic_v1
                                   }
                               let r10 ←
                                 core.array.TryFromArrayCopySlice.try_from
-                                  4#usize core.marker.CopyU8 s5
+                                  4#usize core.marker.CopyU8 s7
                               let r11 ←
                                 core.result.Result.map_err
                                   deposit_transport.decode_deposit_instruction_with_magic_v1.closure_5.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorDepositInstructionFormatErrorV1
@@ -13037,7 +13126,7 @@ def deposit_transport.decode_deposit_instruction_with_magic_v1
                                     ok (core.result.Result.Err
                                       deposit_transport.DepositInstructionFormatErrorV1.InvalidAmount)
                                   else
-                                    let s6 ←
+                                    let s8 ←
                                       core.slice.index.Slice.index
                                         (core.slice.index.SliceIndexRangeFromUsizeSlice
                                         Std.U8) bytes
@@ -13050,7 +13139,7 @@ def deposit_transport.decode_deposit_instruction_with_magic_v1
                                         owner_key := val3,
                                         amount,
                                         salt := val4,
-                                        encrypted_note_payload := s6
+                                        encrypted_note_payload := s8
                                       })
                               | core.ops.control_flow.ControlFlow.Break
                                 residual =>
@@ -13383,29 +13472,8 @@ def history.require_root_page_address
     ok (core.result.Result.Err pe)
   else ok (core.result.Result.Ok ())
 
-/-- [aspis_pool::registry::stored_bump_address_matches::{impl core::ops::function::FnOnce<(solana_pubkey::Pubkey,), bool> for aspis_pool::registry::stored_bump_address_matches::{closure}<'_0, '_1>}::call_once]:
-    Source: 'programs/aspis-pool/src/registry.rs', lines 280:74-280:99 -/
-def
-  registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once
-  (c : registry.stored_bump_address_matches.closure)
-  (tupled_args : solana_pubkey.Pubkey) :
-  Result Bool
-  := do
-  solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq tupled_args c
-
-/-- Trait implementation: [aspis_pool::registry::stored_bump_address_matches::{impl core::ops::function::FnOnce<(solana_pubkey::Pubkey,), bool> for aspis_pool::registry::stored_bump_address_matches::{closure}<'_0, '_1>}]
-    Source: 'programs/aspis-pool/src/registry.rs', lines 280:74-280:99 -/
-@[reducible]
-def
-  registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool
-  : core.ops.function.FnOnce registry.stored_bump_address_matches.closure
-  solana_pubkey.Pubkey Bool := {
-  call_once :=
-    registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once
-}
-
 /-- [aspis_pool::registry::stored_bump_address_matches]:
-    Source: 'programs/aspis-pool/src/registry.rs', lines 275:0-281:1 -/
+    Source: 'programs/aspis-pool/src/registry.rs', lines 275:0-284:1 -/
 def registry.stored_bump_address_matches
   (seeds_with_bump : Slice (Slice Std.U8)) (program_id : solana_pubkey.Pubkey)
   (key : solana_pubkey.Pubkey) :
@@ -13413,9 +13481,10 @@ def registry.stored_bump_address_matches
   := do
   let r ←
     solana_pubkey.Pubkey.create_program_address seeds_with_bump program_id
-  core.result.Result.is_ok_and
-    registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool
-    r key
+  match r with
+  | core.result.Result.Ok address =>
+    solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq address key
+  | core.result.Result.Err _ => ok false
 
 /-- [aspis_pool::history::require_root_page_address_with_bump]:
     Source: 'programs/aspis-pool/src/history.rs', lines 126:0-147:1 -/
@@ -13446,7 +13515,7 @@ def history.require_root_page_address_with_bump
     ok (core.result.Result.Err pe)
 
 /-- [aspis_pool::history::validate_root_page_bytes]: loop body 0:
-    Source: 'programs/aspis-pool/src/history.rs', lines 196:4-202:5 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 196:4-205:5 -/
 @[rust_loop_body]
 def history.validate_root_page_bytes_loop.body
   (data : Slice Std.U8) (filled : Std.U16) (slot : Std.Usize)
@@ -13468,17 +13537,17 @@ def history.validate_root_page_bytes_loop.body
       let r ← core.array.TryFromSharedArraySlice.try_from 32#usize s
       let a ← core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
       let r1 ← aspis_statement.atomic_statement.decode_digest_canonical a
-      let b ← core.result.Result.is_err r1
-      let roots_canonical1 ← if b
-                               then ok false
-                               else ok roots_canonical
+      let roots_canonical1 ←
+        match r1 with
+        | core.result.Result.Ok _ => ok roots_canonical
+        | core.result.Result.Err _ => ok false
       let slot1 ← lift (Std.Usize.wrapping_add slot 1#usize)
       ok (cont (slot1, roots_canonical1))
     else ok (done roots_canonical)
   else ok (done roots_canonical)
 
 /-- [aspis_pool::history::validate_root_page_bytes]: loop 0:
-    Source: 'programs/aspis-pool/src/history.rs', lines 196:4-202:5 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 196:4-205:5 -/
 @[rust_loop]
 def history.validate_root_page_bytes_loop
   (data : Slice Std.U8) (filled : Std.U16) (slot : Std.Usize)
@@ -13492,7 +13561,7 @@ def history.validate_root_page_bytes_loop
     (slot, roots_canonical)
 
 /-- [aspis_pool::history::validate_root_page_bytes]:
-    Source: 'programs/aspis-pool/src/history.rs', lines 149:0-216:1 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 149:0-219:1 -/
 def history.validate_root_page_bytes
   (data : Slice Std.U8) (expected_pool : solana_pubkey.Pubkey)
   (expected_page_number : Std.U64) :
@@ -13514,9 +13583,13 @@ def history.validate_root_page_bytes
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) data
         { «end» := 4#usize }
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        aspis_statement.pool_v1.root_history.POOL_V1_ROOT_HISTORY_PAGE_MAGIC ()
     let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
-        aspis_statement.pool_v1.root_history.POOL_V1_ROOT_HISTORY_PAGE_MAGIC
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       let pe ←
@@ -13564,13 +13637,18 @@ def history.validate_root_page_bytes
                   error.PoolV1ProgramError.InvalidAccountType
               ok (core.result.Result.Err pe)
             else
-              let s1 ←
+              let s2 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) data
                   { start := 58#usize, «end» := 64#usize }
               let a := Array.repeat 6#usize 0#u8
+              let s3 ←
+                core.array.Array.index (core.ops.index.IndexSlice
+                  (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
               let b1 ←
-                Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+                core.cmp.PartialEq.ne.trait_default
+                  (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2
+                  s3
               if b1
               then
                 let pe ←
@@ -13579,7 +13657,7 @@ def history.validate_root_page_bytes
                     error.PoolV1ProgramError.InvalidAccountType
                 ok (core.result.Result.Err pe)
               else
-                let s2 ←
+                let s4 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) data
                     {
@@ -13588,11 +13666,11 @@ def history.validate_root_page_bytes
                     }
                 let r ←
                   core.array.TryFromArrayCopySlice.try_from 32#usize
-                    core.marker.CopyU8 s2
+                    core.marker.CopyU8 s4
                 let a1 ←
                   core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
                 let pool ← solana_pubkey.Pubkey.new_from_array a1
-                let s3 ←
+                let s5 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) data
                     {
@@ -13601,11 +13679,11 @@ def history.validate_root_page_bytes
                     }
                 let r1 ←
                   core.array.TryFromArrayCopySlice.try_from 8#usize
-                    core.marker.CopyU8 s3
+                    core.marker.CopyU8 s5
                 let a2 ←
                   core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
                 let page_number ← lift (core.num.U64.from_le_bytes a2)
-                let s4 ←
+                let s6 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) data
                     {
@@ -13614,18 +13692,18 @@ def history.validate_root_page_bytes
                     }
                 let r2 ←
                   core.array.TryFromArrayCopySlice.try_from 8#usize
-                    core.marker.CopyU8 s4
+                    core.marker.CopyU8 s6
                 let a3 ←
                   core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
                 let first_sequence ← lift (core.num.U64.from_le_bytes a3)
-                let s5 ←
+                let s7 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) data
                     { start := history.PAGE_FILLED_OFFSET, «end» := 58#usize
                     }
                 let r3 ←
                   core.array.TryFromArrayCopySlice.try_from 2#usize
-                    core.marker.CopyU8 s5
+                    core.marker.CopyU8 s7
                 let a4 ←
                   core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
                 let filled ← lift (core.num.U16.from_le_bytes a4)
@@ -13691,11 +13769,11 @@ def history.validate_root_page_bytes
                             let unused_start ←
                               lift (Std.Usize.wrapping_add
                                 history.PAGE_ROOTS_OFFSET i10)
-                            let s6 ←
+                            let s8 ←
                               core.slice.index.Slice.index
                                 (core.slice.index.SliceIndexRangeFromUsizeSlice
                                 Std.U8) data { start := unused_start }
-                            let b3 ← history.page_bytes_are_zero s6
+                            let b3 ← history.page_bytes_are_zero s8
                             if b3
                             then
                               ok (core.result.Result.Ok
@@ -13708,7 +13786,7 @@ def history.validate_root_page_bytes
                               solana_program_error.ProgramError.InvalidAccountData)
 
 /-- [aspis_pool::history::read_retained_root::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), solana_program_error::ProgramError> for aspis_pool::history::read_retained_root::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/history.rs', lines 287:17-287:53 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 290:17-290:53 -/
 def
   history.read_retained_root.closure.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorProgramError.call_once
   (c : history.read_retained_root.closure)
@@ -13718,7 +13796,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_pool::history::read_retained_root::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), solana_program_error::ProgramError> for aspis_pool::history::read_retained_root::{closure}}]
-    Source: 'programs/aspis-pool/src/history.rs', lines 287:17-287:53 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 290:17-290:53 -/
 @[reducible]
 def
   history.read_retained_root.closure.Insts.CoreOpsFunctionFnOnceTupleAtomicStatementErrorProgramError
@@ -13730,7 +13808,7 @@ def
 }
 
 /-- [aspis_pool::history::read_retained_root]:
-    Source: 'programs/aspis-pool/src/history.rs', lines 276:0-288:1 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 279:0-291:1 -/
 def history.read_retained_root
   (data : Slice Std.U8) (header : history.RootPageHeaderV1)
   (sequence : Std.U64) :
@@ -13771,7 +13849,7 @@ def history.read_retained_root
         r1 ()
 
 /-- [aspis_pool::history::root_page_header_bytes_v1]:
-    Source: 'programs/aspis-pool/src/history.rs', lines 329:0-345:1 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 332:0-348:1 -/
 def history.root_page_header_bytes_v1
   (pool : solana_pubkey.Pubkey) (page_number : Std.U64)
   (first_sequence : Std.U64) (filled : Std.U16) :
@@ -13839,19 +13917,19 @@ def history.root_page_header_bytes_v1
   ok (index_mut_back4 s14)
 
 /-- [aspis_pool::history::ROOT_PAGE_ONE_ROOT_PREFIX_BYTES]
-    Source: 'programs/aspis-pool/src/history.rs', lines 348:0-348:81 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 351:0-351:81 -/
 @[global_simps, irreducible]
 def history.ROOT_PAGE_ONE_ROOT_PREFIX_BYTES : Result Std.Usize :=
   history.PAGE_ROOTS_OFFSET + 32#usize
 
 /-- [aspis_pool::history::ROOT_PAGE_TWO_ROOT_PREFIX_BYTES]
-    Source: 'programs/aspis-pool/src/history.rs', lines 350:0-350:81 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 353:0-353:81 -/
 @[global_simps, irreducible]
 def history.ROOT_PAGE_TWO_ROOT_PREFIX_BYTES : Result Std.Usize :=
   history.PAGE_ROOTS_OFFSET + 64#usize
 
 /-- [aspis_pool::history::new_root_page_prefix_one_v1]:
-    Source: 'programs/aspis-pool/src/history.rs', lines 356:0-366:1 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 359:0-369:1 -/
 def history.new_root_page_prefix_one_v1
   (pool : solana_pubkey.Pubkey) (page_number : Std.U64)
   (first_sequence : Std.U64) (root : Array aspis_core.field.M31 8#usize) :
@@ -13878,7 +13956,7 @@ def history.new_root_page_prefix_one_v1
   ok (index_mut_back1 s5)
 
 /-- [aspis_pool::history::new_root_page_prefix_two_v1]:
-    Source: 'programs/aspis-pool/src/history.rs', lines 369:0-382:1 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 372:0-385:1 -/
 def history.new_root_page_prefix_two_v1
   (pool : solana_pubkey.Pubkey) (page_number : Std.U64)
   (first_sequence : Std.U64) (first_root : Array aspis_core.field.M31 8#usize)
@@ -13917,7 +13995,7 @@ def history.new_root_page_prefix_two_v1
   ok (index_mut_back2 s8)
 
 /-- [aspis_pool::history::root_page_append_one_v1]:
-    Source: 'programs/aspis-pool/src/history.rs', lines 396:0-406:1 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 399:0-409:1 -/
 def history.root_page_append_one_v1
   (header : history.RootPageHeaderV1)
   (root : Array aspis_core.field.M31 8#usize) :
@@ -14125,9 +14203,13 @@ def instruction.decode_initialize_instruction_v1
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        instruction.POOL_V1_INITIALIZE_INSTRUCTION_MAGIC ()
     let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
-        instruction.POOL_V1_INITIALIZE_INSTRUCTION_MAGIC
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -14139,35 +14221,43 @@ def instruction.decode_initialize_instruction_v1
         ok (core.result.Result.Err
           instruction.PoolInstructionFormatErrorV1.WrongVersion)
       else
-        let s1 ←
+        let s2 ←
           core.slice.index.Slice.index
             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
             { start := 5#usize, «end» := 8#usize }
         let a := Array.repeat 3#usize 0#u8
+        let s3 ←
+          core.array.Array.index (core.ops.index.IndexSlice
+            (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
         let b1 ←
-          Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+          core.cmp.PartialEq.ne.trait_default
+            (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
         if b1
         then
           ok (core.result.Result.Err
             instruction.PoolInstructionFormatErrorV1.NonZeroReserved)
         else
-          let s2 ←
+          let s4 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 44#usize, «end» := 48#usize }
           let a1 := Array.repeat 4#usize 0#u8
+          let s5 ←
+            core.array.Array.index (core.ops.index.IndexSlice
+              (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a1 ()
           let b2 ←
-            Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s2 a1
+            core.cmp.PartialEq.ne.trait_default
+              (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s4 s5
           if b2
           then
             ok (core.result.Result.Err
               instruction.PoolInstructionFormatErrorV1.NonZeroReserved)
           else
-            let s3 ←
+            let s6 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 40#usize, «end» := 44#usize }
-            let r ← instruction.exact_array 4#usize s3
+            let r ← instruction.exact_array 4#usize s6
             let cf ← core.result.Result.Insts.CoreOpsTry.branch r
             match cf with
             | core.ops.control_flow.ControlFlow.Continue val =>
@@ -14177,12 +14267,12 @@ def instruction.decode_initialize_instruction_v1
                 ok (core.result.Result.Err
                   instruction.PoolInstructionFormatErrorV1.NonCanonicalField)
               else
-                let s4 ←
+                let s7 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
                     bytes { start := instruction.INITIALIZE_POLICY_OFFSET }
                 let r1 ←
-                  aspis_statement.pool_v1.format.decode_verifier_policy_v1 s4
+                  aspis_statement.pool_v1.format.decode_verifier_policy_v1 s7
                 let r2 ←
                   core.result.Result.map_err
                     instruction.decode_initialize_instruction_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1FormatErrorPoolInstructionFormatErrorV1
@@ -14190,14 +14280,14 @@ def instruction.decode_initialize_instruction_v1
                 let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r2
                 match cf1 with
                 | core.ops.control_flow.ControlFlow.Continue val1 =>
-                  let s5 ←
+                  let s8 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
                         start := instruction.INITIALIZE_MINT_OFFSET,
                         «end» := instruction.INITIALIZE_ASSET_ID_OFFSET
                       }
-                  let r3 ← instruction.exact_array 32#usize s5
+                  let r3 ← instruction.exact_array 32#usize s8
                   let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r3
                   match cf2 with
                   | core.ops.control_flow.ControlFlow.Continue val2 =>
@@ -14216,7 +14306,7 @@ def instruction.decode_initialize_instruction_v1
                         do
                         let p1 ← vault.LEGACY_SPL_TOKEN_PROGRAM_ID
                         solana_pubkey.Pubkey.to_bytes p1
-                    let s6 ←
+                    let s9 ←
                       core.slice.index.Slice.index
                         (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                         bytes
@@ -14224,7 +14314,7 @@ def instruction.decode_initialize_instruction_v1
                           start := instruction.INITIALIZE_DOMAIN_OFFSET,
                           «end» := instruction.INITIALIZE_POLICY_OFFSET
                         }
-                    let r4 ← instruction.exact_array 32#usize s6
+                    let r4 ← instruction.exact_array 32#usize s9
                     let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r4
                     match cf3 with
                     | core.ops.control_flow.ControlFlow.Continue val3 =>
@@ -15158,9 +15248,13 @@ def pair_forest.decode_pair_forest_initialize_instruction_v1
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        pair_forest.POOL_V1_PAIR_FOREST_INITIALIZE_INSTRUCTION_MAGIC ()
     let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
-        pair_forest.POOL_V1_PAIR_FOREST_INITIALIZE_INSTRUCTION_MAGIC
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -15195,28 +15289,28 @@ def pair_forest.decode_pair_forest_initialize_instruction_v1
                 instruction.PoolInstructionFormatErrorV1.NonZeroReserved)
             else
               let legacy := Array.repeat 184#usize 0#u8
-              let (s1, to_slice_mut_back) ← lift (Array.to_slice_mut legacy)
-              let s2 ←
-                core.slice.Slice.copy_from_slice core.marker.CopyU8 s1 bytes
-              let legacy1 := to_slice_mut_back s2
-              let (s3, index_mut_back) ←
+              let (s2, to_slice_mut_back) ← lift (Array.to_slice_mut legacy)
+              let s3 ←
+                core.slice.Slice.copy_from_slice core.marker.CopyU8 s2 bytes
+              let legacy1 := to_slice_mut_back s3
+              let (s4, index_mut_back) ←
                 core.array.Array.index_mut (core.ops.index.IndexMutSlice
                   (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8))
                   legacy1 { «end» := 4#usize }
-              let s4 ←
+              let s5 ←
                 lift (Array.to_slice
                   instruction.POOL_V1_INITIALIZE_INSTRUCTION_MAGIC)
-              let s5 ←
-                core.slice.Slice.copy_from_slice core.marker.CopyU8 s3 s4
-              let legacy2 := index_mut_back s5
-              let (s6, index_mut_back1) ←
+              let s6 ←
+                core.slice.Slice.copy_from_slice core.marker.CopyU8 s4 s5
+              let legacy2 := index_mut_back s6
+              let (s7, index_mut_back1) ←
                 core.array.Array.index_mut (core.ops.index.IndexMutSlice
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)) legacy2
                   { start := 5#usize, «end» := 8#usize }
-              let s7 ← core.slice.Slice.fill core.clone.CloneU8 s6 0#u8
-              let legacy3 := index_mut_back1 s7
-              let s8 ← lift (Array.to_slice legacy3)
-              instruction.decode_initialize_instruction_v1 s8
+              let s8 ← core.slice.Slice.fill core.clone.CloneU8 s7 0#u8
+              let legacy3 := index_mut_back1 s8
+              let s9 ← lift (Array.to_slice legacy3)
+              instruction.decode_initialize_instruction_v1 s9
 
 /-- [aspis_pool::pair_forest::encode_pair_forest_checkpoint_instruction_v1]:
     Source: 'programs/aspis-pool/src/pair_forest.rs', lines 306:0-318:1
@@ -15252,8 +15346,12 @@ def pair_forest.decode_pair_forest_checkpoint_instruction_v1
   Result (core.result.Result Unit solana_program_error.ProgramError)
   := do
   let a ← pair_forest.encode_pair_forest_checkpoint_instruction_v1
+  let s ←
+    core.array.Array.index (core.ops.index.IndexSlice
+      (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
   let b ←
-    Shared0Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 bytes a
+    core.cmp.impls.PartialEqShared.ne (Slice.Insts.CoreCmpPartialEqSlice
+      core.cmp.PartialEqU8) bytes s
   if b
   then
     ok (core.result.Result.Err
@@ -16104,7 +16202,7 @@ def pair_forest.stored_lane_bump
   | core.result.Result.Err err => ok (core.result.Result.Err err)
 
 /-- [aspis_pool::pair_forest::decode_lane_account::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::decode_lane_account::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 629:13-629:55 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 635:13-635:55 -/
 def
   pair_forest.decode_lane_account.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
   (c : pair_forest.decode_lane_account.closure)
@@ -16116,7 +16214,7 @@ def
   ok error.PoolV1ProgramError.InvalidAccountType
 
 /-- Trait implementation: [aspis_pool::pair_forest::decode_lane_account::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::decode_lane_account::{closure}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 629:13-629:55 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 635:13-635:55 -/
 @[reducible]
 def
   pair_forest.decode_lane_account.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError
@@ -16128,7 +16226,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::decode_lane_account]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 597:0-634:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 597:0-640:1 -/
 def pair_forest.decode_lane_account
   (program_id : solana_pubkey.Pubkey) (master : solana_pubkey.Pubkey)
   (expected_lane : Std.U8) (account : solana_account_info.AccountInfo)
@@ -16237,8 +16335,6 @@ def pair_forest.decode_lane_account
         | core.ops.control_flow.ControlFlow.Continue val1 =>
           if val1
           then
-            let bump1 ←
-              core.option.Option.unwrap_or_default core.default.DefaultU8 val
             if account.is_signer
             then
               let pe ←
@@ -16295,7 +16391,7 @@ def pair_forest.decode_lane_account
                             error.PoolV1ProgramError.StateHistoryMismatch
                         ok (core.result.Result.Err pe)
                       else
-                        if val2.bump != bump1
+                        if val2.bump != bump
                         then
                           let pe ←
                             core.convert.IntoFrom.into
@@ -16407,7 +16503,7 @@ def pair_forest.decode_lane_account
       (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::decode_lane_bytes_from_program_invariant_v1]: loop body 0:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 720:4-732:5 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 732:4-744:5 -/
 @[rust_loop_body]
 def pair_forest.decode_lane_bytes_from_program_invariant_v1_loop.body
   (tree : Slice Std.U8) (next_leaf_index : Std.U64)
@@ -16461,7 +16557,7 @@ def pair_forest.decode_lane_bytes_from_program_invariant_v1_loop.body
   else ok (done (frontier, failure))
 
 /-- [aspis_pool::pair_forest::decode_lane_bytes_from_program_invariant_v1]: loop 0:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 720:4-732:5 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 732:4-744:5 -/
 @[rust_loop]
 def pair_forest.decode_lane_bytes_from_program_invariant_v1_loop
   (tree : Slice Std.U8) (next_leaf_index : Std.U64)
@@ -16476,7 +16572,7 @@ def pair_forest.decode_lane_bytes_from_program_invariant_v1_loop
     (frontier, failure, level)
 
 /-- [aspis_pool::pair_forest::decode_lane_bytes_from_program_invariant_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 674:0-752:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 686:0-764:1 -/
 def pair_forest.decode_lane_bytes_from_program_invariant_v1
   (data : Slice Std.U8) (master : solana_pubkey.Pubkey)
   (expected_lane : Std.U8) (bump : Std.U8) :
@@ -16499,9 +16595,14 @@ def pair_forest.decode_lane_bytes_from_program_invariant_v1
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) data
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       let pe ←
@@ -16555,14 +16656,19 @@ def pair_forest.decode_lane_bytes_from_program_invariant_v1
                   error.PoolV1ProgramError.InvalidAccountType
               ok (core.result.Result.Err pe)
             else
-              let s1 ←
+              let s2 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) data
                   { start := 8#usize, «end» := 40#usize }
               let a ←
                 aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING
+              let s3 ←
+                core.array.Array.index (core.ops.index.IndexSlice
+                  (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
               let b1 ←
-                Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+                core.cmp.PartialEq.ne.trait_default
+                  (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2
+                  s3
               if b1
               then
                 let pe ←
@@ -16571,7 +16677,7 @@ def pair_forest.decode_lane_bytes_from_program_invariant_v1
                     error.PoolV1ProgramError.InvalidAccountType
                 ok (core.result.Result.Err pe)
               else
-                let s2 ←
+                let s4 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) data
                     {
@@ -16579,16 +16685,16 @@ def pair_forest.decode_lane_bytes_from_program_invariant_v1
                       «end» :=
                         aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES
                     }
-                let b2 ← history.page_bytes_are_zero s2
+                let b2 ← history.page_bytes_are_zero s4
                 if b2
                 then
-                  let s3 ←
+                  let s5 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) data
                       { start := 40#usize, «end» := 72#usize }
                   let r ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s3
+                      core.marker.CopyU8 s5
                   let encoded_master ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
                   let a1 := Array.repeat 32#usize 0#u8
@@ -16640,14 +16746,20 @@ def pair_forest.decode_lane_bytes_from_program_invariant_v1
                                 start :=
                                   aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES
                               }
-                          let s4 ←
+                          let s6 ←
                             core.slice.index.Slice.index
                               (core.slice.index.SliceIndexRangeToUsizeSlice
                               Std.U8) tree { «end» := 4#usize }
-                          let b5 ←
-                            Slice.Insts.CoreCmpPartialEqArray.ne
-                              core.cmp.PartialEqU8 s4
+                          let s7 ←
+                            core.array.Array.index (core.ops.index.IndexSlice
+                              (core.slice.index.SliceIndexRangeFullSlice
+                              Std.U8))
                               aspis_statement.pool_v1.incremental_merkle.POOL_V1_TREE_STATE_MAGIC
+                              ()
+                          let b5 ←
+                            core.cmp.PartialEq.ne.trait_default
+                              (Slice.Insts.CoreCmpPartialEqSlice
+                              core.cmp.PartialEqU8) s6 s7
                           if b5
                           then
                             let pe ←
@@ -16698,7 +16810,7 @@ def pair_forest.decode_lane_bytes_from_program_invariant_v1
                                         error.PoolV1ProgramError.InvalidAccountType
                                     ok (core.result.Result.Err pe)
                                   else
-                                    let s5 ←
+                                    let s8 ←
                                       core.slice.index.Slice.index
                                         (core.slice.index.SliceIndexRangeUsizeSlice
                                         Std.U8) tree
@@ -16706,7 +16818,7 @@ def pair_forest.decode_lane_bytes_from_program_invariant_v1
                                         }
                                     let r1 ←
                                       core.array.TryFromArrayCopySlice.try_from
-                                        8#usize core.marker.CopyU8 s5
+                                        8#usize core.marker.CopyU8 s8
                                     let a3 ←
                                       core.result.Result.unwrap
                                         core.fmt.DebugTryFromSliceError r1
@@ -16722,7 +16834,7 @@ def pair_forest.decode_lane_bytes_from_program_invariant_v1
                                           error.PoolV1ProgramError.InvalidAccountType
                                       ok (core.result.Result.Err pe)
                                     else
-                                      let s6 ←
+                                      let s9 ←
                                         core.slice.index.Slice.index
                                           (core.slice.index.SliceIndexRangeUsizeSlice
                                           Std.U8) tree
@@ -16732,7 +16844,7 @@ def pair_forest.decode_lane_bytes_from_program_invariant_v1
                                           }
                                       let r2 ←
                                         core.array.TryFromSharedArraySlice.try_from
-                                          32#usize s6
+                                          32#usize s9
                                       let a4 ←
                                         core.result.Result.unwrap
                                           core.fmt.DebugTryFromSliceError r2
@@ -16829,7 +16941,7 @@ def pair_forest.decode_lane_bytes_from_program_invariant_v1
                   ok (core.result.Result.Err pe)
 
 /-- [aspis_pool::pair_forest::decode_lane_account_from_program_invariant_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 639:0-669:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 645:0-681:1 -/
 def pair_forest.decode_lane_account_from_program_invariant_v1
   (program_id : solana_pubkey.Pubkey) (master : solana_pubkey.Pubkey)
   (expected_lane : Std.U8) (account : solana_account_info.AccountInfo)
@@ -16896,8 +17008,6 @@ def pair_forest.decode_lane_account_from_program_invariant_v1
         | core.ops.control_flow.ControlFlow.Continue val1 =>
           if val1
           then
-            let bump1 ←
-              core.option.Option.unwrap_or_default core.default.DefaultU8 val
             if account.is_signer
             then
               let pe ←
@@ -16924,7 +17034,7 @@ def pair_forest.decode_lane_account_from_program_invariant_v1
                 | core.result.Result.Ok data =>
                   let s ← core.cell.Ref.Insts.CoreOpsDerefDeref.deref data
                   pair_forest.decode_lane_bytes_from_program_invariant_v1 s
-                    master expected_lane bump1
+                    master expected_lane bump
                 | core.result.Result.Err err => ok (core.result.Result.Err err)
           else
             let r3 ←
@@ -16982,7 +17092,7 @@ def pair_forest.decode_lane_account_from_program_invariant_v1
       (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::encode_lane_from_authenticated_result_v1]: loop body 0:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 777:4-781:5 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 789:4-793:5 -/
 @[rust_loop_body]
 def pair_forest.encode_lane_from_authenticated_result_v1_loop0.body
   (i : Std.U64) (a : Array (Array aspis_core.field.M31 8#usize) 20#usize)
@@ -17013,7 +17123,7 @@ def pair_forest.encode_lane_from_authenticated_result_v1_loop0.body
   else ok (done frontier_canonical)
 
 /-- [aspis_pool::pair_forest::encode_lane_from_authenticated_result_v1]: loop 0:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 777:4-781:5 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 789:4-793:5 -/
 @[rust_loop]
 def pair_forest.encode_lane_from_authenticated_result_v1_loop0
   (i : Std.U64) (a : Array (Array aspis_core.field.M31 8#usize) 20#usize)
@@ -17027,7 +17137,7 @@ def pair_forest.encode_lane_from_authenticated_result_v1_loop0
     (frontier_canonical, level)
 
 /-- [aspis_pool::pair_forest::encode_lane_from_authenticated_result_v1]: loop body 1:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 807:4-810:5 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 819:4-822:5 -/
 @[rust_loop_body]
 def pair_forest.encode_lane_from_authenticated_result_v1_loop1.body
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter (Array
@@ -17058,7 +17168,7 @@ def pair_forest.encode_lane_from_authenticated_result_v1_loop1.body
     ok (cont (iter1, tree1))
 
 /-- [aspis_pool::pair_forest::encode_lane_from_authenticated_result_v1]: loop 1:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 807:4-810:5 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 819:4-822:5 -/
 @[rust_loop]
 def pair_forest.encode_lane_from_authenticated_result_v1_loop1
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter (Array
@@ -17072,7 +17182,7 @@ def pair_forest.encode_lane_from_authenticated_result_v1_loop1
     (iter, tree)
 
 /-- [aspis_pool::pair_forest::encode_lane_from_authenticated_result_v1]: loop body 2:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 807:4-810:5 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 819:4-822:5 -/
 @[rust_loop_body]
 def pair_forest.encode_lane_from_authenticated_result_v1_loop2.body
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter (Array
@@ -17103,7 +17213,7 @@ def pair_forest.encode_lane_from_authenticated_result_v1_loop2.body
     ok (cont (iter1, tree1))
 
 /-- [aspis_pool::pair_forest::encode_lane_from_authenticated_result_v1]: loop 2:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 807:4-810:5 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 819:4-822:5 -/
 @[rust_loop]
 def pair_forest.encode_lane_from_authenticated_result_v1_loop2
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter (Array
@@ -17117,7 +17227,7 @@ def pair_forest.encode_lane_from_authenticated_result_v1_loop2
     (iter, tree)
 
 /-- [aspis_pool::pair_forest::encode_lane_from_authenticated_result_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 763:0-812:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 775:0-824:1 -/
 def pair_forest.encode_lane_from_authenticated_result_v1
   (lane :
   aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1) :
@@ -17459,7 +17569,7 @@ def processor.keys_repeat
   processor.keys_repeat_loop keys count false 0#usize 1#usize
 
 /-- [aspis_pool::pair_forest::lane_keys_alias]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 848:0-860:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 860:0-872:1 -/
 def pair_forest.lane_keys_alias
   (master : solana_pubkey.Pubkey) (lanes : Array solana_pubkey.Pubkey 8#usize)
   (count : Std.Usize) (checkpoint : solana_pubkey.Pubkey) :
@@ -17483,7 +17593,7 @@ def pair_forest.lane_keys_alias
       ]) i
 
 /-- [aspis_pool::pair_forest::require_alias_free]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 814:0-841:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 826:0-853:1 -/
 def pair_forest.require_alias_free
   (master : solana_account_info.AccountInfo)
   (lanes : Slice solana_account_info.AccountInfo)
@@ -17516,7 +17626,7 @@ def pair_forest.require_alias_free
     else ok (core.result.Result.Ok ())
 
 /-- [aspis_pool::pair_forest::decode_checkpoint_master_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 863:0-872:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 875:0-884:1 -/
 def pair_forest.decode_checkpoint_master_box_v1
   (program_id : solana_pubkey.Pubkey)
   (master_account : solana_account_info.AccountInfo) :
@@ -17535,7 +17645,7 @@ def pair_forest.decode_checkpoint_master_box_v1
       (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::decode_checkpoint_lanes_box_v1::{impl core::ops::function::FnOnce<(alloc::boxed::Box<[aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestLaneStateV1]>,), solana_program_error::ProgramError> for aspis_pool::pair_forest::decode_checkpoint_lanes_box_v1::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 925:17-925:53 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 937:17-937:53 -/
 def
   pair_forest.decode_checkpoint_lanes_box_v1.closure.Insts.CoreOpsFunctionFnOnceTupleBoxSlicePoolV1PairForestLaneStateV1ProgramError.call_once
   (c : pair_forest.decode_checkpoint_lanes_box_v1.closure)
@@ -17546,7 +17656,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_pool::pair_forest::decode_checkpoint_lanes_box_v1::{impl core::ops::function::FnOnce<(alloc::boxed::Box<[aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestLaneStateV1]>,), solana_program_error::ProgramError> for aspis_pool::pair_forest::decode_checkpoint_lanes_box_v1::{closure}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 925:17-925:53 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 937:17-937:53 -/
 @[reducible]
 def
   pair_forest.decode_checkpoint_lanes_box_v1.closure.Insts.CoreOpsFunctionFnOnceTupleBoxSlicePoolV1PairForestLaneStateV1ProgramError
@@ -17559,7 +17669,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::decode_checkpoint_lanes_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 880:0-926:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 892:0-938:1 -/
 def pair_forest.decode_checkpoint_lanes_box_v1
   (program_id : solana_pubkey.Pubkey) (master : solana_pubkey.Pubkey)
   (lane_accounts : Slice solana_account_info.AccountInfo) :
@@ -17747,7 +17857,7 @@ def processor.plan_fresh_program_pda
           ok (core.result.Result.Err pe)
 
 /-- [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure#3}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 966:17-966:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 978:17-978:61 -/
 def
   pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_3.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
   (c : pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_3)
@@ -17759,7 +17869,7 @@ def
   ok error.PoolV1ProgramError.StateHistoryMismatch
 
 /-- Trait implementation: [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure#3}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 966:17-966:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 978:17-978:61 -/
 @[reducible]
 def
   pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_3.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError
@@ -17772,7 +17882,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure#2}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 964:17-964:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 976:17-976:61 -/
 def
   pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
   (c : pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_2)
@@ -17784,7 +17894,7 @@ def
   ok error.PoolV1ProgramError.StateHistoryMismatch
 
 /-- Trait implementation: [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure#2}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 964:17-964:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 976:17-976:61 -/
 @[reducible]
 def
   pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError
@@ -17797,7 +17907,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure#1}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 956:21-956:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 968:21-968:65 -/
 def
   pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
   (c : pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_1)
@@ -17809,7 +17919,7 @@ def
   ok error.PoolV1ProgramError.StateHistoryMismatch
 
 /-- Trait implementation: [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure#1}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 956:21-956:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 968:21-968:65 -/
 @[reducible]
 def
   pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError
@@ -17821,62 +17931,59 @@ def
     pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
 }
 
-/-- [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnMut<(&'_0 aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestLaneStateV1,), [aspis_core::field::M31; 8usize]> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure}<'_0>}::call_mut]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 947:48-947:69 -/
+/-- [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnMut<(usize,), [aspis_core::field::M31; 8usize]> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure}<'_0>}::call_mut]:
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 959:84-959:112 -/
 def
-  pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnMutTupleShared0PoolV1PairForestLaneStateV1ArrayM318.call_mut
+  pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayM318.call_mut
   (c : pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure)
-  (tupled_args :
-  aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1) :
+  (tupled_args : Std.Usize) :
   Result ((Array aspis_core.field.M31 8#usize) ×
     pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure)
   := do
-  ok (tupled_args.tree.root, ())
+  let pvpflsv ← Array.index_usize c tupled_args
+  ok (pvpflsv.tree.root, c)
 
-/-- [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnOnce<(&'_0 aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestLaneStateV1,), [aspis_core::field::M31; 8usize]> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure}<'_0>}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 947:48-947:69 -/
+/-- [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnOnce<(usize,), [aspis_core::field::M31; 8usize]> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure}<'_0>}::call_once]:
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 959:84-959:112 -/
 def
-  pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnOnceTupleShared0PoolV1PairForestLaneStateV1ArrayM318.call_once
+  pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeArrayM318.call_once
   (c : pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure)
-  (pvpflsv :
-  aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1) :
+  (i : Std.Usize) :
   Result (Array aspis_core.field.M31 8#usize)
   := do
   let (a, _) ←
-    pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnMutTupleShared0PoolV1PairForestLaneStateV1ArrayM318.call_mut
-      () pvpflsv
+    pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayM318.call_mut
+      c i
   ok a
 
-/-- Trait implementation: [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnOnce<(&'_0 aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestLaneStateV1,), [aspis_core::field::M31; 8usize]> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure}<'_0>}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 947:48-947:69 -/
+/-- Trait implementation: [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnOnce<(usize,), [aspis_core::field::M31; 8usize]> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure}<'_0>}]
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 959:84-959:112 -/
 @[reducible]
 def
-  pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnOnceTupleShared0PoolV1PairForestLaneStateV1ArrayM318
+  pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeArrayM318
   : core.ops.function.FnOnce
-  pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure
-  aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1
-  (Array aspis_core.field.M31 8#usize) := {
+  pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure Std.Usize (Array
+  aspis_core.field.M31 8#usize) := {
   call_once :=
-    pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnOnceTupleShared0PoolV1PairForestLaneStateV1ArrayM318.call_once
+    pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeArrayM318.call_once
 }
 
-/-- Trait implementation: [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnMut<(&'_0 aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestLaneStateV1,), [aspis_core::field::M31; 8usize]> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure}<'_0>}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 947:48-947:69 -/
+/-- Trait implementation: [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{impl core::ops::function::FnMut<(usize,), [aspis_core::field::M31; 8usize]> for aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure}<'_0>}]
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 959:84-959:112 -/
 @[reducible]
 def
-  pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnMutTupleShared0PoolV1PairForestLaneStateV1ArrayM318
+  pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayM318
   : core.ops.function.FnMut
-  pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure
-  aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1
-  (Array aspis_core.field.M31 8#usize) := {
+  pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure Std.Usize (Array
+  aspis_core.field.M31 8#usize) := {
   FnOnceInst :=
-    pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnOnceTupleShared0PoolV1PairForestLaneStateV1ArrayM318
+    pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeArrayM318
   call_mut :=
-    pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnMutTupleShared0PoolV1PairForestLaneStateV1ArrayM318.call_mut
+    pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayM318.call_mut
 }
 
 /-- [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 930:0-974:1
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 942:0-986:1
     Visibility: public -/
 def pair_forest.plan_pair_forest_checkpoint_accounts_v1
   (program_id : solana_pubkey.Pubkey)
@@ -17917,11 +18024,10 @@ def pair_forest.plan_pair_forest_checkpoint_accounts_v1
         let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
         match cf2 with
         | core.ops.control_flow.ControlFlow.Continue val1 =>
-          let a ← core.array.Array.each_ref val1
           let lane_roots ←
-            core.array.Array.map
-              pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnMutTupleShared0PoolV1PairForestLaneStateV1ArrayM318
-              a ()
+            core.array.from_fn 8#usize
+              pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayM318
+              val1
           let global_root ←
             pair_forest.pool_v1_pair_forest_global_root_v1 lane_roots
           let (expected_checkpoint, checkpoint_bump) ←
@@ -18006,7 +18112,7 @@ def pair_forest.plan_pair_forest_checkpoint_accounts_v1
         (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::account_is_zeroed_program_page]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 992:0-1005:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1004:0-1017:1 -/
 def pair_forest.account_is_zeroed_program_page
   (account : solana_account_info.AccountInfo)
   (program_id : solana_pubkey.Pubkey) :
@@ -18034,7 +18140,7 @@ def pair_forest.account_is_zeroed_program_page
       | core.result.Result.Err err => ok (core.result.Result.Err err)
 
 /-- [aspis_pool::pair_forest::validate_lane_current_page]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1007:0-1053:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1019:0-1065:1 -/
 def pair_forest.validate_lane_current_page
   (program_id : solana_pubkey.Pubkey)
   (lane_account : solana_account_info.AccountInfo)
@@ -18176,7 +18282,7 @@ def pair_forest.validate_lane_current_page
       solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::prepare_deposit_append_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::prepare_deposit_append_v1::{closure#1}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1141:21-1141:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1153:21-1153:65 -/
 def
   pair_forest.prepare_deposit_append_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
   (c : pair_forest.prepare_deposit_append_v1.closure_1)
@@ -18188,7 +18294,7 @@ def
   ok error.PoolV1ProgramError.StateHistoryMismatch
 
 /-- Trait implementation: [aspis_pool::pair_forest::prepare_deposit_append_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::prepare_deposit_append_v1::{closure#1}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1141:21-1141:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1153:21-1153:65 -/
 @[reducible]
 def
   pair_forest.prepare_deposit_append_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError
@@ -18200,7 +18306,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::prepare_deposit_append_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::incremental_merkle::PoolV1TreeError,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::prepare_deposit_append_v1::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1129:17-1129:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1141:17-1141:61 -/
 def
   pair_forest.prepare_deposit_append_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1TreeErrorPoolV1ProgramError.call_once
   (c : pair_forest.prepare_deposit_append_v1.closure)
@@ -18210,7 +18316,7 @@ def
   ok error.PoolV1ProgramError.StateHistoryMismatch
 
 /-- Trait implementation: [aspis_pool::pair_forest::prepare_deposit_append_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::incremental_merkle::PoolV1TreeError,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::prepare_deposit_append_v1::{closure}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1129:17-1129:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1141:17-1141:61 -/
 @[reducible]
 def
   pair_forest.prepare_deposit_append_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1TreeErrorPoolV1ProgramError
@@ -18222,7 +18328,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::prepare_deposit_append_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1114:0-1146:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1126:0-1158:1 -/
 def pair_forest.prepare_deposit_append_v1
   (lane :
   aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1)
@@ -18268,7 +18374,7 @@ def pair_forest.prepare_deposit_append_v1
       residual
 
 /-- [aspis_pool::pair_forest::decode_deposit_lane_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1149:0-1172:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1161:0-1184:1 -/
 def pair_forest.decode_deposit_lane_box_v1
   (program_id : solana_pubkey.Pubkey) (master : solana_pubkey.Pubkey)
   (lane_id : Std.U8) (lane_account : solana_account_info.AccountInfo) :
@@ -18803,7 +18909,7 @@ def
   ok (self1 = other1)
 
 /-- [aspis_pool::pair_forest::prepare_fresh_deposit_page_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1700:0-1769:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1716:0-1785:1 -/
 def pair_forest.prepare_fresh_deposit_page_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey) (payer : solana_account_info.AccountInfo)
@@ -18921,7 +19027,7 @@ def pair_forest.prepare_fresh_deposit_page_v1
     ok (r1, runtime)
 
 /-- [aspis_pool::pair_forest::prepare_deposit_writable_page_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1773:0-1837:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1789:0-1853:1 -/
 def pair_forest.prepare_deposit_writable_page_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey)
@@ -19027,7 +19133,7 @@ def pair_forest.prepare_deposit_writable_page_v1
         ok (r1, runtime1)
 
 /-- [aspis_pool::pair_forest::deposit_expected_accounts_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1616:0-1618:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1632:0-1634:1 -/
 def pair_forest.deposit_expected_accounts_v1
   (is_native : Bool) (spl_count : Std.Usize) (native_count : Std.Usize) :
   Result Std.Usize
@@ -19037,7 +19143,7 @@ def pair_forest.deposit_expected_accounts_v1
   else ok spl_count
 
 /-- [aspis_pool::pair_forest::select_deposit_page_mode_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1620:0-1697:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1636:0-1713:1 -/
 def pair_forest.select_deposit_page_mode_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo)
@@ -19382,7 +19488,7 @@ def pair_forest.select_deposit_page_mode_v1
           (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::write_root_page_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1580:0-1612:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1596:0-1628:1 -/
 def pair_forest.write_root_page_v1
   (page : solana_account_info.AccountInfo)
   (write : pair_forest.RootPageWriteV1) :
@@ -19410,7 +19516,7 @@ def pair_forest.write_root_page_v1
     account_write.write_account_data_v1 page 0#usize i s
 
 /-- [aspis_pool::pair_forest::write_range_fits_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1522:0-1524:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1538:0-1540:1 -/
 def pair_forest.write_range_fits_v1
   (data_len : Std.Usize) (start : Std.Usize) («end» : Std.Usize)
   (bytes_len : Std.Usize) :
@@ -19425,7 +19531,7 @@ def pair_forest.write_range_fits_v1
   else ok false
 
 /-- [aspis_pool::pair_forest::root_page_write_fits_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1560:0-1573:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1576:0-1589:1 -/
 def pair_forest.root_page_write_fits_v1
   (write : pair_forest.RootPageWriteV1) (data_len : Std.Usize) :
   Result Bool
@@ -19456,7 +19562,7 @@ def pair_forest.root_page_write_fits_v1
     pair_forest.write_range_fits_v1 data_len 0#usize i1 i
 
 /-- [aspis_pool::pair_forest::account_data_len_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1531:0-1536:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1547:0-1552:1 -/
 def pair_forest.account_data_len_v1
   (account : solana_account_info.AccountInfo) :
   Result (core.result.Result Std.Usize solana_program_error.ProgramError)
@@ -19470,7 +19576,7 @@ def pair_forest.account_data_len_v1
   | core.result.Result.Err err => ok (core.result.Result.Err err)
 
 /-- [aspis_pool::pair_forest::created_or_account_data_len_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1542:0-1547:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1558:0-1563:1 -/
 def pair_forest.created_or_account_data_len_v1
   (created_data_len : Option Std.Usize)
   (account : solana_account_info.AccountInfo) :
@@ -19481,7 +19587,7 @@ def pair_forest.created_or_account_data_len_v1
   | some len => ok (core.result.Result.Ok len)
 
 /-- [aspis_pool::pair_forest::deposit_page_write_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1483:0-1517:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1499:0-1533:1 -/
 def pair_forest.deposit_page_write_v1
   (mode : pair_forest.PairForestDepositPageModeV1)
   (writable_page_index : Std.Usize) (lane_key : solana_pubkey.Pubkey)
@@ -19508,7 +19614,7 @@ def pair_forest.deposit_page_write_v1
       error.PoolV1ProgramError.InvalidFreshAccount)
 
 /-- [aspis_pool::pair_forest::write_deposit_accounts_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1440:0-1475:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1456:0-1491:1 -/
 def pair_forest.write_deposit_accounts_v1
   (accounts : Slice solana_account_info.AccountInfo)
   (writable_page_index : Std.Usize) (created_page_data_len : Option Std.Usize)
@@ -20326,7 +20432,7 @@ def vault.exact_transfer_account_infos_v1
                                 ok (r, back)
 
 /-- [aspis_pool::pair_forest::settle_deposit_transfer_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1377:0-1420:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1393:0-1436:1 -/
 def pair_forest.settle_deposit_transfer_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey) (runtime : R)
@@ -21316,7 +21422,7 @@ def processor.require_unique_accounts
     else ok (core.result.Result.Ok ())
 
 /-- [aspis_pool::pair_forest::plan_deposit_transfer_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1340:0-1374:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1356:0-1390:1 -/
 def pair_forest.plan_deposit_transfer_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo)
@@ -21398,7 +21504,7 @@ def pair_forest.plan_deposit_transfer_v1
       solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::adjust_deposit_transfer_plan_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1321:0-1336:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1337:0-1352:1 -/
 def pair_forest.adjust_deposit_transfer_plan_v1
   (plan : pair_forest.DepositTransferPlanV1)
   (updated_source_lamports : Option Std.U64) :
@@ -21428,7 +21534,7 @@ def pair_forest.adjust_deposit_transfer_plan_v1
           }))
 
 /-- [aspis_pool::pair_forest::decode_terminal_master_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2097:0-2106:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2120:0-2129:1 -/
 def pair_forest.decode_terminal_master_box_v1
   (program_id : solana_pubkey.Pubkey)
   (master_account : solana_account_info.AccountInfo) :
@@ -21446,57 +21552,8 @@ def pair_forest.decode_terminal_master_box_v1
       aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestMasterV1
       (core.convert.FromSame solana_program_error.ProgramError) residual
 
-/-- [aspis_pool::pair_forest::load_deposit_inputs_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLeafErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::load_deposit_inputs_v1::{closure#3}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1305:17-1305:57 -/
-def
-  pair_forest.load_deposit_inputs_v1.closure_3.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairLeafErrorV1PoolV1ProgramError.call_once
-  (c : pair_forest.load_deposit_inputs_v1.closure_3)
-  (tupled_args :
-  aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafErrorV1) :
-  Result error.PoolV1ProgramError
-  := do
-  ok error.PoolV1ProgramError.NonCanonicalLeaf
-
-/-- Trait implementation: [aspis_pool::pair_forest::load_deposit_inputs_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLeafErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::load_deposit_inputs_v1::{closure#3}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1305:17-1305:57 -/
-@[reducible]
-def
-  pair_forest.load_deposit_inputs_v1.closure_3.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairLeafErrorV1PoolV1ProgramError
-  : core.ops.function.FnOnce pair_forest.load_deposit_inputs_v1.closure_3
-  aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafErrorV1
-  error.PoolV1ProgramError := {
-  call_once :=
-    pair_forest.load_deposit_inputs_v1.closure_3.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairLeafErrorV1PoolV1ProgramError.call_once
-}
-
-/-- [aspis_pool::pair_forest::load_deposit_inputs_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLeafWitnessV1,), core::result::Result<[aspis_core::field::M31; 8usize], aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLeafErrorV1>> for aspis_pool::pair_forest::load_deposit_inputs_v1::{closure#2}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1304:18-1304:49 -/
-def
-  pair_forest.load_deposit_inputs_v1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairLeafWitnessV1ResultArrayM318PoolV1PairLeafErrorV1.call_once
-  (c : pair_forest.load_deposit_inputs_v1.closure_2)
-  (tupled_args :
-  aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1) :
-  Result (core.result.Result (Array aspis_core.field.M31 8#usize)
-    aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafErrorV1)
-  := do
-  aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.leaf_digest
-    tupled_args
-
-/-- Trait implementation: [aspis_pool::pair_forest::load_deposit_inputs_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLeafWitnessV1,), core::result::Result<[aspis_core::field::M31; 8usize], aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLeafErrorV1>> for aspis_pool::pair_forest::load_deposit_inputs_v1::{closure#2}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1304:18-1304:49 -/
-@[reducible]
-def
-  pair_forest.load_deposit_inputs_v1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairLeafWitnessV1ResultArrayM318PoolV1PairLeafErrorV1
-  : core.ops.function.FnOnce pair_forest.load_deposit_inputs_v1.closure_2
-  aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1
-  (core.result.Result (Array aspis_core.field.M31 8#usize)
-  aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafErrorV1) := {
-  call_once :=
-    pair_forest.load_deposit_inputs_v1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairLeafWitnessV1ResultArrayM318PoolV1PairLeafErrorV1.call_once
-}
-
 /-- [aspis_pool::pair_forest::load_deposit_inputs_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::load_deposit_inputs_v1::{closure#1}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1295:17-1295:57 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1307:17-1307:57 -/
 def
   pair_forest.load_deposit_inputs_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
   (c : pair_forest.load_deposit_inputs_v1.closure_1)
@@ -21508,7 +21565,7 @@ def
   ok error.PoolV1ProgramError.NonCanonicalLeaf
 
 /-- Trait implementation: [aspis_pool::pair_forest::load_deposit_inputs_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::load_deposit_inputs_v1::{closure#1}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1295:17-1295:57 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1307:17-1307:57 -/
 @[reducible]
 def
   pair_forest.load_deposit_inputs_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError
@@ -21520,7 +21577,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::load_deposit_inputs_v1::{impl core::ops::function::FnOnce<(aspis_pool::deposit_transport::DepositInstructionFormatErrorV1,), solana_program_error::ProgramError> for aspis_pool::pair_forest::load_deposit_inputs_v1::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1275:17-1275:57 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1287:17-1287:57 -/
 def
   pair_forest.load_deposit_inputs_v1.closure.Insts.CoreOpsFunctionFnOnceTupleDepositInstructionFormatErrorV1ProgramError.call_once
   (c : pair_forest.load_deposit_inputs_v1.closure)
@@ -21530,7 +21587,7 @@ def
   ok solana_program_error.ProgramError.InvalidInstructionData
 
 /-- Trait implementation: [aspis_pool::pair_forest::load_deposit_inputs_v1::{impl core::ops::function::FnOnce<(aspis_pool::deposit_transport::DepositInstructionFormatErrorV1,), solana_program_error::ProgramError> for aspis_pool::pair_forest::load_deposit_inputs_v1::{closure}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1275:17-1275:57 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1287:17-1287:57 -/
 @[reducible]
 def
   pair_forest.load_deposit_inputs_v1.closure.Insts.CoreOpsFunctionFnOnceTupleDepositInstructionFormatErrorV1ProgramError
@@ -21542,7 +21599,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::load_deposit_inputs_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1269:0-1314:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1281:0-1330:1 -/
 def pair_forest.load_deposit_inputs_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo)
@@ -21639,40 +21696,44 @@ def pair_forest.load_deposit_inputs_v1
                     let r6 ←
                       aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.single_output
                         commitment
-                    let r7 ←
-                      core.result.Result.and_then
-                        pair_forest.load_deposit_inputs_v1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairLeafWitnessV1ResultArrayM318PoolV1PairLeafErrorV1
-                        r6 ()
-                    let r8 ←
-                      core.result.Result.map_err
-                        pair_forest.load_deposit_inputs_v1.closure_3.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairLeafErrorV1PoolV1ProgramError
-                        r7 ()
-                    let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r8
-                    match cf4 with
-                    | core.ops.control_flow.ControlFlow.Continue val3 =>
-                      let r9 ←
-                        pair_forest.prepare_deposit_append_v1 val2 val1 val3
-                      let cf5 ← core.result.Result.Insts.CoreOpsTry.branch r9
-                      match cf5 with
-                      | core.ops.control_flow.ControlFlow.Continue val4 =>
-                        let (append, next_lane_image) := val4
-                        ok (core.result.Result.Ok
-                          {
-                            amount := drv.amount,
-                            master := val,
-                            lane := val2,
-                            append,
-                            next_lane_image
-                          })
-                      | core.ops.control_flow.ControlFlow.Break residual =>
-                        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                          pair_forest.DepositInputsV1 (core.convert.FromSame
-                          solana_program_error.ProgramError) residual
-                    | core.ops.control_flow.ControlFlow.Break residual =>
-                      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                        pair_forest.DepositInputsV1
-                        solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
-                        residual
+                    match r6 with
+                    | core.result.Result.Ok witness =>
+                      let r7 ←
+                        aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.leaf_digest
+                          witness
+                      match r7 with
+                      | core.result.Result.Ok leaf =>
+                        let r8 ←
+                          pair_forest.prepare_deposit_append_v1 val2 val1 leaf
+                        let cf4 ←
+                          core.result.Result.Insts.CoreOpsTry.branch r8
+                        match cf4 with
+                        | core.ops.control_flow.ControlFlow.Continue val3 =>
+                          let (append, next_lane_image) := val3
+                          ok (core.result.Result.Ok
+                            {
+                              amount := drv.amount,
+                              master := val,
+                              lane := val2,
+                              append,
+                              next_lane_image
+                            })
+                        | core.ops.control_flow.ControlFlow.Break residual =>
+                          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+                            pair_forest.DepositInputsV1 (core.convert.FromSame
+                            solana_program_error.ProgramError) residual
+                      | core.result.Result.Err _ =>
+                        let pe ←
+                          core.convert.IntoFrom.into
+                            solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
+                            error.PoolV1ProgramError.NonCanonicalLeaf
+                        ok (core.result.Result.Err pe)
+                    | core.result.Result.Err _ =>
+                      let pe ←
+                        core.convert.IntoFrom.into
+                          solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
+                          error.PoolV1ProgramError.NonCanonicalLeaf
+                      ok (core.result.Result.Err pe)
                 | core.ops.control_flow.ControlFlow.Break residual =>
                   core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
                     pair_forest.DepositInputsV1 (core.convert.FromSame
@@ -21692,7 +21753,7 @@ def pair_forest.load_deposit_inputs_v1
       solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::process_pair_forest_deposit_with_runtime_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1196:0-1266:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1208:0-1278:1 -/
 def pair_forest.process_pair_forest_deposit_with_runtime_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey)
@@ -21755,7 +21816,7 @@ def pair_forest.process_pair_forest_deposit_with_runtime_v1
   | core.result.Result.Err err => ok (core.result.Result.Err err, runtime)
 
 /-- [aspis_pool::pair_forest::spend_layout_custody_count_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1861:0-1873:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1877:0-1889:1 -/
 def pair_forest.spend_layout_custody_count_v1
   (withdrawal : Bool) (has_fee : Bool) (is_native : Bool) :
   Result Std.Usize
@@ -21789,7 +21850,7 @@ def pair_forest.spend_layout_custody_count_v1
     ok (Std.Usize.wrapping_add i i1)
 
 /-- [aspis_pool::pair_forest::plan_pair_forest_spend_layout_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1875:0-1994:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1891:0-2014:1 -/
 def pair_forest.plan_pair_forest_spend_layout_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo)
@@ -21879,10 +21940,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                             error.PoolV1ProgramError.ArithmeticOverflow
                         ok (core.result.Result.Err pe)
                       | some value =>
-                        let verifier_checkpoint_index ←
-                          core.bool.Bool.then_some true value
-                        let b :=
-                          core.option.Option.is_some verifier_checkpoint_index
+                        let b := core.option.Option.is_some o
                         let i4 ← lift (core.convert.num.FromUsizeBool.from b)
                         let expected ← lift (Std.Usize.wrapping_add value i4)
                         let expected1 ←
@@ -21909,7 +21967,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                                 registry_start,
                                 verifier_index,
                                 proof_index,
-                                verifier_checkpoint_index,
+                                verifier_checkpoint_index := o,
                                 delivery_sysvar_index := expected,
                                 token_start
                               })
@@ -21949,10 +22007,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                           error.PoolV1ProgramError.ArithmeticOverflow
                       ok (core.result.Result.Err pe)
                     | some value =>
-                      let verifier_checkpoint_index ←
-                        core.bool.Bool.then_some true value
-                      let b :=
-                        core.option.Option.is_some verifier_checkpoint_index
+                      let b := core.option.Option.is_some o
                       let i4 ← lift (core.convert.num.FromUsizeBool.from b)
                       let expected ← lift (Std.Usize.wrapping_add value i4)
                       let expected1 ←
@@ -21977,7 +22032,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                               registry_start,
                               verifier_index,
                               proof_index,
-                              verifier_checkpoint_index,
+                              verifier_checkpoint_index := o,
                               delivery_sysvar_index := expected,
                               token_start
                             })
@@ -22040,10 +22095,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                             error.PoolV1ProgramError.ArithmeticOverflow
                         ok (core.result.Result.Err pe)
                       | some value =>
-                        let verifier_checkpoint_index ←
-                          core.bool.Bool.then_some true value
-                        let b :=
-                          core.option.Option.is_some verifier_checkpoint_index
+                        let b := core.option.Option.is_some o
                         let i4 ← lift (core.convert.num.FromUsizeBool.from b)
                         let expected ← lift (Std.Usize.wrapping_add value i4)
                         let expected1 ←
@@ -22071,7 +22123,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                                 registry_start,
                                 verifier_index,
                                 proof_index,
-                                verifier_checkpoint_index,
+                                verifier_checkpoint_index := o,
                                 delivery_sysvar_index := expected,
                                 token_start
                               })
@@ -22111,10 +22163,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                           error.PoolV1ProgramError.ArithmeticOverflow
                       ok (core.result.Result.Err pe)
                     | some value =>
-                      let verifier_checkpoint_index ←
-                        core.bool.Bool.then_some true value
-                      let b :=
-                        core.option.Option.is_some verifier_checkpoint_index
+                      let b := core.option.Option.is_some o
                       let i4 ← lift (core.convert.num.FromUsizeBool.from b)
                       let expected ← lift (Std.Usize.wrapping_add value i4)
                       let expected1 ←
@@ -22141,7 +22190,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                               registry_start,
                               verifier_index,
                               proof_index,
-                              verifier_checkpoint_index,
+                              verifier_checkpoint_index := o,
                               delivery_sysvar_index := expected,
                               token_start
                             })
@@ -22241,11 +22290,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                                         error.PoolV1ProgramError.ArithmeticOverflow
                                     ok (core.result.Result.Err pe)
                                   | some value =>
-                                    let verifier_checkpoint_index ←
-                                      core.bool.Bool.then_some true value
-                                    let b :=
-                                      core.option.Option.is_some
-                                        verifier_checkpoint_index
+                                    let b := core.option.Option.is_some o
                                     let i7 ←
                                       lift (core.convert.num.FromUsizeBool.from
                                         b)
@@ -22286,7 +22331,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                                             registry_start,
                                             verifier_index,
                                             proof_index,
-                                            verifier_checkpoint_index,
+                                            verifier_checkpoint_index := o,
                                             delivery_sysvar_index := expected,
                                             token_start
                                           })
@@ -22331,11 +22376,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                                       error.PoolV1ProgramError.ArithmeticOverflow
                                   ok (core.result.Result.Err pe)
                                 | some value =>
-                                  let verifier_checkpoint_index ←
-                                    core.bool.Bool.then_some true value
-                                  let b :=
-                                    core.option.Option.is_some
-                                      verifier_checkpoint_index
+                                  let b := core.option.Option.is_some o
                                   let i7 ←
                                     lift (core.convert.num.FromUsizeBool.from
                                       b)
@@ -22375,7 +22416,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                                           registry_start,
                                           verifier_index,
                                           proof_index,
-                                          verifier_checkpoint_index,
+                                          verifier_checkpoint_index := o,
                                           delivery_sysvar_index := expected,
                                           token_start
                                         })
@@ -22463,10 +22504,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                         error.PoolV1ProgramError.ArithmeticOverflow
                     ok (core.result.Result.Err pe)
                   | some value =>
-                    let verifier_checkpoint_index ←
-                      core.bool.Bool.then_some true value
-                    let b :=
-                      core.option.Option.is_some verifier_checkpoint_index
+                    let b := core.option.Option.is_some o
                     let i4 ← lift (core.convert.num.FromUsizeBool.from b)
                     let expected ← lift (Std.Usize.wrapping_add value i4)
                     let expected1 ←
@@ -22491,7 +22529,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                             registry_start,
                             verifier_index,
                             proof_index,
-                            verifier_checkpoint_index,
+                            verifier_checkpoint_index := o,
                             delivery_sysvar_index := expected,
                             token_start
                           })
@@ -22530,9 +22568,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                       error.PoolV1ProgramError.ArithmeticOverflow
                   ok (core.result.Result.Err pe)
                 | some value =>
-                  let verifier_checkpoint_index ←
-                    core.bool.Bool.then_some true value
-                  let b := core.option.Option.is_some verifier_checkpoint_index
+                  let b := core.option.Option.is_some o
                   let i4 ← lift (core.convert.num.FromUsizeBool.from b)
                   let expected ← lift (Std.Usize.wrapping_add value i4)
                   let expected1 ←
@@ -22556,7 +22592,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                           registry_start,
                           verifier_index,
                           proof_index,
-                          verifier_checkpoint_index,
+                          verifier_checkpoint_index := o,
                           delivery_sysvar_index := expected,
                           token_start
                         })
@@ -22647,11 +22683,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                                     error.PoolV1ProgramError.ArithmeticOverflow
                                 ok (core.result.Result.Err pe)
                               | some value =>
-                                let verifier_checkpoint_index ←
-                                  core.bool.Bool.then_some true value
-                                let b :=
-                                  core.option.Option.is_some
-                                    verifier_checkpoint_index
+                                let b := core.option.Option.is_some o
                                 let i7 ←
                                   lift (core.convert.num.FromUsizeBool.from b)
                                 let expected ←
@@ -22687,7 +22719,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                                         registry_start,
                                         verifier_index,
                                         proof_index,
-                                        verifier_checkpoint_index,
+                                        verifier_checkpoint_index := o,
                                         delivery_sysvar_index := expected,
                                         token_start
                                       })
@@ -22731,11 +22763,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                                   error.PoolV1ProgramError.ArithmeticOverflow
                               ok (core.result.Result.Err pe)
                             | some value =>
-                              let verifier_checkpoint_index ←
-                                core.bool.Bool.then_some true value
-                              let b :=
-                                core.option.Option.is_some
-                                  verifier_checkpoint_index
+                              let b := core.option.Option.is_some o
                               let i7 ←
                                 lift (core.convert.num.FromUsizeBool.from b)
                               let expected ←
@@ -22768,7 +22796,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                                       registry_start,
                                       verifier_index,
                                       proof_index,
-                                      verifier_checkpoint_index,
+                                      verifier_checkpoint_index := o,
                                       delivery_sysvar_index := expected,
                                       token_start
                                     })
@@ -22812,7 +22840,7 @@ def pair_forest.plan_pair_forest_spend_layout_v1
                 solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::validate_pair_forest_request_accounts_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::validate_pair_forest_request_accounts_v1::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2030:21-2030:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2050:21-2050:61 -/
 def
   pair_forest.validate_pair_forest_request_accounts_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
   (c : pair_forest.validate_pair_forest_request_accounts_v1.closure)
@@ -22824,7 +22852,7 @@ def
   ok error.PoolV1ProgramError.NonCanonicalLeaf
 
 /-- Trait implementation: [aspis_pool::pair_forest::validate_pair_forest_request_accounts_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::validate_pair_forest_request_accounts_v1::{closure}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2030:21-2030:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2050:21-2050:61 -/
 @[reducible]
 def
   pair_forest.validate_pair_forest_request_accounts_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError
@@ -22837,7 +22865,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::validate_pair_forest_request_accounts_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1996:0-2057:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2016:0-2077:1 -/
 def pair_forest.validate_pair_forest_request_accounts_v1
   (program_id : solana_pubkey.Pubkey)
   (master_account : solana_account_info.AccountInfo)
@@ -23268,7 +23296,7 @@ def pair_forest.validate_pair_forest_request_accounts_v1
           residual
 
 /-- [aspis_pool::pair_forest::next_pair_forest_lane_v1]: loop body 0:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2067:4-2084:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2090:4-2107:1 -/
 @[rust_loop_body]
 def pair_forest.next_pair_forest_lane_v1_loop.body
   (i : Std.U8) (a : Array Std.U8 32#usize) (i1 : Std.U8) (i2 : Std.U64)
@@ -23318,7 +23346,7 @@ def pair_forest.next_pair_forest_lane_v1_loop.body
     else ok (cont iter1)
 
 /-- [aspis_pool::pair_forest::next_pair_forest_lane_v1]: loop 0:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2067:4-2084:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2090:4-2107:1 -/
 @[rust_loop]
 def pair_forest.next_pair_forest_lane_v1_loop
   (iter : core.iter.adapters.enumerate.Enumerate (core.slice.iter.Iter (Array
@@ -23335,7 +23363,7 @@ def pair_forest.next_pair_forest_lane_v1_loop
     iter
 
 /-- [aspis_pool::pair_forest::next_pair_forest_lane_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2059:0-2084:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2079:0-2107:1 -/
 def pair_forest.next_pair_forest_lane_v1
   (lane :
   aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1)
@@ -23347,10 +23375,12 @@ def pair_forest.next_pair_forest_lane_v1
     solana_program_error.ProgramError)
   := do
   let o ← lift (U64.checked_add lane.tree.next_leaf_index 1#u64)
-  let b ←
-    core.cmp.PartialEq.ne.trait_default
-      (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU64) o
-      (some result.verified_afterstate.next_pair_index)
+  let (afterstate, b) ←
+    match o with
+    | none => ok (result.verified_afterstate, true)
+    | some next =>
+      ok (result.verified_afterstate, next !=
+        result.verified_afterstate.next_pair_index)
   if b
   then
     let pe ←
@@ -23359,19 +23389,18 @@ def pair_forest.next_pair_forest_lane_v1
         error.PoolV1ProgramError.StateHistoryMismatch
     ok (core.result.Result.Err pe)
   else
-    let s ← lift (Array.to_slice result.verified_afterstate.next_frontier)
+    let s ← lift (Array.to_slice afterstate.next_frontier)
     let i ← core.slice.Slice.iter s
     let iter ←
       core.iter.traits.iterator.Iterator.enumerate.trait_default
         (core.iter.traits.iterator.IteratorSliceIter (Array
         aspis_core.field.M31 8#usize)) i
     pair_forest.next_pair_forest_lane_v1_loop iter lane.bump lane.master
-      lane.lane_id result.verified_afterstate.next_pair_index
-      result.verified_afterstate.next_root
-      result.verified_afterstate.next_frontier
+      lane.lane_id afterstate.next_pair_index afterstate.next_root
+      afterstate.next_frontier
 
 /-- [aspis_pool::pair_forest::decode_terminal_request_box_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), solana_program_error::ProgramError> for aspis_pool::pair_forest::decode_terminal_request_box_v1::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2092:21-2092:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2115:21-2115:61 -/
 def
   pair_forest.decode_terminal_request_box_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError.call_once
   (c : pair_forest.decode_terminal_request_box_v1.closure)
@@ -23383,7 +23412,7 @@ def
   ok solana_program_error.ProgramError.InvalidInstructionData
 
 /-- Trait implementation: [aspis_pool::pair_forest::decode_terminal_request_box_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), solana_program_error::ProgramError> for aspis_pool::pair_forest::decode_terminal_request_box_v1::{closure}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2092:21-2092:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2115:21-2115:61 -/
 @[reducible]
 def
   pair_forest.decode_terminal_request_box_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError
@@ -23395,7 +23424,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::decode_terminal_request_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2087:0-2094:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2110:0-2117:1 -/
 def pair_forest.decode_terminal_request_box_v1
   (instruction_data : Slice Std.U8) :
   Result (core.result.Result
@@ -23419,7 +23448,7 @@ def pair_forest.decode_terminal_request_box_v1
       (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::decode_retained_pair_forest_checkpoint_account_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::decode_retained_pair_forest_checkpoint_account_v1::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4487:13-4487:55 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4525:13-4525:55 -/
 def
   pair_forest.decode_retained_pair_forest_checkpoint_account_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
   (c : pair_forest.decode_retained_pair_forest_checkpoint_account_v1.closure)
@@ -23431,7 +23460,7 @@ def
   ok error.PoolV1ProgramError.InvalidAccountType
 
 /-- Trait implementation: [aspis_pool::pair_forest::decode_retained_pair_forest_checkpoint_account_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::decode_retained_pair_forest_checkpoint_account_v1::{closure}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4487:13-4487:55 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4525:13-4525:55 -/
 @[reducible]
 def
   pair_forest.decode_retained_pair_forest_checkpoint_account_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError
@@ -23444,7 +23473,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::decode_retained_pair_forest_checkpoint_account_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4471:0-4512:1
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4509:0-4550:1
     Visibility: public -/
 def pair_forest.decode_retained_pair_forest_checkpoint_account_v1
   (program_id : solana_pubkey.Pubkey) (expected_master : solana_pubkey.Pubkey)
@@ -23521,7 +23550,7 @@ def pair_forest.decode_retained_pair_forest_checkpoint_account_v1
       (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::decode_terminal_checkpoint_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2109:0-2119:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2132:0-2142:1 -/
 def pair_forest.decode_terminal_checkpoint_box_v1
   (program_id : solana_pubkey.Pubkey) (master : solana_pubkey.Pubkey)
   (checkpoint_account : solana_account_info.AccountInfo) :
@@ -23542,7 +23571,7 @@ def pair_forest.decode_terminal_checkpoint_box_v1
       (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::decode_terminal_lane_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2122:0-2145:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2145:0-2168:1 -/
 def pair_forest.decode_terminal_lane_box_v1
   (program_id : solana_pubkey.Pubkey) (master : solana_pubkey.Pubkey)
   (lane_id : Std.U8) (lane_account : solana_account_info.AccountInfo) :
@@ -23563,7 +23592,7 @@ def pair_forest.decode_terminal_lane_box_v1
       (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::terminal_common_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2148:0-2177:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2171:0-2200:1 -/
 def pair_forest.terminal_common_box_v1
   (master_account : solana_pubkey.Pubkey)
   (checkpoint_account : solana_pubkey.Pubkey)
@@ -23608,7 +23637,7 @@ def pair_forest.terminal_common_box_v1
     }
 
 /-- [aspis_pool::pair_forest::transfer_terminal_statement_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2180:0-2188:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2203:0-2211:1 -/
 def pair_forest.transfer_terminal_statement_box_v1
   (common :
   aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalCommonV1)
@@ -23622,7 +23651,7 @@ def pair_forest.transfer_terminal_statement_box_v1
     common «public»)
 
 /-- [aspis_pool::pair_forest::withdrawal_terminal_statement_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2191:0-2199:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2214:0-2222:1 -/
 def pair_forest.withdrawal_terminal_statement_box_v1
   (common :
   aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalCommonV1)
@@ -23636,7 +23665,7 @@ def pair_forest.withdrawal_terminal_statement_box_v1
     common «public»)
 
 /-- [aspis_pool::pair_forest::validate_authenticated_terminal_result_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), solana_program_error::ProgramError> for aspis_pool::pair_forest::validate_authenticated_terminal_result_v1::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2232:17-2232:73 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2255:17-2255:73 -/
 def
   pair_forest.validate_authenticated_terminal_result_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError.call_once
   (c : pair_forest.validate_authenticated_terminal_result_v1.closure)
@@ -23650,7 +23679,7 @@ def
     error.PoolV1ProgramError.InvalidVerifierReturnData
 
 /-- Trait implementation: [aspis_pool::pair_forest::validate_authenticated_terminal_result_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), solana_program_error::ProgramError> for aspis_pool::pair_forest::validate_authenticated_terminal_result_v1::{closure}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2232:17-2232:73 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2255:17-2255:73 -/
 @[reducible]
 def
   pair_forest.validate_authenticated_terminal_result_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError
@@ -23663,7 +23692,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::validate_authenticated_terminal_result_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2202:0-2233:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2225:0-2256:1 -/
 def pair_forest.validate_authenticated_terminal_result_v1
   (master_account : solana_pubkey.Pubkey)
   (checkpoint_account : solana_pubkey.Pubkey)
@@ -23703,7 +23732,7 @@ def pair_forest.validate_authenticated_terminal_result_v1
     r ()
 
 /-- [aspis_pool::pair_forest::next_lane_image_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2264:0-2277:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2289:0-2302:1 -/
 def pair_forest.next_lane_image_box_v1
   (lane :
   aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1)
@@ -23732,7 +23761,7 @@ def pair_forest.next_lane_image_box_v1
       solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::terminal_result_bytes_box_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::terminal_result_bytes_box_v1::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2285:21-2285:70 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2310:21-2310:70 -/
 def
   pair_forest.terminal_result_bytes_box_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1PoolV1ProgramError.call_once
   (c : pair_forest.terminal_result_bytes_box_v1.closure)
@@ -23744,7 +23773,7 @@ def
   ok error.PoolV1ProgramError.InvalidVerifierReturnData
 
 /-- Trait implementation: [aspis_pool::pair_forest::terminal_result_bytes_box_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::terminal_result_bytes_box_v1::{closure}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2285:21-2285:70 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2310:21-2310:70 -/
 @[reducible]
 def
   pair_forest.terminal_result_bytes_box_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1PoolV1ProgramError
@@ -23756,7 +23785,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::terminal_result_bytes_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2280:0-2287:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2305:0-2312:1 -/
 def pair_forest.terminal_result_bytes_box_v1
   (result :
   aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalResultV1)
@@ -23782,7 +23811,7 @@ def pair_forest.terminal_result_bytes_box_v1
       residual
 
 /-- [aspis_pool::pair_forest::{impl aspis_pool::pair_forest::PairForestTerminalHostV1<'info> for aspis_pool::pair_forest::SolanaPairForestTerminalHostV1}::set_return_data]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2348:4-2350:5 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2373:4-2375:5 -/
 def
   pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.set_return_data
   (self : pair_forest.SolanaPairForestTerminalHostV1) (data : Slice Std.U8) :
@@ -24299,7 +24328,7 @@ def
 }
 
 /-- [aspis_pool::registry::verifier_selection_from_entry_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::registry::verifier_selection_from_entry_v2::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/registry.rs', lines 436:13-436:62 -/
+    Source: 'programs/aspis-pool/src/registry.rs', lines 451:13-451:62 -/
 def
   registry.verifier_selection_from_entry_v2.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorPoolV1ProgramError.call_once
   (c : registry.verifier_selection_from_entry_v2.closure)
@@ -24309,7 +24338,7 @@ def
   ok error.PoolV1ProgramError.VerifierSelectionMismatch
 
 /-- Trait implementation: [aspis_pool::registry::verifier_selection_from_entry_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::registry::verifier_selection_from_entry_v2::{closure}}]
-    Source: 'programs/aspis-pool/src/registry.rs', lines 436:13-436:62 -/
+    Source: 'programs/aspis-pool/src/registry.rs', lines 451:13-451:62 -/
 @[reducible]
 def
   registry.verifier_selection_from_entry_v2.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorPoolV1ProgramError
@@ -24320,7 +24349,7 @@ def
 }
 
 /-- [aspis_pool::registry::verifier_selection_from_entry_v2]:
-    Source: 'programs/aspis-pool/src/registry.rs', lines 422:0-472:1 -/
+    Source: 'programs/aspis-pool/src/registry.rs', lines 437:0-487:1 -/
 def registry.verifier_selection_from_entry_v2
   (pool : solana_pubkey.Pubkey)
   (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)
@@ -24509,114 +24538,26 @@ def registry.verifier_selection_from_entry_v2
       solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
       residual
 
-/-- [aspis_pool::registry::POOL_V1_VERIFIER_ENTRY_V2_SEED]
-    Source: 'programs/aspis-pool/src/registry.rs', lines 24:0-24:77
-    Visibility: public -/
-@[global_simps, irreducible]
-def registry.POOL_V1_VERIFIER_ENTRY_V2_SEED : Slice Std.U8 :=
-  Array.to_slice
-    (Array.make 23#usize [
-      97#u8, 115#u8, 112#u8, 105#u8, 115#u8, 45#u8, 118#u8, 101#u8, 114#u8,
-      105#u8, 102#u8, 105#u8, 101#u8, 114#u8, 45#u8, 101#u8, 110#u8, 116#u8,
-      114#u8, 121#u8, 45#u8, 118#u8, 50#u8
-      ])
-
-/-- [aspis_pool::registry::authenticate_verifier_selection_v2::{impl core::ops::function::FnOnce<(&'_0 aspis_statement::pool_v1::verifier_registry::VerifierRegistryEntryV2,), bool> for aspis_pool::registry::authenticate_verifier_selection_v2::{closure#2}<'_0, '_1, '_2, '_3, '_4, '_5>}::call_once]:
-    Source: 'programs/aspis-pool/src/registry.rs', lines 376:59-388:5 -/
+/-- [aspis_pool::registry::authenticate_verifier_selection_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::registry::authenticate_verifier_selection_v2::{closure}}::call_once]:
+    Source: 'programs/aspis-pool/src/registry.rs', lines 357:13-357:60 -/
 def
-  registry.authenticate_verifier_selection_v2.closure_2.Insts.CoreOpsFunctionFnOnceTupleShared0VerifierRegistryEntryV2Bool.call_once
-  (c : registry.authenticate_verifier_selection_v2.closure_2)
-  (tupled_args :
-  aspis_statement.pool_v1.verifier_registry.VerifierRegistryEntryV2) :
-  Result Bool
-  := do
-  let (p, a, a1, p1, p2) := c
-  let s ← solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref p
-  let s1 ← lift (Array.to_slice a)
-  let s2 ← lift (Array.to_slice a1)
-  let s3 ← lift (Array.to_slice (Array.make 1#usize [ tupled_args.bump ]))
-  let s4 ←
-    lift (Array.to_slice
-      (Array.make 5#usize [
-        registry.POOL_V1_VERIFIER_ENTRY_V2_SEED, s, s1, s2, s3
-        ]))
-  registry.stored_bump_address_matches s4 p1 p2
-
-/-- Trait implementation: [aspis_pool::registry::authenticate_verifier_selection_v2::{impl core::ops::function::FnOnce<(&'_0 aspis_statement::pool_v1::verifier_registry::VerifierRegistryEntryV2,), bool> for aspis_pool::registry::authenticate_verifier_selection_v2::{closure#2}<'_0, '_1, '_2, '_3, '_4, '_5>}]
-    Source: 'programs/aspis-pool/src/registry.rs', lines 376:59-388:5 -/
-@[reducible]
-def
-  registry.authenticate_verifier_selection_v2.closure_2.Insts.CoreOpsFunctionFnOnceTupleShared0VerifierRegistryEntryV2Bool
-  : core.ops.function.FnOnce
-  registry.authenticate_verifier_selection_v2.closure_2
-  aspis_statement.pool_v1.verifier_registry.VerifierRegistryEntryV2 Bool := {
-  call_once :=
-    registry.authenticate_verifier_selection_v2.closure_2.Insts.CoreOpsFunctionFnOnceTupleShared0VerifierRegistryEntryV2Bool.call_once
-}
-
-/-- [aspis_pool::registry::authenticate_verifier_selection_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::registry::authenticate_verifier_selection_v2::{closure#1}}::call_once]:
-    Source: 'programs/aspis-pool/src/registry.rs', lines 348:13-348:60 -/
-def
-  registry.authenticate_verifier_selection_v2.closure_1.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorPoolV1ProgramError.call_once
-  (c : registry.authenticate_verifier_selection_v2.closure_1)
+  registry.authenticate_verifier_selection_v2.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorPoolV1ProgramError.call_once
+  (c : registry.authenticate_verifier_selection_v2.closure)
   (tupled_args : solana_pubkey.PubkeyError) :
   Result error.PoolV1ProgramError
   := do
   ok error.PoolV1ProgramError.InvalidVerifierRegistry
 
-/-- Trait implementation: [aspis_pool::registry::authenticate_verifier_selection_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::registry::authenticate_verifier_selection_v2::{closure#1}}]
-    Source: 'programs/aspis-pool/src/registry.rs', lines 348:13-348:60 -/
+/-- Trait implementation: [aspis_pool::registry::authenticate_verifier_selection_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::registry::authenticate_verifier_selection_v2::{closure}}]
+    Source: 'programs/aspis-pool/src/registry.rs', lines 357:13-357:60 -/
 @[reducible]
 def
-  registry.authenticate_verifier_selection_v2.closure_1.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorPoolV1ProgramError
+  registry.authenticate_verifier_selection_v2.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorPoolV1ProgramError
   : core.ops.function.FnOnce
-  registry.authenticate_verifier_selection_v2.closure_1
-  solana_pubkey.PubkeyError error.PoolV1ProgramError := {
+  registry.authenticate_verifier_selection_v2.closure solana_pubkey.PubkeyError
+  error.PoolV1ProgramError := {
   call_once :=
-    registry.authenticate_verifier_selection_v2.closure_1.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorPoolV1ProgramError.call_once
-}
-
-/-- [aspis_pool::registry::POOL_V1_VERIFIER_REGISTRY_V2_SEED]
-    Source: 'programs/aspis-pool/src/registry.rs', lines 23:0-23:83
-    Visibility: public -/
-@[global_simps, irreducible]
-def registry.POOL_V1_VERIFIER_REGISTRY_V2_SEED : Slice Std.U8 :=
-  Array.to_slice
-    (Array.make 26#usize [
-      97#u8, 115#u8, 112#u8, 105#u8, 115#u8, 45#u8, 118#u8, 101#u8, 114#u8,
-      105#u8, 102#u8, 105#u8, 101#u8, 114#u8, 45#u8, 114#u8, 101#u8, 103#u8,
-      105#u8, 115#u8, 116#u8, 114#u8, 121#u8, 45#u8, 118#u8, 50#u8
-      ])
-
-/-- [aspis_pool::registry::authenticate_verifier_selection_v2::{impl core::ops::function::FnOnce<(&'_0 aspis_statement::pool_v1::verifier_registry::VerifierRegistryV2,), bool> for aspis_pool::registry::authenticate_verifier_selection_v2::{closure}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'programs/aspis-pool/src/registry.rs', lines 324:71-334:5 -/
-def
-  registry.authenticate_verifier_selection_v2.closure.Insts.CoreOpsFunctionFnOnceTupleShared0VerifierRegistryV2Bool.call_once
-  (c : registry.authenticate_verifier_selection_v2.closure)
-  (tupled_args : aspis_statement.pool_v1.verifier_registry.VerifierRegistryV2)
-  :
-  Result Bool
-  := do
-  let (p, p1, p2) := c
-  let s ← solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref p
-  let s1 ← lift (Array.to_slice (Array.make 1#usize [ tupled_args.bump ]))
-  let s2 ←
-    lift (Array.to_slice
-      (Array.make 3#usize [
-        registry.POOL_V1_VERIFIER_REGISTRY_V2_SEED, s, s1
-        ]))
-  registry.stored_bump_address_matches s2 p1 p2
-
-/-- Trait implementation: [aspis_pool::registry::authenticate_verifier_selection_v2::{impl core::ops::function::FnOnce<(&'_0 aspis_statement::pool_v1::verifier_registry::VerifierRegistryV2,), bool> for aspis_pool::registry::authenticate_verifier_selection_v2::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'programs/aspis-pool/src/registry.rs', lines 324:71-334:5 -/
-@[reducible]
-def
-  registry.authenticate_verifier_selection_v2.closure.Insts.CoreOpsFunctionFnOnceTupleShared0VerifierRegistryV2Bool
-  : core.ops.function.FnOnce
-  registry.authenticate_verifier_selection_v2.closure
-  aspis_statement.pool_v1.verifier_registry.VerifierRegistryV2 Bool := {
-  call_once :=
-    registry.authenticate_verifier_selection_v2.closure.Insts.CoreOpsFunctionFnOnceTupleShared0VerifierRegistryV2Bool.call_once
+    registry.authenticate_verifier_selection_v2.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorPoolV1ProgramError.call_once
 }
 
 /-- [aspis_pool::registry::require_readonly_registry_account]:
@@ -24664,6 +24605,18 @@ def registry.require_readonly_registry_account
           ok (core.result.Result.Err pe)
         else ok (core.result.Result.Ok ())
 
+/-- [aspis_pool::registry::POOL_V1_VERIFIER_ENTRY_V2_SEED]
+    Source: 'programs/aspis-pool/src/registry.rs', lines 24:0-24:77
+    Visibility: public -/
+@[global_simps, irreducible]
+def registry.POOL_V1_VERIFIER_ENTRY_V2_SEED : Slice Std.U8 :=
+  Array.to_slice
+    (Array.make 23#usize [
+      97#u8, 115#u8, 112#u8, 105#u8, 115#u8, 45#u8, 118#u8, 101#u8, 114#u8,
+      105#u8, 102#u8, 105#u8, 101#u8, 114#u8, 45#u8, 101#u8, 110#u8, 116#u8,
+      114#u8, 121#u8, 45#u8, 118#u8, 50#u8
+      ])
+
 /-- [aspis_pool::registry::pool_v1_verifier_entry_v2_address]:
     Source: 'programs/aspis-pool/src/registry.rs', lines 60:0-75:1
     Visibility: public -/
@@ -24683,6 +24636,18 @@ def registry.pool_v1_verifier_entry_v2_address
         ]))
   solana_pubkey.Pubkey.find_program_address s3 registry_program
 
+/-- [aspis_pool::registry::POOL_V1_VERIFIER_REGISTRY_V2_SEED]
+    Source: 'programs/aspis-pool/src/registry.rs', lines 23:0-23:83
+    Visibility: public -/
+@[global_simps, irreducible]
+def registry.POOL_V1_VERIFIER_REGISTRY_V2_SEED : Slice Std.U8 :=
+  Array.to_slice
+    (Array.make 26#usize [
+      97#u8, 115#u8, 112#u8, 105#u8, 115#u8, 45#u8, 118#u8, 101#u8, 114#u8,
+      105#u8, 102#u8, 105#u8, 101#u8, 114#u8, 45#u8, 114#u8, 101#u8, 103#u8,
+      105#u8, 115#u8, 116#u8, 114#u8, 121#u8, 45#u8, 118#u8, 50#u8
+      ])
+
 /-- [aspis_pool::registry::pool_v1_verifier_registry_v2_address]:
     Source: 'programs/aspis-pool/src/registry.rs', lines 50:0-58:1
     Visibility: public -/
@@ -24697,7 +24662,7 @@ def registry.pool_v1_verifier_registry_v2_address
   solana_pubkey.Pubkey.find_program_address s1 registry_program
 
 /-- [aspis_pool::registry::authenticate_verifier_selection_v2]:
-    Source: 'programs/aspis-pool/src/registry.rs', lines 283:0-419:1 -/
+    Source: 'programs/aspis-pool/src/registry.rs', lines 286:0-434:1 -/
 def registry.authenticate_verifier_selection_v2
   (pool : solana_pubkey.Pubkey)
   (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)
@@ -24736,33 +24701,31 @@ def registry.authenticate_verifier_selection_v2
         let r2 ←
           aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v2
             s
-        let registry_image ← core.result.Result.ok r2
-        let o ← core.option.Option.as_ref registry_image
-        let registry_address_matches ←
-          core.option.Option.is_some_and
-            registry.authenticate_verifier_selection_v2.closure.Insts.CoreOpsFunctionFnOnceTupleShared0VerifierRegistryV2Bool
-            o (pool, registry_program, ai.key)
-        if registry_address_matches
-        then
-          match registry_image with
-          | none =>
-            let pe ←
-              core.convert.IntoFrom.into
-                solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
-                error.PoolV1ProgramError.InvalidVerifierRegistry
-            ok (core.result.Result.Err pe)
-          | some value =>
-            let s1 ←
+        match r2 with
+        | core.result.Result.Ok image =>
+          let s1 ←
+            solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref pool
+          let s2 ← lift (Array.to_slice (Array.make 1#usize [ image.bump ]))
+          let s3 ←
+            lift (Array.to_slice
+              (Array.make 3#usize [
+                registry.POOL_V1_VERIFIER_REGISTRY_V2_SEED, s1, s2
+                ]))
+          let registry_address_matches ←
+            registry.stored_bump_address_matches s3 registry_program ai.key
+          if registry_address_matches
+          then
+            let s4 ←
               solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref
                 registry_program
-            let s2 ←
+            let s5 ←
               lift (Array.to_slice
-                (Array.make 1#usize [ value.programdata_bump ]))
-            let s3 ← lift (Array.to_slice (Array.make 2#usize [ s1, s2 ]))
-            let r3 ← solana_pubkey.Pubkey.create_program_address s3 loader
+                (Array.make 1#usize [ image.programdata_bump ]))
+            let s6 ← lift (Array.to_slice (Array.make 2#usize [ s4, s5 ]))
+            let r3 ← solana_pubkey.Pubkey.create_program_address s6 loader
             let r4 ←
               core.result.Result.map_err
-                registry.authenticate_verifier_selection_v2.closure_1.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorPoolV1ProgramError
+                registry.authenticate_verifier_selection_v2.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorPoolV1ProgramError
                 r3 ()
             let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r4
             match cf1 with
@@ -24772,7 +24735,7 @@ def registry.authenticate_verifier_selection_v2
                 let a ← solana_pubkey.Pubkey.to_bytes pool
                 let b ←
                   core.array.equality.PartialEqArray.ne core.cmp.PartialEqU8
-                    value.pool a
+                    image.pool a
                 if b
                 then
                   let pe ←
@@ -24783,7 +24746,7 @@ def registry.authenticate_verifier_selection_v2
                 else
                   let b1 ←
                     core.array.equality.PartialEqArray.ne core.cmp.PartialEqU8
-                      value.authority policy.registry_authority
+                      image.authority policy.registry_authority
                   if b1
                   then
                     let pe ←
@@ -24794,7 +24757,7 @@ def registry.authenticate_verifier_selection_v2
                   else
                     let b2 ←
                       core.array.equality.PartialEqArray.ne
-                        core.cmp.PartialEqU8 value.policy_binding
+                        core.cmp.PartialEqU8 image.policy_binding
                         policy.policy_binding
                     if b2
                     then
@@ -24806,12 +24769,12 @@ def registry.authenticate_verifier_selection_v2
                     else
                       let b3 ←
                         aspis_statement.pool_v1.verifier_registry.VerifierRegistryV2.is_immutable
-                          value
+                          image
                       if b3
                       then
                         let b4 ←
                           core.array.equality.PartialEqArray.ne
-                            core.cmp.PartialEqU8 value.registry_program
+                            core.cmp.PartialEqU8 image.registry_program
                             policy.registry_program
                         if b4
                         then
@@ -24824,7 +24787,7 @@ def registry.authenticate_verifier_selection_v2
                           let a1 ← solana_pubkey.Pubkey.to_bytes loader
                           let b5 ←
                             core.array.equality.PartialEqArray.ne
-                              core.cmp.PartialEqU8 value.loader_program a1
+                              core.cmp.PartialEqU8 image.loader_program a1
                           if b5
                           then
                             let pe ←
@@ -24836,7 +24799,7 @@ def registry.authenticate_verifier_selection_v2
                             let a2 ← solana_pubkey.Pubkey.to_bytes val
                             let b6 ←
                               core.array.equality.PartialEqArray.ne
-                                core.cmp.PartialEqU8 value.programdata_address
+                                core.cmp.PartialEqU8 image.programdata_address
                                 a2
                             if b6
                             then
@@ -24848,7 +24811,7 @@ def registry.authenticate_verifier_selection_v2
                             else
                               let b7 ←
                                 aspis_statement.pool_v1.verifier_registry.VerifierRegistryV2.is_paused
-                                  value
+                                  image
                               if b7
                               then
                                 let pe ←
@@ -24871,35 +24834,39 @@ def registry.authenticate_verifier_selection_v2
                                       ai1
                                   match r6 with
                                   | core.result.Result.Ok data1 =>
-                                    let s4 ←
+                                    let s7 ←
                                       core.cell.Ref.Insts.CoreOpsDerefDeref.deref
                                         data1
                                     let r7 ←
                                       aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v2
-                                        s4
-                                    let entry ← core.result.Result.ok r7
-                                    let o1 ← core.option.Option.as_ref entry
-                                    let entry_address_matches ←
-                                      core.option.Option.is_some_and
-                                        registry.authenticate_verifier_selection_v2.closure_2.Insts.CoreOpsFunctionFnOnceTupleShared0VerifierRegistryEntryV2Bool
-                                        o1 (pool, selection.profile_binding,
-                                        selection.release_binding,
-                                        registry_program, ai1.key)
-                                    if entry_address_matches
-                                    then
-                                      match entry with
-                                      | none =>
-                                        let pe ←
-                                          core.convert.IntoFrom.into
-                                            solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
-                                            error.PoolV1ProgramError.InvalidVerifierEntry
-                                        ok (core.result.Result.Err pe)
-                                      | some value1 =>
+                                        s7
+                                    match r7 with
+                                    | core.result.Result.Ok decoded =>
+                                      let s8 ←
+                                        lift (Array.to_slice
+                                          selection.profile_binding)
+                                      let s9 ←
+                                        lift (Array.to_slice
+                                          selection.release_binding)
+                                      let s10 ←
+                                        lift (Array.to_slice
+                                          (Array.make 1#usize [ decoded.bump ]))
+                                      let s11 ←
+                                        lift (Array.to_slice
+                                          (Array.make 5#usize [
+                                            registry.POOL_V1_VERIFIER_ENTRY_V2_SEED,
+                                            s1, s8, s9, s10
+                                            ]))
+                                      let entry_address_matches ←
+                                        registry.stored_bump_address_matches
+                                          s11 registry_program ai1.key
+                                      if entry_address_matches
+                                      then
                                         if entry_address_matches
                                         then
                                           registry.verifier_selection_from_entry_v2
-                                            pool policy selection value1
-                                            value.generation loader
+                                            pool policy selection decoded
+                                            image.generation loader
                                             current_slot
                                         else
                                           let pe ←
@@ -24907,7 +24874,37 @@ def registry.authenticate_verifier_selection_v2
                                               solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
                                               error.PoolV1ProgramError.InvalidVerifierEntry
                                           ok (core.result.Result.Err pe)
-                                    else
+                                      else
+                                        let (p, _) ←
+                                          registry.pool_v1_verifier_entry_v2_address
+                                            registry_program pool
+                                            selection.profile_binding
+                                            selection.release_binding
+                                        let b8 ←
+                                          core.cmp.impls.PartialEqShared.ne
+                                            solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey
+                                            ai1.key p
+                                        if b8
+                                        then
+                                          let pe ←
+                                            core.convert.IntoFrom.into
+                                              solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
+                                              error.PoolV1ProgramError.InvalidVerifierEntryAddress
+                                          ok (core.result.Result.Err pe)
+                                        else
+                                          if entry_address_matches
+                                          then
+                                            registry.verifier_selection_from_entry_v2
+                                              pool policy selection decoded
+                                              image.generation loader
+                                              current_slot
+                                          else
+                                            let pe ←
+                                              core.convert.IntoFrom.into
+                                                solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
+                                                error.PoolV1ProgramError.InvalidVerifierEntry
+                                            ok (core.result.Result.Err pe)
+                                    | core.result.Result.Err _ =>
                                       let (p, _) ←
                                         registry.pool_v1_verifier_entry_v2_address
                                           registry_program pool
@@ -24925,26 +24922,11 @@ def registry.authenticate_verifier_selection_v2
                                             error.PoolV1ProgramError.InvalidVerifierEntryAddress
                                         ok (core.result.Result.Err pe)
                                       else
-                                        match entry with
-                                        | none =>
-                                          let pe ←
-                                            core.convert.IntoFrom.into
-                                              solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
-                                              error.PoolV1ProgramError.InvalidVerifierEntry
-                                          ok (core.result.Result.Err pe)
-                                        | some value1 =>
-                                          if entry_address_matches
-                                          then
-                                            registry.verifier_selection_from_entry_v2
-                                              pool policy selection value1
-                                              value.generation loader
-                                              current_slot
-                                          else
-                                            let pe ←
-                                              core.convert.IntoFrom.into
-                                                solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
-                                                error.PoolV1ProgramError.InvalidVerifierEntry
-                                            ok (core.result.Result.Err pe)
+                                        let pe ←
+                                          core.convert.IntoFrom.into
+                                            solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
+                                            error.PoolV1ProgramError.InvalidVerifierEntry
+                                        ok (core.result.Result.Err pe)
                                   | core.result.Result.Err err =>
                                     ok (core.result.Result.Err err)
                                 | core.ops.control_flow.ControlFlow.Break
@@ -24970,39 +24952,32 @@ def registry.authenticate_verifier_selection_v2
                 registry.AuthenticatedVerifierSelectionV1
                 solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
                 residual
-        else
-          let (p, _) ←
-            registry.pool_v1_verifier_registry_v2_address registry_program pool
-          let b ←
-            core.cmp.PartialEq.ne.trait_default
-              solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey ai.key p
-          if b
-          then
-            let pe ←
-              core.convert.IntoFrom.into
-                solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
-                error.PoolV1ProgramError.InvalidVerifierRegistryAddress
-            ok (core.result.Result.Err pe)
           else
-            match registry_image with
-            | none =>
+            let (p, _) ←
+              registry.pool_v1_verifier_registry_v2_address registry_program
+                pool
+            let b ←
+              core.cmp.PartialEq.ne.trait_default
+                solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey ai.key p
+            if b
+            then
               let pe ←
                 core.convert.IntoFrom.into
                   solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
-                  error.PoolV1ProgramError.InvalidVerifierRegistry
+                  error.PoolV1ProgramError.InvalidVerifierRegistryAddress
               ok (core.result.Result.Err pe)
-            | some value =>
-              let s1 ←
+            else
+              let s4 ←
                 solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref
                   registry_program
-              let s2 ←
+              let s5 ←
                 lift (Array.to_slice
-                  (Array.make 1#usize [ value.programdata_bump ]))
-              let s3 ← lift (Array.to_slice (Array.make 2#usize [ s1, s2 ]))
-              let r3 ← solana_pubkey.Pubkey.create_program_address s3 loader
+                  (Array.make 1#usize [ image.programdata_bump ]))
+              let s6 ← lift (Array.to_slice (Array.make 2#usize [ s4, s5 ]))
+              let r3 ← solana_pubkey.Pubkey.create_program_address s6 loader
               let r4 ←
                 core.result.Result.map_err
-                  registry.authenticate_verifier_selection_v2.closure_1.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorPoolV1ProgramError
+                  registry.authenticate_verifier_selection_v2.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorPoolV1ProgramError
                   r3 ()
               let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r4
               match cf1 with
@@ -25012,7 +24987,7 @@ def registry.authenticate_verifier_selection_v2
                   let a ← solana_pubkey.Pubkey.to_bytes pool
                   let b1 ←
                     core.array.equality.PartialEqArray.ne core.cmp.PartialEqU8
-                      value.pool a
+                      image.pool a
                   if b1
                   then
                     let pe ←
@@ -25023,7 +24998,7 @@ def registry.authenticate_verifier_selection_v2
                   else
                     let b2 ←
                       core.array.equality.PartialEqArray.ne
-                        core.cmp.PartialEqU8 value.authority
+                        core.cmp.PartialEqU8 image.authority
                         policy.registry_authority
                     if b2
                     then
@@ -25035,7 +25010,7 @@ def registry.authenticate_verifier_selection_v2
                     else
                       let b3 ←
                         core.array.equality.PartialEqArray.ne
-                          core.cmp.PartialEqU8 value.policy_binding
+                          core.cmp.PartialEqU8 image.policy_binding
                           policy.policy_binding
                       if b3
                       then
@@ -25047,12 +25022,12 @@ def registry.authenticate_verifier_selection_v2
                       else
                         let b4 ←
                           aspis_statement.pool_v1.verifier_registry.VerifierRegistryV2.is_immutable
-                            value
+                            image
                         if b4
                         then
                           let b5 ←
                             core.array.equality.PartialEqArray.ne
-                              core.cmp.PartialEqU8 value.registry_program
+                              core.cmp.PartialEqU8 image.registry_program
                               policy.registry_program
                           if b5
                           then
@@ -25065,7 +25040,7 @@ def registry.authenticate_verifier_selection_v2
                             let a1 ← solana_pubkey.Pubkey.to_bytes loader
                             let b6 ←
                               core.array.equality.PartialEqArray.ne
-                                core.cmp.PartialEqU8 value.loader_program a1
+                                core.cmp.PartialEqU8 image.loader_program a1
                             if b6
                             then
                               let pe ←
@@ -25078,7 +25053,7 @@ def registry.authenticate_verifier_selection_v2
                               let b7 ←
                                 core.array.equality.PartialEqArray.ne
                                   core.cmp.PartialEqU8
-                                  value.programdata_address a2
+                                  image.programdata_address a2
                               if b7
                               then
                                 let pe ←
@@ -25089,7 +25064,7 @@ def registry.authenticate_verifier_selection_v2
                               else
                                 let b8 ←
                                   aspis_statement.pool_v1.verifier_registry.VerifierRegistryV2.is_paused
-                                    value
+                                    image
                                 if b8
                                 then
                                   let pe ←
@@ -25113,36 +25088,41 @@ def registry.authenticate_verifier_selection_v2
                                         ai1
                                     match r6 with
                                     | core.result.Result.Ok data1 =>
-                                      let s4 ←
+                                      let s7 ←
                                         core.cell.Ref.Insts.CoreOpsDerefDeref.deref
                                           data1
                                       let r7 ←
                                         aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v2
-                                          s4
-                                      let entry ← core.result.Result.ok r7
-                                      let o1 ←
-                                        core.option.Option.as_ref entry
-                                      let entry_address_matches ←
-                                        core.option.Option.is_some_and
-                                          registry.authenticate_verifier_selection_v2.closure_2.Insts.CoreOpsFunctionFnOnceTupleShared0VerifierRegistryEntryV2Bool
-                                          o1 (pool, selection.profile_binding,
-                                          selection.release_binding,
-                                          registry_program, ai1.key)
-                                      if entry_address_matches
-                                      then
-                                        match entry with
-                                        | none =>
-                                          let pe ←
-                                            core.convert.IntoFrom.into
-                                              solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
-                                              error.PoolV1ProgramError.InvalidVerifierEntry
-                                          ok (core.result.Result.Err pe)
-                                        | some value1 =>
+                                          s7
+                                      match r7 with
+                                      | core.result.Result.Ok decoded =>
+                                        let s8 ←
+                                          lift (Array.to_slice
+                                            selection.profile_binding)
+                                        let s9 ←
+                                          lift (Array.to_slice
+                                            selection.release_binding)
+                                        let s10 ←
+                                          lift (Array.to_slice
+                                            (Array.make 1#usize [
+                                              decoded.bump
+                                              ]))
+                                        let s11 ←
+                                          lift (Array.to_slice
+                                            (Array.make 5#usize [
+                                              registry.POOL_V1_VERIFIER_ENTRY_V2_SEED,
+                                              s1, s8, s9, s10
+                                              ]))
+                                        let entry_address_matches ←
+                                          registry.stored_bump_address_matches
+                                            s11 registry_program ai1.key
+                                        if entry_address_matches
+                                        then
                                           if entry_address_matches
                                           then
                                             registry.verifier_selection_from_entry_v2
-                                              pool policy selection value1
-                                              value.generation loader
+                                              pool policy selection decoded
+                                              image.generation loader
                                               current_slot
                                           else
                                             let pe ←
@@ -25150,7 +25130,37 @@ def registry.authenticate_verifier_selection_v2
                                                 solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
                                                 error.PoolV1ProgramError.InvalidVerifierEntry
                                             ok (core.result.Result.Err pe)
-                                      else
+                                        else
+                                          let (p1, _) ←
+                                            registry.pool_v1_verifier_entry_v2_address
+                                              registry_program pool
+                                              selection.profile_binding
+                                              selection.release_binding
+                                          let b9 ←
+                                            core.cmp.impls.PartialEqShared.ne
+                                              solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey
+                                              ai1.key p1
+                                          if b9
+                                          then
+                                            let pe ←
+                                              core.convert.IntoFrom.into
+                                                solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
+                                                error.PoolV1ProgramError.InvalidVerifierEntryAddress
+                                            ok (core.result.Result.Err pe)
+                                          else
+                                            if entry_address_matches
+                                            then
+                                              registry.verifier_selection_from_entry_v2
+                                                pool policy selection decoded
+                                                image.generation loader
+                                                current_slot
+                                            else
+                                              let pe ←
+                                                core.convert.IntoFrom.into
+                                                  solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
+                                                  error.PoolV1ProgramError.InvalidVerifierEntry
+                                              ok (core.result.Result.Err pe)
+                                      | core.result.Result.Err _ =>
                                         let (p1, _) ←
                                           registry.pool_v1_verifier_entry_v2_address
                                             registry_program pool
@@ -25168,26 +25178,11 @@ def registry.authenticate_verifier_selection_v2
                                               error.PoolV1ProgramError.InvalidVerifierEntryAddress
                                           ok (core.result.Result.Err pe)
                                         else
-                                          match entry with
-                                          | none =>
-                                            let pe ←
-                                              core.convert.IntoFrom.into
-                                                solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
-                                                error.PoolV1ProgramError.InvalidVerifierEntry
-                                            ok (core.result.Result.Err pe)
-                                          | some value1 =>
-                                            if entry_address_matches
-                                            then
-                                              registry.verifier_selection_from_entry_v2
-                                                pool policy selection value1
-                                                value.generation loader
-                                                current_slot
-                                            else
-                                              let pe ←
-                                                core.convert.IntoFrom.into
-                                                  solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
-                                                  error.PoolV1ProgramError.InvalidVerifierEntry
-                                              ok (core.result.Result.Err pe)
+                                          let pe ←
+                                            core.convert.IntoFrom.into
+                                              solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
+                                              error.PoolV1ProgramError.InvalidVerifierEntry
+                                          ok (core.result.Result.Err pe)
                                     | core.result.Result.Err err =>
                                       ok (core.result.Result.Err err)
                                   | core.ops.control_flow.ControlFlow.Break
@@ -25214,6 +25209,25 @@ def registry.authenticate_verifier_selection_v2
                   registry.AuthenticatedVerifierSelectionV1
                   solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
                   residual
+        | core.result.Result.Err _ =>
+          let (p, _) ←
+            registry.pool_v1_verifier_registry_v2_address registry_program pool
+          let b ←
+            core.cmp.PartialEq.ne.trait_default
+              solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey ai.key p
+          if b
+          then
+            let pe ←
+              core.convert.IntoFrom.into
+                solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
+                error.PoolV1ProgramError.InvalidVerifierRegistryAddress
+            ok (core.result.Result.Err pe)
+          else
+            let pe ←
+              core.convert.IntoFrom.into
+                solana_program_error.ProgramError.Insts.CoreConvertFromPoolV1ProgramError
+                error.PoolV1ProgramError.InvalidVerifierRegistry
+            ok (core.result.Result.Err pe)
       | core.result.Result.Err err => ok (core.result.Result.Err err)
     | core.ops.control_flow.ControlFlow.Break residual =>
       core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
@@ -26088,7 +26102,7 @@ def pair_forest_dispatch.dispatch_pair_forest_terminal_readonly_v1
       (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::{impl aspis_pool::pair_forest::PairForestTerminalHostV1<'info> for aspis_pool::pair_forest::SolanaPairForestTerminalHostV1}::verify]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2319:4-2346:5 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2344:4-2371:5 -/
 def
   pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1.verify
   (self : pair_forest.SolanaPairForestTerminalHostV1)
@@ -26116,7 +26130,7 @@ def
   ok (r, self)
 
 /-- Trait implementation: [aspis_pool::pair_forest::{impl aspis_pool::pair_forest::PairForestTerminalHostV1<'info> for aspis_pool::pair_forest::SolanaPairForestTerminalHostV1}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2318:0-2351:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2343:0-2376:1 -/
 @[reducible]
 def
   pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1
@@ -26455,7 +26469,7 @@ def vault.exact_withdrawal_transfer_account_infos_v1
                                 ok (r, back)
 
 /-- [aspis_pool::pair_forest::settle_terminal_withdrawal_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3245:0-3283:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3283:0-3321:1 -/
 def pair_forest.settle_terminal_withdrawal_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (runtime : R) (accounts : Slice solana_account_info.AccountInfo)
@@ -26515,7 +26529,7 @@ def pair_forest.settle_terminal_withdrawal_v1
       ok (r, runtime)
 
 /-- [aspis_pool::pair_forest::terminal_fee_account_indices_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3011:0-3014:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3049:0-3052:1 -/
 def pair_forest.terminal_fee_account_indices_v1
   (start : Std.Usize) (withdrawal : Bool) :
   Result (Array Std.Usize 5#usize)
@@ -26531,7 +26545,7 @@ def pair_forest.terminal_fee_account_indices_v1
   ok (Array.make 5#usize [ start, i, i2, i4, i6 ])
 
 /-- [aspis_pool::pair_forest::settle_terminal_fee_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3140:0-3172:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3178:0-3210:1 -/
 def pair_forest.settle_terminal_fee_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (runtime : R) (accounts : Slice solana_account_info.AccountInfo)
@@ -26591,7 +26605,7 @@ def pair_forest_dispatch.AuthenticatedPairForestResultV1.impl.value
   ok self.value
 
 /-- [aspis_pool::pair_forest::terminal_page_write_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2964:0-2998:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3002:0-3036:1 -/
 def pair_forest.terminal_page_write_v1
   (page : pair_forest.PairForestSpendPageV1) (lane_key : solana_pubkey.Pubkey)
   (lane_root : Array aspis_core.field.M31 8#usize)
@@ -26618,7 +26632,7 @@ def pair_forest.terminal_page_write_v1
       error.PoolV1ProgramError.InvalidFreshAccount)
 
 /-- [aspis_pool::pair_forest::write_terminal_accounts_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2897:0-2956:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2935:0-2994:1 -/
 def pair_forest.write_terminal_accounts_v1
   (accounts : Slice solana_account_info.AccountInfo)
   (layout : pair_forest.PairForestSpendLayoutV1)
@@ -26702,7 +26716,7 @@ def pair_forest.write_terminal_accounts_v1
   | core.result.Result.Err err => ok (core.result.Result.Err err)
 
 /-- [aspis_pool::pair_forest::verify_terminal_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2816:0-2875:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2854:0-2913:1 -/
 def pair_forest.verify_terminal_v1
   {H : Type _} (PairForestTerminalHostV1Inst :
   pair_forest.PairForestTerminalHostV1 H) (program_id : solana_pubkey.Pubkey)
@@ -28077,7 +28091,7 @@ def vault.plan_legacy_withdrawal_transfer_from_identity_v1
   | core.result.Result.Err err => ok (core.result.Result.Err err)
 
 /-- [aspis_pool::pair_forest::plan_terminal_withdrawal_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3176:0-3242:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3214:0-3280:1 -/
 def pair_forest.plan_terminal_withdrawal_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo)
@@ -28158,7 +28172,7 @@ def pair_forest.plan_terminal_withdrawal_v1
           solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::terminal_fee_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3001:0-3006:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3039:0-3044:1 -/
 def pair_forest.terminal_fee_v1
   (request :
   aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
@@ -28176,7 +28190,7 @@ def pair_forest.terminal_fee_v1
     ok (p.fee_amount, p.fee_payout_token_account)
 
 /-- [aspis_pool::pair_forest::plan_terminal_fee_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3082:0-3138:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3120:0-3176:1 -/
 def pair_forest.plan_terminal_fee_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo)
@@ -28284,7 +28298,7 @@ def pair_forest.plan_terminal_fee_v1
         solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::plan_terminal_fee_after_withdrawal_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3017:0-3079:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3055:0-3117:1 -/
 def pair_forest.plan_terminal_fee_after_withdrawal_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo)
@@ -28381,15 +28395,15 @@ def pair_forest.plan_terminal_fee_after_withdrawal_v1
   else ok (core.result.Result.Ok none)
 
 /-- [aspis_pool::pair_forest::sysvar_u16_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2594:0-2600:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2629:0-2635:1 -/
 def pair_forest.sysvar_u16_v1
   (data : Slice Std.U8) (offset : Std.Usize) : Result (Option Std.Usize) := do
   let o ← lift (Usize.checked_add offset 2#usize)
-  let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o
-  match cf with
-  | core.ops.control_flow.ControlFlow.Continue val =>
+  match o with
+  | none => ok none
+  | some value =>
     let i := Slice.len data
-    if val > i
+    if value > i
     then ok none
     else
       let i1 ← Slice.index_usize data offset
@@ -28399,136 +28413,80 @@ def pair_forest.sysvar_u16_v1
         lift (core.num.U16.from_le_bytes (Array.make 2#usize [ i1, i3 ]))
       let i5 ← lift (core.convert.num.FromUsizeU16.from i4)
       ok (some i5)
-  | core.ops.control_flow.ControlFlow.Break residual =>
-    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-      Std.Usize residual
 
 /-- [aspis_pool::pair_forest::sysvar_instruction_ranges_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2605:0-2619:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2640:0-2657:1 -/
 def pair_forest.sysvar_instruction_ranges_v1
   (data : Slice Std.U8) (index : Std.Usize) :
   Result (Option (Std.Usize × Std.Usize × Std.Usize))
   := do
   let o ← pair_forest.sysvar_u16_v1 data 0#usize
-  let cf ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o
-  match cf with
-  | core.ops.control_flow.ControlFlow.Continue val =>
-    if index >= val
+  match o with
+  | none => ok none
+  | some value =>
+    if index >= value
     then ok none
     else
       let o1 ← lift (Usize.checked_mul index 2#usize)
-      let cf1 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o1
-      match cf1 with
-      | core.ops.control_flow.ControlFlow.Continue val1 =>
-        let o2 ← lift (Usize.checked_add 2#usize val1)
-        let cf2 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o2
-        match cf2 with
-        | core.ops.control_flow.ControlFlow.Continue val2 =>
-          let o3 ← pair_forest.sysvar_u16_v1 data val2
-          let cf3 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o3
-          match cf3 with
-          | core.ops.control_flow.ControlFlow.Continue val3 =>
-            let o4 ← pair_forest.sysvar_u16_v1 data val3
-            let cf4 ← core.option.Option.Insts.CoreOpsTry_traitTry.branch o4
-            match cf4 with
-            | core.ops.control_flow.ControlFlow.Continue val4 =>
-              let o5 ← lift (Usize.checked_add val3 2#usize)
-              let cf5 ←
-                core.option.Option.Insts.CoreOpsTry_traitTry.branch o5
-              match cf5 with
-              | core.ops.control_flow.ControlFlow.Continue val5 =>
-                let o6 ← lift (Usize.checked_mul val4 33#usize)
-                let cf6 ←
-                  core.option.Option.Insts.CoreOpsTry_traitTry.branch o6
-                match cf6 with
-                | core.ops.control_flow.ControlFlow.Continue val6 =>
-                  let o7 ← lift (Usize.checked_add val5 val6)
-                  let cf7 ←
-                    core.option.Option.Insts.CoreOpsTry_traitTry.branch o7
-                  match cf7 with
-                  | core.ops.control_flow.ControlFlow.Continue val7 =>
-                    let o8 ← lift (Usize.checked_add val7 32#usize)
-                    let cf8 ←
-                      core.option.Option.Insts.CoreOpsTry_traitTry.branch o8
-                    match cf8 with
-                    | core.ops.control_flow.ControlFlow.Continue val8 =>
-                      let o9 ← pair_forest.sysvar_u16_v1 data val8
-                      let cf9 ←
-                        core.option.Option.Insts.CoreOpsTry_traitTry.branch o9
-                      match cf9 with
-                      | core.ops.control_flow.ControlFlow.Continue val9 =>
-                        let o10 ← lift (Usize.checked_add val7 34#usize)
-                        let cf10 ←
-                          core.option.Option.Insts.CoreOpsTry_traitTry.branch
-                            o10
-                        match cf10 with
-                        | core.ops.control_flow.ControlFlow.Continue val10 =>
-                          let o11 ← lift (Usize.checked_add val10 val9)
-                          let cf11 ←
-                            core.option.Option.Insts.CoreOpsTry_traitTry.branch
-                              o11
-                          match cf11 with
-                          | core.ops.control_flow.ControlFlow.Continue val11 =>
+      match o1 with
+      | none => ok none
+      | some value1 =>
+        let o2 ← lift (Usize.checked_add 2#usize value1)
+        match o2 with
+        | none => ok none
+        | some value2 =>
+          let o3 ← pair_forest.sysvar_u16_v1 data value2
+          match o3 with
+          | none => ok none
+          | some value3 =>
+            let o4 ← pair_forest.sysvar_u16_v1 data value3
+            match o4 with
+            | none => ok none
+            | some value4 =>
+              let o5 ← lift (Usize.checked_add value3 2#usize)
+              match o5 with
+              | none => ok none
+              | some value5 =>
+                let o6 ← lift (Usize.checked_mul value4 33#usize)
+                match o6 with
+                | none => ok none
+                | some value6 =>
+                  let o7 ← lift (Usize.checked_add value5 value6)
+                  match o7 with
+                  | none => ok none
+                  | some value7 =>
+                    let o8 ← lift (Usize.checked_add value7 32#usize)
+                    match o8 with
+                    | none => ok none
+                    | some value8 =>
+                      let o9 ← pair_forest.sysvar_u16_v1 data value8
+                      match o9 with
+                      | none => ok none
+                      | some value9 =>
+                        let o10 ← lift (Usize.checked_add value7 34#usize)
+                        match o10 with
+                        | none => ok none
+                        | some value10 =>
+                          let o11 ← lift (Usize.checked_add value10 value9)
+                          match o11 with
+                          | none => ok none
+                          | some value11 =>
                             let i := Slice.len data
-                            if val11 > i
+                            if value11 > i
                             then ok none
                             else
                               let o12 ←
-                                lift (Usize.checked_add val7 32#usize)
-                              let cf12 ←
-                                core.option.Option.Insts.CoreOpsTry_traitTry.branch
-                                  o12
-                              match cf12 with
-                              | core.ops.control_flow.ControlFlow.Continue
-                                val12 =>
+                                lift (Usize.checked_add value7 32#usize)
+                              match o12 with
+                              | none => ok none
+                              | some value12 =>
                                 let i1 := Slice.len data
-                                if val12 > i1
+                                if value12 > i1
                                 then ok none
-                                else ok (some (val7, val10, val9))
-                              | core.ops.control_flow.ControlFlow.Break
-                                residual =>
-                                core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-                                  (Std.Usize × Std.Usize × Std.Usize)
-                                  residual
-                          | core.ops.control_flow.ControlFlow.Break residual =>
-                            core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-                              (Std.Usize × Std.Usize × Std.Usize) residual
-                        | core.ops.control_flow.ControlFlow.Break residual =>
-                          core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-                            (Std.Usize × Std.Usize × Std.Usize) residual
-                      | core.ops.control_flow.ControlFlow.Break residual =>
-                        core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-                          (Std.Usize × Std.Usize × Std.Usize) residual
-                    | core.ops.control_flow.ControlFlow.Break residual =>
-                      core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-                        (Std.Usize × Std.Usize × Std.Usize) residual
-                  | core.ops.control_flow.ControlFlow.Break residual =>
-                    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-                      (Std.Usize × Std.Usize × Std.Usize) residual
-                | core.ops.control_flow.ControlFlow.Break residual =>
-                  core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-                    (Std.Usize × Std.Usize × Std.Usize) residual
-              | core.ops.control_flow.ControlFlow.Break residual =>
-                core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-                  (Std.Usize × Std.Usize × Std.Usize) residual
-            | core.ops.control_flow.ControlFlow.Break residual =>
-              core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-                (Std.Usize × Std.Usize × Std.Usize) residual
-          | core.ops.control_flow.ControlFlow.Break residual =>
-            core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-              (Std.Usize × Std.Usize × Std.Usize) residual
-        | core.ops.control_flow.ControlFlow.Break residual =>
-          core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-            (Std.Usize × Std.Usize × Std.Usize) residual
-      | core.ops.control_flow.ControlFlow.Break residual =>
-        core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-          (Std.Usize × Std.Usize × Std.Usize) residual
-  | core.ops.control_flow.ControlFlow.Break residual =>
-    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-      (Std.Usize × Std.Usize × Std.Usize) residual
+                                else ok (some (value7, value10, value9))
 
 /-- [aspis_pool::pair_forest::check_delivery_carrier_bytes_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2627:0-2688:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2665:0-2726:1 -/
 def pair_forest.check_delivery_carrier_bytes_v1
   (sysvar_data : Slice Std.U8) (program_id : Array Std.U8 32#usize)
   (withdrawal : Bool) (expected_digest : Array Std.U8 32#usize) :
@@ -28732,7 +28690,7 @@ def pair_forest.check_delivery_carrier_bytes_v1
                             else ok (core.result.Result.Ok ())
 
 /-- [aspis_pool::pair_forest::require_delivery_carrier_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2691:0-2708:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2729:0-2746:1 -/
 def pair_forest.require_delivery_carrier_v1
   (program_id : solana_pubkey.Pubkey)
   (sysvar : solana_account_info.AccountInfo)
@@ -28804,7 +28762,7 @@ def pair_forest.require_delivery_carrier_v1
             ok (core.result.Result.Err pe)
 
 /-- [aspis_pool::pair_forest::prepare_terminal_marker_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2718:0-2813:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2756:0-2851:1 -/
 def pair_forest.prepare_terminal_marker_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey)
@@ -28964,7 +28922,7 @@ def pair_forest.prepare_terminal_marker_v1
     ok (r1, runtime)
 
 /-- [aspis_pool::pair_forest::load_terminal_inputs_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::load_terminal_inputs_v1::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2555:21-2555:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2580:21-2580:61 -/
 def
   pair_forest.load_terminal_inputs_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
   (c : pair_forest.load_terminal_inputs_v1.closure)
@@ -28976,7 +28934,7 @@ def
   ok error.PoolV1ProgramError.NonCanonicalLeaf
 
 /-- Trait implementation: [aspis_pool::pair_forest::load_terminal_inputs_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::load_terminal_inputs_v1::{closure}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2555:21-2555:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2580:21-2580:61 -/
 @[reducible]
 def
   pair_forest.load_terminal_inputs_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError
@@ -28988,7 +28946,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::load_terminal_inputs_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2529:0-2591:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2554:0-2616:1 -/
 def pair_forest.load_terminal_inputs_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo)
@@ -29160,7 +29118,7 @@ def pair_forest.load_terminal_inputs_v1
       solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::process_pair_forest_terminal_with_host_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2476:0-2526:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2501:0-2551:1 -/
 def pair_forest.process_pair_forest_terminal_with_host_v1
   {R : Type _} {H : Type _} (processorPoolCpiRuntimeV1Inst :
   processor.PoolCpiRuntimeV1 R) (PairForestTerminalHostV1Inst :
@@ -29245,7 +29203,7 @@ def pair_forest.process_pair_forest_terminal_with_host_v1
     ok (core.result.Result.Err err, runtime, host)
 
 /-- [aspis_pool::pair_forest::process_pair_forest_terminal_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3285:0-3303:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3323:0-3341:1 -/
 def pair_forest.process_pair_forest_terminal_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey)
@@ -29262,7 +29220,7 @@ def pair_forest.process_pair_forest_terminal_v1
   ok (r, runtime1)
 
 /-- [aspis_pool::pair_forest::decode_forest_initialization_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3406:0-3412:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3444:0-3450:1 -/
 def pair_forest.decode_forest_initialization_box_v1
   (instruction_data : Slice Std.U8) :
   Result (core.result.Result state.PoolInitializationV1
@@ -29281,7 +29239,7 @@ def pair_forest.decode_forest_initialization_box_v1
       residual
 
 /-- [aspis_pool::pair_forest::forest_master_image_box_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::forest_master_image_box_v1::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3437:21-3437:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3475:21-3475:65 -/
 def
   pair_forest.forest_master_image_box_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
   (c : pair_forest.forest_master_image_box_v1.closure)
@@ -29293,7 +29251,7 @@ def
   ok error.PoolV1ProgramError.StateHistoryMismatch
 
 /-- Trait implementation: [aspis_pool::pair_forest::forest_master_image_box_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::forest_master_image_box_v1::{closure}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3437:21-3437:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3475:21-3475:65 -/
 @[reducible]
 def
   pair_forest.forest_master_image_box_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError
@@ -29305,7 +29263,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::forest_master_image_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3415:0-3439:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3453:0-3477:1 -/
 def pair_forest.forest_master_image_box_v1
   (expected_master : solana_pubkey.Pubkey)
   (initialization : state.PoolInitializationV1) (master_bump : Std.U8) :
@@ -29348,7 +29306,7 @@ def pair_forest.forest_master_image_box_v1
       residual
 
 /-- [aspis_pool::pair_forest::genesis_lane_image_box_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::genesis_lane_image_box_v1::{closure}}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3450:21-3450:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3488:21-3488:65 -/
 def
   pair_forest.genesis_lane_image_box_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
   (c : pair_forest.genesis_lane_image_box_v1.closure)
@@ -29360,7 +29318,7 @@ def
   ok error.PoolV1ProgramError.StateHistoryMismatch
 
 /-- Trait implementation: [aspis_pool::pair_forest::genesis_lane_image_box_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::genesis_lane_image_box_v1::{closure}}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3450:21-3450:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3488:21-3488:65 -/
 @[reducible]
 def
   pair_forest.genesis_lane_image_box_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError
@@ -29372,7 +29330,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::genesis_lane_image_box_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3442:0-3452:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3480:0-3490:1 -/
 def pair_forest.genesis_lane_image_box_v1
   (expected_master : solana_pubkey.Pubkey) (lane_id : Std.U8)
   (lane_bump : Std.U8) :
@@ -29419,7 +29377,7 @@ def vault.is_native_sol_initialization_v1
   else ok false
 
 /-- [aspis_pool::pair_forest::is_native_initialize_instruction_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3476:0-3484:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3514:0-3522:1 -/
 def pair_forest.is_native_initialize_instruction_v1
   (instruction_data : Slice Std.U8) : Result Bool := do
   let r ← pair_forest.decode_forest_initialization_box_v1 instruction_data
@@ -29430,7 +29388,7 @@ def pair_forest.is_native_initialize_instruction_v1
   | core.result.Result.Err _ => ok false
 
 /-- [aspis_pool::pair_forest::initialize_created_account_index_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3775:0-3781:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3813:0-3819:1 -/
 def pair_forest.initialize_created_account_index_v1
   (index : Std.Usize) : Result Std.Usize := do
   if index = 0#usize
@@ -29442,7 +29400,7 @@ def pair_forest.initialize_created_account_index_v1
     ok (Std.Usize.wrapping_sub i 1#usize)
 
 /-- [aspis_pool::pair_forest::initialize_data_len_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4059:0-4068:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4097:0-4106:1 -/
 def pair_forest.initialize_data_len_v1
   (accounts : Slice solana_account_info.AccountInfo)
   (created : pair_forest.InitializeCreatedV1) (index : Std.Usize) :
@@ -29459,7 +29417,7 @@ def pair_forest.initialize_data_len_v1
     ok (core.result.Result.Ok i)
 
 /-- [aspis_pool::pair_forest::initialize_writes_fit_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4257:0-4291:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4295:0-4329:1 -/
 def pair_forest.initialize_writes_fit_v1
   (accounts : Slice solana_account_info.AccountInfo)
   (created : pair_forest.InitializeCreatedV1)
@@ -29637,7 +29595,7 @@ def pair_forest.initialize_writes_fit_v1
       Bool (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::write_initialize_accounts_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4158:0-4251:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4196:0-4289:1 -/
 def pair_forest.write_initialize_accounts_v1
   (accounts : Slice solana_account_info.AccountInfo)
   (created : pair_forest.InitializeCreatedV1)
@@ -29758,7 +29716,7 @@ def pair_forest.write_initialize_accounts_v1
   | core.result.Result.Err err => ok (core.result.Result.Err err)
 
 /-- [aspis_pool::pair_forest::require_initialize_account_zeroed_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4042:0-4055:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4080:0-4093:1 -/
 def pair_forest.require_initialize_account_zeroed_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo)
@@ -29777,7 +29735,7 @@ def pair_forest.require_initialize_account_zeroed_v1
       exact_bytes rent
 
 /-- [aspis_pool::pair_forest::require_initialize_accounts_zeroed_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4072:0-4151:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4110:0-4189:1 -/
 def pair_forest.require_initialize_accounts_zeroed_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo)
@@ -30392,7 +30350,7 @@ def processor.create_or_allocate_pda_copy_owner_and_account_v1
     ok (r1, runtime)
 
 /-- [aspis_pool::pair_forest::initialize_payer_owner_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3785:0-3790:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3823:0-3828:1 -/
 def pair_forest.initialize_payer_owner_v1
   (payer : solana_account_info.AccountInfo)
   (payer_owner_after_creation : Option solana_pubkey.Pubkey) :
@@ -30403,7 +30361,7 @@ def pair_forest.initialize_payer_owner_v1
   | some owner => ok owner
 
 /-- [aspis_pool::pair_forest::create_initialize_lane_if_needed_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4008:0-4038:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4046:0-4076:1 -/
 def pair_forest.create_initialize_lane_if_needed_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey)
@@ -30461,7 +30419,7 @@ def pair_forest.create_initialize_lane_if_needed_v1
   else ok (core.result.Result.Ok (payer_owner_after_creation, none), runtime)
 
 /-- [aspis_pool::pair_forest::create_initialize_accounts_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3913:0-4003:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3951:0-4041:1 -/
 def pair_forest.create_initialize_accounts_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey)
@@ -30696,7 +30654,7 @@ def pair_forest.create_initialize_accounts_v1
     | core.result.Result.Err err => ok (core.result.Result.Err err, runtime1)
 
 /-- [aspis_pool::pair_forest::genesis_lane_images_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3870:0-3908:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3908:0-3946:1 -/
 def pair_forest.genesis_lane_images_v1
   (expected_master : solana_pubkey.Pubkey) (lane_bumps : Array Std.U8 8#usize)
   :
@@ -30984,7 +30942,7 @@ def processor.plan_vault_initialization
           ok (core.result.Result.Err pe)
 
 /-- [aspis_pool::pair_forest::plan_initialize_lane_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3853:0-3867:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3891:0-3905:1 -/
 def pair_forest.plan_initialize_lane_v1
   (program_id : solana_pubkey.Pubkey) (expected_master : solana_pubkey.Pubkey)
   (lane_account : solana_account_info.AccountInfo) (lane : Std.U8) :
@@ -31016,7 +30974,7 @@ def pair_forest.plan_initialize_lane_v1
       solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::plan_initialize_accounts_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3793:0-3850:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3831:0-3888:1 -/
 def pair_forest.plan_initialize_accounts_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo) :
@@ -31281,7 +31239,7 @@ def processor.initialize_native_vault_account
       ok (r1, runtime1)
 
 /-- [aspis_pool::pair_forest::create_native_initialize_lane_if_needed_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3731:0-3764:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3769:0-3802:1 -/
 def pair_forest.create_native_initialize_lane_if_needed_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey)
@@ -31341,7 +31299,7 @@ def pair_forest.create_native_initialize_lane_if_needed_v1
   else ok (core.result.Result.Ok (payer_owner_after_creation, none), runtime)
 
 /-- [aspis_pool::pair_forest::create_native_initialize_accounts_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3636:0-3729:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3674:0-3767:1 -/
 def pair_forest.create_native_initialize_accounts_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey)
@@ -31736,7 +31694,7 @@ def processor.plan_native_vault_initialization
           ok (core.result.Result.Err pe)
 
 /-- [aspis_pool::pair_forest::plan_native_initialize_accounts_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3576:0-3634:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3614:0-3672:1 -/
 def pair_forest.plan_native_initialize_accounts_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo) (rent : solana_rent.Rent)
@@ -31882,7 +31840,7 @@ def pair_forest.plan_native_initialize_accounts_v1
       solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::process_pair_forest_native_initialize_with_runtime_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3540:0-3574:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3578:0-3612:1 -/
 def pair_forest.process_pair_forest_native_initialize_with_runtime_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey)
@@ -31970,7 +31928,7 @@ def pair_forest.process_pair_forest_native_initialize_with_runtime_v1
     ok (r1, runtime)
 
 /-- [aspis_pool::pair_forest::process_pair_forest_initialize_with_runtime_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3486:0-3536:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3524:0-3574:1 -/
 def pair_forest.process_pair_forest_initialize_with_runtime_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey)
@@ -32110,7 +32068,7 @@ def pair_forest.process_pair_forest_initialize_with_runtime_v1
       ok (r1, runtime)
 
 /-- [aspis_pool::pair_forest::create_checkpoint_account_if_needed_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::create_checkpoint_account_if_needed_v1::{closure}<R>}::call_once]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4306:21-4306:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4344:21-4344:65 -/
 def
   pair_forest.create_checkpoint_account_if_needed_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError.call_once
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
@@ -32123,7 +32081,7 @@ def
   ok error.PoolV1ProgramError.StateHistoryMismatch
 
 /-- Trait implementation: [aspis_pool::pair_forest::create_checkpoint_account_if_needed_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_pool::error::PoolV1ProgramError> for aspis_pool::pair_forest::create_checkpoint_account_if_needed_v1::{closure}<R>}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4306:21-4306:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4344:21-4344:65 -/
 @[reducible]
 def
   pair_forest.create_checkpoint_account_if_needed_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1PoolV1ProgramError
@@ -32138,7 +32096,7 @@ def
 }
 
 /-- [aspis_pool::pair_forest::create_checkpoint_account_if_needed_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4296:0-4327:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4334:0-4365:1 -/
 def pair_forest.create_checkpoint_account_if_needed_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey)
@@ -32211,7 +32169,7 @@ def pair_forest.create_checkpoint_account_if_needed_v1
   else ok (core.result.Result.Ok none, runtime)
 
 /-- [aspis_pool::pair_forest::write_checkpoint_accounts_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4432:0-4466:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4470:0-4504:1 -/
 def pair_forest.write_checkpoint_accounts_v1
   (checkpoint : solana_account_info.AccountInfo)
   (master : solana_account_info.AccountInfo) (checkpoint_data_len : Std.Usize)
@@ -32268,7 +32226,7 @@ def pair_forest.write_checkpoint_accounts_v1
       Unit (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_pool::pair_forest::checkpoint_zeroed_data_len_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4384:0-4417:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4422:0-4455:1 -/
 def pair_forest.checkpoint_zeroed_data_len_v1
   (program_id : solana_pubkey.Pubkey)
   (checkpoint : solana_account_info.AccountInfo)
@@ -32297,7 +32255,7 @@ def pair_forest.checkpoint_zeroed_data_len_v1
     | core.result.Result.Err err => ok (core.result.Result.Err err)
 
 /-- [aspis_pool::pair_forest::process_pair_forest_checkpoint_with_runtime_v1]:
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4333:0-4378:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4371:0-4416:1 -/
 def pair_forest.process_pair_forest_checkpoint_with_runtime_v1
   {R : Type _} (processorPoolCpiRuntimeV1Inst : processor.PoolCpiRuntimeV1 R)
   (program_id : solana_pubkey.Pubkey)
@@ -32545,7 +32503,7 @@ def processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 }
 
 /-- [aspis_pool::processor::require_transaction_level_invocation_v1]:
-    Source: 'programs/aspis-pool/src/processor.rs', lines 1426:0-1431:1 -/
+    Source: 'programs/aspis-pool/src/processor.rs', lines 1429:0-1434:1 -/
 def processor.require_transaction_level_invocation_v1
   (stack_height : Std.Usize) :
   Result (core.result.Result Unit solana_program_error.ProgramError)
@@ -32561,7 +32519,7 @@ def processor.require_transaction_level_invocation_v1
   else ok (core.result.Result.Ok ())
 
 /-- [aspis_pool::processor::dispatch_pool_instruction_v1]:
-    Source: 'programs/aspis-pool/src/processor.rs', lines 1286:0-1407:1 -/
+    Source: 'programs/aspis-pool/src/processor.rs', lines 1289:0-1410:1 -/
 def processor.dispatch_pool_instruction_v1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo)
@@ -32572,9 +32530,11 @@ def processor.dispatch_pool_instruction_v1
   let magic ←
     core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
       Std.U8) instruction_data { «end» := 4#usize }
-  let b ←
-    Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 magic
-      (Array.make 4#usize [ 65#u8, 83#u8, 56#u8, 73#u8 ])
+  let s ←
+    core.array.Array.index (core.ops.index.IndexSlice
+      (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+      (Array.make 4#usize [ 65#u8, 83#u8, 56#u8, 73#u8 ]) ()
+  let b ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 magic s
   if b
   then
     let r ← solana_rent.Rent.Insts.Solana_sysvarSysvar.get
@@ -32591,9 +32551,11 @@ def processor.dispatch_pool_instruction_v1
         (core.result.Result Unit solana_program_error.ProgramError)
         (core.convert.FromSame solana_program_error.ProgramError) residual
   else
-    let b1 ←
-      Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 magic
-        (Array.make 4#usize [ 65#u8, 83#u8, 56#u8, 67#u8 ])
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        (Array.make 4#usize [ 65#u8, 83#u8, 56#u8, 67#u8 ]) ()
+    let b1 ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 magic s1
     if b1
     then
       let r ← solana_rent.Rent.Insts.Solana_sysvarSysvar.get
@@ -32610,9 +32572,11 @@ def processor.dispatch_pool_instruction_v1
           (core.result.Result Unit solana_program_error.ProgramError)
           (core.convert.FromSame solana_program_error.ProgramError) residual
     else
-      let b2 ←
-        Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 magic
-          (Array.make 4#usize [ 65#u8, 83#u8, 56#u8, 68#u8 ])
+      let s2 ←
+        core.array.Array.index (core.ops.index.IndexSlice
+          (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+          (Array.make 4#usize [ 65#u8, 83#u8, 56#u8, 68#u8 ]) ()
+      let b2 ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 magic s2
       if b2
       then
         let r ← solana_rent.Rent.Insts.Solana_sysvarSysvar.get
@@ -32629,9 +32593,12 @@ def processor.dispatch_pool_instruction_v1
             (core.result.Result Unit solana_program_error.ProgramError)
             (core.convert.FromSame solana_program_error.ProgramError) residual
       else
+        let s3 ←
+          core.array.Array.index (core.ops.index.IndexSlice
+            (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+            (Array.make 4#usize [ 65#u8, 83#u8, 81#u8, 56#u8 ]) ()
         let b3 ←
-          Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 magic
-            (Array.make 4#usize [ 65#u8, 83#u8, 81#u8, 56#u8 ])
+          core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 magic s3
         if b3
         then
           let r ← solana_clock.Clock.Insts.Solana_sysvarSysvar.get
@@ -32662,7 +32629,7 @@ def processor.dispatch_pool_instruction_v1
             solana_program_error.ProgramError.InvalidInstructionData))
 
 /-- [aspis_pool::processor::process_instruction]:
-    Source: 'programs/aspis-pool/src/processor.rs', lines 1253:0-1282:1
+    Source: 'programs/aspis-pool/src/processor.rs', lines 1253:0-1285:1
     Visibility: public -/
 def processor.process_instruction
   (program_id : solana_pubkey.Pubkey)
@@ -32688,13 +32655,12 @@ def processor.process_instruction
           instruction_data
       match r1 with
       | core.result.Result.Ok result =>
-        let b ← core.result.Result.is_err result
-        if b
-        then
+        match result with
+        | core.result.Result.Ok _ => ok (core.result.Result.Ok ())
+        | core.result.Result.Err _ =>
           let s1 ← lift (Array.to_slice (Std.Array.empty Std.U8))
           solana_program.program.set_return_data s1
           ok result
-        else ok result
       | core.result.Result.Err err => ok (core.result.Result.Err err)
   | core.ops.control_flow.ControlFlow.Break residual =>
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual

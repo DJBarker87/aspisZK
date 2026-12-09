@@ -70,14 +70,14 @@ theorem validate_current30
       .ok (Array.to_slice (CurrentPage30 laneBytes zero lane.tree.root))) :
     pair_forest.validate_lane_current_page pool laneInfo page lane false none =
       .ok (.Ok ⟨laneInfo.key,0#u64,0#u64,256#u16⟩) := by
-  obtain ⟨sliceComparisonTotality13,pubkeyEqTotality13,isOkAndTotality13,optionResultTotality13,asRefTotality13⟩ :=
+  obtain ⟨pubkeyEqTotality13,asRefTotality13⟩ :=
     five_premises_from_fixed14 fixed
   have keyDecode : solana_pubkey.Pubkey.new_from_array laneBytes = .ok laneInfo.key :=
     fixed.2.1.1 _ _ keyBytes
   have asRef := asRefTotality13 laneInfo.key laneBytes keyBytes
   have findOk : history.pool_v1_root_page_address pool laneInfo.key (0#u64) = .ok (page.key,bump) := by
     simpa [history.pool_v1_root_page_address,asRef,PageSeeds13,lift,bind_tc_eq] using find
-  have decode := page_header30 sliceComparisonTotality13 optionResultTotality13 pubkeyEqTotality13
+  have decode := page_header30 pubkeyEqTotality13
     laneInfo.key laneBytes (Roots30 zero lane.tree.root) (roots_length30 zero lane.tree.root)
     (roots_decode30 zero lane.tree.root zc rc) keyDecode
   have retained := page_read30 laneInfo.key laneBytes (Roots30 zero lane.tree.root) (roots_length30 zero lane.tree.root)
@@ -132,7 +132,7 @@ theorem select_rollover30
     pair_forest.select_deposit_page_mode_v1 pool (Entry30 a) (a 1) (a 2) lane sequence false =
       .ok (.Ok (.FreshRollover .CreateOrAllocateSystemOwned 1#u64 bump,4#usize,11#usize)) := by
   obtain ⟨systemId,keyBytes,borrow,read,find0,find1,emptyOk⟩ := obs
-  obtain ⟨sliceComparisonTotality13,pubkeyEqTotality13,isOkAndTotality13,optionResultTotality13,asRefTotality13⟩ :=
+  obtain ⟨pubkeyEqTotality13,asRefTotality13⟩ :=
     five_premises_from_fixed14 fixed
   have asRef := asRefTotality13 (a 1).key laneBytes keyBytes
   have findNext : history.pool_v1_root_page_address pool (a 1).key (1#u64) = .ok ((a 3).key,bump) := by

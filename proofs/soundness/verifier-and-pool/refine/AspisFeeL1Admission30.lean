@@ -56,10 +56,9 @@ variable {pool token : solana_pubkey.Pubkey} {a : Fin 19 → solana_account_info
   {entryIx : solana_instruction.Instruction} {depth top : Usize} {n : Nat}
 
 theorem write_physical_admission19
-    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     WritePhysicalAdmission19 pool a data slot rent runtime runtimeOut root := by
-  obtain ⟨inputs',header',marker',plan',fplan',verified',dispatch',append',pub',masterBytes',raw',fee',payout',source',publicEq',values',_,feeValues',_⟩ := source_values19 h thenRow
+  obtain ⟨inputs',header',marker',plan',fplan',verified',dispatch',append',pub',masterBytes',raw',fee',payout',source',publicEq',values',_,feeValues',_⟩ := source_values19 h
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
     samePage,markerZero,nonnative,carried,entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,
     reached,height,topSdk,accepted,topOne,allSuccess,handler⟩

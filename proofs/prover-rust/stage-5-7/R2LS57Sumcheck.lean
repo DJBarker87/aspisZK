@@ -118,12 +118,8 @@ Discharges `ValidSemanticPublic` via `R2LX8ValidPublic`, `DigestPublicCanonicalS
 via `Pin3Redo`. Free of `Stage7SumcheckContracts`, `ComposeSpec`, and `FoldedSumcheckHonest`. -/
 theorem stage7_prove_sumcheck_folded_complete
     (platform : I1.PlatformWord64)
-    (mapRow : I3.StdArrayMapPointwise19)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
-    (hopt64 : StdOptionEqU64)
     (payment : I3.Payment32) (compiled : I1.Compilation)
     (returned : I3.CompileReturn32 payment compiled)
     (hst : I2.CompilationStorage compiled)
@@ -190,7 +186,7 @@ theorem stage7_prove_sumcheck_folded_complete
       (I3.publicOf32 payment compiled) = ok sp :=
     Compile.semantic_payment payment compiled
   have hvalid : Pin3Con.ValidSemanticPublic sp :=
-    valid_semantic_public_of_compile_return32 platform hmap hopt64 payment compiled returned
+    valid_semantic_public_of_compile_return32 platform payment compiled returned
   have cd : ∀ q ∈ d_arr.val, PVQM31.CanonQM31 q := by
     intro q hq
     obtain ⟨r, hr, rfl⟩ := List.getElem_of_mem hq
@@ -201,7 +197,7 @@ theorem stage7_prove_sumcheck_folded_complete
     stage5_columns_all_29_eq platform hst hEntry c1 h1 hh1_canon columns hfrom hsem
   exact Pin3Con.prove_sumcheck_folded_complete_host
     oracleDigest oracle_digest_total realHelperFnOnceInst realBackendCommitments
-    platform mapRow hmap hclone hco htz
+    platform hco htz
     (I3.publicOf32 payment compiled) sp cpub hsp hvalid
     c eta d_arr clambda cchi ctheta cmu czc ceta cd ca cw
     (Pin3Redo.poly_ops_spec platform)

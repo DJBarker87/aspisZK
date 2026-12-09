@@ -57,7 +57,6 @@ theorem verify_success_prepare {H : Type} (inst : aspis_core.digest.Digest32 H)
 it. Allocation, the model parse, actual scratch-buffer trace and retained
 cryptographic continuation follow from round 10's exact equivalence. -/
 theorem verify_success_parser_cut {H : Type}
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (inst : aspis_core.digest.Digest32 H)
     («public» : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (proof : Slice U8) (hash : H) (hook : verifier.candidate.one_tx.Hook)
@@ -73,7 +72,7 @@ theorem verify_success_parser_cut {H : Type}
       joinGeometry inst «public» proof hash hook gout prepared = .ok (.Ok ()) := by
   obtain ⟨ha,prepared,gout,hp,hnext⟩ := verify_success_prepare inst «public» proof hash hook h
   obtain ⟨scratch,p,source,halloc,hparse,hpath,habs,hcont⟩ :=
-    (prepare_packed_ok_iff Contract_sliceArrayNe inst «public» proof hash hook
+    (prepare_packed_ok_iff inst «public» proof hash hook
       (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO)
       gout prepared ha).mp hp
   exact ⟨ha,prepared,gout,scratch,p,source,halloc,hparse,hpath,habs,hcont,hnext⟩

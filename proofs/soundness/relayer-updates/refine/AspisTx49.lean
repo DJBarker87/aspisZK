@@ -89,8 +89,7 @@ inductive Tx49 (pool token : solana_pubkey.Pubkey) (t : ObservedTransaction13)
       (cells : PoolCellBytes) (lamports : PoolCellLamports) (root : Execution21)
       (entryIx : solana_instruction.Instruction) (depth top : Usize) (n : Nat)
       (system : solana_pubkey.Pubkey)
-      (rowE : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
-      (antecedent : AspisRefine.BorrowFix24.WithdrawAntecedent18w pool token a data slot rent runtime runtimeOut
+        (antecedent : AspisRefine.BorrowFix24.WithdrawAntecedent18w pool token a data slot rent runtime runtimeOut
         cells lamports root entryIx depth top n)
       (facts : TxFacts41 pool token system root t rss) : Tx49 pool token t rss
 
@@ -138,10 +137,10 @@ def Tx49.toTx41 {pool token : solana_pubkey.Pubkey} {t : ObservedTransaction13}
     .rolloverSystemCreated system a data rent runtime runtimeOut cells lamports root entryIx depth top rows
       (AspisRefine.BorrowFix40R.full_of_weak40 rows.poolSystemTokenDistinct rows.systemMetas33 rowS rowF tr
         antecedent) frame rowS f
-  | .withdrawal a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system rowE
+  | .withdrawal a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system
       antecedent f, tr =>
-    .withdrawal a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system rowE
-      (AspisRefine.BorrowFix24.full_of_weak24 rowF tr antecedent rowE) f
+    .withdrawal a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system
+      (AspisRefine.BorrowFix24.full_of_weak24 rowF tr antecedent) f
 
 theorem toTx41_vault {pool token : solana_pubkey.Pubkey} {t : ObservedTransaction13}
     {rss : List (List Receipt1)} {writes : Writes6} {exec : Exec6}

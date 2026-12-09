@@ -21,7 +21,9 @@ impl OwnedAccount {
     fn data(&self) -> Result<&[u8], ProgramError> {
         match &self.bytes { Ok(bytes) => Ok(bytes), Err(error) => Err(error.clone()) }
     }
-    fn data_len(&self) -> Result<usize, ProgramError> { self.length.clone() }
+    fn data_len(&self) -> Result<usize, ProgramError> {
+        match &self.length { Ok(length) => Ok(*length), Err(error) => Err(error.clone()) }
+    }
 }
 
 // Copy only decoder-admitted lengths; malformed lengths retain their original
@@ -434,8 +436,11 @@ fn validate_asq8(
         &pool_program,
         output_lane,
         current_slot?,
-    )?; let proof_account = match
-                        accounts.first() { Some(v) => v, None => return Err(ProgramError::NotEnoughAccountKeys) };
+    )?; let proof_account = if accounts.len() == 0 {
+        return Err(ProgramError::NotEnoughAccountKeys);
+    } else {
+        &accounts[0]
+    };
     let scanned = scan_proof_buffer(proof_account.data()?)?;
     let statement =
         reconstruct_asq8_statement(&request, &authenticated, &scanned.candidate_afterstate)?;
@@ -486,10 +491,20 @@ fn stage1_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8]) -> 
     Ok(checkpoint)
 }
 
+/// `data` does not begin with the four request magic bytes (`data.get(..4) != Some(&MAGIC[..])`,
+/// written as a match so that no `Option` comparison is needed): too short counts as different.
+#[inline(always)]
+fn terminal_request_magic_differs(data: &[u8]) -> bool {
+    match data.get(..4) {
+        Some(prefix) => prefix != &POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..],
+        None => true,
+    }
+}
+
 #[cfg(not(feature = "one-tx"))]
 #[inline(never)]
 fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], current_slot: Result<u64, ProgramError>) -> ProgramResult {
-    if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..])
+    if accounts.len() != 7 || terminal_request_magic_differs(data)
     {
         return Err(ProgramError::InvalidInstructionData);
     }
@@ -521,7 +536,7 @@ fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], cur
 #[cfg(feature = "one-tx")]
 #[inline(never)]
 fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], current_slot: Result<u64, ProgramError>) -> Result<[u8; POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES], ProgramError> {
-    if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..])
+    if accounts.len() != 7 || terminal_request_magic_differs(data)
     {
         return Err(ProgramError::InvalidInstructionData);
     }
@@ -597,7 +612,7 @@ pub(super) fn stage1(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[
 
 #[cfg(not(feature = "one-tx"))]
 pub(super) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[u8]) -> ProgramResult {
-    if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..]) {
+    if accounts.len() != 7 || terminal_request_magic_differs(data) {
         return Err(ProgramError::InvalidInstructionData);
     }
     program::set_return_data(&[]);
@@ -618,7 +633,7 @@ pub(super) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[
 /// Aspis new gate (replaces the pinned `stage2` when `one-tx` is on); equality with the pinned function is owed.
 #[cfg(feature = "one-tx")]
 pub(super) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[u8]) -> Result<[u8; POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES], ProgramError> {
-    if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..]) {
+    if accounts.len() != 7 || terminal_request_magic_differs(data) {
         return Err(ProgramError::InvalidInstructionData);
     }
     #[cfg(feature="cu-profiling")]
@@ -851,7 +866,11 @@ fn frozen_validate_asq8(
         output_lane,
         current_slot?,
     )?;
-    let proof_account = accounts.first().ok_or(ProgramError::NotEnoughAccountKeys)?;
+    let proof_account = if accounts.len() == 0 {
+        return Err(ProgramError::NotEnoughAccountKeys);
+    } else {
+        &accounts[0]
+    };
     let scanned = scan_proof_buffer(proof_account.data()?)?;
     let statement =
         reconstruct_asq8_statement(&request, &authenticated, &scanned.candidate_afterstate)?;
@@ -865,7 +884,7 @@ fn frozen_validate_asq8(
 #[cfg(feature = "one-tx")]
 #[inline(never)]
 fn frozen_stage2_owned_one_tx(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], current_slot: Result<u64, ProgramError>) -> ProgramResult {
-    if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..])
+    if accounts.len() != 7 || terminal_request_magic_differs(data)
     {
         return Err(ProgramError::InvalidInstructionData);
     }
@@ -1704,7 +1723,7 @@ pub(crate) fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> Pr
     Ok(())
 }
 fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], current_slot: Result<u64, ProgramError>) -> ProgramResult {
-    if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..])
+    if accounts.len() != 7 || terminal_request_magic_differs(data)
     {
         return Err(ProgramError::InvalidInstructionData);
     }
@@ -1750,7 +1769,7 @@ fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], cur
     }
 }
 pub(crate) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[u8]) -> ProgramResult {
-    if accounts.len() != 7 || data.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..]) {
+    if accounts.len() != 7 || terminal_request_magic_differs(data) {
         return Err(ProgramError::InvalidInstructionData);
     }
     program::set_return_data(&[]);
@@ -1770,4 +1789,59 @@ pub(crate) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[
     let current_slot = match Clock::get() { Ok(clock) => Ok(clock.slot), Err(error) => Err(error) };
     stage2_owned(program_id, &owned, data, current_slot)
 }
+}
+
+#[cfg(test)]
+mod shared_prep2_option_eq_tests {
+    use super::*;
+
+    /// S2-1: the match form of the request-magic test equals the old `Option<&[u8]>` comparison
+    /// for every length 0..=6 and every position of a single changed byte.
+    #[test]
+    fn magic_differs_equals_option_comparison() {
+        let magic = POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC;
+        for len in 0usize..=6 {
+            let mut data = [0u8; 6];
+            for (i, b) in data.iter_mut().enumerate() {
+                *b = if i < 4 { magic[i] } else { 0xee };
+            }
+            let old = |d: &[u8]| d.get(..4) != Some(&POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..]);
+            assert_eq!(old(&data[..len]), terminal_request_magic_differs(&data[..len]));
+            for flip in 0..len.min(6) {
+                let mut d = data;
+                d[flip] ^= 0x5a;
+                assert_eq!(old(&d[..len]), terminal_request_magic_differs(&d[..len]), "{len} {flip}");
+            }
+        }
+    }
+    /// S2-2: the length test plus index equals `first().copied()` and `get(4).copied()` for every
+    /// byte value at lengths 0..=6.
+    #[test]
+    fn first_byte_forms_equal_option_combinators() {
+        for len in 0usize..=6 {
+            for value in 0u16..=255 {
+                let data = [value as u8; 6];
+                let slice = &data[..len];
+                let old = slice.first().copied();
+                let new = if slice.len() == 0 { None } else { Some(slice[0]) };
+                assert_eq!(old, new);
+                let old4 = slice.get(4).copied();
+                let new4 = match slice.get(4) {
+                    Some(byte) => Some(*byte),
+                    None => None,
+                };
+                assert_eq!(old4, new4);
+            }
+        }
+    }
+
+    /// S2-6: cloning a `Result<usize, ProgramError>` by match equals `Result::clone`.
+    #[test]
+    fn result_clone_by_match_equals_clone() {
+        use solana_program::program_error::ProgramError;
+        for value in [Ok(0usize), Ok(usize::MAX), Err(ProgramError::InvalidAccountData), Err(ProgramError::Custom(7))] {
+            let new = match &value { Ok(length) => Ok(*length), Err(error) => Err(error.clone()) };
+            assert_eq!(value.clone(), new);
+        }
+    }
 }

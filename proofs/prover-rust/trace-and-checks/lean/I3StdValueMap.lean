@@ -10,12 +10,6 @@ def ValueMapRow (map : aspis_statement.pool_v1.pair_forest_copy_terminal.Selecto
   ∀ input out, map input=ok out → ∀ k : Fin 3,
     aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row input valueRowIndices[k.val]! =ok out[k.val]!
 
-/-- Exact argument-determined map instance; captures only its selector argument. -/
-def StdArrayMapValueSelectors19 : Prop := ValueMapRow (fun selectors =>
-  core.array.Array.map
-    aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-    (Array.make 3#usize [0#usize,2#usize,4#usize]) selectors)
-
 def valueMapModel (input : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors) : Result (Array aspis_core.field.QM31 3#usize) := do
   let q0 ← aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row input 1008#usize
   let q1 ← aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row input 1010#usize

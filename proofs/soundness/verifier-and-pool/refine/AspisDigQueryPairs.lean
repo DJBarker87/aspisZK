@@ -68,19 +68,19 @@ theorem index_advances (H : Oracle) (a : State) (i : Usize) (hi : i.val<8) :
   simp only [Array.index_usize, Array.getElem?_Usize_eq, List.getElem?_eq_getElem hl]
   simp only [advances, Array.from_val, List.getElem_ofFn]
 
-theorem scan_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem scan_model
     (s : S) (h : Invariant s) (b : State) :
     ∃ stop out, aspis_core.r0_transcript.QueryScan.scan s (bytesOf b) = .ok (stop,out) ∧
       Invariant out ∧ (absScan out,stop) = Q22WordScan.scan (absScan s) (SamplerWords.words 18 b) := by
   obtain ⟨stop,out,he,ho,hm⟩ := loop_refines 8 (QueryCandidates.candidates (bytesOf b)) s 0#usize (by simp) h
   refine ⟨stop,out,?_,ho,?_⟩
-  · rw [aspis_core.r0_transcript.QueryScan.scan, QueryCandidates.query_words_total contract]
+  · rw [aspis_core.r0_transcript.QueryScan.scan, QueryCandidates.query_words_total]
     simpa only [bind_ok] using he
   · simpa only [show (0#usize).val=0 from rfl, List.drop_zero, QueryCandidates.query_words_model] using hm
 
 /-- The emitted pair loop and the existing lazy query model have equal values.
 The eager wrapper's longer digest log is intentionally a separate statement. -/
-theorem loop_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem loop_model
     (H : Oracle) (a : State) (n : Nat) (i : Usize) (s : S)
     (hi : i.val+n=8) (hs : Invariant s) (hd : (absScan s).draws=8*i.val) :
     ∃ out st,
@@ -101,7 +101,7 @@ theorem loop_model (contract : AspisContracts.CoreArraySliceOps.arrayMap)
     have hi8 : i.val<8 := by omega
     have hic := SamplerBounds.small_increment i (by omega)
     have hdraw : (absScan s).draws<64 := by omega
-    obtain ⟨stop,out,hscan,hout,hmodel⟩ := scan_model contract s hs
+    obtain ⟨stop,out,hscan,hout,hmodel⟩ := scan_model s hs
       (step H (Transcript.queryStates H a i.val)).1
     cases hstop : stop with
     | true =>

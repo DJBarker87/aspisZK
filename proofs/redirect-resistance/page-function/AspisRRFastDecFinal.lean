@@ -87,12 +87,8 @@ theorem redirect_resistance_final_table_of_dom_fastDec
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWire))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (distinct : Function.Injective (fun j => (rows j).publicInput))
     (hrowsTag : ∀ j : Fin m, (rows j).publicInput.tag = 2)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
@@ -124,7 +120,7 @@ theorem redirect_resistance_final_table_of_dom_fastDec
     (1 / (2 : ℚ) ^ 126) (by positivity)
     (extFast_avgDominates (ManySpend.RplPrem.toInput rustParser) D interp hok)
     rest own b dom C
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     distinct hrowsTag hpos hw hs hc hm hinit hC hdom
 
 /-- Closed abstract-table redirect-resistance theorem with `extFast ... interp hok`
@@ -145,12 +141,8 @@ theorem redirect_resistance_final_table_fastDec
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWire))
     (b : HonestCall.Budget)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (distinct : Function.Injective (fun j => (rows j).publicInput))
     (hrowsTag : ∀ j : Fin m, (rows j).publicInput.tag = 2)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
@@ -180,7 +172,7 @@ theorem redirect_resistance_final_table_fastDec
     (1 / (2 : ℚ) ^ 126) (by positivity)
     (extFast_avgDominates (ManySpend.RplPrem.toInput rustParser) D interp hok)
     rest own b C
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     distinct hrowsTag hpos hw hs hc hm hinit hC
 
 end TableFastDec
@@ -220,12 +212,8 @@ theorem redirect_resistance_final_compiled_of_dom_fastDec
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWire))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100)
     (hc : b.calls ≤ 2^20) (hm : schedule.length ≤ 2^20)
@@ -264,7 +252,7 @@ theorem redirect_resistance_final_compiled_of_dom_fastDec
     (1 / (2 : ℚ) ^ 126) (by positivity)
     (extFast_avgDominates (ManySpend.RplPrem.toInput rustParser) D interp hok)
     rest own b dom C
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     hpos hw hs hc hm hinit hC hdom
 
 /-- Closed compiled-schedule redirect-resistance theorem with `extFast ... interp hok`
@@ -296,12 +284,8 @@ theorem redirect_resistance_final_compiled_fastDec
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWire))
     (b : HonestCall.Budget)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100)
     (hc : b.calls ≤ 2^20) (hm : schedule.length ≤ 2^20)
@@ -335,7 +319,7 @@ theorem redirect_resistance_final_compiled_fastDec
     (1 / (2 : ℚ) ^ 126) (by positivity)
     (extFast_avgDominates (ManySpend.RplPrem.toInput rustParser) D interp hok)
     rest own b C
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     hpos hw hs hc hm hinit hC
 
 /-- Closed averaged-public compiled-schedule redirect-resistance theorem for gate-free
@@ -368,12 +352,8 @@ theorem redirect_resistance_final_averaged_public_of_dom_fastDec
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (camp : List TypedPublic →
       OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100) (hc : b.calls ≤ 2^20)
     (hinit : initial.nonces.length + simInitial.nonces.length ≤ 2^32)
@@ -527,7 +507,7 @@ theorem redirect_resistance_final_averaged_public_of_dom_fastDec
     (1 / (2 : ℚ) ^ 126) (by positivity)
     (extFast_avgDominates (ManySpend.RplPrem.toInput rustParser) D interp hok)
     rest own b dom camp
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     hpos hw hs hc hinit hm hdistinct hreturned hwt het hmu hnu hguards hready hC hdom
 
 /-- Closed averaged-public compiled-schedule redirect-resistance theorem with
@@ -558,12 +538,8 @@ theorem redirect_resistance_final_averaged_public_fastDec
     (b : HonestCall.Budget)
     (camp : List TypedPublic →
       OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100) (hc : b.calls ≤ 2^20)
     (hinit : initial.nonces.length + simInitial.nonces.length ≤ 2^32)
@@ -717,7 +693,7 @@ theorem redirect_resistance_final_averaged_public_fastDec
     (1 / (2 : ℚ) ^ 126) (by positivity)
     (extFast_avgDominates (ManySpend.RplPrem.toInput rustParser) D interp hok)
     rest own b camp
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     hpos hw hs hc hinit hm hdistinct hreturned hwt het hmu hnu hguards hready hC
 
 end CompiledAvgFastDec

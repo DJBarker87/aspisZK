@@ -29,14 +29,14 @@ theorem state_column_nat_tower (state : Array aspis_core.field.QM31 16#usize) (c
     state_nat_tower _ _ (by have := c.isLt; omega)]
 
 /-- The whole pinned external linear layer against the unchanged model. -/
-theorem state_external_linear_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_external_linear_refines
     (state : Array aspis_core.field.QM31 16#usize)
     (hc : ∀ j, CanonQM31 (arrayAt state j)) :
     ∃ out, external_linear_lazy state = .ok out ∧
       (∀ j, CanonQM31 (arrayAt out j)) ∧
       (∀ j : Fin 16, absQM31 (arrayAt out j) =
         R0P.poseidonExternalLinear (fun k => absQM31 (arrayAt state k)) j) := by
-  obtain ⟨a,ha,ca,ea⟩ := state_external_group_loop contract state 0#usize hc
+  obtain ⟨a,ha,ca,ea⟩ := state_external_group_loop state 0#usize hc
   have eg (j : Fin (16#usize).val) : absQM31 (arrayAt a j) =
       stateGroupMat state ⟨j.val/4,by have := j.isLt; scalar_tac⟩
         ⟨j.val%4,Nat.mod_lt _ (by decide)⟩ := by

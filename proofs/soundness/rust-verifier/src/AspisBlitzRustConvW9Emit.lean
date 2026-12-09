@@ -114,7 +114,14 @@ private theorem late_encode_afterstate (t : PoolV1PairLatePublicStatementV1) (ou
     ∃ a, encode_pool_v1_pair_verified_afterstate_v1 t.candidate_afterstate = .ok (.Ok a) := by
   unfold encode_pool_v1_pair_late_public_statement_v1 at h
   trace_success h
-  all_goals (subst_vars; exact ⟨_, by assumption⟩)
+  all_goals
+    subst_vars
+    cases ‹Option U64›
+    · simp_all
+    · simp only [Result.ok.injEq, Prod.mk.injEq] at *
+      obtain ⟨h1, _⟩ : t.candidate_afterstate = _ ∧ _ := by assumption
+      rw [h1]
+      exact ⟨_, by assumption⟩
 
 private theorem lane_encode_digest (nul : Array aspis_core.field.M31 8#usize) (lane : U8)
     (h : pool_v1_pair_forest_output_lane_v1 nul = .ok (.Ok lane)) :
@@ -278,7 +285,6 @@ private theorem validate_result_against_self (s : PoolV1PairForestTerminalStatem
 /-- Target 1a: every statement accepted by `validate_pool_v1_pair_forest_terminal_statement_v1`
 succeeds in `r1_pool_adapter.emit_result`, under the adopted `sliceArrayNe` row. -/
 theorem emit_result_converse
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (s : PoolV1PairForestTerminalStatementV1)
     (hvalid : validate_pool_v1_pair_forest_terminal_statement_v1 s = .ok (.Ok ())) :
     ∃ out, r1_pool_adapter.emit_result s = .ok (.Ok out) := by
@@ -323,15 +329,21 @@ theorem emit_result_converse
       Data.ListN.ListN.from_to_inverse, hout_len]
     have h4 : (↑4#usize : Nat) = 4 := rfl
     rw [h4, Data.ListN.ListN.from_to_inverse, List.drop_zero]
-  have hne : AspisContracts.CoreArraySliceOps.sliceArrayNe := ContractNe
-  unfold AspisContracts.CoreArraySliceOps.sliceArrayNe at hne
+  have hmagic_slice : core.array.Array.index (core.ops.index.IndexSlice
+      (core.slice.index.SliceIndexRangeFullSlice U8))
+      POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC () =
+      Result.ok (Array.to_slice POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC) := by
+    simp [core.array.Array.index, core.ops.index.IndexSlice,
+      core.slice.index.Slice.index, core.slice.index.SliceIndexRangeFullSlice.index]
   have hne_magic :
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8
+      core.cmp.PartialEq.ne.trait_default
+        (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8)
         (Slice.from (out.val.take 4) htake4_len)
-        POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC = .ok false := by
-    rw [hne (Slice.from (out.val.take 4) htake4_len)
-      POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC]
-    simp [Slice.val, Slice.from, Data.ListN.ListN.from_to_inverse, hmagic]
+        (Array.to_slice POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC) = .ok false := by
+    simp [core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
+      Slice.Insts.CoreCmpPartialEqSlice, byte_slice_eq, bind_tc_eq,
+      Slice.eq_iff, Slice.val, Slice.from, Array.to_slice,
+      Data.ListN.ListN.from_to_inverse, hmagic]
   refine ⟨out, ?_⟩
   cases s <;> (
     unfold r1_pool_adapter.emit_result
@@ -341,10 +353,9 @@ theorem emit_result_converse
     simp only [stmtResult] at hvag henc
     rw [hvag]
     simp only [core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch,
-      bind_ok, henc, lift, Array.to_slice, Slice.len,
-      hsz, bne_self_eq_false, Bool.false_eq_true, ite_false, hidx,
-      Data.ListN.ListN.from_to_inverse, ite_true, hne_magic]
-    simp)
+      bind_ok, henc, lift,
+      hsz, bne_self_eq_false, Bool.false_eq_true, ite_false, hidx, hmagic_slice, hne_magic]
+    simp [Array.to_slice, Slice.len, hout_len])
 
 #check @emit_result_converse
 #print axioms emit_result_converse

@@ -10,7 +10,6 @@ open aspis_statement.pool_v1.pair_forest_semantic_terminal
 /-- Adapt the landed digest theorem's indexed canonicality to the consumer's
 list-membership domain. The unused succ_z/xor12_z domains are retained exactly. -/
 theorem semantic_digest_fact
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (pub : Join.Public) : ∀ (sp : SemanticPublic), r0.Public.semantic pub=.ok sp →
       (∀ x ∈ sp.anchor.val, CanonM31 x) →
       (∀ x ∈ sp.nullifier.val, CanonM31 x) →
@@ -29,7 +28,7 @@ theorem semantic_digest_fact
   intro sp hsp ca cn cr cc cf ct cu o s co cs cx ch cl
   have memAt {N : Usize} (a : Array aspis_core.field.M31 N) (j : Fin N.val) :
       arrayAt a j ∈ a.val := List.getElem_mem _
-  exact Semantic.SemBFact_public_digest_packed ContractMap sp o s ch cl co
+  exact Semantic.SemBFact_public_digest_packed sp o s ch cl co
     (fun j => ca _ (memAt _ j)) (fun j => cn _ (memAt _ j))
     (fun a ha j => cr a (by simp only [Option.mem_def]; exact ha) _ (memAt _ j))
     (fun j => cc _ (memAt _ j)) (fun k j => cf k _ (memAt _ j))

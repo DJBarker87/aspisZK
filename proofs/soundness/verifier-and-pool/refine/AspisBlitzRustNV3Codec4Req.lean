@@ -324,7 +324,6 @@ private theorem nv_request_bytes_eq :
   exact AspisRefine.Parser.usize_add_result 104#usize 284#usize 388#usize (by decide)
 
 theorem nv_decode_request_v1
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (d : HonestSpend.Data) (vp vr poolId : Array U8 32#usize)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8)
     (hdom : (bytes32Of d.domain).val ≠ List.replicate 32 0#u8)
@@ -391,7 +390,7 @@ theorem nv_decode_request_v1
   unfold decode_pool_v1_pair_forest_terminal_request_v1
   rw [nv_request_bytes_eq]
   simp only [hlen, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte,
-    h_magic, bind_ok, slice_ne_self_arr ContractNe,
+    h_magic, bind_ok, array_index_full_nv, slice_ne_self_arr,
     h_i4, h_i5, h_i6, h_i7, hkind,
     REQUEST_PROFILE_OFFSET, REQUEST_RELEASE_OFFSET, REQUEST_POOL_PROGRAM_OFFSET,
     REQUEST_PAYMENT_OFFSET,

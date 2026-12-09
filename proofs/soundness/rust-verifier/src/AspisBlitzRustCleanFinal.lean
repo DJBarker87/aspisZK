@@ -25,12 +25,8 @@ attribute [local irreducible] mean R0C.V3.hitsChain3 GenericNoHit.hitFrom
 /-- Split bound for `rustCampaignMassF callerFilter3` with NO allocation-success hypothesis. -/
 theorem rust_campaign_soundness_split_filter3_clean
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hBox : ClaimsBoxOK)
     (adv : Adversary Bytes State EntryContext) (k Q : Nat)
     (budget : ∀ (H : Bytes → State) (V : EntryContext → Program Bytes State Bool),
@@ -45,11 +41,11 @@ theorem rust_campaign_soundness_split_filter3_clean
   let S := callerFilter3
   have hsub : ∀ c, S c = false → callerFilter c = false := callerFilter3_sub
   have hrej : ∀ c, S c = true → ∀ H, rustVerdict H c = false :=
-    fun c h H => callerFilter3_verdict_false ContractNe ContractReserve c h H
+    fun c h H => callerFilter3_verdict_false ContractReserve c h H
   have cov := disagreement_covered_bad_F_noalloc S hsub hrej D X d (circlePointsCoincideCtx d)
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
-    (converseOffFilter3_circle_clean D X d ContractNe ContractMap ContractAny ContractUnwrap
-      ContractReserve ContractClone hBox)
+      ContractAny ContractReserve
+    (converseOffFilter3_circle_clean D X d ContractAny
+      ContractReserve hBox)
     adv k Q (fun H => budget H _)
   have hcoll : mean (fun h : {q // q ∈ embDomainF S D d adv k} → State =>
       indicator (prefixCollision SelectedTranscriptParams.params.iv (Q + k * 1111)
@@ -197,12 +193,8 @@ conditional ONLY on the six adopted library rows and the adversary's budget
 (NO `ProposedClaimsBoxArray3Success`, NO allocation-success row, NO unused `X`). -/
 theorem rust_campaign_soundness_final
     (D : LiteralByteProtocol.Decoder) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (adv : Adversary Bytes State EntryContext) (k Q : Nat) (hk : 1 ≤ k)
     (budget : ∀ (H : Bytes → State) (V : EntryContext → Program Bytes State Bool),
       ownReads V id adv H k [] [] ≤ Q)
@@ -220,11 +212,11 @@ theorem rust_campaign_soundness_final
       have h2 : (1 : ℚ) ≤ ((Q : ℚ) + (k : ℚ)) / (2 : ℚ) ^ 100 := by
         rw [one_le_div (by positivity)]; exact h2'
       linarith
-    · rw [← rustCampaignMassF_callerFilter3_eq ContractNe ContractReserve D d adv k g]
+    · rw [← rustCampaignMassF_callerFilter3_eq ContractReserve D d adv k g]
       have hQ : Q ≤ 2 ^ 100 := by omega
       have hkle : k ≤ 2 ^ 100 := by omega
-      have hsplit := rust_campaign_soundness_split_filter3_clean D X d ContractNe ContractMap ContractAny
-        ContractUnwrap ContractReserve ContractClone hBox adv k Q budget g
+      have hsplit := rust_campaign_soundness_split_filter3_clean D X d ContractAny
+        ContractReserve hBox adv k Q budget g
       have hwin := AspisRR.RoundKSC5.campaign_bound_final D
         (embed (paddedModelF callerFilter3 D d) adv (callerImage d))
         k Q hQ hkle (embed_reads_F callerFilter3 D d adv k Q budget)
@@ -254,7 +246,7 @@ theorem rust_campaign_soundness_final
         nlinarith
       linarith
   · unfold AspisBlitzRustFinal.rustCampaignMass
-    rw [rustCampaignMassF_eq_zero_of_not_claimsBoxOK ContractNe hBox
+    rw [rustCampaignMassF_eq_zero_of_not_claimsBoxOK hBox
           AspisBlitzRustConvW15.callerFilter2 D d adv k g]
     exact add_nonneg (by positivity) hkap
 

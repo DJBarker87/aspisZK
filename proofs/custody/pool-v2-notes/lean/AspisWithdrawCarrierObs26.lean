@@ -33,7 +33,7 @@ def ObsCarrier26 (pool : solana_pubkey.Pubkey) (sysvar : solana_account_info.Acc
     solana_sha256_hasher.hashv (hashInput26 cipher (by rw [hc]; scalar_tac)) = .ok H ∧
     solana_hash.Hash.to_bytes H = .ok delivery
 
-theorem carrier_of_obs26 (row : OptionTry26) (keyRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+theorem carrier_of_obs26 (keyRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (pool : solana_pubkey.Pubkey) (sysvar : solana_account_info.AccountInfo)
     (request : aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
     (w : aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1)
@@ -45,7 +45,7 @@ theorem carrier_of_obs26 (row : OptionTry26) (keyRow : AspisContracts.SdkTypeMod
     pair_forest.require_delivery_carrier_v1 pool sysvar request = .ok (.Ok ()) := by
   obtain ⟨hid,borrow,deref,programOk,authority,carrierPool,proof,requestHash,change,cipher,metas,hc,
     hm,hw,hs,hh,ht⟩ := obs
-  exact require_carrier26 row keyRow pool sysvar request w hreq hid nw ns g r s borrow deref
+  exact require_carrier26 keyRow pool sysvar request w hreq hid nw ns g r s borrow deref
     authority carrierPool proof requestHash change program cipher metas wire hc hm hw programOk hs H hh ht
 
 /-- The carrier's hash input is never the marker's: two slices against three. -/

@@ -21,7 +21,7 @@ theorem client_core_ok28 {S F E : Type}
     (h : RealR1_client.prove_for_proof_accounts_sha256_core stI fI eI pub compiled ns prov
       = ok (core.result.Result.Ok r, ns', prov')) :
     AttemptRan28 prover.HostSha256.Insts.Aspis_coreDigestDigest32
-      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck stI pub compiled transport.Variant.S2 () := by
+      prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck stI pub compiled transport.Variant.S2 () := by
   unfold RealR1_client.prove_for_proof_accounts_sha256_core at h
   obtain ⟨⟨r0, ns1, prov1, ck1⟩, hr0, h⟩ := I1.bind_returns _ _ _ h
   have e := Result.ok_injective h
@@ -38,7 +38,7 @@ theorem client_sha256_ok28 {S F : Type}
     (h : RealR1_client.prove_for_proof_accounts_sha256 stI fI pub compiled ns pa
       = ok (core.result.Result.Ok r, ns')) :
     AttemptRan28 prover.HostSha256.Insts.Aspis_coreDigestDigest32
-      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck stI pub compiled transport.Variant.S2 () := by
+      prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck stI pub compiled transport.Variant.S2 () := by
   unfold RealR1_client.prove_for_proof_accounts_sha256 at h
   obtain ⟨⟨r0, ns1, prov1⟩, hr0, h⟩ := I1.bind_returns _ _ _ h
   have e := Result.ok_injective h

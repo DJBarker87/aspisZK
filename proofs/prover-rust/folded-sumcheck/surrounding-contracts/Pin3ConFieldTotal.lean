@@ -34,29 +34,6 @@ theorem slice_index_total' {α : Type} (s : Slice α) (i : Usize)
     (hi : i.val < s.val.length) : ∃ x, Slice.index_usize s i = ok x := by
   exact ⟨s.val[i.val]'hi, by simp [Slice.index_usize, List.getElem?_eq_getElem hi]⟩
 
-/-- Total + pointwise specification for the opaque Rust stdlib `core.array.Array.map`.
-    Extends `I3.StdArrayMapPointwise19` with totality when the per-element callback is total. -/
-def StdArrayMapTotal : Prop :=
-  ∀ {T F U : Type} [Inhabited T] [Inhabited U] {n : Usize}
-    (inst : core.ops.function.FnMut F T U) (input : Array T n) (state : F)
-    (f : T → Result U)
-    (_pure : ∀ a, inst.call_mut state a = (do let b ← f a; ok (b, state)))
-    (_tot : ∀ i : Fin n.val, ∃ y, f input[i.val]! = ok y),
-    ∃ output : Array U n,
-      core.array.Array.map inst input state = ok output ∧
-      ∀ i : Fin n.val, f input[i.val]! = ok output[i.val]!
-
-/-- Total + identity specification for the opaque Rust stdlib `Range<usize>::clone`.
-    Directly implies `I3.StdRangeCloneUsize19`. -/
-def StdRangeCloneUsizeTotal : Prop :=
-  ∀ input : core.ops.range.Range Usize,
-    core.ops.range.Range.Insts.CoreCloneClone.clone core.clone.CloneUsize input = ok input
-
-theorem stdRangeCloneUsize19_of_total (h : StdRangeCloneUsizeTotal) :
-    I3.StdRangeCloneUsize19 := by
-  intro input out hout
-  exact (Result.ok_injective ((h input).symm.trans hout)).symm
-
 private lemma vector_ofFnM_total {α C : Type} (n : Nat) (fm : Fin n → StateT C Result α)
     (state : C)
     (hstep : ∀ i : Fin n, ∃ x, (fm i).run state = ok (x, state)) :
@@ -123,9 +100,6 @@ theorem m31_double_total (a : aspis_core.field.M31) : ∃ y, aspis_core.field.M3
 theorem m31_neg_total (a : aspis_core.field.M31) : ∃ y, aspis_core.field.M31.neg a = ok y := by
   unfold aspis_core.field.M31.neg
   split_ifs <;> simp [lift]
-
-theorem m31_constructor_total (x : U32) : ∃ y, aspis_core.field.M31.constructor x = ok y :=
-  ⟨x, rfl⟩
 
 theorem cm31_new_total (a b : aspis_core.field.M31) : ∃ y, aspis_core.field.CM31.new a b = ok y :=
   ⟨{ a := a, b := b }, rfl⟩
@@ -276,7 +250,6 @@ theorem prepared_qm31_mul_total (p : aspis_core.field.PreparedQm31Multiplier) (r
   exact ⟨_, by simp only [hc0, hm0, hc1, hm1, hc2, hs, hm2, hr1, ho0, hd, ho1, bind_tc_eq, bind_ok]; rfl⟩
 
 #print axioms from_fn_total
-#print axioms stdRangeCloneUsize19_of_total
 #print axioms qm31_add_total
 #print axioms qm31_sub_total
 #print axioms qm31_mul_total

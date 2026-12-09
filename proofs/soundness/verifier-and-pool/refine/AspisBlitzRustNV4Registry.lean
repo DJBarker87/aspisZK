@@ -124,7 +124,6 @@ theorem nv_authenticate_registry_v1_of_dec
     ite_false, ite_true, eq_self_iff_true, ↓reduceIte]
 
 theorem nv_authenticate_registry_v1
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (d : HonestSpend.Data)
     (ckpt lane : Array U8 32#usize)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8)
@@ -166,9 +165,9 @@ theorem nv_authenticate_registry_v1
       r1_pool_adapter.PROFILE_BINDING r1_pool_adapter.RELEASE_BINDING
       r1_pool_adapter.AUDIT_POLICY_BINDING bEntry)
     hEq hBytes hPdaReg hPdaEntry
-    (nv_decode_verifier_registry_v1 ContractNe (bytes32Of d.pool)
+    (nv_decode_verifier_registry_v1 (bytes32Of d.pool)
       r1_pool_adapter.AUDIT_POLICY_BINDING bReg hpool nv_audit_policy_binding_nonzero)
-    (nv_decode_verifier_registry_entry_v1 ContractNe (bytes32Of d.pool) nvVerifierProgramBytes
+    (nv_decode_verifier_registry_entry_v1 (bytes32Of d.pool) nvVerifierProgramBytes
       r1_pool_adapter.PROFILE_BINDING r1_pool_adapter.RELEASE_BINDING
       r1_pool_adapter.AUDIT_POLICY_BINDING bEntry
       hpool nv_verifier_program_bytes_nonzero nv_profile_binding_nonzero

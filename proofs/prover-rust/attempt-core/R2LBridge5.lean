@@ -68,7 +68,7 @@ theorem zero_guard_raw_canonical :
 /-- Complete trace-guard emitted result at the code-determined issued record,
 under `PlatformWord64`, canonical `alpha` and `z`, `Weights.new .S2 alpha z = ok (.Ok w)`,
 in-range `queries`, and `ReverseBitsTotal`. -/
-theorem B_trace_result {Ch : Type} (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem B_trace_result {Ch : Type} (hAny : StdIteratorAnyRangeUsize)
     (platform : PlatformWord64)
     (payload : PTOP.GuardModel.Public Ch)
     (alpha : Array K 10#usize) (ca : ValuePointCanonical alpha)
@@ -246,7 +246,7 @@ theorem B_trace_result {Ch : Type} (hAny : StdIteratorAnyRangeUsize) (hPair : St
     have hk_eq : Fin.castLE h112 k = ⟨k.val, hk_lt⟩ := rfl
     rw [hk_eq, hdecode r.val hr ⟨k.val, hk_lt⟩, hdecode 1023 (by decide) ⟨k.val, hk_lt⟩]
     rfl
-  have hcov := guard_covered_model_decision hAny hPair platform c raw1 112#usize h112 craw1 hreadback
+  have hcov := guard_covered_model_decision hAny platform c raw1 112#usize h112 craw1 hreadback
   rw [guard_covered_spec platform] at hcov
   rw [trace_guard_spec platform]
   simp only [hraw0, bind_ok, hraw1]
@@ -257,7 +257,7 @@ theorem B_trace_result {Ch : Type} (hAny : StdIteratorAnyRangeUsize) (hPair : St
   rfl
 
 /-- Named bridge `B_trace` in the completeness model's exact `traceGuard` vocabulary. -/
-theorem B_trace {Ch : Type} (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem B_trace {Ch : Type} (hAny : StdIteratorAnyRangeUsize)
     (platform : PlatformWord64)
     (payload : PTOP.GuardModel.Public Ch)
     (alpha : Array K 10#usize) (ca : ValuePointCanonical alpha)
@@ -267,12 +267,12 @@ theorem B_trace {Ch : Type} (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEq
     (hRev : ReverseBitsTotal) :
     prover.trace_guard w alpha queries = ok (core.result.Result.Ok ()) ↔
       PTOP.GuardModel.traceGuard (issuedTraceRecord payload alpha z queries hRev) := by
-  rw [B_trace_result hAny hPair platform payload alpha ca z cz w hw queries hqr hRev]
+  rw [B_trace_result hAny platform payload alpha ca z cz w hw queries hqr hRev]
   by_cases h : PTOP.GuardModel.traceGuard (issuedTraceRecord payload alpha z queries hRev)
   · simp [h]
   · simp [h]
 
-theorem B_trace_rejected {Ch : Type} (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem B_trace_rejected {Ch : Type} (hAny : StdIteratorAnyRangeUsize)
     (platform : PlatformWord64)
     (payload : PTOP.GuardModel.Public Ch)
     (alpha : Array K 10#usize) (ca : ValuePointCanonical alpha)
@@ -282,7 +282,7 @@ theorem B_trace_rejected {Ch : Type} (hAny : StdIteratorAnyRangeUsize) (hPair : 
     (hRev : ReverseBitsTotal) :
     prover.trace_guard w alpha queries = ok (core.result.Result.Err verifier.Error.Rejected) ↔
       ¬ PTOP.GuardModel.traceGuard (issuedTraceRecord payload alpha z queries hRev) := by
-  rw [B_trace_result hAny hPair platform payload alpha ca z cz w hw queries hqr hRev]
+  rw [B_trace_result hAny platform payload alpha ca z cz w hw queries hqr hRev]
   by_cases h : PTOP.GuardModel.traceGuard (issuedTraceRecord payload alpha z queries hRev)
   · simp [h]
   · simp [h]

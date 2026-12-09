@@ -277,7 +277,10 @@ pub(crate) fn stored_bump_address_matches(
     program_id: &Pubkey,
     key: &Pubkey,
 ) -> bool {
-    Pubkey::create_program_address(seeds_with_bump, program_id).is_ok_and(|address| &address == key)
+    match Pubkey::create_program_address(seeds_with_bump, program_id) {
+        Ok(address) => &address == key,
+        Err(_) => false,
+    }
 }
 
 fn authenticate_verifier_selection_v2(
@@ -319,19 +322,25 @@ fn authenticate_verifier_selection_v2(
             Ok(data) => data,
             Err(err) => return Err(err),
         };
-        decode_verifier_registry_v2(&data).ok()
+        match decode_verifier_registry_v2(&data) {
+            Ok(image) => Some(image),
+            Err(_) => None,
+        }
     };
-    let registry_address_matches = registry_image.as_ref().is_some_and(|registry_image| {
-        stored_bump_address_matches(
-            &[
-                POOL_V1_VERIFIER_REGISTRY_V2_SEED,
-                pool.as_ref(),
-                &[registry_image.bump],
-            ],
-            &registry_program,
-            registry_account.key,
-        )
-    });
+    let registry_address_matches = match &registry_image {
+        Some(registry_image) => {
+            stored_bump_address_matches(
+                &[
+                    POOL_V1_VERIFIER_REGISTRY_V2_SEED,
+                    pool.as_ref(),
+                    &[registry_image.bump],
+                ],
+                &registry_program,
+                registry_account.key,
+            )
+        }
+        None => false,
+    };
     if !registry_address_matches
         && *registry_account.key != pool_v1_verifier_registry_v2_address(&registry_program, pool).0
     {
@@ -371,21 +380,27 @@ fn authenticate_verifier_selection_v2(
             Ok(data) => data,
             Err(err) => return Err(err),
         };
-        decode_verifier_registry_entry_v2(&data).ok()
+        match decode_verifier_registry_entry_v2(&data) {
+            Ok(decoded) => Some(decoded),
+            Err(_) => None,
+        }
     };
-    let entry_address_matches = entry.as_ref().is_some_and(|entry| {
-        stored_bump_address_matches(
-            &[
-                POOL_V1_VERIFIER_ENTRY_V2_SEED,
-                pool.as_ref(),
-                &selection.profile_binding,
-                &selection.release_binding,
-                &[entry.bump],
-            ],
-            &registry_program,
-            entry_account.key,
-        )
-    });
+    let entry_address_matches = match &entry {
+        Some(entry) => {
+            stored_bump_address_matches(
+                &[
+                    POOL_V1_VERIFIER_ENTRY_V2_SEED,
+                    pool.as_ref(),
+                    &selection.profile_binding,
+                    &selection.release_binding,
+                    &[entry.bump],
+                ],
+                &registry_program,
+                entry_account.key,
+            )
+        }
+        None => false,
+    };
     if !entry_address_matches
         && entry_account.key
             != &pool_v1_verifier_entry_v2_address(
@@ -1161,5 +1176,33 @@ mod tests {
             100,
         )
         .is_ok());
+    }
+}
+
+#[cfg(test)]
+mod shared_prep2_result_combinator_tests {
+    use super::*;
+
+    /// S2-4: `stored_bump_address_matches` written as a match equals the old `is_ok_and` form for
+    /// bumps 0..=255 (some give an on-curve error, some an address), with the right and a wrong key.
+    #[test]
+    fn stored_bump_match_equals_is_ok_and() {
+        let program_id = Pubkey::new_from_array([7u8; 32]);
+        let wrong = Pubkey::new_from_array([9u8; 32]);
+        let mut matched = 0;
+        let mut errors = 0;
+        for bump in 0u8..=255 {
+            let seeds: [&[u8]; 2] = [b"shared-prep2-registry-seed", &[bump]];
+            let old_key = Pubkey::create_program_address(&seeds, &program_id);
+            for key in [&wrong, old_key.as_ref().unwrap_or(&wrong)] {
+                let old = Pubkey::create_program_address(&seeds, &program_id).is_ok_and(|a| &a == key);
+                assert_eq!(old, stored_bump_address_matches(&seeds, &program_id, key));
+            }
+            match old_key {
+                Ok(_) => matched += 1,
+                Err(_) => errors += 1,
+            }
+        }
+        assert!(matched > 100 && errors > 0, "{matched} {errors}");
     }
 }

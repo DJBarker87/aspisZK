@@ -63,13 +63,13 @@ theorem withdrawal_public_valid4 (p : WithdrawalPublic18) (domain : PublicDomain
     validate_fee_of_domain4 _ _ feeDom.2 (by simpa using feeDom.1)]
 
 theorem withdrawal_request4 : WithdrawalRequestBoundedGoal18 := by
-  intro row profile release program p profileNz releaseNz programNz domain bound
+  intro profile release program p profileNz releaseNz programNz domain bound
   let request : Request18 := ⟨profile,release,program,.Withdrawal p⟩
   have payment := withdrawal_encode_wire p (withdrawal_public_valid4 p domain bound)
   have encoded := request_encode_wire_of_calls request (withdrawalWire p)
     (nonzero_compare3 profile profileNz) (nonzero_compare3 release releaseNz)
     (nonzero_compare3 program programNz) payment
-  exact ⟨_,encoded,request_codec_roundtrip row request _ encoded⟩
+  exact ⟨_,encoded,request_codec_roundtrip request _ encoded⟩
 
 #print axioms withdrawal_public_valid4
 #print axioms withdrawal_request4

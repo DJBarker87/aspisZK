@@ -8,9 +8,7 @@ open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
 /-- Full semantic wrapper; the public-digest readback is discharged on the same inputs. -/
-theorem semantic_packed_polynomial (platform : I1.PlatformWord64) (cloneRow : StdRangeCloneUsize19)
-    (mapRow : StdArrayMapPointwise19)
-    (mapPartial : StdArrayMapPartialScaleS7)
+theorem semantic_packed_polynomial (platform : I1.PlatformWord64)
     (sp : aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic)
     (feeCanon : CanonM31 sp.fee_amount)
     (cpub : DigestPublicCanonical sp)
@@ -55,9 +53,9 @@ theorem semantic_packed_polynomial (platform : I1.PlatformWord64) (cloneRow : St
   obtain ⟨scalars,hscalars,success⟩ := I1.bind_returns _ _ _ success
   have hp : nativeSemanticFourPrefix sp openings selectors=ok packed4 := by
     simp only [nativeSemanticFourPrefix,hpacked1,bind_tc_eq,bind_ok,hpacked2,hpacked3,hpacked4]
-  obtain ⟨cp,ep⟩ := semantic_four_prefix_polynomial platform cloneRow (map_pointwise_value_selectors platform mapRow) mapPartial sp feeCanon openings selectors packed4 ch cl cz cs cx
+  obtain ⟨cp,ep⟩ := semantic_four_prefix_polynomial platform sp feeCanon openings selectors packed4 ch cl cz cs cx
     high low z succ xor x eh el ez es ex hp
-  obtain ⟨cd,ed⟩ := public_digest_polynomial platform mapRow sp cpub openings selectors ch cl cz high low z x eh el ez a ha
+  obtain ⟨cd,ed⟩ := public_digest_polynomial platform sp cpub openings selectors ch cl cz high low z x eh el ez a ha
   obtain ⟨c5,e5⟩ := add_preweighted_polynomial platform packed4 packed5 84#usize a (by decide) (by decide)
     cd cp (publicDigestPolynomial sp high low z) (semanticFourPrefixPolynomial (C (baseToQ (absM31 sp.fee_amount))) sp.variant high low z succ xor) x ed ep hpacked5
   obtain ⟨cscalar,escalar⟩ := semantic_scalar_calls_polynomial sp openings selectors ca cw ch cl cz high low z x eh el ez

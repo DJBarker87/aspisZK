@@ -1,6 +1,5 @@
 import AspisWithdrawComputationGoals18
 import AspisPoolRequestRoundtrip
-import contracts.CoreOptionResultCombinators_poolOptionU64Eq18
 
 set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
@@ -24,7 +23,6 @@ open AspisRefine.BorrowFix18m
 open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.BorrowFix15
 
 def WithdrawalRequestBoundedGoal18 : Prop :=
-  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
   ∀ (profile release program : Array U8 32#usize) (p : WithdrawalPublic18),
   NonzeroBytes18 profile → NonzeroBytes18 release → NonzeroBytes18 program → PublicDomain18 p → p.anchor_sequence.val ≤ 1048576 →
   let request : Request18 := ⟨profile,release,program,.Withdrawal p⟩
@@ -34,7 +32,6 @@ def WithdrawalRequestBoundedGoal18 : Prop :=
       (Array.to_slice bytes) = .ok (.Ok request)
 
 def NextLaneRowGoal18 : Prop :=
-  AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18 →
   ∀ (lane : Lane12) (result : TerminalResult18) (empty : EmptyRoots12),
     empty_roots.POOL_V1_PAIR_EMPTY_ROOTS = .ok empty →
     lane.tree.next_leaf_index.val < 1048576 →
@@ -73,12 +70,11 @@ theorem bad_anchor_rejects18 :
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual,
     core.convert.IntoFrom.into,core.convert.FromSame,pure,lift,bind_tc_eq]
 
-theorem request_domain_counterexample18
-    (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe) : ¬ WithdrawalRequestGoal18 := by
+theorem request_domain_counterexample18 : ¬ WithdrawalRequestGoal18 := by
   intro target
   have nz : NonzeroBytes18 OneBytes18 := by simp [NonzeroBytes18,OneBytes18,Array.make_val]
   obtain ⟨bytes,encoded,decoded⟩ := target
-    row OneBytes18 OneBytes18 OneBytes18 BadAnchorPublic18 nz nz nz bad_anchor_domain18
+    OneBytes18 OneBytes18 OneBytes18 BadAnchorPublic18 nz nz nz bad_anchor_domain18
   obtain ⟨_,_,_,payment,paymentEncoded⟩ := request_encode_calls _ _ encoded
   have valid := withdrawal_encode_validated BadAnchorPublic18 payment paymentEncoded
   rw [bad_anchor_rejects18] at valid

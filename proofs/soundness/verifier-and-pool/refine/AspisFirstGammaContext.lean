@@ -80,18 +80,17 @@ theorem first_matching_gamma (rs : List (LiteralTranscript.Message × LiteralTra
 
 /-- The gamma producer is aligned with Context's existing gamma reader. -/
 theorem first_context_gamma
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Public) (proof : Slice U8) (H : Bytes → State)
     (mpub : Semantic.ModelPublic) (parsed : Parsed) (p : verifier.Prepared)
     (g : G) (q : Fin 22 → Fin 262144) (i : RecordedBinaryExperimentBin.SourceInputs)
     (ctx : Context D X pub proof H mpub parsed p g q i) :
     CanonE p.gamma ∧ absE p.gamma = i.data.gamma ∧ weights.powers 29#usize p.gamma = .ok g := by
-  obtain ⟨source,sem,hsource,ha,hsem,hp⟩ := Messages.context_prepared_source ContractNe D X pub proof H mpub parsed p g q i ctx
+  obtain ⟨source,sem,hsource,ha,hsem,hp⟩ := Messages.context_prepared_source D X pub proof H mpub parsed p g q i ctx
   obtain ⟨out,hs,ep,hpowers⟩ := first_prepared_gamma H sem source.1 _ g p hp
   have canon := Relation.SamplerFact_gamma (dig H) sem source.1 () out hs
-  have start := Messages.packed_semantic_opening_state ContractNe D X H pub mpub proof source sem ctx.1 hsource hsem
-  have parsedSource := Messages.packed_parsed ContractNe proof source hsource
+  have start := Messages.packed_semantic_opening_state D X H pub mpub proof source sem ctx.1 hsource hsem
+  have parsedSource := Messages.packed_parsed proof source hsource
   rw [Messages.transcript_causal_state D X mpub _ _ H (Messages.parsed_row_bounds _ _ parsedSource) 27 (by omega)] at start
   obtain ⟨t,ht⟩ := first_samples_gamma H sem source.1 out _ hs start
   have value := Transcript.scalar_gamma_model H
@@ -99,7 +98,7 @@ theorem first_context_gamma
     27#u8 (by decide) source.1.y1
   rw [ht] at value
   simp only [bind_tc_eq,bind_ok,Result.ok.injEq,Prod.mk.injEq] at value
-  have supply := Messages.packed_viewSupplier_bytes ContractNe D X mpub proof source H hsource 27 (by omega) (by omega)
+  have supply := Messages.packed_viewSupplier_bytes D X mpub proof source H hsource 27 (by omega) (by omega)
   have framed : FinalRows.framed source.1.y1 = Messages.viewSupplier source.1 27 := by
     simp only [Messages.native_frame,Messages.viewSupplier,ite_true]
   have native : absE out.gamma = R0C.ModuloField.gamma

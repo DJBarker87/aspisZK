@@ -20,7 +20,7 @@ antecedent, named `hcp`, about the padding vector `h1p` that the same execution 
 theorem terminal_cube_sum_zero31 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (trailing : StdU16TrailingZerosAdopted16Nov)
- (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
+ (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : r0.Public) (compiled : I1.Compilation) (variant : transport.Variant) (hash : H)
@@ -37,7 +37,7 @@ theorem terminal_cube_sum_zero31 (platform : I1.PlatformWord64) (contents : StdV
           (suffixBase base 0#u32 (U32.wrapping_sub 9#u32 0#u32) (I2.usizen9 a) (U32.wrapping_sub 9#u32 0#u32).val)
           (0#u32).val)).eval 1 = 0) := by
   obtain ⟨built, h1p, hag23, hagC, hcz, hlane⟩ :=
-    execution_facts31 platform contents sortRow dedupRow trailing anyR pairEq dg chk st pub compiled
+    execution_facts31 platform contents sortRow dedupRow trailing anyR dg chk st pub compiled
       variant hash hran hspend sp hsp
   refine ⟨built, h1p, hag23, hagC, fun hcp => ?_⟩
   exact terminal_cube_sum_zero_of_rows31 platform sp built.challenges built.columns base (hlane hcp)

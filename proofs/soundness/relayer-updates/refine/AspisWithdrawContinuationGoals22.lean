@@ -29,7 +29,6 @@ def Common22 (master checkpoint lane deployment : Array U8 32#usize) (old : Lane
 The result is a defined observation candidate, with no verifier-reason claim.
 C is explicit because the late-statement encoder reaches optional-U64 equality. -/
 def WithdrawalResultValidationGoal22 : Prop :=
-  AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18 →
   ∀ (master checkpoint lane deployment destination delivery : Array U8 32#usize) (fee : U32) (payout : Array U8 32#usize)
     (old : Lane12) (output : U8) (empty : EmptyRoots12),
   (∀ b ∈ [master,checkpoint,lane,deployment,destination], NonzeroBytes18 b) → FeeShape19 fee payout →
@@ -65,7 +64,6 @@ theorem empty_frontier22 (empty : EmptyRoots12) (canonical : CanonicalNodes12 em
 /-- Pure values and images selected before any CPI observation. Every
 precursor here is an emitted computation on plain bytes/fields/integers. -/
 theorem continuation_values22 (fixed : Fixed10)
-    (candidateC : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
     (closed : ClosedContinuation22)
     (master checkpoint lane deployment destination : Array U8 32#usize) (old : Lane12) (output : U8)
     (nonzero : ∀ b ∈ [master,checkpoint,lane,deployment,destination], NonzeroBytes18 b)
@@ -86,10 +84,10 @@ theorem continuation_values22 (fixed : Fixed10)
   obtain ⟨empty,emptyOk,emptyCanonical⟩ := empty_roots_success
   have frontier := empty_frontier22 empty emptyCanonical 2#u64
   let result := ResultValue22 master lane output empty
-  obtain ⟨valid,against⟩ := closed.2.2.1 candidateC master checkpoint lane deployment destination delivery fee payout old output empty
+  obtain ⟨valid,against⟩ := closed.2.2.1 master checkpoint lane deployment destination delivery fee payout old output empty
     nonzero feeShape oldIndex rootCanonical nodes routed emptyOk emptyCanonical
   obtain ⟨next,nextOk,nextMaster,nextBump,nextId,nextIndex,nextRoot,nextFrontier⟩ :=
-    closed.2.2.2.1 candidateC old result empty emptyOk (by rw [oldIndex]; decide)
+    closed.2.2.2.1 old result empty emptyOk (by rw [oldIndex]; decide)
       (by simp [result,ResultValue22,oldIndex]) frontier.2
   have nextNonzero : NonzeroBytes18 next.master := by rw [nextMaster,oldMaster]; exact nonzero _ (by simp)
   have nextRange : next.lane_id.val < 8 := by rw [nextId]; exact oldRange
@@ -99,7 +97,7 @@ theorem continuation_values22 (fixed : Fixed10)
   obtain ⟨nextImage,nextEncoded⟩ := closed.2.2.2.2.1 next nextNonzero nextRange nextBound nextCanonical nextNodes
   obtain ⟨resultImage,resultEncoded⟩ := closed.2.2.2.2.2.1 result valid
   exact ⟨result,next,nextImage,resultImage,rfl,against,nextOk,nextEncoded,resultEncoded,
-    closed.2.2.2.2.2.2.1 fixed.2.2.2.2.1 result resultImage resultEncoded⟩
+    closed.2.2.2.2.2.2.1 result resultImage resultEncoded⟩
 
 #print axioms WithdrawalResultValidationGoal22
 #print axioms WithdrawalWireTagGoal22

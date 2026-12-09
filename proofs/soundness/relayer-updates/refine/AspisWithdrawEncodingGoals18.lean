@@ -23,12 +23,11 @@ def AuthenticatedLaneEncodingGoal18 : Prop :=
 
 /-- Reused pinned-source inverse; this does not manufacture encoder success. -/
 theorem request_roundtrip_on_image18
-    (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (request : Request18) (bytes : Array U8 388#usize)
     (encoded : aspis_statement.pool_v1.pair_forest_terminal.encode_pool_v1_pair_forest_terminal_request_v1 request =
       .ok (.Ok bytes)) :
     aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1
-      (Array.to_slice bytes) = .ok (.Ok request) := request_codec_roundtrip row request bytes encoded
+      (Array.to_slice bytes) = .ok (.Ok request) := request_codec_roundtrip request bytes encoded
 
 #print axioms ResultEncodingGoal18
 #print axioms AuthenticatedLaneEncodingGoal18

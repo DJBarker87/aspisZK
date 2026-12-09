@@ -355,10 +355,9 @@ private theorem u64_zero_wrapping_shr_u32 (c : U32) (hc : c.val < 20) :
   exact hk ⟨c.val, hc⟩ rfl
 
 private theorem validate_transition_loop_tail
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (d : HonestSpend.Data) (k : Usize) (hk1 : 1 ≤ k.val) (hk20 : k.val ≤ 20) :
     validate_transition_loop { start := k, «end» := 20#usize }
-      emptyRootsRust (nvNextFrontierRust d) 0#u64 0#usize = .ok (.Ok ()) := by
+      emptyRootsRust (nvAfterstate d) 0#u64 0#usize = .ok (.Ok ()) := by
   by_cases hlt : k.val < 20
   · have hnext := range20_next_s2 k hlt
     have hknext_val : (Usize.wrapping_add k 1#usize).val = k.val + 1 := by
@@ -374,7 +373,7 @@ private theorem validate_transition_loop_tail
     have hshr : U64.wrapping_shr 0#u64 (UScalar.cast UScalarTy.U32 k) = 0#u64 :=
       u64_zero_wrapping_shr_u32 (UScalar.cast UScalarTy.U32 k) (by omega)
     have hand0 : (0#u64 &&& 1#u64) = 0#u64 := by decide
-    have her := SemBFact_empty_root ContractMap k
+    have her := SemBFact_empty_root k
     rw [dite_eq_left (by omega)] at her
     obtain ⟨out, hout, _, hval⟩ := her
     have hout_eq : out = Semantic.arrayAt constants.POOL_V1_PAIR_EMPTY_ROOTS_V1 ⟨k.val, by scalar_tac⟩ := by
@@ -384,16 +383,17 @@ private theorem validate_transition_loop_tail
       have hdirect : aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root k =
           .ok (Semantic.arrayAt constants.POOL_V1_PAIR_EMPTY_ROOTS_V1 ⟨k.val, by scalar_tac⟩) := by
         simp only [aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root, hlookup, bind_ok]
-        exact semB_m31_map ContractMap _
+        exact semB_m31_from_fn _
       exact Result.ok_injective (hout.symm.trans hdirect)
-    have hidx : Array.index_usize (nvNextFrontierRust d) k = .ok out := by
+    have hidx : Array.index_usize (nvAfterstate d).next_frontier k = .ok out := by
+      change Array.index_usize (nvNextFrontierRust d) k = .ok out
       rw [array_index_at (nvNextFrontierRust d) k (by scalar_tac)]
       congr 1
       rw [hout_eq]
       have hat := nvNextFrontierRust_at d ⟨k.val, hlt⟩
       rw [ite_eq_right (by omega : k.val ≠ 0)] at hat
       exact hat
-    have hbody : validate_transition_loop.body emptyRootsRust (nvNextFrontierRust d) 0#u64 0#usize
+    have hbody : validate_transition_loop.body emptyRootsRust (nvAfterstate d) 0#u64 0#usize
         { start := k, «end» := 20#usize } =
         .ok (.cont { start := Usize.wrapping_add k 1#usize, «end» := 20#usize }) := by
       unfold validate_transition_loop.body
@@ -404,10 +404,10 @@ private theorem validate_transition_loop_tail
     unfold validate_transition_loop
     rw [loop.eq_1, hbody]
     simp only [bind_ok]
-    exact validate_transition_loop_tail ContractMap d (Usize.wrapping_add k 1#usize)
+    exact validate_transition_loop_tail d (Usize.wrapping_add k 1#usize)
       (by omega) (by omega)
   · have hge : 20 ≤ k.val := by omega
-    have hbody : validate_transition_loop.body emptyRootsRust (nvNextFrontierRust d) 0#u64 0#usize
+    have hbody : validate_transition_loop.body emptyRootsRust (nvAfterstate d) 0#u64 0#usize
         { start := k, «end» := 20#usize } = .ok (.done (.Ok ())) := by
       unfold validate_transition_loop.body
       rw [range20_none_s2 k hge]
@@ -420,7 +420,6 @@ decreasing_by omega
 
 /-- Step 4: `TransitionConsistent` holds for our concrete withdrawal statement `nvEmittedPub d`. -/
 theorem nv_transition_consistent
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (d : HonestSpend.Data) :
     ∀ sp, r0.Public.semantic (nvEmittedPub d) = .ok sp → TransitionConsistent sp := by
   intro sp hsp
@@ -446,7 +445,7 @@ theorem nv_transition_consistent
     rw [Usize.wrapping_add_val_eq]
     simp only [show (0#usize).val = 0 from by scalar_tac, show (1#usize).val = 1 from by scalar_tac]
     exact Nat.mod_eq_of_lt (by omega)
-  have hbody0 : validate_transition_loop.body emptyRootsRust (nvNextFrontierRust d) 0#u64 0#usize
+  have hbody0 : validate_transition_loop.body emptyRootsRust (nvAfterstate d) 0#u64 0#usize
       { start := 0#usize, «end» := 20#usize } =
       .ok (.cont { start := 1#usize, «end» := 20#usize }) := by
     unfold validate_transition_loop.body
@@ -454,11 +453,11 @@ theorem nv_transition_consistent
     have h0lt20 : 0#usize < 20#usize := by scalar_tac
     simp! only [h0lt20, ↓reduceIte, and_self, bind_tc_eq, bind_ok]
   change validate_transition_loop { start := 0#usize, «end» := 20#usize }
-    emptyRootsRust (nvNextFrontierRust d) 0#u64 0#usize = .ok (.Ok ())
+    emptyRootsRust (nvAfterstate d) 0#u64 0#usize = .ok (.Ok ())
   unfold validate_transition_loop
   rw [loop.eq_1, hbody0]
   simp only [bind_ok]
-  exact validate_transition_loop_tail ContractMap d 1#usize (by scalar_tac) (by scalar_tac)
+  exact validate_transition_loop_tail d 1#usize (by scalar_tac) (by scalar_tac)
 
 /-! ### Step 3 (InputImage): `absPublic` and `InputImage` for `nvEmittedPub d` and `nvProofSlice` -/
 

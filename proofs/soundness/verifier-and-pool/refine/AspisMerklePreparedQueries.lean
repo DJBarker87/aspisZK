@@ -31,8 +31,6 @@ theorem queriesOf_decode (qs : Array U32 22#usize) (q : Fin 22 → Fin 262144)
 /-- Context supplies legal native queries; qNative is not silently identified
 with q, which Context reads from the causal model transcript. -/
 theorem context_native_queries
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Bytes → State)
     (mpub : Semantic.ModelPublic) (parsed : Parsed) (p : verifier.Prepared) (g : Join.G)
@@ -41,16 +39,14 @@ theorem context_native_queries
     ∃ qNative : Fin 22 → Fin 262144,
       LiteralQueryRead.decode (p.queries.val.map UScalar.val) = some qNative ∧
       p.queries = queriesOf qNative := by
-  obtain ⟨source,sem,_,_,_,hn⟩ := context_prepared_source ContractNe D X pub proof H mpub parsed p g q i h
-  obtain ⟨_,qNative,hq⟩ := Messages.prepared_new_native_readers ContractMap H sem source.1 _ g p hn
+  obtain ⟨source,sem,_,_,_,hn⟩ := context_prepared_source D X pub proof H mpub parsed p g q i h
+  obtain ⟨_,qNative,hq⟩ := Messages.prepared_new_native_readers H sem source.1 _ g p hn
   exact ⟨qNative,hq,queriesOf_decode _ _ hq⟩
 
 /-- The full Merkle continuation agrees with the unchanged three-tree model
 at the queries actually produced by Prepared.new. The remaining caller join
 is equality of these queries with Context's causal-transcript reader. -/
 theorem context_native_merkle
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Bytes → State)
@@ -60,8 +56,8 @@ theorem context_native_merkle
     ∃ qNative : Fin 22 → Fin 262144,
       LiteralQueryRead.decode (p.queries.val.map UScalar.val) = some qNative ∧
       p.queries = queriesOf qNative ∧ Join.MerkleEndpoint pub proof H p parsed qNative := by
-  obtain ⟨qNative,hdecode,hq⟩ := context_native_queries ContractNe ContractMap D X pub proof H mpub parsed p g q i h
-  obtain ⟨hr0,hr1⟩ := context_model_roots ContractNe D X pub proof H mpub parsed p g q i h
+  obtain ⟨qNative,hdecode,hq⟩ := context_native_queries D X pub proof H mpub parsed p g q i h
+  obtain ⟨hr0,hr1⟩ := context_model_roots D X pub proof H mpub parsed p g q i h
   obtain ⟨wire,length⟩ := context_wire_length D X pub proof H mpub parsed p g q i h
   refine ⟨qNative,hdecode,hq,?_⟩
   intro accepted

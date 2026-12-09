@@ -93,10 +93,8 @@ theorem request_accounts19 (fixed : Fixed10)
       (CheckpointValue19 masterBytes deployment checkpointBump) ⟨laneBump,masterBytes,laneId,tree⟩
       ⟨profile,release,program,.Withdrawal (WithdrawalValue19 masterBytes deployment destination delivery fee payout)⟩ = .ok (.Ok ()) := by
   have eqRow := fixed.1
-  have combinator := fixed.2.2.2.2.2.1
-  have asRef := fixed.2.2.2.2.2.2.2.2.1 (a 0).key masterBytes masterOk
+  have asRef := fixed.2.2.2.2.1 (a 0).key masterBytes masterOk
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at combinator
   have mask := initialized13 laneId laneRange
   have shiftNonzero : U8.wrapping_shl (1#u8) (core.convert.num.FromU32U8.from laneId) ≠ 0#u8 := by simpa using mask
   have scalarSelf : core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
@@ -115,9 +113,7 @@ theorem request_accounts19 (fixed : Fixed10)
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.transition_kind,
     aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Insts.CoreCmpPartialEqPoolV1TransitionKind.eq,
     laneOk,pair_forest.lane_address_matches,POOL_V1_PAIR_FOREST_LANE_COUNT,range,asRef,
-    AspisX2.registry.stored_bump_address_matches,pda,combinator,eqRow,mask,
-    AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-    AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,
+    AspisX2.registry.stored_bump_address_matches,pda,eqRow,mask,
     scalarSelf,
     shiftNonzero,core.array.equality.PartialEqArray.ne,byte_array_eq3,field_array_eq3,
     checkpointNonzero,destinationNonzero,Array.repeat_val,
@@ -158,15 +154,15 @@ theorem load_relative19
       FeeDomain18 (WithdrawalValue19 masterBytes deployment destination delivery fee payout)
     exact ⟨nz _ (by simp),nz _ (by simp),nz _ (by simp),by decide,zero_canonical11,
       zero_canonical11,zero_canonical11,by decide,by decide,feeShape⟩
-  obtain ⟨requestImage,requestEncoded,requestDecoded⟩ := requestTarget fixed.2.2.2.2.1
+  obtain ⟨requestImage,requestEncoded,requestDecoded⟩ := requestTarget
     profile release program (WithdrawalValue19 masterBytes deployment destination delivery fee payout)
     (nz _ (by simp)) (nz _ (by simp)) (nz _ (by simp)) publicDomain (by change (1#u64).val ≤ 1048576; decide)
   obtain ⟨wire,wireBytes,splitOk⟩ := hintTarget requestImage hints
-  obtain ⟨masterImage,masterEncoded,masterDecoded⟩ := AspisRefine.BorrowFix15.closed_targets15.1 fixed.2.2.2.2.1
+  obtain ⟨masterImage,masterEncoded,masterDecoded⟩ := AspisRefine.BorrowFix15.closed_targets15.1
     masterBytes mint tokenBytes deployment registry authority binding (1#u32) masterBump
     (by intro b hb; apply nonzero b; simp only [List.mem_cons,List.not_mem_nil,or_false] at hb ⊢; tauto) (by decide)
   have cpBindings := checkpoint_request_bindings19 masterBytes deployment destination checkpointBump
-  obtain ⟨checkpointImage,checkpointEncoded,checkpointDecoded⟩ := checkpointTarget fixed.2.2.2.2.1
+  obtain ⟨checkpointImage,checkpointEncoded,checkpointDecoded⟩ := checkpointTarget
     (CheckpointValue19 masterBytes deployment checkpointBump) (nz masterBytes (by simp)) (nz deployment (by simp)) zero_canonical11 cpBindings.2.2.2.2
   obtain ⟨laneId,laneOk,laneRange⟩ := deposit_lane_success ZeroDigest11 zero_canonical11
   have outputOk : pool_v1_pair_forest_output_lane_v1 ZeroDigest11 = .ok (.Ok laneId) := laneOk

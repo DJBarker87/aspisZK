@@ -30,7 +30,7 @@ theorem lane_encode_error3 (master : Array U8 32#usize) (laneId bump : U8) (tree
     PoolV1PairForestAccountErrorV1.Insts.CoreConvertFromPoolV1TreeError,
     PoolV1PairForestAccountErrorV1.Insts.CoreConvertFromPoolV1TreeError.from]
 
-theorem lane_encoding_false_of_cells3 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+theorem lane_encoding_false_of_cells3
     (h : Nat → Digest12) (bad : Digest12) (canonical : ∀ i < 20, CanonicalWords11 (h i))
     (cells : ∀ i < 20, aspis_statement.pool_v1.format.pool_v1_tree_parent (h i) (h i) = .ok (h (i+1)))
     (mixed : aspis_statement.pool_v1.format.pool_v1_tree_parent (h 19) (h 0) = .ok bad)
@@ -39,7 +39,7 @@ theorem lane_encoding_false_of_cells3 (row : AspisContracts.CoreArraySliceOps.po
   let master : Array U8 32#usize := Array.make 32#usize ((1#u8)::List.replicate 31 (0#u8)) (by simp)
   have nonzero : master.val ≠ List.replicate 32 (0#u8) := by decide
   obtain ⟨append,actual⟩ := bad_append3 h bad (h 0) cells mixed
-  obtain ⟨next,append',bytes,success,encoded,_⟩ := goal row master (0#u8) (0#u8) (524287#u64) (h 0) (h 0)
+  obtain ⟨next,append',bytes,success,encoded,_⟩ := goal master (0#u8) (0#u8) (524287#u64) (h 0) (h 0)
     (badFrontier3 h) (badEmpty3 h) nonzero (by scalar_tac) (by scalar_tac)
     (canonical 0 (by decide)) (bad_frontier_canonical3 h canonical)
     (bad_empty_canonical3 h canonical) (bad_initial_shape3 h)

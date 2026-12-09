@@ -5,7 +5,7 @@ open Aeneas Aeneas.Std Result ProverAspis PVQM31 Polynomial
 open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
-theorem packed_group_loop (platform : I1.PlatformWord64) (mapRow : StdArrayMapExtensionLimbs19)
+theorem packed_group_loop (platform : I1.PlatformWord64)
     (input : Array aspis_core.field.QM31 16#usize) (out : Array aspis_core.field.QM31 4#usize)
     (ci : ∀ q ∈ input.val, CanonQM31 q) (p : Nat → Polynomial QM31Exact) (x : QM31Exact)
     (ep : ∀ i, i<16 → (p i).eval x=absQM31 input[i]!)
@@ -31,7 +31,7 @@ theorem packed_group_loop (platform : I1.PlatformWord64) (mapRow : StdArrayMapEx
         cases Result.ok_injective hh
       | cont state =>
         rcases state with ⟨b1,next⟩
-        obtain ⟨hn,cb1,eb1⟩ := packed_group_step platform mapRow input b b1 group next hlt ci cb p x ep hh
+        obtain ⟨hn,cb1,eb1⟩ := packed_group_step platform input b b1 group next hlt ci cb p x ep hh
         dsimp only
         refine ⟨by omega,cb1,?_⟩
         intro j hj

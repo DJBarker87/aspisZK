@@ -23,16 +23,6 @@ set_option maxRecDepth 4096
 open AspisX1
 
 namespace AspisX1
-/-- [core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}::ne]:
-    Source: '/rustc/library/core/src/array/equality.rs', lines 55:4-55:40
-    Name pattern: [core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::ne]
-    Visibility: public -/
-@[rust_fun "core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::ne"]
-axiom Slice.Insts.CoreCmpPartialEqArray.ne
-  {T : Type _} {U : Type _} {N : Std.Usize} (cmpPartialEqInst :
-  core.cmp.PartialEq T U) :
-  Slice T → Array U N → Result Bool
-
 /-- [core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}::eq]:
     Source: '/rustc/library/core/src/array/equality.rs', lines 48:4-48:40
     Name pattern: [core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::eq]
@@ -42,27 +32,6 @@ axiom Slice.Insts.CoreCmpPartialEqArray.eq
   {T : Type _} {U : Type _} {N : Std.Usize} (cmpPartialEqInst :
   core.cmp.PartialEq T U) :
   Slice T → Array U N → Result Bool
-
-/-- [core::array::equality::{impl core::cmp::PartialEq<[U; N]> for &'_0 [T]}::eq]:
-    Source: '/rustc/library/core/src/array/equality.rs', lines 86:4-86:40
-    Name pattern: [core::array::equality::{core::cmp::PartialEq<&'0 [@T], [@U; @N]>}::eq]
-    Visibility: public -/
-@[rust_fun
-  "core::array::equality::{core::cmp::PartialEq<&'0 [@T], [@U; @N]>}::eq"]
-axiom Shared0Slice.Insts.CoreCmpPartialEqArray.eq
-  {T : Type _} {U : Type _} {N : Std.Usize} (cmpPartialEqInst :
-  core.cmp.PartialEq T U) :
-  Slice T → Array U N → Result Bool
-
-/-- [core::array::{[T; N]}::map]:
-    Source: '/rustc/library/core/src/array/mod.rs', lines 609:4-613:28
-    Name pattern: [core::array::{[@T; @N]}::map]
-    Visibility: public -/
-@[rust_fun "core::array::{[@T; @N]}::map"]
-axiom core.array.Array.map
-  {T : Type _} {F : Type _} {U : Type _} {N : Std.Usize}
-  (opsfunctionFnMutFTupleTUInst : core.ops.function.FnMut F T U) :
-  Array T N → F → Result (Array U N)
 
 /-- [core::cell::{impl core::ops::deref::Deref<T> for core::cell::Ref<'_0, T>}::deref]:
     Source: '/rustc/library/core/src/cell.rs', lines 1631:4-1631:25
@@ -92,56 +61,6 @@ axiom core.iter.traits.iterator.Iterator.any.default
   Clause0_Item Bool) :
   Self → F → Result (Bool × Self)
 
-/-- [core::ops::range::{impl core::clone::Clone for core::ops::range::Range<Idx>}::clone]:
-    Source: '/rustc/library/core/src/ops/range.rs', lines 84:15-84:20
-    Name pattern: [core::ops::range::{core::clone::Clone<core::ops::range::Range<@Idx>>}::clone]
-    Visibility: public -/
-@[rust_fun
-  "core::ops::range::{core::clone::Clone<core::ops::range::Range<@Idx>>}::clone"]
-axiom core.ops.range.Range.Insts.CoreCloneClone.clone
-  {Idx : Type _} (cloneCloneInst : core.clone.Clone Idx) :
-  core.ops.range.Range Idx → Result (core.ops.range.Range Idx)
-
-/-- [core::option::{core::option::Option<&'_0 T>}::copied]:
-    Source: '/rustc/library/core/src/option.rs', lines 2135:4-2137:16
-    Name pattern: [core::option::{core::option::Option<&'0 @T>}::copied]
-    Visibility: public -/
-@[rust_fun "core::option::{core::option::Option<&'0 @T>}::copied"]
-axiom core.option.OptionShared0T.copied
-  {T : Type _} (markerCopyInst : core.marker.Copy T) :
-  Option T → Result (Option T)
-
-/-- [core::option::{impl core::cmp::PartialEq<core::option::Option<T>> for core::option::Option<T>}::eq]:
-    Source: '/rustc/library/core/src/option.rs', lines 2441:4-2441:38
-    Name pattern: [core::option::{core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>}::eq]
-    Visibility: public -/
-@[rust_fun
-  "core::option::{core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>}::eq"]
-axiom core.option.Option.Insts.CoreCmpPartialEqOption.eq
-  {T : Type _} (cmpPartialEqInst : core.cmp.PartialEq T T) :
-  Option T → Option T → Result Bool
-
-/-- [core::result::{core::result::Result<T, E>}::unwrap_or_else]:
-    Source: '/rustc/library/core/src/result.rs', lines 1613:4-1615:53
-    Name pattern: [core::result::{core::result::Result<@T, @E>}::unwrap_or_else]
-    Visibility: public -/
-@[rust_fun "core::result::{core::result::Result<@T, @E>}::unwrap_or_else"]
-axiom core.result.Result.unwrap_or_else
-  {T : Type _} {E : Type _} {F : Type _} (opsfunctionFnOnceFTupleETInst :
-  core.ops.function.FnOnce F E T) :
-  core.result.Result T E → F → Result T
-
-/-- [core::result::{impl core::clone::Clone for core::result::Result<T, E>}::clone]:
-    Source: '/rustc/library/core/src/result.rs', lines 1896:4-1896:27
-    Name pattern: [core::result::{core::clone::Clone<core::result::Result<@T, @E>>}::clone]
-    Visibility: public -/
-@[rust_fun
-  "core::result::{core::clone::Clone<core::result::Result<@T, @E>>}::clone"]
-axiom core.result.Result.Insts.CoreCloneClone.clone
-  {T : Type _} {E : Type _} (cloneCloneInst : core.clone.Clone T)
-  (cloneCloneInst1 : core.clone.Clone E) :
-  core.result.Result T E → Result (core.result.Result T E)
-
 /-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::any]:
     Source: '/rustc/library/core/src/slice/iter/macros.rs', lines 321:12-324:45; this code is generated from a macro invocation at: '/rustc/library/core/src/slice/iter.rs', lines 140:0-148:2
     Name pattern: [core::slice::iter::{core::iter::traits::iterator::Iterator<core::slice::iter::Iter<'a, @T>, &'a @T>}::any]
@@ -152,22 +71,6 @@ axiom core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any
   {T : Type _} {F : Type _} (opsfunctionFnMutFTupleSharedATBoolInst :
   core.ops.function.FnMut F T Bool) :
   core.slice.iter.Iter T → F → Result (Bool × (core.slice.iter.Iter T))
-
-/-- [core::slice::{[T]}::first]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 157:4-157:43
-    Name pattern: [core::slice::{[@T]}::first]
-    Visibility: public -/
-@[rust_fun "core::slice::{[@T]}::first"]
-axiom core.slice.Slice.first {T : Type _} : Slice T → Result (Option T)
-
-/-- [core::slice::{[T]}::starts_with]:
-    Source: '/rustc/library/core/src/slice/mod.rs', lines 2632:4-2634:21
-    Name pattern: [core::slice::{[@T]}::starts_with]
-    Visibility: public -/
-@[rust_fun "core::slice::{[@T]}::starts_with"]
-axiom core.slice.Slice.starts_with
-  {T : Type _} (cmpPartialEqInst : core.cmp.PartialEq T T) :
-  Slice T → Slice T → Result Bool
 
 /-- [core::str::converts::from_utf8]:
     Source: '/rustc/library/core/src/str/converts.rs', lines 89:0-89:59
@@ -319,14 +222,14 @@ axiom solana_clock.Clock.Insts.Solana_sysvarSysvar.get
     solana_program_error.ProgramError)
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::write_lamports]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1147:0-1151:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1157:0-1161:1 -/
 axiom r1_pool_adapter.write_lamports
   :
   solana_account_info.AccountInfo → Std.U64 → Result (core.result.Result
     Unit solana_program_error.ProgramError)
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::write_zero_data]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1138:0-1142:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1148:0-1152:1 -/
 axiom r1_pool_adapter.write_zero_data
   :
   solana_account_info.AccountInfo → Result (core.result.Result Unit

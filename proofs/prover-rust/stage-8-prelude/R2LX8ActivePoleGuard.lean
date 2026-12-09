@@ -34,7 +34,7 @@ local instance : Inhabited aspis_core.field.QM31 := ⟨aspis_core.field.QM31.ZER
 /-- On any canonical 10-challenge vector `point`, `Pin3Con.NoActivePole point` holds iff the
     three model early-guard predicates (`ExtraFullRank`, `early16`, `earlySearch`) hold. -/
 theorem noActivePole_iff_model_early_guard {Ch : Type}
-    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize)
     (hactive_masks : ActiveRowMasksReturned)
     (payload : PTOP.GuardModel.Public Ch)
     (point : Array aspis_core.field.QM31 10#usize)
@@ -46,7 +46,7 @@ theorem noActivePole_iff_model_early_guard {Ch : Type}
         PTOP.GuardModel.earlySearch (issuedEarlyRecord payload point)) := by
   have hextra := B_extra_result R.toPlatform point.val[8]! point.val[9]!
     (ca 8 (by decide)) (ca 9 (by decide))
-  have hearly := B_early16_result hAny hPair R.toPlatform payload point ca
+  have hearly := B_early16_result hAny R.toPlatform payload point ca
   have hguard3 := B_guard3_result R.toPlatform payload point ca
     (dynamicActiveMasksMatchPinned_of_rows2 R hactive_masks)
   unfold Pin3Con.NoActivePole
@@ -56,7 +56,7 @@ theorem noActivePole_iff_model_early_guard {Ch : Type}
 /-- When the round-9 active pole occurs (`¬ Pin3Con.NoActivePole point`), the emitted check
     `prover.check_extra_mask_challenges 9#u32 point` rejects with `ok (.Err r1_wire.Error.ActivePole)`. -/
 theorem check_extra_mask_challenges_err_of_not_noActivePole {Ch : Type}
-    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize)
     (hactive_masks : ActiveRowMasksReturned)
     (payload : PTOP.GuardModel.Public Ch)
     (point : Array aspis_core.field.QM31 10#usize)
@@ -64,20 +64,20 @@ theorem check_extra_mask_challenges_err_of_not_noActivePole {Ch : Type}
     (hpole : ¬ Pin3Con.NoActivePole point) :
     prover.check_extra_mask_challenges 9#u32 point =
       ok (core.result.Result.Err r1_wire.Error.ActivePole) := by
-  have hdec := check_extra_mask_challenges_decision2 R hAny hPair hactive_masks payload point ca
+  have hdec := check_extra_mask_challenges_decision2 R hAny hactive_masks payload point ca
   have hnot : ¬ (AspisRefine.CompleteV2Guard.ExtraFullRank
       (iota (absQM31 point.val[8]!)) (iota (absQM31 point.val[9]!)) ∧
     PTOP.GuardModel.early16 (issuedEarlyRecord payload point) ∧
     PTOP.GuardModel.earlySearch (issuedEarlyRecord payload point)) := by
     intro h
-    exact hpole ((noActivePole_iff_model_early_guard R hAny hPair hactive_masks payload point ca).mpr h)
+    exact hpole ((noActivePole_iff_model_early_guard R hAny hactive_masks payload point ca).mpr h)
   rw [hdec]
   simp only [hnot, decide_false, Bool.false_eq_true, ↓reduceIte]
 
 /-- At round 9, when `¬ Pin3Con.NoActivePole point1`, `finishRoundProgram` executes the 3 duplex
     oracle reads of row 24 (`15 + 9`) and exits immediately with `.Err r1_wire.Error.ActivePole`. -/
 theorem finish_round_9_active_pole_exits {A Ch : Type}
-    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize)
     (hactive_masks : ActiveRowMasksReturned)
     (payload : PTOP.GuardModel.Public Ch)
     (H : Hash)
@@ -113,7 +113,7 @@ theorem finish_round_9_active_pole_exits {A Ch : Type}
     eval H (finishRoundProgram transcript output point running 9#u32 values next) =
       (rsem ++ (eval H (next (.Err r1_wire.Error.ActivePole, t1, output, point1))).1,
        (eval H (next (.Err r1_wire.Error.ActivePole, t1, output, point1))).2) := by
-  have herr := check_extra_mask_challenges_err_of_not_noActivePole R hAny hPair hactive_masks payload
+  have herr := check_extra_mask_challenges_err_of_not_noActivePole R hAny hactive_masks payload
     point1 ca hpole
   unfold finishRoundProgram
   simp only [hinterp, hbnd, hneq, hwide, henc, hrec, result_program_ok,

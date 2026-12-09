@@ -275,8 +275,6 @@ theorem rounds_bnd_of_endpoint
   · exact step_bnd 8 R8 R9 t23 s23'
 
 theorem harith_of_endpoint
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (mpub : Semantic.ModelPublic) (sp : SemanticPublic)
     (hpre : PublicPre pub)
@@ -376,8 +374,8 @@ theorem harith_of_endpoint
   obtain ⟨_, _, hwd_lt, _⟩ := publicPre_fee_and_withdrawal pub sp hpre hsp
   obtain ⟨can, cn, crecip, cchange, cf, croot, cf2⟩ :=
     public_semantic_input_canonical pub mpub sp hpub hsp
-  have hdig := semantic_digest_fact ContractMap pub sp hsp can cn crecip cchange cf croot cf2
-  have heval := Semantic.SemBFact_evaluate_with_selectors ContractMap sp challenges.lambda challenges.chi clambda cchi
+  have hdig := semantic_digest_fact pub sp hsp can cn crecip cchange cf croot cf2
+  have heval := Semantic.SemBFact_evaluate_with_selectors sp challenges.lambda challenges.chi clambda cchi
   have cw : CanonM31 (core.option.Option.unwrap_or sp.withdrawal_amount 0#u32) := by
     cases hwd : sp.withdrawal_amount with
     | none => simp [core.option.Option.unwrap_or, CanonM31]
@@ -386,7 +384,7 @@ theorem harith_of_endpoint
       change CanonM31 w
       unfold CanonM31
       exact Nat.lt_trans hlt (by decide)
-  obtain ⟨cterm, eterm⟩ := terminal_qm31_wide_refines ContractMap ContractClone sp claims alpha challenges
+  obtain ⟨cterm, eterm⟩ := terminal_qm31_wide_refines sp claims alpha challenges
     (fun r j => by simpa only [Relation.arrayAt, Semantic.arrayAt] using cclaims ⟨r.val, by omega⟩ ⟨j.val, by omega⟩)
     (fun j => by simpa only [Relation.arrayAt, Semantic.arrayAt] using calpha ⟨j.val, by omega⟩)
     ct ca cw hdig heval pub hsp czc cmu terminal hterm

@@ -11,7 +11,7 @@ def schedulePackedPolynomial (variant : SemanticVariant) (high low opening old :
   preweightedPolynomial (preweightedPolynomial old (semanticSchedulePolynomial variant high low opening).1 0 16)
     (semanticSchedulePolynomial variant high low opening).2 16 16
 
-theorem schedule_packed_polynomial (platform : I1.PlatformWord64) (cloneRow : StdRangeCloneUsize19)
+theorem schedule_packed_polynomial (platform : I1.PlatformWord64)
     (sp : aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors)
@@ -29,7 +29,7 @@ theorem schedule_packed_polynomial (platform : I1.PlatformWord64) (cloneRow : St
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.add_schedule_lanes at success
   obtain ⟨⟨initial,absorption⟩,hparts,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨middle,hmiddle,success⟩ := I1.bind_returns _ _ _ success
-  obtain ⟨ci,ca,ei,ea⟩ := semantic_schedule_polynomial platform cloneRow sp openings selectors initial absorption ch cl cz high low opening x eh el ez hparts
+  obtain ⟨ci,ca,ei,ea⟩ := semantic_schedule_polynomial platform sp openings selectors initial absorption ch cl cz high low opening x eh el ez hparts
   obtain ⟨cm,em⟩ := add_preweighted_polynomial platform before middle 0#usize initial (by decide) (by decide)
     ci cb (semanticSchedulePolynomial sp.variant high low opening).1 old x ei eo hmiddle
   exact add_preweighted_polynomial platform middle out 16#usize absorption (by decide) (by decide)

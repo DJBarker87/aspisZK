@@ -15,16 +15,16 @@ def packedLocalExact (input : Array aspis_core.field.QM31 4#usize) :=
     (externalMatrixRow 2 (absQM31 input[0]!) (absQM31 input[1]!) (absQM31 input[2]!) (absQM31 input[3]!))
     (externalMatrixRow 3 (absQM31 input[0]!) (absQM31 input[1]!) (absQM31 input[2]!) (absQM31 input[3]!))
 
-theorem external_local_packed_readback (mapRow : StdArrayMapExtensionLimbs19)
+theorem external_local_packed_readback
     (input : Array aspis_core.field.QM31 4#usize) (out : aspis_core.field.QM31)
     (ci : ∀ q ∈ input.val, CanonQM31 q)
     (success : aspis_statement.state_only_poseidon.external_local_packed input=ok out) :
     CanonQM31 out ∧ absQM31 out=packedLocalExact input := by
   unfold aspis_statement.state_only_poseidon.external_local_packed at success
   obtain ⟨raw,hraw,success⟩ := I1.bind_returns _ _ _ success
-  obtain ⟨limbs,table,hmade,htable,hb,eraw⟩ := packed_raw_values mapRow input raw ci hraw
-  obtain ⟨co,eo⟩ := extension_from_raw_limbs_readback raw out (packed_raw_bounded mapRow input raw ci hraw) success
-  have et := packed_matrix_field mapRow input limbs table hmade htable
+  obtain ⟨limbs,table,hmade,htable,hb,eraw⟩ := packed_raw_values input raw ci hraw
+  obtain ⟨co,eo⟩ := extension_from_raw_limbs_readback raw out (packed_raw_bounded input raw ci hraw) success
+  have et := packed_matrix_field input limbs table hmade htable
   have e00 : ((table[0]!)[0]!.val : M31Exact)=limbProjection (0 : Fin 4)
       (externalMatrixRow 0 (absQM31 input[0]!) (absQM31 input[1]!) (absQM31 input[2]!) (absQM31 input[3]!)) := et 0 0
   have e01 : ((table[0]!)[1]!.val : M31Exact)=limbProjection (1 : Fin 4)

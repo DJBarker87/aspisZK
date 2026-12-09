@@ -59,8 +59,7 @@ def FeeAntecedent19w (pool token : solana_pubkey.Pubkey)
 
 /-- Every snapshot of the fee withdrawal is extracted from the same successful handler run. -/
 theorem source19w
-    (h : FeeAntecedent19w pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : FeeAntecedent19w pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     ∃ inputs header marker plan fplan verified dispatch append pub masterBytes destination raw,
       SourceSites19 pool a data slot rent runtime runtimeOut inputs header marker plan fplan verified dispatch append ∧
       inputs.request.public = .Withdrawal pub ∧
@@ -87,7 +86,7 @@ theorem source19w
   have flag := AspisRefine.TagFlag26.load_tag_withdrawal26 pool (V19 a) data inputs tag
     (by rw [← load_reduce19]; exact loaded)
   obtain ⟨header,layoutEq,hasFee,natEq,_⟩ := layout_same_page_fee27 pool a inputs.lane inputs.withdrawal inputs.has_fee is_native flag
-    inputs.hints layout n counter samePage.2.2.1 samePage.2.2.2.1 samePage.2.2.2.2 thenRow layoutOk
+    inputs.hints layout n counter samePage.2.2.1 samePage.2.2.2.1 samePage.2.2.2.2 layoutOk
   subst layout; subst natEq
   obtain ⟨preparation,createdEq,masterBytes,raw,wOpt,fOpt,hwOpt,hfOpt,keyBytes,plannedW,plannedF,adj⟩ :=
     prepare_fee27 pool a inputs header marker withdrawal feePlan created rent runtime runtime1 fixed.1 markerOwner
@@ -118,8 +117,7 @@ theorem source19w
       publicEq,keyBytes,identityPlan,plannedF,⟨v,v1,hv,hv1,rfl⟩,writes,invoked⟩
 
 theorem source_values19w
-    (h : FeeAntecedent19w pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : FeeAntecedent19w pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     ∃ inputs header marker plan fplan verified dispatch append pub masterBytes raw,
     ∃ (fee : U32) (payoutBytes : Array U8 32#usize),
       SourceSites19 pool a data slot rent runtime runtimeOut inputs header marker plan fplan verified dispatch append ∧
@@ -132,7 +130,7 @@ theorem source_values19w
       solana_pubkey.Pubkey.create_program_address (AuthoritySeeds18 masterBytes fplan.authority_bump) pool = .ok (.Ok (a 14).key) ∧
       solana_pubkey.Pubkey.create_program_address (VaultSeeds18 masterBytes inputs.hints.vault_token_account) pool = .ok (.Ok (a 12).key) := by
   obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,destination,raw,
-    source,publicEq,keyBytes,identityPlan,plannedF,adj,_,_⟩ := source19w h thenRow
+    source,publicEq,keyBytes,identityPlan,plannedF,adj,_,_⟩ := source19w h
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
     samePage,markerZero,nonnative,carried,entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,
     reached,height,topSdk,accepted,topOne,allSuccess,handler⟩
@@ -159,12 +157,11 @@ theorem source_values19w
 theorem full_of_weak19 {exec : Exec6} {writes : Writes6}
     (rowF : AspisContracts.SPL_LEGACY_EXEC21.frozenRefuses49 exec token)
     (trace : Raw6 writes exec root)
-    (h : FeeAntecedent19w pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : FeeAntecedent19w pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n := by
   obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,
     values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ :=
-    source_values19w h thenRow
+    source_values19w h
   rcases values with ⟨program,vaultEq,mint,destination,authority,amount,positive,built,operation⟩
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
     samePage,markerZero,⟨shapeV,live⟩,carried,entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,

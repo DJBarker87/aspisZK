@@ -330,30 +330,20 @@ private theorem oneCall_live_step {S : Type}
     (stStore : StateOnlyMaskNonceStore S) (seen : S → Finset State)
     (wc : WalletStoreContract stStore seen true)
     (platform : I1.PlatformWord64)
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : PTOP.R2L.StdTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -384,17 +374,17 @@ private theorem oneCall_live_step {S : Type}
     seen zS.2 ⊆ seen st ∪ batchNonces pc ∧
     pairStoreSeen zM.2 ⊆ pairStoreSeen ms ∪ batchNonces pc := by
   have hperS := emittedRetryReplyAndStoreGen_eq_modelStore cp stStore wc.total
-    platform mapRow contents_exact reserve72
-    hco htz hrange hpair sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev htry_arr
-    hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec
+    platform contents_exact reserve72
+    hco htz hrange sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+    guard2 hRevSpec
     wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8
     haw hae hret htg hwf avail hav_cp failure x H pc st
   have hperM := emittedRetryReplyAndStoreGen_eq_modelStore cp modelNonceStore modelNonceStore_total
-    platform mapRow contents_exact reserve72
-    hco htz hrange hpair sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev htry_arr
-    hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec
+    platform contents_exact reserve72
+    hco htz hrange sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+    guard2 hRevSpec
     wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8
     haw hae hret htg hwf avail hav_cp failure x H pc ms
   have hagree := honestCallStore21_eq_of_fresh_true
@@ -402,10 +392,10 @@ private theorem oneCall_live_step {S : Type}
     stStore seen wc modelNonceStore pairStoreSeen modelNonceStore_contract
     avail H pc st ms hbf
   have hmod := emittedRetryReplyAndStore_eq_model_quick_allSlots cp modelNonceStore
-    platform mapRow contents_exact reserve72
-    hco htz hrange hpair sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev htry_arr
-    hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec
+    platform contents_exact reserve72
+    hco htz hrange sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+    guard2 hRevSpec
     wrap32 wrap64 row32 row64 hasref32 modelNonceStore_res_agree
     hAlloc57 halloc havail8 haw hae hret htg failure x H pc ms
   have hav_fun : (fun k : Fin 8 => (cp.effects.data k.val).available) = avail := funext hav_cp
@@ -430,30 +420,20 @@ private theorem oneCall_dead_iofalse_step {S : Type}
     (stStore : StateOnlyMaskNonceStore S) (seen : S → Finset State)
     (wc : WalletStoreContract stStore seen false)
     (platform : I1.PlatformWord64)
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : PTOP.R2L.StdTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -477,10 +457,10 @@ private theorem oneCall_dead_iofalse_step {S : Type}
       (I3.publicOf32 cp.payment cp.compiled) cp.compiled avail failure x H pc st
     zS.1 = none ∧ seen zS.2 ⊆ seen st ∪ batchNonces pc := by
   have hperS := emittedRetryReplyAndStoreGen_eq_modelStore cp stStore wc.total
-    platform mapRow contents_exact reserve72
-    hco htz hrange hpair sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev htry_arr
-    hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec
+    platform contents_exact reserve72
+    hco htz hrange sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+    guard2 hRevSpec
     wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8
     haw hae hret htg hwf avail hav_cp failure x H pc st
   have hfalse := honestCallStore21_fresh_false
@@ -517,30 +497,20 @@ theorem emittedQuickCampaignObsStore_eq_reinsert_of_fresh
     (dupAbort : Bool)
     -- Platform & Rust stdlib / `zeroize` rows
     (platform : I1.PlatformWord64)
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : PTOP.R2L.StdTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -662,10 +632,10 @@ theorem emittedQuickCampaignObsStore_eq_reinsert_of_fresh
       have hav_cp : ∀ k : Fin 8, (cp.effects.data k.val).available = avail i k := by
         intro k; rw [hav_i]; exact hA' cp hcp k.val
       have hstep := oneCall_live_step cp stStore seen (hio ▸ wc)
-        platform mapRow contents_exact reserve72
-        hco htz hrange hpair sortTotal sortAdopted
-        dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev htry_arr
-        hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec
+        platform contents_exact reserve72
+        hco htz hrange sortTotal sortAdopted
+        dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+        guard2 hRevSpec
         wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8
         (haw cp hcp) (hae cp hcp) (returned cp hcp) (htg cp hcp) hwf
         (avail i) hav_cp (failure i) req.publicInput d.oracle (d.samplerCoins i).realCoins st ms
@@ -742,10 +712,10 @@ theorem emittedQuickCampaignObsStore_eq_reinsert_of_fresh
         have hbfS : BatchFresh (seen st) (d.samplerCoins i).realCoins :=
           ⟨fun kf hmem => hbf.1 kf (Finset.mem_union_left _ hmem), hbf.2⟩
         have hstep := oneCall_dead_iofalse_step cp stStore seen (hio ▸ wc)
-          platform mapRow contents_exact reserve72
-          hco htz hrange hpair sortTotal sortAdopted
-          dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev htry_arr
-          hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec
+          platform contents_exact reserve72
+          hco htz hrange sortTotal sortAdopted
+          dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+          guard2 hRevSpec
           wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8
           (haw cp hcp) (hae cp hcp) (returned cp hcp) (htg cp hcp) hwf
           (avail i) hav_cp (failure i) req.publicInput d.oracle (d.samplerCoins i).realCoins st hbfS

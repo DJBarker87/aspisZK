@@ -17,10 +17,9 @@ set_option linter.unusedSimpArgs false
 
 theorem free_not_used_partial (platform : I1.PlatformWord64)
     (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (r c : Usize) (b : Nat) (hb : b < 30) (hr : r.val = (cellOf b).1) (hc : c.val = (cellOf b).2)
     (h : pair_forest_hiding.pool_v1_pair_forest_relation_free_mask_cell_v1 r c = ok true) : False := by
-  have law := is_partial_bit_cell_true anyR pairEq
+  have law := is_partial_bit_cell_true anyR
   have hr912 : 912 ≤ r.val := by rw [hr]; unfold cellOf; split_ifs <;> omega
   have h' := ForestRelFreeS7Core.old_of_new r c h
   unfold ForestRelFreeS7Core.oldBody at h'
@@ -72,7 +71,6 @@ def MaskFramePartial (noised : aspis_statement.state_only_trace.StateOnlyTraceFo
 
 theorem mask_frame_partial (platform : I1.PlatformWord64)
     (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (c : I1.Compilation)
     (noised_c1 noised : aspis_statement.state_only_trace.StateOnlyTraceFoundation)
     (material : StateOnlyMaskMaterial) (applied : AppliedStateOnlyMasks)
@@ -84,7 +82,7 @@ theorem mask_frame_partial (platform : I1.PlatformWord64)
   intro b hb
   have hn : ¬ I2.Elig24 (cellOf b).2 (cellOf b).1 := by
     rintro ⟨ru, cu, hru, hcu, hfree⟩
-    exact I2.free_not_used_partial platform anyR pairEq ru cu b hb hru hcu hfree
+    exact I2.free_not_used_partial platform anyR ru cu b hb hru hcu hfree
   rw [hsame.2 _ _ hn, hc1]
 
 theorem columns_agree_partial (platform : I1.PlatformWord64) (c : I1.Compilation) (hst : I2.CompilationStorage c)

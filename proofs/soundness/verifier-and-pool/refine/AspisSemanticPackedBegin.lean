@@ -23,7 +23,6 @@ theorem verify_finish_challenges (H : Oracle) (pub : Semantic.EmittedPublic)
 /-- Initial challenge values at the exact packed parser's prefix. Canonicality,
 begin success and the finish call all come from the accepted semantic source. -/
 theorem packed_begin_record_values
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (H : Oracle) (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
     (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
     (sem : r1_semantic.Verified Unit)
@@ -38,8 +37,8 @@ theorem packed_begin_record_values
           (recordChallenge H source.2 j.val
             (H (RawTranscriptFrameBytes.publicInit mpub.pubBytes
               (Messages.rootState (codecModelBytes proof))))) := by
-  have path := (Parser.packed_buffered_path_iff ContractNe proof source).mp hsource
-  have root := Parser.packed_parse_path_root ContractNe proof source path
+  have path := (Parser.packed_buffered_path_iff proof source).mp hsource
+  have root := Parser.packed_parse_path_root proof source path
   have hroot : FinalRows.stateOfBytes source.2.c1_root=Messages.rootState (codecModelBytes proof) := by
     apply Messages.root_state_of_bytes
     exact root

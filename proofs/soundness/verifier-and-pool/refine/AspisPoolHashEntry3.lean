@@ -19,7 +19,7 @@ open aspis_statement.pool_v1.incremental_merkle
   simpa only [Array.set_val_eq,UScalar.ofNatCore_val_eq,List.getElem?_set_ne (Ne.symm nonzero)] using old
 
  theorem entry_lane_codec3 : EntryLaneCodecGoal12 := by
-  intro row master laneId bump leaf masterNonzero laneRange leafCanonical
+  intro master laneId bump leaf masterNonzero laneRange leafCanonical
   obtain ⟨empty,emptySuccess,emptyCanonical⟩ := empty_roots_success
   let frontier : Frontier12 := Array.make 20#usize (empty.val.take 20) (by simp)
   have fc : CanonicalNodes12 frontier := by
@@ -40,7 +40,7 @@ open aspis_statement.pool_v1.incremental_merkle
   refine ⟨empty,tree,append,laneBytes3 master laneId bump tree,emptySuccess,appendSuccess,
     rfl,rootCanonical,frontierCanonical,shape,?_,?_,lane_counter_image3 master laneId bump tree rfl⟩
   · exact lane_encode3 master laneId bump tree empty masterNonzero laneRange (by scalar_tac) valid
-  · exact lane_decode3 row master laneId bump tree empty masterNonzero laneRange (by scalar_tac)
+  · exact lane_decode3 master laneId bump tree empty masterNonzero laneRange (by scalar_tac)
       rootCanonical frontierCanonical valid
 
 #print axioms first_frontier_shape3

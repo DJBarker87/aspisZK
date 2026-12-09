@@ -121,13 +121,12 @@ theorem selected_claim_total
   exact ⟨out, by simp [hout, lift, bind_tc_eq, bind_ok, i1, i2]⟩
 
 theorem poseidon_selectors_total
-    (hclone : StdRangeCloneUsizeTotal)
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors) :
     ∃ out, aspis_statement.pool_v1.pair_forest_semantic_terminal.poseidon_selectors selectors = ok out := by
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.poseidon_selectors
   set s := Array.to_slice (Array.make 1#usize
     [({ start := 0#usize, «end» := 57#usize } : core.ops.range.Range Std.Usize)])
-  obtain ⟨q, hq⟩ := sum_high_total hclone selectors s (by
+  obtain ⟨q, hq⟩ := sum_high_total selectors s (by
     intro r hr
     have hr' : r = { start := 0#usize, «end» := 57#usize } := by
       simpa [s, Array.to_slice, Array.make] using hr
@@ -286,8 +285,6 @@ def ValidPublic
     ValidSemanticPublic sp
 
 theorem composition_parts_total
-    (hmap : StdArrayMapTotal)
-    (hclone : StdRangeCloneUsizeTotal)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic)
@@ -335,10 +332,10 @@ theorem composition_parts_total
       obtain ⟨q, hq⟩ := selected_claim_total claims 0#usize idx (by change 0 * 28 + idx.val < 84; omega)
       exact ⟨q, by simp [hq, lift, bind_tc_eq, bind_ok, idx]⟩)
   obtain ⟨selectors, hsel⟩ := selectors_boxed_at_point_total point
-  obtain ⟨sops, hsops⟩ := poseidon_selectors_total hclone selectors
-  obtain ⟨poseidon, hpos⟩ := evaluate_state_only_poseidon_oracle_projected_total hmap
+  obtain ⟨sops, hsops⟩ := poseidon_selectors_total selectors
+  obtain ⟨poseidon, hpos⟩ := evaluate_state_only_poseidon_oracle_projected_total
     { z := a, succ_z := a1, xor12_z := a2 } sops
-  obtain ⟨semantic, hsem⟩ := semantic_packed_total hmap hclone pub
+  obtain ⟨semantic, hsem⟩ := semantic_packed_total pub
     { z := a, succ_z := a1, xor12_z := a2 } selectors
   obtain ⟨h1_z, hh1⟩ := selected_claim_total claims 0#usize 26#usize (by decide)
   obtain ⟨cv, hcv⟩ := copy_variant_total pub.variant
@@ -362,8 +359,6 @@ theorem composition_parts_total
       lift, bind_tc_eq, bind_ok]⟩
 
 theorem terminal_parts_total
-    (hmap : StdArrayMapTotal)
-    (hclone : StdRangeCloneUsizeTotal)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic)
@@ -377,7 +372,7 @@ theorem terminal_parts_total
       pub claims point lambda chi theta zc mu = ok (core.result.Result.Ok out) := by
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.terminal_parts
   obtain ⟨⟨comp, c1, mask_only, g, h1_z, copy_active⟩, hcp⟩ :=
-    composition_parts_total hmap hclone hco htz pub hvalid claims point lambda chi theta
+    composition_parts_total hco htz pub hvalid claims point lambda chi theta
   obtain ⟨q, hq⟩ := equality_value_total zc point
   obtain ⟨q1, hq1⟩ := qm31_mul_total q comp
   obtain ⟨q2, hq2⟩ := qm31_mul_total mu h1_z
@@ -392,8 +387,6 @@ theorem terminal_parts_total
       hq, hq1, hq2, hq3, hq4, hq5, hq6, hq7, horig, bind_tc_eq, bind_ok]⟩
 
 theorem public_terminal_qm31_total
-    (hmap : StdArrayMapTotal)
-    (hclone : StdRangeCloneUsizeTotal)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (self : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
@@ -415,7 +408,7 @@ theorem public_terminal_qm31_total
       obtain ⟨v, hv⟩ := array_index_total' a r (by change r.val < 29; omega)
       exact ⟨v, by simp [hq, hr, ha, hv, bind_tc_eq, bind_ok]⟩)
   obtain ⟨⟨orig, c1, mask_only, g⟩, htp⟩ :=
-    terminal_parts_total hmap hclone hco htz sp hsp selected alpha c.lambda c.chi c.theta c.zc c.mu
+    terminal_parts_total hco htz sp hsp selected alpha c.lambda c.chi c.theta c.zc c.mu
   exact ⟨orig, by
     simp [hsel, hsem, htp, core.result.Result.map, core.result.Result.map_err,
       aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.terminal_qm31.closure_1.Insts.CoreOpsFunctionFnOnceTupleTupleQM31ArrayQM3116ArrayQM3110QM31QM31,

@@ -144,7 +144,7 @@ def attemptOutcomeCode (payload : Nat → Publication → AttemptValue)
 
 def attemptEncoding (payload : Nat → Publication → AttemptValue)
     (fatal : Terminal21 → verifier.Error) (k : Nat) (r : AttemptResult21) :
-    Result ((core.result.Result AttemptValue verifier.Error) × Store × prover.CoreCheck) :=
+    Result ((core.result.Result AttemptValue verifier.Error) × Store × prover.NonDegenerateCheck) :=
   ok (attemptOutcomeCode payload fatal k r.outcome, r.store, ())
 
 /-- Maps a model `CallResult21` and final provider state `p'` to the emitted
@@ -160,7 +160,7 @@ def callOutcomeCode (payload : Nat → Publication → AttemptValue)
 
 def callEncoding {P : Type} (payload : Nat → Publication → AttemptValue)
     (fatal : Terminal21 → verifier.Error) (p' : P) (r : CallResult21) :
-    RetryResult Store P prover.CoreCheck :=
+    RetryResult Store P prover.NonDegenerateCheck :=
   ok (callOutcomeCode payload fatal r.outcome, r.store, p', ())
 
 /-- Wire reply projection matching `ManySpend.WireMulti.attAdapter` (`Publication × Nat`),
@@ -216,11 +216,11 @@ def SingleAttemptProgramInterface {C D : Type}
     (payload : Nat → Publication → AttemptValue)
     (fatal : Terminal21 → verifier.Error) : Prop :=
   ∀ {A : Type} (pc : PC50) (H : Hash) (store : Store) (k : Nat) (_hk : k < 8)
-    (next : (core.result.Result AttemptValue verifier.Error × Store × prover.CoreCheck) →
+    (next : (core.result.Result AttemptValue verifier.Error × Store × prover.NonDegenerateCheck) →
       Program Bytes State (Result A)),
     Aeneas.Std.bind
       (prover.prove_masked_attempt_timed_with_digest oracleDigest st
-        prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+        prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
         pub compiled transport.Variant.S2 H (secret pc k) store ())
       (fun out => (eval H (next out)).2) =
     (eval H (AspisV8R19.OracleProgramOps.bind
@@ -246,11 +246,11 @@ def TargetEmittedProverEqualsModel {C D P : Type}
   ∀ (pc : PC50) (H : Hash) (store : Store),
     ∃ p' : P,
       ∀ {A : Type}
-        (next : (core.result.Result prover.RetriedProof verifier.Error × Store × P × prover.CoreCheck) →
+        (next : (core.result.Result prover.RetriedProof verifier.Error × Store × P × prover.NonDegenerateCheck) →
           Program Bytes State (Result A)),
         Aeneas.Std.bind
           (prover.prove_masked_retrying_from_timed_with_digest oracleDigest pr st
-            prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+            prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
             pub compiled transport.Variant.S2 H store (initProvider pc) ())
           (fun out => (eval H (next out)).2) =
         (eval H (AspisV8R19.OracleProgramOps.bind

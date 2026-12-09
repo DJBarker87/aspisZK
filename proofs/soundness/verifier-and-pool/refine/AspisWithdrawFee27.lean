@@ -47,7 +47,6 @@ theorem layout_same_page_fee27 (pool : solana_pubkey.Pubkey)
     (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1) (layout : pair_forest.PairForestSpendLayoutV1)
     (n : Nat) (counter : lane.tree.next_leaf_index.val = n)
     (positive : 0 < n) (bounded : n+1 < 2^64) (samePage : n/256 = (n+1)/256)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
     (success : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) lane withdrawal hasFee is_native hints = .ok (.Ok layout)) :
     ∃ header, layout = Layout19 header ∧ hasFee = true ∧ is_native = false ∧
       pair_forest.validate_lane_current_page pool (a 2) (a 3) lane true (some hints.current_page) = .ok (.Ok header) := by
@@ -80,7 +79,6 @@ theorem layout_same_page_fee27 (pool : solana_pubkey.Pubkey)
   have checkedSix : Usize.checked_add (11#usize) (6#usize) = some (17#usize) := AspisRefine.PoolHash2.checked_add_small2 _ _ _ (by decide)
   have checkedTwo : Usize.checked_add (11#usize) (2#usize) = some (13#usize) := AspisRefine.PoolHash2.checked_add_small2 _ _ _ (by decide)
   have checkedThree : Usize.checked_add (11#usize) (3#usize) = some (14#usize) := AspisRefine.PoolHash2.checked_add_small2 _ _ _ (by decide)
-  unfold AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24 at thenRow
   have w13_1 : Usize.wrapping_add (13#usize) (1#usize) = 14#usize := usize_add_eq _ _ _ (by decide)
   have w14_1 : Usize.wrapping_add (14#usize) (1#usize) = 15#usize := usize_add_eq _ _ _ (by decide)
   have w15_1 : Usize.wrapping_add (15#usize) (1#usize) = 16#usize := usize_add_eq _ _ _ (by decide)
@@ -100,7 +98,7 @@ theorem layout_same_page_fee27 (pool : solana_pubkey.Pubkey)
   all_goals
     simp only [width,at2,at3,currentOk,nextOk,lift,bind_ok,ite_eq_right nonzero,ite_eq_left pageEq,
       Bool.false_eq_true,ite_false,ite_true,w4_1,w4_2,w4_3,w4_5,w4_6,w4_7,w5_0,w5_1,w2_0,w2_1,
-      checkedTrue,checkedSix,checkedTwo,checkedThree,thenRow,core.option.Option.is_some,Option.isSome,core.convert.num.FromUsizeBool.from,
+      checkedTrue,checkedSix,checkedTwo,checkedThree,core.option.Option.is_some,Option.isSome,core.convert.num.FromUsizeBool.from,
       w13_1,w14_1,w15_1,w16_1,w16_0,w17_1,w18_1,w11_1,count15,count16,count18,count19,core.result.Result.Insts.CoreOpsTry.branch] at success
     accepted_steps success
     all_goals

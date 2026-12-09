@@ -30,8 +30,6 @@ theorem stage2_owned_success (program : solana_pubkey.Pubkey)
   split at h
   · have he := Result.ok_injective h; cases he
   · obtain ⟨header,_,h⟩ := bind_ok_inv _ _ _ h
-    obtain ⟨magic,_,h⟩ := bind_ok_inv _ _ _ h
-    obtain ⟨ne,_,h⟩ := bind_ok_inv _ _ _ h
     split at h
     · have he := Result.ok_injective h; cases he
     · obtain ⟨validationResult,hv,h⟩ := bind_ok_inv _ _ _ h

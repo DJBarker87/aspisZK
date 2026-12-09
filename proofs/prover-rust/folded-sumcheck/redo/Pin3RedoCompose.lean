@@ -56,7 +56,7 @@ theorem host_compose_eval
     (claims : Array (Array aspis_core.field.QM31 29#usize) 3#usize)
     (point : Array aspis_core.field.QM31 10#usize)
     (out : aspis_core.field.QM31) (captureOut : host_semantic.build_with_helper_mode.closure_3 H T1 T2)
-    (platform : I1.PlatformWord64) (mapRow : I3.StdArrayMapPointwise19) (cloneRow : I3.StdRangeCloneUsize19)
+    (platform : I1.PlatformWord64)
     (sp : I3.DigestPublic) (cpub : I3.DigestPublicCanonicalS7 sp)
     (hsp : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic self = ok sp)
     (cclaims : ∀ k < 3, ∀ l < 29, Pin3Fold.CanonQM31 (claims.val[k]!).val[l]!)
@@ -106,7 +106,7 @@ theorem host_compose_eval
     simpa only [I3.qm31_get_coherent, I3.qm31_array_get_coherent, show (0 : Fin 3).val = 0 from rfl] using cc ⟨0, by decide⟩
   have eclaims0 : ∀ j, j < 29 → (lanes 0 j).eval 0 = PVQM31.absQM31 (claims[0]!)[j]! :=
     fun j hj => by simpa only [I3.qm31_get_coherent, I3.qm31_array_get_coherent] using eclaims 0 j (by decide) hj
-  obtain ⟨ct, et⟩ := I3.public_terminal_polynomial platform mapRow cloneRow self sp cpub hsp claims point c
+  obtain ⟨ct, et⟩ := I3.public_terminal_polynomial platform self sp cpub hsp claims point c
     (by simpa only [I3.qm31_get_coherent, I3.qm31_array_get_coherent, show (0 : Fin 3).val = 0 from rfl] using cc) cpoint_mem
     clambda cchi ctheta cmu czc ca cw lanes coord 0
     (by simpa only [I3.qm31_get_coherent, I3.qm31_array_get_coherent] using eclaims) ecoord terminal hterminal
@@ -148,7 +148,7 @@ theorem host_compose_eval_r35
     (claims : Array (Array aspis_core.field.QM31 29#usize) 3#usize)
     (point : Array aspis_core.field.QM31 10#usize)
     (out : aspis_core.field.QM31) (captureOut : host_semantic.build_with_helper_mode.closure_3 H T1 T2)
-    (platform : I1.PlatformWord64) (mapRow : I3.MapRows35S7) (cloneRow : I3.StdRangeCloneUsize19)
+    (platform : I1.PlatformWord64)
     (sp : I3.DigestPublic) (cpub : I3.DigestPublicCanonicalS7 sp)
     (hsp : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic self = ok sp)
     (cclaims : ∀ k < 3, ∀ l < 29, Pin3Fold.CanonQM31 (claims.val[k]!).val[l]!)
@@ -198,7 +198,7 @@ theorem host_compose_eval_r35
     simpa only [I3.qm31_get_coherent, I3.qm31_array_get_coherent, show (0 : Fin 3).val = 0 from rfl] using cc ⟨0, by decide⟩
   have eclaims0 : ∀ j, j < 29 → (lanes 0 j).eval 0 = PVQM31.absQM31 (claims[0]!)[j]! :=
     fun j hj => by simpa only [I3.qm31_get_coherent, I3.qm31_array_get_coherent] using eclaims 0 j (by decide) hj
-  obtain ⟨ct, et⟩ := I3.public_terminal_polynomial_r35 platform mapRow cloneRow self sp cpub hsp claims point c
+  obtain ⟨ct, et⟩ := I3.public_terminal_polynomial_r35 platform self sp cpub hsp claims point c
     (by simpa only [I3.qm31_get_coherent, I3.qm31_array_get_coherent, show (0 : Fin 3).val = 0 from rfl] using cc) cpoint_mem
     clambda cchi ctheta cmu czc ca cw lanes coord 0
     (by simpa only [I3.qm31_get_coherent, I3.qm31_array_get_coherent] using eclaims) ecoord terminal hterminal
@@ -237,7 +237,7 @@ theorem host_compose_spec_at
     (self : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (c : aspis_core.state_only_prefix.r0.Challenges) (eta : aspis_core.field.QM31)
     (coefficients : Array aspis_core.field.QM31 1024#usize)
-    (platform : I1.PlatformWord64) (mapRow : I3.StdArrayMapPointwise19) (cloneRow : I3.StdRangeCloneUsize19)
+    (platform : I1.PlatformWord64)
     (sp : I3.DigestPublic) (cpub : I3.DigestPublicCanonicalS7 sp)
     (hsp : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic self = ok sp)
     (clambda : PVQM31.CanonQM31 c.lambda) (cchi : PVQM31.CanonQM31 c.chi) (ctheta : PVQM31.CanonQM31 c.theta)
@@ -258,7 +258,7 @@ theorem host_compose_spec_at
   intro claims pt cclaims cpt
   obtain ⟨out, captureOut, hcall⟩ := htotal claims pt cclaims cpt
   obtain ⟨ecap, cout, eout⟩ := host_compose_eval digest fn commit self c eta coefficients claims pt out captureOut
-    platform mapRow cloneRow sp cpub hsp cclaims cpt clambda cchi ctheta cmu czc ceta cd ca cw hcall
+    platform sp cpub hsp cclaims cpt clambda cchi ctheta cmu czc ceta cd ca cw hcall
   subst ecap
   exact ⟨out, hcall, cout, eout⟩
 

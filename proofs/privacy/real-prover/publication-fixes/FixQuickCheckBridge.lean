@@ -55,7 +55,7 @@ private abbrev Wire := ManySpend.AttSampler.Wire
 to the hand-transcribed `PTOP.R2L.Asm3.nonDegenerateCheckAccepted`. -/
 theorem emitted_nonDegenerateCheck_accepted_eq_hand
     (self : prover.NonDegenerateCheck)
-    (challenges : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges) :
+    (challenges : aspis_prover.R1PublicChallenges) :
     prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck.accepted self challenges =
       PTOP.R2L.Asm3.nonDegenerateCheckAccepted self challenges :=
   rfl
@@ -64,7 +64,7 @@ theorem emitted_nonDegenerateCheck_accepted_eq_hand
 to `PTOP.R2L.Join.emittedNonDegenerateCheckAccepted`. -/
 theorem emitted_nonDegenerateCheck_accepted_eq_join
     (self : prover.NonDegenerateCheck)
-    (challenges : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges) :
+    (challenges : aspis_prover.R1PublicChallenges) :
     prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck.accepted self challenges =
       PTOP.R2L.Join.emittedNonDegenerateCheckAccepted self challenges :=
   rfl
@@ -81,7 +81,7 @@ theorem emitted_nonDegenerateCheck_eq_nonDegenerateCheckInst :
 constant from `packages/client-quick/out`). -/
 theorem emitted_nonDegenerateCheck_accepted_spec
     (self : prover.NonDegenerateCheck)
-    (challenges : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges) :
+    (challenges : aspis_prover.R1PublicChallenges) :
     ∃ b,
       prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck.accepted
         self challenges = ok (b, self) ∧

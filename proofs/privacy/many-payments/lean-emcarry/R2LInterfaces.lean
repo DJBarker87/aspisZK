@@ -697,12 +697,12 @@ structure CoreHarness where
 def translatedCore (h : CoreHarness) (payment : I3.Payment32) (compiled : I1.Compilation)
     (coins : PC50) (oracle : Hash) (store : Store) :=
   ProverAspis.prover.prove_masked_retrying_from_timed_with_digest h.digest h.provider h.nonceStore
-    ProverAspis.prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+    ProverAspis.prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
     (I3.publicOf32 payment compiled) compiled ProverAspis.transport.Variant.S2 oracle store coins ()
 
 abbrev CoreResult := Aeneas.Std.Result
   ((Aeneas.Std.core.result.Result ProverAspis.prover.RetriedProof ProverAspis.verifier.Error) ×
-    Store × PC50 × ProverAspis.prover.CoreCheck)
+    Store × PC50 × ProverAspis.prover.NonDegenerateCheck)
 
 /-- Exact result equation for all coins and oracle answers, including failures.
 The encoder is an UNIMPLEMENTED interface owned by package 6, not a serializer axiom.
@@ -742,7 +742,7 @@ def ProviderBinding (h : CoreHarness)
 abbrev AttemptCoreResult := Aeneas.Std.Result
   ((Aeneas.Std.core.result.Result
     ((Aeneas.Std.alloc.vec.Vec Aeneas.Std.U8) × ProverAspis.prover.MaskedFixtureAudit)
-    ProverAspis.verifier.Error) × Store × ProverAspis.prover.CoreCheck)
+    ProverAspis.verifier.Error) × Store × ProverAspis.prover.NonDegenerateCheck)
 
 /-- Full reached attempt interface. All error outcomes and mutated stores are
 retained in the source result. Package 5 must establish the concrete encoder,
@@ -753,7 +753,7 @@ def AttemptRefinement {F E : Type} [Field F] [Field E] (m : ModelData F E)
     (encodeAttempt : Nat → AttemptResult21 → AttemptCoreResult) : Prop :=
   ∀ pc oracle store k, k < 8 →
     ProverAspis.prover.prove_masked_attempt_timed_with_digest h.digest h.nonceStore
-      ProverAspis.prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+      ProverAspis.prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
       (I3.publicOf32 payment compiled) compiled ProverAspis.transport.Variant.S2 oracle
       (secrets pc k) store () =
     encodeAttempt k (eval oracle (attemptCode21 (withCoins50 m.s pc) k store)).2
@@ -813,7 +813,7 @@ def SuccessfulAttemptRefinement {F E : Type} [Field F] [Field E] (m : ModelData 
   ∀ pc oracle store k secret, k < 8 →
     algorithm pc k = Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok secret) →
     ProverAspis.prover.prove_masked_attempt_timed_with_digest h.digest h.nonceStore
-      ProverAspis.prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+      ProverAspis.prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
       (I3.publicOf32 payment compiled) compiled ProverAspis.transport.Variant.S2 oracle secret store () =
     encodeAttempt k (eval oracle (attemptCode21 (withCoins50 m.s pc) k store)).2
 
@@ -874,13 +874,13 @@ def translatedPublicationCore {Entropy : Type} (h : PublicationHarness Entropy)
     (payment : I3.Payment32) (compiled : I1.Compilation) (pc : PC50) (oracle : Hash) (store : Store) :=
   ProverAspis.prover.prove_masked_retrying_from_timed_with_digest h.digest
     (ProverAspis.RealR1_client.publication.PublicationSecrets.Insts.Aspis_r1_cost_probeProverAttemptSecretsProvider h.entropy)
-    h.nonceStore ProverAspis.prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+    h.nonceStore ProverAspis.prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
     (I3.publicOf32 payment compiled) compiled ProverAspis.transport.Variant.S2 oracle store
     { keys := h.keys pc, entered := 0#usize, entropy := h.initialEntropy pc } ()
 
 abbrev PublicationCoreResult (Entropy : Type) := Aeneas.Std.Result
   ((Aeneas.Std.core.result.Result ProverAspis.prover.RetriedProof ProverAspis.verifier.Error) ×
-    Store × ProverAspis.RealR1_client.publication.PublicationSecrets Entropy × ProverAspis.prover.CoreCheck)
+    Store × ProverAspis.RealR1_client.publication.PublicationSecrets Entropy × ProverAspis.prover.NonDegenerateCheck)
 
 /-- Caller-key transport is a source binding, separate from its product law. -/
 def CallerKeysBinding {Entropy : Type} (h : PublicationHarness Entropy) : Prop :=
@@ -978,12 +978,6 @@ is separate, and this direct-return law does not erase effect continuations. -/
 def StdTryReserveExactContents : Prop :=
   ∀ (T A : Type) (v out : alloc.vec.Vec T) (n : Usize),
     alloc.vec.Vec.try_reserve_exact A v n = ok (.Ok (), out) → out.val = v.val
-
-/-- Package6: the two used instances are lengths 7 and 8. -/
-def StdByteSliceArrayNe (n : Usize) : Prop :=
-  ∀ (s : Slice U8) (a : Array U8 n),
-    Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s a =
-      ok (decide (s.val ≠ a.val))
 
 /-- Classifiers for the actual reached opaque allocation calls. Source
 attachment of these classifiers is an obligation; choosing them empty does

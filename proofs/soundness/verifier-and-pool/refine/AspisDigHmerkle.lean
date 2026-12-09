@@ -7,14 +7,11 @@ noncomputable section
 namespace AspisRefine.Messages
 
 theorem hmerkle
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8) :
     ∀ D X pub proof H mpub parsed p g q i,
       Join.Context D X pub proof H mpub parsed p g q i →
       Join.MerkleEndpoint pub proof H p parsed q :=
-  Merkle.hmerkle ContractNe ContractMap ContractAny
-    (DigFact_queryIdentity ContractNe ContractMap)
+  Merkle.hmerkle ContractAny DigFact_queryIdentity
 
 #print axioms hmerkle
 end AspisRefine.Messages

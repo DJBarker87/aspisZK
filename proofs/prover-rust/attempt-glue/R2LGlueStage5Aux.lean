@@ -105,7 +105,6 @@ private theorem firstInactive_const_p (platform : I1.PlatformWord64)
 theorem balanceZeroFactorD_preserves_nonzero (platform : I1.PlatformWord64)
     (sampled : alloc.vec.Vec aspis_core.field.QM31)
     (hlen : sampled.val.length = 1024)
-    (mt3 : StdMemTakeVecQM31Total)
     (d_vec : alloc.vec.Vec aspis_core.field.QM31)
     (hbal : balanceZeroFactorD aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS sampled = ok (.Ok d_vec)) :
     ∀ r, r < 1024 → r ≠ 0 → d_vec.val[r]! = sampled.val[r]! := by
@@ -156,9 +155,6 @@ theorem balanceZeroFactorD_preserves_nonzero (platform : I1.PlatformWord64)
   have hupd_val : updated.val = sampled.val.set 0 repl := by
     change (sback repl).val = sampled.val.set 0 repl
     simp [hsback_spec.2, h0u]; rfl
-  obtain ⟨empty, htake_eq⟩ := mt3 updated
-  change (do let p ← core.mem.take _ updated; ok (core.result.Result.Ok p.1)) = ok (core.result.Result.Ok d_vec) at hbal
-  rw [htake_eq, bind_ok] at hbal
   have heq : updated = d_vec := by
     have h1 := Result.ok_injective hbal; cases h1; rfl
   subst heq

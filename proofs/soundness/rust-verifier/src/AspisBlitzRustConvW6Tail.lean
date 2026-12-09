@@ -140,10 +140,7 @@ theorem final_schedule_of_model
 off-collision (`¬ LeafDupColl`), and model arithmetic `verifyS`, construct
 `Parser.joinGeometry (dig H) pub proof () .NONE g p = .ok (.Ok ())`. -/
 theorem joinGeometry_converse
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
     (alloc : ProposedVerifierTryReserveExactSuccess25015)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
@@ -179,7 +176,7 @@ theorem joinGeometry_converse
   rw [(AspisOneTx.parseSummed_header _ _ ctx.2.1).2] at hl_bytes
   have hplen : proof.val.length = 55815 := by simpa [codecModelBytes] using hl_bytes
   -- Query identity
-  have hqId := Messages.DigFact_queryIdentity ContractNe ContractMap D X pub proof H mpub parsed p g q i ctx
+  have hqId := Messages.DigFact_queryIdentity D X pub proof H mpub parsed p g q i ctx
   have hqVal := decoded_query_values p.queries q hqId
   have hqFin : ∀ j : Fin 22, (p.queries.val[j.val]'(by simp)).val = (q j).val := by
     intro j
@@ -213,17 +210,17 @@ theorem joinGeometry_converse
     ⟨hgeomQ, 10055#usize, 28359#usize, Parser.offset_openings, Parser.packed_off_nodes, hopen_idx⟩
   -- 3. First & Second fold via W4.first_fold_converse + hsecond_oca_proved
   have cr := context_rho_canonical D X pub proof H mpub parsed p g q i ctx
-  have er := (Messages.context_saved_state_rho ContractNe ContractMap D X pub proof H mpub parsed p g q i ctx).2
+  have er := (Messages.context_saved_state_rho D X pub proof H mpub parsed p g q i ctx).2
   have can := weights_context_native_inputs D X pub proof H mpub parsed p g q i ctx
   obtain ⟨_, view, hview⟩ := weights_context_readers D X pub proof H mpub parsed p g q i ctx
-  obtain ⟨csem, cz, _, _, ea0, ea1, ek⟩ := Messages.DigFact_preparedAlignment ContractNe ContractUnwrap
+  obtain ⟨csem, cz, _, _, ea0, ea1, ek⟩ := Messages.DigFact_preparedAlignment
     D X pub proof H mpub parsed p g q i ctx view hview
-  obtain ⟨cg, eg, hpowers⟩ := first_context_gamma ContractNe D X pub proof H mpub parsed p g q i ctx
+  obtain ⟨cg, eg, hpowers⟩ := first_context_gamma D X pub proof H mpub parsed p g q i ctx
   have scans (j : Fin 22) := first_native_initial_cells openings (by omega) j
     (first_context_prefix_canonical D X pub proof H mpub parsed p g q i ctx geometry openings fc (by omega) j)
   have hw := first_initial_context D X pub proof H mpub parsed p g q i ctx geometry openings fc (by omega) authenticated clean
   obtain ⟨sr, hv⟩ := first_selected_context D X pub proof H mpub parsed p g q i ctx geometry openings fc authenticated clean hqFin
-  have geo := context_geometry (Messages.DigFact_queryIdentity ContractNe ContractMap) D X pub proof H mpub parsed p g q i ctx geometry openings fc
+  have geo := context_geometry Messages.DigFact_queryIdentity D X pub proof H mpub parsed p g q i ctx geometry openings fc
   have consistent := second_payload_consistent_off_collision H (codecModelBytes proof) parsed ctx.2.1 q authenticated clean
   have cells := FinalRows.context_second_cells D X pub proof H mpub parsed p g q i ctx geometry openings fc consistent
   have firstBatch' : AspisAcceptance.FirstBatch
@@ -236,11 +233,11 @@ theorem joinGeometry_converse
     (fun j => (scans j).1) (fun w j => (scans j).2.1 w) sr q i.data geo cells
     (by simpa only [Relation.arrayAt] using ea1) hqFin
     (by simpa only [Relation.arrayAt] using ea0) eg hw hv firstBatch'
-  obtain ⟨crhs2, erhs2⟩ := hsecond_oca_proved ContractNe ContractMap ContractUnwrap D X
+  obtain ⟨crhs2, erhs2⟩ := hsecond_oca_proved D X
     pub proof H mpub parsed p g q i ctx geometry openings fc authenticated clean sums hsums
   -- 4. relation_view + finish_relation_round 0 & 1
-  obtain ⟨source, sem, hsource, ha, hsem, hn⟩ := context_prepared_source ContractNe D X pub proof H mpub parsed p g q i ctx
-  obtain ⟨_, raw, hrawBytes, hraw, _, _, _, _⟩ := packed_view_suppliers ContractNe proof source hsource
+  obtain ⟨source, sem, hsource, ha, hsem, hn⟩ := context_prepared_source D X pub proof H mpub parsed p g q i ctx
+  obtain ⟨_, raw, hrawBytes, hraw, _, _, _, _⟩ := packed_view_suppliers proof source hsource
   have hraw_eq : raw = Parser.byteSlice proof 7495 32 := by
     apply Slice.ext
     have h1 : codecModelBytes raw = codecModelBytes (Parser.byteSlice proof 7495 32) :=
@@ -249,7 +246,7 @@ theorem joinGeometry_converse
       have := congrArg Fin.val hab; simpa [byteOf] using this)) h1
   rw [hraw_eq] at hraw
   obtain ⟨v, hv_rel⟩ := relation_view_converse proof hplen source.1.inactive hraw
-  obtain ⟨hrel, _, _⟩ := Messages.source_relationInputs ContractNe ContractMap ContractUnwrap D X
+  obtain ⟨hrel, _, _⟩ := Messages.source_relationInputs D X
     pub proof H mpub parsed p g q i source sem ctx.1 ctx.2.1 hsource ha hsem hn ctx.2.2.2.1 ctx.2.2.2.2
   have ha0 : Array.index_usize p.alpha 0#usize = .ok (Relation.arrayAt p.alpha ⟨0, by scalar_tac⟩) :=
     Relation.array_index_at p.alpha 0#usize (by scalar_tac)
@@ -279,7 +276,7 @@ theorem joinGeometry_converse
       show 55431 ≤ proof.val.length by omega, ite_true]
     congr 1; apply Slice.ext; simp [certificate, Parser.byteSlice, hplen]
   have hcert : CertificateSlice proof certificate := ⟨55431#usize, hoff_cert, hcert_idx⟩
-  obtain ⟨estate, _⟩ := Messages.context_saved_state_rho ContractNe ContractMap D X pub proof H mpub parsed p g q i ctx
+  obtain ⟨estate, _⟩ := Messages.context_saved_state_rho D X pub proof H mpub parsed p g q i ctx
   have hfm_cells := FinalRows.context_final_message_cells D X pub proof H mpub parsed p g q i ctx v hv_rel
   have hfm_canon : finalMessageCanonical v.final_message := by
     have ev := FinalRows.relation_view_final proof v hplen hv_rel
@@ -315,7 +312,7 @@ theorem joinGeometry_converse
         List.map_take, List.map_drop] using hcells j
     rw [hj]; exact Option.some_ne_none _
   have hvar : p.variant = transport.Variant.S2 := by
-    have hpath := (Parser.packed_buffered_path_iff ContractNe proof source).mp hsource
+    have hpath := (Parser.packed_buffered_path_iff proof source).mp hsource
     obtain ⟨_, _, _, _, _, _, semantic, y1, _, _, _, _, _, _, hview, _⟩ := hpath
     have hv_s2 := wide_view_variant proof semantic y1 source.1 hview
     have hpn := prepared_new_split (dig H) sem source.1 ()
@@ -333,7 +330,7 @@ theorem joinGeometry_converse
       | Ok cl =>
         have ep := core.result.Result.Ok.inj (Prod.mk.inj (Result.ok_injective hn)).1
         rw [← ep]; exact hv_s2
-  have hwts := hweights_proved ContractNe ContractUnwrap D X pub proof H mpub parsed p g q i ctx
+  have hwts := hweights_proved D X pub proof H mpub parsed p g q i ctx
   obtain ⟨m33, lam33, st33, fclaim, frhs, rounds, hrlen, hrow33, hdec33, hfclaim, hfrhs, hrows, hcheck⟩ := finalPart
   obtain ⟨raw33, m33', c33, hraw33, hrow33', _, hobs33⟩ :=
     FinalRows.context_claims_row D X pub proof H mpub parsed p g q i ctx claim1 sums.rhs2 cclaim1 crhs2 eclaim1' erhs2
@@ -389,10 +386,10 @@ theorem joinGeometry_converse
     csem cz can.2.2 can.2.1 hwts rounds fstate hsched hcheck'
   -- 6. Merged Merkle
   obtain ⟨qNative, hdecN, hqNative, _⟩ :=
-    Merkle.context_native_merkle ContractNe ContractMap ContractAny D X pub proof H mpub parsed p g q i ctx
+    Merkle.context_native_merkle ContractAny D X pub proof H mpub parsed p g q i ctx
   have eqN : qNative = q := Option.some.inj (hdecN.symm.trans hqId)
   subst qNative
-  obtain ⟨hr0, hr1⟩ := Merkle.context_model_roots ContractNe D X pub proof H mpub parsed p g q i ctx
+  obtain ⟨hr0, hr1⟩ := Merkle.context_model_roots D X pub proof H mpub parsed p g q i ctx
   have hwire : parsed.wire = proof.val.map byteOf :=
     (AspisOneTx.parseSummed_header _ _ ctx.2.1).2
   have hmerkle_ok := merkle_all_converse ContractAny H proof parsed p q

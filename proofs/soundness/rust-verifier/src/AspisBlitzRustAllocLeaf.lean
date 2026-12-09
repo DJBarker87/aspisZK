@@ -18,7 +18,6 @@ open AspisV8R15.ExactTowerBase AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexSt
 open AspisBlitzRustConvW4 AspisBlitzRustConvW6
 
 theorem parseSummed_source_cut_alloc
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
     (hAlloc : VerifierSevenAllocsOK)
     (proof : Slice U8) (parsed : Parsed)
@@ -35,7 +34,7 @@ theorem parseSummed_source_cut_alloc
   obtain ⟨scratch, hscratch, _⟩ := filled_of_try_reserve_exact ContractReserve
     core.marker.CopyU8 14759#usize 0#u8 rfl hAlloc.1
   have hp' : AspisOneTx.parseSummed (Parser.modelBytes proof) = some parsed := hp
-  obtain ⟨source, hcut, habs⟩ := (Parser.allocated_cut_parse_iff ContractNe proof scratch
+  obtain ⟨source, hcut, habs⟩ := (Parser.allocated_cut_parse_iff proof scratch
     (Parser.filled_scratch_length scratch hscratch) parsed).mpr hp'
   refine ⟨hcut.1, hcut.2.1, scratch, source, hscratch, hcut, habs, ?_⟩
   intro H pub g

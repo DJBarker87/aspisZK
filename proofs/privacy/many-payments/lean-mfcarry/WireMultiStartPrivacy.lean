@@ -3,7 +3,7 @@ import MultiAdaptive
 
 noncomputable section
 open Classical
-namespace ManySpend.MultiStartPrivacy
+namespace ManySpend.WireMultiStartPrivacy
 open V1Close
 open PTOP PTOP.ProtocolRecords PTOP.EarlyRows PTOP.LateRowsPivot PTOP.SpecAttemptPivot
 open PTOP.LinkModel PTOP.ComposeArithmetic18P
@@ -60,5 +60,5 @@ def privacy_starts {Pi R : Type} [Fintype Pi]
     publish0 sel ob epsChk
     (fun h => hypotheses (stmtOf sel ob h)) mu nu keys
 
-end ManySpend.MultiStartPrivacy
+end ManySpend.WireMultiStartPrivacy
 end

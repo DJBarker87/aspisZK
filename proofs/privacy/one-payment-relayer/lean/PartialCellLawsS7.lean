@@ -26,11 +26,6 @@ def _root_.AspisContracts.CoreIteratorAny.rangeUsizeProver : Prop :=
       (core.iter.traits.iterator.IteratorRange core.iter.range.StepUsize) ops
       { start := lo, «end» := hi } f =
       .ok ((List.range' lo.val (hi.val - lo.val)).any predicate, next)
-
-def _root_.AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver : Prop :=
-  ∀ x y : Usize × Usize,
-    Pair.Insts.CoreCmpPartialEqPair.eq core.cmp.PartialEqUsize core.cmp.PartialEqUsize x y =
-      .ok (decide (x = y))
 end ProverAspis
 
 namespace I2
@@ -51,8 +46,7 @@ def IsPartialBitCellTrueS7 : Prop :=
     fee_conservation.is_partial_bit_cell base row column = ok true
 
 theorem is_partial_bit_cell_true
-    (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver) :
+    (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) :
     IsPartialBitCellTrueS7 := by
   classical
   intro base row column bit hbit hcell
@@ -65,28 +59,44 @@ theorem is_partial_bit_cell_true
         ((base, row, column) : fee_conservation.is_partial_bit_cell.closure) i =
         .ok (pred i.val, ((base, row, column) : fee_conservation.is_partial_bit_cell.closure)) := by
     intro i _ _
-    obtain ⟨p, hp⟩ := partial_bit_cell_total base i
+    obtain ⟨⟨cell_row, cell_column⟩, hp⟩ := partial_bit_cell_total base i
     have e : fee_conservation.is_partial_bit_cell.closure.Insts.CoreOpsFunctionFnMutTupleUsizeBool.call_mut
         ((base, row, column) : fee_conservation.is_partial_bit_cell.closure) i =
-        (do let p ← fee_conservation.partial_bit_cell base i
-            let b ← Pair.Insts.CoreCmpPartialEqPair.eq core.cmp.PartialEqUsize core.cmp.PartialEqUsize p (row, column)
-            ok (b, ((base, row, column) : fee_conservation.is_partial_bit_cell.closure))) := rfl
+        (do let (cr, cc) ← fee_conservation.partial_bit_cell base i
+            if cr = row then ok (decide (cc = column), ((base, row, column) : fee_conservation.is_partial_bit_cell.closure))
+            else ok (false, ((base, row, column) : fee_conservation.is_partial_bit_cell.closure))) := rfl
     rw [e, hp]
     simp only [bind_ok]
-    rw [pairEq p (row, column)]
-    simp only [bind_ok]
-    have : decide (p = (row, column)) = pred i.val := by
+    change (if cell_row = row
+            then ok (decide (cell_column = column), ((base, row, column) : fee_conservation.is_partial_bit_cell.closure))
+            else ok (false, ((base, row, column) : fee_conservation.is_partial_bit_cell.closure))) =
+           .ok (pred i.val, ((base, row, column) : fee_conservation.is_partial_bit_cell.closure))
+    have hpred : (if cell_row = row then decide (cell_column = column) else false) = pred i.val := by
       simp only [pred]
-      apply Bool.decide_congr
-      constructor
-      · intro h
-        exact ⟨i, rfl, by rw [hp, h]⟩
-      · rintro ⟨j, hj, hjc⟩
+      by_cases hcr : cell_row = row
+      · subst hcr
+        simp only [ite_true]
+        apply Bool.decide_congr
+        constructor
+        · intro hcc; subst hcc; exact ⟨i, rfl, hp⟩
+        · rintro ⟨j, hj, hjc⟩
+          have : j = i := UScalar.eq_of_val_eq hj
+          subst this
+          rw [hp] at hjc
+          exact (Prod.mk.inj (Result.ok_injective hjc)).2
+      · simp only [hcr, ite_false]
+        symm
+        rw [decide_eq_false_iff_not]
+        rintro ⟨j, hj, hjc⟩
         have : j = i := UScalar.eq_of_val_eq hj
         subst this
         rw [hp] at hjc
-        exact Result.ok_injective hjc
-    rw [this]
+        exact hcr (Prod.mk.inj (Result.ok_injective hjc)).1
+    by_cases hcr : cell_row = row
+    · simp only [hcr, ite_true] at hpred ⊢
+      rw [hpred]
+    · simp only [hcr, ite_false] at hpred ⊢
+      rw [hpred]
   obtain ⟨next, hany⟩ := anyR
     fee_conservation.is_partial_bit_cell.closure.Insts.CoreOpsFunctionFnMutTupleUsizeBool
     ((base, row, column) : fee_conservation.is_partial_bit_cell.closure) 0#usize 30#usize pred hcall

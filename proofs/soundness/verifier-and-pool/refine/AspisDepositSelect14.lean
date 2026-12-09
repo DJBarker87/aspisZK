@@ -31,7 +31,7 @@ theorem select_relative14
       pair_forest.select_deposit_page_mode_v1 pool (EntrySlice10 (Accounts13 pool token loader raw))
         (Accounts13 pool token loader raw 1) (Accounts13 pool token loader raw 2) lane (2#u64) false =
         .ok (.Ok (.ExistingSamePage ⟨(raw 1).key,0#u64,0#u64,2#u16⟩,3#usize,8#usize)) := by
-  obtain ⟨neRow,eqRow,_,optionRow,asRefRow⟩ := five_premises_from_fixed14 fixed
+  obtain ⟨eqRow,asRefRow⟩ := five_premises_from_fixed14 fixed
   obtain ⟨firstBytes,firstEncode⟩ := digestTarget ZeroDigest11 zero_canonical11
   obtain ⟨secondBytes,secondEncode⟩ := digestTarget lane.tree.root canonical
   refine ⟨PageImage13 laneBytes firstBytes secondBytes,?_⟩
@@ -40,7 +40,7 @@ theorem select_relative14
   have keyBytes' : solana_pubkey.Pubkey.to_bytes (raw 1).key = .ok laneBytes := by
     simpa only [Accounts13] using keyBytes
   have constructed := fixed.2.1.1 (raw 1).key laneBytes keyBytes'
-  obtain ⟨decode,retained⟩ := pageTarget neRow optionRow eqRow (raw 1).key laneBytes
+  obtain ⟨decode,retained⟩ := pageTarget eqRow (raw 1).key laneBytes
     ZeroDigest11 lane.tree.root firstBytes secondBytes zero_canonical11 canonical
     constructed firstEncode secondEncode
   exact select_from_page13 pool token loader raw lane laneBytes _ bump fixed eqRow asRefRow

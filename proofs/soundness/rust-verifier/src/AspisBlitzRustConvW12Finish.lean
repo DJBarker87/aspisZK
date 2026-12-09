@@ -32,7 +32,6 @@ private theorem secure_circle_point_eq_returns
           qm31_eq_returns]
 
 theorem verify_finish_after_row24
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (H : Bytes → State)
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (p : r1_wire.Prefix) (t : T)
@@ -114,14 +113,14 @@ theorem verify_finish_after_row24
       aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31 running masked = .ok false := by
     simp [core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
       qm31_eq_returns, heq_run]
-  obtain ⟨z0, t2, hcirc25, ht2_next⟩ := semantic_circle_converse ContractUnwrap H t1 vr25
+  obtain ⟨z0, t2, hcirc25, ht2_next⟩ := semantic_circle_converse H t1 vr25
     (Or.inl hvr25_row) (hvr25_row.trans ht1.symm)
   have ht2 : t2.next_row = 26#u8 := by
     rw [ht2_next]
     change U8.wrapping_add t1.next_row 1#u8 = 26#u8
     rw [ht1]
     rfl
-  obtain ⟨z1, t3, hcirc26, _⟩ := semantic_circle_converse ContractUnwrap H t2 vr26
+  obtain ⟨z1, t3, hcirc26, _⟩ := semantic_circle_converse H t2 vr26
     (Or.inr hvr26_row) (hvr26_row.trans ht2.symm)
   have hneq_z : z0 ≠ z1 := hneq_pts z0 z1 t2 t3 hcirc25 hcirc26
   have hz_eq : aspis_core.circle.SecureCirclePoint.Insts.CoreCmpPartialEqSecureCirclePoint.eq z0 z1 =

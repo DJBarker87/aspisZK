@@ -295,9 +295,15 @@ pub(crate) fn evaluate_trace_round_pair(
         external_linear_lazy(&mut state);
     }
     let first_round = 2 * local_row;
-    apply_round_by_index(&mut state, first_round)?;
+    match apply_round_by_index(&mut state, first_round) {
+        Some(()) => {}
+        None => return None,
+    }
     let first = state;
-    apply_round_by_index(&mut state, first_round + 1)?;
+    match apply_round_by_index(&mut state, first_round + 1) {
+        Some(()) => {}
+        None => return None,
+    }
     Some((first, state))
 }
 

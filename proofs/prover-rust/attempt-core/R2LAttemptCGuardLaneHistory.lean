@@ -20,7 +20,7 @@ theorem guard_prefix_before (lane r s : Nat) (before : r<s)
   rw [guard_prefix_succ,if_pos eligible] at le
   omega
 
-theorem guard_lane_action_history (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem guard_lane_action_history (hAny : StdIteratorAnyRangeUsize)
     (platform : I1.PlatformWord64)
     (raw : GuardRaw) (lane n row count : Usize) (matrix : GuardMatrix)
     (rowBound : row.val<1023) (width : n.val ≤ 112)
@@ -31,7 +31,7 @@ theorem guard_lane_action_history (hAny : StdIteratorAnyRangeUsize) (hPair : Std
       count1.val=guardPrefixCount lane.val (row.val+1) ∧ GuardMatrixCanonical matrix1 ∧
       GuardLaneHistory raw lane n (row.val+1) matrix1 := by
   obtain ⟨matrix1,count1,success,count1Eq,cm1,frame,insert⟩ :=
-    guard_lane_action_readback hAny hPair platform raw lane n row count matrix rowBound width countEq canonical cm
+    guard_lane_action_readback hAny platform raw lane n row count matrix rowBound width countEq canonical cm
   refine ⟨matrix1,count1,success,count1Eq,cm1,?_⟩
   intro r hr eligible k
   by_cases old : r.val<row.val
@@ -47,7 +47,7 @@ theorem guard_lane_action_history (hAny : StdIteratorAnyRangeUsize) (hPair : Std
 
 /-- Finite native builder traversal with derived success, final count and
 ordered balanced rows. Fuel covers the actual source cursor; none is dropped. -/
-theorem guard_lane_model_history (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem guard_lane_model_history (hAny : StdIteratorAnyRangeUsize)
     (platform : I1.PlatformWord64)
     (raw : GuardRaw) (lane n : Usize) (fuel : Nat) (matrix : GuardMatrix) (count row : Usize)
     (width : n.val ≤ 112) (rowBound : row.val ≤ 1023) (budget : 1023 ≤ row.val+fuel)
@@ -66,7 +66,7 @@ theorem guard_lane_model_history (hAny : StdIteratorAnyRangeUsize) (hPair : StdP
   | succ fuel ih =>
     by_cases entered : row.val<1023
     · obtain ⟨matrix1,count1,step,count1Eq,cm1,history1⟩ :=
-        guard_lane_action_history hAny hPair platform raw lane n row count matrix entered width countEq canonical cm history
+        guard_lane_action_history hAny platform raw lane n row count matrix entered width countEq canonical cm history
       have next := indexed_usize_progress platform 1023 (by decide) row entered
       obtain ⟨matrix2,count2,tail,count2Eq,cm2,history2⟩ :=
         ih matrix1 count1 (Usize.wrapping_add row 1#usize) (by rw [next];omega)
@@ -79,7 +79,7 @@ theorem guard_lane_model_history (hAny : StdIteratorAnyRangeUsize) (hPair : StdP
       simp only [indexedModel,entered,ite_false]
 
 /-- The emitted whole builder, starting at its actual zero count/cursor. -/
-theorem guard_lane_matrix_history (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem guard_lane_matrix_history (hAny : StdIteratorAnyRangeUsize)
     (platform : I1.PlatformWord64)
     (raw : GuardRaw) (lane n : Usize) (matrix : GuardMatrix)
     (width : n.val ≤ 112)
@@ -89,7 +89,7 @@ theorem guard_lane_matrix_history (hAny : StdIteratorAnyRangeUsize) (hPair : Std
       count.val=guardPrefixCount lane.val 1023 ∧ count.val ≤ 258 ∧
       GuardMatrixCanonical out ∧ GuardLaneHistory raw lane n 1023 out := by
   obtain ⟨out,count,success,countEq,cm1,history⟩ :=
-    guard_lane_model_history hAny hPair platform raw lane n 1023 matrix 0#usize 0#usize width (by decide) (by decide)
+    guard_lane_model_history hAny platform raw lane n 1023 matrix 0#usize 0#usize width (by decide) (by decide)
       (by simpa only [show (0#usize).val=0 from rfl,guard_prefix_zero]) canonical cm
       (by intro r hr;change r.val<0 at hr;omega)
   refine ⟨count,out,?_,countEq,?_,cm1,history⟩

@@ -98,7 +98,7 @@ theorem count_inactive_37 (platform : I1.PlatformWord64) (columns : Slice (alloc
   rw [hy, hp]
 
 /-- `derive_pool_v1_zero_factor_d` returning `Ok d`, for every seed: `d` is balanced over the rows whose mask bit is clear. -/
-theorem derive_d_core_37 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) {H : Type}
+theorem derive_d_core_37 (platform : I1.PlatformWord64) {H : Type}
     (dg : aspis_core.digest.Digest32 H) (self : ReservedStateOnlyAttemptSecrets) (hash : H)
     (ctx : aspis_core.state_only_hiding.StateOnlyHidingContext) (fp : U64) (m : Array U16 64#usize)
     (d : alloc.vec.Vec aspis_core.field.QM31)
@@ -149,7 +149,6 @@ theorem derive_d_core_37 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVec
       bn sum hsum
       bn q hq
       obtain ⟨⟨x, back⟩, hb, h⟩ := I1.bind_returns _ _ _ h
-      obtain ⟨⟨v3, v4⟩, hv3, h⟩ := I1.bind_returns _ _ _ h
       have e := Result.ok_injective h
       have e1 := core.result.Result.Ok.inj e
       have hdv : (alloc.vec.Vec.deref v1).val = v1.val := by simp [alloc.vec.Vec.deref]
@@ -158,7 +157,6 @@ theorem derive_d_core_37 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVec
       have hzz : sum = z := Result.ok_injective (hsum.symm.trans hz)
       subst hzz
       obtain ⟨hbk, hbd⟩ := I2.vec_index_mut24 v1 dep x back (by rw [← alloc.vec.Vec.index_mut_slice_index]; exact hb)
-      have hv3' := takeRow _ _ _ hv3
       obtain ⟨q', hq', hqc, hqd⟩ := qm31_sub_refines aspis_core.field.QM31.ZERO sum qm31_zero_canon hzc
       have hqq : q = q' := Result.ok_injective (hq.symm.trans hq')
       subst hqq
@@ -166,7 +164,7 @@ theorem derive_d_core_37 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVec
       have hbal := set_bal_q37 act v1.val dep.val hl1 hc1 hdep1 hna q hqc
         (by rw [hqd, absQM31_zero, hzd]; ring)
       have hdd : d.val = v1.val.set dep.val q := by
-        rw [← e1, hv3', hbk]
+        rw [← e1, hbk]
         simp [alloc.vec.Vec.set_val_eq]
       rw [hdd]
       exact bal_mask_q37 act m _ hlink hbal

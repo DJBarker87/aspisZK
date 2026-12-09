@@ -64,7 +64,7 @@ theorem root_slice30 (laneBytes : Array U8 32#usize) (roots : List (Array U8 32#
   rw [hl]
   simpa [show 64 + 32*i - 64 = 32*i by omega] using block
 
-theorem page_body30 (row : AspisContracts.CoreOptionResultCombinators.poolDeposit10)
+theorem page_body30
     (data : Slice U8) (slot next product start stop : Usize)
     (bytes : Array U8 32#usize) (root : Digest12)
     (small : slot.val < 256)
@@ -78,9 +78,9 @@ theorem page_body30 (row : AspisContracts.CoreOptionResultCombinators.poolDeposi
   have hlt : slot < 256#usize := by scalar_tac
   unfold history.validate_root_page_bytes_loop.body history.PAGE_ROOTS_OFFSET
   simp only [cast256_30,hlt,ite_true,lift,bind_ok,hmul,hstart,hstop,read,
-    shared_array_slice2,core.result.Result.unwrap,decode,row.2.1,hnext,Bool.false_eq_true,ite_false]
+    shared_array_slice2,core.result.Result.unwrap,decode,hnext]
 
-theorem page_roots30 (row : AspisContracts.CoreOptionResultCombinators.poolDeposit10)
+theorem page_roots30
     (laneBytes : Array U8 32#usize) (roots : List (Array U8 32#usize)) (full : roots.length = 256)
     (decodes : ∀ r ∈ roots, ∃ d : Digest12,
       aspis_statement.atomic_statement.decode_digest_canonical r = .ok (.Ok d)) :
@@ -94,7 +94,7 @@ theorem page_roots30 (row : AspisContracts.CoreOptionResultCombinators.poolDepos
     obtain ⟨d,dec⟩ := decodes (roots[i]'(by omega)) (List.getElem_mem _)
     have vi : (u30 (min i 256)).val = i := by rw [u30_val _ (by omega)]; omega
     have vi1 : (u30 (min (i+1) 256)).val = i+1 := by rw [u30_val _ (by omega)]; omega
-    refine page_body30 row _ _ _ (u30 (32*i)) (u30 (64+32*i)) (u30 (96+32*i)) (roots[i]'(by omega)) d
+    refine page_body30 _ _ _ (u30 (32*i)) (u30 (64+32*i)) (u30 (96+32*i)) (roots[i]'(by omega)) d
       (by omega) ?_ ?_ ?_ ?_ (root_slice30 laneBytes roots full i (by omega)) dec
     · apply usize_mul3; rw [vi,u30_val _ (by omega)]; simp only [UScalar.ofNatCore_val_eq]; omega
     · apply AspisRefine.Parser.usize_wrapping_add_eq; rw [u30_val _ (by omega),u30_val _ (by omega)]; simp

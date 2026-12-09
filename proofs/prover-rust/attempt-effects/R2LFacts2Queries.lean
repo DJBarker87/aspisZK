@@ -20,17 +20,6 @@ private local instance : Inhabited Pair5 :=
 
 private abbrev Block32 := Array U8 32#usize
 
-/-- Standard-library behavioral contract for the opaque `core.array.Array.map` axiom
-(`FunsExternal.lean:49`) specialized to `[u32; 8]::map(|w| w & ((1 << 18) - 1))`
-in `aspis_core.r0_transcript.query_words`. Satisfied by Rust's `core::array::map`. -/
-def ArrayMapQueryWords8 : Prop :=
-  ∀ (a : Array U32 8#usize),
-    ∃ out : Array U32 8#usize,
-      core.array.Array.map
-        aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleU32U32
-        a () = ok out ∧
-      ∀ j, j < 8 → out.val[j]!.val = a.val[j]!.val % 2 ^ 18
-
 private theorem usize_mul_val2 (_platform : I1.PlatformWord64) (a b : Usize)
     (h : a.val * b.val < 2 ^ 32) :
     (Usize.wrapping_mul a b).val = a.val * b.val :=
@@ -210,7 +199,7 @@ private theorem block_rank_sourceState (platform : I1.PlatformWord64) (s : State
     rfl
     (by
       intro i g hi hg
-      subst hg
+      rw [hg]
       have hi8 : i.val < 8 := by rw [h8v] at hi; exact hi
       let j0 := Usize.wrapping_mul 4#usize i
       have hj0 : j0.val = 4 * i.val := by
@@ -253,19 +242,51 @@ private theorem block_rank_sourceState (platform : I1.PlatformWord64) (s : State
     exact hpost j (by omega)
 
 private theorem query_words_sourceState (platform : I1.PlatformWord64)
-    (hmap : ArrayMapQueryWords8) (s : State) :
+    (s : State) :
     ∃ w : Array U32 8#usize,
       aspis_core.r0_transcript.query_words (sourceState s) = ok w ∧
       ∀ j, j < 8 → w.val[j]!.val = (Semantic.rank s / 2 ^ (32 * j)) % 2 ^ 18 := by
+  have h8v : (8#usize).val = 8 := rfl
   obtain ⟨a, ha, ha_val⟩ := block_rank_sourceState platform s
-  obtain ⟨w, hw, hw_val⟩ := hmap a
+  have hqbound : aspis_core.r0_transcript.QUERY_BOUND = ok 262144#u32 := by
+    unfold aspis_core.r0_transcript.QUERY_BOUND
+    change UScalar.shiftLeft_IScalar 1#u32 18#i32 = ok 262144#u32
+    unfold UScalar.shiftLeft_IScalar
+    rw [if_pos (by decide)]
+    unfold UScalar.shiftLeft
+    rw [if_pos (by decide)]
+    rfl
+  have hspec := core.array.from_fn.spec 8#usize
+    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU32
+    a
+    (fun _ g => g = a)
+    (fun j v => v.val = (Semantic.rank s / 2 ^ (32 * j)) % 2 ^ 18)
+    rfl
+    (by
+      intro i g hi hg
+      rw [hg]
+      have hi8 : i.val < 8 := by rw [h8v] at hi; exact hi
+      have hidx := array_index_usize_eq2 a i (by rw [h8v]; exact hi8)
+      simp only [aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU32,
+        aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU32.call_mut,
+        hidx, hqbound, lift, bind_ok, WP.spec_ok]
+      refine ⟨?_, rfl⟩
+      have hand : (a.val[i.val]! &&& Std.U32.wrapping_sub 262144#u32 1#u32).val =
+          a.val[i.val]!.val &&& (Std.U32.wrapping_sub 262144#u32 1#u32).val :=
+        BitVec.toNat_and _ _
+      rw [hand]
+      have hmask : (Std.U32.wrapping_sub 262144#u32 1#u32).val = 2 ^ 18 - 1 := by decide
+      rw [hmask, Nat.and_two_pow_sub_one_eq_mod, ha_val i.val hi8]
+      have hdvd : (2 ^ 18 : Nat) ∣ 2 ^ 32 := ⟨2 ^ 14, by norm_num⟩
+      exact Nat.mod_mod_of_dvd _ hdvd)
+  obtain ⟨w, hw, hpost⟩ := I2.spec_to_ok29 hspec
   refine ⟨w, ?_, ?_⟩
   · unfold aspis_core.r0_transcript.query_words
     simp only [ha, bind_ok, hw]
   · intro j hj
-    rw [hw_val j hj, ha_val j hj]
-    have hdvd : (2 ^ 18 : Nat) ∣ 2 ^ 32 := ⟨2 ^ 14, by norm_num⟩
-    exact Nat.mod_mod_of_dvd _ hdvd
+    have hlen : w.val.length = 8 := by simpa [h8v] using w.property
+    rw [getElem!_pos w.val j (by omega)]
+    exact hpost j (by omega)
 
 /-! ### `Slice.contains` and `QueryScan.scan_loop` vs `scanWords5` -/
 
@@ -495,7 +516,6 @@ private theorem range_next_usize_done (k : Usize) :
   simp only [bind_ok, hcmp, Bool.false_eq_true, ↓reduceIte]
 
 private theorem queries_from_pairs_loop_eq (platform : I1.PlatformWord64)
-    (hmap : ArrayMapQueryWords8)
     (blocks : Array Block32 8#usize)
     (advances : Array Block32 8#usize)
     (pairs : List Pair5) (hpairs_len : pairs.length = 8)
@@ -548,7 +568,7 @@ private theorem queries_from_pairs_loop_eq (platform : I1.PlatformWord64)
     have hblk_idx := array_index_usize_eq2 blocks idx (by rw [h8v]; exact hidx_lt)
     have hblk_eq : blocks.val[idx.val]! = sourceState pairs[idx.val]!.squeezed := hblocks idx.val hidx_lt
     obtain ⟨words, hwords, hwords_val⟩ :=
-      query_words_sourceState platform hmap pairs[idx.val]!.squeezed
+      query_words_sourceState platform pairs[idx.val]!.squeezed
     obtain ⟨b, scan1, hscan1, hb, hqs1, hlen1, hle1, hdr1⟩ :=
       query_scan_loop_eq platform words 8 (by omega) 0#usize (by omega) scan hlen (by omega)
     have hwords_eq : (List.range 8).map (fun j => words.val[(0#usize).val + j]!.val) =
@@ -658,7 +678,7 @@ private theorem wide_exact_from_m31_ok (u : U32) :
 hold the 8 `(squeezed, advanced)` states of `queryAnswers5 H s payload`, `QueriesPostStepMatchesModel`
 holds (using only `PlatformWord64` and the stdlib contract `ArrayMapQueryWords8` for opaque `Array.map`). -/
 theorem queries_post_step_matches_model (platform : I1.PlatformWord64)
-    (hmap : ArrayMapQueryWords8) (H : Hash) (s : State) (payload : Bytes)
+    (H : Hash) (s : State) (payload : Bytes)
     (blocks15 : Array Block32 8#usize)
     (blocks16 : Array Block32 8#usize)
     (h15 : ∀ j, j < 8 → blocks15.val[j]! = sourceState (queryAnswers5 H s payload).pairs[j]!.squeezed)
@@ -684,7 +704,7 @@ theorem queries_post_step_matches_model (platform : I1.PlatformWord64)
   obtain ⟨scan0, hscan0, hlen0, hdraws0⟩ := hdef
   have hlast : blocks16.val[7]! = sourceState q.pairs[7]!.advanced := h16 7 (by omega)
   obtain ⟨scan1, st1, hloop, hmatch⟩ :=
-    queries_from_pairs_loop_eq platform hmap blocks15 blocks16 q.pairs hpairs_len h15 h16
+    queries_from_pairs_loop_eq platform blocks15 blocks16 q.pairs hpairs_len h15 h16
       blocks16.val[7]! hlast 8 (by omega) 0#usize (by omega) scan0 (by omega) (by omega)
       q.absorbed (by omega)
   have hq0_empty : (scan0.accepted.val.take scan0.accepted_len.val).map UScalar.val = [] := by

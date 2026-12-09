@@ -30,9 +30,6 @@ theorem relative_whole_and_consistent32
     (lamports : PoolCellLamports) (rest : PhysicalAccountState) (slot : U64)
     (g : Fin 19 → Guard14) (r : Fin 19 → Release14) (back : Fin 19 → solana_account_info.AccountInfo → Unit)
     (fixed : Fixed10) (total : PubkeyBytesTotality14)
-    (candidateC : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
-    (row : AspisRefine.Carrier26.OptionTry26)
     (ser : Bool → Bool → Array U8 32#usize → List U8) (msgSigner msgWritable : Fin 19 → Bool)
     (different : pool ≠ token) (verifierPool : (raw 9).key ≠ pool) (verifierToken : (raw 9).key ≠ token)
     (unique : Function.Injective (fun i => (raw i).key))
@@ -40,12 +37,12 @@ theorem relative_whole_and_consistent32
     (guards : Function.Injective g) (handles : Function.Injective (fun i => (raw i).data))
     (delivery : Array U8 32#usize) (H : solana_hash.Hash)
     (hashes : H = hash → delivery = digest) :
-    SatisfierGoal32 pool token loader system nativeLoader raw deployment registry authority binding profile release masterBump checkpointBump laneBump rb eb delay hdelay hints background digest hash base rent runtime lamports rest slot g r back fixed total candidateC thenRow row ser msgSigner msgWritable different verifierPool verifierToken unique systemKey tokenKey guards handles delivery H hashes := by
+    SatisfierGoal32 pool token loader system nativeLoader raw deployment registry authority binding profile release masterBump checkpointBump laneBump rb eb delay hdelay hints background digest hash base rent runtime lamports rest slot g r back fixed total ser msgSigner msgWritable different verifierPool verifierToken unique systemKey tokenKey guards handles delivery H hashes := by
   unfold SatisfierGoal32
   obtain ⟨registryKey,bytes,zero,payout,registryCtor,registryReturned,zeroCtor,returned,payoutReturned,continuation⟩ :=
     relative_coherent32 pool token loader system nativeLoader raw deployment registry authority binding profile release
       masterBump checkpointBump laneBump rb eb delay hdelay hints background digest hash base rent runtime lamports rest slot g r back
-      fixed total candidateC different verifierPool verifierToken unique systemKey tokenKey guards handles delivery H hashes
+      fixed total different verifierPool verifierToken unique systemKey tokenKey guards handles delivery H hashes
   refine ⟨registryKey,bytes,zero,payout,registryCtor,registryReturned,zeroCtor,returned,payoutReturned,?_⟩
   intro nonzero nextZero
   let a := Accounts32 pool token loader system nativeLoader registryKey raw
@@ -56,14 +53,14 @@ theorem relative_whole_and_consistent32
     requestEq,masterEq,checkpointEq,laneMaster,indexOne,wireBytes,checkpointEncoded,markerEncoded,packed,ascii,decodedR,decodedE,nextIndex,
     consistent,allocation,?_⟩
   intro carried cloneRow obs obsCarrier
-  have carrier := AspisRefine.Carrier31.carrier_of_obs31 row fixed.1 pool (a 18)
+  have carrier := AspisRefine.Carrier31.carrier_of_obs31 fixed.1 pool (a 18)
     ⟨profile,release,bytes 18,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13) delivery 1#u32 payout)⟩
     (WithdrawalValue19 (bytes 0) deployment (bytes 13) delivery 1#u32 payout) rfl
     (by simp [a,Accounts32,Accounts22,Accounts20,Accounts19])
     (by simp [a,Accounts32,Accounts22,Accounts20,Accounts19])
     (g 18) (r 18) _ (bytes 18) wire.val H a (AccountBytes32 bytes payout) ser msgSigner msgWritable obsCarrier
   obtain ⟨completed,checkpointAddress⟩ := complete carrier carried cloneRow obs
-  have concluded := withdraw_fee_layer1_30 thenRow _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ completed.2.2.1
+  have concluded := withdraw_fee_layer1_30 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ completed.2.2.1
   exact ⟨⟨completed,concluded⟩,checkpointAddress⟩
 
 #print axioms relative_whole_and_consistent32

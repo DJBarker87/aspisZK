@@ -13,8 +13,8 @@ set_option backward.isDefEq.respectTransparency false
 set_option allowUnsafeReducibility true in
 attribute [local reducible] UScalar.cMax
 
-theorem value_packed_polynomial (platform : I1.PlatformWord64) (mapRow : StdArrayMapValueSelectors19)
-    (mapPartial : StdArrayMapPartialScaleS7) (fee_amount : U32)
+theorem value_packed_polynomial (platform : I1.PlatformWord64)
+    (fee_amount : U32)
     (feeWord : aspis_core.field.QM31) (fee : Polynomial QM31Exact)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors)
@@ -36,7 +36,10 @@ theorem value_packed_polynomial (platform : I1.PlatformWord64) (mapRow : StdArra
       (valuePackedPolynomial fee high low z succ xor old j).eval x=absQM31 out[j]! := by
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes at success
   simp only [lift,bind_ok] at success
-  obtain ⟨vs,hvs,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨vs0,hvs0,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨vs1,hvs1,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨vs2,hvs2,success⟩ := I1.bind_returns _ _ _ success
+  let vs : Array aspis_core.field.QM31 3#usize := Array.make 3#usize [vs0, vs1, vs2]
   obtain ⟨q,hq,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨q1,hq1,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨q2,hq2,success⟩ := I1.bind_returns _ _ _ success
@@ -79,7 +82,23 @@ theorem value_packed_polynomial (platform : I1.PlatformWord64) (mapRow : StdArra
   obtain ⟨q24,hq24,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨q25,hq25,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨q26,hq26,success⟩ := I1.bind_returns _ _ _ success
-  obtain ⟨cvs,evs⟩ := value_selector_map_polynomial mapRow selectors vs ch cl high low x eh el hvs
+  have hvs : ∀ k : Fin 3,
+      aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row selectors valueRowIndices[k.val]! = ok vs[k.val]! := by
+    have hidx0 : Usize.wrapping_mul 16#usize aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK = valueRowIndices[0]! := by
+      apply UScalar.eq_of_val_eq
+      rcases platform with hbits | hbits <;> simp [valueRowIndices, aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK, Array.getElem!_Nat_eq, Array.make_val, Usize.size, Usize.numBits, hbits]
+    have hidx1 : Usize.wrapping_add (Usize.wrapping_mul 16#usize aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK) 2#usize = valueRowIndices[1]! := by
+      apply UScalar.eq_of_val_eq
+      rcases platform with hbits | hbits <;> simp [valueRowIndices, aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK, Array.getElem!_Nat_eq, Array.make_val, Usize.size, Usize.numBits, hbits]
+    have hidx2 : Usize.wrapping_add (Usize.wrapping_mul 16#usize aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK) 4#usize = valueRowIndices[2]! := by
+      apply UScalar.eq_of_val_eq
+      rcases platform with hbits | hbits <;> simp [valueRowIndices, aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK, Array.getElem!_Nat_eq, Array.make_val, Usize.size, Usize.numBits, hbits]
+    intro k
+    fin_cases k
+    · rw [← hidx0]; simpa [vs, Array.getElem!_Nat_eq] using hvs0
+    · rw [← hidx1]; simpa [vs, Array.getElem!_Nat_eq] using hvs1
+    · rw [← hidx2]; simpa [vs, Array.getElem!_Nat_eq] using hvs2
+  obtain ⟨cvs,evs⟩ := value_selector_map_polynomial selectors vs ch cl high low x eh el hvs
   obtain ⟨cq,eq⟩ := array_index_polynomial vs cvs (valueSelectorPolynomial high low) x evs 0#usize (by decide) q hq
   obtain ⟨cq1,eq1⟩ := qm31_add_polynomial aspis_core.field.QM31.ZERO q q1 qm31_zero_canon cq 0
     (valueSelectorPolynomial high low 0) x (by simp [absQM31_zero]) eq hq1
@@ -111,8 +130,26 @@ theorem value_packed_polynomial (platform : I1.PlatformWord64) (mapRow : StdArra
     cscaled cb (fun j => valueRangeSelectorPolynomial high low*valueRawPolynomial z succ xor j) old x escaled eo hpacked1
   obtain ⟨cc,ec⟩ := selector_row_polynomial selectors _ conservation_selector ch cl high low x eh el hconservation_selector
   obtain ⟨cpart,epart⟩ := partial_range_polynomialS7 openings3 cz3 cs3 cx3 z succ xor x ez3 es3 ex3 partialValues hpartial
-  obtain ⟨cscaledPart,escaledPart⟩ := partial_scale_polynomialS7 mapPartial conservation_selector partialValues partialScaled
-    cc cpart (valueConservationSelector high low) (partialRangePolynomial z succ xor) x ec epart hpartialScaled
+  have hps_pw : ∀ i : Fin 31, aspis_core.field.QM31.mul conservation_selector partialValues[i.val]! = ok partialScaled[i.val]! := by
+    have h := I2.from_fn_indexed 31#usize
+      aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
+      (fun j q => aspis_core.field.QM31.mul conservation_selector partialValues[j]! = ok q)
+      (fun c => c = (conservation_selector, partialValues))
+      (conservation_selector, partialValues) partialScaled rfl
+      (by
+        rintro c i y c' rfl hi hcall
+        dsimp only [aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31] at hcall
+        unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut at hcall
+        obtain ⟨q1, hq1, hcall⟩ := I1.bind_returns _ _ _ hcall
+        obtain ⟨q2, hq2, hcall⟩ := I1.bind_returns _ _ _ hcall
+        cases Result.ok_injective hcall
+        have eq1 := I2.index_read partialValues i q1 hq1
+        rw [eq1] at hq2
+        exact ⟨hq2, rfl⟩)
+      hpartialScaled
+    intro i; exact h i.val i.isLt
+  obtain ⟨cscaledPart,escaledPart⟩ := partial_scale_polynomialS7 conservation_selector partialValues partialScaled
+    cc cpart (valueConservationSelector high low) (partialRangePolynomial z succ xor) x ec epart hps_pw
   obtain ⟨cp2,ep2⟩ := add_preweighted_polynomial platform packed1 packed2 49#usize partialScaled (by decide) (by decide)
     cscaledPart cp (fun j => valueConservationSelector high low*partialRangePolynomial z succ xor j)
     (preweightedPolynomial old (fun j => valueRangeSelectorPolynomial high low*valueRawPolynomial z succ xor j) 49 33)

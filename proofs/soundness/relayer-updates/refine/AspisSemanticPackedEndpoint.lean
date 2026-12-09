@@ -10,8 +10,6 @@ open aspis_statement.pool_v1.pair_forest_semantic_terminal
 /-- Complete source-to-model packing at the actual point, consuming the
 separately owned public-digest kernel fact. -/
 theorem semantic_packed_model_refines
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (p : SemanticPublic)
     (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
     (point : Array aspis_core.field.QM31 10#usize)
@@ -34,7 +32,7 @@ theorem semantic_packed_model_refines
   obtain ⟨s1,h1,ch,cl,_,_⟩ := point_selectors_model point cp
   have es : s1=s := Result.ok_injective (h1.symm.trans hs)
   subst s1
-  obtain ⟨out,ho,co,eo⟩ := semantic_packed_refines ContractMap ContractClone p o s
+  obtain ⟨out,ho,co,eo⟩ := semantic_packed_refines p o s
     ch cl cz cu cv ca cw hfee SemBFact_public_digest_packed
   refine ⟨out,ho,co,?_⟩
   intro j

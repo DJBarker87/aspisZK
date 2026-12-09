@@ -1,5 +1,4 @@
 import contracts.CoreArraySliceOps_sliceArrayEq
-import contracts.CoreArraySliceOps_sliceArrayNe
 import AspisParserBytes
 import AspisParserScalar
 
@@ -131,16 +130,34 @@ theorem packed_proof_bytes : format.PROOF_BYTES = .ok 55815#usize := by
   simp only [bind_ok]
   exact usize_add_result _ _ _ (by decide)
 
-/-- Exact total result, for every byte input, under the named byte-comparison
-contract. No input-length or platform-width hypothesis is imposed. -/
+private theorem slice_ne_u8 (s t : Slice U8) :
+    core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s t =
+      .ok (decide (s.val ≠ t.val)) := by
+  have hs := core.slice.cmp.PartialEqSlice.eq_homo_spec core.cmp.PartialEqU8 s t (by intro x y; simp)
+  have hn := core.cmp.PartialEq.ne.trait_default.spec
+    (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s t hs
+  cases he : core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s t with
+  | ret b =>
+    simp only [he] at hn
+    congr 1
+    have hneq : (s ≠ t) ↔ (s.val ≠ t.val) :=
+      not_congr ⟨fun e => by rw [e], fun e => by apply Slice.ext; exact e⟩
+    cases b <;> simp_all
+  | vis e k => simp [he] at hn
+  | div => simp [he] at hn
+
+private theorem slice_ne_u8_default (s t : Slice U8) :
+    core.cmp.PartialEq.ne.default (core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8) s t =
+      .ok (decide (s.val ≠ t.val)) :=
+  slice_ne_u8 s t
+
+/-- Exact total result, for every byte input. No input-length or platform-width
+hypothesis is imposed. -/
 theorem parse_packed_shape_result
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (proof : Slice U8) :
     parse_packed_shape proof =
       if AspisOneTx.acceptsSummed (modelBytes proof) then .ok (.Ok ())
       else .ok (.Err verifier.Error.Parse) := by
-  have hne : AspisContracts.CoreArraySliceOps.sliceArrayNe := Contract_sliceArrayNe
-  unfold AspisContracts.CoreArraySliceOps.sliceArrayNe at hne
   unfold parse_packed_shape
   rw [packed_proof_bytes]
   simp only [bind_ok]
@@ -172,11 +189,14 @@ theorem parse_packed_shape_result
       | some x =>
         simp only [Option.map_some, Option.some.injEq]
         exact ⟨congrArg modelByte, fun h => modelByte_injective (show modelByte x = modelByte 2#u8 from h)⟩
-    simp [hl', core.cmp.impls.PartialEqShared.ne,
-      Slice.Insts.CoreCmpPartialEqArray, core.slice.index.Slice.index,
+    simp [hl', slice_ne_u8, slice_ne_u8_default,
+      core.slice.index.Slice.index,
       core.slice.index.SliceIndexRangeToUsizeSlice.index,
       core.slice.index.SliceIndexRangeUsizeSlice.index,
-      hne, hl, Slice.index_usize, hb, transport.Variant.tag,
+      core.array.Array.index, core.ops.index.IndexSlice,
+      core.slice.index.SliceIndexRangeFullSlice.index,
+      Array.to_slice, Array.repeat, lift,
+      hl, Slice.index_usize, hb, transport.Variant.tag,
       AspisOneTx.acceptsSummed, hm, hz, ht, modelBytes]
     have hz' : List.slice 9 16 proof.val = [0#u8,0#u8,0#u8,0#u8,0#u8,0#u8,0#u8] ↔
         List.take 7 (List.drop 9 (List.map modelByte proof.val)) = [0,0,0,0,0,0,0] := by
@@ -195,19 +215,17 @@ theorem parse_packed_shape_result
     simp [hl', AspisOneTx.acceptsSummed, modelBytes, hl]
 
 theorem parse_packed_shape_iff
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (proof : Slice U8) :
     parse_packed_shape proof = .ok (.Ok ()) ↔
       AspisOneTx.acceptsSummed (modelBytes proof) = true := by
-  rw [parse_packed_shape_result Contract_sliceArrayNe]
+  rw [parse_packed_shape_result]
   cases AspisOneTx.acceptsSummed (modelBytes proof) <;> simp
 
 theorem parse_packed_shape_reject_iff
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (proof : Slice U8) :
     parse_packed_shape proof = .ok (.Err verifier.Error.Parse) ↔
       AspisOneTx.acceptsSummed (modelBytes proof) = false := by
-  rw [parse_packed_shape_result Contract_sliceArrayNe]
+  rw [parse_packed_shape_result]
   cases AspisOneTx.acceptsSummed (modelBytes proof) <;> simp
 
 #print axioms packed_off_nodes

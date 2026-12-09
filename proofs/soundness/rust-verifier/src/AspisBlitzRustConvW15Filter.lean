@@ -40,24 +40,28 @@ theorem transitionConsistent_of_validate_transition (sp : SemanticPublic)
   rw [pair_capacity_eq_w15] at h
   trace_success h
   all_goals
-    dsimp only [TransitionConsistent, TransitionFrontierConsistent]
-    have ⟨c0, hc, hloop⟩ : ∃ c0,
-        bounded_append_carry sp.transition.live_snapshot.next_pair_index = .ok c0 ∧
-        validate_transition_loop { start := 0#usize, «end» := 20#usize }
-          sp.transition.live_snapshot.frontier
-          sp.transition.candidate_afterstate.next_frontier
-          sp.transition.live_snapshot.next_pair_index c0 = .ok (.Ok ()) := by
-      apply Exists.intro
-      constructor <;> assumption
-    refine ⟨?_, ?_, ?_⟩
-    · exact bne_false_eq sp.transition.live_snapshot.sequence
-        sp.transition.live_snapshot.next_pair_index (by assumption)
-    · have hge : ¬ (sp.transition.live_snapshot.next_pair_index ≥ 1048576#u64) := by assumption
-      scalar_tac
-    · intro carry hcarry
-      have e := Result.ok_injective (hc.symm.trans hcarry)
-      rw [← e]
-      exact hloop
+    subst_vars
+    cases ‹Option U64› with
+    | none => simp_all
+    | some next =>
+      simp only [Result.ok.injEq, Prod.mk.injEq] at *
+      dsimp only [TransitionConsistent, TransitionFrontierConsistent]
+      have ⟨c0, hc, hloop⟩ : ∃ c0,
+          bounded_append_carry sp.transition.live_snapshot.next_pair_index = .ok c0 ∧
+          validate_transition_loop { start := 0#usize, «end» := 20#usize }
+            sp.transition.live_snapshot.frontier
+            sp.transition.candidate_afterstate
+            sp.transition.live_snapshot.next_pair_index c0 = .ok (.Ok ()) := by
+        refine ⟨_, by assumption, by simp_all⟩
+      refine ⟨?_, ?_, ?_⟩
+      · exact bne_false_eq sp.transition.live_snapshot.sequence
+          sp.transition.live_snapshot.next_pair_index (by assumption)
+      · have hge : ¬ (sp.transition.live_snapshot.next_pair_index ≥ 1048576#u64) := by assumption
+        scalar_tac
+      · intro carry hcarry
+        have e := Result.ok_injective (hc.symm.trans hcarry)
+        rw [← e]
+        exact hloop
 
 section
 attribute [local irreducible] validate_transition
@@ -94,7 +98,6 @@ private theorem validate_transition_of_terminal_parts
 end
 
 theorem validate_transition_of_rustAccepts
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (c : EntryContext) (H : Bytes → State) (input : Input)
     (h : RustAccepts c H input) :
     ∀ s pub proof sp,
@@ -109,10 +112,10 @@ theorem validate_transition_of_rustAccepts
   obtain ⟨hadmit, prepared, gout, hprep, _⟩ :=
     Parser.verify_success_prepare (dig H) pub0 proof0 () .NONE hvh
   obtain ⟨scratch, parsed', source, _, _, hpath, _, hcont⟩ :=
-    (Parser.prepare_packed_ok_iff ContractNe (dig H) pub0 proof0 () .NONE _ gout prepared hadmit).mp hprep
+    (Parser.prepare_packed_ok_iff (dig H) pub0 proof0 () .NONE _ gout prepared hadmit).mp hprep
   have hbuf := Parser.allocated_cut_buffered proof0 scratch source hpath
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hprefix⟩ :=
-    (Parser.packed_buffered_path_iff ContractNe proof0 source).mp hbuf
+    (Parser.packed_buffered_path_iff proof0 source).mp hbuf
   obtain ⟨sem, hs, _⟩ := Parser.prepare_prefix_success (dig H) pub0 () .NONE _ gout source prepared hcont
   have hverify := Parser.prefix_semantic_call (dig H) pub0 () source sem hprefix hs
   obtain ⟨p, _, tr, challenges, _, _, _, hf⟩ :=
@@ -142,7 +145,6 @@ def callerFilter2 (c : EntryContext) : Bool :=
   callerFilter c || decide (¬ EntryTransitionConsistent c)
 
 theorem callerFilter2_rejects
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (c : EntryContext) (hS : callerFilter2 c = true) (H : Bytes → State) :
     ¬ ∃ input, RustAccepts c H input := by
   unfold callerFilter2 at hS
@@ -153,14 +155,13 @@ theorem callerFilter2_rejects
     apply of_decide_eq_true h2
     intro s pub proof sp hci hsp
     exact transitionConsistent_of_validate_transition sp
-      (validate_transition_of_rustAccepts ContractNe c H input hacc s pub proof sp hci hsp)
+      (validate_transition_of_rustAccepts c H input hacc s pub proof sp hci hsp)
 
 theorem callerFilter2_verdict_false
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (c : EntryContext) (hS : callerFilter2 c = true) (H : Bytes → State) :
     rustVerdict H c = false := by
   unfold rustVerdict
-  exact decide_eq_false (callerFilter2_rejects ContractNe c hS H)
+  exact decide_eq_false (callerFilter2_rejects c hS H)
 
 theorem callerFilter2_false_parts (c : EntryContext) (hS : callerFilter2 c = false) :
     callerFilter c = false ∧ EntryTransitionConsistent c := by

@@ -7,13 +7,12 @@ noncomputable section
 /-- All-input rejection counterpart: aborts, errors and non-success cannot
 masquerade as a successful parser-stage trace. -/
 theorem packed_parse_path_none_iff
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (proof : Slice U8) :
     AspisOneTx.parseSummed (modelBytes proof)=none ↔
       ¬ ∃ source, packedParsePath proof source := by
   constructor
   · rintro hn ⟨source,hs⟩
-    have h := (packed_parse_path_iff Contract_sliceArrayNe proof
+    have h := (packed_parse_path_iff proof
       (abstractPackedParsed proof source)).mp ⟨source,hs,rfl⟩
     rw [hn] at h
     contradiction
@@ -21,19 +20,18 @@ theorem packed_parse_path_none_iff
     cases hp : AspisOneTx.parseSummed (modelBytes proof) with
     | none => rfl
     | some p =>
-      obtain ⟨source,hs,ha⟩ := (packed_parse_path_iff Contract_sliceArrayNe proof p).mpr hp
+      obtain ⟨source,hs,ha⟩ := (packed_parse_path_iff proof p).mpr hp
       exact False.elim (hn ⟨source,hs⟩)
 
 /-- The emitted Prefix root is exactly the separate root interval used by the
 model, in addition to the complete row-list abstraction. -/
 theorem packed_parse_path_root
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
     (h : packedParsePath proof source) :
     source.2.c1_root.val.map modelByte=slice (modelBytes proof) 16 32 := by
   obtain ⟨hh,hs,encoded,compactY1,semanticOut,y1Out,semantic,y1,
     hread,hyread,hso,hyo,hexp,hyexp,hview,hparse⟩ := h
-  have hp := packed_header_length Contract_sliceArrayNe proof hh
+  have hp := packed_header_length proof hh
   obtain ⟨hread',hyread'⟩ := packed_reads proof (by omega)
   rw [hread'] at hread
   have heq : byteSlice proof 16 7015=encoded := by simpa using hread

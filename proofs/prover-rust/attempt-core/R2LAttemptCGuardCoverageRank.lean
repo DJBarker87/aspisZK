@@ -27,7 +27,7 @@ theorem guard_raw_lane_rank_le (raw : GuardRaw) (lane n : Usize) :
 
 /-- Both native rank programs return; the source's lazy cached branch has the
 mathematical pass condition and preserves the cache invariant. -/
-theorem coverage_lane_rank (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem coverage_lane_rank (hAny : StdIteratorAnyRangeUsize)
     (platform : I1.PlatformWord64)
     (raw : GuardRaw) (lane n full : Usize) (computed : Bool)
     (width : n.val ≤ 112)
@@ -37,7 +37,7 @@ theorem coverage_lane_rank (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqU
       coverageLane raw n full computed lane=ok (full1,computed1,accepted1) ∧
       (computed1=true → full1.val=guardRawPrivateRank raw n) ∧
       (accepted1=true ↔ guardRawLanePass raw lane n) := by
-  obtain ⟨rank,laneSuccess,laneEq⟩ := guard_native_lane_zero_rank hAny hPair platform raw lane n width canonical
+  obtain ⟨rank,laneSuccess,laneEq⟩ := guard_native_lane_zero_rank hAny platform raw lane n width canonical
   obtain ⟨privateRank,privateSuccess,privateEq⟩ := guard_native_private_rank platform raw n width canonical
   have bound : rank.val ≤ n.val := by rw [laneEq];exact guard_raw_lane_rank_le raw lane n
   obtain ⟨full1,computed1,accepted1,decision,cache1,pass⟩ :=

@@ -6,7 +6,7 @@ namespace AspisRefine.PoolHash4
 open Aeneas Aeneas.Std AspisRefine.Pool AspisRefine.Payment.Codecs AspisRefine.BorrowFix18
 
 theorem terminal_result_codec4 : TerminalResultCodecGoal18 := by
-  intro row result bytes encoded
+  intro result bytes encoded
   let native := verifierResult4 result
   have cover : poolPoolV1PairForestTerminalResultV1 native = result := verifier_result_covers4 result
   have valid := pool_result_encoded_valid4 result bytes encoded
@@ -23,7 +23,7 @@ theorem terminal_result_codec4 : TerminalResultCodecGoal18 := by
   rw [cover] at envelope
   have bytesEqual := core.result.Result.Ok.inj (Result.ok_injective (encoded.symm.trans envelope))
   rw [bytesEqual]
-  simpa only [cover] using result_decode_wire row native valid1 afterstateValid1
+  simpa only [cover] using result_decode_wire native valid1 afterstateValid1
 
 #print axioms terminal_result_codec4
 end AspisRefine.PoolHash4

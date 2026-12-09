@@ -12,7 +12,6 @@ theorem terminal_codec_acceptance
     (invoke : InvocationSemantics)
     (hboundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData invoke)
     (hpub : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (hne : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (program_id : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
     (inputs : pair_forest.TerminalInputsV1) (layout : pair_forest.PairForestSpendLayoutV1)
     (current_slot : U64) (host hostOut : pair_forest.SolanaPairForestTerminalHostV1)
@@ -45,7 +44,7 @@ theorem terminal_codec_acceptance
   rw [he] at hdispatch
   obtain ⟨b,selected,metas,infos,sent,data,hencode,hdecode,hbytes,hinvoke⟩ :=
     readonly_dispatch_codec_acceptance program_id master checkpoint lane inputs.master.verifier_policy
-      registry verifier proof verifierCheckpoint inputs.request current_slot invoke hboundary hpub hne
+      registry verifier proof verifierCheckpoint inputs.request current_slot invoke hboundary hpub
       authenticated hdispatch
   obtain ⟨common,statement,hcommon,hstatement,hresult⟩ :=
     authenticated_result_calls master.key checkpoint.key lane.key inputs.master inputs.checkpoint

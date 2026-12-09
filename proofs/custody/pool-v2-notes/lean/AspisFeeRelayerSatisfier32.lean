@@ -35,9 +35,6 @@ theorem fee_satisfier32
     (lamports : PoolCellLamports) (rest : PhysicalAccountState) (slot : U64)
     (g : Fin 19 → Guard14) (r : Fin 19 → Release14) (back : Fin 19 → solana_account_info.AccountInfo → Unit)
     (fixed : Fixed10) (total : PubkeyBytesTotality14)
-    (candidateC : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
-    (row : AspisRefine.Carrier26.OptionTry26)
     (ser : Bool → Bool → Array U8 32#usize → List U8) (msgSigner msgWritable : Fin 19 → Bool)
     (different : pool ≠ token) (verifierPool : (raw 9).key ≠ pool) (verifierToken : (raw 9).key ≠ token)
     (unique : Function.Injective (fun i => (raw i).key))
@@ -45,8 +42,8 @@ theorem fee_satisfier32
     (guards : Function.Injective g) (handles : Function.Injective (fun i => (raw i).data))
     (delivery : Array U8 32#usize) (H : solana_hash.Hash)
     (hashes : H = hash → delivery = digest) :
-    SatisfierGoal32 pool token loader system nativeLoader raw deployment registry authority binding profile release masterBump checkpointBump laneBump rb eb delay hdelay hints (CarrierBackground32 background carrierAuthority carrierPool proof requestHash change f0 cipher ser) digest hash base rent runtime lamports rest slot g r back fixed total candidateC thenRow row ser msgSigner msgWritable different verifierPool verifierToken unique systemKey tokenKey guards handles delivery H hashes :=
-  relative_whole_and_consistent32 pool token loader system nativeLoader raw deployment registry authority binding profile release masterBump checkpointBump laneBump rb eb delay hdelay hints (CarrierBackground32 background carrierAuthority carrierPool proof requestHash change f0 cipher ser) digest hash base rent runtime lamports rest slot g r back fixed total candidateC thenRow row ser msgSigner msgWritable different verifierPool verifierToken unique systemKey tokenKey guards handles delivery H hashes
+    SatisfierGoal32 pool token loader system nativeLoader raw deployment registry authority binding profile release masterBump checkpointBump laneBump rb eb delay hdelay hints (CarrierBackground32 background carrierAuthority carrierPool proof requestHash change f0 cipher ser) digest hash base rent runtime lamports rest slot g r back fixed total ser msgSigner msgWritable different verifierPool verifierToken unique systemKey tokenKey guards handles delivery H hashes :=
+  relative_whole_and_consistent32 pool token loader system nativeLoader raw deployment registry authority binding profile release masterBump checkpointBump laneBump rb eb delay hdelay hints (CarrierBackground32 background carrierAuthority carrierPool proof requestHash change f0 cipher ser) digest hash base rent runtime lamports rest slot g r back fixed total ser msgSigner msgWritable different verifierPool verifierToken unique systemKey tokenKey guards handles delivery H hashes
 
 #print axioms fee_satisfier32
 end AspisRefine.Fee32

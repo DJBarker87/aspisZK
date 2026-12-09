@@ -8,7 +8,7 @@ open AspisV8R15.ExactTowerBase
 open aspis_statement.state_only_poseidon
 
 /-- Complete four-group source loop; arbitrary exhausted starts return unchanged. -/
-theorem state_external_group_loop (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_external_group_loop
     (state : Array aspis_core.field.QM31 16#usize) (g : Usize)
     (hc : ∀ j, CanonQM31 (arrayAt state j)) :
     ∃ b, external_linear_lazy_loop0 state g = .ok b ∧
@@ -17,9 +17,9 @@ theorem state_external_group_loop (contract : AspisContracts.CoreArraySliceOps.a
         stateGroupMat state ⟨j.val/4,by have := j.isLt; scalar_tac⟩
           ⟨j.val%4,Nat.mod_lt _ (by decide)⟩ else absQM31 (arrayAt state j)) := by
   by_cases hg : g.val < 4
-  · obtain ⟨a,ha,ca,ea⟩ := state_external_group_step contract state g hg hc
+  · obtain ⟨a,ha,ca,ea⟩ := state_external_group_step state g hg hc
     have inc := state_small_increment g (by omega)
-    obtain ⟨b,hb,cb,eb⟩ := state_external_group_loop contract a (Usize.wrapping_add g 1#usize) ca
+    obtain ⟨b,hb,cb,eb⟩ := state_external_group_loop a (Usize.wrapping_add g 1#usize) ca
     refine ⟨b,?_,cb,?_⟩
     · unfold external_linear_lazy_loop0; rw [loop.eq_1]
       simp only [uncurry,ha,bind_ok]

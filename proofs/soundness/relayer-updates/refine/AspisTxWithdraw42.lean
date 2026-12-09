@@ -39,7 +39,6 @@ theorem poolCalls_withdrawRoot42 (pool : solana_pubkey.Pubkey) (a : Fin 18 → s
 
 /-- The transaction-level inhabitant for a withdrawal whose root is `WitnessRoot22`. -/
 theorem withdraw_inhabitant42
-    (rowE : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
     (pool token system : solana_pubkey.Pubkey) (a : Fin 18 → solana_account_info.AccountInfo)
     (wire : Slice U8) (slot : U64) (rent : solana_rent.Rent) (runtime : processor.SolanaPoolCpiRuntimeV1)
     (cells : PoolCellBytes) (lamports : PoolCellLamports) (rest : PhysicalAccountState)
@@ -75,7 +74,7 @@ theorem withdraw_inhabitant42
   have tokenNotPool : plan.instruction.program_id ≠ pool := by
     rw [planProgram]; exact fun h => programsDifferent h.symm
   let x := Tx41.withdrawal a wire slot rent runtime runtime cells lamports root (EntryInstruction22 pool a wire)
-    1#usize 1#usize 1 system rowE ant
+    1#usize 1#usize 1 system ant
     (txFacts42 pool token system _ _ (systemTokenRow system token systemId tokenId)
       (preprocess42 system systemId _ fp prior nonce nonceSystem)
       (poolCalls_withdrawRoot42 pool a wire cells lamports rest dispatch plan verified marker append v d

@@ -24,24 +24,21 @@ variable
       Semantic.absPublic pub = .ok (some mpub) →
       AspisOneTx.parseSummed (codecModelBytes proof) = some parsed →
       SemEndpoint pub proof H (Messages.transcript D X mpub (codecModelBytes proof) parsed H 40) parsed)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
 
-include D X hsem ContractNe ContractMap ContractAny ContractUnwrap ContractReserve
+include D X hsem ContractAny ContractReserve
 
 /-- Six endpoint families instantiated; semantic refinement remains open. -/
 theorem rust_refines_offCollision_oca_six :
     ∀ c H input, RustAccepts c H input → ¬ Bad D X c H input →
       Transport.ModelAccepts D H input :=
   rust_refines_offCollision_oca D X public_endpoint hsem
-    (hfirst_oca_proved ContractReserve ContractNe ContractMap ContractUnwrap D X)
-    (hsecond_oca_proved ContractNe ContractMap ContractUnwrap D X)
-    (hweights_proved ContractNe ContractUnwrap D X)
-    (hfinal D X ContractNe ContractMap)
-    (Messages.hmerkle ContractNe ContractMap ContractAny D X) ContractNe
+    (hfirst_oca_proved ContractReserve D X)
+    (hsecond_oca_proved D X)
+    (hweights_proved D X)
+    (hfinal D X)
+    (Messages.hmerkle ContractAny D X)
 
 /-- Exact bound40P bound, allowing every entry-context field to depend on H. -/
 theorem rust_failure_bound_oca_six_ctx (P : Prover) (Q : Nat)
@@ -56,11 +53,11 @@ theorem rust_failure_bound_oca_six_ctx (P : Prover) (Q : Nat)
         ((Q:ℚ)*AspisPerStep.RowStarts.capMax + AspisRowStarts40.verifierCharge40) +
           1/(2:ℚ)^126 + 1/(2:ℚ)^454 :=
   rust_failure_bound_oca D X public_endpoint hsem
-    (hfirst_oca_proved ContractReserve ContractNe ContractMap ContractUnwrap D X)
-    (hsecond_oca_proved ContractNe ContractMap ContractUnwrap D X)
-    (hweights_proved ContractNe ContractUnwrap D X)
-    (hfinal D X ContractNe ContractMap)
-    (Messages.hmerkle ContractNe ContractMap ContractAny D X) ContractNe P Q hq ctx g
+    (hfirst_oca_proved ContractReserve D X)
+    (hsecond_oca_proved D X)
+    (hweights_proved D X)
+    (hfinal D X)
+    (Messages.hmerkle ContractAny D X) P Q hq ctx g
 
 /-- Fixed-entry-context specialization with the identical bound40P RHS. -/
 theorem rust_failure_bound_oca_six (P : Prover) (Q : Nat)
@@ -74,9 +71,9 @@ theorem rust_failure_bound_oca_six (P : Prover) (Q : Nat)
       BinCombinedMerkleCollision.kappa (Q+1111) +
         ((Q:ℚ)*AspisPerStep.RowStarts.capMax + AspisRowStarts40.verifierCharge40) +
           1/(2:ℚ)^126 + 1/(2:ℚ)^454 :=
-  rust_failure_bound_oca_six_ctx D X hsem ContractNe ContractMap ContractAny ContractUnwrap ContractReserve P Q hq (fun _ => c) g
+  rust_failure_bound_oca_six_ctx D X hsem ContractAny ContractReserve P Q hq (fun _ => c) g
 
-omit ContractUnwrap ContractReserve in
+omit ContractReserve in
 /-- Every accepted observed entry has its actual byte-preserving model image.
 Only the public, semantic and Merkle endpoints are needed for this fact. -/
 theorem entry_covered_oca_six (c : EntryContext) (H : Bytes → State) :
@@ -90,8 +87,8 @@ theorem entry_covered_oca_six (c : EntryContext) (H : Bytes → State) :
     have haccept := finish_success (dig H) s pub proof out hfinish
     obtain ⟨mpub,parsed,p,g,q,i,ctx,_⟩ := authentication_join D X pub proof H
       (public_endpoint pub) (hsem pub proof H)
-      (Messages.hmerkle ContractNe ContractMap ContractAny D X pub proof H)
-      ContractNe hpre haccept
+      (Messages.hmerkle ContractAny D X pub proof H)
+      hpre haccept
     let image : Input :=
       { stored := codecModelBytes proof
         statement := mpub
@@ -109,11 +106,11 @@ theorem deployed_acceptance_oca_six (c : EntryContext) (H : Bytes → State)
     ∃ input, RustAccepts c H input ∧
       (Transport.ModelAccepts D H input ∨ Bad D X c H input) := by
   have observed := (observed_runtime_iff c H runtime).mpr accepted
-  obtain ⟨input,ha⟩ := (entry_covered_oca_six D X hsem ContractNe ContractMap ContractAny c H).mp observed
+  obtain ⟨input,ha⟩ := (entry_covered_oca_six D X hsem ContractAny c H).mp observed
   refine ⟨input,ha,?_⟩
   by_cases bad : Bad D X c H input
   · exact Or.inr bad
-  · exact Or.inl (rust_refines_offCollision_oca_six D X hsem ContractNe ContractMap ContractAny ContractUnwrap ContractReserve c H input ha bad)
+  · exact Or.inl (rust_refines_offCollision_oca_six D X hsem ContractAny ContractReserve c H input ha bad)
 
 #check @rust_refines_offCollision_oca_six
 #print axioms rust_refines_offCollision_oca_six

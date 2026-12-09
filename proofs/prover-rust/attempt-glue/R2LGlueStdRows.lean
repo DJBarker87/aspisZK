@@ -20,12 +20,6 @@ on 1 December 2026 (`OWNER-ROWS-S7.md`, compiled in `PartialCellLawsS7`):
 - `AspisContracts.CoreIteratorAny.rangeUsizeProver`
 -/
 
-/-- `StdPairEqUsize` is definitionally equal to the owner-adopted 1 December 2026 row
-`AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver`. -/
-theorem stdPairEqUsize_of_adopted
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver) :
-    StdPairEqUsize := pairEq
-
 /-- `StdIteratorAnyRangeUsize` follows directly from the owner-adopted 1 December 2026 row
 `AspisContracts.CoreIteratorAny.rangeUsizeProver`. -/
 theorem stdIteratorAnyRangeUsize_of_adopted
@@ -68,7 +62,6 @@ theorem stdIteratorAnyRangeUsize_of_adopted
     · simp only [pred, decide_eq_true_eq]
       exact ⟨i, rfl, hpi⟩
 
-#print axioms stdPairEqUsize_of_adopted
 #print axioms stdIteratorAnyRangeUsize_of_adopted
 
 end PTOP.R2L.Glue

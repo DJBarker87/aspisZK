@@ -60,7 +60,6 @@ theorem row13_not_active_mask :
 
 private theorem mask_cells_inner_props (platform : I1.PlatformWord64)
     (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (col : Usize) (hc : col.val < 16) :
     ∀ n (s : Usize) (cells : alloc.vec.Vec aspis_statement.trace_v4.TraceCell),
       s.val + n = 1024 → cells.val.length + n < 1000000 →
@@ -88,7 +87,7 @@ private theorem mask_cells_inner_props (platform : I1.PlatformWord64)
   | succ m ih =>
     intro s cells hs hlen hbd
     obtain ⟨s', hs'v, hnext⟩ := glue_range_next_lt platform s 1024#usize (by simp; omega) (by simp)
-    have hcell := pool_v1_pair_forest_relation_free_mask_cell_v1_eq platform anyR pairEq s col
+    have hcell := pool_v1_pair_forest_relation_free_mask_cell_v1_eq platform anyR s col
       (by omega) hc
     by_cases hf : forestCellFreeNat s.val col.val = true
     · have hlt_max : cells.val.length < Usize.max := by
@@ -148,8 +147,7 @@ private theorem mask_cells_inner_props (platform : I1.PlatformWord64)
         exact hmem' r (by omega) hr2 hfr
 
 private theorem mask_cells_outer_props (platform : I1.PlatformWord64)
-    (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver) :
+    (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) :
     ∀ n (col : Usize) (cells : alloc.vec.Vec aspis_statement.trace_v4.TraceCell),
       col.val + n = 16 → cells.val.length + n * 1024 < 1000000 →
       (∀ c ∈ cells.val, c.column.val < 16 ∧ c.row.val < 1024) →
@@ -176,7 +174,7 @@ private theorem mask_cells_outer_props (platform : I1.PlatformWord64)
     intro col cells hcol hlen hbd
     obtain ⟨col', hcol'v, hnext⟩ := glue_range_next_lt platform col 16#usize (by simp; omega) (by simp)
     obtain ⟨cells1, hinner, hlen1, hsub1, hbd1, hmem1⟩ :=
-      mask_cells_inner_props platform anyR pairEq col (by omega) 1024 0#usize cells
+      mask_cells_inner_props platform anyR col (by omega) 1024 0#usize cells
         (by simp) (by omega) hbd
     have hbody : pool_v1_pair_forest_relation_free_mask_cells_v1_loop0.body
         { start := col, «end» := 16#usize } cells =
@@ -201,13 +199,12 @@ theorem forest_mask_cells_bounds_and_row13 (platform : I1.PlatformWord64)
     (contents : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (cells : alloc.vec.Vec aspis_statement.trace_v4.TraceCell)
     (hcells : pool_v1_pair_forest_relation_free_mask_cells_v1 = ok (.Ok cells)) :
     (∀ c ∈ cells.val, c.column.val < 16 ∧ c.row.val < 1024) ∧
     (∀ col < 16, ∃ tc ∈ cells.val, tc.column.val = col ∧ tc.row.val = 13) := by
   have hsched := I2.forest_schedule_returns10 platform contents reserve72
-  obtain ⟨cells', hloop, _, hbd, hmem⟩ := mask_cells_outer_props platform anyR pairEq
+  obtain ⟨cells', hloop, _, hbd, hmem⟩ := mask_cells_outer_props platform anyR
     16 0#usize (alloc.vec.Vec.new aspis_statement.trace_v4.TraceCell)
     (by simp) (by simp) (by intro c hc; simp [alloc.vec.Vec.new] at hc)
   have hok : pool_v1_pair_forest_relation_free_mask_cells_v1 = ok (.Ok cells') := by

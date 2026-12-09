@@ -6,7 +6,7 @@ open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 
-theorem external_group_step (platform : I1.PlatformWord64) (mapRow : StdArrayMapExtensionLimbs19)
+theorem external_group_step (platform : I1.PlatformWord64)
     (before after : Array aspis_core.field.QM31 16#usize) (group next : Usize)
     (hg : group.val<4) (hc : ∀ y ∈ before.val, CanonQM31 y)
     (success : aspis_statement.state_only_poseidon.external_linear_lazy_loop0.body before group=ok (.cont (after,next))) :
@@ -19,7 +19,14 @@ theorem external_group_step (platform : I1.PlatformWord64) (mapRow : StdArrayMap
   obtain ⟨q1,r1,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨q2,r2,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨q3,r3,success⟩ := I1.bind_returns _ _ _ success
-  obtain ⟨input,hmap,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨q4,rq4,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨la0,hla0,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨q5,rq5,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨la1,hla1,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨q6,rq6,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨la2,hla2,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨q7,rq7,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨la3,hla3,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨v0,h0,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨b1,u0,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨v1,h1,success⟩ := I1.bind_returns _ _ _ success
@@ -29,6 +36,15 @@ theorem external_group_step (platform : I1.PlatformWord64) (mapRow : StdArrayMap
   obtain ⟨v3,h3,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨b4,u3,success⟩ := I1.bind_returns _ _ _ success
   cases Result.ok_injective success
+  have eq4 : q4=q0 := by simpa [Array.getElem!_Nat_eq] using I2.index_read (Array.make 4#usize [q0,q1,q2,q3]) 0#usize q4 rq4
+  have eq5 : q5=q1 := by simpa [Array.getElem!_Nat_eq] using I2.index_read (Array.make 4#usize [q0,q1,q2,q3]) 1#usize q5 rq5
+  have eq6 : q6=q2 := by simpa [Array.getElem!_Nat_eq] using I2.index_read (Array.make 4#usize [q0,q1,q2,q3]) 2#usize q6 rq6
+  have eq7 : q7=q3 := by simpa [Array.getElem!_Nat_eq] using I2.index_read (Array.make 4#usize [q0,q1,q2,q3]) 3#usize q7 rq7
+  unfold aspis_statement.state_only_poseidon.extension_limbs at hla0 hla1 hla2 hla3
+  have ela0 : la0=extensionLimbsModel q0 := by rw [← eq4]; exact (Result.ok_injective hla0).symm
+  have ela1 : la1=extensionLimbsModel q1 := by rw [← eq5]; exact (Result.ok_injective hla1).symm
+  have ela2 : la2=extensionLimbsModel q2 := by rw [← eq6]; exact (Result.ok_injective hla2).symm
+  have ela3 : la3=extensionLimbsModel q3 := by rw [← eq7]; exact (Result.ok_injective hla3).symm
   let start := Usize.wrapping_mul 4#usize group
   have hs : start.val=4*group.val := by
     simpa only [start,show (4#usize).val=4 from rfl] using I2.wrap_mul_small platform 4#usize group (by simp; omega)
@@ -43,10 +59,12 @@ theorem external_group_step (platform : I1.PlatformWord64) (mapRow : StdArrayMap
   rw [hadd 1#usize (by decide)] at q1e
   rw [hadd 2#usize (by decide)] at q2e
   rw [hadd 3#usize (by decide)] at q3e
-  obtain ⟨c0,e0⟩ := mapped_matrix_row_readback platform mapRow (Array.make 4#usize [q0,q1,q2,q3]) input 0#usize v0 (by decide) hmap h0
-  obtain ⟨c1,e1⟩ := mapped_matrix_row_readback platform mapRow (Array.make 4#usize [q0,q1,q2,q3]) input 1#usize v1 (by decide) hmap h1
-  obtain ⟨c2,e2⟩ := mapped_matrix_row_readback platform mapRow (Array.make 4#usize [q0,q1,q2,q3]) input 2#usize v2 (by decide) hmap h2
-  obtain ⟨c3,e3⟩ := mapped_matrix_row_readback platform mapRow (Array.make 4#usize [q0,q1,q2,q3]) input 3#usize v3 (by decide) hmap h3
+  have hmap : extensionMapModel (Array.make 4#usize [q0,q1,q2,q3]) = ok (Array.make 4#usize [la0,la1,la2,la3]) := by
+    rw [ela0,ela1,ela2,ela3]; rfl
+  obtain ⟨c0,e0⟩ := mapped_matrix_row_readback platform (Array.make 4#usize [q0,q1,q2,q3]) _ 0#usize v0 (by decide) hmap h0
+  obtain ⟨c1,e1⟩ := mapped_matrix_row_readback platform (Array.make 4#usize [q0,q1,q2,q3]) _ 1#usize v1 (by decide) hmap h1
+  obtain ⟨c2,e2⟩ := mapped_matrix_row_readback platform (Array.make 4#usize [q0,q1,q2,q3]) _ 2#usize v2 (by decide) hmap h2
+  obtain ⟨c3,e3⟩ := mapped_matrix_row_readback platform (Array.make 4#usize [q0,q1,q2,q3]) _ 3#usize v3 (by decide) hmap h3
   have cb1 := array_update_predicate CanonQM31 before b1 start v0 hc c0 u0
   have cb2 := array_update_predicate CanonQM31 b1 b2 (Usize.wrapping_add start 1#usize) v1 cb1 c1 u1
   have cb3 := array_update_predicate CanonQM31 b2 b3 (Usize.wrapping_add start 2#usize) v2 cb2 c2 u2

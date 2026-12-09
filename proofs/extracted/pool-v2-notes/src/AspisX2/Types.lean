@@ -763,7 +763,7 @@ structure aspis_statement.pool_v1.payment_relation.CommonPublicV1 where
   asset_id : aspis_core.field.M31
 
 /-- [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{closure#1}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 582:21-582:28
+    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 583:21-583:28
     Name pattern: [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure#1] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure#1"]
@@ -772,7 +772,7 @@ def aspis_statement.pool_v1.pair_tree_profile.encode_pool_v1_pair_late_public_st
 Unit
 
 /-- [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{closure}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 579:13-579:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 580:13-580:20
     Name pattern: [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure"]
@@ -1383,18 +1383,13 @@ structure history.RootPageHeaderV1 where
   first_sequence : Std.U64
   filled : Std.U16
 
-/-- [aspis_pool::registry::stored_bump_address_matches::{closure}]
-    Source: 'programs/aspis-pool/src/registry.rs', lines 280:74-280:99 -/
-@[reducible]
-def registry.stored_bump_address_matches.closure := solana_pubkey.Pubkey
-
 /-- [aspis_pool::history::read_retained_root::{closure}]
-    Source: 'programs/aspis-pool/src/history.rs', lines 287:17-287:53 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 290:17-290:53 -/
 @[reducible]
 def history.read_retained_root.closure := Unit
 
 /-- [aspis_pool::history::RootPageAppendOneV1]
-    Source: 'programs/aspis-pool/src/history.rs', lines 387:0-394:1 -/
+    Source: 'programs/aspis-pool/src/history.rs', lines 390:0-397:1 -/
 structure history.RootPageAppendOneV1 where
   root_start : Std.Usize
   root_end : Std.Usize
@@ -1526,12 +1521,12 @@ def pair_forest.genesis_lane_state.closure := Unit
 def pair_forest.decode_master_account.closure := Unit
 
 /-- [aspis_pool::pair_forest::decode_lane_account::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 629:13-629:55 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 635:13-635:55 -/
 @[reducible]
 def pair_forest.decode_lane_account.closure := Unit
 
 /-- [aspis_pool::pair_forest::decode_checkpoint_lanes_box_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 925:17-925:53 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 937:17-937:53 -/
 @[reducible]
 def pair_forest.decode_checkpoint_lanes_box_v1.closure := Unit
 
@@ -1543,27 +1538,30 @@ inductive processor.FreshPdaPreparationV1 where
 | ProgramOwnedZeroed : processor.FreshPdaPreparationV1
 
 /-- [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure#3}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 966:17-966:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 978:17-978:61 -/
 @[reducible]
 def pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_3 := Unit
 
 /-- [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure#2}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 964:17-964:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 976:17-976:61 -/
 @[reducible]
 def pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_2 := Unit
 
 /-- [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure#1}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 956:21-956:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 968:21-968:65 -/
 @[reducible]
 def pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure_1 := Unit
 
 /-- [aspis_pool::pair_forest::plan_pair_forest_checkpoint_accounts_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 947:48-947:69 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 959:84-959:112 -/
 @[reducible]
-def pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure := Unit
+def pair_forest.plan_pair_forest_checkpoint_accounts_v1.closure :=
+  Array
+  aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestLaneStateV1
+  8#usize
 
 /-- [aspis_pool::pair_forest::PairForestDepositPageModeV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 977:0-990:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 989:0-1002:1 -/
 @[discriminant isize]
 inductive pair_forest.PairForestDepositPageModeV1 where
 | FreshGenesis :
@@ -1580,17 +1578,17 @@ inductive pair_forest.PairForestDepositPageModeV1 where
   pair_forest.PairForestDepositPageModeV1
 
 /-- [aspis_pool::pair_forest::prepare_deposit_append_v1::{closure#1}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1141:21-1141:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1153:21-1153:65 -/
 @[reducible]
 def pair_forest.prepare_deposit_append_v1.closure_1 := Unit
 
 /-- [aspis_pool::pair_forest::prepare_deposit_append_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1129:17-1129:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1141:17-1141:61 -/
 @[reducible]
 def pair_forest.prepare_deposit_append_v1.closure := Unit
 
 /-- [aspis_pool::pair_forest::DepositInputsV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1175:0-1181:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1187:0-1193:1 -/
 structure pair_forest.DepositInputsV1 where
   amount : Std.U32
   master :
@@ -1633,7 +1631,7 @@ structure processor.PoolCpiRuntimeV1 (Self : Type _) where
     solana_program_error.ProgramError) × Self)
 
 /-- [aspis_pool::pair_forest::RootPageWriteV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1553:0-1557:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1569:0-1573:1 -/
 @[discriminant isize]
 inductive pair_forest.RootPageWriteV1 where
 | TwoRootPrefix : Array Std.U8 128#usize → pair_forest.RootPageWriteV1
@@ -1679,7 +1677,7 @@ structure vault.LegacyDepositTransferPlanV1 where
   decimals : Std.U8
 
 /-- [aspis_pool::pair_forest::DepositTransferPlanV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1316:0-1319:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1332:0-1335:1 -/
 @[discriminant isize]
 inductive pair_forest.DepositTransferPlanV1 where
 | Spl : vault.LegacyDepositTransferPlanV1 → pair_forest.DepositTransferPlanV1
@@ -1687,28 +1685,18 @@ inductive pair_forest.DepositTransferPlanV1 where
   vault.NativeDepositTransferPlanV1 →
   pair_forest.DepositTransferPlanV1
 
-/-- [aspis_pool::pair_forest::load_deposit_inputs_v1::{closure#3}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1305:17-1305:57 -/
-@[reducible]
-def pair_forest.load_deposit_inputs_v1.closure_3 := Unit
-
-/-- [aspis_pool::pair_forest::load_deposit_inputs_v1::{closure#2}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1304:18-1304:49 -/
-@[reducible]
-def pair_forest.load_deposit_inputs_v1.closure_2 := Unit
-
 /-- [aspis_pool::pair_forest::load_deposit_inputs_v1::{closure#1}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1295:17-1295:57 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1307:17-1307:57 -/
 @[reducible]
 def pair_forest.load_deposit_inputs_v1.closure_1 := Unit
 
 /-- [aspis_pool::pair_forest::load_deposit_inputs_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1275:17-1275:57 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1287:17-1287:57 -/
 @[reducible]
 def pair_forest.load_deposit_inputs_v1.closure := Unit
 
 /-- [aspis_pool::pair_forest::PairForestSpendPageV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1840:0-1844:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1856:0-1860:1 -/
 @[discriminant isize]
 inductive pair_forest.PairForestSpendPageV1 where
 | Genesis : pair_forest.PairForestSpendPageV1
@@ -1716,7 +1704,7 @@ inductive pair_forest.PairForestSpendPageV1 where
 | Rollover : Std.Usize → Std.U64 → pair_forest.PairForestSpendPageV1
 
 /-- [aspis_pool::pair_forest::PairForestSpendLayoutV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1847:0-1859:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 1863:0-1875:1 -/
 structure pair_forest.PairForestSpendLayoutV1 where
   page : pair_forest.PairForestSpendPageV1
   marker_index : Std.Usize
@@ -1730,28 +1718,28 @@ structure pair_forest.PairForestSpendLayoutV1 where
   token_start : Std.Usize
 
 /-- [aspis_pool::pair_forest::validate_pair_forest_request_accounts_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2030:21-2030:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2050:21-2050:61 -/
 @[reducible]
 def pair_forest.validate_pair_forest_request_accounts_v1.closure := Unit
 
 /-- [aspis_pool::pair_forest::decode_terminal_request_box_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2092:21-2092:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2115:21-2115:61 -/
 @[reducible]
 def pair_forest.decode_terminal_request_box_v1.closure := Unit
 
 /-- [aspis_pool::pair_forest::decode_retained_pair_forest_checkpoint_account_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4487:13-4487:55 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4525:13-4525:55 -/
 @[reducible]
 def pair_forest.decode_retained_pair_forest_checkpoint_account_v1.closure :=
 Unit
 
 /-- [aspis_pool::pair_forest::validate_authenticated_terminal_result_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2232:17-2232:73 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2255:17-2255:73 -/
 @[reducible]
 def pair_forest.validate_authenticated_terminal_result_v1.closure := Unit
 
 /-- [aspis_pool::pair_forest::terminal_result_bytes_box_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2285:21-2285:70 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2310:21-2310:70 -/
 @[reducible]
 def pair_forest.terminal_result_bytes_box_v1.closure := Unit
 
@@ -1763,7 +1751,7 @@ structure pair_forest_dispatch.AuthenticatedPairForestResultV1 where
   exact_bytes : Slice Std.U8
 
 /-- Trait declaration: [aspis_pool::pair_forest::PairForestTerminalHostV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2294:0-2313:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2319:0-2338:1 -/
 structure pair_forest.PairForestTerminalHostV1 (Self : Type _) where
   verify : Self → solana_pubkey.Pubkey → solana_account_info.AccountInfo
     → solana_account_info.AccountInfo → solana_account_info.AccountInfo →
@@ -1778,7 +1766,7 @@ structure pair_forest.PairForestTerminalHostV1 (Self : Type _) where
   set_return_data : Self → Slice Std.U8 → Result Self
 
 /-- [aspis_pool::pair_forest::SolanaPairForestTerminalHostV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2316:0-2316:49 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2341:0-2341:49 -/
 @[reducible]
 def pair_forest.SolanaPairForestTerminalHostV1 := Unit
 
@@ -1810,7 +1798,7 @@ structure pair_forest_dispatch.PlannedPairForestDispatchV1 where
 def pair_forest_dispatch.SolanaPairForestVerifierRuntimeV1 := Unit
 
 /-- [aspis_pool::registry::verifier_selection_from_entry_v2::{closure}]
-    Source: 'programs/aspis-pool/src/registry.rs', lines 436:13-436:62 -/
+    Source: 'programs/aspis-pool/src/registry.rs', lines 451:13-451:62 -/
 @[reducible]
 def registry.verifier_selection_from_entry_v2.closure := Unit
 
@@ -1835,21 +1823,10 @@ structure registry.VerifierSelectionV1 where
   release_binding : Array Std.U8 32#usize
   statement_version : Std.U8
 
-/-- [aspis_pool::registry::authenticate_verifier_selection_v2::{closure#2}]
-    Source: 'programs/aspis-pool/src/registry.rs', lines 376:59-388:5 -/
-def registry.authenticate_verifier_selection_v2.closure_2 :=
-  solana_pubkey.Pubkey × Array Std.U8 32#usize × Array Std.U8 32#usize ×
-  solana_pubkey.Pubkey × solana_pubkey.Pubkey
-
-/-- [aspis_pool::registry::authenticate_verifier_selection_v2::{closure#1}]
-    Source: 'programs/aspis-pool/src/registry.rs', lines 348:13-348:60 -/
-@[reducible]
-def registry.authenticate_verifier_selection_v2.closure_1 := Unit
-
 /-- [aspis_pool::registry::authenticate_verifier_selection_v2::{closure}]
-    Source: 'programs/aspis-pool/src/registry.rs', lines 324:71-334:5 -/
-def registry.authenticate_verifier_selection_v2.closure :=
-  solana_pubkey.Pubkey × solana_pubkey.Pubkey × solana_pubkey.Pubkey
+    Source: 'programs/aspis-pool/src/registry.rs', lines 357:13-357:60 -/
+@[reducible]
+def registry.authenticate_verifier_selection_v2.closure := Unit
 
 /-- [aspis_pool::registry::authenticate_verifier_selection_v1::{closure#2}]
     Source: 'programs/aspis-pool/src/registry.rs', lines 235:21-235:65 -/
@@ -1878,7 +1855,7 @@ def registry.AuthenticatedVerifierSelectionV1.matches_verifier_owner.closure :=
 def pair_forest_dispatch.plan_pair_forest_terminal_dispatch_v1.closure := Unit
 
 /-- [aspis_pool::pair_forest::TerminalInputsV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2452:0-2461:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2477:0-2486:1 -/
 structure pair_forest.TerminalInputsV1 where
   request :
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1
@@ -1894,7 +1871,7 @@ structure pair_forest.TerminalInputsV1 where
   has_fee : Bool
 
 /-- [aspis_pool::pair_forest::TerminalVerifiedV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2464:0-2469:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2489:0-2494:1 -/
 structure pair_forest.TerminalVerifiedV1 where
   authenticated : pair_forest_dispatch.AuthenticatedPairForestResultV1
   next_lane_image : Array Std.U8 768#usize
@@ -1928,7 +1905,7 @@ structure vault.LegacyWithdrawalTransferPlanV1 where
   authority_bump : Std.U8
 
 /-- [aspis_pool::pair_forest::TerminalWithdrawalPlanV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2710:0-2713:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2748:0-2751:1 -/
 @[discriminant isize]
 inductive pair_forest.TerminalWithdrawalPlanV1 where
 | Spl :
@@ -1939,17 +1916,17 @@ inductive pair_forest.TerminalWithdrawalPlanV1 where
   pair_forest.TerminalWithdrawalPlanV1
 
 /-- [aspis_pool::pair_forest::load_terminal_inputs_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2555:21-2555:61 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 2580:21-2580:61 -/
 @[reducible]
 def pair_forest.load_terminal_inputs_v1.closure := Unit
 
 /-- [aspis_pool::pair_forest::forest_master_image_box_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3437:21-3437:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3475:21-3475:65 -/
 @[reducible]
 def pair_forest.forest_master_image_box_v1.closure := Unit
 
 /-- [aspis_pool::pair_forest::genesis_lane_image_box_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3450:21-3450:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3488:21-3488:65 -/
 @[reducible]
 def pair_forest.genesis_lane_image_box_v1.closure := Unit
 
@@ -1961,7 +1938,7 @@ inductive processor.VaultPreparationV1 where
 | InitializedEmpty : processor.VaultPreparationV1
 
 /-- [aspis_pool::pair_forest::InitializePlanV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3455:0-3462:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3493:0-3500:1 -/
 structure pair_forest.InitializePlanV1 where
   expected_master : solana_pubkey.Pubkey
   master_bump : Std.U8
@@ -1971,12 +1948,12 @@ structure pair_forest.InitializePlanV1 where
   lane_bumps : Array Std.U8 8#usize
 
 /-- [aspis_pool::pair_forest::InitializeCreatedV1]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3769:0-3772:1 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 3807:0-3810:1 -/
 structure pair_forest.InitializeCreatedV1 where
   created : Array (Option account_write.AccountCopyV1) 9#usize
 
 /-- [aspis_pool::pair_forest::create_checkpoint_account_if_needed_v1::{closure}]
-    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4306:21-4306:65 -/
+    Source: 'programs/aspis-pool/src/pair_forest.rs', lines 4344:21-4344:65 -/
 @[reducible]
 def pair_forest.create_checkpoint_account_if_needed_v1.closure (R : Type _) :=
 Unit

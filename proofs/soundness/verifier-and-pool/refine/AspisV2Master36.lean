@@ -68,7 +68,7 @@ theorem policy_v2_parts36 (registry binding : Array U8 32#usize) :
     List.take_append,List.drop_append,POOL_V1_VERIFIER_POLICY_MAGIC,Slice.index_usize]
   rfl
 
-theorem policy_v2_decode36 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+theorem policy_v2_decode36
     (registry binding : Array U8 32#usize)
     (hr : NonzeroBytes18 registry) (hb : NonzeroBytes18 binding) :
     decode_verifier_policy_v1 (Array.to_slice (policyV2Bytes36 registry binding)) =
@@ -78,9 +78,9 @@ theorem policy_v2_decode36 (row : AspisContracts.CoreArraySliceOps.poolSliceArra
   unfold PolicyV2_35 at valid ⊢
   unfold decode_verifier_policy_v1
   simp only [array_len12,POOL_V1_VERIFIER_POLICY_BYTES,bne_self_eq_false,Bool.false_eq_true,ite_false]
-  simp only [magic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
+  simp only [magic,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false,
     version,POOL_V1_VERIFIER_POLICY_VERSION,bne_self_eq_false]
-  simp only [reserved,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false]
+  simp only [reserved,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false]
   simp only [flags,reg,auth,bind,AspisRefine.BorrowFix10.copy_array_slice10,
     core.result.Result.unwrap,bind_ok,valid,core.result.Result.Insts.CoreOpsTry.branch]
 
@@ -160,7 +160,7 @@ theorem master_v2_encode36 (id : PoolIdentityV1) (registry binding : Array U8 32
   obtain ⟨_,he,rfl⟩ := spec_result hs
   exact he
 
-theorem master_v2_decode36 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+theorem master_v2_decode36
     (id : PoolIdentityV1) (registry binding : Array U8 32#usize) (bump : U8)
     (nonzero : ∀ bytes ∈ [id.pool,id.asset_mint,id.token_program,id.deployment_domain,registry,binding],
       NonzeroBytes18 bytes)
@@ -172,21 +172,21 @@ theorem master_v2_decode36 (row : AspisContracts.CoreArraySliceOps.poolSliceArra
     master_parts3 bindingBytes3 (identityBytes3 id) (policyV2Bytes36 registry binding) bump
   have hr := nonzero registry (by simp)
   have hb := nonzero binding (by simp)
-  have idDecode := identity_decode3 row id canonical
-  have policyDecode := policy_v2_decode36 row registry binding hr hb
+  have idDecode := identity_decode3 id canonical
+  have policyDecode := policy_v2_decode36 registry binding hr hb
   have valid := master_v2_valid36 id registry binding bump nonzero
   unfold masterValueV2_36 at valid ⊢
   unfold decode_pool_v1_pair_forest_master_v1
   simp only [array_len12,POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES,bne_self_eq_false,
     Bool.false_eq_true,ite_false]
-  simp only [magic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
+  simp only [magic,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false,
     version,POOL_V1_PAIR_FOREST_MASTER_VERSION,bne_self_eq_false]
   unfold POOL_V1_PAIR_FOREST_LANE_COUNT
   simp only [count,cast8_3,lift,bind_ok,bne_self_eq_false,Bool.false_eq_true,ite_false,
     encoding,aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION]
   simp only [reserved,zero_byte_scan3,bind_ok,Bool.false_eq_true,ite_false,
-    reserved2,compare_self3 row]
-  simp only [format,binding_success3,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false]
+    reserved2,full_slice2,slice_ne_self2]
+  simp only [format,binding_success3,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false]
   unfold MASTER_HAS_CHECKPOINT_OFFSET MASTER_IDENTITY_OFFSET MASTER_LAST_SEQUENCES_OFFSET
     MASTER_INITIALIZED_MASK_OFFSET MASTER_NEXT_CHECKPOINT_OFFSET
   simp only [has,bind_ok,policy_offset3,identity,idDecode,core.result.Result.map_err,
@@ -197,7 +197,7 @@ theorem master_v2_decode36 (row : AspisContracts.CoreArraySliceOps.poolSliceArra
 
 /-- Master codec for the V2 policy: the emitted encoder produces an image that the emitted decoder maps back
 to the same value. Statement shape as `MasterCodecGoal12`, with the V2 policy and no authority argument. -/
-theorem master_codec_v2_36 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+theorem master_codec_v2_36
     (pool mint token deployment registry binding : Array U8 32#usize) (asset : U32) (bump : U8)
     (nonzero : ∀ bytes ∈ [pool,mint,token,deployment,registry,binding], NonzeroBytes18 bytes)
     (canonical : asset.val < 2147483647) :
@@ -209,7 +209,7 @@ theorem master_codec_v2_36 (row : AspisContracts.CoreArraySliceOps.poolSliceArra
   refine ⟨masterBytes3 bindingBytes3 (identityBytes3 ⟨pool,mint,token,asset,deployment⟩)
     (policyV2Bytes36 registry binding) bump,?_,?_⟩
   · exact master_v2_encode36 ⟨pool,mint,token,asset,deployment⟩ registry binding bump nonzero
-  · exact master_v2_decode36 row ⟨pool,mint,token,asset,deployment⟩ registry binding bump nonzero canonical
+  · exact master_v2_decode36 ⟨pool,mint,token,asset,deployment⟩ registry binding bump nonzero canonical
 
 #print axioms policy_v2_encode36
 #print axioms policy_v2_decode36

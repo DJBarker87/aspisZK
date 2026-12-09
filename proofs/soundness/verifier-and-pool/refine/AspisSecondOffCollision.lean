@@ -30,8 +30,6 @@ Authentication is explicit here: it is absent from acceptance_join_oc's current
 hsecond guard and cannot be inferred from Context or FoldContext. -/
 theorem Join.hsecond_authenticated_oc
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (preparedAligned : Join.DigFact_preparedAlignment) :
     ∀ pub proof H mpub parsed p g q i,
       Join.Context D X pub proof H mpub parsed p g q i →
@@ -40,7 +38,7 @@ theorem Join.hsecond_authenticated_oc
       Join.SecondFoldEndpointOC H parsed openings p.queries p.rho p.alpha g geometry .NONE i.data q
         (SelectedChallengeMap.rhoOf i.rho) := by
   intro pub proof H mpub parsed p g q i ctx geometry openings fc authenticated clean
-  exact Join.hsecond_payload_consistent D X ContractNe ContractMap preparedAligned
+  exact Join.hsecond_payload_consistent D X preparedAligned
     pub proof H mpub parsed p g q i ctx geometry openings fc
     (second_payload_consistent_off_collision H (codecModelBytes proof) parsed ctx.2.1 q authenticated clean)
 

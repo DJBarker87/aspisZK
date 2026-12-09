@@ -95,16 +95,12 @@ theorem allSlotsSatRealRows_map_toCompiledPayment (std : StdRows3)
 /-- Helper: reconstruct `StdRowsNoPlatform` from the extra adopted `StdRows3` fields
 (`iterAll`, `iterAny`, `chunks16`) together with `optBranch` and `harrayMap`. -/
 theorem mkStdRowsNoPlatform
-    (optBranch : PTOP.R2L.C.OptionTryBranchSome)
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (iterAll : PTOP.R2L.Inhab2.StdSliceIterAll)
     (iterAny : PTOP.R2L.Inhab2.StdSliceIterAny)
     (chunks16 : PTOP.R2L.Inhab3.StdChunks16) :
     PTOP.R2L.W32i.StdRowsNoPlatform where
   iterAll := iterAll
   iterAny := iterAny
-  optBranch := optBranch
-  arrayMap := stdArrayMapPure_of_arrayMapProver harrayMap
   chunks16 := chunks16
 
 /-! ## 2. Non-Trivial Nonce-File & RNG Schedule Covering All Five Regimes -/
@@ -313,24 +309,16 @@ theorem rel2Exhibit_regimes_reached_by_allowed_campaign
 
 theorem privacy_two_exhibited_payments_browser_page_release
     (std : PTOP.R2L.W32i.StdRowsNoPlatform)
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (revBits : PTOP.R2L.C.StdU32ReverseBits)
     (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents)
     (sortTotal : GlueSortUnstableU16Total)
     (dedupTotal : GlueVecDedupU16Total)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (zZeroize : ZeroizingArray32ZeroizeRow)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -433,10 +421,10 @@ theorem privacy_two_exhibited_payments_browser_page_release
       (allSlotsSatRealRows std.toStdRows3 e1 e2)
       (allSlotsSatRealWithdrawal std.toStdRows3 e1)
       h0_real hdistinct_real
-      harrayMap reserve72 hco htz
-      hrange hpair sortAdopted dedupAdopted
-      std.toStdRows3.optBranch revBits tryReserveContents sortTotal dedupTotal
-      mt1 mt2 mt3 hclone hopt64 hunwrap zZeroize
+       reserve72 hco htz
+      hrange sortAdopted dedupAdopted
+      revBits tryReserveContents sortTotal dedupTotal
+      zZeroize
       wrap32 wrap64 row32 row64 hasref32
       rel2ExhibitCapacity PageNonceFileState.empty
       rel2ExhibitWriteFlushOk rel2ExhibitRecordHitDisk

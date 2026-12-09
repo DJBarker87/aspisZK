@@ -326,7 +326,7 @@ pub fn decode_pool_v1_authorization_receipt_account_v1(
     if bytes[5] != POOL_V1_AUTHORIZATION_RECEIPT_ACCOUNT_HASH_SHA256 {
         return Err(PoolV1AuthorizationReceiptAccountErrorV1::WrongHashAlgorithm);
     }
-    if bytes[RESERVED_OFFSET..RECEIPT_OFFSET] != [0u8; RECEIPT_OFFSET - RESERVED_OFFSET] {
+    if bytes[RESERVED_OFFSET..RECEIPT_OFFSET] != [0u8; RECEIPT_OFFSET - RESERVED_OFFSET][..] {
         return Err(PoolV1AuthorizationReceiptAccountErrorV1::NonZeroReserved);
     }
     let expected_digest = wrapper_digest_v1(&bytes[..WRAPPER_DIGEST_OFFSET], hash);

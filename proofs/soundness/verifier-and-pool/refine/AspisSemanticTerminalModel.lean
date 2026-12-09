@@ -12,8 +12,6 @@ attribute [local irreducible] compositionModelValue R0P.SemSource.eqValue
 /-- Accepted terminal_parts consumer, including the equality weight and both
 h1 mask terms. All arithmetic success and canonicality are proved here. -/
 theorem terminal_parts_model_refines
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (p : SemanticPublic) (claims : Array aspis_core.field.QM31 84#usize)
     (point : Array aspis_core.field.QM31 10#usize) (lambda chi theta : aspis_core.field.QM31)
     (cc : ∀ j, CanonQM31 (arrayAt claims j)) (cp : ∀ j, CanonQM31 (arrayAt point j))
@@ -62,7 +60,7 @@ theorem terminal_parts_model_refines
   | Ok result =>
     rcases result with ⟨comp,a,m,gv,h1,active⟩
     obtain ⟨o,s,hs,ea,ca1,ca2,ca3,eo,em,eg,eh1,ccomp,ch1,cactive,eactive,ecomp⟩ :=
-      composition_parts_model_refines ContractMap ContractClone p claims point lambda chi theta cc cp ct ca cw
+      composition_parts_model_refines p claims point lambda chi theta cc cp ct ca cw
         SemBFact_public_digest_packed SemBFact_evaluate_with_selectors comp a m gv h1 active hr
     obtain ⟨eq,heq,ceq,eeq⟩ := equality_value_refines zc point czc cp
     obtain ⟨q1,h1q,c1q,e1q⟩ := qm31_mul_refines eq comp ceq ccomp

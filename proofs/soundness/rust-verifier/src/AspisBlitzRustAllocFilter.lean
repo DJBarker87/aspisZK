@@ -180,20 +180,19 @@ theorem base_lanes_tight_filled_of_ok
 /-- Every accepting run of the emitted Rust verifier executes all seven static `try_reserve_exact`
 call sites and requires all seven to return `.ok (.Ok (), _)`. -/
 theorem rustAccepts_implies_sevenAllocsOK
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
     (c : EntryContext) (H : Bytes → State) (input : Input)
     (h : RustAccepts c H input) :
     VerifierSevenAllocsOK := by
   obtain ⟨pub, proof, _, hvh, _⟩ := rust_accepts_cut c H input h
   obtain ⟨_, prepared, gout, scratch, _, source, hfill1, _, hpath, _, hcont, hgeom⟩ :=
-    Parser.verify_success_parser_cut ContractNe (dig H) pub proof () .NONE hvh
+    Parser.verify_success_parser_cut (dig H) pub proof () .NONE hvh
   -- Alloc 1: 14759 bytes
   have h1 := try_reserve_exact_of_filled _ _ _ _ hfill1
   -- Alloc 2: 3 * QM31[29] inside r1_semantic.claims
   have hbuf := Parser.allocated_cut_buffered proof scratch source hpath
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hprefix⟩ :=
-    (Parser.packed_buffered_path_iff ContractNe proof source).mp hbuf
+    (Parser.packed_buffered_path_iff proof source).mp hbuf
   obtain ⟨sem, hs, _⟩ := Parser.prepare_prefix_success (dig H) pub () .NONE _ gout source prepared hcont
   have hverify := Parser.prefix_semantic_call (dig H) pub () source sem hprefix hs
   obtain ⟨p, _, _, _, _, _, _, claims, _, _, _, _, _, _, _, _, _, hclaims, _⟩ :=
@@ -237,31 +236,28 @@ theorem callerFilter3_sub (c : EntryContext) (h : callerFilter3 c = false) :
   (AspisBlitzRustConvW15.callerFilter2_false_parts c (callerFilter3_false_parts c h).1).1
 
 theorem callerFilter3_rejects
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
     (c : EntryContext) (hS : callerFilter3 c = true) (H : Bytes → State) :
     ¬ ∃ input, RustAccepts c H input := by
   unfold callerFilter3 at hS
   rw [Bool.or_eq_true] at hS
   rcases hS with h2 | hna
-  · exact AspisBlitzRustConvW15.callerFilter2_rejects ContractNe c h2 H
+  · exact AspisBlitzRustConvW15.callerFilter2_rejects c h2 H
   · rintro ⟨input, hacc⟩
-    exact of_decide_eq_true hna (rustAccepts_implies_sevenAllocsOK ContractNe ContractReserve c H input hacc)
+    exact of_decide_eq_true hna (rustAccepts_implies_sevenAllocsOK ContractReserve c H input hacc)
 
 theorem callerFilter3_verdict_false
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
     (c : EntryContext) (hS : callerFilter3 c = true) (H : Bytes → State) :
     rustVerdict H c = false := by
   unfold rustVerdict
-  exact decide_eq_false (callerFilter3_rejects ContractNe ContractReserve c hS H)
+  exact decide_eq_false (callerFilter3_rejects ContractReserve c hS H)
 
 theorem not_sevenAllocsOK_verdict_false
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
     (hna : ¬ VerifierSevenAllocsOK) (c : EntryContext) (H : Bytes → State) :
     rustVerdict H c = false := by
-  apply callerFilter3_verdict_false ContractNe ContractReserve c _ H
+  apply callerFilter3_verdict_false ContractReserve c _ H
   unfold callerFilter3 AllocOK
   simp [hna]
 
@@ -281,7 +277,6 @@ private theorem shadow_reply_eq {I A C : Type} (V : C → Program I A Bool) (R :
 /-- If any of the seven static allocations fails, the Rust verifier rejects every submission
 under every oracle, so `rustCampaignMassF S` is identically `0` for every filter `S`. -/
 theorem rustCampaignMassF_eq_zero_of_not_sevenAllocsOK
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
     (hna : ¬ VerifierSevenAllocsOK)
     (S : EntryContext → Bool) (D : LiteralByteProtocol.Decoder) (d : Input)
@@ -306,7 +301,7 @@ theorem rustCampaignMassF_eq_zero_of_not_sevenAllocsOK
         have hrep := shadow_reply_eq (paddedModelF S D d)
           (rustVerdict (extendWith (embDomainF S D d adv k) h g)) adv
           (extendWith (embDomainF S D d adv k) h g) k [] [] [] r hr
-        have hfv := not_sevenAllocsOK_verdict_false ContractNe ContractReserve hna r.context
+        have hfv := not_sevenAllocsOK_verdict_false ContractReserve hna r.context
           (extendWith (embDomainF S D d adv k) h g)
         rw [hfv] at hrep
         have ht : r.reply = true := hfail.1

@@ -13,10 +13,6 @@ open aspis_statement.pool_v1.pair_forest_semantic_terminal
 
 /-- Exact acceptance_join hsem family on its original buffered source guard. -/
 theorem hsem
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Oracle)
     (SemBFact_public_digest_packed : ∀ (sp : SemanticPublic), r0.Public.semantic pub=.ok sp →
@@ -52,11 +48,11 @@ theorem hsem
       Join.SemEndpoint pub proof H (transcript D X mpub (codecModelBytes proof) parsed H 40) parsed := by
   intro mpub parsed hpub hp source sem p g hsource ha hverify hn
   have publicParsed := source_public_parsed H pub mpub source.1.semantic sem hpub hverify
-  obtain ⟨guard,q,i,hq,hi,read,dec,_,_,_⟩ := DigFact_readers ContractNe ContractMap D X H pub mpub
+  obtain ⟨guard,q,i,hq,hi,read,dec,_,_,_⟩ := DigFact_readers D X H pub mpub
     proof parsed source sem _ g p hpub publicParsed hsource ha hverify hn
-  have relation := source_relationInputs ContractNe ContractMap ContractUnwrap
+  have relation := source_relationInputs
     D X pub proof H mpub parsed p g q i source sem hpub hp hsource ha hverify hn hq hi
-  exact ⟨guard,q,i,hq,hi,read,source_equation_endpoint ContractNe ContractMap ContractClone ContractUnwrap
+  exact ⟨guard,q,i,hq,hi,read,source_equation_endpoint
     D X pub proof H SemBFact_public_digest_packed SemBFact_evaluate_with_selectors
       mpub parsed p g q i source sem hpub hp hsource ha hverify hn hq hi,dec,relation⟩
 

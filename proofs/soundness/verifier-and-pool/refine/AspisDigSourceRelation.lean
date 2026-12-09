@@ -13,9 +13,6 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisRefine.Relation
 
  theorem source_relationInputs
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Oracle)
     (mpub : Semantic.ModelPublic) (parsed : Parsed) (p : verifier.Prepared) (g : Join.G)
@@ -35,7 +32,7 @@ open AspisRefine.Relation
   have read := (input_fields _ _ _ _ hi).2
   obtain ⟨ov,rp,hview,h25,h26,h27,h28,h29,h30,hgamma,dy,dc0,dp0,dp1⟩ :=
     matching_relation_payloads _ i.data read
-  obtain ⟨_,_,_,_,ea0,ea1,ek⟩ := source_preparedAlignment ContractNe ContractUnwrap
+  obtain ⟨_,_,_,_,ea0,ea1,ek⟩ := source_preparedAlignment
     D X pub proof H mpub parsed p g q i source sem hpub hp hsource ha hverify hn hq hi ov hview
   rw [typedRows_take33] at h25 h26 h27 h28 h29 h30 hgamma
   rw [readRows_decode D X mpub _ parsed H q hp 25 (by omega) (by omega)] at h25
@@ -45,7 +42,7 @@ open AspisRefine.Relation
   rw [readRows_decode D X mpub _ parsed H q hp 29 (by omega) (by omega)] at h29
   rw [readRows_decode D X mpub _ parsed H q hp 30 (by omega) (by omega)] at h30
   obtain ⟨sp,hsp,sv⟩ := semantic_claims_values H pub source.1.semantic sem hverify
-  have path := (Parser.packed_buffered_path_iff ContractNe proof source).mp hsource
+  have path := (Parser.packed_buffered_path_iff proof source).mp hsource
   obtain ⟨_,_,encoded,compactY1,semanticOut,y1Out,semantic,y1,
     _,_,_,_,_,_,_,hparse⟩ := path
   rw [hparse] at hsp
@@ -59,7 +56,7 @@ open AspisRefine.Relation
   obtain ⟨cs,ec,ee,eb⟩ := sv rp.row25 rp.row26
     (by rw [recbytes 25#u8 (by decide)]; exact h25)
     (by rw [recbytes 26#u8 (by decide)]; exact h26)
-  have supplies := packed_viewSupplier_bytes ContractNe D X mpub proof source H hsource
+  have supplies := packed_viewSupplier_bytes D X mpub proof source H hsource
   rw [ha,parsed_storedView _ _ hp] at supplies
   have s27 := supplies 27 (by omega) (by omega)
   have s28 := supplies 28 (by omega) (by omega)
@@ -80,7 +77,7 @@ open AspisRefine.Relation
   have cellsY (l : Fin 29) : FoldedLeafCodec.decodeWide
       (codecModelBytes (fieldChunk source.1.y1 l.val)) = some (rp.row27 l).val := by
     simpa only [codecModelBytes,fieldChunk,Slice.from_val,List.map_take,List.map_drop] using hcY l
-  obtain ⟨_,raw,_,hraw,_,_,_,_⟩ := packed_view_suppliers ContractNe proof source hsource
+  obtain ⟨_,raw,_,hraw,_,_,_,_⟩ := packed_view_suppliers proof source hsource
   have ci := (inactive_reserializes raw source.1.inactive hraw).1
   change FoldedLeafCodec.encodeWide rp.row28 = codecModelBytes (Array.to_slice (codecEncoderBytes source.1.inactive)) at enc28
   rw [codecEncoderBytes_model source.1.inactive ci] at enc28
@@ -89,7 +86,7 @@ open AspisRefine.Relation
     simpa only [FoldedLeafCodec.decodeWide_encode,Option.some.injEq] using he.symm
   obtain ⟨out,hs,pg,pk,cc,claim⟩ := prepared_new_claim_value H sem cs source.1
     (fun l => (rp.row27 l).val) lenY cellsY ci _ g p hn
-  obtain ⟨vg,_,_,_⟩ := prepared_samples_causal_gamma_values ContractNe D X H pub mpub
+  obtain ⟨vg,_,_,_⟩ := prepared_samples_causal_gamma_values D X H pub mpub
     proof source sem out hpub hsource hverify hs
   rw [ha] at vg
   have challenge := readRows_challenge D X mpub (codecModelBytes proof) parsed H q
@@ -118,7 +115,7 @@ open AspisRefine.Relation
     have hd := congrArg (List.drop 32) enc30
     simpa [OpeningRecordCodec.encodePayload,OpeningRecordCodec.stateBytes,
       AspisV8R19.SourceDuplexStep.bytes_length,List.drop_append,slice,List.drop_take,List.drop_drop] using hd
-  have rho := source_rho ContractNe ContractMap D X pub proof H mpub parsed p g q i source sem hpub hp hsource ha hverify hn hq hi
+  have rho := source_rho D X pub proof H mpub parsed p g q i source sem hpub hp hsource ha hverify hn hq hi
   refine ⟨?_,rho⟩
   intro v a0 a1 hv h0 h1
   have hl : proof.val.length = 55815 := by

@@ -18,13 +18,6 @@ open AspisRefine.PoolHash1 AspisRefine.PoolHash2 AspisRefine.Pool
   simp only [bind_ok]
   exact AspisRefine.Parser.usize_add_result _ _ _ (by scalar_tac)
 
- theorem compare_self3 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
-    {N : Usize} (bytes : Array U8 N) :
-    Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 (Array.to_slice bytes) bytes = .ok false := by
-  rw [row]
-  simp only [Array.to_slice,Slice.from,Slice.val,Data.ListN.ListN.from_to_inverse,
-    ne_self_iff_false,decide_false]
-
 theorem u16_bytes_roundtrip3 (x : U16) :
     core.num.U16.from_le_bytes (core.num.U16.to_le_bytes x) = x := by
   apply UScalar.val_eq_imp
@@ -41,8 +34,6 @@ theorem u16_bytes_roundtrip3 (x : U16) :
   exact U16.bv_toNat x
 
  theorem page_header3
-    (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
-    (resultRow : AspisContracts.CoreOptionResultCombinators.poolDeposit10)
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (key : solana_pubkey.Pubkey) (lane first second : Array U8 32#usize) (d1 d2 : Digest12)
     (keyDecode : solana_pubkey.Pubkey.new_from_array lane = .ok key)
@@ -53,7 +44,7 @@ theorem u16_bytes_roundtrip3 (x : U16) :
   obtain ⟨pool,number,sequence,filled,reserved,_,_,magic,v,capacity,encoding,zero,tail⟩ :=
     page_parts3 lane first second
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  have roots := page_roots3 resultRow lane first second d1 d2 decode1 decode2
+  have roots := page_roots3 lane first second d1 d2 decode1 decode2
   have mul := usize_mul3 (2#usize) (32#usize) (64#usize) (by scalar_tac)
   have add := AspisRefine.Parser.usize_wrapping_add_eq (64#usize) (64#usize) (128#usize) (by scalar_tac)
   have cast : UScalar.cast .U64 (256#usize) = 256#u64 := by
@@ -68,13 +59,13 @@ theorem u16_bytes_roundtrip3 (x : U16) :
     exact u16_bytes_roundtrip3 _
   unfold history.validate_root_page_bytes
   simp only [array_len12,page_size3,bind_ok,ne_self_iff_false,decide_false,Bool.false_eq_true,ite_false]
-  simp only [magic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
+  simp only [magic,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false,
     v,capacity,encoding,zero,
     aspis_statement.pool_v1.root_history.POOL_V1_ROOT_HISTORY_PAGE_VERSION,
     aspis_statement.pool_v1.root_history.POOL_V1_ROOT_HISTORY_CAPACITY_LOG2,
     aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
     bne_self_eq_false]
-  simp only [reserved,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false]
+  simp only [reserved,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false]
   unfold history.PAGE_POOL_OFFSET history.PAGE_NUMBER_OFFSET history.PAGE_FIRST_SEQUENCE_OFFSET
     history.PAGE_FILLED_OFFSET
   simp only [pool,number,sequence,filled,bind_ok,AspisRefine.BorrowFix10.copy_array_slice10,
@@ -109,18 +100,17 @@ theorem u16_bytes_roundtrip3 (x : U16) :
     decode2,core.result.Result.map_err]
 
  theorem page_image_decodes3 : PageImageDecodesGoal13 := by
-  intro row results eqRow key lane first second firstBytes secondBytes hc1 hc2 keyDecode enc1 enc2
+  intro eqRow key lane first second firstBytes secondBytes hc1 hc2 keyDecode enc1 enc2
   have e1 : firstBytes = digestEncoderBytes first :=
     Result.ok_injective (enc1.symm.trans (digest_encoder_returns first))
   have e2 : secondBytes = digestEncoderBytes second :=
     Result.ok_injective (enc2.symm.trans (digest_encoder_returns second))
   subst firstBytes secondBytes
-  exact ⟨page_header3 row results eqRow key lane _ _ first second keyDecode
+  exact ⟨page_header3 eqRow key lane _ _ first second keyDecode
       (decode_encoded2 first hc1) (decode_encoded2 second hc2),
     page_read3 key lane _ _ second (decode_encoded2 second hc2)⟩
 
 #print axioms page_size3
-#print axioms compare_self3
 #print axioms u16_bytes_roundtrip3
 #print axioms page_header3
 #print axioms page_read3

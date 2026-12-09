@@ -1061,7 +1061,7 @@ private theorem queryAnswers5_eq_scanner10 (H : Hash) (g : GamePublication)
   rw [habs, hpairs]
 
 /-- Tracked `transcript.Transcript.queries` (row 31, 17 queries: 1 absorb + 8 dead pairs). -/
-theorem transcript_queries_tracked (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem transcript_queries_tracked 
     (st : TrData) (row : U8) (payload : Slice U8) :
     OracleTracked (liftTrPair (core.result.Result (Array U32 22#usize) verifier.Error))
       (fun H => transcript.Transcript.queries Asm.oracleDigest (liftTr st H) row payload) 17
@@ -1316,7 +1316,7 @@ theorem transcript_queries_tracked (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
                 Asm.sourceState (queryAnswers5 H (scanner10 g).before (scanner10 g).payload).pairs[j]!.advanced := by
               intro j hj; rw [hqeq, hb16_val]
               interval_cases j <;> simp [scanner10, scannerPair10, adv0, adv1, adv2, adv3, adv4, adv5, adv6, adv7]
-            have hmod := PTOP.R2L.Facts.queries_post_step_matches_model platformWord_holds hmapQ H
+            have hmod := PTOP.R2L.Facts.queries_post_step_matches_model platformWord_holds H
               (scanner10 g).before (scanner10 g).payload b15 b16 h15 h16
             rcases hmod with ⟨resM, trM, hqpsM, hmatch⟩
             have hst1_eq : st1 = Asm.sourceState (queryAnswers5 H (scanner10 g).before (scanner10 g).payload).absorbed := by
@@ -2884,7 +2884,7 @@ theorem r1_semantic_verify_unobserved_tracked
 
 /-! ## 8. Tracked `Prepared.new` & `preparePackedFromView` -/
 
-theorem prepared_new_tracked (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem prepared_new_tracked 
     (v : VerData) (vw : verifier.View)
     (g : Array aspis_core.field.wide_exact.WideExact 29#usize) :
     OracleTracked (idLift ((core.result.Result verifier.Prepared verifier.Error) ×
@@ -2938,7 +2938,7 @@ theorem prepared_new_tracked (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
                       refine oracleTracked_bind_const (B := 20) (fun _ _ _ => ⟨fun S => by simp [freshNonDeadPairs],
                         fun _ _ _ _ _ _ _ _ => by simp [freshNonDeadPairs]⟩) fun i hi =>
                       oracleTracked_ite (fun hi2 => by
-                        refine oracleTracked_bind (B2 := 3) (transcript_queries_tracked hmapQ t4 31#u8 vw.final_message)
+                        refine oracleTracked_bind (B2 := 3) (transcript_queries_tracked t4 31#u8 vw.final_message)
                           (Inv2 := fun p5 H L _ =>
                             (∀ S, freshNonDeadPairs S L ≤ 1) ∧
                             ∀ (x : AspisRR.Public) (pub' : PVSim.Causal.Publication) (tc : Reader40) (S : Finset Bytes)
@@ -3026,7 +3026,7 @@ theorem prepared_new_tracked (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
                               exact Nat.eq_zero_of_le_zero ((freshNonDeadPairs_append_le S L1 L2).trans (by omega))⟩))
                         (fun hni2 => by
                           -- Unreachable when `vw.variant = .S2`! Still keep unconditional `≤ 2` bound.
-                          refine oracleTracked_mono (oracleTracked_bind (B2 := 3) (transcript_queries_tracked hmapQ t4 30#u8 vw.final_message)
+                          refine oracleTracked_mono (oracleTracked_bind (B2 := 3) (transcript_queries_tracked t4 30#u8 vw.final_message)
                             (Inv2 := fun _ _ L _ => ∀ S, freshNonDeadPairs S L ≤ 1)
                             (fun p5 => by
                               rcases p5 with ⟨rq, t5⟩; dsimp only [liftTrPair]
@@ -3150,7 +3150,7 @@ theorem prepared_new_tracked (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
 1. `≤ 115` total queries unconditionally.
 2. `≤ 35` fresh non-dead reads unconditionally (for any `H`, `S`).
 3. `0` fresh non-dead reads whenever `ViewMatchesPub x pub' pub v` and `AgreesWithTranscriptLog x pub' tc H S`. -/
-theorem preparePackedFromView_tracked (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem preparePackedFromView_tracked 
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (v : verifier.View) (hook : verifier.candidate.one_tx.Hook)
     (g : Array aspis_core.field.wide_exact.WideExact 29#usize) :
@@ -3190,7 +3190,7 @@ theorem preparePackedFromView_tracked (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords
         simp only [← bind_tc_eq_local]
         refine oracleTracked_bind_const (fun _ _ _ => ⟨fun S => by simp [freshNonDeadPairs],
           fun _ _ _ _ _ _ _ => by simp [freshNonDeadPairs]⟩) fun _ _ =>
-          oracleTracked_mono (prepared_new_tracked hmapQ val2 v g) (le_refl _) (fun H L res h =>
+          oracleTracked_mono (prepared_new_tracked val2 v g) (le_refl _) (fun H L res h =>
             ⟨h.1, fun x pub' tc S hvm h81 hag => h.2 x pub' tc S pub hvm (h81 val2 rfl) hag⟩))
     (fun _ L1 _ h1 _ _ _ => ⟨fun S => (h1.1 S).trans (by decide),
       fun x pub' tc S hvm hag => (h1.2 x pub' tc S hvm.pubBytes_eq hvm.prefix_match hag).1⟩)
@@ -3203,67 +3203,67 @@ theorem preparePackedFromView_tracked (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords
     (by decide) (fun _ _ _ h => h)
 
 /-- Tracked `preparePackedFromView` program (`PrepProgFn`). -/
-def prepareViewProgTracked (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8) : PrepProgFn := fun pub v hook g =>
-  Classical.choose (preparePackedFromView_tracked hmapQ pub v hook g)
+def prepareViewProgTracked : PrepProgFn := fun pub v hook g =>
+  Classical.choose (preparePackedFromView_tracked pub v hook g)
 
-theorem evalProgram_prepareViewProgTracked (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem evalProgram_prepareViewProgTracked 
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (v : verifier.View) (hook : verifier.candidate.one_tx.Hook)
     (g : Array aspis_core.field.wide_exact.WideExact 29#usize) (H : Hash) :
-    ManySpend.TraceFold.evalProgram H (prepareViewProgTracked hmapQ pub v hook g) =
+    ManySpend.TraceFold.evalProgram H (prepareViewProgTracked pub v hook g) =
       preparePackedFromView pub v H hook g := by
-  have h := (Classical.choose_spec (preparePackedFromView_tracked hmapQ pub v hook g)).1 H
+  have h := (Classical.choose_spec (preparePackedFromView_tracked pub v hook g)).1 H
   simpa [prepareViewProgTracked, idLift, resMapL_id] using h
 
-theorem queries_prepareViewProgTracked_le (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem queries_prepareViewProgTracked_le 
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (v : verifier.View) (hook : verifier.candidate.one_tx.Hook)
     (g : Array aspis_core.field.wide_exact.WideExact 29#usize) (H : Hash) :
-    ManySpend.FiniteTree.queries H (prepareViewProgTracked hmapQ pub v hook g) ≤ 115 :=
-  (Classical.choose_spec (preparePackedFromView_tracked hmapQ pub v hook g)).2.1 H
+    ManySpend.FiniteTree.queries H (prepareViewProgTracked pub v hook g) ≤ 115 :=
+  (Classical.choose_spec (preparePackedFromView_tracked pub v hook g)).2.1 H
 
-theorem freshNonDeadPairs_prepareViewProgTracked_le_35 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem freshNonDeadPairs_prepareViewProgTracked_le_35 
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (v : verifier.View) (hook : verifier.candidate.one_tx.Hook)
     (g : Array aspis_core.field.wide_exact.WideExact 29#usize) (H : Hash) (S : Finset Bytes) :
-    freshNonDeadPairs S (progReadPairs H (prepareViewProgTracked hmapQ pub v hook g)) ≤ 35 :=
-  ((Classical.choose_spec (preparePackedFromView_tracked hmapQ pub v hook g)).2.2 H).1 S
+    freshNonDeadPairs S (progReadPairs H (prepareViewProgTracked pub v hook g)) ≤ 35 :=
+  ((Classical.choose_spec (preparePackedFromView_tracked pub v hook g)).2.2 H).1 S
 
-theorem freshNonDeadPairs_prepareViewProgTracked_zero (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem freshNonDeadPairs_prepareViewProgTracked_zero 
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (v : verifier.View) (hook : verifier.candidate.one_tx.Hook)
     (g : Array aspis_core.field.wide_exact.WideExact 29#usize) (H : Hash) (S : Finset Bytes)
     (x : AspisRR.Public) (pub' : PVSim.Causal.Publication) (tc : Reader40)
     (hvm : ViewMatchesPub x pub' pub v)
     (hag : AgreesWithTranscriptLog x pub' tc H S) :
-    freshNonDeadPairs S (progReadPairs H (prepareViewProgTracked hmapQ pub v hook g)) = 0 :=
-  ((Classical.choose_spec (preparePackedFromView_tracked hmapQ pub v hook g)).2.2 H).2 x pub' tc S hvm hag
+    freshNonDeadPairs S (progReadPairs H (prepareViewProgTracked pub v hook g)) = 0 :=
+  ((Classical.choose_spec (preparePackedFromView_tracked pub v hook g)).2.2 H).2 x pub' tc S hvm hag
 
 /-! ## 9. `walletPostProgTracked` (`kLive ≤ 7` under `ViewMatchesPub` + `AgreesWithTranscriptLog`) -/
 
 /-- The post-retry program for `kLive = 7` (uses `prepareViewProgTracked`). -/
-abbrev walletPostProg7 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+abbrev walletPostProg7 
     (payment : ProverAspis.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1)
     (compiled : ProverAspis.aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
     (w : WireI) :
     HonestCall.Program Bytes State (HonestCall.Reply WireI) :=
-  walletPostProg (prepareViewProgTracked hmapQ) payment compiled w
+  walletPostProg (prepareViewProgTracked) payment compiled w
 
-theorem evalProgram_walletPostProg7 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem evalProgram_walletPostProg7 
     (payment : ProverAspis.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1)
     (compiled : ProverAspis.aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
     (w : WireI) (H : Hash) :
-    ManySpend.TraceFold.evalProgram H (walletPostProg7 hmapQ payment compiled w) =
+    ManySpend.TraceFold.evalProgram H (walletPostProg7 payment compiled w) =
       walletPostReply payment compiled w H :=
-  evalProgram_walletPostProg (prepareViewProgTracked hmapQ) (evalProgram_prepareViewProgTracked hmapQ)
+  evalProgram_walletPostProg (prepareViewProgTracked) (evalProgram_prepareViewProgTracked)
     payment compiled w H
 
-theorem queries_walletPostProg7_le (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem queries_walletPostProg7_le 
     (payment : ProverAspis.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1)
     (compiled : ProverAspis.aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
     (w : WireI) (H : Hash) :
-    ManySpend.FiniteTree.queries H (walletPostProg7 hmapQ payment compiled w) ≤ pubFinishQueriesCore :=
-  queries_walletPostProg_le (prepareViewProgTracked hmapQ) (queries_prepareViewProgTracked_le hmapQ)
+    ManySpend.FiniteTree.queries H (walletPostProg7 payment compiled w) ≤ pubFinishQueriesCore :=
+  queries_walletPostProg_le (prepareViewProgTracked) (queries_prepareViewProgTracked_le)
     payment compiled w H
 
 private theorem freshNonDeadPairs_progBindConstRes_le {α β : Type} (H : Hash) (S : Finset Bytes)
@@ -3279,15 +3279,15 @@ private theorem freshNonDeadPairs_progBindConstRes_le {α β : Type} (H : Hash) 
   | div => simp [progBindConstRes, progBindRes, progBind, progReadPairs, freshNonDeadPairs]
 
 /-- Under `ViewMatchesPub` (for any parsed view `v` of `w.1.proofBytes`) and
-`AgreesWithTranscriptLog x pub' tc H S`, `walletPackProg (prepareViewProgTracked hmapQ)` makes
+`AgreesWithTranscriptLog x pub' tc H S`, `walletPackProg (prepareViewProgTracked)` makes
 at most `7` fresh non-dead reads (the 7 Class-D duplex frames of `final_sumcheck_rounds`). -/
-theorem walletPackProg7_freshNonDead_le_7 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem walletPackProg7_freshNonDead_le_7 
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (rawSlice : Slice U8) (H : Hash) (S : Finset Bytes)
     (x : AspisRR.Public) (pub' : PVSim.Causal.Publication) (tc : Reader40)
     (hvm : ∀ v, preparePackedParse rawSlice = ok (.Ok v) → ViewMatchesPub x pub' pub v)
     (hag : AgreesWithTranscriptLog x pub' tc H S) :
-    freshNonDeadPairs S (progReadPairs H (walletPackProg (prepareViewProgTracked hmapQ) pub rawSlice)) ≤ 7 := by
+    freshNonDeadPairs S (progReadPairs H (walletPackProg (prepareViewProgTracked) pub rawSlice)) ≤ 7 := by
   unfold walletPackProg
   refine freshNonDeadPairs_progBindConstRes_le H S _ _ 7 fun r _ =>
     freshNonDeadPairs_progBindConstRes_le H S _ _ 7 fun cf _ => ?_
@@ -3300,7 +3300,7 @@ theorem walletPackProg7_freshNonDead_le_7 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryW
     | Break _ => simp [progReadPairs, freshNonDeadPairs]
     | Continue _ =>
       have hprep0 : freshNonDeadPairs S (progReadPairs H
-          (walletPreparePackedProg (prepareViewProgTracked hmapQ) pub rawSlice
+          (walletPreparePackedProg (prepareViewProgTracked) pub rawSlice
             verifier.candidate.one_tx.Hook.NONE
             (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO))) = 0 := by
         apply Nat.eq_zero_of_le_zero
@@ -3309,12 +3309,12 @@ theorem walletPackProg7_freshNonDead_le_7 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryW
         cases rv with
         | Err _ => simp [progReadPairs, freshNonDeadPairs]
         | Ok v =>
-          exact Nat.le_of_eq (freshNonDeadPairs_prepareViewProgTracked_zero hmapQ pub v _ _ H S x pub' tc
+          exact Nat.le_of_eq (freshNonDeadPairs_prepareViewProgTracked_zero pub v _ _ H S x pub' tc
             (hvm v hrv) hag)
       unfold progBindRes
       rw [progReadPairs_progBind, freshNonDeadPairs_append, hprep0, Nat.zero_add]
       cases hpr : (ManySpend.TraceFold.evalProgram H
-          (walletPreparePackedProg (prepareViewProgTracked hmapQ) pub rawSlice
+          (walletPreparePackedProg (prepareViewProgTracked) pub rawSlice
             verifier.candidate.one_tx.Hook.NONE
             (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO))).match with
       | vis _ _ => simp [progReadPairs, freshNonDeadPairs]
@@ -3329,7 +3329,7 @@ theorem walletPackProg7_freshNonDead_le_7 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryW
           dsimp only
           rw [progReadPairs_progBind, freshNonDeadPairs_append]
           have hle := freshNonDeadPairs_le_count
-            (S ∪ pairsAddrSet (progReadPairs H (walletPreparePackedProg (prepareViewProgTracked hmapQ)
+            (S ∪ pairsAddrSet (progReadPairs H (walletPreparePackedProg (prepareViewProgTracked)
               pub rawSlice verifier.candidate.one_tx.Hook.NONE
               (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO))))
             (progReadPairs H (finalSumcheckRoundsProg p claim rhs2 f
@@ -3343,10 +3343,10 @@ theorem walletPackProg7_freshNonDead_le_7 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryW
 
 /-- **Master `kLive ≤ 7` Post-Program Bound**:
 Whenever `ViewMatchesPub` holds for any view parsed from `w.1.proofBytes` and `(H, S)` agrees
-with `transcriptLogX x pub' tc`, the entire post-retry program `walletPostProg7 hmapQ c w` makes
+with `transcriptLogX x pub' tc`, the entire post-retry program `walletPostProg7 c w` makes
 at most `7` fresh non-dead reads (`pack`'s 7 Class-D duplex frames; `prepare_packed` = `0`,
 `verify` = `0`). -/
-theorem walletPostProg7_freshNonDead_le_7 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem walletPostProg7_freshNonDead_le_7 
     (payment : ProverAspis.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1)
     (compiled : ProverAspis.aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
     (w : WireI) (H : Hash) (S : Finset Bytes)
@@ -3355,7 +3355,7 @@ theorem walletPostProg7_freshNonDead_le_7 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryW
       preparePackedParse rawSlice = ok (.Ok v) →
       ViewMatchesPub x pub' (WrapDCore.publicOfPayment payment compiled) v)
     (hag : AgreesWithTranscriptLog x pub' tc H S) :
-    freshNonDeadPairs S (progReadPairs H (walletPostProg7 hmapQ payment compiled w)) ≤ 7 := by
+    freshNonDeadPairs S (progReadPairs H (walletPostProg7 payment compiled w)) ≤ 7 := by
   unfold walletPostProg7 walletPostProg
   cases hraw : bytesToSlice w.1.proofBytes with
   | none => simp [progReadPairs, freshNonDeadPairs]
@@ -3363,12 +3363,12 @@ theorem walletPostProg7_freshNonDead_le_7 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryW
     dsimp only
     rw [progReadPairs_progBind, freshNonDeadPairs_append]
     have hpack7 : freshNonDeadPairs S
-        (progReadPairs H (walletPackProg (prepareViewProgTracked hmapQ)
+        (progReadPairs H (walletPackProg (prepareViewProgTracked)
           (WrapDCore.publicOfPayment payment compiled) rawSlice)) ≤ 7 :=
-      walletPackProg7_freshNonDead_le_7 hmapQ (WrapDCore.publicOfPayment payment compiled)
+      walletPackProg7_freshNonDead_le_7 (WrapDCore.publicOfPayment payment compiled)
         rawSlice H S x pub' tc (fun v hv => hvm rawSlice v hraw hv) hag
     refine (Nat.add_le_add hpack7 (Nat.le_of_eq (m := 0) ?_)).trans (by decide)
-    cases hpk : ManySpend.TraceFold.evalProgram H (walletPackProg (prepareViewProgTracked hmapQ)
+    cases hpk : ManySpend.TraceFold.evalProgram H (walletPackProg (prepareViewProgTracked)
         (WrapDCore.publicOfPayment payment compiled) rawSlice) with
     | vis i k =>
       cases i
@@ -3385,20 +3385,20 @@ theorem walletPostProg7_freshNonDead_le_7 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryW
       | Ok packed =>
         rw [progReadPairs_progBind, freshNonDeadPairs_append]
         have hV0 : freshNonDeadPairs
-            (S ∪ pairsAddrSet (progReadPairs H (walletPackProg (prepareViewProgTracked hmapQ)
+            (S ∪ pairsAddrSet (progReadPairs H (walletPackProg (prepareViewProgTracked)
               (WrapDCore.publicOfPayment payment compiled) rawSlice)))
-            (progReadPairs H (walletVerifyProg (prepareViewProgTracked hmapQ)
+            (progReadPairs H (walletVerifyProg (prepareViewProgTracked)
               (WrapDCore.publicOfPayment payment compiled) (alloc.vec.Vec.deref packed))) = 0 := by
           have hpack_eq : verifier.candidate.one_tx.pack Asm.oracleDigest
               (WrapDCore.publicOfPayment payment compiled) rawSlice H =
               ok (core.result.Result.Ok packed) := by
-            rw [← evalProgram_walletPackProg (prepareViewProgTracked hmapQ) (evalProgram_prepareViewProgTracked hmapQ)]; exact hpk
+            rw [← evalProgram_walletPackProg (prepareViewProgTracked) (evalProgram_prepareViewProgTracked)]; exact hpk
           obtain ⟨V_nm, M, hV, hpref, hMdead⟩ :=
-            walletVerifyProg_reads_prefix_append_dead (prepareViewProgTracked hmapQ) (evalProgram_prepareViewProgTracked hmapQ)
+            walletVerifyProg_reads_prefix_append_dead (prepareViewProgTracked) (evalProgram_prepareViewProgTracked)
               H (WrapDCore.publicOfPayment payment compiled) rawSlice packed hpack_eq
           rw [hV, freshNonDeadPairs_append]
           have hVnm0 : freshNonDeadPairs
-              (S ∪ pairsAddrSet (progReadPairs H (walletPackProg (prepareViewProgTracked hmapQ)
+              (S ∪ pairsAddrSet (progReadPairs H (walletPackProg (prepareViewProgTracked)
                 (WrapDCore.publicOfPayment payment compiled) rawSlice))) V_nm = 0 := by
             refine freshNonDeadPairs_eq_zero_of_subset _ _ fun pr hpr => ?_
             exact Finset.mem_union_right _
@@ -3406,7 +3406,7 @@ theorem walletPostProg7_freshNonDead_le_7 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryW
           rw [hVnm0, freshNonDeadPairs_eq_zero_of_dead _ _ hMdead]
         rw [hV0, Nat.zero_add]
         cases (ManySpend.TraceFold.evalProgram H
-            (walletVerifyProg (prepareViewProgTracked hmapQ) (WrapDCore.publicOfPayment payment compiled)
+            (walletVerifyProg (prepareViewProgTracked) (WrapDCore.publicOfPayment payment compiled)
               (alloc.vec.Vec.deref packed))).match with
         | ok r1 => cases r1 <;> rfl
         | vis _ _ => rfl

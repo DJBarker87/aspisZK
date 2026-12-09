@@ -6,6 +6,9 @@ edition = "2021"
 publish = false
 [lib]
 crate-type = ["cdylib", "rlib"]
+[features]
+full-check = ["aspis-r1-cost-probe/full-check"]
+
 [dependencies]
 aspis-r1-cost-probe = { path = "../crates/aspis-r1-cost-probe", features = ["r1p-check", "release-quick"] }
 aspis-prover = { path = "../crates/aspis-prover", features = ["r0"] }

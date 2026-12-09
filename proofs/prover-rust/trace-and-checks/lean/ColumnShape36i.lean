@@ -81,7 +81,7 @@ theorem material_nc36 {H T1 : Type} (dg : aspis_core.digest.Digest32 H) (ci : ho
   bn c1 hfrom
   exact ⟨c1, hfrom, build_nc36 dg _ ci pub c1 d g h1_padding _ commitments hash variant built commitments' h⟩
 
-theorem entry_wire36 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld)
+theorem entry_wire36 (platform : I1.PlatformWord64)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
@@ -136,7 +136,7 @@ theorem entry_wire36 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31
   tryc r3 applied
   have hap' := map_err_ok_inv27 _ _ _ _ hr3
   rw [hap'] at hap
-  have happ := apply_h1_33 platform takeRow _ _ _ _ hap
+  have happ := apply_h1_33 platform _ _ _ _ hap
   bn r4 hr4
   bn r5 hr5
   tryc r5 val2

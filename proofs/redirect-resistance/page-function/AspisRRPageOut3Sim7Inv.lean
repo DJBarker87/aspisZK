@@ -5,7 +5,7 @@ import AspisRRPageOut3Sim7
 
 Proves:
 1. `walletPostProg7_freshNonDead_le_42`: unconditional `≤ 42` fresh non-dead read bound for
-   `walletPostProg7 hmapQ` (used to discharge `hCallerFreshAll` in `redirect_resistance_table_wallet_7_of_pf`).
+   `walletPostProg7` (used to discharge `hCallerFreshAll` in `redirect_resistance_table_wallet_7_of_pf`).
 2. `pcheckedCall_sim_agrees_of_no_pf`: for any allowed simulated call of `MultiRpl.provider`
    (over `compiledRows schedule`, `payloadSerializer compactProofVecOfPublication`) that returns
    `some pubw` with no `ProgrammingFailure` in its journal, there exist `(pub', tc)` such that
@@ -13,7 +13,7 @@ Proves:
    and `AgreesWithTranscriptLog (Compile.sourcePublic (I3.publicOf32 c.payment c.compiled)) pub' tc
      (effective res.final.patches H) (S ∪ patchAddrSet res.final.patches)`.
 3. `callerFreshLive_pageOutMaskWrap2_7_of_no_pf`: dynamic invariant carried through `pscheduled`
-   over `pageOutMaskWrap2 (walletPostProg7 hmapQ)`: whenever
+   over `pageOutMaskWrap2 (walletPostProg7)`: whenever
    `¬ ProgrammingFailure (simJournal RPL Env () Cmod_s { d with oracle := H })`,
    `callerFreshLive ∅ ((mapProg ... (coupledOf RPL Env () Cmod_s d)).run (verifyI D) H) ≤ b.work + 7 * b.calls`.
 -/
@@ -85,10 +85,10 @@ private theorem freshNonDeadPairs_progBindConstRes_le' {α β : Type} (H : Hash)
   | vis i k' => simp [progBindConstRes, progBindRes, progBind, progReadPairs, freshNonDeadPairs]
   | div => simp [progBindConstRes, progBindRes, progBind, progReadPairs, freshNonDeadPairs]
 
-theorem walletPackProg7_freshNonDead_le_42 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem walletPackProg7_freshNonDead_le_42 
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (rawSlice : Slice U8) (H : Hash) (S : Finset Bytes) :
-    freshNonDeadPairs S (progReadPairs H (walletPackProg (prepareViewProgTracked hmapQ) pub rawSlice)) ≤ 42 := by
+    freshNonDeadPairs S (progReadPairs H (walletPackProg (prepareViewProgTracked) pub rawSlice)) ≤ 42 := by
   unfold walletPackProg
   refine freshNonDeadPairs_progBindConstRes_le' H S _ _ 42 fun r _ =>
     freshNonDeadPairs_progBindConstRes_le' H S _ _ 42 fun cf _ => ?_
@@ -101,7 +101,7 @@ theorem walletPackProg7_freshNonDead_le_42 (hmapQ : PTOP.R2L.Facts.ArrayMapQuery
     | Break _ => simp [progReadPairs, freshNonDeadPairs]
     | Continue _ =>
       have hprep35 : freshNonDeadPairs S (progReadPairs H
-          (walletPreparePackedProg (prepareViewProgTracked hmapQ) pub rawSlice
+          (walletPreparePackedProg (prepareViewProgTracked) pub rawSlice
             verifier.candidate.one_tx.Hook.NONE
             (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO))) ≤ 35 := by
         unfold walletPreparePackedProg
@@ -109,13 +109,13 @@ theorem walletPackProg7_freshNonDead_le_42 (hmapQ : PTOP.R2L.Facts.ArrayMapQuery
         cases rv with
         | Err _ => simp [progReadPairs, freshNonDeadPairs]
         | Ok v =>
-          exact freshNonDeadPairs_prepareViewProgTracked_le_35 hmapQ pub v _ _ H S
+          exact freshNonDeadPairs_prepareViewProgTracked_le_35 pub v _ _ H S
       unfold progBindRes
       rw [progReadPairs_progBind, freshNonDeadPairs_append]
       have hle42 : ∀ a b : Nat, a ≤ 35 → b ≤ 7 → a + b ≤ 42 := fun _ _ ha hb => by omega
       refine hle42 _ _ hprep35 ?_
       cases hpr : (ManySpend.TraceFold.evalProgram H
-          (walletPreparePackedProg (prepareViewProgTracked hmapQ) pub rawSlice
+          (walletPreparePackedProg (prepareViewProgTracked) pub rawSlice
             verifier.candidate.one_tx.Hook.NONE
             (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO))).match with
       | vis _ _ => simp [progReadPairs, freshNonDeadPairs]
@@ -130,7 +130,7 @@ theorem walletPackProg7_freshNonDead_le_42 (hmapQ : PTOP.R2L.Facts.ArrayMapQuery
           dsimp only
           rw [progReadPairs_progBind, freshNonDeadPairs_append]
           have hle := freshNonDeadPairs_le_count
-            (S ∪ pairsAddrSet (progReadPairs H (walletPreparePackedProg (prepareViewProgTracked hmapQ)
+            (S ∪ pairsAddrSet (progReadPairs H (walletPreparePackedProg (prepareViewProgTracked)
               pub rawSlice verifier.candidate.one_tx.Hook.NONE
               (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO))))
             (progReadPairs H (finalSumcheckRoundsProg p claim rhs2 f
@@ -142,11 +142,11 @@ theorem walletPackProg7_freshNonDead_le_42 (hmapQ : PTOP.R2L.Facts.ArrayMapQuery
             (alloc.vec.Vec.deref relation) (alloc.vec.Vec.deref query))).match <;>
             simpa [progReadPairs, freshNonDeadPairs] using h7
 
-theorem walletPostProg7_freshNonDead_le_42 (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
+theorem walletPostProg7_freshNonDead_le_42 
     (payment : ProverAspis.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1)
     (compiled : ProverAspis.aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
     (w : WireI) (H : Hash) (S : Finset Bytes) :
-    freshNonDeadPairs S (progReadPairs H (walletPostProg7 hmapQ payment compiled w)) ≤ 42 := by
+    freshNonDeadPairs S (progReadPairs H (walletPostProg7 payment compiled w)) ≤ 42 := by
   unfold walletPostProg7 walletPostProg
   cases hraw : bytesToSlice w.1.proofBytes with
   | none => simp [progReadPairs, freshNonDeadPairs]
@@ -154,11 +154,11 @@ theorem walletPostProg7_freshNonDead_le_42 (hmapQ : PTOP.R2L.Facts.ArrayMapQuery
     dsimp only
     rw [progReadPairs_progBind, freshNonDeadPairs_append]
     have hpack42 : freshNonDeadPairs S
-        (progReadPairs H (walletPackProg (prepareViewProgTracked hmapQ)
+        (progReadPairs H (walletPackProg (prepareViewProgTracked)
           (WrapDCore.publicOfPayment payment compiled) rawSlice)) ≤ 42 :=
-      walletPackProg7_freshNonDead_le_42 hmapQ (WrapDCore.publicOfPayment payment compiled) rawSlice H S
+      walletPackProg7_freshNonDead_le_42 (WrapDCore.publicOfPayment payment compiled) rawSlice H S
     refine (Nat.add_le_add hpack42 (Nat.le_of_eq (m := 0) ?_)).trans (by decide)
-    cases hpk : ManySpend.TraceFold.evalProgram H (walletPackProg (prepareViewProgTracked hmapQ)
+    cases hpk : ManySpend.TraceFold.evalProgram H (walletPackProg (prepareViewProgTracked)
         (WrapDCore.publicOfPayment payment compiled) rawSlice) with
     | vis i k =>
       cases i
@@ -175,22 +175,22 @@ theorem walletPostProg7_freshNonDead_le_42 (hmapQ : PTOP.R2L.Facts.ArrayMapQuery
       | Ok packed =>
         rw [progReadPairs_progBind, freshNonDeadPairs_append]
         have hV0 : freshNonDeadPairs
-            (S ∪ pairsAddrSet (progReadPairs H (walletPackProg (prepareViewProgTracked hmapQ)
+            (S ∪ pairsAddrSet (progReadPairs H (walletPackProg (prepareViewProgTracked)
               (WrapDCore.publicOfPayment payment compiled) rawSlice)))
-            (progReadPairs H (walletVerifyProg (prepareViewProgTracked hmapQ)
+            (progReadPairs H (walletVerifyProg (prepareViewProgTracked)
               (WrapDCore.publicOfPayment payment compiled) (alloc.vec.Vec.deref packed))) = 0 := by
           have hpack_eq : verifier.candidate.one_tx.pack Asm.oracleDigest
               (WrapDCore.publicOfPayment payment compiled) rawSlice H =
               ok (core.result.Result.Ok packed) := by
-            rw [← evalProgram_walletPackProg (prepareViewProgTracked hmapQ) (evalProgram_prepareViewProgTracked hmapQ)]
+            rw [← evalProgram_walletPackProg (prepareViewProgTracked) (evalProgram_prepareViewProgTracked)]
             exact hpk
           obtain ⟨V_nm, M, hV, hpref, hMdead⟩ :=
-            walletVerifyProg_reads_prefix_append_dead (prepareViewProgTracked hmapQ)
-              (evalProgram_prepareViewProgTracked hmapQ)
+            walletVerifyProg_reads_prefix_append_dead (prepareViewProgTracked)
+              (evalProgram_prepareViewProgTracked)
               H (WrapDCore.publicOfPayment payment compiled) rawSlice packed hpack_eq
           rw [hV, freshNonDeadPairs_append]
           have hVnm0 : freshNonDeadPairs
-              (S ∪ pairsAddrSet (progReadPairs H (walletPackProg (prepareViewProgTracked hmapQ)
+              (S ∪ pairsAddrSet (progReadPairs H (walletPackProg (prepareViewProgTracked)
                 (WrapDCore.publicOfPayment payment compiled) rawSlice))) V_nm = 0 := by
             refine freshNonDeadPairs_eq_zero_of_subset _ _ fun pr hpr => ?_
             exact Finset.mem_union_right _
@@ -198,7 +198,7 @@ theorem walletPostProg7_freshNonDead_le_42 (hmapQ : PTOP.R2L.Facts.ArrayMapQuery
           rw [hVnm0, freshNonDeadPairs_eq_zero_of_dead _ _ hMdead]
         rw [hV0, Nat.zero_add]
         cases (ManySpend.TraceFold.evalProgram H
-            (walletVerifyProg (prepareViewProgTracked hmapQ) (WrapDCore.publicOfPayment payment compiled)
+            (walletVerifyProg (prepareViewProgTracked) (WrapDCore.publicOfPayment payment compiled)
               (alloc.vec.Vec.deref packed))).match with
         | ok r1 => cases r1 <;> rfl
         | vis _ _ => rfl
@@ -609,10 +609,9 @@ theorem pcheckedCall_sim_agrees_of_no_pf
 
 /-- Combining `pcheckedCall_sim_agrees_of_no_pf` with `viewMatchesPub_of_preparePackedParse` and
 `walletPostProg7_freshNonDead_le_7`: immediately after an allowed simulated call returning `some pubw`
-with no `ProgrammingFailure`, `walletPostProg7 hmapQ c.payment c.compiled (pubw, k)` makes at most
+with no `ProgrammingFailure`, `walletPostProg7 c.payment c.compiled (pubw, k)` makes at most
 `7` fresh non-dead reads. -/
 theorem walletPostProg7_freshNonDead_le_7_after_call
-    (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
     (schedule : List CompiledPayment) (fallback : Fin schedule.length) (entry : Nat → Fin schedule.length)
     (distinct : Function.Injective (fun j => (compiledRows schedule j).publicInput))
     {mu : PC50 → ℚ} {nu : CoinCoord50 → State → ℚ}
@@ -635,12 +634,12 @@ theorem walletPostProg7_freshNonDead_le_7_after_call
     let c := schedule[j.val]'j.isLt
     freshNonDeadPairs (S ∪ patchAddrSet res.final.patches)
       (progReadPairs (effective res.final.patches H)
-        (walletPostProg7 hmapQ c.payment c.compiled (pubw, kTag))) ≤ 7 := by
+        (walletPostProg7 c.payment c.compiled (pubw, kTag))) ≤ 7 := by
   intro rows serialize RPL res hallow hNoPF hval j c
   obtain ⟨pub', tc, hrec', hbytes, hag⟩ :=
     pcheckedCall_sim_agrees_of_no_pf schedule fallback entry distinct side initial simInitial
       cost charges exposed d i r st ss H s S pubw hallow hNoPF hval
-  refine walletPostProg7_freshNonDead_le_7 hmapQ c.payment c.compiled (pubw, kTag)
+  refine walletPostProg7_freshNonDead_le_7 c.payment c.compiled (pubw, kTag)
     (effective res.final.patches H) (S ∪ patchAddrSet res.final.patches)
     (Compile.sourcePublic (I3.publicOf32 c.payment c.compiled)) pub' tc ?_ hag
   intro rawSlice v hraw hparse
@@ -659,7 +658,7 @@ theorem walletPostProg7_freshNonDead_le_7_after_call
     have hnil : rawSlice.val = [] := List.map_eq_nil_iff.mp hmap
     exact preparePackedParse_ne_ok_of_nil rawSlice v hnil hparse
 
-/-! ## 3. Dynamic `pscheduled` Bound for `pageOutMaskWrap2 (walletPostProg7 hmapQ)` -/
+/-! ## 3. Dynamic `pscheduled` Bound for `pageOutMaskWrap2 (walletPostProg7)` -/
 
 private theorem umFreshLive_embed_external_nonCaller'
     {Secrets Public Witness Request Publication Ctx Store SimStore Seed Sample SimSample R : Type}
@@ -960,7 +959,6 @@ private theorem truncateReply_eq_some {cap : Nat} {rep : Reply WireI} {w : WireI
 
 private theorem umFreshLive_pscheduled_pageOutMaskWrap2_le_7
     {W UA : Type}
-    (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
     (schedule : List CompiledPayment) (fallback : Fin schedule.length) (entry : Nat → Fin schedule.length)
     (distinct : Function.Injective (fun j => (compiledRows schedule j).publicInput))
     {mu : PC50 → ℚ} {nu : CoinCoord50 → State → ℚ}
@@ -982,7 +980,7 @@ private theorem umFreshLive_pscheduled_pageOutMaskWrap2_le_7
     let RPL := MultiRpl.provider rows fallback entry side initial simInitial cost charges serialize exposed
     let Env := modelEnvT (F := F) (MultiTable.Seed rows) D parse
     let postProg : CompiledPayment → WireI → HonestCall.Program Bytes State (Reply WireI) :=
-      fun c w => walletPostProg7 hmapQ c.payment c.compiled w
+      fun c w => walletPostProg7 c.payment c.compiled w
     ∀ (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
       (q k n idx oIn : Nat) (u : UA)
       (st ss : WalletStore) (i j oPs : Nat) (s : OracleState Bytes State) (S : Finset Bytes),
@@ -1071,7 +1069,7 @@ private theorem umFreshLive_pscheduled_pageOutMaskWrap2_le_7
             have hpost7 : freshNonDeadPairs (S_after ∪ patchAddrSet callRes.final.patches)
                 (progReadPairs (effective callRes.final.patches H) (postProg cRow (pubw, tagFn pubw.usedKey))) ≤ 7 := by
               rw [hcallRes_def]
-              exact walletPostProg7_freshNonDead_le_7_after_call hmapQ schedule fallback entry distinct
+              exact walletPostProg7_freshNonDead_le_7_after_call schedule fallback entry distinct
                 side initial simInitial cost charges exposed d i r st ss H s S_after pubw (tagFn pubw.usedKey)
                 hallow hnpf_call hcv
             have hfuel := umFreshLive_campInlineProgFuel_le_noPF RPL Env d H none () (i + 1) j oPs
@@ -1143,10 +1141,9 @@ private theorem umFreshLive_pscheduled_pageOutMaskWrap2_le_7
 
 /-- **Master `hCallerFreshNoPF` Theorem for `walletPostProg7`**:
 Whenever `¬ ProgrammingFailure (simJournal RPL Env () Cmod_s { d with oracle := H })`,
-the coupled campaign for `pageOutMaskWrap2 (walletPostProg7 hmapQ)` makes at most
+the coupled campaign for `pageOutMaskWrap2 (walletPostProg7)` makes at most
 `b.work + 7 * b.calls` fresh non-dead caller queries. -/
 theorem callerFreshLive_pageOutMaskWrap2_7_of_no_pf {W UA : Type}
-    (hmapQ : PTOP.R2L.Facts.ArrayMapQueryWords8)
     (schedule : List CompiledPayment) (fallback : Fin schedule.length) (entry : Nat → Fin schedule.length)
     (distinct : Function.Injective (fun j => (compiledRows schedule j).publicInput))
     {mu : PC50 → ℚ} {nu : CoinCoord50 → State → ℚ}
@@ -1171,7 +1168,7 @@ theorem callerFreshLive_pageOutMaskWrap2_7_of_no_pf {W UA : Type}
     let RPL := MultiRpl.provider rows fallback entry side initial simInitial cost charges serialize exposed
     let Env := modelEnvT (F := F) (MultiTable.Seed rows) D parse
     let postProg : CompiledPayment → WireI → HonestCall.Program Bytes State (Reply WireI) :=
-      fun c w => walletPostProg7 hmapQ c.payment c.compiled w
+      fun c w => walletPostProg7 c.payment c.compiled w
     let A' := pageOutMaskWrap2 postProg schedule fallback RPL.base.allowed RPL.base.allowedDecidable
       rngCap aC ioOk ioNext A 0 u0
     let A_s := untag (W' := Unit) tagFn (fun _ _ => ()) own () A'
@@ -1199,7 +1196,7 @@ theorem callerFreshLive_pageOutMaskWrap2_7_of_no_pf {W UA : Type}
     exact h1
   dsimp only [Cmod_s] at hnpf0 ⊢
   rw [hCctx_eq] at hnpf0 ⊢
-  exact umFreshLive_pscheduled_pageOutMaskWrap2_le_7 hmapQ schedule fallback entry distinct side
+  exact umFreshLive_pscheduled_pageOutMaskWrap2_le_7 schedule fallback entry distinct side
     initial simInitial cost charges exposed D parse rngCap aC ioOk ioNext own tagFn pubOf adm d H
     A b.work b.submissions b.calls 0 0 u0 RPL.base.initial RPL.base.simInitial 0 0 0 OracleState.empty ∅ hA hnpf0
 

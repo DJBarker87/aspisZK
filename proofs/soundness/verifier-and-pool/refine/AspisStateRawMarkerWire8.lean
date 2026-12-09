@@ -1,7 +1,6 @@
 import AspisCombinedOrder30
 import AspisPoolPaymentInverse
 import AspisStateMarkerPost
-import contracts.CoreArraySliceOps_poolSliceArrayNe
 
 /-! Symbolic fixed-block marker codec. The 208-byte image is kept as eight
 small blocks; no concrete digest, recurrence or large numeral is reduced. -/

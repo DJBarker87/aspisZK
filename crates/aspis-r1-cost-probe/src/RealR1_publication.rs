@@ -56,9 +56,6 @@ pub fn prove_for_publication<S: StateOnlyMaskNonceStore, E: EntropySource>(
     keys: [[u8; 32]; 8],
 ) -> (Result<Publication, PublicationError>, E, usize) {
     let mut provider = PublicationSecrets { keys, entered: 0, entropy };
-    #[cfg(not(feature = "release-quick"))]
-    let mut check = prover::CoreCheck;
-    #[cfg(feature = "release-quick")]
     let mut check = prover::NonDegenerateCheck;
     let result = prover::prove_masked_retrying_from_timed_with_digest(
         public, compiled, Variant::S2, prover::HostSha256, store, &mut provider, &mut check,

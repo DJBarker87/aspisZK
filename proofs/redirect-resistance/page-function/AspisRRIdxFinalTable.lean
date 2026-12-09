@@ -356,12 +356,8 @@ theorem redirect_resistance_idx_final_table_of_dom
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply WireI))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (distinct : Function.Injective (fun j => (rows j).publicInput))
     (hrowsTag : ∀ j : Fin m, (rows j).publicInput.tag = 2)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
@@ -455,7 +451,7 @@ theorem redirect_resistance_idx_final_table_of_dom
       hdom (Finset.mem_biUnion.mpr ⟨s, Finset.mem_univ s, hx⟩)
     exact redirect_resistance_final_table_of_dom_fastDec rows fallback entry side_s
       initial simInitial cost charges serialize exposed D d0 pad x0 interp hok rest ownTriv b dom A_s
-      ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
       distinct hrowsTag hpos hw hs hc hm hinit
       (untag_inClass (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own ownTriv b () A hA)
       hdom_s
@@ -529,12 +525,8 @@ theorem redirect_resistance_idx_final_table
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply WireI))
     (b : HonestCall.Budget)
     (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (distinct : Function.Injective (fun j => (rows j).publicInput))
     (hrowsTag : ∀ j : Fin m, (rows j).publicInput.tag = 2)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
@@ -571,7 +563,7 @@ theorem redirect_resistance_idx_final_table
     cost charges serialize exposed D d0 pad x0 interp hok rest own b
     (idxTableCarrier rows fallback entry side initial simInitial cost charges serialize exposed
       D d0 pad rest own b A)
-    A ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+    A ContractAny ContractReserve
     distinct hrowsTag hpos hw hs hc hm hinit hA (Finset.Subset.refl _)
 
 end TableIdxFinal

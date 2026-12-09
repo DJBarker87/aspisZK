@@ -30,7 +30,7 @@ open aspis_statement.pool_v1.format
     List.take_append,List.drop_append,POOL_V1_IDENTITY_MAGIC,Slice.index_usize]
   rfl
 
- theorem identity_decode3 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+ theorem identity_decode3
     (id : PoolIdentityV1) (canonical : id.asset_id.val < 2147483647) :
     decode_pool_identity_v1 (Array.to_slice (identityBytes3 id)) = .ok (.Ok id) := by
   obtain ⟨magic,reserved,reserved2,asset,pool,mint,token,deployment,version⟩ := identity_parts3 id
@@ -39,9 +39,9 @@ open aspis_statement.pool_v1.format
     scalar_tac
   unfold decode_pool_identity_v1
   simp only [array_len12,POOL_V1_IDENTITY_BYTES,bne_self_eq_false,Bool.false_eq_true,ite_false]
-  simp only [magic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
+  simp only [magic,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false,
     version,POOL_V1_IDENTITY_VERSION,bne_self_eq_false]
-  simp only [reserved,reserved2,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false]
+  simp only [reserved,reserved2,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false]
   simp only [asset,AspisRefine.BorrowFix10.copy_array_slice10,core.result.Result.unwrap,
     u32_bytes_roundtrip,lift,bind_ok,assetSmall,ite_false]
   simp only [pool,mint,token,deployment,AspisRefine.BorrowFix10.copy_array_slice10,

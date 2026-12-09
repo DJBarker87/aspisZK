@@ -93,7 +93,7 @@ theorem B_guard4_result_exec {Ch : Type} (R : GuardLibraryRows2)
     simpa [show (0#usize).val = 0 from rfl] using hiff
   have hagg : prover.guard4.aggregate_rank raw1 active w publicWeights alpha0 alpha1 queries =
       ok (decide (PTOP.EndLink.G4e (PTOP.GuardModel.matricesFixed c))) := by
-    have hagg_corr := guard4_agg_corr R.toPlatform R.toOptBranch c raw1 w publicWeights alpha0 alpha1 queries hagg_in
+    have hagg_corr := guard4_agg_corr R.toPlatform c raw1 w publicWeights alpha0 alpha1 queries hagg_in
     rw [guard4_aggregate_rank_spec R.toPlatform]
     obtain ⟨fb, w1, a0, a1, table1, Match, hfb, hw1, ha0, ha1, htbl, hm0, hrank, hused, hstep⟩ := hagg_corr
     dsimp only
@@ -171,7 +171,7 @@ theorem B_guard4_result_exec {Ch : Type} (R : GuardLibraryRows2)
 /-! ### Call Site 1: `prover.check_extra_mask_challenges` (`B_extra`, `B_early16`, `B_guard3`) -/
 
 theorem check_extra_mask_challenges_decision2 {Ch : Type}
-    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize)
     (hactive_masks : ActiveRowMasksReturned)
     (payload : PTOP.GuardModel.Public Ch)
     (point : Array K 10#usize) (ca : ValuePointCanonical point) :
@@ -196,7 +196,7 @@ theorem check_extra_mask_challenges_decision2 {Ch : Type}
       getElem!_pos point.val 9 hlt]
   have hextra := B_extra_result R.toPlatform point.val[8]! point.val[9]!
     (ca 8 (by decide)) (ca 9 (by decide))
-  have hearly := B_early16_result hAny hPair R.toPlatform payload point ca
+  have hearly := B_early16_result hAny R.toPlatform payload point ca
   have hguard3 := B_guard3_result R.toPlatform payload point ca
     (dynamicActiveMasksMatchPinned_of_rows2 R hactive_masks)
   rw [h8, bind_ok, h9, bind_ok, hextra, bind_ok]
@@ -282,7 +282,7 @@ theorem B_guard4_at_call_site2 {Ch H : Type}
     hw hq hcov hact hgamma_c rfl hagg
 
 theorem B_trace_at_call_site2 {Ch H : Type}
-    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize)
     (payload : PTOP.GuardModel.Public Ch)
     (inst : aspis_core.digest.Digest32 H)
     (sem : host_semantic.BuiltSemantics H) (hP3 : Package3SemanticInputsCanonical sem)
@@ -298,7 +298,7 @@ theorem B_trace_at_call_site2 {Ch H : Type}
           else core.result.Result.Err verifier.Error.Rejected) := by
   let c := issuedGuardRecord2 R payload sem.alpha sem.z gamma kappa alpha0 alpha1 queries
   have hqr : QueriesInRange queries := transcript_queries_in_range2 R inst t4 t5 31#u8 s22 queries hqueries
-  have hbt := B_trace_result hAny hPair R.toPlatform c sem.alpha hP3.1 sem.z hP3.2 w hw_new queries hqr R.toRevBits
+  have hbt := B_trace_result hAny R.toPlatform c sem.alpha hP3.1 sem.z hP3.2 w hw_new queries hqr R.toRevBits
   have hTrace : issuedTraceRecord c sem.alpha sem.z queries R.toRevBits = c :=
     issuedGuardRecord2_trace R payload sem.alpha sem.z gamma kappa alpha0 alpha1 queries
   rw [hTrace] at hbt
@@ -312,7 +312,7 @@ the per-execution allocation/return condition `ActiveRowMasksReturned` (replacin
 `reserve72` row as well as `sortTotal` and `dedupTotal`), and the single package-3 interface
 predicate `Package3SemanticInputsCanonical sem`. -/
 theorem all_five_guards_decision2 {Ch H : Type}
-    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize)
     (hactive_masks : ActiveRowMasksReturned)
     (payload : PTOP.GuardModel.Public Ch)
     (inst : aspis_core.digest.Digest32 H)
@@ -345,7 +345,7 @@ theorem all_five_guards_decision2 {Ch H : Type}
   have hEarly : issuedEarlyRecord c sem.alpha = c :=
     issuedGuardRecord2_early R payload sem.alpha sem.z gamma kappa alpha0 alpha1 queries
   constructor
-  · have h1 := check_extra_mask_challenges_decision2 R hAny hPair hactive_masks c sem.alpha hP3.1
+  · have h1 := check_extra_mask_challenges_decision2 R hAny hactive_masks c sem.alpha hP3.1
     rw [hEarly] at h1
     exact h1
   · unfold lateGuardsGate
@@ -353,7 +353,7 @@ theorem all_five_guards_decision2 {Ch H : Type}
         ok (if decide (PTOP.GuardModel.traceGuard c)
             then core.result.Result.Ok ()
             else core.result.Result.Err verifier.Error.Rejected) :=
-      B_trace_at_call_site2 R hAny hPair payload inst sem hP3 t4 t5 s22
+      B_trace_at_call_site2 R hAny payload inst sem hP3 t4 t5 s22
         gamma kappa alpha0 alpha1 w queries hw_new hqueries
     have hg4 : prover.guard4.check w sem.alpha (alloc.vec.Vec.deref val1) gamma alpha0 alpha1 queries =
         ok (decide (PTOP.GuardModel.guard4Fixed c)) :=

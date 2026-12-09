@@ -26,7 +26,6 @@ open AspisRefine.Carrier26
 attribute [local instance] Classical.propDecidable
 
 theorem tx_witness42_withdrawalV2
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
     (pool token loader upgradeable system nativeLoader : solana_pubkey.Pubkey)
     (raw : Fin 18 → solana_account_info.AccountInfo)
     (deployment registry binding profile release : Array U8 32#usize)
@@ -38,14 +37,13 @@ theorem tx_witness42_withdrawalV2
     (lamports : PoolCellLamports) (rest : PhysicalAccountState)
     (g : Fin 18 → Guard14) (r : Fin 18 → Release14) (back : Fin 18 → solana_account_info.AccountInfo → Unit)
     (fixed : Fixed10) (total : PubkeyBytesTotality14)
-    (candidateC : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
     (different : pool ≠ token) (verifierPool : (raw 9).key ≠ pool) (verifierToken : (raw 9).key ≠ token)
     (unique : Function.Injective (fun i => (raw i).key))
     (systemKey : (raw 6).key = system) (tokenKey : (raw 15).key = token)
     (guards : Function.Injective g) (handles : Function.Injective (fun i => (raw i).data))
     (systemId : solana_sdk_ids.system_program.id = .ok system)
     (systemTokenRow : AspisContracts.SdkConstant.poolSystemTokenDistinct)
-    (row : OptionTry26) (delivery : Array U8 32#usize) (H : solana_hash.Hash)
+    (delivery : Array U8 32#usize) (H : solana_hash.Hash)
     (hashes : H = hash → delivery = digest) :
     ∃ (registryKey : solana_pubkey.Pubkey) (bytes : Fin 19 → Array U8 32#usize) (zero : solana_pubkey.Pubkey)
       (loaderBytes : Array U8 32#usize),
@@ -111,10 +109,10 @@ theorem tx_witness42_withdrawalV2
         SolvencyConclusion4 pool token (a 12).key [Rss42 token root]
           (TxOf42 root (Preimage42 root.pre fp prior nonce)).1.before
           (TxOf42 root (Preimage42 root.pre fp prior nonce)).1.after)   := by
-  have w := AspisRefine.BorrowFix37.withdraw_v2_witness35 thenRow pool token loader upgradeable system nativeLoader raw
+  have w := AspisRefine.BorrowFix37.withdraw_v2_witness35 pool token loader upgradeable system nativeLoader raw
     deployment registry binding profile release masterBump checkpointBump laneBump rb rpb eb epb generation delay
     activation slot hdelay hslot hints background digest hash base rent runtime lamports rest g r back fixed total
-    candidateC different verifierPool verifierToken unique systemKey tokenKey guards handles row delivery H hashes
+    different verifierPool verifierToken unique systemKey tokenKey guards handles delivery H hashes
   dsimp only at w ⊢
   obtain ⟨registryKey, bytes, zero, loaderBytes, registryCtor, registryReturned, zeroCtor, loaderBack, returned,
     continuation⟩ := w
@@ -131,7 +129,7 @@ theorem tx_witness42_withdrawalV2
   refine ⟨⟨completed, concluded⟩, checkpointAddress, ?_⟩
   intro fp prior nonce nonceSystem
   rcases id completed with ⟨sites, writes, ant, vc, -⟩
-  exact withdraw_inhabitant42 thenRow pool token system _ wire slot rent runtime _ lamports rest _ _ _ _ _ _ _ ant
+  exact withdraw_inhabitant42 pool token system _ wire slot rent runtime _ lamports rest _ _ _ _ _ _ _ ant
     vc.1 rfl systemId systemTokenRow fp prior nonce nonceSystem
 
 #print axioms tx_witness42_withdrawalV2

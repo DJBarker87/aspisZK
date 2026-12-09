@@ -36,10 +36,6 @@ def ObsRegistryV2_36 (a : Fin 18 → solana_account_info.AccountInfo) (registryK
   core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 7) = .ok (Array.to_slice ri) ∧
   solana_account_info.AccountInfo.try_borrow_data (a 8) = .ok (.Ok (g 8),r 8) ∧
   core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 8) = .ok (Array.to_slice ei) ∧
-  core.option.Option.as_ref (some (RegistryV2Value35 pool binding registryBytes loader pdR hashR rb rpb generation delay)) =
-    .ok (some (RegistryV2Value35 pool binding registryBytes loader pdR hashR rb rpb generation delay)) ∧
-  core.option.Option.as_ref (some (EntryV2Value35 pool verifier profile release loader pdE hashE binding eb epb activation)) =
-    .ok (some (EntryV2Value35 pool verifier profile release loader pdE hashE binding eb epb activation)) ∧
   solana_pubkey.Pubkey.create_program_address
     (Array.to_slice (Array.make 3#usize [AspisX2.registry.POOL_V1_VERIFIER_REGISTRY_V2_SEED,Array.to_slice pool,
       Array.to_slice (Array.make 1#usize [rb])])) registryKey = .ok (.Ok (a 7).key) ∧
@@ -80,10 +76,10 @@ theorem obs_registry_auth_v2_36 (fixed : Fixed10)
     AspisX2.registry.authenticate_verifier_selection_v2 (a 0).key (PolicyV2_35 registryBytes binding)
       (Registry18 a) ⟨verifier,profile,release,2#u8⟩ slot =
       .ok (.Ok (AuthSelectionV2_35 (PolicyV2_35 registryBytes binding) pool verifier profile release loader generation slot)) := by
-  obtain ⟨loaderId,br,rr,be,re,asRefRegistry,asRefEntry,registryAddress,entryAddress,registryData,verifierData⟩ := obs
+  obtain ⟨loaderId,br,rr,be,re,registryAddress,entryAddress,registryData,verifierData⟩ := obs
   exact registry_auth_v2_35 fixed a registryKey loaderKey verifierKey pool registryBytes binding verifier profile release loader
     pdR pdE hashR hashE rb rpb eb epb generation delay activation slot hslot positive nonzeroR nonzeroE registryBack verifierBack
-    _ _ rfl rfl g r readonly poolBytes registryCtor verifierCtor loaderId loaderBytes br rr be re asRefRegistry asRefEntry
+    _ _ rfl rfl g r readonly poolBytes registryCtor verifierCtor loaderId loaderBytes br rr be re
     registryAddress entryAddress registryData verifierData
 
 /-- The entry point `authenticate_verifier_selection_v1` takes the deployment branch for the V2 policy. -/

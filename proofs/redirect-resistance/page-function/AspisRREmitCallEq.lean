@@ -118,33 +118,21 @@ theorem Femitted_eq_FmodelAllSlots
     -- Platform
     (platform : I1.PlatformWord64)
     -- Adopted 64-bit Rust stdlib rows (`I1`/`I2`/`I3`/AspisContracts)
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
-    
-    
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     -- Named monomorphic Rust stdlib, `zeroize`, and nonce-store trait rows
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -184,10 +172,10 @@ theorem Femitted_eq_FmodelAllSlots
     change (rows (entry r.note)).witness = (rows j).witness
     rw [hidx]
   have hemit := emittedRetryReplyAndStore_eq_model_quick_allSlots c stStore platform
-      mapRow (weakReserve_of_i2 contents_exact) reserve72  hco htz 
-      hrange hpair  sortTotal sortAdopted dedupTotal dedupAdopted intoIter
-    mt1 mt2 mt3  zRow hrev  htry_arr  hmap hclone hopt64 hunwrap guard2
-    hmapQ hRevSpec  wrap32 wrap64 row32 row64 hasref32 hres_agree hAlloc57 halloc
+      (weakReserve_of_i2 contents_exact) reserve72 hco htz
+      hrange sortTotal sortAdopted dedupTotal dedupAdopted intoIter
+    zRow hrev htry_arr guard2
+    hRevSpec wrap32 wrap64 row32 row64 hasref32 hres_agree hAlloc57 halloc
     havail8 (haw j) (hae j) (returned j) (htg j) (failure j) r.publicInput H pc store
   have himp : ∀ ch,
       (rowOf c realModelGuard4).traceGuard ch = true →

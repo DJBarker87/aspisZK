@@ -163,7 +163,6 @@ theorem redirect_resistance_page_table {S W : Type}
     -- Platform (forwarded only; never unfolded)
     (platform : I1.PlatformWord64)
     -- Adopted prover stdlib contracts
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -171,24 +170,15 @@ theorem redirect_resistance_page_table {S W : Type}
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -228,12 +218,8 @@ theorem redirect_resistance_page_table {S W : Type}
     (base program : Fin b.calls → State)
     (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
     -- Adopted verifier stdlib contracts
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     -- Schedule tags & guards & budget bounds
     (hrowsTag : ∀ j : Fin schedule.length, (compiledRows schedule j).publicInput.tag = 2)
     (hearly : ∀ j : Fin schedule.length, (compiledRows schedule j).protocol.earlyGuard = realModelEarlyGuard)
@@ -291,13 +277,13 @@ theorem redirect_resistance_page_table {S W : Type}
               (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c')))) :=
   rat_close_errIdx
     (redirect_resistance_page_table_of_dom schedule fallback entry distinct stStore seen ioOk wc s0
-      hseen0 platform   mapRow  contents_exact reserve72  hco htz
-         hrange hpair  sortTotal sortAdopted dedupTotal dedupAdopted
-      intoIter mt1 mt2 mt3  zRow hrev  htry_arr  hmap hclone hopt64 hunwrap
-      guard2 hmapQ hRevSpec  wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8
+      hseen0 platform  contents_exact reserve72  hco htz
+         hrange  sortTotal sortAdopted dedupTotal dedupAdopted
+      intoIter  zRow hrev  htry_arr
+      guard2 hRevSpec  wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8
       haw hae returned htg hg4 callLive avail havLive havDead failure dupAbort side initial
       simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok rest own b dom base program
-      A ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+      A ContractAny ContractReserve
       hrowsTag hearly hsuff hpos hw hs hc hm hinit hA hdom)
     (idx_closed_error_le b.calls hc)
 
@@ -317,7 +303,6 @@ theorem redirect_resistance_page_compiled {S W : Type}
     -- Platform (forwarded only; never unfolded)
     (platform : I1.PlatformWord64)
     -- Adopted prover stdlib contracts
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -325,24 +310,15 @@ theorem redirect_resistance_page_compiled {S W : Type}
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -384,12 +360,8 @@ theorem redirect_resistance_page_compiled {S W : Type}
     (base program : Fin b.calls → State)
     (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
     -- Adopted verifier stdlib contracts
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2 ^ 100) (hs : b.submissions ≤ 2 ^ 100)
     (hc : b.calls ≤ 2 ^ 20) (hm : schedule.length ≤ 2 ^ 20)
@@ -440,15 +412,15 @@ theorem redirect_resistance_page_compiled {S W : Type}
             (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
               (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c')))) :=
   redirect_resistance_page_table schedule fallback entry distinct stStore seen ioOk wc s0
-    hseen0 platform   mapRow  contents_exact reserve72  hco htz
-       hrange hpair  sortTotal sortAdopted dedupTotal dedupAdopted
-    intoIter mt1 mt2 mt3  zRow hrev  htry_arr  hmap hclone hopt64 hunwrap
-    guard2 hmapQ hRevSpec  wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8
+    hseen0 platform  contents_exact reserve72  hco htz
+       hrange  sortTotal sortAdopted dedupTotal dedupAdopted
+    intoIter  zRow hrev  htry_arr
+    guard2 hRevSpec  wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8
     haw hae returned htg hg4 callLive avail havLive havDead failure dupAbort
     (finite_compiled_schedule_side schedule fallback entry distinct platform contents_exact
           htz returned haw hae walletMu walletNu hmu hnu wallet_product 0 (le_refl 0))
     initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok rest own b dom
-    base program A ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+    base program A ContractAny ContractReserve
     (compiledRows_publicInput_tag schedule) hearly (page_compiledRows_hsuff schedule htg hg4)
     hpos hw hs hc hm hinit hA hdom
 
@@ -473,7 +445,6 @@ theorem redirect_resistance_page_averaged_public_aux {I S W Aux : Type}
     -- Platform (forwarded only; never unfolded)
     (platform : I1.PlatformWord64)
     -- Adopted prover stdlib contracts
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -481,24 +452,15 @@ theorem redirect_resistance_page_averaged_public_aux {I S W Aux : Type}
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -534,12 +496,8 @@ theorem redirect_resistance_page_averaged_public_aux {I S W Aux : Type}
     (camp : List TypedPublic → Aux →
       OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
     -- Adopted verifier stdlib contracts
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2 ^ 100) (hs : b.submissions ≤ 2 ^ 100) (hc : b.calls ≤ 2 ^ 20)
     (hinit : initial.nonces.length + simInitial.nonces.length ≤ 2 ^ 32)
@@ -683,16 +641,16 @@ theorem redirect_resistance_page_averaged_public_aux {I S W Aux : Type}
     exact rat_le_add_comm (redirect_resistance_page_compiled
       (sched i) (fixedFallback (sched i).length (hnonempty i))
       (fixedEntry (sched i).length (hnonempty i)) (hdistinct i hi)
-      stStore seen ioOk wc s0 hseen0 platform   mapRow  contents_exact
-      reserve72  hco htz    hrange hpair  sortTotal sortAdopted
-      dedupTotal dedupAdopted intoIter mt1 mt2 mt3  zRow hrev  htry_arr  hmap
-      hclone hopt64 hunwrap guard2 hmapQ hRevSpec  wrap32 wrap64 row32 row64 hasref32
+      stStore seen ioOk wc s0 hseen0 platform  contents_exact
+      reserve72  hco htz    hrange  sortTotal sortAdopted
+      dedupTotal dedupAdopted intoIter  zRow hrev  htry_arr
+      guard2 hRevSpec  wrap32 wrap64 row32 row64 hasref32
       hAlloc57 halloc havail8 (hwt i hi) (het i hi) (hreturned i hi) (hmu i hi) (hnu i hi)
       (fun j => (hguards i hi j).1) (fun j => (hguards i hi j).2.1) (fun j => (hguards i hi j).2.2)
       callLive avail (havLive i hi) havDead (failure i) dupAbort initial simInitial hinitEmpty
       cost charges exposed D d0 pad x0 interp hok (rest i) (own (publicSchedule (sched i)) (aux i))
       b dom (base i) (program i) (camp (publicSchedule (sched i)) (aux i))
-      ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
       hpos hw hs hc (hm i hi) hinit (hC i hi) (hdom i hi))
   have h1 := tableLawExp_mono Phi hpt
   rw [tableLawExp_add_const, tableLawExp_permMean_comm] at h1

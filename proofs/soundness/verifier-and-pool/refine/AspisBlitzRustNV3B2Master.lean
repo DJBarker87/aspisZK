@@ -73,7 +73,6 @@ def nvIdentityArr (id : PoolIdentityV1) : Array U8 144#usize :=
   Array.from (nvIdentityRaw id) (by rw [nvIdentityRaw_len]; rfl)
 
 theorem nv_decode_pool_identity_v1
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (id : PoolIdentityV1) (hasset : CanonM31 id.asset_id) :
     decode_pool_identity_v1 (Array.to_slice (nvIdentityArr id)) = .ok (.Ok id) := by
   set s := Array.to_slice (nvIdentityArr id)
@@ -149,7 +148,7 @@ theorem nv_decode_pool_identity_v1
     omega
   unfold decode_pool_identity_v1
   simp only [hlen, POOL_V1_IDENTITY_BYTES,
-    h_magic, slice_ne_self_arr ContractNe, h_i4, h_r1, h_r2,
+    h_magic, array_index_full_nv, slice_ne_self_arr, h_i4, h_r1, h_r2,
     h_pool, h_mint, h_tok, h_aid, h_dom,
     copy_array_self_arr, core.result.Result.unwrap, nv_u32_bytes_roundtrip,
     hasset_not_ge, bind_ok, lift, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
@@ -173,7 +172,6 @@ def nvPolicyArr (regId policyBinding : Array U8 32#usize) : Array U8 104#usize :
   Array.from (nvPolicyRaw regId policyBinding) (by rw [nvPolicyRaw_len]; rfl)
 
 theorem nv_decode_verifier_policy_v1
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (regId policyBinding : Array U8 32#usize)
     (hreg : regId.val ≠ List.replicate 32 0#u8)
     (hpol : policyBinding.val ≠ List.replicate 32 0#u8) :
@@ -234,7 +232,7 @@ theorem nv_decode_verifier_policy_v1
   have hv := nv_validate_verifier_policy_gen regId policyBinding hreg hpol
   unfold decode_verifier_policy_v1
   simp only [hlen, POOL_V1_VERIFIER_POLICY_BYTES,
-    h_magic, slice_ne_self_arr ContractNe, h_i4, h_i5, h_r,
+    h_magic, array_index_full_nv, slice_ne_self_arr, h_i4, h_i5, h_r,
     h_reg, h_auth, h_pol, copy_array_self_arr, core.result.Result.unwrap,
     hv, core.result.Result.Insts.CoreOpsTry.branch,
     bind_ok, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
@@ -311,7 +309,6 @@ def nvMasterOf (d : HonestSpend.Data) (regId : Array U8 32#usize) (bMaster : U8)
   last_checkpoint_lane_sequences := Array.repeat 8#usize 0#u64
 
 theorem nv_decode_master_v1_gen
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (id : PoolIdentityV1) (regId policyBinding : Array U8 32#usize) (bMaster : U8)
     (hpool : id.pool.val ≠ List.replicate 32 0#u8)
     (hmint : id.asset_mint.val ≠ List.replicate 32 0#u8)
@@ -430,8 +427,8 @@ theorem nv_decode_master_v1_gen
     simpa [Array.repeat_val] using hm64
   have h_lanes : lane_sequences_at s 320#usize = .ok (Array.repeat 8#usize 0#u64) :=
     nv_lane_sequences_at_zero s 320#usize (by rw [hslen]; decide) h_lanes_slice
-  have h_id_dec := nv_decode_pool_identity_v1 ContractNe id hasset
-  have h_pol_dec := nv_decode_verifier_policy_v1 ContractNe regId policyBinding hreg hpol
+  have h_id_dec := nv_decode_pool_identity_v1 id hasset
+  have h_pol_dec := nv_decode_verifier_policy_v1 regId policyBinding hreg hpol
   have h_pol_val := nv_validate_verifier_policy_gen regId policyBinding hreg hpol
   have h_1ne0_u64 : ¬ (1#u64 = 0#u64) := by decide
   have h_val_master : validate_master {
@@ -460,7 +457,7 @@ theorem nv_decode_master_v1_gen
     MASTER_HAS_CHECKPOINT_OFFSET, MASTER_IDENTITY_OFFSET, MASTER_LAST_SEQUENCES_OFFSET,
     MASTER_INITIALIZED_MASK_OFFSET, MASTER_NEXT_CHECKPOINT_OFFSET, nv_master_policy_offset,
     nv_master_format_binding_val,
-    h_magic, slice_ne_self_arr ContractNe, h_i4, h_i5, h_i6, h_i7, h_fmt,
+    h_magic, array_index_full_nv, slice_ne_self_arr, h_i4, h_i5, h_i6, h_i7, h_fmt,
     h_r1, nv_any_nonzero_byte_zero, h_r2, h_i48, h_i49, h_id, h_pol, h_next,
     h_id_dec, h_pol_dec, h_lanes, h_val_master,
     copy_array_self_arr, core.result.Result.unwrap, nv_u64_bytes_roundtrip,
@@ -486,7 +483,6 @@ theorem nv_audit_policy_binding_nonzero :
   simp [r1_pool_adapter.AUDIT_POLICY_BINDING] at this
 
 theorem nv_decode_master_box
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (d : HonestSpend.Data) (regId : Array U8 32#usize) (bMaster : U8)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8)
     (hdom : (bytes32Of d.domain).val ≠ List.replicate 32 0#u8)
@@ -495,7 +491,7 @@ theorem nv_decode_master_box
       (alloc.vec.Vec.deref (nvMasterVec (nvMasterIdentityOf d) regId
         r1_pool_adapter.AUDIT_POLICY_BINDING bMaster)) =
       .ok (.Ok (nvMasterOf d regId bMaster)) := by
-  have hd := nv_decode_master_v1_gen ContractNe (nvMasterIdentityOf d) regId
+  have hd := nv_decode_master_v1_gen (nvMasterIdentityOf d) regId
     r1_pool_adapter.AUDIT_POLICY_BINDING bMaster
     hpool nv_asset_mint_nonzero nv_token_program_nonzero hdom
     (m31Of_canon d.asset) hreg nv_audit_policy_binding_nonzero

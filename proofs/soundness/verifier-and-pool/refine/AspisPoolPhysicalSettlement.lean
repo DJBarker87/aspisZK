@@ -17,7 +17,6 @@ to the public handler across marker creation and later writes is separate. -/
 theorem identity_settlement_physical_paid
     (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
     (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
     (before : PhysicalAccountState)
     (borrow : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes
@@ -56,7 +55,7 @@ theorem identity_settlement_physical_paid
         (identityWithdrawalRequest program master.key destination identity hints amount unit.val)
         (payoutPlan p).keys (physicalWorld before)
         (physicalWorld (post p.instruction (Array.to_slice infos) seeds before)) := by
-  obtain ⟨unit,hunit,infos,seeds,v,d,hcall,hstep⟩ := identity_settlement_step findCreate eqContract okAnd
+  obtain ⟨unit,hunit,infos,seeds,v,d,hcall,hstep⟩ := identity_settlement_step findCreate eqContract
     (fun key => (before key).copied_data.deref) borrow execute (physicalPostData post before)
     boundary visibility clone program destination identity hints planningAccounts accounts master amount
     start p runtime runtimeOut hp hs

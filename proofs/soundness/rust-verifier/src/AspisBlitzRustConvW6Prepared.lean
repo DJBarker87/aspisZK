@@ -17,8 +17,6 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisBlitzRustConv AspisBlitzRustConvW4
 
 theorem prepared_new_converse
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (H : Oracle) (pub : Join.Public) (mpub : Semantic.ModelPublic)
     (proof : Slice U8) (parsed : Parsed) (source : verifier.View × r1_wire.Prefix)
@@ -37,9 +35,9 @@ theorem prepared_new_converse
   let b := codecModelBytes proof
   let st := causalState H mpub b parsed
   have hb := parsed_row_bounds b parsed hp
-  have hstart := packed_semantic_opening_state ContractNe D X H pub mpub proof source sem hpub hsource hsem
+  have hstart := packed_semantic_opening_state D X H pub mpub proof source sem hpub hsource hsem
   rw [ha, transcript_causal_state D X mpub b parsed H hb 27 (by omega)] at hstart
-  have hsupply := packed_viewSupplier_bytes ContractNe D X mpub proof source H hsource
+  have hsupply := packed_viewSupplier_bytes D X mpub proof source H hsource
   rw [ha] at hsupply
   have hstep (k : Nat) (lo : 27 ≤ k) (hi' : k < 31) :
       st (k + 1) = (step H (H (RawTranscriptFrameBytes.absorb (st k) k (viewSupplier source.1 k)))).2 := by
@@ -47,8 +45,8 @@ theorem prepared_new_converse
     conv_lhs => rw [causalState]
     simp only [causalStep, ite_eq_right (by omega : k ≠ 0), ite_eq_right (by omega : k ≠ 26)]
     rw [hsupply k lo (by omega)]
-  obtain ⟨hy, raw, hiBytes, hraw, hr0, hroot, hr1, hf⟩ := packed_view_suppliers ContractNe proof source hsource
-  have hpath := (Parser.packed_buffered_path_iff ContractNe proof source).mp hsource
+  obtain ⟨hy, raw, hiBytes, hraw, hr0, hroot, hr1, hf⟩ := packed_view_suppliers proof source hsource
+  have hpath := (Parser.packed_buffered_path_iff proof source).mp hsource
   obtain ⟨_, _, encoded, compactY1, semanticOut, y1Out, semantic, y1,
     _, _, _, _, _, _, hview, hparse⟩ := hpath
   have hv := wide_view_variant proof semantic y1 source.1 hview
@@ -131,7 +129,7 @@ theorem prepared_new_converse
           (RawTranscriptFrameBytes.lengthBytes source.1.final_message.val.length ++
             source.1.final_message.val.map byteOf)))).2.1 = .ok indices := by
       rw [f31]; exact hindices
-    obtain ⟨qs, st32, hqs, _, _⟩ := queries_converse ContractMap H (st 31) 31#u8 (by decide)
+    obtain ⟨qs, st32, hqs, _, _⟩ := queries_converse H (st 31) 31#u8 (by decide)
       source.1.final_message indices hq_model
     -- Step 32: rho
     obtain ⟨rho, hrho, _⟩ := scalar_k_model_converse H st32 32#u8 (by decide)

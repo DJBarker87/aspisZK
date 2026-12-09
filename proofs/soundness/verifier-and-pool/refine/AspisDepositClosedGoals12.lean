@@ -83,7 +83,6 @@ def TreeAppendGoal12 : Prop :=
 /-- Encoding the result of one append, including its decode roundtrip.
 This avoids treating an arbitrary canonical root as a valid tree root. -/
 def LaneEncodingGoal12 : Prop :=
-  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
   ∀ (master : Array U8 32#usize) (laneId bump : U8)
     (n : U64) (oldRoot leaf : Digest12) (frontier : Frontier12) (empty : EmptyRoots12),
     master.val ≠ List.replicate 32 (0#u8) → laneId.val < 8 → n.val < 2^20 →
@@ -144,7 +143,6 @@ def MasterValue12 (pool mint token deployment registry authority binding : Array
     last_checkpoint_lane_sequences := Array.repeat 8#usize (0#u64) }
 
 def MasterCodecGoal12 : Prop :=
-  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
   ∀ (pool mint token deployment registry authority binding : Array U8 32#usize)
     (asset : U32) (bump : U8),
     (∀ bytes ∈ [pool,mint,token,deployment,registry,authority,binding],
@@ -158,7 +156,6 @@ def MasterCodecGoal12 : Prop :=
 /-- First append creates a validated n=1 lane from plain digests and the
 fixed empty-root table; every byte comes from the emitted encoder. -/
 def EntryLaneCodecGoal12 : Prop :=
-  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
   ∀ (master : Array U8 32#usize) (laneId bump : U8) (firstLeaf : Digest12),
     master.val ≠ List.replicate 32 (0#u8) → laneId.val < 8 → CanonicalWords11 firstLeaf →
     ∃ (empty : EmptyRoots12) (tree : Tree12)
@@ -186,7 +183,6 @@ def RequestBytes12 (owner salt : Digest12) (amount : U32) : Result (Slice U8) :=
   if h : bytes.length ≤ Usize.max then .ok (Slice.from bytes h) else .fail .panic
 
 def RequestCodecGoal12 : Prop :=
-  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
   ∀ (owner salt : Digest12) (amount : U32),
     CanonicalWords11 owner → CanonicalWords11 salt → 0 < amount.val → amount.val < 2147483647 →
     ∃ bytes request, RequestBytes12 owner salt amount = .ok bytes ∧ bytes.val.length = 80 ∧
@@ -229,10 +225,8 @@ def TokenParserRowGoal12 : Prop :=
 /-- SDK-bearing root-page codec target, excluded from closed arithmetic.
 The prefix bytes and both digest encodings remain emitted result terms. -/
 def PageCodecRowGoal12 : Prop :=
-  AspisContracts.CoreOptionResultCombinators.poolDeposit10 →
   AspisContracts.SdkTypeModels.poolPubkeyBytes →
   AspisContracts.SdkTypeModels.poolPubkeyEq →
-  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
   ∀ (laneBytes : Array U8 32#usize) (first second : Digest12),
     CanonicalWords11 first → CanonicalWords11 second →
     ∃ key pagePrefix,

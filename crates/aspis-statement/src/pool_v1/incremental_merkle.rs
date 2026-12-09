@@ -93,7 +93,7 @@ fn decode_tree_image_unvalidated(bytes: &[u8]) -> Result<IncrementalMerkleTreeV1
     if bytes.len() != POOL_V1_TREE_STATE_ACCOUNT_BYTES {
         return Err(PoolV1TreeError::WrongLength);
     }
-    if bytes[..4] != POOL_V1_TREE_STATE_MAGIC {
+    if bytes[..4] != POOL_V1_TREE_STATE_MAGIC[..] {
         return Err(PoolV1TreeError::WrongMagic);
     }
     if bytes[4] != POOL_V1_TREE_STATE_VERSION {

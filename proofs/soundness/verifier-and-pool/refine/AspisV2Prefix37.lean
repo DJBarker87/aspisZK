@@ -55,12 +55,10 @@ theorem token_plan37 (fixed : Fixed10)
   have tbytes : solana_pubkey.Pubkey.to_bytes token = .ok (bytes 15) := by
     have value : solana_pubkey.Pubkey.to_bytes (a 15).key = .ok (bytes 15) := returned 15
     simpa only [a,two_loader_key36,tokenKey] using value
-  have asref := fixed.2.2.2.2.2.2.2.2.1 _ _ masterBytes
+  have asref := fixed.2.2.2.2.1 _ _ masterBytes
   obtain ⟨bm,rm,bv,rv,bd,rd,empty,authPda,vaultPda,loaderId,tokenId,systemId⟩ := obs
   have eqRow := fixed.1
-  have combinator := fixed.2.2.2.2.2.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at combinator
   have sourceParse := token_parses14 base token (a 11).key (a 14).key (bytes 11) (bytes 14) 1#u8 (ctor 11) (ctor 14)
   have destParse := token_parses14 base token (a 11).key (a 13).key (bytes 11) (bytes 13) 0#u8 (ctor 11) (ctor 13)
   have programOk : processor.require_token_program_account (a 15) = .ok (.Ok ()) := by
@@ -73,9 +71,7 @@ theorem token_plan37 (fixed : Fixed10)
     simpa only [vault.pool_v1_vault_authority_address,asref,VaultSeeds14,lift,bind_ok] using authPda
   have vaultMatch : AspisX2.registry.stored_bump_address_matches
       (VaultSeeds18 (bytes 0) hints.vault_token_account) pool (a 12).key = .ok true := by
-    simp [AspisX2.registry.stored_bump_address_matches,vaultPda,combinator,
-      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,eqRow,a,lift,bind_tc_eq]
+    simp [AspisX2.registry.stored_bump_address_matches,vaultPda,eqRow,a,lift,bind_tc_eq]
   change AspisX2.registry.stored_bump_address_matches
     (Array.to_slice (Array.make 3#usize [vault.POOL_V1_VAULT_TOKEN_ACCOUNT_SEED,
       Array.to_slice (bytes 0),Array.to_slice (Array.make 1#usize [hints.vault_token_account])]))
@@ -194,12 +190,12 @@ theorem relative_prefix37
     simpa [WithdrawalValue19] using h
   have page := page_boundary20 fixed pool a inputs.lane (bytes 2) hints.current_page (g 3) (r 3)
     (by simp [a,AccountsTwoLoader36,Accounts22,Accounts20,Accounts19]) (by simp [a,AccountsTwoLoader36,Accounts22,Accounts20,Accounts19])
-    (by simp [a,AccountsTwoLoader36,Accounts22,Accounts20,Accounts19]) (by simp [a,AccountsTwoLoader36,Accounts22,Accounts20,Accounts19]) indexOne canonical layoutObs.2.1
+    (by simp [a,AccountsTwoLoader36,Accounts22,Accounts20,Accounts19]) (by simp [a,AccountsTwoLoader36,Accounts22,Accounts20,Accounts19]) indexOne canonical layoutObs.2
   have page' : pair_forest.validate_lane_current_page pool (a 2) (a 3) inputs.lane true (some inputs.hints.current_page) =
       .ok (.Ok ⟨(a 2).key,0#u64,0#u64,2#u16⟩) := by rw [fields.1]; exact page
   have uniqueA : Function.Injective (fun i => (a i).key) := by simpa only [a,two_loader_key36] using unique
   have layout := layout_from_page20 fixed pool a inputs.lane inputs.hints _ uniqueA indexOne
-    (by rw [fields.1]; exact nextZero) layoutObs.2.2 page'
+    (by rw [fields.1]; exact nextZero) page'
   have layout' : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry18 a) inputs.lane inputs.withdrawal inputs.has_fee false inputs.hints =
       .ok (.Ok (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩)) := by simpa only [withdrawal,hasFee] using layout
   have masterBytes : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok (bytes 0) := returned 0

@@ -202,7 +202,7 @@ theorem s57Arith4_columns_row_spec
       (I3.publicOf32 c.payment c.compiled) = ok (Compile.semanticView (I3.publicOf32 c.payment c.compiled)) :=
     Compile.semantic_payment c.payment c.compiled
   have hvalid : Pin3Con.ValidSemanticPublic (Compile.semanticView (I3.publicOf32 c.payment c.compiled)) :=
-    valid_semantic_public_of_compile_return32 L.platform L.hmap L.hopt64 c.payment c.compiled returned
+    valid_semantic_public_of_compile_return32 L.platform c.payment c.compiled returned
   have hcomp : Pin3Redo.ComposeSpecAt realComposeInst
       (I3.publicOf32 c.payment c.compiled, s57ChallengesOf sem,
         q4ToQM31 (sem.later.getD 12 Semantic.zero), dc)
@@ -211,7 +211,7 @@ theorem s57Arith4_columns_row_spec
     Pin3Con.host_compose_spec_at_discharged oracleDigest realHelperFnOnceInst realBackendCommitments
       (I3.publicOf32 c.payment c.compiled) (s57ChallengesOf sem)
       (q4ToQM31 (sem.later.getD 12 Semantic.zero)) dc
-      L.platform L.mapRow L.hmap L.hclone L.hco L.htz
+      L.platform L.hco L.htz
       (Compile.semanticView (I3.publicOf32 c.payment c.compiled))
       cpub hsp hvalid
       (q4ToQM31_canon _) (q4ToQM31_canon _) (q4ToQM31_canon _) (q4ToQM31_canon _)

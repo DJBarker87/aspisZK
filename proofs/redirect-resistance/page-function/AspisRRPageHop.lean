@@ -683,12 +683,8 @@ private theorem fnGame_allSlots_rust_diverge_core {W : Type}
     (serialize : PVSim.Causal.Serializer8) (exposed : RplWire → List Bytes)
     (D : LiteralByteProtocol.Decoder) (d0 : Input)
     (own : Nat → Unit → AspisRR.Public → W → HonestCall.Program Bytes State (Reply WireI))
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hBox : ClaimsBoxOK)
     (hearly : ∀ j : Fin m, (rows j).protocol.earlyGuard = realModelEarlyGuard)
     (hsuff : ∀ (j : Fin m) (ch : PublicChallenges7),
@@ -943,7 +939,7 @@ private theorem fnGame_allSlots_rust_diverge_core {W : Type}
             cases hr : rustVerdict d.oracle zc.1 with
             | false => rfl
             | true =>
-              have := rustVerdict_true_adm ContractNe ContractReserve zc.1 d.oracle hr
+              have := rustVerdict_true_adm ContractReserve zc.1 d.oracle hr
               rw [ha] at this; exact absurd this (by decide)
           have hmf : modelVerdict D d0 d.oracle zc.1 = false := by
             simp [modelVerdict, ha]
@@ -955,8 +951,8 @@ private theorem fnGame_allSlots_rust_diverge_core {W : Type}
         rcases List.mem_append.mp hqa with h1 | h2
         · exact hcons qa h1
         · exact progRun_consistent d.oracle code qa h2
-      rcases rust_model_disagreement_single D d0 ContractNe ContractMap ContractAny ContractUnwrap
-          ContractReserve ContractClone hBox zc.1 d.oracle (pre ++ zc.2) (pre ++ zc.2).length
+      rcases rust_model_disagreement_single D d0 ContractAny
+          ContractReserve hBox zc.1 d.oracle (pre ++ zc.2) (pre ++ zc.2).length
           hcons_pc le_rfl hadm hne_ver with hcoll | ⟨_, hcoinc⟩
       · left
         rw [happ] at hlen ⊢
@@ -1001,12 +997,8 @@ theorem fnLog_allSlots_rust_imp_pureModelBad {W : Type}
     (serialize : PVSim.Causal.Serializer8) (exposed : RplWire → List Bytes)
     (D : LiteralByteProtocol.Decoder) (d0 : Input)
     (own : Nat → Unit → AspisRR.Public → W → HonestCall.Program Bytes State (Reply WireI))
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hBox : ClaimsBoxOK)
     (hearly : ∀ j : Fin m, (rows j).protocol.earlyGuard = realModelEarlyGuard)
     (hsuff : ∀ (j : Fin m) (ch : PublicChallenges7),
@@ -1061,8 +1053,8 @@ theorem fnLog_allSlots_rust_imp_pureModelBad {W : Type}
         fnModelReadPairs_length_le rows fallback entry serialize D d0 own d A'
           b.work b.submissions b.calls initial.nonces 0 0 hA'
     have hdiv := fnGame_allSlots_rust_diverge_core rows fallback entry distinct side initial simInitial
-      cost charges serialize exposed D d0 own ContractNe ContractMap ContractAny ContractUnwrap
-      ContractReserve ContractClone hBox hearly hsuff d (realNtot b) A' initial.nonces 0 0 0 []
+      cost charges serialize exposed D d0 own ContractAny
+        ContractReserve hBox hearly hsuff d (realNtot b) A' initial.nonces 0 0 0 []
       (fun _ h => (List.not_mem_nil h).elim) hlen hrun
     simpa only [List.nil_append] using hdiv
 

@@ -10,7 +10,7 @@ open AspisV8R15.ExactTowerBase
 open aspis_statement.state_only_poseidon
 
 /-- Actual interpolated external pair projected from the unchanged two-round model. -/
-theorem state_interpolated_full_pair_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_interpolated_full_pair_refines
     (state low : Array aspis_core.field.QM31 16#usize)
     (hc : ∀ j, CanonQM31 (arrayAt state j)) (hl : ∀ j, CanonQM31 (arrayAt low j)) :
     ∃ out, interpolated_full_pair_packed state low = .ok out ∧
@@ -38,8 +38,8 @@ theorem state_interpolated_full_pair_refines (contract : AspisContracts.CoreArra
     (state_initial_constant_bound 2) (state_final_constant_bound 0) (state_final_constant_bound 2)
   obtain ⟨odd,ho,co,eo⟩ := state_interpolate_columns_refines w oi of1 of3 hw
     (state_initial_constant_bound 3) (state_final_constant_bound 1) (state_final_constant_bound 3)
-  obtain ⟨a,ha,ca,ea⟩ := state_full_round_refines contract state even hc ce
-  obtain ⟨out,hout,cout,eout⟩ := state_full_round_packed_refines contract a odd ca co
+  obtain ⟨a,ha,ca,ea⟩ := state_full_round_refines state even hc ce
+  obtain ⟨out,hout,cout,eout⟩ := state_full_round_packed_refines a odd ca co
   have ew0 : arrayAt w ⟨0,by scalar_tac⟩=arrayAt low ⟨1,by scalar_tac⟩ := rfl
   have ew1 : arrayAt w ⟨1,by scalar_tac⟩=arrayAt low ⟨9,by scalar_tac⟩ := rfl
   have ew2 : arrayAt w ⟨2,by scalar_tac⟩=arrayAt low ⟨10,by scalar_tac⟩ := rfl

@@ -5,8 +5,8 @@ namespace AspisRefine.Semantic
 open Aeneas Aeneas.Std AspisX1
 
 /-- Exact consumer interface for the reachable wrapper, preserving the model
-and the arithmetic/map domains of the producer. -/
-theorem SemBFact_pattern_values (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+and the arithmetic domains of the producer. -/
+theorem SemBFact_pattern_values
     (o : Array aspis_core.field.QM31 16#usize) (lambda : aspis_core.field.QM31)
     (co : ∀ j, CanonQM31 (arrayAt o j)) (cl : CanonQM31 lambda) :
     ∃ out, aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values o lambda=.ok out ∧
@@ -14,7 +14,7 @@ theorem SemBFact_pattern_values (contract : AspisContracts.CoreArraySliceOps.arr
       (∀ j : Fin 14, absQM31 (arrayAt out j)=
         R0P.copyPatternValuesLiteral (fun k => absQM31 (arrayAt o k)) (absQM31 lambda) j) := by
   simpa only [aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values] using
-    SemBFact_pattern_values_windowed contract o lambda co cl
+    SemBFact_pattern_values_windowed o lambda co cl
 
 /-- Whole canonical selector-row domain, composing the previously checked
 row producer and its complementary native abort into a single consumer theorem. -/

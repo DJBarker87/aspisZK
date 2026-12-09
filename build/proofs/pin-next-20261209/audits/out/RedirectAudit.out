@@ -1,0 +1,510 @@
+@ManySpend.RrFinalM2.redirect_resistance_table_of_dom : ∀ {F E : Type} [inst : Field F] [inst_1 : Field E]
+  [inst_2 : Fintype F] [inst_3 : Fintype E] {pivot : Fin 10 → Bool} {m : ℕ}
+  (rows : Fin m → ManySpend.Multi.Row pivot F E) (fallback : Fin m) (entry : ℕ → Fin m)
+  {mu : PTOP.AspisPrivacyCertificate50P.PC50 → ℚ}
+  {nu : PTOP.AspisPrivacyCertificate50P.CoinCoord50 → AspisV8R19.SourceDuplexStep.State → ℚ}
+  (side : ManySpend.Multi.ScheduleSide rows fallback entry mu nu 0) (initial simInitial : ManySpend.WalletStore)
+  (cost : ManySpend.Request → HonestCall.CallCost) (charges : ManySpend.Request → HonestCall.CallCharges)
+  (serialize : PVSim.Causal.Serializer8) (exposed : ManySpend.RrFinalM2.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes)
+  (D : AspisRR.RealKSBridge.Decoder) (parse : ManySpend2.AspisPublication.FullProofParser)
+  (pad : AspisR1.OraclePortStoredExperimentC4.Input) (x0 : AspisRR.Public)
+  (rest : ManySpend.MultiCampaign.Rest (ManySpend.MultiTable.protocols rows)) (b : HonestCall.Budget)
+  (dom : Finset AspisV8R19.DuplexFrames.Bytes)
+  (C :
+    HonestCall.Campaign AspisRR.Public (ManySpend.Witness F) ManySpend.Request ManySpend.RrFinalM2.RplWire✝
+      AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit),
+  (Function.Injective fun j => (rows j).publicInput) →
+    (∀ (j : Fin m), (rows j).publicInput.tag = 2) →
+      1 ≤ b.work + b.submissions + b.calls →
+        b.work ≤ 2 ^ 100 →
+          b.submissions ≤ 2 ^ 100 →
+            b.calls ≤ 2 ^ 20 →
+              m ≤ 2 ^ 20 →
+                List.length initial.nonces + List.length simInitial.nonces ≤ 2 ^ 32 →
+                  AspisRREnv.InClass b C →
+                    ManySpend.RrFinalM2.rrTableCarrier rows fallback entry side initial simInitial cost charges
+                          serialize exposed D parse pad rest b C ⊆
+                        dom →
+                      have RP :=
+                        ManySpend.MultiTable.provider rows fallback entry side initial simInitial cost charges serialize
+                          exposed;
+                      have RPL :=
+                        ManySpend.MultiRpl.provider rows fallback entry side initial simInitial cost charges serialize
+                          exposed;
+                      have Env := AspisRR.TableEnv.modelEnvT (ManySpend.MultiTable.Seed rows) D parse;
+                      have wallet := ManySpend.PublicCampaign.walletLaw mu nu ⋯;
+                      have lawB :=
+                        ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom b.calls rest wallet;
+                      (lawB.mass fun d =>
+                          AspisRR.BlitzEvent.RedirectContract RP.base AspisRREnv.realSourceParser
+                            (AspisRR.RealStatement.realLog RP Env () C d)) ≤
+                        ↑(b.work + b.submissions + b.calls) / 2 ^ 101 +
+                          AspisV8R19.OracleResampling.mean fun c =>
+                            AspisRR.RealDeliveredB.witnessAdvantageAnyX RPL.base AspisRREnv.realSourceParser
+                              AspisRR.RealKSBridge.RelS lawB
+                              (AspisRR.RealAssemble.witnessAdversaryC RPL Env AspisRREnv.realSourceParser () x0 C
+                                (AspisRR.BlitzBoundary.extPub (ManySpend.RplPrem.toInput parse) D c))
+'ManySpend.RrFinalM2.redirect_resistance_table_of_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ManySpend.RrFinalM2.redirect_resistance_table : ∀ {F E : Type} [inst : Field F] [inst_1 : Field E] [inst_2 : Fintype F]
+  [inst_3 : Fintype E] {pivot : Fin 10 → Bool} {m : ℕ} (rows : Fin m → ManySpend.Multi.Row pivot F E) (fallback : Fin m)
+  (entry : ℕ → Fin m) {mu : PTOP.AspisPrivacyCertificate50P.PC50 → ℚ}
+  {nu : PTOP.AspisPrivacyCertificate50P.CoinCoord50 → AspisV8R19.SourceDuplexStep.State → ℚ}
+  (side : ManySpend.Multi.ScheduleSide rows fallback entry mu nu 0) (initial simInitial : ManySpend.WalletStore)
+  (cost : ManySpend.Request → HonestCall.CallCost) (charges : ManySpend.Request → HonestCall.CallCharges)
+  (serialize : PVSim.Causal.Serializer8) (exposed : ManySpend.RrFinalM2.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes)
+  (D : AspisRR.RealKSBridge.Decoder) (parse : ManySpend2.AspisPublication.FullProofParser)
+  (pad : AspisR1.OraclePortStoredExperimentC4.Input) (x0 : AspisRR.Public)
+  (rest : ManySpend.MultiCampaign.Rest (ManySpend.MultiTable.protocols rows)) (b : HonestCall.Budget)
+  (C :
+    HonestCall.Campaign AspisRR.Public (ManySpend.Witness F) ManySpend.Request ManySpend.RrFinalM2.RplWire✝
+      AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit),
+  (Function.Injective fun j => (rows j).publicInput) →
+    (∀ (j : Fin m), (rows j).publicInput.tag = 2) →
+      1 ≤ b.work + b.submissions + b.calls →
+        b.work ≤ 2 ^ 100 →
+          b.submissions ≤ 2 ^ 100 →
+            b.calls ≤ 2 ^ 20 →
+              m ≤ 2 ^ 20 →
+                List.length initial.nonces + List.length simInitial.nonces ≤ 2 ^ 32 →
+                  AspisRREnv.InClass b C →
+                    have RP :=
+                      ManySpend.MultiTable.provider rows fallback entry side initial simInitial cost charges serialize
+                        exposed;
+                    have RPL :=
+                      ManySpend.MultiRpl.provider rows fallback entry side initial simInitial cost charges serialize
+                        exposed;
+                    have Env := AspisRR.TableEnv.modelEnvT (ManySpend.MultiTable.Seed rows) D parse;
+                    have wallet := ManySpend.PublicCampaign.walletLaw mu nu ⋯;
+                    have dom :=
+                      ManySpend.RrFinalM2.rrTableCarrier rows fallback entry side initial simInitial cost charges
+                        serialize exposed D parse pad rest b C;
+                    have lawB :=
+                      ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom b.calls rest wallet;
+                    (lawB.mass fun d =>
+                        AspisRR.BlitzEvent.RedirectContract RP.base AspisRREnv.realSourceParser
+                          (AspisRR.RealStatement.realLog RP Env () C d)) ≤
+                      ↑(b.work + b.submissions + b.calls) / 2 ^ 101 +
+                        AspisV8R19.OracleResampling.mean fun c =>
+                          AspisRR.RealDeliveredB.witnessAdvantageAnyX RPL.base AspisRREnv.realSourceParser
+                            AspisRR.RealKSBridge.RelS lawB
+                            (AspisRR.RealAssemble.witnessAdversaryC RPL Env AspisRREnv.realSourceParser () x0 C
+                              (AspisRR.BlitzBoundary.extPub (ManySpend.RplPrem.toInput parse) D c))
+'ManySpend.RrFinalM2.redirect_resistance_table' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ManySpend.RrFinalM2.redirect_resistance_one_row_of_dom : ∀ {F E : Type} [inst : Field F] [inst_1 : Field E]
+  [inst_2 : Fintype F] [inst_3 : Fintype E] {pivot : Fin 10 → Bool} (row : ManySpend.Multi.Row pivot F E)
+  {mu : PTOP.AspisPrivacyCertificate50P.PC50 → ℚ}
+  {nu : PTOP.AspisPrivacyCertificate50P.CoinCoord50 → AspisV8R19.SourceDuplexStep.State → ℚ}
+  (side : ManySpend.Multi.ScheduleSide (fun x => row) ⟨0, ⋯⟩ (fun x => ⟨0, ⋯⟩) mu nu 0)
+  (initial simInitial : ManySpend.WalletStore) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges) (serialize : PVSim.Causal.Serializer8)
+  (exposed : ManySpend.RrFinalM2.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes) (D : AspisRR.RealKSBridge.Decoder)
+  (parse : ManySpend2.AspisPublication.FullProofParser) (pad : AspisR1.OraclePortStoredExperimentC4.Input)
+  (x0 : AspisRR.Public) (rest : ManySpend.MultiCampaign.Rest (ManySpend.MultiTable.protocols fun x => row))
+  (b : HonestCall.Budget) (dom : Finset AspisV8R19.DuplexFrames.Bytes)
+  (C :
+    HonestCall.Campaign AspisRR.Public (ManySpend.Witness F) ManySpend.Request ManySpend.RrFinalM2.RplWire✝
+      AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit),
+  row.publicInput.tag = 2 →
+    1 ≤ b.work + b.submissions + b.calls →
+      b.work ≤ 2 ^ 100 →
+        b.submissions ≤ 2 ^ 100 →
+          b.calls ≤ 2 ^ 20 →
+            List.length initial.nonces + List.length simInitial.nonces ≤ 2 ^ 32 →
+              AspisRREnv.InClass b C →
+                ManySpend.RrFinalM2.rrTableCarrier (fun x => row) ⟨0, ⋯⟩ (fun x => ⟨0, ⋯⟩) side initial simInitial cost
+                      charges serialize exposed D parse pad rest b C ⊆
+                    dom →
+                  let rows := fun x => row;
+                  have RP :=
+                    ManySpend.MultiTable.provider rows ⟨0, ⋯⟩ (fun x => ⟨0, ⋯⟩) side initial simInitial cost charges
+                      serialize exposed;
+                  have RPL :=
+                    ManySpend.MultiRpl.provider rows ⟨0, ⋯⟩ (fun x => ⟨0, ⋯⟩) side initial simInitial cost charges
+                      serialize exposed;
+                  have Env := AspisRR.TableEnv.modelEnvT (ManySpend.MultiTable.Seed rows) D parse;
+                  have wallet := ManySpend.PublicCampaign.walletLaw mu nu ⋯;
+                  have lawB := ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom b.calls rest wallet;
+                  (lawB.mass fun d =>
+                      AspisRR.BlitzEvent.RedirectContract RP.base AspisRREnv.realSourceParser
+                        (AspisRR.RealStatement.realLog RP Env () C d)) ≤
+                    ↑(b.work + b.submissions + b.calls) / 2 ^ 101 +
+                      AspisV8R19.OracleResampling.mean fun c =>
+                        AspisRR.RealDeliveredB.witnessAdvantageAnyX RPL.base AspisRREnv.realSourceParser
+                          AspisRR.RealKSBridge.RelS lawB
+                          (AspisRR.RealAssemble.witnessAdversaryC RPL Env AspisRREnv.realSourceParser () x0 C
+                            (AspisRR.BlitzBoundary.extPub (ManySpend.RplPrem.toInput parse) D c))
+'ManySpend.RrFinalM2.redirect_resistance_one_row_of_dom' depends on axioms: [propext, Classical.choice, Quot.sound]
+@ManySpend.RrFinalM2.redirect_resistance_one_row : ∀ {F E : Type} [inst : Field F] [inst_1 : Field E]
+  [inst_2 : Fintype F] [inst_3 : Fintype E] {pivot : Fin 10 → Bool} (row : ManySpend.Multi.Row pivot F E)
+  {mu : PTOP.AspisPrivacyCertificate50P.PC50 → ℚ}
+  {nu : PTOP.AspisPrivacyCertificate50P.CoinCoord50 → AspisV8R19.SourceDuplexStep.State → ℚ}
+  (side : ManySpend.Multi.ScheduleSide (fun x => row) ⟨0, ⋯⟩ (fun x => ⟨0, ⋯⟩) mu nu 0)
+  (initial simInitial : ManySpend.WalletStore) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges) (serialize : PVSim.Causal.Serializer8)
+  (exposed : ManySpend.RrFinalM2.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes) (D : AspisRR.RealKSBridge.Decoder)
+  (parse : ManySpend2.AspisPublication.FullProofParser) (pad : AspisR1.OraclePortStoredExperimentC4.Input)
+  (x0 : AspisRR.Public) (rest : ManySpend.MultiCampaign.Rest (ManySpend.MultiTable.protocols fun x => row))
+  (b : HonestCall.Budget)
+  (C :
+    HonestCall.Campaign AspisRR.Public (ManySpend.Witness F) ManySpend.Request ManySpend.RrFinalM2.RplWire✝
+      AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit),
+  row.publicInput.tag = 2 →
+    1 ≤ b.work + b.submissions + b.calls →
+      b.work ≤ 2 ^ 100 →
+        b.submissions ≤ 2 ^ 100 →
+          b.calls ≤ 2 ^ 20 →
+            List.length initial.nonces + List.length simInitial.nonces ≤ 2 ^ 32 →
+              AspisRREnv.InClass b C →
+                let rows := fun x => row;
+                have RP :=
+                  ManySpend.MultiTable.provider rows ⟨0, ⋯⟩ (fun x => ⟨0, ⋯⟩) side initial simInitial cost charges
+                    serialize exposed;
+                have RPL :=
+                  ManySpend.MultiRpl.provider rows ⟨0, ⋯⟩ (fun x => ⟨0, ⋯⟩) side initial simInitial cost charges
+                    serialize exposed;
+                have Env := AspisRR.TableEnv.modelEnvT (ManySpend.MultiTable.Seed rows) D parse;
+                have wallet := ManySpend.PublicCampaign.walletLaw mu nu ⋯;
+                have dom :=
+                  ManySpend.RrFinalM2.rrTableCarrier rows ⟨0, ⋯⟩ (fun x => ⟨0, ⋯⟩) side initial simInitial cost charges
+                    serialize exposed D parse pad rest b C;
+                have lawB := ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom b.calls rest wallet;
+                (lawB.mass fun d =>
+                    AspisRR.BlitzEvent.RedirectContract RP.base AspisRREnv.realSourceParser
+                      (AspisRR.RealStatement.realLog RP Env () C d)) ≤
+                  ↑(b.work + b.submissions + b.calls) / 2 ^ 101 +
+                    AspisV8R19.OracleResampling.mean fun c =>
+                      AspisRR.RealDeliveredB.witnessAdvantageAnyX RPL.base AspisRREnv.realSourceParser
+                        AspisRR.RealKSBridge.RelS lawB
+                        (AspisRR.RealAssemble.witnessAdversaryC RPL Env AspisRREnv.realSourceParser () x0 C
+                          (AspisRR.BlitzBoundary.extPub (ManySpend.RplPrem.toInput parse) D c))
+'ManySpend.RrFinalM2.redirect_resistance_one_row' depends on axioms: [propext, Classical.choice, Quot.sound]
+ManySpend.RrFinalM2.redirect_resistance_table_compiled_of_dom : ∀ (schedule : List ManySpend.Multi.CompiledPayment)
+  (fallback : Fin schedule.length) (entry : ℕ → Fin schedule.length)
+  (distinct : Function.Injective fun i => (ManySpend.Multi.compiledRows schedule i).publicInput)
+  (platform : I1.PlatformWord64) (reserve : I2.StdVecTryReserveExactContents)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov)
+  (returned : ∀ (i : Fin schedule.length), I3.CompileReturn32 schedule[i].payment schedule[i].compiled)
+  (weights_total :
+    ∀ (i : Fin schedule.length) (material : PVSim.Causal.OpeningMaterial21) (key : PVSim.Causal.E5),
+      schedule[i].effects.allocateWeights material key = Bool.true)
+  (evaluation_total :
+    ∀ (i : Fin schedule.length) (query : PVSim.Causal.Vector5 256),
+      schedule[i].effects.allocateEvaluation query = Bool.true)
+  (mu : PTOP.AspisPrivacyCertificate50P.PC50 → ℚ)
+  (nu : PTOP.AspisPrivacyCertificate50P.CoinCoord50 → AspisV8R19.SourceDuplexStep.State → ℚ)
+  (hmu : ∀ (i : Fin schedule.length), schedule[i].effects.mu = mu)
+  (hnu : ∀ (i : Fin schedule.length), schedule[i].effects.nu = nu)
+  (walletKeys :
+    PTOP.AspisPrivacyCertificate55fP.KeysProduct55 (Equiv.refl PTOP.AspisPrivacyCertificate50P.PC50)
+      PTOP.AspisPrivacyCertificate62.nonceKey63 mu 190 nu)
+  (initial simInitial : ManySpend.WalletStore) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges) (serialize : PVSim.Causal.Serializer8)
+  (exposed : ManySpend.RrFinalM2.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes) (D : AspisRR.RealKSBridge.Decoder)
+  (parse : ManySpend2.AspisPublication.FullProofParser) (pad : AspisR1.OraclePortStoredExperimentC4.Input)
+  (x0 : AspisRR.Public)
+  (rest : ManySpend.MultiCampaign.Rest (ManySpend.MultiTable.protocols (ManySpend.Multi.compiledRows schedule)))
+  (b : HonestCall.Budget) (dom : Finset AspisV8R19.DuplexFrames.Bytes)
+  (C :
+    HonestCall.Campaign AspisRR.Public (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request
+      ManySpend.RrFinalM2.RplWire✝ AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit),
+  1 ≤ b.work + b.submissions + b.calls →
+    b.work ≤ 2 ^ 100 →
+      b.submissions ≤ 2 ^ 100 →
+        b.calls ≤ 2 ^ 20 →
+          schedule.length ≤ 2 ^ 20 →
+            List.length initial.nonces + List.length simInitial.nonces ≤ 2 ^ 32 →
+              AspisRREnv.InClass b C →
+                ManySpend.RrFinalM2.rrTableCarrier (ManySpend.Multi.compiledRows schedule) fallback entry ⋯ initial
+                      simInitial cost charges serialize exposed D parse pad rest b C ⊆
+                    dom →
+                  let rows := ManySpend.Multi.compiledRows schedule;
+                  have side := ⋯;
+                  have RP :=
+                    ManySpend.MultiTable.provider rows fallback entry side initial simInitial cost charges serialize
+                      exposed;
+                  have RPL :=
+                    ManySpend.MultiRpl.provider rows fallback entry side initial simInitial cost charges serialize
+                      exposed;
+                  have Env := AspisRR.TableEnv.modelEnvT (ManySpend.MultiTable.Seed rows) D parse;
+                  have wallet := ManySpend.PublicCampaign.walletLaw mu nu ⋯;
+                  have lawB := ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom b.calls rest wallet;
+                  (lawB.mass fun d =>
+                      AspisRR.BlitzEvent.RedirectContract RP.base AspisRREnv.realSourceParser
+                        (AspisRR.RealStatement.realLog RP Env () C d)) ≤
+                    ↑(b.work + b.submissions + b.calls) / 2 ^ 101 +
+                      AspisV8R19.OracleResampling.mean fun c =>
+                        AspisRR.RealDeliveredB.witnessAdvantageAnyX RPL.base AspisRREnv.realSourceParser
+                          AspisRR.RealKSBridge.RelS lawB
+                          (AspisRR.RealAssemble.witnessAdversaryC RPL Env AspisRREnv.realSourceParser () x0 C
+                            (AspisRR.BlitzBoundary.extPub (ManySpend.RplPrem.toInput parse) D c))
+'ManySpend.RrFinalM2.redirect_resistance_table_compiled_of_dom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.collections.TryReserveError,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+ManySpend.RrFinalM2.redirect_resistance_table_compiled : ∀ (schedule : List ManySpend.Multi.CompiledPayment)
+  (fallback : Fin schedule.length) (entry : ℕ → Fin schedule.length)
+  (distinct : Function.Injective fun i => (ManySpend.Multi.compiledRows schedule i).publicInput)
+  (platform : I1.PlatformWord64) (reserve : I2.StdVecTryReserveExactContents)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov)
+  (returned : ∀ (i : Fin schedule.length), I3.CompileReturn32 schedule[i].payment schedule[i].compiled)
+  (weights_total :
+    ∀ (i : Fin schedule.length) (material : PVSim.Causal.OpeningMaterial21) (key : PVSim.Causal.E5),
+      schedule[i].effects.allocateWeights material key = Bool.true)
+  (evaluation_total :
+    ∀ (i : Fin schedule.length) (query : PVSim.Causal.Vector5 256),
+      schedule[i].effects.allocateEvaluation query = Bool.true)
+  (mu : PTOP.AspisPrivacyCertificate50P.PC50 → ℚ)
+  (nu : PTOP.AspisPrivacyCertificate50P.CoinCoord50 → AspisV8R19.SourceDuplexStep.State → ℚ)
+  (hmu : ∀ (i : Fin schedule.length), schedule[i].effects.mu = mu)
+  (hnu : ∀ (i : Fin schedule.length), schedule[i].effects.nu = nu)
+  (walletKeys :
+    PTOP.AspisPrivacyCertificate55fP.KeysProduct55 (Equiv.refl PTOP.AspisPrivacyCertificate50P.PC50)
+      PTOP.AspisPrivacyCertificate62.nonceKey63 mu 190 nu)
+  (initial simInitial : ManySpend.WalletStore) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges) (serialize : PVSim.Causal.Serializer8)
+  (exposed : ManySpend.RrFinalM2.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes) (D : AspisRR.RealKSBridge.Decoder)
+  (parse : ManySpend2.AspisPublication.FullProofParser) (pad : AspisR1.OraclePortStoredExperimentC4.Input)
+  (x0 : AspisRR.Public)
+  (rest : ManySpend.MultiCampaign.Rest (ManySpend.MultiTable.protocols (ManySpend.Multi.compiledRows schedule)))
+  (b : HonestCall.Budget)
+  (C :
+    HonestCall.Campaign AspisRR.Public (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request
+      ManySpend.RrFinalM2.RplWire✝ AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit),
+  1 ≤ b.work + b.submissions + b.calls →
+    b.work ≤ 2 ^ 100 →
+      b.submissions ≤ 2 ^ 100 →
+        b.calls ≤ 2 ^ 20 →
+          schedule.length ≤ 2 ^ 20 →
+            List.length initial.nonces + List.length simInitial.nonces ≤ 2 ^ 32 →
+              AspisRREnv.InClass b C →
+                let rows := ManySpend.Multi.compiledRows schedule;
+                have side := ⋯;
+                have RP :=
+                  ManySpend.MultiTable.provider rows fallback entry side initial simInitial cost charges serialize
+                    exposed;
+                have RPL :=
+                  ManySpend.MultiRpl.provider rows fallback entry side initial simInitial cost charges serialize
+                    exposed;
+                have Env := AspisRR.TableEnv.modelEnvT (ManySpend.MultiTable.Seed rows) D parse;
+                have wallet := ManySpend.PublicCampaign.walletLaw mu nu ⋯;
+                have dom :=
+                  ManySpend.RrFinalM2.rrTableCarrier rows fallback entry side initial simInitial cost charges serialize
+                    exposed D parse pad rest b C;
+                have lawB := ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom b.calls rest wallet;
+                (lawB.mass fun d =>
+                    AspisRR.BlitzEvent.RedirectContract RP.base AspisRREnv.realSourceParser
+                      (AspisRR.RealStatement.realLog RP Env () C d)) ≤
+                  ↑(b.work + b.submissions + b.calls) / 2 ^ 101 +
+                    AspisV8R19.OracleResampling.mean fun c =>
+                      AspisRR.RealDeliveredB.witnessAdvantageAnyX RPL.base AspisRREnv.realSourceParser
+                        AspisRR.RealKSBridge.RelS lawB
+                        (AspisRR.RealAssemble.witnessAdversaryC RPL Env AspisRREnv.realSourceParser () x0 C
+                          (AspisRR.BlitzBoundary.extPub (ManySpend.RplPrem.toInput parse) D c))
+'ManySpend.RrFinalM2.redirect_resistance_table_compiled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.collections.TryReserveError,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+ManySpend.RrFinalM2.redirect_resistance_one_compiled_of_dom : ∀ (p : ManySpend.Multi.CompiledPayment)
+  (platform : I1.PlatformWord64) (reserve : I2.StdVecTryReserveExactContents)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov) (returned : I3.CompileReturn32 p.payment p.compiled)
+  (weights_total :
+    ∀ (material : PVSim.Causal.OpeningMaterial21) (key : PVSim.Causal.E5),
+      p.effects.allocateWeights material key = Bool.true)
+  (evaluation_total : ∀ (query : PVSim.Causal.Vector5 256), p.effects.allocateEvaluation query = Bool.true)
+  (walletKeys :
+    PTOP.AspisPrivacyCertificate55fP.KeysProduct55 (Equiv.refl PTOP.AspisPrivacyCertificate50P.PC50)
+      PTOP.AspisPrivacyCertificate62.nonceKey63 p.effects.mu 190 p.effects.nu)
+  (initial simInitial : ManySpend.WalletStore) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges) (serialize : PVSim.Causal.Serializer8)
+  (exposed : ManySpend.RrFinalM2.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes) (D : AspisRR.RealKSBridge.Decoder)
+  (parse : ManySpend2.AspisPublication.FullProofParser) (pad : AspisR1.OraclePortStoredExperimentC4.Input)
+  (x0 : AspisRR.Public)
+  (rest : ManySpend.MultiCampaign.Rest (ManySpend.MultiTable.protocols (ManySpend.Multi.compiledRows [p])))
+  (b : HonestCall.Budget) (dom : Finset AspisV8R19.DuplexFrames.Bytes)
+  (C :
+    HonestCall.Campaign AspisRR.Public (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request
+      ManySpend.RrFinalM2.RplWire✝ AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit),
+  1 ≤ b.work + b.submissions + b.calls →
+    b.work ≤ 2 ^ 100 →
+      b.submissions ≤ 2 ^ 100 →
+        b.calls ≤ 2 ^ 20 →
+          List.length initial.nonces + List.length simInitial.nonces ≤ 2 ^ 32 →
+            AspisRREnv.InClass b C →
+              ManySpend.RrFinalM2.rrTableCarrier (ManySpend.Multi.compiledRows [p]) (ManySpend.RrFinalM2.oneFin0✝ p)
+                    (fun x => ManySpend.RrFinalM2.oneFin0✝ p) ⋯ initial simInitial cost charges serialize exposed D
+                    parse pad rest b C ⊆
+                  dom →
+                let rows := ManySpend.Multi.compiledRows [p];
+                have side := ⋯;
+                have RP :=
+                  ManySpend.MultiTable.provider rows (ManySpend.RrFinalM2.oneFin0✝ p)
+                    (fun x => ManySpend.RrFinalM2.oneFin0✝ p) side initial simInitial cost charges serialize exposed;
+                have RPL :=
+                  ManySpend.MultiRpl.provider rows (ManySpend.RrFinalM2.oneFin0✝ p)
+                    (fun x => ManySpend.RrFinalM2.oneFin0✝ p) side initial simInitial cost charges serialize exposed;
+                have Env := AspisRR.TableEnv.modelEnvT (ManySpend.MultiTable.Seed rows) D parse;
+                have wallet := ManySpend.PublicCampaign.walletLaw p.effects.mu p.effects.nu ⋯;
+                have lawB := ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom b.calls rest wallet;
+                (lawB.mass fun d =>
+                    AspisRR.BlitzEvent.RedirectContract RP.base AspisRREnv.realSourceParser
+                      (AspisRR.RealStatement.realLog RP Env () C d)) ≤
+                  ↑(b.work + b.submissions + b.calls) / 2 ^ 101 +
+                    AspisV8R19.OracleResampling.mean fun c =>
+                      AspisRR.RealDeliveredB.witnessAdvantageAnyX RPL.base AspisRREnv.realSourceParser
+                        AspisRR.RealKSBridge.RelS lawB
+                        (AspisRR.RealAssemble.witnessAdversaryC RPL Env AspisRREnv.realSourceParser () x0 C
+                          (AspisRR.BlitzBoundary.extPub (ManySpend.RplPrem.toInput parse) D c))
+'ManySpend.RrFinalM2.redirect_resistance_one_compiled_of_dom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.collections.TryReserveError,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+ManySpend.RrFinalM2.redirect_resistance_one_compiled : ∀ (p : ManySpend.Multi.CompiledPayment)
+  (platform : I1.PlatformWord64) (reserve : I2.StdVecTryReserveExactContents)
+  (trailing : I3.StdU16TrailingZerosAdopted16Nov) (returned : I3.CompileReturn32 p.payment p.compiled)
+  (weights_total :
+    ∀ (material : PVSim.Causal.OpeningMaterial21) (key : PVSim.Causal.E5),
+      p.effects.allocateWeights material key = Bool.true)
+  (evaluation_total : ∀ (query : PVSim.Causal.Vector5 256), p.effects.allocateEvaluation query = Bool.true)
+  (walletKeys :
+    PTOP.AspisPrivacyCertificate55fP.KeysProduct55 (Equiv.refl PTOP.AspisPrivacyCertificate50P.PC50)
+      PTOP.AspisPrivacyCertificate62.nonceKey63 p.effects.mu 190 p.effects.nu)
+  (initial simInitial : ManySpend.WalletStore) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges) (serialize : PVSim.Causal.Serializer8)
+  (exposed : ManySpend.RrFinalM2.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes) (D : AspisRR.RealKSBridge.Decoder)
+  (parse : ManySpend2.AspisPublication.FullProofParser) (pad : AspisR1.OraclePortStoredExperimentC4.Input)
+  (x0 : AspisRR.Public)
+  (rest : ManySpend.MultiCampaign.Rest (ManySpend.MultiTable.protocols (ManySpend.Multi.compiledRows [p])))
+  (b : HonestCall.Budget)
+  (C :
+    HonestCall.Campaign AspisRR.Public (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request
+      ManySpend.RrFinalM2.RplWire✝ AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit),
+  1 ≤ b.work + b.submissions + b.calls →
+    b.work ≤ 2 ^ 100 →
+      b.submissions ≤ 2 ^ 100 →
+        b.calls ≤ 2 ^ 20 →
+          List.length initial.nonces + List.length simInitial.nonces ≤ 2 ^ 32 →
+            AspisRREnv.InClass b C →
+              let rows := ManySpend.Multi.compiledRows [p];
+              have side := ⋯;
+              have RP :=
+                ManySpend.MultiTable.provider rows (ManySpend.RrFinalM2.oneFin0✝ p)
+                  (fun x => ManySpend.RrFinalM2.oneFin0✝ p) side initial simInitial cost charges serialize exposed;
+              have RPL :=
+                ManySpend.MultiRpl.provider rows (ManySpend.RrFinalM2.oneFin0✝ p)
+                  (fun x => ManySpend.RrFinalM2.oneFin0✝ p) side initial simInitial cost charges serialize exposed;
+              have Env := AspisRR.TableEnv.modelEnvT (ManySpend.MultiTable.Seed rows) D parse;
+              have wallet := ManySpend.PublicCampaign.walletLaw p.effects.mu p.effects.nu ⋯;
+              have dom :=
+                ManySpend.RrFinalM2.rrTableCarrier rows (ManySpend.RrFinalM2.oneFin0✝ p)
+                  (fun x => ManySpend.RrFinalM2.oneFin0✝ p) side initial simInitial cost charges serialize exposed D
+                  parse pad rest b C;
+              have lawB := ManySpend.MultiRpl.lawInd (ManySpend.MultiTable.protocols rows) dom b.calls rest wallet;
+              (lawB.mass fun d =>
+                  AspisRR.BlitzEvent.RedirectContract RP.base AspisRREnv.realSourceParser
+                    (AspisRR.RealStatement.realLog RP Env () C d)) ≤
+                ↑(b.work + b.submissions + b.calls) / 2 ^ 101 +
+                  AspisV8R19.OracleResampling.mean fun c =>
+                    AspisRR.RealDeliveredB.witnessAdvantageAnyX RPL.base AspisRREnv.realSourceParser
+                      AspisRR.RealKSBridge.RelS lawB
+                      (AspisRR.RealAssemble.witnessAdversaryC RPL Env AspisRREnv.realSourceParser () x0 C
+                        (AspisRR.BlitzBoundary.extPub (ManySpend.RplPrem.toInput parse) D c))
+'ManySpend.RrFinalM2.redirect_resistance_one_compiled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ alloc.collections.TryReserveError,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.slice.Slice.chunks,
+ core.slice.iter.Chunks,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+@ManySpend.RrFinalM2.redirect_resistance_table_averaged_of_dom : ∀ {F E I PD : Type} [inst : Field F] [inst_1 : Field E]
+  [inst_2 : Fintype F] [inst_3 : Fintype E] (pivot : PD → Fin 10 → Bool) (m : PD → ℕ)
+  (prot : (p : PD) → Fin (m p) → V1Close.PublicProtocol (pivot p) F E) (pubIn : (p : PD) → Fin (m p) → AspisRR.Public)
+  (ready : (p : PD) → Fin (m p) → AspisRR.Public → ℕ → Fin 16 → Bool) (fallback : (p : PD) → Fin (m p))
+  (entry : (p : PD) → ℕ → Fin (m p)) (aw : PVSim.Causal.OpeningMaterial21 → PVSim.Causal.E5 → Bool)
+  (ae : PVSim.Causal.Vector5 256 → Bool) (serialize : PVSim.Causal.Serializer8)
+  (initial simInitial : ManySpend.WalletStore) (cost : ManySpend.Request → HonestCall.CallCost)
+  (charges : ManySpend.Request → HonestCall.CallCharges)
+  (exposed : ManySpend.RrFinalM2.RplWire✝ → List AspisV8R19.DuplexFrames.Bytes) (D : AspisRR.RealKSBridge.Decoder)
+  (parse : ManySpend2.AspisPublication.FullProofParser) (pad : AspisR1.OraclePortStoredExperimentC4.Input)
+  (x0 : AspisRR.Public) (rest : (p : PD) → ManySpend.MultiCampaign.Rest (prot p))
+  (mu : PTOP.AspisPrivacyCertificate50P.PC50 → ℚ)
+  (nu : PTOP.AspisPrivacyCertificate50P.CoinCoord50 → AspisV8R19.SourceDuplexStep.State → ℚ) (b : HonestCall.Budget)
+  (dom : Finset AspisV8R19.DuplexFrames.Bytes) (Phi : HonestCall.Law I) (pd : I → PD)
+  (wit : (i : I) → Fin (m (pd i)) → ManySpend.Witness F) (wal : (i : I) → Fin (m (pd i)) → ManySpend.WalletStore)
+  (side :
+    ∀ i ∈ List.map Prod.fst Phi.weights,
+      ManySpend.Multi.ScheduleSide (ManySpend.RrFinalM2.avgRows pivot m prot pubIn ready aw ae pd wit wal i)
+        (fallback (pd i)) (entry (pd i)) mu nu 0)
+  (camp :
+    PD →
+      HonestCall.Campaign AspisRR.Public (ManySpend.Witness F) ManySpend.Request ManySpend.RrFinalM2.RplWire✝
+        AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit),
+  1 ≤ b.work + b.submissions + b.calls →
+    b.work ≤ 2 ^ 100 →
+      b.submissions ≤ 2 ^ 100 →
+        b.calls ≤ 2 ^ 20 →
+          List.length initial.nonces + List.length simInitial.nonces ≤ 2 ^ 32 →
+            (∀ i ∈ List.map Prod.fst Phi.weights, m (pd i) ≤ 2 ^ 20) →
+              (∀ i ∈ List.map Prod.fst Phi.weights, Function.Injective (pubIn (pd i))) →
+                (∀ i ∈ List.map Prod.fst Phi.weights, ∀ (j : Fin (m (pd i))), (pubIn (pd i) j).tag = 2) →
+                  (∀ i ∈ List.map Prod.fst Phi.weights, AspisRREnv.InClass b (camp (pd i))) →
+                    (ManySpend.RrFinalM2.tableUnionCarrier (List.map Prod.fst Phi.weights) fun i' =>
+                          if hi' : i' ∈ List.map Prod.fst Phi.weights then
+                            ManySpend.RrFinalM2.rrTableCarrier
+                              (ManySpend.RrFinalM2.avgRows pivot m prot pubIn ready aw ae pd wit wal i')
+                              (fallback (pd i')) (entry (pd i')) ⋯ initial simInitial cost charges serialize exposed D
+                              parse pad (rest (pd i')) b (camp (pd i'))
+                          else ∅) ⊆
+                        dom →
+                      have A := fun p c =>
+                        if h : ∃ j ∈ List.map Prod.fst Phi.weights, pd j = p then
+                          let j := h.choose;
+                          have hj := ⋯;
+                          have hpd := ⋯;
+                          hpd ▸ ⋯
+                        else fun x => HonestCall.Program.done [];
+                      (ManySpend.RrFinalM2.tableLawExp Phi fun i =>
+                          if hi : i ∈ List.map Prod.fst Phi.weights then
+                            let rows := ManySpend.RrFinalM2.avgRows pivot m prot pubIn ready aw ae pd wit wal i;
+                            have Env := ⋯;
+                            ⋯
+                          else 0) ≤
+                        ↑(b.work + b.submissions + b.calls) / 2 ^ 101 +
+                          ManySpend.RrFinalM2.tableLawExp Phi fun i =>
+                            if hi : i ∈ List.map Prod.fst Phi.weights then
+                              let rows := ⋯;
+                              ⋯
+                            else 0
+'ManySpend.RrFinalM2.redirect_resistance_table_averaged_of_dom' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+OFFLOADS/pnland-ed79a5b0bb9/audit/src/RedirectAudit.lean:23:8: error(lean.unknownIdentifier): Unknown identifier `ManySpend.RrFinalM2.redirect_resistance_table_nonvacuity`
+OFFLOADS/pnland-ed79a5b0bb9/audit/src/RedirectAudit.lean:24:14: error(lean.unknownIdentifier): Unknown constant `ManySpend.RrFinalM2.redirect_resistance_table_nonvacuity`

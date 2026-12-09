@@ -26,7 +26,6 @@ theorem readonly_dispatch_codec_acceptance
     (invoke : InvocationSemantics)
     (hboundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData invoke)
     (hpub : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (hne : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (authenticated : pair_forest_dispatch.AuthenticatedPairForestResultV1)
     (h : pair_forest_dispatch.dispatch_pair_forest_terminal_readonly_v1 pool_program
       master checkpoint lane policy registry_accounts verifier_program proof verifier_checkpoint
@@ -54,7 +53,7 @@ theorem readonly_dispatch_codec_acceptance
     obtain ⟨b,hencode,hcopy⟩ := plan_encodes_request pool_program master checkpoint lane policy
       registry_accounts verifier_program proof verifier_checkpoint request current_slot plan hplan
     have hmodel := (payout_encode_source request b).mpr hencode
-    have hdecode := payout_codec_p1 hne request _ _ hmodel
+    have hdecode := payout_codec_p1 request _ _ hmodel
     have hbytes := congrArg Slice.val (byte_vector_copy _ _ hcopy)
     obtain ⟨metas,infos,data,hinvoke⟩ := solana_runtime_acceptance invoke hboundary hpub plan
       proof master checkpoint lane registry_accounts verifier_program verifier_checkpoint ()

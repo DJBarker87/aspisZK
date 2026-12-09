@@ -257,7 +257,6 @@ theorem stage2_mask_success_21345_built
     (contents : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortPerm : GlueSortUnstableU16Perm)
     (dedupTotal : GlueVecDedupU16Total)
@@ -307,7 +306,7 @@ theorem stage2_mask_success_21345_built
           ok (.Ok (reserved, mat), ns)) := by
   intro context reserved
   obtain ⟨⟨cellsV, hcellsV, hcells_len⟩, ⟨active0, hact0_ok, _, _, hcnt809⟩⟩ :=
-    pin3_mask_layout_counts platform contents reserve72 hrange hpair
+    pin3_mask_layout_counts platform contents reserve72 hrange
       sortTotal sortPerm dedupTotal dedupMem
   obtain ⟨active, hact_ok, ha0, hfirst0, _, hmatch⟩ :=
     forest_copy_active_rows_match_pinned platform contents reserve72

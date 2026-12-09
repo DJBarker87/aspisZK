@@ -1275,8 +1275,11 @@ pub fn process_instruction(
         Ok(result) => result,
         Err(err) => return Err(err),
     };
-    if result.is_err() {
-        program::set_return_data(&[]);
+    match &result {
+        Ok(_) => {}
+        Err(_) => {
+            program::set_return_data(&[]);
+        }
     }
     result
 }
@@ -1290,7 +1293,7 @@ fn dispatch_pool_instruction_v1(
 ) -> Result<ProgramResult, ProgramError> {
     let magic = &instruction_data[..4];
     let mut runtime = SolanaPoolCpiRuntimeV1;
-    Ok(if cfg!(feature = "pair-forest-account-evidence") && magic == b"AS8I" {
+    Ok(if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS8I"[..] {
         #[cfg(feature = "pair-forest-account-evidence")]
         {
             let rent = Rent::get()?;
@@ -1304,7 +1307,7 @@ fn dispatch_pool_instruction_v1(
         }
         #[cfg(not(feature = "pair-forest-account-evidence"))]
         unreachable!()
-    } else if cfg!(feature = "pair-forest-account-evidence") && magic == b"AS8C" {
+    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS8C"[..] {
         #[cfg(feature = "pair-forest-account-evidence")]
         {
             let rent = Rent::get()?;
@@ -1318,7 +1321,7 @@ fn dispatch_pool_instruction_v1(
         }
         #[cfg(not(feature = "pair-forest-account-evidence"))]
         unreachable!()
-    } else if cfg!(feature = "pair-forest-account-evidence") && magic == b"AS8D" {
+    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS8D"[..] {
         #[cfg(feature = "pair-forest-account-evidence")]
         {
             let rent = Rent::get()?;
@@ -1332,7 +1335,7 @@ fn dispatch_pool_instruction_v1(
         }
         #[cfg(not(feature = "pair-forest-account-evidence"))]
         unreachable!()
-    } else if cfg!(feature = "pair-forest-account-evidence") && magic == b"ASQ8" {
+    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"ASQ8"[..] {
         #[cfg(feature = "pair-forest-account-evidence")]
         {
             let slot = Clock::get()?.slot;
@@ -1348,7 +1351,7 @@ fn dispatch_pool_instruction_v1(
         }
         #[cfg(not(feature = "pair-forest-account-evidence"))]
         unreachable!()
-    } else if cfg!(feature = "pair-forest-full-asf8-audit") && magic == b"ASF8" {
+    } else if cfg!(feature = "pair-forest-full-asf8-audit") && magic == &b"ASF8"[..] {
         #[cfg(feature = "pair-forest-full-asf8-audit")]
         {
             let slot = Clock::get()?.slot;
@@ -1365,7 +1368,7 @@ fn dispatch_pool_instruction_v1(
         #[cfg(not(feature = "pair-forest-full-asf8-audit"))]
         unreachable!()
     } else if cfg!(feature = "pair-afterstate-evidence")
-        && magic == crate::instruction::POOL_V1_PAIR_PRIVATE_TRANSFER_INSTRUCTION_MAGIC
+        && magic == &crate::instruction::POOL_V1_PAIR_PRIVATE_TRANSFER_INSTRUCTION_MAGIC[..]
     {
         #[cfg(feature = "pair-afterstate-evidence")]
         {
@@ -1383,7 +1386,7 @@ fn dispatch_pool_instruction_v1(
         #[cfg(not(feature = "pair-afterstate-evidence"))]
         unreachable!()
     } else if cfg!(feature = "pair-afterstate-evidence")
-        && magic == crate::instruction::POOL_V1_PAIR_WITHDRAWAL_INSTRUCTION_MAGIC
+        && magic == &crate::instruction::POOL_V1_PAIR_WITHDRAWAL_INSTRUCTION_MAGIC[..]
     {
         #[cfg(feature = "pair-afterstate-evidence")]
         {

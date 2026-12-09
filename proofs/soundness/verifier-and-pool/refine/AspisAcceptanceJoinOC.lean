@@ -25,7 +25,6 @@ theorem authentication_join
       SemEndpoint pub proof H (Messages.transcript D X mpub (codecModelBytes proof) parsed H 40) parsed)
     (hmerkle : ∀ mpub parsed p g q i, Context D X pub proof H mpub parsed p g q i →
       MerkleEndpoint pub proof H p parsed q)
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (hpre : PublicPre pub)
     (haccept : verifier.candidate.one_tx.verify_hooked (dig H) pub proof () .NONE = .ok (.Ok ())) :
     ∃ mpub parsed p g q i, Context D X pub proof H mpub parsed p g q i ∧
@@ -36,7 +35,7 @@ theorem authentication_join
   obtain ⟨mpub,hpub,hvalid,htag⟩ := hpublic hpre
   obtain ⟨hadmit,p,g,hprep,htail⟩ := Parser.verify_success_prepare (dig H) pub proof () .NONE haccept
   obtain ⟨scratch,parsed,source,ha,hparsed,hsource,habs,hcrypto⟩ :=
-    (Parser.prepare_packed_ok_iff Contract_sliceArrayNe (dig H) pub proof () .NONE _ g p hadmit).mp hprep
+    (Parser.prepare_packed_ok_iff (dig H) pub proof () .NONE _ g p hadmit).mp hprep
   have hp : AspisOneTx.parseSummed (codecModelBytes proof) = some parsed := hparsed
   let tr := Messages.transcript D X mpub (codecModelBytes proof) parsed H 40
   obtain ⟨sem,hs,hnew⟩ := Parser.prepare_prefix_success (dig H) pub () .NONE _ g source p hcrypto
@@ -88,7 +87,6 @@ theorem acceptance_join_oc
           i.data q (SelectedChallengeMap.rhoOf i.rho))
     (hmerkle : ∀ mpub parsed p g q i, Context D X pub proof H mpub parsed p g q i →
       MerkleEndpoint pub proof H p parsed q)
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (clean : ∀ mpub parsed q, Semantic.absPublic pub = .ok (some mpub) →
       AspisOneTx.parseSummed (codecModelBytes proof) = some parsed →
       queries (AspisOneTx.take33 (Messages.transcript D X mpub
@@ -107,7 +105,7 @@ theorem acceptance_join_oc
   obtain ⟨mpub,hpub,hvalid,htag⟩ := hpublic hpre
   obtain ⟨hadmit,p,g,hprep,htail⟩ := Parser.verify_success_prepare (dig H) pub proof () .NONE haccept
   obtain ⟨scratch,parsed,source,ha,hparsed,hsource,habs,hcrypto⟩ :=
-    (Parser.prepare_packed_ok_iff Contract_sliceArrayNe (dig H) pub proof () .NONE _ g p hadmit).mp hprep
+    (Parser.prepare_packed_ok_iff (dig H) pub proof () .NONE _ g p hadmit).mp hprep
   have hp : AspisOneTx.parseSummed (codecModelBytes proof) = some parsed := hparsed
   let tr := Messages.transcript D X mpub (codecModelBytes proof) parsed H 40
   obtain ⟨sem,hs,hnew⟩ := Parser.prepare_prefix_success (dig H) pub () .NONE _ g source p hcrypto

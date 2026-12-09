@@ -178,7 +178,7 @@ fn add_preweighted_shared_selector<const N: usize>(
 fn sum_high(selectors: &Selectors, ranges: &[core::ops::Range<usize>]) -> QM31 {
     let mut sum = QM31::ZERO;
     for range in ranges {
-        for block in range.clone() {
+        for block in range.start..range.end {
             sum = sum.add(selectors.high[block]);
         }
     }
@@ -195,7 +195,8 @@ fn reconstruct_10(view: &[QM31; 16]) -> QM31 {
 
 #[inline(always)]
 fn empty_root(level: usize) -> Digest {
-    constants::POOL_V1_PAIR_EMPTY_ROOTS_V1[level].map(M31)
+    let root = constants::POOL_V1_PAIR_EMPTY_ROOTS_V1[level];
+    core::array::from_fn(|i| M31(root[i]))
 }
 
 fn validate_transition(
@@ -207,7 +208,10 @@ fn validate_transition(
         || source.deployment_domain != public.deployment_domain
         || source.sequence != source.next_pair_index
         || source.next_pair_index >= POOL_V1_PAIR_CAPACITY
-        || source.next_pair_index.checked_add(1) != Some(after.next_pair_index)
+        || match source.next_pair_index.checked_add(1) {
+            Some(next) => next != after.next_pair_index,
+            None => true,
+        }
     {
         return Err(PoolV1PairForestSemanticTerminalErrorV1::InvalidAppendTransition);
     }
@@ -490,8 +494,11 @@ fn add_value_lanes(
     openings: &StateOnlyPoseidonOpenings,
     selectors: &Selectors,
 ) {
-    let value_selectors =
-        [0usize, 2, 4].map(|local| selectors.row(16 * VALUE_AUXILIARY_BLOCK + local));
+    let value_selectors = [
+        selectors.row(16 * VALUE_AUXILIARY_BLOCK),
+        selectors.row(16 * VALUE_AUXILIARY_BLOCK + 2),
+        selectors.row(16 * VALUE_AUXILIARY_BLOCK + 4),
+    ];
     let range_selector = QM31::ZERO
         .add(value_selectors[0])
         .add(value_selectors[1])
@@ -537,7 +544,7 @@ fn add_value_lanes(
     let partial = super::fee_conservation::partial_range(openings);
     #[cfg(not(feature = "pool-v1-pair-forest-packed-range-audit"))]
     {
-        let partial = partial.map(|r| conservation_selector.mul(r));
+        let partial: [QM31; 31] = core::array::from_fn(|i| conservation_selector.mul(partial[i]));
         add_preweighted(packed, 49, &partial);
     }
     #[cfg(feature = "pool-v1-pair-forest-packed-range-audit")]
@@ -3143,5 +3150,38 @@ mod pv_aspis_r3d_public_digest_lanes {
             );
         }
         assert!(some > 400 && none > 400);
+    }
+}
+
+#[cfg(test)]
+mod shared_prep_option_eq_tests {
+    /// A-19: the `match` form of the append-index check equals the old `Option<u64>` comparison,
+    /// including the overflow case (`checked_add` gives `None`).
+    #[test]
+    fn append_index_match_equals_option_comparison() {
+        let edges = [0u64, 1, 2, 1 << 20, (1 << 20) - 1, u64::MAX - 1, u64::MAX];
+        for &index in &edges {
+            for &next in &edges {
+                let old = index.checked_add(1) != Some(next);
+                let new = match index.checked_add(1) {
+                    Some(n) => n != next,
+                    None => true,
+                };
+                assert_eq!(old, new, "{index} {next}");
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod shared_prep_array_map_tests {
+    use super::*;
+
+    /// A-1: `empty_root` (array::from_fn) equals the old `[u32; 8]::map(M31)` for every level in the table.
+    #[test]
+    fn empty_root_from_fn_matches_map() {
+        for level in 0..constants::POOL_V1_PAIR_EMPTY_ROOTS_V1.len() {
+            assert_eq!(empty_root(level), constants::POOL_V1_PAIR_EMPTY_ROOTS_V1[level].map(M31), "{level}");
+        }
     }
 }

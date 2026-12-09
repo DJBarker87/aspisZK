@@ -75,7 +75,6 @@ theorem v1_branch_entry25 (pool : solana_pubkey.Pubkey)
          congr 1; simpa using ‹¬ _ = true›)
 
 theorem authenticated_registered25
-    (resultOk : AspisContracts.CoreOptionResultCombinators.poolResultOk)
     (pool : solana_pubkey.Pubkey) (a : Fin 18 → solana_account_info.AccountInfo)
     (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)
     (selection : registry.VerifierSelectionV1) (slot : U64) (authenticated : registry.AuthenticatedVerifierSelectionV1)
@@ -90,10 +89,9 @@ theorem authenticated_registered25
     unfold registry.authenticate_verifier_selection_v1 at success
     simp only [immFlag,lift,bind_ok,set,ite_true] at success
     accepted_steps24 success
-    exact authenticate_v2_entry25 resultOk pool a policy selection slot authenticated (by assumption)
+    exact authenticate_v2_entry25 pool a policy selection slot authenticated (by assumption)
 
 theorem dispatch_registered25
-    (resultOk : AspisContracts.CoreOptionResultCombinators.poolResultOk)
     (pool : solana_pubkey.Pubkey)
     (a : Fin 18 → solana_account_info.AccountInfo) (inputs : pair_forest.TerminalInputsV1) (slot : U64)
     (dispatch : pair_forest_dispatch.PlannedPairForestDispatchV1)
@@ -103,7 +101,7 @@ theorem dispatch_registered25
       RegisteredProgram25 inputs.master.verifier_policy a program := by
   obtain ⟨selection,authenticated,checked,keyBytes⟩ := dispatch_authentication24 pool a inputs slot dispatch success
   exact ⟨selection.verifier_program,keyBytes,
-    authenticated_registered25 resultOk (a 0).key a inputs.master.verifier_policy selection slot authenticated checked⟩
+    authenticated_registered25 (a 0).key a inputs.master.verifier_policy selection slot authenticated checked⟩
 
 #print axioms authenticated_registered25
 #print axioms dispatch_registered25

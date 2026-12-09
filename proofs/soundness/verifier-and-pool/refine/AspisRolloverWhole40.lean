@@ -223,7 +223,7 @@ theorem rollover_whole40r
     wLaneBorrow wLaneRead laneCounter nextEmpty lengths emptyTable balances tokenId heightSdk topSdk inputs
     pageBump ours rfl copySdk rent runtime runtime handlerOk
   have asRefOk : solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (a 1).key =
-      .ok (Array.to_slice (bytes 1)) := (five_premises_from_fixed14 fixed).2.2.2.2 (a 1).key (bytes 1) keyBytes1
+      .ok (Array.to_slice (bytes 1)) := (five_premises_from_fixed14 fixed).2 (a 1).key (bytes 1) keyBytes1
   have extras := extras40r system
     ⟨pool,token,a,V,cells,lamports,base,rest,lam,
       Head14 (bytes 3) (bytes 4),Head14 (bytes 3) (bytes 5),inputs.next_lane_image,prefixBytes,leg⟩

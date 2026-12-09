@@ -37,7 +37,7 @@ theorem marker_address21 (fixed : Fixed10) (pool master marker : solana_pubkey.P
     (obs : ObsMarkerAddress21 pool master marker masterBytes (digestEncoderBytes value) digest seed hash text) :
     nullifier.pool_v1_pair_forest_nullifier_marker_address pool master (digestEncoderBytes value) =
       .ok (.Ok (marker,seed)) := by
-  have asref := fixed.2.2.2.2.2.2.2.2.1 master masterBytes bytes
+  have asref := fixed.2.2.2.2.1 master masterBytes bytes
   obtain ⟨sha,hashBytes,utf8,create⟩ := obs
   simp only [MarkerHashInput21] at sha
   simp [nullifier.pool_v1_pair_forest_nullifier_marker_address,decode_encoded2 value canonical,

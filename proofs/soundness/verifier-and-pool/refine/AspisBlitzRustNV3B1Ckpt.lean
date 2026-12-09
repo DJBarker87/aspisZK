@@ -261,7 +261,6 @@ def nvCheckpointOf (d : HonestSpend.Data) (bCkpt : U8) : PoolV1PairForestCheckpo
   lane_sequences := Array.repeat 8#usize 0#u64
 
 theorem nv_decode_checkpoint_v1_gen
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (master domain : Array U8 32#usize) (globalRoot : Array U32 8#usize) (bCkpt : U8)
     (hm : master.val ≠ List.replicate 32 0#u8)
     (hd : domain.val ≠ List.replicate 32 0#u8)
@@ -357,7 +356,7 @@ theorem nv_decode_checkpoint_v1_gen
     POOL_V1_PAIR_FOREST_LANE_COUNT, nv_cast8_u8,
     CHECKPOINT_MASTER_OFFSET, CHECKPOINT_DOMAIN_OFFSET, CHECKPOINT_SEQUENCE_OFFSET,
     CHECKPOINT_GLOBAL_ROOT_OFFSET, CHECKPOINT_LANE_SEQUENCES_OFFSET,
-    h_magic, slice_ne_self_arr ContractNe,
+    h_magic, array_index_full_nv, slice_ne_self_arr,
     h_i4, h_i5, h_i6, h_i7, h_tail, nv_any_nonzero_byte_zero,
     h_master, h_domain, h_seq, h_root,
     copy_array_self_arr, nv_shared_array_slice, core.result.Result.unwrap,
@@ -369,7 +368,6 @@ theorem nv_decode_checkpoint_v1_gen
     bind_ok, lift, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
 
 theorem nv_decode_checkpoint_box
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (d : HonestSpend.Data) (bCkpt : U8)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8)
     (hdom : (bytes32Of d.domain).val ≠ List.replicate 32 0#u8) :
@@ -377,7 +375,7 @@ theorem nv_decode_checkpoint_box
       (alloc.vec.Vec.deref (nvCheckpointVec (bytes32Of d.pool) (bytes32Of d.domain)
         (digestOf (HonestSpend.statement d).anchor) bCkpt)) =
       .ok (.Ok (nvCheckpointOf d bCkpt)) := by
-  have hd := nv_decode_checkpoint_v1_gen ContractNe (bytes32Of d.pool) (bytes32Of d.domain)
+  have hd := nv_decode_checkpoint_v1_gen (bytes32Of d.pool) (bytes32Of d.domain)
     (digestOf (HonestSpend.statement d).anchor) bCkpt hpool hdom (digestOf_mem_canon _)
   unfold r1_pool_adapter.decode_checkpoint_box nvCheckpointOf
   simp only [hd, bind_ok, core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch]

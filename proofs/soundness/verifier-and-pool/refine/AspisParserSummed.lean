@@ -29,7 +29,6 @@ theorem parseSummed_some_iff (b : Bytes) (p : Parsed) :
 operation. This isolates, but does not discharge, the remaining expansion /
 Prefix.parse refinement. No source semantic success is asserted here. -/
 theorem parseSummed_source_checks_iff
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (CodecFact_M31 : CodecFact_M31_accepts)
     (CodecFact_QM31 : CodecFact_QM31_accepts_prefix)
     (CodecFact_WideExact : CodecFact_WideExact_accepts_exact)
@@ -40,14 +39,13 @@ theorem parseSummed_source_checks_iff
       semanticRows 27 0 (slice (modelBytes proof) 48 6983) = some p.semantic ∧
       p.wire = modelBytes proof := by
   rw [parseSummed_some_iff]
-  have hj := packed_header_scan_iff Contract_sliceArrayNe CodecFact_M31
+  have hj := packed_header_scan_iff CodecFact_M31
     CodecFact_QM31 CodecFact_WideExact proof
   tauto
 
 /-- Exact rejection counterpart of the mixed source/model join above.
 The remaining semantic operation is explicitly still the model operation. -/
 theorem parseSummed_source_checks_none_iff
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (CodecFact_M31 : CodecFact_M31_accepts)
     (CodecFact_QM31 : CodecFact_QM31_accepts_prefix)
     (CodecFact_WideExact : CodecFact_WideExact_accepts_exact)
@@ -64,7 +62,7 @@ theorem parseSummed_source_checks_none_iff
     cases hm : semanticRows 27 0 (slice (modelBytes proof) 48 6983) with
     | none => exact hr hm
     | some rs =>
-      have hp := (parseSummed_source_checks_iff Contract_sliceArrayNe CodecFact_M31
+      have hp := (parseSummed_source_checks_iff CodecFact_M31
         CodecFact_QM31 CodecFact_WideExact proof ⟨modelBytes proof,rs⟩).mpr
         ⟨hh,hs,hm,rfl⟩
       rw [hn] at hp
@@ -73,7 +71,7 @@ theorem parseSummed_source_checks_none_iff
     cases hp : AspisOneTx.parseSummed (modelBytes proof) with
     | none => rfl
     | some p =>
-      obtain ⟨hh,hs,hr,_⟩ := (parseSummed_source_checks_iff Contract_sliceArrayNe
+      obtain ⟨hh,hs,hr,_⟩ := (parseSummed_source_checks_iff
         CodecFact_M31 CodecFact_QM31 CodecFact_WideExact proof p).mp hp
       rcases h with hh' | hs' | hr'
       · exact False.elim (hh' hh)

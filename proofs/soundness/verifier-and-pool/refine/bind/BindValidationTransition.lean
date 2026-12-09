@@ -116,7 +116,11 @@ theorem transition_canonical (t : Transition) (out out' : Slice U8)
       pair_terminal.encode_pool_v1_pair_verified_afterstate_v1 t.candidate_afterstate = .ok (.Ok output) := by
     unfold pair_tree_profile.encode_pool_v1_pair_late_public_statement_v1 at h
     trace_success h
-    all_goals (subst_vars; exact ⟨_, by assumption⟩)
+    all_goals
+      cases (‹Option U64›) <;>
+        simp only [Result.ok.injEq, Prod.mk.injEq] at * <;>
+        (try rcases ‹_ ∧ _› with ⟨rfl, rfl⟩) <;>
+        exact ⟨_, by assumption⟩
   obtain ⟨input,output,hs⟩ := hs
   obtain ⟨output',ha⟩ := ha
   exact ⟨snapshot_frontier _ (snapshot_encoder_validated _ _ _ hs),

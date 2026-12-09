@@ -60,7 +60,6 @@ theorem payload_second_root (pref : r1_wire.Prefix) (payload : Slice U8) (root :
 /-- Both root indices consumed by merged_merkle follow from the actual
 Context producer. No root identity is a premise. -/
 theorem context_model_roots
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Bytes → State)
     (mpub : Semantic.ModelPublic) (parsed : Parsed) (p : verifier.Prepared) (g : Join.G)
@@ -68,14 +67,14 @@ theorem context_model_roots
     (h : Join.Context D X pub proof H mpub parsed p g q i) :
     Array.index_usize p.roots 0#usize = .ok (bytesOf (committedRoot parsed 0)) ∧
     Array.index_usize p.roots 1#usize = .ok (bytesOf (committedRoot parsed 1)) := by
-  obtain ⟨source,sem,hpath,ha,hs,hn⟩ := context_prepared_source ContractNe D X pub proof H mpub parsed p g q i h
-  have path := (Parser.packed_buffered_path_iff ContractNe proof source).mp hpath
+  obtain ⟨source,sem,hpath,ha,hs,hn⟩ := context_prepared_source D X pub proof H mpub parsed p g q i h
+  have path := (Parser.packed_buffered_path_iff proof source).mp hpath
   have pathCopy := path
   obtain ⟨_,_,encoded,compactY1,semanticOut,y1Out,semantic,y1,_,_,_,_,_,_,_,hpref⟩ := pathCopy
   obtain ⟨payload,root,hpay,hroot,hroots⟩ := semantic_call_roots (dig H) pub source.1.semantic () source.2 sem hpref hs
   have retain := prepared_new_roots (dig H) sem source.1 () _ g p hn
   have zero : bytesOf (committedRoot parsed 0) = source.2.c1_root := by
-    have hb := Parser.packed_parse_path_root ContractNe proof source path
+    have hb := Parser.packed_parse_path_root proof source path
     have hw := (context_wire_length D X pub proof H mpub parsed p g q i h).1
     have hb' : root0 parsed = source.2.c1_root.val.map byteOf := by
       simpa only [root0,hw,Parser.modelBytes,codecModelBytes,modelByte_eq_byteOf] using hb.symm

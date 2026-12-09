@@ -19,15 +19,10 @@ open aspis_statement.pool_v1.pair_forest_semantic_terminal
 
 variable (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
 variable
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
 
-include D X ContractNe ContractMap ContractAny
-  ContractUnwrap ContractReserve ContractClone
+include D X ContractAny ContractReserve
 
 /-- Rust-level bound alternative for the concrete Pool invocation graph.
 The collision/model-failure alternative is preserved. -/
@@ -44,8 +39,8 @@ theorem concrete_acceptance_transport (dc : DataCells) (lc : LamportCells)
         (Transport.ModelAccepts D H input ∨ Bad D X ⟨instruction.program_id,owned,instruction.data.slice,slot⟩ H input) := by
   obtain ⟨owned,slot,bytes,resultData,hs,ho,hp,h,hr,hb⟩ := accepted
   exact ⟨owned,slot,bytes,hs,ho,
-    deployed_acceptance_oca_lib D X ContractNe ContractMap ContractAny ContractUnwrap
-      ContractReserve ContractClone ⟨instruction.program_id,owned,instruction.data.slice,slot⟩ H runtime ⟨bytes,ho⟩⟩
+    deployed_acceptance_oca_lib D X ContractAny
+      ContractReserve ⟨instruction.program_id,owned,instruction.data.slice,slot⟩ H runtime ⟨bytes,ho⟩⟩
 
 set_option pp.fullNames true
 set_option pp.universes true

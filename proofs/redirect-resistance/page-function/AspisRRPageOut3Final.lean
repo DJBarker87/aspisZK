@@ -635,7 +635,6 @@ theorem redirect_resistance_wallet_table_of_kLive_fresh {S UA W : Type}
     (s0 : S)
     (hseen0 : (seen s0).card ≤ 2 ^ 80)
     -- Prover stdlib rows (no PlatformWord64; no AtomicCounter*; no ProgressSink*; no mapId/mapRow/hmapQ/hmap)
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -643,21 +642,14 @@ theorem redirect_resistance_wallet_table_of_kLive_fresh {S UA W : Type}
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
@@ -697,12 +689,8 @@ theorem redirect_resistance_wallet_table_of_kLive_fresh {S UA W : Type}
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (base program : Fin b.calls → State)
     (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hrowsTag : ∀ j : Fin schedule.length, (compiledRows schedule j).publicInput.tag = 2)
     (hearly : ∀ j : Fin schedule.length, (compiledRows schedule j).protocol.earlyGuard = realModelEarlyGuard)
     (hsuff : ∀ (j : Fin schedule.length) (ch : PublicChallenges7),
@@ -853,16 +841,16 @@ theorem redirect_resistance_wallet_table_of_kLive_fresh {S UA W : Type}
             · right; right
               have hall := (fnLog_wallet_redirect_iff_allSlots_of_keysFresh_nz postProg hpostEval hpostQ
                 schedule fallback entry distinct stStore seen availState ioOk ioNext wc
-                 harrayMap  contents_exact reserve72  hco htz 
-                  hrange hpair  sortTotal sortAdopted dedupTotal dedupAdopted
-                intoIter mt1 mt2 mt3  zRow hrev  htry_arr  hclone hopt64 hunwrap
+                 contents_exact reserve72  hco htz 
+                  hrange  sortTotal sortAdopted dedupTotal dedupAdopted
+                intoIter  zRow hrev  htry_arr
                 guard2 hRevSpec  wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8
                 A_avail hA_avail haw hae returned htg hg4 rngCap avail havBelow havFail failure dupAbort
                 side initial simInitial hinitEmpty cost charges exposed d0 rustVerdict own rest dom
                 b s0 A hA H K rc hkf hnz).mp hbad
               exact fnLog_allSlots_rust_imp_pureModelBad rows fallback entry distinct side initial simInitial
-                cost charges serialize exposed D d0 own ContractNe ContractMap ContractAny ContractUnwrap
-                ContractReserve ContractClone hBox hearly hsuff b' A' hA'
+                cost charges serialize exposed D d0 own ContractAny
+                ContractReserve hBox hearly hsuff b' A' hA'
                 (drawWithUploadKeys (MultiTable.protocols rows) dom b.calls rest H K rc) hall
             · right; left; exact hnz
           · left; exact hkf
@@ -978,7 +966,7 @@ theorem redirect_resistance_wallet_table_of_kLive_fresh {S UA W : Type}
         rw [if_neg (not_idxRedirectContract_fnLog_of_false_local RP.base.publicOf RP.base.allowed
           RP.base.allowedDecidable (fun sd : MultiTable.Seed rows => sd.realCoins)
           (Fwallet schedule fallback stStore avail failure dupAbort) (pubOfIdx d0)
-          rustVerdict (fun H c => rustVerdict_false_of_not_claimsBoxOK ContractNe hBox c H)
+          rustVerdict (fun H c => rustVerdict_false_of_not_claimsBoxOK hBox c H)
           own (0, s0) A d)]
       simp_rw [h0]
       exact expectation_const lawPage 0
@@ -1007,7 +995,6 @@ theorem redirect_resistance_wallet_compiled_of_kLive_fresh {S UA W : Type}
     (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
     (s0 : S)
     (hseen0 : (seen s0).card ≤ 2 ^ 80)
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -1015,21 +1002,14 @@ theorem redirect_resistance_wallet_compiled_of_kLive_fresh {S UA W : Type}
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
@@ -1071,12 +1051,8 @@ theorem redirect_resistance_wallet_compiled_of_kLive_fresh {S UA W : Type}
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (base program : Fin b.calls → State)
     (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hw : b.work + 1526 * b.calls ≤ 2 ^ 100) (hs : b.submissions ≤ 2 ^ 100)
     (hc : b.calls ≤ 2 ^ 20)
     (hA : OwnInClass own b A)
@@ -1127,16 +1103,16 @@ theorem redirect_resistance_wallet_compiled_of_kLive_fresh {S UA W : Type}
               (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c')))) :=
   redirect_resistance_wallet_table_of_kLive_fresh postProg kLive hpostEval hpostQ hpostLive
     schedule fallback entry distinct
-    stStore seen availState ioOk ioNext wc s0 hseen0  harrayMap  contents_exact
-    reserve72  hco htz    hrange hpair  sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter mt1 mt2 mt3  zRow hrev  htry_arr  hclone
-    hopt64 hunwrap guard2 hRevSpec  wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc
+    stStore seen availState ioOk ioNext wc s0 hseen0  contents_exact
+    reserve72  hco htz    hrange  sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter  zRow hrev  htry_arr
+    guard2 hRevSpec  wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc
     havail8 A_avail hA_avail haw hae returned htg hg4 rngCap avail havBelow havFail failure dupAbort
     (finite_compiled_schedule_side schedule fallback entry distinct platformWord_holds  
       (i2_tryReserveContents_of_c contents_exact)    htz returned haw hae
       walletMu walletNu hmu hnu wallet_product 0 (le_refl 0))
     initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok rest own b dom
-    base program A ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+    base program A ContractAny ContractReserve
     (compiledRows_publicInput_tag schedule) hearly (pageout2_compiledRows_hsuff schedule htg hg4)
     hw hs hc hA hdom
 
@@ -1161,7 +1137,6 @@ theorem redirect_resistance_wallet_averaged_public_aux_of_kLive_fresh {I S UA W 
     (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
     (s0 : S)
     (hseen0 : (seen s0).card ≤ 2 ^ 80)
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -1169,21 +1144,14 @@ theorem redirect_resistance_wallet_averaged_public_aux_of_kLive_fresh {I S UA W 
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
@@ -1216,12 +1184,8 @@ theorem redirect_resistance_wallet_averaged_public_aux_of_kLive_fresh {I S UA W 
     (camp : List TypedPublic → Aux → OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (base program : I → Fin b.calls → State)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hdistinct : ∀ i ∈ Phi.weights.map Prod.fst,
       Function.Injective (fun j : Fin (sched i).length => (compiledRows (sched i) j).publicInput))
     (hreturned : ∀ i ∈ Phi.weights.map Prod.fst, ∀ j : Fin (sched i).length,
@@ -1360,17 +1324,17 @@ theorem redirect_resistance_wallet_averaged_public_aux_of_kLive_fresh {I S UA W 
     exact redirect_resistance_wallet_compiled_of_kLive_fresh postProg kLive hpostEval hpostQ hpostLive
       (sched i) (fixedFallback (sched i).length (hnonempty i))
       (fixedEntry (sched i).length (hnonempty i)) (hdistinct i hi)
-      stStore seen availState ioOk ioNext wc s0 hseen0  harrayMap  contents_exact
-      reserve72  hco htz    hrange hpair  sortTotal sortAdopted
-      dedupTotal dedupAdopted intoIter mt1 mt2 mt3  zRow hrev  htry_arr 
-      hclone hopt64 hunwrap guard2 hRevSpec  wrap32 wrap64 row32 row64 hasref32
+      stStore seen availState ioOk ioNext wc s0 hseen0  contents_exact
+      reserve72  hco htz    hrange  sortTotal sortAdopted
+      dedupTotal dedupAdopted intoIter  zRow hrev  htry_arr 
+      guard2 hRevSpec  wrap32 wrap64 row32 row64 hasref32
       hAlloc57 halloc havail8 A_avail (hA_avail i hi) (hwt i hi) (het i hi) (hreturned i hi)
       (hmu i hi) (hnu i hi) (fun j => (hguards i hi j).1) (fun j => (hguards i hi j).2.1)
       (fun j => (hguards i hi j).2.2) rngCap avail havBelow havFail (failure i) dupAbort
       initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok (rest i)
       (own (publicSchedule (sched i)) (aux i)) b dom (base i) (program i)
-      (camp (publicSchedule (sched i)) (aux i)) ContractNe ContractMap ContractAny ContractUnwrap
-      ContractReserve ContractClone hw hs hc (hC i hi) (hdom i hi)
+      (camp (publicSchedule (sched i)) (aux i)) ContractAny
+        ContractReserve hw hs hc (hC i hi) (hdom i hi)
   have h1 := tableLawExp_mono Phi hpt
   rw [tableLawExp_add_local, tableLawExp_permMean_comm] at h1
   have h2 :
@@ -1452,7 +1416,6 @@ theorem redirect_resistance_wallet_table {S UA W : Type}
     (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
     (s0 : S)
     (hseen0 : (seen s0).card ≤ 2 ^ 80)
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -1460,21 +1423,14 @@ theorem redirect_resistance_wallet_table {S UA W : Type}
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
@@ -1514,12 +1470,8 @@ theorem redirect_resistance_wallet_table {S UA W : Type}
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (base program : Fin b.calls → State)
     (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hrowsTag : ∀ j : Fin schedule.length, (compiledRows schedule j).publicInput.tag = 2)
     (hearly : ∀ j : Fin schedule.length, (compiledRows schedule j).protocol.earlyGuard = realModelEarlyGuard)
     (hsuff : ∀ (j : Fin schedule.length) (ch : PublicChallenges7),
@@ -1576,13 +1528,13 @@ theorem redirect_resistance_wallet_table {S UA W : Type}
     (fun c w H => queries_walletPostProg_le prepareViewProg35 queries_prepareViewProg35_le c.payment c.compiled w H)
     (fun c w H S => walletPostProg35_freshNonDead_le_42 c.payment c.compiled w H S)
     schedule fallback entry distinct stStore seen availState ioOk ioNext wc s0 hseen0
-     harrayMap  contents_exact reserve72  hco htz   
-    hrange hpair  sortTotal sortAdopted dedupTotal dedupAdopted intoIter mt1 mt2 mt3
-     zRow hrev  htry_arr  hclone hopt64 hunwrap guard2 hRevSpec 
+     contents_exact reserve72  hco htz   
+    hrange  sortTotal sortAdopted dedupTotal dedupAdopted intoIter
+     zRow hrev  htry_arr guard2 hRevSpec 
     wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8 A_avail hA_avail haw hae returned
     htg hg4 rngCap avail havBelow havFail failure dupAbort side initial simInitial hinitEmpty
     cost charges exposed D d0 pad x0 interp hok rest own b dom base program A
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     hrowsTag hearly hsuff hw hs hc hA hdom
 
 /-- **Headline 2 (`redirect_resistance_wallet_compiled`)**:
@@ -1597,7 +1549,6 @@ theorem redirect_resistance_wallet_compiled {S UA W : Type}
     (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
     (s0 : S)
     (hseen0 : (seen s0).card ≤ 2 ^ 80)
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -1605,21 +1556,14 @@ theorem redirect_resistance_wallet_compiled {S UA W : Type}
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
@@ -1661,12 +1605,8 @@ theorem redirect_resistance_wallet_compiled {S UA W : Type}
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (base program : Fin b.calls → State)
     (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hw : b.work + 1526 * b.calls ≤ 2 ^ 100) (hs : b.submissions ≤ 2 ^ 100)
     (hc : b.calls ≤ 2 ^ 20)
     (hA : OwnInClass own b A)
@@ -1720,13 +1660,13 @@ theorem redirect_resistance_wallet_compiled {S UA W : Type}
     (fun c w H => queries_walletPostProg_le prepareViewProg35 queries_prepareViewProg35_le c.payment c.compiled w H)
     (fun c w H S => walletPostProg35_freshNonDead_le_42 c.payment c.compiled w H S)
     schedule fallback entry distinct stStore seen availState ioOk ioNext wc s0 hseen0
-     harrayMap  contents_exact reserve72  hco htz   
-    hrange hpair  sortTotal sortAdopted dedupTotal dedupAdopted intoIter mt1 mt2 mt3
-     zRow hrev  htry_arr  hclone hopt64 hunwrap guard2 hRevSpec 
+     contents_exact reserve72  hco htz   
+    hrange  sortTotal sortAdopted dedupTotal dedupAdopted intoIter
+     zRow hrev  htry_arr guard2 hRevSpec 
     wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8 A_avail hA_avail haw hae returned
     hmu hnu hearly htg hg4 rngCap avail havBelow havFail failure dupAbort initial simInitial
     hinitEmpty cost charges exposed D d0 pad x0 interp hok rest own b dom base program A
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     hw hs hc hA hdom
 
 /-- **Headline 3 (`redirect_resistance_wallet_averaged_public_aux`)**:
@@ -1742,7 +1682,6 @@ theorem redirect_resistance_wallet_averaged_public_aux {I S UA W Aux : Type}
     (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
     (s0 : S)
     (hseen0 : (seen s0).card ≤ 2 ^ 80)
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
@@ -1750,21 +1689,14 @@ theorem redirect_resistance_wallet_averaged_public_aux {I S UA W Aux : Type}
     
     
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
@@ -1797,12 +1729,8 @@ theorem redirect_resistance_wallet_averaged_public_aux {I S UA W Aux : Type}
     (camp : List TypedPublic → Aux → OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (base program : I → Fin b.calls → State)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hdistinct : ∀ i ∈ Phi.weights.map Prod.fst,
       Function.Injective (fun j : Fin (sched i).length => (compiledRows (sched i) j).publicInput))
     (hreturned : ∀ i ∈ Phi.weights.map Prod.fst, ∀ j : Fin (sched i).length,
@@ -1893,13 +1821,13 @@ theorem redirect_resistance_wallet_averaged_public_aux {I S UA W Aux : Type}
     (fun c w H => queries_walletPostProg_le prepareViewProg35 queries_prepareViewProg35_le c.payment c.compiled w H)
     (fun c w H S => walletPostProg35_freshNonDead_le_42 c.payment c.compiled w H S)
     Phi sched hnonempty aux stStore seen availState ioOk ioNext wc s0 hseen0
-     harrayMap  contents_exact reserve72  hco htz   
-    hrange hpair  sortTotal sortAdopted dedupTotal dedupAdopted intoIter mt1 mt2 mt3
-     zRow hrev  htry_arr  hclone hopt64 hunwrap guard2 hRevSpec 
+     contents_exact reserve72  hco htz   
+    hrange  sortTotal sortAdopted dedupTotal dedupAdopted intoIter
+     zRow hrev  htry_arr guard2 hRevSpec 
     wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8 A_avail hA_avail rngCap avail
     havBelow havFail failure dupAbort initial simInitial hinitEmpty cost charges exposed D d0 pad
     x0 interp hok rest own camp b dom base program
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     hdistinct hreturned hwt het hmu hnu hguards hw hs hc hC hdom
 
 end AspisRRPageOut3Final

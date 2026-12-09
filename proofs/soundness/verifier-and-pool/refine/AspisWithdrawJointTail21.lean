@@ -106,7 +106,7 @@ theorem relative_prepare_tail21
   have settled := settle21 fixed token a hints.vault_authority uniqueA tokenKeyA base _ _
     (bytes 0) (bytes 11) (bytes 14) (bytes 13) back runtime masterBytes c11 c14 c13 tokenId rfl rfl pool obsSigned
   have loadObs := obsLayout.1
-  have pageObs := obsLayout.2.1
+  have pageObs := obsLayout.2
   have wrote := writes21 a inputs.lane verified markerImage laneImage (Page20 (bytes 2) inputs.lane) g r
     loadObs.2.2.2.2.2.1 loadObs.2.2.2.2.2.2.1 pageObs.1 pageObs.2.1 obsMarker.2.1 obsMarker.2.2 obsWrites
   exact ⟨settled,wrote,withdrawal_token_frame21 token a hints.vault_authority before _ _⟩

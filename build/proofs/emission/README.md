@@ -17,7 +17,7 @@ Until 6 December 2026 these steps existed only on the build host. The public tre
    - The client recipe inserts it into a staged copy of `crates/aspis-r1-cost-probe/src/lib.rs`, so that Charon has these functions as roots.
    - The published `ProverAspis` is the translation of the pinned source plus this module. The module calls existing functions and defines no behaviour of its own.
    - It is in no deployed program and in no build of the demo page.
-3. **The Charon command.** `config/node-c-command.json` holds the 149 arguments and the environment of the item-29 NODE-C client emission, with host paths replaced by placeholders. The only argument added for `client-quick` is the feature `aspis-r1-cost-probe/release-quick`.
+3. **The Charon command.** `config/node-c-command.json` holds the 145 arguments and the environment of the item-29 NODE-C client emission, with host paths replaced by placeholders. The only argument added for `client-quick` is the feature `aspis-r1-cost-probe/release-quick`.
 4. **The translators.** `TOOLS.md` gives the public commits of Charon and Aeneas and how the binaries of record were built. `tools-build/build-tools.sh` builds them from those commits.
 
 ## Running it

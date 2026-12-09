@@ -13,8 +13,8 @@ export ASPIS_R1_REGISTRY_PROGRAM_ID=9pWwAcBgwhnkA8JWSA6GvjpYqGzSibLF6GqGH8v6EC9Q
 "$SBF" --manifest-path programs/aspis-registry/Cargo.toml --sbf-out-dir "$out" ${SBF_FLAGS:-} -- --locked
 "$SBF" --manifest-path programs/aspis-upload/Cargo.toml --sbf-out-dir "$out" ${SBF_FLAGS:-} -- --locked
 cd "$out" && sha256sum -c - <<'SUMS'
-a4ce4742bc3804cbe2d04d379736eb5dcd6849f102140e37a5f9c648f794fd61  aspis_r1_cost_probe_program.so
-c9d21cc14aa6f46cb35eff99ee9de4276f848d0c6d7d5ff4055051454f9ab126  aspis_pool.so
-7ad46f0d4b102a7c9699149d23bf6e065b6151feeaca95977d0a3146167d01ab  aspis_registry.so
+66159f41b2627a97801a92c07a221c2f2a6649948c7e5ded1ee1fe88cc3932c1  aspis_r1_cost_probe_program.so
+7066b08864b7f9007debc0c9cef5956b9ef27e32d32d8e6c0a9470196d26fa98  aspis_pool.so
+5e128d77cfe82e82bc7d7a09b1ef8663a0060a8a073fa0c3e05eecda9661bd04  aspis_registry.so
 9b2ab3d41695d81bfb79b93931d9323515fcc28a35fd725253be5e41bdc45874  aspis_upload.so
 SUMS

@@ -23,7 +23,6 @@ theorem B_guard4_result_uncond {Ch : Type} (platform : I1.PlatformWord64)
     (sortRow : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : StdVecDedupU16Total)
     (dedupRow : I3.StdVecDedupU16Adopted16Nov)
-    (hbranch : OptionTryBranchSome)
     (c : PTOP.GuardModel.Public Ch)
     (w : weights.Weights) (alpha : Aeneas.Std.Array aspis_core.field.QM31 10#usize)
     (publicWeights : Slice aspis_core.field.wide_exact.WideExact)
@@ -64,7 +63,7 @@ theorem B_guard4_result_uncond {Ch : Type} (platform : I1.PlatformWord64)
   -- 2. Aggregate rank (`G4e`) via `guard4_agg_corr`.
   have hagg : prover.guard4.aggregate_rank raw1 active w publicWeights alpha0 alpha1 queries =
       ok (decide (PTOP.EndLink.G4e (PTOP.GuardModel.matricesFixed c))) := by
-    have hagg_corr := guard4_agg_corr platform hbranch c raw1 w publicWeights alpha0 alpha1 queries hagg_in
+    have hagg_corr := guard4_agg_corr platform c raw1 w publicWeights alpha0 alpha1 queries hagg_in
     rw [guard4_aggregate_rank_spec platform]
     obtain ⟨fb, w1, a0, a1, table1, Match, hfb, hw1, ha0, ha1, htbl, hm0, hrank, hused, hstep⟩ := hagg_corr
     dsimp only
@@ -149,7 +148,6 @@ theorem B_guard4_uncond {Ch : Type} (platform : I1.PlatformWord64)
     (sortRow : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : StdVecDedupU16Total)
     (dedupRow : I3.StdVecDedupU16Adopted16Nov)
-    (hbranch : OptionTryBranchSome)
     (c : PTOP.GuardModel.Public Ch)
     (w : weights.Weights) (alpha : Aeneas.Std.Array aspis_core.field.QM31 10#usize)
     (publicWeights : Slice aspis_core.field.wide_exact.WideExact)
@@ -165,7 +163,7 @@ theorem B_guard4_uncond {Ch : Type} (platform : I1.PlatformWord64)
     prover.guard4.check w alpha publicWeights gamma alpha0 alpha1 queries = ok true ↔
       PTOP.GuardModel.guard4Fixed c := by
   rw [B_guard4_result_uncond platform tryReserveContents reserve72 sortTotal sortRow dedupTotal dedupRow
-    hbranch c w alpha publicWeights gamma alpha0 alpha1 queries raw raw1 hw hq hcov hact
+    c w alpha publicWeights gamma alpha0 alpha1 queries raw raw1 hw hq hcov hact
     hgamma_c hgamma_e hagg_in]
   simp
 
@@ -177,7 +175,6 @@ theorem B_guard4_false_uncond {Ch : Type} (platform : I1.PlatformWord64)
     (sortRow : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : StdVecDedupU16Total)
     (dedupRow : I3.StdVecDedupU16Adopted16Nov)
-    (hbranch : OptionTryBranchSome)
     (c : PTOP.GuardModel.Public Ch)
     (w : weights.Weights) (alpha : Aeneas.Std.Array aspis_core.field.QM31 10#usize)
     (publicWeights : Slice aspis_core.field.wide_exact.WideExact)
@@ -193,7 +190,7 @@ theorem B_guard4_false_uncond {Ch : Type} (platform : I1.PlatformWord64)
     prover.guard4.check w alpha publicWeights gamma alpha0 alpha1 queries = ok false ↔
       ¬ PTOP.GuardModel.guard4Fixed c := by
   rw [B_guard4_result_uncond platform tryReserveContents reserve72 sortTotal sortRow dedupTotal dedupRow
-    hbranch c w alpha publicWeights gamma alpha0 alpha1 queries raw raw1 hw hq hcov hact
+    c w alpha publicWeights gamma alpha0 alpha1 queries raw raw1 hw hq hcov hact
     hgamma_c hgamma_e hagg_in]
   simp
 

@@ -13,7 +13,6 @@ attribute [local irreducible] causalState Relation.preparedSampleEnd
 
 /-- The parser-derived supplier is the actual model row's byte string. -/
 theorem packed_viewSupplier_bytes
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
     (pub : LiteralTranscript.Public) (proof : Slice U8)
     (source : verifier.View × r1_wire.Prefix) (H : Oracle)
@@ -21,10 +20,10 @@ theorem packed_viewSupplier_bytes
     (i : Nat) (hlo : 27 ≤ i) (hhi : i < 33) :
     viewSupplier source.1 i = rowBytes (storedView (codecModelBytes proof)
       (Parser.abstractPackedParsed proof source)) i := by
-  have hp := packed_parsed Contract_sliceArrayNe proof source hsource
+  have hp := packed_parsed proof source hsource
   have hb := parsed_row_bounds _ _ hp
-  have hl := (packed_wire_length Contract_sliceArrayNe proof source hsource).2
-  obtain ⟨hy,raw,hi,hd,hr0,hroot,hr1,hf⟩ := packed_view_suppliers Contract_sliceArrayNe proof source hsource
+  have hl := (packed_wire_length proof source hsource).2
+  obtain ⟨hy,raw,hi,hd,hr0,hroot,hr1,hf⟩ := packed_view_suppliers proof source hsource
   obtain ⟨m,hm,he⟩ := view_suppliers D E pub (codecModelBytes proof)
     (Parser.abstractPackedParsed proof source) H source.1 raw hb hl hy hi hd hr0 hroot hr1 hf i hlo hhi
   have hmsg := (early_bytes D E pub _ _ H hb i (by omega) hhi).symm.trans hm
@@ -35,7 +34,6 @@ theorem packed_viewSupplier_bytes
 actual causal transcript's post-row-30 state. No state or supplier equation
 is assumed. Values of the four earlier samples remain native values. -/
 theorem prepared_samples_causal_tail
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
     (H : Oracle) (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
     (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
@@ -52,19 +50,19 @@ theorem prepared_samples_causal_tail
   let b := codecModelBytes proof
   let parsed := Parser.abstractPackedParsed proof source
   let st := causalState H mpub b parsed
-  have hp := packed_parsed Contract_sliceArrayNe proof source hsource
+  have hp := packed_parsed proof source hsource
   have hb := parsed_row_bounds _ _ hp
-  have hstart := packed_semantic_opening_state Contract_sliceArrayNe D E H pub mpub proof source sem hpub hsource hsem
+  have hstart := packed_semantic_opening_state D E H pub mpub proof source sem hpub hsource hsem
   rw [transcript_causal_state D E mpub _ _ H hb 27 (by omega)] at hstart
-  have hsupply := packed_viewSupplier_bytes Contract_sliceArrayNe D E mpub proof source H hsource
+  have hsupply := packed_viewSupplier_bytes D E mpub proof source H hsource
   have hstep (i : Nat) (lo : 27 ≤ i) (hi : i < 31) :
       st (i+1) = (step H (H (RawTranscriptFrameBytes.absorb (st i) i (viewSupplier source.1 i)))).2 := by
     dsimp only [st]
     conv_lhs => rw [causalState]
     simp only [causalStep,if_neg (by omega : i ≠ 0),if_neg (by omega : i ≠ 26)]
     rw [hsupply i lo (by omega)]
-  obtain ⟨hy,raw,hi,hd,hr0,hroot,hr1,hf⟩ := packed_view_suppliers Contract_sliceArrayNe proof source hsource
-  have hpath := (Parser.packed_buffered_path_iff Contract_sliceArrayNe proof source).mp hsource
+  obtain ⟨hy,raw,hi,hd,hr0,hroot,hr1,hf⟩ := packed_view_suppliers proof source hsource
+  have hpath := (Parser.packed_buffered_path_iff proof source).mp hsource
   obtain ⟨_,_,encoded,compactY1,semanticOut,y1Out,semantic,y1,
     _,_,_,_,_,_,hview,_⟩ := hpath
   have hv := wide_view_variant proof semantic y1 source.1 hview

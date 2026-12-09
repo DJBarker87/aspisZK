@@ -20,7 +20,6 @@ attribute [local instance] Classical.propDecidable
 local notation "solana" => processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
 open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.BorrowFix13 AspisRefine.BorrowFix14
 def Statement24 : Prop :=
-  AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24 →
   ∀ (pool token : solana_pubkey.Pubkey) (a : Fin 18 → solana_account_info.AccountInfo)
     (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)
     (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
@@ -61,14 +60,14 @@ def Statement24 : Prop :=
 
 
 theorem withdraw_layer1_18_24
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) : Statement18 := by
+ : Statement18 := by
   intro pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n h
-  have physical := physical24 h thenRow
+  have physical := physical24 h
   have one := depth24 h
   obtain ⟨inputs,header,marker,plan,verified,dispatch,append,pub,masterBytes,
-    source,publicEq,values,keyBytes,authorityCreate,vaultCreate⟩ := source_values24 h thenRow
+    source,publicEq,values,keyBytes,authorityCreate,vaultCreate⟩ := source_values24 h
   rcases values with ⟨program,vaultEq,mint,destination,authority,amount,positive,built,operation⟩
-  obtain ⟨inputs',header',marker',plan',verified',dispatch',append',pub',masterBytes',source',_,_,receipts⟩ := receipts24 h thenRow
+  obtain ⟨inputs',header',marker',plan',verified',dispatch',append',pub',masterBytes',source',_,_,receipts⟩ := receipts24 h
   have coherent := source_plan_unique24 (left := source') (right := source)
   rw [coherent.2] at receipts
   exact ⟨physical,one,inputs,header,marker,plan,verified,dispatch,append,pub,masterBytes,
@@ -78,11 +77,11 @@ theorem withdraw_layer1_18_24
 /-- Complete Layer 1 conclusion under the named std row and the candidate
 legacy-policy caller configuration. No physical clause is a premise. -/
 theorem withdraw_layer1_24 : Statement24 := by
-  intro thenRow pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n h mode
+  intro pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n h mode
   obtain ⟨physical,one,inputs,header,marker,plan,verified,dispatch,append,pub,masterBytes,
     source,publicEq,program,vaultEq,mint,destination,authority,amount,positive,built,operation,
     receipts,keyBytes,authorityCreate,vaultCreate⟩ :=
-    withdraw_layer1_18_24 thenRow pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n h
+    withdraw_layer1_18_24 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n h
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
     samePage,markerZero,nonnative,carried,entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,
     reached,height,topSdk,accepted,topOne,allSuccess,handler⟩

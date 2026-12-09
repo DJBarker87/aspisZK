@@ -49,13 +49,11 @@ theorem relative_whole_and_consistent25
     (lamports : PoolCellLamports) (rest : PhysicalAccountState) (slot : U64)
     (g : Fin 18 → Guard14) (r : Fin 18 → Release14) (back : Fin 18 → solana_account_info.AccountInfo → Unit)
     (fixed : Fixed10) (total : PubkeyBytesTotality14)
-    (candidateC : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
     (different : pool ≠ token) (verifierPool : (raw 9).key ≠ pool) (verifierToken : (raw 9).key ≠ token)
     (unique : Function.Injective (fun i => (raw i).key))
     (systemKey : (raw 6).key = system) (tokenKey : (raw 15).key = token)
     (guards : Function.Injective g) (handles : Function.Injective (fun i => (raw i).data))
-    (row : OptionTry26) (delivery : Array U8 32#usize) (H : solana_hash.Hash)
+    (delivery : Array U8 32#usize) (H : solana_hash.Hash)
     (hashes : H = hash → delivery = digest) :
     ∃ (registryKey : solana_pubkey.Pubkey) (bytes : Fin 19 → Array U8 32#usize) (zero : solana_pubkey.Pubkey),
     let a := Accounts22 pool token loader system nativeLoader registryKey raw
@@ -105,7 +103,7 @@ theorem relative_whole_and_consistent25
   obtain ⟨registryKey,bytes,zero,registryCtor,registryReturned,zeroCtor,returned,continuation⟩ :=
     relative_coherent25 (delivery := delivery) pool token loader system nativeLoader raw deployment registry authority binding profile release
       masterBump checkpointBump laneBump rb eb delay hdelay hints background digest hash base rent runtime lamports rest slot g r back
-      fixed total candidateC different verifierPool verifierToken unique systemKey tokenKey guards handles
+      fixed total different verifierPool verifierToken unique systemKey tokenKey guards handles
   refine ⟨registryKey,bytes,zero,registryCtor,registryReturned,zeroCtor,returned,?_⟩
   intro nonzero nextZero
   let a := Accounts22 pool token loader system nativeLoader registryKey raw
@@ -118,13 +116,13 @@ theorem relative_whole_and_consistent25
     requestEq,masterEq,checkpointEq,laneMaster,indexOne,wireBytes,checkpointEncoded,markerEncoded,packed,ascii,decodedR,decodedE,nextIndex,
     consistent,allocation,carrier_consistent26 a (bytes 0) _ g r digest hash H delivery uniqueA guards handlesA hashes,?_⟩
   intro carried cloneRow obs obsCarrier
-  have carrier := carrier_of_obs26 row fixed.1 pool (a 17)
+  have carrier := carrier_of_obs26 fixed.1 pool (a 17)
     ⟨profile,release,bytes 18,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13) delivery)⟩
     (WithdrawalValue19 (bytes 0) deployment (bytes 13) delivery) rfl
     (by simp [a,Accounts22,Accounts20,Accounts19]) (by simp [a,Accounts22,Accounts20,Accounts19])
     (g 17) (r 17) _ (bytes 18) wire.val H obsCarrier
   obtain ⟨completed,checkpointAddress⟩ := complete carrier carried cloneRow obs
-  have concluded := withdraw_layer1_25 thenRow _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ completed.2.2.1
+  have concluded := withdraw_layer1_25 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ completed.2.2.1
   exact ⟨⟨completed,concluded⟩,checkpointAddress⟩
 
 #print axioms relative_whole_and_consistent25

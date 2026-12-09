@@ -27,8 +27,6 @@ def DigFact_queryIdentity : Prop :=
 Both retained-root identifications and all three trees are discharged by the
 Round-6 endpoint; only DIG's explicit query identification remains conditional. -/
 theorem hmerkle
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
     (hqueries : DigFact_queryIdentity) :
     ∀ (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
@@ -39,7 +37,7 @@ theorem hmerkle
       Join.MerkleEndpoint pub proof H p parsed q := by
   intro D X pub proof H mpub parsed p g q i h
   obtain ⟨qNative,hdecode,_,hend⟩ :=
-    context_native_merkle ContractNe ContractMap ContractAny D X pub proof H mpub parsed p g q i h
+    context_native_merkle ContractAny D X pub proof H mpub parsed p g q i h
   have he : qNative = q := Option.some.inj
     (hdecode.symm.trans (hqueries D X pub proof H mpub parsed p g q i h))
   subst qNative

@@ -292,7 +292,11 @@ pub fn decode_registry_instruction_v2(
 pub fn decode_registry_instruction(
     bytes: &[u8],
 ) -> Result<DecodedRegistryInstruction, RegistryProgramErrorV1> {
-    match bytes.get(4).copied() {
+    let version = match bytes.get(4) {
+        Some(byte) => Some(*byte),
+        None => None,
+    };
+    match version {
         Some(REGISTRY_MUTATION_INSTRUCTION_VERSION) => {
             decode_registry_instruction_v1(bytes).map(DecodedRegistryInstruction::V1)
         }

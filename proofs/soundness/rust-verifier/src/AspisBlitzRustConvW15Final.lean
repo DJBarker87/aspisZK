@@ -28,12 +28,8 @@ def CirclePointsCoincide (c : EntryContext) (H : Bytes → State) : Prop :=
 
 theorem verify_hooked_converse_off
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : ProposedVerifierTryReserveExactSuccess25015)
     (box3 : ProposedClaimsBoxArray3Success)
     (c : EntryContext) (H : Bytes → State)
@@ -57,14 +53,14 @@ theorem verify_hooked_converse_off
     have er : parsed' = parsed := Option.some.inj (hp'.symm.trans hp)
     exact ⟨parsed, q, by rw [hstored]; exact hp, by rw [hstored, hstmt, ep]; exact hq, hcoll⟩
   obtain ⟨hshape, hscan, scratch, source, hscratch, hcut, habs, hprep_eq⟩ :=
-    parseSummed_source_cut ContractNe ContractReserve alloc proof parsed hp
+    parseSummed_source_cut ContractReserve alloc proof parsed hp
   have hbuf : Parser.packedBufferedParsePath proof source :=
     Parser.allocated_cut_buffered proof scratch source hcut
   obtain ⟨sem, hsem⟩ := semanticVerifyUnobservedConverseOff D X
-    ContractNe ContractMap ContractUnwrap ContractReserve ContractClone
+    ContractReserve
     alloc box3 H pub mpub proof parsed source q i hpre hcons hpub hp hbuf habs
     hguard hq hi hverifyS (hncoinc source hbuf)
-  obtain ⟨p, g, hprep_new⟩ := prepared_new_converse ContractNe ContractMap D X H pub mpub proof
+  obtain ⟨p, g, hprep_new⟩ := prepared_new_converse D X H pub mpub proof
     parsed source sem q i hpub hp hbuf habs hsem hq hi
     (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO)
   have hprefix : r1_wire.Prefix.parse source.1.semantic = .ok (.Ok source.2) := by
@@ -81,7 +77,7 @@ theorem verify_hooked_converse_off
     simp! only [hsem_after, core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch,
       verifier.candidate.one_tx.Hook.note, bind_tc_eq, bind_ok, hprep_new]
   have ctx : Join.Context D X pub proof H mpub parsed p g q i := ⟨hpub, hp, hprep_ok, hq, hi⟩
-  have hgeom_ok := joinGeometry_converse ContractNe ContractMap ContractAny ContractUnwrap
+  have hgeom_ok := joinGeometry_converse ContractAny
     ContractReserve alloc D X pub proof H mpub parsed p g q i ctx hmerkle hclean hverifyS
   rw [Parser.verify_hooked_stages]
   unfold Parser.verifyHookedStages Parser.joinScan Parser.joinPrepare
@@ -92,7 +88,7 @@ theorem converseOffFilter2
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
     (box3 : ProposedClaimsBoxArray3Success) :
     ConverseOffFilter D X callerFilter2 (callerImage d) CirclePointsCoincide := by
-  intro ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone alloc
+  intro ContractAny ContractReserve alloc
     c H hS2 himg hnbad hncoinc hmodel
   have ⟨_, hET⟩ := callerFilter2_false_parts c hS2
   obtain ⟨s, pub, proof, hci, hinput_img⟩ := himg
@@ -111,10 +107,10 @@ theorem converseOffFilter2
   have hncoinc_at : ∀ source, Parser.packedBufferedParsePath proof source →
       ¬ CirclePointsCoincideAt H pub source.2 :=
     fun source hbuf hco => hncoinc ⟨s, pub, proof, source, hci, hbuf, hco⟩
-  have hvh := verify_hooked_converse_off D X ContractNe ContractMap ContractAny ContractUnwrap
-    ContractReserve ContractClone alloc box3 c H pub proof (callerImage d c)
+  have hvh := verify_hooked_converse_off D X ContractAny
+    ContractReserve alloc box3 c H pub proof (callerImage d c)
     hpre hcons hinput_img hnbad hncoinc_at hmodel
-  obtain ⟨out, hout⟩ := AspisBlitzRustConvW9.emit_result_converse ContractNe s hvalid
+  obtain ⟨out, hout⟩ := AspisBlitzRustConvW9.emit_result_converse s hvalid
   have hfin : finish (dig H) s pub proof = .ok (.Ok out) := by
     unfold finish verifier.candidate.one_tx.verify_unobserved
     simp! only [hvh, core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch,
@@ -127,12 +123,8 @@ theorem converseOffFilter2
 
 theorem rust_model_verdict_eq_off_filter2
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : ProposedVerifierTryReserveExactSuccess25015)
     (box3 : ProposedClaimsBoxArray3Success)
     (c : EntryContext) (H : Bytes → State)
@@ -140,7 +132,7 @@ theorem rust_model_verdict_eq_off_filter2
     (hb' : ¬ CirclePointsCoincide c H) :
     rustVerdict H c = (eval H (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (callerImage d c))).2 :=
   rust_model_verdict_eq_off_of_converse D X callerFilter2 (callerImage d) CirclePointsCoincide
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone alloc
+    ContractAny ContractReserve alloc
     (converseOffFilter2 D X d box3)
     c H hS2 (callerImage_spec d c (callerFilter2_false_parts c hS2).1) hb hb'
 

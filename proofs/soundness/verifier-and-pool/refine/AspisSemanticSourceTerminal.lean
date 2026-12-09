@@ -22,10 +22,6 @@ attribute [local irreducible] R0P.Mask.terminalZ R0P.Mask.maskClaimsR0
 /-- Values at the actual accepted semantic continuation on the buffered source guard.
 Canonicality and call successes are derived, not additional premises. -/
 theorem source_terminal_values
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Oracle)
     (SemBFact_public_digest_packed : ∀ (sp : SemanticPublic), r0.Public.semantic pub=.ok sp →
@@ -75,11 +71,11 @@ theorem source_terminal_values
       maskEmbed (absQM31 running)=R3SemanticRemainingJoins.terminal i.decoded view i.data ∧
       ∀ j : Fin 10, maskEmbed (absQM31 (arrayAt sem.alpha j))=(view.semantic.map Prod.snd).getD (15+j.val) 0 := by
   obtain ⟨source,sem,sp,t,t1,running,hsource,ha,hverify,hn,hr,epub,claims,extra,eterm⟩ :=
-    source_finish_model ContractNe ContractMap ContractClone ContractUnwrap D X pub proof H
+    source_finish_model D X pub proof H
       SemBFact_public_digest_packed SemBFact_evaluate_with_selectors mpub parsed p g q i source sem hpub hp hsource ha hverify hn hq hi
-  obtain ⟨initial,t',hbegin,hfinish,cv⟩ := packed_begin_view_values ContractNe D X H pub mpub
+  obtain ⟨initial,t',hbegin,hfinish,cv⟩ := packed_begin_view_values D X H pub mpub
     proof source parsed sem q hpub hp hsource ha hverify view hview
-  have align := source_preparedAlignment ContractNe ContractUnwrap D X pub proof H mpub parsed p g q i source sem hpub hp hsource ha hverify hn hq hi view
+  have align := source_preparedAlignment D X pub proof H mpub parsed p g q i source sem hpub hp hsource ha hverify hn hq hi view
     (by rw [typedRows_take33]; exact hview)
   obtain ⟨_,pa,_,_,_⟩ := weights_prepared_native_inputs H sem source.1 _ g p hn
   have ea (j : Fin 10) : maskEmbed (absQM31 (arrayAt sem.alpha j))=

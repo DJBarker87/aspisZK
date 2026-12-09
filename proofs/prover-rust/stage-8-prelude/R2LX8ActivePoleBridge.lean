@@ -129,7 +129,7 @@ theorem active_pole_matches_model_early_guard {C D : Type}
         (initialCursor4 b.arith4 cols m.semantic))
       r57 = tree.1 ++ semRun.1 ++ sc.1) :
     let emitted := eval H (compiledSingleAttemptProgram st
-      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+      prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
       payment compiled H attempt nonce store ()
       (fun out => .done (Aeneas.Std.Result.ok out)))
     let model := eval H (attemptCode21 s k store)
@@ -137,7 +137,7 @@ theorem active_pole_matches_model_early_guard {C D : Type}
     emitted.2 = Aeneas.Std.Result.ok (.Err verifier.Error.Rejected, ns, ()) ∧
     model.2 = ⟨ns, .refused .extraMask9⟩ := by
   have hem := compiled_attempt_early_guard_rejected st
-    prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+    prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
     payment compiled H attempt nonce store () w backend1 r57 hbuild
     (fun out => .done (Aeneas.Std.Result.ok out))
   have hex := attemptCode21_exit_early_guard s H store ns k ready sem r_idx

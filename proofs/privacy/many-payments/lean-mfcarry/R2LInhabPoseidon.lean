@@ -456,16 +456,9 @@ theorem validate_forest_poseidon_row_ok (platform : I1.PlatformWord64)
         rw [hnext, bind_ok]; simp)
   rw [hres, hok]
 
-/-- Standard-library behavioral row for the opaque `Option::branch` (`?` operator) axiom
-(`FunsExternal.lean:194`) on `Option Unit`. -/
-def StdOptionTryBranchUnit : Prop :=
-  core.option.Option.Insts.CoreOpsTry_traitTry.branch (some ()) =
-    ok (core.ops.control_flow.ControlFlow.Continue ())
-
 /-- `validate_forest_poseidon_block` returns `ok (.Ok ())` on any block produced by `rust_writer_chain`
 whose input/absorb lanes are canonical. -/
 theorem validate_forest_poseidon_block_ok (platform : I1.PlatformWord64)
-    (optBr : StdOptionTryBranchUnit)
     (w : RW) (p : RP) (block : Usize) (blk : Array U32 256#usize)
     (columns : Array (alloc.vec.Vec aspis_core.field.M31) 16#usize)
     (hblock : block.val < 57)
@@ -685,9 +678,7 @@ theorem validate_forest_poseidon_block_ok (platform : I1.PlatformWord64)
                 (fun j hj => (hs2v j hj).2) (by omega)
               refine ⟨s2, s3, ?_, fun j hj => ?_⟩
               · rw [hl0] at hs2 hs3
-                have hbr : core.option.Option.Insts.CoreOpsTry_traitTry.branch (some ()) =
-                    ok (core.ops.control_flow.ControlFlow.Continue ()) := optBr
-                simp [hl0, hs1, lift, hs2, hs3, hbr]
+                simp [hl0, hs1, lift, hs2, hs3]
               · refine ⟨?_, (hs3v j hj).2⟩
                 rw [(hs3v j hj).1, h2l1, hl0v]
                 have hblk1 := hrows.1 j hj
@@ -713,9 +704,7 @@ theorem validate_forest_poseidon_block_ok (platform : I1.PlatformWord64)
                 (Std.Usize.wrapping_add (Std.Usize.wrapping_mul 2#usize lrow) 1#usize)
                 (fun j hj => (hs2v j hj).2) (by omega)
               refine ⟨s2, s3, ?_, fun j hj => ?_⟩
-              · have hbr : core.option.Option.Insts.CoreOpsTry_traitTry.branch (some ()) =
-                    ok (core.ops.control_flow.ControlFlow.Continue ()) := optBr
-                simp [hl0, lift, hs2, hs3, hbr]
+              · simp [hl0, lift, hs2, hs3]
               · refine ⟨?_, (hs3v j hj).2⟩
                 rw [(hs3v j hj).1, h2l1, hrows.2 lrow.val hlpos hlt_nat j hj]
                 unfold I2.rpair25
@@ -787,7 +776,6 @@ theorem validate_forest_poseidon_block_ok (platform : I1.PlatformWord64)
 /-- Step 16: `validate_forest_poseidon_rows` returns `ok (.Ok ())` on banks produced by `CopyRecords.banks`
 from `parts` with canonical block inputs. -/
 theorem validate_forest_poseidon_rows_ok (platform : I1.PlatformWord64)
-    (optBr : StdOptionTryBranchUnit)
     (w : RW) (p : RP) (pt : Parts) (banks : CopyBanks)
     (hchain : ∀ b : Usize, b.val < 57 → rust_writer_chain w p b = ok (pt.blocks.val[b.val]!))
     (hcanon_blk : ∀ b : Nat, b < 57 →
@@ -825,7 +813,7 @@ theorem validate_forest_poseidon_rows_ok (platform : I1.PlatformWord64)
         · have hge34 : 34#usize ≤ block := (UScalar.le_equiv _ _).mpr (by rw [h34]; exact hlate.1)
           have hlt54 : block < 54#usize := (UScalar.lt_equiv _ _).mpr (by rw [h54]; exact hlate.2)
           have hblk_ok : validate_forest_poseidon_block banks.late block = ok (.Ok ()) := by
-            apply validate_forest_poseidon_block_ok platform optBr w p block (pt.blocks.val[block.val]!)
+            apply validate_forest_poseidon_block_ok platform w p block (pt.blocks.val[block.val]!)
               banks.late hlt_nat (hchain block hlt_nat)
               (hcanon_blk block.val hlt_nat).1 (hcanon_blk block.val hlt_nat).2
               (fun c hc => (hlen c hc).2)
@@ -839,7 +827,7 @@ theorem validate_forest_poseidon_rows_ok (platform : I1.PlatformWord64)
             ok (ControlFlow.cont (banks, result1, block.wrapping_add 1#usize))) = _
           simp only [hblk_ok, bind_tc_eq, bind_ok]
         · have hblk_ok : validate_forest_poseidon_block banks.stable block = ok (.Ok ()) := by
-            apply validate_forest_poseidon_block_ok platform optBr w p block (pt.blocks.val[block.val]!)
+            apply validate_forest_poseidon_block_ok platform w p block (pt.blocks.val[block.val]!)
               banks.stable hlt_nat (hchain block hlt_nat)
               (hcanon_blk block.val hlt_nat).1 (hcanon_blk block.val hlt_nat).2
               (fun c hc => (hlen c hc).1)

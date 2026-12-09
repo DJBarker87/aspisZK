@@ -19,17 +19,17 @@ open AspisRefine.BorrowFix1 AspisRefine.BorrowFix3 AspisRefine.BorrowFix4 AspisR
 open AspisRefine.Payment AspisRefine.Pool.VaultCons AspisRefine.Pool.VaultCons.Hybrid16
 open AspisRefine.Pool.VaultConfig.Sequence13
 /-- Statement25 projects to Statement18 (the Layer 2 consumer's premise) by dropping the registered-verifier tail. -/
-theorem statement25_to18 (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) : Statement18 := by
+theorem statement25_to18 : Statement18 := by
   intro pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n antecedent
   obtain ⟨physical,depthOne,inputs,header,marker,plan,verified,dispatch,append,pub,masterBytes,
     source,publicEq,program,vaultEq,mint,destination,authority,amount,positive,built,operation,
     receipts,keyBytes,authorityCreate,vaultCreate,_⟩ :=
-      withdraw_layer1_25 thenRow pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n antecedent
+      withdraw_layer1_25 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n antecedent
   exact ⟨physical,depthOne,inputs,header,marker,plan,verified,dispatch,append,pub,masterBytes,
     source,publicEq,program,vaultEq,mint,destination,authority,amount,positive,built,operation,
     receipts,keyBytes,authorityCreate,vaultCreate⟩
 
-theorem withdraw_layer2_with_debit25 (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
+theorem withdraw_layer2_with_debit25
     (pool token : solana_pubkey.Pubkey) (a : Fin 18 → solana_account_info.AccountInfo)
     (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)
     (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
@@ -48,7 +48,7 @@ theorem withdraw_layer2_with_debit25 (thenRow : AspisContracts.CoreOptionResultC
     PhysicalTransaction pool token (a 12).key t rss ∧
     SolvencyConclusion4 pool token (a 12).key [rss] t.1.before t.1.after ∧
     ∃ amount : Nat, 0 < amount ∧ debits16 pool token (a 12).key rss.flatten = amount := by
-  exact withdraw_layer2_with_debit18 (statement25_to18 thenRow) pool token a data slot rent runtime runtimeOut
+  exact withdraw_layer2_with_debit18 statement25_to18 pool token a data slot rent runtime runtimeOut
     cells lamports root entryIx depth top n h system t rss systemDifferent preprocess committed rootEnumeration
     soleRoot threading receiptAssembly onlyPool
 

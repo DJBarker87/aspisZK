@@ -557,9 +557,10 @@ pub fn encode_pool_v1_pair_late_public_statement_v1(
     if output.len() != POOL_V1_PAIR_LATE_PUBLIC_STATEMENT_BYTES {
         return Err(PoolV1PairLatePublicStatementErrorV1::WrongLength);
     }
-    if statement.live_snapshot.next_pair_index.checked_add(1)
-        != Some(statement.candidate_afterstate.next_pair_index)
-    {
+    if match statement.live_snapshot.next_pair_index.checked_add(1) {
+        Some(next) => next != statement.candidate_afterstate.next_pair_index,
+        None => true,
+    } {
         return Err(PoolV1PairLatePublicStatementErrorV1::AfterstateIndexMismatch);
     }
     output.fill(0);
@@ -662,7 +663,10 @@ pub(crate) fn decode_pool_v1_pair_late_public_statement_boxed_v1(
         decode_pair_live_snapshot_boxed_v1(&bytes[32..32 + POOL_V1_PAIR_LIVE_SNAPSHOT_BYTES])?;
     let candidate_afterstate =
         decode_pair_afterstate_boxed_v1(&bytes[32 + POOL_V1_PAIR_LIVE_SNAPSHOT_BYTES..])?;
-    if live_snapshot.next_pair_index.checked_add(1) != Some(candidate_afterstate.next_pair_index) {
+    if match live_snapshot.next_pair_index.checked_add(1) {
+        Some(next) => next != candidate_afterstate.next_pair_index,
+        None => true,
+    } {
         return Err(PoolV1PairLatePublicStatementErrorV1::AfterstateIndexMismatch);
     }
     Ok(Box::new(PoolV1PairLatePublicStatementV1 {
@@ -1365,5 +1369,25 @@ mod differential_pair_leaf_witness_validate {
              EmptyInverseNonZero, EmptyCommitmentNonZero, OccupiedSentinelZero, SelectedSlotEmpty] = {seen:?}; {} ms",
             start.elapsed().as_millis()
         );
+    }
+}
+
+#[cfg(test)]
+mod shared_prep2_option_eq_tests {
+    /// S2-1: the `match` on `checked_add(1)` equals the old comparison `checked_add(1) != Some(next)`,
+    /// including overflow (`None` counts as different).
+    #[test]
+    fn append_index_match_equals_option_comparison() {
+        let edges = [0u64, 1, 2, 1 << 20, (1 << 20) - 1, u64::MAX - 1, u64::MAX];
+        for &index in &edges {
+            for &next in &edges {
+                let old = index.checked_add(1) != Some(next);
+                let new = match index.checked_add(1) {
+                    Some(n) => n != next,
+                    None => true,
+                };
+                assert_eq!(old, new, "{index} {next}");
+            }
+        }
     }
 }

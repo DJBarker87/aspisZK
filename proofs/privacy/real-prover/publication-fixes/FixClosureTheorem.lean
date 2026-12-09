@@ -48,31 +48,20 @@ theorem privacy_many_payments_emitted_rust
     (hdistinct : U.Pairwise (fun a b => anyPub a ≠ anyPub b))
     -- Platform (1)
     (platform : I1.PlatformWord64)
-    -- Adopted Rust stdlib rows (11)
-    (mapRow : I3.StdArrayMapPointwise19)
+    -- Adopted Rust stdlib rows (7)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
-    (optBranch : PTOP.R2L.C.OptionTryBranchSome)
     (revBits : PTOP.R2L.C.StdU32ReverseBits)
-    (hmapQ : ArrayMapQueryWords8)
-    -- New monomorphic Rust stdlib & `zeroize` rows (16 + wrap32/wrap64)
+    -- New monomorphic Rust stdlib & `zeroize` rows (9 + wrap32/wrap64)
     (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents)
     (sortTotal : GlueSortUnstableU16Total)
     (dedupTotal : GlueVecDedupU16Total)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (zRow : ZeroizingArray32Row)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -150,10 +139,10 @@ theorem privacy_many_payments_emitted_rust
       ((q + k + n + p : Nat) : ℚ) / 2^100 :=
   PTOP.R2L.Final.privacy_many_payments_emitted_rust
     U c0 h0 hdistinct
-    platform mapRow reserve72 hco htz hrange hpair
-    sortAdopted dedupAdopted optBranch revBits hmapQ
-    tryReserveContents sortTotal dedupTotal intoIter mt1 mt2 mt3 htry_arr
-    hmap hclone hopt64 hunwrap zRow wrap32 wrap64 row32 row64 hasref32
+    platform reserve72 hco htz hrange
+    sortAdopted dedupAdopted revBits
+    tryReserveContents sortTotal dedupTotal intoIter htry_arr
+    zRow wrap32 wrap64 row32 row64 hasref32
     stStore hres_agree
     hAlloc57
     (halloc.toGlue platform (hrev_of_revBits revBits) (contents_exact_of_tryReserve tryReserveContents))

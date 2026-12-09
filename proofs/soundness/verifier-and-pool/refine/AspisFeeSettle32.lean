@@ -101,7 +101,7 @@ theorem settle_core32 (fixed : Fixed10) (pool token : solana_pubkey.Pubkey)
   have delta := delta32 fixed token T m v d au tk five tokenKey tokenId base mintB authB dstB
     mintCtor authorityCtor destinationCtor vb va vn dn bump hv hd
   rw [← vbytes,← dbytes] at delta
-  have asref := fixed.2.2.2.2.2.2.2.2.1 _ _ masterBytes
+  have asref := fixed.2.2.2.2.1 _ _ masterBytes
   simp only [pair_forest.settle_terminal_withdrawal_v1,hend,lift,bind_ok,hslice,infos,asref,
     processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1,
     processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1.invoke_signed_copy_two_v1]

@@ -699,7 +699,6 @@ private theorem echelon_insert_step_of_mul_one {K : Type*} [Field K] {n : ℕ}
   exact echelon_insert_step rows used hech v_orig v_red hdiff p hunused hpre hne
 
 theorem tail_insert_abs (platform : I1.PlatformWord64)
-    (hbranch : OptionTryBranchSome)
     (basis : prover.guard4.TailBasis)
     (hbc : TailBasisCanon basis)
     (hbech : EchelonRows (tailRows basis) (tailUsed basis))
@@ -792,7 +791,7 @@ theorem tail_insert_abs (platform : I1.PlatformWord64)
             · rw [hpre q (by omega), (hbech pf hused).2 q (by show q.val < p.val; omega), mul_zero, sub_zero]
           exact ih w1 (Usize.wrapping_add p 1#usize) (by omega) hw1c hdiff1 hpre1
         · have hused_f : basis.used[p.val]! = false := Bool.eq_false_iff.mpr hused
-          obtain ⟨iv, hiv, civ, eiv⟩ := wide_try_inv_refines hbranch w[p.val]! (hwc pf) hwp
+          obtain ⟨iv, hiv, civ, eiv⟩ := wide_try_inv_refines w[p.val]! (hwc pf) hwp
           obtain ⟨w1, hw1, hw1c, hw1e⟩ := tail_scale_abs platform w iv hwc civ p (by omega)
           let basis1 : prover.guard4.TailBasis :=
             { columns := basis.columns.set p w1,
@@ -908,7 +907,6 @@ theorem tailMatch_used0 (r : prover.guard4.TailBasis)
   exact heq
 
 theorem family_rank_model_abs {Ch : Type} (platform : I1.PlatformWord64)
-    (hbranch : OptionTryBranchSome)
     (c : PTOP.GuardModel.Public Ch) (table : TailTable) (fb : FbTable)
     (queries : Aeneas.Std.Array U32 22#usize)
     (hql : ∀ q : Fin 22, (queries[q.val]!).val < 2 ^ 18)
@@ -976,7 +974,7 @@ theorem family_rank_model_abs {Ch : Type} (platform : I1.PlatformWord64)
         obtain ⟨t1, ht1, ht1c, ht1e⟩ := family_rank_inner_abs platform c family ch prefix_ tails hinv
           d.val v t hvc htc (funext hve) (funext hte)
         obtain ⟨r', vOut, hins, hr'c, hr'ech, hr'span, hr'rank⟩ :=
-          tail_insert_abs platform hbranch r hm.1 hm.2.1 hm.2.2.1 t1 ht1c
+          tail_insert_abs platform r hm.1 hm.2.1 hm.2.2.1 t1 ht1c
         have hact : familyRankAction platform table fb queries famU chU scale prefix_ tails r d =
             ok (r', true) := by
           unfold familyRankAction
@@ -1039,7 +1037,6 @@ theorem family_rank_model_abs {Ch : Type} (platform : I1.PlatformWord64)
 /-- Complete proof of `Guard4AggCorr` (`G4e` correspondence) from `AggregateInputsMatch`
     and `OptionTryBranchSome` (the `?` contract for `WideExact.try_inv`). -/
 theorem guard4_agg_corr {Ch : Type} (platform : I1.PlatformWord64)
-    (hbranch : OptionTryBranchSome)
     (c : PTOP.GuardModel.Public Ch) (raw1 : RawTrace) (w : weights.Weights)
     (publicWeights : Slice aspis_core.field.wide_exact.WideExact)
     (alpha0 alpha1 : aspis_core.field.wide_exact.WideExact)
@@ -1118,7 +1115,7 @@ theorem guard4_agg_corr {Ch : Type} (platform : I1.PlatformWord64)
       dsimp only [famU, chU] at hfr_f
       exact (congrArg (fun x => x >>= fun (ok2, result1) => ok (result1, ok2)) hfr_f).trans (bind_ok _ _)
     | true =>
-      obtain ⟨r1, hfr, hm1⟩ := family_rank_model_abs platform hbranch c table1 fb queries
+      obtain ⟨r1, hfr, hm1⟩ := family_rank_model_abs platform c table1 fb queries
         hagg.queries_lt hagg.queries_eq hfbc hfbe htabc htabe family ch scale hscalec hscalee
         prefix1 tails1 (hchart_post rfl) r b hm
       refine ⟨r1, true, ?_, hchart_iff, fun _ => hm1⟩

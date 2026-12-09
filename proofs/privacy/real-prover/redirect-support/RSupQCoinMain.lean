@@ -288,7 +288,8 @@ theorem one_tx_pack_verify_case_split
       split at h1
       · cases res_ok_inj h1
       · obtain ⟨_, _, h2⟩ := res_bind_eq_ok h1
-        obtain ⟨_, _, h3⟩ := res_bind_eq_ok h2
+        obtain ⟨_, _, h2'⟩ := res_bind_eq_ok h2
+        obtain ⟨_, _, h3⟩ := res_bind_eq_ok h2'
         split at h3
         · cases res_ok_inj h3
         · obtain ⟨_, _, h4⟩ := res_bind_eq_ok h3
@@ -296,7 +297,8 @@ theorem one_tx_pack_verify_case_split
           split at h5
           · cases res_ok_inj h5
           · obtain ⟨_, _, h6⟩ := res_bind_eq_ok h5
-            obtain ⟨_, _, h7⟩ := res_bind_eq_ok h6
+            obtain ⟨_, _, h6'⟩ := res_bind_eq_ok h6
+            obtain ⟨_, _, h7⟩ := res_bind_eq_ok h6'
             split at h7
             · cases res_ok_inj h7
             · cases res_ok_inj h7; rfl

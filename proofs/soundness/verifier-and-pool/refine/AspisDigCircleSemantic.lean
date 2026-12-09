@@ -32,7 +32,6 @@ theorem circle_rows_no_wrap (row next : U8)
 are explicit. On either circle row the existing model sampler and continuation
 state are returned. The record's framed bytes are used exactly as given. -/
 theorem circle_validated_model
-    (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (H : Oracle) (s : State) (next : U8) (record : Record) :
     let self : T := ⟨bytesOf s,(),next⟩
     let a := H (AspisR1.RawTranscriptFrameBytes.absorb s record.row.val (record.framed.val.map byteOf))
@@ -53,7 +52,7 @@ theorem circle_validated_model
   · by_cases hn : record.row=next
     · have hs := hb
       simp only [hn,ite_true] at hs
-      obtain ⟨p,hp,hc,ha⟩ := circle_sample_model contract (step H a).1 .First
+      obtain ⟨p,hp,hc,ha⟩ := circle_sample_model (step H a).1 .First
       simp [UScalar.ofNatCore, aspis_r1_cost_probe.r1_wire.SemanticTranscript.circle_validated,
         aspis_r1_cost_probe.r1_wire.ValidatedRecord.impl.row,
         aspis_r1_cost_probe.r1_wire.ValidatedRecord.impl.framed,
@@ -72,7 +71,7 @@ theorem circle_validated_model
     · by_cases hn : record.row=next
       · have hs := hb
         simp only [hn,ite_true] at hs
-        obtain ⟨p,hp,hc,ha⟩ := circle_sample_model contract (step H a).1 .Second
+        obtain ⟨p,hp,hc,ha⟩ := circle_sample_model (step H a).1 .Second
         simp [UScalar.ofNatCore, aspis_r1_cost_probe.r1_wire.SemanticTranscript.circle_validated,
           aspis_r1_cost_probe.r1_wire.ValidatedRecord.impl.row,
           aspis_r1_cost_probe.r1_wire.ValidatedRecord.impl.framed,
@@ -92,7 +91,6 @@ theorem circle_validated_model
       <;> split <;> simp_all [UScalar.ofNatCore]
 
 theorem circle_validated_deployed_model
-    (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (H : Oracle) (runtime : AspisContracts.RuntimeSha256Value.digest H)
     (s : State) (next : U8) (record : Record) :
     let self : T := ⟨bytesOf s,(),next⟩
@@ -108,7 +106,7 @@ theorem circle_validated_deployed_model
         else (.Err (.RowOrder next record.row),self)
       else (.Err .InvalidRow,self)) := by
   rw [solana_instance_eq H runtime]
-  exact circle_validated_model contract H s next record
+  exact circle_validated_model H s next record
 
 #print axioms circle_rows_no_wrap
 #print axioms circle_validated_model

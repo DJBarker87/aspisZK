@@ -10,7 +10,7 @@ open aspis_statement.state_only_poseidon
 attribute [local irreducible] R0P.poseidonInternalConstants
 
 /-- Actual seven-term interpolated internal pair against the unchanged model pair. -/
-theorem state_interpolated_internal_pair_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_interpolated_internal_pair_refines
     (state low : Array aspis_core.field.QM31 16#usize)
     (hc : ∀ j, CanonQM31 (arrayAt state j)) (hl : ∀ j, CanonQM31 (arrayAt low j)) :
     ∃ out, interpolated_internal_pair state low = .ok out ∧
@@ -25,8 +25,8 @@ theorem state_interpolated_internal_pair_refines (contract : AspisContracts.Core
   dsimp only [stateInternalWeights,stateInternalEven] at heven
   dsimp only [stateInternalWeights,stateInternalOdd] at hodd
   refine ⟨out,?_,co,?_⟩
-  · simp only [interpolated_internal_pair,state_internal_weights_map contract low,
-      state_internal_even_map contract,state_internal_odd_map contract,lift,bind_ok,heven,hodd,ha,ho]
+  · simp only [interpolated_internal_pair,state_internal_weights_map low,
+      state_internal_even_map,state_internal_odd_map,lift,bind_ok,heven,hodd,ha,ho]
   · intro j
     rw [eo,funext ea,eeven,eodd]
     rfl

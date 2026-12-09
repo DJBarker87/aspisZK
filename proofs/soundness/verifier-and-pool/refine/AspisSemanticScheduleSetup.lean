@@ -15,7 +15,7 @@ open aspis_statement.pool_v1.pair_forest_semantic_terminal
 /-- Complete source initial/absorption setup on arbitrary canonical tensor
 selectors. This is a local source-helper formula; selector construction and
 its identification with the model's marginal selectors are separate. -/
-theorem initial_absorption_refines (contract : AspisContracts.TrustedStd.rangeClone)
+theorem initial_absorption_refines
     (pub : SemanticPublic)
     (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
     (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j))
@@ -29,7 +29,7 @@ theorem initial_absorption_refines (contract : AspisContracts.TrustedStd.rangeCl
     rw [UScalar.size_def]
     change 96 < 2^System.Platform.numBits
     rcases System.Platform.numBits_eq with h | h <;> rw [h] <;> decide
-  obtain ⟨nodes,hnodes,cnodes,enodes⟩ := sum_high_pair_refines contract s 4#usize 25#usize 33#usize 57#usize (by scalar_tac) (by scalar_tac) ch
+  obtain ⟨nodes,hnodes,cnodes,enodes⟩ := sum_high_pair_refines s 4#usize 25#usize 33#usize 57#usize (by scalar_tac) (by scalar_tac) ch
   simp only [show (4#usize).val=4 from by scalar_tac,show (25#usize).val=25 from by scalar_tac,show (33#usize).val=33 from by scalar_tac,show (57#usize).val=57 from by scalar_tac,Nat.reduceSub] at enodes
   let q := arrayAt s.high ⟨0,by scalar_tac⟩
   have hq := array_index_at s.high 0#usize (by scalar_tac)

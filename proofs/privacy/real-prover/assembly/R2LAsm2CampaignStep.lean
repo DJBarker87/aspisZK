@@ -73,7 +73,7 @@ def emittedCallReplyAndStore {m : Nat}
     (prover.prove_masked_retrying_from_timed_with_digest Asm.oracleDigest
       (RealR1_client.publication.PublicationSecrets.Insts.Aspis_r1_cost_probeProverAttemptSecretsProvider
         (Asm.callEntropy available failure))
-      stStore prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+      stStore prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
       (pubOf j) (compiledOf j) transport.Variant.S2 H store (Asm.initPublicationSecrets pc) ())
     (fun (res, nextStore, _, _) =>
       (match res with
@@ -147,7 +147,7 @@ theorem emittedCallReplyAndStore_eq_model {C D : Type} {m : Nat}
     (fatal : Terminal21 → verifier.Error)
     (j : Fin m) (x : AspisRR.Public) (H : Hash) (pc : PC50) (store : Store)
     (hatt : AttemptOutcomeTarget s stStore
-      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck s.publicCheck
+      prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck s.publicCheck
       (pubOf j) (compiledOf j) available (Asm.tapeSecret wrap32 available failure)
       (fun k p => (proofBytes p, audit j k p)) fatal)
     (havail : ∀ k : Fin 8, (s.data k.val).available = available k)
@@ -160,7 +160,7 @@ theorem emittedCallReplyAndStore_eq_model {C D : Type} {m : Nat}
     let z := eval H (honestCallGuarded21 (withCoins50 s pc) store)
     (AttProvider.nativeReply (payloadSerializer proofBytes) x pc z.2, z.2.store) := by
   obtain ⟨p', hcore⟩ := emitted_retrying_equals_model_self s stStore
-    prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck (pubOf j) (compiledOf j)
+    prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck (pubOf j) (compiledOf j)
     platform available failure wrap32 wrap64 row32 row64
     (fun k p => (proofBytes p, audit j k p)) fatal hatt havail hpre
     hfatalNotRejected hfatalOS hfatalZero pc H store

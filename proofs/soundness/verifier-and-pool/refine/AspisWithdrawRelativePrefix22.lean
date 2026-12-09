@@ -114,12 +114,12 @@ theorem relative_prefix22
     simpa [WithdrawalValue19] using h
   have page := page_boundary20 fixed pool a inputs.lane (bytes 2) hints.current_page (g 3) (r 3)
     (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19])
-    (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19]) indexOne canonical layoutObs.2.1
+    (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19]) indexOne canonical layoutObs.2
   have page' : pair_forest.validate_lane_current_page pool (a 2) (a 3) inputs.lane true (some inputs.hints.current_page) =
       .ok (.Ok ⟨(a 2).key,0#u64,0#u64,2#u16⟩) := by rw [fields.1]; exact page
   have uniqueA : Function.Injective (fun i => (a i).key) := by simpa only [a,corrected_key20] using uniqueRaw
   have layout := layout_from_page20 fixed pool a inputs.lane inputs.hints _ uniqueA indexOne
-    (by rw [fields.1]; exact nextZero) layoutObs.2.2 page'
+    (by rw [fields.1]; exact nextZero) page'
   have layout' : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry18 a) inputs.lane inputs.withdrawal inputs.has_fee false inputs.hints =
       .ok (.Ok (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩)) := by simpa only [withdrawal,hasFee] using layout
   have masterBytes : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok (bytes 0) := returned 0

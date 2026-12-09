@@ -134,6 +134,8 @@ My aim is at least 100 bits of proved security for everything on the path of a r
 
 **Finishing completeness.** The completeness proofs have to be recompiled against the prover that the browser runs. After that we still have to prove in Lean that the wallet's Rust code accepts every payment it builds, and to restate some of the theorem's library assumptions in the form already adopted for the other theorems.
 
+**One note per nullifier.** A nullifier is computed from the owner's key and the note's salt only, and the sender chooses the salt, so a sender can create a second note with the same nullifier as one the recipient already has. Only one of the two can ever be spent, which lets a dishonest sender make a payment look larger than it is; no funds can be stolen this way. The wallet counts notes that share a nullifier once, at the larger value, and not at all once that nullifier has been used, and warns when such a note arrives. The fix we plan for the circuit makes each nullifier unique to its note, and we will prove in Lean that different notes have different nullifiers unless the hash collides.
+
 Before Aspis holds real funds, it will also go through an independent external audit.
 
 ## Earlier versions

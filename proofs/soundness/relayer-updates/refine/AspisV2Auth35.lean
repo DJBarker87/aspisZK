@@ -49,10 +49,6 @@ theorem registry_auth_v2_35 (fixed : Fixed10)
     (rr : core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 7) = .ok (Array.to_slice ri))
     (be : solana_account_info.AccountInfo.try_borrow_data (a 8) = .ok (.Ok (g 8),r 8))
     (re : core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 8) = .ok (Array.to_slice ei))
-    (asRefRegistry : core.option.Option.as_ref (some (RegistryV2Value35 pool binding registryBytes loader pdR hashR rb rpb generation delay)) =
-      .ok (some (RegistryV2Value35 pool binding registryBytes loader pdR hashR rb rpb generation delay)))
-    (asRefEntry : core.option.Option.as_ref (some (EntryV2Value35 pool verifier profile release loader pdE hashE binding eb epb activation)) =
-      .ok (some (EntryV2Value35 pool verifier profile release loader pdE hashE binding eb epb activation)))
     (registryAddress : solana_pubkey.Pubkey.create_program_address
       (Array.to_slice (Array.make 3#usize [AspisX2.registry.POOL_V1_VERIFIER_REGISTRY_V2_SEED,Array.to_slice pool,
         Array.to_slice (Array.make 1#usize [rb])])) registryKey = .ok (.Ok (a 7).key))
@@ -74,15 +70,9 @@ theorem registry_auth_v2_35 (fixed : Fixed10)
   obtain ⟨o7,o8,s7,s8,w7,w8,e7,e8⟩ := readonly
   have eqRow := fixed.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  have asref := fixed.2.2.2.2.2.2.2.2.1
-  have isOkAnd := fixed.2.2.2.2.2.1
-  have resultOk := fixed.2.2.2.2.2.2.1
-  have decodedR := registry_v2_decode35 fixed.2.2.2.2.1 pool binding registryBytes loader pdR hashR rb rpb generation delay nonzeroR positive
-  have decodedE := entry_v2_decode35 fixed.2.2.2.2.1 pool verifier profile release loader pdE hashE binding eb epb activation nonzeroE
-  unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at isOkAnd
-  unfold AspisContracts.CoreOptionResultCombinators.poolResultOk at resultOk
-  simp [RegistryV2Value35,ZeroKey35,Array.repeat] at asRefRegistry
-  simp [EntryV2Value35,ZeroKey35,Array.repeat] at asRefEntry
+  have asref := fixed.2.2.2.2.1
+  have decodedR := registry_v2_decode35 pool binding registryBytes loader pdR hashR rb rpb generation delay nonzeroR positive
+  have decodedE := entry_v2_decode35 pool verifier profile release loader pdE hashE binding eb epb activation nonzeroE
   have immutableFlag : POOL_V1_VERIFIER_REGISTRY_FLAG_IMMUTABLE = .ok 2#u8 := by
     unfold POOL_V1_VERIFIER_REGISTRY_FLAG_IMMUTABLE
     rfl
@@ -101,13 +91,10 @@ theorem registry_auth_v2_35 (fixed : Fixed10)
   simp [Registry18,Slice.len,Slice.index_usize,PolicyV2_35,registryCtor,verifierCtor,loaderId,
     AspisX2.registry.require_readonly_registry_account,o7,o8,s7,s8,w7,w8,e7,e8,
     core.cmp.impls.PartialEqShared.ne,core.cmp.PartialEq.ne.default,core.cmp.PartialEq.ne.trait_default,eqRow,
-    br,rr,be,re,decodedR,decodedE,resultOk,asRefRegistry,asRefEntry,isOkAnd,poolBytes,loaderBytes,regAsRef,verAsRef,poolAsRef,notlt,
+    br,rr,be,re,decodedR,decodedE,poolBytes,loaderBytes,regAsRef,verAsRef,poolAsRef,notlt,
     core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.map_err,lift,bind_tc_eq,
     RegistryV2Value35,EntryV2Value35,pda1,pda2,kb1,kb2,registryAddress,entryAddress,
-    AspisX2.registry.authenticate_verifier_selection_v2.closure.Insts.CoreOpsFunctionFnOnceTupleShared0VerifierRegistryV2Bool.call_once,
-    AspisX2.registry.authenticate_verifier_selection_v2.closure_2.Insts.CoreOpsFunctionFnOnceTupleShared0VerifierRegistryEntryV2Bool.call_once,
     AspisX2.registry.stored_bump_address_matches,
-    AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,
     core.array.equality.PartialEqArray.ne,byte_array_eq3,VerifierRegistryV2.is_immutable,VerifierRegistryV2.is_paused,
     immutableFlag,pausedFlag,and22,and21,ZeroKey35,Array.repeat,
     POOL_V1_VERIFIER_ENTRY_NO_RETIREMENT_SLOT,hslot,

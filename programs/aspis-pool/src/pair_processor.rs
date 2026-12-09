@@ -104,7 +104,11 @@ fn plan_layout(
     if anchor_sequence > state.current_root_sequence() {
         return Err(PoolV1ProgramError::HistoricalAnchorInFuture.into());
     }
-    let pool = accounts.first().ok_or(ProgramError::NotEnoughAccountKeys)?;
+    let pool = if accounts.len() == 0 {
+        return Err(ProgramError::NotEnoughAccountKeys);
+    } else {
+        &accounts[0]
+    };
     let anchor_page_number = root_history_location(anchor_sequence).page_number;
     let current_page_number = root_history_location(state.current_root_sequence()).page_number;
     let next_page_number = root_history_location(state.current_root_sequence() + 1).page_number;
@@ -300,7 +304,11 @@ where
 {
     pair_cu_checkpoint("aspis-pair-cu:handler_entry");
     let decoded = decode_pair_private_transfer_instruction_v1(instruction_data)?;
-    let pool = accounts.first().ok_or(ProgramError::NotEnoughAccountKeys)?;
+    let pool = if accounts.len() == 0 {
+        return Err(ProgramError::NotEnoughAccountKeys);
+    } else {
+        &accounts[0]
+    };
     let state = CanonicalPairPoolStateV1::decode_account_from_program_invariant(program_id, pool)?;
     state.require_same_account(program_id, pool)?;
     if decoded.statement.pool != pool.key.to_bytes()
@@ -443,7 +451,11 @@ where
 {
     pair_cu_checkpoint("aspis-pair-cu:handler_entry");
     let decoded = decode_pair_withdrawal_instruction_v1(instruction_data)?;
-    let pool = accounts.first().ok_or(ProgramError::NotEnoughAccountKeys)?;
+    let pool = if accounts.len() == 0 {
+        return Err(ProgramError::NotEnoughAccountKeys);
+    } else {
+        &accounts[0]
+    };
     let state = CanonicalPairPoolStateV1::decode_account_from_program_invariant(program_id, pool)?;
     state.require_same_account(program_id, pool)?;
     if decoded.statement.pool != pool.key.to_bytes()

@@ -60,12 +60,8 @@ theorem redirect_resistance_rust_table_final_first_of_avgDom
     (rest : MultiCampaign.Rest (MultiTable.protocols rows))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (C : CtxCampaign AspisRR.Public ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (distinct : Function.Injective (fun j => (rows j).publicInput))
     (hrowsTag : ∀ j : Fin m, (rows j).publicInput.tag = 2)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
@@ -107,7 +103,7 @@ theorem redirect_resistance_rust_table_final_first_of_avgDom
       (pubOf d0) adm rustVerdict () C lawB
     have hDis := disagreeSym_mass_le_rust rows fallback entry side initial simInitial
       cost charges serialize exposed D d0 pad rest b dom C
-      ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
       hBox hw hs hc hC hdom
     dsimp only [realLog] at hModel
     dsimp only at hDis
@@ -117,7 +113,7 @@ theorem redirect_resistance_rust_table_final_first_of_avgDom
       law_mass_eq_zero_of_false lawB _ (fun d =>
         not_redirectContract_ctxRealLog_of_false RP.base realSourceParser
           (fun _ _ => ()) (pubOf d0) rustVerdict () C d
-          (fun s => rustVerdict_false_of_not_claimsBoxOK ContractNe hBox s d.oracle))
+          (fun s => rustVerdict_false_of_not_claimsBoxOK hBox s d.oracle))
     have hModelNN : 0 ≤ lawB.mass (fun d => RedirectContract RP.base realSourceParser
         (realLog RP Env () (toModel (Witness := ManySpend.Witness F) (pubOf d0) adm C) d)) :=
       law_mass_nonneg lawB _
@@ -146,12 +142,8 @@ theorem redirect_resistance_final_table_of_avgDom
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWire))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (distinct : Function.Injective (fun j => (rows j).publicInput))
     (hrowsTag : ∀ j : Fin m, (rows j).publicInput.tag = 2)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
@@ -185,7 +177,7 @@ theorem redirect_resistance_final_table_of_avgDom
       redirect_resistance_rust_table_final_first_of_avgDom rows fallback entry side
         initial simInitial cost charges serialize exposed D d0 pad x0 X' δ hδ hDom rest b dom
         (inlineFree (fun _ _ => ()) own C () 0)
-        ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
         distinct hrowsTag hpos hw hs hc hm hinit hctx hdom)
 
 /-- Closed abstract-table redirect-resistance theorem with `AvgDominates` at the
@@ -207,12 +199,8 @@ theorem redirect_resistance_final_table_avgDom
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWire))
     (b : HonestCall.Budget)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (distinct : Function.Injective (fun j => (rows j).publicInput))
     (hrowsTag : ∀ j : Fin m, (rows j).publicInput.tag = 2)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
@@ -241,7 +229,7 @@ theorem redirect_resistance_final_table_avgDom
       D rustParser pad rest b
       (toModel (Witness := ManySpend.Witness F) (pubOf d0) adm
         (inlineFree (fun _ _ => ()) own C () 0)))
-    C ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+    C ContractAny ContractReserve
     distinct hrowsTag hpos hw hs hc hm hinit hC (Finset.Subset.refl _)
 
 end TableFinal
@@ -283,12 +271,8 @@ theorem redirect_resistance_final_compiled_of_avgDom
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWire))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100)
     (hc : b.calls ≤ 2^20) (hm : schedule.length ≤ 2^20)
@@ -323,7 +307,7 @@ theorem redirect_resistance_final_compiled_of_avgDom
       trailing returned weights_total evaluation_total
       mu nu hmu hnu walletKeys 0 (le_refl 0))
     initial simInitial cost charges serialize exposed D d0 pad x0 X' δ hδ hDom rest own b dom C
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     distinct (compiledRows_publicInput_tag schedule) hpos hw hs hc hm hinit hC hdom
 
 /-- Closed compiled-schedule redirect-resistance theorem with `AvgDominates` at the
@@ -356,12 +340,8 @@ theorem redirect_resistance_final_compiled_avgDom
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWire))
     (b : HonestCall.Budget)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100)
     (hc : b.calls ≤ 2^20) (hm : schedule.length ≤ 2^20)
@@ -397,7 +377,7 @@ theorem redirect_resistance_final_compiled_avgDom
       initial simInitial cost charges serialize exposed D rustParser pad rest b
       (toModel (Witness := ManySpend.Witness F) (pubOf d0) adm
         (inlineFree (fun _ _ => ()) own C () 0)))
-    C ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+    C ContractAny ContractReserve
     hpos hw hs hc hm hinit hC (Finset.Subset.refl _)
 
 private theorem tableLawExp_mean_comm {T Coins' : Type} [Fintype Coins'] [Nonempty Coins']
@@ -440,12 +420,8 @@ theorem redirect_resistance_final_averaged_public_of_avgDom
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (camp : List TypedPublic →
       OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100) (hc : b.calls ≤ 2^20)
     (hinit : initial.nonces.length + simInitial.nonces.length ≤ 2^32)
@@ -665,7 +641,7 @@ theorem redirect_resistance_final_averaged_public_of_avgDom
     (rest (pdOfCompiled sched hnonempty i).1)
     (own (pdOfCompiled sched hnonempty i).1) b dom
     (camp (pdOfCompiled sched hnonempty i).1)
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     hdistinct_i
     (fun j => pubInOfSchedule_tag (pdOfCompiled sched hnonempty i).1 j)
     hpos hw hs hc
@@ -812,12 +788,8 @@ theorem redirect_resistance_final_averaged_public_avgDom
     (b : HonestCall.Budget)
     (camp : List TypedPublic →
       OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100) (hc : b.calls ≤ 2^20)
     (hinit : initial.nonces.length + simInitial.nonces.length ≤ 2^32)
@@ -966,7 +938,7 @@ theorem redirect_resistance_final_averaged_public_avgDom
     platform reserve trailing
     mu nu walletKeys initial simInitial cost charges serialize exposed
     D d0 pad x0 X' δ hδ hDom rest own b _ camp
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     hpos hw hs hc hinit hm hdistinct hreturned hwt het hmu hnu hguards hready hC
     (Finset.Subset.refl _)
 

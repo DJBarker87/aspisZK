@@ -9,9 +9,6 @@ def AddSumMapRow (map : FourQ → aspis_core.field.QM31 → Result FourQ) : Prop
   ∀ input sum output, map input sum=ok output → ∀ i : Fin 4,
     aspis_core.field.QM31.add input[i.val]! sum=ok output[i.val]!
 
-def StdArrayMapAddSum19 : Prop := AddSumMapRow (fun input sum => core.array.Array.map
-  aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnMutTupleQM31QM31 input sum)
-
 def additionMapModel (input : FourQ) (sum : aspis_core.field.QM31) : Result FourQ := do
   let a ← aspis_core.field.QM31.add input[0]! sum
   let b ← aspis_core.field.QM31.add input[1]! sum

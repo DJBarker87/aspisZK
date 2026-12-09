@@ -23,16 +23,6 @@ set_option maxRecDepth 2048
 open AspisX2
 
 namespace AspisX2
-/-- [core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}::ne]:
-    Source: '/rustc/library/core/src/array/equality.rs', lines 55:4-55:40
-    Name pattern: [core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::ne]
-    Visibility: public -/
-@[rust_fun "core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::ne"]
-axiom Slice.Insts.CoreCmpPartialEqArray.ne
-  {T : Type _} {U : Type _} {N : Std.Usize} (cmpPartialEqInst :
-  core.cmp.PartialEq T U) :
-  Slice T → Array U N → Result Bool
-
 /-- [core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}::eq]:
     Source: '/rustc/library/core/src/array/equality.rs', lines 48:4-48:40
     Name pattern: [core::array::equality::{core::cmp::PartialEq<[@T], [@U; @N]>}::eq]
@@ -43,53 +33,6 @@ axiom Slice.Insts.CoreCmpPartialEqArray.eq
   core.cmp.PartialEq T U) :
   Slice T → Array U N → Result Bool
 
-/-- [core::array::equality::{impl core::cmp::PartialEq<[U; N]> for &'_0 [T]}::eq]:
-    Source: '/rustc/library/core/src/array/equality.rs', lines 86:4-86:40
-    Name pattern: [core::array::equality::{core::cmp::PartialEq<&'0 [@T], [@U; @N]>}::eq]
-    Visibility: public -/
-@[rust_fun
-  "core::array::equality::{core::cmp::PartialEq<&'0 [@T], [@U; @N]>}::eq"]
-axiom Shared0Slice.Insts.CoreCmpPartialEqArray.eq
-  {T : Type _} {U : Type _} {N : Std.Usize} (cmpPartialEqInst :
-  core.cmp.PartialEq T U) :
-  Slice T → Array U N → Result Bool
-
-/-- [core::array::equality::{impl core::cmp::PartialEq<[U; N]> for &'_0 [T]}::ne]:
-    Source: '/rustc/library/core/src/array/equality.rs', lines 90:4-90:40
-    Name pattern: [core::array::equality::{core::cmp::PartialEq<&'0 [@T], [@U; @N]>}::ne]
-    Visibility: public -/
-@[rust_fun
-  "core::array::equality::{core::cmp::PartialEq<&'0 [@T], [@U; @N]>}::ne"]
-axiom Shared0Slice.Insts.CoreCmpPartialEqArray.ne
-  {T : Type _} {U : Type _} {N : Std.Usize} (cmpPartialEqInst :
-  core.cmp.PartialEq T U) :
-  Slice T → Array U N → Result Bool
-
-/-- [core::array::{[T; N]}::map]:
-    Source: '/rustc/library/core/src/array/mod.rs', lines 609:4-613:28
-    Name pattern: [core::array::{[@T; @N]}::map]
-    Visibility: public -/
-@[rust_fun "core::array::{[@T; @N]}::map"]
-axiom core.array.Array.map
-  {T : Type _} {F : Type _} {U : Type _} {N : Std.Usize}
-  (opsfunctionFnMutFTupleTUInst : core.ops.function.FnMut F T U) :
-  Array T N → F → Result (Array U N)
-
-/-- [core::array::{[T; N]}::each_ref]:
-    Source: '/rustc/library/core/src/array/mod.rs', lines 705:4-705:43
-    Name pattern: [core::array::{[@T; @N]}::each_ref]
-    Visibility: public -/
-@[rust_fun "core::array::{[@T; @N]}::each_ref"]
-axiom core.array.Array.each_ref
-  {T : Type _} {N : Std.Usize} : Array T N → Result (Array T N)
-
-/-- [core::bool::{bool}::then_some]:
-    Source: '/rustc/library/core/src/bool.rs', lines 36:4-36:72
-    Name pattern: [core::bool::{bool}::then_some]
-    Visibility: public -/
-@[rust_fun "core::bool::{bool}::then_some"]
-axiom core.bool.Bool.then_some {T : Type _} : Bool → T → Result (Option T)
-
 /-- [core::cell::{impl core::ops::deref::Deref<T> for core::cell::Ref<'_0, T>}::deref]:
     Source: '/rustc/library/core/src/cell.rs', lines 1631:4-1631:25
     Name pattern: [core::cell::{core::ops::deref::Deref<core::cell::Ref<'0, @T>, @T>}::deref]
@@ -98,89 +41,6 @@ axiom core.bool.Bool.then_some {T : Type _} : Bool → T → Result (Option T)
   "core::cell::{core::ops::deref::Deref<core::cell::Ref<'0, @T>, @T>}::deref"]
 axiom core.cell.Ref.Insts.CoreOpsDerefDeref.deref
   {T : Type _} : core.cell.Ref T → Result T
-
-/-- [core::option::{core::option::Option<T>}::as_ref]:
-    Source: '/rustc/library/core/src/option.rs', lines 743:4-743:44
-    Name pattern: [core::option::{core::option::Option<@T>}::as_ref]
-    Visibility: public -/
-@[rust_fun "core::option::{core::option::Option<@T>}::as_ref"]
-axiom core.option.Option.as_ref {T : Type _} : Option T → Result (Option T)
-
-/-- [core::option::{core::option::Option<T>}::unwrap_or_default]:
-    Source: '/rustc/library/core/src/option.rs', lines 1093:4-1095:27
-    Name pattern: [core::option::{core::option::Option<@T>}::unwrap_or_default]
-    Visibility: public -/
-@[rust_fun "core::option::{core::option::Option<@T>}::unwrap_or_default"]
-axiom core.option.Option.unwrap_or_default
-  {T : Type _} (defaultDefaultInst : core.default.Default T) :
-  Option T → Result T
-
-/-- [core::option::{impl core::cmp::PartialEq<core::option::Option<T>> for core::option::Option<T>}::eq]:
-    Source: '/rustc/library/core/src/option.rs', lines 2441:4-2441:38
-    Name pattern: [core::option::{core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>}::eq]
-    Visibility: public -/
-@[rust_fun
-  "core::option::{core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>}::eq"]
-axiom core.option.Option.Insts.CoreCmpPartialEqOption.eq
-  {T : Type _} (cmpPartialEqInst : core.cmp.PartialEq T T) :
-  Option T → Option T → Result Bool
-
-/-- [core::option::{impl core::ops::try_trait::Try for core::option::Option<T>}::branch]:
-    Source: '/rustc/library/core/src/option.rs', lines 2875:4-2875:64
-    Name pattern: [core::option::{core::ops::try_trait::Try<core::option::Option<@T>>}::branch]
-    Visibility: public -/
-@[rust_fun
-  "core::option::{core::ops::try_trait::Try<core::option::Option<@T>>}::branch"]
-axiom core.option.Option.Insts.CoreOpsTry_traitTry.branch
-  {T : Type _} :
-  Option T → Result (core.ops.control_flow.ControlFlow (Option Never) T)
-
-/-- [core::option::{impl core::ops::try_trait::FromResidual<core::option::Option<!>> for core::option::Option<T>}::from_residual]:
-    Source: '/rustc/library/core/src/option.rs', lines 2889:4-2889:49
-    Name pattern: [core::option::{core::ops::try_trait::FromResidual<core::option::Option<@T>, core::option::Option<!>>}::from_residual]
-    Visibility: public -/
-@[rust_fun
-  "core::option::{core::ops::try_trait::FromResidual<core::option::Option<@T>, core::option::Option<!>>}::from_residual"]
-axiom
-  core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual
-  (T : Type _) : Option Never → Result (Option T)
-
-/-- [core::result::{core::result::Result<T, E>}::is_ok_and]:
-    Source: '/rustc/library/core/src/result.rs', lines 620:4-624:28
-    Name pattern: [core::result::{core::result::Result<@T, @E>}::is_ok_and]
-    Visibility: public -/
-@[rust_fun "core::result::{core::result::Result<@T, @E>}::is_ok_and"]
-axiom core.result.Result.is_ok_and
-  {T : Type _} {E : Type _} {F : Type _} (opsfunctionFnOnceFTupleTBoolInst :
-  core.ops.function.FnOnce F T Bool) :
-  core.result.Result T E → F → Result Bool
-
-/-- [core::result::{core::result::Result<T, E>}::is_err]:
-    Source: '/rustc/library/core/src/result.rs', lines 647:4-647:38
-    Name pattern: [core::result::{core::result::Result<@T, @E>}::is_err]
-    Visibility: public -/
-@[rust_fun "core::result::{core::result::Result<@T, @E>}::is_err"]
-axiom core.result.Result.is_err
-  {T : Type _} {E : Type _} : core.result.Result T E → Result Bool
-
-/-- [core::result::{core::result::Result<T, E>}::ok]:
-    Source: '/rustc/library/core/src/result.rs', lines 709:4-712:28
-    Name pattern: [core::result::{core::result::Result<@T, @E>}::ok]
-    Visibility: public -/
-@[rust_fun "core::result::{core::result::Result<@T, @E>}::ok"]
-axiom core.result.Result.ok
-  {T : Type _} {E : Type _} : core.result.Result T E → Result (Option T)
-
-/-- [core::result::{core::result::Result<T, E>}::and_then]:
-    Source: '/rustc/library/core/src/result.rs', lines 1485:4-1487:64
-    Name pattern: [core::result::{core::result::Result<@T, @E>}::and_then]
-    Visibility: public -/
-@[rust_fun "core::result::{core::result::Result<@T, @E>}::and_then"]
-axiom core.result.Result.and_then
-  {T : Type _} {E : Type _} {U : Type _} {F : Type _}
-  (opsfunctionFnOnceFTupleTResultInst : core.ops.function.FnOnce F T
-  (core.result.Result U E)) :
-  core.result.Result T E → F → Result (core.result.Result U E)
 
 /-- [core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a [T]> for core::slice::iter::Chunks<'a, T>}::next]:
     Source: '/rustc/library/core/src/slice/iter.rs', lines 1503:4-1503:41
@@ -606,7 +466,7 @@ axiom account_write.invoke_for_return_data_v1
     Std.U8))) solana_program_error.ProgramError)
 
 /-- [aspis_pool::processor::runtime_stack_height_v1]:
-    Source: 'programs/aspis-pool/src/processor.rs', lines 1414:0-1423:1 -/
+    Source: 'programs/aspis-pool/src/processor.rs', lines 1417:0-1426:1 -/
 axiom processor.runtime_stack_height_v1 : Result Std.Usize
 
 

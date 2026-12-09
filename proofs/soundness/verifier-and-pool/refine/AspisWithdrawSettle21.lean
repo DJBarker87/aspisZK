@@ -78,7 +78,7 @@ theorem settle21 (fixed : Fixed10) (token : solana_pubkey.Pubkey)
   have delta := withdrawal_delta21 fixed token a bump unique tokenKey base mint authority destination
     mintCtor authorityCtor destinationCtor tokenId
   rw [← vbytes,← dbytes] at delta
-  have asref := fixed.2.2.2.2.2.2.2.2.1 _ _ masterBytes
+  have asref := fixed.2.2.2.2.1 _ _ masterBytes
   have end16 : Usize.wrapping_add 11#usize 5#usize = 16#usize := usize_add_eq _ _ _ (by decide)
   have ss : Array.to_slice (Array.make 5#usize [a 12,a 11,a 13,a 14,a 15]) = Settlement18 a := by
     apply Slice.ext; rfl

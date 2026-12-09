@@ -1,4 +1,5 @@
 import AspisSemanticValueRange
+import AspisSemanticValueSelectors
 set_option autoImplicit false
 namespace AspisRefine.Semantic
 open Aeneas Aeneas.Std AspisX1
@@ -11,9 +12,7 @@ unweighted range segment factored into its named source helper. -/
 noncomputable def valueAccumulationSource (fee_amount : U32) (packed : Array aspis_core.field.QM31 24#usize)
     (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors) :
     Result (Array aspis_core.field.QM31 24#usize) := do
-  let selectors ← core.array.Array.map
-    add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-    (Array.make 3#usize [0#usize,2#usize,4#usize]) s
+  let selectors ← valueSelectorsSource s
   let q0 ← Array.index_usize selectors 0#usize
   let a ← aspis_core.field.QM31.add aspis_core.field.QM31.ZERO q0
   let q1 ← Array.index_usize selectors 1#usize
@@ -44,7 +43,7 @@ noncomputable def valueAccumulationSource (fee_amount : U32) (packed : Array asp
 theorem add_value_factor (fee_amount : U32) (packed : Array aspis_core.field.QM31 24#usize)
     (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors) :
     add_value_lanes fee_amount packed o s=valueAccumulationSource fee_amount packed o s := by
-  simp only [add_value_lanes,valueAccumulationSource,valueRangeSource,lift,uncurry,
+  simp only [add_value_lanes,valueAccumulationSource,valueSelectorsSource,valueRangeSource,lift,uncurry,
     bind_tc_eq,Aeneas.Std.bind_assoc,bind_ok]
   rfl
 

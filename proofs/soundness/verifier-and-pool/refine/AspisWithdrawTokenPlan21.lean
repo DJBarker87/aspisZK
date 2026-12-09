@@ -62,12 +62,10 @@ theorem token_plan21 (fixed : Fixed10)
   have tbytes : solana_pubkey.Pubkey.to_bytes token = .ok (bytes 15) := by
     have value : solana_pubkey.Pubkey.to_bytes (a 15).key = .ok (bytes 15) := returned 15
     simpa only [a,corrected_key20,tokenKey] using value
-  have asref := fixed.2.2.2.2.2.2.2.2.1 _ _ masterBytes
+  have asref := fixed.2.2.2.2.1 _ _ masterBytes
   obtain ⟨bm,rm,bv,rv,bd,rd,empty,authPda,vaultPda,loaderId,tokenId,systemId⟩ := obs
   have eqRow := fixed.1
-  have combinator := fixed.2.2.2.2.2.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at combinator
   have sourceParse := token_parses14 base token (a 11).key (a 14).key (bytes 11) (bytes 14) 1#u8 (ctor 11) (ctor 14)
   have destParse := token_parses14 base token (a 11).key (a 13).key (bytes 11) (bytes 13) 0#u8 (ctor 11) (ctor 13)
   have programOk : processor.require_token_program_account (a 15) = .ok (.Ok ()) := by
@@ -80,9 +78,7 @@ theorem token_plan21 (fixed : Fixed10)
     simpa only [vault.pool_v1_vault_authority_address,asref,VaultSeeds14,lift,bind_ok] using authPda
   have vaultMatch : AspisX2.registry.stored_bump_address_matches
       (VaultSeeds18 (bytes 0) hints.vault_token_account) pool (a 12).key = .ok true := by
-    simp [AspisX2.registry.stored_bump_address_matches,vaultPda,combinator,
-      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-      AspisX2.registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,eqRow,a,lift,bind_tc_eq]
+    simp [AspisX2.registry.stored_bump_address_matches,vaultPda,eqRow,a,lift,bind_tc_eq]
   change AspisX2.registry.stored_bump_address_matches
     (Array.to_slice (Array.make 3#usize [vault.POOL_V1_VAULT_TOKEN_ACCOUNT_SEED,
       Array.to_slice (bytes 0),Array.to_slice (Array.make 1#usize [hints.vault_token_account])]))

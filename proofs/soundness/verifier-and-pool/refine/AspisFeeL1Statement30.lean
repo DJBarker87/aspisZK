@@ -65,7 +65,6 @@ def FeeLayer1Conclusion30 (pool token : solana_pubkey.Pubkey) (a : Fin 19 → so
         .ok (.Ok verified.authenticated.value)
 
 def FeeStatement30 : Prop :=
-  AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24 →
   ∀ (pool token : solana_pubkey.Pubkey) (a : Fin 19 → solana_account_info.AccountInfo)
     (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)
     (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
@@ -75,10 +74,10 @@ def FeeStatement30 : Prop :=
   FeeLayer1Conclusion30 pool token a data slot rent runtime runtimeOut root depth
 
 theorem withdraw_fee_layer1_30 : FeeStatement30 := by
-  intro thenRow pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n h
-  have physical := physical19 h thenRow
+  intro pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n h
+  have physical := physical19 h
   have one := depth19 h
-  obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ := source_values19 h thenRow
+  obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ := source_values19 h
   rcases values with ⟨program,vaultEq,mint,destination,authority,amount,positive,built,operation⟩
   rcases feeValues with ⟨feePositive,fprogram,fvaultEq,fmint,fdestination,fauthority,famount,fpositive,fbuilt,foperation⟩
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
@@ -89,7 +88,7 @@ theorem withdraw_fee_layer1_30 : FeeStatement30 := by
   have invoked := invoke_at_source19 pool a data slot rent runtime runtimeOut inputs header marker plan fplan verified dispatch append source
   obtain ⟨reported,returnedBytes,selected,reportedEq,callOk,allocated,decoded⟩ :=
     verifier_return24 (V19 a) dispatch verified.authenticated fixed clones invoked
-  obtain ⟨vp,keyOf,registered⟩ := dispatch_registered25 fixed.2.2.2.2.2.2.1 pool (V19 a) inputs slot dispatch source.2.2.2.1
+  obtain ⟨vp,keyOf,registered⟩ := dispatch_registered25 pool (V19 a) inputs slot dispatch source.2.2.2.1
   have receipts : scopedReceipts16 token [] root = [(plan.instruction,[pool]),(fplan.instruction,[pool])] := by
     rw [shape]
     simp [scopedReceipts16,Body19,entryProgram,program,fprogram,VerifierInstruction18,selected,different,verifierToken]

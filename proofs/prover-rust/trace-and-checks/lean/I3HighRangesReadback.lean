@@ -5,7 +5,7 @@ open Aeneas Aeneas.Std Result ProverAspis PVQM31 Polynomial
 open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
-theorem sum_high_ranges_loop (cloneRow : StdRangeCloneUsize19)
+theorem sum_high_ranges_loop
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors)
     (ranges : Slice (core.ops.range.Range Usize)) (initial out : aspis_core.field.QM31)
     (ch : ∀ q ∈ selectors.high.val, CanonQM31 q) (ci : CanonQM31 initial)
@@ -32,9 +32,6 @@ theorem sum_high_ranges_loop (cloneRow : StdRangeCloneUsize19)
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.sum_high_loop0.body at hh
   by_cases hk : k < ranges.val.length
   · simp only [slice_iterator_step ranges k hk,bind_ok] at hh
-    obtain ⟨cloned,hcloned,hh⟩ := I1.bind_returns _ _ _ hh
-    have eclone := cloneRow ranges.val[k] cloned hcloned
-    subst cloned
     obtain ⟨pair,hpair,hh⟩ := I1.bind_returns _ _ _ hh
     rcases pair with ⟨sel1,sum1⟩
     cases Result.ok_injective hh
@@ -49,7 +46,7 @@ theorem sum_high_ranges_loop (cloneRow : StdRangeCloneUsize19)
     cases Result.ok_injective hh
     exact ⟨cs,by simpa only [show k=ranges.val.length by omega] using es⟩
 
-theorem sum_high_polynomial (cloneRow : StdRangeCloneUsize19)
+theorem sum_high_polynomial
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors)
     (ranges : Slice (core.ops.range.Range Usize)) (out : aspis_core.field.QM31)
     (ch : ∀ q ∈ selectors.high.val, CanonQM31 q)
@@ -60,7 +57,7 @@ theorem sum_high_polynomial (cloneRow : StdRangeCloneUsize19)
     CanonQM31 out ∧ absQM31 out=(highRangesPolynomial high ranges ranges.val.length).eval x := by
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.sum_high at success
   simp only [SharedSlice.Insts.CoreIterTraitsCollectIntoIteratorSharedIter.into_iter,bind_ok] at success
-  obtain ⟨co,eo⟩ := sum_high_ranges_loop cloneRow selectors ranges aspis_core.field.QM31.ZERO out ch
+  obtain ⟨co,eo⟩ := sum_high_ranges_loop selectors ranges aspis_core.field.QM31.ZERO out ch
     (by simp [aspis_core.field.QM31.ZERO,CanonQM31,CanonCM31,CanonM31,P]) shape high 0 x eh
     (by simp [absQM31_zero]) success
   exact ⟨co,by simpa only [zero_add] using eo⟩

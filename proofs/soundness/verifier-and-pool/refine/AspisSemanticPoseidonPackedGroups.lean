@@ -13,7 +13,7 @@ def stateGroupPack (state : Array aspis_core.field.QM31 16#usize) (g : Fin 4) : 
     (stateGroupMat state g)
 
 /-- One actual packed-group update, including every source address bound. -/
-theorem state_packed_group_step (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_packed_group_step
     (state : Array aspis_core.field.QM31 16#usize)
     (out : Array aspis_core.field.QM31 4#usize) (g : Usize) (hg : g.val < 4)
     (hc : ∀ j, CanonQM31 (arrayAt state j)) (ho : ∀ j, CanonQM31 (arrayAt out j)) :
@@ -31,7 +31,7 @@ theorem state_packed_group_step (contract : AspisContracts.CoreArraySliceOps.arr
   let q1 := arrayAt state ⟨(Usize.wrapping_add a 1#usize).val,by dsimp [a]; rw [h1]; scalar_tac⟩
   let q2 := arrayAt state ⟨(Usize.wrapping_add a 2#usize).val,by dsimp [a]; rw [h2]; scalar_tac⟩
   let q3 := arrayAt state ⟨(Usize.wrapping_add a 3#usize).val,by dsimp [a]; rw [h3]; scalar_tac⟩
-  obtain ⟨r,hr,cr,er⟩ := state_external_local_packed_refines contract q0 q1 q2 q3 (hc _) (hc _) (hc _) (hc _)
+  obtain ⟨r,hr,cr,er⟩ := state_external_local_packed_refines q0 q1 q2 q3 (hc _) (hc _) (hc _) (hc _)
   obtain ⟨b,hb,eb⟩ := state_array_update out g r (by scalar_tac)
   refine ⟨b,?_,?_,?_⟩
   · have ix0 := array_index_at state a (by dsimp [a]; rw [ha]; scalar_tac)
@@ -55,7 +55,7 @@ theorem state_packed_group_step (contract : AspisContracts.CoreArraySliceOps.arr
     · rfl
 
 /-- Complete packed-group loop, with exact unchanged behavior on exhausted starts. -/
-theorem state_packed_group_loop (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_packed_group_loop
     (state : Array aspis_core.field.QM31 16#usize)
     (out : Array aspis_core.field.QM31 4#usize) (g : Usize)
     (hc : ∀ j, CanonQM31 (arrayAt state j)) (ho : ∀ j, CanonQM31 (arrayAt out j)) :
@@ -64,9 +64,9 @@ theorem state_packed_group_loop (contract : AspisContracts.CoreArraySliceOps.arr
       (∀ j, absQM31 (arrayAt b j) = if g.val ≤ j.val then
         stateGroupPack state ⟨j.val,by have := j.isLt; scalar_tac⟩ else absQM31 (arrayAt out j)) := by
   by_cases hg : g.val < 4
-  · obtain ⟨a,ha,ca,ea⟩ := state_packed_group_step contract state out g hg hc ho
+  · obtain ⟨a,ha,ca,ea⟩ := state_packed_group_step state out g hg hc ho
     have inc := state_small_increment g (by omega)
-    obtain ⟨b,hb,cb,eb⟩ := state_packed_group_loop contract state a (Usize.wrapping_add g 1#usize) hc ca
+    obtain ⟨b,hb,cb,eb⟩ := state_packed_group_loop state a (Usize.wrapping_add g 1#usize) hc ca
     refine ⟨b,?_,cb,?_⟩
     · unfold external_linear_packed_loop; rw [loop.eq_1]
       simp only [uncurry,ha,bind_ok]; exact hb

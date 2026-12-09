@@ -7,7 +7,6 @@ open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
 theorem interpolated_full_pair_packed_polynomial (platform : I1.PlatformWord64)
-    (mapLimbs : StdArrayMapExtensionLimbs19) (mapAdd : StdArrayMapAddSum19)
     (input localSelectors : Array aspis_core.field.QM31 16#usize) (out : Array aspis_core.field.QM31 4#usize)
     (ci : ∀ q ∈ input.val, CanonQM31 q) (cl : ∀ q ∈ localSelectors.val, CanonQM31 q)
     (p low : Nat → Polynomial QM31Exact) (x : QM31Exact)
@@ -55,9 +54,9 @@ theorem interpolated_full_pair_packed_polynomial (platform : I1.PlatformWord64)
   have ea5 : a5=aspis_statement.poseidon2.EXTERNAL_FINAL[3]! := by simpa using I2.index_read _ 3#usize a5 ha5
   rw [ea0,ea1,ea2] at ee
   rw [ea3,ea4,ea5] at eo
-  obtain ⟨cm,em⟩ := full_round_polynomial platform mapLimbs input even middle ci ce p (evenFullConstantPolynomial low) x ep
+  obtain ⟨cm,em⟩ := full_round_polynomial platform input even middle ci ce p (evenFullConstantPolynomial low) x ep
     (fun i hi => (ee i hi).symm) hmiddle
-  exact full_round_packed_polynomial platform mapLimbs mapAdd middle odd out cm co
+  exact full_round_packed_polynomial platform middle odd out cm co
     (fullRoundPolynomial p (evenFullConstantPolynomial low)) (oddFullConstantPolynomial low) x
     (fun i hi => (em ⟨i,hi⟩).symm) (fun i hi => (eo i hi).symm) success
 

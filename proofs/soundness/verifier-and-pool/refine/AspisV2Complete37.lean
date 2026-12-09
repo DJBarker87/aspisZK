@@ -272,7 +272,7 @@ theorem complete_observed_v2_37 {delivery : Array U8 32#usize}
     back runtime (returned 0) (fixed.2.1.1 _ _ (returned 11)) (fixed.2.1.1 _ _ (returned 14))
     (fixed.2.1.1 _ _ (returned 13)) tokenId rfl rfl pool signed
   have wrote := writes21 a inputs.lane verified markerImage l (Page20 (bytes 2) inputs.lane) g r
-    obsPrepare.1.1.2.2.2.2.2.1 obsPrepare.1.1.2.2.2.2.2.2.1 obsPrepare.1.2.1.1 obsPrepare.1.2.1.2.1
+    obsPrepare.1.1.2.2.2.2.2.1 obsPrepare.1.1.2.2.2.2.2.2.1 obsPrepare.1.2.1 obsPrepare.1.2.2.1
     obsPrepare.2.1.2.1 obsPrepare.2.1.2.2 writes
   have handler := handler_from_stages22 pool a wire slot rent runtime inputs
     ⟨.PopulateProgramOwnedZeroed,seed,markerImage⟩ (Plan21 token a hints.vault_authority) verified loaded preparedOk checked settled wrote returnSet
@@ -295,7 +295,7 @@ theorem complete_observed_v2_37 {delivery : Array U8 32#usize}
     (by simp [-List.reduceReplicate,images,ri,ei,FullImagesV2_36,PrefixImages21,zeroBytes3,Array.to_slice])
     (by simp [images,ri,ei,FullImagesV2_36,PrefixImages21]) (by simp [images,ri,ei,FullImagesV2_36,PrefixImages21]) sites
     (by rw [hintsEq]) (returned 0) carried cloneRow lengths empty balances signed.2 tokenId height top handler
-  have decodedE := entry_v2_decode35 fixed.2.2.2.2.1 (bytes 0) (bytes 9) profile release loaderBytes pdE hashE binding eb epb activation
+  have decodedE := entry_v2_decode35 (bytes 0) (bytes 9) profile release loaderBytes pdE hashE binding eb epb activation
     (nz_subset37 (by simp [List.cons_subset]) nonzero)
   refine ⟨sites,wrote,whole,?_,obsRegistry.2.2.2.1,obsRegistry.2.2.2.2.1,decodedE⟩
   exact ⟨rfl,returned 9,rfl,call,rfl,rfl,by simp [VerifierInstruction18,alloc.vec.Vec.val]⟩

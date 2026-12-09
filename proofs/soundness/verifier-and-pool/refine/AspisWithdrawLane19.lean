@@ -40,7 +40,6 @@ theorem invariant_lane_image19 (target : InvariantFrontierGoal19)
       (Array.to_slice (laneBytes3 masterBytes laneId bump tree)) master laneId bump =
       .ok (.Ok ⟨bump,masterBytes,laneId,tree⟩) := by
   change masterBytes.val ≠ List.replicate 32 (0#u8) at nonzero
-  have row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe := fixed.2.2.2.2.1
   obtain ⟨magic,version,lane,count,depth,format,masterRead,reserved,bumpRead,treeRead⟩ :=
     lane_parts3 masterBytes laneId bump tree
   obtain ⟨treeMagic,treeVersion,treeDepth,hash,encoding,index,root⟩ := tree_parts3 tree
@@ -48,19 +47,19 @@ theorem invariant_lane_image19 (target : InvariantFrontierGoal19)
   have zero : ¬tree.next_leaf_index = 0#u64 := by scalar_tac
   unfold pair_forest.decode_lane_bytes_from_program_invariant_v1
   simp only [array_len12,lane_size12,bind_ok,bne_self_eq_false,Bool.false_eq_true,ite_false]
-  simp only [magic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
+  simp only [magic,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false,
     version,POOL_V1_PAIR_FOREST_LANE_VERSION,bne_self_eq_false]
   unfold POOL_V1_PAIR_FOREST_LANE_COUNT aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_DEPTH
   simp only [lane,lift,bind_ok,lane_id_guard3 laneId laneRange,ite_false,
     count,cast8_3,depth,cast20_3,bne_self_eq_false,Bool.false_eq_true]
-  simp only [format,binding_success3,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
+  simp only [format,binding_success3,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false,
     reserved,zero_byte_scan3,masterRead,copy_array_slice10,core.result.Result.unwrap,
     nonzero_compare3 masterBytes nonzero,keyBytes,
     core.array.equality.PartialEqArray.ne,byte_array_eq3,
     decide_true,bind_ok,
     bumpRead,bne_self_eq_false,lift,bind_ok]
   unfold POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES
-  simp only [treeRead,treeMagic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
+  simp only [treeRead,treeMagic,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false,
     treeVersion,POOL_V1_TREE_STATE_VERSION,treeDepth,cast20_3,bne_self_eq_false,
     hash,aspis_statement.pool_v1.format.POOL_V1_TREE_HASH_VERSION,
     encoding,aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,lift,bind_ok]
@@ -95,11 +94,8 @@ theorem terminal_lane_boundary19 (target : InvariantFrontierGoal19) (fixed : Fix
     nonzero laneRange indexPositive indexRange canonical nodes shape emptyOk keyBytes
   have bumpRead := (lane_parts3 masterBytes laneId bump tree).2.2.2.2.2.2.2.2.1
   have eqRow := fixed.1
-  have asRef := fixed.2.2.2.2.2.2.2.2.1 master masterBytes keyBytes
-  have combinator := fixed.2.2.2.2.2.1
-  have optionRow := fixed.2.2.2.2.2.2.2.1.1
+  have asRef := fixed.2.2.2.2.1 master masterBytes keyBytes
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at combinator
   have rangeNat : ¬8 ≤ laneId.val := by omega
   simp only [LaneSeeds13] at pda
   simp [pair_forest.decode_terminal_lane_box_v1,pair_forest.decode_lane_account_from_program_invariant_v1,
@@ -107,9 +103,7 @@ theorem terminal_lane_boundary19 (target : InvariantFrontierGoal19) (fixed : Fix
     core.cmp.PartialEq.ne.trait_default,owner,writable,signer,executable,eqRow,
     pair_forest.stored_lane_bump,borrow,read,array_len12,lane_size12,bumpRead,
     pair_forest.lane_address_matches,POOL_V1_PAIR_FOREST_LANE_COUNT,rangeNat,asRef,
-    registry.stored_bump_address_matches,pda,combinator,optionRow,decoded,
-    registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-    registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,
+    registry.stored_bump_address_matches,pda,decoded,
     core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
 #print axioms InvariantFrontierGoal19

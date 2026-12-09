@@ -14,7 +14,7 @@ attribute [local irreducible] r1_semantic.semantic_rounds
 /-- The successful arithmetic/checking continuation retains the canonical
 alpha and circle sample values returned by its actual sampling calls. -/
 theorem verify_finish_values
-    (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse) (H : Oracle)
+    (H : Oracle)
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (p : r1_wire.Prefix) (t : T)
     (challenges : aspis_core.state_only_prefix.r0.Challenges)
@@ -123,8 +123,8 @@ theorem verify_finish_values
                           have av := semantic_rounds_values H p t t1 running alpha hs
                           rw [validated_record_success p _ vr25 hr4] at hc25
                           rw [validated_record_success p _ vr26 hr7] at hc26
-                          obtain ⟨cz0,ez0⟩ := circle_row_value contract H t1 t2 (recordAt p 25#u8) .First z0 hc25
-                          obtain ⟨cz1,ez1⟩ := circle_row_value contract H t2 t3 (recordAt p 26#u8) .Second z1 hc26
+                          obtain ⟨cz0,ez0⟩ := circle_row_value H t1 t2 (recordAt p 25#u8) .First z0 hc25
+                          obtain ⟨cz1,ez1⟩ := circle_row_value H t2 t3 (recordAt p 26#u8) .Second z1 hc26
                           rw [e25,e1] at ez1
                           rw [e1] at ez0
                           cases he

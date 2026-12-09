@@ -114,7 +114,6 @@ inductive Tx41 (pool token : solana_pubkey.Pubkey) (t : ObservedTransaction13)
       (cells : PoolCellBytes) (lamports : PoolCellLamports) (root : Execution21)
       (entryIx : solana_instruction.Instruction) (depth top : Usize) (n : Nat)
       (system : solana_pubkey.Pubkey)
-      (rowE : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
       (antecedent : AspisRefine.BorrowFix18.WithdrawAntecedent18 pool token a data slot rent runtime runtimeOut
         cells lamports root entryIx depth top n)
       (facts : TxFacts41 pool token system root t rss) : Tx41 pool token t rss
@@ -166,9 +165,9 @@ theorem layer2_all_kinds41 {pool token : solana_pubkey.Pubkey} {t : ObservedTran
       runtimeOut cells lamports root entryIx depth top rows.poolSystemTokenDistinct rows.systemMetas33
       antecedent frame rowS t rss f.systemDifferent f.preprocess f.committed f.rootEnumeration f.soleRoot
       f.threading f.receiptAssembly (by rw [poolCalls_eq41]; exact f.onlyPool)
-  | withdrawal a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system rowE
+  | withdrawal a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system
       antecedent f =>
-    obtain ⟨physical, solvency, -⟩ := AspisRefine.BorrowFix25.withdraw_layer2_with_debit25 rowE pool token a data
+    obtain ⟨physical, solvency, -⟩ := AspisRefine.BorrowFix25.withdraw_layer2_with_debit25 pool token a data
       slot rent runtime runtimeOut cells lamports root entryIx depth top n antecedent system t rss
       f.systemDifferent f.preprocess f.committed f.rootEnumeration f.soleRoot f.threading f.receiptAssembly
       f.onlyPool

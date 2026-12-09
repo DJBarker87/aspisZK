@@ -111,13 +111,13 @@ pub(crate) fn decode_deposit_instruction_with_magic_v1(
     {
         return Err(DepositInstructionFormatErrorV1::WrongLength);
     }
-    if bytes[..4] != expected_magic {
+    if bytes[..4] != expected_magic[..] {
         return Err(DepositInstructionFormatErrorV1::WrongMagic);
     }
     if bytes[4] != POOL_V1_DEPOSIT_INSTRUCTION_VERSION {
         return Err(DepositInstructionFormatErrorV1::WrongVersion);
     }
-    if bytes[5] != 0 || bytes[44..48] != [0u8; 4] {
+    if bytes[5] != 0 || bytes[44..48] != [0u8; 4][..] {
         return Err(DepositInstructionFormatErrorV1::NonZeroReserved);
     }
 

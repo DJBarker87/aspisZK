@@ -33,24 +33,6 @@ def StdSliceIterAny : Prop :=
       core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any
         inst ⟨s, 0⟩ f = ok (false, it_out)
 
-/-- General Rust stdlib row for `core::option::Option::branch` (`FunsExternal.lean:194`):
-`branch (some x)` returns `ok (.Continue x)` for every `T` and `x : T`. -/
-def StdOptionTryBranch : Prop :=
-  ∀ {T : Type} (x : T),
-    core.option.Option.Insts.CoreOpsTry_traitTry.branch (some x) =
-      ok (core.ops.control_flow.ControlFlow.Continue x)
-
-/-- General Rust stdlib row for `core::array::Array::map` (`FunsExternal.lean:49`):
-mapping a pure state-preserving `FnMut` callback `f : T → U` over an array succeeds pointwise. -/
-def StdArrayMapPure : Prop :=
-  ∀ {T F U : Type} [Inhabited T] [Inhabited U] {n : Usize}
-    (inst : core.ops.function.FnMut F T U) (input : Array T n) (state : F)
-    (f : T → U),
-    (∀ a, inst.call_mut state a = ok (f a, state)) →
-    ∃ output : Array U n,
-      core.array.Array.map inst input state = ok output ∧
-      ∀ i : Nat, i < n.val → output[i]! = f (input[i]!)
-
 /-- General Rust stdlib row for `core::slice::Slice::chunks` (`FunsExternal.lean:264`) and
 `core::slice::iter::Chunks::next` (`FunsExternal.lean:254`):
 for any non-zero chunk size `sz`, `Slice.chunks s sz` yields an iterator walking `s.val`
@@ -70,17 +52,12 @@ def StdSliceChunks : Prop :=
           c.val = (rem it).take sz.val ∧
           rem it' = (rem it).drop sz.val)
 
-/-- Bundle of the 1 adopted + 5 unadopted general Rust stdlib rows (no Aspis functions/closures). -/
+/-- Bundle of the 1 adopted + 3 unadopted general Rust stdlib rows (no Aspis functions/closures). -/
 structure StdRows2 : Prop where
   platform : I1.PlatformWord64
   iterAll : StdSliceIterAll
   iterAny : StdSliceIterAny
-  optBranch : StdOptionTryBranch
-  arrayMap : StdArrayMapPure
   sliceChunks : StdSliceChunks
-
-theorem optBranchUnit_of_std (h : StdOptionTryBranch) : StdOptionTryBranchUnit :=
-  h ()
 
 /-! ### Proved `Slice.contains` (zero library row needed) -/
 
@@ -217,7 +194,7 @@ theorem stdSliceIterRows_of_std (iterAll : StdSliceIterAll) (iterAny : StdSliceI
 
 /-- Proved unconditionally (the new `pair_forest_copy_builder.digest` is an explicit
 8-element array literal): `pair_forest_copy_builder.digest d = ok d`. -/
-theorem digest_eq_ok_self (_arrayMap : StdArrayMapPure) (d : Array U32 8#usize) :
+theorem digest_eq_ok_self (d : Array U32 8#usize) :
     pair_forest_copy_builder.digest d = ok d := by
   unfold pair_forest_copy_builder.digest
   simp only [I2.idx_ok29 d 0#usize (by decide), I2.idx_ok29 d 1#usize (by decide),

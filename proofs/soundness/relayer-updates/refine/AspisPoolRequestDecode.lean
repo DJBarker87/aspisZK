@@ -41,7 +41,6 @@ set_option maxRecDepth 4096 in
 /-- Exact envelope decoder composition. The payment premise is a local subcall
 interface; it is not the still-open payment round-trip theorem. -/
 theorem request_decode_wire_of_calls
-    (hne : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (r : PoolV1PairForestTerminalRequestV1) (payment : Array U8 284#usize)
     (h0 : core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 r.verifier_profile
       (Array.repeat 32#usize 0#u8) = .ok false)
@@ -56,7 +55,6 @@ theorem request_decode_wire_of_calls
   have hl1 : r.verifier_release.val.length = 32 := by have := r.verifier_release.property; scalar_tac
   have hl2 : r.pool_program.val.length = 32 := by have := r.pool_program.property; scalar_tac
   have hlp : payment.val.length = 284 := by have := payment.property; scalar_tac
-  unfold AspisContracts.CoreArraySliceOps.poolSliceArrayNe at hne
   unfold decode_pool_v1_pair_forest_terminal_request_v1
   rw [request_bytes]
   cases hr : r.public <;> simp only [decodePayment, hr] at hp
@@ -65,8 +63,12 @@ theorem request_decode_wire_of_calls
     cases res <;> simp at he
     subst_vars
     simp only [Array.to_slice] at hd
-    simp [requestWire, paymentTag, hr, bind_ok, Aeneas.Std.lift, hne, hd, h0, h1, h2,
+    simp [requestWire, paymentTag, hr, bind_ok, Aeneas.Std.lift, hd, h0, h1, h2,
       core.array.TryFromArrayCopySlice.try_from, Array.from_slice,
+      core.array.Array.index, core.ops.index.IndexSlice,
+      core.slice.index.SliceIndexRangeFullSlice.index,
+      core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
+      Slice.Insts.CoreCmpPartialEqSlice, core.slice.cmp.PartialEqSlice.eq, core.cmp.PartialEqU8,
       core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch,
       UScalar.cast, Slice.drop, Slice.from_val,
       core.slice.index.Slice.index,

@@ -39,7 +39,7 @@ def
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptCheck for aspis_r1_cost_probe::prover::NonDegenerateCheck}]
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 779:0-779:40
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 788:0-788:40
     Name pattern: [aspis_r1_cost_probe::prover::AttemptCheck<aspis_r1_cost_probe::prover::NonDegenerateCheck>] -/
 @[reducible, rust_trait_impl
   "aspis_r1_cost_probe::prover::AttemptCheck<aspis_r1_cost_probe::prover::NonDegenerateCheck>"]
@@ -52,7 +52,7 @@ def
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::{impl core::clone::Clone for aspis_r1_cost_probe::prover::HostSha256}]
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 845:9-845:14
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 831:9-831:14
     Name pattern: [core::clone::Clone<aspis_r1_cost_probe::prover::HostSha256>] -/
 @[reducible, rust_trait_impl
   "core::clone::Clone<aspis_r1_cost_probe::prover::HostSha256>"]
@@ -62,7 +62,7 @@ def aspis_r1_cost_probe.prover.HostSha256.Insts.CoreCloneClone :
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::{impl core::marker::Copy for aspis_r1_cost_probe::prover::HostSha256}]
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 845:15-845:19
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 831:15-831:19
     Name pattern: [core::marker::Copy<aspis_r1_cost_probe::prover::HostSha256>] -/
 @[reducible, rust_trait_impl
   "core::marker::Copy<aspis_r1_cost_probe::prover::HostSha256>"]
@@ -72,7 +72,7 @@ def aspis_r1_cost_probe.prover.HostSha256.Insts.CoreMarkerCopy :
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe::prover::{impl aspis_core::digest::Digest32 for aspis_r1_cost_probe::prover::HostSha256}]
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 847:0-847:28
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 833:0-833:28
     Name pattern: [aspis_core::digest::Digest32<aspis_r1_cost_probe::prover::HostSha256>] -/
 @[reducible, rust_trait_impl
   "aspis_core::digest::Digest32<aspis_r1_cost_probe::prover::HostSha256>"]
@@ -85,7 +85,7 @@ def aspis_r1_cost_probe.prover.HostSha256.Insts.Aspis_coreDigestDigest32 :
 }
 
 /-- [aspis_wallet::spend::browser_prover::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_wallet::spend::browser_prover::BrowserSecrets<E>}::attempt_secrets]:
-    Source: 'src/spend.rs', lines 908:8-916:9
+    Source: 'src/spend.rs', lines 905:8-913:9
     Visibility: public -/
 def
   spend.browser_prover.BrowserSecrets.Insts.Aspis_r1_cost_probeProverAttemptSecretsProvider.attempt_secrets
@@ -118,7 +118,7 @@ def
     fail panic
 
 /-- Trait implementation: [aspis_wallet::spend::browser_prover::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_wallet::spend::browser_prover::BrowserSecrets<E>}]
-    Source: 'src/spend.rs', lines 907:4-917:5 -/
+    Source: 'src/spend.rs', lines 904:4-914:5 -/
 @[reducible]
 def
   spend.browser_prover.BrowserSecrets.Insts.Aspis_r1_cost_probeProverAttemptSecretsProvider
@@ -132,7 +132,7 @@ def
 }
 
 /-- [aspis_wallet::spend::browser_prover::public_of]:
-    Source: 'src/spend.rs', lines 919:4-927:5 -/
+    Source: 'src/spend.rs', lines 916:4-924:5 -/
 def spend.browser_prover.public_of
   (payment :
   aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1)
@@ -156,7 +156,7 @@ def spend.browser_prover.public_of
       p compiled.public_statement)
 
 /-- [aspis_wallet::spend::browser_prover::prove_payment_for_publication_with_digest]:
-    Source: 'src/spend.rs', lines 929:4-979:5 -/
+    Source: 'src/spend.rs', lines 926:4-973:5 -/
 def spend.browser_prover.prove_payment_for_publication_with_digest
   {E : Type _} {D : Type _} {S : Type _}
   (aspis_proverstate_only_entropyEntropySourceInst :
@@ -262,7 +262,7 @@ def spend.browser_prover.prove_payment_for_publication_with_digest
       error), store1)
 
 /-- [aspis_wallet::spend::browser_prover::prove_payment_for_publication]:
-    Source: 'src/spend.rs', lines 982:4-996:5 -/
+    Source: 'src/spend.rs', lines 976:4-990:5 -/
 def spend.browser_prover.prove_payment_for_publication
   {S : Type _} (aspis_proverstate_only_hidingStateOnlyMaskNonceStoreInst :
   aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S)

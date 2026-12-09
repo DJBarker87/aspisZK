@@ -15,10 +15,6 @@ def ExtensionLimbsMapRow (map : FourQ → Result FourLimbs) : Prop :=
   ∀ input output, map input=ok output → ∀ i l : Fin 4,
     (output[i.val]!)[l.val]! =limbWord input[i.val]! l.val
 
-def StdArrayMapExtensionLimbs19 : Prop := ExtensionLimbsMapRow (fun input =>
-  core.array.Array.map P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324 input
-    aspis_statement.state_only_poseidon.extension_limbs)
-
 def extensionLimbsModel (q : aspis_core.field.QM31) : Array U32 4#usize :=
   Array.make 4#usize [q.c0.a,q.c0.b,q.c1.a,q.c1.b]
 

@@ -53,7 +53,6 @@ Thus `Stage8PureHelpersOk` is inhabited and none of the 24 `Stage8PrefixEarlyExi
 is reachable (0 `(b)` branches, 0 `(c)` findings). -/
 theorem stage8_exits_settled
     (platform : I1.PlatformWord64)
-    (hmap : ArrayMapQueryWords8)
     (H : Hash)
     (backend : prover.Backend Hash)
     (sem : host_semantic.BuiltSemantics Hash)
@@ -199,7 +198,7 @@ theorem stage8_exits_settled
     simp only [alloc.vec.Vec.deref, Slice.from_val]; omega
   -- Exit #24 (ht5_ok)
   obtain ⟨⟨qres, t5⟩, ht5_ok⟩ :=
-    transcript_queries_program_total platform hmap H s4 (alloc.vec.Vec.deref fbytes) hfbytes_deref
+    transcript_queries_program_total platform H s4 (alloc.vec.Vec.deref fbytes) hfbytes_deref
   rw [← ht4_eq] at ht5_ok
   exact ⟨{
     hne_s2 := variant_s2_ne_s2

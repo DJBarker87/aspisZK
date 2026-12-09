@@ -71,15 +71,12 @@ theorem unique_nineteen32 (a : Fin 19 → solana_account_info.AccountInfo)
   simp [processor.keys_repeat,processor.UNIQUE_ACCOUNTS_MAX,
     processor.account_key_or_zero,Entry19,Slice.len,Slice.index_usize,ctor,scan]
 
-def ObsThen32 : Prop := core.bool.Bool.then_some true (17#usize) = .ok (some (17#usize))
-
 /-- The emitted fee layout from the validated current page. -/
 theorem layout_fee32 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
     (a : Fin 19 → solana_account_info.AccountInfo) (lane : Lane12)
     (hints : pair_forest.PoolV1PairForestTerminalBumpHintsV1) (header : history.RootPageHeaderV1)
     (unique : Function.Injective (fun i => (a i).key))
     (indexOne : lane.tree.next_leaf_index = 1#u64) (nextZero : hints.next_page = 0#u8)
-    (thenSome : ObsThen32)
     (page : pair_forest.validate_lane_current_page pool (a 2) (a 3) lane true (some hints.current_page) =
       .ok (.Ok header)) :
     pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) lane true true false hints =
@@ -105,12 +102,11 @@ theorem layout_fee32 (fixed : Fixed10) (pool : solana_pubkey.Pubkey)
   have uniqueOk := unique_nineteen32 a unique fixed.1 fixed.2.1
   have exactCount : pair_forest.require_exact_account_count (Entry19 a) (19#usize) = .ok (.Ok ()) := by
     simp [pair_forest.require_exact_account_count,width]
-  unfold ObsThen32 at thenSome
   unfold pair_forest.plan_pair_forest_spend_layout_v1 pair_forest.spend_layout_custody_count_v1
   simp only [pair_capacity_value3,indexOne,width,at2,at3,oneTwo,locations_one_two19.1,locations_one_two19.2,
     lift,bind_ok]
   norm_num only [ge_iff_le,UScalar.le_equiv,UScalar.ofNatCore_val_eq,Nat.reduceLT,ite_false,ite_true]
-  simp [page,nextZero,w4_1,w4_2,w4_3,w4_5,w4_6,w4_7,w5_1,w16_1,w16_0,w17_1,w18_1,w11_1,checked,thenSome,
+  simp [page,nextZero,w4_1,w4_2,w4_3,w4_5,w4_6,w4_7,w5_1,w16_1,w16_0,w17_1,w18_1,w11_1,checked,
     core.option.Option.is_some,core.convert.num.FromUsizeBool.from,
     exactCount,uniqueOk,Layout19,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 

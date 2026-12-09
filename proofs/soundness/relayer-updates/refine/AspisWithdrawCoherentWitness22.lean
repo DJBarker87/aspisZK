@@ -32,7 +32,6 @@ theorem relative_whole_and_consistent22c
     (lamports : PoolCellLamports) (rest : PhysicalAccountState) (slot : U64)
     (g : Fin 18 → Guard14) (r : Fin 18 → Release14) (back : Fin 18 → solana_account_info.AccountInfo → Unit)
     (fixed : Fixed10) (total : PubkeyBytesTotality14)
-    (candidateC : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
     (different : pool ≠ token) (verifierPool : (raw 9).key ≠ pool) (verifierToken : (raw 9).key ≠ token)
     (unique : Function.Injective (fun i => (raw i).key))
     (systemKey : (raw 6).key = system) (tokenKey : (raw 15).key = token)
@@ -91,10 +90,10 @@ theorem relative_whole_and_consistent22c
       masterBump checkpointBump laneBump hints digest hash base rent runtime (lamports (a 4).lamports) g r
       fixed closed.1 closed.2.1 unique systemKey tokenKey returned
       (by intro b hb; apply nonzero b; simp only [List.mem_cons,List.not_mem_nil,or_false] at hb ⊢; tauto) nextZero
-  obtain ⟨ri,ei,decodedR,decodedE⟩ := closed.2.2.1 fixed.2.2.2.2.1 (bytes 0) (bytes 9) authority binding profile release rb eb
+  obtain ⟨ri,ei,decodedR,decodedE⟩ := closed.2.2.1 (bytes 0) (bytes 9) authority binding profile release rb eb
     (by intro b hb; apply nonzero b; simp only [List.mem_cons,List.not_mem_nil,or_false] at hb ⊢; tauto)
   obtain ⟨result,next,nextImage,resultImage,nextIndex,against,nextOk,nextEncoded,resultEncoded,resultDecoded⟩ :=
-    continuation_values_final22c (delivery := delivery) fixed candidateC closed.2.2.2.1 (bytes 0) (bytes 1) (bytes 2) deployment (bytes 13)
+    continuation_values_final22c (delivery := delivery) fixed closed.2.2.2.1 (bytes 0) (bytes 1) (bytes 2) deployment (bytes 13)
       inputs.lane inputs.output_lane
       (by intro b hb; apply nonzero b; simp only [List.mem_cons,List.not_mem_nil,or_false] at hb ⊢; tauto)
       laneMaster laneRange indexOne canonical nodes routed

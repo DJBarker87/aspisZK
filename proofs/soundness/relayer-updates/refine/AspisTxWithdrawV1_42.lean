@@ -35,15 +35,13 @@ theorem tx_witness42_withdrawalV1
     (lamports : PoolCellLamports) (rest : PhysicalAccountState) (slot : U64)
     (g : Fin 18 → Guard14) (r : Fin 18 → Release14) (back : Fin 18 → solana_account_info.AccountInfo → Unit)
     (fixed : Fixed10) (total : PubkeyBytesTotality14)
-    (candidateC : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
     (different : pool ≠ token) (verifierPool : (raw 9).key ≠ pool) (verifierToken : (raw 9).key ≠ token)
     (unique : Function.Injective (fun i => (raw i).key))
     (systemKey : (raw 6).key = system) (tokenKey : (raw 15).key = token)
     (guards : Function.Injective g) (handles : Function.Injective (fun i => (raw i).data))
     (systemId : solana_sdk_ids.system_program.id = .ok system)
     (systemTokenRow : AspisContracts.SdkConstant.poolSystemTokenDistinct)
-    (row : OptionTry26) (delivery : Array U8 32#usize) (H : solana_hash.Hash)
+    (delivery : Array U8 32#usize) (H : solana_hash.Hash)
     (hashes : H = hash → delivery = digest) :
     ∃ (registryKey : solana_pubkey.Pubkey) (bytes : Fin 19 → Array U8 32#usize) (zero : solana_pubkey.Pubkey),
     let a := Accounts22 pool token loader system nativeLoader registryKey raw
@@ -107,8 +105,8 @@ theorem tx_witness42_withdrawalV1
           (TxOf42 root (Preimage42 root.pre fp prior nonce)).1.after) := by
   have w := AspisRefine.BorrowFix25.relative_whole_and_consistent25 pool token loader system nativeLoader raw
     deployment registry authority binding profile release masterBump checkpointBump laneBump rb eb delay hdelay
-    hints background digest hash base rent runtime lamports rest slot g r back fixed total candidateC thenRow
-    different verifierPool verifierToken unique systemKey tokenKey guards handles row delivery H hashes
+    hints background digest hash base rent runtime lamports rest slot g r back fixed total
+    different verifierPool verifierToken unique systemKey tokenKey guards handles delivery H hashes
   dsimp only at w ⊢
   obtain ⟨registryKey, bytes, zero, registryCtor, registryReturned, zeroCtor, returned, continuation⟩ := w
   refine ⟨registryKey, bytes, zero, registryCtor, registryReturned, zeroCtor, returned, ?_⟩
@@ -124,7 +122,7 @@ theorem tx_witness42_withdrawalV1
   refine ⟨⟨completed, concluded⟩, checkpointAddress, ?_⟩
   intro fp prior nonce nonceSystem
   rcases id completed with ⟨sites, writes, ant, vc, -⟩
-  exact withdraw_inhabitant42 thenRow pool token system _ wire slot rent runtime _ lamports rest _ _ _ _ _ _ _ ant
+  exact withdraw_inhabitant42 pool token system _ wire slot rent runtime _ lamports rest _ _ _ _ _ _ _ ant
     vc.1 rfl systemId systemTokenRow fp prior nonce nonceSystem
 
 #print axioms tx_witness42_withdrawalV1

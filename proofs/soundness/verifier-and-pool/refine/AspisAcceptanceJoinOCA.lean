@@ -40,7 +40,6 @@ theorem acceptance_join_oca
           i.data q (SelectedChallengeMap.rhoOf i.rho))
     (hmerkle : ∀ mpub parsed p g q i, Context D X pub proof H mpub parsed p g q i →
       MerkleEndpoint pub proof H p parsed q)
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (clean : ∀ mpub parsed q, Semantic.absPublic pub = .ok (some mpub) →
       AspisOneTx.parseSummed (codecModelBytes proof) = some parsed →
       queries (AspisOneTx.take33 (Messages.transcript D X mpub
@@ -59,7 +58,7 @@ theorem acceptance_join_oca
   obtain ⟨mpub,hpub,hvalid,htag⟩ := hpublic hpre
   obtain ⟨hadmit,p,g,hprep,htail⟩ := Parser.verify_success_prepare (dig H) pub proof () .NONE haccept
   obtain ⟨scratch,parsed,source,ha,hparsed,hsource,habs,hcrypto⟩ :=
-    (Parser.prepare_packed_ok_iff Contract_sliceArrayNe (dig H) pub proof () .NONE _ g p hadmit).mp hprep
+    (Parser.prepare_packed_ok_iff (dig H) pub proof () .NONE _ g p hadmit).mp hprep
   have hp : AspisOneTx.parseSummed (codecModelBytes proof) = some parsed := hparsed
   let tr := Messages.transcript D X mpub (codecModelBytes proof) parsed H 40
   obtain ⟨sem,hs,hnew⟩ := Parser.prepare_prefix_success (dig H) pub () .NONE _ g source p hcrypto

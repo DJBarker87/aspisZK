@@ -8,40 +8,12 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 1000000
 
-/-- Every output word of `aspis_core.r0_transcript.query_words` is strictly below `2^18 = 262144`,
-derived directly from the owner-adopted pure-closure `StdArrayMapPure` (`StdRows3.arrayMap`)
-at the pure closure `query_words.closure`. -/
-theorem query_words_in_range2 (hmap : StdArrayMapPure)
+/-- Every output word of `aspis_core.r0_transcript.query_words` is strictly below `2^18 = 262144`. -/
+theorem query_words_in_range2
     (block : Array U8 32#usize) (words : Array U32 8#usize)
     (h : aspis_core.r0_transcript.query_words block = ok words) :
-    ∀ (i : Nat), i < 8 → (words.val[i]!).val < 262144 := by
-  unfold aspis_core.r0_transcript.query_words at h
-  obtain ⟨a, _, h⟩ := I1.bind_returns _ _ _ h
-  let f : U32 → U32 := fun x => x &&& Std.U32.wrapping_sub 262144#u32 1#u32
-  have hf : ∀ x : U32,
-      aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleU32U32.call_mut () x =
-        ok (f x, ()) := by
-    intro x
-    unfold aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleU32U32.call_mut
-    rw [query_bound_val, bind_ok]
-    simp only [lift, bind_ok, f]
-  obtain ⟨out, hout, helem⟩ := hmap
-    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleU32U32
-    a () f hf
-  have hweq : words = out := Result.ok_injective (h.symm.trans hout)
-  subst hweq
-  intro i hi
-  have hi_eq := helem i hi
-  simp only [Array.getElem!_Nat_eq] at hi_eq
-  rw [hi_eq]
-  change (a.val[i]! &&& Std.U32.wrapping_sub 262144#u32 1#u32).val < 262144
-  have hand : (a.val[i]! &&& Std.U32.wrapping_sub 262144#u32 1#u32).val =
-      a.val[i]!.val &&& (Std.U32.wrapping_sub 262144#u32 1#u32).val :=
-    BitVec.toNat_and _ _
-  rw [hand]
-  have hmask : (Std.U32.wrapping_sub 262144#u32 1#u32).val = 2 ^ 18 - 1 := by decide
-  rw [hmask, Nat.and_two_pow_sub_one_eq_mod]
-  exact Nat.mod_lt _ (by decide)
+    ∀ (i : Nat), i < 8 → (words.val[i]!).val < 262144 :=
+  query_words_in_range block words h
 
 private theorem query_scan_loop_preserves2 (platform : I1.PlatformWord64)
     (words : Array U32 8#usize) (hw : ∀ i, i < 8 → (words.val[i]!).val < 262144) :
@@ -135,7 +107,6 @@ private theorem query_scan_loop_preserves2 (platform : I1.PlatformWord64)
           (Usize.wrapping_add i 1#usize) b scan' (by omega) ha_qr h
 
 private theorem queries_from_pairs_loop_preserves2 (platform : I1.PlatformWord64)
-    (hmap : StdArrayMapPure)
     (blocks advances : Array (Array U8 32#usize) 8#usize)
     (state : Array U8 32#usize) :
     ∀ (fuel : Nat) (iter : core.ops.range.Range Usize)
@@ -174,7 +145,7 @@ private theorem queries_from_pairs_loop_preserves2 (platform : I1.PlatformWord64
       unfold aspis_core.r0_transcript.QueryScan.scan at hscan1
       obtain ⟨words, hwords, hscan1⟩ := I1.bind_returns _ _ _ hscan1
       exact query_scan_loop_preserves2 platform words
-        (query_words_in_range2 hmap blocks[iter.start.val]! words hwords)
+        (query_words_in_range2 blocks[iter.start.val]! words hwords)
         8 scan 0#usize doneFlag scan1 rfl hqr hscan1
     cases doneFlag with
     | true =>
@@ -200,7 +171,6 @@ private theorem queries_from_pairs_loop_preserves2 (platform : I1.PlatformWord64
 /-- Every query array returned by `aspis_core.r0_transcript.queries_from_pairs`
 has all 22 fibre indices strictly below `2^18 = 262144`, using `StdArrayMapPure`. -/
 theorem queries_from_pairs_in_range2 (platform : I1.PlatformWord64)
-    (hmap : StdArrayMapPure)
     (blocks advances : Array (Array U8 32#usize) 8#usize)
     (queries : Array U32 22#usize) (st : Array U8 32#usize)
     (h : aspis_core.r0_transcript.queries_from_pairs blocks advances = ok (.Ok (queries, st))) :
@@ -217,7 +187,7 @@ theorem queries_from_pairs_in_range2 (platform : I1.PlatformWord64)
     rw [getElem!_pos _ q hlt]
     simp only [Array.repeat, Array.from_val, List.getElem_replicate]
     decide
-  have hscan1_qr := queries_from_pairs_loop_preserves2 platform hmap blocks advances st0
+  have hscan1_qr := queries_from_pairs_loop_preserves2 platform blocks advances st0
     8 { start := 0#usize, «end» := 8#usize } queryInitial scan1 st1 rfl (by decide) hinit_qr hloop
   obtain ⟨rfin, hfin, h⟩ := I1.bind_returns _ _ _ h
   unfold aspis_core.r0_transcript.QueryScan.finish at hfin
@@ -258,7 +228,7 @@ theorem transcript_queries_in_range2 (R : GuardLibraryRows2) {H : Type}
     obtain ⟨_, _, h⟩ := I1.bind_returns _ _ _ h
     have hq_eq : q = queries := core.result.Result.Ok.inj (Prod.mk.inj (Result.ok_injective h)).1
     subst hq_eq
-    exact queries_from_pairs_in_range2 R.toPlatform R.toArrayMapPure blocks advances q st hr
+    exact queries_from_pairs_in_range2 R.toPlatform blocks advances q st hr
 
 #print axioms query_words_in_range2
 #print axioms queries_from_pairs_in_range2

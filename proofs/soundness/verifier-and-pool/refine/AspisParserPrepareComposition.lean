@@ -82,7 +82,6 @@ theorem prepare_packed_allocated_cut {H : Type} (inst : aspis_core.digest.Digest
 /-- Model success supplies a parser trace for the *actual* allocation and
 transports every possible continuation result unchanged. -/
 theorem prepare_packed_model_cut {H : Type}
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (inst : aspis_core.digest.Digest32 H)
     («public» : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (proof : Slice U8) (hash : H) (hook : verifier.candidate.one_tx.Hook)
@@ -95,7 +94,7 @@ theorem prepare_packed_model_cut {H : Type}
         verifier.candidate.one_tx.prepare_packed inst «public» proof hash hook g=
           preparePackedAfterPrefix inst «public» hash hook g source := by
   intro ha hm
-  obtain ⟨source,hc,hab⟩ := (allocated_cut_parse_iff Contract_sliceArrayNe proof scratch
+  obtain ⟨source,hc,hab⟩ := (allocated_cut_parse_iff proof scratch
     (filled_scratch_length scratch ha) p).mpr hm
   exact ⟨source,hc,hab,prepare_packed_allocated_cut inst «public» proof hash hook g scratch source ha hc⟩
 
@@ -201,7 +200,6 @@ theorem buffer_success_cut {H : Type} (inst : aspis_core.digest.Digest32 H)
 The continuation condition is a named predicate in the conclusion, not an
 assumption. The output array is independently quantified from the input. -/
 theorem prepare_packed_ok_iff {H : Type}
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (inst : aspis_core.digest.Digest32 H)
     («public» : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (proof : Slice U8) (hash : H) (hook : verifier.candidate.one_tx.Hook)
@@ -227,7 +225,7 @@ theorem prepare_packed_ok_iff {H : Type}
       obtain ⟨source,hc⟩ := buffer_success_cut inst «public» proof hash hook gin gout scratch
         prepared (filled_scratch_length scratch ha) hadmit h
       refine ⟨scratch,abstractPackedParsed proof source,source,ha,?_,hc,rfl,?_⟩
-      · exact (allocated_cut_parse_iff Contract_sliceArrayNe proof scratch
+      · exact (allocated_cut_parse_iff proof scratch
           (filled_scratch_length scratch ha) _).mp ⟨source,hc,rfl⟩
       · change preparePackedAfterPrefix inst «public» hash hook gin source=.ok (.Ok prepared,gout)
         rw [← prepare_packed_allocated_cut inst «public» proof hash hook gin scratch source ha hc]

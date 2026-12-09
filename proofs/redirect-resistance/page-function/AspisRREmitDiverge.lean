@@ -880,12 +880,8 @@ theorem redirect_resistance_idx_final_table_allSlots_of_dom
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply WireI))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (distinct : Function.Injective (fun j => (rows j).publicInput))
     (hrowsTag : ∀ j : Fin m, (rows j).publicInput.tag = 2)
     (hearly : ∀ j : Fin m, (rows j).protocol.earlyGuard = realModelEarlyGuard)
@@ -999,7 +995,7 @@ theorem redirect_resistance_idx_final_table_allSlots_of_dom
         cost charges serialize exposed
       have hDis := disagreeSym_mass_le_rust rows fallback entry side_s initial simInitial
         cost charges serialize exposed D d0 pad rest b dom Cctx_s
-        ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
         hBox hw hs hc hCctx_s hdom_s
       let UnionEv : HonestCall.Draw Unit Bytes State (MultiTable.Seed rows) → Prop :=
         fun d =>
@@ -1094,7 +1090,7 @@ theorem redirect_resistance_idx_final_table_allSlots_of_dom
             RP.base.allowedDecidable (fun sd : MultiTable.Seed rows => sd.realCoins)
             (FmodelAllSlots rows fallback entry serialize) (fun _ _ => ()) (pubOfIdx d0)
             rustVerdict own realSourceParser initial.nonces () A d
-            (fun sub => rustVerdict_false_of_not_claimsBoxOK ContractNe hBox sub d.oracle))
+            (fun sub => rustVerdict_false_of_not_claimsBoxOK hBox sub d.oracle))
       have hModelNN : 0 ≤ lawB_s.mass (fun d => RedirectContract RP_s.base realSourceParser
           (realLog RP_s Env () Cmod_s d)) :=
         law_mass_nonneg lawB_s _

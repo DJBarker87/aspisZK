@@ -459,7 +459,7 @@ private theorem write_partial_bits_ok (platform : I1.PlatformWord64)
 
 /-- Steps 6–17 combined for withdrawal (`pub.recipient_commitment = none`). -/
 theorem compile_forest_from_copies_withdrawal_ok
-    (platform : I1.PlatformWord64) (optBr : StdOptionTryBranchUnit)
+    (platform : I1.PlatformWord64)
     (input : PoolV1PairForestInputNoteWitnessV1) (out_value : U32)
     (change : payment_relation.PoolV1OutputNoteWitnessV1)
     (pub : ForestPublic) (lane_anchor : Digest)
@@ -493,7 +493,7 @@ theorem compile_forest_from_copies_withdrawal_ok
   obtain ⟨pt, hparts, hblk_len, hchain, hcanon_blk⟩ := wf.parts_ok
   obtain ⟨banks, hbanks, hbanks_len, hbanks_mlen, hbanks_cells⟩ :=
     copy_records_banks_ok_full platform records pt hparts hblk_len
-  have hposeidon := validate_forest_poseidon_rows_ok platform optBr records.w records.p pt banks
+  have hposeidon := validate_forest_poseidon_rows_ok platform records.w records.p pt banks
     hchain hcanon_blk hbanks_len hbanks_cells
   obtain ⟨pdirs, hpdirs⟩ := directions_loop1_ok platform input.super_root_directions
     input.pair.selected_second input.pair.membership (Array.repeat 24#usize aspis_core.field.M31.ZERO)
@@ -519,7 +519,7 @@ theorem compile_forest_from_copies_withdrawal_ok
 
 /-- Steps 6–17 combined for private transfer (`pub.recipient_commitment = some expected`). -/
 theorem compile_forest_from_copies_transfer_ok
-    (platform : I1.PlatformWord64) (optBr : StdOptionTryBranchUnit)
+    (platform : I1.PlatformWord64)
     (input : PoolV1PairForestInputNoteWitnessV1) (out_value : U32)
     (recipient : payment_relation.PoolV1OutputNoteWitnessV1)
     (change : payment_relation.PoolV1OutputNoteWitnessV1)
@@ -556,7 +556,7 @@ theorem compile_forest_from_copies_transfer_ok
   obtain ⟨pt, hparts, hblk_len, hchain, hcanon_blk⟩ := wf.parts_ok
   obtain ⟨banks, hbanks, hbanks_len, hbanks_mlen, hbanks_cells⟩ :=
     copy_records_banks_ok_full platform records pt hparts hblk_len
-  have hposeidon := validate_forest_poseidon_rows_ok platform optBr records.w records.p pt banks
+  have hposeidon := validate_forest_poseidon_rows_ok platform records.w records.p pt banks
     hchain hcanon_blk hbanks_len hbanks_cells
   obtain ⟨pdirs, hpdirs⟩ := directions_loop3_ok platform input.super_root_directions
     input.pair.selected_second input.pair.membership (Array.repeat 24#usize aspis_core.field.M31.ZERO)
@@ -584,7 +584,7 @@ theorem compile_forest_from_copies_transfer_ok
 `I3.CompileReturn32 (.PrivateTransfer p) compiled` is inhabited. -/
 theorem transfer_compile_returns_of_WF
     (platform : I1.PlatformWord64)
-    (iterRows : StdSliceIterRows) (optBr : StdOptionTryBranchUnit)
+    (iterRows : StdSliceIterRows)
     (p : payment_relation.PoolV1PrivateTransferPublicV1)
     (w : PoolV1PairForestPrivateTransferWitnessV1) (ctx : Context) (s : Snapshot)
     (wf_outer : TransferOuterWF p w ctx s)
@@ -598,7 +598,7 @@ theorem transfer_compile_returns_of_WF
   obtain ⟨lane_anchor, hlane_canon, houter_eq⟩ :=
     transfer_outer_eq_forest platform iterRows p w ctx s wf_outer
   obtain ⟨compiled, hforest⟩ :=
-    compile_forest_from_copies_transfer_ok platform optBr
+    compile_forest_from_copies_transfer_ok platform
       w.input w.recipient.value w.recipient w.change (transferForestPublic p) lane_anchor s
       p.recipient_commitment rfl
       (fun records empty hrec hemp => wf_inner lane_anchor records empty hlane_canon hrec hemp)
@@ -608,7 +608,7 @@ theorem transfer_compile_returns_of_WF
 `I3.CompileReturn32 (.Withdrawal p) compiled` is inhabited. -/
 theorem withdrawal_compile_returns_of_WF
     (platform : I1.PlatformWord64)
-    (iterRows : StdSliceIterRows) (optBr : StdOptionTryBranchUnit)
+    (iterRows : StdSliceIterRows)
     (p : payment_relation.PoolV1WithdrawalPublicV1)
     (w : PoolV1PairForestWithdrawalWitnessV1) (ctx : Context) (s : Snapshot)
     (wf_outer : WithdrawalOuterWF p w ctx s)
@@ -622,7 +622,7 @@ theorem withdrawal_compile_returns_of_WF
   obtain ⟨lane_anchor, hlane_canon, houter_eq⟩ :=
     withdrawal_outer_eq_forest platform iterRows p w ctx s wf_outer
   obtain ⟨compiled, hforest⟩ :=
-    compile_forest_from_copies_withdrawal_ok platform optBr
+    compile_forest_from_copies_withdrawal_ok platform
       w.input p.amount w.change (withdrawalForestPublic p) lane_anchor s rfl
       (fun records empty hrec hemp => wf_inner lane_anchor records empty hlane_canon hrec hemp)
   exact ⟨compiled, w, ctx, s, houter_eq.trans hforest⟩

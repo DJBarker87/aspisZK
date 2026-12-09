@@ -577,14 +577,9 @@ def Stage7SumcheckSplit
 and splits unconditionally into `Stage7SumcheckSplit.activePole` or `Stage7SumcheckSplit.accepted`. -/
 theorem stage7_sumcheck_rounds_split
     (R : GuardLibraryRows2)
-    (mapRow : I3.StdArrayMapPointwise19)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
-    (hopt64 : StdOptionEqU64)
     (hAny : StdIteratorAnyRangeUsize)
-    (hPair : StdPairEqUsize)
     (hactive_masks : ActiveRowMasksReturned)
     {payment : I3.Payment32} {compiled : I1.Compilation}
     (returned : I3.CompileReturn32 payment compiled)
@@ -634,10 +629,10 @@ theorem stage7_sumcheck_rounds_split
   have hsp : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic pub = ok sp :=
     Compile.semantic_payment payment compiled
   have hvalid : Pin3Con.ValidSemanticPublic sp :=
-    valid_semantic_public_of_compile_return32 platform hmap hopt64 payment compiled returned
+    valid_semantic_public_of_compile_return32 platform payment compiled returned
   have hcomp_at : Pin3Redo.ComposeSpecAt realComposeInst compose (Pin3Redo.hostEvalCompose sp c eta dc) :=
     Pin3Con.host_compose_spec_at_discharged oracleDigest realHelperFnOnceInst realBackendCommitments
-      pub c eta dc platform mapRow hmap hclone hco htz sp cpub hsp hvalid
+      pub c eta dc platform hco htz sp cpub hsp hvalid
       clambda cchi ctheta cmu czc ceta cdc ca_sp cw_sp
   have hcomp_const : Pin3Fold.ComposeSpec (Pin3Con.constComposeInst realComposeInst compose)
       (Pin3Redo.hostEvalCompose sp c eta dc) :=
@@ -1003,7 +998,7 @@ theorem stage7_sumcheck_rounds_split
             (next (.Err r1_wire.Error.ActivePole, tr25, output9, point10))).1,
            (AspisV8R19.MemoizedProgramLaw.eval H
             (next (.Err r1_wire.Error.ActivePole, tr25, output9, point10))).2) :=
-      fun next => finish_round_9_active_pole_exits R hAny hPair hactive_masks dummyGuardPayloadS7
+      fun next => finish_round_9_active_pole_exits R hAny hactive_masks dummyGuardPayloadS7
         H tr24 output9 pointMid9 point10 running9 vals9 coeffs9 q_bnd9 wv9 enc9 wire9 chal9 tr25
         (z9.reads x) hinterp9 hbnd9 hne_false9 hwv9 henc9 hrec9_raw
         (fun k => hsem9_cps k) hupd9 cp10 hpole next

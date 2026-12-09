@@ -11,7 +11,6 @@ def circleRow (r : aspis_core.r0_transcript.CircleRow) : U8 :=
   match r with | .First => 25#u8 | .Second => 26#u8
 
 theorem circle_row_value
-    (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (H : Oracle) (self out : T) (framed : Slice U8)
     (r : aspis_core.r0_transcript.CircleRow) (q : Point)
     (h : r1_wire.SemanticTranscript.circle_validated (dig H) self ⟨circleRow r,framed⟩ =
@@ -23,7 +22,7 @@ theorem circle_row_value
   have hb := sample_block_behavior_of_state H (FinalRows.stateOfBytes self.state)
     self (bytes_stateOfBytes self.state).symm (circleRow r) framed
   simp only [if_pos ho] at hb
-  obtain ⟨v,hv,hc,he⟩ := circle_sample_model contract
+  obtain ⟨v,hv,hc,he⟩ := circle_sample_model
     (step H (H (RawTranscriptFrameBytes.absorb (FinalRows.stateOfBytes self.state)
       (circleRow r).val (codecModelBytes framed)))).1 r
   have bytes_eq : codecModelBytes framed = framed.val.map AspisRefine.byteOf := by rfl

@@ -38,14 +38,14 @@ theorem guard_raw_lane_pass_model {Ch : Type} (c : PTOP.GuardModel.Public Ch)
 /-- Complete native coverage decision at a model record, conditional ONLY on
 canonical raw data, width, platform and the explicit balanced-row readback.
 Issued-weight construction is deliberately not hidden in an abstract bundle. -/
-theorem guard_covered_model_decision {Ch : Type} (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem guard_covered_model_decision {Ch : Type} (hAny : StdIteratorAnyRangeUsize)
     (platform : I1.PlatformWord64)
     (c : PTOP.GuardModel.Public Ch) (raw : GuardRaw) (n : Usize) (width : n.val≤112)
     (canonical : ∀ r,r<1024 → ∀ k,k<112 → CanonM31 (raw[r]!)[k]!)
     (readback : ∀ (r : Usize) (hr : r.val<1024), guardPrivateVector raw n r =
       fun k => PTOP.GuardModel.balancedRaw c 1023 ⟨r.val,hr⟩ (Fin.castLE width k)) :
     prover.guard_covered raw n=ok (decide (PTOP.GuardModel.covered c n.val width)) := by
-  rw [guard_covered_rank_decision hAny hPair platform raw n width canonical]
+  rw [guard_covered_rank_decision hAny platform raw n width canonical]
   have props : guardRawCoveredFrom raw n 0 ↔ PTOP.GuardModel.covered c n.val width := by
     constructor
     · intro all lane

@@ -20,7 +20,7 @@ def ObsLayout20 (pool : solana_pubkey.Pubkey) (a : Fin 18 → solana_account_inf
     (m : Array U8 384#usize) (c : Array U8 192#usize) (l : Array U8 768#usize)
     (p : Array U8 8256#usize) (bump : U8) (g : Fin 18 → Guard14) (r : Fin 18 → Release14) : Prop :=
   ObsLoad19 pool a (bytes 18) (bytes 1) inputs m c l g r ∧
-  ObsPage20 pool a (bytes 2) p bump (g 3) (r 3) ∧ ObsThen20
+  ObsPage20 pool a (bytes 2) p bump (g 3) (r 3)
 
 /-- One tuple through the actual load, page validator and full layout.
 This retains relative_load_and_consistent19 (delivery := delivery) unchanged. It does not assert
@@ -106,10 +106,10 @@ theorem relative_layout_and_consistent20
   have hintNext : inputs.hints.next_page = 0#u8 := by rw [fields.1]; exact nextZero
   have page := page_boundary20 fixed pool a inputs.lane (bytes 2) hints.current_page (g 3) (r 3)
     (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19]) (by simp [a,Accounts20,Accounts19])
-    indexOne (load_root_canonical20 pool a wire inputs loaded) obs.2.1
+    indexOne (load_root_canonical20 pool a wire inputs loaded) obs.2
   have page' : pair_forest.validate_lane_current_page pool (a 2) (a 3) inputs.lane true (some inputs.hints.current_page) =
       .ok (.Ok ⟨(a 2).key,0#u64,0#u64,2#u16⟩) := by rw [fields.1]; exact page
-  have layout := layout_from_page20 fixed pool a inputs.lane inputs.hints _ uniqueA indexOne hintNext obs.2.2 page'
+  have layout := layout_from_page20 fixed pool a inputs.lane inputs.hints _ uniqueA indexOne hintNext page'
   have layout' : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry18 a) inputs.lane inputs.withdrawal inputs.has_fee false inputs.hints =
       .ok (.Ok (Layout18 ⟨(a 2).key,0#u64,0#u64,2#u16⟩)) := by
     simpa only [withdrawal,hasFee] using layout

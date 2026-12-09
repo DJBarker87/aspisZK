@@ -36,7 +36,7 @@ attribute [local irreducible] treeImage3
     Array.repeat,Slice.eq_iff,List.take_append,List.drop_append,POOL_V1_PAIR_FOREST_LANE_MAGIC,
     Slice.index_usize]
 
- theorem lane_decode3 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+ theorem lane_decode3
     (master : Array U8 32#usize) (laneId bump : U8) (tree : Tree12) (empty : EmptyRoots12)
     (nonzero : master.val ≠ List.replicate 32 (0#u8)) (laneRange : laneId.val < 8)
     (indexRange : tree.next_leaf_index.val ≤ 2^20) (rootCanonical : CanonicalWords11 tree.root)
@@ -46,15 +46,15 @@ attribute [local irreducible] treeImage3
       .ok (.Ok ⟨bump,master,laneId,tree⟩) := by
   obtain ⟨magic,version,lane,count,depth,format,masterRead,reserved,bumpRead,treeRead⟩ :=
     lane_parts3 master laneId bump tree
-  have decode := tree_decode3 row tree empty rootCanonical frontierCanonical valid
+  have decode := tree_decode3 tree empty rootCanonical frontierCanonical valid
   unfold decode_pool_v1_pair_forest_lane_state_v1
   simp only [array_len12,lane_size12,bind_ok,bne_self_eq_false,Bool.false_eq_true,ite_false]
-  simp only [magic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
+  simp only [magic,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false,
     version,POOL_V1_PAIR_FOREST_LANE_VERSION,bne_self_eq_false]
   unfold POOL_V1_PAIR_FOREST_LANE_COUNT aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH
   simp only [lane,lift,bind_ok,lane_id_guard3 laneId laneRange,ite_false,
     count,cast8_3,depth,cast20_3,bne_self_eq_false,Bool.false_eq_true]
-  simp only [format,binding_success3,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false]
+  simp only [format,binding_success3,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false]
   unfold LANE_MASTER_OFFSET LANE_TREE_OFFSET
   simp only [masterRead,AspisRefine.BorrowFix10.copy_array_slice10,core.result.Result.unwrap,
     nonzero_compare3 master nonzero,bind_ok,Bool.false_eq_true,ite_false,

@@ -137,7 +137,7 @@ private theorem queries_post_step_err_is_transcript
 on `.exhausted _`, returns `.Err .Transcript`; on `.accepted _ sel`, returns `.Ok qs` and
 `t5 = { state := sourceState sel, hash := H }`. -/
 theorem transcript_queries_outcome_eq_model
-    (platform : I1.PlatformWord64) (hmap : ArrayMapQueryWords8)
+    (platform : I1.PlatformWord64)
     (H : Hash) (s : State) (fbytes : Slice U8) (hlen : fbytes.val.length < 2 ^ 32)
     (qres : core.result.Result (Array U32 22#usize) verifier.Error)
     (t5 : transcript.Transcript Hash)
@@ -278,7 +278,7 @@ theorem transcript_queries_outcome_eq_model
     simp [eval]
   rw [hstep] at ht5
   obtain ⟨res, trOut, hpost, hmatch⟩ :=
-    queries_post_step_matches_model platform hmap H s p blocks15 blocks16 h15 h16
+    queries_post_step_matches_model platform H s p blocks15 blocks16 h15 h16
   rw [hpost] at ht5
   have heq := Result.ok_injective ht5
   have hres_eq : res = qres := congrArg Prod.fst heq

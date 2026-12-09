@@ -1,0 +1,337 @@
+@AspisRRPageOut3Contract.redirect_resistance_wallet7_contract : ∀ {S UA W : Type}
+  (schedule : List ManySpend.Multi.CompiledPayment) (fallback : Fin schedule.length) (entry : ℕ → Fin schedule.length),
+  (Function.Injective fun i => (ManySpend.Multi.compiledRows schedule i).publicInput) →
+    ∀ (stStore : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S)
+      (seen : S → Finset AspisV8R19.SourceDuplexStep.State) (availState : S → UA) (ioOk : UA → Bool) (ioNext : UA → UA)
+      (wc : PTOP.R2L.Fix31Live.WalletStoreContractLive stStore seen availState ioOk ioNext) (s0 : S),
+      (seen s0).card ≤ 2 ^ 80 →
+        PTOP.R2L.C.StdVecTryReserveExactContents →
+          I2.StdVecTryReserveExactRows72Success →
+            I3.StdU16CountOnesAdopted16Nov →
+              I3.StdU16TrailingZerosAdopted16Nov →
+                AspisContracts.CoreIteratorAny.rangeUsizeProver →
+                  PTOP.R2L.Glue.GlueSortUnstableU16Total →
+                    I3.StdSortUnstableU16Adopted16Nov →
+                      PTOP.R2L.Glue.GlueVecDedupU16Total →
+                        I3.StdVecDedupU16Adopted16Nov →
+                          PTOP.R2L.Glue.StdVecIntoIterU16 →
+                            PTOP.R2L.Glue.ZeroizingArray32Row →
+                              PTOP.R2L.Glue.StdU32ReverseBitsRow →
+                                PTOP.R2L.Glue.StdTryFromSliceArrayRow →
+                                  PTOP.R2L.C.GuardLibraryRows2 →
+                                    PTOP.QuickPin3.StdU32ReverseBits →
+                                      ∀
+                                        (wrap32 :
+                                          Aeneas.Std.Array Aeneas.Std.U8 32#usize →
+                                            zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 32#usize))
+                                        (wrap64 :
+                                          Aeneas.Std.Array Aeneas.Std.U8 64#usize →
+                                            zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 64#usize)),
+                                        PTOP.R2L.Asm.ZeroizingArrayRow 32#usize wrap32 →
+                                          PTOP.R2L.Asm.ZeroizingArrayRow 64#usize wrap64 →
+                                            PTOP.R2L.S8.ZeroizingAsRef32Row wrap32 →
+                                              PTOP.R2L.NativeAllocationSuccess
+                                                  PTOP.R2L.S57.Stage57AllocationRequirements →
+                                                PTOP.R2L.FixClosure.Stage4AllocSuccess →
+                                                  PTOP.R2L.NativeAllocationSuccess
+                                                      PTOP.R2L.X8.Stage8AllocationRequirements →
+                                                    ∀ (A_avail : ℕ → Fin 16 → Bool),
+                                                      (∀ (i : Fin schedule.length) (k : Fin 8),
+                                                          (schedule[↑i].effects.data ↑k).available = A_avail ↑k) →
+                                                        (∀ (i : Fin schedule.length)
+                                                            (m : PVSim.Causal.OpeningMaterial21) (k : PVSim.Causal.E5),
+                                                            schedule[↑i].effects.allocateWeights m k = Bool.true) →
+                                                          (∀ (i : Fin schedule.length) (q : PVSim.Causal.Vector5 256),
+                                                              schedule[↑i].effects.allocateEvaluation q = Bool.true) →
+                                                            (∀ (i : Fin schedule.length),
+                                                                I3.CompileReturn32 schedule[↑i].payment
+                                                                  schedule[↑i].compiled) →
+                                                              (∀ (i : Fin schedule.length),
+                                                                  schedule[↑i].effects.traceGuard =
+                                                                    ManySpend.Quick.realModelTraceGuard) →
+                                                                (∀ (i : Fin schedule.length),
+                                                                    schedule[↑i].effects.guard4 = fun ch =>
+                                                                      ManySpend.Quick.realModelGuard4 ch &&
+                                                                        ManySpend.Quick.realModelNonDegenerateCheck
+                                                                          ch) →
+                                                                  ∀ (rngCap : ℕ → ℕ)
+                                                                    (avail : ℕ → Fin 8 → Fin 16 → Bool),
+                                                                    (∀ (i : ℕ) (k : Fin 8),
+                                                                        ↑k < rngCap i → avail i k 0 = A_avail (↑k) 0) →
+                                                                      (∀ (i : ℕ) (h : rngCap i < 8),
+                                                                          avail i ⟨rngCap i, h⟩ 0 = Bool.false) →
+                                                                        ∀
+                                                                          (failure :
+                                                                            ℕ →
+                                                                              Fin 8 → Fin 16 → getrandom_1.error.Error)
+                                                                          (dupAbort : Bool)
+                                                                          (side :
+                                                                            ManySpend.Multi.ScheduleSide
+                                                                              (ManySpend.Multi.compiledRows schedule)
+                                                                              fallback entry PTOP.Satisfier.walletMu
+                                                                              PTOP.Satisfier.walletNu 0)
+                                                                          (initial simInitial : ManySpend.WalletStore),
+                                                                          ⋯
+'AspisRRPageOut3Contract.redirect_resistance_wallet7_contract' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ zeroize.Zeroizing,
+ AspisX1.solana_msg.sol_log,
+ alloc.collections.TryReserveError,
+ getrandom_1.error.Error,
+ solana_sdk_ids.bpf_loader_upgradeable.id,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ AspisX1.alloc.collections.TryReserveError,
+ AspisX1.core.hint.black_box,
+ AspisX1.solana_pubkey.Pubkey.create_program_address,
+ AspisX1.solana_pubkey.Pubkey.new_from_array,
+ AspisX1.solana_pubkey.Pubkey.to_bytes,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ AspisX1.BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ AspisX1.alloc.vec.Vec.into_boxed_slice,
+ AspisX1.alloc.vec.Vec.try_reserve_exact,
+ AspisX1.core.str.Str.as_bytes,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ AspisX1.solana_program_error.ProgramError.Insts.CoreCloneClone.clone,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any,
+ AspisX1.core.iter.traits.iterator.Iterator.any.default]
+@AspisRRPageOut3Contract.redirect_resistance_wallet7_contract_compiled : ∀ {S UA W : Type}
+  (schedule : List ManySpend.Multi.CompiledPayment) (fallback : Fin schedule.length) (entry : ℕ → Fin schedule.length)
+  (distinct : Function.Injective fun i => (ManySpend.Multi.compiledRows schedule i).publicInput)
+  (stStore : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S)
+  (seen : S → Finset AspisV8R19.SourceDuplexStep.State) (availState : S → UA) (ioOk : UA → Bool) (ioNext : UA → UA)
+  (wc : PTOP.R2L.Fix31Live.WalletStoreContractLive stStore seen availState ioOk ioNext) (s0 : S),
+  (seen s0).card ≤ 2 ^ 80 →
+    ∀ (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents),
+      I2.StdVecTryReserveExactRows72Success →
+        I3.StdU16CountOnesAdopted16Nov →
+          ∀ (htz : I3.StdU16TrailingZerosAdopted16Nov),
+            AspisContracts.CoreIteratorAny.rangeUsizeProver →
+              PTOP.R2L.Glue.GlueSortUnstableU16Total →
+                I3.StdSortUnstableU16Adopted16Nov →
+                  PTOP.R2L.Glue.GlueVecDedupU16Total →
+                    I3.StdVecDedupU16Adopted16Nov →
+                      PTOP.R2L.Glue.StdVecIntoIterU16 →
+                        PTOP.R2L.Glue.ZeroizingArray32Row →
+                          PTOP.R2L.Glue.StdU32ReverseBitsRow →
+                            PTOP.R2L.Glue.StdTryFromSliceArrayRow →
+                              PTOP.R2L.C.GuardLibraryRows2 →
+                                PTOP.QuickPin3.StdU32ReverseBits →
+                                  ∀
+                                    (wrap32 :
+                                      Aeneas.Std.Array Aeneas.Std.U8 32#usize →
+                                        zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 32#usize))
+                                    (wrap64 :
+                                      Aeneas.Std.Array Aeneas.Std.U8 64#usize →
+                                        zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 64#usize)),
+                                    PTOP.R2L.Asm.ZeroizingArrayRow 32#usize wrap32 →
+                                      PTOP.R2L.Asm.ZeroizingArrayRow 64#usize wrap64 →
+                                        PTOP.R2L.S8.ZeroizingAsRef32Row wrap32 →
+                                          PTOP.R2L.NativeAllocationSuccess PTOP.R2L.S57.Stage57AllocationRequirements →
+                                            PTOP.R2L.FixClosure.Stage4AllocSuccess →
+                                              PTOP.R2L.NativeAllocationSuccess
+                                                  PTOP.R2L.X8.Stage8AllocationRequirements →
+                                                ∀ (A_avail : ℕ → Fin 16 → Bool),
+                                                  (∀ (i : Fin schedule.length) (k : Fin 8),
+                                                      (schedule[↑i].effects.data ↑k).available = A_avail ↑k) →
+                                                    ∀
+                                                      (haw :
+                                                        ∀ (i : Fin schedule.length) (m : PVSim.Causal.OpeningMaterial21)
+                                                          (k : PVSim.Causal.E5),
+                                                          schedule[↑i].effects.allocateWeights m k = Bool.true)
+                                                      (hae :
+                                                        ∀ (i : Fin schedule.length) (q : PVSim.Causal.Vector5 256),
+                                                          schedule[↑i].effects.allocateEvaluation q = Bool.true)
+                                                      (returned :
+                                                        ∀ (i : Fin schedule.length),
+                                                          I3.CompileReturn32 schedule[↑i].payment schedule[↑i].compiled)
+                                                      (hmu :
+                                                        ∀ (i : Fin schedule.length),
+                                                          schedule[↑i].effects.mu = PTOP.Satisfier.walletMu)
+                                                      (hnu :
+                                                        ∀ (i : Fin schedule.length),
+                                                          schedule[↑i].effects.nu = PTOP.Satisfier.walletNu),
+                                                      (∀ (i : Fin schedule.length),
+                                                          schedule[↑i].effects.earlyGuard =
+                                                            PTOP.R2L.Repair.realModelEarlyGuard) →
+                                                        (∀ (i : Fin schedule.length),
+                                                            schedule[↑i].effects.traceGuard =
+                                                              ManySpend.Quick.realModelTraceGuard) →
+                                                          (∀ (i : Fin schedule.length),
+                                                              schedule[↑i].effects.guard4 = fun ch =>
+                                                                ManySpend.Quick.realModelGuard4 ch &&
+                                                                  ManySpend.Quick.realModelNonDegenerateCheck ch) →
+                                                            ∀ (rngCap : ℕ → ℕ) (avail : ℕ → Fin 8 → Fin 16 → Bool),
+                                                              (∀ (i : ℕ) (k : Fin 8),
+                                                                  ↑k < rngCap i → avail i k 0 = A_avail (↑k) 0) →
+                                                                (∀ (i : ℕ) (h : rngCap i < 8),
+                                                                    avail i ⟨rngCap i, h⟩ 0 = Bool.false) →
+                                                                  ∀
+                                                                    (failure :
+                                                                      ℕ → Fin 8 → Fin 16 → getrandom_1.error.Error),
+                                                                    ⋯
+'AspisRRPageOut3Contract.redirect_resistance_wallet7_contract_compiled' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ zeroize.Zeroizing,
+ AspisX1.solana_msg.sol_log,
+ alloc.collections.TryReserveError,
+ getrandom_1.error.Error,
+ solana_sdk_ids.bpf_loader_upgradeable.id,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ AspisX1.alloc.collections.TryReserveError,
+ AspisX1.core.hint.black_box,
+ AspisX1.solana_pubkey.Pubkey.create_program_address,
+ AspisX1.solana_pubkey.Pubkey.new_from_array,
+ AspisX1.solana_pubkey.Pubkey.to_bytes,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ AspisX1.BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ AspisX1.alloc.vec.Vec.into_boxed_slice,
+ AspisX1.alloc.vec.Vec.try_reserve_exact,
+ AspisX1.core.str.Str.as_bytes,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ AspisX1.solana_program_error.ProgramError.Insts.CoreCloneClone.clone,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any,
+ AspisX1.core.iter.traits.iterator.Iterator.any.default]
+@AspisRRPageOut3Contract.redirect_resistance_wallet7_contract_averaged_public_aux : ∀ {I S UA W Aux : Type}
+  (Phi : HonestCall.Law I) (sched : I → List ManySpend.Multi.CompiledPayment)
+  (hnonempty : ∀ (i : I), 0 < (sched i).length) (aux : I → Aux)
+  (stStore : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S)
+  (seen : S → Finset AspisV8R19.SourceDuplexStep.State) (availState : S → UA) (ioOk : UA → Bool) (ioNext : UA → UA)
+  (wc : PTOP.R2L.Fix31Live.WalletStoreContractLive stStore seen availState ioOk ioNext) (s0 : S),
+  (seen s0).card ≤ 2 ^ 80 →
+    ∀ (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents),
+      I2.StdVecTryReserveExactRows72Success →
+        I3.StdU16CountOnesAdopted16Nov →
+          ∀ (htz : I3.StdU16TrailingZerosAdopted16Nov),
+            AspisContracts.CoreIteratorAny.rangeUsizeProver →
+              PTOP.R2L.Glue.GlueSortUnstableU16Total →
+                I3.StdSortUnstableU16Adopted16Nov →
+                  PTOP.R2L.Glue.GlueVecDedupU16Total →
+                    I3.StdVecDedupU16Adopted16Nov →
+                      PTOP.R2L.Glue.StdVecIntoIterU16 →
+                        PTOP.R2L.Glue.ZeroizingArray32Row →
+                          PTOP.R2L.Glue.StdU32ReverseBitsRow →
+                            PTOP.R2L.Glue.StdTryFromSliceArrayRow →
+                              PTOP.R2L.C.GuardLibraryRows2 →
+                                PTOP.QuickPin3.StdU32ReverseBits →
+                                  ∀
+                                    (wrap32 :
+                                      Aeneas.Std.Array Aeneas.Std.U8 32#usize →
+                                        zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 32#usize))
+                                    (wrap64 :
+                                      Aeneas.Std.Array Aeneas.Std.U8 64#usize →
+                                        zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 64#usize)),
+                                    PTOP.R2L.Asm.ZeroizingArrayRow 32#usize wrap32 →
+                                      PTOP.R2L.Asm.ZeroizingArrayRow 64#usize wrap64 →
+                                        PTOP.R2L.S8.ZeroizingAsRef32Row wrap32 →
+                                          PTOP.R2L.NativeAllocationSuccess PTOP.R2L.S57.Stage57AllocationRequirements →
+                                            PTOP.R2L.FixClosure.Stage4AllocSuccess →
+                                              PTOP.R2L.NativeAllocationSuccess
+                                                  PTOP.R2L.X8.Stage8AllocationRequirements →
+                                                ∀ (A_avail : ℕ → Fin 16 → Bool),
+                                                  (∀ i ∈ List.map Prod.fst Phi.weights,
+                                                      ∀ (j : Fin (sched i).length) (k : Fin 8),
+                                                        ((sched i)[↑j].effects.data ↑k).available = A_avail ↑k) →
+                                                    ∀ (rngCap : ℕ → ℕ) (avail : ℕ → Fin 8 → Fin 16 → Bool),
+                                                      (∀ (idx : ℕ) (k : Fin 8),
+                                                          ↑k < rngCap idx → avail idx k 0 = A_avail (↑k) 0) →
+                                                        (∀ (idx : ℕ) (h : rngCap idx < 8),
+                                                            avail idx ⟨rngCap idx, h⟩ 0 = Bool.false) →
+                                                          ∀ (failure : I → ℕ → Fin 8 → Fin 16 → getrandom_1.error.Error)
+                                                            (dupAbort : Bool)
+                                                            (initial simInitial : ManySpend.WalletStore),
+                                                            initial.nonces = [] →
+                                                              ∀ (cost : ManySpend.Request → HonestCall.CallCost)
+                                                                (charges : ManySpend.Request → HonestCall.CallCharges)
+                                                                (exposed :
+                                                                  AspisRRPage.RplWire →
+                                                                    List AspisV8R19.DuplexFrames.Bytes)
+                                                                (D : AspisR1.LiteralByteProtocol.Decoder)
+                                                                (d0 pad : AspisR1.OraclePortStoredExperimentC4.Input), ⋯
+'AspisRRPageOut3Contract.redirect_resistance_wallet7_contract_averaged_public_aux' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ zeroize.Zeroizing,
+ AspisX1.solana_msg.sol_log,
+ alloc.collections.TryReserveError,
+ getrandom_1.error.Error,
+ solana_sdk_ids.bpf_loader_upgradeable.id,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ AspisX1.alloc.collections.TryReserveError,
+ AspisX1.core.hint.black_box,
+ AspisX1.solana_pubkey.Pubkey.create_program_address,
+ AspisX1.solana_pubkey.Pubkey.new_from_array,
+ AspisX1.solana_pubkey.Pubkey.to_bytes,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ AspisX1.BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ AspisX1.alloc.vec.Vec.into_boxed_slice,
+ AspisX1.alloc.vec.Vec.try_reserve_exact,
+ AspisX1.core.str.Str.as_bytes,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ AspisX1.solana_program_error.ProgramError.Insts.CoreCloneClone.clone,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any,
+ AspisX1.core.iter.traits.iterator.Iterator.any.default]

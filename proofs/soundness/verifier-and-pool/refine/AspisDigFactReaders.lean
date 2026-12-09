@@ -11,8 +11,6 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDecisionDraftC4
 
 theorem DigFact_readers
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
     (H : Oracle) (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
     (proof : Slice U8) (parsed : Parsed) (source : verifier.View × r1_wire.Prefix)
@@ -34,9 +32,9 @@ theorem DigFact_readers
       LiteralQueryRead.decode (p.queries.val.map UScalar.val) = some q ∧
       CanonQM31 p.rho ∧ absQM31 p.rho = SelectedChallengeMap.rhoOf i.rho := by
   dsimp only
-  have hp := packed_parsed Contract_sliceArrayNe proof source hsource
+  have hp := packed_parsed proof source hsource
   rw [habs] at hp
-  have tail := prepared_model_tail Contract_sliceArrayNe Contract_arrayMap D E H pub mpub
+  have tail := prepared_model_tail D E H pub mpub
     proof source sem scratch g p hpub hsource hsem h
   dsimp only at tail
   rw [habs] at tail

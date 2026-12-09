@@ -469,7 +469,7 @@ pub fn decode_pool_v1_pair_forest_terminal_request_v1(
     if bytes.len() != POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_BYTES {
         return Err(PoolV1PairForestTerminalFormatErrorV1::WrongLength);
     }
-    if bytes[..4] != POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC {
+    if bytes[..4] != POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..] {
         return Err(PoolV1PairForestTerminalFormatErrorV1::WrongMagic);
     }
     if bytes[4] != POOL_V1_PAIR_FOREST_TERMINAL_VERSION {
@@ -603,7 +603,7 @@ pub fn decode_pool_v1_pair_forest_terminal_result_v1(
     if bytes.len() != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES {
         return Err(PoolV1PairForestTerminalFormatErrorV1::WrongLength);
     }
-    if bytes[..4] != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC {
+    if bytes[..4] != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC[..] {
         return Err(PoolV1PairForestTerminalFormatErrorV1::WrongMagic);
     }
     if bytes[4] != POOL_V1_PAIR_FOREST_TERMINAL_VERSION {
@@ -1557,7 +1557,7 @@ pub fn decode_pool_v1_pair_forest_terminal_request_reference_v1(
     if bytes.len() != POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_BYTES {
         return Err(PoolV1PairForestTerminalFormatErrorV1::WrongLength);
     }
-    if bytes[..4] != POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC {
+    if bytes[..4] != POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC[..] {
         return Err(PoolV1PairForestTerminalFormatErrorV1::WrongMagic);
     }
     if bytes[4] != POOL_V1_PAIR_FOREST_TERMINAL_VERSION {

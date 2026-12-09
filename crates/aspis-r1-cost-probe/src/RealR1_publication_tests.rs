@@ -63,7 +63,7 @@ fn pinned(f: &r0_fixture::Fixture, store: &mut impl StateOnlyMaskNonceStore,
         let nonce = keys[k]; entered += 1; nonce
     }};
     let result = prover::prove_masked_retrying_from_timed_with_digest(f.public(), &f.compiled,
-        Variant::S2, prover::HostSha256, store, &mut provider, &mut prover::CoreCheck)
+        Variant::S2, prover::HostSha256, store, &mut provider, &mut prover::NonDegenerateCheck)
         .map_err(PublicationError::Prover)?;
     if !(1..=8).contains(&result.attempts) || result.attempts != entered {
         return Err(PublicationError::InvalidSuccessfulCount);

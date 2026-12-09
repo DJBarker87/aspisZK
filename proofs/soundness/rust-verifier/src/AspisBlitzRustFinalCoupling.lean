@@ -101,11 +101,7 @@ private theorem badEventMassF_nonneg (S : EntryContext → Bool) (D : LiteralByt
 
 theorem run_cov_F (S : EntryContext → Bool) (hsub : ∀ c, S c = false → callerFilter c = false)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (adv : Adversary Bytes State EntryContext) (k Q : Nat)
     (budget : ∀ H, ownReads (paddedModelF S D d) id adv H k [] [] ≤ Q)
     (H : Bytes → State) (r : Submission Bytes State EntryContext Bool)
@@ -154,7 +150,7 @@ theorem run_cov_F (S : EntryContext → Bool) (hsub : ∀ c, S c = false → cal
   rw [himgP] at hb acc
   have spec := callerImage_spec d r.context (hsub r.context hS)
   rw [himgP] at spec
-  have hc := bad_join D X ContractNe ContractMap ContractAny ContractUnwrap ContractClone
+  have hc := bad_join D X ContractAny
     _ (Q + i*1111) hq r.context H spec hb acc
   rw [hlog]
   exact coll_mono _ (by omega) _ _ hc
@@ -164,12 +160,8 @@ theorem disagreement_covered_bad_F (S : EntryContext → Bool)
     (hrej : ∀ c, S c = true → ∀ H, rustVerdict H c = false)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
     (Bad' : EntryContext → (Bytes → State) → Prop)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : AspisBlitzRustConvW4.ProposedVerifierTryReserveExactSuccess25015)
     (conv : ConverseOffFilter D X S (callerImage d) Bad')
     (adv : Adversary Bytes State EntryContext) (k Q : Nat)
@@ -185,7 +177,7 @@ theorem disagreement_covered_bad_F (S : EntryContext → Bool)
     rw [paddedModelF_admitted S D d r.context hS] at reply
     by_cases hb : Bad D X r.context H (callerImage d r.context)
     · left
-      refine run_cov_F S hsub D X d ContractNe ContractMap ContractAny ContractUnwrap ContractClone
+      refine run_cov_F S hsub D X d ContractAny
         adv k Q budget H r hr hS hb ?_
       cases hv : rustVerdict H r.context
       · right
@@ -207,15 +199,15 @@ theorem disagreement_covered_bad_F (S : EntryContext → Bool)
           cases hv : rustVerdict H r.context
           · exact ne (hv.trans hrep.symm)
           · rw [rustVerdict_image r.context H _ spec] at hv
-            have hm := forward_lib D X ContractNe ContractMap ContractAny ContractUnwrap
-              ContractReserve ContractClone r.context H _ (of_decide_eq_true hv) hb
+            have hm := forward_lib D X ContractAny
+              ContractReserve r.context H _ (of_decide_eq_true hv) hb
             rw [reply] at hrep
             exact Bool.noConfusion (hrep.symm.trans hm)
         · rfl
       · exfalso
         have veq := rust_model_verdict_eq_off_of_converse D X S (callerImage d)
-          Bad' ContractNe ContractMap ContractAny ContractUnwrap ContractReserve
-          ContractClone alloc conv r.context H hS spec hb hb'
+          Bad' ContractAny ContractReserve
+          alloc conv r.context H hS spec hb hb'
         exact ne (veq.trans reply.symm)
   · exfalso
     apply ne
@@ -344,12 +336,8 @@ theorem coupling_step_bad_F (S : EntryContext → Bool)
     (hrej : ∀ c, S c = true → ∀ H, rustVerdict H c = false)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
     (Bad' : EntryContext → (Bytes → State) → Prop)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : AspisBlitzRustConvW4.ProposedVerifierTryReserveExactSuccess25015)
     (conv : ConverseOffFilter D X S (callerImage d) Bad')
     (adv : Adversary Bytes State EntryContext) (k Q : Nat)
@@ -366,8 +354,8 @@ theorem coupling_step_bad_F (S : EntryContext → Bool)
         indicator (rustFails D d (eval (extendWith (embDomainF S D d adv k) h g)
           (simulate (paddedModelF S D d) id adv k [] [] [])).2 coins)) +
         (BinCombinedMerkleCollision.kappa (Q+k*1111) + B') := by
-  have cov := disagreement_covered_bad_F S hsub hrej D X d Bad' ContractNe ContractMap ContractAny
-    ContractUnwrap ContractReserve ContractClone alloc conv adv k Q (fun H => budget H _)
+  have cov := disagreement_covered_bad_F S hsub hrej D X d Bad' ContractAny
+      ContractReserve alloc conv adv k Q (fun H => budget H _)
   have coll : mean (fun h : {q // q ∈ embDomainF S D d adv k} → State =>
       indicator (prefixCollision SelectedTranscriptParams.params.iv (Q+k*1111)
         (eval (extendWith (embDomainF S D d adv k) h g)
@@ -431,12 +419,8 @@ theorem rust_campaign_soundness_conditional_bad_F (S : EntryContext → Bool)
     (hrej : ∀ c, S c = true → ∀ H, rustVerdict H c = false)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
     (Bad' : EntryContext → (Bytes → State) → Prop)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : AspisBlitzRustConvW4.ProposedVerifierTryReserveExactSuccess25015)
     (conv : ConverseOffFilter D X S (callerImage d) Bad')
     (adv : Adversary Bytes State EntryContext) (k Q : Nat) (hk : 1 ≤ k)
@@ -453,8 +437,8 @@ theorem rust_campaign_soundness_conditional_bad_F (S : EntryContext → Bool)
   have hconst : (0:ℚ) ≤ BinCombinedMerkleCollision.kappa (Q+k*1111) + B' := by linarith
   have d4 := AspisRR.RoundKSC5.campaign_D4_final D
     (embed (paddedModelF S D d) adv (callerImage d)) k Q hk (embed_reads_F S D d adv k Q budget)
-  have s1 := fun coins => (coupling_step_bad_F S hsub hrej D X d Bad' ContractNe ContractMap
-    ContractAny ContractUnwrap ContractReserve ContractClone alloc conv adv k Q budget g B' hBad'
+  have s1 := fun coins => (coupling_step_bad_F S hsub hrej D X d Bad'
+    ContractAny ContractReserve alloc conv adv k Q budget g B' hBad'
     coins).trans (add_le_add (embed_step_F S D d adv k g coins) le_rfl)
   unfold rustCampaignMassF
   rw [mean_comm, add_assoc]

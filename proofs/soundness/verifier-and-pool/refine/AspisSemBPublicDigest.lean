@@ -8,7 +8,7 @@ open aspis_statement.pool_v1.pair_forest_semantic_terminal
 
 /-- Exact producer of the existential digest fact consumed by P2-SEM round 8.
 All domains are canonical input coordinates; the library contract is HM-D. -/
-theorem SemBFact_public_digest_packed (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem SemBFact_public_digest_packed
     (p : SemanticPublic) (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
     (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j))
     (co : ∀ j, CanonQM31 (arrayAt o.z j))
@@ -20,7 +20,7 @@ theorem SemBFact_public_digest_packed (contract : AspisContracts.CoreArraySliceO
     (cu : ∀ k j, CanonM31 (arrayAt (arrayAt p.transition.candidate_afterstate.next_frontier k) j)) :
     ∃ out, public_digest_packed p o s=.ok out ∧ (∀ j, CanonQM31 (arrayAt out j)) ∧
       (∀ j : Fin 2, absQM31 (arrayAt out j)=semanticDigestGroup p o s j) := by
-  obtain ⟨out,ho,cout,eout⟩ := semB_public_native contract p o s ch cl co ca cn cr cc cf ct cu
+  obtain ⟨out,ho,cout,eout⟩ := semB_public_native p o s ch cl co ca cn cr cc cf ct cu
   exact ⟨out,ho,cout,fun j => (eout j).trans (semB_public_model p o s j)⟩
 
 #check SemBFact_public_digest_packed

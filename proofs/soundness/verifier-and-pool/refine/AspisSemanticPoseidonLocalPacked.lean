@@ -8,7 +8,7 @@ open AspisV8R15.ExactTowerBase
 open aspis_statement.state_only_poseidon
 
 /-- The actual optimized local matrix-and-pack, against existing model operations. -/
-theorem state_external_local_packed_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_external_local_packed_refines
     (a b c d : aspis_core.field.QM31)
     (ha : CanonQM31 a) (hb : CanonQM31 b) (hc : CanonQM31 c) (hd : CanonQM31 d) :
     ∃ out, external_local_packed (Array.make 4#usize [a,b,c,d]) = .ok out ∧ CanonQM31 out ∧
@@ -16,7 +16,6 @@ theorem state_external_local_packed_refines (contract : AspisContracts.CoreArray
         (⟨AspisWideTower.cm31I,0⟩ : QM31Exact) AspisWideTower.wideU
         (R0P.poseidonMat4 ![absQM31 a,absQM31 b,absQM31 c,absQM31 d]) := by
   let input := Array.make 4#usize [stateLimbs a,stateLimbs b,stateLimbs c,stateLimbs d]
-  have hm := state_extension_map4 contract a b c d
   obtain ⟨matrix,hmatrix,ematrix⟩ := state_packed_matrix input
   have canon (k j) : (arrayAt (arrayAt input k) j).val < 2147483647 := by
     have hk : k.val<4 := by have := k.isLt; scalar_tac
@@ -29,7 +28,19 @@ theorem state_external_local_packed_refines (contract : AspisContracts.CoreArray
   obtain ⟨bt,et⟩ := state_packed_tail matrix bounds
   obtain ⟨out,ho,co,eo⟩ := state_raw_tower (statePackedTail matrix)
   have raw : external_local_packed_raw (Array.make 4#usize [a,b,c,d]) = .ok (statePackedTail matrix) := by
-    simp only [external_local_packed_raw,hm,bind_ok,
+    have mq0 : Array.index_usize (Array.make 4#usize [a, b, c, d]) 0#usize = .ok a := by
+      simp [Array.index_usize, Array.getElem?_Usize_eq, Array.make, Array.from_val]
+    have mq1 : Array.index_usize (Array.make 4#usize [a, b, c, d]) 1#usize = .ok b := by
+      simp [Array.index_usize, Array.getElem?_Usize_eq, Array.make, Array.from_val]
+    have mq2 : Array.index_usize (Array.make 4#usize [a, b, c, d]) 2#usize = .ok c := by
+      simp [Array.index_usize, Array.getElem?_Usize_eq, Array.make, Array.from_val]
+    have mq3 : Array.index_usize (Array.make 4#usize [a, b, c, d]) 3#usize = .ok d := by
+      simp [Array.index_usize, Array.getElem?_Usize_eq, Array.make, Array.from_val]
+    have el0 : extension_limbs a = .ok (stateLimbs a) := rfl
+    have el1 : extension_limbs b = .ok (stateLimbs b) := rfl
+    have el2 : extension_limbs c = .ok (stateLimbs c) := rfl
+    have el3 : extension_limbs d = .ok (stateLimbs d) := rfl
+    simp only [external_local_packed_raw,mq0,mq1,mq2,mq3,el0,el1,el2,el3,bind_ok,
       ← show input=Array.make 4#usize [stateLimbs a,stateLimbs b,stateLimbs c,stateLimbs d] from rfl,
       hmatrix,state_packed_check,state_packed_bound_constant,lift,
       array_index_at matrix 0#usize (by decide),

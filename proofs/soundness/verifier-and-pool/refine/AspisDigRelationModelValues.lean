@@ -48,16 +48,14 @@ open AspisRefine.Relation
   congr 3
 
  theorem context_rho
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Oracle)
     (mpub : Semantic.ModelPublic) (parsed : Parsed) (p : verifier.Prepared) (g : Join.G)
     (q : Fin 22 → Fin 262144) (i : RecordedBinaryExperimentBin.SourceInputs)
     (ctx : Join.Context D X pub proof H mpub parsed p g q i) :
     CanonQM31 p.rho ∧ absQM31 p.rho = SelectedChallengeMap.rhoOf i.rho := by
-  obtain ⟨source,sem,hsource,ha,hsem,hn⟩ := context_prepared_source ContractNe D X pub proof H mpub parsed p g q i ctx
-  have tail := prepared_model_tail ContractNe ContractMap D X H pub mpub proof source sem _ g p ctx.1 hsource hsem hn
+  obtain ⟨source,sem,hsource,ha,hsem,hn⟩ := context_prepared_source D X pub proof H mpub parsed p g q i ctx
+  have tail := prepared_model_tail D X H pub mpub proof source sem _ g p ctx.1 hsource hsem hn
   dsimp only at tail
   rw [ha] at tail
   have fields := (input_fields _ _ _ _ ctx.2.2.2.2).1

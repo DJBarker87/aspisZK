@@ -311,11 +311,6 @@ theorem nv_validate_asq8_of_parts
     (hBytes : PubkeyBytesPositiveOf d ckpt lane verifier_program pool_program registry_program asset_mint
       poolId regId keys)
     (hPda : PubkeyPdaPositiveOf d pool_program registry_program keys bMaster bReg bEntry bCkpt bLane)
-    (hStd : EntryStdOpaquePositive
-      (nvAccountsSliceOf d verifier_program pool_program registry_program keys
-        afterstateArr masterVec ckptVec laneVec regVec entryVec verifierCkptVec n0 n1 n2)
-      (nvOwnedAccount (keys 0) verifier_program 56503#usize
-        (nvAcc0VecOf d afterstateArr n0 n1 n2)))
     (hDecReq : decode_pool_v1_pair_forest_terminal_request_v1 (nvReqData reqTail htail) =
       .ok (.Ok (nvRequestOf d poolId)))
     (hDecMaster : r1_pool_adapter.decode_master_box (alloc.vec.Vec.deref masterVec) =
@@ -369,7 +364,7 @@ theorem nv_validate_asq8_of_parts
       .ok (.Ok { statement := nvStatementWith d ckpt lane, proof_length := 55815#usize }) := by
   dsimp only [nvCtxOf]
   have hScan := nv_scan_proof_buffer d afterstateArr n0 n1 n2 hDecAfter hEncAfter
-  have hRecon := nv_reconstruct_statement d ckpt lane poolId regId bMaster bCkpt bLane hStd.2.2 hValidStmt
+  have hRecon := nv_reconstruct_statement d ckpt lane poolId regId bMaster bCkpt bLane hValidStmt
   have hAuthReg := nv_authenticate_invariant_release_registry_of_parts d ckpt lane
     verifier_program pool_program registry_program asset_mint poolId regId keys bMaster
     masterVec regVec entryVec hIds hBytes hro4 hAuthRegV1
@@ -388,13 +383,22 @@ theorem nv_validate_asq8_of_parts
   have hreq_vr : (nvRequestOf d poolId).verifier_release = r1_pool_adapter.RELEASE_BINDING := rfl
   have hreq_pp : (nvRequestOf d poolId).pool_program = poolId := rfl
   have hreq_pub : (nvRequestOf d poolId).«public» = .Withdrawal (nvWithdrawalPub d) := rfl
+  have hAccLen7 : Slice.len (nvAccountsSliceOf d verifier_program pool_program registry_program keys
+      afterstateArr masterVec ckptVec laneVec regVec entryVec verifierCkptVec n0 n1 n2) = 7#usize := by
+    apply UScalar.val_eq_imp; rfl
+  have hAcc0Idx : Slice.index_usize (nvAccountsSliceOf d verifier_program pool_program registry_program keys
+      afterstateArr masterVec ckptVec laneVec regVec entryVec verifierCkptVec n0 n1 n2) 0#usize =
+      .ok (nvOwnedAccount (keys 0) verifier_program 56503#usize
+        (nvAcc0VecOf d afterstateArr n0 n1 n2)) := by
+    simp [nvAccountsSliceOf, Slice.index_usize, Slice.getElem?_Usize_eq]
+  have h7ne0 : ¬ (7#usize = 0#usize) := by decide
   unfold r1_pool_adapter.owned.validate_asq8
   rw [nv_request_bytes_asq8]
   simp! only [hReqLen, hDecReq, hreq_vp, hreq_vr, hreq_pp, hreq_pub,
     hIds.1, hBytes.1,
     PoolV1PairForestTerminalPaymentV1.nullifier, nvWithdrawalPub,
     hOutLane,
-    hAuth, hStd.1, core.option.Option.ok_or,
+    hAuth, hAccLen7, h7ne0, hAcc0Idx,
     r1_pool_adapter.owned.OwnedAccount.data, nvOwnedAccount,
     hScan, hRecon,
     byte_array_ne_self_asq8,

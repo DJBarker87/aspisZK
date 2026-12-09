@@ -30,6 +30,19 @@ pub mod state_only_spend_candidate;
 // Archived legacy module.
 pub mod state_only_zerocheck;
 
+/// The public challenges read by the prover's attempt check (D38.1): public data only.
+#[derive(Clone)]
+pub struct R1PublicChallenges {
+    pub alpha: [aspis_core::field::QM31; 10],
+    /// (x, y) of z0 and z1.
+    pub z: [[aspis_core::field::QM31; 2]; 2],
+    pub gamma: aspis_core::field::WideExact,
+    pub kappa: aspis_core::field::WideExact,
+    pub alpha0: aspis_core::field::WideExact,
+    pub alpha1: aspis_core::field::WideExact,
+    pub queries: Vec<u32>,
+}
+
 pub mod v6_onefold_prover;
 // Archived legacy module.
 // Archived legacy module.

@@ -13,7 +13,7 @@ def stateGroupMat (state : Array aspis_core.field.QM31 16#usize) (g o : Fin 4) :
     ⟨4*g.val+k.val,by have := g.isLt; have := k.isLt; scalar_tac⟩)) o
 
 /-- One actual four-row group update, with exact addresses and source writes. -/
-theorem state_external_group_step (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_external_group_step
     (state : Array aspis_core.field.QM31 16#usize) (g : Usize) (hg : g.val < 4)
     (hc : ∀ j, CanonQM31 (arrayAt state j)) :
     ∃ b, external_linear_lazy_loop0.body state g =
@@ -55,25 +55,32 @@ theorem state_external_group_step (contract : AspisContracts.CoreArraySliceOps.a
   obtain ⟨b3,hb3,eb3⟩ := state_array_update b2 (Usize.wrapping_add a 3#usize) r3
     (by dsimp [a]; rw [h3]; scalar_tac)
   refine ⟨b3,?_,?_,?_⟩
-  · have hm := state_extension_map4 contract q0 q1 q2 q3
-    have ix0 := array_index_at state a (by dsimp [a]; rw [ha]; scalar_tac)
+  · have ix0 := array_index_at state a (by dsimp [a]; rw [ha]; scalar_tac)
     have ix1 := array_index_at state (Usize.wrapping_add a 1#usize) (by dsimp [a]; rw [h1]; scalar_tac)
     have ix2 := array_index_at state (Usize.wrapping_add a 2#usize) (by dsimp [a]; rw [h2]; scalar_tac)
     have ix3 := array_index_at state (Usize.wrapping_add a 3#usize) (by dsimp [a]; rw [h3]; scalar_tac)
+    have el0 : extension_limbs q0 = .ok (stateLimbs q0) := rfl
+    have el1 : extension_limbs q1 = .ok (stateLimbs q1) := rfl
+    have el2 : extension_limbs q2 = .ok (stateLimbs q2) := rfl
+    have el3 : extension_limbs q3 = .ok (stateLimbs q3) := rfl
+    have mq0 : ∀ x0 x1 x2 x3 : aspis_core.field.QM31,
+        Array.index_usize (Array.make 4#usize [x0, x1, x2, x3]) 0#usize = .ok x0 := fun _ _ _ _ => rfl
+    have mq1 : ∀ x0 x1 x2 x3 : aspis_core.field.QM31,
+        Array.index_usize (Array.make 4#usize [x0, x1, x2, x3]) 1#usize = .ok x1 := fun _ _ _ _ => rfl
+    have mq2 : ∀ x0 x1 x2 x3 : aspis_core.field.QM31,
+        Array.index_usize (Array.make 4#usize [x0, x1, x2, x3]) 2#usize = .ok x2 := fun _ _ _ _ => rfl
+    have mq3 : ∀ x0 x1 x2 x3 : aspis_core.field.QM31,
+        Array.index_usize (Array.make 4#usize [x0, x1, x2, x3]) 3#usize = .ok x3 := fun _ _ _ _ => rfl
     simp only [external_linear_lazy_loop0.body,show g < 4#usize from hg,ite_true,lift,
-      ← show a = Usize.wrapping_mul 4#usize g from rfl,ix0,ix1,ix2,ix3,bind_ok]
-    change (do let input ← core.array.Array.map _ (Array.make _ [q0,q1,q2,q3]) extension_limbs
-               let r0 ← external_linear_lazy_row input 0#usize
-               let b0 ← Array.update state a r0
-               let r1 ← external_linear_lazy_row input 1#usize
-               let b1 ← Array.update b0 (Usize.wrapping_add a 1#usize) r1
-               let r2 ← external_linear_lazy_row input 2#usize
-               let b2 ← Array.update b1 (Usize.wrapping_add a 2#usize) r2
-               let r3 ← external_linear_lazy_row input 3#usize
-               let b3 ← Array.update b2 (Usize.wrapping_add a 3#usize) r3
-               pure (ControlFlow.cont (b3,Usize.wrapping_add g 1#usize))) = _
-    simp only [hm,bind_tc_eq,bind_ok,← show input = Array.make 4#usize [stateLimbs q0,stateLimbs q1,stateLimbs q2,stateLimbs q3] from rfl,hr0,hb0,hr1,hb1,hr2,hb2,hr3,hb3]
-    rfl
+      ← show a = Usize.wrapping_mul 4#usize g from rfl,ix0,ix1,ix2,ix3,
+      mq0,mq1,mq2,mq3,bind_tc_eq,bind_ok,
+      ← show q0 = arrayAt state ⟨a.val, by dsimp [a]; rw [ha]; scalar_tac⟩ from rfl,
+      ← show q1 = arrayAt state ⟨(Usize.wrapping_add a 1#usize).val, by dsimp [a]; rw [h1]; scalar_tac⟩ from rfl,
+      ← show q2 = arrayAt state ⟨(Usize.wrapping_add a 2#usize).val, by dsimp [a]; rw [h2]; scalar_tac⟩ from rfl,
+      ← show q3 = arrayAt state ⟨(Usize.wrapping_add a 3#usize).val, by dsimp [a]; rw [h3]; scalar_tac⟩ from rfl,
+      el0,el1,el2,el3,
+      ← show input = Array.make 4#usize [stateLimbs q0,stateLimbs q1,stateLimbs q2,stateLimbs q3] from rfl,
+      hr0,hb0,hr1,hb1,hr2,hb2,hr3,hb3]
   · intro j
     rw [eb3,eb2,eb1,eb0]
     split_ifs <;> first | assumption | exact hc j

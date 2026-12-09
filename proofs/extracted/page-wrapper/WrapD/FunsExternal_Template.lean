@@ -81,7 +81,7 @@ axiom aspis_r1_cost_probe.verifier.candidate.one_tx.pack
     aspis_r1_cost_probe.verifier.Error)
 
 /-- [aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptCheck for aspis_r1_cost_probe::prover::NonDegenerateCheck}::accepted]:
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 780:4-780:63
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 789:4-789:63
     Name pattern: [aspis_r1_cost_probe::prover::{aspis_r1_cost_probe::prover::AttemptCheck<aspis_r1_cost_probe::prover::NonDegenerateCheck>}::accepted]
     Visibility: public -/
 @[rust_fun
@@ -90,11 +90,11 @@ axiom
   aspis_r1_cost_probe.prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck.accepted
   :
   aspis_r1_cost_probe.prover.NonDegenerateCheck →
-    aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges → Result
-    (Bool × aspis_r1_cost_probe.prover.NonDegenerateCheck)
+    aspis_prover.R1PublicChallenges → Result (Bool ×
+    aspis_r1_cost_probe.prover.NonDegenerateCheck)
 
 /-- [aspis_r1_cost_probe::prover::{impl core::clone::Clone for aspis_r1_cost_probe::prover::HostSha256}::clone]:
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 845:9-845:14
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 831:9-831:14
     Name pattern: [aspis_r1_cost_probe::prover::{core::clone::Clone<aspis_r1_cost_probe::prover::HostSha256>}::clone]
     Visibility: public -/
 @[rust_fun
@@ -105,7 +105,7 @@ axiom aspis_r1_cost_probe.prover.HostSha256.Insts.CoreCloneClone.clone
     aspis_r1_cost_probe.prover.HostSha256
 
 /-- [aspis_r1_cost_probe::prover::{impl aspis_core::digest::Digest32 for aspis_r1_cost_probe::prover::HostSha256}::digest]:
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 849:4-849:44
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 835:4-835:44
     Name pattern: [aspis_r1_cost_probe::prover::{aspis_core::digest::Digest32<aspis_r1_cost_probe::prover::HostSha256>}::digest]
     Visibility: public -/
 @[rust_fun
@@ -117,7 +117,7 @@ axiom
     (Array Std.U8 32#usize)
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_retrying_from_timed_with_digest]:
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 934:0-942:29
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 920:0-928:29
     Name pattern: [aspis_r1_cost_probe::prover::prove_masked_retrying_from_timed_with_digest]
     Visibility: public -/
 @[rust_fun

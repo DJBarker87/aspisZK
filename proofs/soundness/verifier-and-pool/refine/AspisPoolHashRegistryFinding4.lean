@@ -15,6 +15,7 @@ theorem registry_decode_valid4 (bytes : Slice U8) (registry : RegistryValue21)
   split at h
   · simp at h
   · pool_take
+    pool_take
     pool_reject_true
     pool_take
     split at h
@@ -23,6 +24,7 @@ theorem registry_decode_valid4 (bytes : Slice U8) (registry : RegistryValue21)
       split at h
       · simp at h
       · pool_take
+        pool_take
         pool_reject_true
         iterate 19 pool_take
         obtain ⟨res,hvalid,h⟩ := bind_ok_inv _ _ _ h
@@ -53,11 +55,11 @@ theorem registry_zero_delay_rejects4 (master authority binding : Array U8 32#usi
     POOL_V1_VERIFIER_REGISTRY_FLAGS_MASK,paused,immutable,
     lift,bind_ok,bind_tc_eq]
 
-theorem registry_images_false4 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe) :
+theorem registry_images_false4 :
     ¬ RegistryImagesGoal21 := by
   intro target
   have nz : NonzeroBytes18 OneBytes18 := by simp [NonzeroBytes18,OneBytes18,Array.make_val]
-  obtain ⟨ri,ei,decoded,_⟩ := target row OneBytes18 OneBytes18 OneBytes18 OneBytes18 OneBytes18 OneBytes18
+  obtain ⟨ri,ei,decoded,_⟩ := target OneBytes18 OneBytes18 OneBytes18 OneBytes18 OneBytes18 OneBytes18
     0#u8 0#u8 (by
       intro b hb
       have eq : b = OneBytes18 := by

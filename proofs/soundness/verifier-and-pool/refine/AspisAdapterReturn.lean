@@ -16,8 +16,6 @@ theorem stage2_success_owned (program : solana_pubkey.Pubkey)
   split at h
   · have he := Result.ok_injective h; cases he
   · obtain ⟨header,_,h⟩ := bind_ok_inv _ _ _ h
-    obtain ⟨magic,_,h⟩ := bind_ok_inv _ _ _ h
-    obtain ⟨ne,_,h⟩ := bind_ok_inv _ _ _ h
     split at h
     · have he := Result.ok_injective h; cases he
     · rw [afterstate_bytes] at h
@@ -56,36 +54,22 @@ theorem process_some_stage2 (program : solana_pubkey.Pubkey)
     (h : r1_pool_adapter.process program accounts data = .ok (.Ok (some bytes))) :
     r1_pool_adapter.owned.stage2 program accounts data = .ok (.Ok bytes) := by
   unfold r1_pool_adapter.process at h
-  obtain ⟨first,_,h⟩ := bind_ok_inv _ _ _ h
-  obtain ⟨copied,_,h⟩ := bind_ok_inv _ _ _ h
-  cases copied with
-  | none =>
-    obtain ⟨ne,_,h⟩ := bind_ok_inv _ _ _ h
-    split at h
-    · simp [r1_pool_adapter.owned.stage1,core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-    · obtain ⟨ne,_,h⟩ := bind_ok_inv _ _ _ h
-      split at h
-      · simp [r1_pool_adapter.owned.stage1,core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-      · obtain ⟨r,hr,h⟩ := bind_ok_inv _ _ _ h
-        cases r with
-        | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-        | Ok value =>
-          simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
-          have he := core.result.Result.Ok.inj (Result.ok_injective h)
-          have heq := Option.some.inj he
-          cases heq
-          exact hr
-  | some b =>
-    simp only [] at h
+  simp only [] at h
+  split at h
+  · obtain ⟨i1,_,h⟩ := bind_ok_inv _ _ _ h
     split at h
     · obtain ⟨r,_,h⟩ := bind_ok_inv _ _ _ h
       cases r <;> simp [core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-    · obtain ⟨ne,_,h⟩ := bind_ok_inv _ _ _ h
+    · obtain ⟨s,_,h⟩ := bind_ok_inv _ _ _ h
+      obtain ⟨b,_,h⟩ := bind_ok_inv _ _ _ h
       split at h
-      · simp [r1_pool_adapter.owned.stage1,core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
-      · obtain ⟨ne,_,h⟩ := bind_ok_inv _ _ _ h
+      · obtain ⟨r,_,h⟩ := bind_ok_inv _ _ _ h
+        cases r <;> simp [core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+      · obtain ⟨s1,_,h⟩ := bind_ok_inv _ _ _ h
+        obtain ⟨b1,_,h⟩ := bind_ok_inv _ _ _ h
         split at h
-        · simp [r1_pool_adapter.owned.stage1,core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+        · obtain ⟨r,_,h⟩ := bind_ok_inv _ _ _ h
+          cases r <;> simp [core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
         · obtain ⟨r,hr,h⟩ := bind_ok_inv _ _ _ h
           cases r with
           | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
@@ -95,6 +79,25 @@ theorem process_some_stage2 (program : solana_pubkey.Pubkey)
             have heq := Option.some.inj he
             cases heq
             exact hr
+  · obtain ⟨s,_,h⟩ := bind_ok_inv _ _ _ h
+    obtain ⟨b,_,h⟩ := bind_ok_inv _ _ _ h
+    split at h
+    · obtain ⟨r,_,h⟩ := bind_ok_inv _ _ _ h
+      cases r <;> simp [core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+    · obtain ⟨s1,_,h⟩ := bind_ok_inv _ _ _ h
+      obtain ⟨b1,_,h⟩ := bind_ok_inv _ _ _ h
+      split at h
+      · obtain ⟨r,_,h⟩ := bind_ok_inv _ _ _ h
+        cases r <;> simp [core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+      · obtain ⟨r,hr,h⟩ := bind_ok_inv _ _ _ h
+        cases r with
+        | Err e => simp [core.result.Result.Insts.CoreOpsTry.branch,core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual] at h
+        | Ok value =>
+          simp only [core.result.Result.Insts.CoreOpsTry.branch,bind_ok] at h
+          have he := core.result.Result.Ok.inj (Result.ok_injective h)
+          have heq := Option.some.inj he
+          cases heq
+          exact hr
 
 /-- On the return-buffer route, successful instruction execution calls the
 pinned runtime boundary with precisely the adapter's returned bytes. -/

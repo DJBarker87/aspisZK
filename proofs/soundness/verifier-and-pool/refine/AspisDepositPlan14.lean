@@ -85,7 +85,7 @@ theorem plan_relative14
   obtain ⟨bm,rm,bs,rs,bv,rv,tbytes,mctor,sctor,vctor,vfind,afind,loaderId,tokenId⟩ := obs
   have eqRow := fixed.1
   have metaRow := fixed.2.2.1
-  have asRef := fixed.2.2.2.2.2.2.2.2.1 (raw 0).key poolBytes masterBytes
+  have asRef := fixed.2.2.2.2.1 (raw 0).key poolBytes masterBytes
   have vs : vault.pool_v1_vault_token_account_address pool (raw 0).key = .ok ((raw 6).key,vaultBump) := by
     simpa [vault.pool_v1_vault_token_account_address,asRef,VaultSeeds14,Accounts13,lift,bind_tc_eq] using vfind
   have va : vault.pool_v1_vault_authority_address pool (raw 0).key = .ok (vaultAuthority,authorityBump) := by

@@ -12,8 +12,8 @@ open AspisV8R15.ExactTowerBase
 open aspis_statement.pool_v1.pair_forest_copy_terminal
 
 /-- The complete optimized copy pattern kernel against the literal model.
-Canonicality and the ordered-map library contract are the only assumptions. -/
-theorem SemBFact_pattern_values_windowed (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+Canonicality is the only assumption. -/
+theorem SemBFact_pattern_values_windowed
     (openings : Array aspis_core.field.QM31 16#usize) (lambda : aspis_core.field.QM31)
     (co : ∀ j, CanonQM31 (arrayAt openings j)) (cl : CanonQM31 lambda) :
     ∃ out, pattern_values_windowed openings lambda=.ok out ∧
@@ -21,7 +21,7 @@ theorem SemBFact_pattern_values_windowed (contract : AspisContracts.CoreArraySli
       (∀ j : Fin 14, absQM31 (arrayAt out j)=
         R0P.copyPatternValuesLiteral (fun k => absQM31 (arrayAt openings k)) (absQM31 lambda) j) := by
   obtain ⟨powers,hpowers,cpowers,epowers⟩ := SemBFact_pattern_powers lambda cl
-  obtain ⟨prepared,hprepared,cprepared⟩ := semB_prepare8 contract powers cpowers
+  obtain ⟨prepared,hprepared,cprepared⟩ := semB_prepare8 powers cpowers
   let model := fun k : Fin 16 => absQM31 (arrayAt openings k)
   obtain ⟨window_0,hwindow_0,cwindow_0,ewindow_0⟩ := SemBFact_pattern_window prepared
     (fun j => arrayAt powers ⟨j.val,by have := j.isLt; scalar_tac⟩) openings 0#usize

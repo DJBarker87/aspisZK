@@ -48,11 +48,7 @@ def CirclePointsCoincideAt (H : Bytes → State) (pub : Join.Public) (p : r1_wir
 
 def SemanticVerifyUnobservedConverseOff (D : LiteralByteProtocol.Decoder)
     (X : LiteralByteProtocol.Extractor) : Prop :=
-  AspisContracts.CoreArraySliceOps.sliceArrayNe →
-  AspisContracts.CoreArraySliceOps.arrayMap →
-  AspisContracts.CoreOptionResultCombinators.unwrapOrElse →
   AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
-  AspisContracts.TrustedStd.rangeClone →
   ProposedVerifierTryReserveExactSuccess25015 →
   ProposedClaimsBoxArray3Success →
   ∀ (H : Bytes → State) (pub : Join.Public) (mpub : Semantic.ModelPublic)
@@ -97,7 +93,7 @@ private theorem view_semantic_row_eq
 theorem semanticVerifyUnobservedConverseOff
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) :
     SemanticVerifyUnobservedConverseOff D X := by
-  intro ContractNe ContractMap ContractUnwrap ContractReserve ContractClone alloc box3
+  intro ContractReserve alloc box3
     H pub mpub proof parsed source q i hpre hcons hpub hp hbuf habs tr
     hguard hq hi hverifyS hncoinc
   have hp' : AspisOneTx.parseSummed (codecModelBytes proof) =
@@ -105,8 +101,8 @@ theorem semanticVerifyUnobservedConverseOff
     change AspisOneTx.parseSummed (codecModelBytes proof) =
       some (Parser.abstractPackedParsed proof source)
     rw [habs]; exact hp
-  have path := (Parser.packed_buffered_path_iff ContractNe proof source).mp hbuf
-  have root := Parser.packed_parse_path_root ContractNe proof source path
+  have path := (Parser.packed_buffered_path_iff proof source).mp hbuf
+  have root := Parser.packed_parse_path_root proof source path
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hpf⟩ := path
   have hroot : FinalRows.stateOfBytes source.2.c1_root = rootState (codecModelBytes proof) := by
     apply root_state_of_bytes
@@ -351,7 +347,7 @@ theorem semanticVerifyUnobservedConverseOff
   obtain ⟨ca, _, epub⟩ := public_semantic_projection pub mpub sp i.decoded hpub hsp hdecoded
   have hvt_pub : ValidateTransitionOfPublicPre pub := fun sp' hsp' =>
     validate_transition_of_publicPre_and_consistent pub hpre sp' hsp' (hcons sp' hsp')
-  obtain ⟨terminal, hterm, cterm⟩ := terminal_qm31_converse ContractMap ContractClone pub mpub
+  obtain ⟨terminal, hterm, cterm⟩ := terminal_qm31_converse pub mpub
     hpre hvt_pub hpub claims alpha challenges cclaims calpha clambda cchi ctheta czc cmu
   -- Row 2 payload
   have h2_dec := hd ⟨2, by decide⟩ (by decide)
@@ -376,7 +372,7 @@ theorem semanticVerifyUnobservedConverseOff
     | _ => simp [SemanticRecordCodec.validRow] at hval
   obtain ⟨payload, root2, hpay2, htry⟩ := row2_payload_converse source.2 hlen2
   -- Arithmetic join
-  have harith := harith_of_endpoint ContractMap ContractClone D X pub mpub sp hpre hpub hsp ca
+  have harith := harith_of_endpoint D X pub mpub sp hpre hpub hsp ca
     proof parsed H source q i hp habs hend view hview challenges cv
     t15 t25 running alpha hsr ea claims cclaims claims_eq terminal hterm
     clambda cchi ctheta czc cmu ceta extra cextra extra_eq epub
@@ -390,7 +386,7 @@ theorem semanticVerifyUnobservedConverseOff
       ⟨⟨25#u8, recordAt source.2 25#u8⟩, ⟨26#u8, recordAt source.2 26#u8⟩,
        z0, z1, t2, t3, hvr25, hvr26, hz0, hz1, heq⟩⟩
   -- Finish after row 24
-  obtain ⟨sem, hfin⟩ := verify_finish_after_row24 ContractUnwrap H pub source.2 t15 challenges
+  obtain ⟨sem, hfin⟩ := verify_finish_after_row24 H pub source.2 t15 challenges
     running alpha t25 hsr crun calpha ht25_row claims hclaims cclaims terminal hterm cterm ceta
     ⟨25#u8, recordAt source.2 25#u8⟩ hvr25 rfl extra hextra cextra
     ⟨26#u8, recordAt source.2 26#u8⟩ hvr26 rfl bz1 hbz1 payload hpay2 root2 htry harith hneq_pts

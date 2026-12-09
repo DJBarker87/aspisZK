@@ -26,8 +26,7 @@ theorem array_list_of_index38 (a : Array aspis_core.field.QM31 1024#usize) (v : 
   · rw [List.getElem?_eq_none (by omega), List.getElem?_eq_none (by omega)]
 
 /-- EVERY-RANDOMNESS FACTS of the prefix of `prove_masked_with_attempt` up to the `from_fn` conversions. -/
-theorem prefix_facts_38 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM31ReturnsOld)
-    (t2 : StdMemTakeArrVecM31ReturnsOld) (t3 : StdMemTakeVecQM31ReturnsOld)
+theorem prefix_facts_38 (platform : I1.PlatformWord64)
     {H C T2 T1 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2) (store : StateOnlyMaskNonceStore T1)
     (compiled : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
@@ -65,10 +64,10 @@ theorem prefix_facts_38 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM31Ret
     have e := I2.clone_trace24 _ _ hcl
     unfold Inv37 at hinvc ⊢
     rw [e]; exact hinvc
-  obtain ⟨hI, hbal, hmo, hgm, hhm⟩ := apply_layout_37 platform t1 t2 t3 noised_c1 noised_c11 material _ active val1 hinv1 hmf.2.1 hlay
+  obtain ⟨hI, hbal, hmo, hgm, hhm⟩ := apply_layout_37 platform noised_c1 noised_c11 material _ active val1 hinv1 hmf.2.1 hlay
   have hlink := active_masks_link_37 platform active val2 hact hmask
   obtain ⟨_, _, hmoB, hgB, hhB⟩ := hmf
-  have hdB := derive_d_37 platform t3 dg reserved hash ctx val2 val3 hmask hd
+  have hdB := derive_d_37 platform dg reserved hash ctx val2 val3 hmask hd
   have hv4 : val4.val = val3.val := array_list_of_index38 val4 val3 hdB.1 (from_fn_vec_index37c dg chk st _ _ htf)
   have hlg : val1.g.val.length = 1024 := by rw [hgm]; exact hgB.1
   have hlh : val1.h1_padding.val.length = 1024 := by rw [hhm]; exact hhB.1

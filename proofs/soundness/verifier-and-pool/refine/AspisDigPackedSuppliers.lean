@@ -67,7 +67,6 @@ theorem wide_view_suppliers (proof semantic y1 : Slice U8) (v : verifier.View)
 /-- All row-27..31 supplier facts are consequences of the actual buffered
 packed parser, including expanded y1 and the inactive read. -/
 theorem packed_view_suppliers
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
     (hsource : Parser.packedBufferedParsePath proof source) :
     ParseFact_y1 (codecModelBytes proof) source.1 ∧ ∃ raw : Slice U8,
@@ -77,9 +76,9 @@ theorem packed_view_suppliers
       ParseFact_foldedRoot (codecModelBytes proof) source.1 ∧
       ParseFact_round1 (codecModelBytes proof) source.1 ∧
       ParseFact_final (codecModelBytes proof) source.1 := by
-  have hl := (packed_wire_length Contract_sliceArrayNe proof source hsource).2
+  have hl := (packed_wire_length proof source hsource).2
   have hp : proof.val.length = 55815 := by simpa only [codecModelBytes,List.length_map] using hl
-  have hpath := (Parser.packed_buffered_path_iff Contract_sliceArrayNe proof source).mp hsource
+  have hpath := (Parser.packed_buffered_path_iff proof source).mp hsource
   obtain ⟨hh,hs,encoded,compactY1,semanticOut,y1Out,semantic,y1,
     hread,hyread,hso,hyo,hexp,hyexp,hview,hparse⟩ := hpath
   obtain ⟨hy,rest⟩ := wide_view_suppliers proof semantic y1 source.1 hp hview

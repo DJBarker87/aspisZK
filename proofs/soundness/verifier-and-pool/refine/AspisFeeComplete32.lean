@@ -162,7 +162,7 @@ theorem complete_observed32 {delivery : Array U8 32#usize}
     (returned 0) (fixed.2.1.1 _ _ (returned 11)) (fixed.2.1.1 _ _ (returned 14))
     (by simpa [a] using payoutCtor) rfl rfl pool signedF
   have wrote := writes32 a inputs.lane verified markerImage l (Page20 (bytes 2) inputs.lane) g r
-    obsPrepare.1.1.2.2.2.2.2.1 obsPrepare.1.1.2.2.2.2.2.2.1 obsPrepare.1.2.1.1 obsPrepare.1.2.1.2.1
+    obsPrepare.1.1.2.2.2.2.2.1 obsPrepare.1.1.2.2.2.2.2.2.1 obsPrepare.1.2.1 obsPrepare.1.2.2.1
     obsPrepare.2.1.2.1 obsPrepare.2.1.2.2 writes
   have flagFields := load_fields20 pool (V19 a) wire (Array.to_slice requestImage) hints inputs splitOk
     (by rw [← load_reduce19]; exact loaded)

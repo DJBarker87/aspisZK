@@ -57,7 +57,7 @@ decreasing_by
   omega
 
 theorem next_lane4 : NextLaneRowGoal18 := by
-  intro row lane result empty emptyOk bound increment shape
+  intro lane result empty emptyOk bound increment shape
   have add : U64.checked_add lane.tree.next_leaf_index 1#u64 = some result.verified_afterstate.next_pair_index := by
     have addition : (lane.tree.next_leaf_index + 1#u64 : Result U64)
         ⦃ fun x => x = result.verified_afterstate.next_pair_index ⦄ := by
@@ -67,14 +67,12 @@ theorem next_lane4 : NextLaneRowGoal18 := by
     unfold U64.checked_add core.num.checked_add_UScalar
     rw [he]
     rfl
-  have eqRow := row (some result.verified_afterstate.next_pair_index) (some result.verified_afterstate.next_pair_index)
   have scan := next_lane_suffix4 lane result empty emptyOk shape 0#usize (by scalar_tac)
   refine ⟨⟨lane.bump,lane.master,lane.lane_id,
     ⟨result.verified_afterstate.next_pair_index,result.verified_afterstate.next_root,result.verified_afterstate.next_frontier⟩⟩,
     ?_,rfl,rfl,rfl,rfl,rfl,rfl⟩
   unfold pair_forest.next_pair_forest_lane_v1
-  simp [add,core.cmp.PartialEq.ne.trait_default,core.cmp.PartialEq.ne.default,
-    eqRow,decide_true,bind_ok,Bool.not_true,Bool.false_eq_true,ite_false,lift,
+  simp [add,bne_self_eq_false,bind_ok,Bool.false_eq_true,ite_false,lift,
     core.slice.Slice.iter,core.iter.traits.iterator.Iterator.enumerate.trait_default,
     core.iter.traits.iterator.Iterator.enumerate.default,
     bind_tc_eq]

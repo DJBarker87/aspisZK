@@ -20,7 +20,6 @@ open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
 theorem complete_composition_polynomial_r35 (platform : I1.PlatformWord64)
-    (mapRow : MapRows35S7) (cloneRow : StdRangeCloneUsize19)
     (sp : DigestPublic) (cpub : DigestPublicCanonicalS7 sp)
     (claims : Array aspis_core.field.QM31 84#usize) (point : Array aspis_core.field.QM31 10#usize)
     (lambda chi theta comp g h1 active : aspis_core.field.QM31)
@@ -55,16 +54,15 @@ theorem complete_composition_polynomial_r35 (platform : I1.PlatformWord64)
     (by intro j hj; simpa only [Array.getElem!_Nat_eq] using ecoord j hj) (by simpa only [aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.boxed_at_point] using hs)
   have eh' := fun j => (eh j).symm
   have el' := fun j => (el j).symm
-  obtain ⟨elocal,cb,eb⟩ := poseidon_selectors_polynomial cloneRow selectors sops ch (pointHighPolynomial coord) x
+  obtain ⟨elocal,cb,eb⟩ := poseidon_selectors_polynomial selectors sops ch (pointHighPolynomial coord) x
     (fun j _ => eh' j) hso
   obtain ⟨cp,eposeidon⟩ := projected_poseidon_oracle_polynomial platform
-    (mapRow.extensionLimbs) (mapRow.addSum) (mapRow.internal)
-    (mapRow.prepareThree) {z:=a,succ_z:=a1,xor12_z:=a2} sops poseidon c0 c1 c2
+    {z:=a,succ_z:=a1,xor12_z:=a2} sops poseidon c0 c1 c2
     (by rw [elocal]; exact cl) cb (selectedOpeningPolynomial p 0) (selectedOpeningPolynomial p 1) (selectedOpeningPolynomial p 2)
     (pointLowPolynomial coord) (highRangePolynomial (pointHighPolynomial coord) 0 57) x
     (fun j _ => ez0 j) (fun j _ => ez1 j) (fun j _ => ez2 j)
     (by intro j hj; rw [elocal]; exact el' j) eb.symm hposeidon
-  obtain ⟨csem,esem⟩ := semantic_packed_polynomial_r35 platform cloneRow mapRow mapRow.partialScale sp cpub.fee cpub {z:=a,succ_z:=a1,xor12_z:=a2}
+  obtain ⟨csem,esem⟩ := semantic_packed_polynomial_r35 platform sp cpub.fee cpub {z:=a,succ_z:=a1,xor12_z:=a2}
     selectors semantic ca cw ch cl c0 c1 c2 (pointHighPolynomial coord) (pointLowPolynomial coord)
     (selectedOpeningPolynomial p 0) (selectedOpeningPolynomial p 1) (selectedOpeningPolynomial p 2)
     x eh' el' (fun j _ => ez0 j) (fun j _ => ez1 j) (fun j _ => ez2 j) hsem

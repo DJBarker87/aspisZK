@@ -17,8 +17,6 @@ theorem nv_reconstruct_statement
     (ckpt lane : Array U8 32#usize)
     (poolId regId : Array U8 32#usize)
     (bMaster bCkpt bLane : U8)
-    (hOptU64 : core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU64
-      (some 1#u64) (some 1#u64) = .ok true)
     (hValidStmt : validate_pool_v1_pair_forest_terminal_statement_v1 (nvStatementWith d ckpt lane) =
       .ok (.Ok ())) :
     r1_pool_adapter.reconstruct_asq8_statement (nvRequestOf d poolId)
@@ -31,14 +29,6 @@ theorem nv_reconstruct_statement
         live_snapshot := nvLiveSnapshot d }
       (nvAfterstate d) = .ok (.Ok (nvStatementWith d ckpt lane)) := by
   have hchk : U64.checked_add 0#u64 1#u64 = some 1#u64 := by decide
-  have hne_opt : core.cmp.PartialEq.ne.trait_default
-      (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU64)
-      (some 1#u64) (some 1#u64) = .ok false := by
-    change (do let b ← core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU64
-                 (some 1#u64) (some 1#u64)
-               Result.ok (!b)) = .ok false
-    rw [hOptU64]
-    simp [bind_tc_eq]
   have hne_m31 : aspis_core.field.M31.Insts.CoreCmpPartialEqM31.ne
       (m31Of d.asset) (m31Of d.asset) = .ok false := by
     simp [aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq,
@@ -74,7 +64,7 @@ theorem nv_reconstruct_statement
     r1_pool_adapter.withdrawal_statement_box
   simp! only [nvRequestOf, nvMasterOf, nvMasterIdentityOf, nvCheckpointOf, nvLaneOf,
     nvLiveSnapshot, nvAfterstate,
-    hchk, hne_opt, hasset, hne_m31, hne_m31', hValidStmt',
+    hchk, bne_self_eq_false, hasset, hne_m31, hne_m31', hValidStmt',
     core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch,
     lift, bind_tc_eq, Aeneas.Std.bind_assoc, bind_ok,
     Bool.false_eq_true, ite_false, ite_true, eq_self_iff_true, ↓reduceIte]

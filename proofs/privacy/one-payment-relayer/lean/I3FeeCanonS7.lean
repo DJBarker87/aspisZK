@@ -27,11 +27,6 @@ theorem fee_canon_of_validate_fee (amount : U32) (payout : Array U8 32#usize)
   have hp : P = 2147483647 := by decide
   omega
 
-/-- The array-map row of this emission discharges the partial-scale field. -/
-theorem MapRows35S7.of_arrayMapProver (rows : MapRows35) (law : AspisContracts.CoreArraySliceOps.arrayMapProver) :
-    MapRows35S7 := ⟨rows, partial_scale_of_arrayMapProver law⟩
-
 #print axioms fee_canon_of_validate_fee
-#print axioms MapRows35S7.of_arrayMapProver
 end I3
 end

@@ -9,7 +9,7 @@ open AspisRefine.QueryPairs AspisRefine.Transcript
 /-- Reverse the success arm of the existing exact query-sampling split. The
 model's accepted list is returned in native order, with the same next state.
 Clean exhaustion is excluded by the model success equation, not an axiom. -/
-theorem queries_converse (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem queries_converse
     (H : Oracle) (s : State) (row : U8) (bounded : row.val < 96) (payload : Slice U8)
     (indices : List Nat)
     (model : (Q22SamplerProgram.challengeRun H
@@ -21,7 +21,7 @@ theorem queries_converse (contract : AspisContracts.CoreArraySliceOps.arrayMap)
       st = (Q22SamplerProgram.challengeRun H
         (H (AspisR1.RawTranscriptFrameBytes.absorb s row.val
           (AspisR1.RawTranscriptFrameBytes.lengthBytes payload.val.length ++ payload.val.map byteOf)))).2.2 := by
-  obtain ⟨r,st,he,hr,hs⟩ := queries_model contract H s row bounded payload
+  obtain ⟨r,st,he,hr,hs⟩ := queries_model H s row bounded payload
   rw [model] at hr
   cases r with
   | Err e => cases e <;> simp only [QueryScan.finishValue,Option.some.injEq,reduceCtorEq] at hr

@@ -52,7 +52,6 @@ theorem terminal_verifier_accepts
     (boundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData
       (verifierInvocation VerifierAccepts response))
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (neContract : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
     (inputs : pair_forest.TerminalInputsV1) (layout : pair_forest.PairForestSpendLayoutV1)
     (slot : U64) (host hostOut : pair_forest.SolanaPairForestTerminalHostV1)
@@ -71,7 +70,7 @@ theorem terminal_verifier_accepts
         statement verified.authenticated.value = .ok (.Ok ()) := by
   obtain ⟨_,b,selected,metas,infos,sent,returned,common,statement,
       he,hd,hbytes,hi,hs,hresult⟩ :=
-    terminal_codec_acceptance (verifierInvocation VerifierAccepts response) boundary eqContract neContract
+    terminal_codec_acceptance (verifierInvocation VerifierAccepts response) boundary eqContract
       program accounts inputs layout slot host hostOut verified h
   exact ⟨b,selected,metas,infos,sent,returned,common,statement,he,hd,hbytes,
     verifierInvocation_accepts VerifierAccepts response _ _ none _ hi,hs,hresult⟩

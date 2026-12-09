@@ -12,7 +12,6 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 /-- The buffered source guard’s actual semantic constructor has the matching reader's first
 three claim rows and extra row; its complete carried arithmetic domain is canonical. -/
 theorem source_semantic_claims
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Oracle)
     (mpub : Semantic.ModelPublic) (parsed : Parsed) (p : verifier.Prepared) (g : Join.G)
@@ -44,7 +43,7 @@ theorem source_semantic_claims
   rw [readRows_decode D X mpub _ parsed H q hp 25 (by omega) (by omega)] at h25
   rw [readRows_decode D X mpub _ parsed H q hp 26 (by omega) (by omega)] at h26
   obtain ⟨sp,hsp,sv⟩ := semantic_claims_values H pub source.1.semantic sem hverify
-  have path := (Parser.packed_buffered_path_iff ContractNe proof source).mp hsource
+  have path := (Parser.packed_buffered_path_iff proof source).mp hsource
   obtain ⟨_,_,encoded,compactY1,semanticOut,y1Out,semantic,y1,_,_,_,_,_,_,_,hparse⟩ := path
   rw [hparse] at hsp
   have esp : source.2=sp := core.result.Result.Ok.inj (Result.ok_injective hsp)

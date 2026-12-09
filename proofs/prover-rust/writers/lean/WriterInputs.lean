@@ -185,8 +185,6 @@ theorem children_return (platform : PlatformWord64) w p hi left right
        cases Result.ok_injective h
        exact ⟨ca, cz⟩)
     | (simp only [lift, bind_ok] at h
-       obtain ⟨r, _, h⟩ := bind_returns _ _ _ h
-       obtain ⟨level, _, h⟩ := bind_returns _ _ _ h
        obtain ⟨a, ha, h⟩ := bind_returns _ _ _ h
        have ca := app_cur_return platform _ _ _ _ ha
        obtain ⟨b, hb, h⟩ := bind_returns _ _ _ h

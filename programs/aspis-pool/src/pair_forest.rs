@@ -282,7 +282,7 @@ pub fn decode_pair_forest_initialize_instruction_v1(
     if bytes.len() != POOL_V1_INITIALIZE_INSTRUCTION_BYTES {
         return Err(PoolInstructionFormatErrorV1::WrongLength);
     }
-    if bytes[..4] != POOL_V1_PAIR_FOREST_INITIALIZE_INSTRUCTION_MAGIC {
+    if bytes[..4] != POOL_V1_PAIR_FOREST_INITIALIZE_INSTRUCTION_MAGIC[..] {
         return Err(PoolInstructionFormatErrorV1::WrongMagic);
     }
     if bytes[4] != POOL_V1_INSTRUCTION_VERSION {
@@ -318,7 +318,7 @@ pub fn encode_pair_forest_checkpoint_instruction_v1(
 }
 
 pub fn decode_pair_forest_checkpoint_instruction_v1(bytes: &[u8]) -> ProgramResult {
-    if bytes != encode_pair_forest_checkpoint_instruction_v1() {
+    if bytes != &encode_pair_forest_checkpoint_instruction_v1()[..] {
         return Err(ProgramError::InvalidInstructionData);
     }
     Ok(())
@@ -612,7 +612,13 @@ fn decode_lane_account(
         None => false,
     };
     let (expected, bump) = if fast {
-        (*account.key, stored.unwrap_or_default())
+        (
+            *account.key,
+            match stored {
+                Some(bump) => bump,
+                None => 0,
+            },
+        )
     } else {
         pool_v1_pair_forest_lane_address(program_id, master, expected_lane)?
     };
@@ -651,7 +657,13 @@ fn decode_lane_account_from_program_invariant_v1(
         None => false,
     };
     let (expected, bump) = if fast {
-        (*account.key, stored.unwrap_or_default())
+        (
+            *account.key,
+            match stored {
+                Some(bump) => bump,
+                None => 0,
+            },
+        )
     } else {
         pool_v1_pair_forest_lane_address(program_id, master, expected_lane)?
     };
@@ -678,12 +690,12 @@ fn decode_lane_bytes_from_program_invariant_v1(
     bump: u8,
 ) -> Result<PoolV1PairForestLaneStateV1, ProgramError> {
     if data.len() != POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES
-        || data[..4] != POOL_V1_PAIR_FOREST_LANE_MAGIC
+        || data[..4] != POOL_V1_PAIR_FOREST_LANE_MAGIC[..]
         || data[4] != POOL_V1_PAIR_FOREST_LANE_VERSION
         || usize::from(data[5]) >= POOL_V1_PAIR_FOREST_LANE_COUNT
         || data[6] != POOL_V1_PAIR_FOREST_LANE_COUNT as u8
         || data[7] != POOL_V1_PAIR_TREE_DEPTH as u8
-        || data[8..40] != POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING
+        || data[8..40] != POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING[..]
         || !crate::history::page_bytes_are_zero(&data[73..POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES])
     {
         return Err(PoolV1ProgramError::InvalidAccountType.into());
@@ -697,7 +709,7 @@ fn decode_lane_bytes_from_program_invariant_v1(
         return Err(PoolV1ProgramError::StateHistoryMismatch.into());
     }
     let tree = &data[POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES..];
-    if tree[..4] != POOL_V1_TREE_STATE_MAGIC
+    if tree[..4] != POOL_V1_TREE_STATE_MAGIC[..]
         || tree[4] != POOL_V1_TREE_STATE_VERSION
         || tree[5] != POOL_V1_PAIR_TREE_DEPTH as u8
         || tree[6] != POOL_V1_TREE_HASH_VERSION
@@ -944,7 +956,7 @@ pub fn plan_pair_forest_checkpoint_accounts_v1(
     let master = decode_checkpoint_master_box_v1(program_id, master_account)?;
     let lane_states =
         decode_checkpoint_lanes_box_v1(program_id, master_account.key, lane_accounts)?;
-    let lane_roots = lane_states.each_ref().map(|lane| lane.tree.root);
+    let lane_roots: [Digest; POOL_V1_PAIR_FOREST_LANE_COUNT] = core::array::from_fn(|i| lane_states[i].tree.root);
     let global_root = pool_v1_pair_forest_global_root_v1(&lane_roots);
     let (expected_checkpoint, checkpoint_bump) = pool_v1_pair_forest_checkpoint_address(
         program_id,
@@ -1300,9 +1312,13 @@ fn load_deposit_inputs_v1(
     if lane.tree.next_leaf_index >= POOL_V1_PAIR_CAPACITY {
         return Err(PoolV1ProgramError::TreeFull.into());
     }
-    let pair_leaf = PoolV1PairLeafWitnessV1::single_output(commitment)
-        .and_then(|witness| witness.leaf_digest())
-        .map_err(|_| PoolV1ProgramError::NonCanonicalLeaf)?;
+    let pair_leaf = match PoolV1PairLeafWitnessV1::single_output(commitment) {
+        Ok(witness) => match witness.leaf_digest() {
+            Ok(leaf) => leaf,
+            Err(_) => return Err(PoolV1ProgramError::NonCanonicalLeaf.into()),
+        },
+        Err(_) => return Err(PoolV1ProgramError::NonCanonicalLeaf.into()),
+    };
     let (append, next_lane_image) = prepare_deposit_append_v1(&lane, lane_id, pair_leaf)?;
     Ok(DepositInputsV1 {
         amount: request.amount,
@@ -1971,7 +1987,11 @@ fn plan_pair_forest_spend_layout_v1(
     };
     // Append the R1 verifier checkpoint after the complete custody layout,
     // including optional fee payout. Proof indices stay fixed.
-    let verifier_checkpoint_index = cfg!(feature = "r1-split-checkpoint").then_some(expected);
+    let verifier_checkpoint_index = if cfg!(feature = "r1-split-checkpoint") {
+        Some(expected)
+    } else {
+        None
+    };
     let expected = expected + usize::from(verifier_checkpoint_index.is_some());
     // The Instructions sysvar is the final account (read-only), used to authenticate the
     // ASC8 delivery carrier of this transaction against the statement's delivery digest.
@@ -2061,7 +2081,10 @@ fn next_pair_forest_lane_v1(
     result: &aspis_statement::pool_v1::PoolV1PairForestTerminalResultV1,
 ) -> Result<PoolV1PairForestLaneStateV1, ProgramError> {
     let afterstate = result.verified_afterstate;
-    if lane.tree.next_leaf_index.checked_add(1) != Some(afterstate.next_pair_index) {
+    if match lane.tree.next_leaf_index.checked_add(1) {
+        Some(next) => next != afterstate.next_pair_index,
+        None => true,
+    } {
         return Err(PoolV1ProgramError::StateHistoryMismatch.into());
     }
     for (level, node) in afterstate.next_frontier.iter().enumerate() {
@@ -2252,8 +2275,10 @@ fn validate_pair_forest_terminal_result_direct_v1(
         || result.selected_lane_account != lane_account.to_bytes()
         || result.output_lane != output_lane
         || result.nullifier != *request.public.nullifier()
-        || lane.tree.next_leaf_index.checked_add(1)
-            != Some(result.verified_afterstate.next_pair_index)
+        || match lane.tree.next_leaf_index.checked_add(1) {
+            Some(next) => next != result.verified_afterstate.next_pair_index,
+            None => true,
+        }
     {
         return Err(PoolV1ProgramError::InvalidVerifierReturnData.into());
     }
@@ -2590,9 +2615,19 @@ fn load_terminal_inputs_v1(
     })
 }
 
+/// `expr?` for an `Option` in a function returning `Option`, written as the `match` it expands to.
+macro_rules! some_or_none {
+    ($value:expr) => {
+        match $value {
+            Some(value) => value,
+            None => return None,
+        }
+    };
+}
+
 /// Instructions-sysvar parsing helper: a little-endian u16 at `offset`, or `None` out of range.
 fn sysvar_u16_v1(data: &[u8], offset: usize) -> Option<usize> {
-    let end = offset.checked_add(2)?;
+    let end = some_or_none!(offset.checked_add(2));
     if end > data.len() {
         return None;
     }
@@ -2603,16 +2638,19 @@ fn sysvar_u16_v1(data: &[u8], offset: usize) -> Option<usize> {
 /// and data range. Mirrors the runtime serialization: u16 count, u16 offsets, then per instruction
 /// u16 account count, 33 bytes per account meta, 32-byte program id, u16 data length, data. Bounded and panic-free.
 fn sysvar_instruction_ranges_v1(data: &[u8], index: usize) -> Option<(usize, usize, usize)> {
-    let count = sysvar_u16_v1(data, 0)?;
+    let count = some_or_none!(sysvar_u16_v1(data, 0));
     if index >= count {
         return None;
     }
-    let start = sysvar_u16_v1(data, 2usize.checked_add(index.checked_mul(2)?)?)?;
-    let accounts = sysvar_u16_v1(data, start)?;
-    let program = start.checked_add(2)?.checked_add(accounts.checked_mul(33)?)?;
-    let data_len = sysvar_u16_v1(data, program.checked_add(32)?)?;
-    let body = program.checked_add(34)?;
-    if body.checked_add(data_len)? > data.len() || program.checked_add(32)? > data.len() {
+    let start = some_or_none!(sysvar_u16_v1(
+        data,
+        some_or_none!(2usize.checked_add(some_or_none!(index.checked_mul(2)))),
+    ));
+    let accounts = some_or_none!(sysvar_u16_v1(data, start));
+    let program = some_or_none!(some_or_none!(start.checked_add(2)).checked_add(some_or_none!(accounts.checked_mul(33))));
+    let data_len = some_or_none!(sysvar_u16_v1(data, some_or_none!(program.checked_add(32))));
+    let body = some_or_none!(program.checked_add(34));
+    if some_or_none!(body.checked_add(data_len)) > data.len() || some_or_none!(program.checked_add(32)) > data.len() {
         return None;
     }
     Some((program, body, data_len))
@@ -9742,12 +9780,12 @@ mod x2c_lane_decoder_differential {
         bump: u8,
     ) -> Result<PoolV1PairForestLaneStateV1, ProgramError> {
         if data.len() != POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES
-            || data[..4] != POOL_V1_PAIR_FOREST_LANE_MAGIC
+            || data[..4] != POOL_V1_PAIR_FOREST_LANE_MAGIC[..]
             || data[4] != POOL_V1_PAIR_FOREST_LANE_VERSION
             || usize::from(data[5]) >= POOL_V1_PAIR_FOREST_LANE_COUNT
             || data[6] != POOL_V1_PAIR_FOREST_LANE_COUNT as u8
             || data[7] != POOL_V1_PAIR_TREE_DEPTH as u8
-            || data[8..40] != POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING
+            || data[8..40] != POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING[..]
             || data[73..POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES]
                 .iter()
                 .any(|byte| *byte != 0)
@@ -9763,7 +9801,7 @@ mod x2c_lane_decoder_differential {
             return Err(PoolV1ProgramError::StateHistoryMismatch.into());
         }
         let tree = &data[POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES..];
-        if tree[..4] != POOL_V1_TREE_STATE_MAGIC
+        if tree[..4] != POOL_V1_TREE_STATE_MAGIC[..]
             || tree[4] != POOL_V1_TREE_STATE_VERSION
             || tree[5] != POOL_V1_PAIR_TREE_DEPTH as u8
             || tree[6] != POOL_V1_TREE_HASH_VERSION
@@ -10917,5 +10955,97 @@ mod x2g_deposit_append_differential {
         std::println!("x2g negatives: decoder rejected {rejected}, decoder accepted {accepted}, frozen append alone rejected {frozen_rejects}");
         assert!(rejected > 900, "rejected {rejected}, accepted {accepted}");
         assert!(frozen_rejects > 0 && frozen_rejects <= rejected);
+    }
+}
+
+#[cfg(test)]
+mod shared_prep_sysvar_tests {
+    use super::*;
+
+    fn u16_reference(data: &[u8], offset: usize) -> Option<usize> {
+        let end = offset.checked_add(2)?;
+        if end > data.len() {
+            return None;
+        }
+        Some(usize::from(u16::from_le_bytes([data[offset], data[offset + 1]])))
+    }
+
+    fn ranges_reference(data: &[u8], index: usize) -> Option<(usize, usize, usize)> {
+        let count = u16_reference(data, 0)?;
+        if index >= count {
+            return None;
+        }
+        let start = u16_reference(data, 2usize.checked_add(index.checked_mul(2)?)?)?;
+        let accounts = u16_reference(data, start)?;
+        let program = start.checked_add(2)?.checked_add(accounts.checked_mul(33)?)?;
+        let data_len = u16_reference(data, program.checked_add(32)?)?;
+        let body = program.checked_add(34)?;
+        if body.checked_add(data_len)? > data.len() || program.checked_add(32)? > data.len() {
+            return None;
+        }
+        Some((program, body, data_len))
+    }
+
+    /// A-12 (pool sites): the `match`-based helpers equal the `?` bodies on random buffers, including offsets near usize::MAX.
+    #[test]
+    fn sysvar_helpers_match_question_mark_bodies() {
+        let mut state = 0x5eed_1234_abcd_0001u64;
+        let mut next = || {
+            state ^= state << 13;
+            state ^= state >> 7;
+            state ^= state << 17;
+            state
+        };
+        for _ in 0..20_000 {
+            let len = (next() % 200) as usize;
+            let mut data: Vec<u8> = (0..len).map(|_| next() as u8).collect();
+            // Make well-formed prefixes common: count 1..3, small offsets.
+            if len >= 8 && next() % 2 == 0 {
+                data[0] = (next() % 3 + 1) as u8;
+                data[1] = 0;
+                data[2] = 6;
+                data[3] = 0;
+                data[6] = (next() % 2) as u8;
+                data[7] = 0;
+            }
+            for offset in [0usize, 1, 2, 5, len.saturating_sub(2), len, usize::MAX, usize::MAX - 1] {
+                assert_eq!(sysvar_u16_v1(&data, offset), u16_reference(&data, offset));
+            }
+            for index in [0usize, 1, 2, 3, usize::MAX, usize::MAX / 2 + 1] {
+                assert_eq!(sysvar_instruction_ranges_v1(&data, index), ranges_reference(&data, index));
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod shared_prep2_combinator_tests {
+    /// S2-5: the match forms equal the old combinator forms: `stored.unwrap_or_default()` for
+    /// `Option<u8>`, `Result::and_then` with an error of the same type, `then_some` on a flag.
+    #[test]
+    fn match_forms_equal_combinators() {
+        for stored in core::iter::once(None).chain((0u8..=255).map(Some)) {
+            let old = stored.unwrap_or_default();
+            let new = match stored {
+                Some(bump) => bump,
+                None => 0,
+            };
+            assert_eq!(old, new);
+        }
+        for input in [Ok(3u32), Ok(0), Err(7u8)] {
+            let step = |v: u32| -> Result<u32, u8> { if v == 0 { Err(9) } else { Ok(v + 1) } };
+            let old = input.and_then(step);
+            let new = match input {
+                Ok(value) => step(value),
+                Err(error) => Err(error),
+            };
+            assert_eq!(old, new);
+        }
+        for flag in [false, true] {
+            let expected = 5usize;
+            let old = flag.then_some(expected);
+            let new = if flag { Some(expected) } else { None };
+            assert_eq!(old, new);
+        }
     }
 }

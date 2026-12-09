@@ -771,12 +771,8 @@ private theorem avg_idx_per_perm_bound
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (camp : List TypedPublic → Aux →
       OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100) (hc : b.calls ≤ 2^20)
     (hinit : initial.nonces.length + simInitial.nonces.length ≤ 2^32)
@@ -861,7 +857,7 @@ private theorem avg_idx_per_perm_bound
       (muTag s walletNu) (nuTag s walletNu) (wallet_keysTag s)
       initial simInitial cost charges serialize exposed D d0 pad x0 interp hok
       rest own_s b dom camp_s
-      ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
       hpos hw hs hc hinit hm_s
       (fun i hi => retagSchedule_distinct s (sched i) (hdistinct i hi))
       (fun i hi => retagSchedule_returned s (sched i) (hreturned i hi))
@@ -924,12 +920,8 @@ theorem redirect_resistance_idx_final_averaged_public_aux_of_dom
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (camp : List TypedPublic → Aux →
       OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100) (hc : b.calls ≤ 2^20)
     (hinit : initial.nonces.length + simInitial.nonces.length ≤ 2^32)
@@ -1084,7 +1076,7 @@ theorem redirect_resistance_idx_final_averaged_public_aux_of_dom
     avg_idx_per_perm_bound Phi sched hnonempty aux earlyGuard traceGuard guard4 readyFn
       platform reserve trailing initial simInitial cost charges
       serialize exposed D d0 pad x0 interp hok rest own b dom camp
-      ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
       hpos hw hs hc hinit hm hdistinct hreturned hwt het hmu hnu hguards hready hC hdom s)
   rw [permMean_add, permMean_const] at h2
   linarith
@@ -1115,12 +1107,8 @@ theorem redirect_resistance_idx_final_averaged_public_aux
     (b : HonestCall.Budget)
     (camp : List TypedPublic → Aux →
       OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100) (hc : b.calls ≤ 2^20)
     (hinit : initial.nonces.length + simInitial.nonces.length ≤ 2^32)
@@ -1226,7 +1214,7 @@ theorem redirect_resistance_idx_final_averaged_public_aux
     (idxAvgCarrier Phi sched hnonempty aux earlyGuard traceGuard guard4 readyFn
       platform reserve trailing initial simInitial cost charges
       serialize exposed D d0 pad rest own b camp hdistinct hreturned hwt het hmu hnu hguards hready)
-    camp ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+    camp ContractAny ContractReserve
     hpos hw hs hc hinit hm hdistinct hreturned hwt het hmu hnu hguards hready hC (Finset.Subset.refl _)
 
 end AvgIdxFinal

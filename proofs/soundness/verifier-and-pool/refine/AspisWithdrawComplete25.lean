@@ -124,7 +124,7 @@ theorem complete_observed25 {delivery : Array U8 32#usize}
     back runtime (returned 0) (fixed.2.1.1 _ _ (returned 11)) (fixed.2.1.1 _ _ (returned 14))
     (fixed.2.1.1 _ _ (returned 13)) tokenId rfl rfl pool signed
   have wrote := writes21 a inputs.lane verified markerImage l (Page20 (bytes 2) inputs.lane) g r
-    obsPrepare.1.1.2.2.2.2.2.1 obsPrepare.1.1.2.2.2.2.2.2.1 obsPrepare.1.2.1.1 obsPrepare.1.2.1.2.1
+    obsPrepare.1.1.2.2.2.2.2.1 obsPrepare.1.1.2.2.2.2.2.2.1 obsPrepare.1.2.1 obsPrepare.1.2.2.1
     obsPrepare.2.1.2.1 obsPrepare.2.1.2.2 writes
   have handler := handler_from_stages22 pool a wire slot rent runtime inputs
     ⟨.PopulateProgramOwnedZeroed,seed,markerImage⟩ (Plan21 token a hints.vault_authority) verified loaded preparedOk checked settled wrote returnSet

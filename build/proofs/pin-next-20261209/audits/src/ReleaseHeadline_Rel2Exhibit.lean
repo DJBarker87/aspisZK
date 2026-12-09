@@ -1,0 +1,6 @@
+import Rel2Exhibit
+set_option pp.fullNames true
+#check @PTOP.R2L.Rel2.rel2Exhibit_regimes_reached_by_allowed_campaign
+#print axioms PTOP.R2L.Rel2.rel2Exhibit_regimes_reached_by_allowed_campaign
+#check @PTOP.R2L.Rel2.privacy_two_exhibited_payments_browser_page_release
+#print axioms PTOP.R2L.Rel2.privacy_two_exhibited_payments_browser_page_release

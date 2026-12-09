@@ -860,9 +860,9 @@ pub mod format {
 #[inline(never)]
 pub fn parse_packed_shape(proof: &[u8]) -> Result<(), Error> {
     if proof.len() != format::PROOF_BYTES
-        || &proof[..8] != format::MAGIC
+        || &proof[..8] != format::MAGIC.as_slice()
         || proof[8] != Variant::S2.tag()
-        || proof[9..16] != [0u8; 7]
+        || proof[9..16] != [0u8; 7][..]
     {
         return Err(Error::Parse);
     }
@@ -1095,7 +1095,7 @@ fn append_known_nodes(known:&mut Vec<((u32,u32),[u8;32])>, positions:Vec<(u32,u3
 #[cfg(any(test, feature = "prover"))]
 fn known_node(known:&[((u32,u32),[u8;32])],position:(u32,u32))->Option<[u8;32]> {
     let mut k=0;
-    while k<known.len() && known[k].0!=position { k+=1; }
+    while k<known.len() && (known[k].0.0!=position.0 || known[k].0.1!=position.1) { k+=1; }
     if k==known.len() { return None; }
     Some(known[k].1)
 }

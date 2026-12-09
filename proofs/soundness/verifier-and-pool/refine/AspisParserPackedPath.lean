@@ -52,17 +52,16 @@ def packedParsePath (proof : Slice U8) (source : verifier.View × r1_wire.Prefix
     r1_wire.Prefix.parse source.1.semantic=.ok (.Ok source.2)
 
 /-- Unconditional on proof bytes: all domain and validity conditions come
-from source execution. The sole behavioural contract is sliceArrayNe. -/
+from source execution. -/
 theorem packed_parse_path_iff
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (proof : Slice U8) (p : Parsed) :
     (∃ source, packedParsePath proof source ∧ abstractPackedParsed proof source=p) ↔
       AspisOneTx.parseSummed (modelBytes proof)=some p := by
-  rw [parseSummed_source_checks_codec_closed Contract_sliceArrayNe]
+  rw [parseSummed_source_checks_codec_closed]
   constructor
   · rintro ⟨⟨view,parsed⟩,⟨hh,hs,encoded,compactY1,semanticOut,y1Out,semantic,y1,
       hread,hyread,hso,hyo,hexp,hyexp,hview,hparse⟩,habs⟩
-    have hp := packed_header_length Contract_sliceArrayNe proof hh
+    have hp := packed_header_length proof hh
     obtain ⟨hread',hyread'⟩ := packed_reads proof (by omega)
     rw [hread'] at hread
     have heq : byteSlice proof 16 7015=encoded := by simpa using hread
@@ -82,7 +81,7 @@ theorem packed_parse_path_iff
     cases habs
     exact ⟨hh,hs,hr,rfl⟩
   · rintro ⟨hh,hs,hr,hwire⟩
-    have hp := packed_header_length Contract_sliceArrayNe proof hh
+    have hp := packed_header_length proof hh
     obtain ⟨hread,hyread⟩ := packed_reads proof (by omega)
     let semanticOut := byteSlice proof 0 13831
     let y1Out := byteSlice proof 0 928

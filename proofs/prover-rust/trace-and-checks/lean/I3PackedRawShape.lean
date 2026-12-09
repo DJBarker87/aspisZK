@@ -11,7 +11,11 @@ set_option linter.unusedSimpArgs false
 theorem packed_raw_shape (input : Array aspis_core.field.QM31 4#usize) (out : Array U64 4#usize)
     (success : aspis_statement.state_only_poseidon.external_local_packed_raw input=ok out) :
     ∃ limbs : Array (Array U32 4#usize) 4#usize, ∃ table : Array (Array U64 4#usize) 4#usize,
-      core.array.Array.map P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324 input aspis_statement.state_only_poseidon.extension_limbs=ok limbs ∧
+      (∀ i : Fin 4,
+        (limbs[i.val]!)[0]! = input[i.val]!.c0.a ∧
+        (limbs[i.val]!)[1]! = input[i.val]!.c0.b ∧
+        (limbs[i.val]!)[2]! = input[i.val]!.c1.a ∧
+        (limbs[i.val]!)[3]! = input[i.val]!.c1.b) ∧
       core.array.from_fn 4#usize aspis_statement.state_only_poseidon.external_local_packed_raw.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayU644 limbs=ok table ∧
       out=Array.make 4#usize [
         packedRawWord0 (fun r l => (table[r]!)[l]!) 15032385529#u64,
@@ -19,12 +23,39 @@ theorem packed_raw_shape (input : Array aspis_core.field.QM31 4#usize) (out : Ar
         packedRawWord2 (fun r l => (table[r]!)[l]!) 15032385529#u64,
         packedRawWord3 (fun r l => (table[r]!)[l]!) 15032385529#u64] := by
   unfold aspis_statement.state_only_poseidon.external_local_packed_raw at success
-  simp only [lift,bind_ok] at success
-  obtain ⟨limbs,hlimbs,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨q0,hq0,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨la0,hla0,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨q1,hq1,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨la1,hla1,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨q2,hq2,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨la2,hla2,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨q3,hq3,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨la3,hla3,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨table,htable,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨check,hcheck,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨B,hB,success⟩ := I1.bind_returns _ _ _ success
+  simp only [lift,bind_ok] at success
   have eB : B=15032385529#u64 := Result.ok_injective (hB.symm.trans packed_modulus_bound_run)
+  have eq0 : q0=input[0]! := by simpa only [show (0#usize).val=0 from rfl] using I2.index_read input 0#usize q0 hq0
+  have eq1 : q1=input[1]! := by simpa only [show (1#usize).val=1 from rfl] using I2.index_read input 1#usize q1 hq1
+  have eq2 : q2=input[2]! := by simpa only [show (2#usize).val=2 from rfl] using I2.index_read input 2#usize q2 hq2
+  have eq3 : q3=input[3]! := by simpa only [show (3#usize).val=3 from rfl] using I2.index_read input 3#usize q3 hq3
+  unfold aspis_statement.state_only_poseidon.extension_limbs at hla0 hla1 hla2 hla3
+  have ela0 : la0=Array.make 4#usize [q0.c0.a,q0.c0.b,q0.c1.a,q0.c1.b] := (Result.ok_injective hla0).symm
+  have ela1 : la1=Array.make 4#usize [q1.c0.a,q1.c0.b,q1.c1.a,q1.c1.b] := (Result.ok_injective hla1).symm
+  have ela2 : la2=Array.make 4#usize [q2.c0.a,q2.c0.b,q2.c1.a,q2.c1.b] := (Result.ok_injective hla2).symm
+  have ela3 : la3=Array.make 4#usize [q3.c0.a,q3.c0.b,q3.c1.a,q3.c1.b] := (Result.ok_injective hla3).symm
+  have hlimbs : ∀ i : Fin 4,
+      ((Array.make 4#usize [la0, la1, la2, la3])[i.val]!)[0]! = input[i.val]!.c0.a ∧
+      ((Array.make 4#usize [la0, la1, la2, la3])[i.val]!)[1]! = input[i.val]!.c0.b ∧
+      ((Array.make 4#usize [la0, la1, la2, la3])[i.val]!)[2]! = input[i.val]!.c1.a ∧
+      ((Array.make 4#usize [la0, la1, la2, la3])[i.val]!)[3]! = input[i.val]!.c1.b := by
+    intro i
+    fin_cases i
+    · rw [← eq0]; simp [ela0, Array.getElem!_Nat_eq]
+    · rw [← eq1]; simp [ela1, Array.getElem!_Nat_eq]
+    · rw [← eq2]; simp [ela2, Array.getElem!_Nat_eq]
+    · rw [← eq3]; simp [ela3, Array.getElem!_Nat_eq]
   obtain ⟨v_a,h_a,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨v_i,h_i,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨v_a1,h_a1,success⟩ := I1.bind_returns _ _ _ success
@@ -50,7 +81,7 @@ theorem packed_raw_shape (input : Array aspis_core.field.QM31 4#usize) (out : Ar
   obtain ⟨v_i41,h_i41,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨v_i43,h_i43,success⟩ := I1.bind_returns _ _ _ success
   cases Result.ok_injective success
-  refine ⟨limbs,table,hlimbs,htable,?_⟩
+  refine ⟨Array.make 4#usize [la0, la1, la2, la3],table,hlimbs,htable,?_⟩
   have e_a : v_a=table[0]! := by simpa only [show (0#usize).val=0 from rfl] using I2.index_read table 0#usize v_a h_a
   have e_i : v_i=v_a[0]! := by simpa only [show (0#usize).val=0 from rfl] using I2.index_read v_a 0#usize v_i h_i
   have e_a1 : v_a1=table[1]! := by simpa only [show (1#usize).val=1 from rfl] using I2.index_read table 1#usize v_a1 h_a1

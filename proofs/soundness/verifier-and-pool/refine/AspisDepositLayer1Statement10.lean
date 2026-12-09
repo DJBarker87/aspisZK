@@ -1,7 +1,6 @@
 import AspisVaultPoolScope9
 import AspisStateHandlerLogs5
 import contracts.CoreSliceIteratorModel_poolChunks10
-import contracts.CoreOptionResultCombinators_poolDeposit10
 import contracts.SdkTypeModels_poolAsRef10
 import contracts.SdkAddressDerivation_poolFind10
 import EntryOwnerX21
@@ -15,9 +14,6 @@ import contracts.SdkTypeModels_poolPubkeyEq
 import contracts.SdkTypeModels_poolPubkeyBytes
 import contracts.SdkInstructionBuilders_poolAccountMeta
 import contracts.CoreArraySliceOps_poolSliceArrayEq
-import contracts.CoreArraySliceOps_poolSliceArrayNe
-import contracts.CoreOptionResultCombinators_poolIsOkAnd
-import contracts.CoreOptionResultCombinators_poolResultOk
 
 /-! Round 10: a statement, not a Layer 1 proof. One ExistingSamePage
 execution only. All occurrence indices below are local to this execution.
@@ -90,10 +86,6 @@ def Fixed10 : Prop :=
   AspisContracts.SdkTypeModels.poolPubkeyBytes ∧
   AspisContracts.SdkInstructionBuilders.poolAccountMeta ∧
   AspisContracts.CoreArraySliceOps.poolSliceArrayEq ∧
-  AspisContracts.CoreArraySliceOps.poolSliceArrayNe ∧
-  AspisContracts.CoreOptionResultCombinators.poolIsOkAnd ∧
-  AspisContracts.CoreOptionResultCombinators.poolResultOk ∧
-  AspisContracts.CoreOptionResultCombinators.poolDeposit10 ∧
   AspisContracts.SdkTypeModels.poolAsRef10 ∧
   AspisContracts.SdkAddressDerivation.poolFind10 ∧
   AspisContracts.CoreSliceIteratorModel.poolChunks10

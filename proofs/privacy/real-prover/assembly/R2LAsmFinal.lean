@@ -78,7 +78,7 @@ theorem emitted_prover_equals_model {C D : Type}
       (eval H (retryProgram pr.attempt_secrets attProg 8 0#usize store (initPublicationSecrets pc))).1 =
         (eval H (honestCallGuarded21 (withCoins50 s pc) store)).1 ∧
       prover.prove_masked_retrying_from_timed_with_digest oracleDigest pr st
-        prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+        prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
         pub compiled transport.Variant.S2 H store (initPublicationSecrets pc) () =
         callEncoding payload fatal p'
           (eval H (honestCallGuarded21 (withCoins50 s pc) store)).2 :=

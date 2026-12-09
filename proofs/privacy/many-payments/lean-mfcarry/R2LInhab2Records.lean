@@ -698,55 +698,55 @@ theorem app_cur_r_ok (platform : I1.PlatformWord64) (w : RW) (p : RP) (hcan : RW
 
 /-! ### Totality + canonicity of all 7 `CopyRecords.*` digest methods -/
 
-theorem copy_records_input_leaf_ok (platform : I1.PlatformWord64) (arrayMap : StdArrayMapPure)
+theorem copy_records_input_leaf_ok (platform : I1.PlatformWord64)
     (records : CopyRecords) (hcan : RWCanon records.w records.p) :
     ∃ d, CopyRecords.input_leaf records = ok d ∧ Compile.DigestTail d 0 := by
   unfold CopyRecords.input_leaf
   obtain ⟨a, ha, hac⟩ := input_leaf_r_ok platform records.w records.p hcan
-  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self arrayMap], digestTail_of_digCanon a hac⟩
+  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self], digestTail_of_digCanon a hac⟩
 
-theorem copy_records_path_digest_ok (platform : I1.PlatformWord64) (arrayMap : StdArrayMapPure)
+theorem copy_records_path_digest_ok (platform : I1.PlatformWord64)
     (records : CopyRecords) (hcan : RWCanon records.w records.p)
     (levels : Usize) (hl : levels.val ≤ 24) :
     ∃ d, CopyRecords.path_digest records levels = ok d ∧ Compile.DigestTail d 0 := by
   unfold CopyRecords.path_digest
   obtain ⟨a, ha, hac⟩ := tree_cur_r_ok platform records.w records.p hcan levels.val hl levels rfl
-  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self arrayMap], digestTail_of_digCanon a hac⟩
+  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self], digestTail_of_digCanon a hac⟩
 
-theorem copy_records_nullifier_ok (platform : I1.PlatformWord64) (arrayMap : StdArrayMapPure)
+theorem copy_records_nullifier_ok (platform : I1.PlatformWord64)
     (records : CopyRecords) (hcan : RWCanon records.w records.p) :
     ∃ d, CopyRecords.nullifier records = ok d ∧ Compile.DigestTail d 0 := by
   unfold CopyRecords.nullifier
   obtain ⟨a, ha, hac⟩ := note_digest_r_ok platform records.w records.p hcan 26#usize
-  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self arrayMap], digestTail_of_digCanon a hac⟩
+  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self], digestTail_of_digCanon a hac⟩
 
-theorem copy_records_recipient_ok (platform : I1.PlatformWord64) (arrayMap : StdArrayMapPure)
+theorem copy_records_recipient_ok (platform : I1.PlatformWord64)
     (records : CopyRecords) (hcan : RWCanon records.w records.p) :
     ∃ d, CopyRecords.recipient records = ok d ∧ Compile.DigestTail d 0 := by
   unfold CopyRecords.recipient
   obtain ⟨a, ha, hac⟩ := recip_dr_ok platform records.w records.p hcan
-  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self arrayMap], digestTail_of_digCanon a hac⟩
+  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self], digestTail_of_digCanon a hac⟩
 
-theorem copy_records_change_ok (platform : I1.PlatformWord64) (arrayMap : StdArrayMapPure)
+theorem copy_records_change_ok (platform : I1.PlatformWord64)
     (records : CopyRecords) (hcan : RWCanon records.w records.p) :
     ∃ d, CopyRecords.change records = ok d ∧ Compile.DigestTail d 0 := by
   unfold CopyRecords.change
   obtain ⟨a, ha, hac⟩ := change_dr_ok platform records.w records.p hcan
-  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self arrayMap], digestTail_of_digCanon a hac⟩
+  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self], digestTail_of_digCanon a hac⟩
 
-theorem copy_records_output_pair_ok (platform : I1.PlatformWord64) (arrayMap : StdArrayMapPure)
+theorem copy_records_output_pair_ok (platform : I1.PlatformWord64)
     (records : CopyRecords) (hcan : RWCanon records.w records.p) :
     ∃ d, CopyRecords.output_pair records = ok d ∧ Compile.DigestTail d 0 := by
   unfold CopyRecords.output_pair
   obtain ⟨a, ha, hac⟩ := out_pair_r_ok platform records.w records.p hcan
-  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self arrayMap], digestTail_of_digCanon a hac⟩
+  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self], digestTail_of_digCanon a hac⟩
 
-theorem copy_records_append_root_ok (platform : I1.PlatformWord64) (arrayMap : StdArrayMapPure)
+theorem copy_records_append_root_ok (platform : I1.PlatformWord64)
     (records : CopyRecords) (hcan : RWCanon records.w records.p) :
     ∃ d, CopyRecords.append_root records = ok d ∧ Compile.DigestTail d 0 := by
   unfold CopyRecords.append_root
   obtain ⟨a, ha, hac⟩ := app_cur_r_ok platform records.w records.p hcan 20 (by omega) 20#u32 rfl
-  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self arrayMap], digestTail_of_digCanon a hac⟩
+  exact ⟨a, by rw [ha, bind_ok, digest_eq_ok_self], digestTail_of_digCanon a hac⟩
 
 /-! ### Totality of `reconstruct_nonfull_root` -/
 
@@ -765,7 +765,7 @@ theorem reconstruct_nonfull_root_ok (platform : I1.PlatformWord64)
 
 /-! ### Writer-statement agreement: `path1_eq`, `path21_eq`, and `append_root_eq` -/
 
-theorem path1_eq_leaf_digest (platform : I1.PlatformWord64) (arrayMap : StdArrayMapPure)
+theorem path1_eq_leaf_digest (platform : I1.PlatformWord64)
     (input : PoolV1PairForestInputNoteWitnessV1) (out_value : U32)
     (recipient : Option payment_relation.PoolV1OutputNoteWitnessV1)
     (change : payment_relation.PoolV1OutputNoteWitnessV1)
@@ -784,7 +784,7 @@ theorem path1_eq_leaf_digest (platform : I1.PlatformWord64) (arrayMap : StdArray
           else input.pair.pair_leaf.first_commitment) := by
     unfold CopyRecords.input_leaf at hin_eq
     obtain ⟨a, ha, hd⟩ := I1.bind_returns _ _ _ hin_eq
-    rw [digest_eq_ok_self arrayMap] at hd
+    rw [digest_eq_ok_self] at hd
     rw [Result.ok_injective hd] at ha
     exact ha
   have hld_parent : format.pool_v1_tree_parent
@@ -820,9 +820,9 @@ theorem path1_eq_leaf_digest (platform : I1.PlatformWord64) (arrayMap : StdArray
     I2.writer_stmt_agree29 platform _ _ d1 ld
       (digCanon_of_digestTail _ (PairLeafWF.second_canon hlwf) 7 (by omega)) hd1 hld_parent
   unfold CopyRecords.path_digest
-  rw [htree1, hd1, bind_ok, heq, digest_eq_ok_self arrayMap]
+  rw [htree1, hd1, bind_ok, heq, digest_eq_ok_self]
 
-theorem path21_eq_lane_root (platform : I1.PlatformWord64) (arrayMap : StdArrayMapPure)
+theorem path21_eq_lane_root (platform : I1.PlatformWord64)
     (input : PoolV1PairForestInputNoteWitnessV1) (out_value : U32)
     (recipient : Option payment_relation.PoolV1OutputNoteWitnessV1)
     (change : payment_relation.PoolV1OutputNoteWitnessV1)
@@ -839,11 +839,11 @@ theorem path21_eq_lane_root (platform : I1.PlatformWord64) (arrayMap : StdArrayM
     CopyRecords.path_digest records 21#usize = ok lane_anchor := by
   obtain ⟨ld, hld, hld_can⟩ := pair_leaf_digest_ok platform input.pair.pair_leaf hlwf
   have hp1 : tree_cur_r records.w records.p 1#usize = ok ld := by
-    have h := path1_eq_leaf_digest platform arrayMap input out_value recipient change snapshot asset
+    have h := path1_eq_leaf_digest platform input out_value recipient change snapshot asset
       records empty hspec hlwf hin_eq ld hld
     unfold CopyRecords.path_digest at h
     obtain ⟨a, ha, hd⟩ := I1.bind_returns _ _ _ h
-    rw [digest_eq_ok_self arrayMap] at hd
+    rw [digest_eq_ok_self] at hd
     rw [Result.ok_injective hd] at ha
     exact ha
   have hlane_loop : pair_forest_trace.lane_root_loop
@@ -977,10 +977,10 @@ theorem path21_eq_lane_root (platform : I1.PlatformWord64) (arrayMap : StdArrayM
       (by change 0 = 20 - 20; omega) rfl ld (by rw [h1eq]; exact hp1)
       (digCanon_of_digestTail _ hld_can) lane_anchor hlane_loop
   unfold CopyRecords.path_digest
-  rw [h21, bind_ok, digest_eq_ok_self arrayMap]
+  rw [h21, bind_ok, digest_eq_ok_self]
 
 /-- Writer-statement agreement for `CopyRecords.append_root` when `snapshot.next_pair_index = 0#u64`. -/
-theorem append_root_eq_append_one_zero (platform : I1.PlatformWord64) (arrayMap : StdArrayMapPure)
+theorem append_root_eq_append_one_zero (platform : I1.PlatformWord64)
     (input : PoolV1PairForestInputNoteWitnessV1) (out_value : U32)
     (recipient : Option payment_relation.PoolV1OutputNoteWitnessV1)
     (change : payment_relation.PoolV1OutputNoteWitnessV1)
@@ -998,7 +998,7 @@ theorem append_root_eq_append_one_zero (platform : I1.PlatformWord64) (arrayMap 
   have hop_r : out_pair_r records.w records.p = ok op := by
     unfold CopyRecords.output_pair at hop
     obtain ⟨a, ha, hd⟩ := I1.bind_returns _ _ _ hop
-    rw [digest_eq_ok_self arrayMap] at hd
+    rw [digest_eq_ok_self] at hd
     rw [Result.ok_injective hd] at ha
     exact ha
   obtain ⟨_, hop_can_r, hop_can⟩ := out_pair_r_ok platform records.w records.p hspec.canon
@@ -1239,7 +1239,7 @@ theorem append_root_eq_append_one_zero (platform : I1.PlatformWord64) (arrayMap 
     hstep 19 (le_refl 19) { start := 1#usize, «end» := 20#usize }
       (by change 1 = 20 - 19; omega) rfl node1 happ1 hnode1_can hrec_loop
   unfold CopyRecords.append_root
-  rw [happ20, bind_ok, digest_eq_ok_self arrayMap]
+  rw [happ20, bind_ok, digest_eq_ok_self]
 
 #print axioms copy_records_new_spec
 #print axioms copy_records_input_leaf_ok

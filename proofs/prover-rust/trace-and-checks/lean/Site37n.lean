@@ -34,7 +34,7 @@ theorem apply_entry_37 (trace noised : aspis_statement.state_only_trace.StateOnl
 
 /-- `derive_pool_v1_pair_forest_zero_factor_d_with_digest` returning `Ok d`: `d` is balanced over the rows whose mask bit is clear
 in the constant `u16` masks. -/
-theorem derive_d_37 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) {H : Type}
+theorem derive_d_37 (platform : I1.PlatformWord64) {H : Type}
     (dg : aspis_core.digest.Digest32 H) (self : aspis_prover.state_only_entropy.ReservedStateOnlyAttemptSecrets) (hash : H)
     (ctx : aspis_core.state_only_hiding.StateOnlyHidingContext) (m : Array U16 64#usize)
     (d : alloc.vec.Vec aspis_core.field.QM31)
@@ -59,15 +59,14 @@ theorem derive_d_37 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31R
   rw [hrv] at hr
   have hvm : val = m := core.result.Result.Ok.inj (Result.ok_injective (hr.symm.trans hm))
   rw [hvm] at h
-  exact derive_d_core_37 platform takeRow dg self hash ctx _ m d h
+  exact derive_d_core_37 platform dg self hash ctx _ m d h
 
 /-- THE PADDING SITE OF `prove_masked_with_attempt`, on every randomness: once the run has reached the five padding tests
 (material built and applied, `d` derived and converted), none of them fires.  Premises: the compile return's columns are
 canonical of length 1024 (`hinvc`, the `I1.i1_target` content), the two instances of the ADOPTED `core::mem::take` row for
 `Vec<M31>` and `[Vec<M31>;10]`, and the two NAMED DRAFTS `StdArrayTryFromVecContentsDraft` / `StdArrayTryFromVecTotalDraft`
 for the `Vec -> [T;1024]` conversion of `d`. -/
-theorem padding_site_37 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM31ReturnsOld)
-    (t2 : StdMemTakeArrVecM31ReturnsOld) (t3 : StdMemTakeVecQM31ReturnsOld)
+theorem padding_site_37 (platform : I1.PlatformWord64)
     {H C T2 T1 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2) (store : StateOnlyMaskNonceStore T1)
     (compiled : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
@@ -103,10 +102,10 @@ theorem padding_site_37 (platform : I1.PlatformWord64) (t1 : StdMemTakeVecM31Ret
     have e := I2.clone_trace24 _ _ hcl
     unfold Inv37 at hinvc ⊢
     rw [e]; exact hinvc
-  obtain ⟨hI, hbal, hmo, hgm, hhm⟩ := apply_layout_37 platform t1 t2 t3 noised_c1 noised_c11 material _ active val1 hinv1 hmf.2.1 hlay
+  obtain ⟨hI, hbal, hmo, hgm, hhm⟩ := apply_layout_37 platform noised_c1 noised_c11 material _ active val1 hinv1 hmf.2.1 hlay
   have hlink := active_masks_link_37 platform active val2 hact hmask
   obtain ⟨_, _, hmoB, hgB, hhB⟩ := hmf
-  have hdB := derive_d_37 platform t3 dg reserved hash ctx val2 val3 hmask hd
+  have hdB := derive_d_37 platform dg reserved hash ctx val2 val3 hmask hd
   have hlen1024 : (1024#usize).val = 1024 := by simp
   have hlg : val1.g.val.length = 1024 := by rw [hgm]; exact hgB.1
   have hlh : val1.h1_padding.val.length = 1024 := by rw [hhm]; exact hhB.1

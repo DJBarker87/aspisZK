@@ -1,0 +1,10 @@
+import AspisRRPageOut3Final7Num
+set_option pp.fullNames true
+#check @AspisRRPageOut3Final7Num.walletTotalError7_001_le_two_pow_neg100
+#print axioms AspisRRPageOut3Final7Num.walletTotalError7_001_le_two_pow_neg100
+#check @AspisRRPageOut3Final7Num.walletTotalError7_002p20_le
+#print axioms AspisRRPageOut3Final7Num.walletTotalError7_002p20_le
+#check @AspisRRPageOut3Final7Num.walletTotalError7_zero_ws_le
+#print axioms AspisRRPageOut3Final7Num.walletTotalError7_zero_ws_le
+#check @AspisRRPageOut3Final7Num.pfMass_pageOutBudget_le_two_pow_neg52
+#print axioms AspisRRPageOut3Final7Num.pfMass_pageOutBudget_le_two_pow_neg52

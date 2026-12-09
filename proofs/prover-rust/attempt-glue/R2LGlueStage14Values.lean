@@ -87,15 +87,11 @@ theorem stage14_success_to_stage5
     (contents : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortPerm : GlueSortUnstableU16Perm)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupMem : GlueVecDedupU16Mem)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (halloc : Stage4AllocSuccess)
     (returned : I3.CompileReturn32 payment compiled)
@@ -181,7 +177,7 @@ theorem stage14_success_to_stage5
       (∀ l, l < 29 → ∀ i, i < 1024 →
         (w14.messages0.val[l]!).val[i]! = aspis_core.field.wide_exact.WideExact.ZERO) := by
   intro pub pf bf ctx
-  obtain ⟨hcells, hactive⟩ := pin3_mask_layout_counts platform contents reserve72 hrange hpair
+  obtain ⟨hcells, hactive⟩ := pin3_mask_layout_counts platform contents reserve72 hrange
     sortTotal sortPerm dedupTotal dedupMem
   obtain ⟨cellsV, hcellsV, hcells_len⟩ := hcells
   obtain ⟨active, hactiveV, ha0, hfirst0, hcnt809⟩ := hactive
@@ -209,8 +205,8 @@ theorem stage14_success_to_stage5
   have hmb : GlueMaterialBuilt cellsV active mat :=
     hmat_built mat cellsV active hcellsV hactiveV ⟨reserved, congrArg Prod.snd h2⟩
   obtain ⟨applied, noised, happ, hinv_noised, hpos_noised, hc1_bal_each, hmo_eq, hg_eq, hh1_eq⟩ :=
-    apply_pool_v1_mask_material_total platform contents reserve72 hrange hpair
-      mt1 mt2 mt3 payment compiled returned cellsV active mat hmb.shape
+    apply_pool_v1_mask_material_total platform contents reserve72 hrange
+      payment compiled returned cellsV active mat hmb.shape
   have hclone := state_only_trace_foundation_clone_eq compiled.semantic_c1
   have hmasks : aspis_statement.pool_v1.pair_forest_hiding.pool_v1_pair_forest_copy_active_row_masks_v1 =
       ok (.Ok aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS) :=
@@ -239,7 +235,7 @@ theorem stage14_success_to_stage5
   have hsampled_can : ∀ q ∈ sampled.val, CanonQM31 q :=
     hd_sampled_canon sampled hsampled_len ⟨reserved, congrArg Prod.snd h3_pre⟩
   obtain ⟨d_vec, hd_bal_ok, hd_vec_len, hd_vec_can, hd_vec_zero⟩ :=
-    balanceZeroFactorD_ok_and_zero platform sampled hsampled_len hsampled_can mt3
+    balanceZeroFactorD_ok_and_zero platform sampled hsampled_len hsampled_can
   have h3_eval : eval H (zeroFactorDWithDigestProgram H reserved hctx (fun out => .done (ok out))) =
       (reads H ([af, df] ++ (stream H true (answer H df) 4096 initial).trace), ok (.Ok d_vec)) := by
     rw [h3_pre, hd_bal_ok]

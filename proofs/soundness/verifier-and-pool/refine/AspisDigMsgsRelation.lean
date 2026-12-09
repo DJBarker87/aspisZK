@@ -69,7 +69,6 @@ private theorem take33_self (tr : RawCutTranscriptRun.ErasedPrefix)
 explicit pending geometry interface. Query/input and polynomial projections
 remain caller joins; none asserts a claim or message equality. -/
 theorem row33_relation_fold
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
     (pub : LiteralTranscript.Public) (proof : Slice U8)
     (source : verifier.View × r1_wire.Prefix)
@@ -118,8 +117,8 @@ theorem row33_relation_fold
     rw [hpoly,halpha]
     exact ec.trans (Relation.polynomial_eval_field_agrees _ _).symm
   obtain ⟨cr,er⟩ := GeomFact_rhs2 sums hsums
-  have hp := packed_parsed Contract_sliceArrayNe proof source hsource
-  have hl := (packed_wire_length Contract_sliceArrayNe proof source hsource).2
+  have hp := packed_parsed proof source hsource
+  have hl := (packed_wire_length proof source hsource).2
   have ha := aligned33 D E pub (codecModelBytes proof)
     (Parser.abstractPackedParsed proof source) H (by omega) hbounds hpublic htag
   have hat : Aligned (Parser.abstractPackedParsed proof source)

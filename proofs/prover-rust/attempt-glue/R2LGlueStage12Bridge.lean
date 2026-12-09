@@ -77,7 +77,7 @@ theorem stage12_exit_reservation_bridge {C D : Type}
         StateOnlyMaskBuildError)
       prover.mask_error = ok (.Err (fatal .reservation))) :
     let emitted := eval H (compiledSingleAttemptProgram st
-      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+      prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
       payment compiled H (secret pc k) (nonceOf pc k) store () (fun out => .done (ok out)))
     let model := eval H (attemptCode21 (withCoins50 s pc) k store)
     emitted.1 = model.1 ∧
@@ -98,7 +98,7 @@ theorem stage12_exit_reservation_bridge {C D : Type}
       (timedSourceContext (sourceState digest) (sourceState (nonceOf pc k))) store)
     [] (.Err .ReusedMaskNonce, store) h2
   have hem := compiled_attempt_stage2_err_exit st
-    prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+    prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
     payment compiled H (secret pc k) (nonceOf pc k) store store ()
     .ReusedMaskNonce (fatal .reservation) [] (h2_cps _) hmap_err (fun out => .done (ok out))
   have hpub' : (withCoins50 s pc).publicInput = pub := hpub
@@ -168,7 +168,7 @@ theorem stage12_exit_mask_exhausted_bridge {C D : Type}
         StateOnlyMaskBuildError)
       prover.mask_error = ok (.Err verifier.Error.Rejected)) :
     let emitted := eval H (compiledSingleAttemptProgram st
-      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+      prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
       payment compiled H (secret pc k) (nonceOf pc k) store () (fun out => .done (ok out)))
     let model := eval H (attemptCode21 (withCoins50 s pc) k store)
     emitted.1 = model.1 ∧
@@ -190,7 +190,7 @@ theorem stage12_exit_mask_exhausted_bridge {C D : Type}
     (reads H (maskFrame ctx sec.root :: (stream H false (answer H (maskFrame ctx sec.root)) 21345 initial).trace))
     (.Err .MaskSampleExhausted, ns) h2
   have hem := compiled_attempt_stage2_err_exit st
-    prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+    prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
     payment compiled H (secret pc k) (nonceOf pc k) store ns ()
     .MaskSampleExhausted verifier.Error.Rejected _ (h2_cps _) hmap_err (fun out => .done (ok out))
   have hpub' : (withCoins50 s pc).publicInput = pub := hpub

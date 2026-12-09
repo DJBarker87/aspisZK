@@ -50,7 +50,6 @@ theorem handler_context19
     (boundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData
       (verifierInvocation (ConcreteVerifierAccepts dc lc) response))
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (neContract : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (r : PaymentRun19) (h : HandlerSuccess19 r) :
     ∃ c, RunContext19 dc lc r c := by
   obtain ⟨hostOut,hh⟩ := terminal_process_call
@@ -62,7 +61,7 @@ theorem handler_context19
       pair_forest.SolanaPairForestTerminalHostV1.Insts.Aspis_poolPair_forestPairForestTerminalHostV1
       r.program r.accounts r.data r.slot r.rent r.before r.after () hostOut hh
   obtain ⟨b,selected,metas,infos,sent,returned,common,statement,he,hd,hbytes,ha,hst,hresult⟩ :=
-    terminal_verifier_accepts (ConcreteVerifierAccepts dc lc) response boundary eqContract neContract
+    terminal_verifier_accepts (ConcreteVerifierAccepts dc lc) response boundary eqContract
       r.program r.accounts inputs layout r.slot () host1 verified hverify
   obtain ⟨owned,current,bytes,resultData,hs,ho,hp,hentry,hr,hb⟩ := ha
   exact ⟨⟨selected,owned,sent.slice,current⟩,inputs,layout,verified,host1,
@@ -80,10 +79,9 @@ def runContext19 (dc : DataCells) (lc : LamportCells) (r : PaymentRun19)
     (boundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData
       (verifierInvocation (ConcreteVerifierAccepts dc lc) response))
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (neContract : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (r : PaymentRun19) (fallback : EntryContext) (h : HandlerSuccess19 r) :
     RunContext19 dc lc r (runContext19 dc lc r fallback) := by
-  have he := handler_context19 dc lc response boundary eqContract neContract r h
+  have he := handler_context19 dc lc response boundary eqContract r h
   simp only [runContext19,dite_eq_left he]
   exact Classical.choose_spec he
 

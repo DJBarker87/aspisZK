@@ -48,9 +48,7 @@ theorem terminal_master_from_image12
       pool = .ok (.Ok info.key)) :
     pair_forest.decode_terminal_master_box_v1 pool (MasterInfo12 info pool) = .ok (.Ok master) := by
   have eqRow := fixed.1
-  have combinator := fixed.2.2.2.2.2.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  unfold AspisContracts.CoreOptionResultCombinators.poolIsOkAnd at combinator
   simp only [MasterInfo12] at borrow
   simp only [MasterSeeds12] at pda
   simp [pair_forest.decode_terminal_master_box_v1,pair_forest.decode_master_account,
@@ -58,9 +56,7 @@ theorem terminal_master_from_image12
     core.cmp.PartialEq.ne.default,eqRow,borrow,read,decode,
     core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,
     pair_forest.master_address_matches,registry.stored_bump_address_matches,
-    MasterSeeds12,pda,combinator,
-    registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool,
-    registry.stored_bump_address_matches.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyBool.call_once,
+    MasterSeeds12,pda,
     core.convert.IntoFrom.into,keyBytes,lift,bind_tc_eq,
     core.array.equality.PartialEqArray.ne,core.array.equality.PartialEqArray.eq,
     core.slice.cmp.PartialEqSlice.eq,byte_zip_self12]
@@ -85,7 +81,7 @@ theorem master_image_boundary12 (codec : MasterCodecGoal12) (fixed : Fixed10)
       solana_pubkey.Pubkey.create_program_address (MasterSeeds12 mint bump) pool = .ok (.Ok info.key) →
       pair_forest.decode_terminal_master_box_v1 pool (MasterInfo12 info pool) =
         .ok (.Ok (MasterValue12 poolBytes mint token deployment registry authority binding asset bump)) := by
-  obtain ⟨bytes,encode,decode⟩ := codec fixed.2.2.2.2.1 poolBytes mint token deployment registry authority binding
+  obtain ⟨bytes,encode,decode⟩ := codec poolBytes mint token deployment registry authority binding
     asset bump nonzero assetRange
   refine ⟨bytes,encode,?_⟩
   intro guard release borrow read keyBytes pda

@@ -121,9 +121,8 @@ theorem from_fn_padding_canon33 {H C T2 : Type} (dg : aspis_core.digest.Digest32
   exact hm _ (List.getElem_mem _)
 
 /-- `entry_wire27` (same statement, same proof) with the one added conjunct: the padding array `h1_padding` of the
-SAME execution has canonical entries.  The added hypothesis is the DRAFT std row `StdMemTakeVecQM31ReturnsOld`
-(23 November 2026, not adopted). -/
-theorem entry_wire33 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld)
+SAME execution has canonical entries. -/
+theorem entry_wire33 (platform : I1.PlatformWord64)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
@@ -175,7 +174,7 @@ theorem entry_wire33 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31
   tryc r3 applied
   have hap' := map_err_ok_inv27 _ _ _ _ hr3
   rw [hap'] at hap
-  have happ := apply_h1_33 platform takeRow _ _ _ _ hap
+  have happ := apply_h1_33 platform _ _ _ _ hap
   bn r4 hr4
   bn r5 hr5
   tryc r5 val2

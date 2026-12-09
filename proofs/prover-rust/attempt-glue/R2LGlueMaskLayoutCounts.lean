@@ -20,7 +20,6 @@ theorem pin3_mask_layout_counts
     (contents : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortPerm : GlueSortUnstableU16Perm)
     (dedupTotal : GlueVecDedupU16Total)
@@ -33,7 +32,7 @@ theorem pin3_mask_layout_counts
       active.val[0]! = false ∧
       first_inactive_row active = ok 0#usize ∧
       (List.range 1024).countP (fun r => !active.val[r]! && decide (r ≠ (0#usize).val)) = 809) := by
-  refine ⟨forest_relation_free_mask_cells_ok platform contents reserve72 hrange hpair, ?_⟩
+  refine ⟨forest_relation_free_mask_cells_ok platform contents reserve72 hrange, ?_⟩
   obtain ⟨active, hok, h0, hcnt⟩ :=
     forest_copy_active_rows_count platform contents reserve72 sortTotal sortPerm dedupTotal dedupMem
   exact ⟨active, hok, h0, first_inactive_row_eq_zero platform active h0, hcnt⟩

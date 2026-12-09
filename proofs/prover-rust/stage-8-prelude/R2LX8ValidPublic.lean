@@ -21,21 +21,15 @@ set_option autoImplicit false
 set_option backward.isDefEq.respectTransparency false
 set_option maxHeartbeats 600000
 
-/-- `Option<u64>` equality row (same family as `I1.StdOptionEqU32`). -/
-def StdOptionEqU64 : Prop :=
-  ∀ a b : Option U64,
-    core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU64 a b =
-      ok (decide (a = b))
-
-/-- `validate_transition_loop` succeeds when `a1[j]!` matches the expected slot for all `j ≠ carry`. -/
+/-- `validate_transition_loop` succeeds when `after.next_frontier[j]!` matches the expected slot for all `j ≠ carry`. -/
 private theorem validate_transition_loop_ok (platform : I1.PlatformWord64)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (a a1 : Array (Array aspis_core.field.M31 8#usize) 20#usize)
+    (a : Array (Array aspis_core.field.M31 8#usize) 20#usize)
+    (after : pair_terminal.PoolV1PairVerifiedAfterstateV1)
     (index : U64) (carry : Usize)
     (hspec : ∀ j, j < 20 → j ≠ carry.val →
-      a1[j]! = if j < carry.val ∨ I2.bit30 index.val j = 0 then I3.publicEmptyTable[j]! else a[j]!) :
+      after.next_frontier[j]! = if j < carry.val ∨ I2.bit30 index.val j = 0 then I3.publicEmptyTable[j]! else a[j]!) :
     ∀ (k : Nat) (l : Usize), l.val + k = 20 →
-      validate_transition_loop { start := l, «end» := 20#usize } a a1 index carry = ok (.Ok ()) := by
+      validate_transition_loop { start := l, «end» := 20#usize } a after index carry = ok (.Ok ()) := by
   intro k
   induction k with
   | zero =>
@@ -44,7 +38,7 @@ private theorem validate_transition_loop_ok (platform : I1.PlatformWord64)
     rw [loop.eq_def]
     have heq : l = 20#usize := UScalar.eq_of_val_eq (by change l.val = 20; omega)
     subst heq
-    have hbody : validate_transition_loop.body a a1 index carry { start := 20#usize, «end» := 20#usize } =
+    have hbody : validate_transition_loop.body a after index carry { start := 20#usize, «end» := 20#usize } =
         ok (ControlFlow.done (.Ok ())) := by
       unfold validate_transition_loop.body
       simp [range_next_usize_done_x8]
@@ -62,7 +56,7 @@ private theorem validate_transition_loop_ok (platform : I1.PlatformWord64)
     let r1 : core.ops.range.Range Usize := { start := l1, «end» := 20#usize }
     by_cases heqc : l = carry
     · have hclt : carry < 20#usize := by rw [← heqc]; exact hlt_u
-      have hbody : validate_transition_loop.body a a1 index carry { start := l, «end» := 20#usize } =
+      have hbody : validate_transition_loop.body a after index carry { start := l, «end» := 20#usize } =
           ok (ControlFlow.cont r1) := by
         unfold validate_transition_loop.body
         rw [hnext, bind_ok]
@@ -72,25 +66,25 @@ private theorem validate_transition_loop_ok (platform : I1.PlatformWord64)
       simp only [bind_tc_eq, bind_ok]
       exact ih l1 (by omega)
     · have hlne : l.val ≠ carry.val := fun hc => heqc (UScalar.eq_of_val_eq hc)
-      have ha1_idx : Array.index_usize a1 l = ok a1[l.val]! := by
-        have hlen : l.val < a1.val.length := by
-          have hp := a1.property; change a1.val.length = 20 at hp; omega
+      have ha1_idx : Array.index_usize after.next_frontier l = ok after.next_frontier[l.val]! := by
+        have hlen : l.val < after.next_frontier.val.length := by
+          have hp := after.next_frontier.property; change after.next_frontier.val.length = 20 at hp; omega
         simp [Array.index_usize, List.getElem?_eq_getElem hlen, List.getElem!_eq_getElem?_getD]
       have ha_idx : Array.index_usize a l = ok a[l.val]! := by
         have hlen : l.val < a.val.length := by
           have hp := a.property; change a.val.length = 20 at hp; omega
         simp [Array.index_usize, List.getElem?_eq_getElem hlen, List.getElem!_eq_getElem?_getD]
       have hspec_l := hspec l.val hlt hlne
-      have hbody : validate_transition_loop.body a a1 index carry { start := l, «end» := 20#usize } =
+      have hbody : validate_transition_loop.body a after index carry { start := l, «end» := 20#usize } =
           ok (ControlFlow.cont r1) := by
         unfold validate_transition_loop.body
         rw [hnext, bind_ok]
         change (if l = carry then _ else _) = _
         rw [if_neg heqc]
         have hstep : ∀ (expected : Array aspis_core.field.M31 8#usize),
-            a1[l.val]! = expected →
+            after.next_frontier[l.val]! = expected →
             (do
-              let a2 ← Array.index_usize a1 l
+              let a2 ← Array.index_usize after.next_frontier l
               let b ← core.array.equality.PartialEqArray.ne
                 aspis_core.field.M31.Insts.CoreCmpPartialEqM31 a2 expected
               if b then
@@ -105,7 +99,7 @@ private theorem validate_transition_loop_ok (platform : I1.PlatformWord64)
           simp [bind_tc_eq, bind_ok]
         by_cases hltc : l < carry
         · have hltcv : l.val < carry.val := hltc
-          simp only [hltc, ↓reduceIte, empty_root_eq_table hmap l hlt, bind_tc_eq, bind_ok]
+          simp only [hltc, ↓reduceIte, empty_root_eq_table l hlt, bind_tc_eq, bind_ok]
           exact hstep I3.publicEmptyTable[l.val]! (by rw [hspec_l, if_pos (Or.inl hltcv)])
         · have hgecv : ¬ (l.val < carry.val) := hltc
           simp only [hltc, ↓reduceIte, lift, bind_tc_eq, bind_ok]
@@ -115,7 +109,7 @@ private theorem validate_transition_loop_ok (platform : I1.PlatformWord64)
             rw [I2.u64_bit_val30 index (UScalar.cast .U32 l) (by omega), hcast]
           by_cases hbit0 : (U64.wrapping_shr index (UScalar.cast .U32 l) &&& 1#u64) = 0#u64
           · have hb0 : I2.bit30 index.val l.val = 0 := by rw [← hbitl, hbit0]; rfl
-            simp only [hbit0, ↓reduceIte, empty_root_eq_table hmap l hlt, bind_tc_eq, bind_ok]
+            simp only [hbit0, ↓reduceIte, empty_root_eq_table l hlt, bind_tc_eq, bind_ok]
             exact hstep I3.publicEmptyTable[l.val]! (by rw [hspec_l, if_pos (Or.inr hb0)])
           · have hbn0 : I2.bit30 index.val l.val ≠ 0 := by
               intro hz; apply hbit0; apply UScalar.eq_of_val_eq
@@ -129,8 +123,6 @@ private theorem validate_transition_loop_ok (platform : I1.PlatformWord64)
 
 /-- `validate_transition sp = ok (.Ok ())` from snapshot matches + `late_append` success. -/
 theorem validate_transition_of_late_append (platform : I1.PlatformWord64)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hopt64 : StdOptionEqU64)
     (sp : SemanticPublic)
     (records : pair_forest_copy_builder.CopyRecords)
     (op : Array aspis_core.field.M31 8#usize)
@@ -156,17 +148,9 @@ theorem validate_transition_of_late_append (platform : I1.PlatformWord64)
   have hnotge : ¬ (sp.transition.live_snapshot.next_pair_index ≥ 1048576#u64) := by
     intro hc; change 1048576 ≤ sp.transition.live_snapshot.next_pair_index.val at hc; omega
   simp only [hnotge, ↓reduceIte, lift, bind_ok, hchk]
-  have hopt_ne : core.cmp.PartialEq.ne.trait_default
-      (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU64)
-      (some sp.transition.candidate_afterstate.next_pair_index)
-      (some sp.transition.candidate_afterstate.next_pair_index) = ok false := by
-    unfold core.cmp.PartialEq.ne.trait_default core.cmp.PartialEq.ne.default
-    simp only [core.option.Option.Insts.CoreCmpPartialEqOption]
-    rw [hopt64]
-    simp
-  simp only [hopt_ne, Bool.false_eq_true, ↓reduceIte, bind_tc_eq, bind_ok, hcarry]
-  exact validate_transition_loop_ok platform hmap
-    sp.transition.live_snapshot.frontier sp.transition.candidate_afterstate.next_frontier
+  simp only [bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, bind_tc_eq, bind_ok, hcarry]
+  exact validate_transition_loop_ok platform
+    sp.transition.live_snapshot.frontier sp.transition.candidate_afterstate
     sp.transition.live_snapshot.next_pair_index carry hspec 20 0#usize (by decide)
 
 /-- `validate_fee` returning `Ok ()` implies `fee_amount < 2^30 = 1073741824`. -/
@@ -315,8 +299,6 @@ private theorem withdrawal_valid_and_snapshot_matches
 /-- Every compiled payment (`I3.CompileReturn32 payment compiled`) satisfies all four checks of
     `Pin3Con.ValidSemanticPublic`. -/
 theorem valid_semantic_public_of_compile_return32 (platform : I1.PlatformWord64)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hopt64 : StdOptionEqU64)
     (payment : I3.Payment32) (compiled : I1.Compilation)
     (returned : I3.CompileReturn32 payment compiled) :
     Pin3Con.ValidSemanticPublic (PTOP.R2L.Compile.semanticView (I3.publicOf32 payment compiled)) := by
@@ -330,7 +312,7 @@ theorem valid_semantic_public_of_compile_return32 (platform : I1.PlatformWord64)
     obtain ⟨records, op, val, _, _, hlate, hafter, hlive⟩ := I2.compile_late30 _ _ _ _ _ _ _ compiled hf
     refine ⟨?_, hfee_lt, hfee_valid, ?_⟩
     · unfold invalid_withdrawal_amount; rfl
-    · apply validate_transition_of_late_append platform hmap hopt64 _ records op
+    · apply validate_transition_of_late_append platform _ records op
       · change core.array.equality.PartialEqArray.ne core.cmp.PartialEqU8
           compiled.public_statement.live_snapshot.pool p.pool = ok false
         rw [hlive]; exact hpool
@@ -346,7 +328,7 @@ theorem valid_semantic_public_of_compile_return32 (platform : I1.PlatformWord64)
     obtain ⟨anchor, hf, _⟩ := I2.withdrawal_entry28 p w ctx s compiled h
     obtain ⟨records, op, val, _, _, hlate, hafter, hlive⟩ := I2.compile_late30 _ _ _ _ _ _ _ compiled hf
     refine ⟨hw_ok, hfee_lt, hfee_valid, ?_⟩
-    apply validate_transition_of_late_append platform hmap hopt64 _ records op
+    apply validate_transition_of_late_append platform _ records op
     · change core.array.equality.PartialEqArray.ne core.cmp.PartialEqU8
         compiled.public_statement.live_snapshot.pool p.pool = ok false
       rw [hlive]; exact hpool
@@ -359,14 +341,12 @@ theorem valid_semantic_public_of_compile_return32 (platform : I1.PlatformWord64)
 
 /-- Corollary: `Pin3Con.ValidPublic` holds for every compiled payment. -/
 theorem valid_public_of_compile_return32 (platform : I1.PlatformWord64)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hopt64 : StdOptionEqU64)
     (payment : I3.Payment32) (compiled : I1.Compilation)
     (returned : I3.CompileReturn32 payment compiled) :
     Pin3Con.ValidPublic (I3.publicOf32 payment compiled) :=
   ⟨PTOP.R2L.Compile.semanticView (I3.publicOf32 payment compiled),
    PTOP.R2L.Compile.semantic_payment payment compiled,
-   valid_semantic_public_of_compile_return32 platform hmap hopt64 payment compiled returned⟩
+   valid_semantic_public_of_compile_return32 platform payment compiled returned⟩
 
 #print axioms fee_lt_of_validate_fee
 #print axioms valid_semantic_public_of_compile_return32

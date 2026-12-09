@@ -2,6 +2,7 @@
 // never on a recovered note, viewing key, spending key or derived marker.
 import {flow_balance} from './pkg/demo_solflare_browser.js';
 import {un58,base58} from './ordinary.js';
+export {isSpendableNote,filterSpendableDisplayNotes,filterSpendableNotes,pickSpendableNote,pickReceivedNote,receivedBannerAmount,formatDuplicateNullifierWarning} from './dupnf.js';
 export function creationSlot(tx,config){
  const d=config.deployment,keys=tx?.transaction?.message?.accountKeys;
  if(!keys || tx.meta?.err!==null || !Number.isSafeInteger(tx.slot) || tx.slot<0 || tx.transaction.signatures[0]!==d.pool_creation_signature)throw Error('Pool creation transaction unavailable');

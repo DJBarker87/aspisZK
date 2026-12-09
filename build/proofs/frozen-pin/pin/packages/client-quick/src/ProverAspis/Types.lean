@@ -149,7 +149,7 @@ structure aspis_core.field.wide_exact.WideExact where
   c1 : aspis_core.field.QM31
 
 /-- [aspis_core::field::wide_exact::canonical_qm31::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-core/src/field/wide_exact.rs', lines 290:17-290:25
+    Source: '<SOURCE_TREE>/crates/aspis-core/src/field/wide_exact.rs', lines 293:17-293:25
     Name pattern: [aspis_core::field::wide_exact::canonical_qm31::closure] -/
 @[reducible, rust_type
   "aspis_core::field::wide_exact::canonical_qm31::closure"]
@@ -269,21 +269,6 @@ structure aspis_core.r0.domain.Point (E : Type _) where
 @[reducible, rust_type "aspis_core::r0::heap::filled::closure"]
 def aspis_core.r0.heap.filled.closure (T : Type _) := Unit
 
-/-- [aspis_core::r0::opening::points_from_alphas::{closure#1}]
-    Source: '<SOURCE_TREE>/crates/aspis-core/src/r0/opening.rs', lines 56:34-56:37
-    Name pattern: [aspis_core::r0::opening::points_from_alphas::closure#1] -/
-@[reducible, rust_type
-  "aspis_core::r0::opening::points_from_alphas::closure#1"]
-def aspis_core.r0.opening.points_from_alphas.closure_1 :=
-  Array aspis_core.field.wide_exact.WideExact 10#usize
-
-/-- [aspis_core::r0::opening::points_from_alphas::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-core/src/r0/opening.rs', lines 42:34-42:37
-    Name pattern: [aspis_core::r0::opening::points_from_alphas::closure] -/
-@[reducible, rust_type "aspis_core::r0::opening::points_from_alphas::closure"]
-def aspis_core.r0.opening.points_from_alphas.closure :=
-  Array aspis_core.field.wide_exact.WideExact 10#usize
-
 /-- [aspis_core::r0::wire::FibreOpening]
     Source: '<SOURCE_TREE>/crates/aspis-core/src/r0/wire.rs', lines 17:0-17:23
     Name pattern: [aspis_core::r0::wire::FibreOpening]
@@ -309,13 +294,13 @@ inductive aspis_core.r0_transcript.CircleRow where
 def aspis_core.r0_transcript.block_rank.closure := Array Std.U8 32#usize
 
 /-- [aspis_core::r0_transcript::query_words::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-core/src/r0_transcript.rs', lines 187:26-187:32
+    Source: '<SOURCE_TREE>/crates/aspis-core/src/r0_transcript.rs', lines 189:25-189:28
     Name pattern: [aspis_core::r0_transcript::query_words::closure] -/
 @[reducible, rust_type "aspis_core::r0_transcript::query_words::closure"]
-def aspis_core.r0_transcript.query_words.closure := Unit
+def aspis_core.r0_transcript.query_words.closure := Array Std.U32 8#usize
 
 /-- [aspis_core::r0_transcript::QueryScan]
-    Source: '<SOURCE_TREE>/crates/aspis-core/src/r0_transcript.rs', lines 193:0-193:16
+    Source: '<SOURCE_TREE>/crates/aspis-core/src/r0_transcript.rs', lines 195:0-195:16
     Name pattern: [aspis_core::r0_transcript::QueryScan] -/
 @[rust_type "aspis_core::r0_transcript::QueryScan"]
 structure aspis_core.r0_transcript.QueryScan where
@@ -388,6 +373,20 @@ structure aspis_core.state_only_prefix.r0.Challenges where
   "aspis_core::state_only_sumcheck::evaluate_state_only_polynomial::closure"]
 def aspis_core.state_only_sumcheck.evaluate_state_only_polynomial.closure :=
   Array aspis_core.field.QM31 28#usize × Array aspis_core.field.QM31 3#usize
+
+/-- [aspis_prover::R1PublicChallenges]
+    Source: '<SOURCE_TREE>/crates/aspis-prover/src/lib.rs', lines 35:0-35:29
+    Name pattern: [aspis_prover::R1PublicChallenges]
+    Visibility: public -/
+@[rust_type "aspis_prover::R1PublicChallenges"]
+structure aspis_prover.R1PublicChallenges where
+  alpha : Array aspis_core.field.QM31 10#usize
+  z : Array (Array aspis_core.field.QM31 2#usize) 2#usize
+  gamma : aspis_core.field.wide_exact.WideExact
+  kappa : aspis_core.field.wide_exact.WideExact
+  alpha0 : aspis_core.field.wide_exact.WideExact
+  alpha1 : aspis_core.field.wide_exact.WideExact
+  queries : alloc.vec.Vec Std.U32
 
 /-- Trait declaration: [aspis_prover::state_only_entropy::EntropySource]
     Source: '<SOURCE_TREE>/crates/aspis-prover/src/state_only_entropy.rs', lines 75:0-75:23
@@ -744,7 +743,7 @@ structure aspis_statement.state_only_trace.StateOnlyTraceFoundation where
   c1 : Array (alloc.vec.Vec aspis_core.field.M31) 16#usize
 
 /-- [aspis_prover::state_only_hiding::apply_pool_v1_pair_forest_mask_material_v1::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-prover/src/state_only_hiding.rs', lines 1394:17-1394:20
+    Source: '<SOURCE_TREE>/crates/aspis-prover/src/state_only_hiding.rs', lines 1408:17-1408:20
     Name pattern: [aspis_prover::state_only_hiding::apply_pool_v1_pair_forest_mask_material_v1::closure] -/
 @[reducible, rust_type
   "aspis_prover::state_only_hiding::apply_pool_v1_pair_forest_mask_material_v1::closure"]
@@ -763,70 +762,6 @@ structure aspis_r0_writer_copies.OccRecord where
   commitment : Array Std.U32 8#usize
   selected : Std.U32
   has_selected : Bool
-
-/-- [aspis_r1_cert_check::Pub]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 299:0-299:14
-    Name pattern: [aspis_r1_cert_check::Pub]
-    Visibility: public -/
-@[rust_type "aspis_r1_cert_check::Pub"]
-structure aspis_r1_cert_check.Pub where
-  nq : Std.U32
-  a9 : alloc.vec.Vec Std.U32
-  rw : Std.U32
-  bw : Std.U32
-  lane : alloc.vec.Vec Std.U32
-  wl : alloc.vec.Vec Std.U32
-  os : Std.U32
-  own : alloc.vec.Vec Std.U32
-  round : alloc.vec.Vec Std.U32
-  tq : alloc.vec.Vec Std.U32
-  q : Std.U32
-  rel : alloc.vec.Vec Std.U32
-  gw : Std.U32
-  glane : alloc.vec.Vec Std.U32
-  gwl : alloc.vec.Vec Std.U32
-  gown : alloc.vec.Vec Std.U32
-  ground : alloc.vec.Vec Std.U32
-  gbat : alloc.vec.Vec Std.U32
-  nl : Std.U32
-  lw : alloc.vec.Vec Std.U32
-  loff : alloc.vec.Vec Std.U32
-  lo : alloc.vec.Vec Std.U32
-
-/-- [aspis_r1_cert_check::Cert]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-cert/check/src/lib.rs', lines 333:0-333:15
-    Name pattern: [aspis_r1_cert_check::Cert]
-    Visibility: public -/
-@[rust_type "aspis_r1_cert_check::Cert"]
-structure aspis_r1_cert_check.Cert where
-  hinv : alloc.vec.Vec Std.U32
-  m : Std.U32
-  ej : alloc.vec.Vec Std.U32
-  es : alloc.vec.Vec Std.U32
-  epo : alloc.vec.Vec Std.U32
-  eco : alloc.vec.Vec Std.U32
-  pidx : alloc.vec.Vec Std.U32
-  coef : alloc.vec.Vec Std.U32
-  rho : alloc.vec.Vec Std.U32
-  y : alloc.vec.Vec Std.U32
-  r : Std.U32
-  k : Std.U32
-  u : alloc.vec.Vec Std.U32
-  e : alloc.vec.Vec Std.U32
-  lst : alloc.vec.Vec Std.U32
-  tag : alloc.vec.Vec Std.U32
-  mg : Std.U32
-  gej : alloc.vec.Vec Std.U32
-  ges : alloc.vec.Vec Std.U32
-  gepo : alloc.vec.Vec Std.U32
-  geco : alloc.vec.Vec Std.U32
-  gpidx : alloc.vec.Vec Std.U32
-  gcoef : alloc.vec.Vec Std.U32
-  beta : alloc.vec.Vec Std.U32
-  yg : alloc.vec.Vec Std.U32
-  nm : alloc.vec.Vec Std.U32
-  lu : alloc.vec.Vec Std.U32
-  lid : alloc.vec.Vec Std.U32
 
 /-- [aspis_statement::logup::CopyLogUpRow]
     Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 45:0-45:23
@@ -1623,6 +1558,14 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted.closur
   (N : Std.Usize) :=
   Std.Usize × Std.Usize × Array aspis_core.field.QM31 N
 
+/-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{closure}]
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 199:25-199:28
+    Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::closure] -/
+@[reducible, rust_type
+  "aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::closure"]
+def aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure :=
+  Array Std.U32 8#usize
+
 /-- [aspis_statement::state_only_poseidon::StateOnlyPoseidonSelectors]
     Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 56:0-56:37
     Name pattern: [aspis_statement::state_only_poseidon::StateOnlyPoseidonSelectors]
@@ -1633,7 +1576,7 @@ structure aspis_statement.state_only_poseidon.StateOnlyPoseidonSelectors where
   «local» : Array aspis_core.field.QM31 16#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_literal::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 345:25-345:31
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 349:25-349:31
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_literal::closure] -/
 @[rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_literal::closure"]
@@ -1644,7 +1587,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.absorption_lanes_liter
   16#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 284:43-284:49
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 288:43-288:49
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::closure] -/
 @[rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::closure"]
@@ -1654,26 +1597,17 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.semantic_initial_and_a
   aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings ×
   aspis_core.field.PreparedQm31Multiplier
 
-/-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{closure#1}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 540:34-540:37
-    Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure#1] -/
-@[reducible, rust_type
-  "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure#1"]
-def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure_1
-  :=
-  aspis_core.field.QM31
-
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 494:27-494:34
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 547:55-547:58
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure] -/
-@[reducible, rust_type
+@[rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure"]
 def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure
   :=
-  aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors
+  aspis_core.field.QM31 × Array aspis_core.field.QM31 31#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1233:17-1233:35
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1240:17-1240:35
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value::closure"]
@@ -1682,7 +1616,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.equality_value.closure
 Unit
 
 /-- [aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 604:25-604:32
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 623:25-623:32
     Name pattern: [aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::closure] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::closure"]
@@ -1694,7 +1628,7 @@ def aspis_statement.state_only_poseidon.evaluate_state_only_poseidon_oracle_proj
   aspis_core.field.QM31 4#usize × Array aspis_core.field.QM31 4#usize
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure#2}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 535:33-535:38
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 550:55-550:58
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#2] -/
 @[reducible, rust_type
   "aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#2"]
@@ -1702,7 +1636,7 @@ def aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_2 :=
 Unit
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure#1}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 534:34-534:39
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 549:56-549:59
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#1] -/
 @[reducible, rust_type
   "aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#1"]
@@ -1710,7 +1644,7 @@ def aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_1 :=
 Unit
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 533:27-533:32
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 548:50-548:53
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::closure] -/
 @[reducible, rust_type
   "aspis_statement::state_only_poseidon::interpolated_internal_pair::closure"]
@@ -1718,7 +1652,7 @@ def aspis_statement.state_only_poseidon.interpolated_internal_pair.closure :=
   Array aspis_core.field.QM31 16#usize
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::{closure#2}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 329:68-329:74
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 344:68-344:74
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::closure#2] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::internal_linear_lazy::closure#2"]
@@ -1726,7 +1660,7 @@ def aspis_statement.state_only_poseidon.internal_linear_lazy.closure_2 :=
   Array Std.U64 4#usize × Array Std.U32 4#usize × Std.Usize
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::{closure#1}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 324:61-324:67
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 339:61-339:67
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::closure#1] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::internal_linear_lazy::closure#1"]
@@ -1734,23 +1668,15 @@ def aspis_statement.state_only_poseidon.internal_linear_lazy.closure_1 :=
   Array Std.U64 4#usize × Array Std.U32 4#usize
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 323:29-323:35
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 338:29-338:35
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::closure] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::internal_linear_lazy::closure"]
 def aspis_statement.state_only_poseidon.internal_linear_lazy.closure :=
   Array Std.U64 4#usize × Array Std.U32 4#usize
 
-/-- [aspis_statement::state_only_poseidon::external_linear_packed::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 304:21-304:28
-    Name pattern: [aspis_statement::state_only_poseidon::external_linear_packed::closure] -/
-@[reducible, rust_type
-  "aspis_statement::state_only_poseidon::external_linear_packed::closure"]
-def aspis_statement.state_only_poseidon.external_linear_packed.closure :=
-  aspis_core.field.QM31
-
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 224:29-224:35
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 234:29-234:35
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw::closure::closure] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::external_local_packed_raw::closure::closure"]
@@ -1759,7 +1685,7 @@ def aspis_statement.state_only_poseidon.external_local_packed_raw.closure.closur
   Array (Array Std.U32 4#usize) 4#usize × Std.Usize
 
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 223:52-223:60
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 233:52-233:60
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw::closure] -/
 @[reducible, rust_type
   "aspis_statement::state_only_poseidon::external_local_packed_raw::closure"]
@@ -1767,7 +1693,7 @@ def aspis_statement.state_only_poseidon.external_local_packed_raw.closure :=
   Array (Array Std.U32 4#usize) 4#usize
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy::{closure#1}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 190:88-190:94
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 195:88-195:94
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy::closure#1] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::external_linear_lazy::closure#1"]
@@ -1775,7 +1701,7 @@ def aspis_statement.state_only_poseidon.external_linear_lazy.closure_1 :=
   Array Std.U32 4#usize × Array (Array Std.U64 4#usize) 4#usize × Std.Usize
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy::{closure}::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 180:48-180:54
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 185:48-185:54
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy::closure::closure] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::external_linear_lazy::closure::closure"]
@@ -1783,7 +1709,7 @@ def aspis_statement.state_only_poseidon.external_linear_lazy.closure.closure :=
   Array aspis_core.field.QM31 16#usize × Std.Usize
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 179:75-179:83
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/state_only_poseidon.rs', lines 184:75-184:83
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy::closure] -/
 @[reducible, rust_type
   "aspis_statement::state_only_poseidon::external_linear_lazy::closure"]
@@ -1799,7 +1725,7 @@ def aspis_statement.state_only_poseidon.external_linear_lazy_row.closure :=
   Array (Array Std.U32 4#usize) 4#usize × Std.Usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#3}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1288:41-1288:49
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1295:41-1295:49
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#3] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#3"]
@@ -1808,7 +1734,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.composition_parts.clos
   Array aspis_core.field.QM31 84#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#2}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1286:38-1286:46
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1293:38-1293:46
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#2] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#2"]
@@ -1817,7 +1743,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.composition_parts.clos
   Array aspis_core.field.QM31 84#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#1}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1285:37-1285:45
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1292:37-1292:45
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#1] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#1"]
@@ -1826,7 +1752,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.composition_parts.clos
   Array aspis_core.field.QM31 84#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1284:32-1284:40
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1291:32-1291:40
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure"]
@@ -1876,7 +1802,7 @@ structure aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1
   delivery_digest : Array Std.U8 32#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2192:4-2192:23
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2199:4-2199:23
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -1892,7 +1818,7 @@ inductive aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public where
   aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2255:110-2255:113
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2262:110-2262:113
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::closure"]
@@ -1901,7 +1827,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.public_bytes
 Unit
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure#2}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2312:21-2312:24
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2319:21-2319:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#2] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#2"]
@@ -1910,7 +1836,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.terminal_qm3
 Unit
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure#1}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2311:17-2311:24
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2318:17-2318:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#1] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#1"]
@@ -1919,7 +1845,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.terminal_qm3
 Unit
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2300:48-2300:51
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2307:48-2307:51
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure"]
@@ -2092,278 +2018,6 @@ inductive aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifierTransportError
 | NonCanonicalAfterstate :
   aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifierTransportErrorV1
 
-/-- [aspis_z4b_probe::probe::z9::r1::Weights]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 82:4-82:22
-    Name pattern: [aspis_z4b_probe::probe::z9::r1::Weights]
-    Visibility: public -/
-@[rust_type "aspis_z4b_probe::probe::z9::r1::Weights"]
-structure aspis_z4b_probe.probe.z9.r1.Weights where
-  factors : Array (Array (Array aspis_core.field.QM31 4#usize) 5#usize) 5#usize
-  points : Array (Array aspis_core.field.QM31 10#usize) 3#usize
-  extra : Array aspis_core.field.QM31 2#usize
-
-/-- [aspis_z4b_probe::probe::z9::Geo]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 342:0-342:10
-    Name pattern: [aspis_z4b_probe::probe::z9::Geo] -/
-@[rust_type "aspis_z4b_probe::probe::z9::Geo"]
-structure aspis_z4b_probe.probe.z9.Geo where
-  levels : alloc.vec.Vec (alloc.vec.Vec aspis_core.field.M31)
-
-/-- [aspis_z4b_probe::probe::z9::Opening]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 721:0-721:14
-    Name pattern: [aspis_z4b_probe::probe::z9::Opening] -/
-@[rust_type "aspis_z4b_probe::probe::z9::Opening"]
-structure aspis_z4b_probe.probe.z9.Opening where
-  gamma : aspis_core.field.wide_exact.WideExact
-  kappa : aspis_core.field.wide_exact.WideExact
-  alpha0 : aspis_core.field.wide_exact.WideExact
-  alpha1 : aspis_core.field.wide_exact.WideExact
-
-/-- [aspis_z4b_probe::probe::z9::Lay]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 751:0-751:10
-    Name pattern: [aspis_z4b_probe::probe::z9::Lay] -/
-@[rust_type "aspis_z4b_probe::probe::z9::Lay"]
-structure aspis_z4b_probe.probe.z9.Lay where
-  fpos : alloc.vec.Vec Std.Usize
-  nf : Std.Usize
-  nb : Std.Usize
-  bw : Std.Usize
-  tw : Std.Usize
-
-/-- [aspis_z4b_probe::probe::z9::Ctx]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 811:0-811:10
-    Name pattern: [aspis_z4b_probe::probe::z9::Ctx] -/
-@[rust_type "aspis_z4b_probe::probe::z9::Ctx"]
-structure aspis_z4b_probe.probe.z9.Ctx where
-  a : Array aspis_core.field.QM31 10#usize
-  br : alloc.vec.Vec (alloc.vec.Vec aspis_core.field.M31)
-  gr : alloc.vec.Vec (alloc.vec.Vec aspis_core.field.QM31)
-  tail : alloc.vec.Vec (alloc.vec.Vec aspis_core.field.QM31)
-  beta : alloc.vec.Vec (alloc.vec.Vec aspis_core.field.wide_exact.WideExact)
-  gpow : alloc.vec.Vec aspis_core.field.wide_exact.WideExact
-  lay : aspis_z4b_probe.probe.z9.Lay
-
-/-- [aspis_z4b_probe::probe::z9::Lanes]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9.rs', lines 1300:0-1300:12
-    Name pattern: [aspis_z4b_probe::probe::z9::Lanes] -/
-@[rust_type "aspis_z4b_probe::probe::z9::Lanes"]
-structure aspis_z4b_probe.probe.z9.Lanes where
-  rr : alloc.vec.Vec (alloc.vec.Vec (alloc.vec.Vec aspis_core.field.QM31))
-  zero : alloc.vec.Vec (alloc.vec.Vec ((alloc.vec.Vec aspis_core.field.M31) ×
-    (alloc.vec.Vec aspis_core.field.wide_exact.WideExact) × (alloc.vec.Vec
-    aspis_core.field.QM31)))
-
-/-- [aspis_z4b_probe::probe::z9::z9b::DesignCoeffs]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9b.rs', lines 164:0-164:19
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::DesignCoeffs] -/
-@[rust_type "aspis_z4b_probe::probe::z9::z9b::DesignCoeffs"]
-structure aspis_z4b_probe.probe.z9.z9b.DesignCoeffs where
-  s2a : alloc.vec.Vec (Std.Usize × aspis_core.field.wide_exact.WideExact)
-  s2b : alloc.vec.Vec (Std.Usize × aspis_core.field.wide_exact.WideExact)
-  s1 : alloc.vec.Vec (Std.Usize × aspis_core.field.wide_exact.WideExact)
-  circ : alloc.vec.Vec (alloc.vec.Vec (Std.Usize ×
-    aspis_core.field.wide_exact.WideExact))
-  line : alloc.vec.Vec (alloc.vec.Vec (alloc.vec.Vec (Std.Usize ×
-    aspis_core.field.wide_exact.WideExact)))
-  parents : alloc.vec.Vec Std.Usize
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::TagEch]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 116:0-116:13
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::TagEch] -/
-@[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::TagEch"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.TagEch where
-  piv : alloc.vec.Vec (Option Std.Usize)
-  rows : alloc.vec.Vec ((alloc.vec.Vec Std.U32) × (alloc.vec.Vec Std.U32))
-  cols : alloc.vec.Vec Std.Usize
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::Ins]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 121:0-121:8
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Ins] -/
-@[discriminant isize, rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::Ins"]
-inductive aspis_z4b_probe.probe.z9.z9b.z9c.Ins where
-| Pivot : aspis_z4b_probe.probe.z9.z9b.z9c.Ins
-| Zero : alloc.vec.Vec Std.U32 → aspis_z4b_probe.probe.z9.z9b.z9c.Ins
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::Pub]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 279:0-279:10
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Pub] -/
-@[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::Pub"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.Pub where
-  a : Array aspis_core.field.QM31 10#usize
-  qs : alloc.vec.Vec Std.Usize
-  lay : aspis_z4b_probe.probe.z9.Lay
-  cx : aspis_z4b_probe.probe.z9.Ctx
-  rels : alloc.vec.Vec (alloc.vec.Vec Std.U32)
-  z : Array (aspis_core.r0.domain.Point aspis_core.field.QM31) 2#usize
-  op : aspis_z4b_probe.probe.z9.Opening
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::Src3]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 289:0-289:11
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Src3] -/
-@[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::Src3"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.Src3 where
-  own : alloc.vec.Vec Std.U32
-  round : alloc.vec.Vec Std.U32
-  bat : alloc.vec.Vec Std.U32
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::LaneKer]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 466:0-466:14
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::LaneKer] -/
-@[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::LaneKer"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.LaneKer where
-  lane : Std.U32
-  piv : alloc.vec.Vec Std.U32
-  ents : alloc.vec.Vec (Std.U32 × (alloc.vec.Vec Std.U32))
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::Lift]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 472:0-472:11
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Lift] -/
-@[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::Lift"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.Lift where
-  sel : alloc.vec.Vec Std.U32
-  uinv : alloc.vec.Vec (alloc.vec.Vec Std.U32)
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::Cert]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 477:0-477:11
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Cert] -/
-@[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::Cert"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.Cert where
-  hinv : Array Std.U32 4#usize
-  qp : alloc.vec.Vec aspis_z4b_probe.probe.z9.z9b.z9c.LaneKer
-  qp_y : alloc.vec.Vec (alloc.vec.Vec Std.U32)
-  bc_u : alloc.vec.Vec (alloc.vec.Vec Std.U32)
-  bc_piv : alloc.vec.Vec Std.U32
-  bc_fr : alloc.vec.Vec Std.U32
-  bc_g : aspis_z4b_probe.probe.z9.z9b.z9c.LaneKer
-  bc_y : alloc.vec.Vec (alloc.vec.Vec Std.U32)
-  lifts : alloc.vec.Vec aspis_z4b_probe.probe.z9.z9b.z9c.Lift
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::EmitFail]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 573:0-573:13
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::EmitFail] -/
-@[discriminant isize, rust_type
-  "aspis_z4b_probe::probe::z9::z9b::z9c::EmitFail"]
-inductive aspis_z4b_probe.probe.z9.z9b.z9c.EmitFail where
-| HalfOk : aspis_z4b_probe.probe.z9.z9b.z9c.EmitFail
-| LiftRank : aspis_z4b_probe.probe.z9.z9b.z9c.EmitFail
-| QPrime : aspis_z4b_probe.probe.z9.z9b.z9c.EmitFail
-| BCondG : aspis_z4b_probe.probe.z9.z9b.z9c.EmitFail
-| QueryCard : aspis_z4b_probe.probe.z9.z9b.z9c.EmitFail
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::EmitStats]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 592:0-592:16
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::EmitStats] -/
-@[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::EmitStats"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.EmitStats where
-  rank_r : Std.Usize
-  qp_entries : Std.Usize
-  qp_lanes_used : Std.Usize
-  rel_rank : Std.Usize
-  vg_rank : Std.Usize
-  g_piv : Std.Usize
-  lift_ranks : alloc.vec.Vec Std.Usize
-  fail : Option aspis_z4b_probe.probe.z9.z9b.z9c.EmitFail
-
-/-- Trait declaration: [aspis_z4b_probe::probe::z9::z9b::z9c::Laps]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 604:0-604:10
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::Laps] -/
-@[rust_trait "aspis_z4b_probe::probe::z9::z9b::z9c::Laps"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.Laps (Self : Type _) where
-  start : Self → Result Self
-  lap : Self → Std.Usize → Result Self
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 608:0-608:13
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps] -/
-@[reducible, rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::NoLaps"]
-def aspis_z4b_probe.probe.z9.z9b.z9c.NoLaps := Unit
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::LaneSt]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9c.rs', lines 692:0-692:13
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::LaneSt] -/
-@[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::LaneSt"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.LaneSt where
-  own : aspis_z4b_probe.probe.z9.z9b.z9c.TagEch
-  piv : alloc.vec.Vec Std.U32
-  piv_round : alloc.vec.Vec (alloc.vec.Vec Std.U32)
-  ents : alloc.vec.Vec (Std.U32 × (alloc.vec.Vec Std.U32))
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::Fam]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 34:0-34:10
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::Fam] -/
-@[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::Fam"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.Fam where
-  srcs : alloc.vec.Vec (Std.U32 × aspis_z4b_probe.probe.z9.z9b.z9c.Src3)
-  ej : alloc.vec.Vec Std.U32
-  es : alloc.vec.Vec Std.U32
-  epo : alloc.vec.Vec Std.U32
-  eco : alloc.vec.Vec Std.U32
-  pidx : alloc.vec.Vec Std.U32
-  coef : alloc.vec.Vec Std.U32
-  ccs : alloc.vec.Vec (alloc.vec.Vec Std.U32)
-  sid : alloc.vec.Vec (Std.U32 × Std.U32)
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::SrcField]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 148:0-148:13
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::SrcField] -/
-@[discriminant isize, rust_type
-  "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::SrcField"]
-inductive aspis_z4b_probe.probe.z9.z9b.z9c.z9d.SrcField where
-| Round : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.SrcField
-| Bat : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.SrcField
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::LiftAcc]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9d.rs', lines 493:0-493:14
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::LiftAcc] -/
-@[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::LiftAcc"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.LiftAcc where
-  lw : alloc.vec.Vec Std.U32
-  loff : alloc.vec.Vec Std.U32
-  lo : alloc.vec.Vec Std.U32
-  lu : alloc.vec.Vec Std.U32
-  lid : alloc.vec.Vec Std.U32
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::R1PublicChallenges]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 26:0-26:29
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::R1PublicChallenges]
-    Visibility: public -/
-@[rust_type
-  "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::R1PublicChallenges"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges where
-  alpha : Array aspis_core.field.QM31 10#usize
-  z : Array (Array aspis_core.field.QM31 2#usize) 2#usize
-  gamma : aspis_core.field.wide_exact.WideExact
-  kappa : aspis_core.field.wide_exact.WideExact
-  alpha0 : aspis_core.field.wide_exact.WideExact
-  alpha1 : aspis_core.field.wide_exact.WideExact
-  queries : alloc.vec.Vec Std.U32
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::RelAcc]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 418:0-418:13
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::RelAcc] -/
-@[rust_type "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::RelAcc"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.RelAcc where
-  rk : alloc.vec.Vec Std.U32
-  ru : alloc.vec.Vec Std.U32
-  li : alloc.vec.Vec Std.U32
-  xs : alloc.vec.Vec Std.U32
-
-/-- Trait declaration: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 524:0-524:16
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock] -/
-@[rust_trait "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::StageClock"]
-structure aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.StageClock (Self : Type _)
-  where
-  start : Self → Result Self
-  stop : Self → Std.Usize → Result Self
-
-/-- [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock]
-    Source: '<SOURCE_TREE>/crates/aspis-prover-check/z9e.rs', lines 529:0-529:14
-    Name pattern: [aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock] -/
-@[reducible, rust_type
-  "aspis_z4b_probe::probe::z9::z9b::z9c::z9d::z9e::NoClock"]
-def aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.NoClock := Unit
-
 /-- [aspis_r1_cost_probe::verifier::Error]
     Source: 'src/verifier.rs', lines 20:0-27:38
     Visibility: public -/
@@ -2393,7 +2047,7 @@ structure prover.MaskedFixtureAudit where
   h1_total_balanced : Bool
 
 /-- [aspis_r1_cost_probe::prover::RetriedProof]
-    Source: 'src/prover.rs', lines 820:0-820:95
+    Source: 'src/prover.rs', lines 806:0-806:95
     Visibility: public -/
 structure prover.RetriedProof where
   proof : alloc.vec.Vec Std.U8
@@ -2401,7 +2055,7 @@ structure prover.RetriedProof where
   attempts : Std.Usize
 
 /-- [aspis_r1_cost_probe::RealR1_client::ProofAccountAttemptSecrets]
-    Source: 'src/RealR1_client.rs', lines 89:0-92:1
+    Source: 'src/RealR1_client.rs', lines 91:0-94:1
     Visibility: public -/
 structure RealR1_client.ProofAccountAttemptSecrets (F : Type _) (E : Type _)
   where
@@ -2418,7 +2072,7 @@ inductive transport.Variant where
 | D : transport.Variant
 
 /-- Trait declaration: [aspis_r1_cost_probe::prover::AttemptSecretsProvider]
-    Source: 'src/prover.rs', lines 952:0-954:1
+    Source: 'src/prover.rs', lines 938:0-940:1
     Visibility: public -/
 structure prover.AttemptSecretsProvider (Self : Type _) where
   attempt_secrets : Self → Std.Usize → Result ((core.result.Result
@@ -2426,12 +2080,10 @@ structure prover.AttemptSecretsProvider (Self : Type _) where
     Self)
 
 /-- Trait declaration: [aspis_r1_cost_probe::prover::AttemptCheck]
-    Source: 'src/prover.rs', lines 742:0-745:1
+    Source: 'src/prover.rs', lines 761:0-764:1
     Visibility: public -/
 structure prover.AttemptCheck (Self : Type _) where
-  accepted : Self →
-    aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges → Result
-    (Bool × Self)
+  accepted : Self → aspis_prover.R1PublicChallenges → Result (Bool × Self)
 
 /-- [aspis_r1_cost_probe::r1_wire::Error]
     Source: 'src/r1_wire.rs', lines 24:0-36:1
@@ -2497,7 +2149,7 @@ structure prover.guard4.SemanticBasis where
   rank : Std.Usize
 
 /-- [aspis_r1_cost_probe::prover::GuardBasis]
-    Source: 'src/prover.rs', lines 1663:0-1663:76 -/
+    Source: 'src/prover.rs', lines 1653:0-1653:76 -/
 structure prover.GuardBasis where
   columns : Array (Array aspis_core.field.M31 112#usize) 112#usize
   used : Array Bool 112#usize
@@ -2561,7 +2213,7 @@ structure host_commitment.Commitment where
   private_salts : Option host_commitment.PrivateSalts
 
 /-- [aspis_r1_cost_probe::prover::publish_compact::{closure#1}]
-    Source: 'src/prover.rs', lines 515:51-515:69 -/
+    Source: 'src/prover.rs', lines 532:51-532:69 -/
 @[reducible]
 def prover.publish_compact.closure_1 := Unit
 
@@ -2575,12 +2227,12 @@ inductive compact.CodecError where
 | NonCanonical : compact.CodecError
 
 /-- [aspis_r1_cost_probe::prover::publish_compact::{closure}]
-    Source: 'src/prover.rs', lines 514:59-514:77 -/
+    Source: 'src/prover.rs', lines 531:59-531:77 -/
 @[reducible]
 def prover.publish_compact.closure := Unit
 
 /-- [aspis_r1_cost_probe::prover::LogicalProof]
-    Source: 'src/prover.rs', lines 487:0-502:1 -/
+    Source: 'src/prover.rs', lines 504:0-519:1 -/
 structure prover.LogicalProof where
   variant : transport.Variant
   semantic : Slice Std.U8
@@ -2598,17 +2250,17 @@ structure prover.LogicalProof where
   tree : multiproof.BinaryTree
 
 /-- [aspis_r1_cost_probe::prover::prove_from_semantics::{closure}]
-    Source: 'src/prover.rs', lines 460:59-460:79 -/
+    Source: 'src/prover.rs', lines 477:59-477:79 -/
 @[reducible]
 def prover.prove_from_semantics.closure (H : Type _) (C : Type _) := Unit
 
 /-- [aspis_r1_cost_probe::prover::derive_private_salt_step::{closure}]
-    Source: 'src/prover.rs', lines 1082:91-1082:109 -/
+    Source: 'src/prover.rs', lines 1068:91-1068:109 -/
 @[reducible]
 def prover.derive_private_salt_step.closure (H : Type _) := Unit
 
 /-- [aspis_r1_cost_probe::prover::derive_private_salts::{closure}]
-    Source: 'src/prover.rs', lines 418:90-418:110 -/
+    Source: 'src/prover.rs', lines 435:90-435:110 -/
 @[reducible]
 def prover.derive_private_salts.closure (H : Type _) := Unit
 
@@ -2647,42 +2299,42 @@ structure host_semantic.BuiltSemantics (H : Type _) where
   z : Array aspis_core.circle.SecureCirclePoint 2#usize
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#5}]
-    Source: 'src/prover.rs', lines 330:78-330:98 -/
+    Source: 'src/prover.rs', lines 347:78-347:98 -/
 @[reducible]
 def prover.prove_masked_with_attempt.closure_5 (H : Type _) (C : Type _) (T2 :
   Type _) :=
 Unit
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#4}]
-    Source: 'src/prover.rs', lines 308:50-308:74 -/
+    Source: 'src/prover.rs', lines 325:50-325:74 -/
 @[reducible]
 def prover.prove_masked_with_attempt.closure_4 (H : Type _) (C : Type _) (T2 :
   Type _) :=
   alloc.vec.Vec aspis_core.field.QM31
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#3}]
-    Source: 'src/prover.rs', lines 307:41-307:56 -/
+    Source: 'src/prover.rs', lines 324:41-324:56 -/
 @[reducible]
 def prover.prove_masked_with_attempt.closure_3 (H : Type _) (C : Type _) (T2 :
   Type _) :=
   alloc.vec.Vec aspis_core.field.QM31
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#2}]
-    Source: 'src/prover.rs', lines 305:41-305:52 -/
+    Source: 'src/prover.rs', lines 322:41-322:52 -/
 @[reducible]
 def prover.prove_masked_with_attempt.closure_2 (H : Type _) (C : Type _) (T2 :
   Type _) :=
   alloc.vec.Vec aspis_core.field.QM31
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure#1}]
-    Source: 'src/prover.rs', lines 302:69-302:87 -/
+    Source: 'src/prover.rs', lines 319:69-319:87 -/
 @[reducible]
 def prover.prove_masked_with_attempt.closure_1 (H : Type _) (C : Type _) (T2 :
   Type _) :=
 Unit
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_with_attempt::{closure}]
-    Source: 'src/prover.rs', lines 301:92-301:110 -/
+    Source: 'src/prover.rs', lines 318:92-318:110 -/
 @[reducible]
 def prover.prove_masked_with_attempt.closure (H : Type _) (C : Type _) (T2 :
   Type _) :=
@@ -2759,11 +2411,6 @@ def host_semantic.build_with_material.closure (H : Type _) (T1 : Type _) :=
   aspis_statement.state_only_trace.StateOnlyTraceFoundation × Array
   (alloc.vec.Vec aspis_core.field.M31) 10#usize
 
-/-- [aspis_r1_cost_probe::sampler::circle_sample::{closure}]
-    Source: 'src/sampler.rs', lines 145:78-150:5 -/
-@[reducible]
-def sampler.circle_sample.closure := aspis_core.r0_transcript.CircleRow
-
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::SemanticTranscript<H>}::new::{closure}]
     Source: 'src/r1_wire.rs', lines 312:63-312:80 -/
 @[reducible]
@@ -2832,26 +2479,26 @@ Unit
 def host_commitment.EncodingDomain.new.closure := Unit
 
 /-- [aspis_r1_cost_probe::prover::prove_masked_attempt_timed_with_digest::{closure}]
-    Source: 'src/prover.rs', lines 257:51-257:69 -/
+    Source: 'src/prover.rs', lines 274:51-274:69 -/
 @[reducible]
 def prover.prove_masked_attempt_timed_with_digest.closure (H : Type _) (S :
   Type _) (C : Type _) :=
 Unit
 
 /-- [aspis_r1_cost_probe::prover::HostSha256]
-    Source: 'src/prover.rs', lines 846:0-846:22
+    Source: 'src/prover.rs', lines 832:0-832:22
     Visibility: public -/
 @[reducible]
 def prover.HostSha256 := Unit
 
-/-- [aspis_r1_cost_probe::prover::CoreCheck]
-    Source: 'src/prover.rs', lines 768:0-768:21
+/-- [aspis_r1_cost_probe::prover::NonDegenerateCheck]
+    Source: 'src/prover.rs', lines 786:0-786:30
     Visibility: public -/
 @[reducible]
-def prover.CoreCheck := Unit
+def prover.NonDegenerateCheck := Unit
 
 /-- [aspis_r1_cost_probe::RealR1_client::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::RealR1_client::ProofAccountAttemptSecrets<F, E>}::attempt_secrets::{closure}]
-    Source: 'src/RealR1_client.rs', lines 95:122-95:140 -/
+    Source: 'src/RealR1_client.rs', lines 97:122-97:140 -/
 @[reducible]
 def RealR1_client.AttemptSecretsProviderProofAccountAttemptSecrets.attempt_secrets.closure
   (F : Type _) (E : Type _) :=
@@ -2885,12 +2532,6 @@ structure RealR1_client.publication.PublicationSecrets (E : Type _) where
   keys : Array (Array Std.U8 32#usize) 8#usize
   entered : Std.Usize
   entropy : E
-
-/-- [aspis_r1_cost_probe::prover::NonDegenerateCheck]
-    Source: 'src/prover.rs', lines 777:0-777:30
-    Visibility: public -/
-@[reducible]
-def prover.NonDegenerateCheck := Unit
 
 /-- [aspis_r1_cost_probe::verifier::Prepared]
     Source: 'src/verifier.rs', lines 49:0-52:1
@@ -3186,7 +2827,7 @@ def verifier.candidate.one_tx.equality_tables.closure :=
   Array aspis_core.field.QM31 6#usize
 
 /-- [aspis_r1_cost_probe::RealR1_client::publication::DurablePublicationError]
-    Source: 'src/RealR1_publication.rs', lines 102:0-105:1
+    Source: 'src/RealR1_publication.rs', lines 99:0-102:1
     Visibility: public -/
 @[discriminant isize]
 inductive RealR1_client.publication.DurablePublicationError (E : Type _) (K :
@@ -3199,13 +2840,13 @@ inductive RealR1_client.publication.DurablePublicationError (E : Type _) (K :
   RealR1_client.publication.DurablePublicationError E K
 
 /-- [aspis_r1_cost_probe::prover::OsAttemptSecrets]
-    Source: 'src/prover.rs', lines 871:0-871:144
+    Source: 'src/prover.rs', lines 857:0-857:144
     Visibility: public -/
 structure prover.OsAttemptSecrets (E : Type _) where
   entropy : E
 
 /-- [aspis_r1_cost_probe::prover::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::prover::OsAttemptSecrets<E>}::attempt_secrets::{closure}]
-    Source: 'src/prover.rs', lines 875:82-875:99 -/
+    Source: 'src/prover.rs', lines 861:82-861:99 -/
 @[reducible]
 def prover.AttemptSecretsProviderOsAttemptSecrets.attempt_secrets.closure (E :
   Type _) :=

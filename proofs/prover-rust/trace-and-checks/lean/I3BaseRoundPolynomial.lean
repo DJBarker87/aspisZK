@@ -14,7 +14,7 @@ theorem baseConstantsPolynomial_degree (constants : Array U32 16#usize) (i d : N
     (baseConstantsPolynomial constants i).natDegree≤d := by
   simp [baseConstantsPolynomial]
 
-theorem base_round_polynomial (platform : I1.PlatformWord64) (mapRow : StdArrayMapExtensionLimbs19)
+theorem base_round_polynomial (platform : I1.PlatformWord64)
     (initial out : Array aspis_core.field.QM31 16#usize) (constants : Array U32 16#usize)
     (hi : ∀ y ∈ initial.val, CanonQM31 y) (hc : ∀ y ∈ constants.val, CanonM31 y)
     (p : Nat → Polynomial QM31Exact) (x : QM31Exact)
@@ -26,14 +26,13 @@ theorem base_round_polynomial (platform : I1.PlatformWord64) (mapRow : StdArrayM
   obtain ⟨middle,hloop,success⟩ := I1.bind_returns _ _ _ success
   unfold aspis_statement.poseidon2.POSEIDON2_WIDTH at hloop
   obtain ⟨cm,em⟩ := base_full_power_loop_readback platform initial middle constants hi hc hloop
-  apply external_linear_lazy_polynomial platform mapRow middle out cm
+  apply external_linear_lazy_polynomial platform middle out cm
     (fun i => (p i+baseConstantsPolynomial constants i)^5) x ?_ success
   intro i hi
   simp only [Polynomial.eval_pow,Polynomial.eval_add,baseConstantsPolynomial,Polynomial.eval_C,ep i hi]
   exact (em ⟨i,hi⟩).symm
 
 theorem packed_base_round_polynomial (platform : I1.PlatformWord64)
-    (mapRow : StdArrayMapExtensionLimbs19) (mapAdd : StdArrayMapAddSum19)
     (initial : Array aspis_core.field.QM31 16#usize) (out : Array aspis_core.field.QM31 4#usize)
     (constants : Array U32 16#usize)
     (hi : ∀ y ∈ initial.val, CanonQM31 y) (hc : ∀ y ∈ constants.val, CanonM31 y)
@@ -47,7 +46,7 @@ theorem packed_base_round_polynomial (platform : I1.PlatformWord64)
   rw [packed_base_power_loop_attachment] at hloop
   unfold aspis_statement.poseidon2.POSEIDON2_WIDTH at hloop
   obtain ⟨cm,em⟩ := base_full_power_loop_readback platform initial middle constants hi hc hloop
-  apply external_linear_packed_polynomial platform mapRow mapAdd middle out cm
+  apply external_linear_packed_polynomial platform middle out cm
     (fun i => (p i+baseConstantsPolynomial constants i)^5) x ?_ success
   intro i hi
   simp only [Polynomial.eval_pow,Polynomial.eval_add,baseConstantsPolynomial,Polynomial.eval_C,ep i hi]

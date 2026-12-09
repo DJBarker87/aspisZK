@@ -252,12 +252,12 @@ theorem withdrawal_compile_return32_nonzero_fee (std : StdRows3) :
   have hspec0 := copy_records_new_spec std.platformW w0.input 1#u32 none w0.change snap0 0#u32
     records0 empty hrec0 hempty hempty_can hwcanon
     (by change (2#u32).val < I2.pM25; decide) (by decide) (by change (0#u32).val < I2.pM25; decide)
-  obtain ⟨nf0, _, hnf0_fn, hnf0_can⟩ := copy_records_nullifier_eq_fn3 std.platformW std.amap
+  obtain ⟨nf0, _, hnf0_fn, hnf0_can⟩ := copy_records_nullifier_eq_fn3 std.platformW
     std.chunks w0.input 1#u32 none w0.change snap0 0#u32 records0 empty hspec0
     zeroDigest_canon zeroDigest_canon
-  obtain ⟨chg_c0, hchg_c0, hchg_c0_can⟩ := copy_records_change_ok std.platformW std.amap
+  obtain ⟨chg_c0, hchg_c0, hchg_c0_can⟩ := copy_records_change_ok std.platformW
     records0 hspec0.canon
-  obtain ⟨anc0, hanc0, _⟩ := copy_records_path_digest_ok std.platformW std.amap
+  obtain ⟨anc0, hanc0, _⟩ := copy_records_path_digest_ok std.platformW
     records0 hspec0.canon 24#usize (by decide)
   let p0 : payment_relation.PoolV1WithdrawalPublicV1 :=
     { pool := oneBytes32,
@@ -307,7 +307,7 @@ theorem withdrawal_compile_return32_nonzero_fee (std : StdRows3) :
           exact hin_leaf
         have hcopy_eq : CopyRecords.input_leaf records = ok in_leaf := by
           unfold CopyRecords.input_leaf
-          rw [hleaf_eq, bind_ok, digest_eq_ok_self std.amap]
+          rw [hleaf_eq, bind_ok, digest_eq_ok_self]
         exact Result.ok_injective (hcopy_eq.symm.trans hd)
       nullifier_matches := fun nf hnf =>
         Result.ok_injective (hnf0_fn.symm.trans hnf)
@@ -361,20 +361,20 @@ theorem transfer_compile_return32_nonzero_fee (std : StdRows3) :
     (by change (3#u32).val < I2.pM25; decide) (by decide) (by change (1#u32).val < I2.pM25; decide)
   obtain ⟨hco, hcv, hcs, hca⟩ := copy_records_new_change_fields w0.input 1#u32
     (some w0.recipient) w0.change snap0 0#u32 records0 hrec0
-  obtain ⟨nf0, _, hnf0_fn, hnf0_can⟩ := copy_records_nullifier_eq_fn3 std.platformW std.amap
+  obtain ⟨nf0, _, hnf0_fn, hnf0_can⟩ := copy_records_nullifier_eq_fn3 std.platformW
     std.chunks w0.input 1#u32 (some w0.recipient) w0.change snap0 0#u32 records0 empty hspec0
     zeroDigest_canon zeroDigest_canon
-  obtain ⟨rec_c0, hrec_c0, hrec_c0_can⟩ := copy_records_recipient_ok std.platformW std.amap
+  obtain ⟨rec_c0, hrec_c0, hrec_c0_can⟩ := copy_records_recipient_ok std.platformW
     records0 hspec0.canon
   obtain ⟨chg_d0, hchg_d0, hchg_d0_can⟩ := change_dr_ok std.platformW records0.w records0.p hspec0.canon
   have hchg_c0 : CopyRecords.change records0 = ok chg_d0 := by
     unfold CopyRecords.change
-    rw [hchg_d0, bind_ok, digest_eq_ok_self std.amap]
+    rw [hchg_d0, bind_ok, digest_eq_ok_self]
   have hchg_d0_proto : change_dr (protoRW 2#u32 1#u32) (protoRP true) = ok chg_d0 := by
     rw [← change_dr_indep records0.w (protoRW 2#u32 1#u32) records0.p (protoRP true) hco hcv hcs hca]
     exact hchg_d0
   have hchg_d0_nz : chg_d0[7]! ≠ aspis_core.field.M31.ZERO := hchg_nz chg_d0 hchg_d0_proto
-  obtain ⟨anc0, hanc0, _⟩ := copy_records_path_digest_ok std.platformW std.amap
+  obtain ⟨anc0, hanc0, _⟩ := copy_records_path_digest_ok std.platformW
     records0 hspec0.canon 24#usize (by decide)
   let p0 : payment_relation.PoolV1PrivateTransferPublicV1 :=
     { pool := oneBytes32,
@@ -423,7 +423,7 @@ theorem transfer_compile_return32_nonzero_fee (std : StdRows3) :
           exact hin_leaf
         have hcopy_eq : CopyRecords.input_leaf records = ok in_leaf := by
           unfold CopyRecords.input_leaf
-          rw [hleaf_eq, bind_ok, digest_eq_ok_self std.amap]
+          rw [hleaf_eq, bind_ok, digest_eq_ok_self]
         exact Result.ok_injective (hcopy_eq.symm.trans hd)
       nullifier_matches := fun nf hnf =>
         Result.ok_injective (hnf0_fn.symm.trans hnf)

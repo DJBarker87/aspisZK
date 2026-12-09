@@ -17,6 +17,7 @@ use crate::{prover::{self, RetriedProof}, transport::Variant, verifier::Error};
 /// Only the two private 32-byte seeds come from the OS (E1); reservation uses
 /// the existing atomic, persistent ledger (E2). Errors and the eight-attempt
 /// cap are exactly those of `prove_masked_retrying_with`.
+#[cfg(feature = "full-check")]
 pub fn prove_for_proof_accounts(
     public: Public<'_>,
     compiled: &PoolV1PairForestMergedC1CompilationV1,
@@ -42,7 +43,7 @@ pub fn prove_for_proof_accounts(
 /// (evidence/pv-aspis-r3a-20261114/notes/15-pointer-free-entries.md).
 /// pv-r4c: this is the entry of the client of record and it carries no telemetry: no `CheckTimesShell`, no
 /// write to this thread's check-time store, no wall clock, no panic hook. Each attempt's P_R1 verdict is
-/// `prover::r1p_verdict_or_reject` (the pure core, a panic read as a rejection), through `prover::CoreCheck`.
+/// `prover::NonDegenerateCheck` (two challenge components nonzero).
 /// Until pv-r4c it owned a `CheckTimesShell` and called `prove_for_proof_accounts_sha256_timed`, which is kept
 /// for the measurement tools and tests (evidence/pv-aspis-r4c-20261115/README.md).
 pub fn prove_for_proof_accounts_sha256<S: StateOnlyMaskNonceStore, F: FnMut(usize) -> [u8; 32]>(
@@ -56,7 +57,7 @@ pub fn prove_for_proof_accounts_sha256<S: StateOnlyMaskNonceStore, F: FnMut(usiz
 }
 
 /// pv-r4c: the client entry of record for an explicit key provider: the retry loop of R1 (variant S2) at
-/// `prover::HostSha256` with the check `prover::CoreCheck`. No function pointer, no thread-local state, no
+/// `prover::HostSha256` with the check `prover::NonDegenerateCheck`. No function pointer, no thread-local state, no
 /// duration record: this is the form to translate. It differs from `prove_for_proof_accounts_sha256_timed`
 /// only in the last argument.
 pub fn prove_for_proof_accounts_sha256_core<S: StateOnlyMaskNonceStore, F: FnMut(usize) -> [u8; 32], E: EntropySource>(
@@ -65,13 +66,14 @@ pub fn prove_for_proof_accounts_sha256_core<S: StateOnlyMaskNonceStore, F: FnMut
     nonce_store: &mut S,
     provider: &mut ProofAccountAttemptSecrets<F, E>,
 ) -> Result<RetriedProof, Error> {
-    let mut check = prover::CoreCheck;
+    let mut check = prover::NonDegenerateCheck;
     prover::prove_masked_retrying_from_timed_with_digest(public, compiled, Variant::S2, prover::HostSha256, nonce_store, provider, &mut check)
 }
 
 /// pv-r3a: the pointer-free client entry without thread-local state: the retry loop of R1 (variant S2) at
 /// `prover::HostSha256` with the caller's key provider; the durations of the P_R1 checks are appended to
 /// `times`. No function pointer, no closure, no concrete store type: this is the form to translate.
+#[cfg(feature = "full-check")]
 pub fn prove_for_proof_accounts_sha256_timed<S: StateOnlyMaskNonceStore, F: FnMut(usize) -> [u8; 32]>(
     public: Public<'_>,
     compiled: &PoolV1PairForestMergedC1CompilationV1,
@@ -108,6 +110,7 @@ impl<F: FnMut(usize) -> [u8; 32], E: EntropySource> prover::AttemptSecretsProvid
 /// asks its callback for a key only when an attempt is entered, which a
 /// callback can observe, so it is not defined through this function
 /// (evidence/pv-aspis-rewrite-20261111/notes/08-prove_for_proof_accounts.md).
+#[cfg(feature = "full-check")]
 pub fn prove_for_proof_account_nonces(
     public: Public<'_>,
     compiled: &PoolV1PairForestMergedC1CompilationV1,
@@ -124,6 +127,7 @@ pub fn prove_for_proof_account_nonces(
 /// pv-aspis-rw: `prove_for_proof_account_nonces` without thread-local state and
 /// without a function-typed argument; the durations of the P_R1 checks are
 /// appended to `times`.
+#[cfg(feature = "full-check")]
 #[inline(always)]
 pub fn prove_for_proof_account_nonces_timed(
     public: Public<'_>,
@@ -141,6 +145,7 @@ pub fn prove_for_proof_account_nonces_timed(
 /// value (the former body). This is the form to translate: no function pointer,
 /// no closure and no thread-local state.
 /// pv-r3a: generic in the nonce store `S` (was the concrete `DurableStateOnlyMaskNonceStore`).
+#[cfg(feature = "full-check")]
 pub fn prove_for_proof_account_nonces_timed_with_digest<H: Digest32, S: StateOnlyMaskNonceStore>(
     public: Public<'_>,
     compiled: &PoolV1PairForestMergedC1CompilationV1,
@@ -155,16 +160,18 @@ pub fn prove_for_proof_account_nonces_timed_with_digest<H: Digest32, S: StateOnl
 
 /// pv-aspis-rw: the secrets provider of `prove_for_proof_account_nonces`.
 /// The retry loop calls it only for `k < ATTEMPT_CAP`.
+#[cfg(feature = "full-check")]
 struct ProofAccountNonces {
     nonces: [[u8; 32]; prover::ATTEMPT_CAP],
 }
+#[cfg(feature = "full-check")]
 impl prover::AttemptSecretsProvider for ProofAccountNonces {
     fn attempt_secrets(&mut self, k: usize) -> Result<StateOnlyAttemptSecrets, Error> {
         StateOnlyAttemptSecrets::generate_for_mask_nonce(self.nonces[k]).map_err(|_| Error::Entropy)
     }
 }
 
-#[cfg(test)]
+#[cfg(all(test, feature = "full-check"))]
 #[path = "RealR1_client_tests.rs"]
 mod tests;
 

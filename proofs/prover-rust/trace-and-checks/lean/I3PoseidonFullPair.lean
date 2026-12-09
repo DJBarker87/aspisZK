@@ -6,7 +6,7 @@ open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 
-theorem full_round_pair_polynomial (platform : I1.PlatformWord64) (mapRow : StdArrayMapExtensionLimbs19)
+theorem full_round_pair_polynomial (platform : I1.PlatformWord64)
     (initial constants0 constants1 middle out : Array aspis_core.field.QM31 16#usize)
     (hi : ∀ y ∈ initial.val, CanonQM31 y)
     (hc0 : ∀ y ∈ constants0.val, CanonQM31 y) (hc1 : ∀ y ∈ constants1.val, CanonQM31 y)
@@ -18,8 +18,8 @@ theorem full_round_pair_polynomial (platform : I1.PlatformWord64) (mapRow : StdA
     (run1 : aspis_statement.state_only_poseidon.full_round middle constants1=ok out) :
     (∀ y ∈ out.val, CanonQM31 y) ∧ ∀ j : Fin 16,
       absQM31 out[j.val]! =(fullRoundPolynomial (fullRoundPolynomial p c0) c1 j.val).eval x := by
-  obtain ⟨cm,em⟩ := full_round_polynomial platform mapRow initial constants0 middle hi hc0 p c0 x ep ec0 run0
-  exact full_round_polynomial platform mapRow middle constants1 out cm hc1 (fullRoundPolynomial p c0) c1 x
+  obtain ⟨cm,em⟩ := full_round_polynomial platform initial constants0 middle hi hc0 p c0 x ep ec0 run0
+  exact full_round_polynomial platform middle constants1 out cm hc1 (fullRoundPolynomial p c0) c1 x
     (by intro i hi; exact (em ⟨i,hi⟩).symm) ec1 run1
 
 #print axioms full_round_pair_polynomial

@@ -735,9 +735,6 @@ pub(crate) mod entry_failure_tests {
                 }
             };
             let mut provider = OldSecrets { keys, entered: 0, entropy, notify };
-            #[cfg(not(feature = "release-quick"))]
-            let mut check = prover::CoreCheck;
-            #[cfg(feature = "release-quick")]
             let mut check = prover::NonDegenerateCheck;
             let result = prover::prove_masked_retrying_from_timed_with_digest(
                 public, compiled, Variant::S2, OldDigest { notify }, store, &mut provider, &mut check,
@@ -940,9 +937,6 @@ mod browser_prover {
     ) -> Result<Publication, PublicationError> {
         let public = public_of(payment, compiled);
         let mut provider = BrowserSecrets { keys, entered: 0, entropy };
-        #[cfg(not(feature = "release-quick"))]
-        let mut check = prover::CoreCheck;
-        #[cfg(feature = "release-quick")]
         let mut check = prover::NonDegenerateCheck;
         let result = prover::prove_masked_retrying_from_timed_with_digest(
             public, compiled, Variant::S2, digest, store, &mut provider, &mut check,

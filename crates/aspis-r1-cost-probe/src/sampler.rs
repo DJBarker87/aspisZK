@@ -142,12 +142,13 @@ pub fn gamma_sample(block: &[u8; 32]) -> WideExact {
 }
 
 pub fn circle_sample(block: &[u8; 32], row: CircleRow) -> SecureCirclePoint {
-    secure_ood_circle_point_from_parameter(qm31_sample(block)).unwrap_or_else(|_| {
-        aspis_core::transcript::circle_fallback_point(match row {
+    match secure_ood_circle_point_from_parameter(qm31_sample(block)) {
+        Ok(point) => point,
+        Err(_) => aspis_core::transcript::circle_fallback_point(match row {
             CircleRow::First => 0,
             CircleRow::Second => 1,
-        })
-    })
+        }),
+    }
 }
 
 #[cfg(test)]

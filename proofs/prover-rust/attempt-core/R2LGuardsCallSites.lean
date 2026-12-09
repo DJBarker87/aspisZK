@@ -68,7 +68,7 @@ the accept / retry decision equals the conjunction of the three early model guar
 (`ExtraFullRank`, `early16`, `earlySearch`), with `DynamicActiveMasksMatchPinned`
 discharged from `GuardLibraryRows`. -/
 theorem check_extra_mask_challenges_decision {Ch : Type}
-    (R : GuardLibraryRows) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows) (hAny : StdIteratorAnyRangeUsize)
     (payload : PTOP.GuardModel.Public Ch)
     (point : Array K 10#usize) (ca : ValuePointCanonical point) :
     prover.check_extra_mask_challenges 9#u32 point =
@@ -92,7 +92,7 @@ theorem check_extra_mask_challenges_decision {Ch : Type}
       getElem!_pos point.val 9 hlt]
   have hextra := B_extra_result R.toPlatform point.val[8]! point.val[9]!
     (ca 8 (by decide)) (ca 9 (by decide))
-  have hearly := B_early16_result hAny hPair R.toPlatform payload point ca
+  have hearly := B_early16_result hAny R.toPlatform payload point ca
   have hguard3 := B_guard3_result R.toPlatform payload point ca
     (dynamicActiveMasksMatchPinned_of_rows R)
   rw [h8, bind_ok, h9, bind_ok, hextra, bind_ok]
@@ -179,14 +179,14 @@ theorem B_guard4_at_call_site {Ch H : Type}
       rw [h0u] at h0
       exact h0 }
   exact B_guard4_result_uncond R.toPlatform R.toTryReserveContents R.toReserve72
-    R.toSortTotal R.toSortRow R.toDedupTotal R.toDedupRow R.toOptBranch
+    R.toSortTotal R.toSortRow R.toDedupTotal R.toDedupRow
     c w sem.alpha (alloc.vec.Vec.deref val1) gamma alpha0 alpha1 queries raw raw1
     hw hq hcov hact hgamma_c rfl hagg
 
 /-- At the emitted call site `prover.prove_from_semantics`, `prover.trace_guard`
 computes `decide (PTOP.GuardModel.traceGuard c)` at the unified record `c`. -/
 theorem B_trace_at_call_site {Ch H : Type}
-    (R : GuardLibraryRows) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows) (hAny : StdIteratorAnyRangeUsize)
     (payload : PTOP.GuardModel.Public Ch)
     (inst : aspis_core.digest.Digest32 H)
     (sem : host_semantic.BuiltSemantics H) (hP3 : Package3SemanticInputsCanonical sem)
@@ -202,7 +202,7 @@ theorem B_trace_at_call_site {Ch H : Type}
           else core.result.Result.Err verifier.Error.Rejected) := by
   let c := issuedGuardRecord R payload sem.alpha sem.z gamma kappa alpha0 alpha1 queries
   have hqr : QueriesInRange queries := transcript_queries_in_range R inst t4 t5 31#u8 s22 queries hqueries
-  have hbt := B_trace_result hAny hPair R.toPlatform c sem.alpha hP3.1 sem.z hP3.2 w hw_new queries hqr R.toRevBits
+  have hbt := B_trace_result hAny R.toPlatform c sem.alpha hP3.1 sem.z hP3.2 w hw_new queries hqr R.toRevBits
   have hTrace : issuedTraceRecord c sem.alpha sem.z queries R.toRevBits = c :=
     issuedGuardRecord_trace R payload sem.alpha sem.z gamma kappa alpha0 alpha1 queries
   rw [hTrace] at hbt
@@ -235,7 +235,7 @@ gate in `prover.prove_from_semantics`), under `GuardLibraryRows` and the single 
 interface predicate `Package3SemanticInputsCanonical sem`, the prover's accept / retry
 decision equals the model's decision for all five guards at the unified record `c`. -/
 theorem all_five_guards_decision {Ch H : Type}
-    (R : GuardLibraryRows) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows) (hAny : StdIteratorAnyRangeUsize)
     (payload : PTOP.GuardModel.Public Ch)
     (inst : aspis_core.digest.Digest32 H)
     (sem : host_semantic.BuiltSemantics H) (hP3 : Package3SemanticInputsCanonical sem)
@@ -267,7 +267,7 @@ theorem all_five_guards_decision {Ch H : Type}
   have hEarly : issuedEarlyRecord c sem.alpha = c :=
     issuedGuardRecord_early R payload sem.alpha sem.z gamma kappa alpha0 alpha1 queries
   constructor
-  · have h1 := check_extra_mask_challenges_decision R hAny hPair c sem.alpha hP3.1
+  · have h1 := check_extra_mask_challenges_decision R hAny c sem.alpha hP3.1
     rw [hEarly] at h1
     exact h1
   · unfold lateGuardsGate
@@ -275,7 +275,7 @@ theorem all_five_guards_decision {Ch H : Type}
         ok (if decide (PTOP.GuardModel.traceGuard c)
             then core.result.Result.Ok ()
             else core.result.Result.Err verifier.Error.Rejected) :=
-      B_trace_at_call_site R hAny hPair payload inst sem hP3 t4 t5 s22
+      B_trace_at_call_site R hAny payload inst sem hP3 t4 t5 s22
         gamma kappa alpha0 alpha1 w queries hw_new hqueries
     have hg4 : prover.guard4.check w sem.alpha (alloc.vec.Vec.deref val1) gamma alpha0 alpha1 queries =
         ok (decide (PTOP.GuardModel.guard4Fixed c)) :=

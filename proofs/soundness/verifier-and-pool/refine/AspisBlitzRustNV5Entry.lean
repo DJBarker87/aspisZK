@@ -87,7 +87,6 @@ private theorem callerInputs_of_positive_contracts
     (c : EntryContext) (val : r1_pool_adapter.ValidatedAsqa)
     (pub : Join.Public) (proof : Slice U8)
     (oa0 oa6 : r1_pool_adapter.owned.OwnedAccount) (acc0Data acc6Data : Slice U8)
-    (hOptEq : OptionSliceU8EqPositive)
     (hValAsq8 : ValidateAsq8Positive c val)
     (hAccLen : c.accounts.val.length = 7)
     (hMagic : core.slice.Slice.get (core.slice.index.SliceIndexRangeToUsizeSlice U8) c.data
@@ -119,24 +118,18 @@ private theorem callerInputs_of_positive_contracts
     simp! only [core.array.Array.index, core.ops.index.IndexSlice,
       core.slice.index.Slice.index, core.slice.index.SliceIndexRangeFullSlice,
       core.slice.index.SliceIndexRangeFullSlice.index]
-  have hne_magic : core.cmp.PartialEq.ne.trait_default
-      (core.option.Option.Insts.CoreCmpPartialEqOption
-        (core.cmp.PartialEqShared (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8)))
-      (some (Array.to_slice POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC))
-      (some (Array.to_slice POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC)) = .ok false := by
-    change (do let b ← core.option.Option.Insts.CoreCmpPartialEqOption.eq
-                 (core.cmp.PartialEqShared (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8))
-                 (some (Array.to_slice POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC))
-                 (some (Array.to_slice POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC))
-               Result.ok (!b)) = .ok false
-    rw [hOptEq]; simp only [bind_tc_eq, bind_ok]; rfl
+  have hne_magic : r1_pool_adapter.owned.terminal_request_magic_differs c.data = .ok false := by
+    unfold r1_pool_adapter.owned.terminal_request_magic_differs
+    rw [hMagic]; simp only [bind_tc_eq, bind_ok, hidx_magic]
+    change (do let eq ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 _ _; Result.ok (!eq)) = .ok false
+    rw [byte_slice_eq_nv]; simp
   have hadd : Usize.checked_add 688#usize 55815#usize = some 56503#usize :=
     AspisRefine.Messages.checked_add_small 688#usize 55815#usize (by scalar_tac)
   have hlen0 : Slice.len acc0Data = 56503#usize := by
     apply UScalar.val_eq_imp
     simpa [Slice.len] using hAcc0Len
   simp! only [hlen7, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte,
-    hMagic, bind_tc_eq, pure_tc_eq, bind_ok, hidx_magic, hne_magic, hValAsq8,
+    hne_magic, bind_tc_eq, pure_tc_eq, bind_ok, hValAsq8,
     core.result.Result.Insts.CoreOpsTry.branch,
     hAcc0, hAcc0Data, hAcc6, hAcc6Data,
     nv_afterstate_bytes_eq, hProofLen, hadd, lift,
@@ -144,7 +137,6 @@ private theorem callerInputs_of_positive_contracts
     Parser.packed_proof_bytes, hSemPub, hProofSlice]
 
 theorem nv_callerInputs
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (d : HonestSpend.Data)
     (ckpt lane : Array U8 32#usize)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8)
@@ -158,17 +150,11 @@ theorem nv_callerInputs
     (keys : Fin 7 → solana_pubkey.Pubkey)
     (bMaster bReg bEntry bCkpt bLane : U8)
     (n0 n1 : Fin (32 * 296) → Fin 256) (n2 : Fin (32 * 254) → Fin 256)
-    (hOptEq : OptionSliceU8EqPositive)
     (hIds : ProgramIdsPositive poolId regId)
     (hEq : PubkeyEqPositive verifier_program pool_program registry_program keys)
     (hBytes : PubkeyBytesPositiveOf d ckpt lane verifier_program pool_program registry_program asset_mint
       poolId regId keys)
-    (hPda : PubkeyPdaPositiveOf d pool_program registry_program keys bMaster bReg bEntry bCkpt bLane)
-    (hStd : EntryStdOpaquePositive
-      (nvWireAccountsOf d verifier_program pool_program registry_program regId keys
-        bMaster bReg bEntry bCkpt bLane n0 n1 n2)
-      (nvOwnedAccount (keys 0) verifier_program 56503#usize
-        (nvAcc0VecOf d (nvAfterstateWireOf d) n0 n1 n2))) :
+    (hPda : PubkeyPdaPositiveOf d pool_program registry_program keys bMaster bReg bEntry bCkpt bLane) :
     callerInputs
       (nvWireCtxOf d verifier_program pool_program registry_program poolId regId keys
         bMaster bReg bEntry bCkpt bLane n0 n1 n2) =
@@ -183,10 +169,9 @@ theorem nv_callerInputs
     (nvOwnedAccount (keys 6) verifier_program 1768#usize nvVerifierCkptVec)
     (alloc.vec.Vec.deref (nvAcc0VecOf d (nvAfterstateWireOf d) n0 n1 n2))
     (alloc.vec.Vec.deref nvVerifierCkptVec)
-    hOptEq
-    (nv_validate_asq8 ContractNe d ckpt lane hpool hdom hdest hckpt hlane
+    (nv_validate_asq8 d ckpt lane hpool hdom hdest hckpt hlane
       verifier_program pool_program registry_program asset_mint poolId regId hpoolId keys
-      bMaster bReg bEntry bCkpt bLane n0 n1 n2 hIds hEq hBytes hPda hStd)
+      bMaster bReg bEntry bCkpt bLane n0 n1 n2 hIds hEq hBytes hPda)
     (slice7_val_len _ _ _ _ _ _ _ _)
     (nv_req_magic_gen (nvReqTailOf d poolId)
       (nvRequestTail_len d r1_pool_adapter.PROFILE_BINDING r1_pool_adapter.RELEASE_BINDING poolId))
@@ -197,11 +182,10 @@ theorem nv_callerInputs
     rfl
     (nv_acc0_len_gen d (nvAfterstateWireOf d) n0 n1 n2)
     (nv_acc0_proof_slice_gen d (nvAfterstateWireOf d) n0 n1 n2)
-    (nv_validate_statement d ckpt lane hpool hdom hdest hckpt hlane hStd.2.2)
+    (nv_validate_statement d ckpt lane hpool hdom hdest hckpt hlane)
     (nv_semantic_public_with d ckpt lane)
 
 theorem nv_entryImage
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (d : HonestSpend.Data)
     (ckpt lane : Array U8 32#usize)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8)
@@ -215,17 +199,11 @@ theorem nv_entryImage
     (keys : Fin 7 → solana_pubkey.Pubkey)
     (bMaster bReg bEntry bCkpt bLane : U8)
     (n0 n1 : Fin (32 * 296) → Fin 256) (n2 : Fin (32 * 254) → Fin 256)
-    (hOptEq : OptionSliceU8EqPositive)
     (hIds : ProgramIdsPositive poolId regId)
     (hEq : PubkeyEqPositive verifier_program pool_program registry_program keys)
     (hBytes : PubkeyBytesPositiveOf d ckpt lane verifier_program pool_program registry_program asset_mint
       poolId regId keys)
-    (hPda : PubkeyPdaPositiveOf d pool_program registry_program keys bMaster bReg bEntry bCkpt bLane)
-    (hStd : EntryStdOpaquePositive
-      (nvWireAccountsOf d verifier_program pool_program registry_program regId keys
-        bMaster bReg bEntry bCkpt bLane n0 n1 n2)
-      (nvOwnedAccount (keys 0) verifier_program 56503#usize
-        (nvAcc0VecOf d (nvAfterstateWireOf d) n0 n1 n2))) :
+    (hPda : PubkeyPdaPositiveOf d pool_program registry_program keys bMaster bReg bEntry bCkpt bLane) :
     EntryImage
       (nvWireCtxOf d verifier_program pool_program registry_program poolId regId keys
         bMaster bReg bEntry bCkpt bLane n0 n1 n2)
@@ -240,10 +218,9 @@ theorem nv_entryImage
     (nvOwnedAccount (keys 6) verifier_program 1768#usize nvVerifierCkptVec)
     (alloc.vec.Vec.deref (nvAcc0VecOf d (nvAfterstateWireOf d) n0 n1 n2))
     (alloc.vec.Vec.deref nvVerifierCkptVec)
-    hOptEq
-    (nv_validate_asq8 ContractNe d ckpt lane hpool hdom hdest hckpt hlane
+    (nv_validate_asq8 d ckpt lane hpool hdom hdest hckpt hlane
       verifier_program pool_program registry_program asset_mint poolId regId hpoolId keys
-      bMaster bReg bEntry bCkpt bLane n0 n1 n2 hIds hEq hBytes hPda hStd)
+      bMaster bReg bEntry bCkpt bLane n0 n1 n2 hIds hEq hBytes hPda)
     (slice7_val_len _ _ _ _ _ _ _ _)
     (nv_req_magic_gen (nvReqTailOf d poolId)
       (nvRequestTail_len d r1_pool_adapter.PROFILE_BINDING r1_pool_adapter.RELEASE_BINDING poolId))
@@ -254,13 +231,11 @@ theorem nv_entryImage
     rfl
     (nv_acc0_len_gen d (nvAfterstateWireOf d) n0 n1 n2)
     (nv_acc0_proof_slice_gen d (nvAfterstateWireOf d) n0 n1 n2)
-    (nv_validate_statement d ckpt lane hpool hdom hdest hckpt hlane hStd.2.2)
+    (nv_validate_statement d ckpt lane hpool hdom hdest hckpt hlane)
     (nv_semantic_public_with d ckpt lane)
     (nv_input_image d n0 n1 n2)
 
 theorem nv_entryTransitionConsistent
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (d : HonestSpend.Data)
     (ckpt lane : Array U8 32#usize)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8)
@@ -274,28 +249,22 @@ theorem nv_entryTransitionConsistent
     (keys : Fin 7 → solana_pubkey.Pubkey)
     (bMaster bReg bEntry bCkpt bLane : U8)
     (n0 n1 : Fin (32 * 296) → Fin 256) (n2 : Fin (32 * 254) → Fin 256)
-    (hOptEq : OptionSliceU8EqPositive)
     (hIds : ProgramIdsPositive poolId regId)
     (hEq : PubkeyEqPositive verifier_program pool_program registry_program keys)
     (hBytes : PubkeyBytesPositiveOf d ckpt lane verifier_program pool_program registry_program asset_mint
       poolId regId keys)
-    (hPda : PubkeyPdaPositiveOf d pool_program registry_program keys bMaster bReg bEntry bCkpt bLane)
-    (hStd : EntryStdOpaquePositive
-      (nvWireAccountsOf d verifier_program pool_program registry_program regId keys
-        bMaster bReg bEntry bCkpt bLane n0 n1 n2)
-      (nvOwnedAccount (keys 0) verifier_program 56503#usize
-        (nvAcc0VecOf d (nvAfterstateWireOf d) n0 n1 n2))) :
+    (hPda : PubkeyPdaPositiveOf d pool_program registry_program keys bMaster bReg bEntry bCkpt bLane) :
     EntryTransitionConsistent
       (nvWireCtxOf d verifier_program pool_program registry_program poolId regId keys
         bMaster bReg bEntry bCkpt bLane n0 n1 n2) := by
-  have hci0 := nv_callerInputs ContractNe d ckpt lane hpool hdom hdest hckpt hlane
+  have hci0 := nv_callerInputs d ckpt lane hpool hdom hdest hckpt hlane
     verifier_program pool_program registry_program asset_mint poolId regId hpoolId keys
-    bMaster bReg bEntry bCkpt bLane n0 n1 n2 hOptEq hIds hEq hBytes hPda hStd
+    bMaster bReg bEntry bCkpt bLane n0 n1 n2 hIds hEq hBytes hPda
   intro s pub proof sp hci hsp
   have heq := core.result.Result.Ok.inj (Result.ok_injective (hci.symm.trans hci0))
   have epub : pub = nvEmittedPub d := (Prod.mk.inj (Prod.mk.inj heq).2).1
   subst epub
-  exact nv_transition_consistent ContractMap d sp hsp
+  exact nv_transition_consistent d sp hsp
 
 #check @nv_callerInputs
 #check @nv_entryImage

@@ -23,11 +23,10 @@ variable {pool token : solana_pubkey.Pubkey} {a : Fin 18 → solana_account_info
   {entryIx : solana_instruction.Instruction} {depth top : Usize} {n : Nat}
 
 theorem endpoints24
-    (h : WithdrawAntecedent18 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : WithdrawAntecedent18 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     Endpoints4 pool token [] root := by
   obtain ⟨inputs,header,marker,plan,verified,dispatch,append,pub,masterBytes,
-    source,publicEq,values,keyBytes,authorityCreate,vaultCreate⟩ := source_values24 h thenRow
+    source,publicEq,values,keyBytes,authorityCreate,vaultCreate⟩ := source_values24 h
   rcases values with ⟨program,vaultEq,mint,destination,authority,amount,positive,built,operation⟩
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
     samePage,markerZero,nonnative,carried,entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,

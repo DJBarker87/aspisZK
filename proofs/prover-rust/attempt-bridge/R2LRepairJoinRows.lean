@@ -29,32 +29,22 @@ open PTOP.R2L.Asm PTOP.R2L.Asm3 PTOP.R2L.Model
 structure JoinRows where
   platform : I1.PlatformWord64
   -- Rust std rows (`I1`/`I2`/`I3`)
-  mapRow : I3.StdArrayMapPointwise19
   contents_exact : PTOP.R2L.StdTryReserveExactContents
   reserve72 : I2.StdVecTryReserveExactRows72Success
   hco : I3.StdU16CountOnesAdopted16Nov
   htz : I3.StdU16TrailingZerosAdopted16Nov
   hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver
-  hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver
   -- named monomorphic std contracts
   sortTotal : GlueSortUnstableU16Total
   sortAdopted : I3.StdSortUnstableU16Adopted16Nov
   dedupTotal : GlueVecDedupU16Total
   dedupAdopted : I3.StdVecDedupU16Adopted16Nov
   intoIter : StdVecIntoIterU16
-  mt1 : StdMemTakeVecM31Total
-  mt2 : StdMemTakeArrVecM31Total
-  mt3 : StdMemTakeVecQM31Total
   zRow : ZeroizingArray32Row
   hrev : StdU32ReverseBitsRow
   htry_arr : StdTryFromSliceArrayRow
-  hmap : Pin3Con.StdArrayMapTotal
-  hclone : Pin3Con.StdRangeCloneUsizeTotal
-  hopt64 : StdOptionEqU64
-  hunwrap : StdResultUnwrapOrElseCircle
   guard2 : GuardLibraryRows2
   -- Stage 8 rows
-  hmapQ : ArrayMapQueryWords8
   hRevSpec : PTOP.QuickPin3.StdU32ReverseBits
   hRevTotal : ReverseBitsTotal
   hres : StdTryReserveExactContents

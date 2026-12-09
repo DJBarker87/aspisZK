@@ -23,7 +23,7 @@ local instance : Inhabited aspis_core.field.QM31 := ⟨aspis_core.field.QM31.ZER
 /-- The exact proposition proved by `PTOP.R2L.C.all_five_guards_decision2` (from `r2l-guard-pin3`). -/
 def AllFiveGuardsDecision2Prop : Prop :=
   ∀ {Ch H : Type}
-    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (R : GuardLibraryRows2) (hAny : StdIteratorAnyRangeUsize)
     (hactive_masks : ActiveRowMasksReturned)
     (payload : PTOP.GuardModel.Public Ch)
     (inst : aspis_core.digest.Digest32 H)
@@ -56,10 +56,10 @@ def AllFiveGuardsDecision2Prop : Prop :=
 /-- Discharge of `AllFiveGuardsDecision2Hyp` by the compiled `r2l-guard-pin3` theorem. -/
 theorem all_five_guards_decision2_discharged :
     AllFiveGuardsDecision2Hyp AllFiveGuardsDecision2Prop := by
-  intro Ch H R hAny hPair hactive_masks payload inst sem hP3 t t1 t2 t3 t4 t5
+  intro Ch H R hAny hactive_masks payload inst sem hP3 t t1 t2 t3 t4 t5
     s2 s5 s9 s19 s22 gamma kappa alpha0 alpha1 w val1 queries
     hgamma hw_new hkappa hmat halpha0 halpha1 hqueries
-  exact PTOP.R2L.C.all_five_guards_decision2 R hAny hPair hactive_masks payload inst sem hP3
+  exact PTOP.R2L.C.all_five_guards_decision2 R hAny hactive_masks payload inst sem hP3
     t t1 t2 t3 t4 t5 s2 s5 s9 s19 s22 gamma kappa alpha0 alpha1 w val1 queries
     hgamma hw_new hkappa hmat halpha0 halpha1 hqueries
 

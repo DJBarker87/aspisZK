@@ -28,20 +28,6 @@ open AspisV8R15.ExactTowerBase
 open PVSim PVSim.Prelude PVSim.Causal PVSim.Semantic
 open PTOP.R2L PTOP.R2L.X8
 
-/-- Monomorphic Rust stdlib row for `core::result::Result::unwrap_or_else` at the
-`sampler::circle_sample` call site (`/rustc/library/core/src/result.rs:1613-1615`). -/
-def StdResultUnwrapOrElseCircle : Prop :=
-  ∀ (r : core.result.Result aspis_core.circle.SecureCirclePoint aspis_core.circle.CirclePointError)
-    (row : aspis_core.r0_transcript.CircleRow),
-    core.result.Result.unwrap_or_else
-      sampler.circle_sample.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePointErrorSecureCirclePoint
-      r row =
-      match r with
-      | .Ok v => ok v
-      | .Err e =>
-        sampler.circle_sample.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePointErrorSecureCirclePoint.call_once
-          row e
-
 /-! ## 1. `sampler.qm31_sample` = `PVSim.Semantic.sample` -/
 
 /-- Base-`2^32` value of the low `k` limbs of `rank : Array U32 8#usize`. -/
@@ -698,13 +684,11 @@ private theorem circle_fallback_point_refines (second : Bool) :
     simp only [hmod, hidx, hp, bind_ok]
 
 /-- Exact value equivalence of `sampler.circle_sample` and `PVSim.Causal.circleSample4`
-for every 32-byte `State` and `CircleRow` (under the monomorphic stdlib row
-`StdResultUnwrapOrElseCircle`). -/
-theorem circle_sample_eq_model (hunwrap : StdResultUnwrapOrElseCircle) (s : State)
+for every 32-byte `State` and `CircleRow`. -/
+theorem circle_sample_eq_model (s : State)
     (row : aspis_core.r0_transcript.CircleRow) :
     ∃ p, sampler.circle_sample (sourceState s) row = ok p ∧
       scpEqCircle4 p (circleSample4 (match row with | .First => false | .Second => true) s) := by
-  unfold StdResultUnwrapOrElseCircle at hunwrap
   obtain ⟨t, ht, ct, et⟩ := qm31_sample_eq_model s
   have href := secure_ood_circle_point_refines t (Semantic.sample s) ct et
   unfold circleSample4
@@ -715,7 +699,6 @@ theorem circle_sample_eq_model (hunwrap : StdResultUnwrapOrElseCircle) (s : Stat
     refine ⟨p, ?_, hscp⟩
     unfold sampler.circle_sample
     simp only [ht, hp, bind_ok]
-    exact hunwrap (.Ok p) row
   | none =>
     rw [htry] at href
     obtain ⟨e, he⟩ := href
@@ -724,33 +707,31 @@ theorem circle_sample_eq_model (hunwrap : StdResultUnwrapOrElseCircle) (s : Stat
       obtain ⟨p, hp, hscp⟩ := circle_fallback_point_refines false
       refine ⟨p, ?_, hscp⟩
       unfold sampler.circle_sample
-      simp only [ht, he, bind_ok, hunwrap (.Err e) .First,
-        sampler.circle_sample.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePointErrorSecureCirclePoint.call_once]
+      simp only [ht, he, bind_ok]
       exact hp
     | Second =>
       obtain ⟨p, hp, hscp⟩ := circle_fallback_point_refines true
       refine ⟨p, ?_, hscp⟩
       unfold sampler.circle_sample
-      simp only [ht, he, bind_ok, hunwrap (.Err e) .Second,
-        sampler.circle_sample.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePointErrorSecureCirclePoint.call_once]
+      simp only [ht, he, bind_ok]
       exact hp
 
 /-- Deterministic corollary for `CircleRow.First` (`z0`). -/
-theorem circle_sample_first_val_eq_model (hunwrap : StdResultUnwrapOrElseCircle)
+theorem circle_sample_first_val_eq_model
     {s : State} {p : aspis_core.circle.SecureCirclePoint}
     (h : sampler.circle_sample (sourceState s) .First = ok p) :
     scpEqCircle4 p (circleSample4 false s) := by
-  obtain ⟨p', hp', hscp⟩ := circle_sample_eq_model hunwrap s .First
+  obtain ⟨p', hp', hscp⟩ := circle_sample_eq_model s .First
   have := Result.ok_injective (hp'.symm.trans h)
   subst this
   exact hscp
 
 /-- Deterministic corollary for `CircleRow.Second` (`z1`). -/
-theorem circle_sample_second_val_eq_model (hunwrap : StdResultUnwrapOrElseCircle)
+theorem circle_sample_second_val_eq_model
     {s : State} {p : aspis_core.circle.SecureCirclePoint}
     (h : sampler.circle_sample (sourceState s) .Second = ok p) :
     scpEqCircle4 p (circleSample4 true s) := by
-  obtain ⟨p', hp', hscp⟩ := circle_sample_eq_model hunwrap s .Second
+  obtain ⟨p', hp', hscp⟩ := circle_sample_eq_model s .Second
   have := Result.ok_injective (hp'.symm.trans h)
   subst this
   exact hscp

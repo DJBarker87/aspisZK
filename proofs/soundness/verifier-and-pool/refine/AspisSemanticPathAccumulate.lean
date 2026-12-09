@@ -10,7 +10,7 @@ open AspisV8R15.ExactTowerBase
 open aspis_statement.pool_v1.pair_forest_semantic_terminal
 
 /-- Complete emitted path consumer, with its exact high/low selector and slot 32. -/
-theorem add_path_refines (contract : AspisContracts.TrustedStd.rangeClone)
+theorem add_path_refines
     (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
     (packed : Array aspis_core.field.QM31 24#usize)
     (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j))
@@ -24,7 +24,7 @@ theorem add_path_refines (contract : AspisContracts.TrustedStd.rangeClone)
             absQM31 (arrayAt s.low ⟨9,by scalar_tac⟩))+absQM31 (arrayAt s.low ⟨13,by scalar_tac⟩)))
           ⟨fun k => absQM31 (arrayAt o.z k),fun k => absQM31 (arrayAt o.succ_z k),
             fun k => absQM31 (arrayAt o.xor12_z k)⟩) 32 j.val) := by
-  obtain ⟨high,hh,cc,eh⟩ := sum_high_one_refines contract s 57#usize 63#usize (by scalar_tac) ch
+  obtain ⟨high,hh,cc,eh⟩ := sum_high_one_refines s 57#usize 63#usize (by scalar_tac) ch
   obtain ⟨a,ha,ca,ea⟩ := qm31_add_refines (arrayAt s.low ⟨1,by scalar_tac⟩)
     (arrayAt s.low ⟨5,by scalar_tac⟩) (cl _) (cl _)
   obtain ⟨b,hb,cb,eb⟩ := qm31_add_refines a (arrayAt s.low ⟨9,by scalar_tac⟩) ca (cl _)

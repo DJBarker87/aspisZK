@@ -120,7 +120,7 @@ theorem emitted_campaign_obs_eq_real
       sourcePublicCheck (compiledRows (anyTable U) j).publicInput = true →
       let s := rowCanonicalInput (compiledRows (anyTable U)) j
       AttemptOutcomeTarget s stStore
-        prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck s.publicCheck
+        prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck s.publicCheck
         (compiledPubOf U j) (compiledOfTable U j) (fun k : Fin 8 => A k.val)
         (Asm.tapeSecret wrap32 (fun k : Fin 8 => A k.val) failure)
         (fun k p => (proofBytes p, audit j k p)) fatal)
@@ -212,7 +212,7 @@ theorem old_hatt_contradictory_of_two_publics
       sourcePublicCheck x = true →
       let s := rowCallInput rows j w x h
       AttemptOutcomeTarget s stStore
-        prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck s.publicCheck
+        prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck s.publicCheck
         (pubOf j) (compiledOf j) available secret (payload j) fatal) :
     False := by
   let s₁ : State := fun _ => 0

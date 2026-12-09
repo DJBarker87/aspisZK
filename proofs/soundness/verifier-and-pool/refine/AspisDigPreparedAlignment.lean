@@ -13,15 +13,13 @@ open AspisR1 OraclePortCompactDraft OraclePortSelectedDraft OraclePortStoredDeci
 open Relation
 attribute [local irreducible] causalState causalBlock
 
-theorem DigFact_preparedAlignment
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse) :
+theorem DigFact_preparedAlignment :
     Join.DigFact_preparedAlignment := by
   intro D X pub proof H mpub parsed p g q i ctx v hview
   obtain ⟨source,sem,hsource,ha,hsem,hn⟩ :=
-    context_prepared_source ContractNe D X pub proof H mpub parsed p g q i ctx
+    context_prepared_source D X pub proof H mpub parsed p g q i ctx
   obtain ⟨_,pa,pz,_,_⟩ := weights_prepared_native_inputs H sem source.1 _ g p hn
-  obtain ⟨ca,va,cz,z0,z1⟩ := packed_semantic_values ContractNe ContractUnwrap H pub mpub
+  obtain ⟨ca,va,cz,z0,z1⟩ := packed_semantic_values H pub mpub
     proof source sem ctx.1 hsource hsem
   rw [ha] at va z0 z1
   have read := Join.weights_context_read D X pub proof H mpub parsed p g q i ctx
@@ -76,7 +74,7 @@ theorem DigFact_preparedAlignment
       exact ⟨congrArg Prod.fst eq,congrArg Prod.snd eq⟩
   all_goals
     obtain ⟨out,hs,pk,pa'⟩ := prepared_new_scalar_fields H sem source.1 _ g p hn
-    obtain ⟨vk,va0,va1⟩ := prepared_samples_causal_values ContractNe D X H pub mpub
+    obtain ⟨vk,va0,va1⟩ := prepared_samples_causal_values D X H pub mpub
       proof source sem out ctx.1 hsource hsem hs
     rw [ha] at vk va0 va1
     obtain ⟨dk,da0,da1⟩ := matching_read_scalars _ i.data read

@@ -137,7 +137,6 @@ theorem package3_canonical_of_interface
 `Stage8PrefixWitness H backend built reserved context` is inhabited (via `stage8_exits_settled`). -/
 theorem stage8_prefix_witness_of_interface
     (platform : I1.PlatformWord64)
-    (hmap : ArrayMapQueryWords8)
     {wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize)}
     (hasref : ZeroizingAsRef32Row wrap32)
     (havail : NativeAllocationSuccess Stage8AllocationRequirements)
@@ -151,7 +150,7 @@ theorem stage8_prefix_witness_of_interface
     {o : Result6} {columnsModel : Fin 29 → Fin 1024 → E5}
     (hI : Stage7To8Values wrap32 built backend reserved context m5 semState ctx saltSeed o columnsModel) :
     Nonempty (Stage8PrefixWitness H backend built reserved context) := by
-  obtain ⟨hp8⟩ := stage8_exits_settled platform hmap H backend built reserved context
+  obtain ⟨hp8⟩ := stage8_exits_settled platform H backend built reserved context
     hI.messages_len hI.domain_ok
     (validate_pool_v1_context_of_interface hI)
     ⟨Array.to_slice (sourceState saltSeed), leaf_salt_seed_as_ref_of_interface hasref hI⟩

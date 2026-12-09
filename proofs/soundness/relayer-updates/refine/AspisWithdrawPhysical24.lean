@@ -27,11 +27,10 @@ variable {pool token : solana_pubkey.Pubkey} {a : Fin 18 → solana_account_info
   {entryIx : solana_instruction.Instruction} {depth top : Usize} {n : Nat}
 
 theorem physical24
-    (h : WithdrawAntecedent18 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : WithdrawAntecedent18 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     LocalPhysical10 pool token (a 12).key root :=
-  ⟨root_success24 h,endpoints24 h thenRow,frames24 h thenRow,nested24 h thenRow,
-    token_effects24 h thenRow,scope24 h thenRow⟩
+  ⟨root_success24 h,endpoints24 h,frames24 h,nested24 h,
+    token_effects24 h,scope24 h⟩
 
 #print axioms physical24
 end AspisRefine.BorrowFix24

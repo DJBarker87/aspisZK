@@ -24,8 +24,7 @@ variable {pool token : solana_pubkey.Pubkey} {a : Fin 19 → solana_account_info
 
 /-- Every snapshot of the fee withdrawal is extracted from the same successful handler run. -/
 theorem source19
-    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     ∃ inputs header marker plan fplan verified dispatch append pub masterBytes destination raw,
       SourceSites19 pool a data slot rent runtime runtimeOut inputs header marker plan fplan verified dispatch append ∧
       inputs.request.public = .Withdrawal pub ∧
@@ -52,7 +51,7 @@ theorem source19
   have flag := AspisRefine.TagFlag26.load_tag_withdrawal26 pool (V19 a) data inputs tag
     (by rw [← load_reduce19]; exact loaded)
   obtain ⟨header,layoutEq,hasFee,natEq,_⟩ := layout_same_page_fee27 pool a inputs.lane inputs.withdrawal inputs.has_fee is_native flag
-    inputs.hints layout n counter samePage.2.2.1 samePage.2.2.2.1 samePage.2.2.2.2 thenRow layoutOk
+    inputs.hints layout n counter samePage.2.2.1 samePage.2.2.2.1 samePage.2.2.2.2 layoutOk
   subst layout; subst natEq
   obtain ⟨preparation,createdEq,masterBytes,raw,wOpt,fOpt,hwOpt,hfOpt,keyBytes,plannedW,plannedF,adj⟩ :=
     prepare_fee27 pool a inputs header marker withdrawal feePlan created rent runtime runtime1 fixed.1 markerOwner

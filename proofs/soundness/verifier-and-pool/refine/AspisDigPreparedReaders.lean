@@ -20,7 +20,6 @@ source domain. Its ordered queries and continuation state are the existing
 Q22 program's, and rho is sampled from that continuation, without an extra
 reseed. No causal-prefix state equation is assumed. -/
 theorem prepared_end_readers
-    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (H : Oracle) (s : State) (v : verifier.View)
     (gamma kappa alpha0 alpha1 : aspis_core.field.wide_exact.WideExact)
     (out : Relation.PreparedSamples)
@@ -36,7 +35,7 @@ theorem prepared_end_readers
       CanonQM31 out.rho ∧ absQM31 out.rho = SelectedChallengeMap.rhoOf (R0P.SemSource.semChal b) ∧
       out.gamma = gamma ∧ out.kappa = kappa ∧ out.alpha0 = alpha0 ∧ out.alpha1 = alpha1 := by
   dsimp only
-  obtain ⟨r,st,hr,hm,hst⟩ := Transcript.queries_model Contract_arrayMap H s 31#u8 (by decide) v.final_message
+  obtain ⟨r,st,hr,hm,hst⟩ := Transcript.queries_model H s 31#u8 (by decide) v.final_message
   unfold Relation.preparedSampleEnd at h
   rw [hr] at h
   cases r with
@@ -92,7 +91,6 @@ theorem digest_state_exists (a : DigestBytes) : ∃ s : State, bytesOf s = a := 
 /-- Successful emitted queries satisfy the strict literal decoder, preserving
 all 22 indices in their original order. This covers arbitrary input buffers. -/
 theorem queries_success_decode
-    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (H : Oracle) (t t' : transcript.Transcript Unit) (row : U8) (hr : row.val < 96)
     (payload : Slice U8) (qs : Array U32 22#usize)
     (h : transcript.Transcript.queries (dig H) t row payload = .ok (.Ok qs,t')) :
@@ -102,7 +100,7 @@ theorem queries_success_decode
     cases t
     simpa only using congrArg (fun a => (⟨a,()⟩ : transcript.Transcript Unit)) hs.symm
   rw [ht] at h
-  obtain ⟨r,st,he,hm,_⟩ := Transcript.queries_model Contract_arrayMap H s row hr payload
+  obtain ⟨r,st,he,hm,_⟩ := Transcript.queries_model H s row hr payload
   rw [he] at h
   cases r with
   | Err e => simp [Transcript.queryFinishValue] at h
@@ -125,7 +123,6 @@ theorem queries_success_decode
 
 /-- The source query/rho tail rejects a failed query before returning samples. -/
 theorem prepared_end_decode
-    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (H : Oracle) (v : verifier.View) (t : transcript.Transcript Unit)
     (row : U8) (hr : row.val < 96)
     (gamma kappa alpha0 alpha1 : aspis_core.field.wide_exact.WideExact)
@@ -140,12 +137,11 @@ theorem prepared_end_decode
     obtain ⟨⟨rho,t''⟩,_,h⟩ := Relation.bind_ok_inv _ _ _ h
     have he := Result.ok_injective h
     cases he
-    exact queries_success_decode Contract_arrayMap H t t' row hr v.final_message qs hq
+    exact queries_success_decode H t t' row hr v.final_message qs hq
 
 /-- Both Prepared query positions (one-fold and two-fold) return legal ordered
 query coordinates. No parser, field abstraction, or public parse premise. -/
 theorem prepared_samples_decode
-    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (H : Oracle) (sem : r1_semantic.Verified Unit) (v : verifier.View)
     (out : Relation.PreparedSamples)
     (h : Relation.preparedSamples (dig H) sem v () = .ok (.Ok out)) :
@@ -159,7 +155,7 @@ theorem prepared_samples_decode
   obtain ⟨⟨alpha0,t3⟩,_,h⟩ := Relation.bind_ok_inv _ _ _ h
   obtain ⟨⟨alpha1,t4⟩,_,h⟩ := Relation.bind_ok_inv _ _ _ h
   obtain ⟨i,_,h⟩ := Relation.bind_ok_inv _ _ _ h
-  split at h <;> exact prepared_end_decode Contract_arrayMap H v t4 _ (by decide)
+  split at h <;> exact prepared_end_decode H v t4 _ (by decide)
     gamma kappa alpha0 alpha1 out h
 
 /-- A successful Prepared.new returns the actual sampler fields, even when
@@ -200,7 +196,6 @@ theorem prepared_new_rho_canonical (H : Oracle) (sem : r1_semantic.Verified Unit
 /-- Native reader handoff on successful Prepared.new, independently of the
 unproved identification with the causal transcript's readers. -/
 theorem prepared_new_native_readers
-    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (H : Oracle) (sem : r1_semantic.Verified Unit)
     (v : verifier.View) (scratch g : Array aspis_core.field.wide_exact.WideExact 29#usize)
     (p : verifier.Prepared)
@@ -210,7 +205,7 @@ theorem prepared_new_native_readers
   obtain ⟨out,hs,_,hq,_⟩ := prepared_new_sampler_fields H sem v scratch g p h
   refine ⟨prepared_new_rho_canonical H sem v scratch g p h, ?_⟩
   rw [hq]
-  exact prepared_samples_decode Contract_arrayMap H sem v out hs
+  exact prepared_samples_decode H sem v out hs
 
 #print axioms digest_state_exists
 #print axioms queries_success_decode

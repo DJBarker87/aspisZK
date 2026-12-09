@@ -78,7 +78,6 @@ abbrev nvWireCtxOf (d : HonestSpend.Data)
     nvVerifierCkptVec n0 n1 n2
 
 theorem nv_validate_asq8
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (d : HonestSpend.Data)
     (ckpt lane : Array U8 32#usize)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8)
@@ -96,12 +95,7 @@ theorem nv_validate_asq8
     (hEq : PubkeyEqPositive verifier_program pool_program registry_program keys)
     (hBytes : PubkeyBytesPositiveOf d ckpt lane verifier_program pool_program registry_program asset_mint
       poolId regId keys)
-    (hPda : PubkeyPdaPositiveOf d pool_program registry_program keys bMaster bReg bEntry bCkpt bLane)
-    (hStd : EntryStdOpaquePositive
-      (nvWireAccountsOf d verifier_program pool_program registry_program regId keys
-        bMaster bReg bEntry bCkpt bLane n0 n1 n2)
-      (nvOwnedAccount (keys 0) verifier_program 56503#usize
-        (nvAcc0VecOf d (nvAfterstateWireOf d) n0 n1 n2))) :
+    (hPda : PubkeyPdaPositiveOf d pool_program registry_program keys bMaster bReg bEntry bCkpt bLane) :
     let c := nvWireCtxOf d verifier_program pool_program registry_program poolId regId keys
       bMaster bReg bEntry bCkpt bLane n0 n1 n2
     r1_pool_adapter.owned.validate_asq8 c.program_id c.accounts c.data c.current_slot =
@@ -113,19 +107,19 @@ theorem nv_validate_asq8
     (nvAfterstateWireOf d) (nvMasterVecOf d regId bMaster) (nvCkptVecOf d bCkpt)
     (nvLaneVecOf d bLane) (nvRegVecOf d bReg) (nvEntryVecOf d bEntry)
     nvVerifierCkptVec n0 n1 n2
-    hIds hEq hBytes hPda hStd
-    (nv_decode_request_v1 ContractNe d
+    hIds hEq hBytes hPda
+    (nv_decode_request_v1 d
       r1_pool_adapter.PROFILE_BINDING r1_pool_adapter.RELEASE_BINDING poolId
       hpool hdom hdest nv_profile_binding_nonzero nv_release_binding_nonzero hpoolId)
-    (nv_decode_master_box ContractNe d regId bMaster hpool hdom hIds.2.2)
-    (nv_decode_checkpoint_box ContractNe d bCkpt hpool hdom)
-    (nv_decode_lane_from_pool_release ContractNe d bLane hpool)
+    (nv_decode_master_box d regId bMaster hpool hdom hIds.2.2)
+    (nv_decode_checkpoint_box d bCkpt hpool hdom)
+    (nv_decode_lane_from_pool_release d bLane hpool)
     (nv_decode_afterstate d)
     (nv_encode_afterstate d)
-    (nv_validate_statement d ckpt lane hpool hdom hdest hckpt hlane hStd.2.2)
+    (nv_validate_statement d ckpt lane hpool hdom hdest hckpt hlane)
     (nv_require_readonly_buffer (keys 0) verifier_program 56503#usize
       (nvAcc0VecOf d (nvAfterstateWireOf d) n0 n1 n2))
-    (nv_require_verifier_checkpoint (keys 6) verifier_program nvVerifierCkptVec hEq.2.1 hStd.2.1)
+    (nv_require_verifier_checkpoint (keys 6) verifier_program nvVerifierCkptVec hEq.2.1)
     (nv_require_readonly_account (keys 1) pool_program
       (alloc.vec.Vec.len (nvMasterVecOf d regId bMaster)) (nvMasterVecOf d regId bMaster) hEq.2.2.1)
     (nv_require_readonly_account (keys 2) pool_program
@@ -135,7 +129,7 @@ theorem nv_validate_asq8
     (nv_require_readonly_account (keys 4) registry_program
       (alloc.vec.Vec.len (nvRegVecOf d bReg)) (nvRegVecOf d bReg) hEq.2.2.2)
     (nv_require_distinct_seven _ _ _ _ _ _ _ keys rfl rfl rfl rfl rfl rfl rfl hEq.1)
-    (nv_authenticate_registry_v1 ContractNe d ckpt lane hpool verifier_program pool_program
+    (nv_authenticate_registry_v1 d ckpt lane hpool verifier_program pool_program
       registry_program asset_mint poolId regId keys bMaster bReg bEntry
       (nvMasterVecOf d regId bMaster) hEq hBytes hPda.2.1 hPda.2.2.1)
 

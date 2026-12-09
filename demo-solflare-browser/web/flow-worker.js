@@ -1,5 +1,6 @@
 import init,{native_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,flow_identity,flow_notes,flow_change,flow_deposit,BrowserPayment} from './pkg/demo_solflare_browser.js';
 import {scanBalance} from './balance.js';
+import {filterSpendableNotes,pickReceivedNote,pickSpendableNote} from './dupnf.js';
 import {createRpcBridge} from './rpc_bridge.js';
 let approve;
 const amountOk=n=>Number.isSafeInteger(n)&&n>=1&&n<2**30;
@@ -23,13 +24,9 @@ export async function handleFlow(data){
     const nid=n=>n.commitment??JSON.stringify(n);
     const held=()=>{let h=bridge.load(key+'-held');if(!h){const o=bridge.load(key+'-own');h=o&&o.value>0?[o]:[];}return h;};
     const setHeld=h=>{bridge.store(key+'-held',h);bridge.store(key+'-own',h.slice().sort((a,b)=>b.value-a.value)[0]||null);};
-    // The note a send spends: the LARGEST unspent note this wallet owns (this device's list plus the last scan), the same
-// note the page's "up to" figure is computed from.
-const pick=need=>{
- const scanned=(bridge.load(key+'-balance-private')||[]).filter(n=>n.owner===identity.owner&&n.value>0);
- const gone=new Set(scanned.filter(n=>n.spent).map(nid)),pool=new Map();
- for(const n of [...held().filter(n=>n.owner===identity.owner&&!gone.has(nid(n))),...scanned.filter(n=>!n.spent)])pool.set(nid(n),pool.get(nid(n))||n);
- return [...pool.values()].sort((a,b)=>b.value-a.value)[0]||null;};
+    // The note a send spends: the LARGEST spendable (unspent, non-shadowed) note this wallet owns,
+    // grouped by nullifier so a shadowed note is never offered to the payment builder.
+    const pick=need=>pickSpendableNote(bridge.load(key+'-balance-private')||[],held(),identity.owner);
     const spendHeld=(spent,change)=>setHeld([...held().filter(n=>nid(n)!==nid(spent)),...(change&&change.value>0?[change]:[])]);
     // A shield that was sent but whose outcome was never recorded is checked on the chain before another one starts.
     const reconcileDeposit=()=>{
@@ -74,9 +71,9 @@ const pick=need=>{
       outcome={signature:sig,event:built.event,commitment:built.commitment,value:built.value,format:'v0'};
      }else if(data.step==='scan'){
       await refresh();
-      const note=balance.private.find(n=>!n.spent && n.value>0 && n.owner===identity.owner);
-      if(!note)throw Error('No unspent received note in the complete Pool scan');
-      bridge.store(key+'-received',note);outcome={value:note.value,commitment:note.commitment,scanned:true};
+      const note=pickReceivedNote(balance.private,identity.owner);
+      if(!note){bridge.store(key+'-received',null);throw Error('No unspent received note in the complete Pool scan');}
+      bridge.store(key+'-received',note);outcome={value:note.value,commitment:note.commitment,status:note.status,scanned:true};
      }else {
       const fee={amount:data.step==='payment'?data.fees.transfer:data.fees.withdrawal,payout:data.fees.payout};v.fee=fee;
       if(data.step==='payment'){
@@ -86,7 +83,9 @@ const pick=need=>{
        Object.assign(v,{input:own,recipient:fresh.recipient,change:fresh.change});const rcp=data.recipient||v.recipient_identity||identity;v.recipient_view=rcp.view_public;v.recipient_xwing=rcp.xwing_public;v.recipient_address=rcp.address;
       }else if(data.step==='withdrawal'){
        const own=!!data.destination;   // public send from the account's own note straight to a plain SOL address
-       const note=own?pick(data.amount+fee.amount):bridge.load(key+'-received');if(!note)throw Error(own?'no private balance to send':'scan for the received note first');
+       const storedReceived=own?null:bridge.load(key+'-received');
+       const note=own?pick(data.amount+fee.amount):(storedReceived?filterSpendableNotes(bridge.load(key+'-balance-private')||[],[storedReceived],identity.owner).find(n=>nid(n)===nid(storedReceived))||null:null);
+       if(!note)throw Error(own?'no private balance to send':'scan for the received note first');
        if(own){
         const dest=data.destination.owner;
         const vault=native_vault_address(data.config.deployment.pool);

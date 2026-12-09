@@ -333,7 +333,6 @@ def Stage7CircleTailSplit
 
 theorem stage7_circle_tail_split
     (R : GuardLibraryRows2)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (H : Hash)
     (payment : I3.Payment32) (compiled : I1.Compilation)
     (hst : I2.CompilationStorage compiled)
@@ -494,7 +493,7 @@ theorem stage7_circle_tail_split
   have hfr25 : (alloc.vec.Vec.deref rec25).val.map sourceByte = framed4 4 p0 := by
     rw [hp0_eq]; exact hfr25_raw
   obtain ⟨scp25, hscp25_samp, hscp25_eq⟩ :=
-    circle_sample_eq_model hunwrap u.squeezed aspis_core.r0_transcript.CircleRow.First
+    circle_sample_eq_model u.squeezed aspis_core.r0_transcript.CircleRow.First
   change scpEqCircle4 scp25 z0_m at hscp25_eq
   set tr26 : r1_wire.SemanticTranscript Hash :=
     { state := sourceState u.advanced, hash := H, next_row := 26#u8 }
@@ -532,7 +531,7 @@ theorem stage7_circle_tail_split
   have hfr26 : (alloc.vec.Vec.deref rec26).val.map sourceByte = framed4 5 p1 := by
     rw [hp1_eq]; exact hfr26_raw
   obtain ⟨scp26, hscp26_samp, hscp26_eq⟩ :=
-    circle_sample_eq_model hunwrap v.squeezed aspis_core.r0_transcript.CircleRow.Second
+    circle_sample_eq_model v.squeezed aspis_core.r0_transcript.CircleRow.Second
   change scpEqCircle4 scp26 z1_m at hscp26_eq
   set tr27 : r1_wire.SemanticTranscript Hash :=
     { state := sourceState v.advanced, hash := H, next_row := 27#u8 }

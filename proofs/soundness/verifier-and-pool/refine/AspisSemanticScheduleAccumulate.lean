@@ -10,7 +10,7 @@ open aspis_statement.pool_v1.pair_forest_semantic_terminal
 attribute [local irreducible] scheduleInitialValues scheduleAbsorptionValues
 
 /-- Complete emitted schedule accumulation at the exact two native windows. -/
-theorem add_schedule_refines (contract : AspisContracts.TrustedStd.rangeClone)
+theorem add_schedule_refines
     (pub : SemanticPublic)
     (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
     (packed : Array aspis_core.field.QM31 24#usize)
@@ -24,7 +24,7 @@ theorem add_schedule_refines (contract : AspisContracts.TrustedStd.rangeClone)
   have bound0 : (0#usize).val+(16#usize).val≤96 := by scalar_tac
   have bound16 : (16#usize).val+(16#usize).val≤96 := by scalar_tac
   have nonempty : 0<(16#usize).val := by scalar_tac
-  obtain ⟨a,b,hab,ca,cb,ea,eb⟩ := initial_absorption_refines contract pub o s ch cl cz
+  obtain ⟨a,b,hab,ca,cb,ea,eb⟩ := initial_absorption_refines pub o s ch cl cz
   obtain ⟨packed1,h1,c1,e1⟩ := add_preweighted_refines a packed 0#usize
     bound0 nonempty ca cp
   obtain ⟨out,h2,c2,e2⟩ := add_preweighted_refines b packed1 16#usize

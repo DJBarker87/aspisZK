@@ -45,13 +45,6 @@ theorem pow5_canonical (x z : U32)
   obtain ⟨b, _, h⟩ := bind_returns _ _ _ h
   exact poseidon_mul_canonical b x z h
 
-/-- A raw U32 constructor does not reduce; retain the exact input bound. -/
-theorem constructor_canonical (x z : U32) (hx : CanonM x)
-    (h : aspis_core.field.M31.constructor x = ok z) : CanonM z := by
-  have he := Result.ok_injective h
-  rw [← he]
-  exact hx
-
 theorem bool_word_canonical (b : Bool) : CanonM (if b then 1#u32 else 0#u32) := by
   cases b <;> simp [CanonM]
 
@@ -60,6 +53,5 @@ theorem bool_word_canonical (b : Bool) : CanonM (if b then 1#u32 else 0#u32) := 
 #print axioms poseidon_add_canonical
 #print axioms poseidon_mul_canonical
 #print axioms pow5_canonical
-#print axioms constructor_canonical
 #print axioms bool_word_canonical
 end I1

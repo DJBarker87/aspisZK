@@ -1,6 +1,5 @@
 import AspisX2.Funs
 import AspisPoolHashField1
-import contracts.CoreOptionResultCombinators_poolOptionTry26
 
 /-! Byte model of the v2-only Pool's delivery-carrier check (PQ notes v2 carrier).
 
@@ -36,8 +35,6 @@ noncomputable section
 namespace AspisRefine.Carrier26
 open Aeneas Aeneas.Std Aeneas.Std.WP AspisX2 AspisRefine.PoolHash1
 open aspis_statement.pool_v1.delivery_digest
-
-abbrev OptionTry26 := AspisContracts.CoreOptionResultCombinators.poolOptionTry26
 
 /-- `sysvar_u16_v1`: the little-endian u16 at offset `o`, if `o + 2` is within the data. -/
 def u16At26 (d : List U8) (o : Nat) : Option Usize :=
@@ -154,14 +151,14 @@ theorem wrap_sub26 (x y : Usize) (h : y.val ≤ x.val) :
   rw [show x.val + (Usize.size - y.val) = (x.val - y.val) + Usize.size by omega, Nat.add_mod_right]
   exact Nat.mod_eq_of_lt (by omega)
 
-theorem u16_26 (row : OptionTry26) (d : Slice U8) (o : Usize) :
+theorem u16_26 (d : Slice U8) (o : Usize) :
     pair_forest.sysvar_u16_v1 d o = .ok (u16At26 d.val o.val) := by
   have hc := Usize.checked_add_bv_spec o 2#usize
   have hd := d.property
   unfold pair_forest.sysvar_u16_v1 u16At26
   rcases h : Usize.checked_add o 2#usize with _ | v <;> simp only [h] at hc
   · have hn : ¬ (o.val + 2 ≤ d.val.length) := by scalar_tac
-    simp [lift, row.1, row.2, hn]
+    simp [lift, hn]
   · have hv : v.val = o.val + 2 := by simpa using hc.2.1
     by_cases hin : o.val + 2 ≤ d.val.length
     · have g1 : ¬ (v > Slice.len d) := by simp only [gt_iff_lt, UScalar.lt_equiv, Slice.len_val, Slice.length]; omega
@@ -176,10 +173,10 @@ theorem u16_26 (row : OptionTry26) (d : Slice U8) (o : Usize) :
         rw [Slice.getElem?_Usize_eq, w1]
         simp [List.getElem?_eq_getElem (by omega : o.val + 1 < d.val.length), List.getElem!_eq_getElem?_getD]
       have hle : v.val ≤ d.val.length := by omega
-      simp [lift, row.1, hin, hle, i0, i1]
+      simp [lift, hin, hle, i0, i1]
     · have g1 : v > Slice.len d := by simp only [gt_iff_lt, UScalar.lt_equiv, Slice.len_val, Slice.length]; omega
       have hle : ¬ v.val ≤ d.val.length := by omega
-      simp [lift, row.1, hin, hle]
+      simp [lift, hin, hle]
 
 theorem u16_bound26 (d : List U8) (o : Nat) (v : Usize) (h : u16At26 d o = some v) : v.val < 65536 := by
   unfold u16At26 at h
@@ -209,15 +206,15 @@ theorem cmul26 (x y : Usize) (h : x.val * y.val < 2 ^ 32) :
 @[simp] theorem uv34 : (34#usize : Usize).val = 34 := rfl
 @[simp] theorem uv0 : (0#usize : Usize).val = 0 := rfl
 
-theorem ranges26 (row : OptionTry26) (d : Slice U8) (i : Usize) :
+theorem ranges26 (d : Slice U8) (i : Usize) :
     ∃ r, pair_forest.sysvar_instruction_ranges_v1 d i = .ok r ∧
       r.map (fun x => (x.1.val, x.2.1.val, x.2.2.val)) = sysvarRanges26 d.val i.val := by
   unfold pair_forest.sysvar_instruction_ranges_v1 sysvarRanges26
-  simp only [u16_26 row, bind_ok, row.1, lift]
+  simp only [u16_26, bind_ok, lift]
   have hd := d.property
   rcases hn : u16At26 d.val (0#usize).val with _ | n
   · simp only [show (0#usize).val = 0 from rfl] at hn
-    simp [hn, row.2]
+    simp [hn]
   have hn' : u16At26 d.val 0 = some n := hn
   have bn := u16_bound26 _ _ _ hn'
   simp only [hn']
@@ -228,25 +225,25 @@ theorem ranges26 (row : OptionTry26) (d : Slice U8) (i : Usize) :
   simp only [nge, hge, if_false]
   obtain ⟨m2,hm2,vm2⟩ := cmul26 i 2#usize (by simp; omega)
   obtain ⟨a2,ha2,va2⟩ := cadd26 2#usize m2 (by rw [vm2]; simp; omega)
-  simp only [hm2, ha2, bind_ok, u16_26 row]
+  simp only [hm2, ha2, bind_ok, u16_26]
   have oa : a2.val = 2 + i.val * 2 := by rw [va2, vm2]; simp
   rcases hs : u16At26 d.val a2.val with _ | s
-  · rw [oa] at hs; simp [hs, row.2]
+  · rw [oa] at hs; simp [hs]
   have bs := u16_bound26 _ _ _ hs
   rw [oa] at hs
-  simp only [hs, bind_ok, u16_26 row]
+  simp only [hs, bind_ok, u16_26]
   rcases hna : u16At26 d.val s.val with _ | na
-  · simp [hna, row.2]
+  · simp [hna]
   have bna := u16_bound26 _ _ _ hna
   simp only [hna, bind_ok]
   obtain ⟨p5,hp5,vp5⟩ := cadd26 s 2#usize (by simp; omega)
   obtain ⟨p6,hp6,vp6⟩ := cmul26 na 33#usize (by simp; omega)
   obtain ⟨p7,hp7,vp7⟩ := cadd26 p5 p6 (by rw [vp5,vp6]; simp; omega)
   obtain ⟨p8,hp8,vp8⟩ := cadd26 p7 32#usize (by rw [vp7,vp5,vp6]; simp; omega)
-  simp only [hp5, hp6, hp7, hp8, bind_ok, u16_26 row]
+  simp only [hp5, hp6, hp7, hp8, bind_ok, u16_26]
   have o8 : p8.val = s.val + 2 + na.val * 33 + 32 := by rw [vp8,vp7,vp5,vp6]; simp
   rcases hl : u16At26 d.val p8.val with _ | len
-  · rw [o8] at hl; simp [hl, row.2]
+  · rw [o8] at hl; simp [hl]
   have bl := u16_bound26 _ _ _ hl
   rw [o8] at hl
   simp only [hl, bind_ok]

@@ -42,7 +42,7 @@ theorem registry_auth25 (fixed : Fixed10)
     (nonzero _ (by simp)) (nonzero _ (by simp)) (nonzero _ (by simp))
   have eqRow := fixed.1
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  have asref := fixed.2.2.2.2.2.2.2.2.1 _ _ masterBytes
+  have asref := fixed.2.2.2.2.1 _ _ masterBytes
   have addressR : AspisX2.registry.pool_v1_verifier_registry_address registryKey (a 0).key = .ok ((a 7).key,rb) := by
     simpa only [AspisX2.registry.pool_v1_verifier_registry_address,asref,RegistrySeeds21,lift,bind_ok] using findR
   have addressE : AspisX2.registry.pool_v1_verifier_entry_address registryKey (a 0).key profile release = .ok ((a 8).key,eb) := by

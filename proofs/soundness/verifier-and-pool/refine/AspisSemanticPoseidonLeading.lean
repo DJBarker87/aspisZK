@@ -67,7 +67,7 @@ decreasing_by omega
 
 
 /-- Complete actual leading pair, against the unchanged absorb/round model. -/
-theorem state_leading_pair_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_leading_pair_refines
     (openings : StateOnlyPoseidonOpenings)
     (hc : ∀ j, CanonQM31 (arrayAt openings.z j))
     (ha : ∀ j, CanonQM31 (arrayAt openings.xor12_z j)) :
@@ -80,11 +80,11 @@ theorem state_leading_pair_refines (contract : AspisContracts.CoreArraySliceOps.
             (fun j => absQM31 (arrayAt openings.xor12_z j))
             ⟨4*g.val+k.val,by have := g.isLt; have := k.isLt; omega⟩)) := by
   obtain ⟨a,ha',ca,ea⟩ := state_absorb_loop openings.z openings.xor12_z 0#usize 8#usize (by decide) hc ha
-  obtain ⟨b,hb,cb,eb⟩ := state_external_linear_refines contract a ca
+  obtain ⟨b,hb,cb,eb⟩ := state_external_linear_refines a ca
   let k0 := arrayAt aspis_statement.poseidon2.EXTERNAL_INITIAL ⟨0,by scalar_tac⟩
   let k1 := arrayAt aspis_statement.poseidon2.EXTERNAL_INITIAL ⟨1,by scalar_tac⟩
-  obtain ⟨c,hc',cc,ec⟩ := state_full_round_m31_refines contract b k0 cb (state_initial_constant_bound 0)
-  obtain ⟨out,ho,co,eo⟩ := state_full_round_m31_packed_refines contract c k1 cc (state_initial_constant_bound 1)
+  obtain ⟨c,hc',cc,ec⟩ := state_full_round_m31_refines b k0 cb (state_initial_constant_bound 0)
+  obtain ⟨out,ho,co,eo⟩ := state_full_round_m31_packed_refines c k1 cc (state_initial_constant_bound 1)
   dsimp only [k0,k1] at hc' ho
   refine ⟨out,?_,co,?_⟩
   · simp only [leading_pair_packed,aspis_statement.poseidon2.RATE,ha',hb,bind_ok,

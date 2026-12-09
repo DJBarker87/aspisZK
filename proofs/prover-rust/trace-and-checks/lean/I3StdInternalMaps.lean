@@ -13,18 +13,6 @@ def InternalMapsRow (weightMap : SixteenQ → Result SevenQ) (evenMap oddMap : R
   (∀ out, evenMap=ok out → ∀ k : Fin 7, out[k.val]! = aspis_statement.poseidon2.INTERNAL[2*k.val]!) ∧
   (∀ out, oddMap=ok out → ∀ k : Fin 7, out[k.val]! = aspis_statement.poseidon2.INTERNAL[2*k.val+1]!)
 
-/-- Argument-determined contract for the three exact internal-column map instances. -/
-def StdArrayMapInternal19 : Prop := InternalMapsRow
-  (fun input => core.array.Array.map
-    aspis_statement.state_only_poseidon.interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-    aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS input)
-  (core.array.Array.map
-    aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31
-    aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS ())
-  (core.array.Array.map
-    aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31
-    aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS ())
-
 def internalWeightMapModel (input : SixteenQ) : Result SevenQ :=
   ok (Array.make 7#usize [input[2]!,input[3]!,input[4]!,input[5]!,input[6]!,input[7]!,input[8]!])
 

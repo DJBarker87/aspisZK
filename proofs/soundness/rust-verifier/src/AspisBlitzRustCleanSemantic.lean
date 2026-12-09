@@ -26,11 +26,7 @@ attribute [local irreducible] AspisR33.transcriptR33 LiteralByteSampler.samp
 
 def SemanticVerifyUnobservedConverseOffClean (D : LiteralByteProtocol.Decoder)
     (X : LiteralByteProtocol.Extractor) : Prop :=
-  AspisContracts.CoreArraySliceOps.sliceArrayNe →
-  AspisContracts.CoreArraySliceOps.arrayMap →
-  AspisContracts.CoreOptionResultCombinators.unwrapOrElse →
   AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
-  AspisContracts.TrustedStd.rangeClone →
   VerifierSevenAllocsOK →
   ClaimsBoxOK →
   ∀ (H : Bytes → State) (pub : Join.Public) (mpub : Semantic.ModelPublic)
@@ -75,7 +71,7 @@ private theorem view_semantic_row_eq
 theorem semanticVerifyUnobservedConverseOff_clean
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) :
     SemanticVerifyUnobservedConverseOffClean D X := by
-  intro ContractNe ContractMap ContractUnwrap ContractReserve ContractClone hAlloc hBox
+  intro ContractReserve hAlloc hBox
     H pub mpub proof parsed source q i hpre hcons hpub hp hbuf habs tr
     hguard hq hi hverifyS hncoinc
   have hp' : AspisOneTx.parseSummed (codecModelBytes proof) =
@@ -83,8 +79,8 @@ theorem semanticVerifyUnobservedConverseOff_clean
     change AspisOneTx.parseSummed (codecModelBytes proof) =
       some (Parser.abstractPackedParsed proof source)
     rw [habs]; exact hp
-  have path := (Parser.packed_buffered_path_iff ContractNe proof source).mp hbuf
-  have root := Parser.packed_parse_path_root ContractNe proof source path
+  have path := (Parser.packed_buffered_path_iff proof source).mp hbuf
+  have root := Parser.packed_parse_path_root proof source path
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hpf⟩ := path
   have hroot : FinalRows.stateOfBytes source.2.c1_root = rootState (codecModelBytes proof) := by
     apply root_state_of_bytes
@@ -329,7 +325,7 @@ theorem semanticVerifyUnobservedConverseOff_clean
   obtain ⟨ca, _, epub⟩ := public_semantic_projection pub mpub sp i.decoded hpub hsp hdecoded
   have hvt_pub : ValidateTransitionOfPublicPre pub := fun sp' hsp' =>
     validate_transition_of_publicPre_and_consistent pub hpre sp' hsp' (hcons sp' hsp')
-  obtain ⟨terminal, hterm, cterm⟩ := terminal_qm31_converse ContractMap ContractClone pub mpub
+  obtain ⟨terminal, hterm, cterm⟩ := terminal_qm31_converse pub mpub
     hpre hvt_pub hpub claims alpha challenges cclaims calpha clambda cchi ctheta czc cmu
   -- Row 2 payload
   have h2_dec := hd ⟨2, by decide⟩ (by decide)
@@ -354,7 +350,7 @@ theorem semanticVerifyUnobservedConverseOff_clean
     | _ => simp [SemanticRecordCodec.validRow] at hval
   obtain ⟨payload, root2, hpay2, htry⟩ := row2_payload_converse source.2 hlen2
   -- Arithmetic join
-  have harith := harith_of_endpoint ContractMap ContractClone D X pub mpub sp hpre hpub hsp ca
+  have harith := harith_of_endpoint D X pub mpub sp hpre hpub hsp ca
     proof parsed H source q i hp habs hend view hview challenges cv
     t15 t25 running alpha hsr ea claims cclaims claims_eq terminal hterm
     clambda cchi ctheta czc cmu ceta extra cextra extra_eq epub
@@ -368,7 +364,7 @@ theorem semanticVerifyUnobservedConverseOff_clean
       ⟨⟨25#u8, recordAt source.2 25#u8⟩, ⟨26#u8, recordAt source.2 26#u8⟩,
        z0, z1, t2, t3, hvr25, hvr26, hz0, hz1, heq⟩⟩
   -- Finish after row 24
-  obtain ⟨sem, hfin⟩ := verify_finish_after_row24 ContractUnwrap H pub source.2 t15 challenges
+  obtain ⟨sem, hfin⟩ := verify_finish_after_row24 H pub source.2 t15 challenges
     running alpha t25 hsr crun calpha ht25_row claims hclaims cclaims terminal hterm cterm ceta
     ⟨25#u8, recordAt source.2 25#u8⟩ hvr25 rfl extra hextra cextra
     ⟨26#u8, recordAt source.2 26#u8⟩ hvr26 rfl bz1 hbz1 payload hpay2 root2 htry harith hneq_pts
@@ -380,12 +376,8 @@ theorem semanticVerifyUnobservedConverseOff_clean
 
 theorem verify_hooked_converse_off_clean
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hAlloc : VerifierSevenAllocsOK)
     (hBox : ClaimsBoxOK)
     (c : EntryContext) (H : Bytes → State)
@@ -409,14 +401,14 @@ theorem verify_hooked_converse_off_clean
     have er : parsed' = parsed := Option.some.inj (hp'.symm.trans hp)
     exact ⟨parsed, q, by rw [hstored]; exact hp, by rw [hstored, hstmt, ep]; exact hq, hcoll⟩
   obtain ⟨hshape, hscan, scratch, source, hscratch, hcut, habs, hprep_eq⟩ :=
-    parseSummed_source_cut_alloc ContractNe ContractReserve hAlloc proof parsed hp
+    parseSummed_source_cut_alloc ContractReserve hAlloc proof parsed hp
   have hbuf : Parser.packedBufferedParsePath proof source :=
     Parser.allocated_cut_buffered proof scratch source hcut
   obtain ⟨sem, hsem⟩ := semanticVerifyUnobservedConverseOff_clean D X
-    ContractNe ContractMap ContractUnwrap ContractReserve ContractClone
+      ContractReserve
     hAlloc hBox H pub mpub proof parsed source q i hpre hcons hpub hp hbuf habs
     hguard hq hi hverifyS (hncoinc source hbuf)
-  obtain ⟨p, g, hprep_new⟩ := prepared_new_converse ContractNe ContractMap D X H pub mpub proof
+  obtain ⟨p, g, hprep_new⟩ := prepared_new_converse D X H pub mpub proof
     parsed source sem q i hpub hp hbuf habs hsem hq hi
     (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO)
   have hprefix : r1_wire.Prefix.parse source.1.semantic = .ok (.Ok source.2) := by
@@ -433,7 +425,7 @@ theorem verify_hooked_converse_off_clean
     simp! only [hsem_after, core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch,
       verifier.candidate.one_tx.Hook.note, bind_tc_eq, bind_ok, hprep_new]
   have ctx : Join.Context D X pub proof H mpub parsed p g q i := ⟨hpub, hp, hprep_ok, hq, hi⟩
-  have hgeom_ok := joinGeometry_converse_alloc ContractNe ContractMap ContractAny ContractUnwrap
+  have hgeom_ok := joinGeometry_converse_alloc ContractAny
     ContractReserve hAlloc D X pub proof H mpub parsed p g q i ctx hmerkle hclean hverifyS
   rw [Parser.verify_hooked_stages]
   unfold Parser.verifyHookedStages Parser.joinScan Parser.joinPrepare
@@ -444,12 +436,8 @@ theorem verify_hooked_converse_off_clean
 supplies `AllocOK c` (`VerifierSevenAllocsOK`) directly. -/
 theorem converseOffFilter3_circle_clean
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hBox : ClaimsBoxOK)
     (c : EntryContext) (H : Bytes → State)
     (hS3 : callerFilter3 c = false)
@@ -475,12 +463,12 @@ theorem converseOffFilter3_circle_clean
       TransitionConsistent sp := fun sp hsp => hET s pub proof sp hci hsp
   have hncoinc_at : ∀ source, Parser.packedBufferedParsePath proof source →
       ¬ CirclePointsCoincideAt H pub source.2 :=
-    fun source hbuf hco => hncoinc (circlePointsCoincide_of_w15 ContractNe ContractUnwrap d c H
+    fun source hbuf hco => hncoinc (circlePointsCoincide_of_w15 d c H
       hF1 ⟨s, pub, proof, source, hci, hbuf, hco⟩)
-  have hvh := verify_hooked_converse_off_clean D X ContractNe ContractMap ContractAny ContractUnwrap
-    ContractReserve ContractClone hAlloc hBox c H pub proof (callerImage d c)
+  have hvh := verify_hooked_converse_off_clean D X ContractAny
+    ContractReserve hAlloc hBox c H pub proof (callerImage d c)
     hpre hcons hinput_img hnbad hncoinc_at hmodel
-  obtain ⟨out, hout⟩ := AspisBlitzRustConvW9.emit_result_converse ContractNe s hvalid
+  obtain ⟨out, hout⟩ := AspisBlitzRustConvW9.emit_result_converse s hvalid
   have hfin : finish (dig H) s pub proof = .ok (.Ok out) := by
     unfold finish verifier.candidate.one_tx.verify_unobserved
     simp! only [hvh, core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch,

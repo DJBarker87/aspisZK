@@ -51,7 +51,7 @@ export function timeline(name, relayed = false) {
 }
 
 const bal = {main:0, pub:10000, contacts:{1:0, 2:0, 3:0, 4:0}};
-const mkBalance = (value) => ({totals:[{asset:77, value:String(value)}], notes:value ? [{value, asset:77, slot:1000, spent:false}] : [], scan_seconds:.4, transactions:9, through_slot:1000});
+const mkBalance = (value) => ({totals:[{asset:77, value:String(value)}], notes:value ? [{value, asset:77, slot:1000, spent:false, status:'unspent'}] : [], warnings:[], scan_seconds:.4, transactions:9, through_slot:1000});
 const idxOf = v => Number(String(v).split(':')[1] || 0);
 export async function playPreview(name, c) {
   if (c.busy) return; c.busy = true;
@@ -67,7 +67,7 @@ export async function playPreview(name, c) {
     }
     if (name === 'scan' || name === 'balance') {
       await sleep(700); const i = idxOf(c.$('#scan-select').value), v = i ? bal.contacts[i] ?? 0 : 0;
-      c.showBalance(mkBalance(profileTotal())); c.after('scan', {value:v, commitment:'preview-' + i + '-' + v}); return;
+      c.showBalance(mkBalance(profileTotal())); c.after('scan', {value:v, commitment:'preview-' + i + '-' + v, status:v ? 'unspent' : undefined}); return;
     }
     const amount = c.amountOf(name), [tl, end] = timeline(name, c.relayed), t0 = performance.now();
     c.ui.begin(c.relayed && (name === 'payment' || name === 'withdrawal') ? name + 'Relayed' : name); c.view('progress');

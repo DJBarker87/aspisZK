@@ -137,7 +137,7 @@ theorem host_nofire
     (columns : I3.QColumns) (self : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (c : aspis_core.state_only_prefix.r0.Challenges) (eta : aspis_core.field.QM31)
     (coefficients : Array aspis_core.field.QM31 1024#usize)
-    (platform : I1.PlatformWord64) (mapRow : I3.StdArrayMapPointwise19) (cloneRow : I3.StdRangeCloneUsize19)
+    (platform : I1.PlatformWord64)
     (sp : I3.DigestPublic) (cpub : I3.DigestPublicCanonicalS7 sp)
     (hsp : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic self = ok sp)
     (hcols : I3.ColumnShape columns)
@@ -194,7 +194,7 @@ theorem host_nofire
         have h := cpt j hj
         simpa only [getElem!_def, List.getElem?_eq_getElem hj'] using h
       obtain ⟨ec, co, eo⟩ := host_compose_eval digest fn commit self c eta coefficients claims pt out capOut
-        platform mapRow cloneRow sp cpub hsp cclaims' cpt' clambda cchi ctheta cmu czc ceta cd ca cw hcall
+        platform sp cpub hsp cclaims' cpt' clambda cchi ctheta cmu czc ceta cd ca cw hcall
       refine ⟨ec, co, eo.trans (congrArg₂ (hostEvalCompose sp c eta coefficients) ?_ ?_)⟩
       · funext k l
         have hk' : k.val < claims.val.length := by have := claims.property; have h3 : (3#usize).val = 3 := rfl; omega
@@ -214,7 +214,7 @@ theorem host_nofire_r35
     (columns : I3.QColumns) (self : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
     (c : aspis_core.state_only_prefix.r0.Challenges) (eta : aspis_core.field.QM31)
     (coefficients : Array aspis_core.field.QM31 1024#usize)
-    (platform : I1.PlatformWord64) (mapRow : I3.MapRows35S7) (cloneRow : I3.StdRangeCloneUsize19)
+    (platform : I1.PlatformWord64)
     (sp : I3.DigestPublic) (cpub : I3.DigestPublicCanonicalS7 sp)
     (hsp : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic self = ok sp)
     (hcols : I3.ColumnShape columns)
@@ -271,7 +271,7 @@ theorem host_nofire_r35
         have h := cpt j hj
         simpa only [getElem!_def, List.getElem?_eq_getElem hj'] using h
       obtain ⟨ec, co, eo⟩ := host_compose_eval_r35 digest fn commit self c eta coefficients claims pt out capOut
-        platform mapRow cloneRow sp cpub hsp cclaims' cpt' clambda cchi ctheta cmu czc ceta cd ca cw hcall
+        platform sp cpub hsp cclaims' cpt' clambda cchi ctheta cmu czc ceta cd ca cw hcall
       refine ⟨ec, co, eo.trans (congrArg₂ (hostEvalCompose sp c eta coefficients) ?_ ?_)⟩
       · funext k l
         have hk' : k.val < claims.val.length := by have := claims.property; have h3 : (3#usize).val = 3 := rfl; omega

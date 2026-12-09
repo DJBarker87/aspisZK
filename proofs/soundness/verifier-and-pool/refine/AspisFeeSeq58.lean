@@ -39,8 +39,7 @@ inductive TxFee49 (pool token : solana_pubkey.Pubkey) (t : ObservedTransaction13
       (cells : PoolCellBytes) (lamports : PoolCellLamports) (root : Execution21)
       (entryIx : solana_instruction.Instruction) (depth top : Usize) (n : Nat)
       (system : solana_pubkey.Pubkey)
-      (rowE : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
-      (antecedent : FeeAntecedent19w pool token a data slot rent runtime runtimeOut
+        (antecedent : FeeAntecedent19w pool token a data slot rent runtime runtimeOut
         cells lamports root entryIx depth top n)
       (facts : TxFacts41 pool token system root t rss) : TxFee49 pool token t rss
 
@@ -64,10 +63,10 @@ def TxFee49.toFee31 {pool token : solana_pubkey.Pubkey} {t : ObservedTransaction
     (rowF : AspisContracts.SPL_LEGACY_EXEC21.frozenRefuses49 exec token) :
     (x : TxFee49 pool token t rss) → Raw6 writes exec x.root → TxFee31 pool token t rss
   | .base x, tr => .base (x.toTx41 rowF tr)
-  | .withdrawalFee a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system rowE
+  | .withdrawalFee a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system
       antecedent f, tr =>
-    .withdrawalFee a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system rowE
-      (full_of_weak19 rowF tr antecedent rowE) f
+    .withdrawalFee a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system
+      (full_of_weak19 rowF tr antecedent) f
 
 theorem toFee31_vault {pool token : solana_pubkey.Pubkey} {t : ObservedTransaction13}
     {rss : List (List Receipt1)} {writes : Writes6} {exec : Exec6}
@@ -93,13 +92,12 @@ theorem fee_tag12_58 {pool token : solana_pubkey.Pubkey} {a : Fin 19 → solana_
     {runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1}
     {cells : PoolCellBytes} {lamports : PoolCellLamports} {root : Execution21}
     {entryIx : solana_instruction.Instruction} {depth top : Usize} {n : Nat}
-    (rowE : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
     (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     ReceiptsTag12_47 token root := by
   obtain ⟨-,-,inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,
     publicEq,program,vaultEq,mint,destination,authority,amount,positive,built,operation,feeEq,feePositive,
     plannedF,adj,fprogram,fvaultEq,fmint,fdestination,fauthority,famount,fpositive,fbuilt,foperation,
-    receipts,rest⟩ := withdraw_fee_layer1_30 rowE pool token a data slot rent runtime runtimeOut cells lamports
+    receipts,rest⟩ := withdraw_fee_layer1_30 pool token a data slot rent runtime runtimeOut cells lamports
       root entryIx depth top n h
   intro r hr
   have hr0 : r ∈ scopedReceipts16 token [] root := hr
@@ -118,7 +116,6 @@ theorem fee_step58 {pool token key mint pda : solana_pubkey.Pubkey} {initial : a
     (cells : PoolCellBytes) (lamports : PoolCellLamports) (root : Execution21)
     (entryIx : solana_instruction.Instruction) (depth top : Usize) (n : Nat)
     (system : solana_pubkey.Pubkey)
-    (rowE : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
     (antecedent : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
     (f : TxFacts41 pool token system root t rss)
     (vault : (a 12).key = key) (init : Initial11 token mint pda initial)
@@ -128,7 +125,7 @@ theorem fee_step58 {pool token key mint pda : solana_pubkey.Pubkey} {initial : a
     (inv : Inv44 initial key t.1.before) :
     PhysicalTransaction pool token key t rss ∧ Inv44 initial key t.1.after := by
   subst vault
-  have layer2 := withdraw_fee_layer2_30 rowE pool token a data slot rent runtime runtimeOut cells lamports root
+  have layer2 := withdraw_fee_layer2_30 pool token a data slot rent runtime runtimeOut cells lamports root
     entryIx depth top n antecedent system t rss f.systemDifferent f.preprocess f.committed f.rootEnumeration
     f.soleRoot f.threading f.receiptAssembly f.onlyPool
   refine ⟨layer2.1, ?_⟩
@@ -150,7 +147,7 @@ theorem fee_step58 {pool token key mint pda : solana_pubkey.Pubkey} {initial : a
         simpa using he
       subst hroot
       exact ⟨trivial, tree47 writes exec pool token (a 12).key mint pda initial init spl _ pool [] ab trace ep
-        fr ne (fee_tag12_58 rowE antecedent) rules pre.1 pre.2⟩) entryInv
+        fr ne (fee_tag12_58 antecedent) rules pre.1 pre.2⟩) entryInv
   have endpoint : t.1.after = t.1.tentative := by simp [Transaction21.after, f.committed]
   rw [endpoint]
   exact result.2
@@ -177,10 +174,10 @@ theorem class_factsFee58 {pool token key mint pda : solana_pubkey.Pubkey} {initi
     cases x with
     | base x =>
       exact class_facts58 (TxClass58.old (TxClass51.kind x vault writes exec rowF trace rules spl)) init inv
-    | withdrawalFee a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system rowE
+    | withdrawalFee a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system
         antecedent f =>
-      have r := fee_step58 a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system rowE
-        (full_of_weak19 rowF trace antecedent rowE) f vault init writes exec trace rules spl inv
+      have r := fee_step58 a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system
+        (full_of_weak19 rowF trace antecedent) f vault init writes exec trace rules spl inv
       exact ⟨physical50_of r.1, r.2⟩
 
 theorem physical_seqFee58 (pool token key mint pda : solana_pubkey.Pubkey)

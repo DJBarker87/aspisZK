@@ -10,10 +10,6 @@ open aspis_statement.pool_v1.pair_forest_semantic_terminal
 /-- The unchanged EquationEndpoint on the buffered source guard’s exact msgsOf transcript.
 Every canonicality domain and native call success is derived internally. -/
 theorem source_equation_endpoint
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Oracle)
     (SemBFact_public_digest_packed : ∀ (sp : SemanticPublic), r0.Public.semantic pub=.ok sp →
@@ -58,7 +54,7 @@ theorem source_equation_endpoint
       ((typedRows parsed q (transcript D X mpub (codecModelBytes proof) parsed H 40)).take 33) i.data := by
   intro view claim polys hview hclaim hpolys
   change LiteralOpeningView.read (readRows D X mpub (codecModelBytes proof) parsed H q)=some view at hview
-  obtain ⟨source,sem,t,t1,running,ha,hr,et,ea⟩ := source_terminal_values ContractNe ContractMap ContractClone ContractUnwrap
+  obtain ⟨source,sem,t,t1,running,ha,hr,et,ea⟩ := source_terminal_values
     D X pub proof H SemBFact_public_digest_packed SemBFact_evaluate_with_selectors mpub parsed p g q i source sem hpub hp hsource ha hverify hn hq hi view hview
   have eqs := (semantic_rounds_reader_equations D X mpub proof parsed H source q hp ha
     t t1 running sem.alpha hr view claim polys hview hclaim hpolys).2.2

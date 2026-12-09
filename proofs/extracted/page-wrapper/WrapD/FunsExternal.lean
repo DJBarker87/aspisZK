@@ -139,10 +139,32 @@ def toProverStore {S : Type _}
     ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S :=
   { reserve := st.reserve }
 
+def toProverR1PublicChallenges
+    (c : WrapD.aspis_prover.R1PublicChallenges) :
+    ProverAspis.aspis_prover.R1PublicChallenges :=
+  { alpha := c.alpha
+    z := c.z
+    gamma := c.gamma
+    kappa := c.kappa
+    alpha0 := c.alpha0
+    alpha1 := c.alpha1
+    queries := c.queries }
+
+def fromProverR1PublicChallenges
+    (c : ProverAspis.aspis_prover.R1PublicChallenges) :
+    WrapD.aspis_prover.R1PublicChallenges :=
+  { alpha := c.alpha
+    z := c.z
+    gamma := c.gamma
+    kappa := c.kappa
+    alpha0 := c.alpha0
+    alpha1 := c.alpha1
+    queries := c.queries }
+
 def toProverCheck {C : Type _}
     (chk : WrapD.aspis_r1_cost_probe.prover.AttemptCheck C) :
     ProverAspis.prover.AttemptCheck C :=
-  { accepted := chk.accepted }
+  { accepted := fun self c => chk.accepted self (fromProverR1PublicChallenges c) }
 
 def toProverProvider {P : Type _}
     (pr : WrapD.aspis_r1_cost_probe.prover.AttemptSecretsProvider P) :
@@ -204,10 +226,10 @@ def aspis_r1_cost_probe.verifier.candidate.one_tx.pack
 
 def aspis_r1_cost_probe.prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck.accepted
     (self : WrapD.aspis_r1_cost_probe.prover.NonDegenerateCheck)
-    (challenges : WrapD.aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges) :
+    (challenges : WrapD.aspis_prover.R1PublicChallenges) :
     Result (Bool × WrapD.aspis_r1_cost_probe.prover.NonDegenerateCheck) :=
   ProverAspis.prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck.accepted
-    self challenges
+    self (WrapD.Bridge.toProverR1PublicChallenges challenges)
 
 def aspis_r1_cost_probe.prover.HostSha256.Insts.CoreCloneClone.clone
     (self : WrapD.aspis_r1_cost_probe.prover.HostSha256) :

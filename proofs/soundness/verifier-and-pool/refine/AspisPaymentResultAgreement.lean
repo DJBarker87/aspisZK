@@ -1,5 +1,4 @@
 import AspisPaymentResultValidation
-import contracts.CoreArraySliceOps_poolSliceArrayNe
 
 set_option autoImplicit false
 namespace AspisRefine.Payment.Codecs
@@ -35,7 +34,6 @@ set_option maxRecDepth 4096 in
 set_option maxHeartbeats 1000000 in
 /-- The full result envelope parser on the verifier's canonical 792-byte image. -/
 theorem result_decode_wire
-    (hne : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (r : AspisX1.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalResultV1)
     (hv : AspisX1.aspis_statement.pool_v1.pair_forest_terminal.validate_result r = .ok (.Ok ()))
     (ha : AspisX1.aspis_statement.pool_v1.pair_terminal.validate_verified_afterstate
@@ -57,7 +55,6 @@ theorem result_decode_wire
   have h32 (h : 32 < 2 ^ UScalarTy.Usize.numBits) : Usize.ofNatCore 32 h = 32#usize := by
     apply UScalar.val_eq_imp
     rfl
-  unfold AspisContracts.CoreArraySliceOps.poolSliceArrayNe at hne
   simp only [Array.to_slice] at had
   unfold decode_pool_v1_pair_forest_terminal_result_v1
   rewrite [pool_result_bytes]
@@ -65,8 +62,9 @@ theorem result_decode_wire
   cases hk : r.transition_kind <;>
     simp only [hk,poolPoolV1TransitionKind] at ht <;>
     simp only [poolPoolV1PairForestTerminalResultV1,poolPoolV1TransitionKind,hk] at hp ⊢ <;>
-    simp [resultWire,hk,bind_ok,Aeneas.Std.lift,hne,hd,had,hp,
+    simp [resultWire,hk,bind_ok,Aeneas.Std.lift,hd,had,hp,
       core.array.TryFromArrayCopySlice.try_from,core.array.TryFromSharedArraySlice.try_from,
+      core.array.Array.index,core.ops.index.IndexSlice,core.slice.index.SliceIndexRangeFullSlice.index,
       Array.from_slice,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,
       UScalar.cast,Slice.drop,Slice.from_val,core.slice.index.Slice.index,
       core.slice.index.SliceIndexRangeToUsizeSlice.index,
@@ -75,6 +73,10 @@ theorem result_decode_wire
       Array.to_slice,Slice.len,Slice.length,Slice.index_usize,List.slice,
       List.take_append,List.drop_append,List.take_take,List.append_assoc,
       hmaster,hlane,hnull,hast,
+      core.cmp.impls.PartialEqShared.ne,
+      core.cmp.PartialEq.ne.trait_default,core.cmp.PartialEq.ne.default,liftFun2,
+      Slice.Insts.CoreCmpPartialEqSlice,core.slice.cmp.PartialEqSlice.eq,
+      core.cmp.PartialEqU8,core.cmp.impls.PartialEqU8.eq,core.cmp.impls.PartialEqU8.ne,List.allM,
       POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC,POOL_V1_PAIR_FOREST_TERMINAL_VERSION,
       aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
       ht,h32,RESULT_MASTER_OFFSET,RESULT_SELECTED_LANE_OFFSET,
@@ -82,7 +84,6 @@ theorem result_decode_wire
 
 /-- Every successful verifier encoding decodes to the total field translation in the Pool. -/
 theorem result_codec_roundtrip
-    (hne : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (r : AspisX1.aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalResultV1)
     (b : Array U8 792#usize)
     (he : AspisX1.aspis_statement.pool_v1.pair_forest_terminal.encode_pool_v1_pair_forest_terminal_result_v1 r = .ok (.Ok b)) :
@@ -95,12 +96,11 @@ theorem result_codec_roundtrip
   have heq := core.result.Result.Ok.inj (Result.ok_injective (ha.symm.trans hw))
   subst a
   subst b
-  exact result_decode_wire hne r hv hva
+  exact result_decode_wire r hv hva
 
 /-- Named discharge of CODECS-RESULT on the successful encoder domain. -/
-theorem result_codec_agreement
-    (hne : AspisContracts.CoreArraySliceOps.poolSliceArrayNe) : ResultCodecAgreement :=
-  result_codec_roundtrip hne
+theorem result_codec_agreement : ResultCodecAgreement :=
+  result_codec_roundtrip
 
 #print axioms pool_result_bytes
 #print axioms result_decode_wire

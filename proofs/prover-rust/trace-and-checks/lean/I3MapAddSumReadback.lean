@@ -21,20 +21,19 @@ theorem array_property_from_indices {T : Type} [Inhabited T] (P : T → Prop) {n
   intro i hi
   simpa only [Array.getElem!_Nat_eq] using hp i (by rw [a.property] at hi; exact hi)
 
-theorem mapped_add_sum_polynomial (row : StdArrayMapAddSum19)
+theorem mapped_add_sum_polynomial
     (input output : FourQ) (sum : aspis_core.field.QM31)
     (ci : ∀ q ∈ input.val, CanonQM31 q) (cs : CanonQM31 sum)
     (p : Nat → Polynomial QM31Exact) (s : Polynomial QM31Exact) (x : QM31Exact)
     (ep : ∀ i, i<4 → (p i).eval x=absQM31 input[i]!) (es : s.eval x=absQM31 sum)
-    (mapped : core.array.Array.map
-      aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnMutTupleQM31QM31 input sum=ok output) :
+    (mapped : ∀ j : Fin 4, aspis_core.field.QM31.add input[j.val]! sum = ok output[j.val]!) :
     (∀ q ∈ output.val, CanonQM31 q) ∧ ∀ j : Fin 4,
       absQM31 output[j.val]! =(p j.val+s).eval x := by
   have pointwise : ∀ j : Fin 4, CanonQM31 output[j.val]! ∧ absQM31 output[j.val]! =(p j.val+s).eval x := by
     intro j
     have cij : CanonQM31 input[j.val]! := by
       simpa only [Array.getElem!_Nat_eq] using list_get_preserves CanonQM31 input.val ci j.val (by rw [input.property]; exact j.isLt)
-    obtain ⟨co,eo⟩ := returned_total (qm31_add_refines input[j.val]! sum cij cs) (row input sum output mapped j)
+    obtain ⟨co,eo⟩ := returned_total (qm31_add_refines input[j.val]! sum cij cs) (mapped j)
     exact ⟨co,by rw [eo,Polynomial.eval_add,ep j.val j.isLt,es]⟩
   refine ⟨array_property_from_indices CanonQM31 output (fun i hi => (pointwise ⟨i,hi⟩).1),fun j => (pointwise j).2⟩
 

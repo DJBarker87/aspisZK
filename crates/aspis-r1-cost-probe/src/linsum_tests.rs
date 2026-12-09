@@ -273,7 +273,7 @@ mod whole_prover {
             prover::HostSha256,
             &mut store,
             &mut provider,
-            &mut prover::CoreCheck,
+            &mut prover::NonDegenerateCheck,
         )
         .map(|r| (r.proof, r.attempts));
         crate::host_sumcheck::use_reference_sumcheck(false);

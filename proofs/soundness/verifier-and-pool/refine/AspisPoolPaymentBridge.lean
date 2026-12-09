@@ -59,7 +59,6 @@ theorem terminal_settlement_bridge {R : Type}
     (boundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData
       (verifierInvocation VerifierAccepts response))
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (neContract : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
     (inst : processor.PoolCpiRuntimeV1 R)
     (program : solana_pubkey.Pubkey) (accounts : Slice solana_account_info.AccountInfo)
     (data : Slice U8) (slot : U64) (rent : solana_rent.Rent) (runtime runtimeOut : R)
@@ -101,7 +100,7 @@ theorem terminal_settlement_bridge {R : Type}
       hload,hprepare,hverify,hmaster,hsettle,himage,hwrite⟩ :=
     terminal_handler_calls inst _ program accounts data slot rent runtime runtimeOut host hostOut h
   obtain ⟨b,selected,metas,infos,sent,returned,common,statement,he,hd,hbytes,haccept,hstatement,_⟩ :=
-    terminal_verifier_accepts VerifierAccepts response boundary eqContract neContract program accounts
+    terminal_verifier_accepts VerifierAccepts response boundary eqContract program accounts
       inputs layout slot host host1 verified hverify
   obtain ⟨master',is_native,hm',hnat,hplan⟩ := prepare_terminal_plan inst program accounts inputs rent runtime runtime1
     layout marker plan feePlan created hprepare

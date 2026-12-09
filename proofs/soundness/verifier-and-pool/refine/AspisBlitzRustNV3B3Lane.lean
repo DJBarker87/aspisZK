@@ -310,7 +310,6 @@ theorem nv_lane_account_bytes : POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES = .ok 768
 /-! ### Main theorem: `r1_pool_adapter.decode_lane_from_pool_release` (768 bytes) -/
 
 theorem nv_decode_lane_from_pool_release_gen
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (master : Array U8 32#usize) (laneId bLane : U8)
     (hmaster : master.val ≠ List.replicate 32 0#u8)
     (hlane : laneId.val < 8) :
@@ -435,7 +434,7 @@ theorem nv_decode_lane_from_pool_release_gen
     POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES, POOL_V1_PAIR_FOREST_LANE_COUNT,
     POOL_V1_PAIR_TREE_DEPTH, nv_cast8_u8, nv_cast20_u8,
     nv_master_format_binding_val, nv_pair_capacity_val,
-    h_magic, slice_ne_self_arr ContractNe, h_i4, h_i5, h_i6, h_i7, h_fmt,
+    h_magic, array_index_full_nv, slice_ne_self_arr, h_i4, h_i5, h_i6, h_i7, h_fmt,
     h_master, h_i72, h_res, nv_any_nonzero_byte_zero, h_tree,
     ht_magic, ht_i4, ht_i5, ht_i6, ht_i7, ht_nli, ht_root,
     hlane_ge, hcap0, nv_v7_empty_roots_eq, hidx20,
@@ -453,13 +452,12 @@ theorem nv_output_lane_lt (d : HonestSpend.Data) : (nvOutputLane d).val < 8 := b
   exact Nat.mod_lt _ (by decide)
 
 theorem nv_decode_lane_from_pool_release
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (d : HonestSpend.Data) (bLane : U8)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8) :
     r1_pool_adapter.decode_lane_from_pool_release
       (alloc.vec.Vec.deref (nvLaneVec (bytes32Of d.pool) (nvOutputLane d) bLane)) =
       .ok (.Ok (nvLaneOf d bLane)) :=
-  nv_decode_lane_from_pool_release_gen ContractNe (bytes32Of d.pool) (nvOutputLane d) bLane
+  nv_decode_lane_from_pool_release_gen (bytes32Of d.pool) (nvOutputLane d) bLane
     hpool (nv_output_lane_lt d)
 
 #check @nv_decode_lane_from_pool_release_gen

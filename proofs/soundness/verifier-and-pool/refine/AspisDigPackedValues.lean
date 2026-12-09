@@ -21,8 +21,6 @@ theorem recordChallenge_causal (H : Oracle) (pub : LiteralTranscript.Public)
 /-- Native alpha and circle outputs are aligned with the actual causal states
 on the exact parser cut. No reader alignment is assumed. -/
 theorem packed_semantic_values
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (H : Oracle) (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
     (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
     (sem : r1_semantic.Verified Unit)
@@ -39,9 +37,9 @@ theorem packed_semantic_values
     CircleMap.widePoint (Relation.arrayAt sem.z ⟨1,by scalar_tac⟩) =
       (R0P.SemSource.circleSample1 (causalBlock H mpub (codecModelBytes proof)
         (Parser.abstractPackedParsed proof source) 26)).val := by
-  have path := (Parser.packed_buffered_path_iff ContractNe proof source).mp hsource
-  have root := Parser.packed_parse_path_root ContractNe proof source path
-  have hp := packed_parsed ContractNe proof source hsource
+  have path := (Parser.packed_buffered_path_iff proof source).mp hsource
+  have root := Parser.packed_parse_path_root proof source path
+  have hp := packed_parsed proof source hsource
   have hp' : AspisOneTx.parseSummed (codecModelBytes proof) =
       some (prefixParsed (codecModelBytes proof) source.2) := hp
   obtain ⟨_,_,encoded,compactY1,semanticOut,y1Out,semantic,y1,
@@ -49,7 +47,7 @@ theorem packed_semantic_values
   have hr : FinalRows.stateOfBytes source.2.c1_root = rootState (codecModelBytes proof) := by
     apply root_state_of_bytes
     exact root
-  obtain ⟨p,hp0,ca,va,cz,vz0,vz1⟩ := verified_values ContractUnwrap H pub mpub source.1.semantic sem hpub hsem
+  obtain ⟨p,hp0,ca,va,cz,vz0,vz1⟩ := verified_values H pub mpub source.1.semantic sem hpub hsem
   rw [hparse] at hp0
   have he : source.2 = p := core.result.Result.Ok.inj (Result.ok_injective hp0)
   subst p

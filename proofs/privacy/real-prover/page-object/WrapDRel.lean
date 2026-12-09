@@ -575,27 +575,18 @@ theorem privacy_browser_page_release
     (U : List CompiledPayment) (c0 : CompiledPayment) (h0 : c0 ∈ U)
     (hdistinct : U.Pairwise (fun a b => anyPub a ≠ anyPub b))
     -- Rust stdlib & zeroize library rows (36 rows; zero wrapper rows, zero PlatformWord64)
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
-    (optBranch : PTOP.R2L.C.OptionTryBranchSome)
     (revBits : PTOP.R2L.C.StdU32ReverseBits)
     (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents)
     (sortTotal : GlueSortUnstableU16Total)
     (dedupTotal : GlueVecDedupU16Total)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (zRow : ZeroizingArray32Row)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -688,10 +679,10 @@ theorem privacy_browser_page_release
       releasePrivacyBound q k n p (seen s0).card :=
   dist_mass_congr_le_wrapd _ _ _ _ _
     (fun d => congrArg test (emittedWrapDCampaignObs_eq_rust_page_release _ _ _ _ _ _ _ _ _ _ _ d))
-    (PTOP.R2L.Fix32.privacy_rust_page_release U c0 h0 hdistinct harrayMap reserve72 hco htz
-      hrange hpair sortAdopted dedupAdopted optBranch revBits
-      tryReserveContents sortTotal dedupTotal intoIter mt1 mt2 mt3 htry_arr
-      hclone hopt64 hunwrap zRow wrap32 wrap64 row32 row64 hasref32
+    (PTOP.R2L.Fix32.privacy_rust_page_release U c0 h0 hdistinct reserve72 hco htz
+      hrange sortAdopted dedupAdopted revBits
+      tryReserveContents sortTotal dedupTotal intoIter htry_arr
+         zRow wrap32 wrap64 row32 row64 hasref32
       S UA s0 stStore seen availState ioOk ioNext wc hAlloc57 halloc havail8 weights_total
       evaluation_total returned A hA heg htg hg4 hmu hnu rngCap avail havBelow havFail failure
       ownWallet ownEffects cost charges exposed D q k n p outside tailSeed base program C' hclass' test)
@@ -701,27 +692,18 @@ theorem privacy_browser_page_release
 theorem privacy_browser_page_release_rounded
     (U : List CompiledPayment) (c0 : CompiledPayment) (h0 : c0 ∈ U)
     (hdistinct : U.Pairwise (fun a b => anyPub a ≠ anyPub b))
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
-    (optBranch : PTOP.R2L.C.OptionTryBranchSome)
     (revBits : PTOP.R2L.C.StdU32ReverseBits)
     (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents)
     (sortTotal : GlueSortUnstableU16Total)
     (dedupTotal : GlueVecDedupU16Total)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (zRow : ZeroizingArray32Row)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -810,10 +792,10 @@ theorem privacy_browser_page_release_rounded
       ((q + k + n + p : Nat) : ℚ) / 2 ^ 100 :=
   dist_mass_congr_le_wrapd _ _ _ _ _
     (fun d => congrArg test (emittedWrapDCampaignObs_eq_rust_page_release _ _ _ _ _ _ _ _ _ _ _ d))
-    (PTOP.R2L.Fix32.privacy_rust_page_release_rounded U c0 h0 hdistinct harrayMap reserve72 hco htz
-      hrange hpair sortAdopted dedupAdopted optBranch revBits
-      tryReserveContents sortTotal dedupTotal intoIter mt1 mt2 mt3 htry_arr
-      hclone hopt64 hunwrap zRow wrap32 wrap64 row32 row64 hasref32
+    (PTOP.R2L.Fix32.privacy_rust_page_release_rounded U c0 h0 hdistinct reserve72 hco htz
+      hrange sortAdopted dedupAdopted revBits
+      tryReserveContents sortTotal dedupTotal intoIter htry_arr
+         zRow wrap32 wrap64 row32 row64 hasref32
       S UA s0 stStore seen availState ioOk ioNext wc hseen0 hAlloc57 halloc havail8 weights_total
       evaluation_total returned A hA heg htg hg4 hmu hnu rngCap avail havBelow havFail failure
       ownWallet ownEffects cost charges exposed D q k n p hn1 hn outside tailSeed base program C' hclass' test)
@@ -821,27 +803,18 @@ theorem privacy_browser_page_release_rounded
 theorem privacy_browser_page_release_q100_n1
     (U : List CompiledPayment) (c0 : CompiledPayment) (h0 : c0 ∈ U)
     (hdistinct : U.Pairwise (fun a b => anyPub a ≠ anyPub b))
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
-    (optBranch : PTOP.R2L.C.OptionTryBranchSome)
     (revBits : PTOP.R2L.C.StdU32ReverseBits)
     (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents)
     (sortTotal : GlueSortUnstableU16Total)
     (dedupTotal : GlueVecDedupU16Total)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (zRow : ZeroizingArray32Row)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -929,10 +902,10 @@ theorem privacy_browser_page_release_q100_n1
       (1001 : ℚ) / (1000 * 2 ^ 59) :=
   dist_mass_congr_le_wrapd _ _ _ _ _
     (fun d => congrArg test (emittedWrapDCampaignObs_eq_rust_page_release _ _ _ _ _ _ _ _ _ _ _ d))
-    (PTOP.R2L.Fix32.privacy_rust_page_release_q100_n1 U c0 h0 hdistinct harrayMap reserve72 hco htz
-      hrange hpair sortAdopted dedupAdopted optBranch revBits
-      tryReserveContents sortTotal dedupTotal intoIter mt1 mt2 mt3 htry_arr
-      hclone hopt64 hunwrap zRow wrap32 wrap64 row32 row64 hasref32
+    (PTOP.R2L.Fix32.privacy_rust_page_release_q100_n1 U c0 h0 hdistinct reserve72 hco htz
+      hrange sortAdopted dedupAdopted revBits
+      tryReserveContents sortTotal dedupTotal intoIter htry_arr
+         zRow wrap32 wrap64 row32 row64 hasref32
       S UA s0 stStore seen availState ioOk ioNext wc hseen0 hAlloc57 halloc havail8 weights_total
       evaluation_total returned A hA heg htg hg4 hmu hnu rngCap avail havBelow havFail failure
       ownWallet ownEffects cost charges exposed D outside tailSeed base program C' hclass' test)
@@ -940,27 +913,18 @@ theorem privacy_browser_page_release_q100_n1
 theorem privacy_browser_page_release_q100_n20
     (U : List CompiledPayment) (c0 : CompiledPayment) (h0 : c0 ∈ U)
     (hdistinct : U.Pairwise (fun a b => anyPub a ≠ anyPub b))
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
-    (optBranch : PTOP.R2L.C.OptionTryBranchSome)
     (revBits : PTOP.R2L.C.StdU32ReverseBits)
     (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents)
     (sortTotal : GlueSortUnstableU16Total)
     (dedupTotal : GlueVecDedupU16Total)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (zRow : ZeroizingArray32Row)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -1048,10 +1012,10 @@ theorem privacy_browser_page_release_q100_n20
       (103 : ℚ) / (100 * 2 ^ 39) :=
   dist_mass_congr_le_wrapd _ _ _ _ _
     (fun d => congrArg test (emittedWrapDCampaignObs_eq_rust_page_release _ _ _ _ _ _ _ _ _ _ _ d))
-    (PTOP.R2L.Fix32.privacy_rust_page_release_q100_n20 U c0 h0 hdistinct harrayMap reserve72 hco htz
-      hrange hpair sortAdopted dedupAdopted optBranch revBits
-      tryReserveContents sortTotal dedupTotal intoIter mt1 mt2 mt3 htry_arr
-      hclone hopt64 hunwrap zRow wrap32 wrap64 row32 row64 hasref32
+    (PTOP.R2L.Fix32.privacy_rust_page_release_q100_n20 U c0 h0 hdistinct reserve72 hco htz
+      hrange sortAdopted dedupAdopted revBits
+      tryReserveContents sortTotal dedupTotal intoIter htry_arr
+         zRow wrap32 wrap64 row32 row64 hasref32
       S UA s0 stStore seen availState ioOk ioNext wc hseen0 hAlloc57 halloc havail8 weights_total
       evaluation_total returned A hA heg htg hg4 hmu hnu rngCap avail havBelow havFail failure
       ownWallet ownEffects cost charges exposed D outside tailSeed base program C' hclass' test)
@@ -1061,27 +1025,18 @@ theorem privacy_browser_page_release_q100_n20
 theorem privacy_browser_page_release_jsOpfs
     (U : List CompiledPayment) (c0 : CompiledPayment) (h0 : c0 ∈ U)
     (hdistinct : U.Pairwise (fun a b => anyPub a ≠ anyPub b))
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
-    (optBranch : PTOP.R2L.C.OptionTryBranchSome)
     (revBits : PTOP.R2L.C.StdU32ReverseBits)
     (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents)
     (sortTotal : GlueSortUnstableU16Total)
     (dedupTotal : GlueVecDedupU16Total)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (zRow : ZeroizingArray32Row)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -1167,10 +1122,10 @@ theorem privacy_browser_page_release_jsOpfs
       releasePrivacyBound q k n p (jsOpfsSeen s0).card :=
   dist_mass_congr_le_wrapd _ _ _ _ _
     (fun d => congrArg test (emittedWrapDCampaignObs_eq_rust_page_release _ _ _ _ _ _ _ _ _ _ _ d))
-    (PTOP.R2L.Fix32.privacy_rust_page_release_jsOpfs U c0 h0 hdistinct harrayMap reserve72 hco htz
-      hrange hpair sortAdopted dedupAdopted optBranch revBits
-      tryReserveContents sortTotal dedupTotal intoIter mt1 mt2 mt3 htry_arr
-      hclone hopt64 hunwrap zRow wrap32 wrap64 row32 row64 hasref32
+    (PTOP.R2L.Fix32.privacy_rust_page_release_jsOpfs U c0 h0 hdistinct reserve72 hco htz
+      hrange sortAdopted dedupAdopted revBits
+      tryReserveContents sortTotal dedupTotal intoIter htry_arr
+         zRow wrap32 wrap64 row32 row64 hasref32
       s0 appendOk partialRecord stopOnError hAlloc57 halloc havail8 weights_total
       evaluation_total returned A hA heg htg hg4 hmu hnu rngCap avail havBelow havFail failure
       ownWallet ownEffects cost charges exposed D q k n p outside tailSeed base program C' hclass' test)
@@ -1178,27 +1133,18 @@ theorem privacy_browser_page_release_jsOpfs
 theorem privacy_browser_page_release_inMemoryStore
     (U : List CompiledPayment) (c0 : CompiledPayment) (h0 : c0 ∈ U)
     (hdistinct : U.Pairwise (fun a b => anyPub a ≠ anyPub b))
-    (harrayMap : AspisContracts.CoreArraySliceOps.arrayMapProver)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
-    (optBranch : PTOP.R2L.C.OptionTryBranchSome)
     (revBits : PTOP.R2L.C.StdU32ReverseBits)
     (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents)
     (sortTotal : GlueSortUnstableU16Total)
     (dedupTotal : GlueVecDedupU16Total)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (zRow : ZeroizingArray32Row)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -1281,10 +1227,10 @@ theorem privacy_browser_page_release_inMemoryStore
       releasePrivacyBound q k n p (pairStoreSeen s0).card :=
   dist_mass_congr_le_wrapd _ _ _ _ _
     (fun d => congrArg test (emittedWrapDCampaignObs_eq_rust_page_release _ _ _ _ _ _ _ _ _ _ _ d))
-    (PTOP.R2L.Fix32.privacy_rust_page_release_inMemoryStore U c0 h0 hdistinct harrayMap reserve72 hco htz
-      hrange hpair sortAdopted dedupAdopted optBranch revBits
-      tryReserveContents sortTotal dedupTotal intoIter mt1 mt2 mt3 htry_arr
-      hclone hopt64 hunwrap zRow wrap32 wrap64 row32 row64 hasref32
+    (PTOP.R2L.Fix32.privacy_rust_page_release_inMemoryStore U c0 h0 hdistinct reserve72 hco htz
+      hrange sortAdopted dedupAdopted revBits
+      tryReserveContents sortTotal dedupTotal intoIter htry_arr
+         zRow wrap32 wrap64 row32 row64 hasref32
       s0 hAlloc57 halloc havail8 weights_total evaluation_total returned A hA heg htg hg4 hmu hnu
       rngCap avail havBelow havFail failure ownWallet ownEffects cost charges exposed D q k n p
       outside tailSeed base program C' hclass' test)

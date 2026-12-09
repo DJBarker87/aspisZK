@@ -6,7 +6,7 @@ open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 set_option linter.unusedSimpArgs false
 
-theorem external_group_loop_readback (platform : I1.PlatformWord64) (mapRow : StdArrayMapExtensionLimbs19)
+theorem external_group_loop_readback (platform : I1.PlatformWord64)
     (initial out : Array aspis_core.field.QM31 16#usize)
     (hc : ∀ y ∈ initial.val, CanonQM31 y)
     (success : aspis_statement.state_only_poseidon.external_linear_lazy_loop0 initial 0#usize=ok out) :
@@ -31,7 +31,14 @@ theorem external_group_loop_readback (platform : I1.PlatformWord64) (mapRow : St
     obtain ⟨q1,r1,hh⟩ := I1.bind_returns _ _ _ hh
     obtain ⟨q2,r2,hh⟩ := I1.bind_returns _ _ _ hh
     obtain ⟨q3,r3,hh⟩ := I1.bind_returns _ _ _ hh
-    obtain ⟨input,hm,hh⟩ := I1.bind_returns _ _ _ hh
+    obtain ⟨q4,rq4,hh⟩ := I1.bind_returns _ _ _ hh
+    obtain ⟨la0,hla0,hh⟩ := I1.bind_returns _ _ _ hh
+    obtain ⟨q5,rq5,hh⟩ := I1.bind_returns _ _ _ hh
+    obtain ⟨la1,hla1,hh⟩ := I1.bind_returns _ _ _ hh
+    obtain ⟨q6,rq6,hh⟩ := I1.bind_returns _ _ _ hh
+    obtain ⟨la2,hla2,hh⟩ := I1.bind_returns _ _ _ hh
+    obtain ⟨q7,rq7,hh⟩ := I1.bind_returns _ _ _ hh
+    obtain ⟨la3,hla3,hh⟩ := I1.bind_returns _ _ _ hh
     obtain ⟨v0,h0,hh⟩ := I1.bind_returns _ _ _ hh
     obtain ⟨b1,u0,hh⟩ := I1.bind_returns _ _ _ hh
     obtain ⟨v1,h1,hh⟩ := I1.bind_returns _ _ _ hh
@@ -42,7 +49,7 @@ theorem external_group_loop_readback (platform : I1.PlatformWord64) (mapRow : St
     obtain ⟨b4,u3,hh⟩ := I1.bind_returns _ _ _ hh
     cases Result.ok_injective hh
     dsimp only
-    obtain ⟨knext,cb4,eb4⟩ := external_group_step platform mapRow b b4 k _ hkv cb hbody
+    obtain ⟨knext,cb4,eb4⟩ := external_group_step platform b b4 k _ hkv cb hbody
     refine ⟨by rw [knext]; omega,cb4,?_⟩
     intro j
     rw [eb4 j,knext]

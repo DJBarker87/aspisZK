@@ -136,15 +136,11 @@ theorem stage13_exit_d_exhausted_target {C D : Type}
     (contents : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortPerm : GlueSortUnstableU16Perm)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupMem : GlueVecDedupU16Mem)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (returned : I3.CompileReturn32 payment compiled)
     (available : Fin 8 → Fin 16 → Bool)
@@ -204,7 +200,7 @@ theorem stage13_exit_d_exhausted_target {C D : Type}
         (eval H (attemptCode21 (withCoins50 { s with publicCheck := dec } pc) k.val store)).2 := by
   rw [emitted_timed_attempt_eq_eval st chk payment compiled platform returned
     H (secret pc k.val) sec.nonce hattempt_nonce store]
-  obtain ⟨hcells, hactive⟩ := pin3_mask_layout_counts platform contents reserve72 hrange hpair
+  obtain ⟨hcells, hactive⟩ := pin3_mask_layout_counts platform contents reserve72 hrange
     sortTotal sortPerm dedupTotal dedupMem
   obtain ⟨cellsV, hcellsV, hcells_len⟩ := hcells
   obtain ⟨active, hactiveV, ha0, hfirst0, hcnt809⟩ := hactive
@@ -237,8 +233,8 @@ theorem stage13_exit_d_exhausted_target {C D : Type}
   have hshape : GlueMaterialShape cellsV active mat :=
     hmat_shape mat cellsV active hcellsV hactiveV ⟨reserved, congrArg Prod.snd h2⟩
   obtain ⟨applied, noised, happ, _, _, _, _, _, _⟩ :=
-    apply_pool_v1_mask_material_total platform contents reserve72 hrange hpair
-      mt1 mt2 mt3 payment compiled returned cellsV active mat hshape
+    apply_pool_v1_mask_material_total platform contents reserve72 hrange
+      payment compiled returned cellsV active mat hshape
   have hclone := state_only_trace_foundation_clone_eq compiled.semantic_c1
   have hmasks : aspis_statement.pool_v1.pair_forest_hiding.pool_v1_pair_forest_copy_active_row_masks_v1 =
       ok (.Ok aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS) :=

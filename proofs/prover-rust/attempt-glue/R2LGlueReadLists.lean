@@ -200,16 +200,16 @@ def stage1To4DataOf (st : StateOnlyMaskNonceStore Store)
           | some (.Ok d_vec) =>
             match resultToOption (core.array.from_fn 1024#usize
                 (prover.prove_masked_with_attempt.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-                  oracleDigest prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck st)
+                  oracleDigest prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck st)
                 d_vec) with
             | some d_arr =>
               match resultToOption (core.array.from_fn 1024#usize
                   (prover.prove_masked_with_attempt.closure_3.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-                    oracleDigest prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck st)
+                    oracleDigest prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck st)
                   val1.g),
                 resultToOption (core.array.from_fn 1024#usize
                   (prover.prove_masked_with_attempt.closure_4.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-                    oracleDigest prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck st)
+                    oracleDigest prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck st)
                   val1.h1_padding) with
               | some g_arr, some h1_pad_arr =>
                 match stage4C1EvalOf st payment compiled secret nonceOf pc H store k,

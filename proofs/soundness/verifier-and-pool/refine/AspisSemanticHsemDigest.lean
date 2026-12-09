@@ -14,10 +14,6 @@ open aspis_statement.pool_v1.pair_forest_semantic_terminal
 
 /-- Exact hsem with the landed public digest instantiated; only the copy implementation fact remains. -/
 theorem hsem_with_library_digest
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Oracle)
     (SemBFact_evaluate_with_selectors : ∀ (sp : SemanticPublic), r0.Public.semantic pub=.ok sp →
@@ -36,8 +32,8 @@ theorem hsem_with_library_digest
       Semantic.absPublic pub = .ok (some mpub) →
       AspisOneTx.parseSummed (codecModelBytes proof) = some parsed →
       Join.SemEndpoint pub proof H (transcript D X mpub (codecModelBytes proof) parsed H 40) parsed := by
-  exact hsem ContractNe ContractMap ContractClone ContractUnwrap D X pub proof H
-    (semantic_digest_fact ContractMap pub) SemBFact_evaluate_with_selectors
+  exact hsem D X pub proof H
+    (semantic_digest_fact pub) SemBFact_evaluate_with_selectors
 
 #check @hsem_with_library_digest
 #print axioms hsem_with_library_digest

@@ -44,8 +44,7 @@ def dAfterSeed {H : Type} (dg : aspis_core.digest.Digest32 H)
       let (_, writeBack) ← alloc.vec.Vec.index_mut
         (core.slice.index.SliceIndexUsizeSlice aspis_core.field.QM31) sampled dependent
       let updated := writeBack replacement
-      let (result, _) ← core.mem.take (alloc.vec.Vec.Insts.CoreDefaultDefault aspis_core.field.QM31) updated
-      ok (.Ok result)
+      ok (.Ok updated)
 
 /-- Factoring the seed leaves every failed branch intact; no oracle or
 allocation interpretation is required for this source equation. -/

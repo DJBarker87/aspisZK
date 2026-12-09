@@ -39,17 +39,16 @@ variable
           i.data q (SelectedChallengeMap.rhoOf i.rho))
     (hmerkle : ∀ pub proof H, ∀ mpub parsed p g q i, Context D X pub proof H mpub parsed p g q i →
       MerkleEndpoint pub proof H p parsed q)
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
 
 section
-include D X hpublic hsem hfirst hsecond hweights hfinal hmerkle Contract_sliceArrayNe
+include D X hpublic hsem hfirst hsecond hweights hfinal hmerkle
 theorem rust_refines_offCollision : ∀ c H input, RustAccepts c H input → ¬ Bad D X c H input → Transport.ModelAccepts D H input := by
   intro c H input ha clean
   obtain ⟨pub,proof,hpre,haccept,himage⟩ := rust_accepts_cut c H input ha
   obtain ⟨mpub,parsed,hpub,hparsed,hdetails⟩ := acceptance_join_oc D X pub proof H
     (hpublic pub) (hsem pub proof H) (hfirst pub proof H) (hsecond pub proof H)
     (hweights pub proof H) (hfinal pub proof H) (hmerkle pub proof H)
-    Contract_sliceArrayNe (by
+    (by
       intro mpub parsed q hpub hp hq hb
       obtain ⟨mpub',parsed',hpub',hp',stored,statement,_⟩ := himage
       have ep : mpub' = mpub := Option.some.inj (Result.ok_injective (hpub'.symm.trans hpub))
@@ -74,7 +73,7 @@ theorem rust_refines_offCollision : ∀ c H input, RustAccepts c H input → ¬ 
 end
 
 section
-include D X hpublic hsem hmerkle Contract_sliceArrayNe
+include D X hpublic hsem hmerkle
 /-- Accepted duplicate collisions occur in the actual bounded model log.
 Only public, semantic and Merkle endpoints are used; arithmetic may reject. -/
 theorem covered (P : Prover) (Q : Nat)
@@ -84,7 +83,7 @@ theorem covered (P : Prover) (Q : Nat)
     RecordedBinaryExperimentBin.binaryCollision (Q+1111) (eval H (AspisR33.exp D P)) := by
   obtain ⟨pub,proof,hpre,haccept,image⟩ := rust_accepts_cut c H _ ha
   obtain ⟨mpub,parsed,p,g,q,i,ctx,guard,len,reached,hm⟩ := authentication_join D X pub proof H
-    (hpublic pub) (hsem pub proof H) (hmerkle pub proof H) Contract_sliceArrayNe hpre haccept
+    (hpublic pub) (hsem pub proof H) (hmerkle pub proof H) hpre haccept
   have modelPrefix := image_reached D X P H pub proof mpub parsed ctx.1 ctx.2.1 image
   obtain ⟨mpub',parsed',hpub',hp',stored,statement,_⟩ := image
   have ep : mpub' = mpub := Option.some.inj (Result.ok_injective (hpub'.symm.trans ctx.1))
@@ -108,7 +107,7 @@ theorem covered (P : Prover) (Q : Nat)
 end
 
 section
-include D X hpublic hsem hfirst hsecond hweights hfinal hmerkle Contract_sliceArrayNe
+include D X hpublic hsem hfirst hsecond hweights hfinal hmerkle
 /-- The unchanged bound40P RHS, for an arbitrary oracle-dependent entry context. -/
 theorem rust_failure_bound_oc (P : Prover) (Q : Nat)
     (hq : ∀ H : Bytes → State, (eval H P).1.length ≤ Q)
@@ -122,8 +121,8 @@ theorem rust_failure_bound_oc (P : Prover) (Q : Nat)
         ((Q:ℚ)*AspisPerStep.RowStarts.capMax + AspisRowStarts40.verifierCharge40) +
           1/(2:ℚ)^126 + 1/(2:ℚ)^454 :=
   Collision.failure_bound_offCollision RustAccepts (Bad D X) D P Q hq
-    (rust_refines_offCollision D X hpublic hsem hfirst hsecond hweights hfinal hmerkle Contract_sliceArrayNe)
-    (covered D X hpublic hsem hmerkle Contract_sliceArrayNe P Q hq) ctx g
+    (rust_refines_offCollision D X hpublic hsem hfirst hsecond hweights hfinal hmerkle)
+    (covered D X hpublic hsem hmerkle P Q hq) ctx g
 
 end
 

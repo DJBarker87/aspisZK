@@ -13,11 +13,11 @@ theorem array_eq_of_reads {T : Type} [Inhabited T] {n : Usize} (a b : Array T n)
     have e := h ⟨i,by rw [←a.property]; exact ha⟩
     simpa only [Array.getElem!_Nat_eq,getElem!_pos a.val i ha,getElem!_pos b.val i hb] using e
 
-theorem empty_root_eq (row : StdArrayMapPointwise19) (level : Usize)
+theorem empty_root_eq (level : Usize)
     (output : Array aspis_core.field.M31 8#usize)
     (success : aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root level=ok output) :
     output=publicEmptyTable[level.val]! :=
-  array_eq_of_reads _ _ (empty_root_readback row level output success).2
+  array_eq_of_reads _ _ (empty_root_readback level output success).2
 
 #print axioms array_eq_of_reads
 #print axioms empty_root_eq

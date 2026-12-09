@@ -65,12 +65,8 @@ theorem redirect_resistance_final_compiled_of_dom
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWireC))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWireC EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100)
     (hc : b.calls ≤ 2^20) (hm : schedule.length ≤ 2^20)
@@ -104,7 +100,7 @@ theorem redirect_resistance_final_compiled_of_dom
       trailing returned weights_total evaluation_total
       mu nu hmu hnu walletKeys 0 (le_refl 0))
     initial simInitial cost charges serialize exposed D d0 pad x0 X' hDom rest own b dom C
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     distinct (compiledRows_publicInput_tag schedule) hpos hw hs hc hm hinit hC hdom
 
 /-- Closed compiled-schedule redirect-resistance theorem at the canonical carrier `rrTableCarrier`. -/
@@ -135,12 +131,8 @@ theorem redirect_resistance_final_compiled
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWireC))
     (b : HonestCall.Budget)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWireC EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100)
     (hc : b.calls ≤ 2^20) (hm : schedule.length ≤ 2^20)
@@ -169,7 +161,7 @@ theorem redirect_resistance_final_compiled
       trailing returned weights_total evaluation_total
       mu nu hmu hnu walletKeys 0 (le_refl 0))
     initial simInitial cost charges serialize exposed D d0 pad x0 X' hDom rest own b C
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     distinct (compiledRows_publicInput_tag schedule) hpos hw hs hc hm hinit hC
 
 #check @redirect_resistance_final_compiled_of_dom

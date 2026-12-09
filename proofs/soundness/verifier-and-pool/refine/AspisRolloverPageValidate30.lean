@@ -16,8 +16,6 @@ open AspisRefine.PoolHash1 AspisRefine.PoolHash2 AspisRefine.PoolHash3 AspisRefi
 open AspisRefine.PoolHash27
 
 theorem page_header30
-    (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
-    (resultRow : AspisContracts.CoreOptionResultCombinators.poolDeposit10)
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
     (key : solana_pubkey.Pubkey) (laneBytes : Array U8 32#usize)
     (roots : List (Array U8 32#usize)) (full : roots.length = 256)
@@ -29,7 +27,7 @@ theorem page_header30
   obtain ⟨pool,number,sequence,filled,reserved,magic,v,capacity,encoding,zero,tail⟩ :=
     page_parts30 laneBytes roots full
   unfold AspisContracts.SdkTypeModels.poolPubkeyEq at eqRow
-  have rootsOk := page_roots30 resultRow laneBytes roots full decodes
+  have rootsOk := page_roots30 laneBytes roots full decodes
   have mul := usize_mul3 (256#usize) (32#usize) (8192#usize) (by scalar_tac)
   have add := AspisRefine.Parser.usize_wrapping_add_eq (64#usize) (8192#usize) (8256#usize) (by scalar_tac)
   have cast : UScalar.cast .U64 (256#usize) = 256#u64 := by
@@ -44,13 +42,13 @@ theorem page_header30
     u16_bytes_roundtrip3 _
   unfold history.validate_root_page_bytes
   simp only [array_len12,page_size3,bind_ok,ne_self_iff_false,decide_false,Bool.false_eq_true,ite_false]
-  simp only [magic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
+  simp only [magic,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false,
     v,capacity,encoding,zero,
     aspis_statement.pool_v1.root_history.POOL_V1_ROOT_HISTORY_PAGE_VERSION,
     aspis_statement.pool_v1.root_history.POOL_V1_ROOT_HISTORY_CAPACITY_LOG2,
     aspis_statement.pool_v1.format.POOL_V1_DIGEST_ENCODING_VERSION,
     bne_self_eq_false]
-  simp only [reserved,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false]
+  simp only [reserved,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false]
   unfold history.PAGE_POOL_OFFSET history.PAGE_NUMBER_OFFSET history.PAGE_FIRST_SEQUENCE_OFFSET
     history.PAGE_FILLED_OFFSET
   simp only [pool,number,sequence,filled,bind_ok,AspisRefine.BorrowFix10.copy_array_slice10,

@@ -214,9 +214,17 @@ def forestCellFreeNat (r c : Nat) : Bool :=
 
 /-! ### Equivalence with `ProverAspis` -/
 
+private theorem if_eq_pair_ok {α : Type} (a row b col : Usize) (c : α) :
+    (let (cell_row, cell_column) := (a, b)
+     if cell_row = row then ok (decide (cell_column = col), c) else ok (false, c)) =
+    ok (decide ((a, b) = (row, col)), c) := by
+  dsimp only
+  by_cases h : a = row
+  · subst h; simp
+  · simp [h]
+
 private theorem is_partial_bit_cell_1008_eq (platform : I1.PlatformWord64)
     (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (row col : Usize) (hr : row.val < 1024) (hc : col.val < 16) :
     is_partial_bit_cell 1008#usize row col = ok (partialBitCell1008 row.val col.val) := by
   unfold is_partial_bit_cell
@@ -234,7 +242,7 @@ private theorem is_partial_bit_cell_1008_eq (platform : I1.PlatformWord64)
     by_cases h10 : i.val < 10
     · have h10' : i < 10#usize := h10
       simp only [h10', ↓reduceIte, bind_tc_eq, bind_ok, lift]
-      rw [pairEq]; simp only [bind_tc_eq, bind_ok]; congr 2
+      refine (if_eq_pair_ok _ row _ col _).trans ?_; congr 2
       have ha1 := glue_usize_wrapping_add_val platform 1008#usize 6#usize (by simp)
       have ha2 := glue_usize_wrapping_add_val platform 3#usize i (by simp; omega)
       simp only [pred, h10, ↓reduceIte]
@@ -251,7 +259,7 @@ private theorem is_partial_bit_cell_1008_eq (platform : I1.PlatformWord64)
       by_cases h24 : i.val < 24
       · have h24' : i < 24#usize := h24
         simp only [h24', ↓reduceIte, bind_tc_eq, bind_ok, lift]
-        rw [pairEq]; simp only [bind_tc_eq, bind_ok]; congr 2
+        refine (if_eq_pair_ok _ row _ col _).trans ?_; congr 2
         have ha1 := glue_usize_wrapping_add_val platform 1008#usize 7#usize (by simp)
         have ha2 := glue_usize_wrapping_add_val platform 2#usize i (by simp; omega)
         have hs2 := glue_usize_wrapping_sub_val (Std.Usize.wrapping_add 2#usize i) 10#usize
@@ -267,7 +275,7 @@ private theorem is_partial_bit_cell_1008_eq (platform : I1.PlatformWord64)
                  UScalar.eq_of_val_eq (by rw [hs2, ha2]; simp; omega)⟩
       · have h24' : ¬ (i < 24#usize) := h24
         simp only [h24', ↓reduceIte, bind_tc_eq, bind_ok, lift]
-        rw [pairEq]; simp only [bind_tc_eq, bind_ok]; congr 2
+        refine (if_eq_pair_ok _ row _ col _).trans ?_; congr 2
         have ha1 := glue_usize_wrapping_add_val platform 1008#usize 10#usize (by simp)
         have ha2 := glue_usize_wrapping_add_val platform 10#usize i (by simp; omega)
         have hs2 := glue_usize_wrapping_sub_val (Std.Usize.wrapping_add 10#usize i) 24#usize
@@ -754,7 +762,6 @@ private theorem occupancy_aux_cell_is_used_eq (platform : I1.PlatformWord64)
 for every `(row, col)` in `0..1024 × 0..16`. -/
 theorem pool_v1_pair_forest_relation_free_mask_cell_v1_eq (platform : I1.PlatformWord64)
     (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (row col : Usize) (hr : row.val < 1024) (hc : col.val < 16) :
     pool_v1_pair_forest_relation_free_mask_cell_v1 row col =
       ok (forestCellFreeNat row.val col.val) := by
@@ -785,7 +792,7 @@ theorem pool_v1_pair_forest_relation_free_mask_cell_v1_eq (platform : I1.Platfor
     simp only [h912', decide_false, Bool.false_eq_true, ↓reduceIte]
     unfold forest_aux_cell_is_used
     rw [const_forest_value_aux_start platform]; simp only [bind_tc_eq, bind_ok]
-    rw [is_partial_bit_cell_1008_eq platform anyR pairEq row col hr hc]
+    rw [is_partial_bit_cell_1008_eq platform anyR row col hr hc]
     simp only [bind_tc_eq, bind_ok]
     by_cases h1008 : row.val < 1008
     · have hpbf : partialBitCell1008 row.val col.val = false := by

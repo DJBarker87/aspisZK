@@ -169,8 +169,10 @@ pub fn derive_pair_verifier_account_claim_v1(
             .map_err(|_| PoolV1ProgramError::InvalidVerifierProofAccount)?,
     );
     if proof_body_length == 0
-        || POOL_V1_VERIFIER_PROOF_ACCOUNT_HEADER_BYTES.checked_add(proof_body_length as usize)
-            != Some(data.len())
+        || match POOL_V1_VERIFIER_PROOF_ACCOUNT_HEADER_BYTES.checked_add(proof_body_length as usize) {
+            Some(total) => total != data.len(),
+            None => true,
+        }
     {
         return Err(PoolV1ProgramError::VerifierProofBindingMismatch.into());
     }

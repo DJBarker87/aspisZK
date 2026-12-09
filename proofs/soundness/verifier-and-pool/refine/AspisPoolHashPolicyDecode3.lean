@@ -29,7 +29,7 @@ open aspis_statement.pool_v1.format
     List.take_append,List.drop_append,POOL_V1_VERIFIER_POLICY_MAGIC,Slice.index_usize]
   rfl
 
- theorem policy_decode3 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+ theorem policy_decode3
     (registry authority binding : Array U8 32#usize)
     (hr : registry.val ≠ List.replicate 32 (0#u8))
     (ha : authority.val ≠ List.replicate 32 (0#u8))
@@ -41,9 +41,9 @@ open aspis_statement.pool_v1.format
   unfold policy3 at valid ⊢
   unfold decode_verifier_policy_v1
   simp only [array_len12,POOL_V1_VERIFIER_POLICY_BYTES,bne_self_eq_false,Bool.false_eq_true,ite_false]
-  simp only [magic,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false,
+  simp only [magic,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false,
     version,POOL_V1_VERIFIER_POLICY_VERSION,bne_self_eq_false]
-  simp only [reserved,compare_self3 row,bind_ok,Bool.false_eq_true,ite_false]
+  simp only [reserved,full_slice2,slice_ne_self2,bind_ok,Bool.false_eq_true,ite_false]
   simp only [flags,reg,auth,bind,AspisRefine.BorrowFix10.copy_array_slice10,
     core.result.Result.unwrap,bind_ok,valid,core.result.Result.Insts.CoreOpsTry.branch]
 

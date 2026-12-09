@@ -490,30 +490,20 @@ theorem emittedRetryReplyAndStoreGen_eq_modelStore {S : Type}
     (stStore : StateOnlyMaskNonceStore S)
     (htot : StoreTotal stStore)
     (platform : I1.PlatformWord64)
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : PTOP.R2L.StdTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -543,10 +533,10 @@ theorem emittedRetryReplyAndStoreGen_eq_modelStore {S : Type}
       avail (Asm.tapeSecret wrap32 avail failure)
       PTOP.R2L.S8.compactPayloadFn realFatal := by
     have h := attempt_outcome_target_quick_allSlots c modelNonceStore
-      platform mapRow contents_exact reserve72
-      hco htz hrange hpair sortTotal sortAdopted
-      dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev htry_arr
-      hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec
+      platform contents_exact reserve72
+      hco htz hrange sortTotal sortAdopted
+      dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+      guard2 hRevSpec
       wrap32 row32 hasref32 modelNonceStore_res_agree
       hAlloc57 halloc havail8 haw hae returned htg failure
     have hav_fun : (fun k : Fin 8 => (c.effects.data k.val).available) = avail := funext havail

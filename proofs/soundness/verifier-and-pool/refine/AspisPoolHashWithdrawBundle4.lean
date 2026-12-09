@@ -25,10 +25,9 @@ theorem proved_targets_withdraw4 :
     withdrawal_result_validation4,next_lane4,authenticated_lane4,result_encoding4,terminal_result_codec4,withdrawal_wire_tag4⟩
 
 /-- The unchanged consumer bundle cannot be supplied under its adopted byte-comparison row. -/
-theorem closed_targets_withdraw4_impossible
-    (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe) : ¬ Closed22c := by
+theorem closed_targets_withdraw4_impossible : ¬ Closed22c := by
   intro closed
-  exact registry_images_false4 row closed.2.2.1
+  exact registry_images_false4 closed.2.2.1
 
 #print axioms proved_targets_withdraw4
 #print axioms closed_targets_withdraw4_impossible

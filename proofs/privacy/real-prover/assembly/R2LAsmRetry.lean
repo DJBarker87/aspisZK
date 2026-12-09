@@ -146,7 +146,7 @@ theorem retrying_eq {H P S C : Type}
 /-! ### 2. Oracle-query-tracking retry program & ONE abstract per-attempt interface -/
 
 abbrev AttemptProgResult :=
-  Result ((core.result.Result AttemptValue verifier.Error) × Store × prover.CoreCheck)
+  Result ((core.result.Result AttemptValue verifier.Error) × Store × prover.NonDegenerateCheck)
 
 /-- ONE abstract per-attempt interface (query trace + emitted execution + model encoding).
 Given an attempt oracle program `attProg`, for every `pc : PC50`, oracle `H : Hash`,
@@ -170,7 +170,7 @@ structure SingleAttemptFullInterface {C D : Type}
   exec_eq : ∀ (pc : PC50) (H : Hash) (store : Store) (k : Nat), k < 8 →
     (eval H (attProg (secret pc k) store)).2 =
       prover.prove_masked_attempt_timed_with_digest oracleDigest st
-        prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+        prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
         pub compiled transport.Variant.S2 H (secret pc k) store ()
   reads_eq : ∀ (pc : PC50) (H : Hash) (store : Store) (k : Nat), k < 8 →
     (eval H (attProg (secret pc k) store)).1 =
@@ -201,7 +201,7 @@ def retryProgram {P : Type}
       aspis_prover.state_only_entropy.StateOnlyAttemptSecrets verifier.Error) × P))
     (attProg : aspis_prover.state_only_entropy.StateOnlyAttemptSecrets → Store →
       Program Bytes State AttemptProgResult) :
-    Nat → Usize → Store → P → Program Bytes State (RetryResult Store P prover.CoreCheck)
+    Nat → Usize → Store → P → Program Bytes State (RetryResult Store P prover.NonDegenerateCheck)
   | 0, _, store, p => .done (ok (.Err .AttemptsExhausted, store, p, ()))
   | fuel + 1, k, store, p =>
     liftResultProg (provider p k) fun (r, p') =>
@@ -248,7 +248,7 @@ theorem retry_full_refinement {C D P : Type}
       (eval H (retryProgram pr.attempt_secrets attProg fuel (count k) store p)).2 =
         retrySpec pr.attempt_secrets
           (prover.prove_masked_attempt_timed_with_digest oracleDigest st
-            prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+            prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
             pub compiled transport.Variant.S2 H)
           fuel (count k) store p () := by
   induction fuel with
@@ -276,7 +276,7 @@ theorem retry_full_refinement {C D P : Type}
       generalize hans : attemptAnswers21 H (withCoins50 s pc) k store = ans at hreads hout ⊢
       rcases ans with ⟨reads, ns, outcome⟩
       have hexec' : prover.prove_masked_attempt_timed_with_digest oracleDigest st
-          prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+          prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
           pub compiled transport.Variant.S2 H (secret pc k) store () =
           ok (attemptOutcomeCode payload fatal k outcome, ns, ()) := by
         rw [← hexec, hout]; rfl
@@ -365,7 +365,7 @@ theorem retrying_full_refinement {C D P : Type}
       (eval H (retryProgram pr.attempt_secrets attProg 8 0#usize store (initProvider pc))).1 =
         (eval H (honestCallGuarded21 (withCoins50 s pc) store)).1 ∧
       prover.prove_masked_retrying_from_timed_with_digest oracleDigest pr st
-        prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+        prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
         pub compiled transport.Variant.S2 H store (initProvider pc) () =
         callEncoding payload fatal p'
           (eval H (honestCallGuarded21 (withCoins50 s pc) store)).2 := by

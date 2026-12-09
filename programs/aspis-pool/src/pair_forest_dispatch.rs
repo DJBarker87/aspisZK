@@ -490,8 +490,15 @@ pub(crate) fn dispatch_pair_forest_terminal_full_asf8_readonly_v1<'info>(
 ) -> Result<AuthenticatedPairForestResultV1, ProgramError> {
     if statement_bytes.len()
         != aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_TERMINAL_STATEMENT_BYTES
-        || !statement_bytes
-            .starts_with(&aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_TERMINAL_STATEMENT_MAGIC)
+        || !(statement_bytes.len() >= 4
+            && statement_bytes[0]
+                == aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_TERMINAL_STATEMENT_MAGIC[0]
+            && statement_bytes[1]
+                == aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_TERMINAL_STATEMENT_MAGIC[1]
+            && statement_bytes[2]
+                == aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_TERMINAL_STATEMENT_MAGIC[2]
+            && statement_bytes[3]
+                == aspis_statement::pool_v1::POOL_V1_PAIR_FOREST_TERMINAL_STATEMENT_MAGIC[3])
     {
         return Err(ProgramError::InvalidInstructionData);
     }

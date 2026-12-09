@@ -28,7 +28,7 @@ open Aeneas Aeneas.Std Result ProverAspis
 definitionally identical to `PTOP.R2L.Asm3.nonDegenerateCheckAccepted`. -/
 def emittedNonDegenerateCheckAccepted
     (self : Unit)
-    (challenges : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges) :
+    (challenges : aspis_prover.R1PublicChallenges) :
     Result (Bool × Unit) := do
   let q ← aspis_core.field.wide_exact.WideExact.impl.c1 challenges.kappa
   let b ←
@@ -78,7 +78,7 @@ private theorem qm31_ne_beq_nd (a b : aspis_core.field.QM31) :
 /-- Unconditional evaluation of emitted `NonDegenerateCheck::accepted`. -/
 theorem emittedNonDegenerateCheckAccepted_eq
     (self : Unit)
-    (challenges : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges) :
+    (challenges : aspis_prover.R1PublicChallenges) :
     ∃ b, emittedNonDegenerateCheckAccepted self challenges = ok (b, self) ∧
       (b = true ↔ challenges.kappa.c1 ≠ aspis_core.field.QM31.ZERO ∧
                   challenges.alpha0.c1 ≠ aspis_core.field.QM31.ZERO) := by

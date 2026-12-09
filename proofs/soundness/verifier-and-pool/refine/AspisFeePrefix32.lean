@@ -48,7 +48,6 @@ def ObsPrepare32 (pool token loader system nativeLoader : solana_pubkey.Pubkey)
   solana_sdk_ids.native_loader.id = .ok nativeLoader ∧
   solana_account_info.AccountInfo.impl.lamports (a 4) = .ok balance ∧
   solana_rent.Rent.is_exempt rent balance 208#usize = .ok true ∧
-  ObsThen32 ∧
   solana_account_info.AccountInfo.try_borrow_data (a 16) = .ok (.Ok (g 16),r 16) ∧
   core.cell.Ref.Insts.CoreOpsDerefDeref.deref (g 16) =
     .ok (TokenImage10 base token (Head14 (bytes 11) payout) 0#u8).copied_data.deref ∧
@@ -129,7 +128,7 @@ theorem relative_prefix32
     requestEq,masterEq,checkpointEq,laneMaster,indexOne,laneOutput,laneRange,canonical,nodes,counter,routed,requestEncoded,
     wireBytes,checkpointEncoded,encoded,packed,ascii,?_⟩
   intro carrier obs
-  obtain ⟨layoutObs,markerObs,tokenObs,systemId,nativeId,lamports,exempt,thenObs,payoutBorrow,payoutRead,clones,notNative⟩ := obs
+  obtain ⟨layoutObs,markerObs,tokenObs,systemId,nativeId,lamports,exempt,payoutBorrow,payoutRead,clones,notNative⟩ := obs
   have oldObs : ObsLoad19 pool (Accounts19 pool token loader system raw') (bytes 18) (bytes 1)
       inputs masterImage checkpointImage laneImage (Vg g) (Vg r) := by
     simpa [ObsLoad19,ObsCheckpoint19,Accounts20] using (show ObsLoad19 pool (Accounts20 pool token loader system nativeLoader raw') (bytes 18) (bytes 1) inputs masterImage checkpointImage laneImage (Vg g) (Vg r) from by rw [← view]; exact layoutObs.1)
@@ -145,11 +144,11 @@ theorem relative_prefix32
     simpa only [WithdrawalValue19,show (1#u32 != 0#u32) = true from by decide] using h
   have page := page_boundary20 fixed pool (V19 a) inputs.lane (bytes 2) hints.current_page (g 3) (r 3)
     (by simp [a,Accounts32,Accounts22,Accounts20,Accounts19,V19,Vg,Vi]) (by simp [a,Accounts32,Accounts22,Accounts20,Accounts19,V19,Vg,Vi])
-    (by simp [a,Accounts32,Accounts22,Accounts20,Accounts19,V19,Vg,Vi]) (by simp [a,Accounts32,Accounts22,Accounts20,Accounts19,V19,Vg,Vi]) indexOne canonical layoutObs.2.1
+    (by simp [a,Accounts32,Accounts22,Accounts20,Accounts19,V19,Vg,Vi]) (by simp [a,Accounts32,Accounts22,Accounts20,Accounts19,V19,Vg,Vi]) indexOne canonical layoutObs.2
   have page' : pair_forest.validate_lane_current_page pool (a 2) (a 3) inputs.lane true (some inputs.hints.current_page) =
       .ok (.Ok ⟨(a 2).key,0#u64,0#u64,2#u16⟩) := by rw [fields.1]; exact page
   have layout := layout_fee32 fixed pool a inputs.lane inputs.hints _ uniqueA indexOne
-    (by rw [fields.1]; exact nextZero) thenObs page'
+    (by rw [fields.1]; exact nextZero) page'
   have layout' : pair_forest.plan_pair_forest_spend_layout_v1 pool (Entry19 a) inputs.lane inputs.withdrawal inputs.has_fee false inputs.hints =
       .ok (.Ok (Layout19 ⟨(a 2).key,0#u64,0#u64,2#u16⟩)) := by simpa only [withdrawal,hasFee] using layout
   have masterBytes : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok (bytes 0) := returned 0

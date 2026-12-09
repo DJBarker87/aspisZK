@@ -60,8 +60,7 @@ variable {pool token : solana_pubkey.Pubkey} {a : Fin 18 → solana_account_info
 /-- Every snapshot is extracted from the same successful handler. The only
 additional premise is the explicit std value row for the checkpoint selector. -/
 theorem source24
-    (h : WithdrawAntecedent18 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : WithdrawAntecedent18 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     ∃ inputs header marker plan verified dispatch append pub masterBytes destination,
       SourceSites18 pool a data slot rent runtime runtimeOut inputs header marker plan verified dispatch append ∧
       inputs.request.public = .Withdrawal pub ∧
@@ -82,7 +81,7 @@ theorem source24
   obtain ⟨is_native,hnat,layoutOk⟩ := prepare_layout24 pool a inputs layout marker withdrawal feePlan created rent runtime runtime1 prepared
   have counter := (loaded_counter24 pool a data inputs cells root carried entryData loaded).trans samePage.2.1
   obtain ⟨header,layoutEq,noFee,natEq,_⟩ := layout_same_page24 pool a inputs.lane inputs.withdrawal inputs.has_fee is_native (AspisRefine.TagFlag26.load_tag_withdrawal26 pool a data inputs tag loaded) inputs.hints layout n counter
-    samePage.2.2.1 samePage.2.2.2.1 samePage.2.2.2.2 thenRow layoutOk
+    samePage.2.2.1 samePage.2.2.2.1 samePage.2.2.2.2 layoutOk
   subst layout; subst natEq
   obtain ⟨preparation,createdEq,feeNone,masterBytes,keyBytes,planned⟩ :=
     prepare_selected24 pool a inputs header marker withdrawal feePlan created rent runtime runtime1 fixed.1 markerOwner noFee hnat layoutOk prepared

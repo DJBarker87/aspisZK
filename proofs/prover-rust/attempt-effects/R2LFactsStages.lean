@@ -343,7 +343,7 @@ private theorem salts_loop_const_cont_eq_f {A : Type} (_platform : I1.PlatformWo
 `FoldedLeafBytesMatchModel` or `QueriesPostStepMatchesModel`: discharged from
 `folded_leaf_bytes_match_model` and `queries_post_step_matches_model` + `ArrayMapQueryWords8`. -/
 theorem stage8_non_sumcheck_whole_eq_free (platform : I1.PlatformWord64)
-    (hmap : ArrayMapQueryWords8) (H : Hash) (x : Public)
+    (H : Hash) (x : Public)
     (semState : State)
     (reserved : ReservedStateOnlyAttemptSecrets) (ctx : Context) (saltSeed : State)
     (hbind : reserved.precommit_binding = sourceState ctx.binding)
@@ -453,7 +453,7 @@ theorem stage8_non_sumcheck_whole_eq_free (platform : I1.PlatformWord64)
           transcriptScalarKProgram r31.2 32#u8 (Array.to_slice (Std.Array.empty U8)) fun _ =>
             .done (ok ()))
   rw [h31]
-  have hpost := queries_post_step_matches_model platform hmap H _ (p31.val.map sourceByte)
+  have hpost := queries_post_step_matches_model platform H _ (p31.val.map sourceByte)
     blocks15 blocks16 h15 h16
   obtain ⟨res, trOut, hstep, hout⟩ := hpost
   rw [hstep, result_program_ok]

@@ -30,7 +30,7 @@ def TransitionFrontierConsistent (sp : SemanticPublic) : Prop :=
     bounded_append_carry sp.transition.live_snapshot.next_pair_index = .ok carry →
     validate_transition_loop { start := 0#usize, «end» := 20#usize }
       sp.transition.live_snapshot.frontier
-      sp.transition.candidate_afterstate.next_frontier
+      sp.transition.candidate_afterstate
       sp.transition.live_snapshot.next_pair_index carry = .ok (.Ok ())
 
 def TransitionConsistent (sp : SemanticPublic) : Prop :=
@@ -88,23 +88,26 @@ private theorem validate_transition_of_late
     (hcons : TransitionConsistent sp) :
     validate_transition sp = .ok (.Ok ()) := by
   have hparts :
-      ∃ (o : Option U64) (b2 : Bool),
-        lift (sp.transition.live_snapshot.next_pair_index.checked_add 1#u64) = .ok o ∧
-        core.cmp.PartialEq.ne.trait_default
-          (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU64)
-          o (some sp.transition.candidate_afterstate.next_pair_index) = .ok b2 ∧
-        ¬ b2 = true := by
+      ∃ (next : U64),
+        lift (sp.transition.live_snapshot.next_pair_index.checked_add 1#u64) = .ok (some next) ∧
+        ¬ (next != sp.transition.candidate_afterstate.next_pair_index) = true := by
     unfold encode_pool_v1_pair_late_public_statement_v1 at hlate
     trace_success hlate
-    all_goals exact ⟨_, _, by assumption, by assumption, by assumption⟩
-  obtain ⟨o, b2, ho, hb2, hnb2⟩ := hparts
+    all_goals
+      subst_vars
+      cases ‹Option U64› with
+      | none => simp_all
+      | some next =>
+        simp only [Result.ok.injEq, Prod.mk.injEq] at *
+        exact ⟨next, by assumption, by simp_all⟩
+  obtain ⟨next, ho, hne⟩ := hparts
   have hlt := hcons.2.1
   have hge : ¬ (sp.transition.live_snapshot.next_pair_index ≥ 1048576#u64) := by scalar_tac
   obtain ⟨carry, hcarry, _⟩ := SemBFact_bounded_append_carry sp.transition.live_snapshot.next_pair_index
   unfold validate_transition
   rw [hpool1, hpool2, hdep, byte_array_ne_refl, byte_array_ne_refl, hcons.1]
   simp only [bind_ok, bne_self_eq_false, Bool.false_eq_true, ite_false, pair_capacity_eq, hge,
-    ho, hb2, hnb2, hcarry]
+    ho, hne, hcarry]
   exact hcons.2.2 carry hcarry
 
 theorem validate_transition_of_publicPre_and_consistent

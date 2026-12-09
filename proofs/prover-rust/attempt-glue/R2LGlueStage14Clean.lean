@@ -199,15 +199,11 @@ theorem stage13_exit_d_exhausted_target_clean {C D : Type}
     (contents : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortPerm : GlueSortUnstableU16Perm)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupMem : GlueVecDedupU16Mem)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (returned : I3.CompileReturn32 payment compiled)
     (available : Fin 8 → Fin 16 → Bool)
@@ -264,12 +260,12 @@ theorem stage13_exit_d_exhausted_target_clean {C D : Type}
   obtain ⟨srcSeed, hsrc_new, _, _⟩ := zRow.new_ok (sourceState (answer H (sourceFrame ctx sec.root)))
   obtain ⟨z0, hzeroize⟩ := zRow.zeroize_ok (secret pc k.val).field_mask_entropy
   obtain ⟨cellsV0, active0, mat0, hc0, ha0, hbuilt0, _, h2_0⟩ :=
-    stage2_mask_success_21345_built platform contents reserve72 hrange hpair
+    stage2_mask_success_21345_built platform contents reserve72 hrange
       sortTotal sortPerm dedupTotal dedupMem st H ctx sec.root hroot ms hm
       (secret pc k.val) store ns hattempt_nonce hderef hasref srcSeed hsrc_new z0 hzeroize hres_rust
   exact stage13_exit_d_exhausted_target s st chk dec payment compiled platform
-    contents reserve72 hrange hpair sortTotal sortPerm dedupTotal dedupMem intoIter
-    mt1 mt2 mt3 zRow returned available secret payload fatal pc H store ns k sec ms
+    contents reserve72 hrange sortTotal sortPerm dedupTotal dedupMem intoIter
+    zRow returned available secret payload fatal pc H store ns k sec ms
     hpub hvar havail hsec hattempt_nonce hderef hasref hres_model hres_rust hm
     (fun mat cellsV active hc ha ⟨_, hex⟩ => by
       have hce : cellsV = cellsV0 := by have h := ok.injEq.mp (hc.symm.trans hc0); cases h; rfl
@@ -334,15 +330,11 @@ theorem stage14_success_to_stage5_clean
     (contents : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortPerm : GlueSortUnstableU16Perm)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupMem : GlueVecDedupU16Mem)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (halloc : Stage4AllocSuccess)
     (returned : I3.CompileReturn32 payment compiled)
@@ -426,7 +418,7 @@ theorem stage14_success_to_stage5_clean
   obtain ⟨srcSeed, hsrc_new, _, hsrc_asref⟩ := zRow.new_ok (sourceState (answer H (sourceFrame ctx sec.root)))
   obtain ⟨z0, hzeroize⟩ := zRow.zeroize_ok attempt.field_mask_entropy
   obtain ⟨cellsV, active, mat, hcellsV, hactiveV, hmb, hh1_actz, h2⟩ :=
-    stage2_mask_success_21345_built platform contents reserve72 hrange hpair
+    stage2_mask_success_21345_built platform contents reserve72 hrange
       sortTotal sortPerm dedupTotal dedupMem st H ctx sec.root hroot ms hm
       attempt store ns hattempt_nonce hderef hasref srcSeed hsrc_new z0 hzeroize hres_rust
   let reserved : ReservedStateOnlyAttemptSecrets :=
@@ -436,8 +428,8 @@ theorem stage14_success_to_stage5_clean
       leaf_salt_seed := attempt.leaf_salt_seed
       source_mask_seed := srcSeed }
   obtain ⟨applied, noised, happ, hinv_noised, hpos_noised, hc1_bal_each, hmo_eq, hg_eq, hh1_eq⟩ :=
-    apply_pool_v1_mask_material_total platform contents reserve72 hrange hpair
-      mt1 mt2 mt3 payment compiled returned cellsV active mat hmb.shape
+    apply_pool_v1_mask_material_total platform contents reserve72 hrange
+      payment compiled returned cellsV active mat hmb.shape
   have hclone := state_only_trace_foundation_clone_eq compiled.semantic_c1
   have hmasks : pool_v1_pair_forest_copy_active_row_masks_v1 =
       ok (.Ok aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS) :=
@@ -463,7 +455,7 @@ theorem stage14_success_to_stage5_clean
     simp only [core.result.Result.map_err, result_program_ok]
     exact h3_inner
   obtain ⟨d_vec, hd_bal_ok, hd_vec_len, hd_vec_can, hd_vec_zero⟩ :=
-    balanceZeroFactorD_ok_and_zero platform sampled hsampled_len hsampled_can mt3
+    balanceZeroFactorD_ok_and_zero platform sampled hsampled_len hsampled_can
   have h3_eval : eval H (zeroFactorDWithDigestProgram H reserved hctx (fun out => .done (ok out))) =
       (reads H ([af, df] ++ (stream H true (answer H df) 4096 initial).trace), ok (.Ok d_vec)) := by
     rw [h3_pre, hd_bal_ok]

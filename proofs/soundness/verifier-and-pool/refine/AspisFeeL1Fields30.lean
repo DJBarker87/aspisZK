@@ -89,8 +89,7 @@ variable {pool token : solana_pubkey.Pubkey} {a : Fin 19 → solana_account_info
   {entryIx : solana_instruction.Instruction} {depth top : Usize} {n : Nat}
 
 theorem source_values19
-    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     ∃ inputs header marker plan fplan verified dispatch append pub masterBytes raw,
     ∃ (fee : U32) (payoutBytes : Array U8 32#usize),
       SourceSites19 pool a data slot rent runtime runtimeOut inputs header marker plan fplan verified dispatch append ∧
@@ -103,7 +102,7 @@ theorem source_values19
       solana_pubkey.Pubkey.create_program_address (AuthoritySeeds18 masterBytes fplan.authority_bump) pool = .ok (.Ok (a 14).key) ∧
       solana_pubkey.Pubkey.create_program_address (VaultSeeds18 masterBytes inputs.hints.vault_token_account) pool = .ok (.Ok (a 12).key) := by
   obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,destination,raw,
-    source,publicEq,keyBytes,identityPlan,plannedF,adj,_,_⟩ := source19 h thenRow
+    source,publicEq,keyBytes,identityPlan,plannedF,adj,_,_⟩ := source19 h
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
     samePage,markerZero,nonnative,carried,entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,
     reached,height,topSdk,accepted,topOne,allSuccess,handler⟩

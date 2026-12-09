@@ -108,7 +108,7 @@ theorem prepare_genesis_system38 (fixed : Fixed10)
     pair_forest.prepare_deposit_writable_page_v1 solana pool (Entry28 a) (a 1) (a 2)
       (.FreshGenesis .CreateOrAllocateSystemOwned bump) false 3#usize rent () = .ok (.Ok (2#usize,some 8256#usize,none),()) := by
   dsimp only
-  have asRef := fixed.2.2.2.2.2.2.2.2.1 (raw 1).key laneBytes keyBytes
+  have asRef := fixed.2.2.2.2.1 (raw 1).key laneBytes keyBytes
   have payer := payer38 fixed pool token loader system nativeLoader raw key9 systemId nativeId
   have create := create_or_allocate38 fixed pool system nativeLoader (Accounts38 pool token loader system nativeLoader raw)
     systemId nativeId cloneRow rentS m ix (CreatedPage30 pool lam) (SeedsBump30 laneBytes 0#u64 bump) c0 c1 c2 b0 b1 b2

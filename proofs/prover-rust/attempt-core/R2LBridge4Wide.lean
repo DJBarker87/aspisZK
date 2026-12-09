@@ -314,13 +314,7 @@ theorem wide_mul_m31_refines (x : aspis_core.field.wide_exact.WideExact)
         · have := congrArg (fun z : FieldInstance54.QM31 => z.im.im) eq1
           simpa [absQ, absQM31, absCM31, mul_comm] using this
 
-/-- Contract for `Option::Try::branch` on `some x` (opaque Rust stdlib extern). -/
-def OptionTryBranchSome : Prop :=
-  ∀ {α : Type} (x : α),
-    core.option.Option.Insts.CoreOpsTry_traitTry.branch (some x) =
-      ok (core.ops.control_flow.ControlFlow.Continue x)
-
-theorem wide_try_inv_refines (hopt : OptionTryBranchSome)
+theorem wide_try_inv_refines
     (x : aspis_core.field.wide_exact.WideExact) (hx : CanonWideExact x) (hn : absWide x ≠ 0) :
     ∃ z, aspis_core.field.wide_exact.WideExact.try_inv x = ok (some z) ∧
       CanonWideExact z ∧ absWide z = (absWide x)⁻¹ := by
@@ -343,7 +337,7 @@ theorem wide_try_inv_refines (hopt : OptionTryBranchSome)
   obtain ⟨q4, hq4, cq4, eq4⟩ := qm31_neg_refines x.c1 hx.2
   obtain ⟨q5, hq5, cq5, eq5⟩ := qm31_mul_refines q4 ni cq4 cni
   refine ⟨{ c0 := q3, c1 := q5 }, ?_, ⟨cq3, cq5⟩, ?_⟩
-  · simp [aspis_core.field.wide_exact.WideExact.try_inv, hq, hq1, hq2, hnorm, hni, hopt ni,
+  · simp [aspis_core.field.wide_exact.WideExact.try_inv, hq, hq1, hq2, hnorm, hni,
       hq3, hq4, hq5]
   · have hmul_one : absWide { c0 := q3, c1 := q5 } * absWide x = 1 := by
       have hne_norm : QuadraticAlgebra.norm (absWide x) ≠ 0 := by

@@ -1287,12 +1287,26 @@ fn apply_mask_material_for_layout(
     // exactly `cells.len()` items; `trace.c1` and `inactive_dependents` both
     // have STATE_ONLY_HIDING_C1_COLUMNS entries
     // (evidence/pv-aspis-rewrite-20261111/notes/03-apply_mask_material.md).
-    add_cell_masks(trace, cells, core::mem::take(&mut material.c1));
+    add_cell_masks(trace, cells, core::mem::replace(&mut material.c1, Vec::new()));
     balance_trace_columns(trace, &inactive_dependents, active)?;
     Ok(AppliedStateOnlyMasks {
-        mask_only_c1: core::mem::take(&mut material.mask_only_c1),
-        g: core::mem::take(&mut material.g),
-        h1_padding: core::mem::take(&mut material.h1_padding),
+        mask_only_c1: core::mem::replace(
+            &mut material.mask_only_c1,
+            [
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+            ],
+        ),
+        g: core::mem::replace(&mut material.g, Vec::new()),
+        h1_padding: core::mem::replace(&mut material.h1_padding, Vec::new()),
         mask_nonce: material.mask_nonce,
     })
 }
@@ -3285,5 +3299,44 @@ mod prover_commit_four8 {
         assert_eq!(actual.block, after.block);
         assert_eq!(actual.word, after.word);
         assert_eq!(unsafe { CURSOR }, expected_calls);
+    }
+}
+
+#[cfg(test)]
+mod shared_prep2_take_tests {
+    use super::*;
+
+    /// S2-8: `mem::replace(x, Vec::new())` and the ten-literal array replace equal `mem::take`
+    /// (value taken out and value left behind), for filled and empty vectors.
+    #[test]
+    fn replace_with_empty_equals_take() {
+        for fill in [0usize, 1, 5] {
+            let mut a: Vec<u32> = vec![7; fill];
+            let mut b = a.clone();
+            assert_eq!(core::mem::take(&mut a), core::mem::replace(&mut b, Vec::new()));
+            assert_eq!(a, b);
+            assert!(b.is_empty());
+        }
+        let mut a: [Vec<u32>; STATE_ONLY_HIDING_MASK_ONLY_C1_COLUMNS] =
+            core::array::from_fn(|i| vec![i as u32; i % 3]);
+        let mut b = a.clone();
+        let taken = core::mem::take(&mut a);
+        let replaced = core::mem::replace(
+            &mut b,
+            [
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+                Vec::new(),
+            ],
+        );
+        assert_eq!(taken, replaced);
+        assert_eq!(a, b);
     }
 }

@@ -51,7 +51,7 @@ from the `client-quick` emission (`crates/aspis-r1-cost-probe/src/prover.rs:774-
 `Unit` (`prover.NonDegenerateCheck := Unit`). -/
 def nonDegenerateCheckAccepted
     (self : Unit)
-    (challenges : aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges) :
+    (challenges : aspis_prover.R1PublicChallenges) :
     Result (Bool × Unit) := do
   let q ← aspis_core.field.wide_exact.WideExact.impl.c1 challenges.kappa
   let b ←

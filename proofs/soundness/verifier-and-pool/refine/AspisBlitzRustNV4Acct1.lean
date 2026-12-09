@@ -82,17 +82,14 @@ theorem nv_require_readonly_account (k o : solana_pubkey.Pubkey)
   simp only [hne, bind_ok, Bool.false_eq_true, ↓reduceIte]
 
 theorem nv_require_verifier_checkpoint (k o : solana_pubkey.Pubkey) (v : alloc.vec.Vec U8)
-    (heq : solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq o o = .ok true)
-    (hclone : core.result.Result.Insts.CoreCloneClone.clone core.clone.CloneUsize
-      solana_program_error.ProgramError.Insts.CoreCloneClone
-      (core.result.Result.Ok 1768#usize) = .ok (core.result.Result.Ok 1768#usize)) :
+    (heq : solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq o o = .ok true) :
     r1_pool_adapter.owned.require_verifier_checkpoint (nvOwnedAccount k o 1768#usize v) o false =
       .ok (.Ok ()) := by
   have hne := pubkey_ne_of_eq_true o o heq
   unfold r1_pool_adapter.owned.require_verifier_checkpoint
     r1_pool_adapter.owned.OwnedAccount.impl.owner r1_pool_adapter.owned.OwnedAccount.data_len
     nvOwnedAccount
-  simp only [hne, hclone, nv_checkpoint_size,
+  simp only [hne, nv_checkpoint_size,
     core.result.Result.Insts.CoreOpsTry.branch,
     bind_ok, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte]
 

@@ -21,18 +21,8 @@
 //! failure) is a rejection, as the extraction models it.
 use super::*;
 
-/// The challenges P_R1 reads (D38.1): public data only.
-#[derive(Clone)]
-pub struct R1PublicChallenges {
-    pub alpha: [QM31; 10],
-    /// (x, y) of z0 and z1.
-    pub z: [[QM31; 2]; 2],
-    pub gamma: W,
-    pub kappa: W,
-    pub alpha0: W,
-    pub alpha1: W,
-    pub queries: Vec<u32>,
-}
+/// The challenges P_R1 reads (D38.1): public data only (defined in `aspis-prover`).
+pub use aspis_prover::R1PublicChallenges;
 
 /// Wall-clock split of one check (seconds).
 #[derive(Clone, Copy, Debug, Default)]

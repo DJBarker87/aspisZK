@@ -258,17 +258,5 @@ abbrev PubkeyPdaPositive (pool_program registry_program : solana_pubkey.Pubkey)
     (bMaster bReg bEntry bCkpt bLane : U8) : Prop :=
   PubkeyPdaPositiveOf nvData pool_program registry_program keys bMaster bReg bEntry bCkpt bLane
 
-/-- Narrow positive contract on `Slice::first`, `Result::<usize, ProgramError>::clone`, and
-`Option::<u64>::eq` at the single concrete values used by `validate_asq8`. -/
-def EntryStdOpaquePositive
-    (accounts : Slice r1_pool_adapter.owned.OwnedAccount)
-    (oa0 : r1_pool_adapter.owned.OwnedAccount) : Prop :=
-  core.slice.Slice.first accounts = .ok (some oa0) ∧
-  core.result.Result.Insts.CoreCloneClone.clone core.clone.CloneUsize
-    solana_program_error.ProgramError.Insts.CoreCloneClone
-    (core.result.Result.Ok 1768#usize) = .ok (core.result.Result.Ok 1768#usize) ∧
-  core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU64
-    (some 1#u64) (some 1#u64) = .ok true
-
 end AspisBlitzRustNV
 end

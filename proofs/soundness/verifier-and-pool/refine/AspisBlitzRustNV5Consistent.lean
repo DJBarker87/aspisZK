@@ -88,18 +88,6 @@ def PubkeyRealSpec : Prop :=
     solana_pubkey.Pubkey.new_from_array b = .ok pb →
     solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq pa pb = .ok (decide (a = b)))
 
-/-- Natural real-function spec for `Slice::first` (on nonempty slices),
-`Result::<usize, ProgramError>::clone` (at `Ok 1768`), and `Option::<u64>::eq`
-(at `some 1`). -/
-def StdOpaqueRealSpec : Prop :=
-  (∀ {α : Type} (a : α) (tl : List α) (h : (a :: tl).length ≤ Usize.max),
-    core.slice.Slice.first (Slice.from (a :: tl) h) = .ok (some a)) ∧
-  core.result.Result.Insts.CoreCloneClone.clone core.clone.CloneUsize
-    solana_program_error.ProgramError.Insts.CoreCloneClone
-    (core.result.Result.Ok 1768#usize) = .ok (core.result.Result.Ok 1768#usize) ∧
-  core.option.Option.Insts.CoreCmpPartialEqOption.eq core.cmp.PartialEqU64
-    (some 1#u64) (some 1#u64) = .ok true
-
 /-- Existential real-Solana PDA specification for `nvDataWithPool masterBytes`:
 for the five PDA seed tuples used by the verifier (master from `nvAssetMintBytes`,
 registry/entry/checkpoint/lane from `masterBytes` + epoch 0 / output lane / constants),
@@ -193,18 +181,12 @@ rustVerdict H c = true` from the six adopted library rows, `VerifierSevenAllocsO
 pairwise distinct and nonzero; no hypothesis fixes any derived address to a literal). -/
 theorem rust_verifier_nonvacuous_real
     (D : LiteralByteProtocol.Decoder)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hAlloc : VerifierSevenAllocsOK)
     (hBox : ClaimsBoxOK)
-    (hOptEq : OptionSliceU8EqPositive)
     (hProgIds : ProgramIdsExistNonzero)
     (hPubkey : PubkeyRealSpec)
-    (hStdSpec : StdOpaqueRealSpec)
     (hPdaSpec : ∀ (pool_program registry_program : solana_pubkey.Pubkey)
       (poolId regId : Array U8 32#usize),
       r1_pool_adapter.pool_program_id = .ok poolId →
@@ -301,22 +283,14 @@ theorem rust_verifier_nonvacuous_real
     · simpa [d, keys, nvDataWithPool_pool] using hpdaE
     · simpa [d, keys, nvDataWithPool_pool] using hpdaC
     · simpa [d, keys, nvDataWithPool_pool] using hpdaL
-  have hStd : ∀ (n0 n1 : Fin (32 * 296) → Fin 256) (n2 : Fin (32 * 254) → Fin 256),
-      EntryStdOpaquePositive
-        (nvWireAccountsOf d verifier_program pool_program registry_program regId keys
-          bMaster bReg bEntry bCkpt bLane n0 n1 n2)
-        (nvOwnedAccount (keys 0) verifier_program 56503#usize
-          (nvAcc0VecOf d (nvAfterstateWireOf d) n0 n1 n2)) := by
-    intro n0 n1 n2
-    exact ⟨hStdSpec.1 _ _ _, hStdSpec.2.1, hStdSpec.2.2⟩
-  exact rust_verifier_nonvacuous_of D ContractNe ContractMap ContractAny ContractUnwrap
-    ContractReserve ContractClone hAlloc hBox hOptEq d ckptBytes laneBytes
+  exact rust_verifier_nonvacuous_of D ContractAny
+    ContractReserve hAlloc hBox d ckptBytes laneBytes
     (by simpa [d, nvDataWithPool_pool] using hmaster_nz)
     (nvDataWithPool_domain_nonzero masterBytes)
     (nvDataWithPool_dest_nonzero masterBytes)
     hckpt_nz hlane_nz
     verifier_program pool_program registry_program asset_mint poolId regId hpid_nz keys
-    bMaster bReg bEntry bCkpt bLane ⟨hpid_ok, hrid_ok, hrid_nz⟩ hEq hBytes hPda hStd
+    bMaster bReg bEntry bCkpt bLane ⟨hpid_ok, hrid_ok, hrid_nz⟩ hEq hBytes hPda
 
 /-- Concrete 7-key witness for `nvData` (`10, 1, 4, 5, 8, 9, 11 :: 0^31`), proving that the
 7 keys required by `PubkeyEqPositive` + `PubkeyBytesPositive` at `d := nvData` are

@@ -141,12 +141,8 @@ theorem disagreeSym_imp_coll_or_circleStepHit
     (E : Environment Public Witness RplWire Bytes State Ctx Seed)
     (D : Decoder) (d0 : Input)
     (hver : ∀ p, E.verify p = verifyI D (ManySpend.RplPrem.toInput rustParser p))
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hBox : ClaimsBoxOK)
     (N : Nat) (c : Ctx)
     (C : CtxCampaign Public Request RplWire EntryContext Bytes State Ctx)
@@ -157,8 +153,8 @@ theorem disagreeSym_imp_coll_or_circleStepHit
       (allModelReads P E (pubOf d0) adm c C d, ()) ∨
     CircleStepHit (allModelReads P E (pubOf d0) adm c C d) :=
   collEventN_or_circleEvent_imp_coll_or_circleStepHit P E D d0 hver N c C d hN
-    (disagreeSym_imp_collEventN_or_circle P E D d0 hver ContractNe ContractMap ContractAny
-      ContractUnwrap ContractReserve ContractClone hBox N c C d hN hDis)
+    (disagreeSym_imp_collEventN_or_circle P E D d0 hver ContractAny
+        ContractReserve hBox N c C d hN hDis)
 
 end DeterministicLink
 
@@ -260,12 +256,8 @@ theorem disagreeSym_mass_le_rust
     (rest : ManySpend.MultiCampaign.Rest (MultiTable.protocols rows))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (C : CtxCampaign AspisRR.Public ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hBox : ClaimsBoxOK)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100) (hc : b.calls ≤ 2^20)
     (hC : CtxInClass b C)
@@ -295,7 +287,7 @@ theorem disagreeSym_mass_le_rust
     rw [← allModelReads_eq_logReads_realLog RP Env (pubOf d0) adm () C d]
     exact disagreeSym_imp_coll_or_circleStepHit RP.base Env D d0
       (modelEnvT_hver (F := F) (MultiTable.Seed rows) D rustParser)
-      ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
       hBox (realNtot b) () C d hlen hDis
   exact le_trans hmono
     (real_rare_union_mass_toModel rows fallback entry side initial simInitial cost charges
@@ -317,12 +309,8 @@ theorem redirect_resistance_rust_table_closed_of_dom
     (rest : ManySpend.MultiCampaign.Rest (MultiTable.protocols rows))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (C : CtxCampaign AspisRR.Public ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (distinct : Function.Injective (fun j => (rows j).publicInput))
     (hrowsTag : ∀ j : Fin m, (rows j).publicInput.tag = 2)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
@@ -357,7 +345,7 @@ theorem redirect_resistance_rust_table_closed_of_dom
       (pubOf d0) adm rustVerdict C distinct hrowsTag hpos hw hs hc hm hinit hC hdom
     have hDis := disagreeSym_mass_le_rust rows fallback entry side initial simInitial
       cost charges serialize exposed D d0 pad rest b dom C
-      ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
       hBox hw hs hc hC hdom
     dsimp only at hSym hDis
     linarith
@@ -366,7 +354,7 @@ theorem redirect_resistance_rust_table_closed_of_dom
       law_mass_eq_zero_of_false lawB _ (fun d =>
         not_redirectContract_ctxRealLog_of_false RP.base realSourceParser
           Env.contextStep (pubOf d0) rustVerdict () C d
-          (fun s => rustVerdict_false_of_not_claimsBoxOK ContractNe hBox s d.oracle))
+          (fun s => rustVerdict_false_of_not_claimsBoxOK hBox s d.oracle))
     have hModel := redirect_resistance_table_of_dom rows fallback entry side
       initial simInitial cost charges serialize exposed D rustParser pad x0 rest b dom
       (toModel (Witness := ManySpend.Witness F) (pubOf d0) adm C)
@@ -414,12 +402,8 @@ theorem redirect_resistance_rust_table_compiled_closed_of_dom
     (rest : ManySpend.MultiCampaign.Rest (MultiTable.protocols (compiledRows schedule)))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (C : CtxCampaign AspisRR.Public ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100)
     (hc : b.calls ≤ 2^20) (hm : schedule.length ≤ 2^20)
@@ -453,7 +437,7 @@ theorem redirect_resistance_rust_table_compiled_closed_of_dom
       trailing returned weights_total evaluation_total
       mu nu hmu hnu walletKeys 0 (le_refl 0))
     initial simInitial cost charges serialize exposed D d0 pad x0 rest b dom C
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     distinct (compiledRows_publicInput_tag schedule) hpos hw hs hc hm hinit hC hdom
 
 end CompiledTableClosed

@@ -32,12 +32,8 @@ def naive_entry_converse (D : LiteralByteProtocol.Decoder) : Prop :=
 Not proved; allocation failure is not ruled out by those contracts. -/
 def matched_entry_converse : Prop :=
   ∀ (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor),
-    AspisContracts.CoreArraySliceOps.sliceArrayNe →
-    AspisContracts.CoreArraySliceOps.arrayMap →
     AspisContracts.CoreIteratorAny.chunksExactU8 →
-    AspisContracts.CoreOptionResultCombinators.unwrapOrElse →
     AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
-    AspisContracts.TrustedStd.rangeClone →
     ∀ c H input, EntryImage c input → ¬ Bad D X c H input →
       Transport.ModelAccepts D H input → RustAccepts c H input
 
@@ -47,12 +43,8 @@ def entry_converse_off_filter
     (image : EntryContext → Input) (S : EntryContext → Bool)
     (Bad' : EntryContext → (Bytes → State) → Prop) : Prop :=
   ∀ (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor),
-    AspisContracts.CoreArraySliceOps.sliceArrayNe →
-    AspisContracts.CoreArraySliceOps.arrayMap →
     AspisContracts.CoreIteratorAny.chunksExactU8 →
-    AspisContracts.CoreOptionResultCombinators.unwrapOrElse →
     AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
-    AspisContracts.TrustedStd.rangeClone →
     ∀ c H, S c = false → EntryImage c (image c) →
       ¬ Bad D X c H (image c) → ¬ Bad' c H →
       Transport.ModelAccepts D H (image c) → RustAccepts c H (image c)

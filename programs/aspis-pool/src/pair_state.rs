@@ -191,7 +191,10 @@ impl PairPoolStateV1 {
     ) -> Result<(Box<Self>, PairVerifiedAfterstateReceiptV1), ProgramError> {
         let afterstate = authenticated.value();
         if self.tree.next_leaf_index >= POOL_V1_PAIR_CAPACITY
-            || self.tree.next_leaf_index.checked_add(1) != Some(afterstate.next_pair_index)
+            || match self.tree.next_leaf_index.checked_add(1) {
+                Some(next) => next != afterstate.next_pair_index,
+                None => true,
+            }
         {
             return Err(PoolV1ProgramError::StateHistoryMismatch.into());
         }
@@ -240,9 +243,11 @@ impl PairPoolStateV1 {
         if self.tree.next_leaf_index >= POOL_V1_PAIR_CAPACITY {
             return Err(PoolV1ProgramError::TreeFull.into());
         }
-        let pair_leaf = PoolV1PairLeafWitnessV1::two_outputs(first, second)
-            .and_then(|witness| witness.leaf_digest())
-            .map_err(|_| PoolV1ProgramError::NonCanonicalLeaf)?;
+        let pair_leaf = match PoolV1PairLeafWitnessV1::two_outputs(first, second) {
+            Ok(witness) => witness.leaf_digest(),
+            Err(error) => Err(error),
+        }
+        .map_err(|_| PoolV1ProgramError::NonCanonicalLeaf)?;
         self.append_verified_pair_from_program_invariant(pair_leaf)
     }
 

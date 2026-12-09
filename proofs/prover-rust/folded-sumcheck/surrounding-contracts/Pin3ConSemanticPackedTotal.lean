@@ -274,7 +274,7 @@ theorem add_preweighted_total {N : Usize}
     (fun _ => ⟨hfl, rfl⟩) (fun h => by cases h)
   exact ⟨out, by simp [hfirst, hlast, hnew, hout, lift, bind_tc_eq, bind_ok, i0, i1]⟩
 
-theorem sum_high_total (hclone : StdRangeCloneUsizeTotal)
+theorem sum_high_total
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors)
     (ranges : Slice (core.ops.range.Range Usize))
     (hvalid : ∀ r ∈ ranges.val, r.start.val ≤ r.«end».val ∧ r.«end».val ≤ 64) :
@@ -331,13 +331,12 @@ theorem sum_high_total (hclone : StdRangeCloneUsizeTotal)
       have hnext : core.slice.iter.IteratorSliceIter.next it = ok (some r, it1) := by
         unfold core.slice.iter.IteratorSliceIter.next
         simp [hlt, r, it1]
-      have hcl_eq := hclone r
       obtain ⟨⟨sels1, sum1⟩, hmid⟩ := hinner sels (r.«end».val - r.start.val) r sum hre (by omega)
       obtain ⟨out, hout⟩ := ih it1 sels1 sum1 (by dsimp only [it1]; exact hsl) (by dsimp only [it1]; omega)
       refine ⟨out, Pin3Fold.loop_cont_step _ _ (it1, sels1, sum1) _ ?_ hout⟩
       dsimp only
       unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.sum_high_loop0.body
-      simp [hnext, hcl_eq, hmid, bind_tc_eq, bind_ok]
+      simp [hnext, hmid, bind_tc_eq, bind_ok]
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.sum_high
   have hiter : ∃ it : core.slice.iter.Iter (core.ops.range.Range Usize),
       SharedSlice.Insts.CoreIterTraitsCollectIntoIteratorSharedIter.into_iter ranges = ok it ∧
@@ -383,18 +382,19 @@ theorem reconstruct_10_total (view : Array aspis_core.field.QM31 16#usize) :
   obtain ⟨out, hout⟩ := hloop 9 9#usize acc (by decide) (by omega)
   exact ⟨out, by simp only [hacc, hout, bind_tc_eq, bind_ok]⟩
 
-theorem empty_root_total (hmap : StdArrayMapTotal) (level : Usize) (hl : level.val < 20) :
+theorem empty_root_total (level : Usize) (hl : level.val < 20) :
     ∃ a, aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root level = ok a := by
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root
   obtain ⟨a, ha⟩ := array_index_total'
     aspis_statement.pool_v1.pair_forest_semantic_terminal.constants.POOL_V1_PAIR_EMPTY_ROOTS_V1
     level (by change level.val < 21; omega)
-  obtain ⟨out, hout, _⟩ := hmap
-    P.Insts.CoreOpsFunctionFnMutTupleU32M31 a
-    aspis_core.field.M31.constructor
-    aspis_core.field.M31.constructor
-    (fun x => by simp [P.Insts.CoreOpsFunctionFnMutTupleU32M31, P.Insts.CoreOpsFunctionFnMutTupleU32M31.call_mut])
-    (fun _ => ⟨_, by unfold aspis_core.field.M31.constructor; rfl⟩)
+  obtain ⟨out, hout⟩ := from_fn_total_usize 8#usize
+    aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure.Insts.CoreOpsFunctionFnMutTupleUsizeM31
+    a (fun i hi => by
+      unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure.Insts.CoreOpsFunctionFnMutTupleUsizeM31
+        aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure.Insts.CoreOpsFunctionFnMutTupleUsizeM31.call_mut
+      obtain ⟨v, hv⟩ := array_index_total' a i hi
+      exact ⟨v, by simp [hv, bind_tc_eq, bind_ok]⟩)
   exact ⟨out, by simp only [ha, hout, bind_tc_eq, bind_ok]⟩
 
 /-! ## Schedule, digest, path, value, occupancy, scalar lanes -/
@@ -438,14 +438,14 @@ theorem absorption_lanes_literal_total
       obtain ⟨q6, hq6⟩ := qm31_mul_total q4 q5
       exact ⟨q6, by simp [h1, h2, hb0, hb1, hb, hq4, hq5, hq6, bind_tc_eq, bind_ok]⟩
 
-theorem semantic_initial_and_absorption_total (hclone : StdRangeCloneUsizeTotal)
+theorem semantic_initial_and_absorption_total
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors) :
     ∃ out, aspis_statement.pool_v1.pair_forest_semantic_terminal.semantic_initial_and_absorption
       pub openings selectors = ok out := by
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.semantic_initial_and_absorption
-  obtain ⟨nodes, hnodes⟩ := sum_high_total hclone selectors
+  obtain ⟨nodes, hnodes⟩ := sum_high_total selectors
     (Array.to_slice (Array.make 2#usize [
       ({ start := 4#usize, «end» := 25#usize } : core.ops.range.Range Usize),
       ({ start := 33#usize, «end» := 57#usize } : core.ops.range.Range Usize)]))
@@ -588,7 +588,7 @@ theorem add_digest_binding_total
   exact hloop 8 { start := 0#usize, «end» := aspis_statement.poseidon2.DIGEST_ELEMS } output
     (by unfold aspis_statement.poseidon2.DIGEST_ELEMS; decide) (by decide)
 
-theorem add_schedule_lanes_total (hclone : StdRangeCloneUsizeTotal)
+theorem add_schedule_lanes_total
     (packed : Array aspis_core.field.QM31 24#usize)
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
@@ -596,7 +596,7 @@ theorem add_schedule_lanes_total (hclone : StdRangeCloneUsizeTotal)
     ∃ out, aspis_statement.pool_v1.pair_forest_semantic_terminal.add_schedule_lanes
       packed pub openings selectors = ok out := by
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.add_schedule_lanes
-  obtain ⟨⟨init, abs⟩, hia⟩ := semantic_initial_and_absorption_total hclone pub openings selectors
+  obtain ⟨⟨init, abs⟩, hia⟩ := semantic_initial_and_absorption_total pub openings selectors
   obtain ⟨p1, hp1⟩ := add_preweighted_total packed 0#usize init (by decide) (by decide)
   obtain ⟨out, hout⟩ := add_preweighted_total p1 16#usize abs (by decide) (by decide)
   exact ⟨out, by simp [hia, hp1, hout, bind_tc_eq, bind_ok]⟩
@@ -670,14 +670,14 @@ theorem path_lanes_literal_total
     (by unfold aspis_statement.poseidon2.DIGEST_ELEMS; decide) (by decide)
   exact ⟨out, by simp only [hbit, hq, hq1, hq2, ha, hout, bind_tc_eq, bind_ok]⟩
 
-theorem add_path_lanes_total (hclone : StdRangeCloneUsizeTotal)
+theorem add_path_lanes_total
     (packed : Array aspis_core.field.QM31 24#usize)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors) :
     ∃ out, aspis_statement.pool_v1.pair_forest_semantic_terminal.add_path_lanes
       packed openings selectors = ok out := by
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.add_path_lanes
-  obtain ⟨q, hq⟩ := sum_high_total hclone selectors
+  obtain ⟨q, hq⟩ := sum_high_total selectors
     (Array.to_slice (Array.make 1#usize [({ start := 57#usize, «end» := 63#usize } : core.ops.range.Range Usize)]))
     (by intro r hr; simp [Array.to_slice] at hr; subst hr; decide)
   obtain ⟨q1, hq1⟩ := array_index_total' selectors.low 1#usize (by decide)
@@ -761,7 +761,7 @@ theorem partial_range_total
   obtain ⟨out, hout⟩ := array_update_total' res1 30#usize q1 (by decide)
   exact ⟨out, by simp [hres, hq, hq1, hout, bind_tc_eq, bind_ok]⟩
 
-theorem add_value_lanes_total (hmap : StdArrayMapTotal)
+theorem add_value_lanes_total
     (fee_amount : U32)
     (packed : Array aspis_core.field.QM31 24#usize)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
@@ -895,34 +895,24 @@ theorem add_value_lanes_total (hmap : StdArrayMapTotal)
       unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes_loop3.body
       simp [hnext_eq, hres1, bind_tc_eq, bind_ok]
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes
-  obtain ⟨vs, hvs, _⟩ := hmap
-    aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-    (Array.make 3#usize [0#usize, 2#usize, 4#usize]) selectors
-    (fun off => do
-      let i ← lift (Std.Usize.wrapping_mul 16#usize aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK)
-      let i1 ← lift (Std.Usize.wrapping_add i off)
-      aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row selectors i1)
-    (fun off => by
-      simp [aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31,
-        aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut,
-        lift, bind_tc_eq, bind_ok])
-    (fun i => by
-      have hoff : (Array.make 3#usize [0#usize, 2#usize, 4#usize])[i.val]!.val ≤ 4 := by
-        fin_cases i <;> decide
-      set b16 : Usize := Std.Usize.wrapping_mul 16#usize aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK
-      have hb16 : b16.val = 1008 := by
-        have h := usize_mul_val_s 16#usize aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK
-          (by unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK; decide)
-        change b16.val = 16 * aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK.val at h
-        have hv : aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK.val = 63 := by
-          unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK; decide
-        omega
-      set r : Usize := Std.Usize.wrapping_add b16 (Array.make 3#usize [0#usize, 2#usize, 4#usize])[i.val]!
-      have hr : r.val = 1008 + (Array.make 3#usize [0#usize, 2#usize, 4#usize])[i.val]!.val := by
-        have h := usize_add_val_s b16 ((Array.make 3#usize [0#usize, 2#usize, 4#usize])[i.val]!) (by omega)
-        change r.val = b16.val + _ at h; omega
-      obtain ⟨q, hq⟩ := selectors_row_total selectors r (by omega)
-      exact ⟨q, by simp only [lift, bind_tc_eq, bind_ok]; exact hq⟩)
+  set b16 : Usize := Std.Usize.wrapping_mul 16#usize aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK
+  have hb16 : b16.val = 1008 := by
+    have h := usize_mul_val_s 16#usize aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK
+      (by unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK; decide)
+    change b16.val = 16 * aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK.val at h
+    have hv : aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK.val = 63 := by
+      unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK; decide
+    omega
+  set r2 : Usize := Std.Usize.wrapping_add b16 2#usize
+  have hr2 : r2.val = 1010 := by
+    have h := usize_add_val_s b16 2#usize (by change b16.val + 2 < 2 ^ 32; omega); change r2.val = b16.val + 2 at h; omega
+  set r4 : Usize := Std.Usize.wrapping_add b16 4#usize
+  have hr4 : r4.val = 1012 := by
+    have h := usize_add_val_s b16 4#usize (by change b16.val + 4 < 2 ^ 32; omega); change r4.val = b16.val + 4 at h; omega
+  obtain ⟨vs0, hvs0⟩ := selectors_row_total selectors b16 (by omega)
+  obtain ⟨vs1, hvs1⟩ := selectors_row_total selectors r2 (by omega)
+  obtain ⟨vs2, hvs2⟩ := selectors_row_total selectors r4 (by omega)
+  set vs := Array.make 3#usize [vs0, vs1, vs2]
   obtain ⟨q, hq⟩ := array_index_total' vs 0#usize (by decide)
   obtain ⟨q1, hq1⟩ := qm31_add_total aspis_core.field.QM31.ZERO q
   obtain ⟨q2, hq2⟩ := array_index_total' vs 1#usize (by decide)
@@ -967,12 +957,14 @@ theorem add_value_lanes_total (hmap : StdArrayMapTotal)
     have h := usize_add_val_s c2 6#usize (by change c2.val + 6 < 2 ^ 32; omega); change c3.val = c2.val + 6 at h; omega
   obtain ⟨cs, hcs⟩ := selectors_row_total selectors c3 (by omega)
   obtain ⟨part, hpart⟩ := partial_range_total op3
-  obtain ⟨part1, hpart1, _⟩ := hmap
-    aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure_1.Insts.CoreOpsFunctionFnMutTupleQM31QM31
-    part cs (fun x => aspis_core.field.QM31.mul cs x)
-    (fun x => by simp [aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure_1.Insts.CoreOpsFunctionFnMutTupleQM31QM31,
-      aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure_1.Insts.CoreOpsFunctionFnMutTupleQM31QM31.call_mut])
-    (fun _ => qm31_mul_total cs _)
+  obtain ⟨part1, hpart1⟩ := from_fn_total_usize 31#usize
+    aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
+    (cs, part) (fun i hi => by
+      unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
+        aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
+      obtain ⟨q, hq⟩ := array_index_total' part i hi
+      obtain ⟨q1, hq1⟩ := qm31_mul_total cs q
+      exact ⟨q1, by simp [hq, hq1, bind_tc_eq, bind_ok]⟩)
   obtain ⟨pk2, hpk2⟩ := add_preweighted_total pk1 49#usize part1 (by decide) (by decide)
   obtain ⟨q15, hq15⟩ := array_index_total' op3.z 0#usize (by decide)
   obtain ⟨q16, hq16⟩ := array_index_total' op3.z 1#usize (by decide)
@@ -987,10 +979,10 @@ theorem add_value_lanes_total (hmap : StdArrayMapTotal)
   obtain ⟨q25, hq25⟩ := qm31_sub_total q23 q24
   obtain ⟨q26, hq26⟩ := qm31_mul_total cs q25
   obtain ⟨out, hout⟩ := add_preweighted_total pk2 82#usize (Array.make 2#usize [q20, q26]) (by decide) (by decide)
-  exact ⟨out, by simp [hvs, hq, hq1, hq2, hq3, hq4, hrs, h0, h1, h2, hq5, hq6, hq7, hq8, hq9, hq10,
+  exact ⟨out, by simp [hvs0, hvs1, hvs2, hq, hq1, hq2, hq3, hq4, hrs, h0, h1, h2, hq5, hq6, hq7, hq8, hq9, hq10,
     hrec, hq11, hq12, hrng4, hq13, hrng5, hq14, hrng6, hitmut_eq, h3, hpk1, hcs, hpart, hpart1, hpk2,
     hq15, hq16, hq17, hq18, hq19, hq20, hq21, hq22, hq23, hq24, hq25, hq26, hout,
-    lift, bind_tc_eq, bind_ok, c2, c3]⟩
+    lift, bind_tc_eq, bind_ok, b16, r2, r4, vs, c2, c3]⟩
 
 theorem occupancy_lanes_literal_total
     (inp outp : aspis_core.field.QM31) (exp : aspis_core.field.M31)
@@ -1105,7 +1097,7 @@ theorem add_occupancy_lanes_total
   obtain ⟨out, hout⟩ := add_preweighted_total packed 0#usize occ (by decide) (by decide)
   exact ⟨out, by simp only [hi0, hinp, hi1, houtp, hexp_eq, hocc, hout, bind_tc_eq, bind_ok]⟩
 
-theorem public_digest_lanes_total (hmap : StdArrayMapTotal)
+theorem public_digest_lanes_total
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors) :
@@ -1148,7 +1140,7 @@ theorem public_digest_lanes_total (hmap : StdArrayMapTotal)
                  0#usize a1 false) = ok digs1 := by
         by_cases h0 : (Std.U64.wrapping_shr src.next_pair_index sh &&& 1#u64) = 0#u64
         · obtain ⟨q, hq⟩ := selectors_row_total selectors r0 (by omega)
-          obtain ⟨a1, ha1⟩ := empty_root_total hmap it.start (by omega)
+          obtain ⟨a1, ha1⟩ := empty_root_total it.start (by omega)
           obtain ⟨d1, hd1⟩ := add_digest_binding_total digs q openings.z aspis_statement.poseidon2.RATE
             (by unfold aspis_statement.poseidon2.RATE; decide) a1 true
           exact ⟨d1, by simp [h0, hq, ha1, hd1, bind_tc_eq, bind_ok]⟩
@@ -1236,18 +1228,18 @@ theorem scalar_lanes_total
     · obtain ⟨os1, hos1⟩ := qm31_add_total os wt
       exact ⟨_, by simp [hos1, bind_tc_eq, bind_ok]; rfl⟩
 
-theorem semantic_packed_total (hmap : StdArrayMapTotal) (hclone : StdRangeCloneUsizeTotal)
+theorem semantic_packed_total
     (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors) :
     ∃ out, aspis_statement.pool_v1.pair_forest_semantic_terminal.semantic_packed
       pub openings selectors = ok out := by
   unfold aspis_statement.pool_v1.pair_forest_semantic_terminal.semantic_packed
-  obtain ⟨pk1, hpk1⟩ := add_schedule_lanes_total hclone (Array.repeat 24#usize aspis_core.field.QM31.ZERO) pub openings selectors
-  obtain ⟨pk2, hpk2⟩ := add_path_lanes_total hclone pk1 openings selectors
-  obtain ⟨pk3, hpk3⟩ := add_value_lanes_total hmap pub.fee_amount pk2 openings selectors
+  obtain ⟨pk1, hpk1⟩ := add_schedule_lanes_total (Array.repeat 24#usize aspis_core.field.QM31.ZERO) pub openings selectors
+  obtain ⟨pk2, hpk2⟩ := add_path_lanes_total pk1 openings selectors
+  obtain ⟨pk3, hpk3⟩ := add_value_lanes_total pub.fee_amount pk2 openings selectors
   obtain ⟨pk4, hpk4⟩ := add_occupancy_lanes_total pk3 pub openings selectors
-  obtain ⟨digs, hdigs⟩ := public_digest_lanes_total hmap pub openings selectors
+  obtain ⟨digs, hdigs⟩ := public_digest_lanes_total pub openings selectors
   obtain ⟨pk5, hpk5⟩ := add_preweighted_total pk4 84#usize digs (by decide) (by decide)
   obtain ⟨q, hq⟩ := array_index_total' openings.z 1#usize (by decide)
   obtain ⟨q1, hq1⟩ := sem_lift_m31_total pub.asset_id

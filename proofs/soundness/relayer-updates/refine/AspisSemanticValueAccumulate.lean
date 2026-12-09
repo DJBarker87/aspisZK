@@ -16,7 +16,7 @@ open aspis_statement.pool_v1.pair_forest_semantic_terminal
 fee). `hfee` is the canonical-fee range (`fee < 2^30 < P`, from `CanonicalFee`); the new model
 lanes are `feePartialRange` and the fee term, defined in AspisSemanticFeePartial from the emitted
 schedule. -/
-theorem add_value_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem add_value_refines
     (fee_amount : U32) (hfee : CanonM31 fee_amount)
     (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
     (packed : Array aspis_core.field.QM31 24#usize)
@@ -40,7 +40,7 @@ theorem add_value_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
   have nonempty31 : 0<(31#usize).val := by scalar_tac
   have nonempty2 : 0<(2#usize).val := by scalar_tac
   dsimp only
-  obtain ⟨selectors,hsel,csel,esel⟩ := value_selectors_refines contract s ch cl
+  obtain ⟨selectors,hsel,csel,esel⟩ := value_selectors_refines s ch cl
   let s0 := arrayAt selectors ⟨0,by scalar_tac⟩
   let s1 := arrayAt selectors ⟨1,by scalar_tac⟩
   let s2 := arrayAt selectors ⟨2,by scalar_tac⟩

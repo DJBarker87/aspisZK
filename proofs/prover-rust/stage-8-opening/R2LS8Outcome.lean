@@ -102,7 +102,7 @@ structure Stage8TranscriptPayloadsEq
 /-- Chained transcript state and `Transcript.scalar`/`Transcript.queries` equalities from
 `Stage7To8Values` + `Stage8TranscriptPayloadsEq`. -/
 theorem stage8_transcript_chain_eq
-    (platform : I1.PlatformWord64) (hmap : ArrayMapQueryWords8)
+    (platform : I1.PlatformWord64)
     {wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize)}
     (H : Hash)
     {built : host_semantic.BuiltSemantics Hash}
@@ -203,7 +203,7 @@ theorem stage8_transcript_chain_eq
     rw [← ht4_eq]; exact (w8.ht5 (fun out => .done (ok out))).2
   have hqueries_src := transcript_queries_eq_source H w8.t4 (by rw [ht4_eq])
     (alloc.vec.Vec.deref w8.fbytes) w8.qres w8.t5 (by rw [ht4_eq]; exact ht5_eval)
-  have hqout := transcript_queries_outcome_eq_model platform hmap H _
+  have hqout := transcript_queries_outcome_eq_model platform H _
     (alloc.vec.Vec.deref w8.fbytes) (by simpa [alloc.vec.Vec.deref] using hp.p31_len) w8.qres w8.t5 ht5_eval
   have hp31_s : (alloc.vec.Vec.deref w8.fbytes).val.map sourceByte = p31 := by
     simpa [alloc.vec.Vec.deref] using hp.p31_eq
@@ -225,12 +225,10 @@ theorem prove_from_semantics_outcome_eq {CheckT Ch : Type}
     (chk : CheckT)
     -- Adopted library rows (all satisfied by 64-bit Rust stdlib + zeroize):
     (platform : I1.PlatformWord64)
-    (hmap : ArrayMapQueryWords8)
     {wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize)}
     (hasref : ZeroizingAsRef32Row wrap32)
     (R : GuardLibraryRows2)
     (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (hres : StdTryReserveExactContents)
     -- Stage 8 allocation success & active row masks:
     (havail : NativeAllocationSuccess Stage8AllocationRequirements)
@@ -303,17 +301,16 @@ theorem prove_from_semantics_outcome_eq {CheckT Ch : Type}
           else if decModel then ok (.Ok (compactPayload modelPub).1, chk)
           else ok (.Err verifier.Error.Rejected, chk) := by
   -- 1. Build Stage8PrefixWitness from Stage7To8Values + stage8_exits_settled (24/24 helpers)
-  obtain ⟨w8⟩ := stage8_prefix_witness_of_interface platform hmap hasref havail hres H hI
+  obtain ⟨w8⟩ := stage8_prefix_witness_of_interface platform hasref havail hres H hI
   rw [prove_from_semantics_reduces_to_suffix platform AttemptCheckInst H pub backend built
     reserved context chk w8]
   -- 2. Chain all 5 transcript steps against blockAnswers5 / queryAnswers5
-  have hchain := stage8_transcript_chain_eq platform hmap H hI w8 p27 p28 p29 p30 p31 (hpay_vals w8)
+  have hchain := stage8_transcript_chain_eq platform H hI w8 p27 p28 p29 p30 p31 (hpay_vals w8)
   dsimp only at hchain ⊢
   obtain ⟨ht0_eq, ht1_eq, ht2_eq, ht3_eq, ht4_eq,
     hgamma, hkappa, halpha0, halpha1, hqueries_src, hqout⟩ := hchain
   have hP3 : Package3SemanticInputsCanonical built := package3_canonical_of_interface hI
   have hAny : StdIteratorAnyRangeUsize := stdIteratorAnyRangeUsize_of_adopted anyR
-  have hPair : StdPairEqUsize := stdPairEqUsize_of_adopted pairEq
   -- 3. Case split on row-31 query outcome (.exhausted vs .accepted)
   cases hout : (queryAnswers5 H
       (blockAnswers5 H
@@ -347,7 +344,7 @@ theorem prove_from_semantics_outcome_eq {CheckT Ch : Type}
           built.alpha built.z w8.gamma w8.kappa w8.alpha0 w8.alpha1 queries) := by
         rw [htg] at htg_eq
         exact of_decide_eq_false htg_eq.symm
-      have hsuf := suffix_trace_guard_refused AttemptCheckInst R hAny hPair guardPayload
+      have hsuf := suffix_trace_guard_refused AttemptCheckInst R hAny guardPayload
         H backend built hP3 chk w8.scp w8.y1 w8.w w8.inactive w8.val1
         w8.gamma w8.kappa w8.alpha0 w8.alpha1 w8.c0bytes w8.c1bytes w8.fbytes
         w8.root w8.val2 w8.val3 w8.val4 queries w8.t4 w8.t5 (alloc.vec.Vec.deref w8.fbytes)
@@ -364,7 +361,7 @@ theorem prove_from_semantics_outcome_eq {CheckT Ch : Type}
             built.alpha built.z w8.gamma w8.kappa w8.alpha0 w8.alpha1 queries) := by
           rw [hg4] at hg4_eq
           exact of_decide_eq_false hg4_eq.symm
-        have hsuf := suffix_guard4_refused AttemptCheckInst R hAny hPair hactive_masks guardPayload
+        have hsuf := suffix_guard4_refused AttemptCheckInst R hAny hactive_masks guardPayload
           H backend built hP3 chk w8.scp w8.y1 w8.w w8.inactive w8.val1
           w8.gamma w8.kappa w8.alpha0 w8.alpha1 w8.c0bytes w8.c1bytes w8.fbytes
           w8.root w8.val2 w8.val3 w8.val4 queries w8.t0 w8.t1 w8.t2 w8.t3 w8.t4 w8.t5
@@ -385,7 +382,7 @@ theorem prove_from_semantics_outcome_eq {CheckT Ch : Type}
         cases hdec : decModel with
         | false =>
           rw [hdec] at hacc
-          have hsuf := suffix_public_check_rejected AttemptCheckInst R hAny hPair hactive_masks
+          have hsuf := suffix_public_check_rejected AttemptCheckInst R hAny hactive_masks
             guardPayload H backend built hP3 chk chk w8.scp (built.z.val[0]!) w8.y1 w8.w
             w8.inactive w8.val1 w8.gamma w8.kappa w8.alpha0 w8.alpha1 w8.c0bytes w8.c1bytes
             w8.fbytes w8.root (built.roots.val[0]!) w8.val2 w8.val3 w8.val4 queries qv
@@ -399,7 +396,7 @@ theorem prove_from_semantics_outcome_eq {CheckT Ch : Type}
           rw [hdec] at hacc
           obtain ⟨wire, hpub_ok, hwire_bytes⟩ := hpub_bytes w8 queries hqres htg hg4 hdec
           have hwire_eq := (publish_compact_eq_compactPayload_of_bytes modelPub wire hwire_bytes).1
-          have hsuf := suffix_published AttemptCheckInst R hAny hPair hactive_masks
+          have hsuf := suffix_published AttemptCheckInst R hAny hactive_masks
             guardPayload H backend built hP3 chk chk w8.scp (built.z.val[0]!) w8.y1 w8.w
             w8.inactive w8.val1 w8.gamma w8.kappa w8.alpha0 w8.alpha1 w8.c0bytes w8.c1bytes
             w8.fbytes w8.root (built.roots.val[0]!) w8.val2 w8.val3 w8.val4 queries qv wire
@@ -410,102 +407,16 @@ theorem prove_from_semantics_outcome_eq {CheckT Ch : Type}
             hscp1 hqv ha2 hacc hpub_ok (fun out => .done (ok out)) (fun _ => rfl) hrho
           simpa [eval, compactPayload, hwire_eq] using hsuf.2
 
-/-! ## 5. Concrete Instantiations: `CoreCheck` and `NonDegenerateCheck` -/
-
-/-- Instantiation of `prove_from_semantics_outcome_eq` to `prover.CoreCheck` with `publicCheckModel`. -/
-theorem prove_from_semantics_outcome_eq_coreCheck {Ch : Type}
-    (platform : I1.PlatformWord64)
-    (hmap : ArrayMapQueryWords8)
-    {wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize)}
-    (hasref : ZeroizingAsRef32Row wrap32)
-    (R : GuardLibraryRows2)
-    (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
-    (hres : StdTryReserveExactContents)
-    (havail : NativeAllocationSuccess Stage8AllocationRequirements)
-    (hactive_masks : ActiveRowMasksReturned)
-    (H : Hash)
-    (pub : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public)
-    (built : host_semantic.BuiltSemantics Hash)
-    (backend : prover.Backend Hash)
-    (reserved : ReservedStateOnlyAttemptSecrets)
-    (context : StateOnlyHidingContext)
-    (m5 : Material5) (semState : State) (ctx : Context) (saltSeed : State)
-    (o : Result6) (columnsModel : Fin 29 → Fin 1024 → E5)
-    (hI : Stage7To8Values wrap32 built backend reserved context m5 semState ctx saltSeed o columnsModel)
-    (p27 p28 p29 p30 p31 : Bytes)
-    (guardPayload : PTOP.GuardModel.Public Ch)
-    (traceGuardModel guard4Model publicCheckModel : Bool)
-    (modelPub : Publication)
-    (hpay_vals : ∀ w8 : Stage8PrefixWitness H backend built reserved context,
-      Stage8TranscriptPayloadsEq w8 p27 p28 p29 p30 p31)
-    (hguards_eq : ∀ (w8 : Stage8PrefixWitness H backend built reserved context)
-      (queries : Array U32 22#usize),
-      w8.qres = .Ok queries →
-      let grec := issuedGuardRecord2 R guardPayload built.alpha built.z
-        w8.gamma w8.kappa w8.alpha0 w8.alpha1 queries
-      traceGuardModel = decide (PTOP.GuardModel.traceGuard grec) ∧
-      guard4Model = decide (PTOP.GuardModel.guard4Fixed grec))
-    (hcore_eq : ∀ (w8 : Stage8PrefixWitness H backend built reserved context)
-      (queries : Array U32 22#usize) (qv : alloc.vec.Vec U32),
-      w8.qres = .Ok queries → qv.val = queries.val →
-      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck.accepted ()
-        { alpha := built.alpha,
-          z := Array.make 2#usize [
-            Array.make 2#usize [(built.z.val[0]!).x, (built.z.val[0]!).y],
-            Array.make 2#usize [w8.scp.x, w8.scp.y]
-          ],
-          gamma := w8.gamma, kappa := w8.kappa,
-          alpha0 := w8.alpha0, alpha1 := w8.alpha1, queries := qv } =
-        ok (publicCheckModel, ()))
-    (hpub_bytes : ∀ (w8 : Stage8PrefixWitness H backend built reserved context)
-      (queries : Array U32 22#usize),
-      w8.qres = .Ok queries →
-      traceGuardModel = true → guard4Model = true → publicCheckModel = true →
-      ∃ wire : alloc.vec.Vec U8,
-        prover.publish_compact
-          { variant := .S2, semantic := alloc.vec.Vec.deref built.bytes,
-            y1 := alloc.vec.Vec.deref w8.y1, inactive := w8.inactive,
-            c0bytes := alloc.vec.Vec.deref w8.c0bytes, root := w8.root,
-            c1bytes := alloc.vec.Vec.deref w8.c1bytes,
-            fbytes := alloc.vec.Vec.deref w8.fbytes, queries := queries,
-            c1 := backend.c1, c2 := backend.c2,
-            folded_word := alloc.vec.Vec.deref w8.val2,
-            folded_salts := w8.val3, tree := w8.val4 } = ok (.Ok wire) ∧
-        wire.val.map sourceByte = compactProofBytesOfPublication modelPub) :
-    let s0 := H (OpeningFrame5.start 2 semState).address
-    let g := blockAnswers5 H s0 27 p27
-    let k := blockAnswers5 H g.advanced 28 p28
-    let b0 := blockAnswers5 H k.advanced 29 p29
-    let b1 := blockAnswers5 H b0.advanced 30 p30
-    let qr := queryAnswers5 H b1.advanced p31
-    prover.prove_from_semantics oracleDigest
-      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck pub .S2 H backend built
-      (reserved, context) () =
-      match qr.outcome with
-      | .exhausted _ => ok (.Err verifier.Error.Rejected, ())
-      | .accepted _ _ =>
-          if !traceGuardModel then ok (.Err verifier.Error.Rejected, ())
-          else if !guard4Model then ok (.Err verifier.Error.Rejected, ())
-          else if publicCheckModel then ok (.Ok (compactPayload modelPub).1, ())
-          else ok (.Err verifier.Error.Rejected, ()) :=
-  prove_from_semantics_outcome_eq
-    prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck ()
-    platform hmap hasref R anyR pairEq hres havail hactive_masks H pub built backend
-    reserved context m5 semState ctx saltSeed o columnsModel hI p27 p28 p29 p30 p31
-    guardPayload traceGuardModel guard4Model publicCheckModel modelPub
-    hpay_vals hguards_eq hcore_eq hpub_bytes
+/-! ## 5. Concrete Instantiation: `NonDegenerateCheck` -/
 
 /-- Instantiation of `prove_from_semantics_outcome_eq` to `nonDegenerateCheckInst`
 (zero check-agreement hypothesis needed beyond `nonDegModel = decide (NonDegenerateValues ...)`). -/
 theorem prove_from_semantics_outcome_eq_nonDegenerateCheck {Ch : Type}
     (platform : I1.PlatformWord64)
-    (hmap : ArrayMapQueryWords8)
     {wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize)}
     (hasref : ZeroizingAsRef32Row wrap32)
     (R : GuardLibraryRows2)
     (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (hres : StdTryReserveExactContents)
     (havail : NativeAllocationSuccess Stage8AllocationRequirements)
     (hactive_masks : ActiveRowMasksReturned)
@@ -565,7 +476,7 @@ theorem prove_from_semantics_outcome_eq_nonDegenerateCheck {Ch : Type}
           else ok (.Err verifier.Error.Rejected, ()) :=
   prove_from_semantics_outcome_eq
     nonDegenerateCheckInst ()
-    platform hmap hasref R anyR pairEq hres havail hactive_masks H pub built backend
+    platform hasref R anyR hres havail hactive_masks H pub built backend
     reserved context m5 semState ctx saltSeed o columnsModel hI p27 p28 p29 p30 p31
     guardPayload traceGuardModel guard4Model nonDegModel modelPub
     hpay_vals hguards_eq
@@ -574,7 +485,6 @@ theorem prove_from_semantics_outcome_eq_nonDegenerateCheck {Ch : Type}
 
 #print axioms stage8_transcript_chain_eq
 #print axioms prove_from_semantics_outcome_eq
-#print axioms prove_from_semantics_outcome_eq_coreCheck
 #print axioms prove_from_semantics_outcome_eq_nonDegenerateCheck
 
 end PTOP.R2L.S8

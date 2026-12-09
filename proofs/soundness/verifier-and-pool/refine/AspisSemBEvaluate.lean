@@ -11,7 +11,6 @@ attribute [local irreducible] R0P.copyEvaluateWithSelectors R0P.copyActiveLitera
 Only the existing array-map contract and canonical lambda/chi producer domains
 precede its required universally quantified opening/helper/selector interface. -/
 theorem SemBFact_evaluate_with_selectors
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (p : SemanticPublic) (lambda chi : aspis_core.field.QM31)
     (clam : CanonQM31 lambda) (cchi : CanonQM31 chi) :
     ∀ (a : Array aspis_core.field.QM31 16#usize)
@@ -34,7 +33,7 @@ theorem SemBFact_evaluate_with_selectors
     | .Withdrawal => aspis_statement.pool_v1.pair_forest_copy_terminal.PoolV1PairForestCompiledVariantV1.Withdrawal
   have hv : copy_variant p.variant=.ok v := by cases h : p.variant <;> simp only [copy_variant,v,h]
   have ev : semBCopyVariant v=absVariant p.variant := by cases h : p.variant <;> simp only [v,h,semBCopyVariant,absVariant]
-  obtain ⟨out,ho,co,ca0,eo,ea⟩ := SemBFact_evaluate_with_selectors_native ContractMap a h1 s lambda chi
+  obtain ⟨out,ho,co,ca0,eo,ea⟩ := SemBFact_evaluate_with_selectors_native a h1 s lambda chi
     p.transition.live_snapshot.next_pair_index v ca ch1 ch cl clam cchi
   refine ⟨out,?_,co,ca0,?_,ea⟩
   · simp only [compositionCopySource,hv,ho,bind_tc_eq,bind_ok]

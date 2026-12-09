@@ -23,7 +23,6 @@ theorem stage2_mask_success_21345_vals
     (contents : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortPerm : GlueSortUnstableU16Perm)
     (dedupTotal : GlueVecDedupU16Total)
@@ -74,7 +73,7 @@ theorem stage2_mask_success_21345_vals
           ok (.Ok (reserved, mat), ns)) := by
   intro context reserved
   obtain ⟨⟨cellsV, hcells_ok, hcells_len⟩, ⟨active0, hact0_ok, _, _, hcnt809⟩⟩ :=
-    pin3_mask_layout_counts platform contents reserve72 hrange hpair
+    pin3_mask_layout_counts platform contents reserve72 hrange
       sortTotal sortPerm dedupTotal dedupMem
   obtain ⟨active, hact_ok, hact0, hfirst, _, hmatch⟩ :=
     forest_copy_active_rows_match_pinned platform contents reserve72
@@ -510,9 +509,6 @@ theorem balanceZeroFactorD_preserves_ne (platform : I1.PlatformWord64)
     (sampled d_vec : alloc.vec.Vec aspis_core.field.QM31)
     (hlen : sampled.val.length = 1024)
     (hcanon : ∀ q ∈ sampled.val, CanonQM31 q)
-    (htake : ∀ v : alloc.vec.Vec aspis_core.field.QM31,
-      ∃ empty, core.mem.take (alloc.vec.Vec.Insts.CoreDefaultDefault aspis_core.field.QM31) v =
-        ok (v, empty))
     (hbal : balanceZeroFactorD aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS sampled = ok (.Ok d_vec)) :
     ∀ r < 1024, r ≠ 0 → d_vec.val[r]! = sampled.val[r]! := by
   let masks := aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS
@@ -572,7 +568,6 @@ theorem balanceZeroFactorD_preserves_ne (platform : I1.PlatformWord64)
     rcases ledger_result_cases (aspis_core.field.QM31.sub aspis_core.field.QM31.ZERO sum) with
       ⟨repl, hrepl⟩ | ⟨e, hrepl⟩ | hrepl
     · rw [hrepl] at hbal; simp only [bind_ok] at hbal
-      obtain ⟨empty, htake_eq⟩ := htake (alloc.vec.Vec.deref_mut sampled |>.2 (sback repl))
       have himut : alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice aspis_core.field.QM31)
           sampled 0#usize = ok (old, fun x => (alloc.vec.Vec.deref_mut sampled).2 (sback x)) := by
         unfold alloc.vec.Vec.index_mut core.slice.index.SliceIndexUsizeSlice core.slice.index.Usize.index_mut
@@ -581,14 +576,8 @@ theorem balanceZeroFactorD_preserves_ne (platform : I1.PlatformWord64)
         rw [hsimut]; simp only [bind_tc_eq, bind_ok]; rfl
       rw [himut] at hbal
       simp only [bind_tc_eq, bind_ok] at hbal
-      have hbal' : (do
-          let (result, _) ← core.mem.take (alloc.vec.Vec.Insts.CoreDefaultDefault aspis_core.field.QM31)
-            ((alloc.vec.Vec.deref_mut sampled).2 (sback repl))
-          ok (core.result.Result.Ok result)) = ok (core.result.Result.Ok d_vec) := hbal
-      rw [htake_eq] at hbal'
-      simp only [bind_tc_eq, bind_ok] at hbal'
       have hd_eq : (alloc.vec.Vec.deref_mut sampled).2 (sback repl) = d_vec := by
-        have h := ok.injEq.mp hbal'; cases h; rfl
+        have h := ok.injEq.mp hbal; cases h; rfl
       subst hd_eq
       intro r hr hne
       have hset : ((alloc.vec.Vec.deref_mut sampled).2 (sback repl)).val = (sback repl).val := by

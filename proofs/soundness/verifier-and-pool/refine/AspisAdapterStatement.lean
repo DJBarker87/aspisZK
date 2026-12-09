@@ -86,26 +86,34 @@ theorem reconstruct_asq8_statement_success (request : PoolV1PairForestTerminalRe
     s = reconstructedStatement request a c := by
   unfold r1_pool_adapter.reconstruct_asq8_statement at h
   simp only [lift,bind_ok] at h
-  obtain ⟨ne,_,h⟩ := bind_ok_inv _ _ _ h
-  split at h
-  · have he := Result.ok_injective h; cases he
-  · cases hp : request.public with
-    | PrivateTransfer p =>
-      simp only [hp,bind_ok] at h
-      obtain ⟨ne,_,h⟩ := bind_ok_inv _ _ _ h
-      split at h
-      · have he := Result.ok_injective h; cases he
-      · rw [asq8_common_refines] at h
-        simp only [bind_ok] at h
-        simpa only [reconstructedStatement,hp] using transfer_statement_box_success _ p s h
-    | Withdrawal p =>
-      simp only [hp,bind_ok] at h
-      obtain ⟨ne,_,h⟩ := bind_ok_inv _ _ _ h
-      split at h
-      · have he := Result.ok_injective h; cases he
-      · rw [asq8_common_refines] at h
-        simp only [bind_ok] at h
-        simpa only [reconstructedStatement,hp] using withdrawal_statement_box_success _ p s h
+  cases hopt : U64.checked_add a.live_snapshot.next_pair_index 1#u64 with
+  | none =>
+    simp only [hopt,bind_ok] at h
+    have he := Result.ok_injective h; cases he
+  | some next =>
+    simp only [hopt,bind_ok] at h
+    cases hne : (next != c.next_pair_index) with
+    | true =>
+      simp [hne] at h
+    | false =>
+      simp only [hne,Bool.false_eq_true,ite_false] at h
+      cases hp : request.public with
+      | PrivateTransfer p =>
+        simp only [hp,bind_ok] at h
+        obtain ⟨ne,_,h⟩ := bind_ok_inv _ _ _ h
+        split at h
+        · have he := Result.ok_injective h; cases he
+        · rw [asq8_common_refines] at h
+          simp only [bind_ok] at h
+          simpa only [reconstructedStatement,hp] using transfer_statement_box_success _ p s h
+      | Withdrawal p =>
+        simp only [hp,bind_ok] at h
+        obtain ⟨ne,_,h⟩ := bind_ok_inv _ _ _ h
+        split at h
+        · have he := Result.ok_injective h; cases he
+        · rw [asq8_common_refines] at h
+          simp only [bind_ok] at h
+          simpa only [reconstructedStatement,hp] using withdrawal_statement_box_success _ p s h
 
 theorem reconstructed_payout (request : PoolV1PairForestTerminalRequestV1)
     (a : r1_pool_adapter.AuthenticatedAsq8Accounts) (c : PoolV1PairVerifiedAfterstateV1) :

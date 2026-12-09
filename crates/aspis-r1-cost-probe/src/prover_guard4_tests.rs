@@ -549,7 +549,7 @@ fn guard4_profile(){let root=std::env::var("G4_INPUT").unwrap();for i in 0..4{le
 struct G4CoreCheck{ch:Option<R1PublicChallenges>,seconds:f64}
 impl AttemptCheck for G4CoreCheck{
  fn accepted(&mut self,ch:&R1PublicChallenges)->bool{
-  self.ch=Some(ch.clone());let now=Instant::now();let got=CoreCheck.accepted(ch);self.seconds+=now.elapsed().as_secs_f64();got
+  self.ch=Some(ch.clone());let now=Instant::now();let got=std::panic::catch_unwind(||r1p_verdict_core(ch)).unwrap_or(false);self.seconds+=now.elapsed().as_secs_f64();got
  }
 }
 #[test]

@@ -49,8 +49,25 @@ theorem shared_array_slice2 {N : Usize} (a : Array U8 N) :
  def requestValue2 (owner salt : Digest12) (amount : U32) : deposit.DepositRequestV1 :=
   ⟨owner,amount,salt,Slice.from [] (by simp)⟩
 
+theorem full_slice2 {N : Usize} (a : Array U8 N) :
+    core.array.Array.index (core.ops.index.IndexSlice (core.slice.index.SliceIndexRangeFullSlice U8)) a () =
+      .ok a.to_slice := by
+  simp [core.array.Array.index, core.ops.index.IndexSlice, core.slice.index.Slice.index,
+    core.slice.index.SliceIndexRangeFullSlice, core.slice.index.SliceIndexRangeFullSlice.index]
+
+theorem slice_ne_self2 (s : Slice U8) :
+    core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s s =
+      .ok false := by
+  have hs := core.slice.cmp.PartialEqSlice.eq_homo_spec core.cmp.PartialEqU8 s s (by intro x y; simp)
+  have hn := core.cmp.PartialEq.ne.trait_default.spec
+    (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s s hs
+  obtain ⟨b, hb, hv⟩ := spec_result hn
+  rw [hb]
+  congr 1
+  cases b <;> simp_all
+
 /-- The whole U32 amount domain: success exactly for 0 < amount < 2^30. -/
- theorem request_decode_cases2 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+ theorem request_decode_cases2
     (owner salt : Digest12) (amount : U32)
     (ho : CanonicalWords11 owner) (hs : CanonicalWords11 salt) :
     pair_forest.decode_pair_forest_deposit_instruction_v1
@@ -62,15 +79,6 @@ theorem shared_array_slice2 {N : Usize} (a : Array U8 N) :
   let sb := digestEncoderBytes salt
   change pair_forest.decode_pair_forest_deposit_instruction_v1 (requestWire2 ob sb amount) = _
   obtain ⟨howner,hsalt,hamount,hreserved,hlen,hmagic,hversion,hzero⟩ := request_wire_parts2 ob sb amount
-  have magicEq : Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8
-      (Array.to_slice pair_forest.POOL_V1_PAIR_FOREST_DEPOSIT_INSTRUCTION_MAGIC)
-      pair_forest.POOL_V1_PAIR_FOREST_DEPOSIT_INSTRUCTION_MAGIC = .ok false := by
-    rw [row]
-    simp [Array.to_slice]
-  have reservedEq : Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8
-      (Array.to_slice (Array.repeat 4#usize (0#u8))) (Array.repeat 4#usize (0#u8)) = .ok false := by
-    rw [row]
-    simp [Array.to_slice]
   have twoZero : core.num.U16.from_le_bytes (Array.repeat 2#usize (0#u8)) = 0#u16 := by rfl
   have widenZero : core.convert.num.FromUsizeU16.from (0#u16) = 0#usize := by
     apply UScalar.val_eq_imp
@@ -93,11 +101,11 @@ theorem shared_array_slice2 {N : Usize} (a : Array U8 N) :
   simp only [len,instruction_max2,bind_ok]
   simp only [show ¬(80#usize < 80#usize) from by scalar_tac,
     show ¬(80#usize > 592#usize) from by scalar_tac,ite_false]
-  simp only [hmagic,bind_ok,magicEq,ne_self_iff_false,decide_false,ite_false,
+  simp only [hmagic,full_slice2,slice_ne_self2,bind_ok,ne_self_iff_false,decide_false,ite_false,
     hversion,hzero,show (1#u8 != 1#u8) = false from by decide,
     show (0#u8 != 0#u8) = false from by decide,Bool.false_eq_true]
   simp only [show rangeSlice2 (requestWire2 ob sb amount) 44#usize 48#usize = _ from hreserved,
-    bind_ok,reservedEq,ne_self_iff_false,decide_false,ite_false]
+    full_slice2,slice_ne_self2,bind_ok,ne_self_iff_false,decide_false,ite_false]
   simp only [show rangeSlice2 (requestWire2 ob sb amount) 6#usize 8#usize = _ from hlen,
     bind_ok,AspisRefine.BorrowFix10.copy_array_slice10,
     core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch]

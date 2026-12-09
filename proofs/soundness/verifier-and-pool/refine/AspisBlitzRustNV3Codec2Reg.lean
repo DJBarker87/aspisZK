@@ -48,10 +48,23 @@ theorem byte_array_eq_self_nv {n : Usize} (a : Array U8 n) :
     core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 a a = .ok true := by
   rw [byte_array_eq_nv]; simp
 
-theorem slice_ne_array_eq_nv (row : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+theorem array_index_full_nv {N : Usize} (a : Array U8 N) :
+    core.array.Array.index (core.ops.index.IndexSlice (core.slice.index.SliceIndexRangeFullSlice U8)) a () =
+      .ok (Array.to_slice a) := by
+  simp! only [core.array.Array.index, core.ops.index.IndexSlice,
+    core.slice.index.Slice.index, core.slice.index.SliceIndexRangeFullSlice,
+    core.slice.index.SliceIndexRangeFullSlice.index]
+
+theorem slice_ne_array_eq_nv
     {N : Usize} (s : Slice U8) (a : Array U8 N) (h : s.val = a.val) :
-    Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s a = .ok false := by
-  rw [row, h]; simp
+    core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8)
+      s (Array.to_slice a) = .ok false := by
+  have hs : s = Array.to_slice a := by
+    rw [Slice.eq_iff]
+    simpa only [Array.to_slice, Slice.from_val] using h
+  rw [hs]
+  change (do let eq ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 (Array.to_slice a) (Array.to_slice a); Result.ok (!eq)) = .ok false
+  rw [byte_slice_eq_nv]; simp
 
 theorem copy_array_slice_nv {N : Usize} (s : Slice U8) (a : Array U8 N) (h : s.val = a.val) :
     core.array.TryFromArrayCopySlice.try_from N core.marker.CopyU8 s = .ok (.Ok a) := by
@@ -61,10 +74,11 @@ theorem copy_array_slice_nv {N : Usize} (s : Slice U8) (a : Array U8 N) (h : s.v
   rw [hs]
   simp [core.array.TryFromArrayCopySlice.try_from, Array.to_slice]
 
-theorem slice_ne_self_arr (row : AspisContracts.CoreArraySliceOps.sliceArrayNe)
+theorem slice_ne_self_arr
     {N : Usize} (a : Array U8 N) :
-    Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 (Array.to_slice a) a = .ok false :=
-  slice_ne_array_eq_nv row (Array.to_slice a) a (by simp [Array.to_slice])
+    core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8)
+      (Array.to_slice a) (Array.to_slice a) = .ok false :=
+  slice_ne_array_eq_nv (Array.to_slice a) a (by simp [Array.to_slice])
 
 theorem copy_array_self_arr {N : Usize} (a : Array U8 N) :
     core.array.TryFromArrayCopySlice.try_from N core.marker.CopyU8 (Array.to_slice a) = .ok (.Ok a) :=
@@ -144,7 +158,6 @@ def nvRegistryVec (pool policy : Array U8 32#usize) (bReg : U8) : alloc.vec.Vec 
     rw [nvRegistryRaw_len]; scalar_tac)
 
 theorem nv_decode_verifier_registry_v1
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (pool policy : Array U8 32#usize) (bReg : U8)
     (hpool : pool.val ≠ List.replicate 32 0#u8)
     (hpol : policy.val ≠ List.replicate 32 0#u8) :
@@ -250,7 +263,7 @@ theorem nv_decode_verifier_registry_v1
   have hg3 : ¬ (1#u64 = 0#u64) := by decide
   unfold decode_verifier_registry_v1
   simp only [hlen, POOL_V1_VERIFIER_REGISTRY_BYTES, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte,
-    h_magic, bind_ok, slice_ne_self_arr ContractNe,
+    h_magic, bind_ok, array_index_full_nv, slice_ne_self_arr,
     h_i4, h_i5, h_i6, h_i7, h_res, h_pool, h_auth, h_pol, h_gen, h_del,
     copy_array_self_arr,
     core.result.Result.unwrap, nv_u64_bytes_roundtrip,
@@ -286,7 +299,6 @@ def nvRegistryEntryVec (pool vp pb rb pol : Array U8 32#usize) (bEntry : U8) : a
     rw [nvRegistryEntryRaw_len]; scalar_tac)
 
 theorem nv_decode_verifier_registry_entry_v1
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (pool vp pb rb pol : Array U8 32#usize) (bEntry : U8)
     (hpool : pool.val ≠ List.replicate 32 0#u8)
     (hvp : vp.val ≠ List.replicate 32 0#u8)
@@ -398,7 +410,7 @@ theorem nv_decode_verifier_registry_entry_v1
   have hg1 : ¬ (2#u8 = 0#u8) := by decide
   unfold decode_verifier_registry_entry_v1
   simp only [hlen, POOL_V1_VERIFIER_ENTRY_BYTES, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte,
-    h_magic, bind_ok, slice_ne_self_arr ContractNe,
+    h_magic, bind_ok, array_index_full_nv, slice_ne_self_arr,
     h_i4, h_i5, h_i6, h_i7, h_res, h_pool, h_vp, h_pb, h_rb, h_act, h_ret, h_pol,
     hst, copy_array_self_arr,
     core.result.Result.unwrap, nv_u64_bytes_roundtrip,

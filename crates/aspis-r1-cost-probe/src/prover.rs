@@ -189,10 +189,18 @@ pub fn prove_masked_fixture(
         fixture_secret(hash,b"UNPROVED:R1:fixture-leaf-seed",fixture_seed,&public_bytes,variant)?,
     );
     let mut nonce_store=InMemoryStateOnlyMaskNonceStore::default();
-    // pv-aspis-rw: this function is the outermost shell here; the check times of
-    // the call reach this thread's store when `times` is dropped.
-    let mut times=CheckTimesShell::default();
-    prove_masked_with_attempt(public,compiled,variant,LegacyHashFn(hash),context,binding,attempt,&mut nonce_store,&mut times.log)
+    #[cfg(all(feature="r1p-check", not(feature="full-check")))]
+    {
+        let mut check=NonDegenerateCheck;
+        prove_masked_with_attempt(public,compiled,variant,LegacyHashFn(hash),context,binding,attempt,&mut nonce_store,&mut check)
+    }
+    #[cfg(any(not(feature="r1p-check"), feature="full-check"))]
+    {
+        // pv-aspis-rw: this function is the outermost shell here; the check times of
+        // the call reach this thread's store when `times` is dropped.
+        let mut times=CheckTimesShell::default();
+        prove_masked_with_attempt(public,compiled,variant,LegacyHashFn(hash),context,binding,attempt,&mut nonce_store,&mut times.log)
+    }
 }
 
 /// Secure-source P3 host API. Callers must supply OS-generated attempt
@@ -207,21 +215,30 @@ pub fn prove_masked_attempt(
     attempt:StateOnlyAttemptSecrets,
     nonce_store:&mut DurableStateOnlyMaskNonceStore,
 )->Result<(Vec<u8>,MaskedFixtureAudit),Error> {
-    // pv-aspis-rw: shell of `prove_masked_attempt_timed`. The check times of the
-    // call reach this thread's store when `times` is dropped (on return, and on
-    // unwinding).
-    let mut times=CheckTimesShell::default();
-    prove_masked_attempt_timed(public,compiled,variant,hash,attempt,nonce_store,&mut times.log)
+    #[cfg(all(feature="r1p-check", not(feature="full-check")))]
+    {
+        let mut check=NonDegenerateCheck;
+        prove_masked_attempt_timed_with_digest(public,compiled,variant,LegacyHashFn(hash),attempt,nonce_store,&mut check)
+    }
+    #[cfg(any(not(feature="r1p-check"), feature="full-check"))]
+    {
+        // pv-aspis-rw: shell of `prove_masked_attempt_timed`. The check times of the
+        // call reach this thread's store when `times` is dropped (on return, and on
+        // unwinding).
+        let mut times=CheckTimesShell::default();
+        prove_masked_attempt_timed(public,compiled,variant,hash,attempt,nonce_store,&mut times.log)
+    }
 }
 
 /// pv-aspis-rw: `prove_masked_attempt` without thread-local state: the former
 /// body, with the durations of the P_R1 checks it runs appended to `times`
-/// (with the feature `r1p-check`; `times` is `()` without it) in place of the
+/// (with the feature `full-check`; `times` is `()` without `r1p-check`) in place of the
 /// push to this thread's store that `public_check` made at the pin. Same proof
 /// bytes, same audit, same errors in the same order
 /// (evidence/pv-aspis-rewrite-20261111/notes/06-record_check_times.md).
 /// pv-r3a (review, item on moved secrets): `#[inline(always)]`, so that this one-call shell adds no frame of
 /// its own between a caller in this crate and the generic body (evidence/pv-aspis-r3a-20261114/notes/11-shell-frames.md).
+#[cfg(any(not(feature="r1p-check"), feature="full-check"))]
 #[inline(always)]
 pub fn prove_masked_attempt_timed(
     public:Public<'_>,
@@ -263,11 +280,11 @@ pub fn prove_masked_attempt_timed_with_digest<H:Digest32,S:StateOnlyMaskNonceSto
 }
 
 /// pv-aspis-rw: the durations of the P_R1 checks of one proving call, in check
-/// order. Without the feature `r1p-check` no check runs and there is nothing
+/// order. Without the feature `full-check` no timed full check runs and there is nothing
 /// to carry.
-#[cfg(feature="r1p-check")]
+#[cfg(feature="full-check")]
 pub type CheckTimesLog=Vec<R1CheckTimes>;
-#[cfg(not(feature="r1p-check"))]
+#[cfg(not(feature="full-check"))]
 pub type CheckTimesLog=();
 
 /// pv-aspis-rw telemetry shell, NOT part of the extraction: owned only by the
@@ -278,7 +295,7 @@ pub type CheckTimesLog=();
 pub struct CheckTimesShell { pub log:CheckTimesLog }
 impl Drop for CheckTimesShell {
     fn drop(&mut self) {
-        #[cfg(feature="r1p-check")]
+        #[cfg(feature="full-check")]
         CHECK_TIMES.with(|v| v.borrow_mut().append(&mut self.log));
     }
 }
@@ -333,9 +350,9 @@ fn prove_masked_with_attempt<H:Digest32,C:AttemptCheck>(
     let h1_total_balanced=is_some_zero(&aspis_statement::state_only_copy_helper_sum(&sem.columns[26]));
     if !h1_total_balanced { return Err(Error::Semantic); }
     let audit=MaskedFixtureAudit{h1_total_balanced,..audit};
-    #[cfg(test)]
+    #[cfg(all(test, feature="full-check"))]
     let proof=if guard4_tests::use_pin(){prove_from_semantics_guard4_pin(public,variant,hash,backend,sem,(&reserved,context),check)}else{prove_from_semantics(public,variant,hash,backend,sem,(&reserved,context),check)}?;
-    #[cfg(not(test))]
+    #[cfg(not(all(test, feature="full-check")))]
     let proof=prove_from_semantics(public,variant,hash,backend,sem,(&reserved,context),check)?;
     Ok((proof,audit))
 }
@@ -705,16 +722,18 @@ pub const ATTEMPT_CAP: usize = 8;
 compile_error!("the P_R1 retry loop requires `private-leaf-salts` (LOG D38.3)");
 
 #[cfg(feature="r1p-check")]
-pub use aspis_z4b_probe::{R1CheckTimes, R1PublicChallenges};
+pub use aspis_prover::R1PublicChallenges;
+#[cfg(feature="full-check")]
+pub use aspis_z4b_probe::R1CheckTimes;
 
-#[cfg(feature="r1p-check")]
+#[cfg(feature="full-check")]
 std::thread_local! {
     static CHECK_TIMES: core::cell::RefCell<Vec<R1CheckTimes>> = const { core::cell::RefCell::new(Vec::new()) };
 }
 
 /// Durations of the P_R1 checks run on this thread since the last call.
 /// Only durations are kept: never a verdict's reason, a challenge or a root.
-#[cfg(feature="r1p-check")]
+#[cfg(feature="full-check")]
 pub fn take_check_times() -> Vec<R1CheckTimes> {
     CHECK_TIMES.with(|v| core::mem::take(&mut *v.borrow_mut()))
 }
@@ -737,8 +756,8 @@ fn public_check<C:AttemptCheck>(variant:Variant,challenges:&R1PublicChallenges,c
 
 /// pv-r4c: how a proving call runs the P_R1 check on one attempt's challenges. `accepted` is called once per
 /// attempt that reaches the check, by `public_check`, and its result is the attempt's verdict. Two
-/// implementations: `CheckTimesLog` (the timed wrapper, for the measurement tools and tests) and `CoreCheck`
-/// (the client of record). Without the feature `r1p-check` no check runs and the trait has no method.
+/// implementations: `CheckTimesLog` (the timed wrapper of the full check, for the measurement tools and tests)
+/// and `NonDegenerateCheck` (the check of the publication path). Without the feature `r1p-check` no check runs and the trait has no method.
 pub trait AttemptCheck {
     #[cfg(feature="r1p-check")]
     fn accepted(&mut self,challenges:&R1PublicChallenges)->bool;
@@ -751,7 +770,7 @@ impl AttemptCheck for CheckTimesLog {}
 /// record appended to this log before the verdict is used (so a rejected check is recorded too). Every
 /// entry that owns a `CheckTimesShell` or takes a `CheckTimesLog` runs this form. Not on the path of
 /// `RealR1_client::prove_for_proof_accounts_sha256`.
-#[cfg(feature="r1p-check")]
+#[cfg(feature="full-check")]
 impl AttemptCheck for CheckTimesLog {
     fn accepted(&mut self,challenges:&R1PublicChallenges)->bool {
         let (accepted,check_times)=aspis_z4b_probe::p_r1_check(challenges);
@@ -760,22 +779,12 @@ impl AttemptCheck for CheckTimesLog {
     }
 }
 
-/// pv-r4c: the check of the client of record: the verdict of the pure core `p_r1_core`, a panic of the core
-/// read as a rejection by `r1p_verdict_or_reject`. No clock, no thread-local, no panic hook, no process-wide
-/// table selection, no duration record. It holds no state.
+/// The check of the publication path in every build: two challenge components nonzero. It holds no state and
+/// runs no clock, panic hook or table selection.
 #[cfg(feature="r1p-check")]
-#[derive(Clone,Copy,Debug,Default)]
-pub struct CoreCheck;
-#[cfg(feature="r1p-check")]
-impl AttemptCheck for CoreCheck {
-    fn accepted(&mut self,challenges:&R1PublicChallenges)->bool { r1p_verdict_or_reject(challenges) }
-}
-
-/// Experimental fixture-measured check, selected explicitly by the caller.
-#[cfg(feature="quick-check")]
 #[derive(Clone,Copy,Debug,Default)]
 pub struct NonDegenerateCheck;
-#[cfg(feature="quick-check")]
+#[cfg(feature="r1p-check")]
 impl AttemptCheck for NonDegenerateCheck {
     fn accepted(&mut self,challenges:&R1PublicChallenges)->bool {
         challenges.kappa.c1()!=K::ZERO && challenges.alpha0.c1()!=K::ZERO
@@ -784,43 +793,20 @@ impl AttemptCheck for NonDegenerateCheck {
 
 /// pv-r3a: the pure core of the P_R1 check named by a function of this crate, so that the client emission
 /// holds a translated declaration that refers to `p_r1_core`
-/// (evidence/pv-aspis-r3a-20261114/notes/16-p_r1_core-anchor.md). pv-r4c: it is now on the run-time path of
-/// the client of record, as the one call inside `r1p_verdict_or_reject`. The core takes the D18 table as a
+/// (evidence/pv-aspis-r3a-20261114/notes/16-p_r1_core-anchor.md). pv-r4c: it is no longer on the run-time
+/// path of the client (only `CheckTimesLog` and the tests call it). The core takes the D18 table as a
 /// value (`d18_transport()`, passed down as an argument) and reads no process-wide state.
-#[cfg(feature="r1p-check")]
+#[cfg(feature="full-check")]
 pub fn r1p_verdict_core(challenges:&R1PublicChallenges)->bool {
     aspis_z4b_probe::p_r1_core(challenges)
 }
-
-/// pv-r4c BOUNDARY of the P_R1 check on the path of the client of record: the only function on that path
-/// that is not translated, and its whole body is the panic catch.
-///
-/// Contract: returns the value of `r1p_verdict_core(challenges)` if that call returns; returns `false` if that
-/// call panics. No other effect.
-///
-/// std items called: `std::panic::catch_unwind` and `Result::unwrap_or`. On the panic branch `unwrap_or`
-/// drops the panic payload (a `Box<dyn Any + Send>`; for the panics of the core a `&'static str` or a
-/// `String`). No `AssertUnwindSafe`: the closure captures the shared reference `challenges` only, and the
-/// compiler accepts it as `UnwindSafe` (the challenges hold no interior mutability).
-///
-/// Build assumption, checked by the `compile_error!` below: this crate is compiled with panic = unwind. With
-/// panic = abort a panic of the core would end the process inside `catch_unwind` and nothing would be returned.
-/// What a panic prints before it is caught is decided by the process panic hook, which this crate does not
-/// touch on this path (evidence/pv-aspis-r4c-20261115/README.md).
-#[cfg(feature="r1p-check")]
-pub fn r1p_verdict_or_reject(challenges:&R1PublicChallenges)->bool {
-    std::panic::catch_unwind(||r1p_verdict_core(challenges)).unwrap_or(false)
-}
-
-#[cfg(all(feature="r1p-check",panic="abort"))]
-compile_error!("`r1p_verdict_or_reject` reads a panic of the P_R1 check as a rejection: the client must be built with panic = unwind (pv-r4c)");
 
 /// One published proof from the retry loop.
 #[cfg(feature="r1p-check")]
 pub struct RetriedProof { pub proof:Vec<u8>, pub audit:MaskedFixtureAudit, pub attempts:usize }
 
 /// D38.3 retry loop with fresh OS attempt secrets for every attempt.
-#[cfg(feature="r1p-check")]
+#[cfg(feature="full-check")]
 pub fn prove_masked_retrying(
     public:Public<'_>,
     compiled:&PoolV1PairForestMergedC1CompilationV1,
@@ -853,7 +839,7 @@ impl Digest32 for HostSha256 {
 /// store: the retry loop at `HostSha256` with fresh OS secrets per entered attempt; the durations of the
 /// P_R1 checks are appended to `times`. With `nonce_store` a `DurableStateOnlyMaskNonceStore` it does what
 /// `prove_masked_retrying(.., aspis_prover::HOST_HASH, ..)` does, except that the check times go to `times`.
-#[cfg(feature="r1p-check")]
+#[cfg(feature="full-check")]
 pub fn prove_masked_retrying_sha256_timed<S:StateOnlyMaskNonceStore>(
     public:Public<'_>,
     compiled:&PoolV1PairForestMergedC1CompilationV1,
@@ -892,7 +878,7 @@ impl<E: aspis_prover::state_only_entropy::EntropySource> AttemptSecretsProvider 
 /// After `ATTEMPT_CAP` rejections the result is `AttemptsExhausted` and
 /// nothing is published (Lean's fixed `failView`, R1Z/GamesR1P.lean:185).
 /// Any other error aborts.
-#[cfg(feature="r1p-check")]
+#[cfg(feature="full-check")]
 pub fn prove_masked_retrying_with(
     public:Public<'_>,
     compiled:&PoolV1PairForestMergedC1CompilationV1,
@@ -912,7 +898,7 @@ pub fn prove_masked_retrying_with(
 /// thread-local state: the former body of `prove_masked_retrying_with`, with
 /// the durations of the P_R1 checks of all attempts appended to `times` in
 /// attempt order.
-#[cfg(feature="r1p-check")]
+#[cfg(feature="full-check")]
 #[inline(always)]
 pub fn prove_masked_retrying_from_timed<P:AttemptSecretsProvider>(
     public:Public<'_>,
@@ -1074,7 +1060,7 @@ pub(crate) mod test_hooks {
     }
 }
 
-#[cfg(all(test,feature="r1p-check"))]
+#[cfg(all(test,feature="full-check"))]
 #[path="prover_retry_tests.rs"]
 mod retry_tests;
 
@@ -1542,18 +1528,22 @@ mod maskfix_tests {
             Ok(StateOnlyAttemptSecrets::deterministic_spend_fixture([tag;32],[tag+1;32],[tag+2;32]))
         }
     }
+    struct CountCheck(usize);
+    impl AttemptCheck for CountCheck {
+        fn accepted(&mut self,_:&R1PublicChallenges)->bool { self.0+=1; true }
+    }
     #[test]
     fn maskfix_base_challenge_rejects_and_retries() {
         let fixture=aspis_prover::r0_fixture::prepare(false);
         let mut store=InMemoryStateOnlyMaskNonceStore::default();
         let mut provider=Secrets{asked:Vec::new()};
-        let mut check=CheckTimesLog::default();
+        let mut check=CountCheck(0);
         test_hooks::clear();test_hooks::force(&[true]);
         SQUEEZES.with(|v|v.set(0));
         let first=prove_masked_attempt_timed_with_digest(fixture.public(),&fixture.compiled,Variant::S2,ReplayHash,provider.attempt_secrets(0).unwrap(),&mut store,&mut check);
         assert_eq!(first,Err(Error::Rejected));
         assert_eq!(SQUEEZES.with(|v|v.get()),25);
-        assert!(check.is_empty());
+        assert_eq!(check.0,0);
         assert_eq!(test_hooks::attempts()[0].forced_verdict,None);
         let mut store=InMemoryStateOnlyMaskNonceStore::default();
         let mut provider=Secrets{asked:Vec::new()};
@@ -1841,17 +1831,17 @@ fn guard_scale_cell(column:&mut GuardColumn,inverse:M31,i:usize) {
     let next=column[i].mul(inverse);column[i]=next;
 }
 
-#[cfg(all(test,feature="r1p-check"))]
+#[cfg(all(test,feature="full-check"))]
 #[path="prover_guard2_tests.rs"]
 mod guard2_tests;
 
 #[path="prover_guard3.rs"]
 mod guard3;
 
-#[cfg(all(test, feature="r1p-check"))]
+#[cfg(all(test, feature="full-check"))]
 #[path="prover_guard4_tests.rs"]
 mod guard4_tests;
-#[cfg(all(test, feature="r1p-check"))] #[path="prover_guarddiff_tests.rs"] mod guarddiff_tests;
+#[cfg(all(test, feature="full-check"))] #[path="prover_guarddiff_tests.rs"] mod guarddiff_tests;
 #[path="prover_guard4.rs"]
 mod guard4;
 

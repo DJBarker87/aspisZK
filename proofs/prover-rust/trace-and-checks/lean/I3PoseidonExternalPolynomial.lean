@@ -31,13 +31,13 @@ theorem poseidonExternal_eval (p : Nat → Polynomial QM31Exact) (j : Nat) (x : 
     exact matrixGroups_eval p 4 i x
   rw [he]
 
-theorem external_linear_lazy_polynomial (platform : I1.PlatformWord64) (mapRow : StdArrayMapExtensionLimbs19)
+theorem external_linear_lazy_polynomial (platform : I1.PlatformWord64)
     (initial out : Array aspis_core.field.QM31 16#usize) (hc : ∀ y ∈ initial.val, CanonQM31 y)
     (p : Nat → Polynomial QM31Exact) (x : QM31Exact)
     (ep : ∀ i, i<16 → (p i).eval x=absQM31 initial[i]!)
     (success : aspis_statement.state_only_poseidon.external_linear_lazy initial=ok out) :
     (∀ y ∈ out.val, CanonQM31 y) ∧ ∀ j : Fin 16, absQM31 out[j.val]! =(poseidonExternal p j.val).eval x := by
-  obtain ⟨co,eo⟩ := external_linear_lazy_readback platform mapRow initial out hc success
+  obtain ⟨co,eo⟩ := external_linear_lazy_readback platform initial out hc success
   refine ⟨co,?_⟩
   intro j
   rw [eo j,poseidonExternal_eval]

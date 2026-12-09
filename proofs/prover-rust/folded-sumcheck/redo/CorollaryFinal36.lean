@@ -18,11 +18,10 @@ set_option linter.unusedTactic false
 set_option linter.unusedVariables false
 set_option maxHeartbeats 2000000
 
-theorem entry_sumcheck_corollary36 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (contents : StdVecTryReserveExactContents)
+theorem entry_sumcheck_corollary36 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (trailing : StdU16TrailingZerosAdopted16Nov)
- (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
-    (mapRowG : MapRows35S7) (cloneRow : StdRangeCloneUsize19)
+ (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : r0.Public) (compiled : I1.Compilation) (variant : transport.Variant) (hash : H)
@@ -62,7 +61,7 @@ theorem entry_sumcheck_corollary36 (platform : I1.PlatformWord64) (takeRow : Std
             absQM31 rF = (roundOracleTerm(sp, built.columns, built.challenges, built.challenges.eta, dc, base, 9#u32)).eval
               (absQM31 pF[9]!)) := by
   obtain ⟨built, h1p, d, hag23, hagC, hcz, hlane, hcp, hlam, hchi, hex, hshape, hdn⟩ :=
-    execution_facts36 platform takeRow contents sortRow dedupRow trailing anyR pairEq dg chk st pub compiled
+    execution_facts36 platform contents sortRow dedupRow trailing anyR dg chk st pub compiled
       variant hash hran hspend sp hsp
   obtain ⟨cth, cmu, ceta, czc, dc, total, q0, q1, q2, q3, s1, s2, tr, out, pF, rF, tF, oF, hdc, hms, hq0, hq1, hs1, hq2, hq3, hs2, hcall⟩ := hex
   have hterm : ∀ base : Nat → QM31Exact,
@@ -82,11 +81,11 @@ theorem entry_sumcheck_corollary36 (platform : I1.PlatformWord64) (takeRow : Std
   refine ⟨?_, ?_⟩
   · intro tables0 htab0 x hx
     exact Pin3Redo.host_nofire_r35 dg (host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)) (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg) built.columns pub built.challenges built.challenges.eta dc platform
-      mapRowG cloneRow sp cpub hsp hcols hlam hchi cth cmu czc ceta cd ca cw tr out tables0 htab0 total q0 q1 q2 q3 s1 s2 hms hq0 hq1 hs1 hq2
+      sp cpub hsp hcols hlam hchi cth cmu czc ceta cd ca cw tr out tables0 htab0 total q0 q1 q2 q3 s1 s2 hms hq0 hq1 hs1 hq2
       hq3 hs2 (hterm _) x hx
   · refine ⟨pF, rF, tF, oF, hcall, ?_⟩
     exact prove_sumcheck_corollary34_r35 dg (host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)) (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg) built.columns pub built.challenges built.challenges.eta dc platform
-      mapRowG cloneRow sp cpub hsp hcols hlam hchi cth cmu czc ceta cd ca cw tr out total q0 q1 q2 q3 s1 s2 hms hq0 hq1 hs1 hq2
+      sp cpub hsp hcols hlam hchi cth cmu czc ceta cd ca cw tr out total q0 q1 q2 q3 s1 s2 hms hq0 hq1 hs1 hq2
       hq3 hs2 (hterm _) pF rF tF oF hcall
 
 #print axioms entry_sumcheck_corollary36

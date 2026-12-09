@@ -112,7 +112,7 @@ decreasing_by omega
 
 
 /-- Actual M31-constant full round against the existing full-round model. -/
-theorem state_full_round_m31_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_full_round_m31_refines
     (state : Array aspis_core.field.QM31 16#usize) (constants : Array U32 16#usize)
     (hc : ∀ j, CanonQM31 (arrayAt state j))
     (hk : ∀ j, (arrayAt constants j).val<2147483647) :
@@ -122,7 +122,7 @@ theorem state_full_round_m31_refines (contract : AspisContracts.CoreArraySliceOp
         R0P.poseidonFullRound (fun k => absQM31 (arrayAt state k))
           (fun k => ((arrayAt constants k).val : QM31Exact)) j) := by
   obtain ⟨a,ha,ca,ea⟩ := state_m31_nonlinear_loop state constants 0#usize 16#usize (by decide) hc hk
-  obtain ⟨out,ho,co,eo⟩ := state_external_linear_refines contract a ca
+  obtain ⟨out,ho,co,eo⟩ := state_external_linear_refines a ca
   refine ⟨out,?_,co,?_⟩
   · simp only [full_round_m31_constants,aspis_statement.poseidon2.POSEIDON2_WIDTH,ha,bind_ok]; exact ho
   · intro j
@@ -135,7 +135,7 @@ theorem state_full_round_m31_refines (contract : AspisContracts.CoreArraySliceOp
     rw [ee]; rfl
 
 /-- Actual packed full-round output is the group packing of the existing full round. -/
-theorem state_full_round_m31_packed_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_full_round_m31_packed_refines
     (state : Array aspis_core.field.QM31 16#usize) (constants : Array U32 16#usize)
     (hc : ∀ j, CanonQM31 (arrayAt state j)) (hk : ∀ j, (arrayAt constants j).val<2147483647) :
     ∃ out, full_round_m31_constants_packed state constants = .ok out ∧
@@ -146,7 +146,7 @@ theorem state_full_round_m31_packed_refines (contract : AspisContracts.CoreArray
             (fun j => ((arrayAt constants j).val : QM31Exact))
             ⟨4*g.val+k.val,by have := g.isLt; have := k.isLt; omega⟩)) := by
   obtain ⟨a,ha,ca,ea⟩ := state_m31_nonlinear_loop state constants 0#usize 16#usize (by decide) hc hk
-  obtain ⟨out,ho,co,eo⟩ := state_external_packed_refines contract a ca
+  obtain ⟨out,ho,co,eo⟩ := state_external_packed_refines a ca
   refine ⟨out,?_,co,?_⟩
   · simp only [full_round_m31_constants_packed,state_packed_m31_nonlinear_eq,aspis_statement.poseidon2.POSEIDON2_WIDTH,ha,bind_ok]
     exact ho

@@ -31,8 +31,7 @@ inductive TxFee31 (pool token : solana_pubkey.Pubkey) (t : ObservedTransaction13
       (cells : PoolCellBytes) (lamports : PoolCellLamports) (root : Execution21)
       (entryIx : solana_instruction.Instruction) (depth top : Usize) (n : Nat)
       (system : solana_pubkey.Pubkey)
-      (rowE : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
-      (antecedent : FeeAntecedent19 pool token a data slot rent runtime runtimeOut
+        (antecedent : FeeAntecedent19 pool token a data slot rent runtime runtimeOut
         cells lamports root entryIx depth top n)
       (facts : TxFacts41 pool token system root t rss) : TxFee31 pool token t rss
 
@@ -47,9 +46,9 @@ theorem layer2_all_kinds_fee31 {pool token : solana_pubkey.Pubkey} {t : Observed
     SolvencyConclusion4 pool token x.vault [rss] t.1.before t.1.after := by
   cases x with
   | base x => exact layer2_all_kinds41 x
-  | withdrawalFee a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system rowE
+  | withdrawalFee a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system
       antecedent f =>
-    obtain ⟨physical, solvency, -⟩ := withdraw_fee_layer2_30 rowE pool token a data
+    obtain ⟨physical, solvency, -⟩ := withdraw_fee_layer2_30 pool token a data
       slot rent runtime runtimeOut cells lamports root entryIx depth top n antecedent system t rss
       f.systemDifferent f.preprocess f.committed f.rootEnumeration f.soleRoot f.threading f.receiptAssembly
       f.onlyPool

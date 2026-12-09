@@ -68,7 +68,7 @@ termination_by e.val-s.val
 decreasing_by omega
 
 /-- Actual full round against unchanged model full-round semantics. -/
-theorem state_full_round_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_full_round_refines
     (state constants : Array aspis_core.field.QM31 16#usize)
     (hc : ∀ j, CanonQM31 (arrayAt state j)) (hk : ∀ j, CanonQM31 (arrayAt constants j)) :
     ∃ out, full_round state constants = .ok out ∧
@@ -77,7 +77,7 @@ theorem state_full_round_refines (contract : AspisContracts.CoreArraySliceOps.ar
         R0P.poseidonFullRound (fun k => absQM31 (arrayAt state k))
           (fun k => absQM31 (arrayAt constants k)) j) := by
   obtain ⟨a,ha,ca,ea⟩ := state_full_nonlinear_loop state constants 0#usize 16#usize (by decide) hc hk
-  obtain ⟨out,ho,co,eo⟩ := state_external_linear_refines contract a ca
+  obtain ⟨out,ho,co,eo⟩ := state_external_linear_refines a ca
   refine ⟨out,?_,co,?_⟩
   · simp only [full_round,aspis_statement.poseidon2.POSEIDON2_WIDTH,ha,bind_ok]; exact ho
   · intro j

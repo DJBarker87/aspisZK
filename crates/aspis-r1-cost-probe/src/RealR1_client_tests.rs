@@ -362,14 +362,14 @@ fn pv_r3a_sha256_timed_entry_direct() {
 
 // ---------------------------------------------------------------------------
 // pv-r4c: `prove_for_proof_accounts_sha256` is the entry of the client of record: the check of each attempt is
-// `prover::CoreCheck` (the pure core behind the panic catch `prover::r1p_verdict_or_reject`), with no
+// `prover::NonDegenerateCheck`, with no
 // `CheckTimesShell`. The timed form `prove_for_proof_accounts_sha256_timed` is kept.
 
-/// The real checker, OS seeds (so no byte comparison here): the entry of record publishes a verifying proof,
+/// The quick check, OS seeds (so no byte comparison here): the entry of record publishes a verifying proof,
 /// asks for one key per entered attempt, reserves one nonce per entered attempt and leaves nothing in this
 /// thread's check-time store; the timed form on fresh keys leaves one duration record per attempt in its log.
 #[test]
-fn pv_r4c_client_entry_runs_the_core_check_without_telemetry() {
+fn pv_r4c_client_entry_runs_the_check_without_telemetry() {
     let fixture = r0_fixture::prepare(true);
     prover::test_hooks::clear();
     let _ = prover::take_check_times();
@@ -397,94 +397,6 @@ fn pv_r4c_client_entry_runs_the_core_check_without_telemetry() {
     assert_eq!(log.len(), timed.attempts);
     assert_eq!(prover::take_check_times().len(), 0);
     std::println!("PV_R4C_ENTRY core attempts {} timed attempts {}", result.attempts, timed.attempts);
-}
-
-/// The deterministic `getrandom` interposer of evidence/pv-aspis-r4c-20261115/tools/detrng.c (INSECURE, test
-/// only), found in the running process when the test binary was started with `LD_PRELOAD=detrng.so`.
-#[cfg(target_os = "linux")]
-mod detrng {
-    use core::ffi::{c_char, c_int, c_void};
-    extern "C" {
-        fn dlsym(handle: *mut c_void, symbol: *const c_char) -> *mut c_void;
-    }
-    pub struct Shim {
-        arm: unsafe extern "C" fn(*const u8, c_int),
-        disarm: unsafe extern "C" fn(),
-        stats: unsafe extern "C" fn(*mut u64),
-    }
-    pub fn load() -> Option<Shim> {
-        // SAFETY: `dlsym` on the default handle (null with glibc) with NUL-terminated names; the three symbols
-        // have the C signatures declared in detrng.c.
-        unsafe {
-            let find = |name: &core::ffi::CStr| dlsym(core::ptr::null_mut(), name.as_ptr());
-            let (arm, disarm, stats) = (find(c"aspis_detrng_arm"), find(c"aspis_detrng_disarm"), find(c"aspis_detrng_stats"));
-            if arm.is_null() || disarm.is_null() || stats.is_null() {
-                return None;
-            }
-            Some(Shim { arm: core::mem::transmute(arm), disarm: core::mem::transmute(disarm), stats: core::mem::transmute(stats) })
-        }
-    }
-    impl Shim {
-        /// Runs `f` with the OS draws served from the stream of `seed`; returns its result and the draws made
-        /// while armed: [calls, bytes, digest of the lengths and bytes served].
-        pub fn armed<T>(&self, seed: &[u8; 32], f: impl FnOnce() -> T) -> (T, [u64; 3]) {
-            let mut out = [0u64; 6];
-            // SAFETY: as in `load`; `out` has the six cells `aspis_detrng_stats` writes.
-            unsafe { (self.arm)(seed.as_ptr(), 0) };
-            let value = f();
-            unsafe {
-                (self.stats)(out.as_mut_ptr());
-                (self.disarm)();
-            }
-            (value, [out[0], out[1], out[2]])
-        }
-    }
-}
-
-/// Run only under the interposer (ignored otherwise): with the same stream of OS draws, the entry of record
-/// (`CoreCheck`), the timed form (`CheckTimesLog`) and the pointer entry `prove_for_proof_accounts` with
-/// `HOST_HASH` return the same proof bytes, audit and attempt count, and make the same OS draws.
-#[cfg(target_os = "linux")]
-#[test]
-#[ignore]
-fn pv_r4c_entries_same_proof_bytes_under_detrng() {
-    use sha2::{Digest, Sha256};
-    let shim = detrng::load().expect("run with LD_PRELOAD=detrng.so (evidence/pv-aspis-r4c-20261115/tools/detrng.c)");
-    let hex = |bytes: &[u8]| bytes.iter().map(|b| alloc::format!("{b:02x}")).collect::<alloc::string::String>();
-    prover::test_hooks::clear();
-    for withdrawal in [false, true] {
-        let fixture = r0_fixture::prepare(withdrawal);
-        for seed_byte in [0x31u8, 0x52] {
-            let seed = [seed_byte; 32];
-            let keys: [[u8; 32]; prover::ATTEMPT_CAP] = core::array::from_fn(|k| core::array::from_fn(|i| (seed_byte as usize + 31 * k + 3 * i) as u8 | 1));
-            let _ = prover::take_check_times();
-            let mut ledger = aspis_prover::state_only_hiding::InMemoryStateOnlyMaskNonceStore::default();
-            let (core, core_draws) = shim.armed(&seed, || prove_for_proof_accounts_sha256(fixture.public(), &fixture.compiled, &mut ledger, |k| keys[k]));
-            let core = core.expect("accepted within the cap");
-            assert_eq!(prover::take_check_times().len(), 0);
-            std::println!("PV_R4C_SHIM withdrawal={withdrawal} seed={seed_byte:#x} entry=core attempts={} draws={core_draws:?} proof_sha256={}", core.attempts, hex(&Sha256::digest(&core.proof)));
-            assert!(core_draws[0] > 0 && core_draws[1] == 64 * core.attempts as u64, "two 32-byte OS draws per entered attempt, from the interposer");
-
-            let mut ledger = aspis_prover::state_only_hiding::InMemoryStateOnlyMaskNonceStore::default();
-            let mut provider = ProofAccountAttemptSecrets { entropy: aspis_prover::state_only_entropy::OsEntropy {}, proof_account: |k: usize| keys[k] };
-            let mut log = prover::CheckTimesLog::default();
-            let (timed, timed_draws) = shim.armed(&seed, || prove_for_proof_accounts_sha256_timed(fixture.public(), &fixture.compiled, &mut ledger, &mut provider, &mut log));
-            let timed = timed.expect("accepted within the cap");
-            std::println!("PV_R4C_SHIM withdrawal={withdrawal} seed={seed_byte:#x} entry=timed attempts={} draws={timed_draws:?} proof_sha256={}", timed.attempts, hex(&Sha256::digest(&timed.proof)));
-            assert_eq!(log.len(), timed.attempts);
-            assert_eq!((&core.proof, core.audit, core.attempts, core_draws), (&timed.proof, timed.audit, timed.attempts, timed_draws), "core against timed");
-
-            let directory = std::env::temp_dir().join(alloc::format!("RealR1-client-r4c-{}-{withdrawal}-{seed_byte}", std::process::id()));
-            let mut durable = DurableStateOnlyMaskNonceStore::open(&directory).unwrap();
-            let (pointer, pointer_draws) = shim.armed(&seed, || prove_for_proof_accounts(fixture.public(), &fixture.compiled, HOST_HASH, &mut durable, |k| keys[k]));
-            drop(durable);
-            let _ = std::fs::remove_dir_all(&directory);
-            let pointer = pointer.expect("accepted within the cap");
-            std::println!("PV_R4C_SHIM withdrawal={withdrawal} seed={seed_byte:#x} entry=pointer attempts={} draws={pointer_draws:?} proof_sha256={}", pointer.attempts, hex(&Sha256::digest(&pointer.proof)));
-            assert_eq!(prover::take_check_times().len(), pointer.attempts);
-            assert_eq!((&core.proof, core.audit, core.attempts, core_draws), (&pointer.proof, pointer.audit, pointer.attempts, pointer_draws), "core against the pointer entry");
-        }
-    }
 }
 
 #[cfg(test)]

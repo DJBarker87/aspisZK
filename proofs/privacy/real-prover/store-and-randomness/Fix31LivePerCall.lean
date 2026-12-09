@@ -173,30 +173,20 @@ theorem oneCall_live_step_general {S U : Type}
     (availState : S → U) (ioOk : U → Bool) (ioNext : U → U)
     (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
     (platform : I1.PlatformWord64)
-    (mapRow : I3.StdArrayMapPointwise19)
     (contents_exact : PTOP.R2L.StdTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (guard2 : GuardLibraryRows2)
-    (hmapQ : ArrayMapQueryWords8)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -246,24 +236,24 @@ theorem oneCall_live_step_general {S U : Type}
   have hav_cpAv : ∀ k : Fin 8, (cpAv.effects.data k.val).available = avail k := by
     intro k; simp only [cpAv, withPaymentAvail, k.isLt, ↓reduceDIte]
   have hperS := emittedRetryReplyAndStoreGen_eq_modelStore cpAv stStore wc.total
-    platform mapRow contents_exact reserve72
-    hco htz hrange hpair sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev htry_arr
-    hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec
+    platform contents_exact reserve72
+    hco htz hrange sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+    guard2 hRevSpec
     wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8
     haw hae hret htg hwf avail hav_cpAv failure x H pc st
   have hperM := emittedRetryReplyAndStoreGen_eq_modelStore cp modelNonceStore modelNonceStore_total
-    platform mapRow contents_exact reserve72
-    hco htz hrange hpair sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev htry_arr
-    hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec
+    platform contents_exact reserve72
+    hco htz hrange sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+    guard2 hRevSpec
     wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8
     haw hae hret htg hwf (fun k : Fin 8 => A k.val) hA_cp failure x H pc ms
   have hmod := emittedRetryReplyAndStore_eq_model_quick_allSlots cp modelNonceStore
-    platform mapRow contents_exact reserve72
-    hco htz hrange hpair sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter mt1 mt2 mt3 zRow hrev htry_arr
-    hmap hclone hopt64 hunwrap guard2 hmapQ hRevSpec
+    platform contents_exact reserve72
+    hco htz hrange sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+    guard2 hRevSpec
     wrap32 wrap64 row32 row64 hasref32 modelNonceStore_res_agree
     hAlloc57 halloc havail8 haw hae hret htg failure x H pc ms
   have hav_fun : (fun k : Fin 8 => (cp.effects.data k.val).available) = (fun k : Fin 8 => A k.val) :=

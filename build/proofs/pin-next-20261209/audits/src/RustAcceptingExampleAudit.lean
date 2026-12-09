@@ -1,0 +1,4 @@
+import AspisBlitzRustNV5Consistent
+set_option pp.fullNames true
+#check @AspisBlitzRustNV.rust_verifier_nonvacuous_real
+#print axioms AspisBlitzRustNV.rust_verifier_nonvacuous_real

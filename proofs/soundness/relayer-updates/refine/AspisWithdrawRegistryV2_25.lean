@@ -31,20 +31,7 @@ theorem from_entry_program25 (pool : solana_pubkey.Pubkey) (policy : aspis_state
        congr 1; simpa using ‹¬ _ = true›)
 
 #print axioms from_entry_program25
-theorem decode_of_result_ok25 (resultOk : AspisContracts.CoreOptionResultCombinators.poolResultOk)
-    {T E : Type} {source : Result (core.result.Result T E)} {r : core.result.Result T E} {value : T}
-    (decoded : source = .ok r) (ok : core.result.Result.ok r = .ok (some value)) :
-    source = .ok (.Ok value) := by
-  rw [resultOk T E r] at ok
-  cases r with
-  | Ok x =>
-    have same := Option.some.inj (Result.ok_injective ok)
-    subst same
-    exact decoded
-  | Err e => cases Result.ok_injective ok
-
 theorem authenticate_v2_entry25
-    (resultOk : AspisContracts.CoreOptionResultCombinators.poolResultOk)
     (pool : solana_pubkey.Pubkey) (a : Fin 18 → solana_account_info.AccountInfo)
     (policy : aspis_statement.pool_v1.format.VerifierPolicyV1)
     (selection : registry.VerifierSelectionV1) (slot : U64) (authenticated : registry.AuthenticatedVerifierSelectionV1)
@@ -67,7 +54,7 @@ theorem authenticate_v2_entry25
     rotate_left 4
     · assumption
     · assumption
-    · apply decode_of_result_ok25 resultOk <;> assumption
+    · assumption
     · exact from_entry_program25 _ _ _ _ _ _ _ _ (by assumption)
 
 end AspisRefine.BorrowFix25

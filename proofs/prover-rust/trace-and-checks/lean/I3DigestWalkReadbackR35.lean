@@ -8,7 +8,7 @@ open Aeneas Aeneas.Std Result ProverAspis PVQM31 Polynomial
 open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
-theorem digest_walk_polynomial_r35 (platform : I1.PlatformWord64) (mapRow : MapRows35)
+theorem digest_walk_polynomial_r35 (platform : I1.PlatformWord64)
     (source : DigestSource) (opened : SixteenQ)
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors)
     (cf : ∀ a ∈ source.frontier.val, ∀ q ∈ a.val, CanonM31 q)
@@ -53,7 +53,7 @@ theorem digest_walk_polynomial_r35 (platform : I1.PlatformWord64) (mapRow : MapR
     have hs : nativeDigestAppend source opened selectors (digestLevelWord it.start.val)
         (digestShiftWord it.start.val) current=ok out1 := by
       simpa only [nativeDigestAppend,ekw,esh,bind_tc_eq] using hout
-    obtain ⟨co,eo⟩ := digest_append_polynomial_r35 platform mapRow source opened selectors cf ch cl cz high low z
+    obtain ⟨co,eo⟩ := digest_append_polynomial_r35 platform source opened selectors cf ch cl cz high low z
       (digestWalkPolynomial source high low z old it.start.val) x eh el ez current out1 cc ec it.start.val hs
     cases Result.ok_injective hh
     refine ⟨by rw [ee]; exact he,by rw [ek1]; omega,?_,co,?_⟩

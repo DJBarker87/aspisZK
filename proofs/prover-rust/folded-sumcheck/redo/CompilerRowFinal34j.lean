@@ -24,10 +24,10 @@ set_option maxHeartbeats 2000000
 `built` carries: the column agreements `hag23` `hagC` (named as in the wrapper theorems), vanishing of the whole
 composition (copy, semantic packed with digest lanes, projected Poseidon) at every Boolean row, and, given canonical
 mask padding of that execution, the lane-26 sums.  The padding canonicity is the one retained antecedent. -/
-theorem execution_facts34 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (contents : StdVecTryReserveExactContents)
+theorem execution_facts34 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (trailing : StdU16TrailingZerosAdopted16Nov)
- (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
+ (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : r0.Public) (compiled : I1.Compilation) (variant : transport.Variant) (hash : H)
@@ -43,7 +43,7 @@ theorem execution_facts34 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVe
   have hbind := spendbound_callerbound28 pub compiled hspend
   obtain ⟨noised_c1, noised, material, applied, c1, d, g, h1p, pv, built, hv, s4, s6, h1, hcl, hap, hfrom, hlen, hlam,
     hchi, hpv, hhelp, hs4, hap2, hh1, hsem, hpad, hextra⟩ :=
-    entry_wire34 platform takeRow dg chk st pub compiled variant hash ctx b a ns1 ck1 ns2 ck2 pa hrun
+    entry_wire34 platform dg chk st pub compiled variant hash ctx b a ns1 ck1 ns2 ck2 pa hrun
   have hst := callerbound_storage27 pub compiled hbind
   have hframe := mask_frame_copy27 platform compiled noised_c1 noised material applied hcl hap
   have hl : ∀ i, i < 26 → (c1[i]!).val.length ≤ 1024 := fun i hi => le_of_eq (hlen i hi)
@@ -57,7 +57,7 @@ theorem execution_facts34 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVe
     (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg) noised
     applied.mask_only_c1 c1 h1 g d built.columns hfrom hl hsem
     (mask_frame24 platform compiled noised_c1 noised material applied hcl hap)
-    (mask_frame_partial platform anyR pairEq compiled noised_c1 noised material applied hcl hap)
+    (mask_frame_partial platform anyR compiled noised_c1 noised material applied hcl hap)
   have hlift := columns_lift25 platform dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)
     noised applied.mask_only_c1 c1 h1 g d built.columns hfrom hl hsem hframe.1
   have hcan : I1.CanonicalCompilation compiled := by
@@ -135,11 +135,10 @@ columns, canonical `dc`, canonical public digest data, asset id and withdrawal a
 empty-root chain, (i) the check sites `Err Boundary round` (0..9) and `Err Terminal` do not fire at any state reachable
 by the loop from the emitted initial claim, and (ii) the final point is canonical and the final running sum is the last
 round polynomial at the last challenge.  The residual canonical data are NOT derived here. -/
-theorem entry_sumcheck_corollary34 (platform : I1.PlatformWord64) (takeRow : StdMemTakeVecQM31ReturnsOld) (contents : StdVecTryReserveExactContents)
+theorem entry_sumcheck_corollary34 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (trailing : StdU16TrailingZerosAdopted16Nov)
- (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
-    (mapRowG : StdArrayMapPointwise19) (cloneRow : StdRangeCloneUsize19)
+ (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : r0.Public) (compiled : I1.Compilation) (variant : transport.Variant) (hash : H)
@@ -181,7 +180,7 @@ theorem entry_sumcheck_corollary34 (platform : I1.PlatformWord64) (takeRow : Std
             absQM31 rF = (roundOracleTerm(sp, built.columns, built.challenges, built.challenges.eta, dc, base, 9#u32)).eval
               (absQM31 pF[9]!)) := by
   obtain ⟨built, h1p, d, hag23, hagC, hcz, hlane, hcp, hlam, hchi, hex⟩ :=
-    execution_facts34 platform takeRow contents sortRow dedupRow trailing anyR pairEq dg chk st pub compiled
+    execution_facts34 platform contents sortRow dedupRow trailing anyR dg chk st pub compiled
       variant hash hran hspend sp hsp
   obtain ⟨cth, cmu, ceta, czc, dc, total, q0, q1, q2, q3, s1, s2, tr, out, pF, rF, tF, oF, hdc, hms, hq0, hq1, hs1, hq2, hq3, hs2, hcall⟩ := hex
   have hterm : ∀ base : Nat → QM31Exact,
@@ -199,11 +198,11 @@ theorem entry_sumcheck_corollary34 (platform : I1.PlatformWord64) (takeRow : Std
   refine ⟨?_, ?_⟩
   · intro tables0 htab0 x hx
     exact Pin3Redo.host_nofire dg (host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)) (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg) built.columns pub built.challenges built.challenges.eta dc platform
-      mapRowG cloneRow sp cpub hsp hcols hlam hchi cth cmu czc ceta cd ca cw tr out tables0 htab0 total q0 q1 q2 q3 s1 s2 hms hq0 hq1 hs1 hq2
+      sp cpub hsp hcols hlam hchi cth cmu czc ceta cd ca cw tr out tables0 htab0 total q0 q1 q2 q3 s1 s2 hms hq0 hq1 hs1 hq2
       hq3 hs2 (hterm _) x hx
   · refine ⟨pF, rF, tF, oF, hcall, ?_⟩
     exact prove_sumcheck_corollary34 dg (host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)) (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg) built.columns pub built.challenges built.challenges.eta dc platform
-      mapRowG cloneRow sp cpub hsp hcols hlam hchi cth cmu czc ceta cd ca cw tr out total q0 q1 q2 q3 s1 s2 hms hq0 hq1 hs1 hq2
+      sp cpub hsp hcols hlam hchi cth cmu czc ceta cd ca cw tr out total q0 q1 q2 q3 s1 s2 hms hq0 hq1 hs1 hq2
       hq3 hs2 (hterm _) pF rF tF oF hcall
 
 #print axioms execution_facts34

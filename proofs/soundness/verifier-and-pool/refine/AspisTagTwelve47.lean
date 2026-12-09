@@ -91,11 +91,11 @@ theorem receipts_tag12_47 {pool token : solana_pubkey.Pubkey} {t : ObservedTrans
         cells lamports root entryIx depth top rows.poolSystemTokenDistinct rows.systemMetas33 antecedent
         frame rowS
     exact receipts_of_tag12_47 token pool _ _ _ _ plan.amount plan.decimals plan.instruction root built rec
-  | withdrawal a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system rowE
+  | withdrawal a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system
       antecedent f =>
     obtain ⟨-, -, inputs, header, marker, plan, verified, dispatch, append, pub, masterBytes, -, -, -, -,
       -, -, -, -, -, built, operation, rec, -⟩ :=
-      AspisRefine.BorrowFix25.withdraw_layer1_25 rowE pool token a data slot rent runtime runtimeOut cells
+      AspisRefine.BorrowFix25.withdraw_layer1_25 pool token a data slot rent runtime runtimeOut cells
         lamports root entryIx depth top n antecedent
     exact receipts_of_tag12_47 token pool _ _ _ _ plan.amount plan.decimals plan.instruction root built rec
 

@@ -10,8 +10,6 @@ open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
 theorem projected_poseidon_oracle_polynomial (platform : I1.PlatformWord64)
-    (mapLimbs : StdArrayMapExtensionLimbs19) (mapAdd : StdArrayMapAddSum19)
-    (mapInternal : StdArrayMapInternal19) (mapPrepare : StdArrayMapPrepareThree19)
     (openings : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings)
     (selectors : aspis_statement.state_only_poseidon.StateOnlyPoseidonSelectors) (out : FourQ)
     (cz : ∀ q ∈ openings.z.val, CanonQM31 q) (cs : ∀ q ∈ openings.succ_z.val, CanonQM31 q)
@@ -51,14 +49,16 @@ theorem projected_poseidon_oracle_polynomial (platform : I1.PlatformWord64)
   obtain ⟨leading,hleading,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨full,hfull,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨internal,hinternal,success⟩ := I1.bind_returns _ _ _ success
-  obtain ⟨preparedWeights,hpreparedWeights,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨pw0,hpw0,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨pw1,hpw1,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨pw2,hpw2,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨preparedBlock,hpreparedBlock,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨clead,elead⟩ := selector_index_polynomial selectors.local cl low x el 0#usize (by decide) leadingLow hleadingLow
   obtain ⟨cf,ef⟩ := poseidon_full_low_polynomial selectors.local cl low x el fq0 fq1 fq2 fs0 fs1 fs2 fr0 fa0 fr1 fa1 fr2 fa2
   obtain ⟨ci,ei⟩ := poseidon_internal_low_polynomial selectors.local cl low x el iq0 iq1 iq2 iq3 iq4 iq5 iq6 is0 is1 is2 is3 is4 is5 is6 ir0 ia0 ir1 ia1 ir2 ia2 ir3 ia3 ir4 ia4 ir5 ia5 ir6 ia6
-  obtain ⟨cLeading,eLeading⟩ := leading_pair_packed_polynomial platform mapLimbs mapAdd openings leading cz cx p px x ez ex hleading
-  obtain ⟨cFull,eFull⟩ := interpolated_full_pair_packed_polynomial platform mapLimbs mapAdd openings.z selectors.local full cz cl p low x ez el hfull
-  obtain ⟨cInternal,eInternal⟩ := interpolated_internal_pair_polynomial platform mapInternal openings.z selectors.local internal cz cl p low x ez el hinternal
+  obtain ⟨cLeading,eLeading⟩ := leading_pair_packed_polynomial platform openings leading cz cx p px x ez ex hleading
+  obtain ⟨cFull,eFull⟩ := interpolated_full_pair_packed_polynomial platform openings.z selectors.local full cz cl p low x ez el hfull
+  obtain ⟨cInternal,eInternal⟩ := interpolated_internal_pair_polynomial platform openings.z selectors.local internal cz cl p low x ez el hinternal
   have cw : ∀ q ∈ (Array.make 3#usize [leadingLow,fs2,is6]).val, CanonQM31 q := by
     intro q hq
     simp only [Array.make_val,List.mem_cons,List.not_mem_nil,or_false] at hq
@@ -69,7 +69,14 @@ theorem projected_poseidon_oracle_polynomial (platform : I1.PlatformWord64)
     · simpa [Array.getElem!_Nat_eq,poseidonLowWeights] using elead
     · simpa [Array.getElem!_Nat_eq] using ef
     · simpa [Array.getElem!_Nat_eq] using ei
-  have prep := prepared_map_polynomial mapPrepare (Array.make 3#usize [leadingLow,fs2,is6]) preparedWeights cw (poseidonLowWeights low) x ew hpreparedWeights
+  let preparedWeights : ThreePrepared := Array.make 3#usize [pw0,pw1,pw2]
+  have hpreparedWeights : ∀ k : Fin 3, aspis_core.field.PreparedQm31Multiplier.new (Array.make 3#usize [leadingLow,fs2,is6])[k.val]! = ok preparedWeights[k.val]! := by
+    intro k
+    fin_cases k
+    · simpa [preparedWeights, Array.getElem!_Nat_eq] using hpw0
+    · simpa [preparedWeights, Array.getElem!_Nat_eq] using hpw1
+    · simpa [preparedWeights, Array.getElem!_Nat_eq] using hpw2
+  have prep := prepared_map_polynomial (Array.make 3#usize [leadingLow,fs2,is6]) preparedWeights cw (poseidonLowWeights low) x ew hpreparedWeights
   have pb := returned_total (prepare_qm31 selectors.block cb) hpreparedBlock
   rw [←eb] at pb
   have result := projected_generic_four_groups platform openings internal leading full preparedWeights preparedBlock

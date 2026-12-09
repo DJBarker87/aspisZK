@@ -51,6 +51,7 @@ theorem emit_result_success (statement : PoolV1PairForestTerminalStatementV1)
         split at h
         · have he := Result.ok_injective h; cases he
         · obtain ⟨magic,_,h⟩ := bind_ok_inv _ _ _ h
+          obtain ⟨s1,_,h⟩ := bind_ok_inv _ _ _ h
           obtain ⟨ne,_,h⟩ := bind_ok_inv _ _ _ h
           split at h
           · have he := Result.ok_injective h; cases he

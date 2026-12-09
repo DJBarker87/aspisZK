@@ -306,7 +306,7 @@ theorem guards_congr_node {Ch : Type} (c1 c2 : PTOP.GuardModel.Public Ch)
 and `NonDegenerate` matches as well. -/
 theorem all_five_guards_decision2_on_sourceIssued {H : Type}
     (R : GuardLibraryRows2) (hRevSpec : StdU32ReverseBits)
-    (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+    (hAny : StdIteratorAnyRangeUsize)
     (hactive_masks : ActiveRowMasksReturned)
     (g : PTOP.GuardModel.Public PTOP.GuardModel.SourceChallenges)
     (hg_inactive : g.inactive =
@@ -364,7 +364,7 @@ theorem all_five_guards_decision2_on_sourceIssued {H : Type}
     rw [← hmatch.hqueries q]
     exact hqr q.val q.isLt
   have hcongr := guards_congr_node c s hrec.1 hrec.2 hq_lt
-  have hfive := all_five_guards_decision2 R hAny hPair hactive_masks s inst sem hP3
+  have hfive := all_five_guards_decision2 R hAny hactive_masks s inst sem hP3
     t t1 t2 t3 t4 t5 s2 s5 s9 s19 s22 gamma kappa alpha0 alpha1 w val1 queries
     hgamma hw_new hkappa hmat halpha0 halpha1 hqueries
   refine ⟨?_, ?_, hcongr.2.2.2.2⟩

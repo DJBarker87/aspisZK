@@ -23,7 +23,7 @@ theorem host_oracle_polynomial
     (claims : Array (Array aspis_core.field.QM31 29#usize) 3#usize)
     (point : Array aspis_core.field.QM31 10#usize)
     (out : aspis_core.field.QM31) (captureOut : host_semantic.build_with_helper_mode.closure_3 H T1 T2)
-    (platform : I1.PlatformWord64) (mapRow : StdArrayMapPointwise19) (cloneRow : StdRangeCloneUsize19)
+    (platform : I1.PlatformWord64)
     (sp : DigestPublic) (cpub : DigestPublicCanonicalS7 sp)
     (hsp : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic self=ok sp)
     (hcols : ColumnShape columns) (cpoint : ∀ q ∈ point.val, CanonQM31 q)
@@ -48,7 +48,7 @@ theorem host_oracle_polynomial
   have cc0 : ∀ q ∈ (claims[0]!).val, CanonQM31 q := by simpa only [qm31_get_coherent,qm31_array_get_coherent,show (0 : Fin 3).val=0 from rfl] using cc ⟨0,by decide⟩
   have eclaims0 : ∀ j, j < 29 → (lanes 0 j).eval x=absQM31 (claims[0]!)[j]! :=
     by intro j hj; simpa only [qm31_get_coherent,qm31_array_get_coherent] using eclaims 0 j (by decide) hj
-  obtain ⟨ct,et⟩ := public_terminal_polynomial platform mapRow cloneRow self sp cpub hsp claims point c (by simpa only [qm31_get_coherent,qm31_array_get_coherent,show (0 : Fin 3).val=0 from rfl] using cc) cpoint
+  obtain ⟨ct,et⟩ := public_terminal_polynomial platform self sp cpub hsp claims point c (by simpa only [qm31_get_coherent,qm31_array_get_coherent,show (0 : Fin 3).val=0 from rfl] using cc) cpoint
     clambda cchi ctheta cmu czc ca cw lanes coord x (by simpa only [qm31_get_coherent,qm31_array_get_coherent] using eclaims) ecoord terminal hterminal
   obtain ⟨cfirst,efirst⟩ := host_mask_array_1_polynomial platform digest fn commit claims cc0 (lanes 0) x eclaims0 c1 hc1
   obtain ⟨cmasks,emasks⟩ := host_mask_array_2_polynomial platform digest fn commit claims cc0 (lanes 0) x eclaims0 masks hmasks

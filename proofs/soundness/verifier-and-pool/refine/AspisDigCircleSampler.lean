@@ -1,5 +1,4 @@
 import AspisDigCircleMap
-import contracts.CoreOptionResultCombinators_unwrapOrElse
 
 set_option autoImplicit false
 noncomputable section
@@ -72,23 +71,20 @@ theorem fallback_model (row : Row) :
 def sampleCoords (row : Row) (t : QM31Exact) : QM31Exact × QM31Exact :=
   if t.im≠0 then point t else point (modelParameter row)
 
-theorem sample_model (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse) (s : State) (row : Row) :
+theorem sample_model (s : State) (row : Row) :
     ∃ p, aspis_r1_cost_probe.sampler.circle_sample (bytesOf s) row = .ok p ∧
       CanonPoint p ∧ absPoint p=sampleCoords row (qm31Sample s) := by
-  unfold AspisContracts.CoreOptionResultCombinators.unwrapOrElse at contract
   obtain ⟨q,hq,hcq,haq⟩ := SamplerValues.qm31_sample_refines s
   by_cases hi : (absQM31 q).im≠0
   · obtain ⟨p,hp,hcp,hap⟩ := ood_good q hcq hi
     refine ⟨p,?_,hcp,?_⟩
-    · simp [aspis_r1_cost_probe.sampler.circle_sample,hq,hp,contract]
+    · simp [aspis_r1_cost_probe.sampler.circle_sample,hq,hp]
     · simp only [sampleCoords,←haq,if_pos hi,hap]
   · obtain ⟨e,he⟩ := ood_rejected q hcq (by simpa using hi)
     obtain ⟨p,hp,hcp,hap⟩ := fallback_model row
     refine ⟨p,?_,hcp,?_⟩
-    · simp only [aspis_r1_cost_probe.sampler.circle_sample,hq,he,bind_ok,
-        contract]
-      cases row <;> simpa [rowIndex,
-        aspis_r1_cost_probe.sampler.circle_sample.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePointErrorSecureCirclePoint.call_once] using hp
+    · simp only [aspis_r1_cost_probe.sampler.circle_sample,hq,he,bind_ok]
+      cases row <;> simpa [rowIndex] using hp
     · simp only [sampleCoords,←haq,if_neg hi,hap]
 
 def embedPair (p : QM31Exact × QM31Exact) : AspisWideTower.WideExact × AspisWideTower.WideExact :=
@@ -106,10 +102,10 @@ theorem coords_model (row : Row) (s : State) :
       circleSampleParameter1,circleSampleParameterWith,sampleCoords]
   all_goals split <;> simp [embedPair,embedCirclePoint,circleFallback0,circleFallback1,modelParameter]
 
-theorem circle_sample_model (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse) (s : State) (row : Row) :
+theorem circle_sample_model (s : State) (row : Row) :
     ∃ p, aspis_r1_cost_probe.sampler.circle_sample (bytesOf s) row = .ok p ∧
       CanonPoint p ∧ widePoint p=(selectedSample row s).val := by
-  obtain ⟨p,hp,hc,ha⟩ := sample_model contract s row
+  obtain ⟨p,hp,hc,ha⟩ := sample_model s row
   exact ⟨p,hp,hc,by rw [widePoint,ha,coords_model]⟩
 
 #print axioms ood_good

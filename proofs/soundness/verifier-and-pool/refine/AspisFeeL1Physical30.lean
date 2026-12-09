@@ -41,10 +41,9 @@ theorem root_success19 (h : FeeAntecedent19 pool token a data slot rent runtime 
   exact allSuccess.1
 
 theorem endpoints19
-    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     Endpoints4 pool token [] root := by
-  obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ := source_values19 h thenRow
+  obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ := source_values19 h
   rcases values with ⟨program,vaultEq,mint,destination,authority,amount,positive,built,operation⟩
   rcases feeValues with ⟨_,fprogram,fvaultEq,fmint,fdestination,fauthority,famount,fpositive,fbuilt,foperation⟩
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
@@ -59,10 +58,9 @@ theorem endpoints19
   simp [Endpoints4,Body19,Execution21.pre,Execution21.post,entryProgram,program,fprogram,VerifierInstruction18,selected,different,verifierPool,verifierToken]
 
 theorem nested19
-    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     Nested4 pool token [] root := by
-  obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ := source_values19 h thenRow
+  obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ := source_values19 h
   rcases values with ⟨program,vaultEq,mint,destination,authority,amount,positive,built,operation⟩
   rcases feeValues with ⟨_,fprogram,fvaultEq,fmint,fdestination,fauthority,famount,fpositive,fbuilt,foperation⟩
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
@@ -77,10 +75,9 @@ theorem nested19
   simp [Nested4,Body19,entryProgram,program,fprogram,VerifierInstruction18,selected,different,Ne.symm different,verifierPool,verifierToken]
 
 theorem scope19
-    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     Scope4 pool token (a 12).key [] root := by
-  obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ := source_values19 h thenRow
+  obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ := source_values19 h
   rcases values with ⟨program,vaultEq,mint,destination,authority,amount,positive,built,operation⟩
   rcases feeValues with ⟨_,fprogram,fvaultEq,fmint,fdestination,fauthority,famount,fpositive,fbuilt,foperation⟩
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
@@ -97,11 +94,10 @@ theorem scope19
   simp [Scope4,Body19,entryProgram,program,fprogram,VerifierInstruction18,selected,different,verifierPool,verifierToken,decoded,fdecoded]
 
 theorem frames19
-    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     Frames4 pool token (a 12).key [] root := by
-  have admission := write_physical_admission19 h thenRow
-  obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ := source_values19 h thenRow
+  have admission := write_physical_admission19 h
+  obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ := source_values19 h
   rcases values with ⟨program,vaultEq,mint,destination,authority,amount,positive,built,operation⟩
   rcases feeValues with ⟨_,fprogram,fvaultEq,fmint,fdestination,fauthority,famount,fpositive,fbuilt,foperation⟩
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
@@ -130,10 +126,9 @@ theorem frames19
   simp [Frames4,Body19,entryProgram,program,fprogram,VerifierInstruction18,selected,different,verifierPool,verifierToken,verifierFrame,fl,fr,ff,fm]
 
 theorem token_effects19
-    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     TokenEffects4 pool token (a 12).key [] root := by
-  obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ := source_values19 h thenRow
+  obtain ⟨inputs,header,marker,plan,fplan,verified,dispatch,append,pub,masterBytes,raw,fee,payout,source,publicEq,values,feeEq,feeValues,plannedF,adj,keyBytes,authorityCreate,fauthorityCreate,vaultCreate⟩ := source_values19 h
   rcases values with ⟨program,vaultEq,mint,destination,authority,amount,positive,built,operation⟩
   rcases feeValues with ⟨_,fprogram,fvaultEq,fmint,fdestination,fauthority,famount,fpositive,fbuilt,foperation⟩
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
@@ -174,11 +169,10 @@ theorem token_effects19
       RawEffect3 op (a 12).key (c (a 12).key) (d (a 12).key) from ⟨_,decodedParent2,raw2⟩)))))
 
 theorem physical19
-    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n)
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24) :
+    (h : FeeAntecedent19 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n) :
     LocalPhysical10 pool token (a 12).key root :=
-  ⟨root_success19 h,endpoints19 h thenRow,frames19 h thenRow,nested19 h thenRow,
-    token_effects19 h thenRow,scope19 h thenRow⟩
+  ⟨root_success19 h,endpoints19 h,frames19 h,nested19 h,
+    token_effects19 h,scope19 h⟩
 
 #print axioms depth19
 #print axioms root_success19

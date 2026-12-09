@@ -36,17 +36,6 @@ def Array.Insts.CoreCmpPartialEqArray {T : Type _} {U : Type _} (N : Std.Usize)
   ne := core.array.equality.PartialEqArray.ne cmpPartialEqInst
 }
 
-/-- Trait implementation: [core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}]
-    Source: '/rustc/library/core/src/array/equality.rs', lines 43:0-45:28
-    Name pattern: [core::cmp::PartialEq<[@T], [@U; @N]>] -/
-@[reducible, rust_trait_impl "core::cmp::PartialEq<[@T], [@U; @N]>"]
-def Slice.Insts.CoreCmpPartialEqArray {T : Type _} {U : Type _} (N : Std.Usize)
-  (cmpPartialEqInst : core.cmp.PartialEq T U) : core.cmp.PartialEq (Slice T)
-  (Array U N) := {
-  eq := Slice.Insts.CoreCmpPartialEqArray.eq cmpPartialEqInst
-  ne := Slice.Insts.CoreCmpPartialEqArray.ne cmpPartialEqInst
-}
-
 /-- Trait implementation: [core::clone::impls::{impl core::clone::Clone for &'_0 T}]
     Source: '/rustc/library/core/src/clone.rs', lines 780:4-780:44
     Name pattern: [core::clone::Clone<&'0 @T>] -/
@@ -61,19 +50,6 @@ def Shared0T.Insts.CoreCloneClone (T : Type _) : core.clone.Clone T := {
 @[reducible, rust_trait_impl "core::marker::Copy<&'0 @T>"]
 def Shared0T.Insts.CoreMarkerCopy (T : Type _) : core.marker.Copy T := {
   cloneInst := Shared0T.Insts.CoreCloneClone T
-}
-
-/-- Trait implementation: [core::option::{impl core::cmp::PartialEq<core::option::Option<T>> for core::option::Option<T>}]
-    Source: '/rustc/library/core/src/option.rs', lines 2439:0-2439:56
-    Name pattern: [core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>] -/
-@[reducible, rust_trait_impl
-  "core::cmp::PartialEq<core::option::Option<@T>, core::option::Option<@T>>"]
-impl_def core.option.Option.Insts.CoreCmpPartialEqOption {T : Type _}
-  (cmpPartialEqInst : core.cmp.PartialEq T T) : core.cmp.PartialEq (Option T)
-  (Option T) := {
-  eq := core.option.Option.Insts.CoreCmpPartialEqOption.eq cmpPartialEqInst
-  ne := core.cmp.PartialEq.ne.trait_default
-    (core.option.Option.Insts.CoreCmpPartialEqOption cmpPartialEqInst)
 }
 
 /-- Trait implementation: [core::slice::cmp::{impl core::cmp::PartialEq<[U]> for [T]}]
@@ -876,7 +852,7 @@ def aspis_core.field.wide_exact.WideExact.ONE
   { c0 := aspis_core.field.QM31.ONE, c1 := aspis_core.field.QM31.ZERO }
 
 /-- [aspis_core::field::wide_exact::canonical_qm31::{impl core::ops::function::Fn<(aspis_core::field::M31,), aspis_core::field::M31> for aspis_core::field::wide_exact::canonical_qm31::{closure}}::call]:
-    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 290:17-290:25
+    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 293:17-293:25
     Name pattern: [aspis_core::field::wide_exact::canonical_qm31::{core::ops::function::Fn<aspis_core::field::wide_exact::canonical_qm31::closure, (aspis_core::field::M31), aspis_core::field::M31>}::call] -/
 @[rust_fun
   "aspis_core::field::wide_exact::canonical_qm31::{core::ops::function::Fn<aspis_core::field::wide_exact::canonical_qm31::closure, (aspis_core::field::M31), aspis_core::field::M31>}::call"]
@@ -890,7 +866,7 @@ def
   ok i
 
 /-- [aspis_core::field::wide_exact::canonical_qm31]:
-    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 289:0-289:38
+    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 292:0-292:38
     Name pattern: [aspis_core::field::wide_exact::canonical_qm31] -/
 @[rust_fun "aspis_core::field::wide_exact::canonical_qm31"]
 def aspis_core.field.wide_exact.canonical_qm31
@@ -991,7 +967,7 @@ def aspis_core.field.wide_exact.WideExact.sub
   ok { c0 := q, c1 := q1 }
 
 /-- [aspis_core::field::wide_exact::mul_u]:
-    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 305:0-305:29
+    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 308:0-308:29
     Name pattern: [aspis_core::field::wide_exact::mul_u] -/
 @[rust_fun "aspis_core::field::wide_exact::mul_u"]
 def aspis_core.field.wide_exact.mul_u
@@ -1022,7 +998,7 @@ def aspis_core.field.wide_exact.WideExact.mul
   ok { c0 := q3, c1 := q5 }
 
 /-- [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::mul_qm31]:
-    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 178:4-178:44
+    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 181:4-181:44
     Name pattern: [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::mul_qm31]
     Visibility: public -/
 @[rust_fun
@@ -1064,7 +1040,7 @@ def aspis_core.field.QM31.mul_m31
   ok { c0 := c, c1 }
 
 /-- [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::mul_m31]:
-    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 190:4-190:42
+    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 193:4-193:42
     Name pattern: [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::mul_m31]
     Visibility: public -/
 @[rust_fun
@@ -1079,7 +1055,7 @@ def aspis_core.field.wide_exact.WideExact.mul_m31
   ok { c0 := q, c1 := q1 }
 
 /-- [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::from_limbs]:
-    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 207:4-207:69
+    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 210:4-210:69
     Name pattern: [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::from_limbs]
     Visibility: public -/
 @[rust_fun
@@ -1133,7 +1109,7 @@ def aspis_core.field.wide_exact.WideExact.from_limbs
                     })
 
 /-- [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::to_limbs]:
-    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 238:4-238:58
+    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 241:4-241:58
     Name pattern: [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::to_limbs]
     Visibility: public -/
 @[rust_fun
@@ -1153,7 +1129,7 @@ def aspis_core.field.wide_exact.WideExact.to_limbs
   ok (Array.make 8#usize [ i, i1, i2, i3, i4, i5, i6, i7 ])
 
 /-- [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::from_le_bytes]:
-    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 255:4-255:54
+    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 258:4-258:54
     Name pattern: [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::from_le_bytes]
     Visibility: public -/
 @[rust_fun
@@ -1224,7 +1200,7 @@ def aspis_core.field.wide_exact.WideExact.from_le_bytes
       (Array.make 8#usize [ i5, i10, i15, i20, i25, i30, i35, i40 ])
 
 /-- [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::to_le_bytes]: loop body 0:
-    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 280:8-283:9
+    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 283:8-286:9
     Name pattern: [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::to_le_bytes]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -1254,7 +1230,7 @@ def aspis_core.field.wide_exact.WideExact.to_le_bytes_loop.body
   else ok (done bytes)
 
 /-- [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::to_le_bytes]: loop 0:
-    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 280:8-283:9
+    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 283:8-286:9
     Name pattern: [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::to_le_bytes]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -1271,7 +1247,7 @@ def aspis_core.field.wide_exact.WideExact.to_le_bytes_loop
     (bytes, index)
 
 /-- [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::to_le_bytes]:
-    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 276:4-276:52
+    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 279:4-279:52
     Name pattern: [aspis_core::field::wide_exact::{aspis_core::field::wide_exact::WideExact}::to_le_bytes]
     Visibility: public -/
 @[rust_fun
@@ -1313,58 +1289,6 @@ impl_def aspis_core.field.M31.Insts.CoreCmpPartialEqM31 : core.cmp.PartialEq
   eq := aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq
   ne := core.cmp.PartialEq.ne.trait_default
     aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-}
-
-/-- [aspis_core::field::M31]:
-    Source: 'crates/aspis-core/src/field.rs', lines 23:0-23:14
-    Name pattern: [aspis_core::field::M31] -/
-@[rust_fun "aspis_core::field::M31"]
-def aspis_core.field.M31.constructor
-  (i : Std.U32) : Result aspis_core.field.M31 := do
-  ok i
-
-/-- [aspis_core::field::{impl core::ops::function::FnMut<(u32,), aspis_core::field::M31> for aspis_core::field::M31}::call_mut]:
-    Source: 'crates/aspis-core/src/field.rs', lines 23:0-23:14
-    Name pattern: [aspis_core::field::{core::ops::function::FnMut<@, (u32), aspis_core::field::M31>}::call_mut] -/
-@[rust_fun
-  "aspis_core::field::{core::ops::function::FnMut<@, (u32), aspis_core::field::M31>}::call_mut"]
-def P.Insts.CoreOpsFunctionFnMutTupleU32M31.call_mut
-  (state : Std.U32 → Result aspis_core.field.M31) (args : Std.U32) :
-  Result (aspis_core.field.M31 × (Std.U32 → Result aspis_core.field.M31))
-  := do
-  let m ← aspis_core.field.M31.constructor args
-  ok (m, state)
-
-/-- [aspis_core::field::{impl core::ops::function::FnOnce<(u32,), aspis_core::field::M31> for aspis_core::field::M31}::call_once]:
-    Source: 'crates/aspis-core/src/field.rs', lines 23:0-23:14
-    Name pattern: [aspis_core::field::{core::ops::function::FnOnce<@, (u32), aspis_core::field::M31>}::call_once] -/
-@[rust_fun
-  "aspis_core::field::{core::ops::function::FnOnce<@, (u32), aspis_core::field::M31>}::call_once"]
-def P.Insts.CoreOpsFunctionFnOnceTupleU32M31.call_once
-  (state : Std.U32 → Result aspis_core.field.M31) (args : Std.U32) :
-  Result aspis_core.field.M31
-  := do
-  aspis_core.field.M31.constructor args
-
-/-- Trait implementation: [aspis_core::field::{impl core::ops::function::FnOnce<(u32,), aspis_core::field::M31> for aspis_core::field::M31}]
-    Source: 'crates/aspis-core/src/field.rs', lines 23:0-23:14
-    Name pattern: [core::ops::function::FnOnce<@, (u32), aspis_core::field::M31>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnOnce<@, (u32), aspis_core::field::M31>"]
-def P.Insts.CoreOpsFunctionFnOnceTupleU32M31 : core.ops.function.FnOnce
-  (Std.U32 → Result aspis_core.field.M31) Std.U32 aspis_core.field.M31 := {
-  call_once := P.Insts.CoreOpsFunctionFnOnceTupleU32M31.call_once
-}
-
-/-- Trait implementation: [aspis_core::field::{impl core::ops::function::FnMut<(u32,), aspis_core::field::M31> for aspis_core::field::M31}]
-    Source: 'crates/aspis-core/src/field.rs', lines 23:0-23:14
-    Name pattern: [core::ops::function::FnMut<@, (u32), aspis_core::field::M31>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnMut<@, (u32), aspis_core::field::M31>"]
-def P.Insts.CoreOpsFunctionFnMutTupleU32M31 : core.ops.function.FnMut (Std.U32
-  → Result aspis_core.field.M31) Std.U32 aspis_core.field.M31 := {
-  FnOnceInst := P.Insts.CoreOpsFunctionFnOnceTupleU32M31
-  call_mut := P.Insts.CoreOpsFunctionFnMutTupleU32M31.call_mut
 }
 
 /-- [aspis_core::field::{aspis_core::field::M31}::ZERO]
@@ -1551,61 +1475,6 @@ def aspis_core.field.PreparedQm31Multiplier.new
     aspis_core.field.PreparedQm31Multiplier.new.closure.Insts.CoreOpsFunctionFnTupleCM31ArrayM313.call
       () c
   ok { components := (Array.make 3#usize [ a, a1, a2 ]) }
-
-/-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::{impl core::ops::function::FnMut<(aspis_core::field::QM31,), aspis_core::field::PreparedQm31Multiplier> for aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new}::call_mut]:
-    Source: 'crates/aspis-core/src/field.rs', lines 448:4-448:35
-    Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::{core::ops::function::FnMut<@, (aspis_core::field::QM31), aspis_core::field::PreparedQm31Multiplier>}::call_mut]
-    Visibility: public -/
-@[rust_fun
-  "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::{core::ops::function::FnMut<@, (aspis_core::field::QM31), aspis_core::field::PreparedQm31Multiplier>}::call_mut"]
-def P.Insts.CoreOpsFunctionFnMutTupleQM31PreparedQm31Multiplier.call_mut
-  (state : aspis_core.field.QM31 → Result
-  aspis_core.field.PreparedQm31Multiplier) (args : aspis_core.field.QM31) :
-  Result (aspis_core.field.PreparedQm31Multiplier × (aspis_core.field.QM31 →
-    Result aspis_core.field.PreparedQm31Multiplier))
-  := do
-  let pqm ← aspis_core.field.PreparedQm31Multiplier.new args
-  ok (pqm, state)
-
-/-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::{impl core::ops::function::FnOnce<(aspis_core::field::QM31,), aspis_core::field::PreparedQm31Multiplier> for aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new}::call_once]:
-    Source: 'crates/aspis-core/src/field.rs', lines 448:4-448:35
-    Name pattern: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::{core::ops::function::FnOnce<@, (aspis_core::field::QM31), aspis_core::field::PreparedQm31Multiplier>}::call_once]
-    Visibility: public -/
-@[rust_fun
-  "aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::{core::ops::function::FnOnce<@, (aspis_core::field::QM31), aspis_core::field::PreparedQm31Multiplier>}::call_once"]
-def P.Insts.CoreOpsFunctionFnOnceTupleQM31PreparedQm31Multiplier.call_once
-  (state : aspis_core.field.QM31 → Result
-  aspis_core.field.PreparedQm31Multiplier) (args : aspis_core.field.QM31) :
-  Result aspis_core.field.PreparedQm31Multiplier
-  := do
-  aspis_core.field.PreparedQm31Multiplier.new args
-
-/-- Trait implementation: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::{impl core::ops::function::FnOnce<(aspis_core::field::QM31,), aspis_core::field::PreparedQm31Multiplier> for aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new}]
-    Source: 'crates/aspis-core/src/field.rs', lines 448:4-448:35
-    Name pattern: [core::ops::function::FnOnce<@, (aspis_core::field::QM31), aspis_core::field::PreparedQm31Multiplier>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnOnce<@, (aspis_core::field::QM31), aspis_core::field::PreparedQm31Multiplier>"]
-def P.Insts.CoreOpsFunctionFnOnceTupleQM31PreparedQm31Multiplier :
-  core.ops.function.FnOnce (aspis_core.field.QM31 → Result
-  aspis_core.field.PreparedQm31Multiplier) aspis_core.field.QM31
-  aspis_core.field.PreparedQm31Multiplier := {
-  call_once :=
-    P.Insts.CoreOpsFunctionFnOnceTupleQM31PreparedQm31Multiplier.call_once
-}
-
-/-- Trait implementation: [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::{impl core::ops::function::FnMut<(aspis_core::field::QM31,), aspis_core::field::PreparedQm31Multiplier> for aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::new}]
-    Source: 'crates/aspis-core/src/field.rs', lines 448:4-448:35
-    Name pattern: [core::ops::function::FnMut<@, (aspis_core::field::QM31), aspis_core::field::PreparedQm31Multiplier>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnMut<@, (aspis_core::field::QM31), aspis_core::field::PreparedQm31Multiplier>"]
-def P.Insts.CoreOpsFunctionFnMutTupleQM31PreparedQm31Multiplier :
-  core.ops.function.FnMut (aspis_core.field.QM31 → Result
-  aspis_core.field.PreparedQm31Multiplier) aspis_core.field.QM31
-  aspis_core.field.PreparedQm31Multiplier := {
-  FnOnceInst := P.Insts.CoreOpsFunctionFnOnceTupleQM31PreparedQm31Multiplier
-  call_mut :=
-    P.Insts.CoreOpsFunctionFnMutTupleQM31PreparedQm31Multiplier.call_mut
-}
 
 /-- [aspis_core::field::{aspis_core::field::PreparedQm31Multiplier}::mul]:
     Source: 'crates/aspis-core/src/field.rs', lines 460:4-460:39
@@ -2817,77 +2686,79 @@ def aspis_core.r0_transcript.block_rank
     aspis_core.r0_transcript.block_rank.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU32
     block
 
-/-- [aspis_core::r0_transcript::query_words::{impl core::ops::function::FnMut<(u32,), u32> for aspis_core::r0_transcript::query_words::{closure}}::call_mut]:
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 187:26-187:32
-    Name pattern: [aspis_core::r0_transcript::query_words::{core::ops::function::FnMut<aspis_core::r0_transcript::query_words::closure, (u32), u32>}::call_mut] -/
+/-- [aspis_core::r0_transcript::query_words::{impl core::ops::function::FnMut<(usize,), u32> for aspis_core::r0_transcript::query_words::{closure}<'_0>}::call_mut]:
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 189:25-189:28
+    Name pattern: [aspis_core::r0_transcript::query_words::{core::ops::function::FnMut<aspis_core::r0_transcript::query_words::closure<'0>, (usize), u32>}::call_mut] -/
 @[rust_fun
-  "aspis_core::r0_transcript::query_words::{core::ops::function::FnMut<aspis_core::r0_transcript::query_words::closure, (u32), u32>}::call_mut"]
+  "aspis_core::r0_transcript::query_words::{core::ops::function::FnMut<aspis_core::r0_transcript::query_words::closure<'0>, (usize), u32>}::call_mut"]
 def
-  aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleU32U32.call_mut
-  (c : aspis_core.r0_transcript.query_words.closure) (tupled_args : Std.U32) :
+  aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU32.call_mut
+  (c : aspis_core.r0_transcript.query_words.closure) (tupled_args : Std.Usize)
+  :
   Result (Std.U32 × aspis_core.r0_transcript.query_words.closure)
   := do
-  let i ← aspis_core.r0_transcript.QUERY_BOUND
-  let i1 ← lift (Std.U32.wrapping_sub i 1#u32)
-  let i2 ← lift (tupled_args &&& i1)
-  ok (i2, c)
+  let i ← Array.index_usize c tupled_args
+  let i1 ← aspis_core.r0_transcript.QUERY_BOUND
+  let i2 ← lift (Std.U32.wrapping_sub i1 1#u32)
+  let i3 ← lift (i &&& i2)
+  ok (i3, c)
 
-/-- [aspis_core::r0_transcript::query_words::{impl core::ops::function::FnOnce<(u32,), u32> for aspis_core::r0_transcript::query_words::{closure}}::call_once]:
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 187:26-187:32
-    Name pattern: [aspis_core::r0_transcript::query_words::{core::ops::function::FnOnce<aspis_core::r0_transcript::query_words::closure, (u32), u32>}::call_once] -/
+/-- [aspis_core::r0_transcript::query_words::{impl core::ops::function::FnOnce<(usize,), u32> for aspis_core::r0_transcript::query_words::{closure}<'_0>}::call_once]:
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 189:25-189:28
+    Name pattern: [aspis_core::r0_transcript::query_words::{core::ops::function::FnOnce<aspis_core::r0_transcript::query_words::closure<'0>, (usize), u32>}::call_once] -/
 @[rust_fun
-  "aspis_core::r0_transcript::query_words::{core::ops::function::FnOnce<aspis_core::r0_transcript::query_words::closure, (u32), u32>}::call_once"]
+  "aspis_core::r0_transcript::query_words::{core::ops::function::FnOnce<aspis_core::r0_transcript::query_words::closure<'0>, (usize), u32>}::call_once"]
 def
-  aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnOnceTupleU32U32.call_once
-  (c : aspis_core.r0_transcript.query_words.closure) (i : Std.U32) :
+  aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU32.call_once
+  (c : aspis_core.r0_transcript.query_words.closure) (i : Std.Usize) :
   Result Std.U32
   := do
   let (i1, _) ←
-    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleU32U32.call_mut
+    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU32.call_mut
       c i
   ok i1
 
-/-- Trait implementation: [aspis_core::r0_transcript::query_words::{impl core::ops::function::FnOnce<(u32,), u32> for aspis_core::r0_transcript::query_words::{closure}}]
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 187:26-187:32
-    Name pattern: [core::ops::function::FnOnce<aspis_core::r0_transcript::query_words::closure, (u32), u32>] -/
+/-- Trait implementation: [aspis_core::r0_transcript::query_words::{impl core::ops::function::FnOnce<(usize,), u32> for aspis_core::r0_transcript::query_words::{closure}<'_0>}]
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 189:25-189:28
+    Name pattern: [core::ops::function::FnOnce<aspis_core::r0_transcript::query_words::closure<'0>, (usize), u32>] -/
 @[reducible, rust_trait_impl
-  "core::ops::function::FnOnce<aspis_core::r0_transcript::query_words::closure, (u32), u32>"]
+  "core::ops::function::FnOnce<aspis_core::r0_transcript::query_words::closure<'0>, (usize), u32>"]
 def
-  aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnOnceTupleU32U32
+  aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU32
   : core.ops.function.FnOnce aspis_core.r0_transcript.query_words.closure
-  Std.U32 Std.U32 := {
+  Std.Usize Std.U32 := {
   call_once :=
-    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnOnceTupleU32U32.call_once
+    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU32.call_once
 }
 
-/-- Trait implementation: [aspis_core::r0_transcript::query_words::{impl core::ops::function::FnMut<(u32,), u32> for aspis_core::r0_transcript::query_words::{closure}}]
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 187:26-187:32
-    Name pattern: [core::ops::function::FnMut<aspis_core::r0_transcript::query_words::closure, (u32), u32>] -/
+/-- Trait implementation: [aspis_core::r0_transcript::query_words::{impl core::ops::function::FnMut<(usize,), u32> for aspis_core::r0_transcript::query_words::{closure}<'_0>}]
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 189:25-189:28
+    Name pattern: [core::ops::function::FnMut<aspis_core::r0_transcript::query_words::closure<'0>, (usize), u32>] -/
 @[reducible, rust_trait_impl
-  "core::ops::function::FnMut<aspis_core::r0_transcript::query_words::closure, (u32), u32>"]
+  "core::ops::function::FnMut<aspis_core::r0_transcript::query_words::closure<'0>, (usize), u32>"]
 def
-  aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleU32U32
+  aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU32
   : core.ops.function.FnMut aspis_core.r0_transcript.query_words.closure
-  Std.U32 Std.U32 := {
+  Std.Usize Std.U32 := {
   FnOnceInst :=
-    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnOnceTupleU32U32
+    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeU32
   call_mut :=
-    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleU32U32.call_mut
+    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU32.call_mut
 }
 
 /-- [aspis_core::r0_transcript::query_words]:
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 186:0-186:44
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 187:0-187:44
     Name pattern: [aspis_core::r0_transcript::query_words] -/
 @[rust_fun "aspis_core::r0_transcript::query_words"]
 def aspis_core.r0_transcript.query_words
   (block : Array Std.U8 32#usize) : Result (Array Std.U32 8#usize) := do
-  let a ← aspis_core.r0_transcript.block_rank block
-  core.array.Array.map
-    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleU32U32
-    a ()
+  let rank ← aspis_core.r0_transcript.block_rank block
+  core.array.from_fn 8#usize
+    aspis_core.r0_transcript.query_words.closure.Insts.CoreOpsFunctionFnMutTupleUsizeU32
+    rank
 
 /-- [aspis_core::r0_transcript::{impl core::default::Default for aspis_core::r0_transcript::QueryScan}::default]:
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 192:9-192:16
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 194:9-194:16
     Name pattern: [aspis_core::r0_transcript::{core::default::Default<aspis_core::r0_transcript::QueryScan>}::default]
     Visibility: public -/
 @[rust_fun
@@ -2903,7 +2774,7 @@ def aspis_core.r0_transcript.QueryScan.Insts.CoreDefaultDefault.default
     }
 
 /-- [aspis_core::r0_transcript::{aspis_core::r0_transcript::QueryScan}::scan]: loop body 0:
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 203:60-214:5
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 205:60-216:5
     Name pattern: [aspis_core::r0_transcript::{aspis_core::r0_transcript::QueryScan}::scan] -/
 @[rust_loop_body, rust_fun
   "aspis_core::r0_transcript::{aspis_core::r0_transcript::QueryScan}::scan"]
@@ -2941,7 +2812,7 @@ def aspis_core.r0_transcript.QueryScan.scan_loop.body
   else ok (done (false, self))
 
 /-- [aspis_core::r0_transcript::{aspis_core::r0_transcript::QueryScan}::scan]: loop 0:
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 203:60-214:5
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 205:60-216:5
     Name pattern: [aspis_core::r0_transcript::{aspis_core::r0_transcript::QueryScan}::scan] -/
 @[rust_loop, rust_fun
   "aspis_core::r0_transcript::{aspis_core::r0_transcript::QueryScan}::scan"]
@@ -2956,7 +2827,7 @@ def aspis_core.r0_transcript.QueryScan.scan_loop
     (self, i)
 
 /-- [aspis_core::r0_transcript::{aspis_core::r0_transcript::QueryScan}::scan]:
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 202:4-202:48
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 204:4-204:48
     Name pattern: [aspis_core::r0_transcript::{aspis_core::r0_transcript::QueryScan}::scan] -/
 @[rust_fun
   "aspis_core::r0_transcript::{aspis_core::r0_transcript::QueryScan}::scan"]
@@ -2968,7 +2839,7 @@ def aspis_core.r0_transcript.QueryScan.scan
   aspis_core.r0_transcript.QueryScan.scan_loop self words 0#usize
 
 /-- [aspis_core::r0_transcript::{aspis_core::r0_transcript::QueryScan}::finish]:
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 216:4-216:67
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 218:4-218:67
     Name pattern: [aspis_core::r0_transcript::{aspis_core::r0_transcript::QueryScan}::finish] -/
 @[rust_fun
   "aspis_core::r0_transcript::{aspis_core::r0_transcript::QueryScan}::finish"]
@@ -2985,7 +2856,7 @@ def aspis_core.r0_transcript.QueryScan.finish
       self.accepted_len aspis_core.r0_transcript.QUERY_MAX_DRAWS))
 
 /-- [aspis_core::r0_transcript::queries_from_pairs]: loop body 0:
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 311:4-316:5
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 313:4-318:5
     Name pattern: [aspis_core::r0_transcript::queries_from_pairs]
     Visibility: public -/
 @[rust_loop_body, rust_fun "aspis_core::r0_transcript::queries_from_pairs"]
@@ -3011,7 +2882,7 @@ def aspis_core.r0_transcript.queries_from_pairs_loop.body
     else ok (cont (iter1, scan1))
 
 /-- [aspis_core::r0_transcript::queries_from_pairs]: loop 0:
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 311:4-316:5
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 313:4-318:5
     Name pattern: [aspis_core::r0_transcript::queries_from_pairs]
     Visibility: public -/
 @[rust_loop, rust_fun "aspis_core::r0_transcript::queries_from_pairs"]
@@ -3029,7 +2900,7 @@ def aspis_core.r0_transcript.queries_from_pairs_loop
     (iter, scan)
 
 /-- [aspis_core::r0_transcript::queries_from_pairs]:
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 305:0-308:61
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 307:0-310:61
     Name pattern: [aspis_core::r0_transcript::queries_from_pairs]
     Visibility: public -/
 @[rust_fun "aspis_core::r0_transcript::queries_from_pairs"]
@@ -10683,10 +10554,12 @@ def aspis_r1_cost_probe.verifier.candidate.one_tx.parse_packed_shape
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) proof
         { «end» := 8#usize }
+    let s1 ←
+      lift (Array.to_slice
+        aspis_r1_cost_probe.verifier.candidate.one_tx.format.MAGIC)
     let b ←
-      core.cmp.impls.PartialEqShared.ne (Slice.Insts.CoreCmpPartialEqArray
-        8#usize core.cmp.PartialEqU8) s
-        aspis_r1_cost_probe.verifier.candidate.one_tx.format.MAGIC
+      core.cmp.impls.PartialEqShared.ne (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then ok (core.result.Result.Err aspis_r1_cost_probe.verifier.Error.Parse)
     else
@@ -10697,13 +10570,17 @@ def aspis_r1_cost_probe.verifier.candidate.one_tx.parse_packed_shape
       if i2 != i3
       then ok (core.result.Result.Err aspis_r1_cost_probe.verifier.Error.Parse)
       else
-        let s1 ←
+        let s2 ←
           core.slice.index.Slice.index
             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) proof
             { start := 9#usize, «end» := 16#usize }
         let a := Array.repeat 7#usize 0#u8
+        let s3 ←
+          core.array.Array.index (core.ops.index.IndexSlice
+            (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
         let b1 ←
-          Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+          core.cmp.PartialEq.ne.trait_default
+            (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
         if b1
         then
           ok (core.result.Result.Err aspis_r1_cost_probe.verifier.Error.Parse)
@@ -13834,7 +13711,7 @@ def aspis_r1_cost_probe.r1_wire.Prefix.parse
         0#u8))
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_semantic_terminal::PoolV1PairForestSemanticTerminalErrorV1,), aspis_core::state_only_prefix::r0::Error> for aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure#2}<'a, '_1>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2312:21-2312:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2319:21-2319:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#2<'a, '0>, (aspis_statement::pool_v1::pair_forest_semantic_terminal::PoolV1PairForestSemanticTerminalErrorV1), aspis_core::state_only_prefix::r0::Error>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#2<'a, '0>, (aspis_statement::pool_v1::pair_forest_semantic_terminal::PoolV1PairForestSemanticTerminalErrorV1), aspis_core::state_only_prefix::r0::Error>}::call_once"]
@@ -13850,7 +13727,7 @@ def
   ok aspis_core.state_only_prefix.r0.Error.Public
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_semantic_terminal::PoolV1PairForestSemanticTerminalErrorV1,), aspis_core::state_only_prefix::r0::Error> for aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure#2}<'a, '_1>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2312:21-2312:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2319:21-2319:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#2<'a, '0>, (aspis_statement::pool_v1::pair_forest_semantic_terminal::PoolV1PairForestSemanticTerminalErrorV1), aspis_core::state_only_prefix::r0::Error>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#2<'a, '0>, (aspis_statement::pool_v1::pair_forest_semantic_terminal::PoolV1PairForestSemanticTerminalErrorV1), aspis_core::state_only_prefix::r0::Error>"]
@@ -13865,7 +13742,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{impl core::ops::function::FnOnce<((aspis_core::field::QM31, [aspis_core::field::QM31; 16usize], [aspis_core::field::QM31; 10usize], aspis_core::field::QM31),), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure#1}<'a, '_1>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2311:17-2311:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2318:17-2318:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#1<'a, '0>, ((aspis_core::field::QM31, [aspis_core::field::QM31; 16], [aspis_core::field::QM31; 10], aspis_core::field::QM31)), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#1<'a, '0>, ((aspis_core::field::QM31, [aspis_core::field::QM31; 16], [aspis_core::field::QM31; 10], aspis_core::field::QM31)), aspis_core::field::QM31>}::call_once"]
@@ -13882,7 +13759,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{impl core::ops::function::FnOnce<((aspis_core::field::QM31, [aspis_core::field::QM31; 16usize], [aspis_core::field::QM31; 10usize], aspis_core::field::QM31),), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure#1}<'a, '_1>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2311:17-2311:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2318:17-2318:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#1<'a, '0>, ((aspis_core::field::QM31, [aspis_core::field::QM31; 16], [aspis_core::field::QM31; 10], aspis_core::field::QM31)), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#1<'a, '0>, ((aspis_core::field::QM31, [aspis_core::field::QM31; 16], [aspis_core::field::QM31; 10], aspis_core::field::QM31)), aspis_core::field::QM31>"]
@@ -13898,7 +13775,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure}<'a, '_1, '_2>}::call_mut]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2300:48-2300:51
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2307:48-2307:51
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure<'a, '0, '1>, (usize), aspis_core::field::QM31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure<'a, '0, '1>, (usize), aspis_core::field::QM31>}::call_mut"]
@@ -13917,7 +13794,7 @@ def
   ok (q, c)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure}<'a, '_1, '_2>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2300:48-2300:51
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2307:48-2307:51
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure<'a, '0, '1>, (usize), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure<'a, '0, '1>, (usize), aspis_core::field::QM31>}::call_once"]
@@ -13934,7 +13811,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure}<'a, '_1, '_2>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2300:48-2300:51
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2307:48-2307:51
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure<'a, '0, '1>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure<'a, '0, '1>, (usize), aspis_core::field::QM31>"]
@@ -13948,7 +13825,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure}<'a, '_1, '_2>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2300:48-2300:51
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2307:48-2307:51
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure<'a, '0, '1>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure<'a, '0, '1>, (usize), aspis_core::field::QM31>"]
@@ -13964,7 +13841,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::withdrawal_public]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1377:0-1380:23
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1384:0-1387:23
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::withdrawal_public] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::withdrawal_public"]
@@ -13996,7 +13873,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.withdrawal_public
     }
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::private_public]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1354:0-1357:23
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1361:0-1364:23
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::private_public] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::private_public"]
@@ -14028,7 +13905,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.private_public
     }
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::semantic]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2203:8-2203:47
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2210:8-2210:47
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::semantic] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::semantic"]
@@ -14047,7 +13924,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic
       «public» transition
 
 /-- [aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{closure}<'_0, '_1, '_2, '_3, '_4, '_5>}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 604:25-604:32
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 623:25-623:32
     Name pattern: [aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::closure<'0, '1, '2, '3, '4, '5>, (usize), aspis_core::field::QM31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::closure<'0, '1, '2, '3, '4, '5>, (usize), aspis_core::field::QM31>}::call_mut"]
@@ -14085,7 +13962,7 @@ def
   ok (q6, c)
 
 /-- [aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{closure}<'_0, '_1, '_2, '_3, '_4, '_5>}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 604:25-604:32
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 623:25-623:32
     Name pattern: [aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::closure<'0, '1, '2, '3, '4, '5>, (usize), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::closure<'0, '1, '2, '3, '4, '5>, (usize), aspis_core::field::QM31>}::call_once"]
@@ -14102,7 +13979,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{closure}<'_0, '_1, '_2, '_3, '_4, '_5>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 604:25-604:32
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 623:25-623:32
     Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::closure<'0, '1, '2, '3, '4, '5>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::closure<'0, '1, '2, '3, '4, '5>, (usize), aspis_core::field::QM31>"]
@@ -14116,7 +13993,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{closure}<'_0, '_1, '_2, '_3, '_4, '_5>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 604:25-604:32
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 623:25-623:32
     Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::closure<'0, '1, '2, '3, '4, '5>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::closure<'0, '1, '2, '3, '4, '5>, (usize), aspis_core::field::QM31>"]
@@ -14131,6 +14008,17 @@ def
     aspis_statement.state_only_poseidon.evaluate_state_only_poseidon_oracle_projected.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
 }
 
+/-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::ROWS]
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 547:4-547:26
+    Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::ROWS] -/
+@[global_simps, irreducible, rust_const
+  "aspis_statement::state_only_poseidon::interpolated_internal_pair::ROWS"]
+def aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS
+  : Array Std.Usize 7#usize :=
+  Array.make 7#usize [
+    2#usize, 3#usize, 4#usize, 5#usize, 6#usize, 7#usize, 8#usize
+    ]
+
 /-- [aspis_statement::poseidon2::INTERNAL]
     Source: 'crates/aspis-statement/src/poseidon2.rs', lines 129:0-129:36
     Name pattern: [aspis_statement::poseidon2::INTERNAL] -/
@@ -14144,7 +14032,7 @@ def aspis_statement.poseidon2.INTERNAL : Array Std.U32 14#usize :=
     ]
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::{impl core::ops::function::FnMut<(usize,), aspis_core::field::M31> for aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure#2}}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 535:33-535:38
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 550:55-550:58
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#2, (usize), aspis_core::field::M31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::interpolated_internal_pair::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#2, (usize), aspis_core::field::M31>}::call_mut"]
@@ -14156,14 +14044,18 @@ def
   Result (aspis_core.field.M31 ×
     aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_2)
   := do
-  let i ← lift (Std.Usize.wrapping_sub tupled_args 2#usize)
-  let i1 ← lift (Std.Usize.wrapping_mul 2#usize i)
-  let i2 ← lift (Std.Usize.wrapping_add i1 1#usize)
-  let i3 ← Array.index_usize aspis_statement.poseidon2.INTERNAL i2
-  ok (i3, c)
+  let i ←
+    Array.index_usize
+      aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS
+      tupled_args
+  let i1 ← lift (Std.Usize.wrapping_sub i 2#usize)
+  let i2 ← lift (Std.Usize.wrapping_mul 2#usize i1)
+  let i3 ← lift (Std.Usize.wrapping_add i2 1#usize)
+  let i4 ← Array.index_usize aspis_statement.poseidon2.INTERNAL i3
+  ok (i4, c)
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::M31> for aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure#2}}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 535:33-535:38
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 550:55-550:58
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#2, (usize), aspis_core::field::M31>}::call_once] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::interpolated_internal_pair::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#2, (usize), aspis_core::field::M31>}::call_once"]
@@ -14180,7 +14072,7 @@ def
   ok m
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::interpolated_internal_pair::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::M31> for aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure#2}}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 535:33-535:38
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 550:55-550:58
     Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#2, (usize), aspis_core::field::M31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#2, (usize), aspis_core::field::M31>"]
@@ -14194,7 +14086,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::interpolated_internal_pair::{impl core::ops::function::FnMut<(usize,), aspis_core::field::M31> for aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure#2}}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 535:33-535:38
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 550:55-550:58
     Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#2, (usize), aspis_core::field::M31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#2, (usize), aspis_core::field::M31>"]
@@ -14210,7 +14102,7 @@ def
 }
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::{impl core::ops::function::FnMut<(usize,), aspis_core::field::M31> for aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure#1}}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 534:34-534:39
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 549:56-549:59
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#1, (usize), aspis_core::field::M31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::interpolated_internal_pair::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#1, (usize), aspis_core::field::M31>}::call_mut"]
@@ -14222,13 +14114,17 @@ def
   Result (aspis_core.field.M31 ×
     aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_1)
   := do
-  let i ← lift (Std.Usize.wrapping_sub tupled_args 2#usize)
-  let i1 ← lift (Std.Usize.wrapping_mul 2#usize i)
-  let i2 ← Array.index_usize aspis_statement.poseidon2.INTERNAL i1
-  ok (i2, c)
+  let i ←
+    Array.index_usize
+      aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS
+      tupled_args
+  let i1 ← lift (Std.Usize.wrapping_sub i 2#usize)
+  let i2 ← lift (Std.Usize.wrapping_mul 2#usize i1)
+  let i3 ← Array.index_usize aspis_statement.poseidon2.INTERNAL i2
+  ok (i3, c)
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::M31> for aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure#1}}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 534:34-534:39
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 549:56-549:59
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#1, (usize), aspis_core::field::M31>}::call_once] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::interpolated_internal_pair::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#1, (usize), aspis_core::field::M31>}::call_once"]
@@ -14245,7 +14141,7 @@ def
   ok m
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::interpolated_internal_pair::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::M31> for aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure#1}}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 534:34-534:39
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 549:56-549:59
     Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#1, (usize), aspis_core::field::M31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#1, (usize), aspis_core::field::M31>"]
@@ -14259,7 +14155,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::interpolated_internal_pair::{impl core::ops::function::FnMut<(usize,), aspis_core::field::M31> for aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure#1}}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 534:34-534:39
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 549:56-549:59
     Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#1, (usize), aspis_core::field::M31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#1, (usize), aspis_core::field::M31>"]
@@ -14275,7 +14171,7 @@ def
 }
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure}<'_0>}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 533:27-533:32
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 548:50-548:53
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure<'0>, (usize), aspis_core::field::QM31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::interpolated_internal_pair::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure<'0>, (usize), aspis_core::field::QM31>}::call_mut"]
@@ -14286,11 +14182,15 @@ def
   Result (aspis_core.field.QM31 ×
     aspis_statement.state_only_poseidon.interpolated_internal_pair.closure)
   := do
-  let q ← Array.index_usize c tupled_args
+  let i ←
+    Array.index_usize
+      aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS
+      tupled_args
+  let q ← Array.index_usize c i
   ok (q, c)
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure}<'_0>}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 533:27-533:32
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 548:50-548:53
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure<'0>, (usize), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::interpolated_internal_pair::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure<'0>, (usize), aspis_core::field::QM31>}::call_once"]
@@ -14306,7 +14206,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::interpolated_internal_pair::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure}<'_0>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 533:27-533:32
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 548:50-548:53
     Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure<'0>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure<'0>, (usize), aspis_core::field::QM31>"]
@@ -14320,7 +14220,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::interpolated_internal_pair::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure}<'_0>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 533:27-533:32
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 548:50-548:53
     Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure<'0>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::state_only_poseidon::interpolated_internal_pair::closure<'0>, (usize), aspis_core::field::QM31>"]
@@ -14335,19 +14235,8 @@ def
     aspis_statement.state_only_poseidon.interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
 }
 
-/-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::ROWS]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 532:4-532:26
-    Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::ROWS] -/
-@[global_simps, irreducible, rust_const
-  "aspis_statement::state_only_poseidon::interpolated_internal_pair::ROWS"]
-def aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS
-  : Array Std.Usize 7#usize :=
-  Array.make 7#usize [
-    2#usize, 3#usize, 4#usize, 5#usize, 6#usize, 7#usize, 8#usize
-    ]
-
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::SHIFTS]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 309:4-309:26
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 324:4-324:26
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::SHIFTS] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::state_only_poseidon::internal_linear_lazy::SHIFTS"]
@@ -14359,7 +14248,7 @@ def aspis_statement.state_only_poseidon.internal_linear_lazy.SHIFTS
     ]
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::{impl core::ops::function::FnMut<(usize,), u64> for aspis_statement::state_only_poseidon::internal_linear_lazy::{closure#2}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 329:68-329:74
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 344:68-344:74
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#2<'0, '1, '2>, (usize), u64>}::call_mut] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::internal_linear_lazy::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#2<'0, '1, '2>, (usize), u64>}::call_mut"]
@@ -14384,7 +14273,7 @@ def
   ok (i8, c)
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::{impl core::ops::function::FnOnce<(usize,), u64> for aspis_statement::state_only_poseidon::internal_linear_lazy::{closure#2}<'_0, '_1, '_2>}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 329:68-329:74
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 344:68-344:74
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#2<'0, '1, '2>, (usize), u64>}::call_once] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::internal_linear_lazy::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#2<'0, '1, '2>, (usize), u64>}::call_once"]
@@ -14400,7 +14289,7 @@ def
   ok i1
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::internal_linear_lazy::{impl core::ops::function::FnOnce<(usize,), u64> for aspis_statement::state_only_poseidon::internal_linear_lazy::{closure#2}<'_0, '_1, '_2>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 329:68-329:74
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 344:68-344:74
     Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#2<'0, '1, '2>, (usize), u64>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#2<'0, '1, '2>, (usize), u64>"]
@@ -14414,7 +14303,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::internal_linear_lazy::{impl core::ops::function::FnMut<(usize,), u64> for aspis_statement::state_only_poseidon::internal_linear_lazy::{closure#2}<'_0, '_1, '_2>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 329:68-329:74
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 344:68-344:74
     Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#2<'0, '1, '2>, (usize), u64>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#2<'0, '1, '2>, (usize), u64>"]
@@ -14430,7 +14319,7 @@ def
 }
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::{impl core::ops::function::FnMut<(usize,), u64> for aspis_statement::state_only_poseidon::internal_linear_lazy::{closure#1}<'_0, '_1>}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 324:61-324:67
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 339:61-339:67
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#1<'0, '1>, (usize), u64>}::call_mut] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::internal_linear_lazy::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#1<'0, '1>, (usize), u64>}::call_mut"]
@@ -14451,7 +14340,7 @@ def
   ok (i5, c)
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::{impl core::ops::function::FnOnce<(usize,), u64> for aspis_statement::state_only_poseidon::internal_linear_lazy::{closure#1}<'_0, '_1>}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 324:61-324:67
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 339:61-339:67
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#1<'0, '1>, (usize), u64>}::call_once] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::internal_linear_lazy::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#1<'0, '1>, (usize), u64>}::call_once"]
@@ -14467,7 +14356,7 @@ def
   ok i1
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::internal_linear_lazy::{impl core::ops::function::FnOnce<(usize,), u64> for aspis_statement::state_only_poseidon::internal_linear_lazy::{closure#1}<'_0, '_1>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 324:61-324:67
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 339:61-339:67
     Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#1<'0, '1>, (usize), u64>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#1<'0, '1>, (usize), u64>"]
@@ -14481,7 +14370,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::internal_linear_lazy::{impl core::ops::function::FnMut<(usize,), u64> for aspis_statement::state_only_poseidon::internal_linear_lazy::{closure#1}<'_0, '_1>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 324:61-324:67
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 339:61-339:67
     Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#1<'0, '1>, (usize), u64>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::state_only_poseidon::internal_linear_lazy::closure#1<'0, '1>, (usize), u64>"]
@@ -14497,7 +14386,7 @@ def
 }
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::{impl core::ops::function::FnMut<(usize,), u64> for aspis_statement::state_only_poseidon::internal_linear_lazy::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 323:29-323:35
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 338:29-338:35
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::internal_linear_lazy::closure<'0, '1>, (usize), u64>}::call_mut] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::internal_linear_lazy::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::internal_linear_lazy::closure<'0, '1>, (usize), u64>}::call_mut"]
@@ -14516,7 +14405,7 @@ def
   ok (i3, c)
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::{impl core::ops::function::FnOnce<(usize,), u64> for aspis_statement::state_only_poseidon::internal_linear_lazy::{closure}<'_0, '_1>}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 323:29-323:35
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 338:29-338:35
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::internal_linear_lazy::closure<'0, '1>, (usize), u64>}::call_once] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::internal_linear_lazy::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::internal_linear_lazy::closure<'0, '1>, (usize), u64>}::call_once"]
@@ -14532,7 +14421,7 @@ def
   ok i1
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::internal_linear_lazy::{impl core::ops::function::FnOnce<(usize,), u64> for aspis_statement::state_only_poseidon::internal_linear_lazy::{closure}<'_0, '_1>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 323:29-323:35
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 338:29-338:35
     Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::internal_linear_lazy::closure<'0, '1>, (usize), u64>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::internal_linear_lazy::closure<'0, '1>, (usize), u64>"]
@@ -14546,7 +14435,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::internal_linear_lazy::{impl core::ops::function::FnMut<(usize,), u64> for aspis_statement::state_only_poseidon::internal_linear_lazy::{closure}<'_0, '_1>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 323:29-323:35
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 338:29-338:35
     Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::internal_linear_lazy::closure<'0, '1>, (usize), u64>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::state_only_poseidon::internal_linear_lazy::closure<'0, '1>, (usize), u64>"]
@@ -14600,7 +14489,7 @@ def aspis_statement.state_only_poseidon.extension_limbs
 def aspis_statement.poseidon2.POSEIDON2_WIDTH : Std.Usize := 16#usize
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy]: loop body 1:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 316:8-319:9
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 331:8-334:9
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::internal_linear_lazy"]
@@ -14622,7 +14511,7 @@ def aspis_statement.state_only_poseidon.internal_linear_lazy_loop0_loop0.body
   else ok (done part_sum)
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy]: loop 1:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 316:8-319:9
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 331:8-334:9
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::internal_linear_lazy"]
@@ -14638,7 +14527,7 @@ def aspis_statement.state_only_poseidon.internal_linear_lazy_loop0_loop0
     (part_sum, limb)
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy]: loop body 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 313:4-321:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 328:4-336:5
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::internal_linear_lazy"]
@@ -14660,7 +14549,7 @@ def aspis_statement.state_only_poseidon.internal_linear_lazy_loop0.body
   else ok (done part_sum)
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy]: loop 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 313:4-321:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 328:4-336:5
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::internal_linear_lazy"]
@@ -14676,7 +14565,7 @@ def aspis_statement.state_only_poseidon.internal_linear_lazy_loop0
     (part_sum, lane)
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy]: loop body 2:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 327:4-332:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 342:4-347:5
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::internal_linear_lazy"]
@@ -14702,7 +14591,7 @@ def aspis_statement.state_only_poseidon.internal_linear_lazy_loop1.body
     ok (cont (iter1, a1))
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy]: loop 2:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 327:4-332:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 342:4-347:5
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::internal_linear_lazy"]
@@ -14719,7 +14608,7 @@ def aspis_statement.state_only_poseidon.internal_linear_lazy_loop1
     (iter, state)
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 308:0-308:60
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 323:0-323:60
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy] -/
 @[rust_fun "aspis_statement::state_only_poseidon::internal_linear_lazy"]
 def aspis_statement.state_only_poseidon.internal_linear_lazy
@@ -14757,7 +14646,7 @@ def aspis_statement.state_only_poseidon.pow5
   aspis_core.field.QM31.mul q value
 
 /-- [aspis_statement::state_only_poseidon::internal_round]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 387:0-387:83
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 402:0-402:83
     Name pattern: [aspis_statement::state_only_poseidon::internal_round] -/
 @[rust_fun "aspis_statement::state_only_poseidon::internal_round"]
 def aspis_statement.state_only_poseidon.internal_round
@@ -14772,7 +14661,7 @@ def aspis_statement.state_only_poseidon.internal_round
   aspis_statement.state_only_poseidon.internal_linear_lazy state1
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 528:0-531:28
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 543:0-546:28
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair] -/
 @[rust_fun "aspis_statement::state_only_poseidon::interpolated_internal_pair"]
 def aspis_statement.state_only_poseidon.interpolated_internal_pair
@@ -14781,18 +14670,17 @@ def aspis_statement.state_only_poseidon.interpolated_internal_pair
   Result (Array aspis_core.field.QM31 16#usize)
   := do
   let weights ←
-    core.array.Array.map
+    core.array.from_fn 7#usize
       aspis_statement.state_only_poseidon.interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-      aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS
       «local»
   let even_constants ←
-    core.array.Array.map
+    core.array.from_fn 7#usize
       aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31
-      aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS ()
+      ()
   let odd_constants ←
-    core.array.Array.map
+    core.array.from_fn 7#usize
       aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31
-      aspis_statement.state_only_poseidon.interpolated_internal_pair.ROWS ()
+      ()
   let s ← lift (Array.to_slice weights)
   let s1 ← lift (Array.to_slice even_constants)
   let even ← aspis_core.field.qm31_m31_dot s s1
@@ -14803,7 +14691,7 @@ def aspis_statement.state_only_poseidon.interpolated_internal_pair
   aspis_statement.state_only_poseidon.internal_round a odd
 
 /-- [aspis_statement::state_only_poseidon::interpolate_three_constant_limb]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 420:0-427:8
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 435:0-442:8
     Name pattern: [aspis_statement::state_only_poseidon::interpolate_three_constant_limb] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::interpolate_three_constant_limb"]
@@ -14826,7 +14714,7 @@ def aspis_statement.state_only_poseidon.interpolate_three_constant_limb
   aspis_core.field.M31.reduce_u64 i10
 
 /-- [aspis_statement::state_only_poseidon::interpolate_three_constant_columns]: loop body 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 444:4-484:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 459:4-499:5
     Name pattern: [aspis_statement::state_only_poseidon::interpolate_three_constant_columns] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::interpolate_three_constant_columns"]
@@ -14880,7 +14768,7 @@ def
   else ok (done output)
 
 /-- [aspis_statement::state_only_poseidon::interpolate_three_constant_columns]: loop 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 444:4-484:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 459:4-499:5
     Name pattern: [aspis_statement::state_only_poseidon::interpolate_three_constant_columns] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::interpolate_three_constant_columns"]
@@ -14898,7 +14786,7 @@ def aspis_statement.state_only_poseidon.interpolate_three_constant_columns_loop
     (output, lane)
 
 /-- [aspis_statement::state_only_poseidon::interpolate_three_constant_columns]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 436:0-441:28
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 451:0-456:28
     Name pattern: [aspis_statement::state_only_poseidon::interpolate_three_constant_columns] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::interpolate_three_constant_columns"]
@@ -14912,69 +14800,8 @@ def aspis_statement.state_only_poseidon.interpolate_three_constant_columns
   aspis_statement.state_only_poseidon.interpolate_three_constant_columns_loop
     weights column0 column1 column2 output 0#usize
 
-/-- [aspis_statement::state_only_poseidon::external_linear_packed::{impl core::ops::function::FnMut<(aspis_core::field::QM31,), aspis_core::field::QM31> for aspis_statement::state_only_poseidon::external_linear_packed::{closure}<'_0>}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 304:21-304:28
-    Name pattern: [aspis_statement::state_only_poseidon::external_linear_packed::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_packed::closure<'0>, (aspis_core::field::QM31), aspis_core::field::QM31>}::call_mut] -/
-@[rust_fun
-  "aspis_statement::state_only_poseidon::external_linear_packed::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_packed::closure<'0>, (aspis_core::field::QM31), aspis_core::field::QM31>}::call_mut"]
-def
-  aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnMutTupleQM31QM31.call_mut
-  (c : aspis_statement.state_only_poseidon.external_linear_packed.closure)
-  (tupled_args : aspis_core.field.QM31) :
-  Result (aspis_core.field.QM31 ×
-    aspis_statement.state_only_poseidon.external_linear_packed.closure)
-  := do
-  let q ← aspis_core.field.QM31.add tupled_args c
-  ok (q, c)
-
-/-- [aspis_statement::state_only_poseidon::external_linear_packed::{impl core::ops::function::FnOnce<(aspis_core::field::QM31,), aspis_core::field::QM31> for aspis_statement::state_only_poseidon::external_linear_packed::{closure}<'_0>}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 304:21-304:28
-    Name pattern: [aspis_statement::state_only_poseidon::external_linear_packed::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_packed::closure<'0>, (aspis_core::field::QM31), aspis_core::field::QM31>}::call_once] -/
-@[rust_fun
-  "aspis_statement::state_only_poseidon::external_linear_packed::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_packed::closure<'0>, (aspis_core::field::QM31), aspis_core::field::QM31>}::call_once"]
-def
-  aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnOnceTupleQM31QM31.call_once
-  (c : aspis_statement.state_only_poseidon.external_linear_packed.closure)
-  (q : aspis_core.field.QM31) :
-  Result aspis_core.field.QM31
-  := do
-  let (q1, _) ←
-    aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnMutTupleQM31QM31.call_mut
-      c q
-  ok q1
-
-/-- Trait implementation: [aspis_statement::state_only_poseidon::external_linear_packed::{impl core::ops::function::FnOnce<(aspis_core::field::QM31,), aspis_core::field::QM31> for aspis_statement::state_only_poseidon::external_linear_packed::{closure}<'_0>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 304:21-304:28
-    Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_packed::closure<'0>, (aspis_core::field::QM31), aspis_core::field::QM31>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_packed::closure<'0>, (aspis_core::field::QM31), aspis_core::field::QM31>"]
-def
-  aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnOnceTupleQM31QM31
-  : core.ops.function.FnOnce
-  aspis_statement.state_only_poseidon.external_linear_packed.closure
-  aspis_core.field.QM31 aspis_core.field.QM31 := {
-  call_once :=
-    aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnOnceTupleQM31QM31.call_once
-}
-
-/-- Trait implementation: [aspis_statement::state_only_poseidon::external_linear_packed::{impl core::ops::function::FnMut<(aspis_core::field::QM31,), aspis_core::field::QM31> for aspis_statement::state_only_poseidon::external_linear_packed::{closure}<'_0>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 304:21-304:28
-    Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_packed::closure<'0>, (aspis_core::field::QM31), aspis_core::field::QM31>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_packed::closure<'0>, (aspis_core::field::QM31), aspis_core::field::QM31>"]
-def
-  aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnMutTupleQM31QM31
-  : core.ops.function.FnMut
-  aspis_statement.state_only_poseidon.external_linear_packed.closure
-  aspis_core.field.QM31 aspis_core.field.QM31 := {
-  FnOnceInst :=
-    aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnOnceTupleQM31QM31
-  call_mut :=
-    aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnMutTupleQM31QM31.call_mut
-}
-
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}::{impl core::ops::function::FnMut<(usize,), u64> for aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 224:29-224:35
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 234:29-234:35
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw::closure::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_local_packed_raw::closure::closure<'0, '1>, (usize), u64>}::call_mut] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::external_local_packed_raw::closure::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_local_packed_raw::closure::closure<'0, '1>, (usize), u64>}::call_mut"]
@@ -15031,7 +14858,7 @@ def
   | _ => fail panic
 
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}::{impl core::ops::function::FnOnce<(usize,), u64> for aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 224:29-224:35
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 234:29-234:35
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw::closure::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_local_packed_raw::closure::closure<'0, '1>, (usize), u64>}::call_once] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::external_local_packed_raw::closure::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_local_packed_raw::closure::closure<'0, '1>, (usize), u64>}::call_once"]
@@ -15048,7 +14875,7 @@ def
   ok i1
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}::{impl core::ops::function::FnOnce<(usize,), u64> for aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}::{closure}<'_0, '_1>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 224:29-224:35
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 234:29-234:35
     Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_local_packed_raw::closure::closure<'0, '1>, (usize), u64>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_local_packed_raw::closure::closure<'0, '1>, (usize), u64>"]
@@ -15062,7 +14889,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}::{impl core::ops::function::FnMut<(usize,), u64> for aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}::{closure}<'_0, '_1>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 224:29-224:35
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 234:29-234:35
     Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_local_packed_raw::closure::closure<'0, '1>, (usize), u64>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_local_packed_raw::closure::closure<'0, '1>, (usize), u64>"]
@@ -15078,7 +14905,7 @@ def
 }
 
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw::{impl core::ops::function::FnMut<(usize,), [u64; 4usize]> for aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}<'_0>}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 223:52-223:60
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 233:52-233:60
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_local_packed_raw::closure<'0>, (usize), [u64; 4]>}::call_mut] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::external_local_packed_raw::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_local_packed_raw::closure<'0>, (usize), [u64; 4]>}::call_mut"]
@@ -15096,7 +14923,7 @@ def
   ok (a, c)
 
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw::{impl core::ops::function::FnOnce<(usize,), [u64; 4usize]> for aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}<'_0>}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 223:52-223:60
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 233:52-233:60
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_local_packed_raw::closure<'0>, (usize), [u64; 4]>}::call_once] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::external_local_packed_raw::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_local_packed_raw::closure<'0>, (usize), [u64; 4]>}::call_once"]
@@ -15112,7 +14939,7 @@ def
   ok a
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::external_local_packed_raw::{impl core::ops::function::FnOnce<(usize,), [u64; 4usize]> for aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}<'_0>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 223:52-223:60
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 233:52-233:60
     Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_local_packed_raw::closure<'0>, (usize), [u64; 4]>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_local_packed_raw::closure<'0>, (usize), [u64; 4]>"]
@@ -15126,7 +14953,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::external_local_packed_raw::{impl core::ops::function::FnMut<(usize,), [u64; 4usize]> for aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}<'_0>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 223:52-223:60
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 233:52-233:60
     Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_local_packed_raw::closure<'0>, (usize), [u64; 4]>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_local_packed_raw::closure<'0>, (usize), [u64; 4]>"]
@@ -15142,7 +14969,7 @@ def
 }
 
 /-- [aspis_statement::state_only_poseidon::EXTERNAL_LOCAL_LIMB_MODULUS_BOUND]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 201:0-201:44
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 206:0-206:44
     Name pattern: [aspis_statement::state_only_poseidon::EXTERNAL_LOCAL_LIMB_MODULUS_BOUND] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::state_only_poseidon::EXTERNAL_LOCAL_LIMB_MODULUS_BOUND"]
@@ -15151,57 +14978,8 @@ def aspis_statement.state_only_poseidon.EXTERNAL_LOCAL_LIMB_MODULUS_BOUND
   let i ← lift (UScalar.cast .U64 aspis_core.field.P)
   7#u64 * i
 
-/-- [aspis_statement::state_only_poseidon::{impl core::ops::function::FnMut<(aspis_core::field::QM31,), [u32; 4usize]> for aspis_statement::state_only_poseidon::extension_limbs}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 130:0-130:43
-    Name pattern: [aspis_statement::state_only_poseidon::{core::ops::function::FnMut<@, (aspis_core::field::QM31), [u32; 4]>}::call_mut] -/
-@[rust_fun
-  "aspis_statement::state_only_poseidon::{core::ops::function::FnMut<@, (aspis_core::field::QM31), [u32; 4]>}::call_mut"]
-def P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324.call_mut
-  (state : aspis_core.field.QM31 → Result (Array Std.U32 4#usize))
-  (args : aspis_core.field.QM31) :
-  Result ((Array Std.U32 4#usize) × (aspis_core.field.QM31 → Result (Array
-    Std.U32 4#usize)))
-  := do
-  let a ← aspis_statement.state_only_poseidon.extension_limbs args
-  ok (a, state)
-
-/-- [aspis_statement::state_only_poseidon::{impl core::ops::function::FnOnce<(aspis_core::field::QM31,), [u32; 4usize]> for aspis_statement::state_only_poseidon::extension_limbs}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 130:0-130:43
-    Name pattern: [aspis_statement::state_only_poseidon::{core::ops::function::FnOnce<@, (aspis_core::field::QM31), [u32; 4]>}::call_once] -/
-@[rust_fun
-  "aspis_statement::state_only_poseidon::{core::ops::function::FnOnce<@, (aspis_core::field::QM31), [u32; 4]>}::call_once"]
-def P.Insts.CoreOpsFunctionFnOnceTupleQM31ArrayU324.call_once
-  (state : aspis_core.field.QM31 → Result (Array Std.U32 4#usize))
-  (args : aspis_core.field.QM31) :
-  Result (Array Std.U32 4#usize)
-  := do
-  aspis_statement.state_only_poseidon.extension_limbs args
-
-/-- Trait implementation: [aspis_statement::state_only_poseidon::{impl core::ops::function::FnOnce<(aspis_core::field::QM31,), [u32; 4usize]> for aspis_statement::state_only_poseidon::extension_limbs}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 130:0-130:43
-    Name pattern: [core::ops::function::FnOnce<@, (aspis_core::field::QM31), [u32; 4]>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnOnce<@, (aspis_core::field::QM31), [u32; 4]>"]
-def P.Insts.CoreOpsFunctionFnOnceTupleQM31ArrayU324 : core.ops.function.FnOnce
-  (aspis_core.field.QM31 → Result (Array Std.U32 4#usize))
-  aspis_core.field.QM31 (Array Std.U32 4#usize) := {
-  call_once := P.Insts.CoreOpsFunctionFnOnceTupleQM31ArrayU324.call_once
-}
-
-/-- Trait implementation: [aspis_statement::state_only_poseidon::{impl core::ops::function::FnMut<(aspis_core::field::QM31,), [u32; 4usize]> for aspis_statement::state_only_poseidon::extension_limbs}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 130:0-130:43
-    Name pattern: [core::ops::function::FnMut<@, (aspis_core::field::QM31), [u32; 4]>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnMut<@, (aspis_core::field::QM31), [u32; 4]>"]
-def P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324 : core.ops.function.FnMut
-  (aspis_core.field.QM31 → Result (Array Std.U32 4#usize))
-  aspis_core.field.QM31 (Array Std.U32 4#usize) := {
-  FnOnceInst := P.Insts.CoreOpsFunctionFnOnceTupleQM31ArrayU324
-  call_mut := P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324.call_mut
-}
-
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw]: loop body 1:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 242:8-245:9
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 252:8-255:9
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::external_local_packed_raw"]
@@ -15222,7 +15000,7 @@ def
   else ok (done all_local_limbs_bounded)
 
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw]: loop 1:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 242:8-245:9
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 252:8-255:9
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::external_local_packed_raw"]
@@ -15238,7 +15016,7 @@ def aspis_statement.state_only_poseidon.external_local_packed_raw_loop0_loop0
     (all_local_limbs_bounded, limb)
 
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw]: loop body 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 240:4-247:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 250:4-257:5
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::external_local_packed_raw"]
@@ -15257,7 +15035,7 @@ def aspis_statement.state_only_poseidon.external_local_packed_raw_loop0.body
   else ok (done ())
 
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw]: loop 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 240:4-247:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 250:4-257:5
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::external_local_packed_raw"]
@@ -15273,77 +15051,82 @@ def aspis_statement.state_only_poseidon.external_local_packed_raw_loop0
     (all_local_limbs_bounded, output)
 
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 221:0-221:58
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 226:0-226:58
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw] -/
 @[rust_fun "aspis_statement::state_only_poseidon::external_local_packed_raw"]
 def aspis_statement.state_only_poseidon.external_local_packed_raw
   (input : Array aspis_core.field.QM31 4#usize) :
   Result (Array Std.U64 4#usize)
   := do
-  let input1 ←
-    core.array.Array.map P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324 input
-      (aspis_statement.state_only_poseidon.extension_limbs)
+  let q ← Array.index_usize input 0#usize
+  let a ← aspis_statement.state_only_poseidon.extension_limbs q
+  let q1 ← Array.index_usize input 1#usize
+  let a1 ← aspis_statement.state_only_poseidon.extension_limbs q1
+  let q2 ← Array.index_usize input 2#usize
+  let a2 ← aspis_statement.state_only_poseidon.extension_limbs q2
+  let q3 ← Array.index_usize input 3#usize
+  let a3 ← aspis_statement.state_only_poseidon.extension_limbs q3
   let «local» ←
     core.array.from_fn 4#usize
       aspis_statement.state_only_poseidon.external_local_packed_raw.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayU644
-      input1
+      (Array.make 4#usize [ a, a1, a2, a3 ])
   aspis_statement.state_only_poseidon.external_local_packed_raw_loop0 «local»
     true 0#usize
   let bound ←
     aspis_statement.state_only_poseidon.EXTERNAL_LOCAL_LIMB_MODULUS_BOUND
-  let a ← Array.index_usize «local» 0#usize
-  let i ← Array.index_usize a 0#usize
+  let a4 ← Array.index_usize «local» 0#usize
+  let i ← Array.index_usize a4 0#usize
   let i1 ← lift (Std.U64.wrapping_mul 5#u64 bound)
   let i2 ← lift (Std.U64.wrapping_add i i1)
-  let a1 ← Array.index_usize «local» 1#usize
-  let i3 ← Array.index_usize a1 1#usize
+  let a5 ← Array.index_usize «local» 1#usize
+  let i3 ← Array.index_usize a5 1#usize
   let i4 ← lift (Std.U64.wrapping_sub i2 i3)
-  let a2 ← Array.index_usize «local» 2#usize
-  let i5 ← Array.index_usize a2 2#usize
+  let a6 ← Array.index_usize «local» 2#usize
+  let i5 ← Array.index_usize a6 2#usize
   let i6 ← lift (Std.U64.wrapping_mul 2#u64 i5)
   let i7 ← lift (Std.U64.wrapping_add i4 i6)
-  let i8 ← Array.index_usize a2 3#usize
+  let i8 ← Array.index_usize a6 3#usize
   let i9 ← lift (Std.U64.wrapping_sub i7 i8)
-  let a3 ← Array.index_usize «local» 3#usize
-  let i10 ← Array.index_usize a3 2#usize
+  let a7 ← Array.index_usize «local» 3#usize
+  let i10 ← Array.index_usize a7 2#usize
   let i11 ← lift (Std.U64.wrapping_sub i9 i10)
-  let i12 ← Array.index_usize a3 3#usize
+  let i12 ← Array.index_usize a7 3#usize
   let i13 ← lift (Std.U64.wrapping_mul 2#u64 i12)
   let i14 ← lift (Std.U64.wrapping_sub i11 i13)
-  let i15 ← Array.index_usize a 1#usize
-  let i16 ← Array.index_usize a1 0#usize
+  let i15 ← Array.index_usize a4 1#usize
+  let i16 ← Array.index_usize a5 0#usize
   let i17 ← lift (Std.U64.wrapping_add i15 i16)
-  let i18 ← Array.index_usize a2 2#usize
+  let i18 ← Array.index_usize a6 2#usize
   let i19 ← lift (Std.U64.wrapping_add i17 i18)
-  let i20 ← Array.index_usize a2 3#usize
+  let i20 ← Array.index_usize a6 3#usize
   let i21 ← lift (Std.U64.wrapping_mul 2#u64 i20)
   let i22 ← lift (Std.U64.wrapping_add i19 i21)
-  let i23 ← Array.index_usize a3 2#usize
+  let i23 ← Array.index_usize a7 2#usize
   let i24 ← lift (Std.U64.wrapping_mul 2#u64 i23)
   let i25 ← lift (Std.U64.wrapping_add i22 i24)
   let i26 ← lift (Std.U64.wrapping_add i25 bound)
-  let i27 ← Array.index_usize a3 3#usize
+  let i27 ← Array.index_usize a7 3#usize
   let i28 ← lift (Std.U64.wrapping_sub i26 i27)
-  let i29 ← Array.index_usize a 2#usize
+  let i29 ← Array.index_usize a4 2#usize
   let i30 ← lift (Std.U64.wrapping_mul 2#u64 bound)
   let i31 ← lift (Std.U64.wrapping_add i29 i30)
-  let i32 ← Array.index_usize a1 3#usize
+  let i32 ← Array.index_usize a5 3#usize
   let i33 ← lift (Std.U64.wrapping_sub i31 i32)
-  let i34 ← Array.index_usize a2 0#usize
+  let i34 ← Array.index_usize a6 0#usize
   let i35 ← lift (Std.U64.wrapping_add i33 i34)
-  let i36 ← Array.index_usize a3 1#usize
+  let i36 ← Array.index_usize a7 1#usize
   let i37 ← lift (Std.U64.wrapping_sub i35 i36)
-  let i38 ← Array.index_usize a 3#usize
-  let i39 ← Array.index_usize a1 2#usize
+  let i38 ← Array.index_usize a4 3#usize
+  let i39 ← Array.index_usize a5 2#usize
   let i40 ← lift (Std.U64.wrapping_add i38 i39)
-  let i41 ← Array.index_usize a2 1#usize
+  let i41 ← Array.index_usize a6 1#usize
   let i42 ← lift (Std.U64.wrapping_add i40 i41)
-  let i43 ← Array.index_usize a3 0#usize
+  let i43 ← Array.index_usize a7 0#usize
   let i44 ← lift (Std.U64.wrapping_add i42 i43)
   ok (Array.make 4#usize [ i14, i28, i37, i44 ])
 
 /-- [aspis_statement::state_only_poseidon::external_local_packed]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 269:0-269:50
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 279:0-279:50
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed] -/
 @[rust_fun "aspis_statement::state_only_poseidon::external_local_packed"]
 def aspis_statement.state_only_poseidon.external_local_packed
@@ -15354,7 +15137,7 @@ def aspis_statement.state_only_poseidon.external_local_packed
   aspis_statement.state_only_poseidon.extension_from_raw_limbs a
 
 /-- [aspis_statement::state_only_poseidon::external_linear_packed]: loop body 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 288:4-298:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 298:4-308:5
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_packed] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::external_linear_packed"]
@@ -15383,7 +15166,7 @@ def aspis_statement.state_only_poseidon.external_linear_packed_loop.body
   else ok (done local_packed)
 
 /-- [aspis_statement::state_only_poseidon::external_linear_packed]: loop 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 288:4-298:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 298:4-308:5
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_packed] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::external_linear_packed"]
@@ -15399,7 +15182,7 @@ def aspis_statement.state_only_poseidon.external_linear_packed_loop
     (local_packed, group)
 
 /-- [aspis_statement::state_only_poseidon::external_linear_packed]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 285:0-285:70
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 295:0-295:70
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_packed] -/
 @[rust_fun "aspis_statement::state_only_poseidon::external_linear_packed"]
 def aspis_statement.state_only_poseidon.external_linear_packed
@@ -15418,12 +15201,14 @@ def aspis_statement.state_only_poseidon.external_linear_packed
   let q5 ← aspis_core.field.QM31.add q3 q4
   let q6 ← Array.index_usize local_packed1 3#usize
   let sum ← aspis_core.field.QM31.add q5 q6
-  core.array.Array.map
-    aspis_statement.state_only_poseidon.external_linear_packed.closure.Insts.CoreOpsFunctionFnMutTupleQM31QM31
-    local_packed1 sum
+  let q7 ← aspis_core.field.QM31.add q sum
+  let q8 ← aspis_core.field.QM31.add q2 sum
+  let q9 ← aspis_core.field.QM31.add q4 sum
+  let q10 ← aspis_core.field.QM31.add q6 sum
+  ok (Array.make 4#usize [ q7, q8, q9, q10 ])
 
 /-- [aspis_statement::state_only_poseidon::full_round_packed]: loop body 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 368:4-370:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 383:4-385:5
     Name pattern: [aspis_statement::state_only_poseidon::full_round_packed] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::full_round_packed"]
@@ -15447,7 +15232,7 @@ def aspis_statement.state_only_poseidon.full_round_packed_loop.body
     ok (cont (iter1, a))
 
 /-- [aspis_statement::state_only_poseidon::full_round_packed]: loop 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 368:4-370:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 383:4-385:5
     Name pattern: [aspis_statement::state_only_poseidon::full_round_packed] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::full_round_packed"]
@@ -15464,7 +15249,7 @@ def aspis_statement.state_only_poseidon.full_round_packed_loop
     (iter, state)
 
 /-- [aspis_statement::state_only_poseidon::full_round_packed]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 364:0-367:45
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 379:0-382:45
     Name pattern: [aspis_statement::state_only_poseidon::full_round_packed] -/
 @[rust_fun "aspis_statement::state_only_poseidon::full_round_packed"]
 def aspis_statement.state_only_poseidon.full_round_packed
@@ -15479,7 +15264,7 @@ def aspis_statement.state_only_poseidon.full_round_packed
   aspis_statement.state_only_poseidon.external_linear_packed state1
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy::{impl core::ops::function::FnMut<(usize,), u64> for aspis_statement::state_only_poseidon::external_linear_lazy::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 190:88-190:94
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 195:88-195:94
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_lazy::closure#1<'0, '1, '2>, (usize), u64>}::call_mut] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::external_linear_lazy::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_lazy::closure#1<'0, '1, '2>, (usize), u64>}::call_mut"]
@@ -15500,7 +15285,7 @@ def
   ok (i5, c)
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy::{impl core::ops::function::FnOnce<(usize,), u64> for aspis_statement::state_only_poseidon::external_linear_lazy::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 190:88-190:94
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 195:88-195:94
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_lazy::closure#1<'0, '1, '2>, (usize), u64>}::call_once] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::external_linear_lazy::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_lazy::closure#1<'0, '1, '2>, (usize), u64>}::call_once"]
@@ -15516,7 +15301,7 @@ def
   ok i1
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::external_linear_lazy::{impl core::ops::function::FnOnce<(usize,), u64> for aspis_statement::state_only_poseidon::external_linear_lazy::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 190:88-190:94
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 195:88-195:94
     Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_lazy::closure#1<'0, '1, '2>, (usize), u64>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_lazy::closure#1<'0, '1, '2>, (usize), u64>"]
@@ -15530,7 +15315,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::external_linear_lazy::{impl core::ops::function::FnMut<(usize,), u64> for aspis_statement::state_only_poseidon::external_linear_lazy::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 190:88-190:94
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 195:88-195:94
     Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_lazy::closure#1<'0, '1, '2>, (usize), u64>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_lazy::closure#1<'0, '1, '2>, (usize), u64>"]
@@ -15546,7 +15331,7 @@ def
 }
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy::{closure}::{impl core::ops::function::FnMut<(usize,), u64> for aspis_statement::state_only_poseidon::external_linear_lazy::{closure}::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 180:48-180:54
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 185:48-185:54
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy::closure::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_lazy::closure::closure<'0, '1>, (usize), u64>}::call_mut] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::external_linear_lazy::closure::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_lazy::closure::closure<'0, '1>, (usize), u64>}::call_mut"]
@@ -15584,7 +15369,7 @@ def
   ok (i14, c)
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy::{closure}::{impl core::ops::function::FnOnce<(usize,), u64> for aspis_statement::state_only_poseidon::external_linear_lazy::{closure}::{closure}<'_0, '_1>}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 180:48-180:54
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 185:48-185:54
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy::closure::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_lazy::closure::closure<'0, '1>, (usize), u64>}::call_once] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::external_linear_lazy::closure::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_lazy::closure::closure<'0, '1>, (usize), u64>}::call_once"]
@@ -15601,7 +15386,7 @@ def
   ok i1
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::external_linear_lazy::{closure}::{impl core::ops::function::FnOnce<(usize,), u64> for aspis_statement::state_only_poseidon::external_linear_lazy::{closure}::{closure}<'_0, '_1>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 180:48-180:54
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 185:48-185:54
     Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_lazy::closure::closure<'0, '1>, (usize), u64>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_lazy::closure::closure<'0, '1>, (usize), u64>"]
@@ -15615,7 +15400,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::external_linear_lazy::{closure}::{impl core::ops::function::FnMut<(usize,), u64> for aspis_statement::state_only_poseidon::external_linear_lazy::{closure}::{closure}<'_0, '_1>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 180:48-180:54
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 185:48-185:54
     Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_lazy::closure::closure<'0, '1>, (usize), u64>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_lazy::closure::closure<'0, '1>, (usize), u64>"]
@@ -15678,7 +15463,7 @@ def aspis_statement.array_from_fn_copy
     f out 0#usize
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy::{impl core::ops::function::FnMut<(usize,), [u64; 4usize]> for aspis_statement::state_only_poseidon::external_linear_lazy::{closure}<'_0>}::call_mut]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 179:75-179:83
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 184:75-184:83
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_lazy::closure<'0>, (usize), [u64; 4]>}::call_mut] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::external_linear_lazy::{core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_lazy::closure<'0>, (usize), [u64; 4]>}::call_mut"]
@@ -15696,7 +15481,7 @@ def
   ok (a, c)
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy::{impl core::ops::function::FnOnce<(usize,), [u64; 4usize]> for aspis_statement::state_only_poseidon::external_linear_lazy::{closure}<'_0>}::call_once]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 179:75-179:83
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 184:75-184:83
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_lazy::closure<'0>, (usize), [u64; 4]>}::call_once] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::external_linear_lazy::{core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_lazy::closure<'0>, (usize), [u64; 4]>}::call_once"]
@@ -15712,7 +15497,7 @@ def
   ok a
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::external_linear_lazy::{impl core::ops::function::FnOnce<(usize,), [u64; 4usize]> for aspis_statement::state_only_poseidon::external_linear_lazy::{closure}<'_0>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 179:75-179:83
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 184:75-184:83
     Name pattern: [core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_lazy::closure<'0>, (usize), [u64; 4]>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::state_only_poseidon::external_linear_lazy::closure<'0>, (usize), [u64; 4]>"]
@@ -15726,7 +15511,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::state_only_poseidon::external_linear_lazy::{impl core::ops::function::FnMut<(usize,), [u64; 4usize]> for aspis_statement::state_only_poseidon::external_linear_lazy::{closure}<'_0>}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 179:75-179:83
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 184:75-184:83
     Name pattern: [core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_lazy::closure<'0>, (usize), [u64; 4]>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::state_only_poseidon::external_linear_lazy::closure<'0>, (usize), [u64; 4]>"]
@@ -15858,7 +15643,7 @@ def aspis_statement.state_only_poseidon.external_linear_lazy_row
   aspis_statement.state_only_poseidon.extension_from_raw_limbs raw
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy]: loop body 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 164:4-178:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 164:4-183:5
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::external_linear_lazy"]
@@ -15877,35 +15662,39 @@ def aspis_statement.state_only_poseidon.external_linear_lazy_loop0.body
     let q2 ← Array.index_usize state i1
     let i2 ← lift (Std.Usize.wrapping_add start 3#usize)
     let q3 ← Array.index_usize state i2
-    let input ←
-      core.array.Array.map P.Insts.CoreOpsFunctionFnMutTupleQM31ArrayU324
-        (Array.make 4#usize [ q, q1, q2, q3 ])
-        (aspis_statement.state_only_poseidon.extension_limbs)
-    let q4 ←
-      aspis_statement.state_only_poseidon.external_linear_lazy_row input
-        0#usize
-    let state1 ← Array.update state start q4
-    let q5 ←
-      aspis_statement.state_only_poseidon.external_linear_lazy_row input
-        1#usize
+    let q4 ← Array.index_usize (Array.make 4#usize [ q, q1, q2, q3 ]) 0#usize
+    let a ← aspis_statement.state_only_poseidon.extension_limbs q4
+    let q5 ← Array.index_usize (Array.make 4#usize [ q, q1, q2, q3 ]) 1#usize
+    let a1 ← aspis_statement.state_only_poseidon.extension_limbs q5
+    let q6 ← Array.index_usize (Array.make 4#usize [ q, q1, q2, q3 ]) 2#usize
+    let a2 ← aspis_statement.state_only_poseidon.extension_limbs q6
+    let q7 ← Array.index_usize (Array.make 4#usize [ q, q1, q2, q3 ]) 3#usize
+    let a3 ← aspis_statement.state_only_poseidon.extension_limbs q7
+    let q8 ←
+      aspis_statement.state_only_poseidon.external_linear_lazy_row
+        (Array.make 4#usize [ a, a1, a2, a3 ]) 0#usize
+    let state1 ← Array.update state start q8
+    let q9 ←
+      aspis_statement.state_only_poseidon.external_linear_lazy_row
+        (Array.make 4#usize [ a, a1, a2, a3 ]) 1#usize
     let i3 ← lift (Std.Usize.wrapping_add start 1#usize)
-    let state2 ← Array.update state1 i3 q5
-    let q6 ←
-      aspis_statement.state_only_poseidon.external_linear_lazy_row input
-        2#usize
+    let state2 ← Array.update state1 i3 q9
+    let q10 ←
+      aspis_statement.state_only_poseidon.external_linear_lazy_row
+        (Array.make 4#usize [ a, a1, a2, a3 ]) 2#usize
     let i4 ← lift (Std.Usize.wrapping_add start 2#usize)
-    let state3 ← Array.update state2 i4 q6
-    let q7 ←
-      aspis_statement.state_only_poseidon.external_linear_lazy_row input
-        3#usize
+    let state3 ← Array.update state2 i4 q10
+    let q11 ←
+      aspis_statement.state_only_poseidon.external_linear_lazy_row
+        (Array.make 4#usize [ a, a1, a2, a3 ]) 3#usize
     let i5 ← lift (Std.Usize.wrapping_add start 3#usize)
-    let a ← Array.update state3 i5 q7
+    let a4 ← Array.update state3 i5 q11
     let group1 ← lift (Std.Usize.wrapping_add group 1#usize)
-    ok (cont (a, group1))
+    ok (cont (a4, group1))
   else ok (done state)
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy]: loop 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 164:4-178:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 164:4-183:5
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::external_linear_lazy"]
@@ -15920,7 +15709,7 @@ def aspis_statement.state_only_poseidon.external_linear_lazy_loop0
     (state, group)
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy]: loop body 1:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 188:4-194:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 193:4-199:5
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::external_linear_lazy"]
@@ -15945,7 +15734,7 @@ def aspis_statement.state_only_poseidon.external_linear_lazy_loop1.body
   else ok (done state)
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy]: loop 1:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 188:4-194:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 193:4-199:5
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::external_linear_lazy"]
@@ -15981,7 +15770,7 @@ def aspis_statement.state_only_poseidon.external_linear_lazy
     0#usize
 
 /-- [aspis_statement::state_only_poseidon::full_round]: loop body 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 340:4-342:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 355:4-357:5
     Name pattern: [aspis_statement::state_only_poseidon::full_round] -/
 @[rust_loop_body, rust_fun "aspis_statement::state_only_poseidon::full_round"]
 def aspis_statement.state_only_poseidon.full_round_loop.body
@@ -16004,7 +15793,7 @@ def aspis_statement.state_only_poseidon.full_round_loop.body
     ok (cont (iter1, a))
 
 /-- [aspis_statement::state_only_poseidon::full_round]: loop 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 340:4-342:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 355:4-357:5
     Name pattern: [aspis_statement::state_only_poseidon::full_round] -/
 @[rust_loop, rust_fun "aspis_statement::state_only_poseidon::full_round"]
 def aspis_statement.state_only_poseidon.full_round_loop
@@ -16020,7 +15809,7 @@ def aspis_statement.state_only_poseidon.full_round_loop
     (iter, state)
 
 /-- [aspis_statement::state_only_poseidon::full_round]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 336:0-339:28
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 351:0-354:28
     Name pattern: [aspis_statement::state_only_poseidon::full_round] -/
 @[rust_fun "aspis_statement::state_only_poseidon::full_round"]
 def aspis_statement.state_only_poseidon.full_round
@@ -16103,7 +15892,7 @@ def aspis_statement.poseidon2.EXTERNAL_INITIAL
     ]
 
 /-- [aspis_statement::state_only_poseidon::interpolated_full_pair_packed]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 508:0-511:45
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 523:0-526:45
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_full_pair_packed] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::interpolated_full_pair_packed"]
@@ -16133,7 +15922,7 @@ def aspis_statement.state_only_poseidon.interpolated_full_pair_packed
   aspis_statement.state_only_poseidon.full_round_packed a6 odd
 
 /-- [aspis_statement::state_only_poseidon::full_round_m31_constants_packed]: loop body 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 379:4-382:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 394:4-397:5
     Name pattern: [aspis_statement::state_only_poseidon::full_round_m31_constants_packed] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::full_round_m31_constants_packed"]
@@ -16160,7 +15949,7 @@ def
     ok (cont (iter1, a))
 
 /-- [aspis_statement::state_only_poseidon::full_round_m31_constants_packed]: loop 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 379:4-382:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 394:4-397:5
     Name pattern: [aspis_statement::state_only_poseidon::full_round_m31_constants_packed] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::full_round_m31_constants_packed"]
@@ -16177,7 +15966,7 @@ def aspis_statement.state_only_poseidon.full_round_m31_constants_packed_loop
     (iter, state)
 
 /-- [aspis_statement::state_only_poseidon::full_round_m31_constants_packed]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 375:0-378:45
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 390:0-393:45
     Name pattern: [aspis_statement::state_only_poseidon::full_round_m31_constants_packed] -/
 @[rust_fun
   "aspis_statement::state_only_poseidon::full_round_m31_constants_packed"]
@@ -16193,7 +15982,7 @@ def aspis_statement.state_only_poseidon.full_round_m31_constants_packed
   aspis_statement.state_only_poseidon.external_linear_packed state1
 
 /-- [aspis_statement::state_only_poseidon::full_round_m31_constants]: loop body 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 355:4-358:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 370:4-373:5
     Name pattern: [aspis_statement::state_only_poseidon::full_round_m31_constants] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::full_round_m31_constants"]
@@ -16219,7 +16008,7 @@ def aspis_statement.state_only_poseidon.full_round_m31_constants_loop.body
     ok (cont (iter1, a))
 
 /-- [aspis_statement::state_only_poseidon::full_round_m31_constants]: loop 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 355:4-358:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 370:4-373:5
     Name pattern: [aspis_statement::state_only_poseidon::full_round_m31_constants] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::full_round_m31_constants"]
@@ -16236,7 +16025,7 @@ def aspis_statement.state_only_poseidon.full_round_m31_constants_loop
     (iter, state)
 
 /-- [aspis_statement::state_only_poseidon::full_round_m31_constants]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 351:0-354:28
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 366:0-369:28
     Name pattern: [aspis_statement::state_only_poseidon::full_round_m31_constants] -/
 @[rust_fun "aspis_statement::state_only_poseidon::full_round_m31_constants"]
 def aspis_statement.state_only_poseidon.full_round_m31_constants
@@ -16258,7 +16047,7 @@ def aspis_statement.state_only_poseidon.full_round_m31_constants
 def aspis_statement.poseidon2.RATE : Std.Usize := 8#usize
 
 /-- [aspis_statement::state_only_poseidon::leading_pair_packed]: loop body 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 409:4-411:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 424:4-426:5
     Name pattern: [aspis_statement::state_only_poseidon::leading_pair_packed] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::state_only_poseidon::leading_pair_packed"]
@@ -16281,7 +16070,7 @@ def aspis_statement.state_only_poseidon.leading_pair_packed_loop.body
     ok (cont (iter1, a1))
 
 /-- [aspis_statement::state_only_poseidon::leading_pair_packed]: loop 0:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 409:4-411:5
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 424:4-426:5
     Name pattern: [aspis_statement::state_only_poseidon::leading_pair_packed] -/
 @[rust_loop, rust_fun
   "aspis_statement::state_only_poseidon::leading_pair_packed"]
@@ -16298,7 +16087,7 @@ def aspis_statement.state_only_poseidon.leading_pair_packed_loop
     (iter, state)
 
 /-- [aspis_statement::state_only_poseidon::leading_pair_packed]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 405:0-407:45
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 420:0-422:45
     Name pattern: [aspis_statement::state_only_poseidon::leading_pair_packed] -/
 @[rust_fun "aspis_statement::state_only_poseidon::leading_pair_packed"]
 def aspis_statement.state_only_poseidon.leading_pair_packed
@@ -16319,7 +16108,7 @@ def aspis_statement.state_only_poseidon.leading_pair_packed
   aspis_statement.state_only_poseidon.full_round_m31_constants_packed a1 a2
 
 /-- [aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected]:
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 589:0-592:45
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 604:0-607:45
     Name pattern: [aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected]
     Visibility: public -/
 @[rust_fun
@@ -16360,16 +16149,15 @@ def
   let internal ←
     aspis_statement.state_only_poseidon.interpolated_internal_pair openings.z
       selectors.local
-  let prepared_weights ←
-    core.array.Array.map
-      P.Insts.CoreOpsFunctionFnMutTupleQM31PreparedQm31Multiplier
-      (Array.make 3#usize [ leading_low, full_low, internal_low ])
-      (aspis_core.field.PreparedQm31Multiplier.new)
+  let pqm ← aspis_core.field.PreparedQm31Multiplier.new leading_low
+  let pqm1 ← aspis_core.field.PreparedQm31Multiplier.new full_low
+  let pqm2 ← aspis_core.field.PreparedQm31Multiplier.new internal_low
   let prepared_block ←
     aspis_core.field.PreparedQm31Multiplier.new selectors.block
   core.array.from_fn 4#usize
     aspis_statement.state_only_poseidon.evaluate_state_only_poseidon_oracle_projected.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-    (openings, internal, prepared_block, prepared_weights, leading, full)
+    (openings, internal, prepared_block,
+    Array.make 3#usize [ pqm, pqm1, pqm2 ], leading, full)
 
 /-- [aspis_statement::spend::VALUE_LIMIT]
     Source: 'crates/aspis-statement/src/spend.rs', lines 9:0-9:26
@@ -16428,7 +16216,7 @@ def
   i + 2#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::selected_claim]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1216:0-1220:9
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1223:0-1227:9
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::selected_claim] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::selected_claim"]
@@ -16444,7 +16232,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.selected_claim
   Array.index_usize claims i2
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#3}<'_0>}::call_mut]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1288:41-1288:49
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1295:41-1295:49
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#3<'0>, (usize), aspis_core::field::QM31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#3<'0>, (usize), aspis_core::field::QM31>}::call_mut"]
@@ -16466,7 +16254,7 @@ def
   ok (q, c)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#3}<'_0>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1288:41-1288:49
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1295:41-1295:49
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#3<'0>, (usize), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#3<'0>, (usize), aspis_core::field::QM31>}::call_once"]
@@ -16483,7 +16271,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#3}<'_0>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1288:41-1288:49
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1295:41-1295:49
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#3<'0>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#3<'0>, (usize), aspis_core::field::QM31>"]
@@ -16497,7 +16285,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#3}<'_0>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1288:41-1288:49
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1295:41-1295:49
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#3<'0>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#3<'0>, (usize), aspis_core::field::QM31>"]
@@ -16513,7 +16301,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#2}<'_0>}::call_mut]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1286:38-1286:46
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1293:38-1293:46
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#2<'0>, (usize), aspis_core::field::QM31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#2<'0>, (usize), aspis_core::field::QM31>}::call_mut"]
@@ -16531,7 +16319,7 @@ def
   ok (q, c)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#2}<'_0>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1286:38-1286:46
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1293:38-1293:46
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#2<'0>, (usize), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#2<'0>, (usize), aspis_core::field::QM31>}::call_once"]
@@ -16548,7 +16336,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#2}<'_0>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1286:38-1286:46
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1293:38-1293:46
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#2<'0>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#2<'0>, (usize), aspis_core::field::QM31>"]
@@ -16562,7 +16350,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#2}<'_0>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1286:38-1286:46
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1293:38-1293:46
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#2<'0>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#2<'0>, (usize), aspis_core::field::QM31>"]
@@ -16578,7 +16366,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#1}<'_0>}::call_mut]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1285:37-1285:45
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1292:37-1292:45
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#1<'0>, (usize), aspis_core::field::QM31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#1<'0>, (usize), aspis_core::field::QM31>}::call_mut"]
@@ -16596,7 +16384,7 @@ def
   ok (q, c)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#1}<'_0>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1285:37-1285:45
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1292:37-1292:45
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#1<'0>, (usize), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#1<'0>, (usize), aspis_core::field::QM31>}::call_once"]
@@ -16613,7 +16401,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#1}<'_0>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1285:37-1285:45
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1292:37-1292:45
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#1<'0>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#1<'0>, (usize), aspis_core::field::QM31>"]
@@ -16627,7 +16415,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#1}<'_0>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1285:37-1285:45
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1292:37-1292:45
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#1<'0>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#1<'0>, (usize), aspis_core::field::QM31>"]
@@ -16643,7 +16431,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure}<'_0>}::call_mut]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1284:32-1284:40
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1291:32-1291:40
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure<'0>, (usize), aspis_core::field::QM31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure<'0>, (usize), aspis_core::field::QM31>}::call_mut"]
@@ -16661,7 +16449,7 @@ def
   ok (q, c)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure}<'_0>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1284:32-1284:40
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1291:32-1291:40
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure<'0>, (usize), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure<'0>, (usize), aspis_core::field::QM31>}::call_once"]
@@ -16678,7 +16466,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure}<'_0>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1284:32-1284:40
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1291:32-1291:40
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure<'0>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure<'0>, (usize), aspis_core::field::QM31>"]
@@ -16692,7 +16480,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure}<'_0>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1284:32-1284:40
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1291:32-1291:40
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure<'0>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure<'0>, (usize), aspis_core::field::QM31>"]
@@ -16708,7 +16496,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::invalid_withdrawal_amount]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1249:0-1249:68
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1256:0-1256:68
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::invalid_withdrawal_amount] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::invalid_withdrawal_amount"]
@@ -16724,7 +16512,7 @@ def
          ok (amount >= i)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::copy_variant]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1225:0-1225:78
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1232:0-1232:78
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::copy_variant] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::copy_variant"]
@@ -16747,7 +16535,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.copy_variant
       aspis_statement.pool_v1.pair_forest_copy_terminal.PoolV1PairForestCompiledVariantV1.Withdrawal
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::scalar_lanes]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1153:0-1160:14
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1160:0-1167:14
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::scalar_lanes] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::scalar_lanes"]
@@ -16787,7 +16575,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.lift_m31
   aspis_core.field.QM31.from_cm31 c
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::optional_carry_packed_selector_tensor]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1013:0-1018:29
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1020:0-1025:29
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::optional_carry_packed_selector_tensor] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::optional_carry_packed_selector_tensor"]
@@ -16851,7 +16639,7 @@ def
   else ok (Array.repeat 2#usize aspis_core.field.QM31.ZERO)
 
 /-- [aspis_statement::poseidon2::MERKLE_NODE_COMPRESSION_V3_TWEAK]
-    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 553:0-553:47
+    Source: 'crates/aspis-statement/src/poseidon2.rs', lines 559:0-559:47
     Name pattern: [aspis_statement::poseidon2::MERKLE_NODE_COMPRESSION_V3_TWEAK]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -16956,6 +16744,69 @@ def
       ]
     ]
 
+/-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{impl core::ops::function::FnMut<(usize,), aspis_core::field::M31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{closure}<'_0>}::call_mut]:
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 199:25-199:28
+    Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::closure<'0>, (usize), aspis_core::field::M31>}::call_mut] -/
+@[rust_fun
+  "aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::closure<'0>, (usize), aspis_core::field::M31>}::call_mut"]
+def
+  aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure.Insts.CoreOpsFunctionFnMutTupleUsizeM31.call_mut
+  (c :
+  aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure)
+  (tupled_args : Std.Usize) :
+  Result (aspis_core.field.M31 ×
+    aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure)
+  := do
+  let i ← Array.index_usize c tupled_args
+  ok (i, c)
+
+/-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::M31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{closure}<'_0>}::call_once]:
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 199:25-199:28
+    Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::closure<'0>, (usize), aspis_core::field::M31>}::call_once] -/
+@[rust_fun
+  "aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::closure<'0>, (usize), aspis_core::field::M31>}::call_once"]
+def
+  aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeM31.call_once
+  (c :
+  aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure)
+  (i : Std.Usize) :
+  Result aspis_core.field.M31
+  := do
+  let (m, _) ←
+    aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure.Insts.CoreOpsFunctionFnMutTupleUsizeM31.call_mut
+      c i
+  ok m
+
+/-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::M31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{closure}<'_0>}]
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 199:25-199:28
+    Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::closure<'0>, (usize), aspis_core::field::M31>] -/
+@[reducible, rust_trait_impl
+  "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::closure<'0>, (usize), aspis_core::field::M31>"]
+def
+  aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeM31
+  : core.ops.function.FnOnce
+  aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure
+  Std.Usize aspis_core.field.M31 := {
+  call_once :=
+    aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeM31.call_once
+}
+
+/-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{impl core::ops::function::FnMut<(usize,), aspis_core::field::M31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{closure}<'_0>}]
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 199:25-199:28
+    Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::closure<'0>, (usize), aspis_core::field::M31>] -/
+@[reducible, rust_trait_impl
+  "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::closure<'0>, (usize), aspis_core::field::M31>"]
+def
+  aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure.Insts.CoreOpsFunctionFnMutTupleUsizeM31
+  : core.ops.function.FnMut
+  aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure
+  Std.Usize aspis_core.field.M31 := {
+  FnOnceInst :=
+    aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeM31
+  call_mut :=
+    aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure.Insts.CoreOpsFunctionFnMutTupleUsizeM31.call_mut
+}
+
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root]:
     Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 197:0-197:37
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root] -/
@@ -16963,15 +16814,16 @@ def
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root"]
 def aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root
   (level : Std.Usize) : Result (Array aspis_core.field.M31 8#usize) := do
-  let a ←
+  let root ←
     Array.index_usize
       aspis_statement.pool_v1.pair_forest_semantic_terminal.constants.POOL_V1_PAIR_EMPTY_ROOTS_V1
       level
-  core.array.Array.map P.Insts.CoreOpsFunctionFnMutTupleU32M31 a
-    (aspis_core.field.M31.constructor)
+  core.array.from_fn 8#usize
+    aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure.Insts.CoreOpsFunctionFnMutTupleUsizeM31
+    root
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::append_level_packed_selector_tensor]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 918:0-927:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 925:0-934:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::append_level_packed_selector_tensor] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::append_level_packed_selector_tensor"]
@@ -17108,7 +16960,7 @@ def
     ok (a, Array.make 2#usize [ q25, q27 ])
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::append_levels_packed_selector_tensor]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 991:4-1004:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 998:4-1011:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::append_levels_packed_selector_tensor] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::append_levels_packed_selector_tensor"]
@@ -17153,7 +17005,7 @@ def
   else ok (done (local0, local12))
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::append_levels_packed_selector_tensor]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 991:4-1004:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 998:4-1011:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::append_levels_packed_selector_tensor] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::append_levels_packed_selector_tensor"]
@@ -17175,7 +17027,7 @@ def
     (local0, local12, level)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::append_levels_packed_selector_tensor]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 979:0-987:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 986:0-994:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::append_levels_packed_selector_tensor] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::append_levels_packed_selector_tensor"]
@@ -17202,7 +17054,7 @@ def
 def aspis_statement.poseidon2.DIGEST_ELEMS : Std.Usize := 8#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::optional_recipient_packed_selector_tensor]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 896:12-906:13
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 903:12-913:13
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::optional_recipient_packed_selector_tensor] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::optional_recipient_packed_selector_tensor"]
@@ -17253,7 +17105,7 @@ def
   else ok (done contribution)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::optional_recipient_packed_selector_tensor]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 896:12-906:13
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 903:12-913:13
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::optional_recipient_packed_selector_tensor] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::optional_recipient_packed_selector_tensor"]
@@ -17272,7 +17124,7 @@ def
     (contribution, group)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::optional_recipient_packed_selector_tensor]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 886:0-890:29
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 893:0-897:29
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::optional_recipient_packed_selector_tensor] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::optional_recipient_packed_selector_tensor"]
@@ -17292,7 +17144,7 @@ def
       opened expected prepared_high contribution 0#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::left_digest_packed_selector_tensor]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 857:0-861:29
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 864:0-868:29
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::left_digest_packed_selector_tensor] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::left_digest_packed_selector_tensor"]
@@ -17390,7 +17242,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.bounded_append_carry
     index 0#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::public_digest_packed_selector_tensor]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1057:0-1061:29
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1064:0-1068:29
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::public_digest_packed_selector_tensor] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::public_digest_packed_selector_tensor"]
@@ -17594,7 +17446,7 @@ def
   Array.update output5 1#usize q80
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::public_digest_packed]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1141:0-1145:29
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1148:0-1152:29
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::public_digest_packed] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::public_digest_packed"]
@@ -17609,7 +17461,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.public_digest_packed
     «public» openings selectors
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::occupancy_lanes_factored]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 629:4-631:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 636:4-638:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::occupancy_lanes_factored] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::occupancy_lanes_factored"]
@@ -17635,7 +17487,7 @@ def
     ok (cont (iter1, a))
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::occupancy_lanes_factored]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 629:4-631:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 636:4-638:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::occupancy_lanes_factored] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::occupancy_lanes_factored"]
@@ -17654,7 +17506,7 @@ def
     (iter, occupancy)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::occupancy_lanes_factored]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 612:0-617:15
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 619:0-624:15
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::occupancy_lanes_factored] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::occupancy_lanes_factored"]
@@ -17701,7 +17553,7 @@ def
   Array.update occupancy3 11#usize q13
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::variant_expected_output]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 553:0-553:59
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 560:0-560:59
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::variant_expected_output] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::variant_expected_output"]
@@ -17912,7 +17764,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row
   aspis_core.field.QM31.mul q q1
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_occupancy_lanes]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 561:0-566:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 568:0-573:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_occupancy_lanes] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_occupancy_lanes"]
@@ -17941,83 +17793,6 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_occupancy_lanes
       input_occupancy output_occupancy expected_output openings.z
   aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted packed
     0#usize occupancy
-
-/-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::VALUE_AUXILIARY_BLOCK]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 59:0-59:34
-    Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::VALUE_AUXILIARY_BLOCK] -/
-@[global_simps, irreducible, rust_const
-  "aspis_statement::pool_v1::pair_forest_semantic_terminal::VALUE_AUXILIARY_BLOCK"]
-def aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK
-  : Std.Usize :=
-  63#usize
-
-/-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{closure}<'_0>}::call_mut]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 494:27-494:34
-    Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure<'0>, (usize), aspis_core::field::QM31>}::call_mut] -/
-@[rust_fun
-  "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure<'0>, (usize), aspis_core::field::QM31>}::call_mut"]
-def
-  aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
-  (c :
-  aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure)
-  (tupled_args : Std.Usize) :
-  Result (aspis_core.field.QM31 ×
-    aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure)
-  := do
-  let i ←
-    lift (Std.Usize.wrapping_mul 16#usize
-      aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK)
-  let i1 ← lift (Std.Usize.wrapping_add i tupled_args)
-  let q ←
-    aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row c i1
-  ok (q, c)
-
-/-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{closure}<'_0>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 494:27-494:34
-    Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure<'0>, (usize), aspis_core::field::QM31>}::call_once] -/
-@[rust_fun
-  "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure<'0>, (usize), aspis_core::field::QM31>}::call_once"]
-def
-  aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once
-  (c :
-  aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure)
-  (i : Std.Usize) :
-  Result aspis_core.field.QM31
-  := do
-  let (q, _) ←
-    aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
-      c i
-  ok q
-
-/-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{closure}<'_0>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 494:27-494:34
-    Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure<'0>, (usize), aspis_core::field::QM31>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure<'0>, (usize), aspis_core::field::QM31>"]
-def
-  aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31
-  : core.ops.function.FnOnce
-  aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure
-  Std.Usize aspis_core.field.QM31 := {
-  call_once :=
-    aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31.call_once
-}
-
-/-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{closure}<'_0>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 494:27-494:34
-    Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure<'0>, (usize), aspis_core::field::QM31>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure<'0>, (usize), aspis_core::field::QM31>"]
-def
-  aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-  : core.ops.function.FnMut
-  aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure
-  Std.Usize aspis_core.field.QM31 := {
-  FnOnceInst :=
-    aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnOnceTupleUsizeQM31
-  call_mut :=
-    aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut
-}
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::reconstruct_10]: loop body 0:
     Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 191:4-192:42
@@ -18217,6 +17992,15 @@ def
   aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted_shared_selector_loop
     iter packed start values selector
 
+/-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::VALUE_AUXILIARY_BLOCK]
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 59:0-59:34
+    Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::VALUE_AUXILIARY_BLOCK] -/
+@[global_simps, irreducible, rust_const
+  "aspis_statement::pool_v1::pair_forest_semantic_terminal::VALUE_AUXILIARY_BLOCK"]
+def aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK
+  : Std.Usize :=
+  63#usize
+
 /-- [aspis_statement::pool_v1::fee_conservation::partial_range]: loop body 0:
     Source: 'crates/aspis-statement/src/pool_v1/fee_conservation.rs', lines 26:4-32:5
     Name pattern: [aspis_statement::pool_v1::fee_conservation::partial_range] -/
@@ -18307,7 +18091,7 @@ def aspis_statement.pool_v1.fee_conservation.partial_range
   Array.update residuals1 30#usize q1
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 501:4-504:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 508:4-511:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes"]
@@ -18330,7 +18114,7 @@ def
   else ok (done (openings, range))
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 501:4-504:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 508:4-511:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes"]
@@ -18347,7 +18131,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes_loop0
     (range, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes]: loop body 1:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 506:4-511:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 513:4-518:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes"]
@@ -18371,7 +18155,7 @@ def
   else ok (done (openings, range))
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes]: loop 1:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 506:4-511:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 513:4-518:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes"]
@@ -18388,7 +18172,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes_loop1
     (range, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes]: loop body 2:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 513:4-518:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 520:4-525:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes"]
@@ -18412,7 +18196,7 @@ def
   else ok (done (openings, range))
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes]: loop 2:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 513:4-518:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 520:4-525:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes"]
@@ -18429,7 +18213,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes_loop2
     (range, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 487:0-492:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 491:0-496:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes"]
@@ -18439,16 +18223,31 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes
   (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors) :
   Result (Array aspis_core.field.QM31 24#usize)
   := do
-  let value_selectors ←
-    core.array.Array.map
-      aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-      (Array.make 3#usize [ 0#usize, 2#usize, 4#usize ]) selectors
-  let q ← Array.index_usize value_selectors 0#usize
-  let q1 ← aspis_core.field.QM31.add aspis_core.field.QM31.ZERO q
-  let q2 ← Array.index_usize value_selectors 1#usize
-  let q3 ← aspis_core.field.QM31.add q1 q2
-  let q4 ← Array.index_usize value_selectors 2#usize
-  let range_selector ← aspis_core.field.QM31.add q3 q4
+  let i ←
+    lift (Std.Usize.wrapping_mul 16#usize
+      aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK)
+  let q ←
+    aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row selectors i
+  let i1 ←
+    lift (Std.Usize.wrapping_mul 16#usize
+      aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK)
+  let i2 ← lift (Std.Usize.wrapping_add i1 2#usize)
+  let q1 ←
+    aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row selectors
+      i2
+  let i3 ←
+    lift (Std.Usize.wrapping_mul 16#usize
+      aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK)
+  let i4 ← lift (Std.Usize.wrapping_add i3 4#usize)
+  let q2 ←
+    aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row selectors
+      i4
+  let q3 ← Array.index_usize (Array.make 3#usize [ q, q1, q2 ]) 0#usize
+  let q4 ← aspis_core.field.QM31.add aspis_core.field.QM31.ZERO q3
+  let q5 ← Array.index_usize (Array.make 3#usize [ q, q1, q2 ]) 1#usize
+  let q6 ← aspis_core.field.QM31.add q4 q5
+  let q7 ← Array.index_usize (Array.make 3#usize [ q, q1, q2 ]) 2#usize
+  let range_selector ← aspis_core.field.QM31.add q6 q7
   let range := Array.repeat 33#usize aspis_core.field.QM31.ZERO
   let (openings1, range1) ←
     aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes_loop0
@@ -18459,61 +18258,61 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes
   let (openings3, range3) ←
     aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes_loop2
       openings2 range2 0#usize
-  let q5 ←
+  let q8 ←
     aspis_statement.pool_v1.pair_forest_semantic_terminal.reconstruct_10
       openings3.z
-  let q6 ←
-    aspis_statement.pool_v1.pair_forest_semantic_terminal.reconstruct_10
-      openings3.succ_z
-  let i ← lift (Std.U32.wrapping_shl 1#u32 10#u32)
-  let q7 ← aspis_core.field.QM31.mul_m31 q6 i
-  let q8 ← aspis_core.field.QM31.add q5 q7
   let q9 ←
     aspis_statement.pool_v1.pair_forest_semantic_terminal.reconstruct_10
+      openings3.succ_z
+  let i5 ← lift (Std.U32.wrapping_shl 1#u32 10#u32)
+  let q10 ← aspis_core.field.QM31.mul_m31 q9 i5
+  let q11 ← aspis_core.field.QM31.add q8 q10
+  let q12 ←
+    aspis_statement.pool_v1.pair_forest_semantic_terminal.reconstruct_10
       openings3.xor12_z
-  let i1 ← lift (Std.U32.wrapping_shl 1#u32 20#u32)
-  let q10 ← aspis_core.field.QM31.mul_m31 q9 i1
-  let reconstructed ← aspis_core.field.QM31.add q8 q10
-  let q11 ← Array.index_usize openings3.z 10#usize
-  let q12 ← aspis_core.field.QM31.sub q11 reconstructed
-  let range4 ← Array.update range3 30#usize q12
-  let q13 ← Array.index_usize openings3.succ_z 10#usize
-  let range5 ← Array.update range4 31#usize q13
-  let q14 ← Array.index_usize openings3.xor12_z 10#usize
-  let range6 ← Array.update range5 32#usize q14
+  let i6 ← lift (Std.U32.wrapping_shl 1#u32 20#u32)
+  let q13 ← aspis_core.field.QM31.mul_m31 q12 i6
+  let reconstructed ← aspis_core.field.QM31.add q11 q13
+  let q14 ← Array.index_usize openings3.z 10#usize
+  let q15 ← aspis_core.field.QM31.sub q14 reconstructed
+  let range4 ← Array.update range3 30#usize q15
+  let q16 ← Array.index_usize openings3.succ_z 10#usize
+  let range5 ← Array.update range4 31#usize q16
+  let q17 ← Array.index_usize openings3.xor12_z 10#usize
+  let range6 ← Array.update range5 32#usize q17
   let packed1 ←
     aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted_shared_selector
       packed 49#usize range6 range_selector
-  let i2 ←
+  let i7 ←
     lift (Std.Usize.wrapping_mul 16#usize
       aspis_statement.pool_v1.pair_forest_semantic_terminal.VALUE_AUXILIARY_BLOCK)
-  let i3 ← lift (Std.Usize.wrapping_add i2 6#usize)
+  let i8 ← lift (Std.Usize.wrapping_add i7 6#usize)
   let conservation_selector ←
     aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.row selectors
-      i3
+      i8
   let «partial» ←
     aspis_statement.pool_v1.fee_conservation.partial_range openings3
   let packed2 ←
     aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted_shared_selector
       packed1 49#usize «partial» conservation_selector
-  let q15 ← Array.index_usize openings3.z 0#usize
-  let q16 ← Array.index_usize openings3.z 1#usize
-  let q17 ← aspis_core.field.QM31.sub q15 q16
-  let q18 ← Array.index_usize openings3.z 2#usize
-  let q19 ← aspis_core.field.QM31.sub q17 q18
-  let q20 ← aspis_core.field.QM31.mul conservation_selector q19
-  let q21 ← Array.index_usize openings3.succ_z 0#usize
-  let q22 ← Array.index_usize openings3.succ_z 1#usize
-  let q23 ← aspis_core.field.QM31.sub q21 q22
-  let q24 ←
+  let q18 ← Array.index_usize openings3.z 0#usize
+  let q19 ← Array.index_usize openings3.z 1#usize
+  let q20 ← aspis_core.field.QM31.sub q18 q19
+  let q21 ← Array.index_usize openings3.z 2#usize
+  let q22 ← aspis_core.field.QM31.sub q20 q21
+  let q23 ← aspis_core.field.QM31.mul conservation_selector q22
+  let q24 ← Array.index_usize openings3.succ_z 0#usize
+  let q25 ← Array.index_usize openings3.succ_z 1#usize
+  let q26 ← aspis_core.field.QM31.sub q24 q25
+  let q27 ←
     aspis_statement.pool_v1.pair_forest_semantic_terminal.lift_m31 fee_amount
-  let q25 ← aspis_core.field.QM31.sub q23 q24
-  let q26 ← aspis_core.field.QM31.mul conservation_selector q25
+  let q28 ← aspis_core.field.QM31.sub q26 q27
+  let q29 ← aspis_core.field.QM31.mul conservation_selector q28
   aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted packed2
-    82#usize (Array.make 2#usize [ q20, q26 ])
+    82#usize (Array.make 2#usize [ q23, q29 ])
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::path_lanes_factored]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 451:0-451:95
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 455:0-455:95
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::path_lanes_factored] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::path_lanes_factored"]
@@ -18676,12 +18475,9 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.sum_high_loop0.body
   match o with
   | none => ok (done sum)
   | some range =>
-    let iter2 ←
-      core.ops.range.Range.Insts.CoreCloneClone.clone core.clone.CloneUsize
-        range
     let (selectors1, sum1) ←
       aspis_statement.pool_v1.pair_forest_semantic_terminal.sum_high_loop0_loop0
-        iter2 selectors sum
+        range selectors sum
     ok (cont (iter1, selectors1, sum1))
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::sum_high]: loop 0:
@@ -18717,7 +18513,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.sum_high
     selectors aspis_core.field.QM31.ZERO
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_path_lanes]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 415:0-419:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 419:0-423:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_path_lanes] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_path_lanes"]
@@ -18772,7 +18568,7 @@ def aspis_statement.spend.DOMAIN_OWNER_KEY : aspis_core.field.M31 :=
   1095958529#u32
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{closure}<'_0, '_1>}::call_mut]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 371:25-371:31
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 375:25-375:31
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::closure<'0, '1>, (usize), aspis_core::field::QM31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::closure<'0, '1>, (usize), aspis_core::field::QM31>}::call_mut"]
@@ -18797,7 +18593,7 @@ def
   ok (q1, c)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{closure}<'_0, '_1>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 371:25-371:31
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 375:25-375:31
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::closure<'0, '1>, (usize), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::closure<'0, '1>, (usize), aspis_core::field::QM31>}::call_once"]
@@ -18814,7 +18610,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{closure}<'_0, '_1>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 371:25-371:31
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 375:25-375:31
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::closure<'0, '1>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::closure<'0, '1>, (usize), aspis_core::field::QM31>"]
@@ -18828,7 +18624,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{closure}<'_0, '_1>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 371:25-371:31
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 375:25-375:31
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::closure<'0, '1>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::closure<'0, '1>, (usize), aspis_core::field::QM31>"]
@@ -18844,7 +18640,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 358:0-365:15
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 362:0-369:15
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored"]
@@ -18870,7 +18666,7 @@ def
     (Array.make 3#usize [ pqm, pqm1, pqm2 ], openings)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{closure}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 284:43-284:49
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 288:43-288:49
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::closure<'0, '1, '2>, (usize), aspis_core::field::QM31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::closure<'0, '1, '2>, (usize), aspis_core::field::QM31>}::call_mut"]
@@ -18894,7 +18690,7 @@ def
     ok (q1, c)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{closure}<'_0, '_1, '_2>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 284:43-284:49
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 288:43-288:49
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::closure<'0, '1, '2>, (usize), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::closure<'0, '1, '2>, (usize), aspis_core::field::QM31>}::call_once"]
@@ -18911,7 +18707,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{closure}<'_0, '_1, '_2>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 284:43-284:49
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 288:43-288:49
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::closure<'0, '1, '2>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::closure<'0, '1, '2>, (usize), aspis_core::field::QM31>"]
@@ -18925,7 +18721,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{closure}<'_0, '_1, '_2>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 284:43-284:49
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 288:43-288:49
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::closure<'0, '1, '2>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::closure<'0, '1, '2>, (usize), aspis_core::field::QM31>"]
@@ -18941,7 +18737,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::initial_variant_selectors]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 240:0-245:29
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 244:0-249:29
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::initial_variant_selectors] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::initial_variant_selectors"]
@@ -18969,7 +18765,7 @@ def
       aspis_core.field.QM31.ZERO)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 262:0-266:29
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 266:0-270:29
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption"]
@@ -19067,7 +18863,7 @@ def
   ok (initial2, absorption)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_schedule_lanes]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 403:0-408:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 407:0-412:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_schedule_lanes] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_schedule_lanes"]
@@ -19089,7 +18885,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_schedule_lanes
     16#usize absorption
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_packed]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1174:0-1178:57
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1181:0-1185:57
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_packed] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_packed"]
@@ -19174,7 +18970,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.semantic_packed
     92#usize scalars
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::poseidon_selectors]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 232:0-232:74
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 236:0-236:74
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::poseidon_selectors] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::poseidon_selectors"]
@@ -19213,15 +19009,17 @@ def aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_CAPACITY
   1#u64 <<< aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_DEPTH
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::validate_transition]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 216:4-230:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 220:4-234:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::validate_transition] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::validate_transition"]
 def
   aspis_statement.pool_v1.pair_forest_semantic_terminal.validate_transition_loop.body
   (a : Array (Array aspis_core.field.M31 8#usize) 20#usize)
-  (a1 : Array (Array aspis_core.field.M31 8#usize) 20#usize) (index : Std.U64)
-  (carry : Std.Usize) (iter : core.ops.range.Range Std.Usize) :
+  (after :
+  aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifiedAfterstateV1)
+  (index : Std.U64) (carry : Std.Usize) (iter : core.ops.range.Range Std.Usize)
+  :
   Result (ControlFlow (core.ops.range.Range Std.Usize) (core.result.Result Unit
     aspis_statement.pool_v1.pair_forest_semantic_terminal.PoolV1PairForestSemanticTerminalErrorV1))
   := do
@@ -19248,17 +19046,17 @@ def
             let i ← lift (UScalar.cast .U32 level)
             let i1 ← lift (Std.U64.wrapping_shr index i)
             let i2 ← lift (i1 &&& 1#u64)
-            let a2 ←
+            let a1 ←
               if i2 = 0#u64
               then
                 aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root
                   level
               else Array.index_usize a level
-            ok (iter1, a2)
-        let a2 ← Array.index_usize a1 level
+            ok (iter1, a1)
+        let a1 ← Array.index_usize after.next_frontier level
         let b ←
           core.array.equality.PartialEqArray.ne
-            aspis_core.field.M31.Insts.CoreCmpPartialEqM31 a2 expected
+            aspis_core.field.M31.Insts.CoreCmpPartialEqM31 a1 expected
         if b
         then
           ok (done (core.result.Result.Err
@@ -19278,17 +19076,17 @@ def
           let i ← lift (UScalar.cast .U32 level)
           let i1 ← lift (Std.U64.wrapping_shr index i)
           let i2 ← lift (i1 &&& 1#u64)
-          let a2 ←
+          let a1 ←
             if i2 = 0#u64
             then
               aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root
                 level
             else Array.index_usize a level
-          ok (iter1, a2)
-      let a2 ← Array.index_usize a1 level
+          ok (iter1, a1)
+      let a1 ← Array.index_usize after.next_frontier level
       let b ←
         core.array.equality.PartialEqArray.ne
-          aspis_core.field.M31.Insts.CoreCmpPartialEqM31 a2 expected
+          aspis_core.field.M31.Insts.CoreCmpPartialEqM31 a1 expected
       if b
       then
         ok (done (core.result.Result.Err
@@ -19296,7 +19094,7 @@ def
       else ok (cont iter2)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::validate_transition]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 216:4-230:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 220:4-234:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::validate_transition] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::validate_transition"]
@@ -19304,19 +19102,20 @@ def
   aspis_statement.pool_v1.pair_forest_semantic_terminal.validate_transition_loop
   (iter : core.ops.range.Range Std.Usize)
   (a : Array (Array aspis_core.field.M31 8#usize) 20#usize)
-  (a1 : Array (Array aspis_core.field.M31 8#usize) 20#usize) (index : Std.U64)
-  (carry : Std.Usize) :
+  (after :
+  aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifiedAfterstateV1)
+  (index : Std.U64) (carry : Std.Usize) :
   Result (core.result.Result Unit
     aspis_statement.pool_v1.pair_forest_semantic_terminal.PoolV1PairForestSemanticTerminalErrorV1)
   := do
   loop
     (fun iter1 =>
       aspis_statement.pool_v1.pair_forest_semantic_terminal.validate_transition_loop.body
-      a a1 index carry iter1)
+      a after index carry iter1)
     iter
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::validate_transition]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 201:0-203:56
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 202:0-204:56
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::validate_transition] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::validate_transition"]
@@ -19359,11 +19158,12 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.validate_transition
           let o ←
             lift (U64.checked_add
               «public».transition.live_snapshot.next_pair_index 1#u64)
-          let b2 ←
-            core.cmp.PartialEq.ne.trait_default
-              (core.option.Option.Insts.CoreCmpPartialEqOption
-              core.cmp.PartialEqU64) o (some
-              «public».transition.candidate_afterstate.next_pair_index)
+          let (after, b2) ←
+            match o with
+            | none => ok («public».transition.candidate_afterstate, true)
+            | some next =>
+              ok («public».transition.candidate_afterstate, next !=
+                «public».transition.candidate_afterstate.next_pair_index)
           if b2
           then
             ok (core.result.Result.Err
@@ -19374,8 +19174,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.validate_transition
                 «public».transition.live_snapshot.next_pair_index
             aspis_statement.pool_v1.pair_forest_semantic_terminal.validate_transition_loop
               { start := 0#usize, «end» := 20#usize }
-              «public».transition.live_snapshot.frontier
-              «public».transition.candidate_afterstate.next_frontier
+              «public».transition.live_snapshot.frontier after
               «public».transition.live_snapshot.next_pair_index carry
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::SELECTED_H1_COLUMN]
@@ -21862,6 +21661,70 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.copy_residual
   let q23 ← aspis_core.field.QM31.mul consumer_denominator producer_numerator
   aspis_core.field.QM31.sub q22 q23
 
+/-- [aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{impl core::ops::function::FnMut<(usize,), aspis_core::field::PreparedQm31Multiplier> for aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{closure}<'_0>}::call_mut]:
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 313:69-313:72
+    Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::closure<'0>, (usize), aspis_core::field::PreparedQm31Multiplier>}::call_mut] -/
+@[rust_fun
+  "aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::closure<'0>, (usize), aspis_core::field::PreparedQm31Multiplier>}::call_mut"]
+def
+  aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure.Insts.CoreOpsFunctionFnMutTupleUsizePreparedQm31Multiplier.call_mut
+  (c :
+  aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure)
+  (tupled_args : Std.Usize) :
+  Result (aspis_core.field.PreparedQm31Multiplier ×
+    aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure)
+  := do
+  let q ← Array.index_usize c tupled_args
+  let pqm ← aspis_core.field.PreparedQm31Multiplier.new q
+  ok (pqm, c)
+
+/-- [aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::PreparedQm31Multiplier> for aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{closure}<'_0>}::call_once]:
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 313:69-313:72
+    Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::closure<'0>, (usize), aspis_core::field::PreparedQm31Multiplier>}::call_once] -/
+@[rust_fun
+  "aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::closure<'0>, (usize), aspis_core::field::PreparedQm31Multiplier>}::call_once"]
+def
+  aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePreparedQm31Multiplier.call_once
+  (c :
+  aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure)
+  (i : Std.Usize) :
+  Result aspis_core.field.PreparedQm31Multiplier
+  := do
+  let (pqm, _) ←
+    aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure.Insts.CoreOpsFunctionFnMutTupleUsizePreparedQm31Multiplier.call_mut
+      c i
+  ok pqm
+
+/-- Trait implementation: [aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::PreparedQm31Multiplier> for aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{closure}<'_0>}]
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 313:69-313:72
+    Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::closure<'0>, (usize), aspis_core::field::PreparedQm31Multiplier>] -/
+@[reducible, rust_trait_impl
+  "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::closure<'0>, (usize), aspis_core::field::PreparedQm31Multiplier>"]
+def
+  aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePreparedQm31Multiplier
+  : core.ops.function.FnOnce
+  aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure
+  Std.Usize aspis_core.field.PreparedQm31Multiplier := {
+  call_once :=
+    aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePreparedQm31Multiplier.call_once
+}
+
+/-- Trait implementation: [aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{impl core::ops::function::FnMut<(usize,), aspis_core::field::PreparedQm31Multiplier> for aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{closure}<'_0>}]
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 313:69-313:72
+    Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::closure<'0>, (usize), aspis_core::field::PreparedQm31Multiplier>] -/
+@[reducible, rust_trait_impl
+  "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::closure<'0>, (usize), aspis_core::field::PreparedQm31Multiplier>"]
+def
+  aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure.Insts.CoreOpsFunctionFnMutTupleUsizePreparedQm31Multiplier
+  : core.ops.function.FnMut
+  aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure
+  Std.Usize aspis_core.field.PreparedQm31Multiplier := {
+  FnOnceInst :=
+    aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure.Insts.CoreOpsFunctionFnOnceTupleUsizePreparedQm31Multiplier
+  call_mut :=
+    aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure.Insts.CoreOpsFunctionFnMutTupleUsizePreparedQm31Multiplier.call_mut
+}
+
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_window]: loop body 0:
     Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 290:4-293:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_window] -/
@@ -21980,9 +21843,9 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed
     aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed_loop
       lambda powers lambda 0#usize
   let prepared ←
-    core.array.Array.map
-      P.Insts.CoreOpsFunctionFnMutTupleQM31PreparedQm31Multiplier powers1
-      (aspis_core.field.PreparedQm31Multiplier.new)
+    core.array.from_fn 8#usize
+      aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure.Insts.CoreOpsFunctionFnMutTupleUsizePreparedQm31Multiplier
+      powers1
   let window_0 ←
     aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_window prepared
       openings 0#usize
@@ -22546,7 +22409,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.boxed_at_point
   aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors.at_point point
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1311:36-1313:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1318:36-1320:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts"]
@@ -22569,7 +22432,7 @@ def
   else ok (done composition)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1311:36-1313:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1318:36-1320:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts"]
@@ -22587,7 +22450,7 @@ def
     (composition, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts]: loop body 1:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1314:36-1316:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1321:36-1323:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts"]
@@ -22610,7 +22473,7 @@ def
   else ok (done composition)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts]: loop 1:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1314:36-1316:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1321:36-1323:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts"]
@@ -22628,7 +22491,7 @@ def
     (composition, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1257:0-1274:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1264:0-1281:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts"]
@@ -22741,7 +22604,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.composition_parts
           aspis_statement.pool_v1.pair_forest_semantic_terminal.PoolV1PairForestSemanticTerminalErrorV1.InvalidPublicAmount)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value::{impl core::ops::function::Fn<(aspis_core::field::QM31, aspis_core::field::QM31), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value::{closure}}::call]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1233:17-1233:35
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1240:17-1240:35
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value::{core::ops::function::Fn<aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value::closure, (aspis_core::field::QM31, aspis_core::field::QM31), aspis_core::field::QM31>}::call] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value::{core::ops::function::Fn<aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value::closure, (aspis_core::field::QM31, aspis_core::field::QM31), aspis_core::field::QM31>}::call"]
@@ -22760,7 +22623,7 @@ def
   aspis_core.field.QM31.add q2 ab
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1239:4-1242:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1246:4-1249:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value"]
@@ -22787,7 +22650,7 @@ def
   else ok (done product)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1239:4-1242:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1246:4-1249:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value"]
@@ -22804,7 +22667,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.equality_value_loop
     (product, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1232:0-1232:64
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1239:0-1239:64
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value"]
@@ -22822,7 +22685,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.equality_value
     left right product 1#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::terminal_parts]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1327:0-1344:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1334:0-1351:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::terminal_parts] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::terminal_parts"]
@@ -22868,7 +22731,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.terminal_parts
       residual
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2294:8-2299:32
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2301:8-2306:32
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31]
     Visibility: public -/
 @[rust_fun
@@ -22924,36 +22787,6 @@ def aspis_r1_cost_probe.r1_wire.Prefix.payload
       (Slice Std.U8) (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error)
       residual
 
-/-- [aspis_r1_cost_probe::sampler::circle_sample::{impl core::ops::function::FnOnce<(aspis_core::circle::CirclePointError,), aspis_core::circle::SecureCirclePoint> for aspis_r1_cost_probe::sampler::circle_sample::{closure}<'_0>}::call_once]:
-    Source: 'crates/aspis-r1-cost-probe/src/sampler.rs', lines 145:78-145:81
-    Name pattern: [aspis_r1_cost_probe::sampler::circle_sample::{core::ops::function::FnOnce<aspis_r1_cost_probe::sampler::circle_sample::closure<'0>, (aspis_core::circle::CirclePointError), aspis_core::circle::SecureCirclePoint>}::call_once] -/
-@[rust_fun
-  "aspis_r1_cost_probe::sampler::circle_sample::{core::ops::function::FnOnce<aspis_r1_cost_probe::sampler::circle_sample::closure<'0>, (aspis_core::circle::CirclePointError), aspis_core::circle::SecureCirclePoint>}::call_once"]
-def
-  aspis_r1_cost_probe.sampler.circle_sample.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePointErrorSecureCirclePoint.call_once
-  (c : aspis_r1_cost_probe.sampler.circle_sample.closure)
-  (tupled_args : aspis_core.circle.CirclePointError) :
-  Result aspis_core.circle.SecureCirclePoint
-  := do
-  let i ←
-    match c with
-    | aspis_core.r0_transcript.CircleRow.First => ok 0#usize
-    | aspis_core.r0_transcript.CircleRow.Second => ok 1#usize
-  aspis_core.transcript.circle_fallback_point i
-
-/-- Trait implementation: [aspis_r1_cost_probe::sampler::circle_sample::{impl core::ops::function::FnOnce<(aspis_core::circle::CirclePointError,), aspis_core::circle::SecureCirclePoint> for aspis_r1_cost_probe::sampler::circle_sample::{closure}<'_0>}]
-    Source: 'crates/aspis-r1-cost-probe/src/sampler.rs', lines 145:78-145:81
-    Name pattern: [core::ops::function::FnOnce<aspis_r1_cost_probe::sampler::circle_sample::closure<'0>, (aspis_core::circle::CirclePointError), aspis_core::circle::SecureCirclePoint>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnOnce<aspis_r1_cost_probe::sampler::circle_sample::closure<'0>, (aspis_core::circle::CirclePointError), aspis_core::circle::SecureCirclePoint>"]
-def
-  aspis_r1_cost_probe.sampler.circle_sample.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePointErrorSecureCirclePoint
-  : core.ops.function.FnOnce aspis_r1_cost_probe.sampler.circle_sample.closure
-  aspis_core.circle.CirclePointError aspis_core.circle.SecureCirclePoint := {
-  call_once :=
-    aspis_r1_cost_probe.sampler.circle_sample.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePointErrorSecureCirclePoint.call_once
-}
-
 /-- [aspis_r1_cost_probe::sampler::circle_sample]:
     Source: 'crates/aspis-r1-cost-probe/src/sampler.rs', lines 144:0-144:75
     Name pattern: [aspis_r1_cost_probe::sampler::circle_sample]
@@ -22965,9 +22798,14 @@ def aspis_r1_cost_probe.sampler.circle_sample
   := do
   let q ← aspis_r1_cost_probe.sampler.qm31_sample block
   let r ← aspis_core.circle.secure_ood_circle_point_from_parameter q
-  core.result.Result.unwrap_or_else
-    aspis_r1_cost_probe.sampler.circle_sample.closure.Insts.CoreOpsFunctionFnOnceTupleCirclePointErrorSecureCirclePoint
-    r row
+  match r with
+  | core.result.Result.Ok point => ok point
+  | core.result.Result.Err _ =>
+    let i ←
+      match row with
+      | aspis_core.r0_transcript.CircleRow.First => ok 0#usize
+      | aspis_core.r0_transcript.CircleRow.Second => ok 1#usize
+    aspis_core.transcript.circle_fallback_point i
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::SemanticTranscript<H>}::circle_validated]:
     Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 365:4-368:41
@@ -24046,7 +23884,7 @@ def aspis_r1_cost_probe.r1_semantic.verify_finish_unobserved
       aspis_r1_cost_probe.r1_wire.Error) residual
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_core::state_only_prefix::r0::Error> for aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::{closure}<'a, '_1>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2255:110-2255:113
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2262:110-2262:113
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::closure<'a, '0>, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_core::state_only_prefix::r0::Error>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::closure<'a, '0>, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_core::state_only_prefix::r0::Error>}::call_once"]
@@ -24061,7 +23899,7 @@ def
   ok aspis_core.state_only_prefix.r0.Error.Public
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_core::state_only_prefix::r0::Error> for aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::{closure}<'a, '_1>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2255:110-2255:113
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2262:110-2262:113
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::closure<'a, '0>, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_core::state_only_prefix::r0::Error>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::closure<'a, '0>, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_core::state_only_prefix::r0::Error>"]
@@ -24076,7 +23914,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::fields]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2221:16-2228:13
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2228:16-2235:13
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::fields] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::fields"]
@@ -24103,7 +23941,7 @@ def
       ok (cont (iter1, out1))
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::fields]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2221:16-2228:13
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2228:16-2235:13
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::fields] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::fields"]
@@ -24121,7 +23959,7 @@ def
     (iter, out)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::fields]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2220:12-2220:77
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2227:12-2227:77
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::fields] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::fields"]
@@ -24138,7 +23976,7 @@ def
     iter out
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::frontier]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2231:12-2231:86
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2238:12-2238:86
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::frontier] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::frontier"]
@@ -24473,7 +24311,7 @@ def
     ok (r1, out1)
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2219:8-2219:59
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2226:8-2226:59
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes]
     Visibility: public -/
 @[rust_fun
@@ -26290,9 +26128,13 @@ def aspis_statement.pool_v1.format.decode_pool_identity_v1
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        aspis_statement.pool_v1.format.POOL_V1_IDENTITY_MAGIC ()
     let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
-        aspis_statement.pool_v1.format.POOL_V1_IDENTITY_MAGIC
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -26304,37 +26146,45 @@ def aspis_statement.pool_v1.format.decode_pool_identity_v1
         ok (core.result.Result.Err
           aspis_statement.pool_v1.format.PoolV1FormatError.WrongVersion)
       else
-        let s1 ←
+        let s2 ←
           core.slice.index.Slice.index
             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
             { start := 5#usize, «end» := 8#usize }
         let a := Array.repeat 3#usize 0#u8
+        let s3 ←
+          core.array.Array.index (core.ops.index.IndexSlice
+            (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
         let b1 ←
-          Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+          core.cmp.PartialEq.ne.trait_default
+            (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
         if b1
         then
           ok (core.result.Result.Err
             aspis_statement.pool_v1.format.PoolV1FormatError.NonZeroReserved)
         else
-          let s2 ←
+          let s4 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 108#usize, «end» := 112#usize }
           let a1 := Array.repeat 4#usize 0#u8
+          let s5 ←
+            core.array.Array.index (core.ops.index.IndexSlice
+              (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a1 ()
           let b2 ←
-            Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s2 a1
+            core.cmp.PartialEq.ne.trait_default
+              (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s4 s5
           if b2
           then
             ok (core.result.Result.Err
               aspis_statement.pool_v1.format.PoolV1FormatError.NonZeroReserved)
           else
-            let s3 ←
+            let s6 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 104#usize, «end» := 108#usize }
             let r ←
               core.array.TryFromArrayCopySlice.try_from 4#usize
-                core.marker.CopyU8 s3
+                core.marker.CopyU8 s6
             let a2 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
             let raw_asset_id ← lift (core.num.U32.from_le_bytes a2)
@@ -26343,40 +26193,40 @@ def aspis_statement.pool_v1.format.decode_pool_identity_v1
               ok (core.result.Result.Err
                 aspis_statement.pool_v1.format.PoolV1FormatError.NonCanonicalAssetId)
             else
-              let s4 ←
+              let s7 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 8#usize, «end» := 40#usize }
               let r1 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s4
+                  core.marker.CopyU8 s7
               let a3 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
-              let s5 ←
+              let s8 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 40#usize, «end» := 72#usize }
               let r2 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s5
+                  core.marker.CopyU8 s8
               let a4 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
-              let s6 ←
+              let s9 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 72#usize, «end» := 104#usize }
               let r3 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s6
+                  core.marker.CopyU8 s9
               let a5 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
-              let s7 ←
+              let s10 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 112#usize, «end» := 144#usize }
               let r4 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s7
+                  core.marker.CopyU8 s10
               let a6 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r4
               ok (core.result.Result.Ok
@@ -26477,9 +26327,13 @@ def aspis_statement.pool_v1.format.decode_verifier_policy_v1
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        aspis_statement.pool_v1.format.POOL_V1_VERIFIER_POLICY_MAGIC ()
     let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
-        aspis_statement.pool_v1.format.POOL_V1_VERIFIER_POLICY_MAGIC
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -26491,44 +26345,48 @@ def aspis_statement.pool_v1.format.decode_verifier_policy_v1
         ok (core.result.Result.Err
           aspis_statement.pool_v1.format.PoolV1FormatError.WrongVersion)
       else
-        let s1 ←
+        let s2 ←
           core.slice.index.Slice.index
             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
             { start := 6#usize, «end» := 8#usize }
         let a := Array.repeat 2#usize 0#u8
+        let s3 ←
+          core.array.Array.index (core.ops.index.IndexSlice
+            (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
         let b1 ←
-          Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+          core.cmp.PartialEq.ne.trait_default
+            (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
         if b1
         then
           ok (core.result.Result.Err
             aspis_statement.pool_v1.format.PoolV1FormatError.NonZeroReserved)
         else
           let i2 ← Slice.index_usize bytes 5#usize
-          let s2 ←
+          let s4 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 8#usize, «end» := 40#usize }
           let r ←
             core.array.TryFromArrayCopySlice.try_from 32#usize
-              core.marker.CopyU8 s2
+              core.marker.CopyU8 s4
           let a1 ←
             core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
-          let s3 ←
+          let s5 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 40#usize, «end» := 72#usize }
           let r1 ←
             core.array.TryFromArrayCopySlice.try_from 32#usize
-              core.marker.CopyU8 s3
+              core.marker.CopyU8 s5
           let a2 ←
             core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
-          let s4 ←
+          let s6 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 72#usize, «end» := 104#usize }
           let r2 ←
             core.array.TryFromArrayCopySlice.try_from 32#usize
-              core.marker.CopyU8 s4
+              core.marker.CopyU8 s6
           let a3 ←
             core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
           let r3 ←
@@ -27348,9 +27206,14 @@ def
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_MASTER_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -27379,38 +27242,47 @@ def
             ok (core.result.Result.Err
               aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.WrongDigestEncoding)
           else
-            let s1 ←
+            let s2 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 50#usize, «end» := 64#usize }
             let b1 ←
-              aspis_statement.pool_v1.pair_forest_accounts.any_nonzero_byte s1
+              aspis_statement.pool_v1.pair_forest_accounts.any_nonzero_byte s2
             if b1
             then
               ok (core.result.Result.Err
                 aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.NonZeroReserved)
             else
-              let s2 ←
+              let s3 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 312#usize, «end» := 320#usize }
               let a := Array.repeat 8#usize 0#u8
+              let s4 ←
+                core.array.Array.index (core.ops.index.IndexSlice
+                  (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
               let b2 ←
-                Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s2 a
+                core.cmp.PartialEq.ne.trait_default
+                  (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s3
+                  s4
               if b2
               then
                 ok (core.result.Result.Err
                   aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.NonZeroReserved)
               else
-                let s3 ←
+                let s5 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                     { start := 8#usize, «end» := 40#usize }
                 let a1 ←
                   aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING
+                let s6 ←
+                  core.array.Array.index (core.ops.index.IndexSlice
+                    (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a1 ()
                 let b3 ←
-                  Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s3
-                    a1
+                  core.cmp.PartialEq.ne.trait_default
+                    (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s5
+                    s6
                 if b3
                 then
                   ok (core.result.Result.Err
@@ -27423,7 +27295,7 @@ def
                   | 0#uscalar =>
                     let i6 ←
                       aspis_statement.pool_v1.pair_forest_accounts.MASTER_POLICY_OFFSET
-                    let s4 ←
+                    let s7 ←
                       core.slice.index.Slice.index
                         (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                         bytes
@@ -27433,7 +27305,7 @@ def
                           «end» := i6
                         }
                     let r ←
-                      aspis_statement.pool_v1.format.decode_pool_identity_v1 s4
+                      aspis_statement.pool_v1.format.decode_pool_identity_v1 s7
                     let r1 ←
                       core.result.Result.map_err
                         aspis_statement.pool_v1.pair_forest_accounts.decode_pool_v1_pair_forest_master_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1FormatErrorPoolV1PairForestAccountErrorV1
@@ -27441,13 +27313,13 @@ def
                     let cf ← core.result.Result.Insts.CoreOpsTry.branch r1
                     match cf with
                     | core.ops.control_flow.ControlFlow.Continue val =>
-                      let s5 ←
+                      let s8 ←
                         core.slice.index.Slice.index
                           (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                           bytes { start := i6, «end» := 312#usize }
                       let r2 ←
                         aspis_statement.pool_v1.format.decode_verifier_policy_v1
-                          s5
+                          s8
                       let r3 ←
                         core.result.Result.map_err
                           aspis_statement.pool_v1.pair_forest_accounts.decode_pool_v1_pair_forest_master_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1FormatErrorPoolV1PairForestAccountErrorV1
@@ -27463,7 +27335,7 @@ def
                         let i8 ←
                           Slice.index_usize bytes
                             aspis_statement.pool_v1.pair_forest_accounts.MASTER_INITIALIZED_MASK_OFFSET
-                        let s6 ←
+                        let s9 ←
                           core.slice.index.Slice.index
                             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                             bytes
@@ -27475,7 +27347,7 @@ def
                             }
                         let r4 ←
                           core.array.TryFromArrayCopySlice.try_from 8#usize
-                            core.marker.CopyU8 s6
+                            core.marker.CopyU8 s9
                         let a2 ←
                           core.result.Result.unwrap
                             core.fmt.DebugTryFromSliceError r4
@@ -27526,7 +27398,7 @@ def
                   | 1#uscalar =>
                     let i6 ←
                       aspis_statement.pool_v1.pair_forest_accounts.MASTER_POLICY_OFFSET
-                    let s4 ←
+                    let s7 ←
                       core.slice.index.Slice.index
                         (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                         bytes
@@ -27536,7 +27408,7 @@ def
                           «end» := i6
                         }
                     let r ←
-                      aspis_statement.pool_v1.format.decode_pool_identity_v1 s4
+                      aspis_statement.pool_v1.format.decode_pool_identity_v1 s7
                     let r1 ←
                       core.result.Result.map_err
                         aspis_statement.pool_v1.pair_forest_accounts.decode_pool_v1_pair_forest_master_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1FormatErrorPoolV1PairForestAccountErrorV1
@@ -27544,13 +27416,13 @@ def
                     let cf ← core.result.Result.Insts.CoreOpsTry.branch r1
                     match cf with
                     | core.ops.control_flow.ControlFlow.Continue val =>
-                      let s5 ←
+                      let s8 ←
                         core.slice.index.Slice.index
                           (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                           bytes { start := i6, «end» := 312#usize }
                       let r2 ←
                         aspis_statement.pool_v1.format.decode_verifier_policy_v1
-                          s5
+                          s8
                       let r3 ←
                         core.result.Result.map_err
                           aspis_statement.pool_v1.pair_forest_accounts.decode_pool_v1_pair_forest_master_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1FormatErrorPoolV1PairForestAccountErrorV1
@@ -27566,7 +27438,7 @@ def
                         let i8 ←
                           Slice.index_usize bytes
                             aspis_statement.pool_v1.pair_forest_accounts.MASTER_INITIALIZED_MASK_OFFSET
-                        let s6 ←
+                        let s9 ←
                           core.slice.index.Slice.index
                             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                             bytes
@@ -27578,7 +27450,7 @@ def
                             }
                         let r4 ←
                           core.array.TryFromArrayCopySlice.try_from 8#usize
-                            core.marker.CopyU8 s6
+                            core.marker.CopyU8 s9
                         let a2 ←
                           core.result.Result.unwrap
                             core.fmt.DebugTryFromSliceError r4
@@ -27686,9 +27558,14 @@ def
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_CHECKPOINT_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -27717,18 +27594,18 @@ def
             ok (core.result.Result.Err
               aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.WrongDigestEncoding)
           else
-            let s1 ←
+            let s2 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8) bytes
                 { start := 176#usize }
             let b1 ←
-              aspis_statement.pool_v1.pair_forest_accounts.any_nonzero_byte s1
+              aspis_statement.pool_v1.pair_forest_accounts.any_nonzero_byte s2
             if b1
             then
               ok (core.result.Result.Err
                 aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.NonZeroReserved)
             else
-              let s2 ←
+              let s3 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   {
@@ -27739,10 +27616,10 @@ def
                   }
               let r ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s2
+                  core.marker.CopyU8 s3
               let master ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
-              let s3 ←
+              let s4 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   {
@@ -27753,7 +27630,7 @@ def
                   }
               let r1 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s3
+                  core.marker.CopyU8 s4
               let deployment_domain ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
               let a := Array.repeat 32#usize 0#u8
@@ -27774,7 +27651,7 @@ def
                   ok (core.result.Result.Err
                     aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.ZeroRequiredBinding)
                 else
-                  let s4 ←
+                  let s5 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -27784,7 +27661,7 @@ def
                           aspis_statement.pool_v1.pair_forest_accounts.CHECKPOINT_LANE_SEQUENCES_OFFSET
                       }
                   let r2 ←
-                    core.array.TryFromSharedArraySlice.try_from 32#usize s4
+                    core.array.TryFromSharedArraySlice.try_from 32#usize s5
                   let a2 ←
                     core.result.Result.unwrap core.fmt.DebugTryFromSliceError
                       r2
@@ -27810,7 +27687,7 @@ def
                         aspis_statement.pool_v1.pair_forest_accounts.PoolV1PairForestAccountErrorV1.InvalidMasterState)
                     else
                       let i5 ← Slice.index_usize bytes 7#usize
-                      let s5 ←
+                      let s6 ←
                         core.slice.index.Slice.index
                           (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                           bytes
@@ -27822,7 +27699,7 @@ def
                           }
                       let r5 ←
                         core.array.TryFromArrayCopySlice.try_from 8#usize
-                          core.marker.CopyU8 s5
+                          core.marker.CopyU8 s6
                       let a3 ←
                         core.result.Result.unwrap
                           core.fmt.DebugTryFromSliceError r5
@@ -28925,7 +28802,7 @@ def
       residual
 
 /-- [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1> for aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{closure#1}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 582:21-582:28
+    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 583:21-583:28
     Name pattern: [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>}::call_once"]
@@ -28943,7 +28820,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1> for aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{closure#1}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 582:21-582:28
+    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 583:21-583:28
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>"]
@@ -28959,7 +28836,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotErrorV1,), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1> for aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 579:13-579:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 580:13-580:20
     Name pattern: [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>}::call_once"]
@@ -28977,7 +28854,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotErrorV1,), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1> for aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 579:13-579:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 580:13-580:20
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLiveSnapshotErrorV1), aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1>"]
@@ -29694,10 +29571,12 @@ def
   else
     let o ←
       lift (U64.checked_add statement.live_snapshot.next_pair_index 1#u64)
-    let b ←
-      core.cmp.PartialEq.ne.trait_default
-        (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU64)
-        o (some statement.candidate_afterstate.next_pair_index)
+    let (pvpvav, b) ←
+      match o with
+      | none => ok (statement.candidate_afterstate, true)
+      | some next =>
+        ok (statement.candidate_afterstate, next !=
+          statement.candidate_afterstate.next_pair_index)
     if b
     then
       ok (core.result.Result.Err
@@ -29781,7 +29660,7 @@ def
       | core.ops.control_flow.ControlFlow.Continue _ =>
         let r2 ←
           aspis_statement.pool_v1.pair_terminal.encode_pool_v1_pair_verified_afterstate_v1
-            statement.candidate_afterstate
+            pvpvav
         let r3 ←
           core.result.Result.map_err
             aspis_statement.pool_v1.pair_tree_profile.encode_pool_v1_pair_late_public_statement_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairVerifierTransportErrorV1PoolV1PairLatePublicStatementErrorV1
@@ -31167,9 +31046,14 @@ def
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -31205,7 +31089,7 @@ def
               |
                 aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.PrivateTransfer
                 =>
-                let s1 ←
+                let s2 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
                     bytes
@@ -31215,7 +31099,7 @@ def
                     }
                 let r1 ←
                   aspis_statement.pool_v1.payment_relation.decode_pool_v1_private_transfer_public_v1
-                    s1
+                    s2
                 let r2 ←
                   core.result.Result.map_err
                     P.Insts.CoreOpsFunctionFnOnceTuplePoolV1PaymentStatementFormatErrorPoolV1PairForestTerminalFormatErrorV1
@@ -31224,7 +31108,7 @@ def
                 let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r2
                 match cf1 with
                 | core.ops.control_flow.ControlFlow.Continue val1 =>
-                  let s2 ←
+                  let s3 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -31235,7 +31119,7 @@ def
                       }
                   let r3 ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s2
+                      core.marker.CopyU8 s3
                   let r4 ←
                     core.result.Result.map_err
                       aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -31243,7 +31127,7 @@ def
                   let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r4
                   match cf2 with
                   | core.ops.control_flow.ControlFlow.Continue val2 =>
-                    let s3 ←
+                    let s4 ←
                       core.slice.index.Slice.index
                         (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                         bytes
@@ -31255,7 +31139,7 @@ def
                         }
                     let r5 ←
                       core.array.TryFromArrayCopySlice.try_from 32#usize
-                        core.marker.CopyU8 s3
+                        core.marker.CopyU8 s4
                     let r6 ←
                       core.result.Result.map_err
                         aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -31263,7 +31147,7 @@ def
                     let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r6
                     match cf3 with
                     | core.ops.control_flow.ControlFlow.Continue val3 =>
-                      let s4 ←
+                      let s5 ←
                         core.slice.index.Slice.index
                           (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                           bytes
@@ -31275,7 +31159,7 @@ def
                           }
                       let r7 ←
                         core.array.TryFromArrayCopySlice.try_from 32#usize
-                          core.marker.CopyU8 s4
+                          core.marker.CopyU8 s5
                       let r8 ←
                         core.result.Result.map_err
                           aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -31346,7 +31230,7 @@ def
               |
                 aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal
                 =>
-                let s1 ←
+                let s2 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeFromUsizeSlice Std.U8)
                     bytes
@@ -31356,7 +31240,7 @@ def
                     }
                 let r1 ←
                   aspis_statement.pool_v1.payment_relation.decode_pool_v1_withdrawal_public_v1
-                    s1
+                    s2
                 let r2 ←
                   core.result.Result.map_err
                     P.Insts.CoreOpsFunctionFnOnceTuplePoolV1PaymentStatementFormatErrorPoolV1PairForestTerminalFormatErrorV1
@@ -31365,7 +31249,7 @@ def
                 let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r2
                 match cf1 with
                 | core.ops.control_flow.ControlFlow.Continue val1 =>
-                  let s2 ←
+                  let s3 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       {
@@ -31376,7 +31260,7 @@ def
                       }
                   let r3 ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s2
+                      core.marker.CopyU8 s3
                   let r4 ←
                     core.result.Result.map_err
                       aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -31384,7 +31268,7 @@ def
                   let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r4
                   match cf2 with
                   | core.ops.control_flow.ControlFlow.Continue val2 =>
-                    let s3 ←
+                    let s4 ←
                       core.slice.index.Slice.index
                         (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                         bytes
@@ -31396,7 +31280,7 @@ def
                         }
                     let r5 ←
                       core.array.TryFromArrayCopySlice.try_from 32#usize
-                        core.marker.CopyU8 s3
+                        core.marker.CopyU8 s4
                     let r6 ←
                       core.result.Result.map_err
                         aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -31404,7 +31288,7 @@ def
                     let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r6
                     match cf3 with
                     | core.ops.control_flow.ControlFlow.Continue val3 =>
-                      let s4 ←
+                      let s5 ←
                         core.slice.index.Slice.index
                           (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                           bytes
@@ -31416,7 +31300,7 @@ def
                           }
                       let r7 ←
                         core.array.TryFromArrayCopySlice.try_from 32#usize
-                          core.marker.CopyU8 s4
+                          core.marker.CopyU8 s5
                       let r8 ←
                         core.result.Result.map_err
                           aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_request_v1.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorPoolV1PairForestTerminalFormatErrorV1
@@ -32708,9 +32592,14 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v1
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -32729,13 +32618,17 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v1
           ok (core.result.Result.Err
             aspis_statement.pool_v1.verifier_registry.PoolV1VerifierRegistryFormatError.NonZeroReserved)
         else
-          let s1 ←
+          let s2 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 120#usize, «end» := 128#usize }
           let a := Array.repeat 8#usize 0#u8
+          let s3 ←
+            core.array.Array.index (core.ops.index.IndexSlice
+              (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
           let b1 ←
-            Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+            core.cmp.PartialEq.ne.trait_default
+              (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
           if b1
           then
             ok (core.result.Result.Err
@@ -32743,50 +32636,50 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v1
           else
             let i3 ← Slice.index_usize bytes 5#usize
             let i4 ← Slice.index_usize bytes 6#usize
-            let s2 ←
+            let s4 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 8#usize, «end» := 40#usize }
             let r ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s2
+                core.marker.CopyU8 s4
             let a1 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
-            let s3 ←
+            let s5 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 40#usize, «end» := 72#usize }
             let r1 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s3
+                core.marker.CopyU8 s5
             let a2 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
-            let s4 ←
+            let s6 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 72#usize, «end» := 104#usize }
             let r2 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s4
+                core.marker.CopyU8 s6
             let a3 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
-            let s5 ←
+            let s7 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 104#usize, «end» := 112#usize }
             let r3 ←
               core.array.TryFromArrayCopySlice.try_from 8#usize
-                core.marker.CopyU8 s5
+                core.marker.CopyU8 s7
             let a4 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
             let i5 ← lift (core.num.U64.from_le_bytes a4)
-            let s6 ←
+            let s8 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 112#usize, «end» := 120#usize }
             let r4 ←
               core.array.TryFromArrayCopySlice.try_from 8#usize
-                core.marker.CopyU8 s6
+                core.marker.CopyU8 s8
             let a5 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r4
             let i6 ← lift (core.num.U64.from_le_bytes a5)
@@ -32913,9 +32806,14 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v1
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_ENTRY_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -32928,13 +32826,17 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v1
         ok (core.result.Result.Err
           aspis_statement.pool_v1.verifier_registry.PoolV1VerifierRegistryFormatError.WrongVersion)
       else
-        let s1 ←
+        let s2 ←
           core.slice.index.Slice.index
             (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
             { start := 184#usize, «end» := 192#usize }
         let a := Array.repeat 8#usize 0#u8
+        let s3 ←
+          core.array.Array.index (core.ops.index.IndexSlice
+            (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
         let b1 ←
-          Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+          core.cmp.PartialEq.ne.trait_default
+            (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
         if b1
         then
           ok (core.result.Result.Err
@@ -32949,69 +32851,69 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v1
           | core.ops.control_flow.ControlFlow.Continue val =>
             let i3 ← Slice.index_usize bytes 6#usize
             let i4 ← Slice.index_usize bytes 7#usize
-            let s2 ←
+            let s4 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 8#usize, «end» := 40#usize }
             let r1 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s2
+                core.marker.CopyU8 s4
             let a1 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
-            let s3 ←
+            let s5 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 40#usize, «end» := 72#usize }
             let r2 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s3
+                core.marker.CopyU8 s5
             let a2 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
-            let s4 ←
+            let s6 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 72#usize, «end» := 104#usize }
             let r3 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s4
+                core.marker.CopyU8 s6
             let a3 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
-            let s5 ←
+            let s7 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 104#usize, «end» := 136#usize }
             let r4 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s5
+                core.marker.CopyU8 s7
             let a4 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r4
-            let s6 ←
+            let s8 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 136#usize, «end» := 144#usize }
             let r5 ←
               core.array.TryFromArrayCopySlice.try_from 8#usize
-                core.marker.CopyU8 s6
+                core.marker.CopyU8 s8
             let a5 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r5
             let i5 ← lift (core.num.U64.from_le_bytes a5)
-            let s7 ←
+            let s9 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 144#usize, «end» := 152#usize }
             let r6 ←
               core.array.TryFromArrayCopySlice.try_from 8#usize
-                core.marker.CopyU8 s7
+                core.marker.CopyU8 s9
             let a6 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r6
             let i6 ← lift (core.num.U64.from_le_bytes a6)
-            let s8 ←
+            let s10 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 152#usize, «end» := 184#usize }
             let r7 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s8
+                core.marker.CopyU8 s10
             let a7 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r7
             let r8 ←
@@ -33165,9 +33067,14 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v2
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_REGISTRY_V2_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -33187,13 +33094,17 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v2
           ok (core.result.Result.Err
             aspis_statement.pool_v1.verifier_registry.PoolV1VerifierRegistryFormatError.InvalidDeploymentMode)
         else
-          let s1 ←
+          let s2 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 249#usize, «end» := 256#usize }
           let a := Array.repeat 7#usize 0#u8
+          let s3 ←
+            core.array.Array.index (core.ops.index.IndexSlice
+              (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
           let b1 ←
-            Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+            core.cmp.PartialEq.ne.trait_default
+              (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
           if b1
           then
             ok (core.result.Result.Err
@@ -33201,88 +33112,88 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_v2
           else
             let i3 ← Slice.index_usize bytes 5#usize
             let i4 ← Slice.index_usize bytes 7#usize
-            let s2 ←
+            let s4 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 8#usize, «end» := 40#usize }
             let r ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s2
+                core.marker.CopyU8 s4
             let a1 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r
-            let s3 ←
+            let s5 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 40#usize, «end» := 72#usize }
             let r1 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s3
+                core.marker.CopyU8 s5
             let a2 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
-            let s4 ←
+            let s6 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 72#usize, «end» := 104#usize }
             let r2 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s4
+                core.marker.CopyU8 s6
             let a3 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
-            let s5 ←
+            let s7 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 104#usize, «end» := 112#usize }
             let r3 ←
               core.array.TryFromArrayCopySlice.try_from 8#usize
-                core.marker.CopyU8 s5
+                core.marker.CopyU8 s7
             let a4 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
             let i5 ← lift (core.num.U64.from_le_bytes a4)
-            let s6 ←
+            let s8 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 112#usize, «end» := 120#usize }
             let r4 ←
               core.array.TryFromArrayCopySlice.try_from 8#usize
-                core.marker.CopyU8 s6
+                core.marker.CopyU8 s8
             let a5 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r4
             let i6 ← lift (core.num.U64.from_le_bytes a5)
-            let s7 ←
+            let s9 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 120#usize, «end» := 152#usize }
             let r5 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s7
+                core.marker.CopyU8 s9
             let a6 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r5
-            let s8 ←
+            let s10 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 152#usize, «end» := 184#usize }
             let r6 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s8
+                core.marker.CopyU8 s10
             let a7 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r6
-            let s9 ←
+            let s11 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 184#usize, «end» := 216#usize }
             let r7 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s9
+                core.marker.CopyU8 s11
             let a8 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r7
             let i7 ← Slice.index_usize bytes 248#usize
-            let s10 ←
+            let s12 ←
               core.slice.index.Slice.index
                 (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                 { start := 216#usize, «end» := 248#usize }
             let r8 ←
               core.array.TryFromArrayCopySlice.try_from 32#usize
-                core.marker.CopyU8 s10
+                core.marker.CopyU8 s12
             let a9 ←
               core.result.Result.unwrap core.fmt.DebugTryFromSliceError r8
             let r9 ←
@@ -33451,9 +33362,14 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v2
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.verifier_registry.POOL_V1_VERIFIER_ENTRY_V2_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -33473,13 +33389,17 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v2
           ok (core.result.Result.Err
             aspis_statement.pool_v1.verifier_registry.PoolV1VerifierRegistryFormatError.InvalidDeploymentMode)
         else
-          let s1 ←
+          let s2 ←
             core.slice.index.Slice.index
               (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
               { start := 314#usize, «end» := 320#usize }
           let a := Array.repeat 6#usize 0#u8
+          let s3 ←
+            core.array.Array.index (core.ops.index.IndexSlice
+              (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
           let b1 ←
-            Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+            core.cmp.PartialEq.ne.trait_default
+              (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2 s3
           if b1
           then
             ok (core.result.Result.Err
@@ -33494,106 +33414,106 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v2
             | core.ops.control_flow.ControlFlow.Continue val =>
               let i4 ← Slice.index_usize bytes 6#usize
               let i5 ← Slice.index_usize bytes 312#usize
-              let s2 ←
+              let s4 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 8#usize, «end» := 40#usize }
               let r1 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s2
+                  core.marker.CopyU8 s4
               let a1 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r1
-              let s3 ←
+              let s5 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 40#usize, «end» := 72#usize }
               let r2 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s3
+                  core.marker.CopyU8 s5
               let a2 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r2
-              let s4 ←
+              let s6 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 72#usize, «end» := 104#usize }
               let r3 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s4
+                  core.marker.CopyU8 s6
               let a3 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r3
-              let s5 ←
+              let s7 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 104#usize, «end» := 136#usize }
               let r4 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s5
+                  core.marker.CopyU8 s7
               let a4 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r4
-              let s6 ←
+              let s8 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 136#usize, «end» := 168#usize }
               let r5 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s6
+                  core.marker.CopyU8 s8
               let a5 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r5
-              let s7 ←
+              let s9 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 168#usize, «end» := 200#usize }
               let r6 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s7
+                  core.marker.CopyU8 s9
               let a6 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r6
               let i6 ← Slice.index_usize bytes 313#usize
-              let s8 ←
+              let s10 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 200#usize, «end» := 232#usize }
               let r7 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s8
+                  core.marker.CopyU8 s10
               let a7 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r7
-              let s9 ←
+              let s11 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 232#usize, «end» := 264#usize }
               let r8 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s9
+                  core.marker.CopyU8 s11
               let a8 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r8
-              let s10 ←
+              let s12 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 264#usize, «end» := 272#usize }
               let r9 ←
                 core.array.TryFromArrayCopySlice.try_from 8#usize
-                  core.marker.CopyU8 s10
+                  core.marker.CopyU8 s12
               let a9 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r9
               let i7 ← lift (core.num.U64.from_le_bytes a9)
-              let s11 ←
+              let s13 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 272#usize, «end» := 280#usize }
               let r10 ←
                 core.array.TryFromArrayCopySlice.try_from 8#usize
-                  core.marker.CopyU8 s11
+                  core.marker.CopyU8 s13
               let a10 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r10
               let i8 ← lift (core.num.U64.from_le_bytes a10)
-              let s12 ←
+              let s14 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 280#usize, «end» := 312#usize }
               let r11 ←
                 core.array.TryFromArrayCopySlice.try_from 32#usize
-                  core.marker.CopyU8 s12
+                  core.marker.CopyU8 s14
               let a11 ←
                 core.result.Result.unwrap core.fmt.DebugTryFromSliceError r11
               let r12 ←
@@ -33648,16 +33568,6 @@ def aspis_statement.pool_v1.verifier_registry.decode_verifier_registry_entry_v2
                 (core.convert.FromSame
                 aspis_statement.pool_v1.verifier_registry.PoolV1VerifierRegistryFormatError)
                 residual
-
-/-- Trait implementation: [solana_program_error::{impl core::clone::Clone for solana_program_error::ProgramError}]
-    Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-program-error-2.2.2/src/lib.rs', lines 32:9-32:14
-    Name pattern: [core::clone::Clone<solana_program_error::ProgramError>] -/
-@[reducible, rust_trait_impl
-  "core::clone::Clone<solana_program_error::ProgramError>"]
-def solana_program_error.ProgramError.Insts.CoreCloneClone : core.clone.Clone
-  solana_program_error.ProgramError := {
-  clone := solana_program_error.ProgramError.Insts.CoreCloneClone.clone
-}
 
 /-- Trait implementation: [solana_program_error::{impl core::convert::From<solana_pubkey::PubkeyError> for solana_program_error::ProgramError}]
     Source: '/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/solana-program-error-2.2.2/src/lib.rs', lines 366:0-366:39
@@ -34660,7 +34570,7 @@ def P.Insts.CoreOpsFunctionFnOnceTupleErrorProgramError :
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::stage2_owned::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::stage2_owned::{closure}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 547:21-547:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 562:21-562:57 -/
 def
   r1_pool_adapter.owned.stage2_owned.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError.call_once
   (c : r1_pool_adapter.owned.stage2_owned.closure)
@@ -34672,7 +34582,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::stage2_owned::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::stage2_owned::{closure}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 547:21-547:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 562:21-562:57 -/
 @[reducible]
 def
   r1_pool_adapter.owned.stage2_owned.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError
@@ -34683,8 +34593,26 @@ def
     r1_pool_adapter.owned.stage2_owned.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError.call_once
 }
 
+/-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::terminal_request_magic_differs]:
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 497:0-502:1 -/
+def r1_pool_adapter.owned.terminal_request_magic_differs
+  (data : Slice Std.U8) : Result Bool := do
+  let o ←
+    core.slice.Slice.get (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)
+      data { «end» := 4#usize }
+  match o with
+  | none => ok true
+  | some «prefix» =>
+    let s ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC
+        ()
+    core.cmp.impls.PartialEqShared.ne (Slice.Insts.CoreCmpPartialEqSlice
+      core.cmp.PartialEqU8) «prefix» s
+
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::validate_asq8::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::validate_asq8::{closure#1}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 430:17-430:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 432:17-432:57 -/
 def
   r1_pool_adapter.owned.validate_asq8.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1ProgramError.call_once
   (c : r1_pool_adapter.owned.validate_asq8.closure_1)
@@ -34696,7 +34624,7 @@ def
   ok solana_program_error.ProgramError.InvalidInstructionData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::validate_asq8::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::validate_asq8::{closure#1}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 430:17-430:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 432:17-432:57 -/
 @[reducible]
 def
   r1_pool_adapter.owned.validate_asq8.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestAccountErrorV1ProgramError
@@ -34708,7 +34636,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::validate_asq8::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::validate_asq8::{closure}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 421:17-421:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 423:17-423:57 -/
 def
   r1_pool_adapter.owned.validate_asq8.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError.call_once
   (c : r1_pool_adapter.owned.validate_asq8.closure)
@@ -34720,7 +34648,7 @@ def
   ok solana_program_error.ProgramError.InvalidInstructionData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::validate_asq8::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::validate_asq8::{closure}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 421:17-421:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 423:17-423:57 -/
 @[reducible]
 def
   r1_pool_adapter.owned.validate_asq8.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError
@@ -34732,7 +34660,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{closure#2}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 387:17-387:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 389:17-389:53 -/
 def
   r1_pool_adapter.owned.authenticate_asq8_accounts.closure_2.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_asq8_accounts.closure_2)
@@ -34742,7 +34670,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{closure#2}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 387:17-387:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 389:17-389:53 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_asq8_accounts.closure_2.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError
@@ -34754,7 +34682,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{closure#1}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 371:17-371:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 373:17-373:53 -/
 def
   r1_pool_adapter.owned.authenticate_asq8_accounts.closure_1.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_asq8_accounts.closure_1)
@@ -34764,7 +34692,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{closure#1}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 371:17-371:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 373:17-373:53 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_asq8_accounts.closure_1.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError
@@ -34776,7 +34704,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{closure}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 345:17-345:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 347:17-347:53 -/
 def
   r1_pool_adapter.owned.authenticate_asq8_accounts.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_asq8_accounts.closure)
@@ -34786,7 +34714,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{closure}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 345:17-345:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 347:17-347:53 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_asq8_accounts.closure.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError
@@ -34798,7 +34726,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{closure#3}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 280:13-280:49 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 282:13-282:49 -/
 def
   r1_pool_adapter.owned.authenticate_release_registry_v1.closure_3.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_release_registry_v1.closure_3)
@@ -34808,7 +34736,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{closure#3}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 280:13-280:49 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 282:13-282:49 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_release_registry_v1.closure_3.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError
@@ -34820,7 +34748,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::verifier_registry::PoolV1VerifierRegistryFormatError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{closure#2}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 269:17-269:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 271:17-271:53 -/
 def
   r1_pool_adapter.owned.authenticate_release_registry_v1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePoolV1VerifierRegistryFormatErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_release_registry_v1.closure_2)
@@ -34832,7 +34760,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::verifier_registry::PoolV1VerifierRegistryFormatError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{closure#2}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 269:17-269:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 271:17-271:53 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_release_registry_v1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePoolV1VerifierRegistryFormatErrorProgramError
@@ -34845,7 +34773,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{closure#1}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 255:13-255:49 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 257:13-257:49 -/
 def
   r1_pool_adapter.owned.authenticate_release_registry_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_release_registry_v1.closure_1)
@@ -34855,7 +34783,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{closure#1}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 255:13-255:49 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 257:13-257:49 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_release_registry_v1.closure_1.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError
@@ -34867,7 +34795,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::verifier_registry::PoolV1VerifierRegistryFormatError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{closure}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 246:17-246:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 248:17-248:53 -/
 def
   r1_pool_adapter.owned.authenticate_release_registry_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1VerifierRegistryFormatErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_release_registry_v1.closure)
@@ -34879,7 +34807,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::verifier_registry::PoolV1VerifierRegistryFormatError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{closure}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 246:17-246:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 248:17-248:53 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_release_registry_v1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1VerifierRegistryFormatErrorProgramError
@@ -34931,7 +34859,7 @@ def r1_pool_adapter.readonly_meta_ok
         else ok (core.result.Result.Ok ())
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::require_readonly_account]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 48:0-50:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 50:0-52:1 -/
 def r1_pool_adapter.owned.require_readonly_account
   (account : r1_pool_adapter.owned.OwnedAccount) (owner : solana_pubkey.Pubkey)
   :
@@ -35015,7 +34943,7 @@ def r1_pool_adapter.PROFILE_BINDING : Array Std.U8 32#usize :=
     ]
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 244:18-295:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 246:18-297:1 -/
 def r1_pool_adapter.owned.authenticate_release_registry_v1
   (verifier_program : solana_pubkey.Pubkey)
   (master_account : r1_pool_adapter.owned.OwnedAccount)
@@ -35261,7 +35189,7 @@ def r1_pool_adapter.owned.authenticate_release_registry_v1
       Unit (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#5}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 228:17-228:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 230:17-230:53 -/
 def
   r1_pool_adapter.owned.authenticate_release_registry_v2.closure_5.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_release_registry_v2.closure_5)
@@ -35271,7 +35199,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#5}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 228:17-228:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 230:17-230:53 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_release_registry_v2.closure_5.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError
@@ -35283,7 +35211,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#4}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 220:17-220:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 222:17-222:53 -/
 def
   r1_pool_adapter.owned.authenticate_release_registry_v2.closure_4.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_release_registry_v2.closure_4)
@@ -35293,7 +35221,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#4}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 220:17-220:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 222:17-222:53 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_release_registry_v2.closure_4.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError
@@ -35305,7 +35233,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::verifier_registry::PoolV1VerifierRegistryFormatError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#3}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 209:21-209:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 211:21-211:57 -/
 def
   r1_pool_adapter.owned.authenticate_release_registry_v2.closure_3.Insts.CoreOpsFunctionFnOnceTuplePoolV1VerifierRegistryFormatErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_release_registry_v2.closure_3)
@@ -35317,7 +35245,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::verifier_registry::PoolV1VerifierRegistryFormatError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#3}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 209:21-209:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 211:21-211:57 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_release_registry_v2.closure_3.Insts.CoreOpsFunctionFnOnceTuplePoolV1VerifierRegistryFormatErrorProgramError
@@ -35330,7 +35258,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#2}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 195:17-195:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 197:17-197:53 -/
 def
   r1_pool_adapter.owned.authenticate_release_registry_v2.closure_2.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_release_registry_v2.closure_2)
@@ -35340,7 +35268,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#2}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 195:17-195:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 197:17-197:53 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_release_registry_v2.closure_2.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError
@@ -35352,7 +35280,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#1}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 187:17-187:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 189:17-189:53 -/
 def
   r1_pool_adapter.owned.authenticate_release_registry_v2.closure_1.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_release_registry_v2.closure_1)
@@ -35362,7 +35290,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{impl core::ops::function::FnOnce<(solana_pubkey::PubkeyError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#1}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 187:17-187:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 189:17-189:53 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_release_registry_v2.closure_1.Insts.CoreOpsFunctionFnOnceTuplePubkeyErrorProgramError
@@ -35374,7 +35302,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::verifier_registry::PoolV1VerifierRegistryFormatError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 178:21-178:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 180:21-180:57 -/
 def
   r1_pool_adapter.owned.authenticate_release_registry_v2.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1VerifierRegistryFormatErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_release_registry_v2.closure)
@@ -35386,7 +35314,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::verifier_registry::PoolV1VerifierRegistryFormatError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 178:21-178:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 180:21-180:57 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_release_registry_v2.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1VerifierRegistryFormatErrorProgramError
@@ -35421,7 +35349,7 @@ def r1_pool_adapter.VERIFIER_REGISTRY_V2_SEED : Slice Std.U8 :=
       ])
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 175:18-243:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 177:18-245:1 -/
 def r1_pool_adapter.owned.authenticate_release_registry_v2
   (verifier_program : solana_pubkey.Pubkey)
   (master_account : r1_pool_adapter.owned.OwnedAccount)
@@ -35802,7 +35730,7 @@ def r1_pool_adapter.owned.authenticate_release_registry_v2
       Unit (core.convert.FromSame solana_program_error.ProgramError) residual
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_invariant_release_registry::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::format::PoolV1FormatError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_invariant_release_registry::{closure}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 170:17-170:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 172:17-172:53 -/
 def
   r1_pool_adapter.owned.authenticate_invariant_release_registry.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1FormatErrorProgramError.call_once
   (c : r1_pool_adapter.owned.authenticate_invariant_release_registry.closure)
@@ -35812,7 +35740,7 @@ def
   ok solana_program_error.ProgramError.InvalidAccountData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_invariant_release_registry::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::format::PoolV1FormatError,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_invariant_release_registry::{closure}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 170:17-170:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 172:17-172:53 -/
 @[reducible]
 def
   r1_pool_adapter.owned.authenticate_invariant_release_registry.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1FormatErrorProgramError
@@ -35853,7 +35781,7 @@ def r1_pool_adapter.pool_program_id : Result (Array Std.U8 32#usize) := do
   core.hint.black_box a
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_invariant_release_registry]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 149:0-174:412 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 151:0-176:412 -/
 def r1_pool_adapter.owned.authenticate_invariant_release_registry
   (verifier_program : solana_pubkey.Pubkey)
   (pool_program : solana_pubkey.Pubkey)
@@ -35947,7 +35875,7 @@ def r1_pool_adapter.owned.authenticate_invariant_release_registry
                 residual
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::require_distinct_seven]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 75:0-140:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 77:0-142:1 -/
 def r1_pool_adapter.owned.require_distinct_seven
   (a : Array r1_pool_adapter.owned.OwnedAccount 7#usize) :
   Result (core.result.Result Unit solana_program_error.ProgramError)
@@ -36192,16 +36120,20 @@ def r1_pool_adapter.owned.require_distinct_seven
                                           else ok (core.result.Result.Ok ())
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::{aspis_r1_cost_probe_program::r1_pool_adapter::owned::OwnedAccount}::data_len]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 24:4-24:77 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 24:4-26:5 -/
 def r1_pool_adapter.owned.OwnedAccount.data_len
   (self : r1_pool_adapter.owned.OwnedAccount) :
   Result (core.result.Result Std.Usize solana_program_error.ProgramError)
   := do
-  core.result.Result.Insts.CoreCloneClone.clone core.clone.CloneUsize
-    solana_program_error.ProgramError.Insts.CoreCloneClone self.length
+  match self.length with
+  | core.result.Result.Ok _ => ok self.length
+  | core.result.Result.Err error1 =>
+    let pe ←
+      solana_program_error.ProgramError.Insts.CoreCloneClone.clone error1
+    ok (core.result.Result.Err pe)
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::require_verifier_checkpoint]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 51:0-58:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 53:0-60:1 -/
 def r1_pool_adapter.owned.require_verifier_checkpoint
   (account : r1_pool_adapter.owned.OwnedAccount)
   (program_id : solana_pubkey.Pubkey) (writable : Bool) :
@@ -36271,7 +36203,7 @@ def r1_pool_adapter.readonly_buffer_meta_ok
       else ok (core.result.Result.Ok ())
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::require_readonly_buffer]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 45:0-47:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 47:0-49:1 -/
 def r1_pool_adapter.owned.require_readonly_buffer
   (account : r1_pool_adapter.owned.OwnedAccount) :
   Result (core.result.Result Unit solana_program_error.ProgramError)
@@ -36544,9 +36476,14 @@ def r1_pool_adapter.decode_lane_from_pool_release
       core.slice.index.Slice.index
         (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8) bytes
         { «end» := 4#usize }
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
         aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_MAGIC
+        ()
+    let b ←
+      core.cmp.PartialEq.ne.trait_default (Slice.Insts.CoreCmpPartialEqSlice
+        core.cmp.PartialEqU8) s s1
     if b
     then
       ok (core.result.Result.Err
@@ -36585,20 +36522,25 @@ def r1_pool_adapter.decode_lane_from_pool_release
               ok (core.result.Result.Err
                 solana_program_error.ProgramError.InvalidAccountData)
             else
-              let s1 ←
+              let s2 ←
                 core.slice.index.Slice.index
                   (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                   { start := 8#usize, «end» := 40#usize }
               let a ←
                 aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING
+              let s3 ←
+                core.array.Array.index (core.ops.index.IndexSlice
+                  (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a ()
               let b1 ←
-                Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1 a
+                core.cmp.PartialEq.ne.trait_default
+                  (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s2
+                  s3
               if b1
               then
                 ok (core.result.Result.Err
                   solana_program_error.ProgramError.InvalidAccountData)
               else
-                let s2 ←
+                let s4 ←
                   core.slice.index.Slice.index
                     (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                     {
@@ -36607,21 +36549,25 @@ def r1_pool_adapter.decode_lane_from_pool_release
                         aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES
                     }
                 let a1 := Array.repeat 7#usize 0#u8
+                let s5 ←
+                  core.array.Array.index (core.ops.index.IndexSlice
+                    (core.slice.index.SliceIndexRangeFullSlice Std.U8)) a1 ()
                 let b2 ←
-                  Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s2
-                    a1
+                  core.cmp.PartialEq.ne.trait_default
+                    (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s4
+                    s5
                 if b2
                 then
                   ok (core.result.Result.Err
                     solana_program_error.ProgramError.InvalidAccountData)
                 else
-                  let s3 ←
+                  let s6 ←
                     core.slice.index.Slice.index
                       (core.slice.index.SliceIndexRangeUsizeSlice Std.U8) bytes
                       { start := 40#usize, «end» := 72#usize }
                   let r ←
                     core.array.TryFromArrayCopySlice.try_from 32#usize
-                      core.marker.CopyU8 s3
+                      core.marker.CopyU8 s6
                   let r1 ←
                     core.result.Result.map_err
                       r1_pool_adapter.decode_lane_from_pool_release.closure.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorProgramError
@@ -36646,14 +36592,19 @@ def r1_pool_adapter.decode_lane_from_pool_release
                             start :=
                               aspis_statement.pool_v1.pair_forest_accounts.POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES
                           }
-                      let s4 ←
+                      let s7 ←
                         core.slice.index.Slice.index
                           (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)
                           tree { «end» := 4#usize }
-                      let b4 ←
-                        Slice.Insts.CoreCmpPartialEqArray.ne
-                          core.cmp.PartialEqU8 s4
+                      let s8 ←
+                        core.array.Array.index (core.ops.index.IndexSlice
+                          (core.slice.index.SliceIndexRangeFullSlice Std.U8))
                           aspis_statement.pool_v1.incremental_merkle.POOL_V1_TREE_STATE_MAGIC
+                          ()
+                      let b4 ←
+                        core.cmp.PartialEq.ne.trait_default
+                          (Slice.Insts.CoreCmpPartialEqSlice
+                          core.cmp.PartialEqU8) s7 s8
                       if b4
                       then
                         ok (core.result.Result.Err
@@ -36689,14 +36640,14 @@ def r1_pool_adapter.decode_lane_from_pool_release
                                 ok (core.result.Result.Err
                                   solana_program_error.ProgramError.InvalidAccountData)
                               else
-                                let s5 ←
+                                let s9 ←
                                   core.slice.index.Slice.index
                                     (core.slice.index.SliceIndexRangeUsizeSlice
                                     Std.U8) tree
                                     { start := 8#usize, «end» := 16#usize }
                                 let r2 ←
                                   core.array.TryFromArrayCopySlice.try_from
-                                    8#usize core.marker.CopyU8 s5
+                                    8#usize core.marker.CopyU8 s9
                                 let r3 ←
                                   core.result.Result.map_err
                                     r1_pool_adapter.decode_lane_from_pool_release.closure_1.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorProgramError
@@ -36715,7 +36666,7 @@ def r1_pool_adapter.decode_lane_from_pool_release
                                     ok (core.result.Result.Err
                                       solana_program_error.ProgramError.InvalidAccountData)
                                   else
-                                    let s6 ←
+                                    let s10 ←
                                       core.slice.index.Slice.index
                                         (core.slice.index.SliceIndexRangeUsizeSlice
                                         Std.U8) tree
@@ -36725,7 +36676,7 @@ def r1_pool_adapter.decode_lane_from_pool_release
                                         }
                                     let r4 ←
                                       core.array.TryFromSharedArraySlice.try_from
-                                        32#usize s6
+                                        32#usize s10
                                     let r5 ←
                                       core.result.Result.map_err
                                         r1_pool_adapter.decode_lane_from_pool_release.closure_2.Insts.CoreOpsFunctionFnOnceTupleTryFromSliceErrorProgramError
@@ -36971,7 +36922,7 @@ def r1_pool_adapter.PAIR_FOREST_MASTER_SEED : Slice Std.U8 :=
       ])
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 298:0-408:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 300:0-410:1 -/
 def r1_pool_adapter.owned.authenticate_asq8_accounts
   (verifier_program : solana_pubkey.Pubkey)
   (accounts : Slice r1_pool_adapter.owned.OwnedAccount)
@@ -37524,7 +37475,7 @@ def r1_pool_adapter.asq8_common
     }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::reconstruct_asq8_statement]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 922:0-948:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 922:0-949:1 -/
 def r1_pool_adapter.reconstruct_asq8_statement
   (request :
   aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalRequestV1)
@@ -37537,10 +37488,11 @@ def r1_pool_adapter.reconstruct_asq8_statement
   := do
   let o ←
     lift (U64.checked_add authenticated.live_snapshot.next_pair_index 1#u64)
-  let b ←
-    core.cmp.PartialEq.ne.trait_default
-      (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU64) o
-      (some candidate_afterstate.next_pair_index)
+  let (candidate_afterstate1, b) ←
+    match o with
+    | none => ok (candidate_afterstate, true)
+    | some next =>
+      ok (candidate_afterstate, next != candidate_afterstate.next_pair_index)
   if b
   then
     ok (core.result.Result.Err
@@ -37566,7 +37518,7 @@ def r1_pool_adapter.reconstruct_asq8_statement
         solana_program_error.ProgramError.InvalidInstructionData)
     else
       let common ←
-        r1_pool_adapter.asq8_common authenticated candidate_afterstate
+        r1_pool_adapter.asq8_common authenticated candidate_afterstate1
       match pvpftpv with
       |
         aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1.PrivateTransfer
@@ -37703,7 +37655,7 @@ def r1_pool_adapter.scan_proof_buffer
           solana_program_error.ProgramError) residual
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::validate_asq8]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 411:0-446:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 413:0-451:1 -/
 def r1_pool_adapter.owned.validate_asq8
   (verifier_program : solana_pubkey.Pubkey)
   (accounts : Slice r1_pool_adapter.owned.OwnedAccount)
@@ -37781,13 +37733,15 @@ def r1_pool_adapter.owned.validate_asq8
                 let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r4
                 match cf3 with
                 | core.ops.control_flow.ControlFlow.Continue val3 =>
-                  let o ← core.slice.Slice.first accounts
-                  match o with
-                  | none =>
+                  let i2 := Slice.len accounts
+                  if i2 = 0#usize
+                  then
                     ok (core.result.Result.Err
                       solana_program_error.ProgramError.NotEnoughAccountKeys)
-                  | some v =>
-                    let r5 ← r1_pool_adapter.owned.OwnedAccount.data v
+                  else
+                    let proof_account ← Slice.index_usize accounts 0#usize
+                    let r5 ←
+                      r1_pool_adapter.owned.OwnedAccount.data proof_account
                     let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r5
                     match cf4 with
                     | core.ops.control_flow.ControlFlow.Continue val4 =>
@@ -37838,7 +37792,7 @@ def r1_pool_adapter.owned.validate_asq8
         solana_program_error.ProgramError) residual
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::emit_result::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::emit_result::{closure#1}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1001:17-1001:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1006:17-1006:57 -/
 def
   r1_pool_adapter.emit_result.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError.call_once
   (c : r1_pool_adapter.emit_result.closure_1)
@@ -37850,7 +37804,7 @@ def
   ok solana_program_error.ProgramError.InvalidInstructionData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::emit_result::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::emit_result::{closure#1}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1001:17-1001:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1006:17-1006:57 -/
 @[reducible]
 def
   r1_pool_adapter.emit_result.closure_1.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError
@@ -37862,7 +37816,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::emit_result::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::emit_result::{closure}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 999:17-999:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1004:17-1004:57 -/
 def
   r1_pool_adapter.emit_result.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError.call_once
   (c : r1_pool_adapter.emit_result.closure)
@@ -37874,7 +37828,7 @@ def
   ok solana_program_error.ProgramError.InvalidInstructionData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::emit_result::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::emit_result::{closure}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 999:17-999:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1004:17-1004:57 -/
 @[reducible]
 def
   r1_pool_adapter.emit_result.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairForestTerminalFormatErrorV1ProgramError
@@ -37886,7 +37840,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::emit_result]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 989:0-1008:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 994:0-1013:1 -/
 def r1_pool_adapter.emit_result
   (statement :
   aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalStatementV1)
@@ -37951,9 +37905,14 @@ def r1_pool_adapter.emit_result
           core.array.Array.index (core.ops.index.IndexSlice
             (core.slice.index.SliceIndexRangeToUsizeSlice Std.U8)) val
             { «end» := 4#usize }
-        let b ←
-          Slice.Insts.CoreCmpPartialEqArray.ne core.cmp.PartialEqU8 s1
+        let s2 ←
+          core.array.Array.index (core.ops.index.IndexSlice
+            (core.slice.index.SliceIndexRangeFullSlice Std.U8))
             aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC
+            ()
+        let b ←
+          core.cmp.PartialEq.ne.trait_default
+            (Slice.Insts.CoreCmpPartialEqSlice core.cmp.PartialEqU8) s1 s2
         if b
         then
           ok (core.result.Result.Err
@@ -37969,7 +37928,7 @@ def r1_pool_adapter.emit_result
       solana_program_error.ProgramError) residual
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::stage2_owned]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 523:0-568:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 538:0-583:1 -/
 def r1_pool_adapter.owned.stage2_owned
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice r1_pool_adapter.owned.OwnedAccount) (data : Slice Std.U8)
@@ -37984,19 +37943,7 @@ def r1_pool_adapter.owned.stage2_owned
     ok (core.result.Result.Err
       solana_program_error.ProgramError.InvalidInstructionData)
   else
-    let o ←
-      core.slice.Slice.get (core.slice.index.SliceIndexRangeToUsizeSlice
-        Std.U8) data { «end» := 4#usize }
-    let s ←
-      core.array.Array.index (core.ops.index.IndexSlice
-        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
-        aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC
-        ()
-    let b ←
-      core.cmp.PartialEq.ne.trait_default
-        (core.option.Option.Insts.CoreCmpPartialEqOption
-        (core.cmp.PartialEqShared (Slice.Insts.CoreCmpPartialEqSlice
-        core.cmp.PartialEqU8))) o (some s)
+    let b ← r1_pool_adapter.owned.terminal_request_magic_differs data
     if b
     then
       ok (core.result.Result.Err
@@ -38020,8 +37967,8 @@ def r1_pool_adapter.owned.stage2_owned
           | core.ops.control_flow.ControlFlow.Continue _ =>
             let proof_start ←
               aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES
-            let o1 ← lift (Usize.checked_add proof_start val.proof_length)
-            match o1 with
+            let o ← lift (Usize.checked_add proof_start val.proof_length)
+            match o with
             | none =>
               ok (core.result.Result.Err
                 solana_program_error.ProgramError.InvalidAccountData)
@@ -38052,13 +37999,13 @@ def r1_pool_adapter.owned.stage2_owned
                     let p ←
                       aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalStatementV1.semantic_public
                         val.statement
-                    let s1 ←
+                    let s ←
                       core.slice.index.Slice.index
                         (core.slice.index.SliceIndexRangeUsizeSlice Std.U8)
                         val1 { start := proof_start, «end» := v }
                     let r5 ←
                       aspis_r1_cost_probe.verifier.candidate.one_tx.verify_unobserved
-                        SolanaDigest.Insts.Aspis_coreDigestDigest32 p s1 ()
+                        SolanaDigest.Insts.Aspis_coreDigestDigest32 p s ()
                     let r6 ←
                       core.result.Result.map_err
                         P.Insts.CoreOpsFunctionFnOnceTupleErrorProgramError r5
@@ -38089,7 +38036,7 @@ def r1_pool_adapter.owned.stage2_owned
           solana_program_error.ProgramError) residual
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::snapshot]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 29:0-43:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 31:0-45:1 -/
 def r1_pool_adapter.owned.snapshot
   (account : solana_account_info.AccountInfo) (length1 : Std.Usize)
   (length2 : Std.Usize) :
@@ -38160,7 +38107,7 @@ def r1_pool_adapter.owned.snapshot
 def r1_pool_adapter.CHECKPOINT_TAIL_BYTES : Std.Usize := 1768#usize
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::stage2]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 620:0-639:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 635:0-654:1 -/
 def r1_pool_adapter.owned.stage2
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo) (data : Slice Std.U8) :
@@ -38173,19 +38120,7 @@ def r1_pool_adapter.owned.stage2
     ok (core.result.Result.Err
       solana_program_error.ProgramError.InvalidInstructionData)
   else
-    let o ←
-      core.slice.Slice.get (core.slice.index.SliceIndexRangeToUsizeSlice
-        Std.U8) data { «end» := 4#usize }
-    let s ←
-      core.array.Array.index (core.ops.index.IndexSlice
-        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
-        aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC
-        ()
-    let b ←
-      core.cmp.PartialEq.ne.trait_default
-        (core.option.Option.Insts.CoreCmpPartialEqOption
-        (core.cmp.PartialEqShared (Slice.Insts.CoreCmpPartialEqSlice
-        core.cmp.PartialEqU8))) o (some s)
+    let b ← r1_pool_adapter.owned.terminal_request_magic_differs data
     if b
     then
       ok (core.result.Result.Err
@@ -38231,20 +38166,20 @@ def r1_pool_adapter.owned.stage2
       let r ← solana_clock.Clock.Insts.Solana_sysvarSysvar.get
       match r with
       | core.result.Result.Ok clock =>
-        let s1 ←
+        let s ←
           lift (Array.to_slice
             (Array.make 7#usize [ oa, oa1, oa2, oa3, oa4, oa5, oa6 ]))
-        r1_pool_adapter.owned.stage2_owned program_id s1 data
+        r1_pool_adapter.owned.stage2_owned program_id s data
           (core.result.Result.Ok clock.slot)
       | core.result.Result.Err error1 =>
-        let s1 ←
+        let s ←
           lift (Array.to_slice
             (Array.make 7#usize [ oa, oa1, oa2, oa3, oa4, oa5, oa6 ]))
-        r1_pool_adapter.owned.stage2_owned program_id s1 data
+        r1_pool_adapter.owned.stage2_owned program_id s data
           (core.result.Result.Err error1)
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::stage1]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 588:0-596:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 603:0-611:1 -/
 def r1_pool_adapter.owned.stage1
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo) (data : Slice Std.U8) :
@@ -38254,7 +38189,7 @@ def r1_pool_adapter.owned.stage1
     solana_program_error.ProgramError.InvalidInstructionData)
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::close_checkpoint::{impl core::ops::function::FnOnce<(core::str::error::Utf8Error,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::close_checkpoint::{closure}}::call_once]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1067:17-1067:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1072:17-1072:57 -/
 def
   r1_pool_adapter.close_checkpoint.closure.Insts.CoreOpsFunctionFnOnceTupleUtf8ErrorProgramError.call_once
   (c : r1_pool_adapter.close_checkpoint.closure)
@@ -38264,7 +38199,7 @@ def
   ok solana_program_error.ProgramError.InvalidInstructionData
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::r1_pool_adapter::close_checkpoint::{impl core::ops::function::FnOnce<(core::str::error::Utf8Error,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::r1_pool_adapter::close_checkpoint::{closure}}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1067:17-1067:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1072:17-1072:57 -/
 @[reducible]
 def
   r1_pool_adapter.close_checkpoint.closure.Insts.CoreOpsFunctionFnOnceTupleUtf8ErrorProgramError
@@ -38301,7 +38236,7 @@ def pool_route.is_close_checkpoint (data : Slice Std.U8) : Result Bool := do
   else ok false
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::close_checkpoint]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1049:0-1081:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1054:0-1086:1 -/
 def r1_pool_adapter.close_checkpoint
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo) (data : Slice Std.U8) :
@@ -38435,59 +38370,19 @@ def r1_pool_adapter.close_checkpoint
       solana_program_error.ProgramError.InvalidInstructionData)
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::process]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1085:0-1101:1 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1090:0-1106:1 -/
 def r1_pool_adapter.process
   (program_id : solana_pubkey.Pubkey)
   (accounts : Slice solana_account_info.AccountInfo) (data : Slice Std.U8) :
   Result (core.result.Result (Option (Array Std.U8 792#usize))
     solana_program_error.ProgramError)
   := do
-  let o ← core.slice.Slice.first data
-  let o1 ← core.option.OptionShared0T.copied core.marker.CopyU8 o
-  match o1 with
-  | none =>
-    let b ←
-      Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 data
-        (Array.make 2#usize [ 3#u8, 10#u8 ])
-    if b
+  let i := Slice.len data
+  if i > 0#usize
+  then
+    let i1 ← Slice.index_usize data 0#usize
+    if i1 = pool_route.CLOSE_CHECKPOINT_TAG
     then
-      let r ← r1_pool_adapter.owned.stage1 program_id accounts data
-      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-      match cf with
-      | core.ops.control_flow.ControlFlow.Continue _ =>
-        ok (core.result.Result.Ok none)
-      | core.ops.control_flow.ControlFlow.Break residual =>
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-          (Option (Array Std.U8 792#usize)) (core.convert.FromSame
-          solana_program_error.ProgramError) residual
-    else
-      let b1 ←
-        Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 data
-          (Array.make 2#usize [ 3#u8, 11#u8 ])
-      if b1
-      then
-        let r ← r1_pool_adapter.owned.stage1 program_id accounts data
-        let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-        match cf with
-        | core.ops.control_flow.ControlFlow.Continue _ =>
-          ok (core.result.Result.Ok none)
-        | core.ops.control_flow.ControlFlow.Break residual =>
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            (Option (Array Std.U8 792#usize)) (core.convert.FromSame
-            solana_program_error.ProgramError) residual
-      else
-        let r ← r1_pool_adapter.owned.stage2 program_id accounts data
-        let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-        match cf with
-        | core.ops.control_flow.ControlFlow.Continue val =>
-          ok (core.result.Result.Ok (some val))
-        | core.ops.control_flow.ControlFlow.Break residual =>
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            (Option (Array Std.U8 792#usize)) (core.convert.FromSame
-            solana_program_error.ProgramError) residual
-  | some i =>
-    match i with
-    | 7#uscalar =>
       let r ← r1_pool_adapter.close_checkpoint program_id accounts data
       let cf ← core.result.Result.Insts.CoreOpsTry.branch r
       match cf with
@@ -38497,10 +38392,12 @@ def r1_pool_adapter.process
         core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
           (Option (Array Std.U8 792#usize)) (core.convert.FromSame
           solana_program_error.ProgramError) residual
-    | _ =>
-      let b ←
-        Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 data
-          (Array.make 2#usize [ 3#u8, 10#u8 ])
+    else
+      let s ←
+        core.array.Array.index (core.ops.index.IndexSlice
+          (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+          (Array.make 2#usize [ 3#u8, 10#u8 ]) ()
+      let b ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 data s
       if b
       then
         let r ← r1_pool_adapter.owned.stage1 program_id accounts data
@@ -38513,9 +38410,12 @@ def r1_pool_adapter.process
             (Option (Array Std.U8 792#usize)) (core.convert.FromSame
             solana_program_error.ProgramError) residual
       else
+        let s1 ←
+          core.array.Array.index (core.ops.index.IndexSlice
+            (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+            (Array.make 2#usize [ 3#u8, 11#u8 ]) ()
         let b1 ←
-          Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 data
-            (Array.make 2#usize [ 3#u8, 11#u8 ])
+          core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 data s1
         if b1
         then
           let r ← r1_pool_adapter.owned.stage1 program_id accounts data
@@ -38537,28 +38437,89 @@ def r1_pool_adapter.process
             core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
               (Option (Array Std.U8 792#usize)) (core.convert.FromSame
               solana_program_error.ProgramError) residual
+  else
+    let s ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        (Array.make 2#usize [ 3#u8, 10#u8 ]) ()
+    let b ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 data s
+    if b
+    then
+      let r ← r1_pool_adapter.owned.stage1 program_id accounts data
+      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+      match cf with
+      | core.ops.control_flow.ControlFlow.Continue _ =>
+        ok (core.result.Result.Ok none)
+      | core.ops.control_flow.ControlFlow.Break residual =>
+        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+          (Option (Array Std.U8 792#usize)) (core.convert.FromSame
+          solana_program_error.ProgramError) residual
+    else
+      let s1 ←
+        core.array.Array.index (core.ops.index.IndexSlice
+          (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+          (Array.make 2#usize [ 3#u8, 11#u8 ]) ()
+      let b1 ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 data s1
+      if b1
+      then
+        let r ← r1_pool_adapter.owned.stage1 program_id accounts data
+        let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+        match cf with
+        | core.ops.control_flow.ControlFlow.Continue _ =>
+          ok (core.result.Result.Ok none)
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (Option (Array Std.U8 792#usize)) (core.convert.FromSame
+            solana_program_error.ProgramError) residual
+      else
+        let r ← r1_pool_adapter.owned.stage2 program_id accounts data
+        let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+        match cf with
+        | core.ops.control_flow.ControlFlow.Continue val =>
+          ok (core.result.Result.Ok (some val))
+        | core.ops.control_flow.ControlFlow.Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (Option (Array Std.U8 792#usize)) (core.convert.FromSame
+            solana_program_error.ProgramError) residual
 
 /-- [aspis_r1_cost_probe_program::pool_route::admitted]:
-    Source: 'programs/r1-cost-probe/src/pool_route.rs', lines 16:0-18:1 -/
+    Source: 'programs/r1-cost-probe/src/pool_route.rs', lines 16:0-21:1 -/
 def pool_route.admitted (data : Slice Std.U8) : Result Bool := do
-  let b ←
-    Shared0Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 data
-      (Array.make 2#usize [ 3#u8, 10#u8 ])
+  let s ←
+    core.array.Array.index (core.ops.index.IndexSlice
+      (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+      (Array.make 2#usize [ 3#u8, 10#u8 ]) ()
+  let b ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 data s
   if b
   then ok true
   else
-    let b1 ←
-      Shared0Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 data
-        (Array.make 2#usize [ 3#u8, 11#u8 ])
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        (Array.make 2#usize [ 3#u8, 11#u8 ]) ()
+    let b1 ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 data s1
     if b1
     then ok true
     else
-      let s ←
-        lift (Array.to_slice
-          (Array.make 4#usize [ 65#u8, 83#u8, 81#u8, 56#u8 ]))
-      let b2 ← core.slice.Slice.starts_with core.cmp.PartialEqU8 data s
-      if b2
-      then ok true
+      let i := Slice.len data
+      if i >= 4#usize
+      then
+        let i1 ← Slice.index_usize data 0#usize
+        if i1 = 65#u8
+        then
+          let i2 ← Slice.index_usize data 1#usize
+          if i2 = 83#u8
+          then
+            let i3 ← Slice.index_usize data 2#usize
+            if i3 = 81#u8
+            then
+              let i4 ← Slice.index_usize data 3#usize
+              if i4 = 56#u8
+              then ok true
+              else pool_route.is_close_checkpoint data
+            else pool_route.is_close_checkpoint data
+          else pool_route.is_close_checkpoint data
+        else pool_route.is_close_checkpoint data
       else pool_route.is_close_checkpoint data
 
 /-- [aspis_r1_cost_probe_program::process_r1_cost_probe_instruction]:

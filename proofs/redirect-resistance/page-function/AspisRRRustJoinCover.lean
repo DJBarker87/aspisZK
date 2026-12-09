@@ -386,12 +386,8 @@ theorem disagreeSym_imp_coll_or_circle
     (E : Environment Public Witness ManySpend2.AspisPublication.Publication Bytes State Ctx Seed)
     (D : LiteralByteProtocol.Decoder) (d0 : Input)
     (hver : ∀ p, E.verify p = verifyI D (ManySpend.RplPrem.toInput rustParser p))
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hBox : ClaimsBoxOK)
     (c : Ctx)
     (C : CtxCampaign Public Request ManySpend2.AspisPublication.Publication EntryContext Bytes State Ctx)
@@ -407,7 +403,7 @@ theorem disagreeSym_imp_coll_or_circle
       cases hrv : rustVerdict d.oracle s
       · rfl
       · exfalso
-        have ht := rustVerdict_true_adm ContractNe ContractReserve s d.oracle hrv
+        have ht := rustVerdict_true_adm ContractReserve s d.oracle hrv
         rw [hadm] at ht
         exact Bool.noConfusion ht
     exfalso
@@ -423,8 +419,8 @@ theorem disagreeSym_imp_coll_or_circle
         rw [hall_eq]
         exact List.mem_append_left suf (List.mem_append_left _ hp)
       exact oracleTable_trace_run_consistent d.oracle _ p hp_all
-    rcases rust_model_disagreement_single D d0 ContractNe ContractMap ContractAny ContractUnwrap
-        ContractReserve ContractClone hBox s d.oracle pre pre.length hcons (Nat.le_refl _)
+    rcases rust_model_disagreement_single D d0 ContractAny
+        ContractReserve hBox s d.oracle pre pre.length hcons (Nat.le_refl _)
         hadm hne' with hcoll | ⟨hmod, hco⟩
     · left
       unfold CollEvent
@@ -453,12 +449,8 @@ theorem disagreeSym_imp_collEventN_or_circle
     (E : Environment Public Witness ManySpend2.AspisPublication.Publication Bytes State Ctx Seed)
     (D : LiteralByteProtocol.Decoder) (d0 : Input)
     (hver : ∀ p, E.verify p = verifyI D (ManySpend.RplPrem.toInput rustParser p))
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hBox : ClaimsBoxOK)
     (N : Nat) (c : Ctx)
     (C : CtxCampaign Public Request ManySpend2.AspisPublication.Publication EntryContext Bytes State Ctx)
@@ -466,8 +458,8 @@ theorem disagreeSym_imp_collEventN_or_circle
     (hN : (allModelReads P E (pubOf d0) adm c C d).length ≤ N)
     (hDis : DisagreeSym P E (pubOf d0) adm rustVerdict c C d) :
     CollEventN P E (pubOf d0) adm N c C d ∨ CircleEvent P E d0 c C d :=
-  (disagreeSym_imp_coll_or_circle P E D d0 hver ContractNe ContractMap ContractAny ContractUnwrap
-      ContractReserve ContractClone hBox c C d hDis).imp
+  (disagreeSym_imp_coll_or_circle P E D d0 hver ContractAny
+        ContractReserve hBox c C d hDis).imp
     (collEvent_imp_collEventN P E (pubOf d0) adm N c C d hN) id
 
 end Cover

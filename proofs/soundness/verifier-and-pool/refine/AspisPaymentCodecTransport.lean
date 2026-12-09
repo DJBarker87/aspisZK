@@ -1,6 +1,4 @@
 import AspisPaymentCodecDomain
-import contracts.CoreArraySliceOps_sliceArrayNe
-import contracts.CoreArraySliceOps_poolSliceArrayNe
 
 set_option autoImplicit false
 namespace AspisRefine.Payment.Codecs

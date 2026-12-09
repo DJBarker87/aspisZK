@@ -137,7 +137,7 @@ pub fn decode_pool_v1_nullifier_marker(
     if bytes.len() != POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES {
         return Err(PoolV1NullifierMarkerFormatError::WrongLength);
     }
-    if bytes[..4] != POOL_V1_NULLIFIER_MARKER_MAGIC {
+    if bytes[..4] != POOL_V1_NULLIFIER_MARKER_MAGIC[..] {
         return Err(PoolV1NullifierMarkerFormatError::WrongMagic);
     }
     if bytes[4] != POOL_V1_NULLIFIER_MARKER_VERSION {

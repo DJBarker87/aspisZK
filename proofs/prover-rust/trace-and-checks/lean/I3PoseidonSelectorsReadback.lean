@@ -5,7 +5,7 @@ open Aeneas Aeneas.Std Result ProverAspis PVQM31 Polynomial
 open AspisV8R15.ExactTowerBase
 set_option backward.isDefEq.respectTransparency false
 
-theorem poseidon_selectors_polynomial (cloneRow : StdRangeCloneUsize19)
+theorem poseidon_selectors_polynomial
     (selectors : aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors)
     (out : aspis_statement.state_only_poseidon.StateOnlyPoseidonSelectors)
     (ch : ∀ q ∈ selectors.high.val, CanonQM31 q)
@@ -17,7 +17,7 @@ theorem poseidon_selectors_polynomial (cloneRow : StdRangeCloneUsize19)
   simp only [lift,bind_ok] at success
   obtain ⟨block,hblock,success⟩ := I1.bind_returns _ _ _ success
   cases Result.ok_injective success
-  obtain ⟨cb,eb⟩ := sum_high_polynomial cloneRow selectors _ block ch (by
+  obtain ⟨cb,eb⟩ := sum_high_polynomial selectors _ block ch (by
     intro r hr
     simp only [Array.to_slice,Slice.from_val,Array.make_val,List.mem_cons,List.not_mem_nil,or_false] at hr
     subst r

@@ -55,7 +55,7 @@ noncomputable def payoutDecode (b : Array U8 388#usize) :
 
 /-- Exactly the p1 premise of the unchanged payout_bound, for the concrete
 source-backed codec on the payout Request carrier. -/
-theorem payout_codec_p1 (hne : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+theorem payout_codec_p1
     (context : PoolV1PairForestTerminalRequestV1) :
     ∀ q b, payoutEncode context q = some b → payoutDecode b = some q := by
   classical
@@ -69,7 +69,7 @@ theorem payout_codec_p1 (hne : AspisContracts.CoreArraySliceOps.poolSliceArrayNe
     split at h
     · rename_i hq
       have he := (successfulOption_some_iff _ _).mp h
-      have hd := request_codec_roundtrip hne r b he
+      have hd := request_codec_roundtrip r b he
       have ho := (successfulOption_some_iff _ _).mpr hd
       simp only [payoutDecode, ho, Option.map_some, hq]
     · simp at h

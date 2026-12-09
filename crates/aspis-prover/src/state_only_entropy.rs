@@ -851,7 +851,7 @@ impl ReservedStateOnlyAttemptSecrets {
                 .filter(|(row, _)| !active[*row] && *row != dependent)
                 .fold(aspis_core::field::QM31::ZERO, |sum, value| sum.add(value.1));
         d.0[dependent] = aspis_core::field::QM31::ZERO.sub(sum);
-        Ok(core::mem::take(&mut d.0))
+        Ok(core::mem::replace(&mut d.0, Vec::new()))
     }
 
     fn derive_pool_v1_zero_factor_d<H: Digest32>(
@@ -894,7 +894,7 @@ impl ReservedStateOnlyAttemptSecrets {
         }
         let sum = inactive_qm31_sum_except(&d.0, &active, dependent);
         d.0[dependent] = aspis_core::field::QM31::ZERO.sub(sum);
-        Ok(core::mem::take(&mut d.0))
+        Ok(core::mem::replace(&mut d.0, Vec::new()))
     }
 
     pub fn derive_pool_v1_private_transfer_zero_factor_d(

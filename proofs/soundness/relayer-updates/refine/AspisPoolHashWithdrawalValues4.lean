@@ -26,7 +26,7 @@ theorem output_lane_bound4 (digest : Digest12) (canonical : CanonicalWords11 dig
   exact bound
 
 theorem withdrawal_result_validation4 : WithdrawalResultValidationGoal22 := by
-  intro row master checkpoint lane deployment destination delivery fee payout old output empty nonzero feeShape oldIndex root nodes routed emptyOk emptyCanonical
+  intro master checkpoint lane deployment destination delivery fee payout old output empty nonzero feeShape oldIndex root nodes routed emptyOk emptyCanonical
   have masterNz := nonzero master (by simp)
   have checkpointNz := nonzero checkpoint (by simp)
   have laneNz := nonzero lane (by simp)
@@ -59,7 +59,7 @@ theorem withdrawal_result_validation4 : WithdrawalResultValidationGoal22 := by
     change Slice.length (Array.to_slice (Array.repeat 1520#usize 0#u8)) = 1520
     rw [Array.length_to_slice]
     rfl
-  obtain ⟨late,lateOk,lateSuccess,lateLength⟩ := spec_result (late_encode_one4 row common.lane_transition
+  obtain ⟨late,lateOk,lateSuccess,lateLength⟩ := spec_result (late_encode_one4 common.lane_transition
     (Array.to_slice (Array.repeat 1520#usize 0#u8)) wireLength before after liveValid afterValid)
   obtain ⟨lateResult,lateBytes⟩ := late
   dsimp only at lateSuccess

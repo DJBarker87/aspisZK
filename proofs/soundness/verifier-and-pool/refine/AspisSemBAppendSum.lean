@@ -47,7 +47,7 @@ theorem semB_append_body (index : U64)
 
 /-- Entire remaining loop, including the exhausted branch. Canonicality and
 input domains are proved at each step; no concrete recurrence is normalized. -/
-theorem semB_append_loop (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem semB_append_loop
     (index : U64) (frontier : Array (Array aspis_core.field.M31 8#usize) 20#usize)
     (opened : Array aspis_core.field.QM31 16#usize) (high : Array aspis_core.field.QM31 64#usize)
     (a b : Array aspis_core.field.QM31 2#usize) (level : Usize)
@@ -63,14 +63,14 @@ theorem semB_append_loop (contract : AspisContracts.CoreArraySliceOps.arrayMap)
     let h := arrayAt high ⟨34+level.val,by scalar_tac⟩
     have hi : (Usize.wrapping_add 34#usize level).val=34+level.val :=
       (semB_public_offsets level 0#usize hl (by scalar_tac)).1
-    obtain ⟨xy,he,ce,ee⟩ := SemBFact_append_level_packed_selector_tensor contract
+    obtain ⟨xy,he,ce,ee⟩ := SemBFact_append_level_packed_selector_tensor
       index level f opened h hl (ch _) co (cf _)
     rcases xy with ⟨x,y⟩
     obtain ⟨a1,ha1,ca1,ea1⟩ := semB_add2 a x ca (ce false)
     obtain ⟨b1,hb1,cb1,eb1⟩ := semB_add2 b y cb (ce true)
     let next := Usize.wrapping_add level 1#usize
     have en : next.val=level.val+1 := (semB_public_offsets level 0#usize hl (by scalar_tac)).2.1
-    obtain ⟨out,ho,cout,eout⟩ := semB_append_loop contract index frontier opened high a1 b1 next co ch cf ca1 cb1
+    obtain ⟨out,ho,cout,eout⟩ := semB_append_loop index frontier opened high a1 b1 next co ch cf ca1 cb1
     refine ⟨out,?_,cout,?_⟩
     · have step : append_levels_packed_selector_tensor_loop.body index frontier opened high a b level =
           .ok (.cont (a1,b1,next)) := by

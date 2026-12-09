@@ -1202,12 +1202,10 @@ Discharges ALL 20 `hch_*`, `hes_*`, and `hpub_*` hypotheses unconditionally with
 variables! -/
 theorem prove_from_semantics_eq_closedOpening6_sameRun
     (platform : I1.PlatformWord64)
-    (hmap : ArrayMapQueryWords8)
     (R : GuardLibraryRows2)
     (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
     (hRev : ReverseBitsTotal)
     (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     {wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize)}
     (hasref : ZeroizingAsRef32Row wrap32)
     (hres : StdTryReserveExactContents)
@@ -1335,7 +1333,7 @@ theorem prove_from_semantics_eq_closedOpening6_sameRun
       blockAnswers5_row, blockAnswers5_payload, queryAnswers5_payload, List.append_assoc]
     rfl
   have hmain := prove_from_semantics_outcome_eq_emittedNonDeg_final
-    platform hmap R hRevSpec hRev anyR pairEq hasref hres havail hactive_masks
+    platform R hRevSpec hRev anyR hasref hres havail hactive_masks
     H x pub built backend reserved context m5 semState ctx saltSeed o columnsModel hI
     PTOP.Satisfier.Native.node hdom hhigh hlow hc1_ok hc2_ok
     realG realG_inactive realG_shift realG_node Compile.nativeFoldPoint

@@ -59,30 +59,20 @@ theorem privacy_two_exhibited_payments_emitted_rust
     -- Compiler-inhabitation stdlib bundle (supplies `platform`, `optBranch`
     -- plus the 4 compiler-only rows `all`, `any`, `amap`, `chunks`)
     (std : StdRows3)
-    -- Remaining adopted Rust stdlib rows (10)
-    (mapRow : I3.StdArrayMapPointwise19)
+    -- Remaining adopted Rust stdlib rows (7)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hco : I3.StdU16CountOnesAdopted16Nov)
     (htz : I3.StdU16TrailingZerosAdopted16Nov)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (revBits : PTOP.R2L.C.StdU32ReverseBits)
-    (hmapQ : ArrayMapQueryWords8)
-    -- New monomorphic Rust stdlib & `zeroize` rows (16 + wrap32/wrap64)
+    -- New monomorphic Rust stdlib & `zeroize` rows (9 + wrap32/wrap64)
     (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents)
     (sortTotal : GlueSortUnstableU16Total)
     (dedupTotal : GlueVecDedupU16Total)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (htry_arr : StdTryFromSliceArrayRow)
-    (hmap : Pin3Con.StdArrayMapTotal)
-    (hclone : Pin3Con.StdRangeCloneUsizeTotal)
-    (hopt64 : StdOptionEqU64)
-    (hunwrap : StdResultUnwrapOrElseCircle)
     (zRow : ZeroizingArray32Row)
     (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
     (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
@@ -155,10 +145,10 @@ theorem privacy_two_exhibited_payments_emitted_rust
     (allSlotsSatWithdrawal std e1)
     (allSlotsSatRows_h0 std e1 e2)
     (allSlotsSatRows_hdistinct std e1 e2)
-    std.platformW mapRow reserve72
-    hco htz hrange hpair sortAdopted dedupAdopted std.branch revBits hmapQ
-    tryReserveContents sortTotal dedupTotal intoIter mt1 mt2 mt3 htry_arr
-    hmap hclone hopt64 hunwrap zRow wrap32 wrap64 row32 row64 hasref32
+    std.platformW reserve72
+    hco htz hrange sortAdopted dedupAdopted revBits
+    tryReserveContents sortTotal dedupTotal intoIter htry_arr
+    zRow wrap32 wrap64 row32 row64 hasref32
     modelNonceStore modelNonceStore_res_agree
     hAlloc57 halloc havail8
     (allSlotsSatRows_weights_total std e1 e2)

@@ -10,7 +10,7 @@ open aspis_statement.pool_v1.pair_forest_semantic_terminal
 
 /-- Complete native public digest against its three-channel expression.
 All arithmetic domains are explicit; no native success is assumed. -/
-theorem semB_public_native (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem semB_public_native
     (p : SemanticPublic) (o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings) (s : Selectors)
     (ch : ∀ j, CanonQM31 (arrayAt s.high j)) (cl : ∀ j, CanonQM31 (arrayAt s.low j))
     (co : ∀ j, CanonQM31 (arrayAt o.z j))
@@ -54,7 +54,7 @@ theorem semB_public_native (contract : AspisContracts.CoreArraySliceOps.arrayMap
     intro j
     rw [erecipient]
     split <;> simp_all only [semBDigestCell,semBLeftValue]
-  obtain ⟨xy,hxy,cxy,exy⟩ := SemBFact_append_levels_packed_selector_tensor contract
+  obtain ⟨xy,hxy,cxy,exy⟩ := SemBFact_append_levels_packed_selector_tensor
     p.transition.live_snapshot.next_pair_index p.transition.live_snapshot.frontier o.z s.high co ch cf
   rcases xy with ⟨x,y⟩
   obtain ⟨carry,hcarry,bcarry,ecarry⟩ := SemBFact_bounded_append_carry p.transition.live_snapshot.next_pair_index

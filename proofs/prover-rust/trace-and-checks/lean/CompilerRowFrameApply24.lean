@@ -55,19 +55,15 @@ theorem layout_same24 (platform : I1.PlatformWord64)
       obtain ⟨b2, hb2, h⟩ := I1.bind_returns _ _ _ h
       cases b2
       · simp only [Bool.false_eq_true, ite_false] at h
-        obtain ⟨⟨v, vv⟩, hv, h⟩ := I1.bind_returns _ _ _ h
         obtain ⟨trace1, ht1, h⟩ := I1.bind_returns _ _ _ h
         obtain ⟨⟨r, trace2⟩, ht2, h⟩ := I1.bind_returns _ _ _ h
         obtain ⟨cf, hcf, h⟩ := I1.bind_returns _ _ _ h
         have hd := dep_rows24 cells active hcells deps hdeps
-        have s1 := add_masks24 cells v hcells trace trace1 ht1
+        have s1 := add_masks24 cells _ hcells trace trace1 ht1
         have s2 := balance_loop24 deps active hd trace1 trace2 0#usize r ht2
         have hnoised : trace2 = noised := by
           cases cf with
           | Continue u =>
-            obtain ⟨_, _, h⟩ := I1.bind_returns _ _ _ h
-            obtain ⟨_, _, h⟩ := I1.bind_returns _ _ _ h
-            obtain ⟨_, _, h⟩ := I1.bind_returns _ _ _ h
             have e := Result.ok_injective h
             simp only [Prod.mk.injEq] at e
             exact e.2

@@ -28,7 +28,6 @@ def semBAppendTerm (index : U64) (level : Fin 20)
 /-- Complete actual per-level append helper on the caller's level domain.
 Both bit branches succeed canonically; no assumed execution/value premise. -/
 theorem SemBFact_append_level_packed_selector_tensor
-    (contract : AspisContracts.CoreArraySliceOps.arrayMap)
     (index : U64) (level : Usize)
     (frontier : Array aspis_core.field.M31 8#usize)
     (opened : Array aspis_core.field.QM31 16#usize) (high : aspis_core.field.QM31)
@@ -49,7 +48,7 @@ theorem SemBFact_append_level_packed_selector_tensor
   rw [semB_append_factor index level frontier opened high hl ch]
   by_cases h : (index.val >>> level.val) &&& 1=0
   · rw [if_pos h]
-    have he := SemBFact_empty_root contract level
+    have he := SemBFact_empty_root level
     rw [dif_pos (show level.val<21 by omega)] at he
     obtain ⟨expected,he,ce,ee⟩ := he
     obtain ⟨a,ha,ca,ea⟩ := semB_right_digest high opened expected ch co ce

@@ -64,13 +64,12 @@ theorem packed_expansion_output_lengths
 /-- The detailed buffered cut and the stage relation have exactly the same
 successful source data; buffer plumbing imposes no byte-dependent condition. -/
 theorem packed_buffered_path_iff
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (proof : Slice U8) (source : verifier.View × r1_wire.Prefix) :
     packedBufferedParsePath proof source ↔ packedParsePath proof source := by
   constructor
   · rintro ⟨hh,hs,scratch,semanticOut,y1Out,back,encoded,compactY1,semantic,y1,
       semanticFinal,y1Final,hl,hsp,hread,hyread,hexp,hyexp,hindex,hview,hparse⟩
-    have hp := packed_header_length Contract_sliceArrayNe proof hh
+    have hp := packed_header_length proof hh
     obtain ⟨so,yo,b,hsp',hso,hyo,hsv,hyv,hjoin⟩ := packed_buffer_join scratch hl
     rw [hsp] at hsp'
     have heq : ((semanticOut,y1Out),back)=((so,yo),b) := by simpa using hsp'
@@ -91,7 +90,7 @@ theorem packed_buffered_path_iff
       hread,hyread,hso,hyo,hexp,hyexp,hview,hparse⟩
   · rintro ⟨hh,hs,encoded,compactY1,semanticOut,y1Out,semantic,y1,
       hread,hyread,hso,hyo,hexp,hyexp,hview,hparse⟩
-    have hp := packed_header_length Contract_sliceArrayNe proof hh
+    have hp := packed_header_length proof hh
     have hb : (semanticOut.val++y1Out.val).length≤Usize.max := by
       have hmax := proof.property
       rw [hp] at hmax
@@ -118,14 +117,13 @@ theorem packed_buffered_path_iff
       hl,hsp,hread,hyread,hexp,hyexp,hjoin semantic y1 hsl hyl,hview,hparse⟩
 
 /-- All-input packed parser equivalence, including the concrete buffer
-split/rejoin path, with only the named external equality contract. -/
+split/rejoin path. -/
 theorem packed_buffered_parse_iff
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (proof : Slice U8) (p : Parsed) :
     (∃ source, packedBufferedParsePath proof source ∧ abstractPackedParsed proof source=p) ↔
       AspisOneTx.parseSummed (modelBytes proof)=some p := by
-  simp_rw [packed_buffered_path_iff Contract_sliceArrayNe]
-  exact packed_parse_path_iff Contract_sliceArrayNe proof p
+  simp_rw [packed_buffered_path_iff]
+  exact packed_parse_path_iff proof p
 
 #print axioms packed_expansion_output_lengths
 #print axioms packed_buffered_path_iff

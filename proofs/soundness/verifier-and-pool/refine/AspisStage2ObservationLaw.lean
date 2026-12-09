@@ -23,10 +23,6 @@ theorem entry_success_mono {α β : Type}
   · simp at h
   ·
     rw [AspisRefine.Parser.bind_eq_ok_iff] at h
-    obtain ⟨magic,hmagic,h⟩ := h
-    rw [AspisRefine.Parser.bind_eq_ok_iff] at h
-    obtain ⟨request,hrequest,h⟩ := h
-    rw [AspisRefine.Parser.bind_eq_ok_iff] at h
     obtain ⟨bad,hbad,h⟩ := h
     split at h
     · simp at h

@@ -19,8 +19,6 @@ def ValidateTransitionOfPublicPre (pub : Join.Public) : Prop :=
   ∀ sp : SemanticPublic, r0.Public.semantic pub = .ok sp → validate_transition sp = .ok (.Ok ())
 
 theorem terminal_qm31_converse
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (pub : Join.Public) (mpub : Semantic.ModelPublic)
     (hpre : PublicPre pub)
     (hvt_pub : ValidateTransitionOfPublicPre pub)
@@ -51,8 +49,8 @@ theorem terminal_qm31_converse
   obtain ⟨hfee_lt, hwd_ne, hwd_lt, hcan_fee⟩ := publicPre_fee_and_withdrawal pub sp hpre hsp
   obtain ⟨can, cn, crecip, cchange, cf, croot, cf2⟩ :=
     public_semantic_input_canonical pub mpub sp hpub hsp
-  have hdig := semantic_digest_fact ContractMap pub sp hsp can cn crecip cchange cf croot cf2
-  have heval := Semantic.SemBFact_evaluate_with_selectors ContractMap sp c.lambda c.chi clambda cchi
+  have hdig := semantic_digest_fact pub sp hsp can cn crecip cchange cf croot cf2
+  have heval := Semantic.SemBFact_evaluate_with_selectors sp c.lambda c.chi clambda cchi
   obtain ⟨a, ha, ea⟩ := composition_openings0_read selected
   obtain ⟨b, hb, eb⟩ := composition_openings1_read selected
   obtain ⟨c2, hc, ec⟩ := composition_openings2_read selected
@@ -62,8 +60,8 @@ theorem terminal_qm31_converse
   have ccc : ∀ j, CanonQM31 (Semantic.arrayAt c2 j) := by intro j; rw [ec]; exact cs _
   let o : aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings := ⟨a, b, c2⟩
   obtain ⟨s, hs_sel, ch, cl, _, _⟩ := point_selectors_model point cp
-  obtain ⟨ps, hps, cps, cpl, _, _⟩ := poseidon_selectors_refines ContractClone s ch cl
-  obtain ⟨po, hpo, cpo, _⟩ := state_projected_poseidon_oracle_refines ContractMap o ps cca ccb ccc cpl cps
+  obtain ⟨ps, hps, cps, cpl, _, _⟩ := poseidon_selectors_refines s ch cl
+  obtain ⟨po, hpo, cpo, _⟩ := state_projected_poseidon_oracle_refines o ps cca ccb ccc cpl cps
   have hca_pub : CanonM31 sp.asset_id := by
     obtain ⟨out, hout, _, _⟩ := SemanticTranscript.abstract_public_bytes pub mpub hpub
     cases hpub_eq : pub with
@@ -95,7 +93,7 @@ theorem terminal_qm31_converse
       have heq_sp := Result.ok_injective hsp
       rw [← heq_sp]
       exact (public_withdrawal_canonical_from_success p t out hout).1 _ (by simp)
-  obtain ⟨se, hse, cse, _⟩ := semantic_packed_model_refines ContractMap ContractClone sp o s point cp hs_sel
+  obtain ⟨se, hse, cse, _⟩ := semantic_packed_model_refines sp o s point cp hs_sel
     cca ccb ccc hca_pub hcw_pub hfee_lt (hdig o s cca ccb ccc ch cl)
   let h1v := Semantic.arrayAt selected ⟨26, by scalar_tac⟩
   obtain ⟨copy, hcopy, ccopy, cactive, _, _⟩ := heval a h1v s cca (cs _) ch cl

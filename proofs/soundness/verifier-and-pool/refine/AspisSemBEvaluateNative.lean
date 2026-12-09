@@ -12,7 +12,6 @@ attribute [local irreducible] semBTensorSuffix semBTensorValueGroup semBTensorWe
 /-- Full emitted copy evaluator on its canonical field-input domain, with
 arbitrary native append index and either compiled variant. -/
 theorem SemBFact_evaluate_with_selectors_native
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (a : Array aspis_core.field.QM31 16#usize) (h1 : aspis_core.field.QM31) (s : Selectors)
     (lambda chi : aspis_core.field.QM31) (index : U64) (variant : PoolV1PairForestCompiledVariantV1)
     (ca : ∀ j, CanonQM31 (arrayAt a j)) (ch1 : CanonQM31 h1)
@@ -23,7 +22,7 @@ theorem SemBFact_evaluate_with_selectors_native
       absQM31 out.residual=(R0P.copyEvaluateWithSelectors (fun j => absQM31 (arrayAt a j)) (absQM31 h1)
         (absSelectors s) (absQM31 lambda) (absQM31 chi) index.val (semBCopyVariant variant)).1 ∧
       absQM31 out.active=R0P.copyActiveLiteral (absSelectors s) := by
-  obtain ⟨patterns,hp,cp,ep⟩ := SemBFact_pattern_values ContractMap a lambda ca clam
+  obtain ⟨patterns,hp,cp,ep⟩ := SemBFact_pattern_values a lambda ca clam
   obtain ⟨values,weights,ht,cv,cw,rowEq⟩ := SemBFact_copy_tensor patterns s index variant cp ch cl
   unfold semBCopyTensorSource at ht
   obtain ⟨initial,hi,hnext⟩ := Relation.bind_ok_inv _ _ _ ht

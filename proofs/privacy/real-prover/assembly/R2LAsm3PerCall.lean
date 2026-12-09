@@ -185,7 +185,7 @@ theorem emittedCallReplyAndStore_eq_retry {m : Nat}
     (j : Fin m) (x : AspisRR.Public) (H : Hash) (pc : PC50) (store : Store) :
     emittedCallReplyAndStore stStore pubOf compiledOf available failure j x H pc store =
     emittedRetryReplyAndStore stStore
-      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+      prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
       (pubOf j) (compiledOf j) available failure x H pc store :=
   rfl
 

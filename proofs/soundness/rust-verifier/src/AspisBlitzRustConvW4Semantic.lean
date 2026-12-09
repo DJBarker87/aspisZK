@@ -11,14 +11,13 @@ open AspisV8R19.SourceDuplexStep
 /-- Construct successful circle calls at semantic rows 25 and 26. No returned
 source result is assumed. The complete semantic arithmetic join is separate. -/
 theorem semantic_circle_converse
-    (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (H : Oracle) (t : T) (record : r1_wire.ValidatedRecord)
     (valid : record.row = 25#u8 ∨ record.row = 26#u8)
     (ordered : record.row = t.next_row) :
     ∃ point out,
       r1_wire.SemanticTranscript.circle_validated (dig H) t record = .ok (.Ok point,out) ∧
       out = next H t record.row record.framed := by
-  have h := circle_validated_model contract H (FinalRows.stateOfBytes t.state) t.next_row record
+  have h := circle_validated_model H (FinalRows.stateOfBytes t.state) t.next_row record
   dsimp only at h
   rw [bytes_stateOfBytes] at h
   have et : (⟨t.state,(),t.next_row⟩ : T) = t := by cases t; rfl

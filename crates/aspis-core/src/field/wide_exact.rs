@@ -152,7 +152,10 @@ impl WideExact {
         #[cfg(feature = "r0-op-count")]
         let _count = crate::r0_op_count::enter(crate::r0_op_count::Op::EInv);
         let norm = self.c0.square().sub(mul_u(self.c1.square()));
-        let inverse_norm = norm.try_inv()?;
+        let inverse_norm = match norm.try_inv() {
+            Some(value) => value,
+            None => return None,
+        };
         Some(Self {
             c0: self.c0.mul(inverse_norm),
             c1: self.c1.neg().mul(inverse_norm),

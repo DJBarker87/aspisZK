@@ -8,7 +8,7 @@ namespace AspisRefine.PoolHash2
 open Aeneas Aeneas.Std AspisX2
 open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.Pool
 
- theorem request_corrected_success2 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+ theorem request_corrected_success2
     (owner salt : Digest12) (amount : U32)
     (ho : CanonicalWords11 owner) (hs : CanonicalWords11 salt)
     (positive : 0 < amount.val) (small : amount.val < 1073741824) :
@@ -19,15 +19,15 @@ open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.Pool
   refine ⟨requestWire2 (digestEncoderBytes owner) (digestEncoderBytes salt) amount,
     requestValue2 owner salt amount,request_bytes_returns2 owner salt amount,
     request_wire_length2 _ _ _,?_,rfl,rfl,rfl⟩
-  rw [request_decode_cases2 row owner salt amount ho hs,if_neg (not_or.mpr ⟨hz,by omega⟩)]
+  rw [request_decode_cases2 owner salt amount ho hs,if_neg (not_or.mpr ⟨hz,by omega⟩)]
 
- theorem request_exact_amount_domain2 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe)
+ theorem request_exact_amount_domain2
     (owner salt : Digest12) (amount : U32)
     (ho : CanonicalWords11 owner) (hs : CanonicalWords11 salt) :
     (∃ request, pair_forest.decode_pair_forest_deposit_instruction_v1
         (requestWire2 (digestEncoderBytes owner) (digestEncoderBytes salt) amount) = .ok (.Ok request)) ↔
       0 < amount.val ∧ amount.val < 1073741824 := by
-  rw [request_decode_cases2 row owner salt amount ho hs]
+  rw [request_decode_cases2 owner salt amount ho hs]
   by_cases hz : amount = 0#u32
   · subst amount
     simp
@@ -38,21 +38,21 @@ open AspisRefine.BorrowFix11 AspisRefine.BorrowFix12 AspisRefine.Pool
     · simp [hz,big]
     · simp [hz,big,positive,show amount.val < 1073741824 from by omega]
 
- theorem request_counterexample2 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe) :
+ theorem request_counterexample2 :
     ∃ bytes, RequestBytes12 zeroDigest zeroDigest (1073741824#u32) = .ok bytes ∧
       pair_forest.decode_pair_forest_deposit_instruction_v1 bytes =
         .ok (.Err deposit_transport.DepositInstructionFormatErrorV1.InvalidAmount) := by
   refine ⟨requestWire2 (digestEncoderBytes zeroDigest) (digestEncoderBytes zeroDigest) (1073741824#u32),
     request_bytes_returns2 _ _ _,?_⟩
-  rw [request_decode_cases2 row _ _ _ zero_canonical zero_canonical]
+  rw [request_decode_cases2 _ _ _ zero_canonical zero_canonical]
   simp
 
- theorem request_goal_false2 (row : AspisContracts.CoreArraySliceOps.poolSliceArrayNe) :
+ theorem request_goal_false2 :
     ¬ RequestCodecGoal12 := by
   intro goal
-  obtain ⟨bytes,request,hb,_,hd,_⟩ := goal row zeroDigest zeroDigest (1073741824#u32)
+  obtain ⟨bytes,request,hb,_,hd,_⟩ := goal zeroDigest zeroDigest (1073741824#u32)
     zero_canonical zero_canonical (by decide) (by decide)
-  obtain ⟨other,ho,he⟩ := request_counterexample2 row
+  obtain ⟨other,ho,he⟩ := request_counterexample2
   have same : bytes = other := Result.ok_injective (hb.symm.trans ho)
   rw [same,he] at hd
   cases Result.ok_injective hd

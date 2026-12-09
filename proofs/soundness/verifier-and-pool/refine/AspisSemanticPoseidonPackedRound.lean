@@ -13,7 +13,7 @@ theorem state_packed_nonlinear_eq (state constants : Array aspis_core.field.QM31
     full_round_packed_loop iter state constants = full_round_loop iter state constants := by rfl
 
 /-- Actual packed full-round output is the group packing of the existing full round. -/
-theorem state_full_round_packed_refines (contract : AspisContracts.CoreArraySliceOps.arrayMap)
+theorem state_full_round_packed_refines
     (state constants : Array aspis_core.field.QM31 16#usize)
     (hc : ∀ j, CanonQM31 (arrayAt state j)) (hk : ∀ j, CanonQM31 (arrayAt constants j)) :
     ∃ out, full_round_packed state constants = .ok out ∧
@@ -24,7 +24,7 @@ theorem state_full_round_packed_refines (contract : AspisContracts.CoreArraySlic
             (fun j => absQM31 (arrayAt constants j))
             ⟨4*g.val+k.val,by have := g.isLt; have := k.isLt; omega⟩)) := by
   obtain ⟨a,ha,ca,ea⟩ := state_full_nonlinear_loop state constants 0#usize 16#usize (by decide) hc hk
-  obtain ⟨out,ho,co,eo⟩ := state_external_packed_refines contract a ca
+  obtain ⟨out,ho,co,eo⟩ := state_external_packed_refines a ca
   refine ⟨out,?_,co,?_⟩
   · simp only [full_round_packed,state_packed_nonlinear_eq,aspis_statement.poseidon2.POSEIDON2_WIDTH,ha,bind_ok]
     exact ho

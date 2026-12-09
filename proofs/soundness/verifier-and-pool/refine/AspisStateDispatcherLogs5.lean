@@ -16,9 +16,11 @@ def dispatchTrace5
   let magic ←
     core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice
       Std.U8) instruction_data { «end» := 4#usize }
-  let b ←
-    Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 magic
-      (Array.make 4#usize [ 65#u8, 83#u8, 56#u8, 73#u8 ])
+  let s ←
+    core.array.Array.index (core.ops.index.IndexSlice
+      (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+      (Array.make 4#usize [ 65#u8, 83#u8, 56#u8, 73#u8 ]) ()
+  let b ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 magic s
   if b
   then
     let r ← solana_rent.Rent.Insts.Solana_sysvarSysvar.get
@@ -35,9 +37,11 @@ def dispatchTrace5
         (core.result.Result Unit solana_program_error.ProgramError)
         (core.convert.FromSame solana_program_error.ProgramError) residual
   else
-    let b1 ←
-      Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 magic
-        (Array.make 4#usize [ 65#u8, 83#u8, 56#u8, 67#u8 ])
+    let s1 ←
+      core.array.Array.index (core.ops.index.IndexSlice
+        (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+        (Array.make 4#usize [ 65#u8, 83#u8, 56#u8, 67#u8 ]) ()
+    let b1 ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 magic s1
     if b1
     then
       let r ← solana_rent.Rent.Insts.Solana_sysvarSysvar.get
@@ -54,9 +58,11 @@ def dispatchTrace5
           (core.result.Result Unit solana_program_error.ProgramError)
           (core.convert.FromSame solana_program_error.ProgramError) residual
     else
-      let b2 ←
-        Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 magic
-          (Array.make 4#usize [ 65#u8, 83#u8, 56#u8, 68#u8 ])
+      let s2 ←
+        core.array.Array.index (core.ops.index.IndexSlice
+          (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+          (Array.make 4#usize [ 65#u8, 83#u8, 56#u8, 68#u8 ]) ()
+      let b2 ← core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 magic s2
       if b2
       then
         let r ← solana_rent.Rent.Insts.Solana_sysvarSysvar.get
@@ -73,9 +79,12 @@ def dispatchTrace5
             (core.result.Result Unit solana_program_error.ProgramError)
             (core.convert.FromSame solana_program_error.ProgramError) residual
       else
+        let s3 ←
+          core.array.Array.index (core.ops.index.IndexSlice
+            (core.slice.index.SliceIndexRangeFullSlice Std.U8))
+            (Array.make 4#usize [ 65#u8, 83#u8, 81#u8, 56#u8 ]) ()
         let b3 ←
-          Slice.Insts.CoreCmpPartialEqArray.eq core.cmp.PartialEqU8 magic
-            (Array.make 4#usize [ 65#u8, 83#u8, 81#u8, 56#u8 ])
+          core.slice.cmp.PartialEqSlice.eq core.cmp.PartialEqU8 magic s3
         if b3
         then
           let r ← solana_clock.Clock.Insts.Solana_sysvarSysvar.get
@@ -146,13 +155,12 @@ def processTrace5
           instruction_data
       match r1 with
       | core.result.Result.Ok result =>
-        let b ← core.result.Result.is_err result
-        if b
-        then
+        match result with
+        | core.result.Result.Ok _ => ok (core.result.Result.Ok ())
+        | core.result.Result.Err _ =>
           let s1 ← lift (Array.to_slice (Std.Array.empty Std.U8))
           solana_program.program.set_return_data s1
           ok result
-        else ok result
       | core.result.Result.Err err => ok (core.result.Result.Err err)
   | core.ops.control_flow.ControlFlow.Break residual =>
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual

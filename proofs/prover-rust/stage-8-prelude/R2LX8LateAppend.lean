@@ -101,38 +101,11 @@ private theorem eq_of_partialEqArray_m31_eq_true (a b : Array aspis_core.field.M
   simp only [hlen, ↓reduceIte] at h
   exact array_eq_of_val_eq (eq_of_list_allM_m31 a.val b.val hlen h)
 
-theorem empty_root_eq_table (hmap : Pin3Con.StdArrayMapTotal)
+theorem empty_root_eq_table
     (level : Usize) (hl : level.val < 20) :
     empty_root level = ok I3.publicEmptyTable[level.val]! := by
-  unfold empty_root
-  have hlen : I3.publicEmptyTable.val.length = 21 := by
-    have hp := constants.POOL_V1_PAIR_EMPTY_ROOTS_V1.property
-    change I3.publicEmptyTable.val.length = 21 at hp
-    exact hp
-  have hidx : Array.index_usize constants.POOL_V1_PAIR_EMPTY_ROOTS_V1 level =
-      ok I3.publicEmptyTable[level.val]! := by
-    change Array.index_usize I3.publicEmptyTable level = ok I3.publicEmptyTable[level.val]!
-    have hlt : level.val < I3.publicEmptyTable.val.length := by omega
-    simp [Array.index_usize, List.getElem?_eq_getElem hlt, List.getElem!_eq_getElem?_getD]
-  rw [hidx, bind_ok]
-  obtain ⟨out, hout, hpt⟩ := hmap P.Insts.CoreOpsFunctionFnMutTupleU32M31
-    I3.publicEmptyTable[level.val]! aspis_core.field.M31.constructor
-    (fun x => ok x) (fun _ => rfl) (fun _ => ⟨_, rfl⟩)
-  rw [hout]
-  congr 1
-  apply array_eq_of_val_eq
-  apply List.ext_getElem
-  · have h1 : out.val.length = 8 := out.property
-    have h2 : (I3.publicEmptyTable[level.val]!).val.length = 8 := (I3.publicEmptyTable[level.val]!).property
-    omega
-  · intro i hi1 hi2
-    have h8 : i < 8 := by have hp := out.property; change out.val.length = 8 at hp; omega
-    let row := I3.publicEmptyTable[level.val]!
-    have hpi := hpt ⟨i, h8⟩
-    have hpi' : row[i]! = out[i]! := Result.ok_injective hpi
-    rw [Array.getElem!_Nat_eq, Array.getElem!_Nat_eq] at hpi'
-    rw [getElem!_pos out.val i hi1, getElem!_pos row.val i hi2] at hpi'
-    exact hpi'.symm
+  obtain ⟨out, hout⟩ := Pin3Con.empty_root_total level hl
+  rw [hout, I3.empty_root_eq level out hout]
 
 private theorem validate_frontier_zero_bits (platform : I1.PlatformWord64)
     (next_leaf_index : U64)

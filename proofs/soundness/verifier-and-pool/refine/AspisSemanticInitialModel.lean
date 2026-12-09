@@ -36,7 +36,6 @@ theorem readRows_zero_challenge (D : LiteralByteProtocol.Decoder) (X : LiteralBy
 /-- All fifteen carried initial values equal the semantic reader's challenges
 on the exact transcript; every native begin/finish success is derived. -/
 theorem packed_begin_view_values
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (H : Oracle) (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
     (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
@@ -54,8 +53,8 @@ theorem packed_begin_view_values
       ∀ j : Fin 15, CanonQM31 (beginChallengeAt sem.challenges j) ∧
         Semantic.maskEmbed (absQM31 (beginChallengeAt sem.challenges j))=
           (view.semantic.map Prod.snd).getD j.val 0 := by
-  obtain ⟨initial,t,hbegin,hfinish,cv⟩ := packed_begin_record_values ContractNe H pub mpub proof source sem hpub hsource hverify
-  have hpp := packed_parsed ContractNe proof source hsource
+  obtain ⟨initial,t,hbegin,hfinish,cv⟩ := packed_begin_record_values H pub mpub proof source sem hpub hsource hverify
+  have hpp := packed_parsed proof source hsource
   have hpp' : AspisOneTx.parseSummed (codecModelBytes proof)=some (prefixParsed (codecModelBytes proof) source.2) := hpp
   have hparsed : prefixParsed (codecModelBytes proof) source.2=parsed := ha
   obtain ⟨sv,_,_,_⟩ := opening_view_values _ view hview

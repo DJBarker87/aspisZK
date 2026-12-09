@@ -226,8 +226,8 @@ theorem stage5_entry_for_row (L : JoinRows) (c : CompiledPayment) (g4 : PublicCh
   have hord : (PR c).g.order = TracePhysP.coefficientChart := rfl
   have hphys : (protocolLayout (PR c)).phys = TracePhysP.physEquiv := rfl
   have h := stage5_entry_relation_of_payment st c.payment c.compiled L.platform
-    L.contents_exact L.reserve72 L.hrange L.hpair L.sortTotal L.sortPerm L.dedupTotal L.dedupMem
-    L.intoIter L.mt1 L.mt2 L.mt3 L.zRow L.hrev L.htry_arr L.guard2 L.hAlloc57
+    L.contents_exact L.reserve72 L.hrange L.sortTotal L.sortPerm L.dedupTotal L.dedupMem
+    L.intoIter L.zRow L.hrev L.htry_arr L.guard2 L.hAlloc57
     L.halloc returned (PR c).g hg hord (PR c).terminalShape.toSelectedShape.toPublicShape
     (protocolLayout (PR c)) hphys (WR c).pre
     (fun l i => by rw [WR_pre]; exact hpre_of_preOf39 c.compiled l i)

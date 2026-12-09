@@ -52,7 +52,7 @@ theorem guard_lane_history_set (raw : GuardRaw) (lane n count : Usize) (matrix :
 
 /-- Actual lane builder AND actual elimination: mathematical rank of the
 native eligible balanced rows, with no builder-success or rank-result premise. -/
-theorem guard_native_lane_rank (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem guard_native_lane_rank (hAny : StdIteratorAnyRangeUsize)
     (platform : I1.PlatformWord64)
     (raw : GuardRaw) (lane n : Usize) (matrix : GuardMatrix)
     (width : n.val ≤ 112)
@@ -63,7 +63,7 @@ theorem guard_native_lane_rank (hAny : StdIteratorAnyRangeUsize) (hPair : StdPai
       prover.guard_lane_rank out count n)=ok rank ∧
       rank.val=Module.finrank M31Exact (Submodule.span M31Exact (guardNativeLaneSet raw lane n)) := by
   obtain ⟨count,out,build,countEq,capacity,cm1,history⟩ :=
-    guard_lane_matrix_history hAny hPair platform raw lane n matrix width canonical cm
+    guard_lane_matrix_history hAny platform raw lane n matrix width canonical cm
   obtain ⟨rank,search,rankEq⟩ := guard_lane_rank_search platform out count n width capacity
     (fun j hj k hk => cm1 k j hk (by omega))
   refine ⟨rank,?_,?_⟩

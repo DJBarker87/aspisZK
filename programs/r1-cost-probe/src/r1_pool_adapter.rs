@@ -279,9 +279,9 @@ fn validate_lifecycle_header(
     if data.len() < ASPU_HEADER {
         return Err(ProgramError::InvalidAccountData);
     }
-    let kind = if data[..4] == POOL_V1_VERIFIER_PROOF_ACCOUNT_MAGIC {
+    let kind = if data[..4] == POOL_V1_VERIFIER_PROOF_ACCOUNT_MAGIC[..] {
         LifecycleKind::Proof
-    } else if data[..4] == ASRU_MAGIC {
+    } else if data[..4] == ASRU_MAGIC[..] {
         LifecycleKind::Public
     } else {
         return Err(ProgramError::InvalidAccountData);
@@ -407,7 +407,7 @@ fn lifecycle_finalize(
     accounts: &[AccountInfo<'_>],
     instruction_data: &[u8],
 ) -> ProgramResult {
-    if instruction_data != &[6] {
+    if instruction_data != &[6u8][..] {
         return Err(ProgramError::InvalidInstructionData);
     }
     let (target, authority) = lifecycle_accounts(program_id, accounts)?;
@@ -418,7 +418,7 @@ fn lifecycle_finalize(
         kind
     };
     let mut target_data = target.try_borrow_mut_data()?;
-    if target_data[..4] != kind.magic() {
+    if target_data[..4] != kind.magic()[..] {
         return Err(ProgramError::InvalidAccountData);
     }
     target_data[ASPU_AUTHORITY.clone()].fill(0);
@@ -494,15 +494,15 @@ fn decode_lane_from_pool_release(
 ) -> Result<Box<PoolV1PairForestLaneStateV1>, ProgramError> {
     use v7_pair_empty_roots::V7_PAIR_EMPTY_ROOTS;
     if bytes.len() != POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES
-        || bytes[..4] != POOL_V1_PAIR_FOREST_LANE_MAGIC
+        || bytes[..4] != POOL_V1_PAIR_FOREST_LANE_MAGIC[..]
         || bytes[4] != POOL_V1_PAIR_FOREST_LANE_VERSION
         || usize::from(bytes[5]) >= POOL_V1_PAIR_FOREST_LANE_COUNT
         || bytes[6] != POOL_V1_PAIR_FOREST_LANE_COUNT as u8
         || bytes[7] != POOL_V1_PAIR_TREE_DEPTH as u8
-        || bytes[8..40] != POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING
+        || bytes[8..40] != POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING[..]
         || bytes[73..POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES]
             !=
-            [0u8; POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES - 73]
+            [0u8; POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES - 73][..]
     {
         return Err(ProgramError::InvalidAccountData);
     }
@@ -513,7 +513,7 @@ fn decode_lane_from_pool_release(
         return Err(ProgramError::InvalidAccountData);
     }
     let tree = &bytes[POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES..];
-    if tree[..4] != POOL_V1_TREE_STATE_MAGIC
+    if tree[..4] != POOL_V1_TREE_STATE_MAGIC[..]
         || tree[4] != POOL_V1_TREE_STATE_VERSION
         || tree[5] != POOL_V1_PAIR_TREE_DEPTH as u8
         || tree[6] != POOL_V1_TREE_HASH_VERSION
@@ -924,9 +924,10 @@ fn reconstruct_asq8_statement(
     authenticated: &AuthenticatedAsq8Accounts,
     candidate_afterstate: &aspis_statement::pool_v1::PoolV1PairVerifiedAfterstateV1,
 ) -> Result<Box<PoolV1PairForestTerminalStatementV1>, ProgramError> {
-    if authenticated.live_snapshot.next_pair_index.checked_add(1)
-        != Some(candidate_afterstate.next_pair_index)
-    {
+    if match authenticated.live_snapshot.next_pair_index.checked_add(1) {
+        Some(next) => next != candidate_afterstate.next_pair_index,
+        None => true,
+    } {
         return Err(ProgramError::InvalidAccountData);
     }
     let requested_asset_id = match request.public {
@@ -974,7 +975,11 @@ fn validate_asq8(
         output_lane,
         Clock::get()?.slot,
     )?;
-    let proof_account = accounts.first().ok_or(ProgramError::NotEnoughAccountKeys)?;
+    let proof_account = if accounts.len() == 0 {
+        return Err(ProgramError::NotEnoughAccountKeys);
+    } else {
+        &accounts[0]
+    };
     let scanned = scan_proof_buffer(&proof_account.try_borrow_data()?)?;
     let statement =
         reconstruct_asq8_statement(&request, &authenticated, &scanned.candidate_afterstate)?;
@@ -1000,7 +1005,7 @@ fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> Result<[u8; P
     let encoded = encode_pool_v1_pair_forest_terminal_result_v1(&result)
         .map_err(|_| ProgramError::InvalidInstructionData)?;
     if encoded.len() != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES
-        || encoded[..4] != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC
+        || encoded[..4] != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC[..]
     {
         return Err(ProgramError::InvalidInstructionData);
     }
@@ -1023,7 +1028,7 @@ fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> ProgramResult
     let encoded = encode_pool_v1_pair_forest_terminal_result_v1(&result)
         .map_err(|_| ProgramError::InvalidInstructionData)?;
     if encoded.len() != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES
-        || encoded[..4] != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC
+        || encoded[..4] != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC[..]
     {
         return Err(ProgramError::InvalidInstructionData);
     }
@@ -1087,16 +1092,16 @@ pub(super) fn process(
     accounts: &[AccountInfo<'_>],
     data: &[u8],
 ) -> Result<Option<[u8; POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES]>, ProgramError> {
-    match data.first().copied() {
-        Some(crate::pool_route::CLOSE_CHECKPOINT_TAG) => {
-            close_checkpoint(program_id, accounts, data)?;
-            Ok(None)
-        }
-        _ if data == &[3, 10] || data == &[3, 11] => {
-            stage1(program_id, accounts, data)?;
-            Ok(None)
-        }
-        _ => Ok(Some(stage2(program_id, accounts, data)?)),
+    // `match data.first().copied()` with the arm `Some(CLOSE_CHECKPOINT_TAG)`, as a test of the opening byte:
+    // an empty `data` has no opening byte and falls through to the later arms, as `None` did.
+    if data.len() > 0 && data[0] == crate::pool_route::CLOSE_CHECKPOINT_TAG {
+        close_checkpoint(program_id, accounts, data)?;
+        Ok(None)
+    } else if data == &[3u8, 10][..] || data == &[3u8, 11][..] {
+        stage1(program_id, accounts, data)?;
+        Ok(None)
+    } else {
+        Ok(Some(stage2(program_id, accounts, data)?))
     }
 }
 
@@ -1107,12 +1112,17 @@ pub(super) fn process(
     accounts: &[AccountInfo<'_>],
     data: &[u8],
 ) -> ProgramResult {
-    match data.first().copied() {
-        #[cfg(not(feature = "one-tx"))] Some(4) => lifecycle_init(program_id, accounts, data),
-        #[cfg(not(feature = "one-tx"))] Some(5) => lifecycle_write(program_id, accounts, data),
-        #[cfg(not(feature = "one-tx"))] Some(6) => lifecycle_finalize(program_id, accounts, data),
-        Some(crate::pool_route::CLOSE_CHECKPOINT_TAG) => close_checkpoint(program_id, accounts, data),
-        _ if data == &[3, 10] || data == &[3, 11] => stage1(program_id, accounts, data),
+    // `match data.first().copied()`: an empty `data` has no opening byte (the old `None`) and goes to `stage2`
+    // because the guard of the stage-1 arm is false on it.
+    if data.len() == 0 {
+        return stage2(program_id, accounts, data);
+    }
+    match data[0] {
+        #[cfg(not(feature = "one-tx"))] 4 => lifecycle_init(program_id, accounts, data),
+        #[cfg(not(feature = "one-tx"))] 5 => lifecycle_write(program_id, accounts, data),
+        #[cfg(not(feature = "one-tx"))] 6 => lifecycle_finalize(program_id, accounts, data),
+        crate::pool_route::CLOSE_CHECKPOINT_TAG => close_checkpoint(program_id, accounts, data),
+        _ if data == &[3u8, 10][..] || data == &[3u8, 11][..] => stage1(program_id, accounts, data),
         _ => stage2(program_id, accounts, data),
     }
 }

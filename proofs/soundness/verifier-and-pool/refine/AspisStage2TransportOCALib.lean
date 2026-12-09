@@ -18,15 +18,10 @@ open aspis_statement.pool_v1.pair_forest_semantic_terminal
 
 variable (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
 variable
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
 
-include D X ContractNe ContractMap ContractAny
-  ContractUnwrap ContractReserve ContractClone
+include D X ContractAny ContractReserve
 
 /-- Rust-level transport with the proved semantic evaluation fact and library contracts. -/
 theorem rust_failure_bound_oca_lib_ctx (P : Prover) (Q : Nat)
@@ -42,8 +37,8 @@ theorem rust_failure_bound_oca_lib_ctx (P : Prover) (Q : Nat)
           1/(2:ℚ)^126 + 1/(2:ℚ)^454 :=
   rust_failure_bound_oca_seven_ctx D X
     (fun _ sp _ lambda chi cl cc =>
-      SemBFact_evaluate_with_selectors ContractMap sp lambda chi cl cc)
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone P Q hq ctx g
+      SemBFact_evaluate_with_selectors sp lambda chi cl cc)
+    ContractAny ContractReserve P Q hq ctx g
 
 /-- Rust-level transport with the proved semantic evaluation fact and library contracts. -/
 theorem rust_failure_bound_oca_lib (P : Prover) (Q : Nat)
@@ -59,8 +54,8 @@ theorem rust_failure_bound_oca_lib (P : Prover) (Q : Nat)
           1/(2:ℚ)^126 + 1/(2:ℚ)^454 :=
   rust_failure_bound_oca_seven D X
     (fun _ sp _ lambda chi cl cc =>
-      SemBFact_evaluate_with_selectors ContractMap sp lambda chi cl cc)
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone P Q hq c g
+      SemBFact_evaluate_with_selectors sp lambda chi cl cc)
+    ContractAny ContractReserve P Q hq c g
 
 /-- Rust-level transport with the proved semantic evaluation fact and library contracts. -/
 theorem deployed_acceptance_oca_lib (c : EntryContext) (H : Bytes → State)
@@ -71,8 +66,8 @@ theorem deployed_acceptance_oca_lib (c : EntryContext) (H : Bytes → State)
       (Transport.ModelAccepts D H input ∨ Bad D X c H input) :=
   deployed_acceptance_oca_seven D X
     (fun _ sp _ lambda chi cl cc =>
-      SemBFact_evaluate_with_selectors ContractMap sp lambda chi cl cc)
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone c H runtime accepted
+      SemBFact_evaluate_with_selectors sp lambda chi cl cc)
+    ContractAny ContractReserve c H runtime accepted
 
 set_option pp.universes true
 set_option pp.fullNames true

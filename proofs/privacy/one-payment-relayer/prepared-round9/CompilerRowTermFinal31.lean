@@ -29,7 +29,7 @@ mask padding of that execution, the lane-26 sums.  The padding canonicity is the
 theorem execution_facts31 (platform : I1.PlatformWord64) (contents : StdVecTryReserveExactContents)
     (sortRow : StdSortUnstableU16Adopted16Nov) (dedupRow : StdVecDedupU16Adopted16Nov)
     (trailing : StdU16TrailingZerosAdopted16Nov)
- (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
+ (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
     {H C T2 : Type} (dg : aspis_core.digest.Digest32 H) (chk : prover.AttemptCheck C)
     (st : aspis_prover.state_only_hiding.StateOnlyMaskNonceStore T2)
     (pub : r0.Public) (compiled : I1.Compilation) (variant : transport.Variant) (hash : H)
@@ -58,7 +58,7 @@ theorem execution_facts31 (platform : I1.PlatformWord64) (contents : StdVecTryRe
     (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg) noised
     applied.mask_only_c1 c1 h1 g d built.columns hfrom hl hsem
     (mask_frame24 platform compiled noised_c1 noised material applied hcl hap)
-    (mask_frame_partial platform anyR pairEq compiled noised_c1 noised material applied hcl hap)
+    (mask_frame_partial platform anyR compiled noised_c1 noised material applied hcl hap)
   have hlift := columns_lift25 platform dg (prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments dg)
     noised applied.mask_only_c1 c1 h1 g d built.columns hfrom hl hsem hframe.1
   have hcan : I1.CanonicalCompilation compiled := by

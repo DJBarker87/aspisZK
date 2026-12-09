@@ -16,7 +16,6 @@ runtime obligations; no public-handler or composed-security closure follows. -/
 theorem identity_settlement_step
     (findCreate : AspisContracts.SdkAddressDerivation.poolFindCreate)
     (eqContract : AspisContracts.SdkTypeModels.poolPubkeyEq)
-    (okAnd : AspisContracts.CoreOptionResultCombinators.poolIsOkAnd)
     (preData : solana_pubkey.Pubkey → Slice U8)
     (borrowBytes : AspisContracts.S2TrustedSdkBorrow.poolTryBorrowDataBytes preData)
     (executeAndCopy : SignedCopyTwoSemantics) (postData : InvocationPostData)
@@ -44,7 +43,7 @@ theorem identity_settlement_step
         (payoutPlan p).keys (worldOfData preData)
         (fun _ => worldOfData (postData p.instruction (Array.to_slice infos) seeds)) id =
         some (worldOfData (postData p.instruction (Array.to_slice infos) seeds)) := by
-  have hplan := identity_plan_model findCreate eqContract okAnd preData borrowBytes program master.key
+  have hplan := identity_plan_model findCreate eqContract preData borrowBytes program master.key
     destination identity hints planningAccounts amount p hp
   obtain ⟨unit,hunit,hplan⟩ := hplan
   obtain ⟨infos,seeds,v,d,hcall,hdelta⟩ :=

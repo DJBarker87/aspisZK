@@ -1,5 +1,4 @@
 import AspisWithdrawCounter24
-import contracts.CoreOptionResultCombinators_poolThenSomeUsize24
 import AspisDepositVault16
 
 set_option autoImplicit false

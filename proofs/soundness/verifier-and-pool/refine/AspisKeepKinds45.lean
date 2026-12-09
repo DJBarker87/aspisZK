@@ -73,7 +73,7 @@ theorem kindFacts45 {pool token : solana_pubkey.Pubkey} {t : ObservedTransaction
       antecedent frame rowS f => exact ⟨system, f⟩
   | rolloverSystemCreated system a data rent runtime runtimeOut cells lamports root entryIx depth top rows
       antecedent frame rowS f => exact ⟨system, f⟩
-  | withdrawal a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system rowE
+  | withdrawal a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system
       antecedent f => exact ⟨system, f⟩
 
 /-- In each of the six kinds the only Token instruction of the Pool's scope decodes as a transfer. -/
@@ -112,11 +112,11 @@ theorem receipts_transfer45 {pool token : solana_pubkey.Pubkey} {t : ObservedTra
         cells lamports root entryIx depth top rows.poolSystemTokenDistinct rows.systemMetas33 antecedent
         frame rowS
     exact receipts_of_transfer45 token pool _ _ _ _ plan.amount plan.decimals plan.instruction root built rec
-  | withdrawal a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system rowE
+  | withdrawal a data slot rent runtime runtimeOut cells lamports root entryIx depth top n system
       antecedent f =>
     obtain ⟨-, -, inputs, header, marker, plan, verified, dispatch, append, pub, masterBytes, -, -, -, -,
       -, -, -, -, -, -, operation, rec, -⟩ :=
-      AspisRefine.BorrowFix25.withdraw_layer1_25 rowE pool token a data slot rent runtime runtimeOut cells
+      AspisRefine.BorrowFix25.withdraw_layer1_25 pool token a data slot rent runtime runtimeOut cells
         lamports root entryIx depth top n antecedent
     intro r hr
     have hr0 : r ∈ scopedReceipts16 token [] root := hr

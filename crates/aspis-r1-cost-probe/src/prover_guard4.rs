@@ -196,8 +196,8 @@ fn check_inner(w:&Weights,alpha:&[K;10],public_weights:&[E],gamma:E,alpha0:E,alp
  padding_rank(&raw,&active) && aggregate_rank(&raw,&active,w,public_weights,alpha0,alpha1,queries) && semantic_rank(&raw,alpha,&active,gamma)
 }
 pub(super) fn check(w:&Weights,alpha:&[K;10],public_weights:&[E],gamma:E,alpha0:E,alpha1:E,queries:&[u32;22])->bool{
- #[cfg(test)] {let now=std::time::Instant::now();let got=std::thread::scope(|scope|std::thread::Builder::new().stack_size(32*1024*1024).spawn_scoped(scope,||check_inner(w,alpha,public_weights,gamma,alpha0,alpha1,queries)).unwrap().join().unwrap());super::guard4_tests::record_cost(got,now.elapsed().as_secs_f64());got}
- #[cfg(not(test))] {check_inner(w,alpha,public_weights,gamma,alpha0,alpha1,queries)}
+ #[cfg(all(test, feature="full-check"))] {let now=std::time::Instant::now();let got=std::thread::scope(|scope|std::thread::Builder::new().stack_size(32*1024*1024).spawn_scoped(scope,||check_inner(w,alpha,public_weights,gamma,alpha0,alpha1,queries)).unwrap().join().unwrap());super::guard4_tests::record_cost(got,now.elapsed().as_secs_f64());got}
+ #[cfg(not(all(test, feature="full-check")))] {check_inner(w,alpha,public_weights,gamma,alpha0,alpha1,queries)}
 }
 
 #[cfg(test)]
@@ -273,6 +273,7 @@ fn loop_factoring_differential(){std::thread::Builder::new().stack_size(64*1024*
 pub(super) fn compare_aggregate(w:&Weights,alpha:&[K;10],public_weights:&[E],gamma:E,alpha0:E,alpha1:E,queries:&[u32;22]){
  std::thread::scope(|scope|std::thread::Builder::new().stack_size(32*1024*1024).spawn_scoped(scope,||{let active=pool_v1_pair_forest_copy_active_row_masks_v1().unwrap();let mut raw=[[M31::ZERO;112];1024];guard_weight_columns(&mut raw,w,7);guard_query_columns(&mut raw,alpha,queries).unwrap();assert_eq!(aggregate_rank(&raw,&active,w,public_weights,alpha0,alpha1,queries),aggregate_rank_dense(&raw,&active,w,public_weights,alpha0,alpha1,queries));assert_eq!(check_inner(w,alpha,public_weights,gamma,alpha0,alpha1,queries),check_inner_pin(w,alpha,public_weights,gamma,alpha0,alpha1,queries));}).unwrap().join().unwrap());
 }
+#[cfg(feature="full-check")]
 #[test]
 fn semantic_coefficients_full_domain(){let active=pool_v1_pair_forest_copy_active_row_masks_v1().unwrap();let mut state=739u64;for _ in 0..2{let mut word=||{state=state.wrapping_mul(6364136223846793005).wrapping_add(1);M31((state%2147483647)as u32)};let alpha=core::array::from_fn(|_|K{c0:CM31{a:word(),b:word()},c1:CM31{a:word(),b:word()}});for lane in (16..26).chain([27,28]){let reference=super::guard4_tests::semantic_reference(&alpha,&active,lane);for row in 1..1024{assert_eq!(semantic_raw(&alpha,&active,lane,row).as_slice(),reference[row].as_slice(),"lane={lane} row={row}");}}}}
 

@@ -183,15 +183,6 @@ theorem i2_tryReserveContents_of_c (h : PTOP.R2L.C.StdVecTryReserveExactContents
     I2.StdVecTryReserveExactContents :=
   fun T A v v' n r hok => h T A v v' n r hok
 
-theorem arrayMapPure_of_total (hmap : Pin3Con.StdArrayMapTotal) :
-    PTOP.R2L.C.StdArrayMapPure := by
-  intro T F U _ _ n inst input state f hf
-  obtain ⟨out, hout, hpt⟩ := hmap inst input state (fun a => ok (f a))
-    (fun a => by simp only [bind_ok]; exact hf a)
-    (fun i => ⟨f input[i.val]!, rfl⟩)
-  refine ⟨out, hout, fun i hi => ?_⟩
-  exact (Result.ok_injective (hpt ⟨i, hi⟩)).symm
-
 private theorem nat_eq_sum_testBit_final (k x : Nat) (hx : x < 2 ^ k) :
     (∑ i : Fin k, if x.testBit i.val then 2 ^ i.val else 0) = x := by
   induction k generalizing x with
@@ -247,18 +238,14 @@ theorem hRevSpec_of_revBits (revBits : PTOP.R2L.C.StdU32ReverseBits) :
 theorem mkGuardLibraryRows2
     (platform : I1.PlatformWord64)
     (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents)
-    (hmap : Pin3Con.StdArrayMapTotal)
     (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
     (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
-    (optBranch : PTOP.R2L.C.OptionTryBranchSome)
     (revBits : PTOP.R2L.C.StdU32ReverseBits) :
     GuardLibraryRows2 where
   platform := platform
   tryReserveContents := tryReserveContents
-  arrayMapPure := arrayMapPure_of_total hmap
   sortRow := sortAdopted
   dedupRow := dedupAdopted
-  optBranch := optBranch
   revBits := revBits
 
 #print axioms quickNativeCodeAllSlots_eq

@@ -25,8 +25,8 @@ theorem authority_source24 (pool : solana_pubkey.Pubkey)
     (success : vault.withdrawal_vault_authority_v1 pool (a 0).key (a 14).key (a 14).owner (a 14).executable
       (a 14).is_signer (a 14).is_writable empty (some hints) = .ok (.Ok (expected,bump))) :
     solana_pubkey.Pubkey.create_program_address (AuthoritySeeds18 masterBytes bump) pool = .ok (.Ok (a 14).key) := by
-  have asRef := fixed.2.2.2.2.2.2.2.2.1 _ _ keyBytes
-  have findRow := fixed.2.2.2.2.2.2.2.2.2.1
+  have asRef := fixed.2.2.2.2.1 _ _ keyBytes
+  have findRow := fixed.2.2.2.2.2.1
   unfold vault.withdrawal_vault_authority_v1 at success
   accepted_steps24 success
   all_goals
@@ -56,10 +56,10 @@ theorem vault_source24 (pool : solana_pubkey.Pubkey)
     (keyBytes : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok masterBytes)
     (success : vault.withdrawal_vault_address_ok_v1 pool (a 0).key (a 12).key (some hints) = .ok true) :
     solana_pubkey.Pubkey.create_program_address (VaultSeeds18 masterBytes hints.vault_token_account) pool = .ok (.Ok (a 12).key) := by
-  have asRef := fixed.2.2.2.2.2.2.2.2.1 _ _ keyBytes
+  have asRef := fixed.2.2.2.2.1 _ _ keyBytes
   unfold vault.withdrawal_vault_address_ok_v1 at success
   simp only [asRef,lift,bind_ok] at success
-  apply stored_match_address fixed.1 fixed.2.2.2.2.2.1
+  apply stored_match_address fixed.1
   simpa only [VaultSeeds18,Array.to_slice,Array.make_val,Slice.from_val] using success
 
 #print axioms authority_source24

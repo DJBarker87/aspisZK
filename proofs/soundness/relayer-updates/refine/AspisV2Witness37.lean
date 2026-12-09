@@ -61,7 +61,6 @@ theorem relative_coherent_v2_37
     (lamports : PoolCellLamports) (rest : PhysicalAccountState)
     (g : Fin 18 → Guard14) (r : Fin 18 → Release14) (back : Fin 18 → solana_account_info.AccountInfo → Unit)
     (fixed : Fixed10) (total : PubkeyBytesTotality14)
-    (candidateC : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
     (different : pool ≠ token) (verifierPool : (raw 9).key ≠ pool) (verifierToken : (raw 9).key ≠ token)
     (unique : Function.Injective (fun i => (raw i).key))
     (systemKey : (raw 6).key = system) (tokenKey : (raw 15).key = token)
@@ -131,7 +130,7 @@ theorem relative_coherent_v2_37
   have nonzeroKeys : ∀ b ∈ [bytes 0,bytes 9,registry,binding,profile,release,loaderBytes,registry,bytes 9,registry,bytes 9], NonzeroBytes18 b :=
     nz_subset37 (by simp [List.cons_subset]) nonzero
   obtain ⟨result,next,nextImage,resultImage,nextIndex,against,nextOk,nextEncoded,resultEncoded,resultDecoded⟩ :=
-    continuation_values_final22c (delivery := delivery) fixed candidateC closedValues (bytes 0) (bytes 1) (bytes 2) deployment (bytes 13)
+    continuation_values_final22c (delivery := delivery) fixed closedValues (bytes 0) (bytes 1) (bytes 2) deployment (bytes 13)
       inputs.lane inputs.output_lane
       (nz_subset37 (by simp [List.cons_subset]) nonzero)
       laneMaster laneRange indexOne canonical nodes routed
@@ -143,10 +142,10 @@ theorem relative_coherent_v2_37
       show (5:Nat) < 388 from by decide,ite_true] using tagImage
   have nzR : ∀ b ∈ [bytes 0,binding,registry,loaderBytes,registry,registry], NonzeroBytes18 b :=
     nz_subset37 (by simp [List.cons_subset]) nonzero
-  have decodedR := registry_v2_decode35 fixed.2.2.2.2.1 (bytes 0) binding registry loaderBytes registry registry rb rpb generation delay nzR hdelay
+  have decodedR := registry_v2_decode35 (bytes 0) binding registry loaderBytes registry registry rb rpb generation delay nzR hdelay
   have nzE : ∀ b ∈ [bytes 0,bytes 9,profile,release,loaderBytes,bytes 9,bytes 9,binding], NonzeroBytes18 b :=
     nz_subset37 (by simp [List.cons_subset]) nonzero
-  have decodedE := entry_v2_decode35 fixed.2.2.2.2.1 (bytes 0) (bytes 9) profile release loaderBytes (bytes 9) (bytes 9) binding eb epb activation nzE
+  have decodedE := entry_v2_decode35 (bytes 0) (bytes 9) profile release loaderBytes (bytes 9) (bytes 9) binding eb epb activation nzE
   let ri := registryV2Image35 (bytes 0) binding registry loaderBytes registry registry rb rpb generation delay
   let ei := entryV2Image35 (bytes 0) (bytes 9) profile release loaderBytes (bytes 9) (bytes 9) binding eb epb activation
   let images := FullImagesV2_36 ri ei (PrefixImages21 background m c l (Page20 (bytes 2) inputs.lane) token base bytes)
@@ -181,7 +180,6 @@ theorem relative_coherent_v2_37
 
 
 theorem withdraw_v2_witness35
-    (thenRow : AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24)
     (pool token loader upgradeable system nativeLoader : solana_pubkey.Pubkey)
     (raw : Fin 18 → solana_account_info.AccountInfo)
     (deployment registry binding profile release : Array U8 32#usize)
@@ -193,12 +191,11 @@ theorem withdraw_v2_witness35
     (lamports : PoolCellLamports) (rest : PhysicalAccountState)
     (g : Fin 18 → Guard14) (r : Fin 18 → Release14) (back : Fin 18 → solana_account_info.AccountInfo → Unit)
     (fixed : Fixed10) (total : PubkeyBytesTotality14)
-    (candidateC : AspisContracts.CoreOptionResultCombinators.poolOptionU64Eq18)
     (different : pool ≠ token) (verifierPool : (raw 9).key ≠ pool) (verifierToken : (raw 9).key ≠ token)
     (unique : Function.Injective (fun i => (raw i).key))
     (systemKey : (raw 6).key = system) (tokenKey : (raw 15).key = token)
     (guards : Function.Injective g) (handles : Function.Injective (fun i => (raw i).data))
-    (row : OptionTry26) (delivery : Array U8 32#usize) (H : solana_hash.Hash)
+    (delivery : Array U8 32#usize) (H : solana_hash.Hash)
     (hashes : H = hash → delivery = digest) :
     ∃ (registryKey : solana_pubkey.Pubkey) (bytes : Fin 19 → Array U8 32#usize) (zero : solana_pubkey.Pubkey)
       (loaderBytes : Array U8 32#usize),
@@ -252,7 +249,7 @@ theorem withdraw_v2_witness35
   obtain ⟨registryKey,bytes,zero,loaderBytes,registryCtor,registryReturned,zeroCtor,loaderBack,returned,continuation⟩ :=
     relative_coherent_v2_37 (delivery := delivery) pool token loader upgradeable system nativeLoader raw deployment registry binding profile release
       masterBump checkpointBump laneBump rb rpb eb epb generation delay activation slot hdelay hslot hints background digest hash base rent runtime
-      lamports rest g r back fixed total candidateC different verifierPool verifierToken unique systemKey tokenKey guards handles
+      lamports rest g r back fixed total different verifierPool verifierToken unique systemKey tokenKey guards handles
   refine ⟨registryKey,bytes,zero,loaderBytes,registryCtor,registryReturned,zeroCtor,loaderBack,returned,?_⟩
   intro nonzero nextZero
   let a := AccountsTwoLoader36 pool token loader upgradeable system nativeLoader registryKey raw
@@ -265,13 +262,13 @@ theorem withdraw_v2_witness35
     requestEq,masterEq,checkpointEq,laneMaster,indexOne,wireBytes,checkpointEncoded,markerEncoded,packed,ascii,decodedR,decodedE,nextIndex,
     consistent,allocation,carrier_consistent26 a (bytes 0) _ g r digest hash H delivery uniqueA guards handlesA hashes,?_⟩
   intro carried cloneRow obs obsCarrier
-  have carrier := carrier_of_obs26 row fixed.1 pool (a 17)
+  have carrier := carrier_of_obs26 fixed.1 pool (a 17)
     ⟨profile,release,bytes 18,.Withdrawal (WithdrawalValue19 (bytes 0) deployment (bytes 13) delivery)⟩
     (WithdrawalValue19 (bytes 0) deployment (bytes 13) delivery) rfl
     (by simp [a,AccountsTwoLoader36,Accounts22,Accounts20,Accounts19]) (by simp [a,AccountsTwoLoader36,Accounts22,Accounts20,Accounts19])
     (g 17) (r 17) _ (bytes 18) wire.val H obsCarrier
   obtain ⟨completed,checkpointAddress⟩ := complete carrier carried cloneRow obs
-  have concluded := withdraw_layer1_25 thenRow _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ completed.2.2.1
+  have concluded := withdraw_layer1_25 _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ completed.2.2.1
   exact ⟨⟨completed,concluded⟩,checkpointAddress⟩
 
 #print axioms relative_coherent_v2_37

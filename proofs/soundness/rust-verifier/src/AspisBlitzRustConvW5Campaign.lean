@@ -38,12 +38,8 @@ named bad events. -/
 theorem rust_campaign_coupling
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
     (Bad' : EntryContext → (Bytes → State) → Prop)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : AspisBlitzRustConvW4.ProposedVerifierTryReserveExactSuccess25015)
     (conv : ConverseOffFilter D X callerFilter (callerImage d) Bad')
     (adv : Adversary Bytes State EntryContext) (k Q : Nat) (iv : State)
@@ -78,12 +74,10 @@ theorem rust_campaign_coupling
     have spec := callerImage_spec d c hS
     have ha' : RustAccepts c H (callerImage d c) :=
       (rustAccepts_image_iff c H _ spec).mpr ((rustAccepts_image_iff c H input himg).mp ha)
-    exact forward_lib D X ContractNe ContractMap ContractAny ContractUnwrap ContractReserve
-      ContractClone c H _ ha' hb
+    exact forward_lib D X ContractAny ContractReserve c H _ ha' hb
   · intro c hS hm hn
     have spec := callerImage_spec d c hS
-    have rev := conv ContractNe ContractMap ContractAny ContractUnwrap ContractReserve
-      ContractClone alloc c H hS spec (fun h => hn (Or.inl h)) (fun h => hn (Or.inr h))
+    have rev := conv ContractAny ContractReserve alloc c H hS spec (fun h => hn (Or.inl h)) (fun h => hn (Or.inr h))
       hm
     exact decide_eq_true ⟨_,rev⟩
 

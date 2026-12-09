@@ -40,13 +40,13 @@ structure Stages1To8AttemptBridge {C D : Type}
   nonce_eq : ∀ pc k, k < 8 → (secret pc k).mask_nonce = sourceState (nonceOf pc k)
   reads_eq : ∀ (pc : PC50) (H : Hash) (store : Store) (k : Nat), k < 8 →
     (eval H (compiledSingleAttemptProgram st
-      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+      prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
       payment compiled H (secret pc k) (nonceOf pc k) store ()
       (fun out => .done (ok out)))).1 =
       (eval H (attemptCode21 (withCoins50 s pc) k store)).1
   outcome_eq : ∀ (pc : PC50) (H : Hash) (store : Store) (k : Nat), k < 8 →
     (eval H (compiledSingleAttemptProgram st
-      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+      prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
       payment compiled H (secret pc k) (nonceOf pc k) store ()
       (fun out => .done (ok out)))).2 =
       attemptEncoding payload fatal k
@@ -96,23 +96,23 @@ theorem single_attempt_full_interface_of_stages {C D : Type} {GuardsPred : Prop}
   have hdig : PTOP.R2L.oracleDigest = PTOP.R2L.Asm.oracleDigest := rfl
   have hexec_at : ∀ (pc : PC50) (H : Hash) (store : Store) (k : Nat), k < 8 →
       prover.prove_masked_attempt_timed_with_digest PTOP.R2L.Asm.oracleDigest st
-        prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+        prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
         (I3.publicOf32 payment compiled) compiled transport.Variant.S2 H (secret pc k) store () =
       attemptEncoding payload fatal k
         (eval H (attemptCode21 (withCoins50 s pc) k store)).2 := by
     intro pc H store k hk
     rw [← hdig]
     have hsrc := compiled_single_attempt_source_program st
-      prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+      prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
       payment compiled platform returned H (secret pc k) (nonceOf pc k)
       (hbr.nonce_eq pc k hk) store () (fun out => .done (ok out))
     have hbind : Aeneas.Std.bind
         (prover.prove_masked_attempt_timed_with_digest PTOP.R2L.oracleDigest st
-          prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+          prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
           (I3.publicOf32 payment compiled) compiled .S2 H (secret pc k) store ())
         (fun out => (eval H (.done (ok out))).2) =
         prover.prove_masked_attempt_timed_with_digest PTOP.R2L.oracleDigest st
-          prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+          prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
           (I3.publicOf32 payment compiled) compiled .S2 H (secret pc k) store () := by
       simp only [eval]
       exact Std.bind_pure _
@@ -190,7 +190,7 @@ theorem emitted_prover_equals_model_at_pin3 {C D : Type} {GuardsPred : Prop}
         8 0#usize store (initPublicationSecrets pc))).1 =
         (eval H (honestCallGuarded21 (withCoins50 s pc) store)).1 ∧
       prover.prove_masked_retrying_from_timed_with_digest PTOP.R2L.Asm.oracleDigest pr st
-        prover.CoreCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
+        prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck
         (I3.publicOf32 payment compiled) compiled transport.Variant.S2 H store
         (initPublicationSecrets pc) () =
         callEncoding payload fatal p'

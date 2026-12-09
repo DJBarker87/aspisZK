@@ -70,7 +70,6 @@ def Layer1Conclusion25 (pool token : solana_pubkey.Pubkey) (a : Fin 18 → solan
 /-- Statement24 without its legacy-mode hypothesis; the registered-verifier clause covers both
 authentication branches. -/
 def Statement25 : Prop :=
-  AspisContracts.CoreOptionResultCombinators.poolThenSomeUsize24 →
   ∀ (pool token : solana_pubkey.Pubkey) (a : Fin 18 → solana_account_info.AccountInfo)
     (data : Slice U8) (slot : U64) (rent : solana_rent.Rent)
     (runtime runtimeOut : processor.SolanaPoolCpiRuntimeV1)
@@ -80,18 +79,18 @@ def Statement25 : Prop :=
   Layer1Conclusion25 pool token a data slot rent runtime runtimeOut root depth
 
 theorem withdraw_layer1_25 : Statement25 := by
-  intro thenRow pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n h
+  intro pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n h
   obtain ⟨physical,one,inputs,header,marker,plan,verified,dispatch,append,pub,masterBytes,
     source,publicEq,program,vaultEq,mint,destination,authority,amount,positive,built,operation,
     receipts,keyBytes,authorityCreate,vaultCreate⟩ :=
-    withdraw_layer1_18_24 thenRow pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n h
+    withdraw_layer1_18_24 pool token a data slot rent runtime runtimeOut cells lamports root entryIx depth top n h
   rcases h with ⟨fixed,dataEq,tag,different,verifierPool,verifierToken,unique,laneOwner,pageOwner,markerOwner,
     samePage,markerZero,nonnative,carried,entryData,entryLamports,entryOwner,clones,metadata,sites,tokenId,
     reached,height,topSdk,accepted,topOne,allSuccess,handler⟩
   have invoked := invoke_at_source24 (source := source)
   obtain ⟨reported,returnedBytes,selected,reportedEq,callOk,allocated,decoded⟩ :=
     verifier_return24 a dispatch verified.authenticated fixed clones invoked
-  obtain ⟨vp,keyOf,registered⟩ := dispatch_registered25 fixed.2.2.2.2.2.2.1 pool a inputs slot dispatch source.2.2.2.1
+  obtain ⟨vp,keyOf,registered⟩ := dispatch_registered25 pool a inputs slot dispatch source.2.2.2.1
   exact ⟨physical,one,inputs,header,marker,plan,verified,dispatch,append,pub,masterBytes,
     source,publicEq,program,vaultEq,mint,destination,authority,amount,positive,built,operation,
     receipts,keyBytes,authorityCreate,vaultCreate,reported,returnedBytes,vp,registered,

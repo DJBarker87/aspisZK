@@ -63,8 +63,7 @@ def zeroFactorD {H : Type} (dg : aspis_core.digest.Digest32 H)
           let (_, writeBack) ← alloc.vec.Vec.index_mut
             (core.slice.index.SliceIndexUsizeSlice aspis_core.field.QM31) sampled dependent
           let updated := writeBack replacement
-          let (result, _) ← core.mem.take (alloc.vec.Vec.Insts.CoreDefaultDefault aspis_core.field.QM31) updated
-          ok (.Ok result)
+          ok (.Ok updated)
 
 /-- Complete exact emitted D equation, generic over the digest and all seeds,
 contexts, fingerprints and masks. Only PlatformWord64 is retained. -/

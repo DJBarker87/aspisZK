@@ -12,8 +12,6 @@ open AspisV8R19.DuplexFrames AspisV8R19.SourceDuplexStep
 open AspisRefine.Relation
 
  theorem source_rho
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
     (pub : Join.Public) (proof : Slice U8) (H : Oracle)
     (mpub : Semantic.ModelPublic) (parsed : Parsed) (p : verifier.Prepared) (g : Join.G)
@@ -29,7 +27,7 @@ open AspisRefine.Relation
     (hq : queries (AspisOneTx.take33 (transcript D X mpub (codecModelBytes proof) parsed H 40)) = some q)
     (hi : input parsed q (AspisOneTx.take33 (transcript D X mpub (codecModelBytes proof) parsed H 40)) = some i) :
     CanonQM31 p.rho ∧ absQM31 p.rho = SelectedChallengeMap.rhoOf i.rho := by
-  have tail := prepared_model_tail ContractNe ContractMap D X H pub mpub proof source sem _ g p hpub hsource hverify hn
+  have tail := prepared_model_tail D X H pub mpub proof source sem _ g p hpub hsource hverify hn
   dsimp only at tail
   rw [ha] at tail
   have fields := (input_fields _ _ _ _ hi).1

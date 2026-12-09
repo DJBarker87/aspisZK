@@ -55,7 +55,10 @@ abbrev aspis_statement.pool_v1.payment_relation.PoolV1WithdrawalPublicV1 : Type 
 abbrev aspis_statement.pool_v1.payment_relation.PoolV1PrivateTransferPublicV1 : Type :=
   ProverAspis.aspis_statement.pool_v1.payment_relation.PoolV1PrivateTransferPublicV1
 
-abbrev aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges : Type :=
-  ProverAspis.aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges
+abbrev aspis_core.field.wide_exact.WideExact : Type :=
+  ProverAspis.aspis_core.field.wide_exact.WideExact
+
+abbrev aspis_core.field.QM31 : Type :=
+  ProverAspis.aspis_core.field.QM31
 
 end WrapD

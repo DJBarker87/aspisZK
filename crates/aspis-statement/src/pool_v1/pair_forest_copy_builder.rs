@@ -520,3 +520,17 @@ fn cemit2_builder_differential() {
     for i in 0..flat.len() { flat[i] = (i as u32).wrapping_mul(1664525); }
     assert_eq!(columns(&flat), columns_pinned(&flat));
 }
+
+#[cfg(test)]
+mod shared_prep2_cast_tests {
+    /// S2-10: on the branch `34 <= h && h <= 53` the conversion `(h - 34).try_into().unwrap()` to `u32`
+    /// never fails and equals the plain cast: checked for every `h` of the branch.
+    #[test]
+    fn level_cast_equals_try_into_on_the_branch() {
+        for h in 34usize..=53 {
+            let old: u32 = (h - 34).try_into().unwrap();
+            assert_eq!(old, (h - 34) as u32);
+            assert!(old <= 19);
+        }
+    }
+}

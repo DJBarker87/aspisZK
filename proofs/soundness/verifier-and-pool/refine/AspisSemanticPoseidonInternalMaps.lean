@@ -7,110 +7,88 @@ open Aeneas Aeneas.Std AspisX1
 open AspisV8R15.ExactTowerBase
 open aspis_statement.state_only_poseidon
 
-/-- The actual ordered seven-element weights map, under its explicit library contract. -/
-theorem state_internal_weights_map (contract : AspisContracts.CoreArraySliceOps.arrayMap) (low : Array aspis_core.field.QM31 16#usize) :
-    core.array.Array.map interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-      interpolated_internal_pair.ROWS low = .ok (Array.make 7#usize [arrayAt low ⟨2,by scalar_tac⟩,arrayAt low ⟨3,by scalar_tac⟩,arrayAt low ⟨4,by scalar_tac⟩,arrayAt low ⟨5,by scalar_tac⟩,arrayAt low ⟨6,by scalar_tac⟩,arrayAt low ⟨7,by scalar_tac⟩,arrayAt low ⟨8,by scalar_tac⟩]) := by
-  have hm := contract interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 interpolated_internal_pair.ROWS low
-  have rhs : AspisContracts.CoreArraySliceOps.mapList interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
-      interpolated_internal_pair.ROWS.val low = .ok ([arrayAt low ⟨2,by scalar_tac⟩,arrayAt low ⟨3,by scalar_tac⟩,arrayAt low ⟨4,by scalar_tac⟩,arrayAt low ⟨5,by scalar_tac⟩,arrayAt low ⟨6,by scalar_tac⟩,arrayAt low ⟨7,by scalar_tac⟩,arrayAt low ⟨8,by scalar_tac⟩],low) := by
-    simp [interpolated_internal_pair.ROWS,Array.make,Array.from_val,
-      AspisContracts.CoreArraySliceOps.mapList,
-      interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31,interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut,
-      array_index_at low 2#usize (by decide),
-      array_index_at low 3#usize (by decide),
-      array_index_at low 4#usize (by decide),
-      array_index_at low 5#usize (by decide),
-      array_index_at low 6#usize (by decide),
-      array_index_at low 7#usize (by decide),
-      array_index_at low 8#usize (by decide),
-      show (2#usize).val=2 from by scalar_tac,
-      show (3#usize).val=3 from by scalar_tac,
-      show (4#usize).val=4 from by scalar_tac,
-      show (5#usize).val=5 from by scalar_tac,
-      show (6#usize).val=6 from by scalar_tac,
-      show (7#usize).val=7 from by scalar_tac,
-      show (8#usize).val=8 from by scalar_tac]
-  rw [rhs] at hm
-  simp only [uncurry,bind_ok] at hm
-  cases he : core.array.Array.map interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 interpolated_internal_pair.ROWS low with
-  | ret arr =>
-    simp [he,bind_tc_eq] at hm
-    congr 1
-    apply Aeneas.Std.Array.ext _ _
-    exact hm
-  | vis e k => simp [he] at hm
-  | div => simp [he] at hm
+private theorem result_of_spec_imaps {α : Type} (m : Result α) (p : α → Prop)
+    (hm : WP.spec m p) : ∃ a, m = .ok a ∧ p a := by
+  cases h : m with
+  | ret a => exact ⟨a, rfl, by simpa [h] using hm⟩
+  | vis e k => simp [h] at hm
+  | div => simp [h] at hm
 
-/-- The actual ordered seven-element even map, under its explicit library contract. -/
-theorem state_internal_even_map (contract : AspisContracts.CoreArraySliceOps.arrayMap) :
-    core.array.Array.map interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31
-      interpolated_internal_pair.ROWS () = .ok (Array.make 7#usize [arrayAt aspis_statement.poseidon2.INTERNAL ⟨0,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨2,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨4,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨6,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨8,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨10,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨12,by scalar_tac⟩]) := by
-  have hm := contract interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31 interpolated_internal_pair.ROWS ()
-  have rhs : AspisContracts.CoreArraySliceOps.mapList interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31
-      interpolated_internal_pair.ROWS.val () = .ok ([arrayAt aspis_statement.poseidon2.INTERNAL ⟨0,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨2,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨4,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨6,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨8,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨10,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨12,by scalar_tac⟩],()) := by
-    simp [interpolated_internal_pair.ROWS,Array.make,Array.from_val,
-      AspisContracts.CoreArraySliceOps.mapList,
-      interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31,
-      state_internal_even_closure 2#usize (by decide) (by decide),
-      state_internal_even_closure 3#usize (by decide) (by decide),
-      state_internal_even_closure 4#usize (by decide) (by decide),
-      state_internal_even_closure 5#usize (by decide) (by decide),
-      state_internal_even_closure 6#usize (by decide) (by decide),
-      state_internal_even_closure 7#usize (by decide) (by decide),
-      state_internal_even_closure 8#usize (by decide) (by decide),
-      show (2#usize).val=2 from by scalar_tac,
-      show (3#usize).val=3 from by scalar_tac,
-      show (4#usize).val=4 from by scalar_tac,
-      show (5#usize).val=5 from by scalar_tac,
-      show (6#usize).val=6 from by scalar_tac,
-      show (7#usize).val=7 from by scalar_tac,
-      show (8#usize).val=8 from by scalar_tac]
-  rw [rhs] at hm
-  simp only [uncurry,bind_ok] at hm
-  cases he : core.array.Array.map interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31 interpolated_internal_pair.ROWS () with
-  | ret arr =>
-    simp [he,bind_tc_eq] at hm
-    congr 1
-    apply Aeneas.Std.Array.ext _ _
-    exact hm
-  | vis e k => simp [he] at hm
-  | div => simp [he] at hm
+/-- The actual ordered seven-element weights `from_fn`. -/
+theorem state_internal_weights_map (low : Array aspis_core.field.QM31 16#usize) :
+    core.array.from_fn 7#usize interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31
+      low = .ok (Array.make 7#usize [arrayAt low ⟨2,by scalar_tac⟩,arrayAt low ⟨3,by scalar_tac⟩,arrayAt low ⟨4,by scalar_tac⟩,arrayAt low ⟨5,by scalar_tac⟩,arrayAt low ⟨6,by scalar_tac⟩,arrayAt low ⟨7,by scalar_tac⟩,arrayAt low ⟨8,by scalar_tac⟩]) := by
+  have hs := core.array.from_fn.spec 7#usize
+    interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31 low
+    (fun _ g => g = low)
+    (fun j v => ∃ hj : j < 7, v = arrayAt low ⟨j + 2, by scalar_tac⟩) rfl
+    (by
+      intro i g hi hg; subst g
+      have hi7 : i.val < 7 := by scalar_tac
+      obtain ⟨r, hr, hrv⟩ := state_internal_rows_index i hi7
+      have hidx := array_index_at low r (by scalar_tac)
+      simp [interpolated_internal_pair.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQM31.call_mut,
+        hr, hidx, hi7]
+      exact congrArg (arrayAt low) (Fin.ext hrv))
+  obtain ⟨out, he, hout⟩ := result_of_spec_imaps _ _ hs
+  rw [he]
+  congr 1
+  apply Aeneas.Std.Array.ext _ _
+  apply List.ext_getElem
+  · simp [out.property, Array.make, Array.from_val]
+  · intro j hj hj'
+    have hj7 : j < 7 := by have := out.property; scalar_tac
+    obtain ⟨_, hval⟩ := hout j (by scalar_tac)
+    rw [hval]
+    interval_cases j <;> rfl
 
-/-- The actual ordered seven-element odd map, under its explicit library contract. -/
-theorem state_internal_odd_map (contract : AspisContracts.CoreArraySliceOps.arrayMap) :
-    core.array.Array.map interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31
-      interpolated_internal_pair.ROWS () = .ok (Array.make 7#usize [arrayAt aspis_statement.poseidon2.INTERNAL ⟨1,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨3,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨5,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨7,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨9,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨11,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨13,by scalar_tac⟩]) := by
-  have hm := contract interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31 interpolated_internal_pair.ROWS ()
-  have rhs : AspisContracts.CoreArraySliceOps.mapList interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31
-      interpolated_internal_pair.ROWS.val () = .ok ([arrayAt aspis_statement.poseidon2.INTERNAL ⟨1,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨3,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨5,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨7,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨9,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨11,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨13,by scalar_tac⟩],()) := by
-    simp [interpolated_internal_pair.ROWS,Array.make,Array.from_val,
-      AspisContracts.CoreArraySliceOps.mapList,
-      interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31,
-      state_internal_odd_closure 2#usize (by decide) (by decide),
-      state_internal_odd_closure 3#usize (by decide) (by decide),
-      state_internal_odd_closure 4#usize (by decide) (by decide),
-      state_internal_odd_closure 5#usize (by decide) (by decide),
-      state_internal_odd_closure 6#usize (by decide) (by decide),
-      state_internal_odd_closure 7#usize (by decide) (by decide),
-      state_internal_odd_closure 8#usize (by decide) (by decide),
-      show (2#usize).val=2 from by scalar_tac,
-      show (3#usize).val=3 from by scalar_tac,
-      show (4#usize).val=4 from by scalar_tac,
-      show (5#usize).val=5 from by scalar_tac,
-      show (6#usize).val=6 from by scalar_tac,
-      show (7#usize).val=7 from by scalar_tac,
-      show (8#usize).val=8 from by scalar_tac]
-  rw [rhs] at hm
-  simp only [uncurry,bind_ok] at hm
-  cases he : core.array.Array.map interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31 interpolated_internal_pair.ROWS () with
-  | ret arr =>
-    simp [he,bind_tc_eq] at hm
-    congr 1
-    apply Aeneas.Std.Array.ext _ _
-    exact hm
-  | vis e k => simp [he] at hm
-  | div => simp [he] at hm
+/-- The actual ordered seven-element even `from_fn`. -/
+theorem state_internal_even_map :
+    core.array.from_fn 7#usize interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31
+      () = .ok (Array.make 7#usize [arrayAt aspis_statement.poseidon2.INTERNAL ⟨0,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨2,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨4,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨6,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨8,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨10,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨12,by scalar_tac⟩]) := by
+  have hs := core.array.from_fn.spec 7#usize
+    interpolated_internal_pair.closure_1.Insts.CoreOpsFunctionFnMutTupleUsizeM31 ()
+    (fun _ g => g = ())
+    (fun j v => ∃ hj : j < 7, v = arrayAt aspis_statement.poseidon2.INTERNAL ⟨2 * j, by scalar_tac⟩) rfl
+    (by
+      intro i g hi hg; subst g
+      have hi7 : i.val < 7 := by scalar_tac
+      simp [state_internal_even_closure i hi7, hi7])
+  obtain ⟨out, he, hout⟩ := result_of_spec_imaps _ _ hs
+  rw [he]
+  congr 1
+  apply Aeneas.Std.Array.ext _ _
+  apply List.ext_getElem
+  · simp [out.property, Array.make, Array.from_val]
+  · intro j hj hj'
+    have hj7 : j < 7 := by have := out.property; scalar_tac
+    obtain ⟨_, hval⟩ := hout j (by scalar_tac)
+    rw [hval]
+    interval_cases j <;> rfl
+
+/-- The actual ordered seven-element odd `from_fn`. -/
+theorem state_internal_odd_map :
+    core.array.from_fn 7#usize interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31
+      () = .ok (Array.make 7#usize [arrayAt aspis_statement.poseidon2.INTERNAL ⟨1,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨3,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨5,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨7,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨9,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨11,by scalar_tac⟩,arrayAt aspis_statement.poseidon2.INTERNAL ⟨13,by scalar_tac⟩]) := by
+  have hs := core.array.from_fn.spec 7#usize
+    interpolated_internal_pair.closure_2.Insts.CoreOpsFunctionFnMutTupleUsizeM31 ()
+    (fun _ g => g = ())
+    (fun j v => ∃ hj : j < 7, v = arrayAt aspis_statement.poseidon2.INTERNAL ⟨2 * j + 1, by scalar_tac⟩) rfl
+    (by
+      intro i g hi hg; subst g
+      have hi7 : i.val < 7 := by scalar_tac
+      simp [state_internal_odd_closure i hi7, hi7])
+  obtain ⟨out, he, hout⟩ := result_of_spec_imaps _ _ hs
+  rw [he]
+  congr 1
+  apply Aeneas.Std.Array.ext _ _
+  apply List.ext_getElem
+  · simp [out.property, Array.make, Array.from_val]
+  · intro j hj hj'
+    have hj7 : j < 7 := by have := out.property; scalar_tac
+    obtain ⟨_, hval⟩ := hout j (by scalar_tac)
+    rw [hval]
+    interval_cases j <;> rfl
 
 #print axioms state_internal_weights_map
 #print axioms state_internal_even_map

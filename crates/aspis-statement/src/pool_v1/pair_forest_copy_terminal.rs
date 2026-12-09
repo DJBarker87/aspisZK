@@ -310,7 +310,7 @@ fn pattern_values_windowed(
         power = power.mul(lambda);
         slot += 1;
     }
-    let prepared: [PreparedQm31Multiplier; 8] = powers.map(PreparedQm31Multiplier::new);
+    let prepared: [PreparedQm31Multiplier; 8] = core::array::from_fn(|i| PreparedQm31Multiplier::new(powers[i]));
     let window_0 = pattern_window(&prepared, openings, 0);
     let window_1 = pattern_window(&prepared, openings, 1);
     let window_2 = pattern_window(&prepared, openings, 2);

@@ -100,7 +100,7 @@ structure aspis_core.field.wide_exact.WideExact where
   c1 : aspis_core.field.QM31
 
 /-- [aspis_core::field::wide_exact::canonical_qm31::{closure}]
-    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 290:17-290:25
+    Source: 'crates/aspis-core/src/field/wide_exact.rs', lines 293:17-293:25
     Name pattern: [aspis_core::field::wide_exact::canonical_qm31::closure] -/
 @[reducible, rust_type
   "aspis_core::field::wide_exact::canonical_qm31::closure"]
@@ -203,13 +203,13 @@ inductive aspis_core.r0_transcript.CircleRow where
 def aspis_core.r0_transcript.block_rank.closure := Array Std.U8 32#usize
 
 /-- [aspis_core::r0_transcript::query_words::{closure}]
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 187:26-187:32
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 189:25-189:28
     Name pattern: [aspis_core::r0_transcript::query_words::closure] -/
 @[reducible, rust_type "aspis_core::r0_transcript::query_words::closure"]
-def aspis_core.r0_transcript.query_words.closure := Unit
+def aspis_core.r0_transcript.query_words.closure := Array Std.U32 8#usize
 
 /-- [aspis_core::r0_transcript::QueryScan]
-    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 193:0-193:16
+    Source: 'crates/aspis-core/src/r0_transcript.rs', lines 195:0-195:16
     Name pattern: [aspis_core::r0_transcript::QueryScan] -/
 @[rust_type "aspis_core::r0_transcript::QueryScan"]
 structure aspis_core.r0_transcript.QueryScan where
@@ -676,7 +676,7 @@ structure aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLatePublicStatemen
     aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifiedAfterstateV1
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2192:4-2192:23
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2199:4-2199:23
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -790,7 +790,7 @@ structure aspis_r1_cost_probe.r1_wire.ValidatedRecord where
   framed : Slice Std.U8
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure#2}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2312:21-2312:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2319:21-2319:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#2] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#2"]
@@ -812,7 +812,7 @@ inductive aspis_statement.pool_v1.pair_forest_semantic_terminal.PoolV1PairForest
   aspis_statement.pool_v1.pair_forest_semantic_terminal.PoolV1PairForestSemanticTerminalErrorV1
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure#1}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2311:17-2311:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2318:17-2318:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#1] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure#1"]
@@ -821,7 +821,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.terminal_qm3
 Unit
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::{closure}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2300:48-2300:51
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2307:48-2307:51
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::terminal_qm31::closure"]
@@ -877,7 +877,7 @@ structure aspis_statement.state_only_poseidon.StateOnlyPoseidonOpenings where
   xor12_z : Array aspis_core.field.QM31 16#usize
 
 /-- [aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::{closure}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 604:25-604:32
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 623:25-623:32
     Name pattern: [aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::closure] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::evaluate_state_only_poseidon_oracle_projected::closure"]
@@ -889,7 +889,7 @@ def aspis_statement.state_only_poseidon.evaluate_state_only_poseidon_oracle_proj
   aspis_core.field.QM31 4#usize × Array aspis_core.field.QM31 4#usize
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure#2}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 535:33-535:38
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 550:55-550:58
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#2] -/
 @[reducible, rust_type
   "aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#2"]
@@ -897,7 +897,7 @@ def aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_2 :=
 Unit
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure#1}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 534:34-534:39
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 549:56-549:59
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#1] -/
 @[reducible, rust_type
   "aspis_statement::state_only_poseidon::interpolated_internal_pair::closure#1"]
@@ -905,7 +905,7 @@ def aspis_statement.state_only_poseidon.interpolated_internal_pair.closure_1 :=
 Unit
 
 /-- [aspis_statement::state_only_poseidon::interpolated_internal_pair::{closure}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 533:27-533:32
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 548:50-548:53
     Name pattern: [aspis_statement::state_only_poseidon::interpolated_internal_pair::closure] -/
 @[reducible, rust_type
   "aspis_statement::state_only_poseidon::interpolated_internal_pair::closure"]
@@ -913,7 +913,7 @@ def aspis_statement.state_only_poseidon.interpolated_internal_pair.closure :=
   Array aspis_core.field.QM31 16#usize
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::{closure#2}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 329:68-329:74
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 344:68-344:74
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::closure#2] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::internal_linear_lazy::closure#2"]
@@ -921,7 +921,7 @@ def aspis_statement.state_only_poseidon.internal_linear_lazy.closure_2 :=
   Array Std.U64 4#usize × Array Std.U32 4#usize × Std.Usize
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::{closure#1}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 324:61-324:67
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 339:61-339:67
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::closure#1] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::internal_linear_lazy::closure#1"]
@@ -929,23 +929,15 @@ def aspis_statement.state_only_poseidon.internal_linear_lazy.closure_1 :=
   Array Std.U64 4#usize × Array Std.U32 4#usize
 
 /-- [aspis_statement::state_only_poseidon::internal_linear_lazy::{closure}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 323:29-323:35
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 338:29-338:35
     Name pattern: [aspis_statement::state_only_poseidon::internal_linear_lazy::closure] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::internal_linear_lazy::closure"]
 def aspis_statement.state_only_poseidon.internal_linear_lazy.closure :=
   Array Std.U64 4#usize × Array Std.U32 4#usize
 
-/-- [aspis_statement::state_only_poseidon::external_linear_packed::{closure}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 304:21-304:28
-    Name pattern: [aspis_statement::state_only_poseidon::external_linear_packed::closure] -/
-@[reducible, rust_type
-  "aspis_statement::state_only_poseidon::external_linear_packed::closure"]
-def aspis_statement.state_only_poseidon.external_linear_packed.closure :=
-  aspis_core.field.QM31
-
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}::{closure}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 224:29-224:35
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 234:29-234:35
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw::closure::closure] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::external_local_packed_raw::closure::closure"]
@@ -954,7 +946,7 @@ def aspis_statement.state_only_poseidon.external_local_packed_raw.closure.closur
   Array (Array Std.U32 4#usize) 4#usize × Std.Usize
 
 /-- [aspis_statement::state_only_poseidon::external_local_packed_raw::{closure}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 223:52-223:60
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 233:52-233:60
     Name pattern: [aspis_statement::state_only_poseidon::external_local_packed_raw::closure] -/
 @[reducible, rust_type
   "aspis_statement::state_only_poseidon::external_local_packed_raw::closure"]
@@ -962,7 +954,7 @@ def aspis_statement.state_only_poseidon.external_local_packed_raw.closure :=
   Array (Array Std.U32 4#usize) 4#usize
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy::{closure#1}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 190:88-190:94
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 195:88-195:94
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy::closure#1] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::external_linear_lazy::closure#1"]
@@ -970,7 +962,7 @@ def aspis_statement.state_only_poseidon.external_linear_lazy.closure_1 :=
   Array Std.U32 4#usize × Array (Array Std.U64 4#usize) 4#usize × Std.Usize
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy::{closure}::{closure}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 180:48-180:54
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 185:48-185:54
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy::closure::closure] -/
 @[rust_type
   "aspis_statement::state_only_poseidon::external_linear_lazy::closure::closure"]
@@ -978,7 +970,7 @@ def aspis_statement.state_only_poseidon.external_linear_lazy.closure.closure :=
   Array aspis_core.field.QM31 16#usize × Std.Usize
 
 /-- [aspis_statement::state_only_poseidon::external_linear_lazy::{closure}]
-    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 179:75-179:83
+    Source: 'crates/aspis-statement/src/state_only_poseidon.rs', lines 184:75-184:83
     Name pattern: [aspis_statement::state_only_poseidon::external_linear_lazy::closure] -/
 @[reducible, rust_type
   "aspis_statement::state_only_poseidon::external_linear_lazy::closure"]
@@ -1042,7 +1034,7 @@ inductive aspis_statement.pool_v1.payment_relation.PoolV1PaymentStatementFormatE
   aspis_statement.pool_v1.payment_relation.PoolV1PaymentStatementFormatError
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#3}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1288:41-1288:49
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1295:41-1295:49
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#3] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#3"]
@@ -1051,7 +1043,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.composition_parts.clos
   Array aspis_core.field.QM31 84#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#2}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1286:38-1286:46
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1293:38-1293:46
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#2] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#2"]
@@ -1060,7 +1052,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.composition_parts.clos
   Array aspis_core.field.QM31 84#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure#1}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1285:37-1285:45
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1292:37-1292:45
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#1] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure#1"]
@@ -1069,7 +1061,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.composition_parts.clos
   Array aspis_core.field.QM31 84#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::{closure}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1284:32-1284:40
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1291:32-1291:40
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::composition_parts::closure"]
@@ -1090,6 +1082,14 @@ inductive aspis_statement.pool_v1.pair_forest_copy_terminal.PoolV1PairForestComp
 | Withdrawal :
   aspis_statement.pool_v1.pair_forest_copy_terminal.PoolV1PairForestCompiledVariantV1
 
+/-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::{closure}]
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 199:25-199:28
+    Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::closure] -/
+@[reducible, rust_type
+  "aspis_statement::pool_v1::pair_forest_semantic_terminal::empty_root::closure"]
+def aspis_statement.pool_v1.pair_forest_semantic_terminal.empty_root.closure :=
+  Array Std.U32 8#usize
+
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::Selectors]
     Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 138:0-138:27
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::Selectors] -/
@@ -1107,15 +1107,6 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted.closur
   (N : Std.Usize) :=
   Std.Usize × Std.Usize × Array aspis_core.field.QM31 N
 
-/-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::{closure}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 494:27-494:34
-    Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure] -/
-@[reducible, rust_type
-  "aspis_statement::pool_v1::pair_forest_semantic_terminal::add_value_lanes::closure"]
-def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_value_lanes.closure
-  :=
-  aspis_statement.pool_v1.pair_forest_copy_terminal.Selectors
-
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_preweighted_shared_selector::{closure}]
     Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 165:52-165:58
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::add_preweighted_shared_selector::closure] -/
@@ -1126,7 +1117,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.add_preweighted_shared
   Std.Usize × Std.Usize × Array aspis_core.field.QM31 N
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::{closure}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 371:25-371:31
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 375:25-375:31
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::closure] -/
 @[rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::absorption_lanes_factored::closure"]
@@ -1136,7 +1127,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.absorption_lanes_facto
   aspis_core.field.QM31 16#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::{closure}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 284:43-284:49
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 288:43-288:49
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::closure] -/
 @[rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::semantic_initial_and_absorption::closure"]
@@ -1213,6 +1204,15 @@ structure aspis_statement.pool_v1.pair_forest_copy_terminal.CopyRowExtension
   consumer_values : Array aspis_core.field.QM31 2#usize
   consumer_weights : Array aspis_core.field.QM31 2#usize
 
+/-- [aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{closure}]
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 313:69-313:72
+    Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::closure] -/
+@[reducible, rust_type
+  "aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::closure"]
+def aspis_statement.pool_v1.pair_forest_copy_terminal.pattern_values_windowed.closure
+  :=
+  Array aspis_core.field.QM31 8#usize
+
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::PoolV1PairForestCompiledCopyTerminalV1]
     Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 74:0-74:49
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::PoolV1PairForestCompiledCopyTerminalV1]
@@ -1225,20 +1225,13 @@ structure aspis_statement.pool_v1.pair_forest_copy_terminal.PoolV1PairForestComp
   active : aspis_core.field.QM31
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value::{closure}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1233:17-1233:35
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 1240:17-1240:35
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::equality_value::closure"]
 def aspis_statement.pool_v1.pair_forest_semantic_terminal.equality_value.closure
   :=
 Unit
-
-/-- [aspis_r1_cost_probe::sampler::circle_sample::{closure}]
-    Source: 'crates/aspis-r1-cost-probe/src/sampler.rs', lines 145:78-145:81
-    Name pattern: [aspis_r1_cost_probe::sampler::circle_sample::closure] -/
-@[reducible, rust_type "aspis_r1_cost_probe::sampler::circle_sample::closure"]
-def aspis_r1_cost_probe.sampler.circle_sample.closure :=
-  aspis_core.r0_transcript.CircleRow
 
 /-- [aspis_r1_cost_probe::r1_semantic::verify_finish_unobserved::{closure#2}]
     Source: 'crates/aspis-r1-cost-probe/src/r1_semantic.rs', lines 460:30-460:33
@@ -1280,7 +1273,7 @@ def aspis_r1_cost_probe.r1_semantic.claims.closure_1 := Unit
 def aspis_r1_cost_probe.r1_semantic.claims.closure := Unit
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::{closure}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2255:110-2255:113
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2262:110-2262:113
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::{aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public<'a>}::public_bytes::closure"]
@@ -1812,7 +1805,7 @@ structure aspis_statement.pool_v1.payment_relation.CommonPublicV1 where
   asset_id : aspis_core.field.M31
 
 /-- [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{closure#1}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 582:21-582:28
+    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 583:21-583:28
     Name pattern: [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure#1] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure#1"]
@@ -1821,7 +1814,7 @@ def aspis_statement.pool_v1.pair_tree_profile.encode_pool_v1_pair_late_public_st
 Unit
 
 /-- [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::{closure}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 579:13-579:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_tree_profile.rs', lines 580:13-580:20
     Name pattern: [aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_tree_profile::encode_pool_v1_pair_late_public_statement_v1::closure"]
@@ -2198,52 +2191,52 @@ inductive solana_pubkey.PubkeyError where
 def SolanaDigest := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::stage2_owned::{closure}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 547:21-547:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 562:21-562:57 -/
 @[reducible]
 def r1_pool_adapter.owned.stage2_owned.closure := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::validate_asq8::{closure#1}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 430:17-430:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 432:17-432:57 -/
 @[reducible]
 def r1_pool_adapter.owned.validate_asq8.closure_1 := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::validate_asq8::{closure}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 421:17-421:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 423:17-423:57 -/
 @[reducible]
 def r1_pool_adapter.owned.validate_asq8.closure := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{closure#2}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 387:17-387:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 389:17-389:53 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_asq8_accounts.closure_2 := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{closure#1}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 371:17-371:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 373:17-373:53 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_asq8_accounts.closure_1 := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_asq8_accounts::{closure}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 345:17-345:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 347:17-347:53 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_asq8_accounts.closure := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{closure#3}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 280:13-280:49 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 282:13-282:49 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_release_registry_v1.closure_3 := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{closure#2}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 269:17-269:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 271:17-271:53 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_release_registry_v1.closure_2 := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{closure#1}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 255:13-255:49 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 257:13-257:49 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_release_registry_v1.closure_1 := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v1::{closure}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 246:17-246:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 248:17-248:53 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_release_registry_v1.closure := Unit
 
@@ -2260,37 +2253,37 @@ structure r1_pool_adapter.owned.OwnedAccount where
     solana_program_error.ProgramError
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#5}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 228:17-228:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 230:17-230:53 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_release_registry_v2.closure_5 := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#4}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 220:17-220:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 222:17-222:53 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_release_registry_v2.closure_4 := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#3}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 209:21-209:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 211:21-211:57 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_release_registry_v2.closure_3 := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#2}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 195:17-195:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 197:17-197:53 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_release_registry_v2.closure_2 := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure#1}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 187:17-187:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 189:17-189:53 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_release_registry_v2.closure_1 := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_release_registry_v2::{closure}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 178:21-178:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 180:21-180:57 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_release_registry_v2.closure := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_invariant_release_registry::{closure}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 170:17-170:53 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 172:17-172:53 -/
 @[reducible]
 def r1_pool_adapter.owned.authenticate_invariant_release_registry.closure :=
 Unit
@@ -2385,17 +2378,17 @@ structure r1_pool_adapter.ValidatedAsqa where
   proof_length : Std.Usize
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::emit_result::{closure#1}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1001:17-1001:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1006:17-1006:57 -/
 @[reducible]
 def r1_pool_adapter.emit_result.closure_1 := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::emit_result::{closure}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 999:17-999:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1004:17-1004:57 -/
 @[reducible]
 def r1_pool_adapter.emit_result.closure := Unit
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::close_checkpoint::{closure}]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1067:17-1067:57 -/
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1072:17-1072:57 -/
 @[reducible]
 def r1_pool_adapter.close_checkpoint.closure := Unit
 

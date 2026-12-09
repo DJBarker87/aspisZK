@@ -21,7 +21,6 @@ now bound to the actual publication bytes. Retains the named slice/array
 comparison contract; neither parser success nor source execution is assumed
 from an arbitrary Serializer8 round trip. -/
 theorem packedView_source_iff
-    (comparison : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (p : Publication) (proof : Slice U8) (bytes : AspisRefine.Parser.modelBytes proof = p.proofBytes)
     (parsed : Parsed) :
     packedView p = some parsed ↔
@@ -30,12 +29,11 @@ theorem packedView_source_iff
         AspisRefine.Parser.abstractPackedParsed proof source = parsed := by
   unfold packedView
   rw [← bytes]
-  exact (AspisRefine.Parser.packed_parse_path_iff comparison proof parsed).symm
+  exact (AspisRefine.Parser.packed_parse_path_iff proof parsed).symm
 
 /-- Source parsing fixes the root bytes and every expanded semantic record.
 These are recovered from the wire, with no private simulator inputs. -/
 theorem packedView_source_fields
-    (comparison : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (p : Publication) (proof : Slice U8) (bytes : AspisRefine.Parser.modelBytes proof = p.proofBytes)
     (source : verifier.View × r1_wire.Prefix)
     (path : AspisRefine.Parser.packedParsePath proof source) :
@@ -44,17 +42,16 @@ theorem packedView_source_fields
       (AspisRefine.Parser.abstractPackedParsed proof source).wire = p.proofBytes ∧
       (AspisRefine.Parser.abstractPackedParsed proof source).semantic =
         source.2.records.val.map AspisRefine.Parser.modelBytes := by
-  refine ⟨(packedView_source_iff comparison p proof bytes _).mpr ⟨source,path,rfl⟩,?_,?_,rfl⟩
-  · simpa only [bytes,root0] using AspisRefine.Parser.packed_parse_path_root comparison proof source path
+  refine ⟨(packedView_source_iff p proof bytes _).mpr ⟨source,path,rfl⟩,?_,?_,rfl⟩
+  · simpa only [bytes,root0] using AspisRefine.Parser.packed_parse_path_root proof source path
   · exact bytes
 
 theorem packedView_reject_iff
-    (comparison : AspisContracts.CoreArraySliceOps.sliceArrayNe)
     (p : Publication) (proof : Slice U8) (bytes : AspisRefine.Parser.modelBytes proof = p.proofBytes) :
     packedView p = none ↔ ¬ ∃ source, AspisRefine.Parser.packedParsePath proof source := by
   unfold packedView
   rw [← bytes]
-  exact AspisRefine.Parser.packed_parse_path_none_iff comparison proof
+  exact AspisRefine.Parser.packed_parse_path_none_iff proof
 
 #print axioms packedView_record
 #print axioms packedView_source_iff

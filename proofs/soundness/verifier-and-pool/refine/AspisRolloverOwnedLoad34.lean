@@ -45,19 +45,16 @@ theorem load_relative34
       ObsLoad28 pool a inputs.master inputs.lane masterImage
         (AspisRefine.PoolHash3.laneBytes3 poolBytes inputs.lane.lane_id laneBump inputs.lane.tree) gM gL rM rL →
       pair_forest.load_deposit_inputs_v1 pool (Entry30 a) OneData10 = .ok (.Ok inputs) := by
-  obtain ⟨sliceComparisonTotality13,pubkeyEqTotality13,isOkAndTotality13,optionResultTotality13,asRefTotality13⟩ := five_premises_from_fixed14 fixed
+  obtain ⟨pubkeyEqTotality13,asRefTotality13⟩ := five_premises_from_fixed14 fixed
   dsimp only
-  have rows : Fixed10 := ⟨pubkeyEqTotality13,fixed.2.1,fixed.2.2.1,fixed.2.2.2.1,
-    sliceComparisonTotality13,isOkAndTotality13,fixed.2.2.2.2.2.2.1,
-    optionResultTotality13,asRefTotality13,fixed.2.2.2.2.2.2.2.2.2.1,
-    fixed.2.2.2.2.2.2.2.2.2.2⟩
+  have rows : Fixed10 := fixed
   let a := Accounts34 pool token loader system nativeLoader raw
   let master := MasterValue12 poolBytes mint tokenBytes deployment registry authority binding (1#u32) masterBump
   obtain ⟨requestBytes,request,requestEncode,requestLength,requestDecode,ownerEq,saltEq,amountEq⟩ :=
-    request_one14 sliceComparisonTotality13
+    request_one14
   have requestSame := Result.ok_injective (requestEncode.symm.trans request_wire13)
   subst requestBytes
-  obtain ⟨masterImage,masterEncode,masterDecode⟩ := masterTarget sliceComparisonTotality13
+  obtain ⟨masterImage,masterEncode,masterDecode⟩ := masterTarget
     poolBytes mint tokenBytes deployment registry authority binding (1#u32) masterBump nonzero (by decide)
   obtain ⟨commitment,commitmentOk,canonical⟩ := noteTarget chunksTotality13
     ZeroDigest11 ZeroDigest11 (1#u32) (1#u32) zero_canonical11 zero_canonical11 (by decide) (by decide)
@@ -67,7 +64,7 @@ theorem load_relative34
     singleTarget commitment canonical
   obtain ⟨empty,tree,append,nextImage,emptyOk,emptyCanonical,emptyChain,indexEq,rootCanonical,frontierCanonical,
     shape,valid,laneEncode,laneDecode,laneCounter,appendOk,leafIndex,sequenceOk,nextCanonical⟩ :=
-    AspisRefine.PoolHash30.rollover_lane_targets30 sliceComparisonTotality13 poolBytes laneId laneBump digest
+    AspisRefine.PoolHash30.rollover_lane_targets30 poolBytes laneId laneBump digest
       nonzeroPool laneRange digestCanonical
   have below : ¬ (tree.next_leaf_index ≥ 1048576#u64) := by rw [indexEq]; scalar_tac
   let inputs : pair_forest.DepositInputsV1 := ⟨1#u32,master,⟨laneBump,poolBytes,laneId,tree⟩,append,nextImage⟩
@@ -79,8 +76,8 @@ theorem load_relative34
     (by simpa only [normalizedMaster] using borrowM) readM masterDecode keyBytes pdaM
   rw [normalizedMaster] at masterOk
   have laneDecoded := lane_boundary13 pool (a 0).key (a 1) poolBytes laneId laneBump tree empty
-    (AspisRefine.PoolHash3.laneBytes3 poolBytes laneId laneBump tree) rows sliceComparisonTotality13
-    pubkeyEqTotality13 isOkAndTotality13 optionResultTotality13 asRefTotality13 laneRange
+    (AspisRefine.PoolHash3.laneBytes3 poolBytes laneId laneBump tree) rows
+    pubkeyEqTotality13 asRefTotality13 laneRange
     (by simp [a,Accounts34]) (by simp [a,Accounts34]) (by simp [a,Accounts34]) (by simp [a,Accounts34])
     gL rL borrowL readL emptyOk laneDecode keyBytes pdaL
   dsimp only [a] at masterOk laneDecoded
@@ -92,15 +89,12 @@ theorem load_relative34
       HShiftLeft.hShiftLeft,UScalar.shiftLeft_UScalar,UScalar.shiftLeft,
       UScalar.ofNatCore_val_eq,UScalarTy.U64_numBits_eq,Nat.reduceLT,ite_true]
     congr 1
-  have andThen := optionResultTotality13.2.2
   unfold pair_forest.load_deposit_inputs_v1
   simp [Entry30,Slice.len,Slice.index_usize,requestDecode,
     pair_forest.FOREST_DEPOSIT_MASTER_ACCOUNT_INDEX,pair_forest.FOREST_DEPOSIT_LANE_ACCOUNT_INDEX,
     pair_forest.FOREST_DEPOSIT_CURRENT_PAGE_ACCOUNT_INDEX,masterOk,ownerEq,saltEq,amountEq,
     master,MasterValue12,commitmentOk,laneOk,shiftNonzero,laneDecoded,indexEq,below,capacity,
-    aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH,singleOk,andThen,digestOk,
-    pair_forest.load_deposit_inputs_v1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairLeafWitnessV1ResultArrayM318PoolV1PairLeafErrorV1,
-    pair_forest.load_deposit_inputs_v1.closure_2.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairLeafWitnessV1ResultArrayM318PoolV1PairLeafErrorV1.call_once,
+    aspis_statement.pool_v1.format.POOL_V1_TREE_DEPTH,singleOk,digestOk,
     appendOk,inputs,core.result.Result.map_err,core.result.Result.Insts.CoreOpsTry.branch,lift,bind_tc_eq]
 
 #print axioms load_relative34

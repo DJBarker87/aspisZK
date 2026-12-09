@@ -49,7 +49,6 @@ def PublicDomain18 (p : WithdrawalPublic18) : Prop :=
 
 /-- Row-relative pure codec target; it contains no account or runtime input. -/
 def WithdrawalRequestGoal18 : Prop :=
-  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
   ∀ (profile release program : Array U8 32#usize) (p : WithdrawalPublic18),
   NonzeroBytes18 profile → NonzeroBytes18 release → NonzeroBytes18 program → PublicDomain18 p →
   let request : Request18 := ⟨profile,release,program,.Withdrawal p⟩
@@ -67,7 +66,6 @@ def HintSplitGoal18 : Prop :=
 
 /-- A retained checkpoint codec. The lane-sequence capacity is explicit. -/
 def CheckpointCodecGoal18 : Prop :=
-  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
   ∀ c : Checkpoint18, NonzeroBytes18 c.master → NonzeroBytes18 c.deployment_domain →
     CanonicalWords11 c.global_root → (∀ n ∈ c.lane_sequences.val, n.val ≤ 1048576) →
     ∃ bytes : Array U8 192#usize,
@@ -78,7 +76,6 @@ def CheckpointCodecGoal18 : Prop :=
 /-- Partial inverse only: the successful encoder precursor is a plain
 computation, not an SDK or handler-success hypothesis. -/
 def TerminalResultCodecGoal18 : Prop :=
-  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
   ∀ (result : TerminalResult18) (bytes : Array U8 792#usize),
     aspis_statement.pool_v1.pair_forest_terminal.encode_pool_v1_pair_forest_terminal_result_v1 result = .ok (.Ok bytes) →
     aspis_statement.pool_v1.pair_forest_terminal.decode_pool_v1_pair_forest_terminal_result_v1

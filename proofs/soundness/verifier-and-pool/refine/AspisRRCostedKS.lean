@@ -20,13 +20,10 @@ variable
       Semantic.absPublic pub = .ok (some mpub) →
       AspisOneTx.parseSummed (codecModelBytes proof) = some parsed →
       SemEndpoint pub proof H (Messages.transcript D X mpub (codecModelBytes proof) parsed H 40) parsed)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
 
-include D X hsem ContractNe ContractMap ContractAny ContractUnwrap ContractReserve
+include D X hsem ContractAny ContractReserve
 
 
 /-- c_P includes honest sampling/rejected work; c_S includes every simulator
@@ -49,7 +46,7 @@ theorem rust_KS_at_transported_budget (P : Prover) (Q_H Q_P c_P c_S : Nat)
         (Extension.extendWith (LengthDomain.domain (LengthDomain.lengthLimit P)) H g)) +
       QueryScanModelFailure.failureProbability (2^18) ≤
         epsilonKS (transportedBudget Q_H Q_P c_P c_S) :=
-  rust_failure_bound_oca_six D X hsem ContractNe ContractMap ContractAny ContractUnwrap
+  rust_failure_bound_oca_six D X hsem ContractAny
     ContractReserve P (transportedBudget Q_H Q_P c_P c_S) hq c g
 
 #check @rust_KS_at_transported_budget

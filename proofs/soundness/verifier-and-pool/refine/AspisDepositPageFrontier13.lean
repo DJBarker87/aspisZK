@@ -27,8 +27,6 @@ def PageImage13 (laneBytes first second : Array U8 32#usize) : Array U8 8256#usi
 an open proposition, not a hypothesis added to Closed or to Obs. Inverse
 SDK observations are explicit; no page-helper success is assumed. -/
 def PageImageDecodesGoal13 : Prop :=
-  AspisContracts.CoreArraySliceOps.poolSliceArrayNe →
-  AspisContracts.CoreOptionResultCombinators.poolDeposit10 →
   AspisContracts.SdkTypeModels.poolPubkeyEq →
   ∀ (laneKey : solana_pubkey.Pubkey) (laneBytes : Array U8 32#usize)
     (first second : Digest12) (firstBytes secondBytes : Array U8 32#usize),

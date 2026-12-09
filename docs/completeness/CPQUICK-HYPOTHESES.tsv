@@ -1,0 +1,79 @@
+binder	type (source text)	class	row / note
+D	LiteralByteProtocol.Decoder	data / variable	
+X	LiteralByteProtocol.Extractor	data / variable	
+hPairNe	StdPairNeU32	something else (not in the list)	
+hSort	StdSortUnstableU32	something else (not in the list)	
+hDedup	StdVecDedupU32	something else (not in the list)	
+c	CompiledPayment	data / variable	
+st	StateOnlyMaskNonceStore Store	data / variable	
+p	PoolV1PrivateTransferPublicV1	data / variable	
+w_rust	PoolV1PairForestPrivateTransferWitnessV1	data / variable	
+ctx	PoolV1PaymentRelationContextV1	data / variable	
+s	PoolV1PairLiveSnapshotV1	data / variable	
+hpay	c.payment = .PrivateTransfer p	named in the brief	hpay
+hcompile	compile_pool_v1_pair_forest_private_transfer_merged_c1_v1 p w_rust ctx s = ok (.Ok c.compiled)	named in the brief	hcompile
+hwallet	(p.recipient_commitment[7]!).val ≠ 0	named in the brief	hwallet
+platform	I1.PlatformWord64	something else (not in the list)	
+mapRow	I3.StdArrayMapPointwise19	something else (not in the list)	
+contents_exact	PTOP.R2L.StdTryReserveExactContents	related to A7-2	A7-2 tryReserveContents is PTOP.R2L.C.StdVecTryReserveExactContents; here PTOP.R2L.StdTryReserveExactContents (different name)
+reserve72	I2.StdVecTryReserveExactRows72Success	allocation condition	allocation row (summary item 4, same type)
+hco	I3.StdU16CountOnesAdopted16Nov	adopted row	A-3
+htz	I3.StdU16TrailingZerosAdopted16Nov	adopted row	A-4
+hrange	AspisContracts.CoreIteratorAny.rangeUsizeProver	adopted row	A-8
+hpair	AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver	adopted row	A-9
+sortTotal	GlueSortUnstableU16Total	adopted row	A7-5
+sortAdopted	I3.StdSortUnstableU16Adopted16Nov	adopted row	A-10
+dedupTotal	GlueVecDedupU16Total	adopted row	A-15
+dedupAdopted	I3.StdVecDedupU16Adopted16Nov	adopted row	A-11
+intoIter	StdVecIntoIterU16	former row, discharged in the privacy theorem	B-7 / B-9 (section 3: no longer binders there); still binders here
+mt1	StdMemTakeVecM31Total	adopted row	A-16
+mt2	StdMemTakeArrVecM31Total	adopted row	A-17
+mt3	StdMemTakeVecQM31Total	adopted row	A-18
+zRow	ZeroizingArray32Row	adopted row	A7-9 (consequence ZeroizingArray32ZeroizeRow; the row is the earlier B-12 ZeroizingArray32Row)
+hrev	StdU32ReverseBitsRow	something else (not in the list)	
+htry_arr	StdTryFromSliceArrayRow	former row, discharged in the privacy theorem	B-7 / B-9 (section 3: no longer binders there); still binders here
+hmap	Pin3Con.StdArrayMapTotal	something else (not in the list)	
+hclone	Pin3Con.StdRangeCloneUsizeTotal	adopted row	A7-3
+hopt64	StdOptionEqU64	adopted row	A-19
+hunwrap	StdResultUnwrapOrElseCircle	adopted row	A7-4
+guard2	GuardLibraryRows2	something else (not in the list)	
+hmapQ	ArrayMapQueryWords8	something else (not in the list)	
+hRevSpec	PTOP.QuickPin3.StdU32ReverseBits	adopted row, different namespace	A-13 revBits is PTOP.R2L.C.StdU32ReverseBits; here PTOP.QuickPin3.StdU32ReverseBits
+wrap32	Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize)	data / variable	
+wrap64	Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize)	data / variable	
+row32	Asm.ZeroizingArrayRow 32#usize wrap32	adopted row	A7-10
+row64	Asm.ZeroizingArrayRow 64#usize wrap64	adopted row	A7-11
+hasref32	ZeroizingAsRef32Row wrap32	adopted row	A7-12
+hres_agree	∀ (store : Store) (digest nonce : State), match reserve digest nonce store with | none => st.reserve store (Asm.sourceState digest) (Asm.sourceState nonce) = ok (false, store) | some ns => st.reserve store (Asm.sourceState digest) (Asm.sourceState nonce) = ok (true, ns)	something else (not in the list)	
+hAlloc57	NativeAllocationSuccess Stage57AllocationRequirements	allocation condition	allocation row 2 (section 4)
+halloc	Stage4AllocSuccess	allocation condition	allocation row 3 (section 4)
+havail8	NativeAllocationSuccess Stage8AllocationRequirements	allocation condition	allocation row 4 (section 4)
+haw	∀ m k, c.effects.allocateWeights m k = true	allocation condition	allocation row 5 (weights_total: same condition, section 4)
+hae	∀ q, c.effects.allocateEvaluation q = true	allocation condition	allocation row 6 (evaluation_total, section 4)
+htg	c.effects.traceGuard = realModelTraceGuard	model condition	privacy list item 2 builds realModelTraceGuard by definition; here a hypothesis
+failure	Fin 8 → Fin 16 → getrandom_1.error.Error	data / variable	
+fallback	FieldInstance54.QM31 × FieldInstance54.QM31	data / variable	
+pc	PC50	data / variable	
+hEnv	FreshCallEnvOk c pc	named in the brief	hEnv
+ContractNe	AspisContracts.CoreArraySliceOps.sliceArrayNe	something else (not in the list)	
+ContractMap	AspisContracts.CoreArraySliceOps.arrayMap	something else (not in the list)	
+ContractAny	AspisContracts.CoreIteratorAny.chunksExactU8	something else (not in the list)	
+ContractUnwrap	AspisContracts.CoreOptionResultCombinators.unwrapOrElse	something else (not in the list)	
+ContractReserve	AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact	something else (not in the list)	
+ContractClone	AspisContracts.TrustedStd.rangeClone	something else (not in the list)	
+ContractOpt	TransitionW11.ContractOptEqU64	something else (not in the list)	
+hAlloc	AspisBlitzRustAlloc.VerifierSevenAllocsOK	something else (not in the list)	
+hBox	AspisBlitzRustClean.ClaimsBoxOK	something else (not in the list)	
+hNePA	PASliceArrayNe	something else (not in the list)	
+hAny	∀ ce, _root_.core.iter.traits.iterator.Iterator.any.default (core.iter.traits.iterator.IteratorChunksExact Std.U8) ProverAspis.verifier.candidate.merkle_verdict.closure.Insts.CoreOpsFunctionFnMutTupleShared0SliceU8Bool ce () = AspisX1.core.iter.traits.iterator.Iterator.any.default (core.iter.traits.iterator.IteratorChunksExact Std.U8) AspisX1.aspis_r1_cost_probe.verifier.candidate.merkle_verdict.closure.Insts.CoreOpsFunctionFnMutTupleShared0SliceU8Bool ce ()	something else (not in the list)	
+hResPA	PATryReserveExactContents	something else (not in the list)	
+hSmallPA	SmallTryReserveOkPA	something else (not in the list)	
+hSmallX1	SmallTryReserveOkX1	something else (not in the list)	
+hBufPA	BufTryReserveOkPA	something else (not in the list)	
+hBoxPA	PABoxClaims3Ok	something else (not in the list)	
+hUnwrapPA	PAUnwrapOrElse	something else (not in the list)	
+hMapPA	PAArrayMap	something else (not in the list)	
+hClonePA	PARangeClone	something else (not in the list)	
+hOptEqPA	PAOptionEqU64	something else (not in the list)	
+hOptEqX1	X1OptionEqU64	something else (not in the list)	
+entryCtx	AspisRefine.Stage2.EntryContext	data / variable	

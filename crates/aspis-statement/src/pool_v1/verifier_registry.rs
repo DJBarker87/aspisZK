@@ -282,13 +282,13 @@ pub fn decode_verifier_registry_v1(
     if bytes.len() != POOL_V1_VERIFIER_REGISTRY_BYTES {
         return Err(PoolV1VerifierRegistryFormatError::WrongLength);
     }
-    if bytes[..4] != POOL_V1_VERIFIER_REGISTRY_MAGIC {
+    if bytes[..4] != POOL_V1_VERIFIER_REGISTRY_MAGIC[..] {
         return Err(PoolV1VerifierRegistryFormatError::WrongMagic);
     }
     if bytes[4] != POOL_V1_VERIFIER_REGISTRY_VERSION {
         return Err(PoolV1VerifierRegistryFormatError::WrongVersion);
     }
-    if bytes[7] != 0 || bytes[120..128] != [0u8; 8] {
+    if bytes[7] != 0 || bytes[120..128] != [0u8; 8][..] {
         return Err(PoolV1VerifierRegistryFormatError::NonZeroReserved);
     }
     let registry = VerifierRegistryV1 {
@@ -350,13 +350,13 @@ pub fn decode_verifier_registry_entry_v1(
     if bytes.len() != POOL_V1_VERIFIER_ENTRY_BYTES {
         return Err(PoolV1VerifierRegistryFormatError::WrongLength);
     }
-    if bytes[..4] != POOL_V1_VERIFIER_ENTRY_MAGIC {
+    if bytes[..4] != POOL_V1_VERIFIER_ENTRY_MAGIC[..] {
         return Err(PoolV1VerifierRegistryFormatError::WrongMagic);
     }
     if bytes[4] != POOL_V1_VERIFIER_ENTRY_VERSION {
         return Err(PoolV1VerifierRegistryFormatError::WrongVersion);
     }
-    if bytes[184..192] != [0u8; 8] {
+    if bytes[184..192] != [0u8; 8][..] {
         return Err(PoolV1VerifierRegistryFormatError::NonZeroReserved);
     }
     let entry = VerifierRegistryEntryV1 {
@@ -428,7 +428,7 @@ pub fn decode_verifier_registry_v2(
     if bytes.len() != POOL_V1_VERIFIER_REGISTRY_V2_BYTES {
         return Err(PoolV1VerifierRegistryFormatError::WrongLength);
     }
-    if bytes[..4] != POOL_V1_VERIFIER_REGISTRY_V2_MAGIC {
+    if bytes[..4] != POOL_V1_VERIFIER_REGISTRY_V2_MAGIC[..] {
         return Err(PoolV1VerifierRegistryFormatError::WrongMagic);
     }
     if bytes[4] != POOL_V1_VERIFIER_REGISTRY_V2_VERSION {
@@ -437,7 +437,7 @@ pub fn decode_verifier_registry_v2(
     if bytes[6] != POOL_V1_VERIFIER_DEPLOYMENT_MODE_IMMUTABLE_LOADER_V3 {
         return Err(PoolV1VerifierRegistryFormatError::InvalidDeploymentMode);
     }
-    if bytes[249..256] != [0u8; 7] {
+    if bytes[249..256] != [0u8; 7][..] {
         return Err(PoolV1VerifierRegistryFormatError::NonZeroReserved);
     }
     let registry = VerifierRegistryV2 {
@@ -516,7 +516,7 @@ pub fn decode_verifier_registry_entry_v2(
     if bytes.len() != POOL_V1_VERIFIER_ENTRY_V2_BYTES {
         return Err(PoolV1VerifierRegistryFormatError::WrongLength);
     }
-    if bytes[..4] != POOL_V1_VERIFIER_ENTRY_V2_MAGIC {
+    if bytes[..4] != POOL_V1_VERIFIER_ENTRY_V2_MAGIC[..] {
         return Err(PoolV1VerifierRegistryFormatError::WrongMagic);
     }
     if bytes[4] != POOL_V1_VERIFIER_ENTRY_V2_VERSION {
@@ -525,7 +525,7 @@ pub fn decode_verifier_registry_entry_v2(
     if bytes[7] != POOL_V1_VERIFIER_DEPLOYMENT_MODE_IMMUTABLE_LOADER_V3 {
         return Err(PoolV1VerifierRegistryFormatError::InvalidDeploymentMode);
     }
-    if bytes[314..320] != [0u8; 6] {
+    if bytes[314..320] != [0u8; 6][..] {
         return Err(PoolV1VerifierRegistryFormatError::NonZeroReserved);
     }
     let entry = VerifierRegistryEntryV2 {

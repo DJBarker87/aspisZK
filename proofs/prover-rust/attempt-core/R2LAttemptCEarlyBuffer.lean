@@ -30,7 +30,7 @@ theorem early_zero_canonical :
 external premises are platform width and canonical alpha. The named model
 bridge still needs these decoded cell formulas identified with GuardModel's
 issued claimPoints, extra functional and inactive-row balancing. -/
-theorem early16_native_buffer_decision (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem early16_native_buffer_decision (hAny : StdIteratorAnyRangeUsize)
     (platform : PlatformWord64)
     (alpha : Array K 10#usize) (ca : ValuePointCanonical alpha) :
     ∃ (w : weights.Weights) (values : Nat → Nat → K) (raw : GuardRaw),
@@ -62,7 +62,7 @@ theorem early16_native_buffer_decision (hAny : StdIteratorAnyRangeUsize) (hPair 
     dsimp only [earlyEndpoints] at hw'
     dsimp only [earlyZeroRaw] at build'
     simp only [prover.trace_guard_early16,hw',bind_ok,build',
-      guard_covered_rank_decision hAny hPair platform raw 16#usize (by decide) canonical]
+      guard_covered_rank_decision hAny platform raw 16#usize (by decide) canonical]
 
 #print axioms early_zero_cell
 #print axioms early_zero_canonical

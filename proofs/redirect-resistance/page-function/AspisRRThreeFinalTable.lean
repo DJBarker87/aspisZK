@@ -74,12 +74,8 @@ theorem redirect_resistance_rust_table_final_first_of_dom
     (rest : MultiCampaign.Rest (MultiTable.protocols rows))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (C : CtxCampaign AspisRR.Public ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (distinct : Function.Injective (fun j => (rows j).publicInput))
     (hrowsTag : ∀ j : Fin m, (rows j).publicInput.tag = 2)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
@@ -120,7 +116,7 @@ theorem redirect_resistance_rust_table_final_first_of_dom
       (pubOf d0) adm rustVerdict () C lawB
     have hDis := disagreeSym_mass_le_rust rows fallback entry side initial simInitial
       cost charges serialize exposed D d0 pad rest b dom C
-      ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
       hBox hw hs hc hC hdom
     dsimp only [realLog] at hModel
     dsimp only at hDis
@@ -130,7 +126,7 @@ theorem redirect_resistance_rust_table_final_first_of_dom
       law_mass_eq_zero_of_false lawB _ (fun d =>
         not_redirectContract_ctxRealLog_of_false RP.base realSourceParser
           (fun _ _ => ()) (pubOf d0) rustVerdict () C d
-          (fun s => rustVerdict_false_of_not_claimsBoxOK ContractNe hBox s d.oracle))
+          (fun s => rustVerdict_false_of_not_claimsBoxOK hBox s d.oracle))
     have hModelNN : 0 ≤ lawB.mass (fun d => RedirectContract RP.base realSourceParser
         (realLog RP Env () (toModel (Witness := ManySpend.Witness F) (pubOf d0) adm C) d)) :=
       law_mass_nonneg lawB _
@@ -157,12 +153,8 @@ theorem redirect_resistance_final_table_of_dom
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWire))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (distinct : Function.Injective (fun j => (rows j).publicInput))
     (hrowsTag : ∀ j : Fin m, (rows j).publicInput.tag = 2)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
@@ -195,7 +187,7 @@ theorem redirect_resistance_final_table_of_dom
       redirect_resistance_rust_table_final_first_of_dom rows fallback entry side
         initial simInitial cost charges serialize exposed D d0 pad x0 X' hDom rest b dom
         (inlineFree (fun _ _ => ()) own C () 0)
-        ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
         distinct hrowsTag hpos hw hs hc hm hinit hctx hdom)
 
 /-- Closed abstract-table redirect-resistance theorem at the canonical carrier `rrTableCarrier`. -/
@@ -215,12 +207,8 @@ theorem redirect_resistance_final_table
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply RplWire))
     (b : HonestCall.Budget)
     (C : OwnCampaign AspisRR.Public W ManySpend.Request RplWire EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (distinct : Function.Injective (fun j => (rows j).publicInput))
     (hrowsTag : ∀ j : Fin m, (rows j).publicInput.tag = 2)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
@@ -248,7 +236,7 @@ theorem redirect_resistance_final_table
       D rustParser pad rest b
       (toModel (Witness := ManySpend.Witness F) (pubOf d0) adm
         (inlineFree (fun _ _ => ()) own C () 0)))
-    C ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+    C ContractAny ContractReserve
     distinct hrowsTag hpos hw hs hc hm hinit hC (Finset.Subset.refl _)
 
 #check @redirect_resistance_rust_table_final_first_of_dom

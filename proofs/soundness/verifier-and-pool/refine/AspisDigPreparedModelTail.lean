@@ -11,8 +11,6 @@ open AspisR1 OraclePortCompactDraft
 attribute [local irreducible] causalState AspisV8R19.Q22SamplerProgram.challengeRun
 
 theorem prepared_model_tail
-    (Contract_sliceArrayNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (Contract_arrayMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (D : LiteralByteProtocol.Decoder) (E : LiteralByteProtocol.Extractor)
     (H : Oracle) (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
     (proof : Slice U8) (source : verifier.View × r1_wire.Prefix)
@@ -32,13 +30,13 @@ theorem prepared_model_tail
   dsimp only
   obtain ⟨out,hs,hr,hq,_⟩ := prepared_new_sampler_fields H sem source.1 scratch g p h
   obtain ⟨gamma,kappa,alpha0,alpha1,ht⟩ := prepared_samples_causal_tail
-    Contract_sliceArrayNe D E H pub mpub proof source sem out hpub hsource hsem hs
-  have hend := prepared_end_readers Contract_arrayMap H
+    D E H pub mpub proof source sem out hpub hsource hsem hs
+  have hend := prepared_end_readers H
     (causalState H mpub (codecModelBytes proof) (Parser.abstractPackedParsed proof source) 31)
     source.1 gamma kappa alpha0 alpha1 out ht
   dsimp only at hend
-  have f31 := packed_viewSupplier_bytes Contract_sliceArrayNe D E mpub proof source H hsource 31 (by omega) (by omega)
-  have f32 := packed_viewSupplier_bytes Contract_sliceArrayNe D E mpub proof source H hsource 32 (by omega) (by omega)
+  have f31 := packed_viewSupplier_bytes D E mpub proof source H hsource 31 (by omega) (by omega)
+  have f32 := packed_viewSupplier_bytes D E mpub proof source H hsource 32 (by omega) (by omega)
   simp only [viewSupplier,show (31 : Nat) ≠ 27 by omega,show (31 : Nat) ≠ 28 by omega,
     show (31 : Nat) ≠ 29 by omega,show (31 : Nat) ≠ 30 by omega,ite_false,ite_true] at f31
   simp only [viewSupplier,show (32 : Nat) ≠ 27 by omega,show (32 : Nat) ≠ 28 by omega,

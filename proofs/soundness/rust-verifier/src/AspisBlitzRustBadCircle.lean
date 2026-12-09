@@ -504,12 +504,8 @@ theorem circlePointsCoincide_campaign_mass (D : LiteralByteProtocol.Decoder)
 `rust_campaign_soundness_conditional_bad` at `Bad' := CirclePointsCoincide`). -/
 theorem rust_campaign_soundness_conditional_circle
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : AspisBlitzRustConvW4.ProposedVerifierTryReserveExactSuccess25015)
     (box : AspisBlitzRustConvW6.ProposedClaimsBoxArray3Success)
     (conv : AspisBlitzRustConvW6.ProposedClaimsBoxArray3Success →
@@ -524,7 +520,7 @@ theorem rust_campaign_soundness_conditional_circle
       (k:ℚ) * AspisRowStarts40.verifierCharge40 +
       2 * BinCombinedMerkleCollision.kappa (Q+k*1111) := by
   have h := rust_campaign_soundness_conditional_bad D X d (circlePointsCoincideCtx d)
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+      ContractAny ContractReserve
     alloc box conv adv k Q hk budget g
     ((Q:ℚ) * AspisPerStep.RowStarts.capMax +
       (k:ℚ) * AspisRowStarts40.verifierCharge40 +

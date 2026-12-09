@@ -32,11 +32,7 @@ only the remaining `verify_finish_unobserved` arithmetic / `EqualCirclePoints` j
 stays inside this named residual. -/
 def SemanticVerifyUnobservedConverse (D : LiteralByteProtocol.Decoder)
     (X : LiteralByteProtocol.Extractor) : Prop :=
-  AspisContracts.CoreArraySliceOps.sliceArrayNe →
-  AspisContracts.CoreArraySliceOps.arrayMap →
-  AspisContracts.CoreOptionResultCombinators.unwrapOrElse →
   AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
-  AspisContracts.TrustedStd.rangeClone →
   ProposedVerifierTryReserveExactSuccess25015 →
   ProposedClaimsBoxArray3Success →
   ∀ (H : Bytes → State) (pub : Join.Public) (mpub : Semantic.ModelPublic)
@@ -66,12 +62,8 @@ def EmitResultSucceeds : Prop :=
 `W6Tail`, and the named semantic sub-residual. -/
 theorem verify_hooked_converse_of_semantic
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : ProposedVerifierTryReserveExactSuccess25015)
     (box3 : ProposedClaimsBoxArray3Success)
     (hsem_conv : SemanticVerifyUnobservedConverse D X)
@@ -92,12 +84,12 @@ theorem verify_hooked_converse_of_semantic
     have er : parsed' = parsed := Option.some.inj (hp'.symm.trans hp)
     exact ⟨parsed, q, by rw [hstored]; exact hp, by rw [hstored, hstmt, ep]; exact hq, hcoll⟩
   obtain ⟨hshape, hscan, scratch, source, hscratch, hcut, habs, hprep_eq⟩ :=
-    parseSummed_source_cut ContractNe ContractReserve alloc proof parsed hp
+    parseSummed_source_cut ContractReserve alloc proof parsed hp
   have hbuf : Parser.packedBufferedParsePath proof source :=
     Parser.allocated_cut_buffered proof scratch source hcut
-  obtain ⟨sem, hsem⟩ := hsem_conv ContractNe ContractMap ContractUnwrap ContractReserve ContractClone
+  obtain ⟨sem, hsem⟩ := hsem_conv ContractReserve
     alloc box3 H pub mpub proof parsed source q i hpre hpub hp hbuf habs hguard hq hi hverifyS
-  obtain ⟨p, g, hprep_new⟩ := prepared_new_converse ContractNe ContractMap D X H pub mpub proof
+  obtain ⟨p, g, hprep_new⟩ := prepared_new_converse D X H pub mpub proof
     parsed source sem q i hpub hp hbuf habs hsem hq hi
     (Array.repeat 29#usize aspis_core.field.wide_exact.WideExact.ZERO)
   have hprefix : r1_wire.Prefix.parse source.1.semantic = .ok (.Ok source.2) := by
@@ -114,7 +106,7 @@ theorem verify_hooked_converse_of_semantic
     simp! only [hsem_after, core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch,
       verifier.candidate.one_tx.Hook.note, bind_tc_eq, bind_ok, hprep_new]
   have ctx : Join.Context D X pub proof H mpub parsed p g q i := ⟨hpub, hp, hprep_ok, hq, hi⟩
-  have hgeom_ok := joinGeometry_converse ContractNe ContractMap ContractAny ContractUnwrap
+  have hgeom_ok := joinGeometry_converse ContractAny
     ContractReserve alloc D X pub proof H mpub parsed p g q i ctx hmerkle hclean hverifyS
   rw [Parser.verify_hooked_stages]
   unfold Parser.verifyHookedStages Parser.joinScan Parser.joinPrepare
@@ -137,10 +129,8 @@ theorem entry_of_callerInputs {α : Type}
   · simp at hci
   · rename_i h1
     rw [ite_eq_right h1]
-    rw [Parser.bind_eq_ok_iff] at hci; obtain ⟨magic, hmagic, hci⟩ := hci
-    rw [Parser.bind_eq_ok_iff] at hci; obtain ⟨request, hrequest, hci⟩ := hci
     rw [Parser.bind_eq_ok_iff] at hci; obtain ⟨bad, hbad, hci⟩ := hci
-    rw [hmagic, bind_ok, hrequest, bind_ok, hbad, bind_ok]
+    rw [hbad, bind_ok]
     split at hci
     · simp at hci
     · rename_i h2
@@ -224,7 +214,7 @@ theorem converseOffFilter_of_semantic
     (box3 : ProposedClaimsBoxArray3Success)
     (hsem_conv : SemanticVerifyUnobservedConverse D X) :
     ConverseOffFilter D X callerFilter (callerImage d) (fun _ _ => False) := by
-  intro ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone alloc
+  intro ContractAny ContractReserve alloc
     c H _ himg hnbad _ hmodel
   obtain ⟨s, pub, proof, hci, hinput_img⟩ := himg
   obtain ⟨s', pub', proof', hvalid, hsem_pub, hpair⟩ :=
@@ -236,10 +226,10 @@ theorem converseOffFilter_of_semantic
   rw [hs_eq] at hvalid hsem_pub
   rw [hpub_eq] at hsem_pub
   have hpre : PublicPre pub := ⟨s, hvalid, hsem_pub⟩
-  have hvh := verify_hooked_converse_of_semantic D X ContractNe ContractMap ContractAny ContractUnwrap
-    ContractReserve ContractClone alloc box3 hsem_conv c H pub proof (callerImage d c)
+  have hvh := verify_hooked_converse_of_semantic D X ContractAny
+    ContractReserve alloc box3 hsem_conv c H pub proof (callerImage d c)
     hpre hinput_img hnbad hmodel
-  obtain ⟨out, hout⟩ := AspisBlitzRustConvW9.emit_result_converse ContractNe s hvalid
+  obtain ⟨out, hout⟩ := AspisBlitzRustConvW9.emit_result_converse s hvalid
   have hfin : finish (dig H) s pub proof = .ok (.Ok out) := by
     unfold finish verifier.candidate.one_tx.verify_unobserved
     simp! only [hvh, core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch,
@@ -251,16 +241,12 @@ theorem converseOffFilter_of_semantic
   exact ⟨(s, pub, proof, out), hobs, hinput_img⟩
 
 /-- Verdict equality off `callerFilter` and `Stage2.Bad`, with NO `Bad'` event,
-under the six adopted rows, the two named owner proposals, and the two small
+under the adopted library rows, the two named owner proposals, and the two small
 named sub-residuals (`SemanticVerifyUnobservedConverse`, `EmitResultSucceeds`). -/
 theorem rust_model_verdict_eq_off_of_semantic
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor) (d : Input)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (alloc : ProposedVerifierTryReserveExactSuccess25015)
     (box3 : ProposedClaimsBoxArray3Success)
     (hsem_conv : SemanticVerifyUnobservedConverse D X)
@@ -268,7 +254,7 @@ theorem rust_model_verdict_eq_off_of_semantic
     (hS : callerFilter c = false) (hb : ¬ Bad D X c H (callerImage d c)) :
     rustVerdict H c = (eval H (AspisR33.HitMass.verifier D AspisR33.dV_aspisR33 (callerImage d c))).2 :=
   rust_model_verdict_eq_off_of_converse D X callerFilter (callerImage d) (fun _ _ => False)
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone alloc
+    ContractAny ContractReserve alloc
     (converseOffFilter_of_semantic D X d box3 hsem_conv)
     c H hS (callerImage_spec d c hS) hb not_false
 

@@ -56,15 +56,11 @@ theorem stage5_entry_relation_of_payment {E : Type} [Field E]
     (contents_exact : PTOP.R2L.StdTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortPerm : GlueSortUnstableU16Perm)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupMem : GlueVecDedupU16Mem)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (hrev : StdU32ReverseBitsRow)
     (htry_arr : StdTryFromSliceArrayRow)
@@ -174,14 +170,14 @@ theorem stage5_entry_relation_of_payment {E : Type} [Field E]
       hh1_actz, hh1_inact_sum, hc1_len, hc1_eq, hc2_len, hc2_eq, hdom_ok, hmsg_len, hmsg_zero,
       hbind_eq, hnonce_eq, hctx_eq, _, hsalt_eq⟩ :=
     stage14_success_to_stage5_clean st payment compiled platform guard2.toTryReserveContents reserve72
-      hrange hpair sortTotal sortPerm dedupTotal dedupMem intoIter mt1 mt2 mt3 zRow
+      hrange sortTotal sortPerm dedupTotal dedupMem intoIter zRow
       halloc returned H attempt store ns sec hroot ms ds wrap32 hattempt_nonce hsalt_seed
       hderef hasref hsalt_asref hres_rust hm hd
   -- Step A: Recover MaskMaterialVals for w14.material via determinism of eval H
   obtain ⟨srcSeed, hsrc_new, _, hsrc_asref⟩ := zRow.new_ok (sourceState (answer H (sourceFrame ctx sec.root)))
   obtain ⟨z0, hzeroize⟩ := zRow.zeroize_ok attempt.field_mask_entropy
   obtain ⟨cellsV, active, mat, hcellsV, hactiveV, hmb, _, hvals_mat, h2_vals⟩ :=
-    stage2_mask_success_21345_vals platform guard2.toTryReserveContents reserve72 hrange hpair
+    stage2_mask_success_21345_vals platform guard2.toTryReserveContents reserve72 hrange
       sortTotal sortPerm dedupTotal dedupMem st H ctx sec.root hroot ms hm
       attempt store ns hattempt_nonce hderef hasref srcSeed hsrc_new z0 hzeroize hres_rust
   have hmat_res_eq : w14.reserved =
@@ -206,11 +202,11 @@ theorem stage5_entry_relation_of_payment {E : Type} [Field E]
       ok (.Ok w14.val1, w14.noised_c1') := by
     rw [← hclone_eq, ← hmat_res_eq.2]; exact w14.happly
   obtain ⟨hunmasked, hmasked⟩ := apply_pool_v1_mask_material_vals platform guard2.toTryReserveContents reserve72
-    hrange hpair mt1 mt2 mt3 payment compiled returned cellsV active mat hmb.shape
+    hrange payment compiled returned cellsV active mat hmb.shape
     w14.val1 w14.noised_c1' happ_eq
   obtain ⟨app0, noi0, happ0, _, _, hc1_bal_each, hmo_eq0, hg_eq0, hh1_eq0⟩ :=
-    apply_pool_v1_mask_material_total platform guard2.toTryReserveContents reserve72 hrange hpair
-      mt1 mt2 mt3 payment compiled returned cellsV active mat hmb.shape
+    apply_pool_v1_mask_material_total platform guard2.toTryReserveContents reserve72 hrange
+      payment compiled returned cellsV active mat hmb.shape
   have happ_det : w14.val1 = app0 ∧ w14.noised_c1' = noi0 := by
     have h1 := Result.ok_injective (happ_eq.symm.trans happ0)
     simp only [Prod.mk.injEq, core.result.Result.Ok.injEq] at h1
@@ -272,7 +268,7 @@ theorem stage5_entry_relation_of_payment {E : Type} [Field E]
       (w14.d_arr.val[r.val]!).c1.a.val = ds[4 * r.val + 2]! ∧
       (w14.d_arr.val[r.val]!).c1.b.val = ds[4 * r.val + 3]! := by
     intro r hr0
-    have h1 := balanceZeroFactorD_preserves_nonzero platform sampled hsampled_len mt3 w14.d_vec hbal_d r.val r.isLt hr0
+    have h1 := balanceZeroFactorD_preserves_nonzero platform sampled hsampled_len w14.d_vec hbal_d r.val r.isLt hr0
     rw [hd_arr_val, h1, hsampled_vals r.val r.isLt]
     have hlt0 : ds[4 * r.val]! < pM31 := hds_lt _ (by rw [getElem!_pos ds _ (by omega)]; exact List.getElem_mem _)
     have hlt1 : ds[4 * r.val + 1]! < pM31 := hds_lt _ (by rw [getElem!_pos ds _ (by omega)]; exact List.getElem_mem _)

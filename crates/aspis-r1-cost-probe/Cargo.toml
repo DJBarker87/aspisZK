@@ -70,12 +70,15 @@ prover = ["private-leaf-salts", "dep:aspis-prover", "dep:serde_json", "dep:sha2"
 # compiles the empty branch of `trace::value`.
 trace = ["prover"]
 private-leaf-salts = []
-# LOG D38.3: the prover-side P_R1 check (extracted C3 checker via the z4 probe
-# library) and the capped retry loop; requires private leaf salts.
-r1p-check = ["prover", "private-leaf-salts", "dep:aspis-z4b-probe", "dep:getrandom"]
-# Experimental candidate; callers must explicitly select its check.
+# LOG D38.3: the prover-side attempt check and the capped retry loop; requires private leaf salts.
+# The product path uses `NonDegenerateCheck` and does not link `aspis-z4b-probe`.
+r1p-check = ["prover", "private-leaf-salts", "dep:getrandom"]
+# Full extracted C3 checker (`aspis-z4b-probe`), timed wrappers (`CheckTimesLog` / `CheckTimesShell`),
+# and simulator (`sim`): test and measurement tools only, not part of the product build.
+full-check = ["r1p-check", "dep:aspis-z4b-probe"]
+# Both names are kept so that existing feature lists build. They add nothing: the publication path uses
+# `prover::NonDegenerateCheck` in every build.
 quick-check = ["r1p-check"]
-# Candidate publication selection; adoption requires the privacy corollary.
 release-quick = ["quick-check"]
 r0-op-count = ["aspis-core/r0-op-count"]
 # AUDIT ONLY (PREREG-PROOF-SIZE-2 item 4): the retired eight-way verifier
@@ -138,11 +141,11 @@ required-features = ["prover", "private-leaf-salts"]
 
 [[example]]
 name = "r1p_retry_gate"
-required-features = ["r1p-check"]
+required-features = ["full-check"]
 
 [[example]]
 name = "r1p_sim_gate"
-required-features = ["r1p-check"]
+required-features = ["full-check"]
 
 [[test]]
 name = "aspis_one_tx_statement_binding"

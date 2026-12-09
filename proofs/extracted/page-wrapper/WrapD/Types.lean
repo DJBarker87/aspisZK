@@ -31,6 +31,20 @@ structure aspis_core.digest.Digest32 (Self : Type _) where
   coremarkerCopyInst : core.marker.Copy Self
   digest : Self → Slice (Slice Std.U8) → Result (Array Std.U8 32#usize)
 
+/-- [aspis_prover::R1PublicChallenges]
+    Source: '<SOURCE_TREE>/crates/aspis-prover/src/lib.rs', lines 35:0-35:29
+    Name pattern: [aspis_prover::R1PublicChallenges]
+    Visibility: public -/
+@[rust_type "aspis_prover::R1PublicChallenges"]
+structure aspis_prover.R1PublicChallenges where
+  alpha : Array aspis_core.field.QM31 10#usize
+  z : Array (Array aspis_core.field.QM31 2#usize) 2#usize
+  gamma : aspis_core.field.wide_exact.WideExact
+  kappa : aspis_core.field.wide_exact.WideExact
+  alpha0 : aspis_core.field.wide_exact.WideExact
+  alpha1 : aspis_core.field.wide_exact.WideExact
+  queries : alloc.vec.Vec Std.U32
+
 /-- Trait declaration: [aspis_prover::state_only_entropy::EntropySource]
     Source: '<SOURCE_TREE>/crates/aspis-prover/src/state_only_entropy.rs', lines 75:0-75:23
     Name pattern: [aspis_prover::state_only_entropy::EntropySource]
@@ -117,7 +131,7 @@ structure aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLatePublicStatemen
     aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifiedAfterstateV1
 
 /-- [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2192:4-2192:23
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_terminal.rs', lines 2199:4-2199:23
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -133,24 +147,22 @@ inductive aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public where
   aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public
 
 /-- Trait declaration: [aspis_r1_cost_probe::prover::AttemptCheck]
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 742:0-742:22
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 761:0-761:22
     Name pattern: [aspis_r1_cost_probe::prover::AttemptCheck]
     Visibility: public -/
 @[rust_trait "aspis_r1_cost_probe::prover::AttemptCheck"]
 structure aspis_r1_cost_probe.prover.AttemptCheck (Self : Type _) where
-  accepted : Self →
-    aspis_z4b_probe.probe.z9.z9b.z9c.z9d.z9e.R1PublicChallenges → Result
-    (Bool × Self)
+  accepted : Self → aspis_prover.R1PublicChallenges → Result (Bool × Self)
 
 /-- [aspis_r1_cost_probe::prover::NonDegenerateCheck]
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 777:0-777:29
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 786:0-786:29
     Name pattern: [aspis_r1_cost_probe::prover::NonDegenerateCheck]
     Visibility: public -/
 @[reducible, rust_type "aspis_r1_cost_probe::prover::NonDegenerateCheck"]
 def aspis_r1_cost_probe.prover.NonDegenerateCheck := Unit
 
 /-- [aspis_r1_cost_probe::prover::RetriedProof]
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 820:0-820:23
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 806:0-806:23
     Name pattern: [aspis_r1_cost_probe::prover::RetriedProof]
     Visibility: public -/
 @[rust_type "aspis_r1_cost_probe::prover::RetriedProof"]
@@ -160,7 +172,7 @@ structure aspis_r1_cost_probe.prover.RetriedProof where
   attempts : Std.Usize
 
 /-- [aspis_r1_cost_probe::prover::HostSha256]
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 846:0-846:21
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 832:0-832:21
     Name pattern: [aspis_r1_cost_probe::prover::HostSha256]
     Visibility: public -/
 @[reducible, rust_type "aspis_r1_cost_probe::prover::HostSha256"]
@@ -190,7 +202,7 @@ inductive aspis_r1_cost_probe.transport.Variant where
 | D : aspis_r1_cost_probe.transport.Variant
 
 /-- Trait declaration: [aspis_r1_cost_probe::prover::AttemptSecretsProvider]
-    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 952:0-952:32
+    Source: '<SOURCE_TREE>/crates/aspis-r1-cost-probe/src/prover.rs', lines 938:0-938:32
     Name pattern: [aspis_r1_cost_probe::prover::AttemptSecretsProvider]
     Visibility: public -/
 @[rust_trait "aspis_r1_cost_probe::prover::AttemptSecretsProvider"]
@@ -216,7 +228,7 @@ inductive aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalP
   aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalPaymentV1
 
 /-- [aspis_wallet::spend::browser_prover::BrowserSecrets]
-    Source: 'src/spend.rs', lines 902:4-906:5 -/
+    Source: 'src/spend.rs', lines 899:4-903:5 -/
 structure spend.browser_prover.BrowserSecrets (E : Type _) where
   keys : Array (Array Std.U8 32#usize) 8#usize
   entered : Std.Usize

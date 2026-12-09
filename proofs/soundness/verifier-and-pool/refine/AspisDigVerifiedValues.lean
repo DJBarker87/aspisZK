@@ -17,7 +17,6 @@ attribute [local irreducible] r1_wire.begin r1_semantic.verify_finish_unobserved
 /-- Every successful actual semantic verifier returns the canonical samples
 from the native record schedule, with its checked public initializer. -/
 theorem verified_values
-    (contract : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (H : Oracle) (pub : Semantic.EmittedPublic) (mpub : Semantic.ModelPublic)
     (bytes : Slice U8) (sem : r1_semantic.Verified Unit)
     (hpublic : Semantic.absPublic pub = .ok (some mpub))
@@ -61,7 +60,7 @@ theorem verified_values
       | Ok challenges =>
         simp only [uncurry,core.result.Result.Insts.CoreOpsTry.branch,bind_tc_eq,bind_ok] at h
         have ht := begin_success H p initial t challenges hb
-        obtain ⟨ca,va,cz,vz0,vz1⟩ := verify_finish_values contract H pub p t challenges sem h
+        obtain ⟨ca,va,cz,vz0,vz1⟩ := verify_finish_values H pub p t challenges sem h
         rw [public_transcript_value H pub mpub p.c1_root hpublic] at hpub
         have einitial := core.result.Result.Ok.inj (Result.ok_injective hpub)
         subst initial

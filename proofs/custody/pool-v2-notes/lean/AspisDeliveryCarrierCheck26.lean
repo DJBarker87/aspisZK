@@ -43,7 +43,7 @@ def outcomeR26 (o : Outcome26) (exp : Array U8 32#usize) :
   | .reject e => rejectR26 e
   | .digest t => if h : t.length ≤ Usize.max then digestR26 (Slice.from t h) exp else .fail .panic
 
-theorem check_model26 (row : OptionTry26) (d : Slice U8) (prog : Array U8 32#usize) (w : Bool)
+theorem check_model26 (d : Slice U8) (prog : Array U8 32#usize) (w : Bool)
     (exp : Array U8 32#usize) :
     pair_forest.check_delivery_carrier_bytes_v1 d prog w exp = outcomeR26 (carrierModel26 d.val prog.val w) exp := by
   have hd := d.property
@@ -55,7 +55,7 @@ theorem check_model26 (row : OptionTry26) (d : Slice U8) (prog : Array U8 32#usi
   simp only [h2, n2, ite_false, if_false]
   have ws : (Usize.wrapping_sub (Slice.len d) 2#usize).val = d.val.length - 2 := by
     rw [wrap_sub26 _ _ (by simp [Slice.len_val, Slice.length]; omega)]; simp [Slice.len_val, Slice.length]
-  simp only [lift, bind_ok, u16_26 row, ws]
+  simp only [lift, bind_ok, u16_26, ws]
   rcases hc : u16At26 d.val (d.val.length - 2) with _ | cur
   · simp only [rejectR26, outcomeR26, bind_ok, Bool.false_eq_true, ite_false, ite_true, ite_self]
   simp only []
@@ -65,7 +65,7 @@ theorem check_model26 (row : OptionTry26) (d : Slice U8) (prog : Array U8 32#usi
     simp only [this, ite_true, rejectR26, outcomeR26, bind_ok, Bool.false_eq_true, ite_false, ite_true, ite_self]
   have nc0 : ¬ cur = 0#usize := fun e => c0 (by rw [e]; rfl)
   simp only [c0, nc0, ite_false, if_false]
-  obtain ⟨r1, hr1, vr1⟩ := ranges26 row d cur
+  obtain ⟨r1, hr1, vr1⟩ := ranges26 d cur
   rw [hr1]
   simp only [bind_ok]
   rcases r1 with _ | ⟨p, b, l⟩
@@ -90,7 +90,7 @@ theorem check_model26 (row : OptionTry26) (d : Slice U8) (prog : Array U8 32#usi
   simp only [cp, decide_false, ite_false, ne_eq, not_false_eq_true, not_true_eq_false, eq_self_iff_true, if_false, Bool.false_eq_true]
   have wc : (Usize.wrapping_sub cur 1#usize).val = cur.val - 1 := by
     rw [wrap_sub26 _ _ (by simp; omega)]; simp
-  obtain ⟨r2, hr2, vr2⟩ := ranges26 row d (Usize.wrapping_sub cur 1#usize)
+  obtain ⟨r2, hr2, vr2⟩ := ranges26 d (Usize.wrapping_sub cur 1#usize)
   rw [hr2]
   simp only [bind_ok]
   rw [wc] at vr2
@@ -185,7 +185,7 @@ theorem check_model26 (row : OptionTry26) (d : Slice U8) (prog : Array U8 32#usi
 
 /-- Any carrier whose version byte is 1 (a legacy v1 carrier, for either transfer or withdrawal,
 at any length and for any expected digest) is refused with `InvalidDeliveryCarrier`. -/
-theorem legacy_v1_carrier_refused26 (row : OptionTry26) (d : Slice U8) (prog : Array U8 32#usize)
+theorem legacy_v1_carrier_refused26 (d : Slice U8) (prog : Array U8 32#usize)
     (w : Bool) (exp : Array U8 32#usize) (cur : Usize) (p pb pl q body len : Nat)
     (hd2 : 2 ≤ d.val.length)
     (hcur : u16At26 d.val (d.val.length - 2) = some cur)
@@ -196,7 +196,7 @@ theorem legacy_v1_carrier_refused26 (row : OptionTry26) (d : Slice U8) (prog : A
     (hnoop : d.val.slice q (q + 32) = POOL_V1_DELIVERY_CARRIER_PROGRAM.val)
     (hv1 : (d.val.slice body (body + len))[4]! = 1#u8) :
     pair_forest.check_delivery_carrier_bytes_v1 d prog w exp = rejectR26 .InvalidDeliveryCarrier := by
-  rw [check_model26 row]
+  rw [check_model26]
   unfold carrierModel26
   have hn2 : ¬ d.val.length < 2 := by omega
   simp only [hn2, ite_false, hcur, hcur0, hr1, hprog, hr0, hnoop, ne_eq, not_true_eq_false]
@@ -212,7 +212,7 @@ theorem legacy_v1_carrier_refused26 (row : OptionTry26) (d : Slice U8) (prog : A
 
 /-- Any carrier shorter than 320 bytes (`POOL_V2_DELIVERY_CARRIER_MIN_BYTES`) is refused with
 `InvalidDeliveryCarrier`. -/
-theorem carrier_too_short_refused26 (row : OptionTry26) (d : Slice U8) (prog : Array U8 32#usize)
+theorem carrier_too_short_refused26 (d : Slice U8) (prog : Array U8 32#usize)
     (w : Bool) (exp : Array U8 32#usize) (cur : Usize) (p pb pl q body len : Nat)
     (hd2 : 2 ≤ d.val.length)
     (hcur : u16At26 d.val (d.val.length - 2) = some cur)
@@ -223,14 +223,14 @@ theorem carrier_too_short_refused26 (row : OptionTry26) (d : Slice U8) (prog : A
     (hnoop : d.val.slice q (q + 32) = POOL_V1_DELIVERY_CARRIER_PROGRAM.val)
     (hshort : len < 320) :
     pair_forest.check_delivery_carrier_bytes_v1 d prog w exp = rejectR26 .InvalidDeliveryCarrier := by
-  rw [check_model26 row]
+  rw [check_model26]
   unfold carrierModel26
   have hn2 : ¬ d.val.length < 2 := by omega
   simp [hn2, hcur, hcur0, hr1, hprog, hr0, hnoop, hshort, outcomeR26]
 
 /-- Any carrier longer than 2700 bytes (`POOL_V2_DELIVERY_CARRIER_MAX_BYTES`) is refused with
 `InvalidDeliveryCarrier`. -/
-theorem carrier_too_long_refused26 (row : OptionTry26) (d : Slice U8) (prog : Array U8 32#usize)
+theorem carrier_too_long_refused26 (d : Slice U8) (prog : Array U8 32#usize)
     (w : Bool) (exp : Array U8 32#usize) (cur : Usize) (p pb pl q body len : Nat)
     (hd2 : 2 ≤ d.val.length)
     (hcur : u16At26 d.val (d.val.length - 2) = some cur)
@@ -241,7 +241,7 @@ theorem carrier_too_long_refused26 (row : OptionTry26) (d : Slice U8) (prog : Ar
     (hnoop : d.val.slice q (q + 32) = POOL_V1_DELIVERY_CARRIER_PROGRAM.val)
     (hlong : len > 2700) :
     pair_forest.check_delivery_carrier_bytes_v1 d prog w exp = rejectR26 .InvalidDeliveryCarrier := by
-  rw [check_model26 row]
+  rw [check_model26]
   unfold carrierModel26
   have hn2 : ¬ d.val.length < 2 := by omega
   have nlt : ¬ len < 320 := by omega
@@ -249,7 +249,7 @@ theorem carrier_too_long_refused26 (row : OptionTry26) (d : Slice U8) (prog : Ar
 
 /-- Any carrier with scheme byte `0` at offset 12 (`POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET`) is
 refused with `InvalidDeliveryCarrier`. -/
-theorem carrier_zero_scheme_refused26 (row : OptionTry26) (d : Slice U8) (prog : Array U8 32#usize)
+theorem carrier_zero_scheme_refused26 (d : Slice U8) (prog : Array U8 32#usize)
     (w : Bool) (exp : Array U8 32#usize) (cur : Usize) (p pb pl q body len : Nat)
     (hd2 : 2 ≤ d.val.length)
     (hcur : u16At26 d.val (d.val.length - 2) = some cur)
@@ -260,7 +260,7 @@ theorem carrier_zero_scheme_refused26 (row : OptionTry26) (d : Slice U8) (prog :
     (hnoop : d.val.slice q (q + 32) = POOL_V1_DELIVERY_CARRIER_PROGRAM.val)
     (hsch : (d.val.slice body (body + len))[12]! = 0#u8) :
     pair_forest.check_delivery_carrier_bytes_v1 d prog w exp = rejectR26 .InvalidDeliveryCarrier := by
-  rw [check_model26 row]
+  rw [check_model26]
   unfold carrierModel26
   have hn2 : ¬ d.val.length < 2 := by omega
   simp only [hn2, ite_false, hcur, hcur0, hr1, hprog, hr0, hnoop, ne_eq, not_true_eq_false]
@@ -283,7 +283,7 @@ theorem carrier_zero_scheme_refused26 (row : OptionTry26) (d : Slice U8) (prog :
 magic `ASC8`, version `2`, transition kind (`2` withdrawal / `1` transfer), and nonzero scheme
 byte at offset 12 hold, `check_delivery_carrier_bytes_v1` reduces to the digest check over
 `carrier[208..]`. -/
-theorem carrier_v2_reduces_to_digest26 (row : OptionTry26) (d : Slice U8) (prog : Array U8 32#usize)
+theorem carrier_v2_reduces_to_digest26 (d : Slice U8) (prog : Array U8 32#usize)
     (w : Bool) (exp : Array U8 32#usize) (cur : Usize) (p pb pl q body len : Nat)
     (hd2 : 2 ≤ d.val.length)
     (hcur : u16At26 d.val (d.val.length - 2) = some cur)
@@ -299,7 +299,7 @@ theorem carrier_v2_reduces_to_digest26 (row : OptionTry26) (d : Slice U8) (prog 
     (hsch : (d.val.slice body (body + len))[12]! ≠ 0#u8) :
     pair_forest.check_delivery_carrier_bytes_v1 d prog w exp =
       outcomeR26 (.digest ((d.val.slice body (body + len)).drop 208)) exp := by
-  rw [check_model26 row]
+  rw [check_model26]
   unfold carrierModel26
   have hn2 : ¬ d.val.length < 2 := by omega
   have nlt : ¬ len < 320 := by omega

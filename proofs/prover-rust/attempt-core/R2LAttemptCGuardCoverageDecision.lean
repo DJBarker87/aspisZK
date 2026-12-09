@@ -40,7 +40,7 @@ theorem coverage_boolean_step (before after : Bool) (P T C : Prop)
 /-- Cached native traversal returns exactly the conjunction of its remaining
 rank tests. The invariant is only a statement about a cache that was computed.
 Every native rank call is supplied by coverage_lane_rank; no success premise. -/
-theorem coverage_model_rank_decision (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem coverage_model_rank_decision (hAny : StdIteratorAnyRangeUsize)
     (platform : I1.PlatformWord64)
     (raw : GuardRaw) (n : Usize) (width : n.val ≤ 112)
     (canonical : ∀ r,r<1024 → ∀ k,k<112 → CanonM31 (raw[r]!)[k]!)
@@ -61,7 +61,7 @@ theorem coverage_model_rank_decision (hAny : StdIteratorAnyRangeUsize) (hPair : 
     · have entered : lane.val<16 := run.1
       have next := indexed_usize_progress platform 16 (by decide) lane entered
       obtain ⟨full1,computed1,accepted1,success,cache1,pass⟩ :=
-        coverage_lane_rank hAny hPair platform raw lane n full computed width canonical cache
+        coverage_lane_rank hAny platform raw lane n full computed width canonical cache
       rw [coverageModel,if_pos run,success,bind_ok]
       dsimp! only
       rw [ih full1 (Usize.wrapping_add lane 1#usize) computed1 accepted1 (by rw [next];omega) cache1]
@@ -85,13 +85,13 @@ theorem coverage_model_rank_decision (hAny : StdIteratorAnyRangeUsize) (hPair : 
 
 /-- Mathematical all-result equation for exact guard_covered on canonical
 raw words. Its remaining gap to B_early16 is the issued-weight/record binding. -/
-theorem guard_covered_rank_decision (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem guard_covered_rank_decision (hAny : StdIteratorAnyRangeUsize)
     (platform : I1.PlatformWord64)
     (raw : GuardRaw) (n : Usize) (width : n.val ≤ 112)
     (canonical : ∀ r,r<1024 → ∀ k,k<112 → CanonM31 (raw[r]!)[k]!) :
     prover.guard_covered raw n=ok (decide (guardRawCoveredFrom raw n 0)) := by
   rw [guard_covered_spec platform,
-    coverage_model_rank_decision hAny hPair platform raw n width canonical 16 n 0#usize false true (by decide)
+    coverage_model_rank_decision hAny platform raw n width canonical 16 n 0#usize false true (by decide)
       (by intro h;cases h)]
   simp only [Bool.true_eq,true_and,show (0#usize).val=0 from rfl]
 

@@ -18,7 +18,7 @@ theorem fullRoundPolynomial_degree (state constants : Nat → Polynomial QM31Exa
   apply Polynomial.natDegree_pow_le.trans
   exact Nat.mul_le_mul_left 5 ((Polynomial.natDegree_add_le _ _).trans (max_le (hs i hi) (hc i hi)))
 
-theorem full_round_polynomial (platform : I1.PlatformWord64) (mapRow : StdArrayMapExtensionLimbs19)
+theorem full_round_polynomial (platform : I1.PlatformWord64)
     (initial constants out : Array aspis_core.field.QM31 16#usize)
     (hi : ∀ y ∈ initial.val, CanonQM31 y) (hc : ∀ y ∈ constants.val, CanonQM31 y)
     (p c : Nat → Polynomial QM31Exact) (x : QM31Exact)
@@ -31,7 +31,7 @@ theorem full_round_polynomial (platform : I1.PlatformWord64) (mapRow : StdArrayM
   obtain ⟨middle,hloop,success⟩ := I1.bind_returns _ _ _ success
   unfold aspis_statement.poseidon2.POSEIDON2_WIDTH at hloop
   obtain ⟨cm,em⟩ := full_round_power_loop_readback platform initial constants middle hi hc hloop
-  apply external_linear_lazy_polynomial platform mapRow middle out cm (fun i => (p i+c i)^5) x ?_ success
+  apply external_linear_lazy_polynomial platform middle out cm (fun i => (p i+c i)^5) x ?_ success
   intro i hi
   simp only [Polynomial.eval_pow,Polynomial.eval_add,ep i hi,ec i hi]
   exact (em ⟨i,hi⟩).symm

@@ -47,15 +47,10 @@ private theorem nvLaneAcct_nonzero_final :
 `destination`, `ckpt`, and `lane` 32-byte identifiers. -/
 theorem rust_verifier_nonvacuous_of
     (D : LiteralByteProtocol.Decoder)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hAlloc : VerifierSevenAllocsOK)
     (hBox : ClaimsBoxOK)
-    (hOptEq : OptionSliceU8EqPositive)
     (d : HonestSpend.Data)
     (ckpt lane : Array U8 32#usize)
     (hpool : (bytes32Of d.pool).val ≠ List.replicate 32 0#u8)
@@ -72,27 +67,21 @@ theorem rust_verifier_nonvacuous_of
     (hEq : PubkeyEqPositive verifier_program pool_program registry_program keys)
     (hBytes : PubkeyBytesPositiveOf d ckpt lane verifier_program pool_program registry_program asset_mint
       poolId regId keys)
-    (hPda : PubkeyPdaPositiveOf d pool_program registry_program keys bMaster bReg bEntry bCkpt bLane)
-    (hStd : ∀ (n0 n1 : Fin (32 * 296) → Fin 256) (n2 : Fin (32 * 254) → Fin 256),
-      EntryStdOpaquePositive
-        (nvWireAccountsOf d verifier_program pool_program registry_program regId keys
-          bMaster bReg bEntry bCkpt bLane n0 n1 n2)
-        (nvOwnedAccount (keys 0) verifier_program 56503#usize
-          (nvAcc0VecOf d (nvAfterstateWireOf d) n0 n1 n2))) :
+    (hPda : PubkeyPdaPositiveOf d pool_program registry_program keys bMaster bReg bEntry bCkpt bLane) :
     ∃ (c : EntryContext) (H : Bytes → State) (input : Input),
       RustAccepts c H input ∧ rustVerdict H c = true := by
   obtain ⟨n0, n1, n2, hmodel⟩ := nv_model_accepted D d
   let c := nvWireCtxOf d verifier_program pool_program registry_program poolId regId keys
     bMaster bReg bEntry bCkpt bLane n0 n1 n2
   refine ⟨c, HonestCausalSchedule.H, nvInput d n0 n1 n2, ?_⟩
-  exact rustVerdict_true_of_model_accepted D ContractNe ContractMap ContractAny ContractUnwrap
-    ContractReserve ContractClone hAlloc hBox c HonestCausalSchedule.H (nvInput d n0 n1 n2)
-    (nv_entryImage ContractNe d ckpt lane hpool hdom hdest hckpt hlane
+  exact rustVerdict_true_of_model_accepted D ContractAny
+    ContractReserve hAlloc hBox c HonestCausalSchedule.H (nvInput d n0 n1 n2)
+    (nv_entryImage d ckpt lane hpool hdom hdest hckpt hlane
       verifier_program pool_program registry_program asset_mint poolId regId hpoolId keys
-      bMaster bReg bEntry bCkpt bLane n0 n1 n2 hOptEq hIds hEq hBytes hPda (hStd n0 n1 n2))
-    (nv_entryTransitionConsistent ContractNe ContractMap d ckpt lane hpool hdom hdest hckpt hlane
+      bMaster bReg bEntry bCkpt bLane n0 n1 n2 hIds hEq hBytes hPda)
+    (nv_entryTransitionConsistent d ckpt lane hpool hdom hdest hckpt hlane
       verifier_program pool_program registry_program asset_mint poolId regId hpoolId keys
-      bMaster bReg bEntry bCkpt bLane n0 n1 n2 hOptEq hIds hEq hBytes hPda (hStd n0 n1 n2))
+      bMaster bReg bEntry bCkpt bLane n0 n1 n2 hIds hEq hBytes hPda)
     (nv_not_bad D d c n0 n1 n2)
     (nv_not_circlePointsCoincide d n0 n1 n2)
     hmodel
@@ -102,15 +91,10 @@ entry context `c`, causal oracle `H`, and model input `input` accepted by the em
 Rust verifier (`RustAccepts c H input ∧ rustVerdict H c = true`). -/
 theorem rust_verifier_nonvacuous
     (D : LiteralByteProtocol.Decoder)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hAlloc : VerifierSevenAllocsOK)
     (hBox : ClaimsBoxOK)
-    (hOptEq : OptionSliceU8EqPositive)
     (verifier_program pool_program registry_program asset_mint : solana_pubkey.Pubkey)
     (poolId regId : Array U8 32#usize)
     (hpoolId : poolId.val ≠ List.replicate 32 0#u8)
@@ -120,21 +104,15 @@ theorem rust_verifier_nonvacuous
     (hEq : PubkeyEqPositive verifier_program pool_program registry_program keys)
     (hBytes : PubkeyBytesPositive verifier_program pool_program registry_program asset_mint
       poolId regId keys)
-    (hPda : PubkeyPdaPositive pool_program registry_program keys bMaster bReg bEntry bCkpt bLane)
-    (hStd : ∀ (n0 n1 : Fin (32 * 296) → Fin 256) (n2 : Fin (32 * 254) → Fin 256),
-      EntryStdOpaquePositive
-        (nvWireAccountsOf nvData verifier_program pool_program registry_program regId keys
-          bMaster bReg bEntry bCkpt bLane n0 n1 n2)
-        (nvOwnedAccount (keys 0) verifier_program 56503#usize
-          (nvAcc0VecOf nvData (nvAfterstateWireOf nvData) n0 n1 n2))) :
+    (hPda : PubkeyPdaPositive pool_program registry_program keys bMaster bReg bEntry bCkpt bLane) :
     ∃ (c : EntryContext) (H : Bytes → State) (input : Input),
       RustAccepts c H input ∧ rustVerdict H c = true :=
-  rust_verifier_nonvacuous_of D ContractNe ContractMap ContractAny ContractUnwrap
-    ContractReserve ContractClone hAlloc hBox hOptEq nvData nvCheckpointAcct nvLaneAcct
+  rust_verifier_nonvacuous_of D ContractAny
+    ContractReserve hAlloc hBox nvData nvCheckpointAcct nvLaneAcct
     nvData_pool_nonzero nvData_domain_nonzero nvData_destination_nonzero
     nvCheckpointAcct_nonzero_final nvLaneAcct_nonzero_final
     verifier_program pool_program registry_program asset_mint poolId regId hpoolId keys
-    bMaster bReg bEntry bCkpt bLane hIds hEq hBytes hPda hStd
+    bMaster bReg bEntry bCkpt bLane hIds hEq hBytes hPda
 
 #check @rust_verifier_nonvacuous_of
 #check @rust_verifier_nonvacuous

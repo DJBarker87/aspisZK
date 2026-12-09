@@ -16,9 +16,6 @@ def PrepareThreeMapRow (map : ThreeQ → Result ThreePrepared) : Prop :=
   ∀ input output, map input=ok output → ∀ i : Fin 3,
     aspis_core.field.PreparedQm31Multiplier.new input[i.val]! = ok output[i.val]!
 
-def StdArrayMapPrepareThree19 : Prop := PrepareThreeMapRow (fun input => core.array.Array.map
-  P.Insts.CoreOpsFunctionFnMutTupleQM31PreparedQm31Multiplier input aspis_core.field.PreparedQm31Multiplier.new)
-
 def prepareThreeMapModel (input : ThreeQ) : Result ThreePrepared := do
   let a ← aspis_core.field.PreparedQm31Multiplier.new input[0]!
   let b ← aspis_core.field.PreparedQm31Multiplier.new input[1]!

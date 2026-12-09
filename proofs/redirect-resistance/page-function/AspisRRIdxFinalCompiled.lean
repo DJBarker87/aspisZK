@@ -179,12 +179,8 @@ theorem redirect_resistance_idx_final_compiled_of_dom
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply WireI))
     (b : HonestCall.Budget) (dom : Finset Bytes)
     (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100)
     (hc : b.calls ≤ 2^20) (hm : schedule.length ≤ 2^20)
@@ -227,7 +223,7 @@ theorem redirect_resistance_idx_final_compiled_of_dom
       trailing returned weights_total evaluation_total
       walletMu walletNu hmu hnu wallet_product 0 (le_refl 0))
     initial simInitial cost charges serialize exposed D d0 pad x0 interp hok rest own b dom A
-    ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+        ContractAny ContractReserve
     distinct (compiledRows_publicInput_tag schedule) hpos hw hs hc hm hinit hA hdom
 
 /-- Step (2) at the canonical single union carrier `idxTableCarrier`. -/
@@ -256,12 +252,8 @@ theorem redirect_resistance_idx_final_compiled
     (own : Nat → Unit → AspisRR.Public → W → Program Bytes State (Reply WireI))
     (b : HonestCall.Budget)
     (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
-    (ContractUnwrap : AspisContracts.CoreOptionResultCombinators.unwrapOrElse)
     (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
-    (ContractClone : AspisContracts.TrustedStd.rangeClone)
     (hpos : 1 ≤ b.work + b.submissions + b.calls)
     (hw : b.work ≤ 2^100) (hs : b.submissions ≤ 2^100)
     (hc : b.calls ≤ 2^20) (hm : schedule.length ≤ 2^20)
@@ -304,7 +296,7 @@ theorem redirect_resistance_idx_final_compiled
         trailing returned weights_total evaluation_total
         walletMu walletNu hmu hnu wallet_product 0 (le_refl 0))
       initial simInitial cost charges serialize exposed D d0 pad rest own b A)
-    A ContractNe ContractMap ContractAny ContractUnwrap ContractReserve ContractClone
+    A ContractAny ContractReserve
     hpos hw hs hc hm hinit hA (Finset.Subset.refl _)
 
 end CompiledIdxFinal

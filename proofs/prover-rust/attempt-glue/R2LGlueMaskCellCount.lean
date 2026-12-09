@@ -120,7 +120,6 @@ private theorem sum_all_free_cells :
 
 private theorem mask_cells_inner_loop_ok (platform : I1.PlatformWord64)
     (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (col : Usize) (hc : col.val < 16) :
     ∀ n (s : Usize) (cells : alloc.vec.Vec aspis_statement.trace_v4.TraceCell),
       s.val + n = 1024 → cells.val.length + n < 1000000 →
@@ -144,7 +143,7 @@ private theorem mask_cells_inner_loop_ok (platform : I1.PlatformWord64)
   | succ m ih =>
     intro s cells hs hlen
     obtain ⟨s', hs'v, hnext⟩ := glue_range_next_lt platform s 1024#usize (by simp; omega) (by simp)
-    have hcell := pool_v1_pair_forest_relation_free_mask_cell_v1_eq platform anyR pairEq s col
+    have hcell := pool_v1_pair_forest_relation_free_mask_cell_v1_eq platform anyR s col
       (by omega) hc
     have hrange : List.range' s.val (m + 1) = s.val :: List.range' s'.val m := by
       rw [List.range'_succ, hs'v]
@@ -188,8 +187,7 @@ private theorem mask_cells_inner_loop_ok (platform : I1.PlatformWord64)
       · rw [hrange, List.countP_cons, hff, hlen']; simp
 
 private theorem mask_cells_outer_loop_ok (platform : I1.PlatformWord64)
-    (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver) :
+    (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) :
     ∀ n (s : Usize) (cells : alloc.vec.Vec aspis_statement.trace_v4.TraceCell),
       s.val + n = 16 → cells.val.length + 1024 * n < 1000000 →
       ∃ cells',
@@ -213,7 +211,7 @@ private theorem mask_cells_outer_loop_ok (platform : I1.PlatformWord64)
   | succ m ih =>
     intro s cells hs hlen
     obtain ⟨s', hs'v, hnext⟩ := glue_range_next_lt platform s 16#usize (by simp; omega) (by simp)
-    obtain ⟨cells1, hinner, hlen1⟩ := mask_cells_inner_loop_ok platform anyR pairEq s (by omega)
+    obtain ⟨cells1, hinner, hlen1⟩ := mask_cells_inner_loop_ok platform anyR s (by omega)
       1024 0#usize cells (by simp) (by omega)
     have h0 : List.range' (0#usize).val 1024 = List.range 1024 := by
       rw [show (0#usize).val = 0 from rfl, ← List.range_eq_range']
@@ -244,13 +242,12 @@ a vector of exact length `3773` (down by `30` from old-format `3803` due to the 
 theorem forest_relation_free_mask_cells_ok (platform : I1.PlatformWord64)
     (contents : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
-    (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (pairEq : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver) :
+    (anyR : AspisContracts.CoreIteratorAny.rangeUsizeProver) :
     ∃ cells : alloc.vec.Vec aspis_statement.trace_v4.TraceCell,
       pool_v1_pair_forest_relation_free_mask_cells_v1 = ok (.Ok cells) ∧
       cells.val.length = 3773 := by
   have hsched := I2.forest_schedule_returns10 platform contents reserve72
-  obtain ⟨cells, hloop, hlen⟩ := mask_cells_outer_loop_ok platform anyR pairEq
+  obtain ⟨cells, hloop, hlen⟩ := mask_cells_outer_loop_ok platform anyR
     16 0#usize (alloc.vec.Vec.new aspis_statement.trace_v4.TraceCell) (by simp) (by simp)
   refine ⟨cells, ?_, ?_⟩
   · unfold pool_v1_pair_forest_relation_free_mask_cells_v1 POOL_V1_PAIR_TRACE_COLUMNS

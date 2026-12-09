@@ -3,6 +3,7 @@ import {createProgress,balanceView} from './progress.js';
 import {hkdf,signIn} from './keys.js';
 import {un58,transaction,hex,unhex,checkedDeposit,validateEndpoint,transferMessage} from './ordinary.js';
 import {parsePqAddress} from './pq-address.js';
+import {filterSpendableDisplayNotes,formatDuplicateNullifierWarning,receivedBannerAmount} from './dupnf.js';
 import {createScanner,decodeImageFile,cameraErrorMessage,canUseLiveCamera,isEmbeddedWebView,PHOTO_FAIL_MESSAGE} from './qr-scan.js';
 const $=s=>document.querySelector(s),status=$('#status'),result=$('#result');
 const params=new URL(location.href).searchParams,run=params.get('run')||'1',role=params.get('role')||'sender';
@@ -270,8 +271,10 @@ function showBalance(balance,error){
  const totals=balance.totals.length?balance.totals:[{asset:77,value:'0'}];
  if(totals.length===1&&Number.isSafeInteger(Number(totals[0].value)))balanceUi.set(Number(totals[0].value),display?display.symbol:'units',fmtNum);
  else balanceUi.text(totals.map(t=>`${BigInt(t.value).toLocaleString()}`).join(' / '));
- window.hiddenBalance=balance;heldNotes=balance.notes.filter(n=>!n.spent&&n.value>0);capText();
- {const m=Math.max(0,...balance.notes.filter(n=>!n.spent).map(n=>n.value));setLimit('payment',Math.max(0,m-(relay?.transfer||0)));setLimit('withdrawal',Math.max(0,m-(relay?.withdrawal||0)));}
+ window.hiddenBalance=balance;heldNotes=filterSpendableDisplayNotes(balance.notes);capText();
+ {const m=Math.max(0,...heldNotes.map(n=>n.value));setLimit('payment',Math.max(0,m-(relay?.transfer||0)));setLimit('withdrawal',Math.max(0,m-(relay?.withdrawal||0)));}
+ const warnEl=$('#dupnf-warning');
+ if(warnEl){const msg=formatDuplicateNullifierWarning(balance.warnings);warnEl.textContent=msg;warnEl.hidden=!msg;}
 }
 function setPublicBalance(n){if(Number.isFinite(n))$('#public-balance').textContent=`Wallet ${fmt(n)}`;}
 // ---- screens after a step (shared by the real flow and preview) ----
@@ -301,9 +304,10 @@ function afterStep(name,data){
  else if(name==='payment'){const n=pending.amount;receipt({title:'Sent',text:`Sent ${fmt(n)} to ${pending.to}, privately.`,see:'A private payment happened. Amount, sender and recipient are hidden.',fee:true});}
  else if(name==='withdrawal'){const n=pending.amount;receipt({title:'Sent',text:`Sent ${fmt(n)} to ${pending.to}. The amount and recipient are visible on Solana.`,see:`${fmt(n)} went to ${pending.to}. The amount and recipient are visible on Solana.`,fee:true});depositLimit();}
  else if(name==='scan'){
-  const idx=Number(String($('#scan-select').value).split(':')[1]||0),v=data&&data.value;
-  if(idx>0&&v&&!seen.has(data.commitment||v)){seen.add(data.commitment||v);const r=$('#received');r.textContent=`You received ${fmt(v)}`;r.hidden=false;}
-  else if(!v)$('#received').hidden=true;
+  const idx=Number(String($('#scan-select').value).split(':')[1]||0);
+  const v=receivedBannerAmount(data,idx,seen);
+  if(v!==null){const r=$('#received');r.textContent=`You received ${fmt(v)}`;r.hidden=false;}
+  else if(!(data&&data.value>0&&data.status!=='shadowed'&&data.status!=='spent'&&!data.spent))$('#received').hidden=true;
   view('home');
  }
 }

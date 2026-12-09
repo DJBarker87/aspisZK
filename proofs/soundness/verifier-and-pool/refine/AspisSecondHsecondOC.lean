@@ -18,8 +18,6 @@ one additional caller event: equal tree-2 parent indices have equal payloads.
 No native/model leaf, geometry, alpha or rho identity is a separate premise. -/
 theorem hsecond_payload_consistent
     (D : LiteralByteProtocol.Decoder) (X : LiteralByteProtocol.Extractor)
-    (ContractNe : AspisContracts.CoreArraySliceOps.sliceArrayNe)
-    (ContractMap : AspisContracts.CoreArraySliceOps.arrayMap)
     (preparedAligned : DigFact_preparedAlignment) :
     ∀ pub proof H mpub parsed p g q i,
       Context D X pub proof H mpub parsed p g q i →
@@ -30,8 +28,8 @@ theorem hsecond_payload_consistent
         (SelectedChallengeMap.rhoOf i.rho) := by
   intro pub proof H mpub parsed p g q i ctx geometry openings fc consistent
   have cr := context_rho_canonical D X pub proof H mpub parsed p g q i ctx
-  have er := (Messages.context_saved_state_rho ContractNe ContractMap D X pub proof H mpub parsed p g q i ctx).2
-  have geo := context_geometry (Messages.DigFact_queryIdentity ContractNe ContractMap) D X pub proof H mpub parsed p g q i ctx geometry openings fc
+  have er := (Messages.context_saved_state_rho D X pub proof H mpub parsed p g q i ctx).2
+  have geo := context_geometry Messages.DigFact_queryIdentity D X pub proof H mpub parsed p g q i ctx geometry openings fc
   have cells := FinalRows.context_second_cells D X pub proof H mpub parsed p g q i ctx
     geometry openings fc consistent
   obtain ⟨_,view,hview⟩ := weights_context_readers D X pub proof H mpub parsed p g q i ctx

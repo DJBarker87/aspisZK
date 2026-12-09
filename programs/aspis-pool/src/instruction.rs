@@ -371,7 +371,7 @@ fn decode_private_transfer_with_magic_v1<'a>(
         &POOL_V1_PRIVATE_TRANSFER_STATEMENT_MAGIC,
         PoolV1TransitionKind::PrivateTransfer,
     )?;
-    if payload[148..152] != [0u8; 4] {
+    if payload[148..152] != [0u8; 4][..] {
         return Err(PoolInstructionFormatErrorV1::NonZeroReserved);
     }
     let recipient_commitment = decode_digest_canonical(&exact_array(
@@ -628,13 +628,13 @@ pub fn decode_initialize_instruction_v1(
     if bytes.len() != POOL_V1_INITIALIZE_INSTRUCTION_BYTES {
         return Err(PoolInstructionFormatErrorV1::WrongLength);
     }
-    if bytes[..4] != POOL_V1_INITIALIZE_INSTRUCTION_MAGIC {
+    if bytes[..4] != POOL_V1_INITIALIZE_INSTRUCTION_MAGIC[..] {
         return Err(PoolInstructionFormatErrorV1::WrongMagic);
     }
     if bytes[4] != POOL_V1_INSTRUCTION_VERSION {
         return Err(PoolInstructionFormatErrorV1::WrongVersion);
     }
-    if bytes[5..8] != [0u8; 3] || bytes[44..48] != [0u8; 4] {
+    if bytes[5..8] != [0u8; 3][..] || bytes[44..48] != [0u8; 4][..] {
         return Err(PoolInstructionFormatErrorV1::NonZeroReserved);
     }
     let raw_asset_id = u32::from_le_bytes(exact_array(&bytes[40..44])?);

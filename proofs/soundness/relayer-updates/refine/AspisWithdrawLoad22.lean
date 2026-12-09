@@ -54,15 +54,15 @@ theorem load_relative22
       FeeDomain18 (WithdrawalValue19 masterBytes deployment destination delivery fee payout)
     exact ⟨nz _ (by simp),nz _ (by simp),nz _ (by simp),by decide,zero_canonical11,
       zero_canonical11,zero_canonical11,by decide,by decide,feeShape⟩
-  obtain ⟨requestImage,requestEncoded,requestDecoded⟩ := requestTarget fixed.2.2.2.2.1
+  obtain ⟨requestImage,requestEncoded,requestDecoded⟩ := requestTarget
     profile release program (WithdrawalValue19 masterBytes deployment destination delivery fee payout)
     (nz _ (by simp)) (nz _ (by simp)) (nz _ (by simp)) publicDomain (by change (1#u64).val ≤ 1048576; decide)
   obtain ⟨wire,wireBytes,splitOk⟩ := hintTarget requestImage hints
-  obtain ⟨masterImage,masterEncoded,masterDecoded⟩ := AspisRefine.BorrowFix15.closed_targets15.1 fixed.2.2.2.2.1
+  obtain ⟨masterImage,masterEncoded,masterDecoded⟩ := AspisRefine.BorrowFix15.closed_targets15.1
     masterBytes mint tokenBytes deployment registry authority binding (1#u32) masterBump
     (by intro b hb; apply nonzero b; simp only [List.mem_cons,List.not_mem_nil,or_false] at hb ⊢; tauto) (by decide)
   have cpBindings := checkpoint_request_bindings19 masterBytes deployment destination checkpointBump
-  obtain ⟨checkpointImage,checkpointEncoded,checkpointDecoded⟩ := checkpointTarget fixed.2.2.2.2.1
+  obtain ⟨checkpointImage,checkpointEncoded,checkpointDecoded⟩ := checkpointTarget
     (CheckpointValue19 masterBytes deployment checkpointBump) (nz masterBytes (by simp)) (nz deployment (by simp)) zero_canonical11 cpBindings.2.2.2.2
   obtain ⟨laneId,laneOk,laneRange⟩ := deposit_lane_success ZeroDigest11 zero_canonical11
   have outputOk : pool_v1_pair_forest_output_lane_v1 ZeroDigest11 = .ok (.Ok laneId) := laneOk

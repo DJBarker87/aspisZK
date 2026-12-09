@@ -55,15 +55,11 @@ theorem attempt_outcome_target_r8_generic {C D : Type}
     (contents : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortPerm : GlueSortUnstableU16Perm)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupMem : GlueVecDedupU16Mem)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (halloc : Stage4AllocSuccess)
     (returned : I3.CompileReturn32 payment compiled)
@@ -177,7 +173,7 @@ theorem attempt_outcome_target_r8_generic {C D : Type}
     cases hm : (stream H false (answer H (maskFrame ctx sec.root)) 21345 initial).value with
     | none =>
       exact stage12_exit_mask_exhausted_target s st chk dec payment compiled platform
-        contents reserve72 hrange hpair sortTotal sortPerm dedupTotal dedupMem
+        contents reserve72 hrange sortTotal sortPerm dedupTotal dedupMem
         returned available secret PTOP.R2L.S8.compactPayloadFn fatal pc H store ns k sec hpub hvar (havail k) hsec
         (hattempt_nonce pc k sec hsec) (hderef pc k sec hsec) hres hres_rust hm
     | some ms =>
@@ -187,8 +183,8 @@ theorem attempt_outcome_target_r8_generic {C D : Type}
       cases hd : (stream H true (answer H df) 4096 initial).value with
       | none =>
         exact stage13_exit_d_exhausted_target_clean s st chk dec payment compiled platform
-          contents reserve72 hrange hpair sortTotal sortPerm dedupTotal dedupMem intoIter
-          mt1 mt2 mt3 zRow returned available secret PTOP.R2L.S8.compactPayloadFn fatal pc H store ns k sec ms
+          contents reserve72 hrange sortTotal sortPerm dedupTotal dedupMem intoIter
+          zRow returned available secret PTOP.R2L.S8.compactPayloadFn fatal pc H store ns k sec ms
           hpub hvar (havail k) hsec (hattempt_nonce pc k sec hsec) (hderef pc k sec hsec)
           (hasref pc k sec hsec) hres hres_rust hm hd
       | some ds =>
@@ -196,8 +192,8 @@ theorem attempt_outcome_target_r8_generic {C D : Type}
         obtain ⟨w14, hst1, hnc_len, hnc_can, hnc_pos, hmo_len, hmo_can, hd_can, hg_can, hh1_can,
             hh1_actz, hh1_inact_sum, hc1_len, hc1_eq, hc2_len, hc2_eq, hdom_ok, hmsg_len, hmsg_zero,
             hbind_eq, hnonce_eq, hrctx_eq, hctx_eq, hsalt_eq⟩ :=
-          stage14_success_to_stage5_clean st payment compiled platform contents reserve72 hrange hpair
-            sortTotal sortPerm dedupTotal dedupMem intoIter mt1 mt2 mt3 zRow halloc returned
+          stage14_success_to_stage5_clean st payment compiled platform contents reserve72 hrange
+            sortTotal sortPerm dedupTotal dedupMem intoIter zRow halloc returned
             H (secret pc k.val) store ns sec hroot ms ds wrap32 (hattempt_nonce pc k sec hsec)
             (hsalt_seed pc k sec hsec) (hderef pc k sec hsec) (hasref pc k sec hsec)
             (hsalt_asref pc k sec hsec) hres_rust hm hd
@@ -217,15 +213,11 @@ theorem attempt_outcome_target_quick_r8 {C D : Type}
     (contents : I2.StdVecTryReserveExactContents)
     (reserve72 : I2.StdVecTryReserveExactRows72Success)
     (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
-    (hpair : AspisContracts.CoreOptionResultCombinators.pairUsizeEqProver)
     (sortTotal : GlueSortUnstableU16Total)
     (sortPerm : GlueSortUnstableU16Perm)
     (dedupTotal : GlueVecDedupU16Total)
     (dedupMem : GlueVecDedupU16Mem)
     (intoIter : StdVecIntoIterU16)
-    (mt1 : StdMemTakeVecM31Total)
-    (mt2 : StdMemTakeArrVecM31Total)
-    (mt3 : StdMemTakeVecQM31Total)
     (zRow : ZeroizingArray32Row)
     (halloc : Stage4AllocSuccess)
     (returned : I3.CompileReturn32 payment compiled)
@@ -321,8 +313,8 @@ theorem attempt_outcome_target_quick_r8 {C D : Type}
       available secret PTOP.R2L.S8.compactPayloadFn fatal :=
   attempt_outcome_target_r8_generic s st PTOP.R2L.S8.nonDegenerateCheckInst
     nonDegModel payment compiled platform
-    contents reserve72 hrange hpair sortTotal sortPerm dedupTotal dedupMem intoIter
-    mt1 mt2 mt3 zRow halloc returned available wrap32 secret fatal
+    contents reserve72 hrange sortTotal sortPerm dedupTotal dedupMem intoIter
+    zRow halloc returned available wrap32 secret fatal
     hpub hvar havail hattempt_nonce hsalt_seed hderef hasref hsalt_asref hres_agree hfatal_res
     hpost4_quick
 

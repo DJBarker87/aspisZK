@@ -15,7 +15,7 @@ def GuardMatrixCanonical (matrix : GuardMatrix) : Prop :=
 
 /-- Reached native lane-builder step: both eligibility branches, no assumed
 source success. Prefix cardinality supplies the write bound before insertion. -/
-theorem guard_lane_action_readback (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem guard_lane_action_readback (hAny : StdIteratorAnyRangeUsize)
     (platform : I1.PlatformWord64)
     (raw : GuardRaw) (lane n row count : Usize) (matrix : GuardMatrix)
     (rowBound : row.val<1023) (width : n.val ≤ 112)
@@ -29,7 +29,7 @@ theorem guard_lane_action_readback (hAny : StdIteratorAnyRangeUsize) (hPair : St
           (matrix1[k]!)[j]! = (matrix[k]!)[j]!) ∧
       (PTOP.TraceLinkP.eligible row.val lane.val → ∀ k : Fin n.val,
         absM31 (matrix1[k.val]!)[count.val]! = guardPrivateVector raw n row k) := by
-  rw [guardLaneAction,guard_eligible_model hAny hPair platform]
+  rw [guardLaneAction,guard_eligible_model hAny platform]
   by_cases eligible : PTOP.TraceLinkP.eligible row.val lane.val
   · have capacity : count.val<258 := by
       rw [countEq]

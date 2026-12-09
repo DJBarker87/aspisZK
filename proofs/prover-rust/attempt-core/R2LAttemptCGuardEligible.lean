@@ -22,12 +22,6 @@ def StdIteratorAnyRangeUsize : Prop :=
       inst { start := s, «end» := e } f =
         ok (decide (∃ i : Usize, s.val ≤ i.val ∧ i.val < e.val ∧ p i = true), r)
 
-/-- Standard-library `PartialEq<(Usize, Usize)>` contract. -/
-def StdPairEqUsize : Prop :=
-  ∀ p q : Usize × Usize,
-    Pair.Insts.CoreCmpPartialEqPair.eq core.cmp.PartialEqUsize core.cmp.PartialEqUsize p q =
-      ok (decide (p = q))
-
 theorem eligible_scalar_eq (a b : Usize) : a = b ↔ a.val = b.val := by
   constructor
   · intro h; exact congrArg (fun x : Usize => x.val) h
@@ -149,7 +143,7 @@ private theorem partial_bit_cell_vals (platform : I1.PlatformWord64)
         rw [hsub, ha]; simp only [show (24#usize).val = 24 from rfl]; omega
       rw [h1, hs]
 
-private theorem is_partial_bit_cell_spec (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+private theorem is_partial_bit_cell_spec (hAny : StdIteratorAnyRangeUsize)
     (platform : I1.PlatformWord64) (row lane : Usize) :
     aspis_statement.pool_v1.fee_conservation.is_partial_bit_cell 1008#usize row lane =
       ok (decide ((row.val = 1014 ∧ 3 ≤ lane.val ∧ lane.val < 13) ∨
@@ -166,18 +160,31 @@ private theorem is_partial_bit_cell_spec (hAny : StdIteratorAnyRangeUsize) (hPai
     intro bit _ hbit
     have hb30 : bit.val < 30 := hbit
     obtain ⟨c1, c2, hc, hvals⟩ := partial_bit_cell_vals platform bit hb30
-    unfold aspis_statement.pool_v1.fee_conservation.is_partial_bit_cell.closure.Insts.CoreOpsFunctionFnMutTupleUsizeBool.call_mut
-    change (do
-      let p ← aspis_statement.pool_v1.fee_conservation.partial_bit_cell 1008#usize bit
-      let b ← Pair.Insts.CoreCmpPartialEqPair.eq core.cmp.PartialEqUsize core.cmp.PartialEqUsize p (row, lane)
-      ok (b, (1008#usize, row, lane))) = ok (p bit, (1008#usize, row, lane))
-    rw [hc, bind_ok, hPair (c1, c2) (row, lane), bind_ok]
-    have hdec : decide ((c1, c2) = (row, lane)) = p bit := by
+    have e : aspis_statement.pool_v1.fee_conservation.is_partial_bit_cell.closure.Insts.CoreOpsFunctionFnMutTupleUsizeBool.call_mut
+        ((1008#usize, row, lane) : aspis_statement.pool_v1.fee_conservation.is_partial_bit_cell.closure) bit =
+        (do let (cr, cc) ← aspis_statement.pool_v1.fee_conservation.partial_bit_cell 1008#usize bit
+            if cr = row then ok (decide (cc = lane), ((1008#usize, row, lane) : aspis_statement.pool_v1.fee_conservation.is_partial_bit_cell.closure))
+            else ok (false, ((1008#usize, row, lane) : aspis_statement.pool_v1.fee_conservation.is_partial_bit_cell.closure))) := rfl
+    rw [e, hc, bind_ok]
+    change (if c1 = row
+            then ok (decide (c2 = lane), ((1008#usize, row, lane) : aspis_statement.pool_v1.fee_conservation.is_partial_bit_cell.closure))
+            else ok (false, ((1008#usize, row, lane) : aspis_statement.pool_v1.fee_conservation.is_partial_bit_cell.closure))) =
+           ok (p bit, (1008#usize, row, lane))
+    have hdec : (if c1 = row then decide (c2 = lane) else false) = p bit := by
       dsimp only [p]
-      have heq : ((c1, c2) = (row, lane)) ↔ ((c1.val, c2.val) = (row.val, lane.val)) := by
-        simp [Prod.ext_iff, eligible_scalar_eq]
-      simp only [heq, hvals]
-    rw [hdec]
+      rw [← hvals]
+      by_cases hcr : c1 = row
+      · subst hcr
+        simp only [ite_true]
+        by_cases hcl : c2 = lane
+        · subst hcl; simp
+        · have hcl' : c2.val ≠ lane.val := fun h => hcl (UScalar.eq_of_val_eq h)
+          simp [hcl, hcl']
+      · have hcr' : c1.val ≠ row.val := fun h => hcr (UScalar.eq_of_val_eq h)
+        simp [hcr, hcr']
+    by_cases hcr : c1 = row
+    · simp only [hcr, ite_true] at hdec ⊢; rw [hdec]
+    · simp only [hcr, ite_false] at hdec ⊢; rw [hdec]
   obtain ⟨r, hr⟩ := hAny
     aspis_statement.pool_v1.fee_conservation.is_partial_bit_cell.closure.Insts.CoreOpsFunctionFnMutTupleUsizeBool
     (0#usize) (30#usize) (1008#usize, row, lane) p (by decide) hcall
@@ -771,7 +778,7 @@ private theorem pair_occupancy_aux_cell_is_used_spec (platform : I1.PlatformWord
       have hne10 : row.val - 960 ≠ 10 := by omega
       simp [r10, hne9, hne10]
 
-theorem guard_eligible_model (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairEqUsize)
+theorem guard_eligible_model (hAny : StdIteratorAnyRangeUsize)
     (platform : I1.PlatformWord64) (row lane : Usize) :
     prover.guard_eligible row lane = ok (decide (PTOP.TraceLinkP.eligible row.val lane.val)) := by
   unfold prover.guard_eligible
@@ -811,7 +818,7 @@ theorem guard_eligible_model (hAny : StdIteratorAnyRangeUsize) (hPair : StdPairE
       · have hposn : ¬ row.val < 912 := hpos
         simp only [hpos, hposn, decide_false, Bool.false_eq_true, ite_false]
         unfold aspis_statement.pool_v1.pair_forest_hiding.forest_aux_cell_is_used
-        simp only [const_1008_eq platform, bind_ok, is_partial_bit_cell_spec hAny hPair platform row lane]
+        simp only [const_1008_eq platform, bind_ok, is_partial_bit_cell_spec hAny platform row lane]
         by_cases hfee : (row.val = 1014 ∧ 3 ≤ lane.val ∧ lane.val < 13) ∨
             (row.val = 1015 ∧ 2 ≤ lane.val ∧ lane.val < 16) ∨
             (row.val = 1018 ∧ 10 ≤ lane.val ∧ lane.val < 16)
