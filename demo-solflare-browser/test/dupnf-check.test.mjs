@@ -11,6 +11,7 @@ const {
   pickReceivedNote,
   receivedBannerAmount,
   formatDuplicateNullifierWarning,
+  heldAfterSpend,
 } = await import('data:text/javascript;base64,' + src.toString('base64'));
 
 const OWNER = 'aa'.repeat(32);
@@ -128,4 +129,43 @@ test('(6) ordinary notes with distinct nullifiers are unaffected', () => {
   assert.equal(pickReceivedNote(scanned, OWNER).commitment, 'c2');
   assert.equal(receivedBannerAmount({ value: 250, commitment: 'c2', status: 'unspent' }, 1, new Set()), 250);
   assert.equal(formatDuplicateNullifierWarning([]), '');
+});
+
+// Devnet rehearsal 9 Dec 2026 (shield 0.100, send 0.050, send again): a held note (built by the
+// page: key, owner, salt, value; no commitment or nullifier) and its scanned copy (with both) must
+// be one note. Before the fix the held note survived the first send and was re-spent
+// (NullifierAlreadyConsumed). Mirrors flow-worker.js: pick -> send -> spendHeld -> rescan.
+test('(7) shield -> send -> send: the held note and its scanned copy are one note; never re-spent', () => {
+  const KEY = 'kk'.repeat(32);
+  const salt = (c) => c.repeat(32);
+  const heldForm = (s, value) => ({ key: KEY, owner: OWNER, salt: s, value });
+  const scannedForm = (s, value, cm, nf, status) => ({ owner: OWNER, salt: s, value, commitment: cm, nullifier: nf, status, spent: status === 'spent' });
+
+  // Shield 100: held gets the page-built note.
+  let held = [heldForm(salt('a1'), 100)];
+  // Scan: the Pool returns the same note with commitment and nullifier.
+  let scanned = [scannedForm(salt('a1'), 100, 'cmA', 'nfA', 'unspent')];
+  let pick = filterSpendableNotes(scanned, held, OWNER);
+  assert.equal(pick.length, 1, 'held note and its scanned copy count once');
+  assert.equal(pick[0].commitment, 'cmA');
+
+  // Send 50 (+ fee 1): the scanned copy is spent; change 49 is held.
+  held = heldAfterSpend(held, pick[0], heldForm(salt('b2'), 49));
+  assert.deepEqual(held.map((n) => n.value), [49], 'the spent note left the held list');
+
+  // Rescan after the send: input marked spent, change visible.
+  scanned = [scannedForm(salt('a1'), 100, 'cmA', 'nfA', 'spent'), scannedForm(salt('b2'), 49, 'cmB', 'nfB', 'unspent')];
+  pick = filterSpendableNotes(scanned, held, OWNER);
+  assert.deepEqual(pick.map((n) => n.commitment), ['cmB'], 'second send spends the change, not the 100 note');
+
+  // Even with a stale held list that still has the 100 note, the spent scanned copy evicts it.
+  pick = filterSpendableNotes(scanned, [heldForm(salt('a1'), 100), ...held], OWNER);
+  assert.deepEqual(pick.map((n) => n.commitment), ['cmB']);
+
+  // Second send, then a third pick: nothing left beyond the new change.
+  held = heldAfterSpend(held, pick[0], heldForm(salt('c3'), 20));
+  assert.deepEqual(held.map((n) => n.value), [20]);
+  // Before a rescan the new change is offered from the held list alone.
+  pick = filterSpendableNotes(scanned.map((n) => (n.commitment === 'cmB' ? { ...n, status: 'spent', spent: true } : n)), held, OWNER);
+  assert.deepEqual(pick.map((n) => n.value), [20]);
 });

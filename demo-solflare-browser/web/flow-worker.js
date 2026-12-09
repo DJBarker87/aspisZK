@@ -1,6 +1,6 @@
 import init,{native_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,flow_identity,flow_notes,flow_change,flow_deposit,BrowserPayment} from './pkg/demo_solflare_browser.js';
 import {scanBalance} from './balance.js';
-import {filterSpendableNotes,pickReceivedNote,pickSpendableNote} from './dupnf.js';
+import {filterSpendableNotes,heldAfterSpend,pickReceivedNote,pickSpendableNote} from './dupnf.js';
 import {createRpcBridge} from './rpc_bridge.js';
 let approve;
 const amountOk=n=>Number.isSafeInteger(n)&&n>=1&&n<2**30;
@@ -27,7 +27,7 @@ export async function handleFlow(data){
     // The note a send spends: the LARGEST spendable (unspent, non-shadowed) note this wallet owns,
     // grouped by nullifier so a shadowed note is never offered to the payment builder.
     const pick=need=>pickSpendableNote(bridge.load(key+'-balance-private')||[],held(),identity.owner);
-    const spendHeld=(spent,change)=>setHeld([...held().filter(n=>nid(n)!==nid(spent)),...(change&&change.value>0?[change]:[])]);
+    const spendHeld=/* the spent note may be the scanned copy of a held note: heldAfterSpend matches both forms */(spent,change)=>setHeld(heldAfterSpend(held(),spent,change));
     // A shield that was sent but whose outcome was never recorded is checked on the chain before another one starts.
     const reconcileDeposit=()=>{
      const sig=bridge.load(key+'-deposit-submitted');if(!sig)return;

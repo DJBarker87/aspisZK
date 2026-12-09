@@ -3,6 +3,25 @@
 
 export const noteId = n => n?.commitment ?? JSON.stringify(n);
 
+/**
+ * Identity that is the same for a note the wallet built itself (held: key, owner, salt, value;
+ * no commitment or nullifier) and the copy of that note a Pool scan returns (with commitment and
+ * nullifier). Owner, salt and value fix the note; notes without them fall back to `noteId`.
+ */
+export const noteKey = n =>
+ n && n.owner && n.salt && n.value !== undefined
+  ? `os:${String(n.owner).toLowerCase()}:${String(n.salt).toLowerCase()}:${n.value}`
+  : noteId(n);
+
+/** The held list after a send: the spent note removed (held or scanned form), the change added. */
+export function heldAfterSpend(held, spent, change) {
+ const k = noteKey(spent), id = noteId(spent);
+ return [
+  ...(held || []).filter(n => noteKey(n) !== k && noteId(n) !== id),
+  ...(change && change.value > 0 ? [change] : []),
+ ];
+}
+
 /** True iff `n` is a positive-value, spendable (unspent, non-shadowed) note. */
 export function isSpendableNote(n) {
  if (!n || !(n.value > 0)) return false;
@@ -35,16 +54,16 @@ export function filterSpendableNotes(scanned, heldNotes, owner) {
  const spentCommitments = new Set(
   ownedScanned
    .filter(n => n.status === 'spent' || (n.status === undefined && n.spent))
-   .map(noteId)
+   .map(noteKey)
  );
  const unspentScanned = ownedScanned.filter(isSpendableNote);
- const unspentCommitments = new Set(unspentScanned.map(noteId));
+ const unspentCommitments = new Set(unspentScanned.map(noteKey));
  // A commitment that appears ONLY as shadowed in `scanned` (not also as the unspent winner of a
  // same-value duplicate) must be evicted from `heldNotes` too.
  const shadowedOnlyCommitments = new Set(
   ownedScanned
-   .filter(n => n.status === 'shadowed' && !unspentCommitments.has(noteId(n)))
-   .map(noteId)
+   .filter(n => n.status === 'shadowed' && !unspentCommitments.has(noteKey(n)))
+   .map(noteKey)
  );
 
  const candidates = [];
@@ -52,12 +71,13 @@ export function filterSpendableNotes(scanned, heldNotes, owner) {
  for (const n of unspentScanned) {
   if (n.nullifier && spentNullifiers.has(n.nullifier)) continue;
   candidates.push(n);
-  seenUnspentCommitments.add(noteId(n));
+  seenUnspentCommitments.add(noteKey(n));
  }
+ // Held notes are matched to their scanned copies by `noteKey`: a held note has no commitment.
  for (const h of heldNotes || []) {
   if (!h || h.owner !== owner || !(h.value > 0)) continue;
   if (h.status === 'spent' || h.status === 'shadowed' || h.spent) continue;
-  const id = noteId(h);
+  const id = noteKey(h);
   if (spentCommitments.has(id) || shadowedOnlyCommitments.has(id)) continue;
   if (h.nullifier && spentNullifiers.has(h.nullifier)) continue;
   if (seenUnspentCommitments.has(id)) continue;

@@ -375,7 +375,7 @@ const button=$({identity:'#connect',deposit:'#deposit',payment:'#prove',scan:'#s
    worker.postMessage({op:'flow',step:name,endpoint:config.endpoint,connected,run,role,amount,identity,destination:dest,relayer:relay?.base,fees:relay&&{payout:relay.payout,transfer:relay.transfer,withdrawal:relay.withdrawal},recipient:rcp&&{owner:rcp.owner,view_public:rcp.view_public,xwing_public:rcp.xwing_public,address:rcp.address},config:{...settings,deployment:config.deployment}});
   });
  }catch(error){if(['deposit','payment','withdrawal'].includes(name))ui.fail(error.message);if(name==='scan')balanceUi.text('Unavailable');if(bg){window.syncResult={error:String(error)};balanceUi.text('Unavailable');}else window.demoResult={error:String(error)};status.textContent=`Stopped: ${error.message}`;if(['deposit','payment','withdrawal'].includes(name)){setTimeout(()=>view(name==='deposit'?'shield':'send'),1500);}}
- finally{busy=false;button.removeAttribute('aria-busy');if(name==='balance')button.disabled=false;}
+ finally{busy=false;button.removeAttribute('aria-busy');if(name==='balance')button.disabled=false;if(window.demoResult?.error&&AMT[name])validate(name);}
 }
 $('#connect').addEventListener('click',async()=>{
  if(preview){display=display||PREVIEW_DISPLAY;fakeAccounts();fillProfiles();return previewStep('identity');}
