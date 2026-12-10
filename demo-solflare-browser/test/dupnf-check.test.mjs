@@ -169,3 +169,44 @@ test('(7) shield -> send -> send: the held note and its scanned copy are one not
   pick = filterSpendableNotes(scanned.map((n) => (n.commitment === 'cmB' ? { ...n, status: 'spent', spent: true } : n)), held, OWNER);
   assert.deepEqual(pick.map((n) => n.value), [20]);
 });
+
+// Finding F1 of the multi-note completeness job (10 Dec 2026): two equal public withdrawals from two
+// notes reused one stored change note (same salt, same nullifier), so one change of 90 could never
+// be spent. Mirrors flow-worker.js: withdrawChangeFor -> prove/settle -> settleWithdrawChange.
+test('(8) shield 100 twice, withdraw 10 from each: two change notes with different salts', async () => {
+  const { withdrawChangeFor, settleWithdrawChange, storedWithdrawChanges } = await import('data:text/javascript;base64,' + fs.readFileSync(new URL('../web/dupnf.js', import.meta.url)).toString('base64'));
+  const mem = new Map();
+  const bridge = { load: (k) => (mem.has(k) ? structuredClone(mem.get(k)) : null), store: (k, v) => mem.set(k, structuredClone(v)) };
+  const KEY = 'pass9-run-pool';
+  let n = 0;
+  const fresh = (value) => () => ({ key: 'kk', owner: OWNER, salt: `salt${++n}`, value });
+  const noteA = { owner: OWNER, salt: 'a1', value: 100, commitment: 'cmA' };
+  const noteB = { owner: OWNER, salt: 'b2', value: 100, commitment: 'cmB' };
+
+  // A change stored by the pre-fix page must not be handed to a new withdrawal.
+  bridge.store(KEY + '-withdraw-change', { key: 'kk', owner: OWNER, salt: 'legacy', value: 90 });
+
+  const c1 = withdrawChangeFor(bridge, KEY, noteA, 90, fresh(90));
+  // A retry of the same withdrawal (same input, same value) reuses its change.
+  assert.equal(withdrawChangeFor(bridge, KEY, noteA, 90, fresh(90)).salt, c1.salt);
+  // A retry with another amount gets a new change.
+  const c1b = withdrawChangeFor(bridge, KEY, noteA, 80, fresh(80));
+  assert.notEqual(c1b.salt, c1.salt);
+  const c1c = withdrawChangeFor(bridge, KEY, noteA, 90, fresh(90));
+  settleWithdrawChange(bridge, KEY, noteA);
+
+  // The second withdrawal, from the other note, with the same change value.
+  const c2 = withdrawChangeFor(bridge, KEY, noteB, 90, fresh(90));
+  for (const c of [c1, c1c]) assert.notEqual(c2.salt, c.salt, 'equal withdrawals from two notes never share a change salt');
+  assert.notEqual(c2.salt, 'legacy');
+
+  // Before settlement the scan still sees the pending change and the legacy slot; after it, only the legacy slot.
+  assert.deepEqual(storedWithdrawChanges(bridge, KEY).map((c) => c.salt).sort(), [c2.salt, 'legacy'].sort());
+  settleWithdrawChange(bridge, KEY, noteB);
+  assert.deepEqual(storedWithdrawChanges(bridge, KEY).map((c) => c.salt), ['legacy']);
+
+  // The held form and the scanned form of one input note share the stored change.
+  const heldA = { key: 'kk', owner: OWNER, salt: 'a1', value: 100 };
+  const c3 = withdrawChangeFor(bridge, KEY, heldA, 50, fresh(50));
+  assert.equal(withdrawChangeFor(bridge, KEY, noteA, 50, fresh(50)).salt, c3.salt);
+});

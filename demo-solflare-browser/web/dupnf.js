@@ -13,6 +13,36 @@ export const noteKey = n =>
   ? `os:${String(n.owner).toLowerCase()}:${String(n.salt).toLowerCase()}:${n.value}`
   : noteId(n);
 
+/**
+ * The change note of a public withdrawal, kept per input note under `key-withdraw-changes`.
+ * A retry of the same withdrawal (same input note, same change value) gets the stored change
+ * back; a withdrawal from another note always gets a fresh change with a fresh salt. Before
+ * 10 Dec 2026 one change was stored per pool and reused whenever the change VALUE matched, so
+ * two equal withdrawals from two notes made two change notes with one salt, one nullifier.
+ */
+export function withdrawChangeFor(bridge, key, input, value, fresh) {
+ const all = bridge.load(key + '-withdraw-changes') || {};
+ const k = noteKey(input);
+ let change = all[k];
+ if (!change || change.value !== value) {
+  change = fresh();
+  bridge.store(key + '-withdraw-changes', { ...all, [k]: change });
+ }
+ return change;
+}
+
+/** Forget the stored change of a withdrawal whose settlement is confirmed. */
+export function settleWithdrawChange(bridge, key, input) {
+ const all = { ...(bridge.load(key + '-withdraw-changes') || {}) };
+ delete all[noteKey(input)];
+ bridge.store(key + '-withdraw-changes', all);
+}
+
+/** Every stored withdrawal change (including the pre-fix single slot), for the balance scan. */
+export function storedWithdrawChanges(bridge, key) {
+ return [bridge.load(key + '-withdraw-change'), ...Object.values(bridge.load(key + '-withdraw-changes') || {})].filter(Boolean);
+}
+
 /** The held list after a send: the spent note removed (held or scanned form), the change added. */
 export function heldAfterSpend(held, spent, change) {
  const k = noteKey(spent), id = noteId(spent);

@@ -1,6 +1,6 @@
 import init,{native_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,flow_identity,flow_notes,flow_change,flow_deposit,BrowserPayment} from './pkg/demo_solflare_browser.js';
 import {scanBalance} from './balance.js';
-import {filterSpendableNotes,heldAfterSpend,pickReceivedNote,pickSpendableNote} from './dupnf.js';
+import {filterSpendableNotes,heldAfterSpend,pickReceivedNote,pickSpendableNote,withdrawChangeFor,settleWithdrawChange,storedWithdrawChanges} from './dupnf.js';
 import {createRpcBridge} from './rpc_bridge.js';
 let approve;
 const amountOk=n=>Number.isSafeInteger(n)&&n>=1&&n<2**30;
@@ -43,7 +43,7 @@ export async function handleFlow(data){
      ui({t:'stage',id:'balance',state:'active'});
      try{
      const notes=bridge.load(key+'-notes');
-     balance=await scanBalance(bridge,data.config,identity,[notes?.input,notes?.change,bridge.load(key+'-withdraw-change')].filter(Boolean));
+     balance=await scanBalance(bridge,data.config,identity,[notes?.input,notes?.change,...storedWithdrawChanges(bridge,key)].filter(Boolean));
      bridge.store(key+'-balance-private',balance.private);
      ui({t:'stage',id:'balance',state:'done'});
      }catch(error){ui({t:'stage',id:'balance',state:'error',note:String(error)});throw error;}
@@ -56,6 +56,8 @@ export async function handleFlow(data){
       reconcileDeposit();
       let notes=bridge.load(key+'-notes');
       if(!amountOk(data.amount))throw Error('invalid deposit amount');
+      // reconcileDeposit has cleared a shield that landed or failed, so stored notes here never reached the chain; a new amount gets new notes.
+      if(notes&&notes.input?.value!==data.amount)notes=null;
       if(!notes){notes=JSON.parse(flow_notes((data.recipient||v.recipient_identity||identity).owner,data.amount,data.amount,0,identity.key,identity.owner));bridge.store(key+'-notes',notes);}
       Object.assign(v,notes);
       // Native SOL: the wallet is the sole signer and fee payer; one transaction deposits SOL into the pool vault.
@@ -103,7 +105,9 @@ export async function handleFlow(data){
         Object.assign(v,{destination:dest,destination_owner:dest,balance_before:before,unit:1_000_000});
        }
        if(!amountOk(data.amount)||data.amount+fee.amount>note.value)throw Error(`Max ${Math.max(0,note.value-fee.amount)}`);
-       let change=bridge.load(key+'-withdraw-change');if(!change||change.value!==note.value-data.amount-fee.amount){change=JSON.parse(flow_change(note.value-data.amount-fee.amount,identity.key,identity.owner));bridge.store(key+'-withdraw-change',change);}
+       const changeValue=note.value-data.amount-fee.amount;
+       // Keyed by the input note: a retry reuses its change, a withdrawal from another note never does (one salt = one nullifier).
+       const change=withdrawChangeFor(bridge,key,note,changeValue,()=>JSON.parse(flow_change(changeValue,identity.key,identity.owner)));
        Object.assign(v,{input:note,recipient:note,change,withdrawal:true,amount:data.amount});
       }else throw Error('unknown step');
       postMessage({phase:'proving'});ui({t:'stage',id:'prove',state:'active'});const proofStart=performance.now();payment=new BrowserPayment(JSON.stringify(v));
@@ -124,7 +128,7 @@ export async function handleFlow(data){
       }
       if(outcomeName==='reprove')throw Error('Try again');if(outcomeName!=='settled')throw Error('Outcome unknown; do not resend');
       outcome={...JSON.parse(payment.settle()),proof_seconds};ui({t:'stage',id:'settle',state:'done'});
-      if(data.step==='payment'||data.destination)spendHeld(v.input,v.change);if(data.step==='payment')bridge.store(key+'-payment-complete',true);
+      if(data.step==='payment'||data.destination)spendHeld(v.input,v.change);if(v.withdrawal)settleWithdrawChange(bridge,key,v.input);if(data.step==='payment')bridge.store(key+'-payment-complete',true);
      }
     }
     if(!balance&&data.step!=='identity'){try{await refresh();}catch(error){balance_error=String(error);}}
