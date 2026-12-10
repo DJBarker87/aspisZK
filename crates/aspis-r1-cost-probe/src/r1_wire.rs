@@ -357,6 +357,12 @@ impl<H: Digest32> SemanticTranscript<H> {
         if row > 24 {
             return Err(Error::InvalidRow);
         }
+        // Test builds only: a forced chi (see `chi_hook`) replaces the sampled value of row 1.
+        #[cfg(test)]
+        if chi_hook::active() {
+            let sampled = qm31_sample(&self.sample_block_validated(row, record.framed())?);
+            return Ok(chi_hook::filter(row, sampled));
+        }
         Ok(qm31_sample(
             &self.sample_block_validated(row, record.framed())?,
         ))
@@ -381,6 +387,12 @@ impl<H: Digest32> SemanticTranscript<H> {
         if row > 24 {
             return Err(Error::InvalidRow);
         }
+        // Test builds only: a forced chi (see `chi_hook`) replaces the sampled value of row 1.
+        #[cfg(test)]
+        if chi_hook::active() {
+            let sampled = qm31_sample(&self.sample_block(row, framed)?);
+            return Ok(chi_hook::filter(row, sampled));
+        }
         Ok(qm31_sample(&self.sample_block(row, framed)?))
     }
     /// R-B's one-block reference-circle map, including fixed fallback.
@@ -396,6 +408,28 @@ impl<H: Digest32> SemanticTranscript<H> {
             _ => return Err(Error::InvalidRow),
         };
         Ok(circle_sample(&self.sample_block(row, framed)?, circle_row))
+    }
+}
+
+/// Test only: force the LogUp challenge chi (row 1) as a function of lambda (row 0), identically in the
+/// prover's transcript and the verifier's, to test the copy argument at poles. Thread local; `set(None)` clears.
+#[cfg(test)]
+pub(crate) mod chi_hook {
+    extern crate std;
+    use super::QM31;
+    use std::boxed::Box;
+    std::thread_local! {
+        static FORCE: core::cell::RefCell<Option<Box<dyn Fn(QM31) -> QM31>>> = const { core::cell::RefCell::new(None) };
+        static LAMBDA: core::cell::Cell<QM31> = const { core::cell::Cell::new(QM31::ZERO) };
+    }
+    pub(crate) fn set(f: Option<Box<dyn Fn(QM31) -> QM31>>) { FORCE.with(|c| *c.borrow_mut() = f); }
+    pub(crate) fn active() -> bool { FORCE.with(|c| c.borrow().is_some()) }
+    pub(crate) fn filter(row: u8, value: QM31) -> QM31 {
+        if row == 0 { LAMBDA.with(|l| l.set(value)); }
+        if row == 1 {
+            return FORCE.with(|c| match c.borrow().as_ref() { Some(f) => f(LAMBDA.with(|l| l.get())), None => value });
+        }
+        value
     }
 }
 

@@ -279,14 +279,8 @@ theorem calls_KpolePageOut_linear_bound (b : HonestCall.Budget) (hc : b.calls �
   have hw0 : (0 : ℚ) ≤ (b.work : ℚ) := Nat.cast_nonneg _
   have hs0 : (0 : ℚ) ≤ (b.submissions : ℚ) := Nat.cast_nonneg _
   have hc0 : (0 : ℚ) ≤ (b.calls : ℚ) := Nat.cast_nonneg _
-  have hcU : (b.calls : ℚ) ≤ (2 : ℚ) ^ 20 := by exact_mod_cast hc
-  have hcw : (b.calls : ℚ) * (b.work : ℚ) ≤ (2 : ℚ) ^ 20 * (b.work : ℚ) :=
-    mul_le_mul hcU (le_refl _) hw0 (by positivity)
-  have hcs : (b.calls : ℚ) * (b.submissions : ℚ) ≤ (2 : ℚ) ^ 20 * (b.submissions : ℚ) :=
-    mul_le_mul hcU (le_refl _) hs0 (by positivity)
-  have hcc : (b.calls : ℚ) * (b.calls : ℚ) ≤ (2 : ℚ) ^ 20 * (b.calls : ℚ) :=
-    mul_le_mul hcU (le_refl _) hc0 (by positivity)
-  linarith
+  simp only [mul_zero, zero_mul]
+  positivity
 
 /-- Term 12: `pageKeyHopBoundPageOut` linear bound over the whole stated range. -/
 theorem pageKeyHopBoundPageOut_linear_bound (b : HonestCall.Budget) (hc : b.calls ≤ 2 ^ 20) :

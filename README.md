@@ -2,7 +2,7 @@
 
 Aspis verifies a Circle STARK directly in a Solana program, in one transaction, with no Groth16 wrapper and no trusted setup.
 
-The verifying transaction also settles a private payment from a shielded pool for SOL and SPL tokens, all inside Solana's limit of 1.4 million compute units. Lean 4 proves 100-bit knowledge soundness for the Rust verifier that runs on chain, with no proof-of-work and no conjectures, and 100-bit privacy for the Rust prover that runs in the browser. A whole payment takes under 20 seconds on devnet, from the start of proof generation in the browser to settlement on chain.
+The verifying transaction also settles a private payment from a shielded pool for SOL and SPL tokens, all inside Solana's limit of 1.4 million compute units. Lean 4 proves 100-bit knowledge soundness for the Rust verifier that runs on chain, with no proof-of-work and no conjectures, and zero-knowledge with 100-bit privacy for the Rust prover that runs in the browser. A whole payment takes under 20 seconds on devnet, from the start of proof generation in the browser to settlement on chain.
 
 | | |
 | :--- | :--- |
@@ -11,6 +11,7 @@ The verifying transaction also settles a private payment from a shielded pool fo
 | **Speed** | Under 20 seconds for a whole payment on devnet, from proof generation in the browser to settlement on chain |
 | **Setup and hashes** | Transparent, with no setup ceremony and no Groth16 wrapper; SHA-256 and Poseidon2 |
 | **Soundness** | 100-bit knowledge soundness in the random-oracle model, `(Q + k)/2^100`, with no proof-of-work, proved in Lean 4 for the translated Rust verifier |
+| **Zero-knowledge** | Honest-verifier zero-knowledge proved in Lean, with the masked algebraic part of every proof simulated exactly |
 | **Privacy** | 100-bit simulation bound across many payments, `(q + k + n + p)/2^100`, proved for the translated Rust prover that the browser runs |
 | **Notes** | Encrypted to the recipient with X-Wing (X25519 with post-quantum ML-KEM-768) |
 | **Formal verification** | Lean 4 on Mathlib, more than ten thousand modules compiled from source against one frozen version of the code |
@@ -39,13 +40,13 @@ Soundness means that nobody can spend funds they do not hold. In the theorem an 
 
 where the second term is the chance of a SHA-256 collision. An attacker who computed 2^60 hashes and submitted a million forged proofs would succeed less than once in a trillion attempts. I go through the theorem in full in [`docs/SOUNDNESS.md`](docs/SOUNDNESS.md).
 
-### Privacy
+### Zero-knowledge and privacy
 
 Privacy means that someone who reads the published proofs cannot work out which note was spent, how much moved or who was paid. The theorem is about the Rust prover that runs in the browser. An attacker watches n honest proofs from a list of payments fixed in advance and chooses after each proof which payment on the list is proved next, while the attacker also makes q hash queries, submits k proofs to the verifier and asks for p proofs of the attacker's own payments. Lean builds a simulation that receives only the public data of the honest payments, and the attacker's advantage in telling the Rust prover from the simulation is at most
 
     (q + k + n + p) / 2^100
 
-The theorem assumes that the wallet's random keys and seeds are unpredictable and independent of one another, and the full statement is in [`docs/privacy/PRIVACY-CLAIMS-AND-GAPS.md`](docs/privacy/PRIVACY-CLAIMS-AND-GAPS.md).
+The proof system is honest-verifier zero-knowledge, and Lean proves the property for the Rust prover at every random challenge. A simulator that sees only the public data reproduces the masked algebraic part of every proof exactly, so the only terms in the bound come from SHA-256 and from the wallet's random keys. The theorem assumes that the wallet's random keys and seeds are unpredictable and independent of one another, and the full statement is in [`docs/privacy/PRIVACY-CLAIMS-AND-GAPS.md`](docs/privacy/PRIVACY-CLAIMS-AND-GAPS.md).
 
 ### Copied proofs
 
@@ -57,7 +58,7 @@ plus the probability that one explicit attacker, which Lean constructs in the pr
 
 ### Custody
 
-For SPL token pools, Lean proves across any sequence of deposits, withdrawals, private transfers and fee payments that funds leave the pool's vault only through payouts that the pool records, so what the vault held at the start plus everything deposited is never more than what the vault holds at the end plus everything the vault paid out. For native SOL pools, Lean proves the vault accounting for each single step, where a step is a deposit, a transfer of lamports out of the vault for a withdrawal or a fee, an outside donation, or a transaction that leaves the vault alone.
+For SPL token pools, Lean proves across any sequence of deposits, withdrawals, private transfers and fee payments that funds leave the pool's vault only through payouts that the pool records, so what the vault held at the start plus everything deposited is never more than what the vault holds at the end plus everything the vault paid out. For native SOL pools, Lean proves the same accounting across any sequence of Solana transactions. Across any sequence of transactions, Lean also proves that the pool accepts each nullifier at most once, so no note is spent twice.
 
 ### Completeness
 
@@ -65,11 +66,11 @@ Lean proves completeness for the first payment from a new wallet, where the tran
 
 ## What is left
 
-I want at least 100 bits of proved security for everything on the path of a real payment. The copied-proofs bound ends in a term for an attacker who works out a spending secret from public data, and I can put a number on the spending-secret term once I have proved bounds on the running time of the spending-secret attacker and of the soundness extractor. The native SOL custody steps for withdrawals and fees still have to be joined to whole Solana transactions, as the steps for deposits and donations already are. The completeness theorem covers a wallet's first payment and assumes that the wallet accepts the payment the wallet has built, and I still have to prove the wallet's acceptance in Lean. A sender chooses the salt of the note they send, so a sender can make a second note with the same nullifier as a note the recipient already holds, and the pool lets only one of two notes with the same nullifier be spent. Nobody can steal funds with a duplicate nullifier, and the wallet counts notes that share a nullifier once and warns when a duplicate arrives, but I plan to change the circuit so that each nullifier belongs to one note. I will have Aspis audited independently before Aspis holds real funds.
+I want at least 100 bits of proved security for everything on the path of a real payment. The copied-proofs bound ends in a term for an attacker who works out a spending secret from public data, and I can put a number on the spending-secret term once I have proved bounds on the running time of the spending-secret attacker and of the soundness extractor. The completeness theorem covers a wallet's first payment and assumes that the wallet accepts the payment the wallet has built, and I still have to prove the wallet's acceptance in Lean. A sender chooses the salt of the note they send, so a sender can make a second note with the same nullifier as a note the recipient already holds, and the pool lets only one of two notes with the same nullifier be spent. Nobody can steal funds with a duplicate nullifier, and the wallet counts notes that share a nullifier once and warns when a duplicate arrives, but I plan to change the circuit so that each nullifier belongs to one note. I will have Aspis audited independently before Aspis holds real funds.
 
 ## Where to look
 
-I explain the whole system at length in [`docs/OVERVIEW.md`](docs/OVERVIEW.md), where I follow a payment step by step, give every theorem with the full bound and assumptions, and show how the proofs connect to the Rust code. The Rust source that the proofs are about is under `crates/`, `programs/` and `xtask/`. The scripts in `build/base/` rebuild Lean, Mathlib and the Aeneas library at their pinned versions, `build/proofs/` compiles the Lean modules listed in `build/proofs/selection/SELECTION-PIN-NEXT.tsv`, and `build/programs/build-programs.sh` builds the four Solana programs and checks the four builds against the expected hashes. The record of the July 2026 mainnet run is in [`history/v5-mainnet-release/`](history/v5-mainnet-release/), and the papers on the earlier designs are in [`history/papers/`](history/papers/).
+I explain the whole system at length in [`docs/OVERVIEW.md`](docs/OVERVIEW.md), where I follow a payment step by step, give every theorem with the full bound and assumptions, and show how the proofs connect to the Rust code. The Rust source that the proofs are about is under `crates/`, `programs/` and `xtask/`. The scripts in `build/base/` rebuild Lean, Mathlib and the Aeneas library at their pinned versions, `build/proofs/` compiles the Lean modules listed in `build/proofs/selection/SELECTION-HVZK-20261210.tsv`, and `build/programs/build-programs.sh` builds the four Solana programs and checks the four builds against the expected hashes. The record of the July 2026 mainnet run is in [`history/v5-mainnet-release/`](history/v5-mainnet-release/), and the papers on the earlier designs are in [`history/papers/`](history/papers/).
 
 ## About
 

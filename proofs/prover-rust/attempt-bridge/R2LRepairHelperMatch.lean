@@ -4,7 +4,6 @@ import R2LS57Stage6Helper
 import R2LGlueActiveRowMasks
 import R2LGlueMaskOrder
 import R2LGlueC1Encode
-import R2LJoinNoPoleCounterexample
 import RegistrySearch10
 import CompilerRowWire27g
 import CompilerRowCopyOpen26
@@ -500,773 +499,6 @@ theorem build_pool_v1_pair_forest_copy_registry_v1_ok
     rw [hlen1, h136_c]
   simp [heq_len]
 
-/-! ## 3. `host_semantic.tuple_limbs` Agrees with `pair_forest_trace.tuple_value` -/
-
-theorem host_limb_value_of_tuple_limb_value (_platform : I1.PlatformWord64)
-    (trace : PoolV1PairForestTraceV1)
-    (limb : PoolV1PairTupleLimbV1) (v : aspis_core.field.M31)
-    (h : tuple_limb_value trace limb = ok v) :
-    host_semantic.limb_value trace limb = ok (.Ok v) := by
-  have h16 : (16#usize).val = 16 := rfl
-  unfold tuple_limb_value at h
-  unfold host_semantic.limb_value host_semantic.trace_cell
-  cases limb with
-  | Zero =>
-    have hv := Result.ok_injective h
-    subst hv; rfl
-  | Cell source offset =>
-    simp only [lift, bind_tc_eq, bind_ok] at h ⊢
-    cases hbank : source.bank with
-    | Stable =>
-      rw [hbank] at h
-      obtain ⟨vec, hvec, h⟩ := I1.bind_returns _ _ _ h
-      obtain ⟨m, hm, hadd⟩ := I1.bind_returns _ _ _ h
-      have hcol_lt : (UScalar.cast .Usize source.cell.column).val < 16 := by
-        have hlen : trace.stable.c1.val.length = 16 := by simpa [h16] using trace.stable.c1.property
-        have := I2.array_index_bound24 _ _ _ hvec
-        omega
-      have hnot_c : ¬ ((UScalar.cast .Usize source.cell.column) >= 16#usize) := by
-        change ¬ ((16#usize).val ≤ (UScalar.cast .Usize source.cell.column).val); omega
-      have hrow_lt : (UScalar.cast .Usize source.cell.row).val < vec.val.length := by
-        unfold alloc.vec.Vec.index core.slice.index.SliceIndexUsizeSlice core.slice.index.Usize.index Slice.index_usize at hm
-        simp only [alloc.vec.Vec.deref, Slice.getElem?_Usize_eq] at hm
-        split at hm
-        · simp at hm
-        · rename_i x hx; exact (List.getElem?_eq_some_iff.mp hx).1
-      have hnot_r : ¬ ((UScalar.cast .Usize source.cell.row) >= alloc.vec.Vec.len vec) := by
-        change ¬ ((alloc.vec.Vec.len vec).val ≤ (UScalar.cast .Usize source.cell.row).val)
-        have : (alloc.vec.Vec.len vec).val = vec.val.length := rfl
-        omega
-      unfold host_semantic.bank_cell
-      simp only [hnot_c, ↓reduceIte, hvec, hnot_r, hm, hadd, bind_tc_eq, bind_ok]
-    | Late =>
-      rw [hbank] at h
-      obtain ⟨vec, hvec, h⟩ := I1.bind_returns _ _ _ h
-      obtain ⟨m, hm, hadd⟩ := I1.bind_returns _ _ _ h
-      have hcol_lt : (UScalar.cast .Usize source.cell.column).val < 16 := by
-        have hlen : trace.late.val.length = 16 := by simpa [h16] using trace.late.property
-        have := I2.array_index_bound24 _ _ _ hvec
-        omega
-      have hnot_c : ¬ ((UScalar.cast .Usize source.cell.column) >= 16#usize) := by
-        change ¬ ((16#usize).val ≤ (UScalar.cast .Usize source.cell.column).val); omega
-      have hrow_lt : (UScalar.cast .Usize source.cell.row).val < vec.val.length := by
-        unfold alloc.vec.Vec.index core.slice.index.SliceIndexUsizeSlice core.slice.index.Usize.index Slice.index_usize at hm
-        simp only [alloc.vec.Vec.deref, Slice.getElem?_Usize_eq] at hm
-        split at hm
-        · simp at hm
-        · rename_i x hx; exact (List.getElem?_eq_some_iff.mp hx).1
-      have hnot_r : ¬ ((UScalar.cast .Usize source.cell.row) >= alloc.vec.Vec.len vec) := by
-        change ¬ ((alloc.vec.Vec.len vec).val ≤ (UScalar.cast .Usize source.cell.row).val)
-        have : (alloc.vec.Vec.len vec).val = vec.val.length := rfl
-        omega
-      unfold host_semantic.bank_cell
-      simp only [hnot_c, ↓reduceIte, hvec, hnot_r, hm, hadd, bind_tc_eq, bind_ok]
-
-theorem host_tuple_limbs_of_limb_vals (platform : I1.PlatformWord64)
-    (trace : PoolV1PairForestTraceV1) (tuple : PoolV1PairCopyTupleV1)
-    (val : Nat → aspis_core.field.M31)
-    (hl : ∀ k, k < 16 → tuple_limb_value trace tuple.limbs.val[k]! = ok (val k)) :
-    ∃ a : Array aspis_core.field.M31 16#usize,
-      host_semantic.tuple_limbs trace tuple = ok (.Ok a) ∧
-      ∀ k, k < 16 → a.val[k]! = val k := by
-  have h16 : (16#usize).val = 16 := rfl
-  have hlen : tuple.limbs.val.length = 16 := by simpa [h16] using tuple.limbs.property
-  have hidx : ∀ (i : Usize) (hi : i.val < 16),
-      Array.index_usize tuple.limbs i = ok tuple.limbs.val[i.val]! := by
-    intro i hi
-    obtain ⟨x, hx, hxv⟩ := arr_idx_ok tuple.limbs i (by omega)
-    rw [hx, hxv, getElem!_pos _ _ (by omega)]
-  have hstep : ∀ (i : Usize) (hi : i.val < 16)
-      (k : aspis_core.field.M31 → Result (core.result.Result (Array aspis_core.field.M31 16#usize) r1_wire.Error))
-      (res : Array aspis_core.field.M31 16#usize),
-      k (val i.val) = ok (.Ok res) →
-      (do
-        let l ← Array.index_usize tuple.limbs i
-        let r0 ← host_semantic.limb_value trace l
-        let cf ← core.result.Result.Insts.CoreOpsTry.branch r0
-        match cf with
-        | .Continue v => k v
-        | .Break res =>
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            (Array aspis_core.field.M31 16#usize) (core.convert.FromSame r1_wire.Error) res) =
-        ok (.Ok res) := by
-    intro i hi k res hk
-    rw [hidx i hi]
-    have hlv := host_limb_value_of_tuple_limb_value platform trace tuple.limbs.val[i.val]! (val i.val) (hl i.val hi)
-    simp only [hlv, core.result.Result.Insts.CoreOpsTry.branch, bind_tc_eq, bind_ok]
-    exact hk
-  let out : Array aspis_core.field.M31 16#usize :=
-    Array.make 16#usize [val 0, val 1, val 2, val 3, val 4, val 5, val 6, val 7,
-      val 8, val 9, val 10, val 11, val 12, val 13, val 14, val 15]
-  refine ⟨out, ?_, ?_⟩
-  · unfold host_semantic.tuple_limbs
-    apply hstep 0#usize (by rw [show (0#usize).val = 0 from rfl]; omega)
-    apply hstep 1#usize (by rw [show (1#usize).val = 1 from rfl]; omega)
-    apply hstep 2#usize (by rw [show (2#usize).val = 2 from rfl]; omega)
-    apply hstep 3#usize (by rw [show (3#usize).val = 3 from rfl]; omega)
-    apply hstep 4#usize (by rw [show (4#usize).val = 4 from rfl]; omega)
-    apply hstep 5#usize (by rw [show (5#usize).val = 5 from rfl]; omega)
-    apply hstep 6#usize (by rw [show (6#usize).val = 6 from rfl]; omega)
-    apply hstep 7#usize (by rw [show (7#usize).val = 7 from rfl]; omega)
-    apply hstep 8#usize (by rw [show (8#usize).val = 8 from rfl]; omega)
-    apply hstep 9#usize (by rw [show (9#usize).val = 9 from rfl]; omega)
-    apply hstep 10#usize (by rw [show (10#usize).val = 10 from rfl]; omega)
-    apply hstep 11#usize (by rw [show (11#usize).val = 11 from rfl]; omega)
-    apply hstep 12#usize (by rw [show (12#usize).val = 12 from rfl]; omega)
-    apply hstep 13#usize (by rw [show (13#usize).val = 13 from rfl]; omega)
-    apply hstep 14#usize (by rw [show (14#usize).val = 14 from rfl]; omega)
-    apply hstep 15#usize (by rw [show (15#usize).val = 15 from rfl]; omega)
-    rfl
-  · intro k hk
-    have : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 ∨ k = 4 ∨ k = 5 ∨ k = 6 ∨ k = 7 ∨
-           k = 8 ∨ k = 9 ∨ k = 10 ∨ k = 11 ∨ k = 12 ∨ k = 13 ∨ k = 14 ∨ k = 15 := by omega
-    rcases this with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl |
-      rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> rfl
-
-theorem host_tuple_limbs_eq_tuple_value (platform : I1.PlatformWord64)
-    (trace : PoolV1PairForestTraceV1) (hs : I1.BankShape trace.stable.c1) (hl : I1.BankShape trace.late)
-    (row start count : Usize) (tweak : Bool) (t : PoolV1PairCopyTupleV1)
-    (hr : row.val < 1024) (hc : count.val ≤ 16) (h8 : tweak = false ∨ count = 8#usize)
-    (hst : start.val + count.val ≤ 16)
-    (h : aspis_statement.pool_v1.pair_forest_trace.tuple_cells row start count tweak = ok t) :
-    ∃ a : Array aspis_core.field.M31 16#usize,
-      tuple_value trace t = ok a ∧
-      host_semantic.tuple_limbs trace t = ok (.Ok a) := by
-  have h16 : (16#usize).val = 16 := rfl
-  obtain ⟨a, ha, _⟩ := I3.tuple_value_abs25 platform trace hs hl row start count tweak t hr hc h8 hst h
-  have hlen : a.val.length = 16 := by simpa [h16] using a.property
-  -- Extract each limb value from `tuple_value` via `tuple_value_abs25`'s limb proof
-  have hreads := I3.tuple_reads25 platform row start count tweak t hc h8 h
-  have shape : I1.BankShape (I2.bankByKind trace.stable.c1 trace.late (I2.registryBankKind row.val)) := by
-    unfold I2.registryBankKind
-    cases I2.intendedLate row.val <;> simp only [Bool.false_eq_true, ↓reduceIte, I2.bankByKind]
-    · exact hs
-    · exact hl
-  have hlimb_ex : ∀ k, k < 16 → ∃ v, tuple_limb_value trace t.limbs.val[k]! = ok v := by
-    intro k hk
-    have iv := I2.usizen9_val k (by omega)
-    have rd := hreads (I2.usizen9 k) (by rw [iv]; exact hk)
-    rw [iv] at rd
-    have htl_eq : t.limbs.val[k]! = t.limbs[k]! := by rw [Array.getElem!_Nat_eq]
-    rw [htl_eq, rd]
-    by_cases hlt : k < count.val
-    · simp only [hlt, ↓reduceIte, I2.pathTupleLimb]
-      have hcol : (Usize.wrapping_add start (I2.usizen9 k)).val = start.val + k := by
-        rw [I2.wrap_add_small platform start (I2.usizen9 k) (by rw [iv]; omega), iv]
-      have cb : (Usize.wrapping_add start (I2.usizen9 k)).val < 16 := by rw [hcol]; omega
-      have cc := I2.cast_column7 platform (Usize.wrapping_add start (I2.usizen9 k)) cb
-      have cr := I2.cast_small7 platform row hr
-      have ccan := I3.bank_cell_canon25 _ shape (Usize.wrapping_add start (I2.usizen9 k)).val row.val cb hr
-      have offcan : CanonM31 (I2.tupleOffset9 tweak k) := by
-        unfold I2.tupleOffset9; split_ifs
-        · unfold CanonM31 P; decide
-        · exact PVQM31.m31_zero_canon
-      obtain ⟨z, hz, _, _⟩ := m31_add_refines _ (I2.tupleOffset9 tweak k) ccan offcan
-      have hoff : (if tweak = true ∧ (I2.usizen9 k).val = 7 then 1051521018#u32 else aspis_core.field.M31.ZERO) =
-          I2.tupleOffset9 tweak k := by simp [I2.tupleOffset9, iv]
-      rw [hoff]
-      exact ⟨z, I2.tuple_cell_return7 trace _ _ _ _ z shape (by rw [cc]; exact cb) (by rw [cr]; exact hr) (by rw [cc, cr]; exact hz)⟩
-    · simp only [hlt, ↓reduceIte]
-      exact ⟨aspis_core.field.M31.ZERO, rfl⟩
-  let val : Nat → aspis_core.field.M31 := fun k =>
-    if hk : k < 16 then Classical.choose (hlimb_ex k hk) else aspis_core.field.M31.ZERO
-  have hval : ∀ k, k < 16 → tuple_limb_value trace t.limbs.val[k]! = ok (val k) := by
-    intro k hk; simp only [val, hk, ↓reduceDIte]; exact Classical.choose_spec (hlimb_ex k hk)
-  obtain ⟨a', ha', ha'_eq⟩ := host_tuple_limbs_of_limb_vals platform trace t val hval
-  obtain ⟨a2, ha2, ha2_eq⟩ := I2.tuple_value_returns7 platform trace t val
-    (fun i hi => by rw [Array.getElem!_Nat_eq]; exact hval i.val hi)
-  have ha_eq2 : a = a2 := Result.ok_injective (ha.symm.trans ha2)
-  have ha'_eq_a2 : a' = a2 := by
-    apply Aeneas.Std.Array.ext
-    apply List.ext_getElem (by rw [a'.property, a2.property])
-    intro i hi1 hi2
-    have hi16 : i < 16 := by have := a'.property; omega
-    have h1 := ha'_eq i hi16
-    have h2 := ha2_eq i hi16
-    rw [getElem!_pos a'.val i hi1] at h1
-    rw [Array.getElem!_Nat_eq] at h2
-    rw [getElem!_pos a2.val i hi2] at h2
-    exact h1.trans h2.symm
-  exact ⟨a, ha, by rw [ha_eq2, ← ha'_eq_a2]; exact ha'⟩
-
-/-! ## 4. Exact Loop Readback of `host_semantic.lean_copy_row_values` -/
-
-/-- Exact readback of `host_semantic.lean_copy_row_values` against `I3.linkCompressRes`
-across all 1024 rows, both sides, and both static slots (including unused zero slots). -/
-theorem lean_copy_row_values_exact (platform : I1.PlatformWord64)
-    (contents : I2.StdVecTryReserveExactContents) (reserve72 : I2.StdVecTryReserveExactRows72Success)
-    (trace : PoolV1PairForestTraceV1) (hs : I1.BankShape trace.stable.c1) (hl : I1.BankShape trace.late)
-    (lambda : aspis_core.field.QM31) (hlam : CanonQM31 lambda) :
-    ∃ (R : alloc.vec.Vec PoolV1PairCopyLinkV1)
-      (vals : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize) 2#usize)),
-      build_pool_v1_pair_forest_copy_registry_v1 = ok (.Ok R) ∧
-      R.val.length = 136 ∧
-      host_semantic.lean_copy_row_values trace lambda = ok (.Ok vals) ∧
-      vals.val.length = 1024 ∧
-      (∀ r < 1024, ∀ side < 2, ∀ j < 2, CanonQM31 ((vals.val[r]!).val[side]!).val[j]!) ∧
-      (∀ r < 1024, ∀ j < 2,
-        absQM31 ((vals.val[r]!).val[0]!).val[j]! =
-          ∑ i ∈ Finset.range 136,
-            if (I3.copyLinks[i]!).producer.row.val = r ∧ (I3.copyLinks[i]!).producer.slot.val = j then
-              match R.val[i]? with
-              | some link => absQM31 (I3.successfulValue (I3.linkCompressRes trace link.tag link.producer lambda))
-              | none => 0
-            else 0) ∧
-      (∀ r < 1024, ∀ j < 2,
-        absQM31 ((vals.val[r]!).val[1]!).val[j]! =
-          ∑ i ∈ Finset.range 136,
-            if (I3.copyLinks[i]!).consumer.row.val = r ∧ (I3.copyLinks[i]!).consumer.slot.val = j then
-              match R.val[i]? with
-              | some link => absQM31 (I3.successfulValue (I3.linkCompressRes trace link.tag link.consumer lambda))
-              | none => 0
-            else 0) := by
-  have h2 : (2#usize).val = 2 := rfl
-  have h1024 : (1024#usize).val = 1024 := rfl
-  obtain ⟨R, hR⟩ := build_pool_v1_pair_forest_copy_registry_v1_ok platform contents reserve72
-  obtain ⟨hRlen, _⟩ := I3.registry_equals_copy_links25 platform contents reserve72 R hR
-  have hrok := I3.registry_ok25 platform contents reserve72 R hR
-  -- One-endpoint update lemma
-  have hadd_ep : ∀ (vals : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize) 2#usize))
-      (ar : alloc.vec.Vec (Array Usize 2#usize))
-      (side : Usize) (hside : side.val < 2)
-      (rowU startU countU : Usize) (tweak : Bool) (tuple : PoolV1PairCopyTupleV1)
-      (tag : aspis_core.field.M31)
-      (hvlen : vals.val.length = 1024) (halen : ar.val.length = 1024)
-      (hvcan : ∀ r < 1024, ∀ s < 2, ∀ j < 2, CanonQM31 ((vals.val[r]!).val[s]!).val[j]!)
-      (hrow_eq : tuple.row.val = rowU.val) (hrow_lt : rowU.val < 1024)
-      (hc : countU.val ≤ 16) (h8 : tweak = false ∨ countU = 8#usize) (hst : startU.val + countU.val ≤ 16)
-      (htup : aspis_statement.pool_v1.pair_forest_trace.tuple_cells rowU startU countU tweak = ok tuple)
-      (htagc : CanonM31 tag)
-      (slot_lt : (ar.val[rowU.val]!).val[side.val]!.val < 2),
-      ∃ vals1 ar1,
-        host_semantic.add_copy_endpoint trace vals ar side tuple tag lambda = ok (.Ok (), vals1, ar1) ∧
-        vals1.val.length = 1024 ∧ ar1.val.length = 1024 ∧
-        (∀ r < 1024, ∀ s < 2, ∀ j < 2, CanonQM31 ((vals1.val[r]!).val[s]!).val[j]!) ∧
-        (∀ r < 1024, ∀ s < 2,
-          (ar1.val[r]!).val[s]!.val =
-            (ar.val[r]!).val[s]!.val + if r = rowU.val ∧ s = side.val then 1 else 0) ∧
-        (∀ r < 1024, ∀ s < 2, ∀ j < 2,
-          absQM31 ((vals1.val[r]!).val[s]!).val[j]! =
-            absQM31 ((vals.val[r]!).val[s]!).val[j]! +
-              if r = rowU.val ∧ s = side.val ∧ j = (ar.val[rowU.val]!).val[side.val]!.val then
-                absQM31 (I3.successfulValue (I3.linkCompressRes trace tag tuple lambda))
-              else 0) := by
-    intro vals ar side hside rowU startU countU tweak tuple tag hvlen halen hvcan
-      hrow_eq hrow_lt hc h8 hst htup htagc slot_lt
-    unfold host_semantic.add_copy_endpoint
-    let rowFrom := core.convert.num.FromUsizeU16.from tuple.row
-    have hcast : rowFrom.val = rowU.val := by
-      have h1 : rowFrom.val = tuple.row.bv.toNat % 2 ^ UScalarTy.Usize.numBits := by
-        change (tuple.row.bv.setWidth UScalarTy.Usize.numBits).toNat = _
-        rw [BitVec.toNat_setWidth]
-      have hlt16 : tuple.row.bv.toNat < 2 ^ 32 := lt_trans tuple.row.bv.isLt (by decide)
-      rw [h1, PlatformWord.mod_two_pow_usize_numBits_of_lt_2_32 hlt16]
-      exact hrow_eq
-    have hnot_ge_row : ¬ (rowFrom >= 1024#usize) := by
-      change ¬ ((1024#usize).val ≤ rowFrom.val); omega
-    obtain ⟨ar_row, har_row, har_row_v⟩ := slice_idx_ok ar.slice rowFrom (by change _ < ar.val.length; omega)
-    have hvar_idx : alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Array Usize 2#usize))
-        ar rowFrom = ok ar_row := by
-      simpa [alloc.vec.Vec.index, core.slice.index.SliceIndexUsizeSlice,
-        core.slice.index.Usize.index, alloc.vec.Vec.deref] using har_row
-    have har_row_len : ar_row.val.length = 2 := by simpa [h2] using ar_row.property
-    obtain ⟨slotU, hslotU, hslotU_v⟩ := arr_idx_ok ar_row side (by omega)
-    have hslot_eq : slotU = (ar.val[rowU.val]!).val[side.val]! := by
-      have har_eq : ar_row = ar.val[rowU.val]! := by
-        rw [har_row_v, getElem!_pos ar.val rowU.val (by omega)]; simp only [hcast]; rfl
-      rw [hslotU_v, ← getElem!_pos ar_row.val side.val (by omega), har_eq]
-    have hnot_ge_slot : ¬ (slotU >= 2#usize) := by
-      change ¬ ((2#usize).val ≤ slotU.val); rw [hslot_eq]; omega
-    have har_m' : ar.index_mut_usize rowFrom = ok (ar_row, ar.set rowFrom) := by
-      unfold alloc.vec.Vec.index_mut_usize
-      have hidx_v : ar.index_usize rowFrom = ok ar_row := har_row
-      rw [hidx_v]; simp [bind_tc_eq, bind_ok]
-    obtain ⟨⟨_, arr_back1⟩, harr1, _, harr1_back⟩ := arr_idx_mut_ok ar_row side (by omega)
-    obtain ⟨a_limbs, ha_tv, ha_hl⟩ := host_tuple_limbs_eq_tuple_value platform trace hs hl
-      rowU startU countU tweak tuple hrow_lt hc h8 hst htup
-    obtain ⟨q1, hq1_res, hq1_can, _⟩ := I3.side_compress_model25 platform trace hs hl lambda hlam
-      tag htagc rowU startU countU tweak tuple hrow_lt hc h8 hst htup
-    have hq1_comp : aspis_statement.logup.compress_tagged_tuple tag (Array.to_slice a_limbs) lambda = ok q1 := by
-      unfold I3.linkCompressRes at hq1_res
-      rw [ha_tv] at hq1_res
-      simpa [lift, bind_tc_eq, bind_ok] using hq1_res
-    obtain ⟨v_row, hv_row, hv_row_v⟩ := slice_idx_ok vals.slice rowFrom (by change _ < vals.val.length; omega)
-    have hv_idx : alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Array (Array aspis_core.field.QM31 2#usize) 2#usize))
-        vals rowFrom = ok v_row := by
-      simpa [alloc.vec.Vec.index, core.slice.index.SliceIndexUsizeSlice,
-        core.slice.index.Usize.index, alloc.vec.Vec.deref] using hv_row
-    have hv_row_len : v_row.val.length = 2 := by simpa [h2] using v_row.property
-    obtain ⟨v_side, hv_side, hv_side_v⟩ := arr_idx_ok v_row side (by omega)
-    have hv_side_len : v_side.val.length = 2 := by simpa [h2] using v_side.property
-    obtain ⟨q0, hq0, hq0_v⟩ := arr_idx_ok v_side slotU (by rw [hslot_eq]; omega)
-    have hq0_eq : q0 = ((vals.val[rowU.val]!).val[side.val]!).val[slotU.val]! := by
-      have hv_eq : v_row = vals.val[rowU.val]! := by
-        rw [hv_row_v, getElem!_pos vals.val rowU.val (by omega)]; simp only [hcast]; rfl
-      have hvs_eq : v_side = (vals.val[rowU.val]!).val[side.val]! := by
-        rw [hv_side_v, ← getElem!_pos v_row.val side.val (by omega), hv_eq]
-      rw [hq0_v, ← getElem!_pos v_side.val slotU.val (by rw [hslot_eq]; omega), hvs_eq]
-    have hq0_can : CanonQM31 q0 := by rw [hq0_eq, hslot_eq]; exact hvcan rowU.val hrow_lt side.val hside _ slot_lt
-    obtain ⟨q2, hq2, hq2_can, hq2_abs⟩ := qm31_add_refines q0 q1 hq0_can hq1_can
-    have hv_m' : vals.index_mut_usize rowFrom = ok (v_row, vals.set rowFrom) := by
-      unfold alloc.vec.Vec.index_mut_usize
-      have hidx_v : vals.index_usize rowFrom = ok v_row := hv_row
-      rw [hidx_v]; simp [bind_tc_eq, bind_ok]
-    obtain ⟨⟨v_side_m, v_back3⟩, hvs_m, hvs_m_v, hvs_m_back⟩ := arr_idx_mut_ok v_row side (by omega)
-    dsimp only at hvs_m_v hvs_m_back
-    have hvsm_eq : v_side_m = v_side := by
-      rw [hvs_m_v, ← getElem!_pos v_row.val side.val (by omega),
-        getElem!_pos v_row.val side.val (by omega), ← hv_side_v]
-    obtain ⟨a6, ha6, ha6_v⟩ := arr_upd_ok v_side_m slotU q2 (by rw [hvsm_eq, hslot_eq]; omega)
-    let i2 := Usize.wrapping_add slotU 1#usize
-    have hi2_val : i2.val = slotU.val + 1 := usize_wrapping_add_1_s6 platform slotU (by rw [hslot_eq]; omega)
-    let ar1 := ar.set rowFrom (arr_back1 i2)
-    let vals1 := vals.set rowFrom (v_back3 a6)
-    have hv_m_back : ∀ x, (vals.set rowFrom x).val = vals.val.set rowFrom.val x := fun _ => by simp [alloc.vec.Vec.set]
-    have har_m_back : ∀ x, (ar.set rowFrom x).val = ar.val.set rowFrom.val x := fun _ => by simp [alloc.vec.Vec.set]
-    have hvrm_eq : v_row = v_row := rfl
-    have harm_eq : ar_row = ar_row := rfl
-    refine ⟨vals1, ar1, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · dsimp only [rowFrom] at har_row hv_row har_m' hv_m'
-      have hnot_1024 : ¬ (1024 ≤ tuple.row.val) := by omega
-      have hnot_2 : ¬ (2 ≤ slotU.val) := by rw [hslot_eq]; omega
-      have har_idx' : ar.index_usize (core.convert.num.FromUsizeU16.from tuple.row) = ok ar_row := har_row
-      have hv_idx' : vals.index_usize (core.convert.num.FromUsizeU16.from tuple.row) = ok v_row := hv_row
-      simp [lift, hnot_1024, hnot_2, har_idx', hslotU, har_m',
-        harr1, ha_hl, core.result.Result.Insts.CoreOpsTry.branch,
-        hv_idx', hv_side, hq0, hq1_comp, hq2, hv_m', hvs_m, ha6, bind_tc_eq, bind_ok]
-      exact ⟨rfl, rfl⟩
-    · change (vals.set rowFrom (v_back3 a6)).val.length = 1024
-      rw [hv_m_back, List.length_set, hvlen]
-    · change (ar.set rowFrom (arr_back1 i2)).val.length = 1024
-      rw [har_m_back, List.length_set, halen]
-    · intro r hr s hs2 j hj
-      have hr_set : vals1.val = vals.val.set rowU.val (v_back3 a6) := by
-        change (vals.set rowFrom (v_back3 a6)).val = _; rw [hv_m_back, hcast]
-      by_cases hrr : r = rowU.val
-      · rw [hrr, hr_set, getElem!_set_self _ _ _ (by omega)]
-        have hs_set : (v_back3 a6).val = v_row.val.set side.val a6 := by
-          rw [hvs_m_back, hvrm_eq]
-        by_cases hss : s = side.val
-        · rw [hss, hs_set, getElem!_set_self _ _ _ (by omega)]
-          have hj_set : a6.val = v_side.val.set slotU.val q2 := by rw [ha6_v, hvsm_eq]
-          by_cases hjj : j = slotU.val
-          · rw [hjj, hj_set, getElem!_set_self _ _ _ (by rw [hslot_eq]; omega)]
-            exact hq2_can
-          · rw [hj_set, getElem!_set_ne _ _ _ _ (Ne.symm hjj)]
-            have hv_eq : v_row = vals.val[rowU.val]! := by
-              rw [hv_row_v, getElem!_pos vals.val rowU.val (by omega)]; simp only [hcast]; rfl
-            have hvs_eq : v_side = (vals.val[rowU.val]!).val[side.val]! := by
-              rw [hv_side_v, ← getElem!_pos v_row.val side.val (by omega), hv_eq]
-            rw [hvs_eq]; exact hvcan rowU.val hrow_lt side.val hside j hj
-        · rw [hs_set, getElem!_set_ne _ _ _ _ (Ne.symm hss)]
-          have hv_eq : v_row = vals.val[rowU.val]! := by
-            rw [hv_row_v, getElem!_pos vals.val rowU.val (by omega)]; simp only [hcast]; rfl
-          rw [hv_eq]; exact hvcan rowU.val hrow_lt s hs2 j hj
-      · rw [hr_set, getElem!_set_ne _ _ _ _ (Ne.symm hrr)]
-        exact hvcan r hr s hs2 j hj
-    · intro r hr s hs2
-      have hr_set : ar1.val = ar.val.set rowU.val (arr_back1 i2) := by
-        change (ar.set rowFrom (arr_back1 i2)).val = _; rw [har_m_back, hcast]
-      by_cases hrr : r = rowU.val
-      · rw [hrr, hr_set, getElem!_set_self _ _ _ (by omega)]
-        have hs_set : (arr_back1 i2).val = ar_row.val.set side.val i2 := by
-          rw [harr1_back, harm_eq]
-        by_cases hss : s = side.val
-        · rw [hss, hs_set, getElem!_set_self _ _ _ (by omega), hi2_val, hslot_eq]; simp
-        · rw [hs_set, getElem!_set_ne _ _ _ _ (Ne.symm hss)]
-          have har_eq : ar_row = ar.val[rowU.val]! := by
-            rw [har_row_v, getElem!_pos ar.val rowU.val (by omega)]; simp only [hcast]; rfl
-          rw [har_eq]; simp [hss]
-      · rw [hr_set, getElem!_set_ne _ _ _ _ (Ne.symm hrr)]; simp [hrr]
-    · intro r hr s hs2 j hj
-      have hr_set : vals1.val = vals.val.set rowU.val (v_back3 a6) := by
-        change (vals.set rowFrom (v_back3 a6)).val = _; rw [hv_m_back, hcast]
-      by_cases hrr : r = rowU.val
-      · rw [hrr, hr_set, getElem!_set_self _ _ _ (by omega)]
-        have hs_set : (v_back3 a6).val = v_row.val.set side.val a6 := by
-          rw [hvs_m_back, hvrm_eq]
-        by_cases hss : s = side.val
-        · rw [hss, hs_set, getElem!_set_self _ _ _ (by omega)]
-          have hj_set : a6.val = v_side.val.set slotU.val q2 := by rw [ha6_v, hvsm_eq]
-          by_cases hjj : j = slotU.val
-          · rw [hjj, hj_set, getElem!_set_self _ _ _ (by rw [hslot_eq]; omega), hq2_abs, hq0_eq,
-              I3.successfulValue_eq _ q1 hq1_res]
-            simp [hslot_eq]
-          · rw [hj_set, getElem!_set_ne _ _ _ _ (Ne.symm hjj)]
-            have hv_eq : v_row = vals.val[rowU.val]! := by
-              rw [hv_row_v, getElem!_pos vals.val rowU.val (by omega)]; simp only [hcast]; rfl
-            have hvs_eq : v_side = (vals.val[rowU.val]!).val[side.val]! := by
-              rw [hv_side_v, ← getElem!_pos v_row.val side.val (by omega), hv_eq]
-            rw [hvs_eq, if_neg (by rw [← hslot_eq]; simp [hjj]), add_zero]
-        · rw [hs_set, getElem!_set_ne _ _ _ _ (Ne.symm hss)]
-          have hv_eq : v_row = vals.val[rowU.val]! := by
-            rw [hv_row_v, getElem!_pos vals.val rowU.val (by omega)]; simp only [hcast]; rfl
-          rw [hv_eq, if_neg (by simp [hss]), add_zero]
-      · rw [hr_set, getElem!_set_ne _ _ _ _ (Ne.symm hrr), if_neg (by simp [hrr]), add_zero]
-  -- Now run `lean_copy_row_values_loop` with exact invariant for k = 0..136
-  let a1_init := Array.repeat 2#usize (Array.repeat 2#usize aspis_core.field.QM31.ZERO)
-  let a2_init := Array.repeat 2#usize 0#usize
-  have hcl_a1 : (core.clone.CloneArray 2#usize
-      (core.clone.CloneArray 2#usize aspis_core.field.QM31.Insts.CoreCloneClone)).clone a1_init = ok a1_init := by
-    have hinner : ∀ y : Array aspis_core.field.QM31 2#usize,
-        (core.clone.CloneArray 2#usize aspis_core.field.QM31.Insts.CoreCloneClone).clone y = ok y := fun y => by
-      obtain ⟨y', hy', heq⟩ := I2.spec_to_ok29
-        (core.array.CloneArray.clone_spec aspis_core.field.QM31.Insts.CoreCloneClone y (fun _ _ => rfl))
-      subst heq; exact hy'
-    obtain ⟨x', hx', heq⟩ := I2.spec_to_ok29
-      (core.array.CloneArray.clone_spec
-        (core.clone.CloneArray 2#usize aspis_core.field.QM31.Insts.CoreCloneClone) a1_init (fun y _ => hinner y))
-    subst heq; exact hx'
-  have hcl_a2 : (core.clone.CloneArray 2#usize core.clone.CloneUsize).clone a2_init = ok a2_init := by
-    obtain ⟨x', hx', heq⟩ := I2.spec_to_ok29
-      (core.array.CloneArray.clone_spec core.clone.CloneUsize a2_init (fun _ _ => rfl))
-    subst heq; exact hx'
-  obtain ⟨vals0, hvals0, hvals0_vals, hvals0_len⟩ := I2.spec_to_ok29
-    (alloc.vec.from_elem_spec
-      (core.clone.CloneArray 2#usize (core.clone.CloneArray 2#usize aspis_core.field.QM31.Insts.CoreCloneClone))
-      a1_init 1024#usize hcl_a1)
-  obtain ⟨ar0, har0, har0_vals, har0_len⟩ := I2.spec_to_ok29
-    (alloc.vec.from_elem_spec
-      (core.clone.CloneArray 2#usize core.clone.CloneUsize)
-      a2_init 1024#usize hcl_a2)
-  have hsp :
-      host_semantic.lean_copy_row_values_loop trace lambda R vals0 ar0 none 0#usize ⦃ res =>
-        res.2 = none ∧
-        res.1.val.length = 1024 ∧
-        (∀ r < 1024, ∀ side < 2, ∀ j < 2, CanonQM31 ((res.1.val[r]!).val[side]!).val[j]!) ∧
-        (∀ r < 1024, ∀ j < 2,
-          absQM31 ((res.1.val[r]!).val[0]!).val[j]! =
-            ∑ i ∈ Finset.range 136,
-              if (I3.copyLinks[i]!).producer.row.val = r ∧ (I3.copyLinks[i]!).producer.slot.val = j then
-                match R.val[i]? with
-                | some link => absQM31 (I3.successfulValue (I3.linkCompressRes trace link.tag link.producer lambda))
-                | none => 0
-              else 0) ∧
-        (∀ r < 1024, ∀ j < 2,
-          absQM31 ((res.1.val[r]!).val[1]!).val[j]! =
-            ∑ i ∈ Finset.range 136,
-              if (I3.copyLinks[i]!).consumer.row.val = r ∧ (I3.copyLinks[i]!).consumer.slot.val = j then
-                match R.val[i]? with
-                | some link => absQM31 (I3.successfulValue (I3.linkCompressRes trace link.tag link.consumer lambda))
-                | none => 0
-              else 0) ⦄ := by
-    unfold host_semantic.lean_copy_row_values_loop
-    apply loop.spec_decr_nat
-      (fun st : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize) 2#usize) ×
-                alloc.vec.Vec (Array Usize 2#usize) × Option r1_wire.Error × Usize => 136 - st.2.2.2.val)
-      (fun st =>
-        st.2.2.1 = none ∧ st.2.2.2.val ≤ 136 ∧
-        st.1.val.length = 1024 ∧ st.2.1.val.length = 1024 ∧
-        (∀ r < 1024, ∀ s < 2, ∀ j < 2, CanonQM31 ((st.1.val[r]!).val[s]!).val[j]!) ∧
-        (∀ r < 1024, (st.2.1.val[r]!).val[0]!.val = copyArityUpTo st.2.2.2.val r true ∧
-                     (st.2.1.val[r]!).val[1]!.val = copyArityUpTo st.2.2.2.val r false) ∧
-        (∀ r < 1024, ∀ j < 2,
-          absQM31 ((st.1.val[r]!).val[0]!).val[j]! =
-            ∑ i ∈ Finset.range st.2.2.2.val,
-              if (I3.copyLinks[i]!).producer.row.val = r ∧ (I3.copyLinks[i]!).producer.slot.val = j then
-                match R.val[i]? with
-                | some link => absQM31 (I3.successfulValue (I3.linkCompressRes trace link.tag link.producer lambda))
-                | none => 0
-              else 0) ∧
-        (∀ r < 1024, ∀ j < 2,
-          absQM31 ((st.1.val[r]!).val[1]!).val[j]! =
-            ∑ i ∈ Finset.range st.2.2.2.val,
-              if (I3.copyLinks[i]!).consumer.row.val = r ∧ (I3.copyLinks[i]!).consumer.slot.val = j then
-                match R.val[i]? with
-                | some link => absQM31 (I3.successfulValue (I3.linkCompressRes trace link.tag link.consumer lambda))
-                | none => 0
-              else 0))
-    · rintro ⟨vals, ar, fail, k⟩ ⟨hfail, hk_le, hvlen, halen, hvcan, har, hsp0, hsp1⟩
-      subst hfail
-      dsimp only at hk_le hvlen halen hvcan har hsp0 hsp1 ⊢
-      by_cases hlt : k < alloc.vec.Vec.len R
-      · have hk136 : k.val < 136 := by
-          have : k.val < (alloc.vec.Vec.len R).val := hlt
-          have hll : (alloc.vec.Vec.len R).val = R.val.length := rfl
-          omega
-        obtain ⟨link, hlink_idx, hlink_v⟩ := slice_idx_ok R.slice k (by change k.val < R.val.length; omega)
-        have hR_idx : alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice PoolV1PairCopyLinkV1)
-            R k = ok link := by
-          simpa [alloc.vec.Vec.index, core.slice.index.SliceIndexUsizeSlice,
-            core.slice.index.Usize.index, alloc.vec.Vec.deref] using hlink_idx
-        obtain ⟨s, link', e, hsk, hrk, hek, hl25, hok, hm⟩ := hrok k.val hk136
-        have hlink_eq : link = link' := by
-          have h1 : R.val[k.val]? = some link := by
-            rw [List.getElem?_eq_getElem (by omega : k.val < R.val.length), hlink_v]; rfl
-          exact Option.some.inj (h1.symm.trans hrk)
-        subst hlink_eq
-        have he_bang : I3.copyLinks[k.val]! = e := by
-          rw [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD, hek]; rfl
-        obtain ⟨hid, htag, _, _, hprod, hcons⟩ := hl25
-        obtain ⟨⟨hc1, hc2⟩, ⟨h81, h82⟩, ⟨hst1, hst2⟩⟩ := I3.params25_side s
-        obtain ⟨_, _, hmpr, _, hmcr, _⟩ := hm
-        have htagc : CanonM31 link.tag := by rw [htag]; exact I3.tag_canon25 _ (by simp [I2.u16n9]; omega)
-        obtain ⟨hpar_eq, hcar_eq, hpr_lt, hcr_lt, _, _⟩ := copyLink_static_props platform k.val hk136
-        rw [he_bang] at hpar_eq hcar_eq hpr_lt hcr_lt
-        have hslot_lt := I3.copy_slots_lt25 k.val hk136
-        rw [he_bang] at hslot_lt
-        have hok_rows : e.producer.row = s.producer_row ∧ e.consumer.row = s.consumer_row := by
-          unfold I3.entryOk25 at hok
-          simp only [Bool.and_eq_true, decide_eq_true_eq] at hok
-          exact ⟨hok.1.1.1.1.1.2, hok.1.1.1.1.2⟩
-        have hpr_row : link.producer.row.val = (UScalar.cast .Usize s.producer_row).val := by
-          rw [I3.cast_usize_val25, hmpr, hok_rows.1]
-        have hcr_row : link.consumer.row.val = (UScalar.cast .Usize s.consumer_row).val := by
-          rw [I3.cast_usize_val25, hmcr, hok_rows.2]
-        have hpr_val : (UScalar.cast .Usize s.producer_row).val = e.producer.row.val := by
-          rw [← hpr_row, hmpr]
-        have hcr_val : (UScalar.cast .Usize s.consumer_row).val = e.consumer.row.val := by
-          rw [← hcr_row, hmcr]
-        -- Step 1: producer endpoint (side 0)
-        have hslot0_eq : (ar.val[(UScalar.cast .Usize s.producer_row).val]!).val[0]!.val = e.producer.slot.val := by
-          rw [hpr_val, (har e.producer.row.val hpr_lt).1, hpar_eq]
-        obtain ⟨vals1, ar1, he1, hv1_len, ha1_len, hv1_can, ha1_eq, hv1_abs⟩ :=
-          hadd_ep vals ar 0#usize (by rw [show (0#usize).val = 0 from rfl]; omega) (UScalar.cast .Usize s.producer_row)
-            _ _ _ link.producer link.tag hvlen halen hvcan hpr_row (by omega) hc1 h81 hst1 hprod htagc
-            (by change (ar.val[(UScalar.cast .Usize s.producer_row).val]!).val[(0#usize).val]!.val < 2
-                have h0 : (0#usize).val = 0 := rfl
-                rw [h0, hslot0_eq]; exact hslot_lt.1)
-        -- Step 2: consumer endpoint (side 1)
-        have hslot1_eq : (ar1.val[(UScalar.cast .Usize s.consumer_row).val]!).val[1]!.val = e.consumer.slot.val := by
-          have ha1' := ha1_eq (UScalar.cast .Usize s.consumer_row).val (by omega) 1 (by omega)
-          have h0 : (0#usize).val = 0 := rfl
-          rw [h0] at ha1'
-          simp only [show (1 : Nat) ≠ 0 by omega, and_false, ↓reduceIte, add_zero] at ha1'
-          rw [ha1', hcr_val, (har e.consumer.row.val hcr_lt).2, hcar_eq]
-        obtain ⟨vals2, ar2, he2, hv2_len, ha2_len, hv2_can, ha2_eq, hv2_abs⟩ :=
-          hadd_ep vals1 ar1 1#usize (by rw [show (1#usize).val = 1 from rfl]; omega) (UScalar.cast .Usize s.consumer_row)
-            _ _ _ link.consumer link.tag hv1_len ha1_len hv1_can hcr_row (by omega) hc2 h82 hst2 hcons htagc
-            (by change (ar1.val[(UScalar.cast .Usize s.consumer_row).val]!).val[(1#usize).val]!.val < 2
-                have h1 : (1#usize).val = 1 := rfl
-                rw [h1, hslot1_eq]; exact hslot_lt.2)
-        have hadd_link : host_semantic.add_copy_link trace vals ar link lambda = ok (.Ok (), vals2, ar2) := by
-          unfold host_semantic.add_copy_link
-          simp [he1, core.result.Result.Insts.CoreOpsTry.branch, he2, bind_tc_eq, bind_ok]
-        have hk_step : (Usize.wrapping_add k 1#usize).val = k.val + 1 :=
-          usize_wrapping_add_1_s6 platform k (by omega)
-        have hR_idx' : R.index_usize k = ok link := hlink_idx
-        have hstep_body :
-            host_semantic.lean_copy_row_values_loop.body trace lambda R vals ar none k =
-            ok (ControlFlow.cont (vals2, ar2, none, Usize.wrapping_add k 1#usize)) := by
-          unfold host_semantic.lean_copy_row_values_loop.body
-          simp [hlt, hR_idx', hadd_link, lift, bind_tc_eq, bind_ok]
-        rw [hstep_body, spec_ok]
-        refine ⟨⟨rfl, by rw [hk_step]; omega, hv2_len, ha2_len, hv2_can, ?_, ?_, ?_⟩, by rw [hk_step]; omega⟩
-        · intro r hr
-          have h0 : (0#usize).val = 0 := rfl
-          have h1 : (1#usize).val = 1 := rfl
-          rw [hk_step, copyArityUpTo_succ, copyArityUpTo_succ, copyLink_getD_eq_bang, he_bang]
-          constructor
-          · have ha2' := ha2_eq r hr 0 (by omega)
-            have ha1' := ha1_eq r hr 0 (by omega)
-            rw [h1] at ha2'; rw [h0] at ha1'
-            simp only [show (0 : Nat) ≠ 1 by omega, and_false, ↓reduceIte, add_zero] at ha2'
-            rw [ha2', ha1', (har r hr).1, hpr_val]
-            by_cases hre : e.producer.row.val = r
-            · simp [hre]
-            · simp [hre, Ne.symm hre]
-          · have ha2' := ha2_eq r hr 1 (by omega)
-            have ha1' := ha1_eq r hr 1 (by omega)
-            rw [h1] at ha2'; rw [h0] at ha1'
-            simp only [show (1 : Nat) ≠ 0 by omega, and_false, ↓reduceIte, add_zero] at ha1'
-            rw [ha2', ha1', (har r hr).2, hcr_val]
-            by_cases hre : e.consumer.row.val = r
-            · simp [hre]
-            · simp [hre, Ne.symm hre]
-        · intro r hr j hj
-          have h0 : (0#usize).val = 0 := rfl
-          have h1 : (1#usize).val = 1 := rfl
-          rw [hk_step, Finset.sum_range_succ, ← hsp0 r hr j hj, he_bang, hrk]
-          have h2' := hv2_abs r hr 0 (by omega) j hj
-          have h1' := hv1_abs r hr 0 (by omega) j hj
-          rw [h1] at h2'; rw [h0] at h1'
-          simp only [show (0 : Nat) ≠ 1 by omega, false_and, and_false, ↓reduceIte, add_zero] at h2'
-          rw [h2', h1', hslot0_eq, hpr_val]
-          congr 1
-          by_cases hcond : e.producer.row.val = r ∧ e.producer.slot.val = j
-          · rw [if_pos ⟨hcond.1.symm, rfl, hcond.2.symm⟩, if_pos hcond]
-          · rw [if_neg (fun h => hcond ⟨h.1.symm, h.2.2.symm⟩), if_neg hcond]
-        · intro r hr j hj
-          have h0 : (0#usize).val = 0 := rfl
-          have h1 : (1#usize).val = 1 := rfl
-          rw [hk_step, Finset.sum_range_succ, ← hsp1 r hr j hj, he_bang, hrk]
-          have h2' := hv2_abs r hr 1 (by omega) j hj
-          have h1' := hv1_abs r hr 1 (by omega) j hj
-          rw [h1] at h2'; rw [h0] at h1'
-          simp only [show (1 : Nat) ≠ 0 by omega, false_and, and_false, ↓reduceIte, add_zero] at h1'
-          rw [h2', h1', hslot1_eq, hcr_val]
-          congr 1
-          by_cases hcond : e.consumer.row.val = r ∧ e.consumer.slot.val = j
-          · rw [if_pos ⟨hcond.1.symm, rfl, hcond.2.symm⟩, if_pos hcond]
-          · rw [if_neg (fun h => hcond ⟨h.1.symm, h.2.2.symm⟩), if_neg hcond]
-      · have hk136 : k.val = 136 := by
-          have : ¬ (k.val < (alloc.vec.Vec.len R).val) := hlt
-          have hll : (alloc.vec.Vec.len R).val = R.val.length := rfl
-          omega
-        unfold host_semantic.lean_copy_row_values_loop.body
-        simp only [hlt, ↓reduceIte, spec_ok]
-        refine ⟨trivial, hvlen, hvcan, ?_, ?_⟩
-        · intro r hr j hj; simpa [hk136] using hsp0 r hr j hj
-        · intro r hr j hj; simpa [hk136] using hsp1 r hr j hj
-    · -- Initial state at k = 0
-      have hv0_len : vals0.val.length = 1024 := by rw [hvals0_vals, List.length_replicate, h1024]
-      have ha0_len : ar0.val.length = 1024 := by rw [har0_vals, List.length_replicate, h1024]
-      have hv0_get : ∀ r < 1024, vals0.val[r]! = a1_init := fun r hr => by
-        rw [hvals0_vals, getElem!_pos _ r (by rw [List.length_replicate, h1024]; omega), List.getElem_replicate]
-      have ha0_get : ∀ r < 1024, ar0.val[r]! = a2_init := fun r hr => by
-        rw [har0_vals, getElem!_pos _ r (by rw [List.length_replicate, h1024]; omega), List.getElem_replicate]
-      refine ⟨rfl, by simp, hv0_len, ha0_len, ?_, ?_, ?_, ?_⟩
-      · intro r hr s hs2 j hj
-        rw [hv0_get r hr]
-        simp only [a1_init, Array.repeat_val]
-        rw [getElem!_pos _ s (by rw [List.length_replicate, h2]; omega), List.getElem_replicate]
-        simp only [Array.repeat_val]
-        rw [getElem!_pos _ j (by rw [List.length_replicate, h2]; omega), List.getElem_replicate]
-        exact qm31_zero_canon
-      · intro r hr
-        rw [ha0_get r hr]
-        simp only [a2_init, Array.repeat_val, copyArityUpTo_zero]
-        have h0 : (0#usize).val = 0 := rfl
-        constructor
-        · rw [getElem!_pos _ 0 (by rw [List.length_replicate, h2]; omega), List.getElem_replicate, h0]; rfl
-        · rw [getElem!_pos _ 1 (by rw [List.length_replicate, h2]; omega), List.getElem_replicate, h0]; rfl
-      · intro r hr j hj
-        rw [hv0_get r hr]
-        simp only [a1_init, Array.repeat_val, Finset.range_zero, Finset.sum_empty]
-        rw [getElem!_pos _ 0 (by rw [List.length_replicate, h2]; omega), List.getElem_replicate]
-        simp only [Array.repeat_val]
-        rw [getElem!_pos _ j (by rw [List.length_replicate, h2]; omega), List.getElem_replicate]
-        exact absQM31_zero
-      · intro r hr j hj
-        rw [hv0_get r hr]
-        simp only [a1_init, Array.repeat_val, Finset.range_zero, Finset.sum_empty]
-        rw [getElem!_pos _ 1 (by rw [List.length_replicate, h2]; omega), List.getElem_replicate]
-        simp only [Array.repeat_val]
-        rw [getElem!_pos _ j (by rw [List.length_replicate, h2]; omega), List.getElem_replicate]
-        exact absQM31_zero
-  obtain ⟨⟨vals, fail⟩, hloop, hfail, hvlen, hvcan, hsp0, hsp1⟩ := I2.spec_to_ok29 hsp
-  subst hfail
-  refine ⟨R, vals, hR, hRlen, ?_, hvlen, hvcan, hsp0, hsp1⟩
-  unfold host_semantic.lean_copy_row_values
-  dsimp only [a1_init, a2_init] at hvals0 har0
-  simp only [hR, core.result.Result.map_err, core.result.Result.Insts.CoreOpsTry.branch,
-    hvals0, har0, hloop, bind_tc_eq, bind_ok]
-  rfl
-
-/-! ## 5. Exact Equivalence Between `host_semantic.no_pole` and `helperClearAllSlots23` -/
-
-theorem rows_clear_spec (platform : I1.PlatformWord64)
-    (vals : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize) 2#usize))
-    (hvals : vals.val.length = 1024)
-    (masks : Array U16 64#usize) (chi : aspis_core.field.QM31) :
-    ∃ b, host_semantic.rows_clear vals masks chi = ok b ∧
-      (b = true ↔ ∀ r < 1024,
-        Nat.testBit (masks.val[r / 16]!).val (r % 16) = true →
-        ∀ s < 2, ∀ t < 2, chi ≠ ((vals.val[r]!).val[s]!).val[t]!) := by
-  have h64 : (64#usize).val = 64 := rfl
-  have hm_len : masks.val.length = 64 := by simpa [h64] using masks.property
-  have hsp : host_semantic.rows_clear vals masks chi ⦃ b =>
-      b = true ↔ ∀ r < 1024,
-        Nat.testBit (masks.val[r / 16]!).val (r % 16) = true →
-        ∀ s < 2, ∀ t < 2, chi ≠ ((vals.val[r]!).val[s]!).val[t]! ⦄ := by
-    unfold host_semantic.rows_clear host_semantic.rows_clear_loop
-    apply loop.spec_decr_nat
-      (fun st : Bool × Usize × U32 => 1024 - st.2.1.val)
-      (fun st => st.2.1.val ≤ 1024 ∧ st.2.2.val = st.2.1.val ∧
-        (st.1 = true ↔ ∀ r < st.2.1.val,
-          Nat.testBit (masks.val[r / 16]!).val (r % 16) = true →
-          ∀ s < 2, ∀ t < 2, chi ≠ ((vals.val[r]!).val[s]!).val[t]!))
-    · rintro ⟨cl, row, row32⟩ ⟨hrow_le, h32, hinv⟩
-      dsimp only at hrow_le h32 hinv
-      unfold host_semantic.rows_clear_loop.body
-      by_cases hlt : row < alloc.vec.Vec.len vals
-      · have hlt_v : row.val < 1024 := by
-          have : row.val < vals.val.length := by simpa [alloc.vec.Vec.len] using hlt
-          omega
-        simp only [hlt, ↓reduceIte]
-        obtain ⟨a, ha, ha_v⟩ := slice_idx_ok vals.slice row (by change row.val < vals.val.length; omega)
-        have hva : alloc.vec.Vec.index
-            (core.slice.index.SliceIndexUsizeSlice (Array (Array aspis_core.field.QM31 2#usize) 2#usize))
-            vals row = ok a := by
-          simpa [alloc.vec.Vec.index, core.slice.index.SliceIndexUsizeSlice,
-            core.slice.index.Usize.index, alloc.vec.Vec.deref] using ha
-        have ha_eq : a = vals.val[row.val]! := by
-          rw [ha_v, getElem!_pos vals.val row.val (by omega)]; rfl
-        have hshr : (Usize.wrapping_shr row 4#u32).val = row.val / 16 := I3.shr4_val37 platform row
-        obtain ⟨m, hm, hm_v⟩ := arr_idx_ok masks (Usize.wrapping_shr row 4#u32) (by omega)
-        have hm_eq : m = masks.val[row.val / 16]! := by
-          rw [hm_v, getElem!_pos masks.val (row.val / 16) (by omega)]; simp only [hshr]
-        have hmc : ∃ b, host_semantic.masked_row_clear masks a row row32 chi = ok b ∧
-            (b = true ↔ (Nat.testBit (masks.val[row.val / 16]!).val (row.val % 16) = true →
-              ∀ s < 2, ∀ t < 2, chi ≠ ((vals.val[row.val]!).val[s]!).val[t]!)) := by
-          unfold host_semantic.masked_row_clear
-          simp only [lift, hm, bind_tc_eq, bind_ok]
-          have hprobe := I3.probe_zero_iff37 m row32 (row.val % 16) (by rw [h32])
-          by_cases hzero : (m &&& U16.wrapping_shl 1#u16 (row32 &&& 15#u32)) = 0#u16
-          · rw [if_pos hzero]
-            have htb : Nat.testBit (masks.val[row.val / 16]!).val (row.val % 16) = false := by
-              rw [← hm_eq]; exact hprobe.mp hzero
-            exact ⟨true, rfl, by rw [htb]; simp⟩
-          · rw [if_neg hzero]
-            have htb : Nat.testBit (masks.val[row.val / 16]!).val (row.val % 16) = true := by
-              cases hb : Nat.testBit (masks.val[row.val / 16]!).val (row.val % 16)
-              · rw [← hm_eq] at hb; exact absurd (hprobe.mpr hb) hzero
-              · rfl
-            obtain ⟨b, hb, hbs⟩ := PTOP.R2L.Join.row_clear_spec platform a chi
-            refine ⟨b, hb, ?_⟩
-            rw [← ha_eq]
-            simp only [htb, true_imp_iff, hbs]
-            have h2u : (2#usize).val = 2 := rfl
-            have ha2len : a.val.length = 2 := by simpa [h2u] using a.property
-            have hget_a : ∀ (J1 : Inhabited (Array aspis_core.field.QM31 2#usize))
-                (J2 : Inhabited aspis_core.field.QM31)
-                (s : Nat) (hs : s < 2) (t : Nat) (ht : t < 2),
-                (@getElem! (List aspis_core.field.QM31) ℕ _ _ List.instGetElem?NatLtLength J2
-                  (@getElem! (List (Array aspis_core.field.QM31 2#usize)) ℕ _ _ List.instGetElem?NatLtLength J1
-                    a.val s).val t) =
-                (a.val[s]'(by rw [ha2len]; exact hs)).val[t]'(by
-                  have := (a.val[s]'(by rw [ha2len]; exact hs)).property; omega) := by
-              intro J1 J2 s hs t ht
-              have htlen : t < (a.val[s]'(by rw [ha2len]; exact hs)).val.length := by
-                have := (a.val[s]'(by rw [ha2len]; exact hs)).property; omega
-              simp only [List.getElem!_eq_getElem?_getD,
-                List.getElem?_eq_getElem (by rw [ha2len]; exact hs),
-                Option.getD_some, List.getElem?_eq_getElem htlen]
-            constructor
-            · intro hall s hs t ht
-              have h := hall s hs t ht
-              rw [hget_a _ _ s hs t ht] at h
-              rw [hget_a _ _ s hs t ht]
-              exact h
-            · intro hall s hs t ht
-              have h := hall s hs t ht
-              rw [hget_a _ _ s hs t ht] at h
-              rw [hget_a _ _ s hs t ht]
-              exact h
-        obtain ⟨b, hb, hbs⟩ := hmc
-        have hstep1 := usize_wrapping_add_1_s6 platform row (by omega)
-        have hstep32 : (U32.wrapping_add row32 1#u32).val = row32.val + 1 := by
-          show (row32.val + 1) % 2 ^ 32 = row32.val + 1
-          omega
-        simp only [hva, hb, lift, bind_tc_eq, bind_ok, spec_ok]
-        refine ⟨⟨by omega, by omega, ?_⟩, by omega⟩
-        rw [Bool.and_eq_true, hinv, hbs, hstep1]
-        constructor
-        · intro ⟨hprev, hcur⟩ r hr htb s hs t ht
-          by_cases hrr : r < row.val
-          · exact hprev r hrr htb s hs t ht
-          · have : r = row.val := by omega
-            subst this; exact hcur htb s hs t ht
-        · intro hall
-          exact ⟨fun r hr => hall r (by omega), hall row.val (by omega)⟩
-      · have hrow1024 : row.val = 1024 := by
-          have : ¬ (row.val < vals.val.length) := by simpa [alloc.vec.Vec.len] using hlt
-          omega
-        simp only [hlt, ↓reduceIte, spec_ok]
-        rw [hinv, hrow1024]
-    · refine ⟨by simp, by simp, ?_⟩
-      simp
-  exact I2.spec_to_ok29 hsp
 
 theorem variantEq25_of_compileReturn32 (payment : I3.Payment32) (compiled : I1.Compilation)
     (hcomp : I3.CompileReturn32 payment compiled) :
@@ -1283,186 +515,6 @@ theorem variantEq25_of_compileReturn32 (payment : I3.Payment32) (compiled : I1.C
     simp [I3.modelVariantOf48, I3.copyVariantOf48, I3.VariantEq25]
     exact hv
 
-/-- Exact equivalence between `host_semantic.no_pole` and `helperClearAllSlots23`
-on the SAME compiled payment `(payment, compiled)` for ALL `(lam, chi : Q4)`. -/
-theorem host_semantic_no_pole_iff_helperClearAllSlots23
-    (platform : I1.PlatformWord64)
-    (contents : I2.StdVecTryReserveExactContents) (reserve72 : I2.StdVecTryReserveExactRows72Success)
-    (sortTotal : GlueSortUnstableU16Total) (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
-    (dedupTotal : GlueVecDedupU16Total) (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
-    (payment : I3.Payment32) (compiled : I1.Compilation)
-    (hcomp : I3.CompileReturn32 payment compiled) (hst : I2.CompilationStorage compiled)
-    (lam chi : Q4) :
-    let pre := I3.preOf39 (I3.canonicalEmbedding42 base) compiled
-    let idx := I3.indexOf47 compiled
-    let var := I3.modelVariantOf48 payment
-    ∃ b, host_semantic.no_pole compiled (q4ToQM31 lam) (q4ToQM31 chi) = ok (.Ok b) ∧
-      (b = true ↔ helperClearAllSlots23 pre idx var (SRep lam) (SRep chi)) := by
-  intro pre idx var
-  have hcan : I1.CanonicalCompilation compiled := by
-    cases payment with
-    | PrivateTransfer p => obtain ⟨w, ctx, s, h⟩ := hcomp; exact (I1.i1_target platform).1 p w ctx s compiled h
-    | Withdrawal p => obtain ⟨w, ctx, s, h⟩ := hcomp; exact (I1.i1_target platform).2 p w ctx s compiled h
-  have hlam : CanonQM31 (q4ToQM31 lam) := q4ToQM31_canon lam
-  have hchi : CanonQM31 (q4ToQM31 chi) := q4ToQM31_canon chi
-  obtain ⟨R, vals, hR, hRlen, hvals_ok, hvals_len, hvcan, hsp0, hsp1⟩ :=
-    lean_copy_row_values_exact platform contents reserve72 compiled.trace hcan.1 hcan.2.1 (q4ToQM31 lam) hlam
-  have hmasks_ok : pool_v1_pair_forest_copy_active_row_masks_v1 =
-      ok (.Ok aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS) :=
-    dynamic_active_masks_match_pinned platform contents reserve72
-      sortTotal (sortPerm_of_adopted sortAdopted) dedupTotal (dedupMem_of_adopted dedupAdopted)
-      stdVecIntoIterU16_proved
-  obtain ⟨b, hb_ok, hb_spec⟩ := rows_clear_spec platform vals hvals_len aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS (q4ToQM31 chi)
-  refine ⟨b, ?_, ?_⟩
-  · unfold host_semantic.no_pole
-    simp only [hvals_ok, core.result.Result.Insts.CoreOpsTry.branch, hmasks_ok,
-      core.result.Result.map_err, hb_ok, bind_tc_eq, bind_ok]
-  · rw [hb_spec]
-    have hvar : I3.VariantEq25 compiled.trace.variant (I3.copyVariantOf48 var) :=
-      variantEq25_of_compileReturn32 payment compiled hcomp
-    have hpow : ∀ k, k < 16 → absQM31 (I3.patternPowerTable (q4ToQM31 lam))[k]! = (absQM31 (q4ToQM31 lam)) ^ (k + 1) :=
-      fun k hk => I3.pattern_power_table25 platform (q4ToQM31 lam) hlam k hk
-    -- Row-wise equality between `vals[r][side][j]` and `TraceReadDecomposeP.accumulated`
-    have hrow_match : ∀ (r : TraceRows),
-        let r0 := (R0P.rowOf r).val
-        let acc := TraceReadDecomposeP.accumulated (fun l => pre ⟨l.val, by omega⟩ r)
-          (R0P.copySelectors (R0P.rowSel (R0P.rowOf r))) (SRep lam) idx var
-        (∀ j : Fin 2, absQM31 ((vals.val[r0]!).val[0]!).val[j.val]! = acc.producerValues j) ∧
-        (∀ j : Fin 2, absQM31 ((vals.val[r0]!).val[1]!).val[j.val]! = acc.consumerValues j) := by
-      intro r
-      dsimp only
-      let r0 := (R0P.rowOf r).val
-      have hr0 : r0 < 1024 := (R0P.rowOf r).isLt
-      let o : Fin 16 → QM31Exact := fun l => pre ⟨l.val, by omega⟩ r
-      let opening : Nat → Polynomial QM31Exact := fun col =>
-        Polynomial.C (if h : col < 16 then o ⟨col, h⟩ else 0)
-      let point : Nat → Polynomial QM31Exact := fun i =>
-        Polynomial.C (if (r0 / 2 ^ (9 - i)) % 2 = 0 then 0 else 1)
-      have hopen : I3.CopyOpen25 compiled.trace opening 0 r0 := by
-        intro i hi
-        have hcell : ∀ col, col < 16 → (opening col).eval 0 = I3.baseToQ (absM31 (I3.cellAt25 compiled.trace r0 col)) := by
-          intro col hcol
-          simp only [opening, Polynomial.eval_C, hcol, ↓reduceDIte, o, pre, I3.preOf39, hcol, ↓reduceIte]
-          have hridx : I3.rowIndex39 r = r0 := rowIndex39_eq_rowOf r
-          rw [hridx, I2.semantic_cell_eq_bank26 platform compiled hst col hcol r0 hr0]
-          have hcan_cell : CanonM31 (I2.bankWord9 compiled col r0) := by
-            unfold I2.bankWord9 I2.registryBankKind
-            cases I2.intendedLate r0 <;> simp only [Bool.false_eq_true, ↓reduceIte, I2.bankByKind]
-            · exact I3.bank_cell_canon25 _ hcan.1 col r0 hcol hr0
-            · exact I3.bank_cell_canon25 _ hcan.2.1 col r0 hcol hr0
-          rw [(I3.canonicalEmbedding42 base).value _ hcan_cell]
-          rfl
-        refine ⟨fun ps pc pt hpar _ k hk => hcell (ps + k) ?_, fun ps pc pt hpar _ k hk => hcell (ps + k) ?_⟩
-        · have hu := (I3.copy_cells_used26 i hi).1 k (by rw [hpar]; exact hk)
-          rw [hpar] at hu; unfold I2.CopyUsed26 at hu; omega
-        · have hu := (I3.copy_cells_used26 i hi).2 k (by rw [hpar]; exact hk)
-          rw [hpar] at hu; unfold I2.CopyUsed26 at hu; omega
-      have hpt : ∀ i, i < 10 → (point i).eval 0 = if (r0 / 2 ^ (9 - i)) % 2 = 0 then 0 else 1 := by
-        intro i _; simp only [point, Polynomial.eval_C]
-      have hfold := copy_fold_match_repair platform (q4ToQM31 lam) hlam opening point o
-        (R0P.rowOf r) 0 compiled.public_statement.live_snapshot.next_pair_index var
-        (fun i => by simp [opening, i.isLt]) hpt
-      rw [absQM31_q4ToQM31_eq_srep] at hfold
-      have hlv := I3.link_values25 platform contents reserve72 R hR compiled.trace hcan.1 hcan.2.1
-        compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) hlam
-        (I3.copyVariantOf48 var) hvar opening 0 hpow r0 hr0 hopen
-      have hfe := I3.copy_fold_eval25 point 0 r0 hr0 hpt
-        (I3.compressedPatternPolynomial (q4ToQM31 lam) opening)
-        compiled.public_statement.live_snapshot.next_pair_index (I3.copyVariantOf48 var) 136 le_rfl
-      constructor
-      · intro j
-        have hfold_j : (I3.evalCopyState49 0 (I3.copyFoldPolynomial (I3.pointHighPolynomial point)
-            (I3.pointLowPolynomial point) (I3.compressedPatternPolynomial (q4ToQM31 lam) opening)
-            compiled.public_statement.live_snapshot.next_pair_index (I3.copyVariantOf48 var) 136)).producerValues j =
-            (TraceReadDecomposeP.accumulated o (R0P.copySelectors (R0P.rowSel (R0P.rowOf r))) (SRep lam) idx var).producerValues j :=
-          congrArg (fun x => x.producerValues j) hfold
-        rw [← hfold_j]
-        change absQM31 ((vals.val[r0]!).val[0]!).val[j.val]! = ((I3.copyFoldPolynomial _ _ _ _ _ 136).pv j.val).eval 0
-        rw [hsp0 r0 hr0 j.val j.isLt, (hfe j.val j.isLt).1]
-        apply Finset.sum_congr rfl
-        intro i hi
-        have hi' := Finset.mem_range.mp hi
-        obtain ⟨link, e, hrk, hek, hP, _, _, _, _⟩ := hlv i hi'
-        have he_bang : I3.copyLinks[i]! = e := by
-          rw [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD, hek]; rfl
-        rw [hrk, he_bang]
-        by_cases hcnd : e.producer.row.val = r0 ∧ e.producer.slot.val = j.val
-        · rw [if_pos hcnd, if_pos hcnd, hP hcnd.1]
-        · rw [if_neg hcnd, if_neg hcnd]
-      · intro j
-        have hfold_j : (I3.evalCopyState49 0 (I3.copyFoldPolynomial (I3.pointHighPolynomial point)
-            (I3.pointLowPolynomial point) (I3.compressedPatternPolynomial (q4ToQM31 lam) opening)
-            compiled.public_statement.live_snapshot.next_pair_index (I3.copyVariantOf48 var) 136)).consumerValues j =
-            (TraceReadDecomposeP.accumulated o (R0P.copySelectors (R0P.rowSel (R0P.rowOf r))) (SRep lam) idx var).consumerValues j :=
-          congrArg (fun x => x.consumerValues j) hfold
-        rw [← hfold_j]
-        change absQM31 ((vals.val[r0]!).val[1]!).val[j.val]! = ((I3.copyFoldPolynomial _ _ _ _ _ 136).cv j.val).eval 0
-        rw [hsp1 r0 hr0 j.val j.isLt, (hfe j.val j.isLt).2.2.1]
-        apply Finset.sum_congr rfl
-        intro i hi
-        have hi' := Finset.mem_range.mp hi
-        obtain ⟨link, e, hrk, hek, _, hC, _, _, _⟩ := hlv i hi'
-        have he_bang : I3.copyLinks[i]! = e := by
-          rw [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD, hek]; rfl
-        rw [hrk, he_bang]
-        by_cases hcnd : e.consumer.row.val = r0 ∧ e.consumer.slot.val = j.val
-        · rw [if_pos hcnd, if_pos hcnd, hC hcnd.1]
-        · rw [if_neg hcnd, if_neg hcnd]
-    -- Convert between `chi ≠ vals[r0][s][j]` and `SRep chi ≠ acc.{producer,consumer}Values j`
-    unfold helperClearAllSlots23
-    constructor
-    · intro h r hact
-      let r0 := (R0P.rowOf r).val
-      have hr0 : r0 < 1024 := (R0P.rowOf r).isLt
-      have htb : Nat.testBit (aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS.val[r0 / 16]!).val (r0 % 16) = true := by
-        rw [copyActiveMask_eq_decide_copyActiveRow (R0P.rowOf r)]; exact decide_eq_true hact
-      obtain ⟨hmp, hmc⟩ := hrow_match r
-      constructor
-      · intro k heq
-        have hne := h r0 hr0 htb 0 (by omega) k.val k.isLt
-        apply hne
-        rw [← absQM31_eq_iff_of_canon hchi (hvcan r0 hr0 0 (by omega) k.val k.isLt),
-          absQM31_q4ToQM31_eq_srep, hmp k]
-        exact heq
-      · intro k heq
-        have hne := h r0 hr0 htb 1 (by omega) k.val k.isLt
-        apply hne
-        rw [← absQM31_eq_iff_of_canon hchi (hvcan r0 hr0 1 (by omega) k.val k.isLt),
-          absQM31_q4ToQM31_eq_srep, hmc k]
-        exact heq
-    · intro h r0 hr0 htb s hs t ht heq
-      let r : TraceRows := TracePhysP.physEquiv ⟨r0, hr0⟩
-      have hrow_r : R0P.rowOf r = ⟨r0, hr0⟩ := by
-        change R0P.rowOf (TraceModelP.physicalRow ⟨r0, hr0⟩) = ⟨r0, hr0⟩
-        exact TraceReadGeometryP.row_physical ⟨r0, hr0⟩
-      have hact : R0P.CopyActiveRow (R0P.rowOf r) := by
-        rw [hrow_r]
-        have := copyActiveMask_eq_decide_copyActiveRow ⟨r0, hr0⟩
-        rw [this] at htb
-        exact of_decide_eq_true htb
-      obtain ⟨hmp, hmc⟩ := hrow_match r
-      rw [hrow_r] at hmp hmc
-      obtain ⟨hp, hc⟩ := h r hact
-      have hs01 : s = 0 ∨ s = 1 := by omega
-      rcases hs01 with rfl | rfl
-      · apply hp ⟨t, ht⟩
-        rw [hrow_r, ← hmp ⟨t, ht⟩, ← absQM31_q4ToQM31_eq_srep, heq]
-      · apply hc ⟨t, ht⟩
-        rw [hrow_r, ← hmc ⟨t, ht⟩, ← absQM31_q4ToQM31_eq_srep, heq]
-
-/-! ## 6. When `helperClearAllSlots23` Holds, `build_pool_v1_pair_forest_copy_helper_v1` Succeeds and Matches `helperR` -/
-
-private theorem copy_logup_helper_term_ok_of_ne
-    (chi endpoint : aspis_core.field.QM31) (hchi : CanonQM31 chi) (hend : CanonQM31 endpoint)
-    (hne : absQM31 chi ≠ absQM31 endpoint)
-    (weight : aspis_core.field.M31) (row : Usize) (side : aspis_statement.logup.LogUpSide) :
-    ∃ out, aspis_statement.logup.copy_logup_helper_term chi endpoint weight row side = ok (.Ok out) := by
-  unfold aspis_statement.logup.copy_logup_helper_term
-  obtain ⟨q, hq, cq, eq⟩ := qm31_sub_refines chi endpoint hchi hend
-  have hnz : absQM31 q ≠ 0 := by rw [eq]; exact sub_ne_zero.mpr hne
-  obtain ⟨inv, hinv, _, _⟩ := qm31_try_inv_refines q cq hnz
-  obtain ⟨out, hout⟩ := qm31_mul_m31_total_any inv weight
-  exact ⟨out, by simp only [hq, hinv, hout, bind_tc_eq, bind_ok]⟩
 
 private def countNonzero2 (w : Array aspis_core.field.M31 2#usize) : Nat :=
   (if w.val[0]! = aspis_core.field.M31.ZERO then 0 else 1) +
@@ -1851,261 +903,17 @@ theorem pool_v1_pair_forest_copy_rows_v1_ok_and_clear
   simp only [hrows0, hR, core.result.Result.Insts.CoreOpsTry.branch, hloop, bind_tc_eq, bind_ok]
   rfl
 
-private theorem copy_logup_helper_row_ok_of_clear (_platform : I1.PlatformWord64)
-    (row : aspis_statement.logup.CopyLogUpRow) (hrc : I3.RowValuesCanon row)
-    (row_index : Usize) (chi : aspis_core.field.QM31) (hchi : CanonQM31 chi)
-    (hp : ∀ j < 2, row.producer_weights.val[j]! ≠ aspis_core.field.M31.ZERO →
-      absQM31 chi ≠ absQM31 row.producer_values.val[j]!)
-    (hc : ∀ j < 2, row.consumer_weights.val[j]! ≠ aspis_core.field.M31.ZERO →
-      absQM31 chi ≠ absQM31 row.consumer_values.val[j]!) :
-    ∃ out, aspis_statement.logup.copy_logup_helper_row row row_index chi = ok (.Ok out) := by
-  have h0 : (0#usize).val = 0 := rfl
-  have h1 : (1#usize).val = 1 := rfl
-  have h2 : (2#usize).val = 2 := rfl
-  have hidx : ∀ {T : Type} [Inhabited T] (a : Array T 2#usize) (i : Usize) (hi : i.val < 2),
-      Array.index_usize a i = ok a.val[i.val]! ∧ a.val[i.val]! ∈ a.val := by
-    intro T _ a i hi
-    have hlen : a.val.length = 2 := by simpa [h2] using a.property
-    obtain ⟨x, hx, hxv⟩ := arr_idx_ok a i (by omega)
-    rw [hx, hxv, getElem!_pos a.val i.val (by omega)]
-    exact ⟨rfl, List.getElem_mem (by omega)⟩
-  have hne_spec : ∀ m : aspis_core.field.M31,
-      core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-        m aspis_core.field.M31.ZERO = ok (decide (m ≠ aspis_core.field.M31.ZERO)) := by
-    intro m
-    unfold core.cmp.PartialEq.ne.trait_default core.cmp.PartialEq.ne.default
-    simp only [aspis_core.field.M31.Insts.CoreCmpPartialEqM31,
-      aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq, bind_tc_eq, bind_ok]
-    by_cases hm : m = aspis_core.field.M31.ZERO <;> simp [hm]
-  have hp0 := hidx row.producer_weights 0#usize (by omega)
-  have hp1 := hidx row.producer_weights 1#usize (by omega)
-  have hc0 := hidx row.consumer_weights 0#usize (by omega)
-  have hc1 := hidx row.consumer_weights 1#usize (by omega)
-  have hv0 := hidx row.producer_values 0#usize (by omega)
-  have hv1 := hidx row.producer_values 1#usize (by omega)
-  have hcv0 := hidx row.consumer_values 0#usize (by omega)
-  have hcv1 := hidx row.consumer_values 1#usize (by omega)
-  have step_c1 : ∀ acc, ∃ out,
-      (do
-        let m3 ← Array.index_usize row.consumer_weights 1#usize
-        let b3 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-          m3 aspis_core.field.M31.ZERO
-        if b3 then
-          let q3 ← Array.index_usize row.consumer_values 1#usize
-          let r3 ← aspis_statement.logup.copy_logup_helper_term chi q3 m3 row_index .Consumer
-          let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
-          match cf3 with
-          | .Continue val3 =>
-            let v3 ← aspis_core.field.QM31.sub acc val3
-            ok (core.result.Result.Ok v3)
-          | .Break res =>
-            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-              aspis_core.field.QM31 (core.convert.FromSame aspis_statement.logup.LogUpError) res
-        else ok (core.result.Result.Ok acc)) = ok (.Ok out) := by
-    intro acc
-    rw [hc1.1]; simp only [bind_tc_eq, bind_ok]
-    rw [hne_spec]; simp only [bind_tc_eq, bind_ok]
-    by_cases hnz : row.consumer_weights.val[(1#usize).val]! ≠ aspis_core.field.M31.ZERO
-    · rw [decide_eq_true hnz]; simp only [↓reduceIte, hcv1.1, bind_tc_eq, bind_ok]
-      obtain ⟨t, ht⟩ := copy_logup_helper_term_ok_of_ne chi _ hchi (hrc.2 _ hcv1.2)
-        (by rw [h1] at hnz ⊢; exact hc 1 (by omega) hnz) _ row_index .Consumer
-      obtain ⟨v3, hv3⟩ := qm31_sub_total_any acc t
-      exact ⟨v3, by rw [ht]; dsimp only [core.result.Result.Insts.CoreOpsTry.branch]; simp only [bind_tc_eq, bind_ok, hv3]⟩
-    · rw [decide_eq_false hnz]; simp only [Bool.false_eq_true, ↓reduceIte]; exact ⟨acc, rfl⟩
-  have step_c0 : ∀ acc, ∃ out,
-      (do
-        let m2 ← Array.index_usize row.consumer_weights 0#usize
-        let b2 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-          m2 aspis_core.field.M31.ZERO
-        if b2 then
-          let q2 ← Array.index_usize row.consumer_values 0#usize
-          let r2 ← aspis_statement.logup.copy_logup_helper_term chi q2 m2 row_index .Consumer
-          let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
-          match cf2 with
-          | .Continue val2 =>
-            let acc2 ← aspis_core.field.QM31.sub acc val2
-            let m3 ← Array.index_usize row.consumer_weights 1#usize
-            let b3 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-              m3 aspis_core.field.M31.ZERO
-            if b3 then
-              let q3 ← Array.index_usize row.consumer_values 1#usize
-              let r3 ← aspis_statement.logup.copy_logup_helper_term chi q3 m3 row_index .Consumer
-              let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
-              match cf3 with
-              | .Continue val3 =>
-                let v3 ← aspis_core.field.QM31.sub acc2 val3
-                ok (core.result.Result.Ok v3)
-              | .Break res =>
-                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                  aspis_core.field.QM31 (core.convert.FromSame aspis_statement.logup.LogUpError) res
-            else ok (core.result.Result.Ok acc2)
-          | .Break res =>
-            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-              aspis_core.field.QM31 (core.convert.FromSame aspis_statement.logup.LogUpError) res
-        else
-          let m3 ← Array.index_usize row.consumer_weights 1#usize
-          let b3 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-            m3 aspis_core.field.M31.ZERO
-          if b3 then
-            let q3 ← Array.index_usize row.consumer_values 1#usize
-            let r3 ← aspis_statement.logup.copy_logup_helper_term chi q3 m3 row_index .Consumer
-            let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
-            match cf3 with
-            | .Continue val3 =>
-              let v3 ← aspis_core.field.QM31.sub acc val3
-              ok (core.result.Result.Ok v3)
-            | .Break res =>
-              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                aspis_core.field.QM31 (core.convert.FromSame aspis_statement.logup.LogUpError) res
-          else ok (core.result.Result.Ok acc)) = ok (.Ok out) := by
-    intro acc
-    rw [hc0.1]; simp only [bind_tc_eq, bind_ok]
-    rw [hne_spec]; simp only [bind_tc_eq, bind_ok]
-    by_cases hnz : row.consumer_weights.val[(0#usize).val]! ≠ aspis_core.field.M31.ZERO
-    · rw [decide_eq_true hnz]; simp only [↓reduceIte, hcv0.1, bind_tc_eq, bind_ok]
-      obtain ⟨t, ht⟩ := copy_logup_helper_term_ok_of_ne chi _ hchi (hrc.2 _ hcv0.2)
-        (by rw [h0] at hnz ⊢; exact hc 0 (by omega) hnz) _ row_index .Consumer
-      obtain ⟨acc2, hacc2⟩ := qm31_sub_total_any acc t
-      obtain ⟨out, hout⟩ := step_c1 acc2
-      exact ⟨out, by rw [ht]; dsimp only [core.result.Result.Insts.CoreOpsTry.branch]; simp only [bind_tc_eq, bind_ok]; rw [hacc2]; simp only [bind_tc_eq, bind_ok]; exact hout⟩
-    · rw [decide_eq_false hnz]; simp only [Bool.false_eq_true, ↓reduceIte]; exact step_c1 acc
-  have step_p1 : ∀ acc, ∃ out,
-      (do
-        let m1 ← Array.index_usize row.producer_weights 1#usize
-        let b1 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-          m1 aspis_core.field.M31.ZERO
-        if b1 then
-          let q1 ← Array.index_usize row.producer_values 1#usize
-          let r1 ← aspis_statement.logup.copy_logup_helper_term chi q1 m1 row_index .Producer
-          let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
-          match cf1 with
-          | .Continue val1 =>
-            let acc1 ← aspis_core.field.QM31.add acc val1
-            let m2 ← Array.index_usize row.consumer_weights 0#usize
-            let b2 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-              m2 aspis_core.field.M31.ZERO
-            if b2 then
-              let q2 ← Array.index_usize row.consumer_values 0#usize
-              let r2 ← aspis_statement.logup.copy_logup_helper_term chi q2 m2 row_index .Consumer
-              let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
-              match cf2 with
-              | .Continue val2 =>
-                let acc2 ← aspis_core.field.QM31.sub acc1 val2
-                let m3 ← Array.index_usize row.consumer_weights 1#usize
-                let b3 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-                  m3 aspis_core.field.M31.ZERO
-                if b3 then
-                  let q3 ← Array.index_usize row.consumer_values 1#usize
-                  let r3 ← aspis_statement.logup.copy_logup_helper_term chi q3 m3 row_index .Consumer
-                  let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
-                  match cf3 with
-                  | .Continue val3 =>
-                    let v3 ← aspis_core.field.QM31.sub acc2 val3
-                    ok (core.result.Result.Ok v3)
-                  | .Break res =>
-                    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                      aspis_core.field.QM31 (core.convert.FromSame aspis_statement.logup.LogUpError) res
-                else ok (core.result.Result.Ok acc2)
-              | .Break res =>
-                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                  aspis_core.field.QM31 (core.convert.FromSame aspis_statement.logup.LogUpError) res
-            else
-              let m3 ← Array.index_usize row.consumer_weights 1#usize
-              let b3 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-                m3 aspis_core.field.M31.ZERO
-              if b3 then
-                let q3 ← Array.index_usize row.consumer_values 1#usize
-                let r3 ← aspis_statement.logup.copy_logup_helper_term chi q3 m3 row_index .Consumer
-                let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
-                match cf3 with
-                | .Continue val3 =>
-                  let v3 ← aspis_core.field.QM31.sub acc1 val3
-                  ok (core.result.Result.Ok v3)
-                | .Break res =>
-                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                    aspis_core.field.QM31 (core.convert.FromSame aspis_statement.logup.LogUpError) res
-              else ok (core.result.Result.Ok acc1)
-          | .Break res =>
-            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-              aspis_core.field.QM31 (core.convert.FromSame aspis_statement.logup.LogUpError) res
-        else
-          let m2 ← Array.index_usize row.consumer_weights 0#usize
-          let b2 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-            m2 aspis_core.field.M31.ZERO
-          if b2 then
-            let q2 ← Array.index_usize row.consumer_values 0#usize
-            let r2 ← aspis_statement.logup.copy_logup_helper_term chi q2 m2 row_index .Consumer
-            let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
-            match cf2 with
-            | .Continue val2 =>
-              let acc2 ← aspis_core.field.QM31.sub acc val2
-              let m3 ← Array.index_usize row.consumer_weights 1#usize
-              let b3 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-                m3 aspis_core.field.M31.ZERO
-              if b3 then
-                let q3 ← Array.index_usize row.consumer_values 1#usize
-                let r3 ← aspis_statement.logup.copy_logup_helper_term chi q3 m3 row_index .Consumer
-                let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
-                match cf3 with
-                | .Continue val3 =>
-                  let v3 ← aspis_core.field.QM31.sub acc2 val3
-                  ok (core.result.Result.Ok v3)
-                | .Break res =>
-                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                    aspis_core.field.QM31 (core.convert.FromSame aspis_statement.logup.LogUpError) res
-              else ok (core.result.Result.Ok acc2)
-            | .Break res =>
-              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                aspis_core.field.QM31 (core.convert.FromSame aspis_statement.logup.LogUpError) res
-          else
-            let m3 ← Array.index_usize row.consumer_weights 1#usize
-            let b3 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.M31.Insts.CoreCmpPartialEqM31
-              m3 aspis_core.field.M31.ZERO
-            if b3 then
-              let q3 ← Array.index_usize row.consumer_values 1#usize
-              let r3 ← aspis_statement.logup.copy_logup_helper_term chi q3 m3 row_index .Consumer
-              let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
-              match cf3 with
-              | .Continue val3 =>
-                let v3 ← aspis_core.field.QM31.sub acc val3
-                ok (core.result.Result.Ok v3)
-              | .Break res =>
-                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                  aspis_core.field.QM31 (core.convert.FromSame aspis_statement.logup.LogUpError) res
-            else ok (core.result.Result.Ok acc)) = ok (.Ok out) := by
-    intro acc
-    rw [hp1.1]; simp only [bind_tc_eq, bind_ok]
-    rw [hne_spec]; simp only [bind_tc_eq, bind_ok]
-    by_cases hnz : row.producer_weights.val[(1#usize).val]! ≠ aspis_core.field.M31.ZERO
-    · rw [decide_eq_true hnz]; simp only [↓reduceIte, hv1.1, bind_tc_eq, bind_ok]
-      obtain ⟨t, ht⟩ := copy_logup_helper_term_ok_of_ne chi _ hchi (hrc.1 _ hv1.2)
-        (by rw [h1] at hnz ⊢; exact hp 1 (by omega) hnz) _ row_index .Producer
-      obtain ⟨acc1, hacc1⟩ := qm31_add_total_any acc t
-      obtain ⟨out, hout⟩ := step_c0 acc1
-      exact ⟨out, by rw [ht]; dsimp only [core.result.Result.Insts.CoreOpsTry.branch]; simp only [bind_tc_eq, bind_ok]; rw [hacc1]; simp only [bind_tc_eq, bind_ok]; exact hout⟩
-    · rw [decide_eq_false hnz]; simp only [Bool.false_eq_true, ↓reduceIte]; exact step_c0 acc
-  unfold aspis_statement.logup.copy_logup_helper_row
-  rw [hp0.1]; simp only [bind_tc_eq, bind_ok]
-  rw [hne_spec]; simp only [bind_tc_eq, bind_ok]
-  by_cases hnz0 : row.producer_weights.val[(0#usize).val]! ≠ aspis_core.field.M31.ZERO
-  · rw [decide_eq_true hnz0]; simp only [↓reduceIte, hv0.1, bind_tc_eq, bind_ok]
-    obtain ⟨t, ht⟩ := copy_logup_helper_term_ok_of_ne chi _ hchi (hrc.1 _ hv0.2)
-      (by rw [h0] at hnz0 ⊢; exact hp 0 (by omega) hnz0) _ row_index .Producer
-    obtain ⟨acc0, hacc0⟩ := qm31_add_total_any aspis_core.field.QM31.ZERO t
-    obtain ⟨out, hout⟩ := step_p1 acc0
-    exact ⟨out, by rw [ht]; dsimp only [core.result.Result.Insts.CoreOpsTry.branch]; simp only [bind_tc_eq, bind_ok]; rw [hacc0]; simp only [bind_tc_eq, bind_ok]; exact hout⟩
-  · rw [decide_eq_false hnz0]; simp only [Bool.false_eq_true, ↓reduceIte]; exact step_p1 aspis_core.field.QM31.ZERO
 
 /-- **Headline Stage 6 Helper Correspondence (`s57HelperExact_eq_helperAllSlots23`)**:
 For the SAME compiled payment `(payment, compiled)` and EVERY `(lam, chi : Q4)`,
-the emitted Stage 6 helper closure `s57HelperExact payment compiled` equals
-`helperAllSlots23` unconditionally on all outcomes (acceptance and `.activePole` refusal),
-and `.publicError` is impossible. -/
+the emitted Stage 6 total helper closure `s57HelperExact payment compiled` equals
+`helperAllSlots23` unconditionally (always `.ok`, never `.activePole` or `.publicError`).
+Note: the former `lean_copy_row_values_exact`, `rows_clear_spec`, and
+`host_semantic_no_pole_iff_helperClearAllSlots23` theorems are retired because
+`host_semantic.no_pole` is no longer called by `closure_1` and is omitted by Charon reachability. -/
 theorem s57HelperExact_eq_helperAllSlots23 {E : Type} [Field E]
     (platform : I1.PlatformWord64)
     (contents : I2.StdVecTryReserveExactContents) (reserve72 : I2.StdVecTryReserveExactRows72Success)
-    (sortTotal : GlueSortUnstableU16Total) (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
-    (dedupTotal : GlueVecDedupU16Total) (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
     (payment : I3.Payment32) (compiled : I1.Compilation)
     (hcomp : I3.CompileReturn32 payment compiled) (hst : I2.CompilationStorage compiled)
     (g : Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
@@ -2125,8 +933,6 @@ theorem s57HelperExact_eq_helperAllSlots23 {E : Type} [Field E]
     | Withdrawal p => obtain ⟨w, ctx, s, h⟩ := hcomp; exact (I1.i1_target platform).2 p w ctx s compiled h
   have hlam : CanonQM31 (q4ToQM31 lam) := q4ToQM31_canon lam
   have hchi : CanonQM31 (q4ToQM31 chi) := q4ToQM31_canon chi
-  obtain ⟨b, hnp, hnp_iff⟩ := host_semantic_no_pole_iff_helperClearAllSlots23 platform contents reserve72
-    sortTotal sortAdopted dedupTotal dedupAdopted payment compiled hcomp hst lam chi
   have htrans : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.transition
       (I3.publicOf32 payment compiled) = ok compiled.public_statement := by
     cases payment <;>
@@ -2140,373 +946,201 @@ theorem s57HelperExact_eq_helperAllSlots23 {E : Type} [Field E]
       oracleDigest realBackendCommitments
   have hcall_eq : fnOnceInst.call_once (compiled, I3.publicOf32 payment compiled) (q4ToQM31 lam, q4ToQM31 chi) =
       (do
-        let r ← host_semantic.no_pole compiled (q4ToQM31 lam) (q4ToQM31 chi)
-        let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-        match cf with
-        | .Continue b =>
-          if b then
-            let t ← aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.transition
-              (I3.publicOf32 payment compiled)
-            let r1 ← aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1
-              compiled.trace t.live_snapshot.next_pair_index (q4ToQM31 lam) (q4ToQM31 chi)
-            core.result.Result.map_err
-              (host_semantic.build_with_material.closure_1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error
-                oracleDigest realBackendCommitments) r1 ()
-          else ok (.Err r1_wire.Error.ActivePole)
-        | .Break res =>
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            (alloc.vec.Vec aspis_core.field.QM31) (core.convert.FromSame r1_wire.Error) res) := rfl
+        let t ← aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.transition
+          (I3.publicOf32 payment compiled)
+        let r1 ← aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1
+          compiled.trace t.live_snapshot.next_pair_index (q4ToQM31 lam) (q4ToQM31 chi)
+        core.result.Result.map_err
+          (host_semantic.build_with_material.closure_1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error
+            oracleDigest realBackendCommitments) r1 ()) := rfl
   unfold s57HelperExact helperAllSlots23
   dsimp only
-  cases hb : b with
-  | false =>
-    have hnot : ¬ helperClearAllSlots23 pre idx var (SRep lam) (SRep chi) := by
-      rw [← hnp_iff, hb]; decide
-    rw [if_neg hnot]
-    have hcall : fnOnceInst.call_once (compiled, I3.publicOf32 payment compiled) (q4ToQM31 lam, q4ToQM31 chi) =
-        ok (.Err r1_wire.Error.ActivePole) := by
-      rw [hcall_eq, hnp, hb]
-      simp [core.result.Result.Insts.CoreOpsTry.branch]
-    have hnex : ¬ ∃ v, fnOnceInst.call_once (compiled, I3.publicOf32 payment compiled)
-        (q4ToQM31 lam, q4ToQM31 chi) = ok (.Ok v) := by
-      rintro ⟨v, hv⟩; cases Result.ok_injective (hv.symm.trans hcall)
-    rw [dif_neg hnex, if_pos hcall]
-  | true =>
-    have hclr : helperClearAllSlots23 pre idx var (SRep lam) (SRep chi) := hnp_iff.mp hb
-    rw [if_pos hclr]
-    -- Show `build_pool_v1_pair_forest_copy_helper_v1` returns `ok (.Ok hv)`
-    obtain ⟨R, rows, hR, hRlen, hrows, hrows_len, hsrcp, hsrcc⟩ :=
-      pool_v1_pair_forest_copy_rows_v1_ok_and_clear platform contents reserve72
-        compiled.trace hcan.1 hcan.2.1 compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) hlam
-    obtain ⟨R', hR', _, hrc, _⟩ := I3.copy_rows_vals25 platform 0 compiled.trace
-      compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) hcan.1 hcan.2.1 hlam rows hrows
-    obtain ⟨R'', vals, hR'', _, hvals_ok, hvals_len, hvcan, hsp0, hsp1⟩ :=
-      lean_copy_row_values_exact platform contents reserve72 compiled.trace hcan.1 hcan.2.1 (q4ToQM31 lam) hlam
-    have hRR'' : R'' = R := core.result.Result.Ok.inj (Result.ok_injective (hR''.symm.trans hR))
-    subst R''
-    have hmasks_ok : pool_v1_pair_forest_copy_active_row_masks_v1 =
-        ok (.Ok aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS) :=
-      dynamic_active_masks_match_pinned platform contents reserve72
-        sortTotal (sortPerm_of_adopted sortAdopted) dedupTotal (dedupMem_of_adopted dedupAdopted)
-        stdVecIntoIterU16_proved
-    obtain ⟨b', hb'_ok, hb'_spec⟩ := rows_clear_spec platform vals hvals_len aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS (q4ToQM31 chi)
-    have hnp' : host_semantic.no_pole compiled (q4ToQM31 lam) (q4ToQM31 chi) = ok (.Ok b') := by
-      unfold host_semantic.no_pole
-      simp only [hvals_ok, core.result.Result.Insts.CoreOpsTry.branch, hmasks_ok,
-        core.result.Result.map_err, hb'_ok, bind_tc_eq, bind_ok]
-    have hb'_true : b' = true := by
-      have := core.result.Result.Ok.inj (Result.ok_injective (hnp'.symm.trans hnp))
-      rw [this, hb]
-    have hall_clear := hb'_spec.mp hb'_true
-    -- Every nonzero-weight slot in `rows` matches a static slot of `vals` on a copy-active row, hence ≠ chi
-    have hrow_ok : ∀ (r : Nat) (hr : r < 1024), ∃ out,
-        aspis_statement.logup.copy_logup_helper_row rows.val[r]!
-          (Usize.ofNatCore r (PlatformWord.lt_two_pow_usize_numBits_of_lt_2_32 (by omega)))
-          (q4ToQM31 chi) = ok (.Ok out) := by
-      intro r hr
-      have hrmem : rows.val[r]! ∈ rows.val := by
-        rw [getElem!_pos rows.val r (by omega)]; exact List.getElem_mem (by omega)
-      apply copy_logup_helper_row_ok_of_clear platform rows.val[r]! (hrc _ hrmem) _ (q4ToQM31 chi) hchi
-      · intro j hj hnz
-        obtain ⟨i, hi, link, hri, hprow, hveq⟩ := hsrcp r hr j hj hnz
-        obtain ⟨_, _, hpr_lt, _, hact, _⟩ := copyLink_static_props platform i hi
-        have hslot_lt := (I3.copy_slots_lt25 i hi).1
-        have htb : Nat.testBit (aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS.val[r / 16]!).val (r % 16) = true := by
-          rw [copyActiveMask_eq_decide_copyActiveRow ⟨r, hr⟩]
-          apply decide_eq_true
-          have hfin : (⟨r, hr⟩ : Fin 1024) = ⟨(I3.copyLinks[i]!).producer.row.val, hpr_lt⟩ := Fin.ext hprow.symm
-          rw [hfin]; exact hact
-        have hne := hall_clear r hr htb 0 (by omega) (I3.copyLinks[i]!).producer.slot.val hslot_lt
-        have hval_eq : absQM31 ((vals.val[r]!).val[0]!).val[(I3.copyLinks[i]!).producer.slot.val]! =
-            absQM31 (I3.successfulValue (I3.linkCompressRes compiled.trace link.tag link.producer (q4ToQM31 lam))) := by
-          rw [hsp0 r hr _ hslot_lt]
-          have huniq : ∀ i' < 136,
-              ((I3.copyLinks[i']!).producer.row.val = r ∧
-               (I3.copyLinks[i']!).producer.slot.val = (I3.copyLinks[i]!).producer.slot.val) → i' = i := by
-            intro i' hi' h'
-            by_contra hne'
-            exact (I3.cells_unique25' i' i hi' hi hne').1 ⟨h'.1.trans hprow.symm, h'.2⟩
-          rw [I3.sum_single25 _ _ i hi ⟨hprow, rfl⟩ huniq, hri]
-        rw [hveq, ← hval_eq]
+  -- Show `build_pool_v1_pair_forest_copy_helper_v1` returns `ok (.Ok hv)` unconditionally
+  obtain ⟨R, rows, hR, hRlen, hrows, hrows_len, _, _⟩ :=
+    pool_v1_pair_forest_copy_rows_v1_ok_and_clear platform contents reserve72
+      compiled.trace hcan.1 hcan.2.1 compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) hlam
+  obtain ⟨_, _, _, hrc, _⟩ := I3.copy_rows_vals25 platform 0 compiled.trace
+    compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) hcan.1 hcan.2.1 hlam rows hrows
+  obtain ⟨hv, hhv⟩ := build_copy_logup_helper_total platform (alloc.vec.Vec.deref rows)
+    (by simpa [alloc.vec.Vec.deref] using hrows_len)
+    (by simpa [alloc.vec.Vec.deref] using hrc) (q4ToQM31 chi) hchi
+  have hbh_full : aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1
+      compiled.trace compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) (q4ToQM31 chi) =
+      ok (.Ok hv) := by
+    unfold aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1
+    simp only [hrows, core.result.Result.Insts.CoreOpsTry.branch, hhv, bind_tc_eq, bind_ok]
+  have hcall : fnOnceInst.call_once (compiled, I3.publicOf32 payment compiled) (q4ToQM31 lam, q4ToQM31 chi) =
+      ok (.Ok hv) := by
+    rw [hcall_eq]
+    simp only [htrans, hbh_full, core.result.Result.map_err, bind_tc_eq, bind_ok]
+  have hex : ∃ v, fnOnceInst.call_once (compiled, I3.publicOf32 payment compiled)
+      (q4ToQM31 lam, q4ToQM31 chi) = ok (.Ok v) := ⟨hv, hcall⟩
+  rw [dite_eq_left hex]
+  have hch : Classical.choose hex = hv :=
+    core.result.Result.Ok.inj (Result.ok_injective ((Classical.choose_spec hex).symm.trans hcall))
+  rw [hch]
+  -- Show `qm31ListToQ4 hv.val = List.ofFn (fun k => MRep.symm (helperR ... (layout.phys k)))`
+  have hvals_all : ∀ rs : alloc.vec.Vec aspis_statement.logup.CopyLogUpRow,
+      pool_v1_pair_forest_copy_rows_v1 compiled.trace compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) = ok (.Ok rs) →
+      ∀ r ∈ rs.val, I3.RowValuesCanon r := by
+    intro rs hrs
+    obtain ⟨_, _, _, hv_c, _⟩ := I3.copy_rows_vals25 platform 0 compiled.trace
+      compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) hcan.1 hcan.2.1 hlam rs hrs
+    exact hv_c
+  obtain ⟨rows', R2, hrows', hR2, hR2len, hhv_len, hhv_rows⟩ :=
+    I3.copy_helper_v1_rows platform compiled.trace compiled.public_statement.live_snapshot.next_pair_index
+      (q4ToQM31 lam) (q4ToQM31 chi) hchi hv hbh_full hvals_all
+  have hhv_canon : ∀ r < 1024, CanonQM31 hv.val[r]! := by
+    intro r hr
+    have hlen' : (alloc.vec.Vec.deref rows').val.length = 1024 := by
+      have := core.result.Result.Ok.inj (Result.ok_injective (hrows'.symm.trans hrows))
+      rw [this]; simpa [alloc.vec.Vec.deref] using hrows_len
+    have hok := I3.build_copy_logup_helper_rows (alloc.vec.Vec.deref rows') (q4ToQM31 chi) 1024 (by omega) hlen' hv
+      (by have := core.result.Result.Ok.inj (Result.ok_injective (hrows'.symm.trans hrows)); subst this; exact hhv)
+    have hcan_rows : ∀ r' ∈ rows'.val, I3.RowCanon r' := by
+      obtain ⟨_, _, _, _, hcan', _⟩ := I3.copy_rows_v1_sums platform (absQM31 (q4ToQM31 chi))
+        compiled.trace compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) rows' hrows'
+      exact hcan'
+    have hrmem : rows'.val[r]! ∈ rows'.val := by
+      have hrl : rows'.val.length = 1024 := by simpa [alloc.vec.Vec.deref] using hlen'
+      rw [getElem!_pos rows'.val r (by omega)]; exact List.getElem_mem (by omega)
+    let u : Usize := Usize.ofNatCore r (PlatformWord.lt_two_pow_usize_numBits_of_lt_2_32 (by omega))
+    have hu : u.val = r := rfl
+    obtain ⟨out, hout, hget⟩ := hok.2 u (by omega)
+    rw [hu] at hout hget
+    rw [I3.vec_deref_val] at hout
+    rw [hget]
+    exact (I3.copy_logup_helper_row_readback _ (q4ToQM31 chi) out
+      (hvals_all rows' hrows' _ hrmem).1 (hvals_all rows' hrows' _ hrmem).2
+      (hcan_rows _ hrmem).1 (hcan_rows _ hrmem).2 hchi hout).1
+  congr 1
+  apply List.ext_getElem (by rw [qm31ListToQ4, List.length_map, List.length_ofFn, hhv_len])
+  intro k hk1 hk2
+  have hk1024 : k < 1024 := by rw [qm31ListToQ4, List.length_map, hhv_len] at hk1; exact hk1
+  simp only [qm31ListToQ4, List.getElem_map, List.getElem_ofFn]
+  have hget : hv.val[k] = hv.val[k]! := (getElem!_pos hv.val k (by omega)).symm
+  rw [hget, ← srep_symm_absQM31_eq_qm31ToQ4 hv.val[k]! (hhv_canon k hk1024)]
+  congr 1
+  have hpk : layout.phys ⟨k, hk1024⟩ = TracePhysP.physEquiv ⟨k, hk1024⟩ :=
+    congrFun (congrArg DFunLike.coe hphys) ⟨k, hk1024⟩
+  rw [(hhv_rows k hk1024).1, hpk]
+  -- Equate `regP - regC` to `helperR ... (TracePhysP.physEquiv ⟨k, hk1024⟩)`
+  let r : TraceRows := TracePhysP.physEquiv ⟨k, hk1024⟩
+  have hrow_r : R0P.rowOf r = ⟨k, hk1024⟩ := TraceReadGeometryP.row_physical ⟨k, hk1024⟩
+  have hRR2 : R2 = R := core.result.Result.Ok.inj (Result.ok_injective (hR2.symm.trans hR))
+  subst R2
+  -- Use `genuine_fold_terms49` + `copy_fold_match_repair`
+  let o : Fin 16 → QM31Exact := fun l => pre ⟨l.val, by omega⟩ r
+  let opening : Nat → Polynomial QM31Exact := fun col =>
+    Polynomial.C (if h : col < 16 then o ⟨col, h⟩ else 0)
+  let point : Nat → Polynomial QM31Exact := fun i =>
+    Polynomial.C (if (k / 2 ^ (9 - i)) % 2 = 0 then 0 else 1)
+  have hpt : ∀ i, i < 10 → (point i).eval 0 = if (k / 2 ^ (9 - i)) % 2 = 0 then 0 else 1 := by
+    intro i _; simp only [point, Polynomial.eval_C]
+  have hvar : I3.VariantEq25 compiled.trace.variant (I3.copyVariantOf48 var) :=
+    variantEq25_of_compileReturn32 payment compiled hcomp
+  have hpow : ∀ j, j < 16 → absQM31 (I3.patternPowerTable (q4ToQM31 lam))[j]! = (absQM31 (q4ToQM31 lam)) ^ (j + 1) :=
+    fun j hj => I3.pattern_power_table25 platform (q4ToQM31 lam) hlam j hj
+  have hopen : I3.CopyOpen25 compiled.trace opening 0 k := by
+    intro i hi
+    have hcell : ∀ col, col < 16 → (opening col).eval 0 = I3.baseToQ (absM31 (I3.cellAt25 compiled.trace k col)) := by
+      intro col hcol
+      simp only [opening, Polynomial.eval_C, hcol, ↓reduceDIte, o, pre, I3.preOf39, hcol, ↓reduceIte]
+      have hridx : I3.rowIndex39 r = k := by
+        rw [rowIndex39_eq_rowOf r, hrow_r]
+      rw [hridx, I2.semantic_cell_eq_bank26 platform compiled hst col hcol k hk1024]
+      have hcan_cell : CanonM31 (I2.bankWord9 compiled col k) := by
+        unfold I2.bankWord9 I2.registryBankKind
+        cases I2.intendedLate k <;> simp only [Bool.false_eq_true, ↓reduceIte, I2.bankByKind]
+        · exact I3.bank_cell_canon25 _ hcan.1 col k hcol hk1024
+        · exact I3.bank_cell_canon25 _ hcan.2.1 col k hcol hk1024
+      rw [(I3.canonicalEmbedding42 base).value _ hcan_cell]; rfl
+    refine ⟨fun ps pc pt hpar _ j hj => hcell (ps + j) ?_, fun ps pc pt hpar _ j hj => hcell (ps + j) ?_⟩
+    · have hu := (I3.copy_cells_used26 i hi).1 j (by rw [hpar]; exact hj)
+      rw [hpar] at hu; unfold I2.CopyUsed26 at hu; omega
+    · have hu := (I3.copy_cells_used26 i hi).2 j (by rw [hpar]; exact hj)
+      rw [hpar] at hu; unfold I2.CopyUsed26 at hu; omega
+  have hlv := I3.link_values25 platform contents reserve72 R hR compiled.trace hcan.1 hcan.2.1
+    compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) hlam
+    (I3.copyVariantOf48 var) hvar opening 0 hpow k hk1024 hopen
+  have hfold := copy_fold_match_repair platform (q4ToQM31 lam) hlam opening point o
+    (R0P.rowOf r) 0 compiled.public_statement.live_snapshot.next_pair_index var
+    (fun i => by simp [opening, i.isLt]) (by simpa [hrow_r] using hpt)
+  rw [absQM31_q4ToQM31_eq_srep] at hfold
+  have hgft := I3.genuine_fold_terms49 point opening (q4ToQM31 lam) (absQM31 (q4ToQM31 chi)) 0 k hk1024 hpt
+    compiled.public_statement.live_snapshot.next_pair_index (I3.copyVariantOf48 var)
+  have hreg_eq : I3.regP (absQM31 (q4ToQM31 chi)) compiled.trace
+      compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) R.val 136 k -
+    I3.regC (absQM31 (q4ToQM31 chi)) compiled.trace
+      compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) R.val 136 k =
+    I3.genuineHelper44 (absQM31 (q4ToQM31 chi)) (fun s i =>
+      (I3.copyPolyRow (I3.copyFoldPolynomial (I3.pointHighPolynomial point)
+        (I3.pointLowPolynomial point) (I3.compressedPatternPolynomial (q4ToQM31 lam) opening)
+        compiled.public_statement.live_snapshot.next_pair_index (I3.copyVariantOf48 var) 136) s i).eval 0) := by
+    rw [hgft]
+    apply congrArg₂ (· - ·)
+    · unfold I3.regP
+      apply Finset.sum_congr rfl; intro i hi
+      obtain ⟨link, e, hrk, hek, hP, _, hW, hpr, _⟩ := hlv i (Finset.mem_range.mp hi)
+      have he_b : I3.copyLinks[i]! = e := by rw [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD, hek]; rfl
+      rw [hrk]; dsimp only; rw [he_b, hpr]
+      by_cases hrow : e.producer.row.val = k
+      · rw [if_pos hrow, if_pos hrow]; unfold I3.linkTP I3.Vp25 I3.Wt25; rw [he_b, hP hrow, hW]
+      · rw [if_neg hrow, if_neg hrow]
+    · unfold I3.regC
+      apply Finset.sum_congr rfl; intro i hi
+      obtain ⟨link, e, hrk, hek, _, hC, hW, _, hcr⟩ := hlv i (Finset.mem_range.mp hi)
+      have he_b : I3.copyLinks[i]! = e := by rw [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD, hek]; rfl
+      rw [hrk]; dsimp only; rw [he_b, hcr]
+      by_cases hrow : e.consumer.row.val = k
+      · rw [if_pos hrow, if_pos hrow]; unfold I3.linkTC I3.Vc25 I3.Wt25; rw [he_b, hC hrow, hW]
+      · rw [if_neg hrow, if_neg hrow]
+  by_cases hact : R0P.CopyActiveRow (R0P.rowOf r)
+  · rw [hreg_eq]
+    have hhr : TraceValidityP.helperR pre idx var (SRep lam) (SRep chi) r =
+        TraceValidityP.helperRowR
+          (TraceReadDecomposeP.accumulated (fun l => pre ⟨l.val, by omega⟩ r)
+            (R0P.copySelectors (R0P.rowSel (R0P.rowOf r))) (SRep lam) idx var) (SRep chi) := by
+      unfold TraceValidityP.helperR; rw [if_pos hact]
+    rw [hhr]
+    dsimp only [o, idx, I3.indexOf47] at hfold ⊢
+    rw [← hfold, absQM31_q4ToQM31_eq_srep]
+    unfold TraceValidityP.helperRowR TraceValidityP.helperTermR I3.genuineHelper44 I3.helperTerm43
+      I3.evalCopyState49 I3.copyPolyRow
+    simp only [Fin.val_zero, Fin.val_one, Fin.val_two, show (3 : Fin 4).val = 3 from rfl, zero_add]
+  · have hhr : TraceValidityP.helperR pre idx var (SRep lam) (SRep chi) r = 0 := by
+      unfold TraceValidityP.helperR; rw [if_neg hact]
+    rw [hhr]
+    have hnp_zero : I3.regP (absQM31 (q4ToQM31 chi)) compiled.trace
+        compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) R.val 136 k = 0 := by
+      unfold I3.regP; apply Finset.sum_eq_zero; intro i hi
+      obtain ⟨link, e, hrk, hek, _, _, _, hpr, _⟩ := hlv i (Finset.mem_range.mp hi)
+      have he_b : I3.copyLinks[i]! = e := by rw [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD, hek]; rfl
+      obtain ⟨_, _, _, _, hpa, _⟩ := copyLink_static_props platform i (Finset.mem_range.mp hi)
+      have hne : link.producer.row.val ≠ k := by
         intro heq
-        exact hne ((absQM31_eq_iff_of_canon hchi (hvcan r hr 0 (by omega) _ hslot_lt)).mp heq)
-      · intro j hj hnz
-        obtain ⟨i, hi, link, hri, hcrow, hveq⟩ := hsrcc r hr j hj hnz
-        obtain ⟨_, _, _, hcr_lt, _, hact⟩ := copyLink_static_props platform i hi
-        have hslot_lt := (I3.copy_slots_lt25 i hi).2
-        have htb : Nat.testBit (aspis_core.r0.opening.COPY_ACTIVE_ROW_MASKS.val[r / 16]!).val (r % 16) = true := by
-          rw [copyActiveMask_eq_decide_copyActiveRow ⟨r, hr⟩]
-          apply decide_eq_true
-          have hfin : (⟨r, hr⟩ : Fin 1024) = ⟨(I3.copyLinks[i]!).consumer.row.val, hcr_lt⟩ := Fin.ext hcrow.symm
-          rw [hfin]; exact hact
-        have hne := hall_clear r hr htb 1 (by omega) (I3.copyLinks[i]!).consumer.slot.val hslot_lt
-        have hval_eq : absQM31 ((vals.val[r]!).val[1]!).val[(I3.copyLinks[i]!).consumer.slot.val]! =
-            absQM31 (I3.successfulValue (I3.linkCompressRes compiled.trace link.tag link.consumer (q4ToQM31 lam))) := by
-          rw [hsp1 r hr _ hslot_lt]
-          have huniq : ∀ i' < 136,
-              ((I3.copyLinks[i']!).consumer.row.val = r ∧
-               (I3.copyLinks[i']!).consumer.slot.val = (I3.copyLinks[i]!).consumer.slot.val) → i' = i := by
-            intro i' hi' h'
-            by_contra hne'
-            exact (I3.cells_unique25' i' i hi' hi hne').2 ⟨h'.1.trans hcrow.symm, h'.2⟩
-          rw [I3.sum_single25 _ _ i hi ⟨hcrow, rfl⟩ huniq, hri]
-        rw [hveq, ← hval_eq]
+        apply hact; rw [hrow_r]; convert hpa using 1
+        apply Fin.ext
+        change k = (I3.copyLinks[i]!).producer.row.val
+        rw [he_b]; exact (hpr.symm.trans heq).symm
+      rw [hrk]; dsimp only; rw [if_neg hne]
+    have hnc_zero : I3.regC (absQM31 (q4ToQM31 chi)) compiled.trace
+        compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) R.val 136 k = 0 := by
+      unfold I3.regC; apply Finset.sum_eq_zero; intro i hi
+      obtain ⟨link, e, hrk, hek, _, _, _, _, hcr⟩ := hlv i (Finset.mem_range.mp hi)
+      have he_b : I3.copyLinks[i]! = e := by rw [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD, hek]; rfl
+      obtain ⟨_, _, _, _, _, hca⟩ := copyLink_static_props platform i (Finset.mem_range.mp hi)
+      have hne : link.consumer.row.val ≠ k := by
         intro heq
-        exact hne ((absQM31_eq_iff_of_canon hchi (hvcan r hr 1 (by omega) _ hslot_lt)).mp heq)
-    -- Step `build_copy_logup_helper_loop` to `ok (.Ok hv)`
-    have hbh_ok : ∃ hv, aspis_statement.logup.build_copy_logup_helper (alloc.vec.Vec.deref rows) (q4ToQM31 chi) = ok (.Ok hv) := by
-      unfold aspis_statement.logup.build_copy_logup_helper
-      have hsp_h :
-          aspis_statement.logup.build_copy_logup_helper_loop
-            { start := 0#usize, «end» := Slice.len (alloc.vec.Vec.deref rows) }
-            (alloc.vec.Vec.deref rows) (q4ToQM31 chi)
-            (alloc.vec.Vec.with_capacity aspis_core.field.QM31 (Slice.len (alloc.vec.Vec.deref rows)))
-            ⦃ res => res.2 = none ⦄ := by
-        unfold aspis_statement.logup.build_copy_logup_helper_loop
-        apply loop.spec_decr_nat
-          (fun st : core.ops.range.Range Usize × alloc.vec.Vec aspis_core.field.QM31 => 1024 - st.1.start.val)
-          (fun st => st.1.«end».val = 1024 ∧ st.1.start.val ≤ 1024 ∧ st.2.val.length ≤ st.1.start.val)
-        · rintro ⟨iter, helper⟩ ⟨hend, hstart, hhl⟩
-          dsimp only at hend hstart hhl
-          unfold aspis_statement.logup.build_copy_logup_helper_loop.body
-          dsimp only
-          by_cases hlt : iter.start < iter.«end»
-          · have hlt_v : iter.start.val < 1024 := by
-              have : iter.start.val < iter.«end».val := hlt; omega
-            have hnext : core.iter.range.IteratorRange.next
-                core.iter.range.StepUsize iter =
-                ok (some iter.start, { start := Usize.wrapping_add iter.start 1#usize, «end» := iter.«end» }) := by
-              have hmax := PlatformWord.uscalar_usize_max_ge
-              have hstep_v := usize_wrapping_add_1_s6 platform iter.start (by omega)
-              have h1 : (1#usize).val = 1 := rfl
-              unfold core.iter.range.IteratorRange.next core.iter.range.StepUsize
-              dsimp only [core.iter.range.UScalarStep]
-              have hlt_b : liftFun2 core.cmp.impls.PartialOrdUsize.lt iter.start iter.«end» = ok true := by
-                change ok (decide (iter.start < iter.«end»)) = ok true; rw [decide_eq_true hlt]
-              have hstep : core.iter.range.UScalarStep.forward_checked iter.start 1#usize =
-                  ok (some (iter.start.wrapping_add 1#usize)) := by
-                unfold core.iter.range.UScalarStep.forward_checked
-                have hle : iter.start.val + (1#usize).val ≤ UScalar.max UScalarTy.Usize := by omega
-                rw [dif_pos hle]; congr 2; apply UScalar.eq_of_val_eq
-                change iter.start.val + (1#usize).val = (iter.start.wrapping_add 1#usize).val; omega
-              rw [hlt_b]; simp only [↓reduceIte, bind_tc_eq, bind_ok]
-              rw [hstep]; simp only [bind_tc_eq, bind_ok]
-            rw [hnext]
-            simp only [bind_tc_eq, bind_ok]
-            obtain ⟨row, hrow_idx, hrow_v⟩ := slice_idx_ok (alloc.vec.Vec.deref rows) iter.start
-              (by simpa [alloc.vec.Vec.deref, hrows_len] using hlt_v)
-            have hrow_eq : row = rows.val[iter.start.val]! := by
-              rw [hrow_v, getElem!_pos rows.val iter.start.val (by omega)]; simp [I3.vec_deref_val]
-            obtain ⟨out, hout⟩ := hrow_ok iter.start.val hlt_v
-            have hu_eq : Usize.ofNatCore iter.start.val
-                (PlatformWord.lt_two_pow_usize_numBits_of_lt_2_32 (by omega)) = iter.start := by
-              apply UScalar.eq_of_val_eq; rfl
-            rw [hu_eq, ← hrow_eq] at hout
-            have hstep_v := usize_wrapping_add_1_s6 platform iter.start (by omega)
-            have hpush : ∃ helper1, alloc.vec.Vec.push helper out = ok helper1 ∧
-                helper1.val.length = helper.val.length + 1 := by
-              have hlen_lt : helper.val.length < Usize.max := by
-                have := PlatformWord.usize_max_ge; omega
-              obtain ⟨h1, hh1, hh1v⟩ := I2.spec_to_ok29 (alloc.vec.Vec.push_spec helper out (by omega))
-              exact ⟨h1, hh1, by rw [hh1v, List.length_append]; simp⟩
-            obtain ⟨helper1, hpush_ok, hpush_len⟩ := hpush
-            have hmod : (iter.start.val + 1) % Usize.size = iter.start.val + 1 :=
-              PlatformWord.mod_usize_size_of_lt_2_32 (by omega)
-            simp [hrow_idx, hout, core.result.Result.Insts.CoreOpsTry.branch, hpush_ok,
-              bind_tc_eq, bind_ok, spec_ok, hmod]
-            exact ⟨hend, by omega, by omega, by omega⟩
-          · have hnext : core.iter.range.IteratorRange.next core.iter.range.StepUsize iter = ok (none, iter) := by
-              unfold core.iter.range.IteratorRange.next core.iter.range.StepUsize
-              dsimp only [core.iter.range.UScalarStep]
-              have hlt_b : liftFun2 core.cmp.impls.PartialOrdUsize.lt iter.start iter.«end» = ok false := by
-                change ok (decide (iter.start < iter.«end»)) = ok false; rw [decide_eq_false hlt]
-              rw [hlt_b]; simp only [Bool.false_eq_true, ↓reduceIte, bind_tc_eq, bind_ok]
-            rw [hnext]; simp [bind_tc_eq, bind_ok, spec_ok]
-        · refine ⟨by simpa [alloc.vec.Vec.deref] using hrows_len, by simp, by simp [alloc.vec.Vec.with_capacity]⟩
-      obtain ⟨⟨hv, fail⟩, hres, hfail⟩ := I2.spec_to_ok29 hsp_h
-      subst hfail
-      exact ⟨hv, by simp only [hres, bind_tc_eq, bind_ok]; rfl⟩
-    obtain ⟨hv, hhv⟩ := hbh_ok
-    have hbh_full : aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1
-        compiled.trace compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) (q4ToQM31 chi) =
-        ok (.Ok hv) := by
-      unfold aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1
-      simp only [hrows, core.result.Result.Insts.CoreOpsTry.branch, hhv, core.result.Result.map_err,
-        bind_tc_eq, bind_ok]
-    have hcall : fnOnceInst.call_once (compiled, I3.publicOf32 payment compiled) (q4ToQM31 lam, q4ToQM31 chi) =
-        ok (.Ok hv) := by
-      rw [hcall_eq, hnp, hb]
-      simp only [core.result.Result.Insts.CoreOpsTry.branch, ↓reduceIte, htrans, hbh_full,
-        core.result.Result.map_err, bind_tc_eq, bind_ok]
-    have hex : ∃ v, fnOnceInst.call_once (compiled, I3.publicOf32 payment compiled)
-        (q4ToQM31 lam, q4ToQM31 chi) = ok (.Ok v) := ⟨hv, hcall⟩
-    rw [dite_eq_left hex]
-    have hch : Classical.choose hex = hv :=
-      core.result.Result.Ok.inj (Result.ok_injective ((Classical.choose_spec hex).symm.trans hcall))
-    rw [hch]
-    -- Show `qm31ListToQ4 hv.val = List.ofFn (fun k => MRep.symm (helperR ... (layout.phys k)))`
-    have hvals_all : ∀ rs : alloc.vec.Vec aspis_statement.logup.CopyLogUpRow,
-        pool_v1_pair_forest_copy_rows_v1 compiled.trace compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) = ok (.Ok rs) →
-        ∀ r ∈ rs.val, I3.RowValuesCanon r := by
-      intro rs hrs
-      obtain ⟨_, _, _, hv_c, _⟩ := I3.copy_rows_vals25 platform 0 compiled.trace
-        compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) hcan.1 hcan.2.1 hlam rs hrs
-      exact hv_c
-    obtain ⟨rows', R2, hrows', hR2, hR2len, hhv_len, hhv_rows⟩ :=
-      I3.copy_helper_v1_rows platform compiled.trace compiled.public_statement.live_snapshot.next_pair_index
-        (q4ToQM31 lam) (q4ToQM31 chi) hchi hv hbh_full hvals_all
-    have hhv_canon : ∀ r < 1024, CanonQM31 hv.val[r]! := by
-      intro r hr
-      have hlen' : (alloc.vec.Vec.deref rows').val.length = 1024 := by
-        have := core.result.Result.Ok.inj (Result.ok_injective (hrows'.symm.trans hrows))
-        rw [this]; simpa [alloc.vec.Vec.deref] using hrows_len
-      have hok := I3.build_copy_logup_helper_rows (alloc.vec.Vec.deref rows') (q4ToQM31 chi) 1024 (by omega) hlen' hv
-        (by have := core.result.Result.Ok.inj (Result.ok_injective (hrows'.symm.trans hrows)); subst this; exact hhv)
-      have hcan_rows : ∀ r' ∈ rows'.val, I3.RowCanon r' := by
-        obtain ⟨_, _, _, _, hcan', _⟩ := I3.copy_rows_v1_sums platform (absQM31 (q4ToQM31 chi))
-          compiled.trace compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) rows' hrows'
-        exact hcan'
-      have hrmem : rows'.val[r]! ∈ rows'.val := by
-        have hrl : rows'.val.length = 1024 := by simpa [alloc.vec.Vec.deref] using hlen'
-        rw [getElem!_pos rows'.val r (by omega)]; exact List.getElem_mem (by omega)
-      let u : Usize := Usize.ofNatCore r (PlatformWord.lt_two_pow_usize_numBits_of_lt_2_32 (by omega))
-      have hu : u.val = r := rfl
-      obtain ⟨out, hout, hget⟩ := hok.2 u (by omega)
-      rw [hu] at hout hget
-      rw [I3.vec_deref_val] at hout
-      rw [hget]
-      exact (I3.copy_logup_helper_row_readback _ u (q4ToQM31 chi) out
-        (hvals_all rows' hrows' _ hrmem).1 (hvals_all rows' hrows' _ hrmem).2
-        (hcan_rows _ hrmem).1 (hcan_rows _ hrmem).2 hchi hout).1
-    congr 1
-    apply List.ext_getElem (by rw [qm31ListToQ4, List.length_map, List.length_ofFn, hhv_len])
-    intro k hk1 hk2
-    have hk1024 : k < 1024 := by rw [qm31ListToQ4, List.length_map, hhv_len] at hk1; exact hk1
-    simp only [qm31ListToQ4, List.getElem_map, List.getElem_ofFn]
-    have hget : hv.val[k] = hv.val[k]! := (getElem!_pos hv.val k (by omega)).symm
-    rw [hget, ← srep_symm_absQM31_eq_qm31ToQ4 hv.val[k]! (hhv_canon k hk1024)]
-    congr 1
-    have hpk : layout.phys ⟨k, hk1024⟩ = TracePhysP.physEquiv ⟨k, hk1024⟩ :=
-      congrFun (congrArg DFunLike.coe hphys) ⟨k, hk1024⟩
-    rw [(hhv_rows k hk1024).1, hpk]
-    -- Equate `regP - regC` to `helperR ... (TracePhysP.physEquiv ⟨k, hk1024⟩)`
-    let r : TraceRows := TracePhysP.physEquiv ⟨k, hk1024⟩
-    have hrow_r : R0P.rowOf r = ⟨k, hk1024⟩ := TraceReadGeometryP.row_physical ⟨k, hk1024⟩
-    have hRR2 : R2 = R := core.result.Result.Ok.inj (Result.ok_injective (hR2.symm.trans hR))
-    subst R2
-    -- Use `genuine_fold_terms49` + `copy_fold_match_repair`
-    let o : Fin 16 → QM31Exact := fun l => pre ⟨l.val, by omega⟩ r
-    let opening : Nat → Polynomial QM31Exact := fun col =>
-      Polynomial.C (if h : col < 16 then o ⟨col, h⟩ else 0)
-    let point : Nat → Polynomial QM31Exact := fun i =>
-      Polynomial.C (if (k / 2 ^ (9 - i)) % 2 = 0 then 0 else 1)
-    have hpt : ∀ i, i < 10 → (point i).eval 0 = if (k / 2 ^ (9 - i)) % 2 = 0 then 0 else 1 := by
-      intro i _; simp only [point, Polynomial.eval_C]
-    have hvar : I3.VariantEq25 compiled.trace.variant (I3.copyVariantOf48 var) :=
-      variantEq25_of_compileReturn32 payment compiled hcomp
-    have hpow : ∀ j, j < 16 → absQM31 (I3.patternPowerTable (q4ToQM31 lam))[j]! = (absQM31 (q4ToQM31 lam)) ^ (j + 1) :=
-      fun j hj => I3.pattern_power_table25 platform (q4ToQM31 lam) hlam j hj
-    have hopen : I3.CopyOpen25 compiled.trace opening 0 k := by
-      intro i hi
-      have hcell : ∀ col, col < 16 → (opening col).eval 0 = I3.baseToQ (absM31 (I3.cellAt25 compiled.trace k col)) := by
-        intro col hcol
-        simp only [opening, Polynomial.eval_C, hcol, ↓reduceDIte, o, pre, I3.preOf39, hcol, ↓reduceIte]
-        have hridx : I3.rowIndex39 r = k := by
-          rw [rowIndex39_eq_rowOf r, hrow_r]
-        rw [hridx, I2.semantic_cell_eq_bank26 platform compiled hst col hcol k hk1024]
-        have hcan_cell : CanonM31 (I2.bankWord9 compiled col k) := by
-          unfold I2.bankWord9 I2.registryBankKind
-          cases I2.intendedLate k <;> simp only [Bool.false_eq_true, ↓reduceIte, I2.bankByKind]
-          · exact I3.bank_cell_canon25 _ hcan.1 col k hcol hk1024
-          · exact I3.bank_cell_canon25 _ hcan.2.1 col k hcol hk1024
-        rw [(I3.canonicalEmbedding42 base).value _ hcan_cell]; rfl
-      refine ⟨fun ps pc pt hpar _ j hj => hcell (ps + j) ?_, fun ps pc pt hpar _ j hj => hcell (ps + j) ?_⟩
-      · have hu := (I3.copy_cells_used26 i hi).1 j (by rw [hpar]; exact hj)
-        rw [hpar] at hu; unfold I2.CopyUsed26 at hu; omega
-      · have hu := (I3.copy_cells_used26 i hi).2 j (by rw [hpar]; exact hj)
-        rw [hpar] at hu; unfold I2.CopyUsed26 at hu; omega
-    have hlv := I3.link_values25 platform contents reserve72 R hR compiled.trace hcan.1 hcan.2.1
-      compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) hlam
-      (I3.copyVariantOf48 var) hvar opening 0 hpow k hk1024 hopen
-    have hfold := copy_fold_match_repair platform (q4ToQM31 lam) hlam opening point o
-      (R0P.rowOf r) 0 compiled.public_statement.live_snapshot.next_pair_index var
-      (fun i => by simp [opening, i.isLt]) (by simpa [hrow_r] using hpt)
-    rw [absQM31_q4ToQM31_eq_srep] at hfold
-    have hgft := I3.genuine_fold_terms49 point opening (q4ToQM31 lam) (absQM31 (q4ToQM31 chi)) 0 k hk1024 hpt
-      compiled.public_statement.live_snapshot.next_pair_index (I3.copyVariantOf48 var)
-    have hreg_eq : I3.regP (absQM31 (q4ToQM31 chi)) compiled.trace
-        compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) R.val 136 k -
-      I3.regC (absQM31 (q4ToQM31 chi)) compiled.trace
-        compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) R.val 136 k =
-      I3.genuineHelper44 (absQM31 (q4ToQM31 chi)) (fun s i =>
-        (I3.copyPolyRow (I3.copyFoldPolynomial (I3.pointHighPolynomial point)
-          (I3.pointLowPolynomial point) (I3.compressedPatternPolynomial (q4ToQM31 lam) opening)
-          compiled.public_statement.live_snapshot.next_pair_index (I3.copyVariantOf48 var) 136) s i).eval 0) := by
-      rw [hgft]
-      apply congrArg₂ (· - ·)
-      · unfold I3.regP
-        apply Finset.sum_congr rfl; intro i hi
-        obtain ⟨link, e, hrk, hek, hP, _, hW, hpr, _⟩ := hlv i (Finset.mem_range.mp hi)
-        have he_b : I3.copyLinks[i]! = e := by rw [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD, hek]; rfl
-        rw [hrk]; dsimp only; rw [he_b, hpr]
-        by_cases hrow : e.producer.row.val = k
-        · rw [if_pos hrow, if_pos hrow]; unfold I3.linkTP I3.Vp25 I3.Wt25; rw [he_b, hP hrow, hW]
-        · rw [if_neg hrow, if_neg hrow]
-      · unfold I3.regC
-        apply Finset.sum_congr rfl; intro i hi
-        obtain ⟨link, e, hrk, hek, _, hC, hW, _, hcr⟩ := hlv i (Finset.mem_range.mp hi)
-        have he_b : I3.copyLinks[i]! = e := by rw [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD, hek]; rfl
-        rw [hrk]; dsimp only; rw [he_b, hcr]
-        by_cases hrow : e.consumer.row.val = k
-        · rw [if_pos hrow, if_pos hrow]; unfold I3.linkTC I3.Vc25 I3.Wt25; rw [he_b, hC hrow, hW]
-        · rw [if_neg hrow, if_neg hrow]
-    by_cases hact : R0P.CopyActiveRow (R0P.rowOf r)
-    · rw [hreg_eq]
-      have hhr : TraceValidityP.helperR pre idx var (SRep lam) (SRep chi) r =
-          TraceValidityP.helperRowR
-            (TraceReadDecomposeP.accumulated (fun l => pre ⟨l.val, by omega⟩ r)
-              (R0P.copySelectors (R0P.rowSel (R0P.rowOf r))) (SRep lam) idx var) (SRep chi) := by
-        unfold TraceValidityP.helperR; rw [if_pos hact]
-      rw [hhr]
-      dsimp only [o, idx, I3.indexOf47] at hfold ⊢
-      rw [← hfold, absQM31_q4ToQM31_eq_srep]
-      unfold TraceValidityP.helperRowR TraceValidityP.helperTermR I3.genuineHelper44 I3.helperTerm43
-        I3.evalCopyState49 I3.copyPolyRow
-      simp only [Fin.val_zero, Fin.val_one, Fin.val_two, show (3 : Fin 4).val = 3 from rfl, zero_add]
-    · have hhr : TraceValidityP.helperR pre idx var (SRep lam) (SRep chi) r = 0 := by
-        unfold TraceValidityP.helperR; rw [if_neg hact]
-      rw [hhr]
-      have hnp_zero : I3.regP (absQM31 (q4ToQM31 chi)) compiled.trace
-          compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) R.val 136 k = 0 := by
-        unfold I3.regP; apply Finset.sum_eq_zero; intro i hi
-        obtain ⟨link, e, hrk, hek, _, _, _, hpr, _⟩ := hlv i (Finset.mem_range.mp hi)
-        have he_b : I3.copyLinks[i]! = e := by rw [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD, hek]; rfl
-        obtain ⟨_, _, _, _, hpa, _⟩ := copyLink_static_props platform i (Finset.mem_range.mp hi)
-        have hne : link.producer.row.val ≠ k := by
-          intro heq
-          apply hact; rw [hrow_r]; convert hpa using 1
-          apply Fin.ext
-          change k = (I3.copyLinks[i]!).producer.row.val
-          rw [he_b]; exact (hpr.symm.trans heq).symm
-        rw [hrk]; dsimp only; rw [if_neg hne]
-      have hnc_zero : I3.regC (absQM31 (q4ToQM31 chi)) compiled.trace
-          compiled.public_statement.live_snapshot.next_pair_index (q4ToQM31 lam) R.val 136 k = 0 := by
-        unfold I3.regC; apply Finset.sum_eq_zero; intro i hi
-        obtain ⟨link, e, hrk, hek, _, _, _, _, hcr⟩ := hlv i (Finset.mem_range.mp hi)
-        have he_b : I3.copyLinks[i]! = e := by rw [Array.getElem!_Nat_eq, List.getElem!_eq_getElem?_getD, hek]; rfl
-        obtain ⟨_, _, _, _, _, hca⟩ := copyLink_static_props platform i (Finset.mem_range.mp hi)
-        have hne : link.consumer.row.val ≠ k := by
-          intro heq
-          apply hact; rw [hrow_r]; convert hca using 1
-          apply Fin.ext
-          change k = (I3.copyLinks[i]!).consumer.row.val
-          rw [he_b]; exact (hcr.symm.trans heq).symm
-        rw [hrk]; dsimp only; rw [if_neg hne]
-      rw [hnp_zero, hnc_zero, sub_self]
+        apply hact; rw [hrow_r]; convert hca using 1
+        apply Fin.ext
+        change k = (I3.copyLinks[i]!).consumer.row.val
+        rw [he_b]; exact (hcr.symm.trans heq).symm
+      rw [hrk]; dsimp only; rw [if_neg hne]
+    rw [hnp_zero, hnc_zero, sub_self]
+
 
 #print axioms copyArityAndActiveCheck_true
-#print axioms lean_copy_row_values_exact
-#print axioms host_semantic_no_pole_iff_helperClearAllSlots23
 #print axioms s57HelperExact_eq_helperAllSlots23
 
 end PTOP.R2L.Repair

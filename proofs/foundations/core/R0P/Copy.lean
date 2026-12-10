@@ -107,8 +107,13 @@ def copyAccumulateEndpoint (values weights : Fin 2 → K) (endpoint : CopyEndpoi
   let values := Function.update values slot (values slot + selector * compressed)
   (values, weights)
 
-/-- T:339–357, copy_residual. Parentheses and arithmetic order are literal. -/
-def copyResidual (row : CopyRowExtension K) (helper chi : K) : K :=
+/-- Product of the four slot denominators `Pden * Cden` on a `CopyRowExtension`. -/
+def copyDenomProd (row : CopyRowExtension K) (chi : K) : K :=
+  ((chi - row.producerValues 0) * (chi - row.producerValues 1)) *
+    ((chi - row.consumerValues 0) * (chi - row.consumerValues 1))
+
+/-- Unmuted cross-multiplied copy residual before multiplying by `copyDenomProd`. -/
+def copyResidualUnmuted (row : CopyRowExtension K) (helper chi : K) : K :=
   let denominators : Fin 4 → K :=
     ![chi - row.producerValues 0, chi - row.producerValues 1,
       chi - row.consumerValues 0, chi - row.consumerValues 1]
@@ -121,7 +126,27 @@ def copyResidual (row : CopyRowExtension K) (helper chi : K) : K :=
   producerDenominator * (helper * consumerDenominator + consumerNumerator) -
     consumerDenominator * producerNumerator
 
-/-- T:910–972,1048,1068–1072, evaluate_with_selectors, all audit features off.
+/-- Muted `copy_residual`: `copyDenomProd row chi * copyResidualUnmuted row helper chi`.
+Parentheses and arithmetic order match Rust `copy_residual`. -/
+def copyResidual (row : CopyRowExtension K) (helper chi : K) : K :=
+  copyDenomProd row chi * copyResidualUnmuted row helper chi
+
+/-- Unmuted `evaluate_with_selectors`, retained for comparison against the muted formula. -/
+def copyEvaluateWithSelectorsUnmuted (openings : Fin 16 → K) (h1 : K)
+    (selectors : CopySelectors K) (lambda chi : K) (appendIndex : Nat) (variant : Variant) : K × K :=
+  let patterns := copyPatternValuesLiteral openings lambda
+  let initial : CopyRowExtension K := ⟨fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0⟩
+  let row := copyLinks.foldl (fun row link =>
+    let weight := copyLinkWeight link appendIndex variant
+    let producer := copyAccumulateEndpoint row.producerValues row.producerWeights
+      link.producer link.tag weight patterns selectors
+    let consumer := copyAccumulateEndpoint row.consumerValues row.consumerWeights
+      link.consumer link.tag weight patterns selectors
+    ⟨producer.1, producer.2, consumer.1, consumer.2⟩) initial
+  let active := copyActiveLiteral selectors
+  (active * copyResidualUnmuted row h1 chi, active)
+
+/-- T:910–972,1048,1068–1072, evaluate_with_selectors (muted), all audit features off.
 Returns (residual, active) and keeps H1/lambda/chi as explicit required inputs. -/
 def copyEvaluateWithSelectors (openings : Fin 16 → K) (h1 : K)
     (selectors : CopySelectors K) (lambda chi : K) (appendIndex : Nat) (variant : Variant) : K × K :=
@@ -229,7 +254,13 @@ attribute [local irreducible] copyActiveRowMasks copyPatterns copyLinks
 /-- T:137–176, the Boolean-row high/low selector adapter. -/
 def copySelectors (sel : Sel K) : CopySelectors K := ⟨g2High sel, g2Low sel⟩
 
-/-- T:910–972,1048,1068–1072, with all audit alternatives off.
+/-- Unmuted Copy challenge family, retained for comparison against the muted family. -/
+def copyFamilyUnmuted : CFamily K where
+  residuals := fun pub lam chi o h1 sel =>
+    [(copyEvaluateWithSelectorsUnmuted o.z h1 (copySelectors sel) lam chi
+      pub.nextPairIndex pub.variant).1]
+
+/-- T:910–972,1048,1068–1072, with all audit alternatives off (muted residual).
 CHolds supplies this same trace's A26(b), lambda and chi explicitly. -/
 def copyFamily : CFamily K where
   residuals := fun pub lam chi o h1 sel =>
@@ -548,7 +579,7 @@ private theorem copy_rows_ext (x y : CopyRowExtension K)
   cases funext hpv; cases funext hpw; cases funext hcv; cases funext hcw
   rfl
 
-private theorem copy_row_fold (pub : Public K) (lam : K) (A : Trace K) (b : Fin 1024) :
+theorem copy_row_fold (pub : Public K) (lam : K) (A : Trace K) (b : Fin 1024) :
     copyLinks.foldl (copyAccumulateRow pub (copyPatternValuesLiteral (rowOpenings A b).z lam)
       (copySelectors (rowSel b))) ⟨fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0⟩ =
       copyRowsAt pub lam A b := by
@@ -562,7 +593,18 @@ private theorem copy_row_fold (pub : Public K) (lam : K) (A : Trace K) (b : Fin 
   · intro i; simpa only [zero_add] using copy_fold_consumer_weights copyLinks pub lam A b
       ⟨fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0⟩ i
 
-private theorem copy_evaluate_row (pub : Public K) (lam chi : K) (A : Trace K) (b : Fin 1024) :
+theorem copy_evaluate_row_unmuted (pub : Public K) (lam chi : K) (A : Trace K) (b : Fin 1024) :
+    (copyEvaluateWithSelectorsUnmuted (rowOpenings A b).z (A 26 b) (copySelectors (rowSel b))
+      lam chi pub.nextPairIndex pub.variant).1 =
+      if CopyActiveRow b then copyResidualUnmuted (copyRowsAt pub lam A b) (A 26 b) chi else 0 := by
+  change copyActiveLiteral (copySelectors (rowSel b)) * copyResidualUnmuted
+    (copyLinks.foldl (copyAccumulateRow pub (copyPatternValuesLiteral (rowOpenings A b).z lam)
+      (copySelectors (rowSel b))) ⟨fun _ => 0, fun _ => 0, fun _ => 0, fun _ => 0⟩)
+    (A 26 b) chi = _
+  rw [copy_row_fold, copy_active_row]
+  split_ifs <;> simp only [one_mul, zero_mul]
+
+theorem copy_evaluate_row (pub : Public K) (lam chi : K) (A : Trace K) (b : Fin 1024) :
     (copyEvaluateWithSelectors (rowOpenings A b).z (A 26 b) (copySelectors (rowSel b))
       lam chi pub.nextPairIndex pub.variant).1 =
       if CopyActiveRow b then copyResidual (copyRowsAt pub lam A b) (A 26 b) chi else 0 := by
@@ -573,8 +615,8 @@ private theorem copy_evaluate_row (pub : Public K) (lam chi : K) (A : Trace K) (
   rw [copy_row_fold, copy_active_row]
   split_ifs <;> simp only [one_mul, zero_mul]
 
-private theorem copy_residual_eq_zero_iff (row : CopyRowExtension K) (helper chi : K) :
-    copyResidual row helper chi = 0 ↔
+theorem copy_residual_unmuted_eq_zero_iff (row : CopyRowExtension K) (helper chi : K) :
+    copyResidualUnmuted row helper chi = 0 ↔
       ((chi - row.producerValues 0) * (chi - row.producerValues 1)) *
         (helper * ((chi - row.consumerValues 0) * (chi - row.consumerValues 1)) +
           (row.consumerWeights 0 * (chi - row.consumerValues 1) +
@@ -584,16 +626,55 @@ private theorem copy_residual_eq_zero_iff (row : CopyRowExtension K) (helper chi
           row.producerWeights 1 * (chi - row.producerValues 0)) := by
   exact sub_eq_zero
 
-/-- T:910–972,1048,1068–1072 on every Boolean row: the complete active-row
-LogUp equation, with each slot's ordered tagged tuple compression and weight.
-Inactive rows contribute zero; H1 is this trace's A26, without a pointwise
-inactive-H1 constraint. No denominator inversion or tuple equality is used. -/
+theorem copy_residual_eq_zero_iff (row : CopyRowExtension K) (helper chi : K) :
+    copyResidual row helper chi = 0 ↔
+      copyDenomProd row chi = 0 ∨
+      ((chi - row.producerValues 0) * (chi - row.producerValues 1)) *
+        (helper * ((chi - row.consumerValues 0) * (chi - row.consumerValues 1)) +
+          (row.consumerWeights 0 * (chi - row.consumerValues 1) +
+            row.consumerWeights 1 * (chi - row.consumerValues 0))) =
+      ((chi - row.consumerValues 0) * (chi - row.consumerValues 1)) *
+        (row.producerWeights 0 * (chi - row.producerValues 1) +
+          row.producerWeights 1 * (chi - row.producerValues 0)) := by
+  unfold copyResidual
+  rw [mul_eq_zero, copy_residual_unmuted_eq_zero_iff]
+
+/-- Unmuted active-row LogUp equations on every Boolean row. -/
+theorem copy_holds_unmuted_iff (pub : Public K) (lam chi : K) (A : Trace K) :
+    CHolds copyFamilyUnmuted pub lam chi A ↔ ∀ b : Fin 1024, CopyActiveRow b →
+      let p := copyRowValues A lam b CopyLink.producer
+      let pw := copyRowWeights pub b CopyLink.producer
+      let c := copyRowValues A lam b CopyLink.consumer
+      let cw := copyRowWeights pub b CopyLink.consumer
+      ((chi - p 0) * (chi - p 1)) *
+        (A 26 b * ((chi - c 0) * (chi - c 1)) +
+          (cw 0 * (chi - c 1) + cw 1 * (chi - c 0))) =
+      ((chi - c 0) * (chi - c 1)) *
+        (pw 0 * (chi - p 1) + pw 1 * (chi - p 0)) := by
+  change (∀ b : Fin 1024, ∀ r ∈
+    [(copyEvaluateWithSelectorsUnmuted (rowOpenings A b).z (A 26 b) (copySelectors (rowSel b))
+      lam chi pub.nextPairIndex pub.variant).1], r = 0) ↔ _
+  simp only [List.mem_singleton, forall_eq, copy_evaluate_row_unmuted]
+  constructor
+  · intro h b hb
+    exact (copy_residual_unmuted_eq_zero_iff _ _ _).mp (by simpa only [if_pos hb] using h b)
+  · intro h b
+    by_cases hb : CopyActiveRow b
+    · rw [if_pos hb]
+      exact (copy_residual_unmuted_eq_zero_iff _ _ _).mpr (h b hb)
+    · rw [if_neg hb]
+
+/-- T:910–972,1048,1068–1072 on every Boolean row (muted): on each active row,
+either the four-denominator muting factor vanishes or the complete active-row
+LogUp equation holds. Inactive rows contribute zero; H1 is this trace's A26,
+without a pointwise inactive-H1 constraint. -/
 theorem copy_holds_iff (pub : Public K) (lam chi : K) (A : Trace K) :
     CHolds copyFamily pub lam chi A ↔ ∀ b : Fin 1024, CopyActiveRow b →
       let p := copyRowValues A lam b CopyLink.producer
       let pw := copyRowWeights pub b CopyLink.producer
       let c := copyRowValues A lam b CopyLink.consumer
       let cw := copyRowWeights pub b CopyLink.consumer
+      copyDenomProd (copyRowsAt pub lam A b) chi = 0 ∨
       ((chi - p 0) * (chi - p 1)) *
         (A 26 b * ((chi - c 0) * (chi - c 1)) +
           (cw 0 * (chi - c 1) + cw 1 * (chi - c 0))) =

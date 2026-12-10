@@ -382,9 +382,10 @@ theorem copy_transport (pub : Public K) (lam chi : K) (A B : Trace K) (h : Agree
   rw [copy_holds_iff, copy_holds_iff]
   intro H b hb
   have := H b hb
-  simp only [row_values_eq A B h lam b CopyLink.producer producers_clear,
+  simp only [copyDenomProd, copyRowsAt,
+    row_values_eq A B h lam b CopyLink.producer producers_clear,
     row_values_eq A B h lam b CopyLink.consumer consumers_clear,
-    h 26 b (not_mask_26 b hb)] at this
+    h 26 b (not_mask_26 b hb)] at this ⊢
   exact this
 
 theorem balance_transport (pub : Public K) (A B : Trace K) (h : Agree A B) :

@@ -251,20 +251,23 @@ fn r10_real_compiler_h1_cut_matches_complete_selected_terminal() {
     }
     // The 28-node route is the reference extraction.  Independently reduce
     // each source multiplier to coefficients and require the documented
-    // degree-10 bound before accepting the 11-node fast route.
+    // degree-18 bound before accepting the 19-node fast route.  The muted copy
+    // lane (HVZK pin) multiplies copy_residual by Pden*Cden, so the h1 multiplier
+    // is eq*active*(Pden*Cden)^2: degree 18, was 10 before muting.  The soundness
+    // bound uses per-variable degree 27 (R0P/SemVirtualDeg.lean), not this one.
     for b in 0..512 {
         let reference: Vec<_> = (0..SAMPLES).map(|sample| k_samples[sample][b]).collect();
         let coefficients = interpolate(&reference);
         assert!(
-            coefficients[11..]
+            coefficients[19..]
                 .iter()
                 .all(|coefficient| *coefficient == QM31::ZERO),
-            "source Copy multiplier has degree above ten at Boolean suffix {b}"
+            "source Copy multiplier has degree above eighteen at Boolean suffix {b}"
         );
         assert_eq!(
-            interpolate(&reference[..11]),
-            coefficients[..11],
-            "11-node interpolation disagrees with the 28-node source reference at suffix {b}"
+            interpolate(&reference[..19]),
+            coefficients[..19],
+            "19-node interpolation disagrees with the 28-node source reference at suffix {b}"
         );
     }
 

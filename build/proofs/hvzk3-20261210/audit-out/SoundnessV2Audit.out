@@ -1,0 +1,309 @@
+AspisRefine.Stage2.rust_failure_bound_oca_seven_ctx : ∀ (D : AspisR1.LiteralByteProtocol.Decoder)
+  (X : AspisR1.LiteralByteProtocol.Extractor),
+  (∀ (pub : AspisRefine.Join.Public)
+      (sp : AspisX1.aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic),
+      AspisX1.aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic pub = Aeneas.Std.Result.ok sp →
+        ∀ (lambda chi : AspisX1.aspis_core.field.QM31),
+          AspisRefine.CanonQM31 lambda →
+            AspisRefine.CanonQM31 chi →
+              ∀ (a : Aeneas.Std.Array AspisX1.aspis_core.field.QM31 16#usize) (h1 : AspisX1.aspis_core.field.QM31)
+                (s : AspisRefine.Semantic.Selectors),
+                (∀ (j : Fin ↑16#usize), AspisRefine.CanonQM31 (AspisRefine.Semantic.arrayAt a j)) →
+                  AspisRefine.CanonQM31 h1 →
+                    (∀ (j : Fin ↑64#usize), AspisRefine.CanonQM31 (AspisRefine.Semantic.arrayAt s.high j)) →
+                      (∀ (j : Fin ↑16#usize), AspisRefine.CanonQM31 (AspisRefine.Semantic.arrayAt s.low j)) →
+                        ∃ copy,
+                          AspisRefine.Semantic.compositionCopySource sp a h1 lambda chi s = Aeneas.Std.Result.ok copy ∧
+                            AspisRefine.CanonQM31 copy.residual ∧
+                              AspisRefine.CanonQM31 copy.active ∧
+                                AspisRefine.absQM31 copy.residual =
+                                    (R0P.copyEvaluateWithSelectors
+                                        (fun j => AspisRefine.absQM31 (AspisRefine.Semantic.arrayAt a j))
+                                        (AspisRefine.absQM31 h1) (AspisRefine.Semantic.absSelectors s)
+                                        (AspisRefine.absQM31 lambda) (AspisRefine.absQM31 chi)
+                                        (↑sp.transition.live_snapshot.next_pair_index)
+                                        (AspisRefine.Semantic.absVariant sp.variant)).1 ∧
+                                  AspisRefine.absQM31 copy.active =
+                                    R0P.copyActiveLiteral (AspisRefine.Semantic.absSelectors s)) →
+    AspisContracts.CoreIteratorAny.chunksExactU8 →
+      AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
+        ∀ (P : AspisR1.OraclePortStoredExperimentC4.Prover) (Q : ℕ),
+          (∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),
+              (AspisV8R19.MemoizedProgramLaw.eval H P).1.length ≤ Q) →
+            ∀
+              (ctx :
+                (AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State) → AspisRefine.Stage2.EntryContext)
+              (g : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),
+              (AspisV8R19.OracleResampling.mean fun H =>
+                    AspisRefine.Transport.rustFailureMass AspisRefine.Stage2.RustAccepts
+                      (ctx
+                        (AspisRefine.Extension.extendWith
+                          (AspisRefine.LengthDomain.domain (AspisRefine.LengthDomain.lengthLimit P)) H g))
+                      D P
+                      (AspisRefine.Extension.extendWith
+                        (AspisRefine.LengthDomain.domain (AspisRefine.LengthDomain.lengthLimit P)) H g)) +
+                  AspisR1.QueryScanModelFailure.failureProbability (2 ^ 18) ≤
+                AspisR1.BinCombinedMerkleCollision.kappa (Q + 1111) +
+                      (↑Q * AspisPerStep.RowStarts.capMax + AspisRowStarts40.verifierCharge40) +
+                    1 / 2 ^ 126 +
+                  1 / 2 ^ 454
+'AspisRefine.Stage2.rust_failure_bound_oca_seven_ctx' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ AspisX1.solana_msg.sol_log,
+ solana_sdk_ids.bpf_loader_upgradeable.id,
+ AspisX1.alloc.collections.TryReserveError,
+ AspisX1.core.hint.black_box,
+ AspisX1.solana_pubkey.Pubkey.create_program_address,
+ AspisX1.solana_pubkey.Pubkey.new_from_array,
+ AspisX1.solana_pubkey.Pubkey.to_bytes,
+ AspisX1.BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ AspisX1.alloc.vec.Vec.into_boxed_slice,
+ AspisX1.alloc.vec.Vec.try_reserve_exact,
+ AspisX1.core.str.Str.as_bytes,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,
+ AspisX1.solana_program_error.ProgramError.Insts.CoreCloneClone.clone,
+ AspisX1.core.iter.traits.iterator.Iterator.any.default]
+AspisRefine.Stage2.rust_failure_bound_oca_seven : ∀ (D : AspisR1.LiteralByteProtocol.Decoder)
+  (X : AspisR1.LiteralByteProtocol.Extractor),
+  (∀ (pub : AspisRefine.Join.Public)
+      (sp : AspisX1.aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic),
+      AspisX1.aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic pub = Aeneas.Std.Result.ok sp →
+        ∀ (lambda chi : AspisX1.aspis_core.field.QM31),
+          AspisRefine.CanonQM31 lambda →
+            AspisRefine.CanonQM31 chi →
+              ∀ (a : Aeneas.Std.Array AspisX1.aspis_core.field.QM31 16#usize) (h1 : AspisX1.aspis_core.field.QM31)
+                (s : AspisRefine.Semantic.Selectors),
+                (∀ (j : Fin ↑16#usize), AspisRefine.CanonQM31 (AspisRefine.Semantic.arrayAt a j)) →
+                  AspisRefine.CanonQM31 h1 →
+                    (∀ (j : Fin ↑64#usize), AspisRefine.CanonQM31 (AspisRefine.Semantic.arrayAt s.high j)) →
+                      (∀ (j : Fin ↑16#usize), AspisRefine.CanonQM31 (AspisRefine.Semantic.arrayAt s.low j)) →
+                        ∃ copy,
+                          AspisRefine.Semantic.compositionCopySource sp a h1 lambda chi s = Aeneas.Std.Result.ok copy ∧
+                            AspisRefine.CanonQM31 copy.residual ∧
+                              AspisRefine.CanonQM31 copy.active ∧
+                                AspisRefine.absQM31 copy.residual =
+                                    (R0P.copyEvaluateWithSelectors
+                                        (fun j => AspisRefine.absQM31 (AspisRefine.Semantic.arrayAt a j))
+                                        (AspisRefine.absQM31 h1) (AspisRefine.Semantic.absSelectors s)
+                                        (AspisRefine.absQM31 lambda) (AspisRefine.absQM31 chi)
+                                        (↑sp.transition.live_snapshot.next_pair_index)
+                                        (AspisRefine.Semantic.absVariant sp.variant)).1 ∧
+                                  AspisRefine.absQM31 copy.active =
+                                    R0P.copyActiveLiteral (AspisRefine.Semantic.absSelectors s)) →
+    AspisContracts.CoreIteratorAny.chunksExactU8 →
+      AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
+        ∀ (P : AspisR1.OraclePortStoredExperimentC4.Prover) (Q : ℕ),
+          (∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),
+              (AspisV8R19.MemoizedProgramLaw.eval H P).1.length ≤ Q) →
+            ∀ (c : AspisRefine.Stage2.EntryContext)
+              (g : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),
+              (AspisV8R19.OracleResampling.mean fun H =>
+                    AspisRefine.Transport.rustFailureMass AspisRefine.Stage2.RustAccepts c D P
+                      (AspisRefine.Extension.extendWith
+                        (AspisRefine.LengthDomain.domain (AspisRefine.LengthDomain.lengthLimit P)) H g)) +
+                  AspisR1.QueryScanModelFailure.failureProbability (2 ^ 18) ≤
+                AspisR1.BinCombinedMerkleCollision.kappa (Q + 1111) +
+                      (↑Q * AspisPerStep.RowStarts.capMax + AspisRowStarts40.verifierCharge40) +
+                    1 / 2 ^ 126 +
+                  1 / 2 ^ 454
+'AspisRefine.Stage2.rust_failure_bound_oca_seven' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ AspisX1.solana_msg.sol_log,
+ solana_sdk_ids.bpf_loader_upgradeable.id,
+ AspisX1.alloc.collections.TryReserveError,
+ AspisX1.core.hint.black_box,
+ AspisX1.solana_pubkey.Pubkey.create_program_address,
+ AspisX1.solana_pubkey.Pubkey.new_from_array,
+ AspisX1.solana_pubkey.Pubkey.to_bytes,
+ AspisX1.BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ AspisX1.alloc.vec.Vec.into_boxed_slice,
+ AspisX1.alloc.vec.Vec.try_reserve_exact,
+ AspisX1.core.str.Str.as_bytes,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,
+ AspisX1.solana_program_error.ProgramError.Insts.CoreCloneClone.clone,
+ AspisX1.core.iter.traits.iterator.Iterator.any.default]
+AspisRefine.Stage2.deployed_acceptance_oca_seven : ∀ (D : AspisR1.LiteralByteProtocol.Decoder)
+  (X : AspisR1.LiteralByteProtocol.Extractor),
+  (∀ (pub : AspisRefine.Join.Public)
+      (sp : AspisX1.aspis_statement.pool_v1.pair_forest_semantic_terminal.SemanticPublic),
+      AspisX1.aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic pub = Aeneas.Std.Result.ok sp →
+        ∀ (lambda chi : AspisX1.aspis_core.field.QM31),
+          AspisRefine.CanonQM31 lambda →
+            AspisRefine.CanonQM31 chi →
+              ∀ (a : Aeneas.Std.Array AspisX1.aspis_core.field.QM31 16#usize) (h1 : AspisX1.aspis_core.field.QM31)
+                (s : AspisRefine.Semantic.Selectors),
+                (∀ (j : Fin ↑16#usize), AspisRefine.CanonQM31 (AspisRefine.Semantic.arrayAt a j)) →
+                  AspisRefine.CanonQM31 h1 →
+                    (∀ (j : Fin ↑64#usize), AspisRefine.CanonQM31 (AspisRefine.Semantic.arrayAt s.high j)) →
+                      (∀ (j : Fin ↑16#usize), AspisRefine.CanonQM31 (AspisRefine.Semantic.arrayAt s.low j)) →
+                        ∃ copy,
+                          AspisRefine.Semantic.compositionCopySource sp a h1 lambda chi s = Aeneas.Std.Result.ok copy ∧
+                            AspisRefine.CanonQM31 copy.residual ∧
+                              AspisRefine.CanonQM31 copy.active ∧
+                                AspisRefine.absQM31 copy.residual =
+                                    (R0P.copyEvaluateWithSelectors
+                                        (fun j => AspisRefine.absQM31 (AspisRefine.Semantic.arrayAt a j))
+                                        (AspisRefine.absQM31 h1) (AspisRefine.Semantic.absSelectors s)
+                                        (AspisRefine.absQM31 lambda) (AspisRefine.absQM31 chi)
+                                        (↑sp.transition.live_snapshot.next_pair_index)
+                                        (AspisRefine.Semantic.absVariant sp.variant)).1 ∧
+                                  AspisRefine.absQM31 copy.active =
+                                    R0P.copyActiveLiteral (AspisRefine.Semantic.absSelectors s)) →
+    AspisContracts.CoreIteratorAny.chunksExactU8 →
+      AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
+        ∀ (c : AspisRefine.Stage2.EntryContext) (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),
+          AspisContracts.RuntimeSha256Value.digest H →
+            (∃ out,
+                AspisX1.r1_pool_adapter.owned.stage2_owned c.program_id c.accounts c.data c.current_slot =
+                  Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok out)) →
+              ∃ input,
+                AspisRefine.Stage2.RustAccepts c H input ∧
+                  (AspisRefine.Transport.ModelAccepts D H input ∨ AspisRefine.Stage2.Bad D X c H input)
+'AspisRefine.Stage2.deployed_acceptance_oca_seven' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_hash.Hash,
+ solana_pubkey.Pubkey,
+ solana_sha256_hasher.hashv,
+ AspisX1.solana_msg.sol_log,
+ solana_sdk_ids.bpf_loader_upgradeable.id,
+ AspisX1.alloc.collections.TryReserveError,
+ AspisX1.core.hint.black_box,
+ AspisX1.solana_hash.Hash.to_bytes,
+ AspisX1.solana_pubkey.Pubkey.create_program_address,
+ AspisX1.solana_pubkey.Pubkey.new_from_array,
+ AspisX1.solana_pubkey.Pubkey.to_bytes,
+ AspisX1.BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ AspisX1.alloc.vec.Vec.into_boxed_slice,
+ AspisX1.alloc.vec.Vec.try_reserve_exact,
+ AspisX1.core.str.Str.as_bytes,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,
+ AspisX1.solana_program_error.ProgramError.Insts.CoreCloneClone.clone,
+ AspisX1.core.iter.traits.iterator.Iterator.any.default]
+AspisRefine.Stage2.rust_failure_bound_oca_lib_ctx : ∀ (D : AspisR1.LiteralByteProtocol.Decoder)
+  (X : AspisR1.LiteralByteProtocol.Extractor),
+  AspisContracts.CoreIteratorAny.chunksExactU8 →
+    AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
+      ∀ (P : AspisR1.OraclePortStoredExperimentC4.Prover) (Q : ℕ),
+        (∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),
+            (AspisV8R19.MemoizedProgramLaw.eval H P).1.length ≤ Q) →
+          ∀
+            (ctx :
+              (AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State) → AspisRefine.Stage2.EntryContext)
+            (g : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),
+            (AspisV8R19.OracleResampling.mean fun H =>
+                  AspisRefine.Transport.rustFailureMass AspisRefine.Stage2.RustAccepts
+                    (ctx
+                      (AspisRefine.Extension.extendWith
+                        (AspisRefine.LengthDomain.domain (AspisRefine.LengthDomain.lengthLimit P)) H g))
+                    D P
+                    (AspisRefine.Extension.extendWith
+                      (AspisRefine.LengthDomain.domain (AspisRefine.LengthDomain.lengthLimit P)) H g)) +
+                AspisR1.QueryScanModelFailure.failureProbability (2 ^ 18) ≤
+              AspisR1.BinCombinedMerkleCollision.kappa (Q + 1111) +
+                    (↑Q * AspisPerStep.RowStarts.capMax + AspisRowStarts40.verifierCharge40) +
+                  1 / 2 ^ 126 +
+                1 / 2 ^ 454
+'AspisRefine.Stage2.rust_failure_bound_oca_lib_ctx' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ AspisX1.solana_msg.sol_log,
+ solana_sdk_ids.bpf_loader_upgradeable.id,
+ AspisX1.alloc.collections.TryReserveError,
+ AspisX1.core.hint.black_box,
+ AspisX1.solana_pubkey.Pubkey.create_program_address,
+ AspisX1.solana_pubkey.Pubkey.new_from_array,
+ AspisX1.solana_pubkey.Pubkey.to_bytes,
+ AspisX1.BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ AspisX1.alloc.vec.Vec.into_boxed_slice,
+ AspisX1.alloc.vec.Vec.try_reserve_exact,
+ AspisX1.core.str.Str.as_bytes,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,
+ AspisX1.solana_program_error.ProgramError.Insts.CoreCloneClone.clone,
+ AspisX1.core.iter.traits.iterator.Iterator.any.default]
+AspisRefine.Stage2.rust_failure_bound_oca_lib : ∀ (D : AspisR1.LiteralByteProtocol.Decoder)
+  (X : AspisR1.LiteralByteProtocol.Extractor),
+  AspisContracts.CoreIteratorAny.chunksExactU8 →
+    AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
+      ∀ (P : AspisR1.OraclePortStoredExperimentC4.Prover) (Q : ℕ),
+        (∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),
+            (AspisV8R19.MemoizedProgramLaw.eval H P).1.length ≤ Q) →
+          ∀ (c : AspisRefine.Stage2.EntryContext)
+            (g : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),
+            (AspisV8R19.OracleResampling.mean fun H =>
+                  AspisRefine.Transport.rustFailureMass AspisRefine.Stage2.RustAccepts c D P
+                    (AspisRefine.Extension.extendWith
+                      (AspisRefine.LengthDomain.domain (AspisRefine.LengthDomain.lengthLimit P)) H g)) +
+                AspisR1.QueryScanModelFailure.failureProbability (2 ^ 18) ≤
+              AspisR1.BinCombinedMerkleCollision.kappa (Q + 1111) +
+                    (↑Q * AspisPerStep.RowStarts.capMax + AspisRowStarts40.verifierCharge40) +
+                  1 / 2 ^ 126 +
+                1 / 2 ^ 454
+'AspisRefine.Stage2.rust_failure_bound_oca_lib' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_pubkey.Pubkey,
+ AspisX1.solana_msg.sol_log,
+ solana_sdk_ids.bpf_loader_upgradeable.id,
+ AspisX1.alloc.collections.TryReserveError,
+ AspisX1.core.hint.black_box,
+ AspisX1.solana_pubkey.Pubkey.create_program_address,
+ AspisX1.solana_pubkey.Pubkey.new_from_array,
+ AspisX1.solana_pubkey.Pubkey.to_bytes,
+ AspisX1.BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ AspisX1.alloc.vec.Vec.into_boxed_slice,
+ AspisX1.alloc.vec.Vec.try_reserve_exact,
+ AspisX1.core.str.Str.as_bytes,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,
+ AspisX1.solana_program_error.ProgramError.Insts.CoreCloneClone.clone,
+ AspisX1.core.iter.traits.iterator.Iterator.any.default]
+AspisRefine.Stage2.deployed_acceptance_oca_lib : ∀ (D : AspisR1.LiteralByteProtocol.Decoder)
+  (X : AspisR1.LiteralByteProtocol.Extractor),
+  AspisContracts.CoreIteratorAny.chunksExactU8 →
+    AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact →
+      ∀ (c : AspisRefine.Stage2.EntryContext) (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),
+        AspisContracts.RuntimeSha256Value.digest H →
+          (∃ out,
+              AspisX1.r1_pool_adapter.owned.stage2_owned c.program_id c.accounts c.data c.current_slot =
+                Aeneas.Std.Result.ok (Aeneas.Std.core.result.Result.Ok out)) →
+            ∃ input,
+              AspisRefine.Stage2.RustAccepts c H input ∧
+                (AspisRefine.Transport.ModelAccepts D H input ∨ AspisRefine.Stage2.Bad D X c H input)
+'AspisRefine.Stage2.deployed_acceptance_oca_lib' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_hash.Hash,
+ solana_pubkey.Pubkey,
+ solana_sha256_hasher.hashv,
+ AspisX1.solana_msg.sol_log,
+ solana_sdk_ids.bpf_loader_upgradeable.id,
+ AspisX1.alloc.collections.TryReserveError,
+ AspisX1.core.hint.black_box,
+ AspisX1.solana_hash.Hash.to_bytes,
+ AspisX1.solana_pubkey.Pubkey.create_program_address,
+ AspisX1.solana_pubkey.Pubkey.new_from_array,
+ AspisX1.solana_pubkey.Pubkey.to_bytes,
+ AspisX1.BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ AspisX1.alloc.vec.Vec.into_boxed_slice,
+ AspisX1.alloc.vec.Vec.try_reserve_exact,
+ AspisX1.core.str.Str.as_bytes,
+ solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq,
+ solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref,
+ AspisX1.solana_program_error.ProgramError.Insts.CoreCloneClone.clone,
+ AspisX1.core.iter.traits.iterator.Iterator.any.default]
+AspisRR.RoundKSC5.campaign_D4_final : ∀ (D : AspisR1.LiteralByteProtocol.Decoder) (A : AspisRR.RoundKS2.Adv) (k Q : ℕ),
+  1 ≤ k →
+    (∀ (H : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State),
+        AspisRR.RoundKS4.advReads D (AspisRR.RoundKS14.decision AspisRR.RoundKS14.separatedNode) A H k [] [] ≤ Q) →
+      AspisRR.RoundKSC2.nodeCampaignWin D A k ≤ (↑Q + ↑k) / 2 ^ 100
+'AspisRR.RoundKSC5.campaign_D4_final' depends on axioms: [propext, Classical.choice, Quot.sound]

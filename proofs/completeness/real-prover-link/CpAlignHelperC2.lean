@@ -12,7 +12,7 @@ and **Stage 13** (semantic rows `2..13` and challenges `later[0..11]`):
    `TraceReadDecomposeP.accumulated` on `(pre, copySelectors (rowSel b), lam, nextPairIndex, variant)`
    has the EXACT same `producerValues`, `producerWeights`, `consumerValues`, and `consumerWeights`
    as `R0P.copyRowValues` and `R0P.copyRowWeights`.
-2. **Check 3 (`helperClearAllSlots23_iff_offPole`, `not_refusedPoleTest_of_helperAllSlots23`)**:
+2. **Check 3 (RETIRED: `helperClearAllSlots23_iff_offPole`, `not_refusedPoleTest_of_helperAllSlots23`)**:
    PVSim's `helperClearAllSlots23` holds iff G32's `HonestCopyHelper.OffPole` holds — so whenever
    PVSim's `helperAllSlots23` returns `.ok raw`, `¬ RefusedPoleTest T lam chi` holds unconditionally!
 3. **Stage 9 (`h1OfPrefix_eq_applyPadding`)**:
@@ -238,127 +238,12 @@ private theorem map_copyRowValues {K L : Type} [Field K] [Field L] (f : K →+* 
       R0P.copyRowValues (AspisRefine.WideW1X.mapTrace f A) (f lam) b ep s :=
   map_copyRowValues_list f R0P.copyLinks A lam b ep s
 
-/-- **Check 3 Equivalence (`helperClearAllSlots23` ↔ `OffPole`)**:
-On a compiled honest payment whose base trace matches `honestTrace`, PVSim's `helperClearAllSlots23`
-at `(qm31Equiv.symm lam, qm31Equiv.symm chi)` is equivalent to G32's `HonestCopyHelper.OffPole`
-at `(lam, chi)`. -/
-theorem helperClearAllSlots23_iff_offPole
-    (c : CompiledPayment) (x : R0P.Public HonestSpend.M31) (w : SpendRelation.Wspend)
-    (hwh : WalletHonest20 x w)
-    (htrace : ∀ (col : Fin 16) (row : Fin 1024),
-      absM31PA ((c.compiled.semantic_c1.c1.val[col.val]!).val[row.val]!) =
-        NonVacuityW12.honestTrace x w hwh.1 (col.castAdd 13) row)
-    (hidx : (WR c).index = x.nextPairIndex)
-    (hvar : (WR c).variant = x.variant)
-    (lam chi : QM31Exact) :
-    helperClearAllSlots23 (WR c).pre (WR c).index (WR c).variant
-      (qm31Equiv.symm lam) (qm31Equiv.symm chi) ↔
-    AspisRefine.HonestCopyHelper.OffPole lam chi
-      (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ
-        (NonVacuityW12.honestTrace x w hwh.1)) := by
-  set T := NonVacuityW12.honestTrace x w hwh.1
-  set pubMF : R0P.Public MF := SpendDataMap.mapPublic FieldInstanceVb.embed x
-  have hpub_idx : pubMF.nextPairIndex = x.nextPairIndex := rfl
-  have hpub_var : pubMF.variant = x.variant := rfl
-  have hmapT : AspisRefine.WideW1X.mapTrace qm31Equiv.symm.toRingHom
-      (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ T) =
-      AspisRefine.WideW1X.mapTrace FieldInstanceVb.embed T := by
-    funext col row
-    change qm31Equiv.symm (AspisRefine.WideW1X.embedQ (T col row)) = FieldInstanceVb.embed (T col row)
-    exact qm31Equiv_symm_embedQ _
-  have hvals : ∀ (b : Fin 1024) (k : Fin 2),
-      let acc := PTOP.TraceReadDecomposeP.accumulated
-        (fun l => (WR c).pre ⟨l.val, by omega⟩ (PTOP.TracePhysP.physEquiv b))
-        (R0P.copySelectors (R0P.rowSel b)) (qm31Equiv.symm lam) (WR c).index (WR c).variant
-      acc.producerValues k =
-        qm31Equiv.symm (R0P.copyRowValues
-          (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ T) lam b R0P.CopyLink.producer k) ∧
-      acc.consumerValues k =
-        qm31Equiv.symm (R0P.copyRowValues
-          (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ T) lam b R0P.CopyLink.consumer k) := by
-    intro b k
-    dsimp only
-    have hpre_fun : (fun l : Fin 16 => (WR c).pre ⟨l.val, by omega⟩ (PTOP.TracePhysP.physEquiv b)) =
-        (fun l : Fin 16 => AspisRefine.WideW1X.mapTrace FieldInstanceVb.embed T ⟨l.val, by omega⟩ b) := by
-      funext l; exact pre_eq_mapTrace_embed c x w hwh htrace l b
-    have hacc := accumulated_eq_copyRowsAt pubMF (AspisRefine.WideW1X.mapTrace FieldInstanceVb.embed T)
-      (qm31Equiv.symm lam) b
-    dsimp only at hacc
-    have hp1 : (PTOP.TraceReadDecomposeP.accumulated
-        (fun l => (WR c).pre ⟨l.val, by omega⟩ (PTOP.TracePhysP.physEquiv b))
-        (R0P.copySelectors (R0P.rowSel b)) (qm31Equiv.symm lam) (WR c).index (WR c).variant).producerValues k =
-        R0P.copyRowValues (AspisRefine.WideW1X.mapTrace FieldInstanceVb.embed T) (qm31Equiv.symm lam) b R0P.CopyLink.producer k := by
-      rw [hpre_fun, hidx, hvar]; exact hacc.1 k
-    have hc1 : (PTOP.TraceReadDecomposeP.accumulated
-        (fun l => (WR c).pre ⟨l.val, by omega⟩ (PTOP.TracePhysP.physEquiv b))
-        (R0P.copySelectors (R0P.rowSel b)) (qm31Equiv.symm lam) (WR c).index (WR c).variant).consumerValues k =
-        R0P.copyRowValues (AspisRefine.WideW1X.mapTrace FieldInstanceVb.embed T) (qm31Equiv.symm lam) b R0P.CopyLink.consumer k := by
-      rw [hpre_fun, hidx, hvar]; exact hacc.2.2.1 k
-    rw [hp1, hc1]
-    have hcrv : ∀ (ep : R0P.CopyLink → R0P.CopyEndpoint),
-        R0P.copyRowValues (AspisRefine.WideW1X.mapTrace FieldInstanceVb.embed T) (qm31Equiv.symm lam) b ep k =
-          qm31Equiv.symm (R0P.copyRowValues (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ T) lam b ep k) := by
-      intro ep
-      have hlam_eq : qm31Equiv.symm lam = qm31Equiv.symm.toRingHom lam := rfl
-      rw [← hmapT, hlam_eq]
-      convert (AspisRefine.WideW1X.map_copyRowValues qm31Equiv.symm.toRingHom
-        (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ T) lam b ep k).symm using 1
-      rfl
-    exact ⟨hcrv R0P.CopyLink.producer, hcrv R0P.CopyLink.consumer⟩
-  constructor
-  · intro hcl b hb s
-    have hr := hcl (PTOP.TracePhysP.physEquiv b) (by rwa [rowOf_physEquiv])
-    rw [rowOf_physEquiv] at hr
-    have hv := hvals b s
-    dsimp only at hv
-    constructor
-    · intro heq
-      apply hr.1 s
-      rw [hv.1, heq]
-    · intro heq
-      apply hr.2 s
-      rw [hv.2, heq]
-  · intro hoff r hr
-    set b := R0P.rowOf r
-    have hrb : r = PTOP.TracePhysP.physEquiv b := (physEquiv_rowOf r).symm
-    rw [hrb]
-    have hv := fun k => hvals b k
-    constructor
-    · intro k heq
-      apply (hoff b hr k).1
-      apply qm31Equiv.symm.injective
-      rw [← (hv k).1]
-      exact heq
-    · intro k heq
-      apply (hoff b hr k).2
-      apply qm31Equiv.symm.injective
-      rw [← (hv k).2]
-      exact heq
+/-! `helperClearAllSlots23_iff_offPole` (Check 3 equivalence of the all-slots pole test with `OffPole`) is
+RETIRED: the emitted prover no longer tests for poles, so there is no pole test to align. -/
 
-/-- **Check 3 Discharge**: Whenever PVSim's `helperAllSlots23` succeeds at `(lamQ, chiQ)`,
-G32's `RefusedPoleTest T lam chi` is FALSE! -/
-theorem not_refusedPoleTest_of_helperAllSlots23
-    (c : CompiledPayment) (x : R0P.Public HonestSpend.M31) (w : SpendRelation.Wspend)
-    (hwh : WalletHonest20 x w)
-    (htrace : ∀ (col : Fin 16) (row : Fin 1024),
-      absM31PA ((c.compiled.semantic_c1.c1.val[col.val]!).val[row.val]!) =
-        NonVacuityW12.honestTrace x w hwh.1 (col.castAdd 13) row)
-    (hidx : (WR c).index = x.nextPairIndex)
-    (hvar : (WR c).variant = x.variant)
-    (lam chi : QM31Exact) (lamQ chiQ : Q4)
-    (hlam : q4OfQM31Exact lam = lamQ) (hchi : q4OfQM31Exact chi = chiQ)
-    (raw : List Q4)
-    (hok : helperAllSlots23 modelPivot (PR c).g (protocolLayout (PR c)) SRep
-      (WR c).pre (WR c).index (WR c).variant lamQ chiQ = .ok raw) :
-    ¬ RefusedPoleTest (NonVacuityW12.honestTrace x w hwh.1) lam chi := by
-  unfold helperAllSlots23 at hok
-  split_ifs at hok with hcl
-  · unfold RefusedPoleTest
-    rw [not_not]
-    have hlam' : qm31Equiv.symm lam = SRep lamQ := qm31Equiv_mrep_of_q4_eq hlam
-    have hchi' : qm31Equiv.symm chi = SRep chiQ := qm31Equiv_mrep_of_q4_eq hchi
-    rw [← hlam', ← hchi'] at hcl
-    exact (helperClearAllSlots23_iff_offPole c x w hwh htrace hidx hvar lam chi).mp hcl
+/-! `not_refusedPoleTest_of_helperAllSlots23` was RETIRED under the total helper pin:
+`helperAllSlots23` now succeeds unconditionally at every `(lam, chi)`, including poles,
+so `helperAllSlots23 = .ok raw` no longer implies `¬ RefusedPoleTest`. -/
 
 /-! ## 3. Stage 9: Padded Helper Column `h1OfPrefix` = PVSim `hs` (`columnsAt23 ... 26`) -/
 
@@ -503,26 +388,17 @@ theorem h1OfPrefix_eq_applyPadding
   set sched := reg.map HelperColumnW8.RLink.row
   set sorted := ActiveW10.schedRows sched
   set padQ := HonestHelperW2.samplePad ((slicerOfPVSim H runOf).slice coins k8).padDraws
-  have hpole : AspisRefine.HonestCopyHelper.OffPole lam chi
-      (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ T) := by
-    have hnr := not_refusedPoleTest_of_helperAllSlots23 c x w hwh htrace hidx hvar
-      lam chi lamQ chiQ hlam hchi raw hraw
-    unfold RefusedPoleTest at hnr
-    exact not_not.mp hnr
   have hreg : HelperColumnW8.RegReads IdentifyW6.lift (AspisRefine.WideW1X.pubE x)
       (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T) reg := honestReg_reads x T
   have hact : ∀ r, (ActiveW10.activeRows sorted r = true) ↔ R0P.CopyActiveRow r :=
     ActiveW10.hact_rust IdentifyW6.lift (AspisRefine.WideW1X.pubE x)
       (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T) reg hreg sched rfl sorted (fun _ => Iff.rfl)
   have hp : HonestHelperW2.ProverPad padQ := HonestHelperW2.samplePad_prover _
-  have hpoleW : AspisRefine.HonestCopyHelper.OffPole (IdentifyW6.lift lam) (IdentifyW6.lift chi)
-      (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T) :=
-    AspisRefine.WideW1X.offPole_wide lam chi T hpole
-  obtain ⟨h1H, hh1H, hh1_val⟩ := HelperColumnW8.col26_generic IdentifyW6.lift
+  obtain ⟨h1H, hh1H, hh1_val⟩ := HelperColumnW8.col26_generic_total IdentifyW6.lift
     (AspisRefine.WideW1X.pubE x)
     (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T)
     (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T)
-    lam chi reg (fun r => ActiveW10.activeRows sorted r = true) padQ hreg hpoleW hp hact
+    lam chi reg (fun r => ActiveW10.activeRows sorted r = true) padQ hreg hp hact
     (fun _ _ _ => rfl)
   have hh1_eq : h1OfPrefix reg sorted padQ P = h1H := by
     unfold h1OfPrefix
@@ -536,15 +412,14 @@ theorem h1OfPrefix_eq_applyPadding
       (helperR (WR c).pre (WR c).index (WR c).variant (qm31Equiv.symm lam) (qm31Equiv.symm chi)
         (PTOP.TracePhysP.physEquiv k))) := by
     unfold helperAllSlots23 at hraw
-    split_ifs at hraw with hcl
-    · have hinj := Except.ok.inj hraw
-      rw [← hinj]
-      refine congrArg List.ofFn (funext fun k => ?_)
-      have hph : (protocolLayout (PR c)).phys k = PTOP.TracePhysP.physEquiv k := by
-        rw [protocolLayout_eq_pvLayout c]; rfl
-      change MRep.symm (helperR (WR c).pre (WR c).index (WR c).variant (SRep lamQ) (SRep chiQ)
-        ((protocolLayout (PR c)).phys k)) = _
-      rw [← hlam', ← hchi', hph]
+    have hinj := Except.ok.inj hraw
+    rw [← hinj]
+    refine congrArg List.ofFn (funext fun k => ?_)
+    have hph : (protocolLayout (PR c)).phys k = PTOP.TracePhysP.physEquiv k := by
+      rw [protocolLayout_eq_pvLayout c]; rfl
+    change MRep.symm (helperR (WR c).pre (WR c).index (WR c).variant (SRep lamQ) (SRep chiQ)
+      ((protocolLayout (PR c)).phys k)) = _
+    rw [← hlam', ← hchi', hph]
   have hsem_add_zero : ∀ q : Q4, PVSim.Semantic.add q PVSim.Semantic.zero = q := fun q => by
     funext i; apply Fin.ext
     simp only [PVSim.Semantic.add, PVSim.Semantic.zero, Fin.val_zero, add_zero, Nat.mod_eq_of_lt (q i).isLt]

@@ -168,6 +168,14 @@ def TraceOK (r : RustSem) (x : R0P.Public HonestSpend.M31) (w : SpendRelation.Ws
           (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ
             (AspisRefine.HonestCopyHelper.traceOfT x w h hv))))
 
+/-- Unconditional W4 trace premises under the muted copy residual (no `OffPole`). -/
+def TraceOKTotal (r : RustSem) (x : R0P.Public HonestSpend.M31) (w : SpendRelation.Wspend) : Prop :=
+  ∃ h : HonestWallet.WalletHonest x w, AspisRefine.HonestHelperW2.ProverPad r.pad ∧
+    ((∃ hv : x.variant = .withdrawal,
+        AspisRefine.HonestMaskReads.Agree r.C (AspisRefine.HonestCopyHelper.traceOf x w h.1 hv)) ∨
+     (∃ hv : x.variant = .privateTransfer,
+        AspisRefine.HonestMaskReads.Agree r.C (AspisRefine.HonestCopyHelper.traceOfT x w h hv)))
+
 /-! ### Identification lemmas -/
 
 /-- Rust nodes are distinct in WideExact (characteristic 2^31 - 1). -/
@@ -328,6 +336,38 @@ theorem endpoint_of_rust (w : SpendRelation.Wspend) (rs : TranscriptRounds)
   · exact A_semantic_withdrawal x w h hv piS2 r.pre (lift r.eta) r.pad hp r.C r.g r.d hM hpole
       rs data hid
   · exact A_semantic_transfer x w h hv piS2 r.pre (lift r.eta) r.pad hp r.C r.g r.d hM hpole
+      rs data hid
+
+/-- Unconditional `A_semantic` for one run under the muted copy residual (no `OffPole`). -/
+theorem endpoint_of_rust_total (w : SpendRelation.Wspend) (rs : TranscriptRounds)
+    (data : MatchingSupport.Data WideExact) (wd : CanonicalCutEnrichedTranscript.Words)
+    (rc2 : SemanticPayloadView.State → SemanticPayloadView.InitialWord × SemanticPayloadView.InitialWord)
+    (pl : SemanticPrefixCodec.Full) (ch : Fin 25 → WideExact)
+    (hlen : (pairs rc2 pl ch).length = 25) (z0 z1 : WideExact)
+    (hread : LiteralOpeningView.read rs =
+      some (HonestSemanticReadW5.viewAt wd (pairs rc2 pl ch) hlen z0 z1))
+    (hw : Writes r pl ch data) (hr : Refines r x) (ht : TraceOKTotal r x w) :
+    EquationEndpoint x rs data := by
+  obtain ⟨hch, hclaim, hpl, hY, hY3⟩ := hw
+  have hal : (fun j : Fin 10 => ch ⟨15 + j.val, by omega⟩) = fun j => lift (r.alpha j) :=
+    funext fun j => hch _
+  have hid : TranscriptIdentifies x rs data
+      (virtualPolyZ (maskClaimsR0 ConcretePackBasis.basis) piS2 (AspisRefine.WideW1X.pubE x)
+        ConcretePackBasis.basis (r.trace x) (fun i => lift (r.pre i)) (lift r.eta))
+      (maskTotal (maskClaimsR0 ConcretePackBasis.basis) piS2 (r.trace x))
+      (AspisRefine.HonestSemanticSumcheck.polys ConcretePackBasis.basis piS2
+        (AspisRefine.WideW1X.pubE x) (r.trace x) (fun i => lift (r.pre i)) (lift r.eta)) := by
+    refine identifies_of_payloads x rs data _ _ _ wd rc2 pl ch hlen z0 z1 hread ?_ ?_ ?_
+    · rw [hal]
+      exact polys_lift r x hr pl hpl
+    · rw [hclaim]
+      exact claim_lift r x hr
+    · exact terminal_lift r x hr data wd rc2 pl ch hlen z0 z1 hch hY hY3
+  obtain ⟨h, hp, hvar⟩ := ht
+  rcases hvar with ⟨hv, hM⟩ | ⟨hv, hM⟩
+  · exact A_semantic_withdrawal_total x w h hv piS2 r.pre (lift r.eta) r.pad hp r.C r.g r.d hM
+      rs data hid
+  · exact A_semantic_transfer_total x w h hv piS2 r.pre (lift r.eta) r.pad hp r.C r.g r.d hM
       rs data hid
 
 end Run

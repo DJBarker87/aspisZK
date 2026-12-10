@@ -1,0 +1,6 @@
+import R2LPAllCampaign
+set_option pp.fullNames true
+#print axioms ManySpend.Quick.AllSlots.privacy_many_payments_quick_real_allSlots_core
+#print axioms ManySpend.Quick.AllSlots.privacy_many_payments_quick_real_allSlots
+#print axioms ManySpend.Quick.AllSlots.honestCallGuarded21_allSlots_eq
+#print axioms ManySpend.Quick.AllSlots.quickNativeCodeAllSlots_run_eq

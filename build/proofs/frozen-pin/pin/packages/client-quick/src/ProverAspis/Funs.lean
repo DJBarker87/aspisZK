@@ -14040,413 +14040,136 @@ def aspis_statement.logup.compress_tagged_tuple
   aspis_statement.logup.compress_tagged_tuple_loop iter lambda compressed
     lambda
 
-/-- [aspis_statement::logup::copy_logup_helper_term]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 666:0-672:29
-    Name pattern: [aspis_statement::logup::copy_logup_helper_term] -/
-@[rust_fun "aspis_statement::logup::copy_logup_helper_term"]
-def aspis_statement.logup.copy_logup_helper_term
+/-- [aspis_statement::logup::copy_logup_helper_term_total]:
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 713:0-713:79
+    Name pattern: [aspis_statement::logup::copy_logup_helper_term_total] -/
+@[rust_fun "aspis_statement::logup::copy_logup_helper_term_total"]
+def aspis_statement.logup.copy_logup_helper_term_total
   (chi : aspis_core.field.QM31) (endpoint : aspis_core.field.QM31)
-  (weight : aspis_core.field.M31) (row : Std.Usize)
-  (side : aspis_statement.logup.LogUpSide) :
-  Result (core.result.Result aspis_core.field.QM31
-    aspis_statement.logup.LogUpError)
+  (weight : aspis_core.field.M31) :
+  Result aspis_core.field.QM31
   := do
   let q ← aspis_core.field.QM31.sub chi endpoint
   let o ← aspis_core.field.QM31.try_inv q
   match o with
-  | none =>
-    ok (core.result.Result.Err (aspis_statement.logup.LogUpError.ActivePole row
-      side))
-  | some inverse =>
-    let q1 ← aspis_core.field.QM31.mul_m31 inverse weight
-    ok (core.result.Result.Ok q1)
+  | none => ok aspis_core.field.QM31.ZERO
+  | some inverse => aspis_core.field.QM31.mul_m31 inverse weight
 
-/-- [aspis_statement::logup::copy_logup_helper_row]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 618:0-622:29
-    Name pattern: [aspis_statement::logup::copy_logup_helper_row] -/
-@[rust_fun "aspis_statement::logup::copy_logup_helper_row"]
-def aspis_statement.logup.copy_logup_helper_row
-  (row : aspis_statement.logup.CopyLogUpRow) (row_index : Std.Usize)
-  (chi : aspis_core.field.QM31) :
-  Result (core.result.Result aspis_core.field.QM31
-    aspis_statement.logup.LogUpError)
+/-- [aspis_statement::logup::copy_logup_helper_row_total]:
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 695:0-695:69
+    Name pattern: [aspis_statement::logup::copy_logup_helper_row_total] -/
+@[rust_fun "aspis_statement::logup::copy_logup_helper_row_total"]
+def aspis_statement.logup.copy_logup_helper_row_total
+  (row : aspis_statement.logup.CopyLogUpRow) (chi : aspis_core.field.QM31) :
+  Result aspis_core.field.QM31
   := do
   let m ← Array.index_usize row.producer_weights 0#usize
   let b ←
     core.cmp.PartialEq.ne.trait_default
       aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m
       aspis_core.field.M31.ZERO
-  if b
-  then
-    let q ← Array.index_usize row.producer_values 0#usize
-    let r ←
-      aspis_statement.logup.copy_logup_helper_term chi q m row_index
-        aspis_statement.logup.LogUpSide.Producer
-    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-    match cf with
-    | core.ops.control_flow.ControlFlow.Continue val =>
-      let value ← aspis_core.field.QM31.add aspis_core.field.QM31.ZERO val
-      let m1 ← Array.index_usize row.producer_weights 1#usize
-      let b1 ←
-        core.cmp.PartialEq.ne.trait_default
-          aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m1
-          aspis_core.field.M31.ZERO
-      if b1
-      then
-        let q1 ← Array.index_usize row.producer_values 1#usize
-        let r1 ←
-          aspis_statement.logup.copy_logup_helper_term chi q1 m1 row_index
-            aspis_statement.logup.LogUpSide.Producer
-        let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
-        match cf1 with
-        | core.ops.control_flow.ControlFlow.Continue val1 =>
-          let value1 ← aspis_core.field.QM31.add value val1
-          let m2 ← Array.index_usize row.consumer_weights 0#usize
-          let b2 ←
-            core.cmp.PartialEq.ne.trait_default
-              aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m2
-              aspis_core.field.M31.ZERO
-          if b2
-          then
-            let q2 ← Array.index_usize row.consumer_values 0#usize
-            let r2 ←
-              aspis_statement.logup.copy_logup_helper_term chi q2 m2 row_index
-                aspis_statement.logup.LogUpSide.Consumer
-            let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
-            match cf2 with
-            | core.ops.control_flow.ControlFlow.Continue val2 =>
-              let value2 ← aspis_core.field.QM31.sub value1 val2
-              let m3 ← Array.index_usize row.consumer_weights 1#usize
-              let b3 ←
-                core.cmp.PartialEq.ne.trait_default
-                  aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m3
-                  aspis_core.field.M31.ZERO
-              if b3
-              then
-                let q3 ← Array.index_usize row.consumer_values 1#usize
-                let r3 ←
-                  aspis_statement.logup.copy_logup_helper_term chi q3 m3
-                    row_index aspis_statement.logup.LogUpSide.Consumer
-                let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
-                match cf3 with
-                | core.ops.control_flow.ControlFlow.Continue val3 =>
-                  let value3 ← aspis_core.field.QM31.sub value2 val3
-                  ok (core.result.Result.Ok value3)
-                | core.ops.control_flow.ControlFlow.Break residual =>
-                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                    aspis_core.field.QM31 (core.convert.FromSame
-                    aspis_statement.logup.LogUpError) residual
-              else ok (core.result.Result.Ok value2)
-            | core.ops.control_flow.ControlFlow.Break residual =>
-              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                aspis_core.field.QM31 (core.convert.FromSame
-                aspis_statement.logup.LogUpError) residual
-          else
-            let m3 ← Array.index_usize row.consumer_weights 1#usize
-            let b3 ←
-              core.cmp.PartialEq.ne.trait_default
-                aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m3
-                aspis_core.field.M31.ZERO
-            if b3
-            then
-              let q2 ← Array.index_usize row.consumer_values 1#usize
-              let r2 ←
-                aspis_statement.logup.copy_logup_helper_term chi q2 m3
-                  row_index aspis_statement.logup.LogUpSide.Consumer
-              let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
-              match cf2 with
-              | core.ops.control_flow.ControlFlow.Continue val2 =>
-                let value2 ← aspis_core.field.QM31.sub value1 val2
-                ok (core.result.Result.Ok value2)
-              | core.ops.control_flow.ControlFlow.Break residual =>
-                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                  aspis_core.field.QM31 (core.convert.FromSame
-                  aspis_statement.logup.LogUpError) residual
-            else ok (core.result.Result.Ok value1)
-        | core.ops.control_flow.ControlFlow.Break residual =>
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            aspis_core.field.QM31 (core.convert.FromSame
-            aspis_statement.logup.LogUpError) residual
-      else
-        let m2 ← Array.index_usize row.consumer_weights 0#usize
-        let b2 ←
-          core.cmp.PartialEq.ne.trait_default
-            aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m2
-            aspis_core.field.M31.ZERO
-        if b2
-        then
-          let q1 ← Array.index_usize row.consumer_values 0#usize
-          let r1 ←
-            aspis_statement.logup.copy_logup_helper_term chi q1 m2 row_index
-              aspis_statement.logup.LogUpSide.Consumer
-          let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
-          match cf1 with
-          | core.ops.control_flow.ControlFlow.Continue val1 =>
-            let value1 ← aspis_core.field.QM31.sub value val1
-            let m3 ← Array.index_usize row.consumer_weights 1#usize
-            let b3 ←
-              core.cmp.PartialEq.ne.trait_default
-                aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m3
-                aspis_core.field.M31.ZERO
-            if b3
-            then
-              let q2 ← Array.index_usize row.consumer_values 1#usize
-              let r2 ←
-                aspis_statement.logup.copy_logup_helper_term chi q2 m3
-                  row_index aspis_statement.logup.LogUpSide.Consumer
-              let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
-              match cf2 with
-              | core.ops.control_flow.ControlFlow.Continue val2 =>
-                let value2 ← aspis_core.field.QM31.sub value1 val2
-                ok (core.result.Result.Ok value2)
-              | core.ops.control_flow.ControlFlow.Break residual =>
-                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                  aspis_core.field.QM31 (core.convert.FromSame
-                  aspis_statement.logup.LogUpError) residual
-            else ok (core.result.Result.Ok value1)
-          | core.ops.control_flow.ControlFlow.Break residual =>
-            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-              aspis_core.field.QM31 (core.convert.FromSame
-              aspis_statement.logup.LogUpError) residual
-        else
-          let m3 ← Array.index_usize row.consumer_weights 1#usize
-          let b3 ←
-            core.cmp.PartialEq.ne.trait_default
-              aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m3
-              aspis_core.field.M31.ZERO
-          if b3
-          then
-            let q1 ← Array.index_usize row.consumer_values 1#usize
-            let r1 ←
-              aspis_statement.logup.copy_logup_helper_term chi q1 m3 row_index
-                aspis_statement.logup.LogUpSide.Consumer
-            let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
-            match cf1 with
-            | core.ops.control_flow.ControlFlow.Continue val1 =>
-              let value1 ← aspis_core.field.QM31.sub value val1
-              ok (core.result.Result.Ok value1)
-            | core.ops.control_flow.ControlFlow.Break residual =>
-              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                aspis_core.field.QM31 (core.convert.FromSame
-                aspis_statement.logup.LogUpError) residual
-          else ok (core.result.Result.Ok value)
-    | core.ops.control_flow.ControlFlow.Break residual =>
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-        aspis_core.field.QM31 (core.convert.FromSame
-        aspis_statement.logup.LogUpError) residual
-  else
-    let m1 ← Array.index_usize row.producer_weights 1#usize
-    let b1 ←
-      core.cmp.PartialEq.ne.trait_default
-        aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m1
-        aspis_core.field.M31.ZERO
+  let value ←
+    if b
+    then
+      do
+      let q ← Array.index_usize row.producer_values 0#usize
+      let q1 ← aspis_statement.logup.copy_logup_helper_term_total chi q m
+      aspis_core.field.QM31.add aspis_core.field.QM31.ZERO q1
+    else ok aspis_core.field.QM31.ZERO
+  let m1 ← Array.index_usize row.producer_weights 1#usize
+  let b1 ←
+    core.cmp.PartialEq.ne.trait_default
+      aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m1
+      aspis_core.field.M31.ZERO
+  let value1 ←
     if b1
     then
+      do
       let q ← Array.index_usize row.producer_values 1#usize
-      let r ←
-        aspis_statement.logup.copy_logup_helper_term chi q m1 row_index
-          aspis_statement.logup.LogUpSide.Producer
-      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-      match cf with
-      | core.ops.control_flow.ControlFlow.Continue val =>
-        let value ← aspis_core.field.QM31.add aspis_core.field.QM31.ZERO val
-        let m2 ← Array.index_usize row.consumer_weights 0#usize
-        let b2 ←
-          core.cmp.PartialEq.ne.trait_default
-            aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m2
-            aspis_core.field.M31.ZERO
-        if b2
-        then
-          let q1 ← Array.index_usize row.consumer_values 0#usize
-          let r1 ←
-            aspis_statement.logup.copy_logup_helper_term chi q1 m2 row_index
-              aspis_statement.logup.LogUpSide.Consumer
-          let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
-          match cf1 with
-          | core.ops.control_flow.ControlFlow.Continue val1 =>
-            let value1 ← aspis_core.field.QM31.sub value val1
-            let m3 ← Array.index_usize row.consumer_weights 1#usize
-            let b3 ←
-              core.cmp.PartialEq.ne.trait_default
-                aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m3
-                aspis_core.field.M31.ZERO
-            if b3
-            then
-              let q2 ← Array.index_usize row.consumer_values 1#usize
-              let r2 ←
-                aspis_statement.logup.copy_logup_helper_term chi q2 m3
-                  row_index aspis_statement.logup.LogUpSide.Consumer
-              let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
-              match cf2 with
-              | core.ops.control_flow.ControlFlow.Continue val2 =>
-                let value2 ← aspis_core.field.QM31.sub value1 val2
-                ok (core.result.Result.Ok value2)
-              | core.ops.control_flow.ControlFlow.Break residual =>
-                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                  aspis_core.field.QM31 (core.convert.FromSame
-                  aspis_statement.logup.LogUpError) residual
-            else ok (core.result.Result.Ok value1)
-          | core.ops.control_flow.ControlFlow.Break residual =>
-            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-              aspis_core.field.QM31 (core.convert.FromSame
-              aspis_statement.logup.LogUpError) residual
-        else
-          let m3 ← Array.index_usize row.consumer_weights 1#usize
-          let b3 ←
-            core.cmp.PartialEq.ne.trait_default
-              aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m3
-              aspis_core.field.M31.ZERO
-          if b3
-          then
-            let q1 ← Array.index_usize row.consumer_values 1#usize
-            let r1 ←
-              aspis_statement.logup.copy_logup_helper_term chi q1 m3 row_index
-                aspis_statement.logup.LogUpSide.Consumer
-            let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
-            match cf1 with
-            | core.ops.control_flow.ControlFlow.Continue val1 =>
-              let value1 ← aspis_core.field.QM31.sub value val1
-              ok (core.result.Result.Ok value1)
-            | core.ops.control_flow.ControlFlow.Break residual =>
-              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                aspis_core.field.QM31 (core.convert.FromSame
-                aspis_statement.logup.LogUpError) residual
-          else ok (core.result.Result.Ok value)
-      | core.ops.control_flow.ControlFlow.Break residual =>
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-          aspis_core.field.QM31 (core.convert.FromSame
-          aspis_statement.logup.LogUpError) residual
-    else
-      let m2 ← Array.index_usize row.consumer_weights 0#usize
-      let b2 ←
-        core.cmp.PartialEq.ne.trait_default
-          aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m2
-          aspis_core.field.M31.ZERO
-      if b2
-      then
-        let q ← Array.index_usize row.consumer_values 0#usize
-        let r ←
-          aspis_statement.logup.copy_logup_helper_term chi q m2 row_index
-            aspis_statement.logup.LogUpSide.Consumer
-        let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-        match cf with
-        | core.ops.control_flow.ControlFlow.Continue val =>
-          let value ←
-            aspis_core.field.QM31.sub aspis_core.field.QM31.ZERO val
-          let m3 ← Array.index_usize row.consumer_weights 1#usize
-          let b3 ←
-            core.cmp.PartialEq.ne.trait_default
-              aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m3
-              aspis_core.field.M31.ZERO
-          if b3
-          then
-            let q1 ← Array.index_usize row.consumer_values 1#usize
-            let r1 ←
-              aspis_statement.logup.copy_logup_helper_term chi q1 m3 row_index
-                aspis_statement.logup.LogUpSide.Consumer
-            let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
-            match cf1 with
-            | core.ops.control_flow.ControlFlow.Continue val1 =>
-              let value1 ← aspis_core.field.QM31.sub value val1
-              ok (core.result.Result.Ok value1)
-            | core.ops.control_flow.ControlFlow.Break residual =>
-              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                aspis_core.field.QM31 (core.convert.FromSame
-                aspis_statement.logup.LogUpError) residual
-          else ok (core.result.Result.Ok value)
-        | core.ops.control_flow.ControlFlow.Break residual =>
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            aspis_core.field.QM31 (core.convert.FromSame
-            aspis_statement.logup.LogUpError) residual
-      else
-        let m3 ← Array.index_usize row.consumer_weights 1#usize
-        let b3 ←
-          core.cmp.PartialEq.ne.trait_default
-            aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m3
-            aspis_core.field.M31.ZERO
-        if b3
-        then
-          let q ← Array.index_usize row.consumer_values 1#usize
-          let r ←
-            aspis_statement.logup.copy_logup_helper_term chi q m3 row_index
-              aspis_statement.logup.LogUpSide.Consumer
-          let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-          match cf with
-          | core.ops.control_flow.ControlFlow.Continue val =>
-            let value ←
-              aspis_core.field.QM31.sub aspis_core.field.QM31.ZERO val
-            ok (core.result.Result.Ok value)
-          | core.ops.control_flow.ControlFlow.Break residual =>
-            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-              aspis_core.field.QM31 (core.convert.FromSame
-              aspis_statement.logup.LogUpError) residual
-        else ok (core.result.Result.Ok aspis_core.field.QM31.ZERO)
+      let q1 ← aspis_statement.logup.copy_logup_helper_term_total chi q m1
+      aspis_core.field.QM31.add value q1
+    else ok value
+  let m2 ← Array.index_usize row.consumer_weights 0#usize
+  let b2 ←
+    core.cmp.PartialEq.ne.trait_default
+      aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m2
+      aspis_core.field.M31.ZERO
+  let value2 ←
+    if b2
+    then
+      do
+      let q ← Array.index_usize row.consumer_values 0#usize
+      let q1 ← aspis_statement.logup.copy_logup_helper_term_total chi q m2
+      aspis_core.field.QM31.sub value1 q1
+    else ok value1
+  let m3 ← Array.index_usize row.consumer_weights 1#usize
+  let b3 ←
+    core.cmp.PartialEq.ne.trait_default
+      aspis_core.field.M31.Insts.CoreCmpPartialEqM31 m3
+      aspis_core.field.M31.ZERO
+  if b3
+  then
+    let q ← Array.index_usize row.consumer_values 1#usize
+    let q1 ← aspis_statement.logup.copy_logup_helper_term_total chi q m3
+    aspis_core.field.QM31.sub value2 q1
+  else ok value2
 
-/-- [aspis_statement::logup::build_copy_logup_helper]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 212:4-220:5
-    Name pattern: [aspis_statement::logup::build_copy_logup_helper]
+/-- [aspis_statement::logup::build_copy_logup_helper_total]: loop body 0:
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 687:4-689:5
+    Name pattern: [aspis_statement::logup::build_copy_logup_helper_total]
     Visibility: public -/
-@[rust_loop_body, rust_fun "aspis_statement::logup::build_copy_logup_helper"]
-def aspis_statement.logup.build_copy_logup_helper_loop.body
+@[rust_loop_body, rust_fun
+  "aspis_statement::logup::build_copy_logup_helper_total"]
+def aspis_statement.logup.build_copy_logup_helper_total_loop.body
   (rows : Slice aspis_statement.logup.CopyLogUpRow)
   (chi : aspis_core.field.QM31) (iter : core.ops.range.Range Std.Usize)
   (helper : alloc.vec.Vec aspis_core.field.QM31) :
   Result (ControlFlow ((core.ops.range.Range Std.Usize) × (alloc.vec.Vec
-    aspis_core.field.QM31)) ((alloc.vec.Vec aspis_core.field.QM31) × (Option
-    aspis_statement.logup.LogUpError)))
+    aspis_core.field.QM31)) (alloc.vec.Vec aspis_core.field.QM31))
   := do
   let (o, iter1) ←
     core.iter.range.IteratorRange.next core.iter.range.StepUsize iter
   match o with
-  | none => ok (done (helper, none))
+  | none => ok (done helper)
   | some row_index =>
     let clur ← Slice.index_usize rows row_index
-    let r ← aspis_statement.logup.copy_logup_helper_row clur row_index chi
-    match r with
-    | core.result.Result.Ok value =>
-      let helper1 ← alloc.vec.Vec.push helper value
-      ok (cont (iter1, helper1))
-    | core.result.Result.Err error => ok (done (helper, some error))
+    let q ← aspis_statement.logup.copy_logup_helper_row_total clur chi
+    let helper1 ← alloc.vec.Vec.push helper q
+    ok (cont (iter1, helper1))
 
-/-- [aspis_statement::logup::build_copy_logup_helper]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 212:4-220:5
-    Name pattern: [aspis_statement::logup::build_copy_logup_helper]
+/-- [aspis_statement::logup::build_copy_logup_helper_total]: loop 0:
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 687:4-689:5
+    Name pattern: [aspis_statement::logup::build_copy_logup_helper_total]
     Visibility: public -/
-@[rust_loop, rust_fun "aspis_statement::logup::build_copy_logup_helper"]
-def aspis_statement.logup.build_copy_logup_helper_loop
+@[rust_loop, rust_fun "aspis_statement::logup::build_copy_logup_helper_total"]
+def aspis_statement.logup.build_copy_logup_helper_total_loop
   (iter : core.ops.range.Range Std.Usize)
   (rows : Slice aspis_statement.logup.CopyLogUpRow)
   (chi : aspis_core.field.QM31) (helper : alloc.vec.Vec aspis_core.field.QM31)
   :
-  Result ((alloc.vec.Vec aspis_core.field.QM31) × (Option
-    aspis_statement.logup.LogUpError))
+  Result (alloc.vec.Vec aspis_core.field.QM31)
   := do
   loop
     (fun (iter1, helper1) =>
-      aspis_statement.logup.build_copy_logup_helper_loop.body rows chi iter1
-      helper1)
+      aspis_statement.logup.build_copy_logup_helper_total_loop.body rows chi
+      iter1 helper1)
     (iter, helper)
 
-/-- [aspis_statement::logup::build_copy_logup_helper]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 192:0-192:97
-    Name pattern: [aspis_statement::logup::build_copy_logup_helper]
+/-- [aspis_statement::logup::build_copy_logup_helper_total]:
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 685:0-685:83
+    Name pattern: [aspis_statement::logup::build_copy_logup_helper_total]
     Visibility: public -/
-@[rust_fun "aspis_statement::logup::build_copy_logup_helper"]
-def aspis_statement.logup.build_copy_logup_helper
+@[rust_fun "aspis_statement::logup::build_copy_logup_helper_total"]
+def aspis_statement.logup.build_copy_logup_helper_total
   (rows : Slice aspis_statement.logup.CopyLogUpRow)
   (chi : aspis_core.field.QM31) :
-  Result (core.result.Result (alloc.vec.Vec aspis_core.field.QM31)
-    aspis_statement.logup.LogUpError)
+  Result (alloc.vec.Vec aspis_core.field.QM31)
   := do
   let i := Slice.len rows
   let helper := alloc.vec.Vec.with_capacity aspis_core.field.QM31 i
   let i1 := Slice.len rows
-  let (helper1, failure) ←
-    aspis_statement.logup.build_copy_logup_helper_loop
-      { start := 0#usize, «end» := i1 } rows chi helper
-  match failure with
-  | none => ok (core.result.Result.Ok helper1)
-  | some error => ok (core.result.Result.Err error)
+  aspis_statement.logup.build_copy_logup_helper_total_loop
+    { start := 0#usize, «end» := i1 } rows chi helper
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::init_owner]:
     Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/../../../aspis-trace-writers/diffharness/tests/glue_gen.rs', lines 5:0-5:28
@@ -19148,10 +18871,13 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.copy_residual
   let q21 ← aspis_core.field.QM31.add q20 consumer_numerator
   let q22 ← aspis_core.field.QM31.mul producer_denominator q21
   let q23 ← aspis_core.field.QM31.mul consumer_denominator producer_numerator
-  aspis_core.field.QM31.sub q22 q23
+  let unmuted ← aspis_core.field.QM31.sub q22 q23
+  let q24 ←
+    aspis_core.field.QM31.mul producer_denominator consumer_denominator
+  aspis_core.field.QM31.mul q24 unmuted
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::link_weight]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 383:0-387:8
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 388:0-392:8
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::link_weight] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_copy_terminal::link_weight"]
 def aspis_statement.pool_v1.pair_forest_copy_terminal.link_weight
@@ -19195,7 +18921,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.link_weight
   | _ => fail panic
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::accumulate_endpoint]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 447:0-457:1
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 452:0-462:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::accumulate_endpoint] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::accumulate_endpoint"]
@@ -20195,7 +19921,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.constants.COPY_LINKS
     ]
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 967:4-1072:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 972:4-1077:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors"]
@@ -20238,7 +19964,7 @@ def
   else ok (done (a, a1, a2, a3))
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 967:4-1072:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 972:4-1077:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors"]
@@ -20264,7 +19990,7 @@ def
     (a, a1, a2, a3, link_index)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 933:0-941:43
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 938:0-946:43
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors"]
@@ -22696,37 +22422,8 @@ def aspis_statement.pool_v1.pair_forest_trace.pool_v1_pair_forest_copy_rows_v1
       (alloc.vec.Vec aspis_statement.logup.CopyLogUpRow) (core.convert.FromSame
       aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1) residual
 
-/-- [aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::{impl core::ops::function::FnOnce<(aspis_statement::logup::LogUpError,), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1> for aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::{closure}}::call_once]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_oracle.rs', lines 178:48-178:51
-    Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::closure, (aspis_statement::logup::LogUpError), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>}::call_once] -/
-@[rust_fun
-  "aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::closure, (aspis_statement::logup::LogUpError), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>}::call_once"]
-def
-  aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1.closure.Insts.CoreOpsFunctionFnOnceTupleLogUpErrorPoolV1PairTraceErrorV1.call_once
-  (c :
-  aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1.closure)
-  (tupled_args : aspis_statement.logup.LogUpError) :
-  Result aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1
-  := do
-  ok aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1.CopyImbalance
-
-/-- Trait implementation: [aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::{impl core::ops::function::FnOnce<(aspis_statement::logup::LogUpError,), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1> for aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::{closure}}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_oracle.rs', lines 178:48-178:51
-    Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::closure, (aspis_statement::logup::LogUpError), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>] -/
-@[reducible, rust_trait_impl
-  "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::closure, (aspis_statement::logup::LogUpError), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>"]
-def
-  aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1.closure.Insts.CoreOpsFunctionFnOnceTupleLogUpErrorPoolV1PairTraceErrorV1
-  : core.ops.function.FnOnce
-  aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1.closure
-  aspis_statement.logup.LogUpError
-  aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1 := {
-  call_once :=
-    aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1.closure.Insts.CoreOpsFunctionFnOnceTupleLogUpErrorPoolV1PairTraceErrorV1.call_once
-}
-
 /-- [aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_oracle.rs', lines 171:0-176:46
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_oracle.rs', lines 176:0-181:46
     Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1]
     Visibility: public -/
 @[rust_fun
@@ -22746,10 +22443,8 @@ def
   match cf with
   | core.ops.control_flow.ControlFlow.Continue val =>
     let s := alloc.vec.Vec.deref val
-    let r1 ← aspis_statement.logup.build_copy_logup_helper s chi
-    core.result.Result.map_err
-      aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1.closure.Insts.CoreOpsFunctionFnOnceTupleLogUpErrorPoolV1PairTraceErrorV1
-      r1 ()
+    let v ← aspis_statement.logup.build_copy_logup_helper_total s chi
+    ok (core.result.Result.Ok v)
   | core.ops.control_flow.ControlFlow.Break residual =>
     core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
       (alloc.vec.Vec aspis_core.field.QM31) (core.convert.FromSame
@@ -43675,631 +43370,8 @@ def prover.Backend.Insts.Aspis_r1_cost_probeHost_semanticCommitments {H :
     aspis_coredigestDigest32Inst
 }
 
-/-- [aspis_r1_cost_probe::host_semantic::bank_cell]:
-    Source: 'src/host_semantic.rs', lines 713:0-721:1 -/
-def host_semantic.bank_cell
-  (columns : Array (alloc.vec.Vec aspis_core.field.M31) 16#usize)
-  (column : Std.Usize) (row : Std.Usize) :
-  Result (Option aspis_core.field.M31)
-  := do
-  if column >= 16#usize
-  then ok none
-  else
-    let v ← Array.index_usize columns column
-    let i := alloc.vec.Vec.len v
-    if row >= i
-    then ok none
-    else
-      let m ←
-        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-          aspis_core.field.M31) v row
-      ok (some m)
-
-/-- [aspis_r1_cost_probe::host_semantic::trace_cell]:
-    Source: 'src/host_semantic.rs', lines 697:0-708:1 -/
-def host_semantic.trace_cell
-  (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
-  (source : aspis_statement.pool_v1.pair_trace.PoolV1PairTraceCellV1) :
-  Result (Option aspis_core.field.M31)
-  := do
-  let column ← lift (UScalar.cast .Usize source.cell.column)
-  let row ← lift (UScalar.cast .Usize source.cell.row)
-  match source.bank with
-  | aspis_statement.pool_v1.pair_trace.PoolV1PairTraceBankV1.Stable =>
-    host_semantic.bank_cell trace.stable.c1 column row
-  | aspis_statement.pool_v1.pair_trace.PoolV1PairTraceBankV1.Late =>
-    host_semantic.bank_cell trace.late column row
-
-/-- [aspis_r1_cost_probe::host_semantic::limb_value]:
-    Source: 'src/host_semantic.rs', lines 680:0-692:1 -/
-def host_semantic.limb_value
-  (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
-  (limb : aspis_statement.pool_v1.pair_trace.PoolV1PairTupleLimbV1) :
-  Result (core.result.Result aspis_core.field.M31 r1_wire.Error)
-  := do
-  match limb with
-  | aspis_statement.pool_v1.pair_trace.PoolV1PairTupleLimbV1.Zero =>
-    ok (core.result.Result.Ok aspis_core.field.M31.ZERO)
-  | aspis_statement.pool_v1.pair_trace.PoolV1PairTupleLimbV1.Cell source offset
-    =>
-    let o ← host_semantic.trace_cell trace source
-    match o with
-    | none => ok (core.result.Result.Err r1_wire.Error.Public)
-    | some value =>
-      let m ← aspis_core.field.M31.add value offset
-      ok (core.result.Result.Ok m)
-
-/-- [aspis_r1_cost_probe::host_semantic::tuple_limbs]:
-    Source: 'src/host_semantic.rs', lines 663:0-675:1 -/
-def host_semantic.tuple_limbs
-  (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
-  (tuple : aspis_statement.pool_v1.pair_trace.PoolV1PairCopyTupleV1) :
-  Result (core.result.Result (Array aspis_core.field.M31 16#usize)
-    r1_wire.Error)
-  := do
-  let pvptlv ← Array.index_usize tuple.limbs 0#usize
-  let r ← host_semantic.limb_value trace pvptlv
-  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-  match cf with
-  | core.ops.control_flow.ControlFlow.Continue val =>
-    let pvptlv1 ← Array.index_usize tuple.limbs 1#usize
-    let r1 ← host_semantic.limb_value trace pvptlv1
-    let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
-    match cf1 with
-    | core.ops.control_flow.ControlFlow.Continue val1 =>
-      let pvptlv2 ← Array.index_usize tuple.limbs 2#usize
-      let r2 ← host_semantic.limb_value trace pvptlv2
-      let cf2 ← core.result.Result.Insts.CoreOpsTry.branch r2
-      match cf2 with
-      | core.ops.control_flow.ControlFlow.Continue val2 =>
-        let pvptlv3 ← Array.index_usize tuple.limbs 3#usize
-        let r3 ← host_semantic.limb_value trace pvptlv3
-        let cf3 ← core.result.Result.Insts.CoreOpsTry.branch r3
-        match cf3 with
-        | core.ops.control_flow.ControlFlow.Continue val3 =>
-          let pvptlv4 ← Array.index_usize tuple.limbs 4#usize
-          let r4 ← host_semantic.limb_value trace pvptlv4
-          let cf4 ← core.result.Result.Insts.CoreOpsTry.branch r4
-          match cf4 with
-          | core.ops.control_flow.ControlFlow.Continue val4 =>
-            let pvptlv5 ← Array.index_usize tuple.limbs 5#usize
-            let r5 ← host_semantic.limb_value trace pvptlv5
-            let cf5 ← core.result.Result.Insts.CoreOpsTry.branch r5
-            match cf5 with
-            | core.ops.control_flow.ControlFlow.Continue val5 =>
-              let pvptlv6 ← Array.index_usize tuple.limbs 6#usize
-              let r6 ← host_semantic.limb_value trace pvptlv6
-              let cf6 ← core.result.Result.Insts.CoreOpsTry.branch r6
-              match cf6 with
-              | core.ops.control_flow.ControlFlow.Continue val6 =>
-                let pvptlv7 ← Array.index_usize tuple.limbs 7#usize
-                let r7 ← host_semantic.limb_value trace pvptlv7
-                let cf7 ← core.result.Result.Insts.CoreOpsTry.branch r7
-                match cf7 with
-                | core.ops.control_flow.ControlFlow.Continue val7 =>
-                  let pvptlv8 ← Array.index_usize tuple.limbs 8#usize
-                  let r8 ← host_semantic.limb_value trace pvptlv8
-                  let cf8 ← core.result.Result.Insts.CoreOpsTry.branch r8
-                  match cf8 with
-                  | core.ops.control_flow.ControlFlow.Continue val8 =>
-                    let pvptlv9 ← Array.index_usize tuple.limbs 9#usize
-                    let r9 ← host_semantic.limb_value trace pvptlv9
-                    let cf9 ← core.result.Result.Insts.CoreOpsTry.branch r9
-                    match cf9 with
-                    | core.ops.control_flow.ControlFlow.Continue val9 =>
-                      let pvptlv10 ← Array.index_usize tuple.limbs 10#usize
-                      let r10 ← host_semantic.limb_value trace pvptlv10
-                      let cf10 ←
-                        core.result.Result.Insts.CoreOpsTry.branch r10
-                      match cf10 with
-                      | core.ops.control_flow.ControlFlow.Continue val10 =>
-                        let pvptlv11 ← Array.index_usize tuple.limbs 11#usize
-                        let r11 ← host_semantic.limb_value trace pvptlv11
-                        let cf11 ←
-                          core.result.Result.Insts.CoreOpsTry.branch r11
-                        match cf11 with
-                        | core.ops.control_flow.ControlFlow.Continue val11 =>
-                          let pvptlv12 ←
-                            Array.index_usize tuple.limbs 12#usize
-                          let r12 ← host_semantic.limb_value trace pvptlv12
-                          let cf12 ←
-                            core.result.Result.Insts.CoreOpsTry.branch r12
-                          match cf12 with
-                          | core.ops.control_flow.ControlFlow.Continue val12 =>
-                            let pvptlv13 ←
-                              Array.index_usize tuple.limbs 13#usize
-                            let r13 ← host_semantic.limb_value trace pvptlv13
-                            let cf13 ←
-                              core.result.Result.Insts.CoreOpsTry.branch r13
-                            match cf13 with
-                            | core.ops.control_flow.ControlFlow.Continue val13
-                              =>
-                              let pvptlv14 ←
-                                Array.index_usize tuple.limbs 14#usize
-                              let r14 ←
-                                host_semantic.limb_value trace pvptlv14
-                              let cf14 ←
-                                core.result.Result.Insts.CoreOpsTry.branch r14
-                              match cf14 with
-                              | core.ops.control_flow.ControlFlow.Continue
-                                val14 =>
-                                let pvptlv15 ←
-                                  Array.index_usize tuple.limbs 15#usize
-                                let r15 ←
-                                  host_semantic.limb_value trace pvptlv15
-                                let cf15 ←
-                                  core.result.Result.Insts.CoreOpsTry.branch
-                                    r15
-                                match cf15 with
-                                | core.ops.control_flow.ControlFlow.Continue
-                                  val15 =>
-                                  ok (core.result.Result.Ok
-                                    (Array.make 16#usize [
-                                      val, val1, val2, val3, val4, val5, val6,
-                                      val7, val8, val9, val10, val11, val12,
-                                      val13, val14, val15
-                                      ]))
-                                | core.ops.control_flow.ControlFlow.Break
-                                  residual =>
-                                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                    (Array aspis_core.field.M31 16#usize)
-                                    (core.convert.FromSame r1_wire.Error)
-                                    residual
-                              | core.ops.control_flow.ControlFlow.Break
-                                residual =>
-                                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                  (Array aspis_core.field.M31 16#usize)
-                                  (core.convert.FromSame r1_wire.Error)
-                                  residual
-                            | core.ops.control_flow.ControlFlow.Break residual
-                              =>
-                              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                                (Array aspis_core.field.M31 16#usize)
-                                (core.convert.FromSame r1_wire.Error) residual
-                          | core.ops.control_flow.ControlFlow.Break residual =>
-                            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                              (Array aspis_core.field.M31 16#usize)
-                              (core.convert.FromSame r1_wire.Error) residual
-                        | core.ops.control_flow.ControlFlow.Break residual =>
-                          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                            (Array aspis_core.field.M31 16#usize)
-                            (core.convert.FromSame r1_wire.Error) residual
-                      | core.ops.control_flow.ControlFlow.Break residual =>
-                        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                          (Array aspis_core.field.M31 16#usize)
-                          (core.convert.FromSame r1_wire.Error) residual
-                    | core.ops.control_flow.ControlFlow.Break residual =>
-                      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                        (Array aspis_core.field.M31 16#usize)
-                        (core.convert.FromSame r1_wire.Error) residual
-                  | core.ops.control_flow.ControlFlow.Break residual =>
-                    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                      (Array aspis_core.field.M31 16#usize)
-                      (core.convert.FromSame r1_wire.Error) residual
-                | core.ops.control_flow.ControlFlow.Break residual =>
-                  core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                    (Array aspis_core.field.M31 16#usize)
-                    (core.convert.FromSame r1_wire.Error) residual
-              | core.ops.control_flow.ControlFlow.Break residual =>
-                core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                  (Array aspis_core.field.M31 16#usize) (core.convert.FromSame
-                  r1_wire.Error) residual
-            | core.ops.control_flow.ControlFlow.Break residual =>
-              core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-                (Array aspis_core.field.M31 16#usize) (core.convert.FromSame
-                r1_wire.Error) residual
-          | core.ops.control_flow.ControlFlow.Break residual =>
-            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-              (Array aspis_core.field.M31 16#usize) (core.convert.FromSame
-              r1_wire.Error) residual
-        | core.ops.control_flow.ControlFlow.Break residual =>
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            (Array aspis_core.field.M31 16#usize) (core.convert.FromSame
-            r1_wire.Error) residual
-      | core.ops.control_flow.ControlFlow.Break residual =>
-        core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-          (Array aspis_core.field.M31 16#usize) (core.convert.FromSame
-          r1_wire.Error) residual
-    | core.ops.control_flow.ControlFlow.Break residual =>
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-        (Array aspis_core.field.M31 16#usize) (core.convert.FromSame
-        r1_wire.Error) residual
-  | core.ops.control_flow.ControlFlow.Break residual =>
-    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-      (Array aspis_core.field.M31 16#usize) (core.convert.FromSame
-      r1_wire.Error) residual
-
-/-- [aspis_r1_cost_probe::host_semantic::add_copy_endpoint]:
-    Source: 'src/host_semantic.rs', lines 639:0-658:1 -/
-def host_semantic.add_copy_endpoint
-  (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
-  (values : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize)
-  2#usize)) (arity : alloc.vec.Vec (Array Std.Usize 2#usize))
-  (side : Std.Usize)
-  (tuple : aspis_statement.pool_v1.pair_trace.PoolV1PairCopyTupleV1)
-  (tag : aspis_core.field.M31) (lambda : aspis_core.field.QM31) :
-  Result ((core.result.Result Unit r1_wire.Error) × (alloc.vec.Vec (Array
-    (Array aspis_core.field.QM31 2#usize) 2#usize)) × (alloc.vec.Vec (Array
-    Std.Usize 2#usize)))
-  := do
-  let row ← lift (core.convert.num.FromUsizeU16.from tuple.row)
-  if row >= 1024#usize
-  then ok (core.result.Result.Err r1_wire.Error.Public, values, arity)
-  else
-    let a ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Array
-        Std.Usize 2#usize)) arity row
-    let i ← Array.index_usize a side
-    if i >= 2#usize
-    then ok (core.result.Result.Err r1_wire.Error.Public, values, arity)
-    else
-      let slot ← Array.index_usize a side
-      let (a1, index_mut_back) ←
-        alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Array
-          Std.Usize 2#usize)) arity row
-      let i1 ← Array.index_usize a1 side
-      let i2 ← lift (Std.Usize.wrapping_add i1 1#usize)
-      let (_, index_mut_back1) ← Array.index_mut_usize a1 side
-      let r ← host_semantic.tuple_limbs trace tuple
-      let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-      match cf with
-      | core.ops.control_flow.ControlFlow.Continue val =>
-        let a2 ←
-          alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Array
-            (Array aspis_core.field.QM31 2#usize) 2#usize)) values row
-        let a3 ← Array.index_usize a2 side
-        let q ← Array.index_usize a3 slot
-        let s ← lift (Array.to_slice val)
-        let q1 ← aspis_statement.logup.compress_tagged_tuple tag s lambda
-        let q2 ← aspis_core.field.QM31.add q q1
-        let (a4, index_mut_back2) ←
-          alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Array
-            (Array aspis_core.field.QM31 2#usize) 2#usize)) values row
-        let (a5, index_mut_back3) ← Array.index_mut_usize a4 side
-        let a6 ← Array.update a5 slot q2
-        let a7 := index_mut_back3 a6
-        let values1 := index_mut_back2 a7
-        let a8 := index_mut_back1 i2
-        let arity1 := index_mut_back a8
-        ok (core.result.Result.Ok (), values1, arity1)
-      | core.ops.control_flow.ControlFlow.Break residual =>
-        let r1 ←
-          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-            Unit (core.convert.FromSame r1_wire.Error) residual
-        let a2 := index_mut_back1 i2
-        let arity1 := index_mut_back a2
-        ok (r1, values, arity1)
-
-/-- [aspis_r1_cost_probe::host_semantic::add_copy_link]:
-    Source: 'src/host_semantic.rs', lines 624:0-633:1 -/
-def host_semantic.add_copy_link
-  (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
-  (values : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize)
-  2#usize)) (arity : alloc.vec.Vec (Array Std.Usize 2#usize))
-  (link : aspis_statement.pool_v1.pair_trace.PoolV1PairCopyLinkV1)
-  (lambda : aspis_core.field.QM31) :
-  Result ((core.result.Result Unit r1_wire.Error) × (alloc.vec.Vec (Array
-    (Array aspis_core.field.QM31 2#usize) 2#usize)) × (alloc.vec.Vec (Array
-    Std.Usize 2#usize)))
-  := do
-  let (r, values1, arity1) ←
-    host_semantic.add_copy_endpoint trace values arity 0#usize link.producer
-      link.tag lambda
-  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-  match cf with
-  | core.ops.control_flow.ControlFlow.Continue _ =>
-    host_semantic.add_copy_endpoint trace values1 arity1 1#usize link.consumer
-      link.tag lambda
-  | core.ops.control_flow.ControlFlow.Break residual =>
-    let r1 ←
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-        Unit (core.convert.FromSame r1_wire.Error) residual
-    ok (r1, values1, arity1)
-
-/-- [aspis_r1_cost_probe::host_semantic::lean_copy_row_values::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::lean_copy_row_values::{closure}}::call_once]:
-    Source: 'src/host_semantic.rs', lines 598:17-598:34 -/
-def
-  host_semantic.lean_copy_row_values.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error.call_once
-  (c : host_semantic.lean_copy_row_values.closure)
-  (tupled_args : aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1) :
-  Result r1_wire.Error
-  := do
-  ok r1_wire.Error.Public
-
-/-- Trait implementation: [aspis_r1_cost_probe::host_semantic::lean_copy_row_values::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::lean_copy_row_values::{closure}}]
-    Source: 'src/host_semantic.rs', lines 598:17-598:34 -/
-@[reducible]
-def
-  host_semantic.lean_copy_row_values.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error
-  : core.ops.function.FnOnce host_semantic.lean_copy_row_values.closure
-  aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1 r1_wire.Error := {
-  call_once :=
-    host_semantic.lean_copy_row_values.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error.call_once
-}
-
-/-- [aspis_r1_cost_probe::host_semantic::lean_copy_row_values]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 608:4-614:5 -/
-@[rust_loop_body]
-def host_semantic.lean_copy_row_values_loop.body
-  (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
-  (lambda : aspis_core.field.QM31)
-  (registry : alloc.vec.Vec
-  aspis_statement.pool_v1.pair_trace.PoolV1PairCopyLinkV1)
-  (values : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize)
-  2#usize)) (arity : alloc.vec.Vec (Array Std.Usize 2#usize))
-  (failure : Option r1_wire.Error) (k : Std.Usize) :
-  Result (ControlFlow ((alloc.vec.Vec (Array (Array aspis_core.field.QM31
-    2#usize) 2#usize)) × (alloc.vec.Vec (Array Std.Usize 2#usize)) × (Option
-    r1_wire.Error) × Std.Usize) ((alloc.vec.Vec (Array (Array
-    aspis_core.field.QM31 2#usize) 2#usize)) × (Option r1_wire.Error)))
-  := do
-  let i := alloc.vec.Vec.len registry
-  if k < i
-  then
-    let b := core.option.Option.is_none failure
-    if b
-    then
-      let pvpclv ←
-        alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice
-          aspis_statement.pool_v1.pair_trace.PoolV1PairCopyLinkV1) registry k
-      let (r, values1, arity1) ←
-        host_semantic.add_copy_link trace values arity pvpclv lambda
-      let failure1 ←
-        match r with
-        | core.result.Result.Ok _ => ok failure
-        | core.result.Result.Err error => ok (some error)
-      let k1 ← lift (Std.Usize.wrapping_add k 1#usize)
-      ok (cont (values1, arity1, failure1, k1))
-    else ok (done (values, failure))
-  else ok (done (values, failure))
-
-/-- [aspis_r1_cost_probe::host_semantic::lean_copy_row_values]: loop 0:
-    Source: 'src/host_semantic.rs', lines 608:4-614:5 -/
-@[rust_loop]
-def host_semantic.lean_copy_row_values_loop
-  (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
-  (lambda : aspis_core.field.QM31)
-  (registry : alloc.vec.Vec
-  aspis_statement.pool_v1.pair_trace.PoolV1PairCopyLinkV1)
-  (values : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize)
-  2#usize)) (arity : alloc.vec.Vec (Array Std.Usize 2#usize))
-  (failure : Option r1_wire.Error) (k : Std.Usize) :
-  Result ((alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize) 2#usize))
-    × (Option r1_wire.Error))
-  := do
-  loop
-    (fun (values1, arity1, failure1, k1) =>
-      host_semantic.lean_copy_row_values_loop.body trace lambda registry
-      values1 arity1 failure1 k1)
-    (values, arity, failure, k)
-
-/-- [aspis_r1_cost_probe::host_semantic::lean_copy_row_values]:
-    Source: 'src/host_semantic.rs', lines 593:0-619:1 -/
-def host_semantic.lean_copy_row_values
-  (trace : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1)
-  (lambda : aspis_core.field.QM31) :
-  Result (core.result.Result (alloc.vec.Vec (Array (Array aspis_core.field.QM31
-    2#usize) 2#usize)) r1_wire.Error)
-  := do
-  let r ←
-    aspis_statement.pool_v1.pair_forest_trace.build_pool_v1_pair_forest_copy_registry_v1
-  let r1 ←
-    core.result.Result.map_err
-      host_semantic.lean_copy_row_values.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error
-      r ()
-  let cf ← core.result.Result.Insts.CoreOpsTry.branch r1
-  match cf with
-  | core.ops.control_flow.ControlFlow.Continue val =>
-    let a := Array.repeat 2#usize aspis_core.field.QM31.ZERO
-    let a1 := Array.repeat 2#usize a
-    let values ←
-      alloc.vec.from_elem (core.clone.CloneArray 2#usize (core.clone.CloneArray
-        2#usize aspis_core.field.QM31.Insts.CoreCloneClone)) a1 1024#usize
-    let a2 := Array.repeat 2#usize 0#usize
-    let arity ←
-      alloc.vec.from_elem (core.clone.CloneArray 2#usize core.clone.CloneUsize)
-        a2 1024#usize
-    let (values1, failure) ←
-      host_semantic.lean_copy_row_values_loop trace lambda val values arity
-        none 0#usize
-    match failure with
-    | none => ok (core.result.Result.Ok values1)
-    | some error => ok (core.result.Result.Err error)
-  | core.ops.control_flow.ControlFlow.Break residual =>
-    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-      (alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize) 2#usize))
-      (core.convert.FromSame r1_wire.Error) residual
-
-/-- [aspis_r1_cost_probe::host_semantic::row_clear]: loop body 1:
-    Source: 'src/host_semantic.rs', lines 573:8-576:9 -/
-@[rust_loop_body]
-def host_semantic.row_clear_loop0_loop0.body
-  (sides : Array (Array aspis_core.field.QM31 2#usize) 2#usize)
-  (chi : aspis_core.field.QM31) (side : Std.Usize) (clear : Bool)
-  (slot : Std.Usize) :
-  Result (ControlFlow (Bool × Std.Usize) Bool)
-  := do
-  if slot < 2#usize
-  then
-    let a ← Array.index_usize sides side
-    let q ← Array.index_usize a slot
-    let b ←
-      core.cmp.PartialEq.ne.trait_default
-        aspis_core.field.QM31.Insts.CoreCmpPartialEqQM31 chi q
-    let slot1 ← lift (Std.Usize.wrapping_add slot 1#usize)
-    ok (cont (clear && b, slot1))
-  else ok (done clear)
-
-/-- [aspis_r1_cost_probe::host_semantic::row_clear]: loop 1:
-    Source: 'src/host_semantic.rs', lines 573:8-576:9 -/
-@[rust_loop]
-def host_semantic.row_clear_loop0_loop0
-  (sides : Array (Array aspis_core.field.QM31 2#usize) 2#usize)
-  (chi : aspis_core.field.QM31) (clear : Bool) (side : Std.Usize)
-  (slot : Std.Usize) :
-  Result Bool
-  := do
-  loop
-    (fun (clear1, slot1) => host_semantic.row_clear_loop0_loop0.body sides chi
-      side clear1 slot1)
-    (clear, slot)
-
-/-- [aspis_r1_cost_probe::host_semantic::row_clear]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 571:4-578:5 -/
-@[rust_loop_body]
-def host_semantic.row_clear_loop0.body
-  (sides : Array (Array aspis_core.field.QM31 2#usize) 2#usize)
-  (chi : aspis_core.field.QM31) (clear : Bool) (side : Std.Usize) :
-  Result (ControlFlow (Bool × Std.Usize) Bool)
-  := do
-  if side < 2#usize
-  then
-    let clear1 ←
-      host_semantic.row_clear_loop0_loop0 sides chi clear side 0#usize
-    let side1 ← lift (Std.Usize.wrapping_add side 1#usize)
-    ok (cont (clear1, side1))
-  else ok (done clear)
-
-/-- [aspis_r1_cost_probe::host_semantic::row_clear]: loop 0:
-    Source: 'src/host_semantic.rs', lines 571:4-578:5 -/
-@[rust_loop]
-def host_semantic.row_clear_loop0
-  (sides : Array (Array aspis_core.field.QM31 2#usize) 2#usize)
-  (chi : aspis_core.field.QM31) (clear : Bool) (side : Std.Usize) :
-  Result Bool
-  := do
-  loop
-    (fun (clear1, side1) => host_semantic.row_clear_loop0.body sides chi clear1
-      side1)
-    (clear, side)
-
-/-- [aspis_r1_cost_probe::host_semantic::row_clear]:
-    Source: 'src/host_semantic.rs', lines 568:0-580:1 -/
-@[reducible]
-def host_semantic.row_clear
-  (sides : Array (Array aspis_core.field.QM31 2#usize) 2#usize)
-  (chi : aspis_core.field.QM31) :
-  Result Bool
-  := do
-  host_semantic.row_clear_loop0 sides chi true 0#usize
-
-/-- [aspis_r1_cost_probe::host_semantic::masked_row_clear]:
-    Source: 'src/host_semantic.rs', lines 558:0-565:1 -/
-def host_semantic.masked_row_clear
-  (masks : Array Std.U16 64#usize)
-  (sides : Array (Array aspis_core.field.QM31 2#usize) 2#usize)
-  (row : Std.Usize) (row32 : Std.U32) (chi : aspis_core.field.QM31) :
-  Result Bool
-  := do
-  let i ← lift (Std.Usize.wrapping_shr row 4#u32)
-  let i1 ← Array.index_usize masks i
-  let i2 ← lift (row32 &&& 15#u32)
-  let i3 ← lift (Std.U16.wrapping_shl 1#u16 i2)
-  let i4 ← lift (i1 &&& i3)
-  if i4 = 0#u16
-  then ok true
-  else host_semantic.row_clear sides chi
-
-/-- [aspis_r1_cost_probe::host_semantic::rows_clear]: loop body 0:
-    Source: 'src/host_semantic.rs', lines 547:4-551:5 -/
-@[rust_loop_body]
-def host_semantic.rows_clear_loop.body
-  (values : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize)
-  2#usize)) (masks : Array Std.U16 64#usize) (chi : aspis_core.field.QM31)
-  (clear : Bool) (row : Std.Usize) (row32 : Std.U32) :
-  Result (ControlFlow (Bool × Std.Usize × Std.U32) Bool)
-  := do
-  let i := alloc.vec.Vec.len values
-  if row < i
-  then
-    let a ←
-      alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice (Array (Array
-        aspis_core.field.QM31 2#usize) 2#usize)) values row
-    let b ← host_semantic.masked_row_clear masks a row row32 chi
-    let row1 ← lift (Std.Usize.wrapping_add row 1#usize)
-    let row321 ← lift (Std.U32.wrapping_add row32 1#u32)
-    ok (cont (clear && b, row1, row321))
-  else ok (done clear)
-
-/-- [aspis_r1_cost_probe::host_semantic::rows_clear]: loop 0:
-    Source: 'src/host_semantic.rs', lines 547:4-551:5 -/
-@[rust_loop]
-def host_semantic.rows_clear_loop
-  (values : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize)
-  2#usize)) (masks : Array Std.U16 64#usize) (chi : aspis_core.field.QM31)
-  (clear : Bool) (row : Std.Usize) (row32 : Std.U32) :
-  Result Bool
-  := do
-  loop
-    (fun (clear1, row1, row321) => host_semantic.rows_clear_loop.body values
-      masks chi clear1 row1 row321)
-    (clear, row, row32)
-
-/-- [aspis_r1_cost_probe::host_semantic::rows_clear]:
-    Source: 'src/host_semantic.rs', lines 542:0-553:1 -/
-@[reducible]
-def host_semantic.rows_clear
-  (values : alloc.vec.Vec (Array (Array aspis_core.field.QM31 2#usize)
-  2#usize)) (masks : Array Std.U16 64#usize) (chi : aspis_core.field.QM31) :
-  Result Bool
-  := do
-  host_semantic.rows_clear_loop values masks chi true 0#usize 0#u32
-
-/-- [aspis_r1_cost_probe::host_semantic::no_pole::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::no_pole::{closure}}::call_once]:
-    Source: 'src/host_semantic.rs', lines 531:17-531:34 -/
-def
-  host_semantic.no_pole.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairHidingLayoutErrorV1Error.call_once
-  (c : host_semantic.no_pole.closure)
-  (tupled_args :
-  aspis_statement.pool_v1.pair_tree_hiding.PoolV1PairHidingLayoutErrorV1) :
-  Result r1_wire.Error
-  := do
-  ok r1_wire.Error.Public
-
-/-- Trait implementation: [aspis_r1_cost_probe::host_semantic::no_pole::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::no_pole::{closure}}]
-    Source: 'src/host_semantic.rs', lines 531:17-531:34 -/
-@[reducible]
-def
-  host_semantic.no_pole.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairHidingLayoutErrorV1Error
-  : core.ops.function.FnOnce host_semantic.no_pole.closure
-  aspis_statement.pool_v1.pair_tree_hiding.PoolV1PairHidingLayoutErrorV1
-  r1_wire.Error := {
-  call_once :=
-    host_semantic.no_pole.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairHidingLayoutErrorV1Error.call_once
-}
-
-/-- [aspis_r1_cost_probe::host_semantic::no_pole]:
-    Source: 'src/host_semantic.rs', lines 520:0-535:1 -/
-def host_semantic.no_pole
-  (compiled :
-  aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
-  (lambda : aspis_core.field.QM31) (chi : aspis_core.field.QM31) :
-  Result (core.result.Result Bool r1_wire.Error)
-  := do
-  let r ← host_semantic.lean_copy_row_values compiled.trace lambda
-  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-  match cf with
-  | core.ops.control_flow.ControlFlow.Continue val =>
-    let r1 ←
-      aspis_statement.pool_v1.pair_forest_hiding.pool_v1_pair_forest_copy_active_row_masks_v1
-    let r2 ←
-      core.result.Result.map_err
-        host_semantic.no_pole.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairHidingLayoutErrorV1Error
-        r1 ()
-    let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r2
-    match cf1 with
-    | core.ops.control_flow.ControlFlow.Continue val1 =>
-      let b ← host_semantic.rows_clear val val1 chi
-      ok (core.result.Result.Ok b)
-    | core.ops.control_flow.ControlFlow.Break residual =>
-      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-        Bool (core.convert.FromSame r1_wire.Error) residual
-  | core.ops.control_flow.ControlFlow.Break residual =>
-    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-      Bool (core.convert.FromSame r1_wire.Error) residual
-
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}::{closure}<H, T1>}::call_once]:
-    Source: 'src/host_semantic.rs', lines 505:21-505:38 -/
+    Source: 'src/host_semantic.rs', lines 508:21-508:38 -/
 def
   host_semantic.build_with_material.closure_1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error.call_once
   {H : Type _} {T1 : Type _} (aspis_coredigestDigest32Inst :
@@ -44311,7 +43383,7 @@ def
   ok r1_wire.Error.Public
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1,), aspis_r1_cost_probe::r1_wire::Error> for aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}::{closure}<H, T1>}]
-    Source: 'src/host_semantic.rs', lines 505:21-505:38 -/
+    Source: 'src/host_semantic.rs', lines 508:21-508:38 -/
 @[reducible]
 def
   host_semantic.build_with_material.closure_1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error
@@ -44326,7 +43398,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material::{impl core::ops::function::FnOnce<(aspis_core::field::QM31, aspis_core::field::QM31), core::result::Result<alloc::vec::Vec<aspis_core::field::QM31>, aspis_r1_cost_probe::r1_wire::Error>> for aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}<'_0, '_1, '_2, H, T1>}::call_once]:
-    Source: 'src/host_semantic.rs', lines 494:8-506:9 -/
+    Source: 'src/host_semantic.rs', lines 494:8-509:9 -/
 def
   host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error.call_once
   {H : Type _} {T1 : Type _} (aspis_coredigestDigest32Inst :
@@ -44338,29 +43410,18 @@ def
   := do
   let (pvpfmccv, p) := c
   let (lambda, chi) := tupled_args
-  let r ← host_semantic.no_pole pvpfmccv lambda chi
-  let cf ← core.result.Result.Insts.CoreOpsTry.branch r
-  match cf with
-  | core.ops.control_flow.ControlFlow.Continue val =>
-    if val
-    then
-      let pvplpsv ←
-        aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.transition
-          p
-      let r1 ←
-        aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1
-          pvpfmccv.trace pvplpsv.live_snapshot.next_pair_index lambda chi
-      core.result.Result.map_err
-        (host_semantic.build_with_material.closure_1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error
-        aspis_coredigestDigest32Inst CommitmentsInst) r1 ()
-    else ok (core.result.Result.Err r1_wire.Error.ActivePole)
-  | core.ops.control_flow.ControlFlow.Break residual =>
-    core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-      (alloc.vec.Vec aspis_core.field.QM31) (core.convert.FromSame
-      r1_wire.Error) residual
+  let pvplpsv ←
+    aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.transition
+      p
+  let r ←
+    aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1
+      pvpfmccv.trace pvplpsv.live_snapshot.next_pair_index lambda chi
+  core.result.Result.map_err
+    (host_semantic.build_with_material.closure_1.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1PairTraceErrorV1Error
+    aspis_coredigestDigest32Inst CommitmentsInst) r ()
 
 /-- Trait implementation: [aspis_r1_cost_probe::host_semantic::build_with_material::{impl core::ops::function::FnOnce<(aspis_core::field::QM31, aspis_core::field::QM31), core::result::Result<alloc::vec::Vec<aspis_core::field::QM31>, aspis_r1_cost_probe::r1_wire::Error>> for aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}<'_0, '_1, '_2, H, T1>}]
-    Source: 'src/host_semantic.rs', lines 494:8-506:9 -/
+    Source: 'src/host_semantic.rs', lines 494:8-509:9 -/
 @[reducible]
 def
   host_semantic.build_with_material.closure_1.Insts.CoreOpsFunctionFnOncePairQM31QM31ResultVecQM31Error
@@ -44445,7 +43506,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::r1_wire::encode_value_slice]: loop body 0:
-    Source: 'src/r1_wire.rs', lines 1261:4-1264:5
+    Source: 'src/r1_wire.rs', lines 1295:4-1298:5
     Visibility: public -/
 @[rust_loop_body]
 def r1_wire.encode_value_slice_loop.body
@@ -44466,7 +43527,7 @@ def r1_wire.encode_value_slice_loop.body
   else ok (done out)
 
 /-- [aspis_r1_cost_probe::r1_wire::encode_value_slice]: loop 0:
-    Source: 'src/r1_wire.rs', lines 1261:4-1264:5
+    Source: 'src/r1_wire.rs', lines 1295:4-1298:5
     Visibility: public -/
 @[rust_loop]
 def r1_wire.encode_value_slice_loop
@@ -44480,7 +43541,7 @@ def r1_wire.encode_value_slice_loop
     (out, index)
 
 /-- [aspis_r1_cost_probe::r1_wire::encode_value_slice]:
-    Source: 'src/r1_wire.rs', lines 1258:0-1266:1
+    Source: 'src/r1_wire.rs', lines 1292:0-1300:1
     Visibility: public -/
 @[reducible]
 def r1_wire.encode_value_slice
@@ -44671,7 +43732,7 @@ def r1_wire.SemanticTranscript.sample_block
       ok (r1, self)
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::SemanticTranscript<H>}::challenge_reference_circle_point]:
-    Source: 'src/r1_wire.rs', lines 388:4-399:5
+    Source: 'src/r1_wire.rs', lines 400:4-411:5
     Visibility: public -/
 def r1_wire.SemanticTranscript.challenge_reference_circle_point
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
@@ -44907,7 +43968,7 @@ def host_sumcheck.Folded.new
   ok { plain := plain1, absorbed := v, size := 1024#usize }
 
 /-- [aspis_r1_cost_probe::r1_wire::statement_points]:
-    Source: 'src/r1_wire.rs', lines 514:0-516:1
+    Source: 'src/r1_wire.rs', lines 548:0-550:1
     Visibility: public -/
 def r1_wire.statement_points
   (alpha : Array aspis_core.field.QM31 10#usize) :
@@ -45729,7 +44790,7 @@ def host_sumcheck.Folded.fold
   ok { plain := v, absorbed := v1, size := i }
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::SemanticTranscript<H>}::semantic]:
-    Source: 'src/r1_wire.rs', lines 380:4-385:5
+    Source: 'src/r1_wire.rs', lines 386:4-397:5
     Visibility: public -/
 def r1_wire.SemanticTranscript.semantic
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
@@ -49775,7 +48836,7 @@ def host_semantic.build_with_helper_mode
       ok (r1, commitments1)
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material]:
-    Source: 'src/host_semantic.rs', lines 463:0-511:1
+    Source: 'src/host_semantic.rs', lines 463:0-514:1
     Visibility: public -/
 def host_semantic.build_with_material
   {H : Type _} {T1 : Type _} (aspis_coredigestDigest32Inst :
@@ -52850,7 +51911,7 @@ def verifier.Prepared.new
       ok (r1, g)
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::record]:
-    Source: 'src/r1_wire.rs', lines 470:4-475:5
+    Source: 'src/r1_wire.rs', lines 504:4-509:5
     Visibility: public -/
 def r1_wire.Prefix.record
   (self : r1_wire.Prefix) (row : Std.U8) :
@@ -52864,7 +51925,7 @@ def r1_wire.Prefix.record
     ok (core.result.Result.Ok s)
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::validated_record]:
-    Source: 'src/r1_wire.rs', lines 480:4-485:5 -/
+    Source: 'src/r1_wire.rs', lines 514:4-519:5 -/
 def r1_wire.Prefix.validated_record
   (self : r1_wire.Prefix) (row : Std.U8) :
   Result (core.result.Result r1_wire.ValidatedRecord r1_wire.Error)
@@ -52891,7 +51952,7 @@ def r1_wire.ValidatedRecord.impl.row
   ok self.row
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::SemanticTranscript<H>}::semantic_validated]:
-    Source: 'src/r1_wire.rs', lines 352:4-363:5 -/
+    Source: 'src/r1_wire.rs', lines 352:4-369:5 -/
 def r1_wire.SemanticTranscript.semantic_validated
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
   (self : r1_wire.SemanticTranscript H) (record : r1_wire.ValidatedRecord) :
@@ -52918,7 +51979,7 @@ def r1_wire.SemanticTranscript.semantic_validated
       ok (r1, self1)
 
 /-- [aspis_r1_cost_probe::r1_wire::begin]:
-    Source: 'src/r1_wire.rs', lines 522:0-550:1
+    Source: 'src/r1_wire.rs', lines 556:0-584:1
     Visibility: public -/
 def r1_wire.begin
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
@@ -53453,7 +52514,7 @@ def r1_wire.begin
     ok (r1, transcript)
 
 /-- [aspis_r1_cost_probe::r1_wire::parse_record_at]:
-    Source: 'src/r1_wire.rs', lines 410:0-421:1 -/
+    Source: 'src/r1_wire.rs', lines 444:0-455:1 -/
 def r1_wire.parse_record_at
   (bytes : Slice Std.U8) (row : Std.U8) (offset : Std.Usize) :
   Result (core.result.Result ((Slice Std.U8) × Std.Usize) r1_wire.Error)
@@ -53480,7 +52541,7 @@ def r1_wire.parse_record_at
         residual
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::parse]:
-    Source: 'src/r1_wire.rs', lines 424:4-469:5
+    Source: 'src/r1_wire.rs', lines 458:4-503:5
     Visibility: public -/
 def r1_wire.Prefix.parse
   (bytes : Slice Std.U8) :
@@ -53907,7 +52968,7 @@ def r1_wire.Prefix.parse
       ok (core.result.Result.Err (r1_wire.Error.Length 0#u8))
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::payload]:
-    Source: 'src/r1_wire.rs', lines 476:4-479:5
+    Source: 'src/r1_wire.rs', lines 510:4-513:5
     Visibility: public -/
 def r1_wire.Prefix.payload
   (self : r1_wire.Prefix) (row : Std.U8) :
@@ -53927,7 +52988,7 @@ def r1_wire.Prefix.payload
       (Slice Std.U8) (core.convert.FromSame r1_wire.Error) residual
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::SemanticTranscript<H>}::circle_validated]:
-    Source: 'src/r1_wire.rs', lines 365:4-379:5 -/
+    Source: 'src/r1_wire.rs', lines 371:4-385:5 -/
 def r1_wire.SemanticTranscript.circle_validated
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
   (self : r1_wire.SemanticTranscript H) (record : r1_wire.ValidatedRecord) :
@@ -53973,7 +53034,7 @@ def r1_wire.SemanticTranscript.circle_validated
   | _ => ok (core.result.Result.Err r1_wire.Error.InvalidRow, self)
 
 /-- [aspis_r1_cost_probe::r1_wire::checked_k_at]:
-    Source: 'src/r1_wire.rs', lines 1346:0-1348:1 -/
+    Source: 'src/r1_wire.rs', lines 1380:0-1382:1 -/
 def r1_wire.checked_k_at
   (bytes : Slice Std.U8) (value : Std.Usize) :
   Result (Option aspis_core.field.QM31)
@@ -53987,7 +53048,7 @@ def r1_wire.checked_k_at
   aspis_core.field.QM31.from_le_bytes s
 
 /-- [aspis_r1_cost_probe::r1_wire::decode_checked_k_bytes]: loop body 0:
-    Source: 'src/r1_wire.rs', lines 1352:4-1358:5 -/
+    Source: 'src/r1_wire.rs', lines 1386:4-1392:5 -/
 @[rust_loop_body]
 def r1_wire.decode_checked_k_bytes_loop.body
   {N : Std.Usize} (bytes : Slice Std.U8) (row : Std.U8)
@@ -54018,7 +53079,7 @@ def r1_wire.decode_checked_k_bytes_loop.body
   else ok (done (out, failed))
 
 /-- [aspis_r1_cost_probe::r1_wire::decode_checked_k_bytes]: loop 0:
-    Source: 'src/r1_wire.rs', lines 1352:4-1358:5 -/
+    Source: 'src/r1_wire.rs', lines 1386:4-1392:5 -/
 @[rust_loop]
 def r1_wire.decode_checked_k_bytes_loop
   {N : Std.Usize} (bytes : Slice Std.U8) (row : Std.U8)
@@ -54032,7 +53093,7 @@ def r1_wire.decode_checked_k_bytes_loop
     (out, value, failed)
 
 /-- [aspis_r1_cost_probe::r1_wire::decode_checked_k_bytes]:
-    Source: 'src/r1_wire.rs', lines 1350:0-1360:1 -/
+    Source: 'src/r1_wire.rs', lines 1384:0-1394:1 -/
 def r1_wire.decode_checked_k_bytes
   (N : Std.Usize) (bytes : Slice Std.U8) (row : Std.U8)
   (offset_values : Std.Usize) :
@@ -61008,7 +60069,7 @@ def RealR1_client.publication.prove_for_publication_os
   ok result
 
 /-- [aspis_r1_cost_probe::cemit2_extraction_roots::transfer]:
-    Source: 'src/lib.rs', lines 64:0-71:1
+    Source: 'src/lib.rs', lines 65:0-72:1
     Visibility: public -/
 def cemit2_extraction_roots.transfer
   («public» :
@@ -61027,7 +60088,7 @@ def cemit2_extraction_roots.transfer
     «public» witness context snapshot
 
 /-- [aspis_r1_cost_probe::cemit2_extraction_roots::withdrawal]:
-    Source: 'src/lib.rs', lines 72:0-79:1
+    Source: 'src/lib.rs', lines 73:0-80:1
     Visibility: public -/
 def cemit2_extraction_roots.withdrawal
   («public» :

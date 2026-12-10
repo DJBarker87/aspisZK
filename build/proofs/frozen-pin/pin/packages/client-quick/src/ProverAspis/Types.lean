@@ -774,34 +774,6 @@ structure aspis_statement.logup.CopyLogUpRow where
   consumer_values : Array aspis_core.field.QM31 2#usize
   consumer_weights : Array aspis_core.field.M31 2#usize
 
-/-- [aspis_statement::logup::LogUpSide]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 53:0-53:18
-    Name pattern: [aspis_statement::logup::LogUpSide]
-    Visibility: public -/
-@[discriminant isize, rust_type "aspis_statement::logup::LogUpSide"]
-inductive aspis_statement.logup.LogUpSide where
-| Producer : aspis_statement.logup.LogUpSide
-| Consumer : aspis_statement.logup.LogUpSide
-
-/-- [aspis_statement::logup::LogUpError]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/logup.rs', lines 59:0-59:19
-    Name pattern: [aspis_statement::logup::LogUpError]
-    Visibility: public -/
-@[discriminant isize, rust_type "aspis_statement::logup::LogUpError"]
-inductive aspis_statement.logup.LogUpError where
-| LengthMismatch : aspis_statement.logup.LogUpError
-| TooManyRangeQueries : aspis_statement.logup.LogUpError
-| RangeValueOutOfTable :
-  Std.Usize →
-  Std.U16 →
-  aspis_statement.logup.LogUpError
-| ActivePole :
-  Std.Usize →
-  aspis_statement.logup.LogUpSide →
-  aspis_statement.logup.LogUpError
-| RowRelationMismatch : Std.Usize → aspis_statement.logup.LogUpError
-| TotalSumMismatch : aspis_statement.logup.LogUpError
-
 /-- [aspis_statement::pool_v1::pair_forest_copy_builder::RP]
     Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_builder.rs', lines 68:0-68:9
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_builder::RP] -/
@@ -1474,15 +1446,6 @@ Unit
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_forest_trace::build_pool_v1_pair_forest_copy_registry_v1::closure"]
 def aspis_statement.pool_v1.pair_forest_trace.build_pool_v1_pair_forest_copy_registry_v1.closure
-  :=
-Unit
-
-/-- [aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_semantic_oracle.rs', lines 178:48-178:51
-    Name pattern: [aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::closure] -/
-@[reducible, rust_type
-  "aspis_statement::pool_v1::pair_forest_semantic_oracle::build_pool_v1_pair_forest_copy_helper_v1::closure"]
-def aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1.closure
   :=
 Unit
 
@@ -2382,25 +2345,15 @@ structure host_semantic.Commitments (Self : Type _) where
   c2 : Self → Array (Array aspis_core.field.QM31 1024#usize) 2#usize →
     Result ((core.result.Result (Array Std.U8 32#usize) r1_wire.Error) × Self)
 
-/-- [aspis_r1_cost_probe::host_semantic::lean_copy_row_values::{closure}]
-    Source: 'src/host_semantic.rs', lines 598:17-598:34 -/
-@[reducible]
-def host_semantic.lean_copy_row_values.closure := Unit
-
-/-- [aspis_r1_cost_probe::host_semantic::no_pole::{closure}]
-    Source: 'src/host_semantic.rs', lines 531:17-531:34 -/
-@[reducible]
-def host_semantic.no_pole.closure := Unit
-
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}::{closure}]
-    Source: 'src/host_semantic.rs', lines 505:21-505:38 -/
+    Source: 'src/host_semantic.rs', lines 508:21-508:38 -/
 @[reducible]
 def host_semantic.build_with_material.closure_1.closure (H : Type _) (T1 :
   Type _) :=
 Unit
 
 /-- [aspis_r1_cost_probe::host_semantic::build_with_material::{closure#1}]
-    Source: 'src/host_semantic.rs', lines 494:8-506:9 -/
+    Source: 'src/host_semantic.rs', lines 494:8-509:9 -/
 def host_semantic.build_with_material.closure_1 (H : Type _) (T1 : Type _) :=
   aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1
   × aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public
@@ -2675,7 +2628,7 @@ inductive verifier.Phase where
 | Final : verifier.Phase
 
 /-- [aspis_r1_cost_probe::r1_wire::Prefix]
-    Source: 'src/r1_wire.rs', lines 405:0-408:1
+    Source: 'src/r1_wire.rs', lines 439:0-442:1
     Visibility: public -/
 structure r1_wire.Prefix where
   c1_root : Array Std.U8 32#usize

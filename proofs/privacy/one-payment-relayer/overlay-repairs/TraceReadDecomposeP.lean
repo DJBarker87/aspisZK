@@ -30,8 +30,7 @@ def accumulated (o : Fin 16 → F) (s : R0P.CopySelectors F) (lam : F)
     ⟨fun _ => 0,fun _ => 0,fun _ => 0,fun _ => 0⟩
 
 def coefficient (row : R0P.CopyRowExtension F) (chi : F) : F :=
-  ((chi-row.producerValues 0)*(chi-row.producerValues 1))*
-    ((chi-row.consumerValues 0)*(chi-row.consumerValues 1))
+  R0P.copyDenomProd row chi * R0P.copyDenomProd row chi
 
 theorem copy_difference (o : Fin 16 → F) (s : R0P.CopySelectors F) (lam chi : F)
     (appendIndex : ℕ) (v : R0P.Variant) :
@@ -147,7 +146,9 @@ theorem coefficient_ne_zero : coefficient actualRow parameters.chi≠0 := by
   have hn (x : ℚ) (hx : x≤maximum) : parameters.chi-x≠0 := by
     change maximum+1-x≠0
     linarith
-  exact mul_ne_zero (mul_ne_zero (hn _ h0) (hn _ h1)) (mul_ne_zero (hn _ h2) (hn _ h3))
+  have hd : R0P.copyDenomProd actualRow parameters.chi ≠ 0 :=
+    mul_ne_zero (mul_ne_zero (hn _ h0) (hn _ h1)) (mul_ne_zero (hn _ h2) (hn _ h3))
+  exact mul_ne_zero hd hd
 
 theorem active : R0P.copyActiveLiteral (selectors (MaskValidity2.point row : List ℚ))=1 := by
   rw [selectors,row,selector_point,R0P.copy_active_row]

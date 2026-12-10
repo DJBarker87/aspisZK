@@ -101,9 +101,9 @@ def placeLink (lam : Q) (t : Table Q) (e : RLink Q) : Option (Table Q) :=
 def copyRows (lam : Q) (reg : List (RLink Q)) : Option (Table Q) :=
   reg.foldlM (placeLink lam) (fun _ _ => emptySlots)
 
-/-- `copy_logup_helper_term`: `(chi - endpoint)^-1 * weight`, `None` (`ActivePole`) at zero. -/
+/-- `copy_logup_helper_term_total`: total `(chi - endpoint)^-1 * weight` (`0⁻¹ = 0` at a pole). -/
 def helperTerm (chi val wt : Q) : Option Q :=
-  if chi - val = 0 then none else some ((chi - val)⁻¹ * wt)
+  some ((chi - val)⁻¹ * wt)
 
 def addStep (chi : Q) (s : Slots Q) (i : Fin 2) (acc : Q) : Option Q :=
   if s.w i ≠ 0 then (helperTerm chi (s.v i) (s.w i)).map (fun y => acc + y) else some acc
@@ -334,26 +334,139 @@ theorem fold_spec (lam chi : Q) : ∀ (L : List (RLink Q)) (t : Table Q),
       rw [hSt, hS, rsum_cons]
       ring
 
-theorem addStep_eq (chi : Q) (s : Slots Q) (hs : Good chi s) (i : Fin 2) (acc : Q) :
+theorem addStep_eq_total (chi : Q) (s : Slots Q) (i : Fin 2) (acc : Q) :
     addStep chi s i acc = some (acc + (chi - s.v i)⁻¹ * s.w i) := by
   unfold addStep
   by_cases hw : s.w i = 0
   · rw [if_neg (not_not.mpr hw), hw, mul_zero, add_zero]
-  · rw [if_pos hw, helperTerm, if_neg (hs i hw), Option.map_some]
+  · rw [if_pos hw, helperTerm, Option.map_some]
 
-theorem subStep_eq (chi : Q) (s : Slots Q) (hs : Good chi s) (i : Fin 2) (acc : Q) :
+theorem subStep_eq_total (chi : Q) (s : Slots Q) (i : Fin 2) (acc : Q) :
     subStep chi s i acc = some (acc - (chi - s.v i)⁻¹ * s.w i) := by
   unfold subStep
   by_cases hw : s.w i = 0
   · rw [if_neg (not_not.mpr hw), hw, mul_zero, sub_zero]
-  · rw [if_pos hw, helperTerm, if_neg (hs i hw), Option.map_some]
+  · rw [if_pos hw, helperTerm, Option.map_some]
 
-theorem helperRow_eq (chi : Q) (p c : Slots Q) (hp : Good chi p) (hc : Good chi c) :
+theorem helperRow_eq_total (chi : Q) (p c : Slots Q) :
     helperRow chi p c = some (0 + (chi - p.v 0)⁻¹ * p.w 0 + (chi - p.v 1)⁻¹ * p.w 1 -
       (chi - c.v 0)⁻¹ * c.w 0 - (chi - c.v 1)⁻¹ * c.w 1) := by
   unfold helperRow
-  rw [Option.bind_some, addStep_eq chi p hp, Option.bind_some, addStep_eq chi p hp,
-    Option.bind_some, subStep_eq chi c hc, Option.bind_some, subStep_eq chi c hc]
+  rw [Option.bind_some, addStep_eq_total chi p, Option.bind_some, addStep_eq_total chi p,
+    Option.bind_some, subStep_eq_total chi c, Option.bind_some, subStep_eq_total chi c]
+
+theorem addStep_eq (chi : Q) (s : Slots Q) (_hs : Good chi s) (i : Fin 2) (acc : Q) :
+    addStep chi s i acc = some (acc + (chi - s.v i)⁻¹ * s.w i) :=
+  addStep_eq_total chi s i acc
+
+theorem subStep_eq (chi : Q) (s : Slots Q) (_hs : Good chi s) (i : Fin 2) (acc : Q) :
+    subStep chi s i acc = some (acc - (chi - s.v i)⁻¹ * s.w i) :=
+  subStep_eq_total chi s i acc
+
+theorem helperRow_eq (chi : Q) (p c : Slots Q) (_hp : Good chi p) (_hc : Good chi c) :
+    helperRow chi p c = some (0 + (chi - p.v 0)⁻¹ * p.w 0 + (chi - p.v 1)⁻¹ * p.w 1 -
+      (chi - c.v 0)⁻¹ * c.w 0 - (chi - c.v 1)⁻¹ * c.w 1) :=
+  helperRow_eq_total chi p c
+
+theorem place_spec_total (chi : Q) (s : Slots Q) (val wt : Q) (hfree : 1 ≤ free s) :
+    ∃ s', place s val wt = some s' ∧ free s ≤ free s' + 1 ∧
+      Ssum f chi s' = Ssum f chi s + (f chi - f val)⁻¹ * f wt := by
+  have n10 : (1 : Fin 2) ≠ 0 := by decide
+  have n01 : (0 : Fin 2) ≠ 1 := by decide
+  unfold place
+  by_cases h0 : s.w 0 = 0
+  · rw [if_pos h0]
+    refine ⟨_, rfl, ?_, ?_⟩
+    · simp only [free, Function.update_self, Function.update_of_ne n10, h0, if_true]
+      split_ifs <;> omega
+    · simp only [Ssum, Fin.sum_univ_two, Function.update_self, Function.update_of_ne n10, h0,
+        map_zero, mul_zero, zero_add]
+      ring
+  · rw [if_neg h0]
+    by_cases h1 : s.w 1 = 0
+    · rw [if_pos h1]
+      refine ⟨_, rfl, ?_, ?_⟩
+      · simp only [free, Function.update_self, Function.update_of_ne n01, h0, h1, if_false]
+        split_ifs <;> omega
+      · simp only [Ssum, Fin.sum_univ_two, Function.update_self, Function.update_of_ne n01, h1,
+          map_zero, mul_zero, add_zero]
+    · exfalso
+      simp only [free, h0, h1, if_false] at hfree
+      omega
+
+theorem fold_spec_total (lam chi : Q) : ∀ (L : List (RLink Q)) (t : Table Q),
+    (∀ side r, cnt L side r ≤ free (t side r)) →
+    ∃ t', L.foldlM (placeLink lam) t = some t' ∧
+      ∀ side r, Ssum f chi (t' side r) = Ssum f chi (t side r) + rsum f chi lam L side r
+  | [], t, _ => ⟨t, rfl, fun _ _ => by simp [rsum]⟩
+  | e :: L, t, hfree => by
+    have n10 : ¬ ((1 : Fin 2) = 0) := by decide
+    have f0 : 1 ≤ free (t 0 (e.row 0)) := by
+      have := hfree 0 (e.row 0)
+      rw [cnt_cons, if_pos rfl] at this
+      omega
+    obtain ⟨s1, hs1, hf1, hS1⟩ := place_spec_total f chi (t 0 (e.row 0)) (endVal lam e 0) e.wt f0
+    obtain ⟨t1, ht1⟩ : ∃ t1, t1 = Function.update t 0 (Function.update (t 0) (e.row 0) s1) :=
+      ⟨_, rfl⟩
+    have t1a : ∀ side r, t1 side r = if side = 0 ∧ r = e.row 0 then s1 else t side r := by
+      intro side r; rw [ht1, upd_apply]
+    have e11 : t1 1 (e.row 1) = t 1 (e.row 1) := by
+      rw [t1a, if_neg (fun h => n10 h.1)]
+    have f1 : 1 ≤ free (t1 1 (e.row 1)) := by
+      have := hfree 1 (e.row 1)
+      rw [cnt_cons, if_pos rfl] at this
+      rw [e11]
+      omega
+    obtain ⟨s2, hs2, hf2, hS2⟩ := place_spec_total f chi (t1 1 (e.row 1)) (endVal lam e 1) e.wt f1
+    obtain ⟨t2, ht2⟩ : ∃ t2, t2 = Function.update t1 1 (Function.update (t1 1) (e.row 1) s2) :=
+      ⟨_, rfl⟩
+    have t2a : ∀ side r, t2 side r = if side = 1 ∧ r = e.row 1 then s2 else t1 side r := by
+      intro side r; rw [ht2, upd_apply]
+    rw [e11] at hf2 hS2
+    have hstep : placeLink lam t e = some t2 := by
+      simp only [placeLink, placeAt, hs1, Option.map_some, Option.bind_some]
+      rw [← ht1, hs2, Option.map_some, ← ht2]
+    have pos : ∀ side r, (side = 1 ∧ r = e.row 1) ∨ (side = 0 ∧ r = e.row 0) ∨
+        (e.row side ≠ r ∧ t2 side r = t side r) := by
+      intro side r
+      by_cases c2 : side = 1 ∧ r = e.row 1
+      · exact Or.inl c2
+      · by_cases c1 : side = 0 ∧ r = e.row 0
+        · exact Or.inr (Or.inl c1)
+        · refine Or.inr (Or.inr ⟨?_, ?_⟩)
+          · intro h
+            rcases fin2 side with rfl | rfl
+            · exact c1 ⟨rfl, h.symm⟩
+            · exact c2 ⟨rfl, h.symm⟩
+          · rw [t2a, if_neg c2, t1a, if_neg c1]
+    have hfree' : ∀ side r, cnt L side r ≤ free (t2 side r) := by
+      intro side r
+      have h := hfree side r
+      rw [cnt_cons] at h
+      rcases pos side r with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨hne, he⟩
+      · rw [t2a, if_pos ⟨rfl, rfl⟩]
+        rw [if_pos rfl] at h
+        omega
+      · rw [t2a, if_neg (fun h => n10 h.1.symm), t1a, if_pos ⟨rfl, rfl⟩]
+        rw [if_pos rfl] at h
+        omega
+      · rw [he]
+        rw [if_neg hne] at h
+        omega
+    have hS : ∀ side r, Ssum f chi (t2 side r) = Ssum f chi (t side r) +
+        (if e.row side = r then (f chi - f (endVal lam e side))⁻¹ * f e.wt else 0) := by
+      intro side r
+      rcases pos side r with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨hne, he⟩
+      · rw [t2a, if_pos ⟨rfl, rfl⟩, if_pos rfl, hS2]
+      · rw [t2a, if_neg (fun h => n10 h.1.symm), t1a, if_pos ⟨rfl, rfl⟩, if_pos rfl, hS1]
+      · rw [he, if_neg hne, add_zero]
+    obtain ⟨t', hfold, hSt⟩ := fold_spec_total lam chi L t2 hfree'
+    refine ⟨t', ?_, ?_⟩
+    · rw [List.foldlM_cons, hstep]
+      exact hfold
+    · intro side r
+      rw [hSt, hS, rsum_cons]
+      ring
 
 theorem map_helperRow (chi : Q) (p c : Slots Q) :
     f (0 + (chi - p.v 0)⁻¹ * p.w 0 + (chi - p.v 1)⁻¹ * p.w 1 -
@@ -615,6 +728,60 @@ theorem col26_generic (pub : Public K) (U M : Trace K) (lam chi : Q) (reg : List
   · intro b
     rw [map_add, hval b, col26_rust pub (f lam) (f chi) _ M (proverPad_map f padQ hp) b]
 
+/-- Unconditional version of `col26_generic` under the total helper (`helperTerm` total):
+no `OffPole` hypothesis required. -/
+theorem col26_generic_total (pub : Public K) (U M : Trace K) (lam chi : Q) (reg : List (RLink Q))
+    (act : Fin 1024 → Prop) (padQ : Fin 1024 → Q)
+    (hreg : RegReads f pub U reg) (hp : ProverPad padQ)
+    (hact : ∀ b, act b ↔ CopyActiveRow b) (hM : Agree M U) :
+    ∃ h1, (helperRust lam chi reg).bind (applyPad act padQ) = some h1 ∧
+      ∀ b, f (h1 b) = withHelper pub (f lam) (f chi) (fun b => f (padQ b)) M 26 b := by
+  have hfree0 : ∀ side r, cnt reg side r ≤ free ((fun _ _ => emptySlots : Table Q) side r) := by
+    intro side r
+    have := cnt_reg f pub U reg hreg side r
+    simp only [free, emptySlots, if_true]
+    omega
+  obtain ⟨t, hfold, hS⟩ := fold_spec_total f lam chi reg (fun _ _ => emptySlots) hfree0
+  have hS0 : ∀ side r, Ssum f chi ((fun _ _ => emptySlots : Table Q) side r) = 0 := by
+    intro side r
+    simp only [Ssum, emptySlots, map_zero, mul_zero, Finset.sum_const_zero]
+  obtain ⟨hv, hhv⟩ : ∃ hv : Fin 1024 → Q, hv = fun b => 0 + (chi - (t 0 b).v 0)⁻¹ * (t 0 b).w 0 +
+      (chi - (t 0 b).v 1)⁻¹ * (t 0 b).w 1 - (chi - (t 1 b).v 0)⁻¹ * (t 1 b).w 0 -
+      (chi - (t 1 b).v 1)⁻¹ * (t 1 b).w 1 := ⟨_, rfl⟩
+  have hrow : ∀ b, helperRow chi (t 0 b) (t 1 b) = some (hv b) := by
+    intro b
+    rw [hhv]
+    exact helperRow_eq_total chi (t 0 b) (t 1 b)
+  have hS0' : Ssum f chi (emptySlots : Slots Q) = 0 := hS0 0 0
+  have hrust : helperRust lam chi reg = some hv := by
+    unfold helperRust copyRows
+    rw [hfold, Option.bind_some, dif_pos (fun b => by rw [hrow b]; rfl)]
+    congr 1
+    funext b
+    simp only [hrow b, Option.get_some]
+  have hval : ∀ b, f (hv b) = rowHelper pub (f lam) (f chi) M b := by
+    intro b
+    have e1 : f (hv b) = Ssum f chi (t 0 b) - Ssum f chi (t 1 b) := by
+      rw [hhv]
+      exact map_helperRow f chi (t 0 b) (t 1 b)
+    rw [e1, hS, hS]
+    simp only [hS0', zero_add]
+    rw [rsum_reg f pub U reg hreg, rsum_reg f pub U reg hreg, ← rowHelper_rows,
+      rowHelper_ignores_masks pub (f lam) (f chi) M U hM b]
+  have hpadok : (∀ r, act r → padQ r = 0) ∧
+      ∑ r ∈ Finset.univ.filter (fun r => ¬ act r), padQ r = 0 := by
+    refine ⟨fun r hr => hp.1 r ((hact r).mp hr), ?_⟩
+    have e : Finset.univ.filter (fun r => ¬ act r) = copyInactiveRows :=
+      Finset.filter_congr (fun r _ => not_congr (hact r))
+    rw [e]
+    exact pad_inactive_sum hp
+  refine ⟨fun r => hv r + padQ r, ?_, ?_⟩
+  · rw [hrust, Option.bind_some]
+    unfold applyPad
+    rw [if_pos hpadok]
+  · intro b
+    rw [map_add, hval b, col26_rust pub (f lam) (f chi) _ M (proverPad_map f padQ hp) b]
+
 end Column
 
 /-! ### At a `RustSem` -/
@@ -650,7 +817,32 @@ theorem refines_i (r : IdentifyW6.RustSem) (x : R0P.Public HonestSpend.M31)
   unfold IdentifyW6.RustSem.trace
   rw [hpadE]
 
+/-- Unconditional version of `refines_i` under the total helper (no `OffPole` hypothesis). -/
+theorem refines_i_total (r : IdentifyW6.RustSem) (x : R0P.Public HonestSpend.M31)
+    (T : Trace HonestSpend.M31) (reg : List (RLink QM31Exact)) (act : Fin 1024 → Prop)
+    (padQ : Fin 1024 → QM31Exact)
+    (hrun : (helperRust (r.pre 0) (r.pre 1) reg).bind (applyPad act padQ) = some r.h1)
+    (hpadE : r.pad = fun b => IdentifyW6.lift (padQ b)) (hp : ProverPad padQ)
+    (hact : ∀ b, act b ↔ CopyActiveRow b)
+    (hreg : RegReads IdentifyW6.lift (AspisRefine.WideW1X.pubE x)
+      (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T) reg)
+    (hM : Agree r.C T) :
+    ∀ b, IdentifyW6.lift (r.h1 b) = r.trace x 26 b := by
+  obtain ⟨h1, hrun', hcol⟩ := col26_generic_total IdentifyW6.lift (AspisRefine.WideW1X.pubE x)
+    (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T)
+    (AspisRefine.MaskedWideW4.committed r.C r.g r.d) (r.pre 0) (r.pre 1) reg act padQ hreg
+    hp hact (AspisRefine.MaskedWideW4.agree_committed r.C T r.g r.d hM)
+  rw [hrun] at hrun'
+  cases Option.some.inj hrun'
+  intro b
+  rw [hcol b]
+  unfold IdentifyW6.RustSem.trace
+  rw [hpadE]
+
 end Instance
+
+#print axioms col26_generic_total
+#print axioms refines_i_total
 
 #print axioms compress_eq
 #print axioms place_spec

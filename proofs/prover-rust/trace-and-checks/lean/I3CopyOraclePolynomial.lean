@@ -18,7 +18,7 @@ theorem copyOraclePolynomial_degree (lambda : aspis_core.field.QM31) (chi : QM31
     (append : U64) (variant : CopyVariant) (dh dl : Nat) (hsum : dh+dl≤1)
     (hh : ∀ i, (high i).natDegree≤dh) (hl : ∀ i, (low i).natDegree≤dl)
     (ho : ∀ i, (opening i).natDegree≤1) (hhelper : helper.natDegree≤1) :
-    (copyOraclePolynomial lambda chi high low opening helper append variant).natDegree≤10 := by
+    (copyOraclePolynomial lambda chi high low opening helper append variant).natDegree≤18 := by
   have hrow : ∀ row, (rowSelectorPolynomial high low row).natDegree≤1 := by
     intro row
     exact (rowSelectorPolynomial_degree high low row dh dl hh hl).trans hsum

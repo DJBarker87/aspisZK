@@ -154,8 +154,50 @@ theorem A_semantic_transfer (x : R0P.Public HonestSpend.M31) (w : SpendRelation.
     (fun alpha => AspisRefine.MaskedWideW4.semantic_accept_transfer_masked x w h hv pi pre eta
       alpha pad hp C g d hM hpole) W5
 
+theorem A_semantic_withdrawal_total (x : R0P.Public HonestSpend.M31) (w : SpendRelation.Wspend)
+    (h : HonestWallet.WalletHonest x w) (hv : x.variant = .withdrawal)
+    (pi : Fin 1024 ≃ Fin 1024) (pre : Fin 14 → QM31Exact) (eta : WideExact)
+    (pad : Fin 1024 → WideExact) (hp : AspisRefine.HonestHelperW2.ProverPad pad)
+    (C : R0P.Trace HonestSpend.M31) (g d : Fin 1024 → QM31Exact)
+    (hM : AspisRefine.HonestMaskReads.Agree C (AspisRefine.HonestCopyHelper.traceOf x w h.1 hv))
+    (rs : TranscriptRounds) (data : MatchingSupport.Data WideExact)
+    (W5 : let B := ConcretePackBasis.basis
+      let preE : Fin 14 → WideExact := fun i => AspisRefine.WideW1X.liftQ (pre i)
+      let t := AspisRefine.HonestCopyHelper.withHelper (AspisRefine.WideW1X.pubE x) (preE 0)
+        (preE 1) pad (AspisRefine.MaskedWideW4.committed C g d)
+      TranscriptIdentifies x rs data
+        (virtualPolyZ (maskClaimsR0 B) pi (AspisRefine.WideW1X.pubE x) B t preE eta)
+        (maskTotal (maskClaimsR0 B) pi t)
+        (AspisRefine.HonestSemanticSumcheck.polys B pi (AspisRefine.WideW1X.pubE x) t preE eta)) :
+    EquationEndpoint x rs data :=
+  equationEndpoint_of_identification x rs data _ _ _
+    (fun alpha => AspisRefine.MaskedWideW4.semantic_accept_withdrawal_masked_total x w h hv pi pre eta
+      alpha pad hp C g d hM) W5
+
+theorem A_semantic_transfer_total (x : R0P.Public HonestSpend.M31) (w : SpendRelation.Wspend)
+    (h : HonestWallet.WalletHonest x w) (hv : x.variant = .privateTransfer)
+    (pi : Fin 1024 ≃ Fin 1024) (pre : Fin 14 → QM31Exact) (eta : WideExact)
+    (pad : Fin 1024 → WideExact) (hp : AspisRefine.HonestHelperW2.ProverPad pad)
+    (C : R0P.Trace HonestSpend.M31) (g d : Fin 1024 → QM31Exact)
+    (hM : AspisRefine.HonestMaskReads.Agree C (AspisRefine.HonestCopyHelper.traceOfT x w h hv))
+    (rs : TranscriptRounds) (data : MatchingSupport.Data WideExact)
+    (W5 : let B := ConcretePackBasis.basis
+      let preE : Fin 14 → WideExact := fun i => AspisRefine.WideW1X.liftQ (pre i)
+      let t := AspisRefine.HonestCopyHelper.withHelper (AspisRefine.WideW1X.pubE x) (preE 0)
+        (preE 1) pad (AspisRefine.MaskedWideW4.committed C g d)
+      TranscriptIdentifies x rs data
+        (virtualPolyZ (maskClaimsR0 B) pi (AspisRefine.WideW1X.pubE x) B t preE eta)
+        (maskTotal (maskClaimsR0 B) pi t)
+        (AspisRefine.HonestSemanticSumcheck.polys B pi (AspisRefine.WideW1X.pubE x) t preE eta)) :
+    EquationEndpoint x rs data :=
+  equationEndpoint_of_identification x rs data _ _ _
+    (fun alpha => AspisRefine.MaskedWideW4.semantic_accept_transfer_masked_total x w h hv pi pre eta
+      alpha pad hp C g d hM) W5
+
 #print axioms equationEndpoint_of_identification
 #print axioms A_semantic_withdrawal
 #print axioms A_semantic_transfer
+#print axioms A_semantic_withdrawal_total
+#print axioms A_semantic_transfer_total
 end Concrete
 end AspisRefine.SemanticEndpointW4

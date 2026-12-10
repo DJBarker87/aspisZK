@@ -511,7 +511,13 @@ row sum whenever χ is nonzero and avoids all endpoint values. -/
 theorem logupL1 (pub : Public K) (A : Trace K) (lam chi : K) :
     LogUpL1 pub A lam chi := by
   intro hchi hpole hh b hb
-  have hrow := (copy_holds_iff pub lam chi A).mp hh b hb
+  have hp0 := copy_producer_row_value_denominator_ne A lam chi b 0 hchi hpole
+  have hp1 := copy_producer_row_value_denominator_ne A lam chi b 1 hchi hpole
+  have hc0 := copy_consumer_row_value_denominator_ne A lam chi b 0 hchi hpole
+  have hc1 := copy_consumer_row_value_denominator_ne A lam chi b 1 hchi hpole
+  have hden : copyDenomProd (copyRowsAt pub lam A b) chi ≠ 0 :=
+    mul_ne_zero (mul_ne_zero hp0 hp1) (mul_ne_zero hc0 hc1)
+  have hrow := ((copy_holds_iff pub lam chi A).mp hh b hb).resolve_left hden
   change ((chi - copyRowValues A lam b CopyLink.producer 0) *
       (chi - copyRowValues A lam b CopyLink.producer 1)) *
       (A 26 b * ((chi - copyRowValues A lam b CopyLink.consumer 0) *
@@ -526,10 +532,6 @@ theorem logupL1 (pub : Public K) (A : Trace K) (lam chi : K) :
         (chi - copyRowValues A lam b CopyLink.producer 1) +
        copyRowWeights pub b CopyLink.producer 1 *
         (chi - copyRowValues A lam b CopyLink.producer 0)) at hrow
-  have hp0 := copy_producer_row_value_denominator_ne A lam chi b 0 hchi hpole
-  have hp1 := copy_producer_row_value_denominator_ne A lam chi b 1 hchi hpole
-  have hc0 := copy_consumer_row_value_denominator_ne A lam chi b 0 hchi hpole
-  have hc1 := copy_consumer_row_value_denominator_ne A lam chi b 1 hchi hpole
   have hf := copy_row_cross_fraction chi
     (copyRowValues A lam b CopyLink.producer 0)
     (copyRowValues A lam b CopyLink.producer 1)

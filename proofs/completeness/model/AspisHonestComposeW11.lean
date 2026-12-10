@@ -77,6 +77,35 @@ theorem complete_w11_wallet (x : R0P.Public SemanticPublicWire.M31) (w : SpendRe
   ComposeW9.complete_w9 x w hw.1 H p q tr data q0 c h r hchQ h14 hcoef h25
     T reg sched hsched sorted hsorted padQ hrun hpadE hp hreg hM hpole hmask hc t htrace hmatch
 
+theorem complete_w11_wallet_total (x : R0P.Public SemanticPublicWire.M31) (w : SpendRelation.Wspend)
+    (hw : WalletW11.WalletHonest x w) (H : Bytes → State)
+    (p : OraclePortCompactDraft.Parsed) (q : Fin 22 → Fin 262144) (tr : RawCutTranscriptRun.ErasedPrefix)
+    (data : MatchingSupport.Data AspisAcceptance.EW) (q0 : Fin 1024 → AspisAcceptance.EW)
+    (c : Choices) (h : Holds c x H p q tr data) (r : RustSem)
+    (hchQ : r.chQ = chQOf (c.S H data q) H c.pub (c.st data q) c.semRule c.root c.c1 c.c2 h.sem_rows)
+    (h14 : SemanticPayloadView.claimAt14 (semAt (c.S H data q) H c.pub (c.st data q) c.semRule) = IdentifyW6.lift r.maskSum)
+    (hcoef : ∀ j k, (SemanticPayloadView.coeffAt (semAt (c.S H data q) H c.pub (c.st data q) c.semRule) j k).val =
+      IdentifyW6.lift ((r.round j).coeff k.val))
+    (h25 : c.o.row25 = beforeZ0 (r.claimsFn r.alpha)
+      (fun l => LibraW6.extraRust (LibraW6.dcOf (r.cols l)) (r.alpha 8) (r.alpha 9)))
+    (T : R0P.Trace HonestSpend.M31) (reg : List (HelperColumnW8.RLink QM31Exact))
+    (sched : List (Fin 2 → Fin 1024)) (hsched : reg.map HelperColumnW8.RLink.row = sched)
+    (sorted : List (Fin 1024)) (hsorted : ∀ b, b ∈ sorted ↔ b ∈ ActiveW10.schedRows sched) (padQ : Fin 1024 → QM31Exact)
+    (hrun : (HelperColumnW8.helperRust (r.pre 0) (r.pre 1) reg).bind
+      (HelperColumnW8.applyPad (fun b => ActiveW10.activeRows sorted b = true) padQ) = some r.h1)
+    (hpadE : r.pad = fun b => IdentifyW6.lift (padQ b))
+    (hp : HonestHelperW2.ProverPad padQ)
+    (hreg : HelperColumnW8.RegReads IdentifyW6.lift (AspisRefine.WideW1X.pubE x)
+      (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T) reg)
+    (hM : HonestMaskReads.Agree r.C T)
+    (hmask : MaskRefinesW8.MaskDef r) (hc : r.claimsFn = PointClaimsW7.claimsRust r)
+    (t : TerminalW7.TermRun r x) (htrace : TraceOKTotal r x w)
+    (hmatch : MatchW9.MatchW9 data q q0) :
+    AspisR33.arithmeticSR33 p q tr = true :=
+  ComposeW9.complete_w9_total x w hw.1 H p q tr data q0 c h r hchQ h14 hcoef h25
+    T reg sched hsched sorted hsorted padQ hrun hpadE hp hreg hM hmask hc t htrace hmatch
+
 #print axioms publicChecks_of_wallet
 #print axioms complete_w11_wallet
+#print axioms complete_w11_wallet_total
 end AspisRefine.ComposeW11

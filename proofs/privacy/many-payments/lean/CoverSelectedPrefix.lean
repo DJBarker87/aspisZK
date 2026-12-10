@@ -118,7 +118,7 @@ theorem installed_fixed_helper (pivot : Fin 10 → Bool)
     (TraceValidityP.helperR pre index variant (rep lambda) (rep chi) (layout.phys k)))
   have hh : helper23 pivot g layout rep pre index variant lambda chi = .ok raw := by
     unfold helper23
-    rw [if_pos clear]
+    rfl
   obtain ⟨hl,hz⟩ := witness_helper_native pivot g layout rep
     (ComposeFinal52P.addLaw52 base words tower) pre index variant balance _ _ raw hh
   obtain ⟨hs,hp,hlen,hsum⟩ := padding23_preserves_sum pivot g base layout words tower hpivot ready raw hl

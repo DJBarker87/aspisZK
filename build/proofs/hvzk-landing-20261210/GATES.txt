@@ -1,0 +1,30 @@
+HVZK landing gates, 10 December 2026, from a git archive of 1b8496e8f33 (landing tree 4c8ac9d4426 plus the two hashes of record)
+script landing_gates.sh (lane a: programs, emissions, page wrapper; lane b: page, tests), each step in its own scope
+(MemoryHigh 6G, MemoryMax 8G, swap 0), cargo -j4 --release; work dir OFFLOADS/hvgates-1b8496e8f33
+programs-v0 PASS   (build-programs.sh, wall 1:10.97, peak RSS 649,280 KiB)
+  47b183cd78c8de86f88758e2a2532036c1d13d37148b1d2ac3c1d2686883dcb1  aspis_r1_cost_probe_program.so  (HVZK verifier, as expected)
+  7066b08864b7f9007debc0c9cef5956b9ef27e32d32d8e6c0a9470196d26fa98  aspis_pool.so  (unchanged)
+  5e128d77cfe82e82bc7d7a09b1ef8663a0060a8a073fa0c3e05eecda9661bd04  aspis_registry.so  (unchanged)
+  9b2ab3d41695d81bfb79b93931d9323515fcc28a35fd725253be5e41bdc45874  aspis_upload.so  (unchanged)
+pool-v3 PASS       (build-programs-devnet.sh, Agave 4.4.2, wall 0:43.74)
+  31ad377c21a8e5451a241cd288657af06d7d555c79592ebf338cb05b43529cba  aspis_pool.so  (sBPFv3, unchanged; on devnet since 9 Dec)
+emissions PASS     (run_all.sh with the tool binaries of record, wall 11:33.51, peak RSS 2,483,940 KiB; ALL EMISSIONS BYTE-IDENTICAL)
+  AspisX1/Funs.lean cd85f8284baf3a88ece093936449caabc8fde9c9efa743b03899f7b81593ec1c, AspisX2/Funs.lean b4cfd4762703045fa87e7a599f5e67f73cd4bfb34f28f9569c06101c58b79708,
+  ProverAspis/Funs.lean 4e780457d2e2d011f9db33c9c396470d8089a3cef16b250c57a7069db54880ca
+page-wrapper PASS  (emit.sh, 4 files identical to proofs/extracted/page-wrapper/WrapD; wall 3:11.87. First run FAILED because the
+                    gate script did not export OFFLOADS, which emit.sh needs; script fixed, step rerun on the same tree)
+page-wasm PASS     (build-page.sh at /var/tmp/aspis-page-build, wall 1:10.08)
+  c1aaff1a1d560827a295365432709b98fcc5374dd16554af9982079106e3d916  demo_solflare_browser_bg.wasm
+  77a89e428667759608975334d862701bb8d97d6a755bcc678d8b84de39287c82  demo_solflare_browser.js
+page-determinism PASS (second build at the same fixed path, wall 1:13.78: the same two hashes)
+tests-compile PASS (cargo test --workspace --release --locked --no-run)
+workspace tests: exit 101 (wall 2:45.75); failures exactly the 11 known on main (TEST-TRIAGE-20261209: 2 aspis-prover r11/r13,
+  4 aspis-verifier p3f/frozen_strict_work/2 v5_transcript_event_trace, 5 aspis-xtask environment); no new failure;
+  r10_semantic_cut 4 of 4 pass (degree 18 assertion)
+program adapter tests (aspis,no-entrypoint, deployed ids): 56 passed, 57 failed, the same counts as on main; no new failure
+mute-tests PASS    (prover release-quick, mute_tests: a_round_trip_and_length_unchanged, b_forced_pole_proves_and_verifies,
+                    c_tampered_proofs_are_rejected, d_a_wrong_helper_row_fails_the_muted_terminal; 4 of 4)
+pole-tests PASS    (prover full-check, filter pole: 5 of 5)
+r10-semantic-cut PASS (aspis-prover --features insecure-spend-fixture --test r10_semantic_cut, 4 of 4; the first standalone
+                    run without the feature did not compile the test file and is not a test failure; it also passed in the workspace run)
+swap 0 in every step

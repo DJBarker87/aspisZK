@@ -28,6 +28,7 @@ open PTOP.ComposeArithmetic18P PTOP.ComposeArithmetic22P PTOP.ComposeArithmetic2
 
 attribute [local instance] Classical.propDecidable Classical.decEq
 attribute [local instance] FieldInstance54.m31PrimeFact FieldInstance54.cm31Rootless FieldInstance54.qm31Rootless
+attribute [local irreducible] PTOP.R2L.Repair.helperAllSlots23
 
 private theorem mrep_add_law (a b : Q4) : MRep (Semantic.add a b) = MRep a + MRep b := by
   have ha : MRep a = FieldInstance54.limbsToQM31 a := FieldInstanceVb.rep54 a
@@ -100,8 +101,7 @@ theorem semantic_success_helper_array_lane
     have hlt : r.val < (qm31ListToQ4 h1.val).length := by simp [qm31ListToQ4, hlen, r.isLt]
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt]
     simp only [Option.getD_some, qm31ListToQ4, List.getElem_map]
-    congr 1
-    exact (getElem!_pos h1.val r.val (by omega)).symm
+    exact congrArg qm31ToQ4 (getElem!_pos h1.val r.val (by omega)).symm
   have hlane := semantic_success_helper_lane g layout hterm pre index variant ready x H a c store s prior enc mask sem h (TracePhysP.physEquiv r)
   rw [hphys, TracePhysP.physEquiv.symm_apply_apply, hget] at hlane
   rw [← mrep_qm31ToQ4_eq_absQM31 _ (toGlueCanonQM31 (hcan r.val r.isLt))]
@@ -160,9 +160,11 @@ theorem semantic_success_columns_row
       have h := A.mo_model (MRep sem.lambda) (MRep sem.chi) cc r
       simp only [getElem!_def, List.getElem?_eq_getElem hlt] at h ⊢
       exact h)
-  · exact semantic_success_helper_array_lane L.platform (PR c).g (protocolLayout (PR c)) rfl
+  · have hh := semantic_success_helper_array_lane L.platform (PR c).g (protocolLayout (PR c)) rfl
       (PR c).terminalShape (WR c).pre (WR c).index (WR c).variant
       ready x H a coins store s prior enc mask sem h h1 hcan hhelper
+    intro r
+    exact hh r
   · intro r
     rw [← mrep_qm31ToQ4_eq_absQM31 _ (toGlueCanonQM31 (A.g_can r.val r.isLt))]
     exact A.g_model _ _ r

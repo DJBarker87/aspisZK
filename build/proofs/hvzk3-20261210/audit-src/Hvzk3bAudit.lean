@@ -1,0 +1,20 @@
+import HvzkNoPoleFinal46
+import HvzkNoPole_63_69mc
+import HvzkNoPole_OneSpendFinal
+import HvzkNoPole_QPCCorollary
+import HvzkNoPole_QPCClearCorollary
+import HvzkNoPole_V1PrivacyHeadlines
+import HvzkNoPoleNumeric
+
+#print axioms PTOP.HvzkNoPoleFinal46.compose_finalV_nopole
+#print axioms PTOP.ComposeReplayX.compose_finalW_np
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_native_wallet69_charged_np
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_one_spend_final_np
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_one_spend_final_quick_np
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_one_spend_final_quick_eps_np
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_one_spend_final_eps_np
+#print axioms V1Close.privacy_one_spend_simulated_np
+#print axioms V1Close.privacy_one_spend_two_witness_np
+#print axioms V1Close.privacy_one_spend_two_witness_100_np
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_one_spend_nopole_100
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_one_spend_nopole_eps_100

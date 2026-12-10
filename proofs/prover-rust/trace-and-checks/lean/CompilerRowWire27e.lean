@@ -9,7 +9,7 @@ set_option linter.unusedTactic false
 set_option maxRecDepth 100000
 
 /-- The helper closure of `build_with_material` (feature `r1p-check` build of the client of record): on a returned
-`Ok`, the active-pole check `no_pole` passed and the emitted helper build returned the vector. -/
+`Ok`, the emitted total helper build returned the vector. -/
 theorem material_helper_closure27 {H T1 : Type} (dg : aspis_core.digest.Digest32 H)
     (ci : host_semantic.Commitments T1)
     (compiled : aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestMergedC1CompilationV1)
@@ -26,14 +26,6 @@ theorem material_helper_closure27 {H T1 : Type} (dg : aspis_core.digest.Digest32
   rename' h => h0
   have h := h0
   try dsimp only at h
-  bn r hr
-  tryc r val
-  have hval : val = true := by
-    cases val
-    · exfalso; simp at h
-    · rfl
-  subst hval
-  simp only [↓reduceIte] at h
   bn pv hpv
   bn r1 hr1
   have hr1' := map_err_ok_inv27 _ _ _ _ h

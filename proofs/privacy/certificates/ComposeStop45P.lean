@@ -255,22 +255,12 @@ def poleValue45 (pre : Columns F 10) (index : ℕ) (variant : R0P.Variant) (lam 
 
 theorem clear_bad_card45 (pre : Columns F 10) (index : ℕ) (variant : R0P.Variant) (lam : F) :
     (Finset.univ.filter (fun chi : F => ¬ helperClear23 pre index variant lam chi)).card ≤ 4096 := by
-  have hsub : (Finset.univ.filter (fun chi : F => ¬ helperClear23 pre index variant lam chi)) ⊆
-      Finset.univ.image (poleValue45 pre index variant lam) := by
-    intro chi hchi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hchi
-    simp only [Finset.mem_image, Finset.mem_univ, true_and]
-    by_contra hno
-    apply hchi
-    intro r _
-    refine ⟨?_, ?_⟩
-    · intro k hk heq
-      exact hno ⟨(r, k, true), by simp [poleValue45, row45, heq]⟩
-    · intro k hk heq
-      exact hno ⟨(r, k, false), by simp [poleValue45, row45, heq]⟩
-  calc _ ≤ (Finset.univ.image (poleValue45 pre index variant lam)).card := Finset.card_le_card hsub
-    _ ≤ (Finset.univ : Finset (TraceRows × Fin 2 × Bool)).card := Finset.card_image_le
-    _ = 4096 := by simp [TraceRows]
+  -- HVZK pin, step 3: `helperClear23` is the tautology, so the bad set is empty.
+  have h0 : (Finset.univ.filter (fun chi : F => ¬ helperClear23 pre index variant lam chi)) = ∅ := by
+    ext chi
+    simp [helperClear23_true pre index variant lam chi]
+  rw [h0]
+  simp
 
 theorem bad_Q_card45 (rep : _root_.Equiv PVSim.Causal.Q4 F) (pre : Columns F 10) (index : ℕ) (variant : R0P.Variant)
     (lam : PVSim.Semantic.Q) :

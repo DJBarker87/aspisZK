@@ -492,8 +492,11 @@ pub fn build_with_material<H: Digest32>(
         g,
         h1_padding,
         |lambda, chi| {
-            #[cfg(feature = "r1p-check")]
-            if !no_pole(compiled, lambda, chi)? {
+            // Changed: no pole rejection. The helper has total quotients and the forest copy constraint is muted
+            // where chi equals a slot value (see `copy_residual`), so a pole is not a rejected attempt. The test
+            // hook keeps the retry-loop tests meaningful: it forces a rejected attempt.
+            #[cfg(all(test, feature = "r1p-check"))]
+            if crate::prover::test_hooks::forced_pole() {
                 return Err(Error::ActivePole);
             }
             build_pool_v1_pair_forest_copy_helper_v1(
@@ -1629,8 +1632,11 @@ pub(crate) fn build_with_material<H: Digest32>(
         g,
         h1_padding,
         |lambda, chi| {
-            #[cfg(feature = "r1p-check")]
-            if !no_pole(compiled, lambda, chi)? {
+            // Changed: no pole rejection. The helper has total quotients and the forest copy constraint is muted
+            // where chi equals a slot value (see `copy_residual`), so a pole is not a rejected attempt. The test
+            // hook keeps the retry-loop tests meaningful: it forces a rejected attempt.
+            #[cfg(all(test, feature = "r1p-check"))]
+            if crate::prover::test_hooks::forced_pole() {
                 return Err(Error::ActivePole);
             }
             build_pool_v1_pair_forest_copy_helper_v1(

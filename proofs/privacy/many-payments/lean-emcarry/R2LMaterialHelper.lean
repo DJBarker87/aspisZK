@@ -66,7 +66,53 @@ theorem helper_balance {E : Type} [Field E]
   exact helper_balance_compiled contents platform m.base m.pivot m.g
     m.terminalShape.toSelectedShape.toPublicShape payment compiled hcompile sp public_eq
 
+/-- Unconditional helper balance for ALL `(lambda, chi)` (no `helperClear23`). -/
+theorem helper_balance_compiled_total {E : Type} [Field E]
+    (platform : I1.PlatformWord64)
+    (base : Subfield QM31Exact) (pivot : Fin 10 → Bool)
+    (pub : PTOP.SpecAttempt.Public QM31Exact E (SemanticChallenges22 QM31Exact) 10 64 22)
+    (shape : PTOP.TraceModelP.PublicShape pivot pub)
+    (payment : Payment32) (compiled : I1.Compilation) (hcompile : CompileReturn32 payment compiled)
+    (sp : DigestPublic)
+    (public_eq : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic
+      (publicOf32 payment compiled) = ok sp)
+    (lambda chi : QM31Exact) :
+    ∑ r, PTOP.TraceValidityP.helperR (preOf39 (canonicalEmbedding42 base) compiled)
+      (indexOf47 compiled) (modelVariantOf48 payment) lambda chi r = 0 := by
+  let ch : SemanticChallenges22 QM31Exact :=
+    { lambda := lambda, chi := chi, theta := 0, zc := fun _ => 0, mu := 0 }
+  let c := emittedChallenge42 ch 0
+  have cn : CanonQM31 c.lambda := emitted_rep_canonical49 lambda
+  have hs := (model_helper_sums49_literal_total platform base pivot pub shape
+    payment compiled hcompile sp public_eq c cn).1
+  simp only [c, ch, emittedChallenge42, abs_emittedRep42] at hs
+  let T := witnessAt23 pivot pub (preOf39 (canonicalEmbedding42 base) compiled)
+    (indexOf47 compiled) (modelVariantOf48 payment) lambda chi
+  have cell (r : Fin 1024) : colCell23 (encodeColumns42 T) 26 r.val = T 26 (rowBits42 r) := by
+    simpa only [rowIndex_bits42, show (26 : Fin 29).val = 26 from rfl]
+      using encodeColumns42_cells T 26 (rowBits42 r)
+  change (∑ r ∈ Finset.range 1024, colCell23 (encodeColumns42 T) 26 r) = 0 at hs
+  rw [← Fin.sum_univ_eq_sum_range (fun r => colCell23 (encodeColumns42 T) 26 r) 1024] at hs
+  simp_rw [cell] at hs
+  rw [row_sum_field42] at hs
+  simpa only [T, witnessAt23, if_pos rfl, ite_true] using hs
+
+/-- Unconditional helper balance on a `ModelData` record (no `helperClear23`). -/
+theorem helper_balance_total {E : Type} [Field E]
+    (m : ModelData QM31Exact E)
+    (platform : I1.PlatformWord64)
+    (payment : Payment32) (compiled : I1.Compilation) (hcompile : CompileReturn32 payment compiled)
+    (binding : CompileBinding m payment compiled) (sp : DigestPublic)
+    (public_eq : aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic
+      (publicOf32 payment compiled) = ok sp) :
+    ∀ lambda chi, ∑ r, PTOP.TraceValidityP.helperR m.pre m.index m.variant lambda chi r = 0 := by
+  rw [binding.1, binding.2.1, binding.2.2]
+  exact helper_balance_compiled_total platform m.base m.pivot m.g
+    m.terminalShape.toSelectedShape.toPublicShape payment compiled hcompile sp public_eq
+
 #print axioms helper_balance_compiled
+#print axioms helper_balance_compiled_total
 #print axioms helper_balance
+#print axioms helper_balance_total
 end PTOP.R2L.Material
 end

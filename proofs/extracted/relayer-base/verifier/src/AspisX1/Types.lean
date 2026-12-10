@@ -773,7 +773,7 @@ inductive aspis_r1_cost_probe.r1_wire.Error where
 | Public : aspis_r1_cost_probe.r1_wire.Error
 
 /-- [aspis_r1_cost_probe::r1_wire::Prefix]
-    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 405:0-405:21
+    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 439:0-439:21
     Name pattern: [aspis_r1_cost_probe::r1_wire::Prefix]
     Visibility: public -/
 @[rust_type "aspis_r1_cost_probe::r1_wire::Prefix"]
@@ -1164,7 +1164,7 @@ structure aspis_statement.pool_v1.pair_forest_copy_terminal.CompiledPoolV1PairFo
     aspis_statement.pool_v1.pair_forest_copy_terminal.CompiledPoolV1PairForestEndpoint
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure#2}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 901:59-901:66
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 906:59-906:66
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#2] -/
 @[rust_type
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#2"]
@@ -1174,7 +1174,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.finish_selector_tensor_bas
   Std.Usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure#1}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 894:68-894:75
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 899:68-899:75
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#1] -/
 @[rust_type
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#1"]
@@ -1183,7 +1183,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.finish_selector_tensor_bas
   Std.Usize × Slice aspis_core.field.QM31 × Std.Usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 887:65-887:72
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 892:65-892:72
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure] -/
 @[rust_type
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure"]

@@ -1,0 +1,24 @@
+AspisRRPageOut3ContractShape.walletTotalError7_linear_bound : ∀ (b : HonestCall.Budget) (m initLen seenCard : ℕ),
+  b.work + 1526 * b.calls ≤ 2 ^ 100 →
+    b.submissions ≤ 2 ^ 100 →
+      1 ≤ b.calls →
+        b.calls ≤ 2 ^ 20 →
+          m ≤ 2 ^ 20 →
+            initLen ≤ 2 ^ 32 →
+              seenCard ≤ 2 ^ 80 →
+                AspisRRPageOut3Final7Num.walletTotalError7 b m initLen seenCard ≤
+                  (28555 / 10 ^ 6 * ↑b.work + 301858 / 10 ^ 6 * ↑b.submissions + 950113 / 10 ^ 6 * ↑b.calls) / 2 ^ 100
+'AspisRRPageOut3ContractShape.walletTotalError7_linear_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+AspisRRPageOut3ContractShape.walletTotalError7_contract_shape : ∀ (b : HonestCall.Budget) (m initLen seenCard : ℕ),
+  b.work + 1526 * b.calls ≤ 2 ^ 100 →
+    b.submissions ≤ 2 ^ 100 →
+      1 ≤ b.calls →
+        b.calls ≤ 2 ^ 20 →
+          m ≤ 2 ^ 20 →
+            initLen ≤ 2 ^ 32 →
+              seenCard ≤ 2 ^ 80 →
+                AspisRRPageOut3Final7Num.walletTotalError7 b m initLen seenCard ≤
+                  (↑b.work + ↑b.submissions + ↑b.calls) / 2 ^ 100
+'AspisRRPageOut3ContractShape.walletTotalError7_contract_shape' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

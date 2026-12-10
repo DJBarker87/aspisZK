@@ -60,9 +60,7 @@ theorem attemptCode21_ne_terminal_arithmetic
     (pc : PC50) (H : Hash) (k : Nat) (store : Store)
     (tag : Terminal21) (hArith : arithmeticClass31 tag) :
     (eval H (attemptCode21 (attemptInput c pc) k store)).2.outcome ≠ .terminal tag := by
-  have h0 := AllPay.original_at_store c.effects c.payment c.compiled
-    platform reserve htz returned haw hae ⟨[], c.effects.history⟩
-  have hw := witnessClear_of_original _ _ _ _ _ _ h0
+  have hw := AllPay.witnessTotal_at_store c.effects c.payment c.compiled platform htz returned
   exact rowQuickInputAllSlots_ne_terminal_arithmetic Compile.maskPivot (compiledRow c)
     realModelGuard4 realModelNonDegenerateCheck pc hw haw hae H k store tag hArith
 

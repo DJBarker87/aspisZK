@@ -16,7 +16,7 @@ theorem copy_helper_v1_unfold (trace : CTrace) (append : U64) (lambda chi : aspi
     (success : aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1
       trace append lambda chi=ok (.Ok helper)) :
     ∃ rows, pool_v1_pair_forest_copy_rows_v1 trace append lambda=ok (.Ok rows) ∧
-      aspis_statement.logup.build_copy_logup_helper (alloc.vec.Vec.deref rows) chi=ok (.Ok helper) := by
+      aspis_statement.logup.build_copy_logup_helper_total (alloc.vec.Vec.deref rows) chi=ok helper := by
   unfold aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1 at success
   obtain ⟨r,hr,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨cf,hcf,success⟩ := I1.bind_returns _ _ _ success
@@ -29,14 +29,10 @@ theorem copy_helper_v1_unfold (trace : CTrace) (append : U64) (lambda chi : aspi
     simp [core.result.Result.Insts.CoreOpsTry.branch] at hcf
     subst hcf
     simp only at success
-    obtain ⟨r1,hr1,success⟩ := I1.bind_returns _ _ _ success
-    cases r1 with
-    | Err e =>
-      simp [core.result.Result.map_err,aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1.closure.Insts.CoreOpsFunctionFnOnceTupleLogUpErrorPoolV1PairTraceErrorV1,aspis_statement.pool_v1.pair_forest_semantic_oracle.build_pool_v1_pair_forest_copy_helper_v1.closure.Insts.CoreOpsFunctionFnOnceTupleLogUpErrorPoolV1PairTraceErrorV1.call_once] at success
-    | Ok h =>
-      simp [core.result.Result.map_err] at success
-      subst success
-      exact ⟨rows,hr,hr1⟩
+    obtain ⟨h,hh,success⟩ := I1.bind_returns _ _ _ success
+    have heq : h = helper := core.result.Result.Ok.inj (Result.ok_injective success)
+    subst heq
+    exact ⟨rows,hr,hh⟩
 
 
 theorem vec_deref_val {α : Type} (v : alloc.vec.Vec α) : (alloc.vec.Vec.deref v).val=v.val := by
@@ -80,8 +76,8 @@ theorem copy_helper_v1_rows (platform : I1.PlatformWord64) (trace : CTrace) (app
   rw [hu] at hout hget
   have hrow : (alloc.vec.Vec.deref rows).val[r]! = rows.val[r]! := by rw [vec_deref_val]
   rw [hrow] at hout
-  obtain ⟨_,_,_,_,_,e⟩ := copy_logup_helper_row_readback _ u chi out hvp hvc hcp hcc hc hout
-  have hres := copy_row_residual_zero _ u chi out hvp hvc hcp hcc hc hout
+  obtain ⟨_,e⟩ := copy_logup_helper_row_readback _ chi out hvp hvc hcp hcc hc hout
+  have hres := copy_row_residual_zero _ chi out hvp hvc hcp hcc hc hout
   rw [hget]
   refine ⟨?_,hres⟩
   rw [e]

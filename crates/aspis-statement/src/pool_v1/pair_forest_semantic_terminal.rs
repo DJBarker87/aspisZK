@@ -2322,7 +2322,9 @@ pub mod r0 {
         /// adversarial E claims. At fixed K coordinates, substituting
         /// c0+t*c1 for every claim gives degree <=25: the Poseidon evaluator
         /// has two consecutive fifth powers (5*5); Copy has four affine
-        /// denominators times H1 (degree 5); the other families have degree
+        /// denominators times H1 (degree 5), and degree 9 after the four
+        /// denominators multiply the row constraint (muted copy constraint,
+        /// see `copy_residual` in pair_forest_copy_terminal.rs); the other families have degree
         /// <=3. Selectors, theta, mu and equality weights are constants here.
         /// Hence 26 K evaluations determine its value at t=v exactly.
         /// This is polynomial base extension, not a probabilistic identity

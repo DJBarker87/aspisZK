@@ -62,6 +62,10 @@ open PTOP.AspisPrivacyCertificate39P PTOP.AspisPrivacyCertificate51P PTOP.AspisP
 open scoped BigOperators
 attribute [local irreducible] baselineInput62 nativeG063 Finset.sum mass weightK51 Fintype.card Finset.univ
 attribute [-instance] Subtype.instDecidableEq
+/-- HVZK pin, step 3.  BEFORE: the premise `valid` carried the guard `fun tc => ¬ poleTC45 …` and `helper_balance_added`
+carried the premise `helperClear23 … →`.  AFTER: neither guard appears: validity and the helper balance are
+required at every challenge, which is exactly what the pole-free prover model needs (the emitted prover
+continues at a pole).  The bound is unchanged (`… + 1/2^108 + …`); see HVZK-PIN-STEP3.md for the status of that term. -/
 theorem privacy_one_spend_final {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
     (g : Public F E (SemanticChallenges22 F) 10 64 22) (base : Subfield F)
     (words : CanonicalWords18 base) (ext : E5 ≃ₑ E)
@@ -95,10 +99,10 @@ theorem privacy_one_spend_final {F E : Type} [Field F] [Field E] [Fintype F] [Fi
       (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g)) terminal
       (ConcreteSources2Pivot.bTyped pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
       (issued42 g R52e ext queryPoint foldPoint (withCoins50 s pc.2) store)
-      (CovPrefix37 (withCoins50 s pc.2) store) (fun tc => ¬ poleTC45 (withCoins50 s pc.2) store R52e pre index variant tc)
+      (CovPrefix37 (withCoins50 s pc.2) store) (fun _ => True)
       (W42 pivot g R52e ext pre index variant queryPoint foldPoint (withCoins50 s pc.2) store))
     (nodes_distinct_added : Function.Injective g.nodes)
-    (helper_balance_added : ∀ lambda chi, helperClear23 pre index variant lambda chi →
+    (helper_balance_added : ∀ lambda chi,
     ∑ r, TraceValidityP.helperR pre index variant lambda chi r = 0)
     (material_degree_added : ∀ (mat : Material4) alpha,
     Degree27 10 alpha (oracle23 g (canonicalRep22 base words tower) terminal
@@ -151,7 +155,7 @@ theorem privacy_one_spend_final {F E : Type} [Field F] [Field E] [Fintype F] [Fi
     exact widthS r hs i
   have variantS : s.variant = 2 := by rw [instance_added]; rfl
   have witness : PTOP.ComposeCheckZero.witnessValid_added pivot g base L52e words tower pre index variant terminal :=
-    ⟨nodes_distinct_added, helper_balance_added, material_degree_added, material_cube_added,
+    ⟨nodes_distinct_added, fun lambda chi _ => helper_balance_added lambda chi, material_degree_added, material_cube_added,
       padding_support_added, padding_total_added⟩
   have allocation : PTOP.ComposeCheckZero.allocation_total_added allocateWeights allocateEvaluation :=
     ⟨weights_total, evaluation_total⟩
@@ -179,7 +183,8 @@ theorem privacy_one_spend_final {F E : Type} [Field F] [Field E] [Fintype F] [Fi
   simpa only [NativeWalletConclusion69, mul_zero, add_zero] using
     privacy_native_wallet69_charged pivot g base words ext tower pre index variant terminal
     allocateWeights allocateEvaluation data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4
-    terminalShape Code hfacts hcode store s instance_added publish0 guard w26 hpre geometry chart degree valid 0 hChk
+    terminalShape Code hfacts hcode store s instance_added publish0 guard w26 hpre geometry chart degree
+    (fun pc i hc _ hp => valid pc i hc trivial hp) 0 hChk
     d mu nu walletKeys_added oneSpendNK oneSpendNR oneSpend_hNK oneSpend_hNR oneSpend_hall variantS widthCoins
     guardS precheckS widthS
 

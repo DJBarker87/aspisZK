@@ -1,0 +1,5 @@
+import V1PrivacyHeadlines
+set_option pp.fullNames true
+#print axioms V1Close.privacy_one_spend_simulated
+#print axioms V1Close.privacy_one_spend_two_witness
+#print axioms V1Close.privacy_one_spend_two_witness_100

@@ -350,7 +350,6 @@ theorem helper_pole46 {E : Type} [Field E] (g : Public F E (SemanticChallenges22
   intro lam chi h hc
   rw [hH] at h
   unfold helper23 at h
-  rw [if_pos hc] at h
   cases h
 
 theorem stop_bound_exec46 (rep : PVSim.Causal.Q4 ≃ₑ F) (pre : Columns F 10) (index : ℕ) (variant : R0P.Variant)

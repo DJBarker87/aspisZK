@@ -1092,9 +1092,7 @@ theorem padded_helper27 (terminalShape : TraceReadsP.TerminalShape pivot g)
   have hraw : raw = List.ofFn (fun k => rep.symm
       (TraceValidityP.helperR pre index variant (rep lambda) (rep chi) (layout.phys k))) := by
     unfold helper23 at helper
-    split at helper
-    · exact (Except.ok.inj helper).symm
-    · cases helper
+    exact (Except.ok.inj helper).symm
   have hp := padded
   rw [hraw] at hp
   unfold Semantic.applyPadding at hp

@@ -100,7 +100,32 @@ theorem original_of_model
         (witness m) m.publicInput (wallet m)) := by
   rw [record_binding m h0]
   exact ⟨h0, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
+
+/-- Polymorphic repackaging of the 6 unconditional witness facts into `witnessValidTotal_added`
+without unfolding any concrete `ModelData` constructor. -/
+theorem witnessTotal_of_model
+    (h8 : m.nodes_distinct_added)
+    (h9 : ∀ lambda chi, ∑ r, PTOP.TraceValidityP.helperR m.pre m.index m.variant lambda chi r = 0)
+    (h10 : m.material_degree_added)
+    (h11 : ∀ mat : PVSim.Causal.Material4,
+      let z := PTOP.ComposeArithmetic23P.arithmeticColumns23 m.pivot m.g m.base
+        (PTOP.ComposeArithmetic25P.layout25 m.pivot m.g m.terminalShape.toSelectedShape.toPublicShape
+          m.hfacts.pv_notin (PTOP.ComposeFinal53.countShape_of_family m.pivot m.g m.hfacts m.hcode))
+        m.words m.tower (PTOP.ComposeArithmetic22P.canonicalRep22 m.base m.words m.tower)
+        m.pre m.index m.variant (PVSim.Causal.restrictMaterial21 mat)
+      PTOP.EarlyRows.row14 m.g.w (PTOP.LateRowsPivot.extraCoefficients m.g.order m.g.first) z.1 =
+        PTOP.EarlyRows.cube 10
+          (PTOP.ComposeArithmetic23P.oracle23 m.g
+            (PTOP.ComposeArithmetic22P.canonicalRep22 m.base m.words m.tower) m.terminal z))
+    (h12 : m.padding_support_added)
+    (h13 : m.padding_total_added) :
+    PTOP.ComposeCheckZero.witnessValidTotal_added m.pivot (protocol m).g (protocol m).base
+      (protocolLayout (protocol m)) (protocol m).words (protocol m).tower
+      (witness m).pre (witness m).index (witness m).variant (protocol m).terminal :=
+  ⟨h8, h9, h10, h11, h12, h13⟩
+
 end ManySpend.OnePayment.AllPayModel
 end
 #print axioms ManySpend.OnePayment.AllPayModel.record_binding
 #print axioms ManySpend.OnePayment.AllPayModel.original_of_model
+#print axioms ManySpend.OnePayment.AllPayModel.witnessTotal_of_model

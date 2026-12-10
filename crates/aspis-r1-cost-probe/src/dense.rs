@@ -104,6 +104,8 @@ pub fn verify(public:Public<'_>,proof:&[u8],hash:HashFn)->Result<(),Error> {
     let mut samples=[K::ZERO;25];let mut running=value(prefix.payload(14).unwrap(),0);
     for row in 0..25u8 {
         let block=semantic_block(hash,&mut state,row,prefix.record(row).unwrap());samples[row as usize]=sample::qm31_sample(&block);
+        #[cfg(test)]
+        {samples[row as usize]=crate::r1_wire::chi_hook::filter(row,samples[row as usize]);}
         trace::value(0,row as usize,E::from_qm31(samples[row as usize]));
         if row>=15 {
             let poly:Vec<E>=(0..28).map(|i|value(prefix.payload(row).unwrap(),i)).collect();

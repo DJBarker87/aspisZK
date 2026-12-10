@@ -51,18 +51,16 @@ finishAttempt21 defaults are a separate reachability obligation. -/
 theorem helper_public_impossible23 (lambda chi : Q4) :
     helper23 pivot g layout rep pre index variant lambda chi ≠ .error .publicError := by
   unfold helper23
-  split <;> (intro h; cases h)
+  intro h; cases h
 
 /-- The model helper's successful raw list has the fixed height. -/
 theorem helper_raw_length23 (lambda chi : Q4) (raw : List Q4)
     (ok : helper23 pivot g layout rep pre index variant lambda chi = .ok raw) :
     raw.length = 1024 := by
   unfold helper23 at ok
-  split at ok
-  · have he := (Except.ok.inj ok).symm
-    rw [he]
-    simp only [List.length_ofFn]
-  · cases ok
+  have he := (Except.ok.inj ok).symm
+  rw [he]
+  simp only [List.length_ofFn]
 
 end Instance
 #print axioms instance_weights_false

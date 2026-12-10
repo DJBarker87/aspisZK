@@ -34,12 +34,32 @@ theorem residual_zero_clear43 (chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1 : F)
     I3Pole35.residual chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1
       (helperTerm43 chi pv0 pw0 + helperTerm43 chi pv1 pw1 -
        helperTerm43 chi cv0 cw0 - helperTerm43 chi cv1 cw1) = 0 := by
-  exact copy_factors_zero43 (chi-pv0) (chi-pv1) (chi-cv0) (chi-cv1)
+  unfold I3Pole35.residual
+  dsimp only
+  rw [copy_factors_zero43 (chi-pv0) (chi-pv1) (chi-cv0) (chi-cv1)
     pw0 pw1 cw0 cw1 _ _ _ _
     (helperTerm_mul43 chi pv0 pw0 h0) (helperTerm_mul43 chi pv1 pw1 h1)
-    (helperTerm_mul43 chi cv0 cw0 h2) (helperTerm_mul43 chi cv1 cw1 h3)
+    (helperTerm_mul43 chi cv0 cw0 h2) (helperTerm_mul43 chi cv1 cw1 h3), mul_zero]
+
+/-- The muted copy residual vanishes unconditionally at the total helper row,
+with no pole-avoidance hypothesis. -/
+theorem residual_zero_total43 (chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1 : F) :
+    I3Pole35.residual chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1
+      (helperTerm43 chi pv0 pw0 + helperTerm43 chi pv1 pw1 -
+       helperTerm43 chi cv0 cw0 - helperTerm43 chi cv1 cw1) = 0 := by
+  by_cases h0 : chi = pv0
+  · exact I3Pole35.residual_zero_at_pole _ _ _ _ _ _ _ _ _ _ (Or.inl h0)
+  · by_cases h1 : chi = pv1
+    · exact I3Pole35.residual_zero_at_pole _ _ _ _ _ _ _ _ _ _ (Or.inr (Or.inl h1))
+    · by_cases h2 : chi = cv0
+      · exact I3Pole35.residual_zero_at_pole _ _ _ _ _ _ _ _ _ _ (Or.inr (Or.inr (Or.inl h2)))
+      · by_cases h3 : chi = cv1
+        · exact I3Pole35.residual_zero_at_pole _ _ _ _ _ _ _ _ _ _ (Or.inr (Or.inr (Or.inr h3)))
+        · exact residual_zero_clear43 chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1
+            (fun _ => h0) (fun _ => h1) (fun _ => h2) (fun _ => h3)
 
 #print axioms helperTerm_mul43
 #print axioms copy_factors_zero43
 #print axioms residual_zero_clear43
+#print axioms residual_zero_total43
 end I3

@@ -564,20 +564,32 @@ def columnsAt23 (r : Ready21) (lambda chi : F) : Columns F 10 :=
     (ConcreteSources2Pivot.bSource2 pivot g base (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
       (witnessAt23 pivot g pre index variant lambda chi) p.1 p.2
 
-/-- Raw helper construction has only the two EARLY challenge operands.
-The registry's successful helper value is helperR; pole checks are retained. -/
-def helperClear23 (lambda chi : F) : Prop :=
+/-- The retired pole-refusing helper's clearness predicate (HVZK pin, step 3, kept verbatim as a
+fact about the OLD model only): on every copy-active row, `chi` differs from every slot value
+that carries a nonzero weight.  Nothing in the current model depends on it. -/
+def helperClearLegacy23 (lambda chi : F) : Prop :=
   ∀ r : TraceRows, R0P.CopyActiveRow (R0P.rowOf r) →
     let row := TraceReadDecomposeP.accumulated (fun l => pre ⟨l.val,by omega⟩ r)
       (R0P.copySelectors (R0P.rowSel (R0P.rowOf r))) lambda index variant
     (∀ k, row.producerWeights k ≠ 0 → chi ≠ row.producerValues k) ∧
     (∀ k, row.consumerWeights k ≠ 0 → chi ≠ row.consumerValues k)
 
+/-- HVZK pin, step 3: the helper no longer refuses at poles, so there is no clearness condition.
+`helperClear23` is retained as a NAME whose value is the tautology `Legacy ∨ ¬Legacy`
+(`helperClear23_true`), so that every statement that carried a `helperClear23 … →` premise now
+states its conclusion at every `(lambda, chi)`. -/
+def helperClear23 (lambda chi : F) : Prop :=
+  helperClearLegacy23 pre index variant lambda chi ∨ ¬ helperClearLegacy23 pre index variant lambda chi
+
+theorem helperClear23_true (lambda chi : F) : helperClear23 pre index variant lambda chi :=
+  Classical.em _
+
+/-- Total helper callback: the successful helper column `helperR` (`0⁻¹ = 0`, equal to
+`R0P.HvzkModel.totalHelper` by `R2LRepairHelperTotalModel`) at EVERY `(lambda, chi)`.  It never
+returns `.error`; in particular never `.error .activePole`. -/
 def helper23 : Semantic.Helper := fun lambda chi =>
-  if helperClear23 pre index variant (rep lambda) (rep chi) then
-    .ok (List.ofFn (fun k => rep.symm
-      (TraceValidityP.helperR pre index variant (rep lambda) (rep chi) (layout.phys k))))
-  else .error .activePole
+  .ok (List.ofFn (fun k => rep.symm
+    (TraceValidityP.helperR pre index variant (rep lambda) (rep chi) (layout.phys k))))
 
 def padding23 : Padding21 := fun r =>
   { active := fun k => decide (layout.phys k ∉ allInactive pivot g)
@@ -1016,9 +1028,6 @@ Success of the existing length/sum checks is pointwise, never all-oracle. -/
 theorem semantic_helper_received23 (x : AspisRR.Public) (H : Hash) (attempt : Nat)
     (coins : Coins) (store : Store) (ready : Ready) (st : State)
     (prior : List PVSim.PreludeJoin.EEvent) (domain : Nat → F × F)
-    (clear : helperClear23 pre index variant
-      (rep (Semantic.step x H st 0 0 []).value)
-      (rep (Semantic.step x H (Semantic.step x H st 0 0 []).state 1 0 []).value))
     (hs : List Q4)
     (padded : Semantic.applyPadding (padding23 pivot g base layout words tower rep (restrictReady21 ready))
       (List.ofFn (fun k => rep.symm (TraceValidityP.helperR pre index variant
@@ -1040,7 +1049,7 @@ theorem semantic_helper_received23 (x : AspisRR.Public) (H : Hash) (attempt : Na
     .success ⟨z0.value,z1.value,rows.values,hs,root,rows.state,rows.nextRow⟩ := by
   rw [semanticCode_eval]
   unfold semanticFrom3
-  simp only [helper23,ite_eq_left clear]
+  simp only [helper23]
   rw [padded]
   simp only [hlength,ne_eq,not_true_eq_false,ite_false,hsum]
 

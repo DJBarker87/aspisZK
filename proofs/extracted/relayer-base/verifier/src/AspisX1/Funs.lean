@@ -12387,7 +12387,7 @@ def aspis_r1_cost_probe.verifier.Prepared.new
       ok (r1, g)
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::record]:
-    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 470:4-470:60
+    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 504:4-504:60
     Name pattern: [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::record]
     Visibility: public -/
 @[rust_fun
@@ -12404,7 +12404,7 @@ def aspis_r1_cost_probe.r1_wire.Prefix.record
     ok (core.result.Result.Ok s)
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::validated_record]:
-    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 480:4-480:88
+    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 514:4-514:88
     Name pattern: [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::validated_record] -/
 @[rust_fun
   "aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::validated_record"]
@@ -12513,7 +12513,7 @@ def aspis_r1_cost_probe.r1_wire.SemanticTranscript.semantic_validated
       ok (r1, self1)
 
 /-- [aspis_r1_cost_probe::r1_wire::begin]:
-    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 522:0-525:30
+    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 556:0-559:30
     Name pattern: [aspis_r1_cost_probe::r1_wire::begin]
     Visibility: public -/
 @[rust_fun "aspis_r1_cost_probe::r1_wire::begin"]
@@ -13203,7 +13203,7 @@ def aspis_r1_cost_probe.r1_wire.parse_record
           else ok (core.result.Result.Ok payload)
 
 /-- [aspis_r1_cost_probe::r1_wire::parse_record_at]:
-    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 410:0-414:37
+    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 444:0-448:37
     Name pattern: [aspis_r1_cost_probe::r1_wire::parse_record_at] -/
 @[rust_fun "aspis_r1_cost_probe::r1_wire::parse_record_at"]
 def aspis_r1_cost_probe.r1_wire.parse_record_at
@@ -13234,7 +13234,7 @@ def aspis_r1_cost_probe.r1_wire.parse_record_at
         aspis_r1_cost_probe.r1_wire.Error) residual
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::parse]:
-    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 424:4-424:56
+    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 458:4-458:56
     Name pattern: [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::parse]
     Visibility: public -/
 @[rust_fun
@@ -20165,7 +20165,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.constants.COPY_LINKS
     ]
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_COORDINATE_GROUPS]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 566:0-566:52
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 571:0-571:52
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_COORDINATE_GROUPS] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_COORDINATE_GROUPS"]
@@ -20180,7 +20180,7 @@ def
     ]
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_GROUP_LOCAL_COORDINATE_LOCALS]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 559:0-559:50
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 564:0-564:50
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_GROUP_LOCAL_COORDINATE_LOCALS] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_GROUP_LOCAL_COORDINATE_LOCALS"]
@@ -20194,7 +20194,7 @@ def
     ]
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure#2}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 901:59-901:66
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 906:59-906:66
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#2<'0, '1, '2>, (usize), aspis_core::field::QM31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#2<'0, '1, '2>, (usize), aspis_core::field::QM31>}::call_mut"]
@@ -20220,7 +20220,7 @@ def
   else ok (aspis_core.field.QM31.ZERO, c)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure#2}<'_0, '_1, '_2>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 901:59-901:66
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 906:59-906:66
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#2<'0, '1, '2>, (usize), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#2<'0, '1, '2>, (usize), aspis_core::field::QM31>}::call_once"]
@@ -20237,7 +20237,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure#2}<'_0, '_1, '_2>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 901:59-901:66
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 906:59-906:66
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#2<'0, '1, '2>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#2<'0, '1, '2>, (usize), aspis_core::field::QM31>"]
@@ -20251,7 +20251,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure#2}<'_0, '_1, '_2>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 901:59-901:66
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 906:59-906:66
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#2<'0, '1, '2>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#2<'0, '1, '2>, (usize), aspis_core::field::QM31>"]
@@ -20267,7 +20267,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_SELECTOR_TENSOR_WEIGHT_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 618:0-618:47
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 623:0-623:47
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_SELECTOR_TENSOR_WEIGHT_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_SELECTOR_TENSOR_WEIGHT_OFFSET"]
@@ -20277,7 +20277,7 @@ def
   30#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure#1}<'_0, '_1, '_2>}::call_mut]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 894:68-894:75
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 899:68-899:75
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#1<'0, '1, '2>, (usize), aspis_core::field::QM31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#1<'0, '1, '2>, (usize), aspis_core::field::QM31>}::call_mut"]
@@ -20302,7 +20302,7 @@ def
   else ok (aspis_core.field.QM31.ZERO, c)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure#1}<'_0, '_1, '_2>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 894:68-894:75
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 899:68-899:75
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#1<'0, '1, '2>, (usize), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#1<'0, '1, '2>, (usize), aspis_core::field::QM31>}::call_once"]
@@ -20319,7 +20319,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 894:68-894:75
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 899:68-899:75
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#1<'0, '1, '2>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#1<'0, '1, '2>, (usize), aspis_core::field::QM31>"]
@@ -20333,7 +20333,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure#1}<'_0, '_1, '_2>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 894:68-894:75
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 899:68-899:75
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#1<'0, '1, '2>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure#1<'0, '1, '2>, (usize), aspis_core::field::QM31>"]
@@ -20349,7 +20349,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_TAG_TERMS]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 694:0-694:46
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 699:0-699:46
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_TAG_TERMS] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_TAG_TERMS"]
@@ -20456,7 +20456,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.COPY_TAG_TERMS
       ])
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_GROUP_LOCAL_COORDINATE_GROUPS]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 555:0-555:50
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 560:0-560:50
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_GROUP_LOCAL_COORDINATE_GROUPS] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_GROUP_LOCAL_COORDINATE_GROUPS"]
@@ -20470,7 +20470,7 @@ def
     ]
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::build_group_local_coordinates]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 590:4-594:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 595:4-599:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::build_group_local_coordinates] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::build_group_local_coordinates"]
@@ -20505,7 +20505,7 @@ def
   else ok (done output)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::build_group_local_coordinates]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 590:4-594:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 595:4-599:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::build_group_local_coordinates] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::build_group_local_coordinates"]
@@ -20521,7 +20521,7 @@ def
     (output, coordinate)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::build_group_local_coordinates]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 587:0-587:57
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 592:0-592:57
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::build_group_local_coordinates] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::build_group_local_coordinates"]
@@ -20534,7 +20534,7 @@ def
     output 0#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_GROUP_LOCAL_COORDINATES]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 612:0-612:49
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 617:0-617:49
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_GROUP_LOCAL_COORDINATES] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_GROUP_LOCAL_COORDINATES"]
@@ -20544,7 +20544,7 @@ def
   aspis_statement.pool_v1.pair_forest_copy_terminal.build_group_local_coordinates
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 628:4-642:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 633:4-647:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets"]
@@ -20590,7 +20590,7 @@ def
   else ok (done counts)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 628:4-642:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 633:4-647:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets"]
@@ -20606,7 +20606,7 @@ def
     (counts, link_index)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets]: loop body 1:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 645:4-648:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 650:4-653:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets"]
@@ -20631,7 +20631,7 @@ def
   else ok (done offsets)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets]: loop 1:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 645:4-648:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 650:4-653:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets"]
@@ -20648,7 +20648,7 @@ def
     (offsets, coordinate)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 625:0-625:57
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 630:0-630:57
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::build_copy_tag_coordinate_offsets"]
@@ -20664,7 +20664,7 @@ def
     counts1 offsets 0#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_TAG_COORDINATE_OFFSETS]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 653:0-653:44
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 658:0-658:44
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_TAG_COORDINATE_OFFSETS] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_TAG_COORDINATE_OFFSETS"]
@@ -20674,7 +20674,7 @@ def
   aspis_statement.pool_v1.pair_forest_copy_terminal.build_copy_tag_coordinate_offsets
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot]: loop body 1:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 708:8-716:9
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 713:8-721:9
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot"]
@@ -20726,7 +20726,7 @@ def
   else ok (done (selectors, index, raw))
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot]: loop 1:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 708:8-716:9
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 713:8-721:9
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot"]
@@ -20744,7 +20744,7 @@ def
     (index, raw)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot]: loop body 2:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 718:8-721:9
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 723:8-726:9
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot"]
@@ -20769,7 +20769,7 @@ def
   else ok (done output)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot]: loop 2:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 718:8-721:9
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 723:8-726:9
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot"]
@@ -20786,7 +20786,7 @@ def
     (output, limb)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 705:4-722:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 710:4-727:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot"]
@@ -20815,7 +20815,7 @@ def
   else ok (done output)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 705:4-722:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 710:4-727:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot"]
@@ -20833,7 +20833,7 @@ def
     (selectors, output, index)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 701:0-701:76
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 706:0-706:76
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_dot"]
@@ -20862,7 +20862,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.copy_tag_coordinate_dot
   ok { c0 := c, c1 }
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_value]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 752:0-752:97
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 757:0-757:97
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_value] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::copy_tag_coordinate_value"]
@@ -20875,7 +20875,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.copy_tag_coordinate_value
     coordinate selectors
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure}<'_0, '_1, '_2, '_3>}::call_mut]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 887:65-887:72
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 892:65-892:72
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure<'0, '1, '2, '3>, (usize), aspis_core::field::QM31>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure<'0, '1, '2, '3>, (usize), aspis_core::field::QM31>}::call_mut"]
@@ -20898,7 +20898,7 @@ def
   else ok (aspis_core.field.QM31.ZERO, c)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure}<'_0, '_1, '_2, '_3>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 887:65-887:72
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 892:65-892:72
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure<'0, '1, '2, '3>, (usize), aspis_core::field::QM31>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure<'0, '1, '2, '3>, (usize), aspis_core::field::QM31>}::call_once"]
@@ -20915,7 +20915,7 @@ def
   ok q
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{impl core::ops::function::FnOnce<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 887:65-887:72
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 892:65-892:72
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure<'0, '1, '2, '3>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure<'0, '1, '2, '3>, (usize), aspis_core::field::QM31>"]
@@ -20929,7 +20929,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{impl core::ops::function::FnMut<(usize,), aspis_core::field::QM31> for aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::{closure}<'_0, '_1, '_2, '_3>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 887:65-887:72
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 892:65-892:72
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure<'0, '1, '2, '3>, (usize), aspis_core::field::QM31>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis::closure<'0, '1, '2, '3>, (usize), aspis_core::field::QM31>"]
@@ -20945,7 +20945,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_GROUP_OFFSETS]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 552:0-552:44
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 557:0-557:44
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_GROUP_OFFSETS] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_GROUP_OFFSETS"]
@@ -20955,7 +20955,7 @@ def
   Array.make 5#usize [ 0#usize, 9#usize, 12#usize, 21#usize, 26#usize ]
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_COORDINATE_PATTERNS]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 548:0-548:48
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 553:0-553:48
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_COORDINATE_PATTERNS] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_COORDINATE_PATTERNS"]
@@ -20969,7 +20969,7 @@ def
     ]
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values]: loop body 1:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 808:8-812:9
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 813:8-817:9
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values"]
@@ -21004,7 +21004,7 @@ def
   else ok (done values)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values]: loop 1:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 808:8-812:9
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 813:8-817:9
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values"]
@@ -21023,7 +21023,7 @@ def
     (values, coordinate)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 806:4-814:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 811:4-819:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values"]
@@ -21051,7 +21051,7 @@ def
   else ok (done values)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 806:4-814:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 811:4-819:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values"]
@@ -21069,7 +21069,7 @@ def
     (values, group)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 800:0-804:14
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 805:0-809:14
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values] -/
 @[reducible, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_pattern_basis_values"]
@@ -21084,7 +21084,7 @@ def
     values pattern_selectors patterns 0#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::qm31_sum_products_up_to4]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 731:0-731:84
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 736:0-736:84
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::qm31_sum_products_up_to4] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::qm31_sum_products_up_to4"]
@@ -21118,7 +21118,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.qm31_sum_products_up_to4
   | _ => fail panic
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_SELECTOR_TENSOR_PATTERN_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 620:0-620:48
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 625:0-625:48
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_SELECTOR_TENSOR_PATTERN_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_SELECTOR_TENSOR_PATTERN_OFFSET"]
@@ -21128,7 +21128,7 @@ def
   60#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_OUTPUT_COORDINATES]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 581:0-581:53
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 586:0-586:53
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_OUTPUT_COORDINATES] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_OUTPUT_COORDINATES"]
@@ -21143,7 +21143,7 @@ def
     ]
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_COORDINATE_LOCALS]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 576:0-576:52
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 581:0-581:52
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_COORDINATE_LOCALS] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_COORDINATE_LOCALS"]
@@ -21158,7 +21158,7 @@ def
     ]
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_GROUP_LOCAL_GROUP_OFFSETS]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 564:0-564:48
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 569:0-569:48
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_GROUP_LOCAL_GROUP_OFFSETS] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_GROUP_LOCAL_GROUP_OFFSETS"]
@@ -21168,7 +21168,7 @@ def
   Array.make 5#usize [ 0#usize, 9#usize, 15#usize, 26#usize, 30#usize ]
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis]: loop body 1:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 885:12-914:13
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 890:12-919:13
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis"]
@@ -21216,7 +21216,7 @@ def
   else ok (done (values, weights))
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis]: loop 1:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 885:12-914:13
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 890:12-919:13
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis"]
@@ -21237,7 +21237,7 @@ def
     (values, weights, coordinate)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 882:8-916:9
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 887:8-921:9
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis"]
@@ -21272,7 +21272,7 @@ def
   else ok (done (values, weights))
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 882:8-916:9
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 887:8-921:9
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis"]
@@ -21292,7 +21292,7 @@ def
     (values, weights, group)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis]: loop body 2:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 920:4-926:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 925:4-931:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis"]
@@ -21336,7 +21336,7 @@ def
   else ok (done pattern_selectors)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis]: loop 2:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 920:4-926:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 925:4-931:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis"]
@@ -21355,7 +21355,7 @@ def
     (pattern_selectors, coordinate)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 859:0-863:27
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 864:0-868:27
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::finish_selector_tensor_basis"]
@@ -21382,7 +21382,7 @@ def
   ok (a, weights1)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::selected_binary_weight]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 820:0-820:58
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 825:0-825:58
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::selected_binary_weight] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::selected_binary_weight"]
@@ -21395,7 +21395,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.selected_binary_weight
   else ok aspis_core.field.QM31.ZERO
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_COORDINATE_PATTERNS]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 571:0-571:54
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 576:0-576:54
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_COORDINATE_PATTERNS] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_COORDINATE_PATTERNS"]
@@ -21410,7 +21410,7 @@ def
     ]
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::build_pattern_local_coordinates]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 602:4-607:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 607:4-612:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::build_pattern_local_coordinates] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::build_pattern_local_coordinates"]
@@ -21453,7 +21453,7 @@ def
   else ok (done output)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::build_pattern_local_coordinates]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 602:4-607:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 607:4-612:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::build_pattern_local_coordinates] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::build_pattern_local_coordinates"]
@@ -21470,7 +21470,7 @@ def
     (output, coordinate)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::build_pattern_local_coordinates]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 599:0-599:65
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 604:0-604:65
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::build_pattern_local_coordinates] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::build_pattern_local_coordinates"]
@@ -21484,7 +21484,7 @@ def
     output 0#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_COORDINATES]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 614:0-614:57
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 619:0-619:57
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_COORDINATES] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_PATTERN_LOCAL_COORDINATES"]
@@ -21494,7 +21494,7 @@ def
   aspis_statement.pool_v1.pair_forest_copy_terminal.build_pattern_local_coordinates
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::accumulate_endpoint_selector_tensor_basis]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 829:0-836:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 834:0-841:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::accumulate_endpoint_selector_tensor_basis] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::accumulate_endpoint_selector_tensor_basis"]
@@ -21549,7 +21549,7 @@ def
   Slice.update scratch1 i6 q4
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_SELECTOR_TENSOR_SCRATCH]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 622:0-622:41
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 627:0-627:41
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_SELECTOR_TENSOR_SCRATCH] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_copy_terminal::COPY_SELECTOR_TENSOR_SCRATCH"]
@@ -21578,7 +21578,7 @@ def
   ok (self1 = other1)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::link_weight]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 383:0-387:8
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 388:0-392:8
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::link_weight] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_copy_terminal::link_weight"]
 def aspis_statement.pool_v1.pair_forest_copy_terminal.link_weight
@@ -21659,7 +21659,10 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.copy_residual
   let q21 ← aspis_core.field.QM31.add q20 consumer_numerator
   let q22 ← aspis_core.field.QM31.mul producer_denominator q21
   let q23 ← aspis_core.field.QM31.mul consumer_denominator producer_numerator
-  aspis_core.field.QM31.sub q22 q23
+  let unmuted ← aspis_core.field.QM31.sub q22 q23
+  let q24 ←
+    aspis_core.field.QM31.mul producer_denominator consumer_denominator
+  aspis_core.field.QM31.mul q24 unmuted
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{impl core::ops::function::FnMut<(usize,), aspis_core::field::PreparedQm31Multiplier> for aspis_statement::pool_v1::pair_forest_copy_terminal::pattern_values_windowed::{closure}<'_0>}::call_mut]:
     Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 313:69-313:72
@@ -22158,7 +22161,7 @@ def
   136#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 967:4-1072:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 972:4-1077:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors"]
@@ -22200,7 +22203,7 @@ def
   else ok (done selector_tensor_scratch)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 967:4-1072:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 972:4-1077:5
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors"]
@@ -22221,7 +22224,7 @@ def
     (selector_tensor_scratch, link_index)
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 933:0-941:43
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 938:0-946:43
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::evaluate_with_selectors"]
@@ -22764,7 +22767,7 @@ def
     r1 ()
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::payload]:
-    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 476:4-476:61
+    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 510:4-510:61
     Name pattern: [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::Prefix<'a>}::payload]
     Visibility: public -/
 @[rust_fun
@@ -22808,7 +22811,7 @@ def aspis_r1_cost_probe.sampler.circle_sample
     aspis_core.transcript.circle_fallback_point i
 
 /-- [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::SemanticTranscript<H>}::circle_validated]:
-    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 365:4-368:41
+    Source: 'crates/aspis-r1-cost-probe/src/r1_wire.rs', lines 371:4-374:41
     Name pattern: [aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::SemanticTranscript<@H>}::circle_validated] -/
 @[rust_fun
   "aspis_r1_cost_probe::r1_wire::{aspis_r1_cost_probe::r1_wire::SemanticTranscript<@H>}::circle_validated"]
@@ -35772,7 +35775,7 @@ def r1_pool_adapter.registry_program_id : Result (Array Std.U8 32#usize) := do
 def r1_pool_adapter.AUDIT_POOL_PROGRAM : Result (Array Std.U8 32#usize) :=
   let a := Array.repeat 32#usize 65#u8
   r1_pool_adapter.deployment_ids.deployment_id (some (toStr
-    "4hxEyoU8MC3oFMya8D8MAcvhCPhLfHKDP1Ji9byYycn1")) a
+    "FWWkFSxs9ZnbxLaqEmvCZYRRE9SZT9SJWV2tDADYr15t")) a
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::pool_program_id]:
     Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 89:0-91:1 -/

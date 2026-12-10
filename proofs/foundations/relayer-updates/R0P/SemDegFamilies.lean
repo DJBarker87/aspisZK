@@ -466,9 +466,22 @@ theorem copyDeg_fold (pub : Public K) (t : Trace K) (lam : K) (links : List Copy
 
 #print axioms copyDeg_fold
 
-theorem vdeg_copyResidual (r : (Fin 10 → K) → CopyRowExtension K) (hr : CopyDeg r)
+/-- The four-denominator muting factor `Pden * Cden` has individual degree ≤ 8. -/
+theorem vdeg_copyDenomProd (r : (Fin 10 → K) → CopyRowExtension K) (hr : CopyDeg r) (chi : K) :
+    VDeg 10 (fun _ => 8) (fun v => copyDenomProd (r v) chi) := by
+  have hp0 := hr.1 0
+  have hp1 := hr.1 1
+  have hc0 := hr.2.2.1 0
+  have hc1 := hr.2.2.1 1
+  simp only [copyDenomProd]
+  degree_bound
+
+#print axioms vdeg_copyDenomProd
+
+/-- The unmuted copy residual has individual degree ≤ 9. -/
+theorem vdeg_copyResidualUnmuted (r : (Fin 10 → K) → CopyRowExtension K) (hr : CopyDeg r)
     (h : (Fin 10 → K) → K) (hh : VDeg 10 (fun _ => 1) h) (chi : K) :
-    VDeg 10 (fun _ => 9) (fun v => copyResidual (r v) (h v) chi) := by
+    VDeg 10 (fun _ => 9) (fun v => copyResidualUnmuted (r v) (h v) chi) := by
   have hp0 := hr.1 0
   have hp1 := hr.1 1
   have hpw0 := hr.2.1 0
@@ -477,14 +490,24 @@ theorem vdeg_copyResidual (r : (Fin 10 → K) → CopyRowExtension K) (hr : Copy
   have hc1 := hr.2.2.1 1
   have hcw0 := hr.2.2.2 0
   have hcw1 := hr.2.2.2 1
-  simp only [copyResidual, Matrix.cons_val_zero, Matrix.cons_val_one,
+  simp only [copyResidualUnmuted, Matrix.cons_val_zero, Matrix.cons_val_one,
     Matrix.cons_val_two, Matrix.cons_val_three]
   degree_bound
 
+#print axioms vdeg_copyResidualUnmuted
+
+/-- The muted copy residual `copyDenomProd * copyResidualUnmuted` has individual degree ≤ 17 (8 + 9). -/
+theorem vdeg_copyResidual (r : (Fin 10 → K) → CopyRowExtension K) (hr : CopyDeg r)
+    (h : (Fin 10 → K) → K) (hh : VDeg 10 (fun _ => 1) h) (chi : K) :
+    VDeg 10 (fun _ => 17) (fun v => copyResidual (r v) (h v) chi) := by
+  unfold copyResidual
+  exact vdeg_mul (vdeg_copyDenomProd r hr chi) (vdeg_copyResidualUnmuted r hr h hh chi)
+
 #print axioms vdeg_copyResidual
 
+/-- With the active selector (degree 1), the muted copy lane has individual degree ≤ 18 (was 10). -/
 theorem vdeg_copyEvaluate (pub : Public K) (t : Trace K) (lam chi : K) :
-    VDeg 10 (fun _ => 10) (fun v =>
+    VDeg 10 (fun _ => 18) (fun v =>
       (copyEvaluateWithSelectors (openingsOf (honestClaims t v)).z (honestClaims t v 0 26)
         (copySelectors (selAt v)) lam chi pub.nextPairIndex pub.variant).1) := by
   have hr := copyDeg_fold pub t lam copyLinks

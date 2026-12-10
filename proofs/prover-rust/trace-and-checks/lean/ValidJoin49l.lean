@@ -68,6 +68,49 @@ theorem public_copy_parameters49 (payment : Payment32) (compiled : I1.Compilatio
     | PrivateTransfer p => rw [public_variant_transfer48 p compiled sp added_public49]; rfl
     | Withdrawal p => rw [public_variant_withdrawal48 p compiled sp added_public49]; rfl
 
+/-- Unconditional genuine-column readback for the encoded model witness (no `helperClear23`). -/
+theorem genuine_columns49_total {E : Type} [Field E] (platform : I1.PlatformWord64)
+    (pivot : Fin 10 → Bool)
+    (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
+    (shape : PTOP.TraceModelP.PublicShape pivot pub) (pre : Columns QM31Exact 10)
+    (append : U64) (variant : R0P.Variant) (sp : DigestPublic)
+    (added_index49 : sp.transition.live_snapshot.next_pair_index = append)
+    (added_variant49 : copyVariantModel sp.variant = copyVariantOf48 variant)
+    (c : aspis_core.state_only_prefix.r0.Challenges) (hlam : CanonQM31 c.lambda) :
+    GenuineColumns44Total sp c
+      (encodeColumns42 (witnessAt23 pivot pub pre append.val variant (absQM31 c.lambda) (absQM31 c.chi))) := by
+  intro r hr point x hp
+  let b : Fin 1024 := ⟨r,hr⟩
+  let opening := selectedOpeningPolynomial
+    (actualSelectedPolynomial (encodeColumns42 (witnessAt23 pivot pub pre append.val variant
+      (absQM31 c.lambda) (absQM31 c.chi))) (fun i => point i.val)) 0
+  have hread :
+      let row := fun s i => (copyPolyRow (copyFoldPolynomial (pointHighPolynomial point)
+        (pointLowPolynomial point) (compressedPatternPolynomial c.lambda opening)
+        append (copyVariantOf48 variant) 136) s i).eval x
+      PTOP.TraceValidityP.helperR pre append.val variant (absQM31 c.lambda) (absQM31 c.chi)
+        (rowBits42 b) = genuineHelper44 (absQM31 c.chi) row := by
+    by_cases ha : R0P.CopyActiveRow b
+    · exact active_helper_readback49_total platform pre c.lambda hlam (absQM31 c.chi) append variant
+        opening point b x ha
+        (active_opening_eval49 pivot pub shape pre append.val variant (absQM31 c.lambda)
+          (absQM31 c.chi) point b x ha hp) hp
+    · exact (inactive_helper_readback49 platform pre c.lambda hlam (absQM31 c.chi) append variant
+        opening point b x ha hp).2
+  have hh := helper_lane_eval49 pivot pub pre append.val variant (absQM31 c.lambda)
+    (absQM31 c.chi) point b x hp
+  have erow : evaluatedCopyRow44 sp c.lambda
+      (encodeColumns42 (witnessAt23 pivot pub pre append.val variant (absQM31 c.lambda) (absQM31 c.chi))) point x =
+      (fun s i => (copyPolyRow (copyFoldPolynomial (pointHighPolynomial point)
+        (pointLowPolynomial point) (compressedPatternPolynomial c.lambda opening)
+        append (copyVariantOf48 variant) 136) s i).eval x) := by
+    funext s i
+    unfold evaluatedCopyRow44
+    rw [added_index49, added_variant49]
+  rw [erow]
+  exact hh.trans hread
+
 #print axioms genuine_columns49
+#print axioms genuine_columns49_total
 #print axioms public_copy_parameters49
 end I3

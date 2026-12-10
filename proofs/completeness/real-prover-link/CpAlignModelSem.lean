@@ -71,12 +71,6 @@ structure ModelSemAligned
       else if t.val = 1 then readyRaw.c2Salt i
       else PVSim.Prelude.answer H
         (PVSim.Prelude.saltFrame H (runOfEmitted c pc H k8).1 (runOfEmitted c pc H k8).2.saltSeed 0x72 i)
-  offPole :
-    let B := g32B c x w hwh pc H k8
-    HonestCopyHelper.OffPole
-      (PayloadW10.unlift (chalVal (chalAt [] H pub B 0)))
-      (PayloadW10.unlift (chalVal (chalAt [] H pub B 1)))
-      (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ (g32T x w hwh))
   c1_leaf_eq :
     ∀ i < 2 ^ 18, readyRaw.payload i = MixedLeafEncoding.encodeC1 (HonestWordPacking.c1 (g32C1w c x w hwh pc H k8) i)
   c2_leaf_eq :
@@ -1035,7 +1029,7 @@ theorem model_sem_aligned_of_stage27
             dsimp only [g32SemRaw, semRuleRawOfR, PayloadW10.payloads]
             rw [dite_eq_right (show (14 : Nat) ≠ 2 by omega), dite_eq_left rfl])).symm)
     hu_pay hv_pay
-  exact ⟨preA.hp_eq, preA.hsalts, preA.offPole, preA.c1_leaf_eq, preA.c2_leaf_eq, hroots_c1, hroots_c2,
+  exact ⟨preA.hp_eq, preA.hsalts, preA.c1_leaf_eq, preA.c2_leaf_eq, hroots_c1, hroots_c2,
     ⟨preA.hlam, preA.hchi, preA.hlater, cirA.hsc_al⟩,
     ⟨preA.hh1_const, cirA.hcols_coeff⟩,
     cirA.hcirc_eq,

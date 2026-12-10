@@ -80,7 +80,7 @@ theorem map_copyAccumulateEndpoint (f : K →+* L) (values weights : Fin 2 → K
 
 theorem map_copyResidual (f : K →+* L) (r : R0P.CopyRowExtension K) (h chi : K) :
     f (R0P.copyResidual r h chi)=R0P.copyResidual (mapCopyRow f r) (f h) (f chi) := by
-  simp [R0P.copyResidual,mapCopyRow,map_sub,map_add,map_mul]
+  simp [R0P.copyResidual,R0P.copyDenomProd,R0P.copyResidualUnmuted,mapCopyRow,map_sub,map_add,map_mul]
 
 /-- Algebraic transport of the unchanged model evaluator. No emitted copy
 kernel is proved here; the generated link registry remains opaque. -/

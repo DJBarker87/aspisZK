@@ -112,6 +112,26 @@ theorem production_balance_transfer_wide (x : Public M31) (w : SpendRelation.Wsp
       (offPole_wide lam chi _ hpole),
     (balance_withHelper _ _ _ _ _).mpr (balance_map embed x _ hb)⟩
 
+theorem production_balance_wallet_wide_total (x : Public M31) (w : SpendRelation.Wspend)
+    (h : HonestWallet.WalletHonest x w) (hv : x.variant = .withdrawal)
+    (lam chi : QM31Exact) (pad : Fin 1024 → E) :
+    ProductionHolds (pubE x) (liftQ lam) (liftQ chi)
+        (withHelper (pubE x) (liftQ lam) (liftQ chi) pad (traceE x w h hv)) ∧
+      CopyLinkBalance (pubE x) (withHelper (pubE x) (liftQ lam) (liftQ chi) pad (traceE x w h hv)) := by
+  obtain ⟨h7, hb⟩ := m31_withdrawal x w h hv
+  exact ⟨production_withHelper_total _ _ _ pad _ (seven_map embed x _ h7),
+    (balance_withHelper _ _ _ _ _).mpr (balance_map embed x _ hb)⟩
+
+theorem production_balance_transfer_wide_total (x : Public M31) (w : SpendRelation.Wspend)
+    (h : HonestWallet.WalletHonest x w) (hv : x.variant = .privateTransfer)
+    (lam chi : QM31Exact) (pad : Fin 1024 → E) :
+    ProductionHolds (pubE x) (liftQ lam) (liftQ chi)
+        (withHelper (pubE x) (liftQ lam) (liftQ chi) pad (traceET x w h hv)) ∧
+      CopyLinkBalance (pubE x) (withHelper (pubE x) (liftQ lam) (liftQ chi) pad (traceET x w h hv)) := by
+  obtain ⟨h7, hb⟩ := m31_transfer x w h hv
+  exact ⟨production_withHelper_total _ _ _ pad _ (seven_map embed x _ h7),
+    (balance_withHelper _ _ _ _ _).mpr (balance_map embed x _ hb)⟩
+
 /-! ### W2 at WideExact, QM31 challenges -/
 
 theorem helper_facts_withdrawal_wide (x : Public M31) (w : SpendRelation.Wspend)

@@ -1321,20 +1321,16 @@ private theorem stage56_exec_forward_sym
   -- Step 2: Helper closure call
   obtain ⟨r6, hr6_ok, hr6_acc, hr6_err⟩ :=
     closure_1_call_once_total guard2.platform guard2.toTryReserveContents reserve72
-      sortTotal guard2.sortRow dedupTotal guard2.dedupRow
       payment compiled hcomp val4 val6 hval4_c hval6_c
   have hq4_val4 : qm31ToQ4 val4 = z0.value := by rw [hval4_eq, qm31ToQ4_q4ToQM31]
   have hq4_val6 : qm31ToQ4 val6 = z1.value := by rw [hval6_eq, qm31ToQ4_q4ToQM31]
   rw [hr6_ok, result_program_ok] at hbuild_row2
   cases r6 with
   | Err e =>
-    rcases hr6_err e rfl with ⟨rfl, hmod_err⟩ | ⟨rfl, hmod_err⟩
-    · rw [hq4_val4, hq4_val6] at hmod_err
-      exact Stage6ExecOutcome.helperActivePole backend1 hbuild_row2
-        (hsem_stopped .activePole hmod_err) semantic_error_active_pole
-    · rw [hq4_val4, hq4_val6] at hmod_err
-      exact Stage6ExecOutcome.helperPublicError backend1 hbuild_row2
-        (hsem_stopped .publicError hmod_err) semantic_error_public
+    obtain ⟨rfl, hmod_err⟩ := hr6_err e rfl
+    rw [hq4_val4, hq4_val6] at hmod_err
+    exact Stage6ExecOutcome.helperPublicError backend1 hbuild_row2
+      (hsem_stopped .publicError hmod_err) semantic_error_public
   | Ok val7 =>
     obtain ⟨hhelp_ok, hmod_help⟩ := hr6_acc val7 rfl
     rw [hq4_val4, hq4_val6] at hmod_help

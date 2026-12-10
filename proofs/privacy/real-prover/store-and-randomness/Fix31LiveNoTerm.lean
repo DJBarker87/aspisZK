@@ -206,9 +206,9 @@ theorem attemptCode21_allSlots_ne_checked {F E : Type} [Field F] [Field E] [Fint
     {pivot : Fin 10 → Bool} {m : Nat}
     (rows : Fin m → Multi.Row pivot F E)
     (g4 ndCheck : PublicChallenges7 → Bool) (j : Fin m)
-    (hvalid : WitnessValid pivot (rows j).protocol.g (rows j).protocol.base
+    (hvalid : witnessValidTotal_added pivot (rows j).protocol.g (rows j).protocol.base
       (protocolLayout (rows j).protocol) (rows j).protocol.words (rows j).protocol.tower
-      (rows j).protocol.terminal (rows j).publicInput (rows j).witness)
+      (rows j).witness.pre (rows j).witness.index (rows j).witness.variant (rows j).protocol.terminal)
     (halloc : allocation_total_added (rows j).aw (rows j).ae)
     (pc : PC50) (H : Hash) (k : Nat) (store : Store)
     (tag : Terminal21) (checked : arithmeticClass31 tag) :
@@ -223,40 +223,30 @@ theorem attemptCode21_allSlots_ne_checked {F E : Type} [Field F] [Field E] [Fint
     exact helperAllSlots23_ne_publicError pivot P.g (protocolLayout P) R
       row.witness.pre row.witness.index row.witness.variant lam chi
   · intro ready lam chi raw hh
-    have hh23 : helper23 pivot P.g (protocolLayout P) R
-        row.witness.pre row.witness.index row.witness.variant lam chi = .ok raw :=
-      helperAllSlots23_ok_imp_helper23_ok pivot P.g (protocolLayout P) R
-        row.witness.pre row.witness.index row.witness.variant lam chi raw hh
-    obtain ⟨hs, hp, hl⟩ := eps_padding_length pivot P.g P.base (protocolLayout P) P.words P.tower
+    have hraw : raw = List.ofFn (fun k => R.symm
+        (PTOP.TraceValidityP.helperR row.witness.pre row.witness.index row.witness.variant
+          (R lam) (R chi) ((protocolLayout P).phys k))) :=
+      (Except.ok.inj hh).symm
+    obtain ⟨hs, hp, hl⟩ := eps_padding_length_total pivot P.g P.base (protocolLayout P) P.words P.tower
       P.ext row.witness.pre row.witness.index row.witness.variant P.terminal
       row.witness.data row.publicInput row.wallet.history P.domain P.queryPoint P.foldPoint
-      realModelEarlyGuard P.traceGuard g4 row.aw row.ae hvalid ready lam chi raw hh23
-    exact ⟨hs, hp, hl, eps_helper_total pivot P.g P.base (protocolLayout P) P.words P.tower
+      realModelEarlyGuard P.traceGuard g4 row.aw row.ae hvalid ready lam chi raw hraw
+    exact ⟨hs, hp, hl, eps_helper_total_total pivot P.g P.base (protocolLayout P) P.words P.tower
       P.ext row.witness.pre row.witness.index row.witness.variant P.terminal
       row.witness.data row.publicInput row.wallet.history P.domain P.queryPoint P.foldPoint
-      realModelEarlyGuard P.traceGuard g4 row.aw row.ae hvalid _ _ _ _ _ hh23 hp⟩
-  · intro mat alpha hc hl
-    obtain ⟨raw, hraw⟩ := hc
-    have hc23 : ∃ raw', helper23 pivot P.g (protocolLayout P) R
-        row.witness.pre row.witness.index row.witness.variant mat.semantic.lambda mat.semantic.chi = .ok raw' :=
-      ⟨raw, helperAllSlots23_ok_imp_helper23_ok pivot P.g (protocolLayout P) R
-        row.witness.pre row.witness.index row.witness.variant _ _ raw hraw⟩
-    have hb := eps_boundaries pivot P.g P.base (protocolLayout P) P.words P.tower
+      realModelEarlyGuard P.traceGuard g4 row.aw row.ae hvalid _ _ _ _ _ hraw hp⟩
+  · intro mat alpha _ hl
+    have hb := eps_boundaries_total pivot P.g P.base (protocolLayout P) P.words P.tower
       P.ext row.witness.pre row.witness.index row.witness.variant P.terminal
       row.witness.data row.publicInput row.wallet.history P.domain P.queryPoint P.foldPoint
-      realModelEarlyGuard P.traceGuard g4 row.aw row.ae hvalid mat alpha hc23 hl
+      realModelEarlyGuard P.traceGuard g4 row.aw row.ae hvalid mat alpha hl
     change decide (boundaryValue23 P.g R _ = R _) = true
     exact decide_eq_true hb
-  · intro mat alpha hc hl
-    obtain ⟨raw, hraw⟩ := hc
-    have hc23 : ∃ raw', helper23 pivot P.g (protocolLayout P) R
-        row.witness.pre row.witness.index row.witness.variant mat.semantic.lambda mat.semantic.chi = .ok raw' :=
-      ⟨raw, helperAllSlots23_ok_imp_helper23_ok pivot P.g (protocolLayout P) R
-        row.witness.pre row.witness.index row.witness.variant _ _ raw hraw⟩
-    have ht := eps_terminal_equality pivot P.g P.base (protocolLayout P) P.words P.tower
+  · intro mat alpha _ hl
+    have ht := eps_terminal_equality_total pivot P.g P.base (protocolLayout P) P.words P.tower
       P.ext row.witness.pre row.witness.index row.witness.variant P.terminal
       row.witness.data row.publicInput row.wallet.history P.domain P.queryPoint P.foldPoint
-      realModelEarlyGuard P.traceGuard g4 row.aw row.ae hvalid mat alpha hc23 hl
+      realModelEarlyGuard P.traceGuard g4 row.aw row.ae hvalid mat alpha hl
     change decide (oracle23 P.g R P.terminal _ _ = R _) = true
     exact decide_eq_true ht
   · intro mat kappa
@@ -275,9 +265,9 @@ theorem attemptCode21_allSlots_ne_terminal {F E : Type} [Field F] [Field E] [Fin
     {pivot : Fin 10 → Bool} {m : Nat}
     (rows : Fin m → Multi.Row pivot F E)
     (g4 ndCheck : PublicChallenges7 → Bool) (j : Fin m)
-    (hvalid : WitnessValid pivot (rows j).protocol.g (rows j).protocol.base
+    (hvalid : witnessValidTotal_added pivot (rows j).protocol.g (rows j).protocol.base
       (protocolLayout (rows j).protocol) (rows j).protocol.words (rows j).protocol.tower
-      (rows j).protocol.terminal (rows j).publicInput (rows j).witness)
+      (rows j).witness.pre (rows j).witness.index (rows j).witness.variant (rows j).protocol.terminal)
     (halloc : allocation_total_added (rows j).aw (rows j).ae)
     (pc : PC50) (H : Hash) (k : Nat) (sec : Secrets)
     (hg : getSecrets ((withCoins50 { rowQuickInputAllSlots rows g4 j with publicCheck := ndCheck } pc).data k).coins

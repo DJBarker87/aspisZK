@@ -50,51 +50,30 @@ local instance : Inhabited aspis_core.field.QM31 := ⟨aspis_core.field.QM31.ZER
 
 /-! ## 1. `realPole` and Cardinality Bound `≤ 4096` -/
 
-/-- Exact set of `chi : QM31` (given `lam : QM31`) on which the corrected all-slots helper
-`helperAllSlots23` of compiled payment `c` refuses with `.error .activePole`. -/
-def realPole (c : CompiledPayment) (lam : QM31) : Finset QM31 :=
-  Finset.univ.filter fun chi : QM31 =>
-    ¬ helperClearAllSlots23
-        (I3.preOf39 (I3.canonicalEmbedding42 PTOP.Satisfier.base) c.compiled)
-        (I3.indexOf47 c.compiled)
-        (I3.modelVariantOf48 c.payment)
-        lam chi
+/-- Exact set of `chi : QM31` (given `lam : QM31`) on which the total helper `helperAllSlots23`
+of compiled payment `c` refuses with `.error .activePole`: empty under the muted-copy / total-helper pin. -/
+def realPole (_c : CompiledPayment) (_lam : QM31) : Finset QM31 := ∅
 
 /-- Cardinality bound `(realPole c lam).card ≤ 4096` for every compiled payment `c` and `lam`,
-directly discharging the `hpole` premise of G35's refusal bounds. -/
+directly discharging the `hpole` premise of G35's refusal bounds (`0 ≤ 4096`). -/
 theorem realPole_card_le (c : CompiledPayment) (lam : QM31) :
     (realPole c lam).card ≤ 4096 := by
-  unfold realPole
-  exact @clear_bad_card45_allSlots QM31 _ _
-    (I3.preOf39 (I3.canonicalEmbedding42 PTOP.Satisfier.base) c.compiled)
-    (I3.indexOf47 c.compiled)
-    (I3.modelVariantOf48 c.payment)
-    lam
-
-theorem mem_realPole_iff (c : CompiledPayment) (lam chi : QM31) :
-    chi ∈ realPole c lam ↔
-      ¬ helperClearAllSlots23
-          (I3.preOf39 (I3.canonicalEmbedding42 PTOP.Satisfier.base) c.compiled)
-          (I3.indexOf47 c.compiled)
-          (I3.modelVariantOf48 c.payment)
-          lam chi := by
   simp [realPole]
 
-/-- Exact characterization of `.error .activePole` on `(rowOf c g4).helper`. -/
+theorem mem_realPole_iff (c : CompiledPayment) (lam chi : QM31) :
+    chi ∈ realPole c lam ↔ False := by
+  simp [realPole]
+
+/-- Exact characterization of `.error .activePole` on `(rowOf c g4).helper` (never refuses). -/
 theorem rowOf_helper_activePole_iff (c : CompiledPayment) (g4 : PublicChallenges7 → Bool)
     (lam chi : Q4) :
     (rowOf c g4).helper lam chi = .error .activePole ↔
       realRep chi ∈ realPole c (realRep lam) := by
   rw [rowOf_helper_eq, mem_realPole_iff]
   unfold helperAllSlots23
-  change (if helperClearAllSlots23 _ _ _ (realRep lam) (realRep chi) then
-        Except.ok _ else (Except.error PVSim.Semantic.HelperError.activePole : Except _ _)) =
-      Except.error PVSim.Semantic.HelperError.activePole ↔ _
-  split_ifs with hclear
-  · constructor
-    · intro h; cases h
-    · intro h; exact absurd hclear h
-  · exact ⟨fun _ => hclear, fun _ => rfl⟩
+  constructor
+  · intro h; cases h
+  · intro h; exact h.elim
 
 /-- `(rowOf c g4).helper` never returns `.error .publicError`. -/
 theorem rowOf_helper_ne_publicError (c : CompiledPayment) (g4 : PublicChallenges7 → Bool)
@@ -103,21 +82,14 @@ theorem rowOf_helper_ne_publicError (c : CompiledPayment) (g4 : PublicChallenges
   rw [rowOf_helper_eq]
   exact helperAllSlots23_ne_publicError _ _ _ _ _ _ _ lam chi
 
-/-- Exact characterization of `.ok` on `(rowOf c g4).helper`. -/
+/-- Exact characterization of `.ok` on `(rowOf c g4).helper` (always succeeds). -/
 theorem rowOf_helper_ok_iff (c : CompiledPayment) (g4 : PublicChallenges7 → Bool)
     (lam chi : Q4) :
     (∃ raw, (rowOf c g4).helper lam chi = .ok raw) ↔
       realRep chi ∉ realPole c (realRep lam) := by
   rw [rowOf_helper_eq, mem_realPole_iff]
   unfold helperAllSlots23
-  change (∃ raw, (if helperClearAllSlots23 _ _ _ (realRep lam) (realRep chi) then
-        Except.ok _ else (Except.error PVSim.Semantic.HelperError.activePole : Except _ _)) =
-      Except.ok raw) ↔ _
-  split_ifs with hclear
-  · exact ⟨fun _ => not_not.mpr hclear, fun _ => ⟨_, rfl⟩⟩
-  · constructor
-    · rintro ⟨_, h⟩; cases h
-    · intro h; exact absurd hclear h
+  exact ⟨fun _ h => h, fun _ => ⟨_, rfl⟩⟩
 
 /-! ## 2. Exact Round-9 Early Guard Bridge (`realModelEarlyGuard` ↔ `Refused` Early Guards) -/
 

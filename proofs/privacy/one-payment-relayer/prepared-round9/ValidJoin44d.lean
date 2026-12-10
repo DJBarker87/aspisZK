@@ -30,6 +30,14 @@ def GenuineColumns44 (sp : DigestPublic) (c : aspis_core.state_only_prefix.r0.Ch
     (actualSelectedPolynomial columns (fun i => point i.val) 26).eval x =
       genuineHelper44 (absQM31 c.chi) (evaluatedCopyRow44 sp c.lambda columns point x)
 
+/-- Total-helper version of `GenuineColumns44` (no `rowClear44` requirement under the muted residual). -/
+def GenuineColumns44Total (sp : DigestPublic) (c : aspis_core.state_only_prefix.r0.Challenges)
+    (columns : QColumns) : Prop :=
+  ∀ r, r < 1024 → ∀ (point : Nat → Polynomial QM31Exact) (x : QM31Exact),
+    (∀ i, i < 10 → (point i).eval x = if (r / 2 ^ (9-i)) % 2 = 0 then 0 else 1) →
+    (actualSelectedPolynomial columns (fun i => point i.val) 26).eval x =
+      genuineHelper44 (absQM31 c.chi) (evaluatedCopyRow44 sp c.lambda columns point x)
+
 /-- Challenge-general row vanishing, with precisely the trace-agreement,
 base-lift, public readback and genuine-helper column hypotheses named.
 All late challenges are arbitrary. No AttemptRan28 premise is retained. -/

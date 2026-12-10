@@ -93,10 +93,10 @@ theorem privacy_one_spend_final_quick
       (ConcreteSources2Pivot.bSource2 (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g) qmBase (TraceModelP.elig (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g)) (TraceModelP.depR (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g))) terminal
       (ConcreteSources2Pivot.bTyped (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g) qmBase (TraceModelP.elig (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g)) (TraceModelP.depR (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g)))
       (issued42 (PTOP.GuardModel.installSourceLayout g) (canonicalRep22 qmBase words tower) ext queryPoint foldPoint (withCoins50 s pc.2) store)
-      (CovPrefix37 (withCoins50 s pc.2) store) (fun tc => ¬ poleTC45 (withCoins50 s pc.2) store (canonicalRep22 qmBase words tower) pre index variant tc)
+      (CovPrefix37 (withCoins50 s pc.2) store) (fun _ => True)
       (W42 (PTOP.GuardModel.physicalRow 0) (PTOP.GuardModel.installSourceLayout g) (canonicalRep22 qmBase words tower) ext pre index variant queryPoint foldPoint (withCoins50 s pc.2) store))
     (nodes_distinct_added : Function.Injective (PTOP.GuardModel.installSourceLayout g).nodes)
-    (helper_balance_added : ∀ lambda chi, helperClear23 pre index variant lambda chi →
+    (helper_balance_added : ∀ lambda chi,
     ∑ r, TraceValidityP.helperR pre index variant lambda chi r = 0)
     (material_degree_added : ∀ (mat : Material4) alpha,
     Degree27 10 alpha (oracle23 (PTOP.GuardModel.installSourceLayout g) (canonicalRep22 qmBase words tower) terminal

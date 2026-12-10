@@ -32,15 +32,20 @@ theorem copy_residual_polynomial
   refine ⟨co,?_⟩
   rw [eo]
   simp only [copyResidualPolynomial,copyResidualFormula,Polynomial.eval_sub,Polynomial.eval_add,
-    Polynomial.eval_mul,Polynomial.eval_C,eh,er 0 0,er 0 1,er 2 0,er 2 1,er 1 0,er 1 1,er 3 0,er 3 1]
-  rfl
+    Polynomial.eval_mul,Polynomial.eval_C,eh]
+  have e00 := er 0 0; have e01 := er 0 1; have e20 := er 2 0; have e21 := er 2 1
+  have e10 := er 1 0; have e11 := er 1 1; have e30 := er 3 0; have e31 := er 3 1
+  simp only [copyRowArray, show (0 : Fin 4).val = 0 from rfl, show (1 : Fin 4).val = 1 from rfl,
+    show (2 : Fin 4).val = 2 from rfl, show (3 : Fin 4).val = 3 from rfl,
+    show (0 : Fin 2).val = 0 from rfl, show (1 : Fin 2).val = 1 from rfl] at e00 e01 e20 e21 e10 e11 e30 e31
+  rw [e00,e01,e20,e21,e10,e11,e30,e31]
 
 theorem copyResidualPolynomial_degree (chi : QM31Exact) (helper : Polynomial QM31Exact)
     (row : Fin 4 → Fin 2 → Polynomial QM31Exact)
     (hh : helper.natDegree≤1)
     (hv : ∀ i : Fin 2, (row 0 i).natDegree≤2 ∧ (row 2 i).natDegree≤2)
     (hw : ∀ i : Fin 2, (row 1 i).natDegree≤1 ∧ (row 3 i).natDegree≤1) :
-    (copyResidualPolynomial chi helper row).natDegree≤9 :=
+    (copyResidualPolynomial chi helper row).natDegree≤17 :=
   copyResidualFormula_degree chi _ _ _ _ _ _ _ _ _ hh (hv 0).1 (hv 1).1 (hv 0).2 (hv 1).2
     (hw 0).1 (hw 1).1 (hw 0).2 (hw 1).2
 

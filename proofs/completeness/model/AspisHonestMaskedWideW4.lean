@@ -89,6 +89,60 @@ theorem production_balance_transfer_masked_wide (x : Public M31) (w : SpendRelat
   masked_of_unmasked (pubE x) (liftQ lam) (liftQ chi) pad pad (traceET x w h hv) (committed C g d)
     (agree_committed C _ g d hM) (production_balance_transfer_wide x w h hv lam chi pad hpole)
 
+theorem production_balance_withdrawal_masked_wide_total (x : Public M31) (w : SpendRelation.Wspend)
+    (h : HonestWallet.WalletHonest x w) (hv : x.variant = .withdrawal)
+    (lam chi : QM31Exact) (pad : Fin 1024 → E) (C : Trace M31) (g d : Fin 1024 → QM31Exact)
+    (hM : Agree C (traceOf x w h.1 hv)) :
+    ProductionHolds (pubE x) (liftQ lam) (liftQ chi)
+        (withHelper (pubE x) (liftQ lam) (liftQ chi) pad (committed C g d)) ∧
+      CopyLinkBalance (pubE x) (withHelper (pubE x) (liftQ lam) (liftQ chi) pad (committed C g d)) :=
+  masked_of_unmasked (pubE x) (liftQ lam) (liftQ chi) pad pad (traceE x w h hv) (committed C g d)
+    (agree_committed C _ g d hM) (production_balance_wallet_wide_total x w h hv lam chi pad)
+
+theorem production_balance_transfer_masked_wide_total (x : Public M31) (w : SpendRelation.Wspend)
+    (h : HonestWallet.WalletHonest x w) (hv : x.variant = .privateTransfer)
+    (lam chi : QM31Exact) (pad : Fin 1024 → E) (C : Trace M31) (g d : Fin 1024 → QM31Exact)
+    (hM : Agree C (traceOfT x w h hv)) :
+    ProductionHolds (pubE x) (liftQ lam) (liftQ chi)
+        (withHelper (pubE x) (liftQ lam) (liftQ chi) pad (committed C g d)) ∧
+      CopyLinkBalance (pubE x) (withHelper (pubE x) (liftQ lam) (liftQ chi) pad (committed C g d)) :=
+  masked_of_unmasked (pubE x) (liftQ lam) (liftQ chi) pad pad (traceET x w h hv) (committed C g d)
+    (agree_committed C _ g d hM) (production_balance_transfer_wide_total x w h hv lam chi pad)
+
+theorem semantic_accept_withdrawal_masked_total (x : Public M31) (w : SpendRelation.Wspend)
+    (h : HonestWallet.WalletHonest x w) (hv : x.variant = .withdrawal)
+    (pi : Fin 1024 ≃ Fin 1024) (pre : Fin 14 → QM31Exact) (eta : E) (alpha : Fin 10 → E)
+    (pad : Fin 1024 → E) (hp : ProverPad pad)
+    (C : Trace M31) (g d : Fin 1024 → QM31Exact) (hM : Agree C (traceOf x w h.1 hv)) :
+    let B := ConcretePackBasis.basis
+    let preE : Fin 14 → E := fun i => liftQ (pre i)
+    let t := withHelper (pubE x) (preE 0) (preE 1) pad (committed C g d)
+    accept 27 10 (virtualPolyZ (maskClaimsR0 B) pi (pubE x) B t preE eta)
+      (maskTotal (maskClaimsR0 B) pi t)
+      (HonestSemanticSumcheck.polys B pi (pubE x) t preE eta alpha) alpha := by
+  obtain ⟨hprod, hbal⟩ :=
+    production_balance_withdrawal_masked_wide_total x w h hv (pre 0) (pre 1) pad C g d hM
+  exact semantic_accept_helper ConcretePackBasis.basis pi (pubE x) (committed C g d)
+    (fun i => liftQ (pre i)) eta alpha pad hp (baseTyped_committed C g d)
+    (PublicBaseMap.mapPublic_base embed x) hprod ((balance_withHelper _ _ _ _ _).mp hbal)
+
+theorem semantic_accept_transfer_masked_total (x : Public M31) (w : SpendRelation.Wspend)
+    (h : HonestWallet.WalletHonest x w) (hv : x.variant = .privateTransfer)
+    (pi : Fin 1024 ≃ Fin 1024) (pre : Fin 14 → QM31Exact) (eta : E) (alpha : Fin 10 → E)
+    (pad : Fin 1024 → E) (hp : ProverPad pad)
+    (C : Trace M31) (g d : Fin 1024 → QM31Exact) (hM : Agree C (traceOfT x w h hv)) :
+    let B := ConcretePackBasis.basis
+    let preE : Fin 14 → E := fun i => liftQ (pre i)
+    let t := withHelper (pubE x) (preE 0) (preE 1) pad (committed C g d)
+    accept 27 10 (virtualPolyZ (maskClaimsR0 B) pi (pubE x) B t preE eta)
+      (maskTotal (maskClaimsR0 B) pi t)
+      (HonestSemanticSumcheck.polys B pi (pubE x) t preE eta alpha) alpha := by
+  obtain ⟨hprod, hbal⟩ :=
+    production_balance_transfer_masked_wide_total x w h hv (pre 0) (pre 1) pad C g d hM
+  exact semantic_accept_helper ConcretePackBasis.basis pi (pubE x) (committed C g d)
+    (fun i => liftQ (pre i)) eta alpha pad hp (baseTyped_committed C g d)
+    (PublicBaseMap.mapPublic_base embed x) hprod ((balance_withHelper _ _ _ _ _).mp hbal)
+
 theorem helper_facts_withdrawal_masked_wide (x : Public M31) (w : SpendRelation.Wspend)
     (h : HonestWallet.WalletHonest x w) (hv : x.variant = .withdrawal)
     (lam chi : QM31Exact) (pad : Fin 1024 → E) (hp : ProverPad pad)

@@ -193,6 +193,16 @@ theorem production_withHelper (pub : Public K) (lam chi : K) (pad : Fin 1024 →
    (holds_withHelper _ _ _ _ _ _).mpr h7.2.2.2.2.2.1,
    (holds_withHelper _ _ _ _ _ _).mpr h7.2.2.2.2.2.2, copy_holds_helper _ _ _ _ _ hpole⟩
 
+/-- Unconditional version under the muted copy residual: no `OffPole` hypothesis required. -/
+theorem production_withHelper_total (pub : Public K) (lam chi : K) (pad : Fin 1024 → K) (A : Trace K)
+    (h7 : SevenHolds pub A) :
+    ProductionHolds pub lam chi (withHelper pub lam chi pad A) :=
+  ⟨(holds_withHelper _ _ _ _ _ _).mpr h7.1, (holds_withHelper _ _ _ _ _ _).mpr h7.2.1,
+   (holds_withHelper _ _ _ _ _ _).mpr h7.2.2.1, (holds_withHelper _ _ _ _ _ _).mpr h7.2.2.2.1,
+   (holds_withHelper _ _ _ _ _ _).mpr h7.2.2.2.2.1,
+   (holds_withHelper _ _ _ _ _ _).mpr h7.2.2.2.2.2.1,
+   (holds_withHelper _ _ _ _ _ _).mpr h7.2.2.2.2.2.2, copy_holds_helper_unconditional _ _ _ _ _⟩
+
 /-! ### Copy balance and copy row values -/
 
 theorem endpoint_map (f : K →+* L) (A : Trace K) (tag : Nat) (e : CopyEndpoint) :

@@ -437,12 +437,6 @@ structure ModelSemPrefix
       else if t.val = 1 then readyRaw.c2Salt i
       else PVSim.Prelude.answer H
         (PVSim.Prelude.saltFrame H (runOfEmitted c pc H k8).1 (runOfEmitted c pc H k8).2.saltSeed 0x72 i)
-  offPole :
-    let B := g32B c x w hwh pc H k8
-    HonestCopyHelper.OffPole
-      (PayloadW10.unlift (chalVal (chalAt [] H pub B 0)))
-      (PayloadW10.unlift (chalVal (chalAt [] H pub B 1)))
-      (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ (g32T x w hwh))
   c1_leaf_eq :
     ∀ i < 2 ^ 18, readyRaw.payload i = MixedLeafEncoding.encodeC1 (HonestWordPacking.c1 (g32C1w c x w hwh pc H k8) i)
   c2_leaf_eq :
@@ -493,6 +487,53 @@ structure ModelSemPrefix
       Semantic.applyPadding
         (padding23 modelPivot (PR c).g MBase (protocolLayout (PR c)) MWords MTower MRep
           (restrictReady21 readyRaw)) raw = .ok q.sem.helper
+
+private theorem semanticFrom3_success_inv
+    (x : AspisRR.Public) (H : Hash) (attempt : Nat) (coins : Coins) (store : Store)
+    (r : Ready) (state : State) (prior : List EEvent)
+    (helper : Semantic.Helper) (pad : Semantic.Pad)
+    (enc : Semantic.EncodeC2) (mask : Semantic.MaskSum) (sem : Semantic.Success)
+    (h : (semanticFrom3 x H attempt coins store r state prior helper pad enc mask).outcome = .success sem) :
+    let z0 := Semantic.step x H state 0 0 []
+    let z1 := Semantic.step x H z0.state 1 0 []
+    ∃ (raw hs : List Q4),
+      helper z0.value z1.value = .ok raw ∧
+      pad raw = .ok hs ∧
+      sem.lambda = z0.value ∧
+      sem.chi = z1.value ∧
+      sem.helper = hs ∧
+      sem.c2 = Semantic.root x H (Semantic.c2Input attempt r hs (fun _ => enc (restrictReady r))) 18 ∧
+      sem.later = (Semantic.rows x H (Semantic.payloads sem.c2 (mask (restrictReady r) hs)) 2 13 z1.state).values ∧
+      sem.state = (Semantic.rows x H (Semantic.payloads sem.c2 (mask (restrictReady r) hs)) 2 13 z1.state).state := by
+  dsimp only
+  unfold semanticFrom3 at h
+  dsimp only at h
+  set z0 := Semantic.step x H state 0 0 []
+  set z1 := Semantic.step x H z0.state 1 0 []
+  cases hraw : helper z0.value z1.value with
+  | error why => rw [hraw] at h; cases h
+  | ok raw =>
+    rw [hraw] at h; dsimp only at h
+    cases hpad : pad raw with
+    | error why => rw [hpad] at h; cases h
+    | ok hs =>
+      rw [hpad] at h; dsimp only at h
+      by_cases hlen : hs.length ≠ 1024
+      · rw [ite_eq_left hlen] at h; cases h
+      · rw [ite_eq_right hlen] at h
+        by_cases hsum : Semantic.sum hs ≠ Semantic.zero
+        · rw [ite_eq_left hsum] at h; cases h
+        · rw [ite_eq_right hsum] at h
+          have heq := Semantic.Outcome.success.inj h
+          have hc2 : sem.c2 = Semantic.root x H (Semantic.c2Input attempt r hs (fun _ => enc (restrictReady r))) 18 :=
+            (congrArg Semantic.Success.c2 heq).symm
+          exact ⟨raw, hs, rfl, hpad,
+            (congrArg Semantic.Success.lambda heq).symm,
+            (congrArg Semantic.Success.chi heq).symm,
+            (congrArg Semantic.Success.helper heq).symm,
+            hc2,
+            by rw [hc2]; exact (congrArg Semantic.Success.later heq).symm,
+            by rw [hc2]; exact (congrArg Semantic.Success.state heq).symm⟩
 
 theorem model_sem_prefix_aligned
     (c : CompiledPayment) (x : R0P.Public HonestSpend.M31) (w : SpendRelation.Wspend)
@@ -550,11 +591,11 @@ theorem model_sem_prefix_aligned
   dsimp only at hsem_ev
   rw [semanticCode_eval] at hsem_ev
   dsimp only at hsem_ev
-  unfold semanticFrom3 at hsem_ev
-  dsimp only at hsem_ev
   have hs7_pub : s7.publicInput = pub := hpub_eq
   have hs7_helper : s7.helper = helperAllSlots23 modelPivot (PR c).g (protocolLayout (PR c)) SRep
-      (WR c).pre (WR c).index (WR c).variant := rfl
+      (WR c).pre (WR c).index (WR c).variant := by
+    change (rowOf c realModelGuard4).helper = _
+    exact rowOf_helper_eq c realModelGuard4
   have hs7_enc : ∀ r hs i, s7.encodeC2 r hs i =
       encodeC223 modelPivot (PR c).g MBase (protocolLayout (PR c))
         MWords MTower MRep (WR c).pre (WR c).index (WR c).variant Native.domain
@@ -589,40 +630,12 @@ theorem model_sem_prefix_aligned
   rw [hlast_st] at hsem_ev
   set z0 := Semantic.step pub H (Semantic.initialState pub H k8.val readyRaw 18) 0 0 []
   set z1 := Semantic.step pub H z0.state 1 0 []
-  cases hraw : helperAllSlots23 modelPivot (PR c).g (protocolLayout (PR c)) SRep
-      (WR c).pre (WR c).index (WR c).variant z0.value z1.value with
-  | error why => rw [hraw] at hsem_ev; cases hsem_ev
-  | ok raw =>
-    rw [hraw] at hsem_ev; dsimp only at hsem_ev
-    cases hpad : Semantic.applyPadding
-        (padding23 modelPivot (PR c).g MBase (protocolLayout (PR c)) MWords MTower MRep
-          (restrictReady21 readyRaw)) raw with
-    | error why => rw [hpad] at hsem_ev; cases hsem_ev
-    | ok hs =>
-      rw [hpad] at hsem_ev; dsimp only at hsem_ev
-      by_cases hlen : hs.length ≠ 1024
-      · rw [ite_eq_left hlen] at hsem_ev; cases hsem_ev
-      · rw [ite_eq_right hlen] at hsem_ev
-        by_cases hsum : Semantic.sum hs ≠ Semantic.zero
-        · rw [ite_eq_left hsum] at hsem_ev; cases hsem_ev
-        · rw [ite_eq_right hsum] at hsem_ev
-          have hsem_eq := Semantic.Outcome.success.inj hsem_ev
-          have hlam_eq : q.sem.lambda = z0.value := (congrArg Semantic.Success.lambda hsem_eq).symm
-          have hchi_eq : q.sem.chi = z1.value := (congrArg Semantic.Success.chi hsem_eq).symm
-          have hhs_eq : q.sem.helper = hs := (congrArg Semantic.Success.helper hsem_eq).symm
-          have hc2_eq : q.sem.c2 = Semantic.root pub H
-              (Semantic.c2Input (nonceId d.coins.1) q.ready hs
-                (fun _ => encodeC223 modelPivot (PR c).g MBase (protocolLayout (PR c)) MWords MTower MRep
-                  (WR c).pre (WR c).index (WR c).variant Native.domain (restrictReady21 (restrictReady q.ready)))) 18 :=
-            (congrArg Semantic.Success.c2 hsem_eq).symm
-          set mask_pv := maskSum23 modelPivot (PR c).g MBase (protocolLayout (PR c)) MWords MTower MRep
-            (WR c).pre (WR c).index (WR c).variant (restrictReady21 (restrictReady q.ready)) hs
-          have hlater_eq : q.sem.later =
-              (Semantic.rows pub H (Semantic.payloads q.sem.c2 mask_pv) 2 13 z1.state).values := by
-            rw [hc2_eq]; exact (congrArg Semantic.Success.later hsem_eq).symm
-          have hst_sem_eq : q.sem.state =
-              (Semantic.rows pub H (Semantic.payloads q.sem.c2 mask_pv) 2 13 z1.state).state := by
-            rw [hc2_eq]; exact (congrArg Semantic.Success.state hsem_eq).symm
+  obtain ⟨raw, hs, hraw, hpad, hlam_eq, hchi_eq, hhs_eq, hc2_eq, hlater_eq, hst_sem_eq⟩ :=
+    semanticFrom3_success_inv pub H (nonceId d.coins.1) d.coins _ q.ready
+      (Semantic.initialState pub H k8.val readyRaw 18) _ _ _ _ _ q.sem hsem_ev
+  set mask_pv := maskSum23 modelPivot (PR c).g MBase (protocolLayout (PR c)) MWords MTower MRep
+    (WR c).pre (WR c).index (WR c).variant (restrictReady21 (restrictReady q.ready)) hs
+  ·
           have hsem1 := g32SemRule_row1 c x w hwh pc H k8
           have hsem2 := g32SemRule_row2 c x w hwh pc H k8
           have hsem3_13 := g32SemRule_empty_3_13 c x w hwh pc H k8
@@ -634,12 +647,6 @@ theorem model_sem_prefix_aligned
           set chi := PayloadW10.unlift (chalVal (chalAt [] H pub B 1))
           have hlam_q4 : q4OfQM31Exact lam = z0.value := h8.2.1.symm
           have hchi_q4 : q4OfQM31Exact chi = z1.value := h8.2.2.2.symm
-          have hoff : HonestCopyHelper.OffPole lam chi
-              (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ (g32T x w hwh)) := by
-            have hnr := not_refusedPoleTest_of_helperAllSlots23 c x w hwh htrace hidx hvar
-              lam chi z0.value z1.value hlam_q4 hchi_q4 raw hraw
-            unfold RefusedPoleTest at hnr
-            exact not_not.mp hnr
           have h13 := stage13_rows2_to_13_eq c x w hwh htrace hidx hvar pub H runOf ns [] k8 readyRaw hmat
             (g32SemRule c x w hwh pc H k8) hsem1 hsem2 hsem3_13
             (g32OpenRule c x w hwh pc H k8) (g32VRule c x w hwh pc H k8) raw hs mask_pv hraw hpad
@@ -743,7 +750,7 @@ theorem model_sem_prefix_aligned
           have hmask_b21 : (backbone21 s).maskSum (restrictReady q.ready) q.sem.helper = q4OfQM31Exact r14.maskSum := by
             rw [hhs_eq]
             exact (hs7_mask (restrictReady q.ready) hs).trans hr14_mask
-          exact ⟨hp_eq, hsalts, hoff, hc1_leaf, hc2_leaf, hfold_q, hr1_c2,
+          exact ⟨hp_eq, hsalts, hc1_leaf, hc2_leaf, hfold_q, hr1_c2,
             hlam_eq.trans hlam_q4.symm, hchi_eq.trans hchi_q4.symm, hlater_all,
             hst_sem_eq.trans h14.1, hh1_const, hmask_b21,
             ⟨raw, by rw [hlam_eq, hchi_eq]; exact hraw, by rw [hhs_eq]; exact hpad⟩⟩

@@ -64,15 +64,11 @@ theorem witness_helper_native
     (success : helper23 pivot g layout rep pre index variant lambda chi = .ok raw) :
     raw.length = 1024 ∧ Semantic.sum raw = Semantic.zero := by
   letI : Fintype F := Fintype.ofEquiv Q4 rep
-  have clear : helperClear23 pre index variant (rep lambda) (rep chi) := by
-    unfold helper23 at success
-    split at success
-    · assumption
-    · cases success
+  have clear : helperClear23 pre index variant (rep lambda) (rep chi) :=
+    helperClear23_true pre index variant _ _
   have hr : raw = List.ofFn (fun k => rep.symm
       (TraceValidityP.helperR pre index variant (rep lambda) (rep chi) (layout.phys k))) := by
     unfold helper23 at success
-    rw [if_pos clear] at success
     exact (Except.ok.inj success).symm
   constructor
   · rw [hr]; exact List.length_ofFn

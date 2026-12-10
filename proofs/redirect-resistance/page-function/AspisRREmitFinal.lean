@@ -56,54 +56,17 @@ private abbrev RplWire := ManySpend2.AspisPublication.Publication
 
 section KpoleNumeric
 
-/-- Explicit rational formula for `Kpole b`:
-`Kpole b = (work + 1111 * submissions + 28423216 * calls) / 2^186 + 1256 / 2^159 + 1 / 2^108 + 1 / 2^200 + 56 / 2^190`. -/
-theorem Kpole_eq (b : HonestCall.Budget) :
-    Kpole b =
-      ((b.work : ℚ) + 1111 * (b.submissions : ℚ) + 28423216 * (b.calls : ℚ)) / (2 : ℚ)^186 +
-      1256 / (2 : ℚ)^159 + 1 / (2 : ℚ)^108 + 1 / (2 : ℚ)^200 + 56 / (2 : ℚ)^190 := by
-  unfold Kpole allSlotsCallExtra
-  rw [phase_cast_eq]
-  ring
+/-- HVZK pin, step 3: `Kpole b = 0` (the emitted prover never refuses at a pole).  The earlier explicit formula
+`Kpole b = (work + 1111 * submissions + 28423216 * calls) / 2^186 + 1256 / 2^159 + 1 / 2^108 + 1 / 2^200 + 56 / 2^190`
+described the divergence of the retired pole-refusing model and is RETIRED. -/
+theorem Kpole_eq (b : HonestCall.Budget) : Kpole b = 0 := Kpole_eq_zero b
 
-/-- Numeric comparison against the `2^-100`-per-unit budget: on `b.calls ≤ 2^20`,
-`b.calls * Kpole b ≤ (b.work + b.submissions + b.calls) / 2^107` (more than `128×` below
-one `2^-100` per unit, though kept as an explicit separate additive term above the already
-saturated `(work + submissions + calls) / 2^100` rounded redirect bound). -/
-theorem calls_mul_Kpole_le (b : HonestCall.Budget) (hc : b.calls ≤ 2^20) :
+/-- Numeric comparison against the `2^-100`-per-unit budget: `b.calls * Kpole b = 0`, so a fortiori
+`b.calls * Kpole b ≤ (b.work + b.submissions + b.calls) / 2^107`. -/
+theorem calls_mul_Kpole_le (b : HonestCall.Budget) (_hc : b.calls ≤ 2^20) :
     (b.calls : ℚ) * Kpole b ≤ ((b.work + b.submissions + b.calls : Nat) : ℚ) / (2 : ℚ)^107 := by
-  rw [Kpole_eq]
-  have hw0 : (0 : ℚ) ≤ (b.work : ℚ) := Nat.cast_nonneg _
-  have hs0 : (0 : ℚ) ≤ (b.submissions : ℚ) := Nat.cast_nonneg _
-  have hc0 : (0 : ℚ) ≤ (b.calls : ℚ) := Nat.cast_nonneg _
-  have hcq : (b.calls : ℚ) ≤ (2 : ℚ)^20 := by exact_mod_cast hc
-  have h1 : (b.calls : ℚ) * ((b.work : ℚ) + 1111 * (b.submissions : ℚ) + 28423216 * (b.calls : ℚ)) / (2 : ℚ)^186 ≤
-      (2 : ℚ)^20 * (28423216 * ((b.work : ℚ) + (b.submissions : ℚ) + (b.calls : ℚ))) / (2 : ℚ)^186 := by
-    apply div_le_div_of_nonneg_right _ (by positivity)
-    have hinner : (b.work : ℚ) + 1111 * (b.submissions : ℚ) + 28423216 * (b.calls : ℚ) ≤
-        28423216 * ((b.work : ℚ) + (b.submissions : ℚ) + (b.calls : ℚ)) := by linarith
-    calc (b.calls : ℚ) * ((b.work : ℚ) + 1111 * (b.submissions : ℚ) + 28423216 * (b.calls : ℚ))
-        ≤ (b.calls : ℚ) * (28423216 * ((b.work : ℚ) + (b.submissions : ℚ) + (b.calls : ℚ))) :=
-          mul_le_mul_of_nonneg_left hinner hc0
-      _ ≤ (2 : ℚ)^20 * (28423216 * ((b.work : ℚ) + (b.submissions : ℚ) + (b.calls : ℚ))) :=
-          mul_le_mul_of_nonneg_right hcq (by positivity)
-  have hconst : (1256 : ℚ) / (2 : ℚ)^159 + 1 / (2 : ℚ)^108 + 1 / (2 : ℚ)^200 + 56 / (2 : ℚ)^190 +
-      (2 : ℚ)^20 * 28423216 / (2 : ℚ)^186 ≤ 1 / (2 : ℚ)^107 := by norm_num
-  have hcast : ((b.work + b.submissions + b.calls : Nat) : ℚ) =
-      (b.work : ℚ) + (b.submissions : ℚ) + (b.calls : ℚ) := by push_cast; ring
-  rw [hcast]
-  have h2 : (b.calls : ℚ) * (1256 / (2 : ℚ)^159 + 1 / (2 : ℚ)^108 + 1 / (2 : ℚ)^200 + 56 / (2 : ℚ)^190) ≤
-      ((b.work : ℚ) + (b.submissions : ℚ) + (b.calls : ℚ)) *
-        (1256 / (2 : ℚ)^159 + 1 / (2 : ℚ)^108 + 1 / (2 : ℚ)^200 + 56 / (2 : ℚ)^190) := by
-    apply mul_le_mul_of_nonneg_right (by linarith) (by positivity)
-  have h3 : (2 : ℚ)^20 * (28423216 * ((b.work : ℚ) + (b.submissions : ℚ) + (b.calls : ℚ))) / (2 : ℚ)^186 =
-      ((b.work : ℚ) + (b.submissions : ℚ) + (b.calls : ℚ)) * ((2 : ℚ)^20 * 28423216 / (2 : ℚ)^186) := by ring
-  have h4 : ((b.work : ℚ) + (b.submissions : ℚ) + (b.calls : ℚ)) *
-        (1256 / (2 : ℚ)^159 + 1 / (2 : ℚ)^108 + 1 / (2 : ℚ)^200 + 56 / (2 : ℚ)^190 +
-          (2 : ℚ)^20 * 28423216 / (2 : ℚ)^186) ≤
-      ((b.work : ℚ) + (b.submissions : ℚ) + (b.calls : ℚ)) * (1 / (2 : ℚ)^107) :=
-    mul_le_mul_of_nonneg_left hconst (by linarith)
-  linarith
+  rw [Kpole_eq, mul_zero]
+  positivity
 
 end KpoleNumeric
 

@@ -5,7 +5,7 @@ import ProgramFiniteBounds
 import MultiSeed
 import AspisReachableCarrier
 
-/-! Single-call dichotomy (`quickNativeCodeAllSlots_run_eq_or_pole`),
+/-! Single-call equality (`quickNativeCodeAllSlots_run_eq`; compat form `..._or_pole`),
 first-diverging-call reduction (`game_real_run_eq_or_first_diverge`),
 `guarded33` oracle restriction congruence (`guarded33_eval_congr`),
 and finite-law / distribution-distance helper lemmas. -/
@@ -74,8 +74,108 @@ theorem guarded33_eval_congr {C D : Type} (s : CallInputs21 C D) (store : Store)
     exact List.mem_map.mpr ⟨e, he, rfl⟩
   exact hagree e.1.2 (ManySpend.ReachableCarrier.native_reads_mem s store pc H (e.1.2, e.2) hmem)
 
-/-! ## 2. Single-Call `quickNativeCodeAllSlots` vs `WireMulti.nativeCode` Dichotomy -/
+/-! ## 2. Single-Call `quickNativeCodeAllSlots` equals `WireMulti.nativeCode` (HVZK pin, step 3: no pole alternative) -/
 
+theorem quickNativeCodeAllSlots_run_eq
+    {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
+    (pivot : Fin 10 → Bool)
+    (g : PTOP.SpecAttempt.Public F E (PTOP.ComposeArithmetic22P.SemanticChallenges22 F) 10 64 22)
+    (base : Subfield F) (words : PTOP.ComposeArithmetic18P.CanonicalWords18 base)
+    (layout : PTOP.ComposeArithmetic23P.TraceLayoutObligation23 pivot g
+      (PTOP.TraceModelP.elig pivot g) (PTOP.TraceModelP.depR pivot g))
+    (tower : PTOP.LinkModel.TowerBasis base) (ext : _root_.Equiv E5 E)
+    (terminal : (Fin 3 → Fin 17 → F) → List F → PTOP.ComposeArithmetic22P.SemanticChallenges22 F → F)
+    (queryPoint : Nat → F × F) (foldPoint : Nat → E × E)
+    (traceGuard guard4 ndCheck : PublicChallenges7 → Bool)
+    (domain : Nat → F × F)
+    (allocateWeights : OpeningMaterial21 → E5 → Bool)
+    (allocateEvaluation : Vector5 256 → Bool)
+    (serialize : PVSim.Causal.Serializer8)
+    (i : Nat) (r : ManySpend.Request) (x : AspisRR.Public) (w : ManySpend.Witness F)
+    (pc : PC50) (st : WalletStore)
+    (seed : S pivot g base words layout tower ext terminal queryPoint foldPoint)
+    (H : Bytes → State)
+    (sufficient : ∀ ch, traceGuard ch = true → guard4 ch = true → ndCheck ch = true →
+      (ManySpend.input pivot g base layout words tower ext terminal domain queryPoint foldPoint
+        realModelEarlyGuard traceGuard guard4 allocateWeights allocateEvaluation w x st.history).publicCheck ch = true) :
+    (HonestCall.lift (Public := AspisRR.Public) (Request := ManySpend.Request) (Publication := Wire)
+      (Ctx := Unit) (.code i)
+      (quickNativeCodeAllSlots pivot g base words layout tower ext terminal queryPoint foldPoint
+        traceGuard guard4 ndCheck domain allocateWeights allocateEvaluation serialize
+        i () r x w pc st seed)).run H =
+    (HonestCall.lift (Public := AspisRR.Public) (Request := ManySpend.Request) (Publication := Wire)
+      (Ctx := Unit) (.code i)
+      (WireMulti.nativeCode attAdapter pivot g base words layout tower ext terminal queryPoint foldPoint
+        realModelEarlyGuard traceGuard (fun ch => guard4 ch && ndCheck ch) domain
+        allocateWeights allocateEvaluation serialize i () r x w pc st seed)).run H := by
+  let s0 := ManySpend.input pivot g base layout words tower ext terminal domain queryPoint foldPoint
+    realModelEarlyGuard traceGuard guard4 allocateWeights allocateEvaluation w x st.history
+  have h1 := OperationalJoin.run_receipt (Public := AspisRR.Public) (Request := ManySpend.Request)
+    (Publication := Wire) (Ctx := Unit)
+    (honestCallGuarded21 (withCoins50
+      (quickNDModel
+        (instance23AllSlots pivot g base layout words tower (canonicalRep22 base words tower)
+          ext w.pre w.index w.variant terminal w.data x st.history domain queryPoint foldPoint
+          traceGuard guard4 allocateWeights allocateEvaluation)
+        ndCheck) pc) st.nonces)
+    H (.code i)
+    (fun z => (attAdapter.nativeReply serialize x pc z.2, {(retainReads st z.1) with nonces := z.2.store}))
+  have h2 := WireMulti.nativeCode_run attAdapter pivot g base words layout tower ext terminal
+    queryPoint foldPoint realModelEarlyGuard traceGuard (fun ch => guard4 ch && ndCheck ch)
+    domain allocateWeights allocateEvaluation serialize i r x w pc st seed H
+  have heq_all :
+      withCoins50 (quickNDModel
+        (instance23AllSlots pivot g base layout words tower (canonicalRep22 base words tower)
+          ext w.pre w.index w.variant terminal w.data x st.history domain queryPoint foldPoint
+          traceGuard guard4 allocateWeights allocateEvaluation) ndCheck) pc =
+      { quickNDModel (withCoins50 s0 pc) ndCheck with
+        helper := helperAllSlots23 pivot g layout (canonicalRep22 base words tower) w.pre w.index w.variant } := rfl
+  have heq_old :
+      defaultWithND (withCoins50 s0 pc) ndCheck =
+      withCoins50 (ManySpend.input pivot g base layout words tower ext terminal domain queryPoint foldPoint
+        realModelEarlyGuard traceGuard (fun ch => guard4 ch && ndCheck ch)
+        allocateWeights allocateEvaluation w x st.history) pc := rfl
+  obtain ⟨hreads, hstore, hout⟩ := honestCallGuarded21_allSlots_eq pivot g layout
+      (canonicalRep22 base words tower) w.pre w.index w.variant
+      H (withCoins50 s0 pc) ndCheck st.nonces rfl
+      (by intro ch h1 h2 h3; exact sufficient ch h1 h2 h3)
+  · have hmid :
+        (let z := AspisV8R19.MemoizedProgramLaw.eval H (honestCallGuarded21 (withCoins50
+          (quickNDModel (instance23AllSlots pivot g base layout words tower (canonicalRep22 base words tower)
+            ext w.pre w.index w.variant terminal w.data x st.history domain queryPoint foldPoint
+            traceGuard guard4 allocateWeights allocateEvaluation) ndCheck) pc) st.nonces)
+         ((attAdapter.nativeReply serialize x pc z.2, {(retainReads st z.1) with nonces := z.2.store}),
+          z.1.map (fun e => HonestCall.Entry.read (Public := AspisRR.Public) (Request := ManySpend.Request)
+            (Publication := Wire) (Ctx := Unit) (.code i) e.1 e.2))) =
+        (let z := AspisV8R19.MemoizedProgramLaw.eval H (honestCallGuarded21 (withCoins50
+          (ManySpend.input pivot g base layout words tower ext terminal domain queryPoint foldPoint
+            realModelEarlyGuard traceGuard (fun ch => guard4 ch && ndCheck ch)
+            allocateWeights allocateEvaluation w x st.history) pc) st.nonces)
+         ((attAdapter.nativeReply serialize x pc z.2, {(retainReads st z.1) with nonces := z.2.store}),
+          z.1.map (fun e => HonestCall.Entry.read (Public := AspisRR.Public) (Request := ManySpend.Request)
+            (Publication := Wire) (Ctx := Unit) (.code i) e.1 e.2))) := by
+      dsimp only
+      rw [heq_all, ← heq_old]
+      have hreply :
+          attAdapter.nativeReply serialize x pc
+            (AspisV8R19.MemoizedProgramLaw.eval H (honestCallGuarded21
+              { quickNDModel (withCoins50 s0 pc) ndCheck with
+                helper := helperAllSlots23 pivot g layout (canonicalRep22 base words tower) w.pre w.index w.variant }
+              st.nonces)).2 =
+          attAdapter.nativeReply serialize x pc
+            (AspisV8R19.MemoizedProgramLaw.eval H (honestCallGuarded21
+              (defaultWithND (withCoins50 s0 pc) ndCheck) st.nonces)).2 := by
+        simp only [attAdapter, ManySpend.AttProvider.nativeReply]
+        exact congrArg (fun o => match o with
+          | .published k p => some (ManySpend2.AspisPublication.wire serialize x p (publicCoins pc k).1, k)
+          | _ => none) hout
+      exact Prod.ext
+        (Prod.ext hreply (congrArg₂ (fun r s => {(retainReads st r) with nonces := s}) hreads hstore))
+        (congrArg (List.map _) hreads)
+    dsimp only [quickNativeCodeAllSlots]
+    exact h1.trans (hmid.trans h2.symm)
+
+/-- Compat form of `quickNativeCodeAllSlots_run_eq` (the pole alternative is the constant `false`). -/
 theorem quickNativeCodeAllSlots_run_eq_or_pole
     {F E : Type} [Field F] [Field E] [Fintype F] [Fintype E]
     (pivot : Fin 10 → Bool)
@@ -113,78 +213,9 @@ theorem quickNativeCodeAllSlots_run_eq_or_pole
         (guarded33 (withCoins50
           (ManySpend.input pivot g base layout words tower ext terminal domain queryPoint foldPoint
             realModelEarlyGuard traceGuard (fun ch => guard4 ch && ndCheck ch)
-            allocateWeights allocateEvaluation w x st.history) pc) st.nonces)) = true := by
-  let s0 := ManySpend.input pivot g base layout words tower ext terminal domain queryPoint foldPoint
-    realModelEarlyGuard traceGuard guard4 allocateWeights allocateEvaluation w x st.history
-  have h1 := OperationalJoin.run_receipt (Public := AspisRR.Public) (Request := ManySpend.Request)
-    (Publication := Wire) (Ctx := Unit)
-    (honestCallGuarded21 (withCoins50
-      (quickNDModel
-        (instance23AllSlots pivot g base layout words tower (canonicalRep22 base words tower)
-          ext w.pre w.index w.variant terminal w.data x st.history domain queryPoint foldPoint
-          traceGuard guard4 allocateWeights allocateEvaluation)
-        ndCheck) pc) st.nonces)
-    H (.code i)
-    (fun z => (attAdapter.nativeReply serialize x pc z.2, {(retainReads st z.1) with nonces := z.2.store}))
-  have h2 := WireMulti.nativeCode_run attAdapter pivot g base words layout tower ext terminal
-    queryPoint foldPoint realModelEarlyGuard traceGuard (fun ch => guard4 ch && ndCheck ch)
-    domain allocateWeights allocateEvaluation serialize i r x w pc st seed H
-  have heq_all :
-      withCoins50 (quickNDModel
-        (instance23AllSlots pivot g base layout words tower (canonicalRep22 base words tower)
-          ext w.pre w.index w.variant terminal w.data x st.history domain queryPoint foldPoint
-          traceGuard guard4 allocateWeights allocateEvaluation) ndCheck) pc =
-      { quickNDModel (withCoins50 s0 pc) ndCheck with
-        helper := helperAllSlots23 pivot g layout (canonicalRep22 base words tower) w.pre w.index w.variant } := rfl
-  have heq_old :
-      defaultWithND (withCoins50 s0 pc) ndCheck =
-      withCoins50 (ManySpend.input pivot g base layout words tower ext terminal domain queryPoint foldPoint
-        realModelEarlyGuard traceGuard (fun ch => guard4 ch && ndCheck ch)
-        allocateWeights allocateEvaluation w x st.history) pc := rfl
-  rcases honestCallGuarded21_allSlots_eq_or_poleTrace pivot g layout
-      (canonicalRep22 base words tower) w.pre w.index w.variant
-      H (withCoins50 s0 pc) ndCheck st.nonces rfl
-      (by intro ch h1 h2 h3; exact sufficient ch h1 h2 h3) with
-      ⟨hreads, hstore, hout⟩ | hpole
-  · left
-    have hmid :
-        (let z := AspisV8R19.MemoizedProgramLaw.eval H (honestCallGuarded21 (withCoins50
-          (quickNDModel (instance23AllSlots pivot g base layout words tower (canonicalRep22 base words tower)
-            ext w.pre w.index w.variant terminal w.data x st.history domain queryPoint foldPoint
-            traceGuard guard4 allocateWeights allocateEvaluation) ndCheck) pc) st.nonces)
-         ((attAdapter.nativeReply serialize x pc z.2, {(retainReads st z.1) with nonces := z.2.store}),
-          z.1.map (fun e => HonestCall.Entry.read (Public := AspisRR.Public) (Request := ManySpend.Request)
-            (Publication := Wire) (Ctx := Unit) (.code i) e.1 e.2))) =
-        (let z := AspisV8R19.MemoizedProgramLaw.eval H (honestCallGuarded21 (withCoins50
-          (ManySpend.input pivot g base layout words tower ext terminal domain queryPoint foldPoint
-            realModelEarlyGuard traceGuard (fun ch => guard4 ch && ndCheck ch)
-            allocateWeights allocateEvaluation w x st.history) pc) st.nonces)
-         ((attAdapter.nativeReply serialize x pc z.2, {(retainReads st z.1) with nonces := z.2.store}),
-          z.1.map (fun e => HonestCall.Entry.read (Public := AspisRR.Public) (Request := ManySpend.Request)
-            (Publication := Wire) (Ctx := Unit) (.code i) e.1 e.2))) := by
-      dsimp only
-      rw [heq_all, ← heq_old]
-      have hreply :
-          attAdapter.nativeReply serialize x pc
-            (AspisV8R19.MemoizedProgramLaw.eval H (honestCallGuarded21
-              { quickNDModel (withCoins50 s0 pc) ndCheck with
-                helper := helperAllSlots23 pivot g layout (canonicalRep22 base words tower) w.pre w.index w.variant }
-              st.nonces)).2 =
-          attAdapter.nativeReply serialize x pc
-            (AspisV8R19.MemoizedProgramLaw.eval H (honestCallGuarded21
-              (defaultWithND (withCoins50 s0 pc) ndCheck) st.nonces)).2 := by
-        simp only [attAdapter, ManySpend.AttProvider.nativeReply]
-        exact congrArg (fun o => match o with
-          | .published k p => some (ManySpend2.AspisPublication.wire serialize x p (publicCoins pc k).1, k)
-          | _ => none) hout
-      exact Prod.ext
-        (Prod.ext hreply (congrArg₂ (fun r s => {(retainReads st r) with nonces := s}) hreads hstore))
-        (congrArg (List.map _) hreads)
-    dsimp only [quickNativeCodeAllSlots]
-    exact h1.trans (hmid.trans h2.symm)
-  · right
-    rw [← heq_old]
-    exact hpole
+            allocateWeights allocateEvaluation w x st.history) pc) st.nonces)) = true :=
+  Or.inl (quickNativeCodeAllSlots_run_eq pivot g base words layout tower ext terminal queryPoint foldPoint
+    traceGuard guard4 ndCheck domain allocateWeights allocateEvaluation serialize i r x w pc st seed H sufficient)
 
 /-! ## 3. First-Diverging-Call Reduction for Real-World Execution -/
 
@@ -504,6 +535,7 @@ theorem average_le_const {X : Type} [Fintype X] [Nonempty X] (f : X → ℚ) (B 
   exact (div_le_iff₀ hcard).mpr (by linarith)
 
 #print axioms guarded33_eval_congr
+#print axioms quickNativeCodeAllSlots_run_eq
 #print axioms quickNativeCodeAllSlots_run_eq_or_pole
 #print axioms game_real_run_eq_or_first_diverge
 #print axioms seek_selected_request_mem

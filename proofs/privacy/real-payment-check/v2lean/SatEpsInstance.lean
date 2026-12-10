@@ -79,10 +79,7 @@ local notation "S" => instance23 pivot g base layout words tower R ext pre index
 theorem helper23_ok_clear (lambda chi : Q4) (raw : List Q4)
     (success : helper23 pivot g layout R pre index variant lambda chi = .ok raw) :
     helperClear23 pre index variant (R lambda) (R chi) := by
-  unfold helper23 at success
-  split at success
-  · assumption
-  · cases success
+  exact helperClear23_true pre index variant _ _
 
 include witness_added in
 theorem eps_padding_length : ∀ (ready : Ready21) lambda chi raw,
@@ -182,5 +179,111 @@ theorem checked_cut_mass_zero_clear
 #print axioms attempt_no_checked23_clear
 #print axioms checked_cut_mass_zero_clear
 end Supplier
+
+/-- Unconditional witness validity under the muted copy residual and total LogUp helper:
+`helper_balance_total_added` and `material_cube_total_added` hold for ALL challenges/materials
+without any `helperClear23` guard. -/
+structure witnessValidTotal_added
+    {F E : Type} [Field F] [Field E]
+    (pivot : Fin 10 → Bool)
+    (g : SpecAttempt.Public F E (SemanticChallenges22 F) 10 64 22) (base : Subfield F)
+    (layout : TraceLayoutObligation23 pivot g (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+    (words : CanonicalWords18 base) (tower : LinkModel.TowerBasis base)
+    (pre : Columns F 10) (index : Nat) (variant : R0P.Variant)
+    (terminal : (Fin 3 → Fin 17 → F) → List F → SemanticChallenges22 F → F) : Prop where
+  nodes_distinct_added : Function.Injective g.nodes
+  helper_balance_total_added : ∀ lambda chi,
+    ∑ r, TraceValidityP.helperR pre index variant lambda chi r = 0
+  material_degree_added : ∀ (mat : Material4) alpha,
+    Degree27 10 alpha (oracle23 g (canonicalRep22 base words tower) terminal
+      (arithmeticColumns23 pivot g base layout words tower (canonicalRep22 base words tower)
+        pre index variant (restrictMaterial21 mat)))
+  material_cube_total_added : ∀ mat : Material4,
+    let z := arithmeticColumns23 pivot g base layout words tower (canonicalRep22 base words tower)
+      pre index variant (restrictMaterial21 mat)
+    row14 g.w (LateRowsPivot.extraCoefficients g.order g.first) z.1 =
+      cube 10 (oracle23 g (canonicalRep22 base words tower) terminal z)
+  padding_support_added : ∀ (ready : Ready21) i,
+    (padding23 pivot g base layout words tower (canonicalRep22 base words tower) ready).active i = true →
+    canonicalRep22 base words tower
+      ((padding23 pivot g base layout words tower (canonicalRep22 base words tower) ready).values i) = 0
+  padding_total_added : ∀ ready : Ready21,
+    (∑ i, canonicalRep22 base words tower
+      ((padding23 pivot g base layout words tower (canonicalRep22 base words tower) ready).values i)) = 0
+
+section SupplierTotal
+variable {F E : Type} [Field F] [Field E] [Fintype F]
+    (pivot : Fin 10 → Bool)
+    (g : SpecAttempt.Public F E (SemanticChallenges22 F) 10 64 22) (base : Subfield F)
+    (layout : TraceLayoutObligation23 pivot g (TraceModelP.elig pivot g) (TraceModelP.depR pivot g))
+    (words : CanonicalWords18 base) (tower : LinkModel.TowerBasis base) (ext : _root_.Equiv E5 E)
+    (pre : Columns F 10) (index : Nat) (variant : R0P.Variant)
+    (terminal : (Fin 3 → Fin 17 → F) → List F → SemanticChallenges22 F → F)
+    (data : Nat → AttemptData) (publicInput : AspisRR.Public) (history : AspisRR.History)
+    (domain queryPoint : Nat → F × F) (foldPoint : Nat → E × E)
+    (earlyGuard : List Q4 → Bool) (traceGuard guard4 : PublicChallenges7 → Bool)
+    (allocateWeights : OpeningMaterial21 → E5 → Bool) (allocateEvaluation : Vector5 256 → Bool)
+    (witness_added : witnessValidTotal_added pivot g base layout words tower pre index variant terminal)
+
+set_option hygiene false in
+local notation "R" => canonicalRep22 base words tower
+set_option hygiene false in
+local notation "S" => instance23 pivot g base layout words tower R ext pre index variant terminal
+  data publicInput history domain queryPoint foldPoint earlyGuard traceGuard guard4 allocateWeights allocateEvaluation
+
+include witness_added in
+theorem eps_padding_length_total : ∀ (ready : Ready21) lambda chi raw,
+    raw = List.ofFn (fun k => (R).symm
+      (TraceValidityP.helperR pre index variant (R lambda) (R chi) (layout.phys k))) →
+    ∃ hs, Semantic.applyPadding ((S).padding ready) raw = .ok hs ∧ hs.length = 1024 := by
+  intro ready lambda chi raw hraw
+  have hlen : raw.length = 1024 := by rw [hraw]; exact List.length_ofFn
+  obtain ⟨hs, hp, hl, _⟩ := padding_from_field_facts R (ComposeFinal52P.addLaw52 base words tower) _
+    (witness_added.padding_support_added ready) (witness_added.padding_total_added ready) raw hlen
+  exact ⟨hs, hp, hl⟩
+
+include witness_added in
+theorem eps_helper_total_total : ∀ (ready : Ready21) lambda chi raw hs,
+    raw = List.ofFn (fun k => (R).symm
+      (TraceValidityP.helperR pre index variant (R lambda) (R chi) (layout.phys k))) →
+    Semantic.applyPadding ((S).padding ready) raw = .ok hs → Semantic.sum hs = Semantic.zero := by
+  intro ready lambda chi raw hs hraw hp
+  have hl : raw.length = 1024 := by rw [hraw]; exact List.length_ofFn
+  have hz : Semantic.sum raw = Semantic.zero := by
+    apply (R).injective
+    rw [hraw, helper_raw_sum R (ComposeFinal52P.addLaw52 base words tower),
+      witness_added.helper_balance_total_added _ _,
+      rep_zero_of_add R (ComposeFinal52P.addLaw52 base words tower)]
+  obtain ⟨hs', hp', _, hsum⟩ := padding_from_field_facts R (ComposeFinal52P.addLaw52 base words tower) _
+    (witness_added.padding_support_added ready) (witness_added.padding_total_added ready) raw hl
+  have he : hs' = hs := Except.ok.inj (hp'.symm.trans hp)
+  exact he ▸ hsum.trans hz
+
+include witness_added in
+theorem eps_boundaries_total : ∀ (mat : Material4) (alpha : List Q4),
+    alpha.length < 10 →
+    let z := (S).arith4.columns (restrictMaterial21 mat)
+    boundaryValue23 g R ((S).arith4.interpolate ((S).arith4.roundValues z alpha alpha.length)) =
+      R (expectedRunning (liftArith421 (S).arith4) z mat.semantic alpha) := by
+  intro mat alpha hlen
+  exact native_boundary_exact pivot g base layout words tower R pre index variant terminal earlyGuard
+    witness_added.nodes_distinct_added _ (witness_added.material_degree_added mat) mat.semantic
+    (witness_added.material_cube_total_added mat) alpha hlen
+
+include witness_added in
+theorem eps_terminal_equality_total : ∀ (mat : Material4) (alpha : List Q4),
+    alpha.length = 10 →
+    let z := (S).arith4.columns (restrictMaterial21 mat)
+    oracle23 g R terminal z (alpha.map R) = R (expectedRunning (liftArith421 (S).arith4) z mat.semantic alpha) := by
+  intro mat alpha hlen
+  exact native_terminal_exact pivot g base layout words tower R pre index variant terminal earlyGuard
+    witness_added.nodes_distinct_added _ (witness_added.material_degree_added mat) mat.semantic
+    (witness_added.material_cube_total_added mat) alpha hlen
+
+#print axioms eps_padding_length_total
+#print axioms eps_helper_total_total
+#print axioms eps_boundaries_total
+#print axioms eps_terminal_equality_total
+end SupplierTotal
 end PTOP.ComposeCheckZero
 end

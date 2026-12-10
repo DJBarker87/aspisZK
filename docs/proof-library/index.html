@@ -1,0 +1,2444 @@
+<meta charset="utf-8">
+<title>Aspis Proof Library</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f2f3f5;
+  --bg-hover: #e8eaee;
+  --fg: #181a1f;
+  --fg-muted: #555c68;
+  --fg-dim: #737b89;
+  --border: #dcdfe5;
+  --border-strong: #bfc5d0;
+  --accent: #1d4ed8;
+  --accent-hover: #1e40af;
+  --accent-soft: #e8eefc;
+  --accent-fg: #ffffff;
+  --focus: #1d4ed8;
+  --badge-bg: #eef0f4;
+  --badge-fg: #343a46;
+  --warn-bg: #fef3c7;
+  --warn-fg: #78350f;
+  --ok-bg: #e6f4ea;
+  --ok-fg: #14532d;
+  --svg-edge: #9aa3b2;
+  --svg-node-bg: #ffffff;
+  --svg-node-border: #bfc5d0;
+  --svg-center-bg: #e8eefc;
+  --svg-center-border: #1d4ed8;
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111317;
+    --bg-surface: #181b21;
+    --bg-subtle: #1f232b;
+    --bg-hover: #282d37;
+    --fg: #e6e8ec;
+    --fg-muted: #a1a8b5;
+    --fg-dim: #7d8594;
+    --border: #2c323d;
+    --border-strong: #414958;
+    --accent: #6ea8fe;
+    --accent-hover: #93c5fd;
+    --accent-soft: #1b2a44;
+    --accent-fg: #0b1220;
+    --focus: #6ea8fe;
+    --badge-bg: #232832;
+    --badge-fg: #c9cfd9;
+    --warn-bg: #3b2c12;
+    --warn-fg: #fcd34d;
+    --ok-bg: #122d1e;
+    --ok-fg: #86efac;
+    --svg-edge: #656e7d;
+    --svg-node-bg: #181b21;
+    --svg-node-border: #3d4554;
+    --svg-center-bg: #1b2a44;
+    --svg-center-border: #6ea8fe;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111317;
+  --bg-surface: #181b21;
+  --bg-subtle: #1f232b;
+  --bg-hover: #282d37;
+  --fg: #e6e8ec;
+  --fg-muted: #a1a8b5;
+  --fg-dim: #7d8594;
+  --border: #2c323d;
+  --border-strong: #414958;
+  --accent: #6ea8fe;
+  --accent-hover: #93c5fd;
+  --accent-soft: #1b2a44;
+  --accent-fg: #0b1220;
+  --focus: #6ea8fe;
+  --badge-bg: #232832;
+  --badge-fg: #c9cfd9;
+  --warn-bg: #3b2c12;
+  --warn-fg: #fcd34d;
+  --ok-bg: #122d1e;
+  --ok-fg: #86efac;
+  --svg-edge: #656e7d;
+  --svg-node-bg: #181b21;
+  --svg-node-border: #3d4554;
+  --svg-center-bg: #1b2a44;
+  --svg-center-border: #6ea8fe;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+a {
+  color: var(--accent);
+  text-decoration: none;
+}
+a:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.page-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: 48px;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 0;
+  margin-bottom: 16px;
+}
+
+.topbar-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.brand {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.brand-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fg);
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.brand-title:hover {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.commit-tag {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--fg-muted);
+  background: var(--badge-bg);
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-width: 0;
+}
+
+.nav-link {
+  padding: 4px 9px;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--fg-muted);
+  white-space: nowrap;
+}
+.nav-link:hover {
+  background: var(--bg-subtle);
+  color: var(--fg);
+  text-decoration: none;
+}
+.nav-link.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.topbar-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.input, .select {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  color: var(--fg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 6px 9px;
+  min-width: 0;
+}
+.input:focus, .select:focus {
+  border-color: var(--accent);
+}
+
+.search-input {
+  width: 100%;
+  font-family: var(--font-mono);
+  font-size: 13px;
+}
+
+.btn {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 5px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.btn:hover {
+  background: var(--bg-hover);
+}
+.btn-primary {
+  background: var(--accent);
+  color: var(--accent-fg);
+  border-color: var(--accent);
+}
+.btn-primary:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.status-bar {
+  font-size: 12px;
+  color: var(--fg-muted);
+  margin-bottom: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+}
+
+h1 {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0 0 8px 0;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+
+h2 {
+  font-size: 15px;
+  font-weight: 600;
+  margin: 22px 0 8px 0;
+  line-height: 1.3;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+
+h3 {
+  font-size: 13px;
+  font-weight: 600;
+  margin: 14px 0 6px 0;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+.muted {
+  color: var(--fg-muted);
+}
+
+.dim {
+  color: var(--fg-dim);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+  gap: 8px;
+  margin: 10px 0 18px 0;
+}
+
+.stat-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 12px;
+  min-width: 0;
+}
+
+.stat-label {
+  font-size: 11px;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.stat-value {
+  font-size: 20px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+
+.stat-sub {
+  font-size: 11px;
+  color: var(--fg-dim);
+  margin-top: 2px;
+}
+
+.panel {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 14px;
+  margin: 10px 0;
+  min-width: 0;
+}
+
+.scroll-x {
+  overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+th, td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+}
+
+th {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--bg-subtle);
+  white-space: nowrap;
+}
+
+th.sortable {
+  cursor: pointer;
+  user-select: none;
+}
+th.sortable:hover {
+  color: var(--fg);
+}
+
+tbody tr:hover {
+  background: var(--bg-subtle);
+}
+
+.badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 3px;
+  background: var(--badge-bg);
+  color: var(--badge-fg);
+  white-space: nowrap;
+}
+
+.badge-accent {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.badge-warn {
+  background: var(--warn-bg);
+  color: var(--warn-fg);
+}
+
+.badge-ok {
+  background: var(--ok-bg);
+  color: var(--ok-fg);
+}
+
+.meta-dl {
+  display: grid;
+  grid-template-columns: minmax(110px, 160px) minmax(0, 1fr);
+  gap: 5px 12px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.meta-dl dt {
+  color: var(--fg-muted);
+  font-weight: 500;
+}
+
+.meta-dl dd {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.doc-block {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 12px;
+  margin: 8px 0;
+}
+
+.ed-block {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 10px 12px;
+  margin: 8px 0;
+}
+
+.ed-label {
+  display: block;
+  font-size: 12px;
+  color: var(--fg-muted);
+  margin-bottom: 6px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin: 10px 0;
+}
+
+@media (max-width: 720px) {
+  .two-col {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .meta-dl {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px 0;
+  }
+  .meta-dl dt {
+    margin-top: 6px;
+  }
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0 12px 0;
+}
+
+.filter-bar label {
+  font-size: 12px;
+  color: var(--fg-muted);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.link-list {
+  list-style: none;
+  margin: 6px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.link-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  font-size: 13px;
+  min-width: 0;
+}
+
+.pill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 6px 0;
+}
+
+.svg-wrap {
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px;
+  overflow-x: auto;
+}
+
+.svg-wrap svg {
+  display: block;
+}
+
+.svg-node rect {
+  fill: var(--svg-node-bg);
+  stroke: var(--svg-node-border);
+  stroke-width: 1;
+}
+.svg-node:hover rect {
+  stroke: var(--accent);
+  fill: var(--accent-soft);
+}
+.svg-node.center rect {
+  fill: var(--svg-center-bg);
+  stroke: var(--svg-center-border);
+  stroke-width: 1.5;
+}
+.svg-node text {
+  fill: var(--fg);
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+.svg-node:hover text {
+  fill: var(--accent);
+}
+.svg-edge {
+  fill: none;
+  stroke: var(--svg-edge);
+  stroke-width: 1.1;
+}
+.svg-label {
+  fill: var(--fg-muted);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.ac-wrap {
+  position: relative;
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.ac-wrap .input {
+  width: 100%;
+  font-family: var(--font-mono);
+}
+
+.ac-menu {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  margin-top: 2px;
+  z-index: 30;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+
+.ac-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border);
+  color: var(--fg);
+  padding: 6px 9px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.ac-item:last-child {
+  border-bottom: 0;
+}
+.ac-item:hover, .ac-item.active {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.path-steps {
+  list-style: none;
+  margin: 10px 0;
+  padding: 0;
+}
+.path-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 10px;
+  padding: 6px 8px;
+  border-left: 2px solid var(--border-strong);
+  margin-left: 8px;
+}
+.path-step:first-child, .path-step:last-child {
+  border-left-color: var(--accent);
+}
+
+.matrix-cell {
+  cursor: pointer;
+}
+.matrix-legend {
+  font-size: 12px;
+  color: var(--fg-muted);
+  margin: 6px 0;
+}
+
+.closure-mod-list {
+  margin: 6px 0 8px 0;
+  padding: 8px 10px;
+  background: var(--bg-subtle);
+  border-radius: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+.decl-doc {
+  font-size: 12px;
+  color: var(--fg-muted);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin-top: 3px;
+}
+
+.empty-msg {
+  color: var(--fg-dim);
+  font-style: italic;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+</style>
+
+<div class="page-wrap">
+  <header class="topbar">
+    <div class="topbar-row">
+      <div class="brand">
+        <a href="#overview" class="brand-title">Aspis Proof Library</a>
+        <span id="commit-badge" class="commit-tag"></span>
+      </div>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#overview" class="nav-link" data-nav="overview">Overview</a>
+        <a href="#search" class="nav-link" data-nav="search">Search</a>
+        <a href="#areas" class="nav-link" data-nav="areas">Areas</a>
+        <a href="#path" class="nav-link" data-nav="path">Path finder</a>
+      </nav>
+      <div class="topbar-search">
+        <label for="global-search" class="sr-only">Search modules, declarations, and docs</label>
+        <input id="global-search" class="input search-input" type="search" placeholder="Search modules, declarations, docs..." autocomplete="off" spellcheck="false">
+        <button id="theme-toggle" class="btn" type="button" aria-label="Toggle color theme">Theme: Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="status-bar" class="status-bar" aria-live="polite">Loading proof library index...</div>
+  <main id="app"></main>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  const STD_AXIOMS = new Set(["propext", "Classical.choice", "Quot.sound"]);
+  const NO_DESC = "no description in the source";
+  const SEARCH_CAP = 200;
+  const ED_LABEL = "Editorial description, written for this library from the module's statements and position in the import graph; not the author's documentation.";
+
+  // First sentence of an editorial description (its plain-words sentence), capped for list views.
+  function edFirst(s) {
+    if (!s) return "";
+    const k = s.indexOf(". ");
+    let t = k > 0 ? s.slice(0, k + 1) : s;
+    if (t.length > 260) t = t.slice(0, 259) + "\u2026";
+    return t;
+  }
+
+  // One-line summary for list views: the module doc's first line, else the editorial description's first sentence.
+  function modBlurb(m, withDash) {
+    const pre = withDash ? "\u2014 " : "";
+    const fl = firstLine(m.doc || "");
+    if (fl) return '<span class="muted">' + pre + esc(fl) + "</span>";
+    if (m.ed) return '<span class="muted">' + pre + '<span class="badge" title="' + esc(ED_LABEL) + '">editorial</span> ' + esc(edFirst(m.ed)) + "</span>";
+    return '<span class="empty-msg">' + pre + NO_DESC + "</span>";
+  }
+
+  function edBlock(m) {
+    return '<div class="ed-block"><span class="ed-label">' + esc(ED_LABEL) + "</span>" + esc(m.ed) + "</div>";
+  }
+  const NEIGHBOUR_CAP = 25;
+
+  const state = {
+    meta: null,
+    modules: [],
+    areas: [],
+    headlines: [],
+    imports: [],
+    importedBy: [],
+    declsLoaded: false,
+    declsCount: 0,
+    declsLocal: null,
+    declsByMod: new Map(),
+    declsPromise: null,
+    modNameToIdx: new Map(),
+    docShards: new Map(),
+    docShardPromises: new Map(),
+    worker: null,
+    workerReady: false,
+    searchSeq: 0,
+    searchQuery: "",
+    searchArea: "",
+    searchKind: "",
+    searchResults: null,
+    areaSort: { key: "area", dir: 1 },
+    pathFrom: "",
+    pathTo: "",
+    closureCache: new Map(),
+    ready: false
+  };
+  // Settles when every decls file has been loaded (a module opened from a link before then waits on it).
+  state.declsPromise = new Promise(function (resolve, reject) {
+    state.declsResolve = resolve;
+    state.declsReject = reject;
+  });
+  state.declsPromise.catch(function () {});
+
+  const $app = document.getElementById("app");
+  const $status = document.getElementById("status-bar");
+  const $commit = document.getElementById("commit-badge");
+  const $globalSearch = document.getElementById("global-search");
+  const $themeBtn = document.getElementById("theme-toggle");
+
+  // --- Theme handling (safe without localStorage) ---
+  function getStoredTheme() {
+    try { return localStorage.getItem("prooflib-theme") || "auto"; } catch (_) { return "auto"; }
+  }
+  function setStoredTheme(val) {
+    try { localStorage.setItem("prooflib-theme", val); } catch (_) {}
+  }
+  function applyTheme(mode) {
+    const root = document.documentElement;
+    if (mode === "light" || mode === "dark") {
+      root.setAttribute("data-theme", mode);
+    } else {
+      root.removeAttribute("data-theme");
+      mode = "auto";
+    }
+    $themeBtn.textContent = "Theme: " + (mode === "auto" ? "Auto" : mode === "dark" ? "Dark" : "Light");
+  }
+  applyTheme(getStoredTheme());
+  $themeBtn.addEventListener("click", function () {
+    const cur = getStoredTheme();
+    const next = cur === "auto" ? "dark" : cur === "dark" ? "light" : "auto";
+    setStoredTheme(next);
+    applyTheme(next);
+  });
+
+  // --- Utilities ---
+  function esc(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function fmtNum(n) {
+    return Number(n || 0).toLocaleString("en-US");
+  }
+
+  function firstLine(s) {
+    if (!s) return "";
+    const lines = String(s).trim().split(/\r?\n/);
+    for (let i = 0; i < lines.length; i++) {
+      const t = lines[i].trim();
+      if (t) return t;
+    }
+    return "";
+  }
+
+  function kindName(letter) {
+    return (state.meta && state.meta.kinds && state.meta.kinds[letter]) || letter;
+  }
+
+  function modLink(idx, label) {
+    const m = state.modules[idx];
+    if (!m) return esc(label || String(idx));
+    return '<a class="mono" href="#m-' + idx + '">' + esc(label || m.module) + "</a>";
+  }
+
+  function areaLink(idx) {
+    const a = state.areas[idx];
+    if (!a) return esc(String(idx));
+    return '<a class="mono" href="#a-' + idx + '">' + esc(a.area) + "</a>";
+  }
+
+  function hlLink(idx) {
+    const h = state.headlines[idx];
+    if (!h) return esc(String(idx));
+    return '<a class="mono" href="#h-' + idx + '">' + esc(h.id) + "</a>";
+  }
+
+  function parseRoute() {
+    const raw = (location.hash || "").replace(/^#/, "");
+    if (!raw || raw === "overview") return { view: "overview" };
+    if (raw === "search") return { view: "search" };
+    if (raw === "areas") return { view: "areas" };
+    if (raw === "path") return { view: "path" };
+    let m = raw.match(/^m-(\d+)$/);
+    if (m) return { view: "module", id: Number(m[1]) };
+    m = raw.match(/^a-(\d+)$/);
+    if (m) return { view: "area", id: Number(m[1]) };
+    m = raw.match(/^h-(\d+)$/);
+    if (m) return { view: "headline", id: Number(m[1]) };
+    return { view: "overview" };
+  }
+
+  function updateNavActive(view) {
+    const navView = view === "area" ? "areas" : view;
+    const links = document.querySelectorAll(".nav-link");
+    for (let i = 0; i < links.length; i++) {
+      const el = links[i];
+      if (el.getAttribute("data-nav") === navView) el.classList.add("active");
+      else el.classList.remove("active");
+    }
+  }
+
+  // --- Search Web Worker (Blob URL) with main-thread chunked fallback ---
+  function createSearchWorker() {
+    const workerSrc = `
+      "use strict";
+      let mods = [];
+      let modNamesLow = [];
+      let modDocsLow = [];
+      let modFirstDoc = [];
+      let decls = [];
+      let declNamesLow = [];
+
+      function firstLine(s) {
+        if (!s) return "";
+        const parts = s.trim().split(/\\r?\\n/);
+        for (let i = 0; i < parts.length; i++) {
+          const t = parts[i].trim();
+          if (t) return t;
+        }
+        return "";
+      }
+
+      self.onmessage = function (ev) {
+        const msg = ev.data;
+        if (msg.type === "init_mods") {
+          mods = msg.mods;
+          modNamesLow = new Array(mods.length);
+          modDocsLow = new Array(mods.length);
+          modFirstDoc = new Array(mods.length);
+          for (let i = 0; i < mods.length; i++) {
+            modNamesLow[i] = mods[i][0].toLowerCase();
+            modDocsLow[i] = mods[i][2].toLowerCase();
+            modFirstDoc[i] = firstLine(mods[i][2]);
+          }
+          self.postMessage({ type: "mods_ready" });
+        } else if (msg.type === "add_decls") {
+          const chunk = msg.decls;
+          const base = decls.length;
+          for (let i = 0; i < chunk.length; i++) {
+            decls.push(chunk[i]);
+            declNamesLow.push(chunk[i][1].toLowerCase());
+          }
+          self.postMessage({ type: "decls_added", count: decls.length });
+        } else if (msg.type === "search") {
+          const seq = msg.seq;
+          const q = (msg.q || "").trim().toLowerCase();
+          const areaFilter = msg.area; // -1 for all
+          const kindFilter = msg.kind; // "" for all, "module", or kind letter
+          const cap = msg.cap || 200;
+
+          if (!q && areaFilter < 0 && !kindFilter) {
+            self.postMessage({ type: "results", seq: seq, total: 0, rows: [] });
+            return;
+          }
+
+          const rows = [];
+          let total = 0;
+          const seenMod = new Uint8Array(mods.length);
+
+          // 1. Module names
+          if (!kindFilter || kindFilter === "module") {
+            for (let i = 0; i < mods.length; i++) {
+              if (areaFilter >= 0 && mods[i][1] !== areaFilter) continue;
+              if (!q || modNamesLow[i].indexOf(q) !== -1) {
+                seenMod[i] = 1;
+                total++;
+                if (rows.length < cap) {
+                  rows.push(["module", mods[i][0], i, mods[i][1], "", modFirstDoc[i]]);
+                }
+              }
+            }
+          }
+
+          // 2. Declaration names
+          if (kindFilter !== "module") {
+            for (let i = 0; i < decls.length; i++) {
+              const d = decls[i];
+              if (kindFilter && d[0] !== kindFilter) continue;
+              const mi = d[2];
+              if (areaFilter >= 0 && mods[mi][1] !== areaFilter) continue;
+              if (!q || declNamesLow[i].indexOf(q) !== -1) {
+                total++;
+                if (rows.length < cap) {
+                  rows.push([d[0], d[1], mi, mods[mi][1], d[3], d[4] || ""]);
+                }
+              }
+            }
+          }
+
+          // 3. Module doc text (only when q is non-empty and kind allows module)
+          if (q && (!kindFilter || kindFilter === "module")) {
+            for (let i = 0; i < mods.length; i++) {
+              if (seenMod[i]) continue;
+              if (areaFilter >= 0 && mods[i][1] !== areaFilter) continue;
+              if (modDocsLow[i] && modDocsLow[i].indexOf(q) !== -1) {
+                total++;
+                if (rows.length < cap) {
+                  rows.push(["module-doc", mods[i][0], i, mods[i][1], "", modFirstDoc[i]]);
+                }
+              }
+            }
+          }
+
+          self.postMessage({ type: "results", seq: seq, total: total, rows: rows });
+        }
+      };
+    `;
+    try {
+      const blob = new Blob([workerSrc], { type: "application/javascript" });
+      const url = URL.createObjectURL(blob);
+      const w = new Worker(url);
+      w.onmessage = function (ev) {
+        const msg = ev.data;
+        if (msg.type === "mods_ready") {
+          state.workerReady = true;
+        } else if (msg.type === "decls_added") {
+          state.declsCount = msg.count;
+          updateStatusBar();
+        } else if (msg.type === "results") {
+          if (msg.seq !== state.searchSeq) return;
+          state.searchResults = { total: msg.total, rows: msg.rows };
+          if (parseRoute().view === "search") renderSearchResults();
+        }
+      };
+      w.onerror = function () {
+        state.worker = null;
+      };
+      return w;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  // Fallback main-thread chunked search if Worker unavailable
+  let localModNamesLow = [];
+  let localModDocsLow = [];
+  let localModFirstDoc = [];
+  let localDeclNamesLow = [];
+  let chunkTimer = null;
+
+  function runFallbackSearch(seq, q, areaFilter, kindFilter) {
+    if (chunkTimer) clearTimeout(chunkTimer);
+    const low = q.trim().toLowerCase();
+    if (!low && areaFilter < 0 && !kindFilter) {
+      state.searchResults = { total: 0, rows: [] };
+      if (parseRoute().view === "search") renderSearchResults();
+      return;
+    }
+    const rows = [];
+    let total = 0;
+    const mods = state.modules;
+    const seenMod = new Uint8Array(mods.length);
+
+    if (!kindFilter || kindFilter === "module") {
+      for (let i = 0; i < mods.length; i++) {
+        if (areaFilter >= 0 && mods[i].area !== areaFilter) continue;
+        if (!low || localModNamesLow[i].indexOf(low) !== -1) {
+          seenMod[i] = 1;
+          total++;
+          if (rows.length < SEARCH_CAP) {
+            rows.push(["module", mods[i].module, i, mods[i].area, "", localModFirstDoc[i]]);
+          }
+        }
+      }
+    }
+
+    const decls = state.declsLocal || [];
+    let idx = 0;
+    const CHUNK = 12000;
+
+    function step() {
+      if (seq !== state.searchSeq) return;
+      if (kindFilter !== "module") {
+        const end = Math.min(decls.length, idx + CHUNK);
+        for (; idx < end; idx++) {
+          const d = decls[idx];
+          if (kindFilter && d[0] !== kindFilter) continue;
+          const mi = d[2];
+          if (areaFilter >= 0 && mods[mi].area !== areaFilter) continue;
+          if (!low || localDeclNamesLow[idx].indexOf(low) !== -1) {
+            total++;
+            if (rows.length < SEARCH_CAP) {
+              rows.push([d[0], d[1], mi, mods[mi].area, d[3], d[4] || ""]);
+            }
+          }
+        }
+        if (idx < decls.length) {
+          chunkTimer = setTimeout(step, 0);
+          return;
+        }
+      }
+      if (low && (!kindFilter || kindFilter === "module")) {
+        for (let i = 0; i < mods.length; i++) {
+          if (seenMod[i]) continue;
+          if (areaFilter >= 0 && mods[i].area !== areaFilter) continue;
+          if (localModDocsLow[i] && localModDocsLow[i].indexOf(low) !== -1) {
+            total++;
+            if (rows.length < SEARCH_CAP) {
+              rows.push(["module-doc", mods[i].module, i, mods[i].area, "", localModFirstDoc[i]]);
+            }
+          }
+        }
+      }
+      state.searchResults = { total: total, rows: rows };
+      if (parseRoute().view === "search") renderSearchResults();
+    }
+    chunkTimer = setTimeout(step, 0);
+  }
+
+  function triggerSearch() {
+    if (!state.ready) return;
+    state.searchSeq++;
+    const seq = state.searchSeq;
+    const areaFilter = state.searchArea === "" ? -1 : Number(state.searchArea);
+    const kindFilter = state.searchKind || "";
+    if (state.worker) {
+      state.worker.postMessage({
+        type: "search",
+        seq: seq,
+        q: state.searchQuery,
+        area: areaFilter,
+        kind: kindFilter,
+        cap: SEARCH_CAP
+      });
+    } else {
+      runFallbackSearch(seq, state.searchQuery, areaFilter, kindFilter);
+    }
+  }
+
+  function updateStatusBar() {
+    if (!state.meta) return;
+    const t = state.meta.totals;
+    let declTxt = state.declsLoaded
+      ? fmtNum(state.declsCount) + " declarations indexed"
+      : "Loading declarations...";
+    $status.innerHTML =
+      "<span>" + fmtNum(t.modules) + " modules (" + fmtNum(t.translation_modules) + " translation)</span>" +
+      "<span>" + fmtNum(t.lines) + " lines</span>" +
+      "<span>" + declTxt + "</span>" +
+      "<span>" + fmtNum(t.areas) + " areas</span>" +
+      "<span>" + fmtNum(t.headlines) + " headlines</span>";
+  }
+
+  // --- On-demand doc shard loading ---
+  function loadDocShard(modIdx) {
+    const size = (state.meta && state.meta.doc_shard_size) || 1000;
+    const shardId = Math.floor(modIdx / size);
+    if (state.docShards.has(shardId)) {
+      return Promise.resolve(state.docShards.get(shardId)[String(modIdx)] || null);
+    }
+    if (!state.docShardPromises.has(shardId)) {
+      const p = fetch("docs-" + shardId + ".json")
+        .then(function (r) {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (obj) {
+          state.docShards.set(shardId, obj);
+          return obj;
+        });
+      state.docShardPromises.set(shardId, p);
+    }
+    return state.docShardPromises.get(shardId).then(function (obj) {
+      return obj[String(modIdx)] || null;
+    });
+  }
+
+  // --- Graph helpers ---
+  function computeClosure(startIdx) {
+    if (state.closureCache.has(startIdx)) return state.closureCache.get(startIdx);
+    const seen = new Uint8Array(state.modules.length);
+    const stack = [startIdx];
+    seen[startIdx] = 1;
+    const byArea = new Map();
+    while (stack.length) {
+      const cur = stack.pop();
+      const a = state.modules[cur].area;
+      if (!byArea.has(a)) byArea.set(a, []);
+      byArea.get(a).push(cur);
+      const imps = state.imports[cur];
+      for (let i = 0; i < imps.length; i++) {
+        const nxt = imps[i];
+        if (!seen[nxt]) {
+          seen[nxt] = 1;
+          stack.push(nxt);
+        }
+      }
+    }
+    byArea.forEach(function (arr) {
+      arr.sort(function (a, b) { return a - b; });
+    });
+    state.closureCache.set(startIdx, byArea);
+    return byArea;
+  }
+
+  function shortestPath(fromIdx, toIdx) {
+    if (fromIdx === toIdx) return [fromIdx];
+    const n = state.modules.length;
+    const prev = new Int32Array(n);
+    prev.fill(-2);
+    prev[fromIdx] = -1;
+    const queue = [fromIdx];
+    let head = 0;
+    while (head < queue.length) {
+      const cur = queue[head++];
+      const imps = state.imports[cur];
+      for (let i = 0; i < imps.length; i++) {
+        const nxt = imps[i];
+        if (prev[nxt] === -2) {
+          prev[nxt] = cur;
+          if (nxt === toIdx) {
+            const path = [];
+            let x = toIdx;
+            while (x !== -1) {
+              path.push(x);
+              x = prev[x];
+            }
+            path.reverse();
+            return path;
+          }
+          queue.push(nxt);
+        }
+      }
+    }
+    return null;
+  }
+
+  // --- Views ---
+  function renderOverview() {
+    const t = state.meta.totals;
+    let html = "";
+
+    html += '<section aria-label="Library totals">';
+    html += '<div class="stats-grid">';
+    html += statCard("Modules", fmtNum(t.modules), fmtNum(t.translation_modules) + " translation");
+    html += statCard("Lines of Lean", fmtNum(t.lines), fmtNum(t.edges) + " import edges");
+    html += statCard("Declarations", fmtNum(t.declarations), "non-translation modules");
+    html += statCard("Areas", fmtNum(t.areas), "max depth " + fmtNum(t.max_depth));
+    html += statCard("Headline theorems", fmtNum(t.headlines), "all audited");
+    html += "</div></section>";
+
+    // Headlines grouped by source_table
+    const byTable = new Map();
+    for (let i = 0; i < state.headlines.length; i++) {
+      const h = state.headlines[i];
+      const tbl = h.source_table || "Other";
+      if (!byTable.has(tbl)) byTable.set(tbl, []);
+      byTable.get(tbl).push({ idx: i, h: h });
+    }
+
+    html += '<section aria-label="Headline theorems"><h2>Headline theorems (' + state.headlines.length + ")</h2>";
+    byTable.forEach(function (items, tblName) {
+      html += "<h3>" + esc(tblName) + " (" + items.length + ")</h3>";
+      html += '<div class="scroll-x"><table><thead><tr>' +
+        "<th>Headline ID / Theorem</th><th>Module</th><th>Env</th><th class=\"num\">Closure</th><th>Axioms</th>" +
+        "</tr></thead><tbody>";
+      for (let i = 0; i < items.length; i++) {
+        const idx = items[i].idx;
+        const h = items[i].h;
+        const ax = h.axioms || [];
+        const nonStd = (h.axioms_nonstandard || []).length;
+        const stdCnt = ax.length - nonStd;
+        const axBadge = nonStd === 0
+          ? '<span class="badge badge-ok">' + stdCnt + " std only</span>"
+          : '<span class="badge badge-warn">' + stdCnt + " std + " + nonStd + " other</span>";
+        html += "<tr>" +
+          '<td><a class="mono" href="#h-' + idx + '">' + esc(h.id) + "</a>" +
+          '<div class="mono dim" style="font-size:11px">' + esc(h.theorem) + "</div></td>" +
+          "<td>" + (h.module_idx >= 0 ? modLink(h.module_idx) : esc(h.module)) + "</td>" +
+          '<td><span class="badge">' + esc(h.environment) + "</span></td>" +
+          '<td class="num">' + fmtNum(h.closure_size) + "</td>" +
+          "<td>" + axBadge + "</td>" +
+          "</tr>";
+      }
+      html += "</tbody></table></div>";
+    });
+    html += "</section>";
+
+    // Areas table
+    html += '<section aria-label="Areas"><h2>Areas (' + state.areas.length + ') <span style="font-weight:400;font-size:12px" class="muted">— <a href="#areas">view area dependency matrix</a></span></h2>';
+    html += renderAreasTableHtml();
+    html += "</section>";
+
+    $app.innerHTML = html;
+    bindAreaSortHandlers();
+  }
+
+  function statCard(label, value, sub) {
+    return '<div class="stat-card"><div class="stat-label">' + esc(label) +
+      '</div><div class="stat-value">' + esc(value) +
+      '</div><div class="stat-sub">' + esc(sub) + "</div></div>";
+  }
+
+  function renderAreasTableHtml() {
+    const sort = state.areaSort;
+    const rows = state.areas.map(function (a, i) { return { idx: i, a: a }; });
+    rows.sort(function (x, y) {
+      let cmp = 0;
+      if (sort.key === "area") cmp = x.a.area.localeCompare(y.a.area);
+      else if (sort.key === "modules") cmp = x.a.n_modules - y.a.n_modules;
+      else if (sort.key === "lines") cmp = x.a.total_lines - y.a.total_lines;
+      return cmp !== 0 ? cmp * sort.dir : x.idx - y.idx;
+    });
+
+    function th(key, label, isNum) {
+      const arrow = sort.key === key ? (sort.dir > 0 ? " ▲" : " ▼") : "";
+      return '<th class="sortable' + (isNum ? " num" : "") + '" data-sort="' + key + '">' + esc(label) + arrow + "</th>";
+    }
+
+    let html = '<div class="scroll-x"><table><thead><tr>' +
+      th("area", "Area", false) +
+      th("modules", "Modules", true) +
+      th("lines", "Lines", true) +
+      "<th>Description</th></tr></thead><tbody>";
+
+    for (let i = 0; i < rows.length; i++) {
+      const a = rows[i].a;
+      const idx = rows[i].idx;
+      const desc = a.description
+        ? esc(a.description)
+        : '<span class="empty-msg">' + NO_DESC + "</span>";
+      html += "<tr>" +
+        '<td><a class="mono" href="#a-' + idx + '">' + esc(a.area) + "</a></td>" +
+        '<td class="num">' + fmtNum(a.n_modules) + "</td>" +
+        '<td class="num">' + fmtNum(a.total_lines) + "</td>" +
+        "<td>" + desc + "</td>" +
+        "</tr>";
+    }
+    html += "</tbody></table></div>";
+    return html;
+  }
+
+  function bindAreaSortHandlers() {
+    const ths = $app.querySelectorAll("th.sortable[data-sort]");
+    for (let i = 0; i < ths.length; i++) {
+      ths[i].addEventListener("click", function () {
+        const key = this.getAttribute("data-sort");
+        if (state.areaSort.key === key) state.areaSort.dir *= -1;
+        else {
+          state.areaSort.key = key;
+          state.areaSort.dir = key === "area" ? 1 : -1;
+        }
+        renderRoute();
+      });
+    }
+  }
+
+  // --- Search View ---
+  function renderSearchView() {
+    let areaOpts = '<option value="">All areas (' + state.areas.length + ")</option>";
+    for (let i = 0; i < state.areas.length; i++) {
+      const sel = String(i) === state.searchArea ? " selected" : "";
+      areaOpts += '<option value="' + i + '"' + sel + ">" + esc(state.areas[i].area) + " (" + state.areas[i].n_modules + ")</option>";
+    }
+
+    const kindList = [
+      ["", "All kinds"],
+      ["module", "module"],
+      ["t", "theorem"],
+      ["l", "lemma"],
+      ["d", "def"],
+      ["s", "structure"],
+      ["a", "abbrev"],
+      ["i", "inductive"],
+      ["n", "instance"]
+    ];
+    let kindOpts = "";
+    for (let i = 0; i < kindList.length; i++) {
+      const sel = kindList[i][0] === state.searchKind ? " selected" : "";
+      kindOpts += '<option value="' + kindList[i][0] + '"' + sel + ">" + esc(kindList[i][1]) + "</option>";
+    }
+
+    let html = "<h1>Search</h1>";
+    html += '<div class="filter-bar">' +
+      '<label for="search-page-input">Query <input id="search-page-input" class="input mono" type="search" value="' + esc(state.searchQuery) + '" placeholder="Type module, declaration, or doc text..." autocomplete="off" spellcheck="false" style="width:240px"></label>' +
+      '<label for="search-area">Area <select id="search-area" class="select">' + areaOpts + "</select></label>" +
+      '<label for="search-kind">Kind <select id="search-kind" class="select">' + kindOpts + "</select></label>" +
+      '<button id="search-clear" class="btn" type="button">Clear</button>' +
+      "</div>";
+    html += '<div id="search-summary" class="status-bar"></div>';
+    html += '<div id="search-results"></div>';
+
+    $app.innerHTML = html;
+
+    const $inp = document.getElementById("search-page-input");
+    const $area = document.getElementById("search-area");
+    const $kind = document.getElementById("search-kind");
+    const $clear = document.getElementById("search-clear");
+
+    $inp.addEventListener("input", function () {
+      state.searchQuery = this.value;
+      $globalSearch.value = this.value;
+      triggerSearch();
+    });
+    $area.addEventListener("change", function () {
+      state.searchArea = this.value;
+      triggerSearch();
+    });
+    $kind.addEventListener("change", function () {
+      state.searchKind = this.value;
+      triggerSearch();
+    });
+    $clear.addEventListener("click", function () {
+      state.searchQuery = "";
+      state.searchArea = "";
+      state.searchKind = "";
+      $inp.value = "";
+      $globalSearch.value = "";
+      $area.value = "";
+      $kind.value = "";
+      state.searchResults = null;
+      renderSearchResults();
+    });
+
+    if (state.searchQuery || state.searchArea || state.searchKind) {
+      triggerSearch();
+    } else {
+      renderSearchResults();
+    }
+  }
+
+  function renderSearchResults() {
+    const $sum = document.getElementById("search-summary");
+    const $res = document.getElementById("search-results");
+    if (!$sum || !$res) return;
+
+    if (!state.searchQuery.trim() && !state.searchArea && !state.searchKind) {
+      $sum.textContent = "Enter a query or pick an area/kind filter. Matches module names, declaration names, module doc text and editorial descriptions (case-insensitive).";
+      $res.innerHTML = "";
+      return;
+    }
+    if (!state.searchResults) {
+      $sum.textContent = "Searching...";
+      return;
+    }
+
+    const total = state.searchResults.total;
+    const rows = state.searchResults.rows;
+    const declNote = state.declsLoaded ? "" : " (still loading declarations...)";
+    $sum.textContent = fmtNum(total) + " matches" +
+      (total > rows.length ? " (showing first " + rows.length + ")" : "") +
+      declNote;
+
+    if (!rows.length) {
+      $res.innerHTML = '<p class="muted">No matching modules or declarations.</p>';
+      return;
+    }
+
+    let html = '<div class="scroll-x"><table><thead><tr>' +
+      "<th>Kind</th><th>Name</th><th>Module</th><th>Area</th><th class=\"num\">Line</th><th>Description / first doc line</th>" +
+      "</tr></thead><tbody>";
+
+    for (let i = 0; i < rows.length; i++) {
+      const r = rows[i]; // [kind, name, modIdx, areaIdx, line, firstDoc]
+      const k = r[0] === "module" || r[0] === "module-doc" ? r[0] : kindName(r[0]);
+      const modIdx = r[2];
+      const areaIdx = r[3];
+      const line = r[4];
+      const isMod = r[0] === "module" || r[0] === "module-doc";
+      const doc = isMod
+        ? modBlurb(state.modules[modIdx], false)
+        : (r[5] ? esc(r[5]) : '<span class="dim">—</span>');
+      html += "<tr>" +
+        '<td><span class="badge">' + esc(k) + "</span></td>" +
+        '<td><a class="mono" href="#m-' + modIdx + '">' + esc(r[1]) + "</a></td>" +
+        "<td>" + modLink(modIdx) + "</td>" +
+        "<td>" + areaLink(areaIdx) + "</td>" +
+        '<td class="num">' + (line ? esc(line) : "—") + "</td>" +
+        "<td>" + doc + "</td>" +
+        "</tr>";
+    }
+    html += "</tbody></table></div>";
+    $res.innerHTML = html;
+  }
+
+  // --- Module View ---
+  function renderModuleView(idx) {
+    const m = state.modules[idx];
+    if (!m) {
+      $app.innerHTML = '<h1>Module not found</h1><p class="muted">No module at index ' + esc(idx) + '. <a href="#overview">Return to overview</a>.</p>';
+      return;
+    }
+
+    const imps = state.imports[idx] || [];
+    const rdeps = state.importedBy[idx] || [];
+    const countsParts = Object.keys(m.counts || {}).sort().map(function (k) {
+      return kindName(k) + " " + fmtNum(m.counts[k]);
+    });
+
+    let html = "";
+    html += '<div class="action-row">' +
+      '<span class="muted">Area: ' + areaLink(m.area) + "</span>" +
+      (m.is_translation ? ' <span class="badge badge-warn">translation module</span>' : "") +
+      "</div>";
+    html += '<h1 class="mono">' + esc(m.module) + "</h1>";
+
+    html += '<div class="action-row">' +
+      '<button class="btn" type="button" id="btn-path-from">Path from here</button>' +
+      '<button class="btn" type="button" id="btn-path-to">Path to here</button>' +
+      "</div>";
+
+    html += '<div class="panel"><dl class="meta-dl">' +
+      "<dt>Path</dt><dd class=\"mono\">" + esc(m.path) + "</dd>" +
+      "<dt>Area</dt><dd>" + areaLink(m.area) + "</dd>" +
+      "<dt>Lines / Depth</dt><dd>" + fmtNum(m.lines) + " lines &middot; depth " + fmtNum(m.depth) + "</dd>" +
+      "<dt>Transitive</dt><dd>" + fmtNum(m.deps) + " deps &middot; " + fmtNum(m.rdeps) + " dependents</dd>" +
+      "<dt>Counts</dt><dd>" + (countsParts.length ? esc(countsParts.join(", ")) : '<span class="dim">none</span>') + "</dd>" +
+      "<dt>Namespaces</dt><dd id=\"mod-ns\" class=\"mono dim\">Loading...</dd>" +
+      "<dt>Provenance</dt><dd id=\"mod-prov\" class=\"mono dim\">Loading...</dd>" +
+      "</dl></div>";
+
+    // Module doc
+    html += "<h2>" + (m.doc || !m.ed ? "Module documentation" : "Description") + "</h2>";
+    html += '<div id="mod-doc-box">';
+    if (m.doc) {
+      html += '<div class="doc-block">' + esc(m.doc) + (m.doc.length >= 240 ? "\n... (loading full doc)" : "") + "</div>";
+    } else if (m.ed) {
+      html += edBlock(m);
+    } else {
+      html += '<p class="empty-msg">' + NO_DESC + "</p>";
+    }
+    html += "</div>";
+
+    // Used by headline theorems
+    html += "<h2>Used by headline theorems (" + m.headlines.length + ")</h2>";
+    if (m.headlines.length) {
+      html += '<div class="pill-list">';
+      for (let i = 0; i < m.headlines.length; i++) {
+        html += '<a class="badge badge-accent" href="#h-' + m.headlines[i] + '">' + esc(state.headlines[m.headlines[i]].id) + "</a>";
+      }
+      html += "</div>";
+    } else {
+      html += '<p class="muted">Not in the import closure of any headline theorem.</p>';
+    }
+
+    // Neighbourhood SVG
+    html += "<h2>Dependency neighbourhood (1 level up / down)</h2>";
+    html += renderNeighbourhoodSvg(idx, rdeps, imps);
+
+    // Imports and Imported by lists
+    html += '<div class="two-col">';
+    html += '<div class="panel"><h3>Imports (' + imps.length + ")</h3>" + renderModList(imps, "imp") + "</div>";
+    html += '<div class="panel"><h3>Imported by (' + rdeps.length + ")</h3>" + renderModList(rdeps, "rdep") + "</div>";
+    html += "</div>";
+
+    // Declarations (loaded from doc shard)
+    html += '<h2 id="decl-heading">Declarations</h2>';
+    if (m.is_translation) {
+      html += '<p class="muted">Generated translation module: individual declarations are not listed in the index (' + esc(countsParts.join(", ")) + ").</p>";
+    } else {
+      html += '<div id="mod-decls"><p class="muted">Loading declarations...</p></div>';
+    }
+
+    $app.innerHTML = html;
+
+    document.getElementById("btn-path-from").addEventListener("click", function () {
+      state.pathFrom = m.module;
+      location.hash = "#path";
+    });
+    document.getElementById("btn-path-to").addEventListener("click", function () {
+      state.pathTo = m.module;
+      location.hash = "#path";
+    });
+
+    bindExpandLists();
+
+    // Fetch full doc shard asynchronously
+    const targetIdx = idx;
+    loadDocShard(idx).then(function (detail) {
+      const route = parseRoute();
+      if (route.view !== "module" || route.id !== targetIdx) return;
+      if (!detail) return;
+
+      const $ns = document.getElementById("mod-ns");
+      const $prov = document.getElementById("mod-prov");
+      const $docBox = document.getElementById("mod-doc-box");
+      if ($ns) {
+        $ns.className = "mono";
+        $ns.textContent = detail.ns && detail.ns.length ? detail.ns.join(", ") : "(none)";
+      }
+      if ($prov) {
+        $prov.className = "mono";
+        const parts = [];
+        if (detail.rule) parts.push("rule=" + detail.rule);
+        if (detail.from) parts.push("from=" + detail.from);
+        if (detail.sha) parts.push("sha256=" + detail.sha);
+        if (detail.sorry) parts.push("sorry=" + detail.sorry);
+        $prov.textContent = parts.join(" · ") || "—";
+      }
+      if ($docBox) {
+        if (detail.doc) {
+          $docBox.innerHTML = '<div class="doc-block">' + esc(detail.doc) + "</div>";
+        } else if (m.ed) {
+          $docBox.innerHTML = edBlock(m);
+        } else {
+          $docBox.innerHTML = '<p class="empty-msg">' + NO_DESC + "</p>";
+        }
+      }
+    }).catch(function (err) {
+      const $docBox = document.getElementById("mod-doc-box");
+      if ($docBox && m.doc && m.doc.length >= 240) {
+        $docBox.innerHTML = '<div class="doc-block">' + esc(m.doc) + "\n... (full doc not loaded: " + esc(err.message) + ")</div>";
+      }
+    });
+
+    // Declarations come from the decls files (loaded in the background at start-up)
+    if (!m.is_translation) {
+      state.declsPromise.then(function () {
+        const route = parseRoute();
+        if (route.view !== "module" || route.id !== targetIdx) return;
+        renderModuleDecls(state.declsByMod.get(targetIdx) || []);
+      }).catch(function (err) {
+        const $decls = document.getElementById("mod-decls");
+        if ($decls) $decls.innerHTML = '<p class="muted">Could not load declarations: ' + esc(err.message) + "</p>";
+      });
+    }
+  }
+
+  function renderModList(indices, prefix) {
+    if (!indices.length) return '<p class="muted">None.</p>';
+    const cap = 40;
+    const shown = indices.slice(0, cap);
+    let html = '<ul class="link-list" id="list-' + prefix + '">';
+    for (let i = 0; i < shown.length; i++) {
+      const mi = shown[i];
+      html += "<li>" + modLink(mi) + ' <span class="dim mono" style="font-size:11px">' + esc(state.areas[state.modules[mi].area].area) + "</span></li>";
+    }
+    html += "</ul>";
+    if (indices.length > cap) {
+      html += '<button class="btn" type="button" data-expand-list="' + prefix + '" data-indices="' + indices.join(",") + '">Show all ' + indices.length + "</button>";
+    }
+    return html;
+  }
+
+  function bindExpandLists() {
+    const btns = $app.querySelectorAll("button[data-expand-list]");
+    for (let i = 0; i < btns.length; i++) {
+      btns[i].addEventListener("click", function () {
+        const prefix = this.getAttribute("data-expand-list");
+        const ids = this.getAttribute("data-indices").split(",").map(Number);
+        const ul = document.getElementById("list-" + prefix);
+        if (!ul) return;
+        let h = "";
+        for (let j = 0; j < ids.length; j++) {
+          const mi = ids[j];
+          h += "<li>" + modLink(mi) + ' <span class="dim mono" style="font-size:11px">' + esc(state.areas[state.modules[mi].area].area) + "</span></li>";
+        }
+        ul.innerHTML = h;
+        this.remove();
+      });
+    }
+  }
+
+  function renderNeighbourhoodSvg(centerIdx, rdeps, imps) {
+    const up = rdeps.slice(0, NEIGHBOUR_CAP);
+    const down = imps.slice(0, NEIGHBOUR_CAP);
+    const upMore = rdeps.length - up.length;
+    const downMore = imps.length - down.length;
+
+    const rowH = 26;
+    const boxH = 20;
+    const boxW = 240;
+    const colLeftX = 12;
+    const colMidX = 310;
+    const colRightX = 608;
+    const width = 860;
+    const maxRows = Math.max(1, up.length + (upMore > 0 ? 1 : 0), down.length + (downMore > 0 ? 1 : 0));
+    const topPad = 30;
+    const height = topPad + maxRows * rowH + 16;
+    const midY = topPad + ((maxRows - 1) * rowH) / 2;
+
+    function trunc(s, n) {
+      return s.length <= n ? s : s.slice(0, n - 1) + "…";
+    }
+
+    function nodeSvg(x, y, mi, isCenter) {
+      const m = state.modules[mi];
+      const ar = state.areas[m.area].area;
+      return '<a href="#m-' + mi + '" class="svg-node' + (isCenter ? " center" : "") + '">' +
+        "<title>" + esc(m.module + " [" + ar + "]") + "</title>" +
+        '<rect x="' + x + '" y="' + y + '" width="' + boxW + '" height="' + boxH + '" rx="3"/>' +
+        '<text x="' + (x + 7) + '" y="' + (y + 14) + '">' + esc(trunc(m.module, 33)) + "</text>" +
+        "</a>";
+    }
+
+    let svg = '<div class="svg-wrap"><svg width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="Module dependency neighbourhood">';
+    svg += '<text class="svg-label" x="' + colLeftX + '" y="18">Imported by (' + rdeps.length + ")</text>";
+    svg += '<text class="svg-label" x="' + colMidX + '" y="18">Current module</text>';
+    svg += '<text class="svg-label" x="' + colRightX + '" y="18">Imports (' + imps.length + ")</text>";
+
+    // Edges first
+    const upOffset = (maxRows - (up.length + (upMore > 0 ? 1 : 0))) * rowH / 2;
+    for (let i = 0; i < up.length; i++) {
+      const y1 = topPad + upOffset + i * rowH + boxH / 2;
+      const y2 = midY + boxH / 2;
+      const x1 = colLeftX + boxW;
+      const x2 = colMidX;
+      const cx = (x1 + x2) / 2;
+      svg += '<path class="svg-edge" d="M' + x1 + "," + y1 + " C" + cx + "," + y1 + " " + cx + "," + y2 + " " + x2 + "," + y2 + '"/>';
+    }
+
+    const downOffset = (maxRows - (down.length + (downMore > 0 ? 1 : 0))) * rowH / 2;
+    for (let i = 0; i < down.length; i++) {
+      const y1 = midY + boxH / 2;
+      const y2 = topPad + downOffset + i * rowH + boxH / 2;
+      const x1 = colMidX + boxW;
+      const x2 = colRightX;
+      const cx = (x1 + x2) / 2;
+      svg += '<path class="svg-edge" d="M' + x1 + "," + y1 + " C" + cx + "," + y1 + " " + cx + "," + y2 + " " + x2 + "," + y2 + '"/>';
+    }
+
+    // Nodes
+    for (let i = 0; i < up.length; i++) {
+      svg += nodeSvg(colLeftX, topPad + upOffset + i * rowH, up[i], false);
+    }
+    if (upMore > 0) {
+      const y = topPad + upOffset + up.length * rowH + 14;
+      svg += '<text class="svg-label" x="' + (colLeftX + 6) + '" y="' + y + '">+' + fmtNum(upMore) + " more importers</text>";
+    }
+
+    svg += nodeSvg(colMidX, midY, centerIdx, true);
+
+    for (let i = 0; i < down.length; i++) {
+      svg += nodeSvg(colRightX, topPad + downOffset + i * rowH, down[i], false);
+    }
+    if (downMore > 0) {
+      const y = topPad + downOffset + down.length * rowH + 14;
+      svg += '<text class="svg-label" x="' + (colRightX + 6) + '" y="' + y + '">+' + fmtNum(downMore) + " more imports</text>";
+    }
+
+    svg += "</svg></div>";
+    return svg;
+  }
+
+  function renderModuleDecls(decls) {
+    const $head = document.getElementById("decl-heading");
+    const $box = document.getElementById("mod-decls");
+    if (!$box) return;
+    if ($head) $head.textContent = "Declarations (" + fmtNum(decls.length) + ")";
+    if (!decls.length) {
+      $box.innerHTML = '<p class="muted">No declarations recorded for this module.</p>';
+      return;
+    }
+
+    let filterHtml = '<div class="filter-bar">' +
+      '<label for="mod-decl-filter">Filter <input id="mod-decl-filter" class="input mono" type="search" placeholder="Filter declarations..." autocomplete="off" spellcheck="false"></label>' +
+      '<span id="mod-decl-count" class="muted" style="font-size:12px"></span>' +
+      "</div>" +
+      '<div id="mod-decl-table"></div>';
+    $box.innerHTML = filterHtml;
+
+    const $inp = document.getElementById("mod-decl-filter");
+    const $cnt = document.getElementById("mod-decl-count");
+    const $tbl = document.getElementById("mod-decl-table");
+
+    function draw(q) {
+      const low = (q || "").trim().toLowerCase();
+      const matched = low
+        ? decls.filter(function (d) {
+            return d[1].toLowerCase().indexOf(low) !== -1 ||
+              (d[3] && d[3].toLowerCase().indexOf(low) !== -1);
+          })
+        : decls;
+      $cnt.textContent = matched.length === decls.length
+        ? fmtNum(decls.length) + " declarations"
+        : fmtNum(matched.length) + " of " + fmtNum(decls.length);
+
+      let html = '<div class="scroll-x"><table><thead><tr>' +
+        '<th class="num">Line</th><th>Kind</th><th>Declaration &amp; first docstring line</th>' +
+        "</tr></thead><tbody>";
+      const cap = 500;
+      const lim = Math.min(matched.length, cap);
+      for (let i = 0; i < lim; i++) {
+        const d = matched[i]; // [kindLetter, name, line, doc?]
+        html += "<tr>" +
+          '<td class="num mono">' + esc(d[2]) + "</td>" +
+          '<td><span class="badge">' + esc(kindName(d[0])) + "</span></td>" +
+          '<td><div class="mono">' + esc(d[1]) + "</div>" +
+          (d[3] ? '<div class="decl-doc">' + esc(d[3]) + "</div>" : "") +
+          "</td></tr>";
+      }
+      html += "</tbody></table></div>";
+      if (matched.length > cap) {
+        html += '<p class="muted" style="font-size:12px">Showing first ' + cap + " of " + fmtNum(matched.length) + " declarations; use the filter box to narrow.</p>";
+      }
+      $tbl.innerHTML = html;
+    }
+
+    draw("");
+    $inp.addEventListener("input", function () { draw(this.value); });
+  }
+
+  // --- Area View ---
+  function renderAreaView(idx) {
+    const a = state.areas[idx];
+    if (!a) {
+      $app.innerHTML = '<h1>Area not found</h1><p class="muted">No area at index ' + esc(idx) + '. <a href="#areas">View all areas</a>.</p>';
+      return;
+    }
+
+    let html = "";
+    html += '<div class="action-row"><a href="#areas">&larr; All areas &amp; area dependency matrix</a></div>';
+    html += '<h1 class="mono">' + esc(a.area) + "</h1>";
+
+    html += '<div class="stats-grid">' +
+      statCard("Modules", fmtNum(a.n_modules), fmtNum(a.n_with_module_doc) + " with module doc") +
+      statCard("Lines", fmtNum(a.total_lines), fmtNum(a.n_translation_modules) + " translation") +
+      statCard("Headline modules", fmtNum(a.n_headline_modules), "in this area") +
+      statCard("Area links", fmtNum(a.imports_from.length) + " out", fmtNum(a.imported_by.length) + " in") +
+      "</div>";
+
+    html += '<div class="panel"><dl class="meta-dl">' +
+      "<dt>Description</dt><dd>" + (a.description ? esc(a.description) : '<span class="empty-msg">' + NO_DESC + "</span>") + "</dd>" +
+      "<dt>Common words</dt><dd>" +
+      (a.common_words && a.common_words.length
+        ? esc(a.common_words.join(", ")) + ' <span class="dim">(' + esc(a.common_words_source) + ")</span>"
+        : '<span class="dim">—</span>') +
+      "</dd>";
+    if (a.readme_path) {
+      html += "<dt>README</dt><dd class=\"mono\">" + esc(a.readme_path) + "</dd>";
+    }
+    html += "</dl>";
+    if (a.readme) {
+      html += '<div class="doc-block">' + esc(a.readme) + "</div>";
+    }
+    if (a.sub_readmes && a.sub_readmes.length) {
+      html += "<h3>Subfolder READMEs</h3><ul class=\"link-list\">";
+      for (let i = 0; i < a.sub_readmes.length; i++) {
+        html += '<li><span class="mono">' + esc(a.sub_readmes[i].path) + "</span> — " + esc(a.sub_readmes[i].title) + "</li>";
+      }
+      html += "</ul>";
+    }
+    html += '<div class="action-row"><button id="area-search-btn" class="btn" type="button">Search modules &amp; declarations in this area</button></div>';
+    html += "</div>";
+
+    // Foundations & Leaves
+    html += '<div class="two-col">';
+    html += '<div class="panel"><h3>Foundations (most depended-on)</h3>';
+    if (a.foundations && a.foundations.length) {
+      html += '<div class="scroll-x"><table><thead><tr><th>Module</th><th class="num">Transitive dependents</th></tr></thead><tbody>';
+      for (let i = 0; i < a.foundations.length; i++) {
+        const f = a.foundations[i];
+        html += "<tr><td>" + modLink(f.idx, f.module) + '</td><td class="num">' + fmtNum(f.rdeps) + "</td></tr>";
+      }
+      html += "</tbody></table></div>";
+    } else {
+      html += '<p class="muted">None.</p>';
+    }
+    html += "</div>";
+
+    html += '<div class="panel"><h3>Leaves (nothing imports them: ' + a.leaves.length + ")</h3>";
+    if (a.leaves && a.leaves.length) {
+      const cap = 30;
+      const shown = a.leaves.slice(0, cap);
+      html += '<ul class="link-list" id="list-leaves">';
+      for (let i = 0; i < shown.length; i++) {
+        const mi = shown[i];
+        html += "<li>" + modLink(mi) + " " + modBlurb(state.modules[mi], true) + "</li>";
+      }
+      html += "</ul>";
+      if (a.leaves.length > cap) {
+        html += '<button class="btn" type="button" id="btn-all-leaves">Show all ' + a.leaves.length + " leaves</button>";
+      }
+    } else {
+      html += '<p class="muted">No leaf modules in this area.</p>';
+    }
+    html += "</div></div>";
+
+    // Area dependencies (imports from / imported by)
+    html += '<div class="two-col">';
+    html += '<div class="panel"><h3>Imports from (' + a.imports_from.length + " areas)</h3>" + renderAreaEdgeTable(a.imports_from) + "</div>";
+    html += '<div class="panel"><h3>Imported by (' + a.imported_by.length + " areas)</h3>" + renderAreaEdgeTable(a.imported_by) + "</div>";
+    html += "</div>";
+
+    // Area-level dependency picture highlighting this area
+    html += "<h2>All-areas dependency picture</h2>";
+    html += renderAreaMatrix(idx);
+
+    $app.innerHTML = html;
+
+    document.getElementById("area-search-btn").addEventListener("click", function () {
+      state.searchArea = String(idx);
+      state.searchQuery = "";
+      state.searchKind = "";
+      $globalSearch.value = "";
+      location.hash = "#search";
+    });
+
+    const $leavesBtn = document.getElementById("btn-all-leaves");
+    if ($leavesBtn) {
+      $leavesBtn.addEventListener("click", function () {
+        const ul = document.getElementById("list-leaves");
+        let h = "";
+        for (let i = 0; i < a.leaves.length; i++) {
+          const mi = a.leaves[i];
+          h += "<li>" + modLink(mi) + " " + modBlurb(state.modules[mi], true) + "</li>";
+        }
+        ul.innerHTML = h;
+        this.remove();
+      });
+    }
+  }
+
+  function renderAreaEdgeTable(pairs) {
+    if (!pairs || !pairs.length) return '<p class="muted">None.</p>';
+    let html = '<div class="scroll-x"><table><thead><tr><th>Area</th><th class="num">Edges</th></tr></thead><tbody>';
+    for (let i = 0; i < pairs.length; i++) {
+      html += "<tr><td>" + areaLink(pairs[i][0]) + '</td><td class="num">' + fmtNum(pairs[i][1]) + "</td></tr>";
+    }
+    html += "</tbody></table></div>";
+    return html;
+  }
+
+  function renderAreasOverview() {
+    let html = "<h1>Areas (" + state.areas.length + ")</h1>";
+    html += "<h2>Area-level dependency matrix</h2>";
+    html += renderAreaMatrix(-1);
+    html += "<h2>All areas</h2>";
+    html += renderAreasTableHtml();
+    $app.innerHTML = html;
+    bindAreaSortHandlers();
+  }
+
+  function renderAreaMatrix(highlightIdx) {
+    const n = state.areas.length;
+    const cell = 13;
+    const labelW = 215;
+    const topH = 215;
+    const gridW = n * cell;
+    const width = labelW + gridW + 16;
+    const height = topH + gridW + 16;
+
+    // Lookup map for edges
+    let maxEdge = 1;
+    const edgeMap = new Map();
+    for (let i = 0; i < n; i++) {
+      const imps = state.areas[i].imports_from || [];
+      for (let j = 0; j < imps.length; j++) {
+        const to = imps[j][0];
+        const cnt = imps[j][1];
+        if (cnt > maxEdge) maxEdge = cnt;
+        edgeMap.set(i + "," + to, cnt);
+      }
+    }
+
+    let html = '<p class="matrix-legend">Row area imports column area. Cell intensity reflects log(edge count). Hover any cell for exact edge count; click any area label to open its card.</p>';
+    html += '<div class="svg-wrap"><svg width="' + width + '" height="' + height + '" viewBox="0 0 ' + width + " " + height + '" role="img" aria-label="Area dependency matrix">';
+
+    // Highlight row/col if an area is focused
+    if (highlightIdx >= 0 && highlightIdx < n) {
+      const ry = topH + highlightIdx * cell;
+      const cx = labelW + highlightIdx * cell;
+      html += '<rect x="' + labelW + '" y="' + ry + '" width="' + gridW + '" height="' + cell + '" fill="var(--accent-soft)"/>';
+      html += '<rect x="' + cx + '" y="' + topH + '" width="' + cell + '" height="' + gridW + '" fill="var(--accent-soft)"/>';
+    }
+
+    // Subtle grid lines every 5
+    for (let i = 0; i <= n; i += 5) {
+      const x = labelW + i * cell;
+      const y = topH + i * cell;
+      html += '<line x1="' + x + '" y1="' + topH + '" x2="' + x + '" y2="' + (topH + gridW) + '" stroke="var(--border)" stroke-width="0.7"/>';
+      html += '<line x1="' + labelW + '" y1="' + y + '" x2="' + (labelW + gridW) + '" y2="' + y + '" stroke="var(--border)" stroke-width="0.7"/>';
+    }
+
+    // Labels
+    for (let i = 0; i < n; i++) {
+      const name = state.areas[i].area;
+      const isHi = i === highlightIdx;
+      const fill = isHi ? "var(--accent)" : "var(--fg-muted)";
+      const fw = isHi ? "600" : "400";
+      const ry = topH + i * cell + 10;
+      html += '<a href="#a-' + i + '"><text x="' + (labelW - 6) + '" y="' + ry + '" text-anchor="end" font-family="var(--font-mono)" font-size="9.5" font-weight="' + fw + '" fill="' + fill + '">' + esc(name) + "</text></a>";
+      const cx = labelW + i * cell + 9;
+      html += '<a href="#a-' + i + '"><text transform="translate(' + cx + "," + (topH - 6) + ') rotate(-55)" text-anchor="start" font-family="var(--font-mono)" font-size="9.5" font-weight="' + fw + '" fill="' + fill + '">' + esc(name) + "</text></a>";
+    }
+
+    // Cells
+    const logMax = Math.log(maxEdge + 1);
+    edgeMap.forEach(function (cnt, key) {
+      const parts = key.split(",");
+      const r = Number(parts[0]);
+      const c = Number(parts[1]);
+      const op = (0.22 + 0.78 * (Math.log(cnt + 1) / logMax)).toFixed(2);
+      const x = labelW + c * cell + 1;
+      const y = topH + r * cell + 1;
+      html += '<rect class="matrix-cell" x="' + x + '" y="' + y + '" width="' + (cell - 2) + '" height="' + (cell - 2) + '" rx="1.5" fill="var(--accent)" fill-opacity="' + op + '"><title>' +
+        esc(state.areas[r].area + " imports " + state.areas[c].area + ": " + fmtNum(cnt) + " edges") + "</title></rect>";
+    });
+
+    html += "</svg></div>";
+    return html;
+  }
+
+  // --- Headline View ---
+  function renderHeadlineView(idx) {
+    const h = state.headlines[idx];
+    if (!h) {
+      $app.innerHTML = '<h1>Headline not found</h1><p class="muted">No headline at index ' + esc(idx) + '. <a href="#overview">Return to overview</a>.</p>';
+      return;
+    }
+
+    const ax = h.axioms || [];
+    const std = ax.filter(function (x) { return STD_AXIOMS.has(x); });
+    const nonStd = h.axioms_nonstandard || ax.filter(function (x) { return !STD_AXIOMS.has(x); });
+
+    let html = "";
+    html += '<div class="action-row"><a href="#overview">&larr; All headline theorems</a></div>';
+    html += '<h1 class="mono">' + esc(h.id) + "</h1>";
+
+    html += '<div class="panel"><dl class="meta-dl">' +
+      "<dt>Theorem</dt><dd class=\"mono\">" + esc(h.theorem) + "</dd>" +
+      "<dt>Module</dt><dd>" + (h.module_idx >= 0 ? modLink(h.module_idx) : esc(h.module)) + "</dd>" +
+      "<dt>Tip path</dt><dd class=\"mono\">" + esc(h.tip_path) + "</dd>" +
+      "<dt>Environment</dt><dd><span class=\"badge\">" + esc(h.environment) + "</span> &middot; table <span class=\"mono\">" + esc(h.source_table) + "</span></dd>" +
+      "<dt>Closure size</dt><dd><strong>" + fmtNum(h.closure_size) + "</strong> modules (including the headline module)</dd>" +
+      "<dt>Axioms source</dt><dd class=\"mono\">" + esc(h.axioms_source || "—") + "</dd>" +
+      "</dl></div>";
+
+    // Axioms: standard apart from non-standard
+    html += "<h2>Axioms (" + fmtNum(ax.length) + " total)</h2>";
+    html += '<div class="two-col">';
+    html += '<div class="panel"><h3>Standard Lean axioms (' + std.length + " of 3)</h3>";
+    if (std.length) {
+      html += '<div class="pill-list">';
+      for (let i = 0; i < std.length; i++) {
+        html += '<span class="badge badge-ok">' + esc(std[i]) + "</span>";
+      }
+      html += "</div>";
+    } else {
+      html += '<p class="muted">None listed.</p>';
+    }
+    html += "</div>";
+
+    html += '<div class="panel"><h3>Non-standard axioms (' + nonStd.length + ")</h3>";
+    if (nonStd.length) {
+      html += '<ul class="link-list">';
+      for (let i = 0; i < nonStd.length; i++) {
+        html += '<li class="mono">' + esc(nonStd[i]) + "</li>";
+      }
+      html += "</ul>";
+    } else {
+      html += '<p class="muted">None (uses only standard Lean axioms).</p>';
+    }
+    html += "</div></div>";
+
+    // Closure broken down by area with links & expandable module list
+    html += "<h2>Import closure by area (" + h.areas.length + " areas, " + fmtNum(h.closure_size) + " modules)</h2>";
+    html += '<p class="muted" style="font-size:12px">Click "Show modules" on any area to expand the exact modules in this headline\'s import closure.</p>';
+    html += '<div class="scroll-x"><table><thead><tr><th>Area</th><th class="num">Modules in closure</th><th class="num">Share of area</th><th>Modules</th></tr></thead><tbody>';
+    for (let i = 0; i < h.areas.length; i++) {
+      const aIdx = h.areas[i][0];
+      const cnt = h.areas[i][1];
+      const areaObj = state.areas[aIdx];
+      const pct = areaObj && areaObj.n_modules ? Math.round((cnt / areaObj.n_modules) * 100) + "%" : "—";
+      html += '<tr><td>' + areaLink(aIdx) + "</td>" +
+        '<td class="num">' + fmtNum(cnt) + "</td>" +
+        '<td class="num">' + pct + "</td>" +
+        '<td><button class="btn" type="button" data-hl-area="' + aIdx + '">Show modules</button><div id="hl-area-mods-' + aIdx + '"></div></td>' +
+        "</tr>";
+    }
+    html += "</tbody></table></div>";
+
+    $app.innerHTML = html;
+
+    if (h.module_idx >= 0) {
+      const btns = $app.querySelectorAll("button[data-hl-area]");
+      for (let i = 0; i < btns.length; i++) {
+        btns[i].addEventListener("click", function () {
+          const aIdx = Number(this.getAttribute("data-hl-area"));
+          const box = document.getElementById("hl-area-mods-" + aIdx);
+          if (!box) return;
+          if (box.innerHTML) {
+            box.innerHTML = "";
+            this.textContent = "Show modules";
+            return;
+          }
+          const byArea = computeClosure(h.module_idx);
+          const list = byArea.get(aIdx) || [];
+          let inner = '<div class="closure-mod-list">';
+          for (let j = 0; j < list.length; j++) {
+            inner += modLink(list[j]);
+          }
+          inner += "</div>";
+          box.innerHTML = inner;
+          this.textContent = "Hide modules (" + list.length + ")";
+        });
+      }
+    }
+  }
+
+  // --- Path Finder View ---
+  function renderPathView() {
+    let html = "<h1>Path finder</h1>";
+    html += '<p class="muted">Find a shortest import path from module A down to module B (following direct <code>import</code> edges).</p>';
+    html += '<div class="panel"><div class="filter-bar">' +
+      '<div class="ac-wrap"><label for="path-from" style="display:block;font-size:12px;margin-bottom:3px" class="muted">From module (importer A)</label>' +
+      '<input id="path-from" class="input" type="text" value="' + esc(state.pathFrom) + '" placeholder="e.g. AspisRRPageOut3Contract" autocomplete="off" spellcheck="false">' +
+      '<div id="ac-from" class="ac-menu" hidden></div></div>' +
+      '<div class="ac-wrap"><label for="path-to" style="display:block;font-size:12px;margin-bottom:3px" class="muted">To module (imported B)</label>' +
+      '<input id="path-to" class="input" type="text" value="' + esc(state.pathTo) + '" placeholder="e.g. ProverAspis.Funs" autocomplete="off" spellcheck="false">' +
+      '<div id="ac-to" class="ac-menu" hidden></div></div>' +
+      '<div style="display:flex;gap:6px;align-self:flex-end">' +
+      '<button id="path-go" class="btn btn-primary" type="button">Find path</button>' +
+      '<button id="path-swap" class="btn" type="button">Swap</button>' +
+      "</div></div></div>";
+    html += '<div id="path-result"></div>';
+
+    $app.innerHTML = html;
+
+    const $from = document.getElementById("path-from");
+    const $to = document.getElementById("path-to");
+    const $acFrom = document.getElementById("ac-from");
+    const $acTo = document.getElementById("ac-to");
+
+    setupAutocomplete($from, $acFrom, function (val) {
+      state.pathFrom = val;
+      if (state.modNameToIdx.has(state.pathFrom) && state.modNameToIdx.has(state.pathTo)) runPathSearch();
+    });
+    setupAutocomplete($to, $acTo, function (val) {
+      state.pathTo = val;
+      if (state.modNameToIdx.has(state.pathFrom) && state.modNameToIdx.has(state.pathTo)) runPathSearch();
+    });
+
+    document.getElementById("path-go").addEventListener("click", function () {
+      state.pathFrom = $from.value.trim();
+      state.pathTo = $to.value.trim();
+      runPathSearch();
+    });
+    document.getElementById("path-swap").addEventListener("click", function () {
+      const tmp = $from.value;
+      $from.value = $to.value;
+      $to.value = tmp;
+      state.pathFrom = $from.value.trim();
+      state.pathTo = $to.value.trim();
+      if (state.pathFrom && state.pathTo) runPathSearch();
+    });
+
+    if (state.pathFrom && state.pathTo) runPathSearch();
+  }
+
+  function setupAutocomplete($input, $menu, onPick) {
+    let activeIdx = -1;
+    let current = [];
+
+    function close() {
+      $menu.hidden = true;
+      $menu.innerHTML = "";
+      activeIdx = -1;
+    }
+
+    function update() {
+      const q = $input.value.trim().toLowerCase();
+      if (!q) { close(); return; }
+      const exact = [];
+      const prefix = [];
+      const sub = [];
+      for (let i = 0; i < state.modules.length; i++) {
+        const name = state.modules[i].module;
+        const low = name.toLowerCase();
+        if (low === q) exact.push(i);
+        else if (low.startsWith(q)) { if (prefix.length < 15) prefix.push(i); }
+        else if (low.indexOf(q) !== -1) { if (sub.length < 15) sub.push(i); }
+      }
+      current = exact.concat(prefix, sub).slice(0, 15);
+      if (!current.length) { close(); return; }
+      activeIdx = -1;
+      let html = "";
+      for (let i = 0; i < current.length; i++) {
+        const m = state.modules[current[i]];
+        html += '<button type="button" class="ac-item" data-ac-i="' + i + '">' +
+          '<span class="mono">' + esc(m.module) + "</span>" +
+          '<span class="dim mono">' + esc(state.areas[m.area].area) + "</span></button>";
+      }
+      $menu.innerHTML = html;
+      $menu.hidden = false;
+      const items = $menu.querySelectorAll(".ac-item");
+      for (let i = 0; i < items.length; i++) {
+        items[i].addEventListener("mousedown", function (e) {
+          e.preventDefault();
+          const mi = current[Number(this.getAttribute("data-ac-i"))];
+          $input.value = state.modules[mi].module;
+          close();
+          onPick($input.value);
+        });
+      }
+    }
+
+    $input.addEventListener("input", update);
+    $input.addEventListener("blur", function () { setTimeout(close, 120); });
+    $input.addEventListener("keydown", function (e) {
+      if ($menu.hidden) {
+        if (e.key === "Enter") {
+          onPick($input.value.trim());
+          runPathSearch();
+        }
+        return;
+      }
+      const items = $menu.querySelectorAll(".ac-item");
+      if (e.key === "ArrowDown") {
+        e.preventDefault();
+        activeIdx = Math.min(items.length - 1, activeIdx + 1);
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        activeIdx = Math.max(0, activeIdx - 1);
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (activeIdx >= 0 && current[activeIdx] != null) {
+          $input.value = state.modules[current[activeIdx]].module;
+        }
+        close();
+        onPick($input.value.trim());
+        return;
+      } else if (e.key === "Escape") {
+        close();
+        return;
+      } else {
+        return;
+      }
+      for (let i = 0; i < items.length; i++) {
+        if (i === activeIdx) items[i].classList.add("active");
+        else items[i].classList.remove("active");
+      }
+    });
+  }
+
+  function resolveModuleInput(name) {
+    if (!name) return { err: "Enter a module name." };
+    if (state.modNameToIdx.has(name)) return { idx: state.modNameToIdx.get(name) };
+    const low = name.toLowerCase();
+    for (let i = 0; i < state.modules.length; i++) {
+      if (state.modules[i].module.toLowerCase() === low) return { idx: i };
+    }
+    const suf = [];
+    for (let i = 0; i < state.modules.length; i++) {
+      if (state.modules[i].module.toLowerCase().endsWith("." + low)) suf.push(i);
+    }
+    if (suf.length === 1) return { idx: suf[0] };
+    return { err: 'No exact module named "' + name + '". Pick one from autocomplete.' };
+  }
+
+  function runPathSearch() {
+    const $out = document.getElementById("path-result");
+    if (!$out) return;
+    const ra = resolveModuleInput(state.pathFrom);
+    const rb = resolveModuleInput(state.pathTo);
+    if (ra.err || rb.err) {
+      $out.innerHTML = '<div class="panel muted">' + esc(ra.err || rb.err) + "</div>";
+      return;
+    }
+    const aIdx = ra.idx;
+    const bIdx = rb.idx;
+    const path = shortestPath(aIdx, bIdx);
+    if (!path) {
+      const rev = shortestPath(bIdx, aIdx);
+      let msg = '<div class="panel"><p>No import path from ' + modLink(aIdx) + " down to " + modLink(bIdx) + ".</p>";
+      if (rev) {
+        msg += '<p class="muted">The reverse holds: ' + modLink(bIdx) + " imports " + modLink(aIdx) + " in " + (rev.length - 1) + ' steps. <button id="path-try-rev" class="btn" type="button">Show reverse path</button></p>';
+      }
+      msg += "</div>";
+      $out.innerHTML = msg;
+      const $rev = document.getElementById("path-try-rev");
+      if ($rev) {
+        $rev.addEventListener("click", function () {
+          state.pathFrom = state.modules[bIdx].module;
+          state.pathTo = state.modules[aIdx].module;
+          renderPathView();
+        });
+      }
+      return;
+    }
+
+    let html = '<div class="panel"><h3>Shortest import path (' + (path.length - 1) + " " + (path.length - 1 === 1 ? "step" : "steps") + ")</h3>";
+    html += '<ol class="path-steps">';
+    for (let i = 0; i < path.length; i++) {
+      const mi = path[i];
+      html += '<li class="path-step">' +
+        '<span class="mono dim">' + i + ".</span> " +
+        modLink(mi) +
+        ' <span class="badge">' + esc(state.areas[state.modules[mi].area].area) + "</span>" +
+        (i < path.length - 1 ? ' <span class="dim">imports &rarr;</span>' : "") +
+        "</li>";
+    }
+    html += "</ol></div>";
+    $out.innerHTML = html;
+  }
+
+  // --- Router ---
+  function renderRoute() {
+    if (!state.ready) return;
+    const r = parseRoute();
+    updateNavActive(r.view);
+    if (r.view === "overview") renderOverview();
+    else if (r.view === "search") renderSearchView();
+    else if (r.view === "module") renderModuleView(r.id);
+    else if (r.view === "area") renderAreaView(r.id);
+    else if (r.view === "areas") renderAreasOverview();
+    else if (r.view === "headline") renderHeadlineView(r.id);
+    else if (r.view === "path") renderPathView();
+    else renderOverview();
+  }
+
+  window.addEventListener("hashchange", renderRoute);
+
+  // Global search box always visible at top
+  $globalSearch.addEventListener("input", function () {
+    state.searchQuery = this.value;
+    if (parseRoute().view !== "search") {
+      location.hash = "#search";
+    } else {
+      const $pageInp = document.getElementById("search-page-input");
+      if ($pageInp && $pageInp.value !== this.value) $pageInp.value = this.value;
+      triggerSearch();
+    }
+  });
+  $globalSearch.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" && parseRoute().view !== "search") {
+      location.hash = "#search";
+    }
+  });
+
+  // --- Boot ---
+  function fetchJson(relUrl) {
+    return fetch(relUrl).then(function (r) {
+      if (!r.ok) throw new Error("Failed to load " + relUrl + " (HTTP " + r.status + ")");
+      return r.json();
+    });
+  }
+
+  Promise.all([
+    fetchJson("meta.json"),
+    fetchJson("modules.json"),
+    fetchJson("areas.json"),
+    fetchJson("headlines.json"),
+    fetchJson("edges.json")
+  ]).then(function (res) {
+    state.meta = res[0];
+    const fields = state.meta.module_fields;
+    state.modules = fields
+      ? res[1].map(function (row) {
+          const o = {};
+          for (let j = 0; j < fields.length; j++) {
+            if (j < row.length) o[fields[j]] = row[j];
+          }
+          return o;
+        })
+      : res[1];
+    state.areas = res[2];
+    state.headlines = res[3];
+    const edges = res[4];
+
+    if (state.meta.commit) $commit.textContent = state.meta.commit;
+
+    const n = state.modules.length;
+    state.imports = new Array(n);
+    state.importedBy = new Array(n);
+    for (let i = 0; i < n; i++) {
+      state.imports[i] = [];
+      state.importedBy[i] = [];
+      state.modNameToIdx.set(state.modules[i].module, i);
+    }
+    for (let i = 0; i < edges.length; i++) {
+      const from = edges[i][0];
+      const to = edges[i][1];
+      state.imports[from].push(to);
+      state.importedBy[to].push(from);
+    }
+
+    // Start search worker (or fallback index)
+    state.worker = createSearchWorker();
+    if (state.worker) {
+      const compactMods = state.modules.map(function (m) {
+        return [m.module, m.area, m.doc || m.ed || ""];
+      });
+      state.worker.postMessage({ type: "init_mods", mods: compactMods });
+    } else {
+      localModNamesLow = state.modules.map(function (m) { return m.module.toLowerCase(); });
+      localModDocsLow = state.modules.map(function (m) { return (m.doc || m.ed || "").toLowerCase(); });
+      localModFirstDoc = state.modules.map(function (m) { return firstLine(m.doc || ""); });
+      state.declsLocal = [];
+    }
+
+    state.ready = true;
+    updateStatusBar();
+    renderRoute();
+
+    // Load declaration files in the background so overview is interactive immediately
+    const declFiles = (state.meta && state.meta.decl_files) || ["decls.json"];
+    const declsLoading = declFiles.reduce(function (chain, fn) {
+      return chain.then(function () {
+        return fetchJson(fn).then(function (packed) {
+          // Packed file: {ns: [prefixes], m: [[modIdx, [[kind, prefixIdx, shortName, line, firstDoc?], ...]], ...]}
+          // Rebuilt into search rows [kind, fullName, modIdx, line, firstDoc?] and per-module lists.
+          let chunk = packed;
+          if (packed && !Array.isArray(packed)) {
+            chunk = [];
+            const ns = packed.ns || [];
+            const groups = packed.m || [];
+            for (let g = 0; g < groups.length; g++) {
+              const mi = groups[g][0];
+              const rows = groups[g][1];
+              const own = [];
+              for (let j = 0; j < rows.length; j++) {
+                const d = rows[j];
+                const name = ns[d[1]] + d[2];
+                if (d.length > 4) {
+                  chunk.push([d[0], name, mi, d[3], d[4]]);
+                  own.push([d[0], name, d[3], d[4]]);
+                } else {
+                  chunk.push([d[0], name, mi, d[3]]);
+                  own.push([d[0], name, d[3]]);
+                }
+              }
+              state.declsByMod.set(mi, own);
+            }
+          }
+          if (state.worker) {
+            state.worker.postMessage({ type: "add_decls", decls: chunk });
+          } else {
+            for (let i = 0; i < chunk.length; i++) {
+              state.declsLocal.push(chunk[i]);
+              localDeclNamesLow.push(chunk[i][1].toLowerCase());
+            }
+            state.declsCount = state.declsLocal.length;
+          }
+        });
+      });
+    }, Promise.resolve());
+    declsLoading.then(state.declsResolve, state.declsReject);
+    return declsLoading.then(function () {
+      state.declsLoaded = true;
+      updateStatusBar();
+      if (parseRoute().view === "search" && (state.searchQuery || state.searchArea || state.searchKind)) {
+        triggerSearch();
+      }
+    });
+  }).catch(function (err) {
+    $status.textContent = "Error loading proof library data.";
+    $app.innerHTML = '<div class="panel"><h1>Failed to load index</h1><p class="mono">' + esc(err.message) + "</p></div>";
+  });
+})();
+</script>

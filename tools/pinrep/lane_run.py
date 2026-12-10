@@ -5,7 +5,11 @@ Subcommands: plan, run, ledger, audit, closure.
 import argparse, csv, hashlib, json, os, pathlib, re, shutil, subprocess, sys
 
 # Owner, 3 December 2026: one setting for every Lean build: -M7000, MemoryHigh 6G, MemoryMax 8G, no swap. Nothing above it.
-MAX_MEM_HIGH, MAX_MEM_MAX, MAX_LEAN_MEM_MB, MIN_DISK_GIB = 6 * 1024**3, 8 * 1024**3, 7000, 64
+MAX_MEM_HIGH, MAX_MEM_MAX, MAX_LEAN_MEM_MB, MIN_DISK_GIB = 6 * 1024**3, 8 * 1024**3, 7000, 60
+# Revision 8 (owner, 9 December 2026): the default floor stays 64 GiB; a job may set disk_floor_gib down to 60 GiB (small proof jobs only).
+DEFAULT_DISK_GIB = 64
+# Revision 9 (owner, 9 December 2026 ~19:05, 'keep the nuc quiet'): optional manifest keys cpu_quota (e.g. '150%') and nice (0-19).
+# Absent keys leave the scope exactly as in revision 8.
 # Revision 3 (owner, 2 December 2026): exceptions BY MODULE NAME only, up to this ceiling, each with a passing receipt.
 EXC_MEM_HIGH, EXC_MEM_MAX, EXC_LEAN_MEM_MB = 6 * 1024**3, 8 * 1024**3, 7000
 DEFAULT_TOOLCHAIN = 'leanprover/lean4:v4.36.0-rc2'
@@ -136,7 +140,7 @@ def load_manifest(args):
     home = pathlib.Path.home()
     paths_base = pathlib.Path(args.paths_base).resolve() if args.paths_base else home
     mem_high, mem_max, mem_swap = str(cfg.get('memory_high', '6G')), str(cfg.get('memory_max', '8G')), str(cfg.get('memory_swap_max', '0'))
-    lean_mem, disk_floor = int(cfg.get('lean_mem_mb', MAX_LEAN_MEM_MB)), int(cfg.get('disk_floor_gib', MIN_DISK_GIB))
+    lean_mem, disk_floor = int(cfg.get('lean_mem_mb', MAX_LEAN_MEM_MB)), int(cfg.get('disk_floor_gib', DEFAULT_DISK_GIB))
     if parse_bytes(mem_high) > MAX_MEM_HIGH or parse_bytes(mem_max) > MAX_MEM_MAX or parse_bytes(mem_swap) != 0:
         raise ValueError(f'memory caps exceed limit (5G/6G/0): {mem_high}/{mem_max}/{mem_swap}')
     if lean_mem > MAX_LEAN_MEM_MB or disk_floor < MIN_DISK_GIB:
@@ -158,6 +162,8 @@ def load_manifest(args):
         'mem_high': mem_high, 'mem_max': mem_max, 'mem_swap': mem_swap,
         'lean_mem': lean_mem, 'time_limit_s': int(cfg.get('time_limit_s', 600)),
         'disk_floor_gib': disk_floor, 'toolchain': toolchain,
+        'cpu_quota': (str(cfg['cpu_quota']) if re.fullmatch(r'[1-9][0-9]{0,3}%', str(cfg.get('cpu_quota', '100%'))) else (_ for _ in ()).throw(ValueError('cpu_quota must look like 150%'))) if 'cpu_quota' in cfg else None,
+        'nice': (int(cfg['nice']) if 0 <= int(cfg['nice']) <= 19 else (_ for _ in ()).throw(ValueError('nice must be 0..19'))) if 'nice' in cfg else None,
         'module_limits': load_module_limits(cfg, home),
     }
 
@@ -411,6 +417,7 @@ def run_scoped_lean(ctx, lean_paths, root_dir, src_path, out_olean, receipt_dir)
     cmd = [
         'systemd-run', '--user', '--scope', '--expand-environment=no',
         '-p', f"MemoryHigh={ctx['mem_high']}", '-p', f"MemoryMax={ctx['mem_max']}", '-p', f"MemorySwapMax={ctx['mem_swap']}",
+    ] + (['-p', f"CPUQuota={ctx['cpu_quota']}"] if ctx.get('cpu_quota') else []) + (['nice', '-n', str(ctx['nice'])] if ctx.get('nice') is not None else []) + [
         '/usr/bin/time', '-f', '%e\t%M\t%W', '-o', str(receipt_dir / 'time'),
         'timeout', '-k', '5s', f"{ctx['time_limit_s']}s",
     ] + lean_cmd

@@ -57,9 +57,6 @@ theorem copy_summand_core26 (platform : I1.PlatformWord64)
     have := hR2.symm.trans hR
     exact core.result.Result.Ok.inj (Result.ok_injective this)
   subst hRR
-  obtain ⟨rows',hrows',hpole⟩ := rows_pole25 platform trace append lambda chi hs hl hlam hc helper hhelper
-  have hrr : rows' = rows := Result.ok_injective (hrows'.symm.trans hrows) |> fun h => core.result.Result.Ok.inj h
-  subst hrr
   have hlv := link_values26 platform contents R2 hR trace hs hl append lambda hlam variant hvar z x hpow r0 hr0 hopen
   have hfold := copy_fold_eval25 point x r0 hr0 hp (compressedPatternPolynomial lambda z) append variant 136 le_rfl
   have hslots := copy_slots_lt25
@@ -101,49 +98,6 @@ theorem copy_summand_core26 (platform : I1.PlatformWord64)
     simp only [Polynomial.eval_sub,Polynomial.eval_add,Polynomial.eval_mul,Polynomial.eval_C]
     try rfl
   rw [hform]
-  -- membership and pole-freeness of enabled links
-  have hpoleP : ∀ i, i < 136 → (copyLinks[i]!).producer.row.val = r0 → Wt25 append variant i ≠ 0 →
-      absQM31 chi - Vp25 lambda z x i ≠ 0 := by
-    intro i hi hrow hW0
-    obtain ⟨link,hrk,hV,_,hWl,hprow,_⟩ := hlinks i hi
-    rw [hV hrow]
-    obtain ⟨w,hw⟩ := copy_weight_total25 link.weight append trace.variant
-    have hLW : linkW trace append link = w := successfulValue_eq _ w hw
-    rw [hWl,hLW] at hW0
-    have hw0 : ¬ absM31 w = 0 := fun h => hW0 (by rw [h]; exact map_zero _)
-    obtain ⟨cP,cC,hcP,hcC,hslot⟩ := hmem link (List.mem_of_getElem? hrk)
-    obtain ⟨hs1,_⟩ := hslot w hw hw0
-    obtain ⟨s,hs2,hs34⟩ := hs1
-    simp only [↓reduceIte] at hs34
-    obtain ⟨hs3,hs4⟩ := hs34
-    rw [successfulValue_eq _ cP hcP]
-    have hrp : link.producer.row.val = r0 := by rw [hprow]; exact hrow
-    rw [hrp] at hs3 hs4
-    have := hpole r0 hr0
-    interval_cases s
-    · rw [← hs3]; apply this.1; intro h0; apply hw0; rw [← hs4]; exact h0
-    · rw [← hs3]; apply this.2.1; intro h0; apply hw0; rw [← hs4]; exact h0
-  have hpoleC : ∀ i, i < 136 → (copyLinks[i]!).consumer.row.val = r0 → Wt25 append variant i ≠ 0 →
-      absQM31 chi - Vc25 lambda z x i ≠ 0 := by
-    intro i hi hrow hW0
-    obtain ⟨link,hrk,_,hV,hWl,_,hcrow⟩ := hlinks i hi
-    rw [hV hrow]
-    obtain ⟨w,hw⟩ := copy_weight_total25 link.weight append trace.variant
-    have hLW : linkW trace append link = w := successfulValue_eq _ w hw
-    rw [hWl,hLW] at hW0
-    have hw0 : ¬ absM31 w = 0 := fun h => hW0 (by rw [h]; exact map_zero _)
-    obtain ⟨cP,cC,hcP,hcC,hslot⟩ := hmem link (List.mem_of_getElem? hrk)
-    obtain ⟨_,hs1⟩ := hslot w hw hw0
-    obtain ⟨s,hs2,hs34⟩ := hs1
-    simp only [Bool.false_eq_true,↓reduceIte] at hs34
-    obtain ⟨hs3,hs4⟩ := hs34
-    rw [successfulValue_eq _ cC hcC]
-    have hrp : link.consumer.row.val = r0 := by rw [hcrow]; exact hrow
-    rw [hrp] at hs3 hs4
-    have := hpole r0 hr0
-    interval_cases s
-    · rw [← hs3]; apply this.2.2.1; intro h0; apply hw0; rw [← hs4]; exact h0
-    · rw [← hs3]; apply this.2.2.2; intro h0; apply hw0; rw [← hs4]; exact h0
   -- terminal slot sums
   obtain ⟨fp0,fw0,fc0,fcw0⟩ := hfold 0 (by omega)
   obtain ⟨fp1,fw1,fc1,fcw1⟩ := hfold 1 (by omega)
@@ -160,26 +114,24 @@ theorem copy_summand_core26 (platform : I1.PlatformWord64)
     intro j i i' hi hi' h h'
     by_contra hne
     exact (cells_unique25' i i' hi hi' hne).2 ⟨h.1.trans h'.1.symm,h.2.trans h'.2.symm⟩
-  have sP : ∀ j, (∑ i ∈ Finset.range 136, if (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = j then
-        copyHelperTerm (absQM31 chi) (Vp25 lambda z x i) (Wt25 append variant i) else 0) *
-      (absQM31 chi - ∑ i ∈ Finset.range 136, if (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = j then
-        Vp25 lambda z x i else 0) =
-      ∑ i ∈ Finset.range 136, if (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = j then
-        Wt25 append variant i else 0 := by
-    intro j
-    exact slot_eq25 (fun i => (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = j)
+  have tP : ∀ j, (∑ i ∈ Finset.range 136, if (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = j then
+        copyHelperTerm (absQM31 chi) (Vp25 lambda z x i) (Wt25 append variant i) else 0) =
+      copyHelperTerm (absQM31 chi)
+        (∑ i ∈ Finset.range 136, if (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = j then
+          Vp25 lambda z x i else 0)
+        (∑ i ∈ Finset.range 136, if (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = j then
+          Wt25 append variant i else 0) :=
+    fun j => slot_sum_eq_copyHelperTerm25 (fun i => (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = j)
       (Vp25 lambda z x) (Wt25 append variant) (absQM31 chi) (uP j)
-      (fun i hi h hW => hpoleP i hi h.1 hW)
-  have sC : ∀ j, (∑ i ∈ Finset.range 136, if (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = j then
-        copyHelperTerm (absQM31 chi) (Vc25 lambda z x i) (Wt25 append variant i) else 0) *
-      (absQM31 chi - ∑ i ∈ Finset.range 136, if (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = j then
-        Vc25 lambda z x i else 0) =
-      ∑ i ∈ Finset.range 136, if (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = j then
-        Wt25 append variant i else 0 := by
-    intro j
-    exact slot_eq25 (fun i => (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = j)
+  have tC : ∀ j, (∑ i ∈ Finset.range 136, if (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = j then
+        copyHelperTerm (absQM31 chi) (Vc25 lambda z x i) (Wt25 append variant i) else 0) =
+      copyHelperTerm (absQM31 chi)
+        (∑ i ∈ Finset.range 136, if (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = j then
+          Vc25 lambda z x i else 0)
+        (∑ i ∈ Finset.range 136, if (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = j then
+          Wt25 append variant i else 0) :=
+    fun j => slot_sum_eq_copyHelperTerm25 (fun i => (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = j)
       (Vc25 lambda z x) (Wt25 append variant) (absQM31 chi) (uC j)
-      (fun i hi h hW => hpoleC i hi h.1 hW)
   -- the helper value
   have hsumP := side_sum25 r0 (fun i => (copyLinks[i]!).producer.row.val) (fun i => (copyLinks[i]!).producer.slot.val)
     (fun i hi => (hslots i hi).1) (fun i => copyHelperTerm (absQM31 chi) (Vp25 lambda z x i) (Wt25 append variant i))
@@ -213,19 +165,20 @@ theorem copy_summand_core26 (platform : I1.PlatformWord64)
       unfold linkTC
       rw [hV hrow,hWl]
     · rw [if_neg hrow,if_neg hrow]
-  rw [hhelp]
-  refine copyResidualFormula_zero_of_terms _ _ _ _ _ _ _ _ _ _
-    (∑ i ∈ Finset.range 136, if (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = 0 then
-        copyHelperTerm (absQM31 chi) (Vp25 lambda z x i) (Wt25 append variant i) else 0)
-    (∑ i ∈ Finset.range 136, if (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = 1 then
-        copyHelperTerm (absQM31 chi) (Vp25 lambda z x i) (Wt25 append variant i) else 0)
-    (∑ i ∈ Finset.range 136, if (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = 0 then
-        copyHelperTerm (absQM31 chi) (Vc25 lambda z x i) (Wt25 append variant i) else 0)
-    (∑ i ∈ Finset.range 136, if (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = 1 then
-        copyHelperTerm (absQM31 chi) (Vc25 lambda z x i) (Wt25 append variant i) else 0)
-    (sP 0) (sP 1) (sC 0) (sC 1) ?_
-  rw [hh0,hregP,hregC,← hsumP,← hsumC]
-  ring
+  have hhelper_eq : ph.eval x = copyHelperRow (absQM31 chi)
+      (∑ i ∈ Finset.range 136, if (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = 0 then Vp25 lambda z x i else 0)
+      (∑ i ∈ Finset.range 136, if (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = 1 then Vp25 lambda z x i else 0)
+      (∑ i ∈ Finset.range 136, if (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = 0 then Vc25 lambda z x i else 0)
+      (∑ i ∈ Finset.range 136, if (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = 1 then Vc25 lambda z x i else 0)
+      (∑ i ∈ Finset.range 136, if (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = 0 then Wt25 append variant i else 0)
+      (∑ i ∈ Finset.range 136, if (copyLinks[i]!).producer.row.val = r0 ∧ (copyLinks[i]!).producer.slot.val = 1 then Wt25 append variant i else 0)
+      (∑ i ∈ Finset.range 136, if (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = 0 then Wt25 append variant i else 0)
+      (∑ i ∈ Finset.range 136, if (copyLinks[i]!).consumer.row.val = r0 ∧ (copyLinks[i]!).consumer.slot.val = 1 then Wt25 append variant i else 0) := by
+    rw [hhelp,hh0,hregP,hregC,← hsumP,← hsumC,tP 0,tP 1,tC 0,tC 1]
+    unfold copyHelperRow
+    ring
+  rw [hhelper_eq]
+  exact copyResidualFormula_zero_of_helperRow_total _ _ _ _ _ _ _ _ _
 
 
 theorem variant_eq26 input out rec chg pub anchor snapshot (c : I1.Compilation)

@@ -1,0 +1,6 @@
+PTOP.R2L.Rel2.pageNonceFileStore_contractLive : (K : ℕ) →
+  (writeFlushOk recordHitDisk : ℕ → Bool) →
+    PTOP.R2L.Fix31Live.WalletStoreContractLive (PTOP.R2L.Rel2.pageNonceFileStore K writeFlushOk recordHitDisk)
+      PTOP.R2L.Rel2.pageNonceFileSeen PTOP.R2L.Rel2.pageNonceFileAvailState
+      (PTOP.R2L.Rel2.pageNonceFileIoOk K writeFlushOk) (PTOP.R2L.Rel2.pageNonceFileIoNext K)
+'PTOP.R2L.Rel2.pageNonceFileStore_contractLive' depends on axioms: [propext, Classical.choice, Quot.sound]

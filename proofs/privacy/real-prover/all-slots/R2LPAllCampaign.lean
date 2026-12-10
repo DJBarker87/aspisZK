@@ -1,11 +1,13 @@
+import R2LPAllDiverge
 import R2LPAllPoleSplit
+import R2LPAllArith
 import R2LPAllRandBase
 import QuickRealUncond
 import MfFixAvail
 import Join2Env
 
 /-! Many-payments privacy theorem for the corrected prover model
-(`helperAllSlots23` / `instance23AllSlots` / `rowQuickInputAllSlots`) with
+(`helperAllSlots23` / `instance23AllSlots` / `rowQuickInputAllSlots`; HVZK pin step 3: equal to the base model, so the real-to-real divergence term `n * allSlotsCallExtra` of the earlier proof is gone) with
 FIXED `realModelEarlyGuard`, `realModelTraceGuard`, `realModelGuard4`,
 `realModelNonDegenerateCheck`, and NO `QuickSufficient` hypothesis:
 
@@ -114,10 +116,10 @@ theorem privacy_many_payments_quick_real_allSlots_core
   have hB : ManySpend.CampaignBound.CBounded C (q + p * Pw) k n p :=
     ManySpend.CampaignBound.cbounded_mono C q k n p (q + p * Pw) k n p hclass
       (Nat.le_add_right q (p * Pw)) le_rfl le_rfl le_rfl
-  have hdiv_imp : ∀ d,
-      pobservation (pexecution RPq env .real () C d) ≠ pobservation (pexecution RPd env .real () C d) →
-      ∃ kF : Fin n, PoleAt attAdapter rows fallback entry side rel st0 blankStore cost charges serialize exposed env C kF d := by
-    intro d hne
+  have hreal_eq : ∀ d, pobservation (pexecution RPq env .real () C d) =
+      pobservation (pexecution RPd env .real () C d) := by
+    intro d
+    by_contra hne
     rw [← hRPd_eq] at hne
     have hgame_ne :
         (HonestCall.game { RPdAG.base with code := RPq.base.code } env .real d C () st0 blankStore 0 0 0).run d.oracle ≠
@@ -135,19 +137,8 @@ theorem privacy_many_payments_quick_real_allSlots_core
       game_real_run_eq_or_first_diverge RPdAG RPq.base.code env d C () st0 blankStore 0 0 0
         OracleState.empty rfl hgame_ne
     cases c'
-    have hsel : ((seek RPd env (fun _ => .real) m0 d C () st0 blankStore 0 0 0).runFrom
-        d.oracle OracleState.empty).result = .selected () r deliver next st' ss' m0 j' o' := by
-      rw [← hRPd_eq]; exact hselAG
-    have hsel' : ((seek RPd env (fun _ => .real) m0 d C () RPd.base.initial RPd.base.simInitial 0 0 0).runFrom
-        d.oracle OracleState.empty).result = .selected () r deliver next st' ss' m0 j' o' := hsel
-    have hmem := seek_selected_request_mem RPd env d C () () r deliver next st' ss' m0 j' o' hsel'
-    have hlt : m0 < n := by
-      letI : DecidableEq State := Classical.decEq State
-      exact ManySpend.CampaignBound.bounded_horizon RPd env (fun _ => .real) () C d (q + p * Pw) k n p hB m0 r
-        (RPd.base.publicOf d.family () r) hmem
-    refine ⟨⟨m0, hlt⟩, r, deliver, next, st', ss', j', o', hsel, hall, ?_⟩
     set idx := Multi.lookup rows fallback r.publicInput
-    have hdich := quickNativeCodeAllSlots_run_eq_or_pole pivot
+    have hcode_eq := quickNativeCodeAllSlots_run_eq pivot
       (rows idx).protocol.g (rows idx).protocol.base (rows idx).protocol.words
       (protocolLayout (rows idx).protocol) (rows idx).protocol.tower (rows idx).protocol.ext
       (rows idx).protocol.terminal (rows idx).protocol.queryPoint (rows idx).protocol.foldPoint
@@ -156,38 +147,33 @@ theorem privacy_many_payments_quick_real_allSlots_core
       m0 r r.publicInput (Multi.scheduleFamily rows entry r.note) (d.samplerCoins m0).realCoins st'
       (Multi.projectSeed (WireMulti.protocols rows) idx (d.codeCoins m0)) d.oracle
       (hSuf idx (Multi.scheduleFamily rows entry r.note) r.publicInput st'.history)
-    rcases hdich with hcode_eq | hpole
-    · exfalso
-      apply hcode_ne
-      have heq_rhs :
-          (HonestCall.lift (Public := AspisRR.Public) (Request := ManySpend.Request)
-            (Publication := Wire) (Ctx := Unit) (.code m0)
-            (RPdAG.base.code m0 () r r.publicInput (Multi.scheduleFamily rows entry r.note)
-              (d.samplerCoins m0).realCoins st' (d.codeCoins m0))).run d.oracle =
-          (HonestCall.lift (Public := AspisRR.Public) (Request := ManySpend.Request)
-            (Publication := Wire) (Ctx := Unit) (.code m0)
-            (WireMulti.nativeCode attAdapter pivot (rows idx).protocol.g (rows idx).protocol.base
-              (rows idx).protocol.words (protocolLayout (rows idx).protocol) (rows idx).protocol.tower
-              (rows idx).protocol.ext (rows idx).protocol.terminal (rows idx).protocol.queryPoint
-              (rows idx).protocol.foldPoint realModelEarlyGuard (rows idx).protocol.traceGuard
-              (fun ch => realModelGuard4 ch && realModelNonDegenerateCheck ch)
-              (rows idx).protocol.domain (rows idx).aw (rows idx).ae serialize
-              m0 () r r.publicInput (Multi.scheduleFamily rows entry r.note) (d.samplerCoins m0).realCoins st'
-              (Multi.projectSeed (WireMulti.protocols rows) idx (d.codeCoins m0)))).run d.oracle := by
-        show (HonestCall.lift (Public := AspisRR.Public) (Request := ManySpend.Request)
+    apply hcode_ne
+    have heq_rhs :
+        (HonestCall.lift (Public := AspisRR.Public) (Request := ManySpend.Request)
+          (Publication := Wire) (Ctx := Unit) (.code m0)
+          (RPdAG.base.code m0 () r r.publicInput (Multi.scheduleFamily rows entry r.note)
+            (d.samplerCoins m0).realCoins st' (d.codeCoins m0))).run d.oracle =
+        (HonestCall.lift (Public := AspisRR.Public) (Request := ManySpend.Request)
           (Publication := Wire) (Ctx := Unit) (.code m0)
           (WireMulti.nativeCode attAdapter pivot (rows idx).protocol.g (rows idx).protocol.base
             (rows idx).protocol.words (protocolLayout (rows idx).protocol) (rows idx).protocol.tower
             (rows idx).protocol.ext (rows idx).protocol.terminal (rows idx).protocol.queryPoint
-            (rows idx).protocol.foldPoint (rows idx).protocol.earlyGuard (rows idx).protocol.traceGuard
-            (rows idx).protocol.guard4 (rows idx).protocol.domain (rows idx).aw (rows idx).ae serialize
+            (rows idx).protocol.foldPoint realModelEarlyGuard (rows idx).protocol.traceGuard
+            (fun ch => realModelGuard4 ch && realModelNonDegenerateCheck ch)
+            (rows idx).protocol.domain (rows idx).aw (rows idx).ae serialize
             m0 () r r.publicInput (Multi.scheduleFamily rows entry r.note) (d.samplerCoins m0).realCoins st'
-            (Multi.projectSeed (WireMulti.protocols rows) idx (d.codeCoins m0)))).run d.oracle = _
-        rw [hEG idx, hG4 idx]
-      exact hcode_eq.trans heq_rhs.symm
-    · dsimp only [MsFinal.Candidates.dataAt, candidateData]
+            (Multi.projectSeed (WireMulti.protocols rows) idx (d.codeCoins m0)))).run d.oracle := by
+      show (HonestCall.lift (Public := AspisRR.Public) (Request := ManySpend.Request)
+        (Publication := Wire) (Ctx := Unit) (.code m0)
+        (WireMulti.nativeCode attAdapter pivot (rows idx).protocol.g (rows idx).protocol.base
+          (rows idx).protocol.words (protocolLayout (rows idx).protocol) (rows idx).protocol.tower
+          (rows idx).protocol.ext (rows idx).protocol.terminal (rows idx).protocol.queryPoint
+          (rows idx).protocol.foldPoint (rows idx).protocol.earlyGuard (rows idx).protocol.traceGuard
+          (rows idx).protocol.guard4 (rows idx).protocol.domain (rows idx).aw (rows idx).ae serialize
+          m0 () r r.publicInput (Multi.scheduleFamily rows entry r.note) (d.samplerCoins m0).realCoins st'
+          (Multi.projectSeed (WireMulti.protocols rows) idx (d.codeCoins m0)))).run d.oracle = _
       rw [hEG idx, hG4 idx]
-      exact hpole
+    exact hcode_eq.trans heq_rhs.symm
   -- Split randCampaignLaw over ownCoins ∈ support ownLaw
   change distributionDistance
     ((Own3.randLaw (WireMulti.protocols rows) _ n p outside tailSeed
@@ -205,52 +191,15 @@ theorem privacy_many_payments_quick_real_allSlots_core
   have hsim_m : L_own.mass (fun d => test (pobservation (pexecution RPq env .simulated () C d))) =
       L_own.mass (fun d => test (pobservation (pexecution RPd env .simulated () C d))) :=
     congrArg L_own.mass (funext fun d => congrArg test (hsim_eq d))
-  rw [hsim_m]
-  have htri := distributionDistance_le_diff_add L_own
-    (fun d => pobservation (pexecution RPq env .real () C d))
-    (fun d => pobservation (pexecution RPd env .real () C d))
-    (fun d => pobservation (pexecution RPd env .simulated () C d)) test
+  have hreal_m : L_own.mass (fun d => test (pobservation (pexecution RPq env .real () C d))) =
+      L_own.mass (fun d => test (pobservation (pexecution RPd env .real () C d))) :=
+    congrArg L_own.mass (funext fun d => congrArg test (hreal_eq d))
+  rw [hsim_m, hreal_m]
   have hbase := multiOwn_unrounded_on_randCarrier attAdapter rows fallback entry st0 blankStore
     cost charges serialize exposed env q k n p outside tailSeed C side rel distinct rfl
     hV hO ownLaw hclass ownCoins hown test
-  have hdiv_mass :
-      L_own.mass (fun d => pobservation (pexecution RPq env .real () C d) ≠
-        pobservation (pexecution RPd env .real () C d)) ≤
-      (n : ℚ) * allSlotsCallExtra (ManySpend.CampOwn.phase q k n p) := by
-    calc L_own.mass (fun d => pobservation (pexecution RPq env .real () C d) ≠
-            pobservation (pexecution RPd env .real () C d))
-        ≤ L_own.mass (fun d => ∃ kF : Fin n,
-            PoleAt attAdapter rows fallback entry side rel st0 blankStore cost charges serialize exposed env C kF d) :=
-            law_mass_mono L_own _ _ hdiv_imp
-      _ ≤ ∑ kF : Fin n, L_own.mass
-            (PoleAt attAdapter rows fallback entry side rel st0 blankStore cost charges serialize exposed env C kF) :=
-            law_mass_exists_fin_le L_own _
-      _ ≤ ∑ _kF : Fin n, allSlotsCallExtra (ManySpend.CampOwn.phase q k n p) :=
-            Finset.sum_le_sum (fun kF _ =>
-              one_call_poleAt_mass_le attAdapter rows fallback entry distinct side rel st0 blankStore
-                cost charges serialize exposed env q k n p rest C hV hO hclass Dbig kF
-                (randCarrier_covers_candU attAdapter rows fallback entry st0 blankStore cost charges
-                  serialize exposed env n p outside tailSeed C side rel ownLaw ownCoins hown kF))
-      _ = (n : ℚ) * allSlotsCallExtra (ManySpend.CampOwn.phase q k n p) := by
-            simp [Finset.sum_const, nsmul_eq_mul]
-  have harith := arithmetic_allSlots q k n p st0.nonces.length hn1 hn hstore
-  calc distributionDistance
-        (L_own.mass (fun d => test (pobservation (pexecution RPq env .real () C d))))
-        (L_own.mass (fun d => test (pobservation (pexecution RPd env .simulated () C d))))
-      ≤ L_own.mass (fun d => pobservation (pexecution RPq env .real () C d) ≠
-          pobservation (pexecution RPd env .real () C d)) +
-        distributionDistance
-          (L_own.mass (fun d => test (pobservation (pexecution RPd env .real () C d))))
-          (L_own.mass (fun d => test (pobservation (pexecution RPd env .simulated () C d)))) := htri
-    _ ≤ (n : ℚ) * allSlotsCallExtra (ManySpend.CampOwn.phase q k n p) +
-        ManySpend.Arithmetic.manyPaymentBound n n PTOP.CallLawPivot.K
-          (st0.nonces.length + st0.nonces.length)
-          (ManySpend.CampOwn.phase q k n p) (ManySpend.CampOwn.phase q k n p) 0
-          ManySpend.SimFresh.epsPProved ManySpend.SimCons.epsCProved
-          (ManySpend.CampOwn.footprintT 1111 Pw p (ManySpend.CampOwn.budget Pw q k n p)) :=
-        add_le_add hdiv_mass hbase
-    _ ≤ ((q + k + n + p : Nat) : ℚ) / 2^100 := by
-        linarith [harith]
+  have harith := ManySpend.CampOwn.arithmetic q k n p st0.nonces.length hn1 hn hstore
+  exact hbase.trans harith
 
 section ConcreteModel
 
@@ -280,7 +229,7 @@ attribute [local irreducible] Compile.unissuedPublic CompileB.sourceTerminal
   ManySpend.Join2.statementEnv
 
 /-- Bounded-store many-payments privacy theorem for the corrected prover model
-(`helperAllSlots23` / `instance23AllSlots` / `rowQuickInputAllSlots`) with
+(`helperAllSlots23` / `instance23AllSlots` / `rowQuickInputAllSlots`; HVZK pin step 3: equal to the base model, so the real-to-real divergence term `n * allSlotsCallExtra` of the earlier proof is gone) with
 FIXED `realModelEarlyGuard`, `realModelTraceGuard`, `realModelGuard4`, and
 `realModelNonDegenerateCheck`, NO `QuickSufficient` hypothesis, and the exact
 same `((q + k + n + p : Nat) : ℚ) / 2^100` bound as

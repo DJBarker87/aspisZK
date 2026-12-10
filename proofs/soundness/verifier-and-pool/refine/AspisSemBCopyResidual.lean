@@ -36,7 +36,9 @@ theorem SemBFact_copy_residual (row : CopyRowExtension) (helper chi : aspis_core
   obtain ⟨q21,hq21,cq21,eq21⟩ := qm31_add_refines q20 consumer_numerator cq20 cconsumer_numerator
   obtain ⟨q22,hq22,cq22,eq22⟩ := qm31_mul_refines producer_denominator q21 cproducer_denominator cq21
   obtain ⟨q23,hq23,cq23,eq23⟩ := qm31_mul_refines consumer_denominator producer_numerator cconsumer_denominator cproducer_numerator
-  obtain ⟨out,hout,cout,eout⟩ := qm31_sub_refines q22 q23 cq22 cq23
+  obtain ⟨unmuted,hunmuted,cunmuted,eunmuted⟩ := qm31_sub_refines q22 q23 cq22 cq23
+  obtain ⟨q24,hq24,cq24,eq24⟩ := qm31_mul_refines producer_denominator consumer_denominator cproducer_denominator cconsumer_denominator
+  obtain ⟨out,hout,cout,eout⟩ := qm31_mul_refines q24 unmuted cq24 cunmuted
   refine ⟨out,?_,cout,?_⟩
   · simp only [copy_residual,semB_read2_0,semB_read2_1]
     simp only [array_index_at row.producer_values 0#usize (by scalar_tac),
@@ -63,6 +65,8 @@ theorem SemBFact_copy_residual (row : CopyRowExtension) (helper chi : aspis_core
       hq21,
       hq22,
       hq23,
+      hunmuted,
+      hq24,
       hout,
       Array.index_usize,Array.getElem?_Usize_eq,Array.make,Array.from_val,
       show (0#usize).val=0 from by scalar_tac,
@@ -70,10 +74,10 @@ theorem SemBFact_copy_residual (row : CopyRowExtension) (helper chi : aspis_core
       show (2#usize).val=2 from by scalar_tac,
       show (3#usize).val=3 from by scalar_tac,
       List.getElem?_cons_zero,List.getElem?_cons_succ,bind_tc_eq,bind_ok]
-  · rw [eout,eq23,eq22,eq21,eq20,econsumer_numerator,eq19,eq17,eproducer_numerator,eq15,eq13,econsumer_denominator,eproducer_denominator,eq7,eq5,eq3,eq1]
-    unfold R0P.copyResidual semBCopyRow
-    simp only [Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val,Matrix.head_cons]
-    rfl
+  · rw [eout,eq24,eunmuted,eq23,eq22,eq21,eq20,econsumer_numerator,eq19,eq17,eproducer_numerator,eq15,eq13,econsumer_denominator,eproducer_denominator,eq7,eq5,eq3,eq1]
+    unfold R0P.copyResidual R0P.copyDenomProd R0P.copyResidualUnmuted semBCopyRow
+    simp only [Matrix.cons_val_zero,Matrix.cons_val_one,Matrix.cons_val_two,Matrix.cons_val_three]
+    congr 1
 
 #check SemBFact_copy_residual
 #print axioms SemBFact_copy_residual

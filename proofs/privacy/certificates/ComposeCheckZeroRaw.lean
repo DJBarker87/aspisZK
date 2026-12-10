@@ -57,7 +57,7 @@ theorem exists_helper23_clear_nonzero {E : Type} [Field E] [Fintype F]
   obtain ⟨pre,typed,chi,clear,nz⟩ := exists_typed_clear_unbalanced base rep index variant
   let raw := List.ofFn (fun k => rep.symm (TraceValidityP.helperR pre index variant 1 chi (layout.phys k)))
   refine ⟨pre,typed,chi,clear,raw,?_,?_,?_⟩
-  · simp only [helper23,Equiv.apply_symm_apply,if_pos clear]
+  · simp only [helper23,Equiv.apply_symm_apply]
     rfl
   · exact List.length_ofFn
   · intro hz

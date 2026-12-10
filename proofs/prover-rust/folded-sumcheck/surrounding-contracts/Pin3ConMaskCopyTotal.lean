@@ -851,10 +851,12 @@ theorem copy_residual_total
   obtain ⟨q21, hq21⟩ := qm31_add_total q20 cn
   obtain ⟨q22, hq22⟩ := qm31_mul_total pd q21
   obtain ⟨q23, hq23⟩ := qm31_mul_total cd pn
-  obtain ⟨out, hout⟩ := qm31_sub_total q22 q23
+  obtain ⟨unmuted, hunmuted⟩ := qm31_sub_total q22 q23
+  obtain ⟨q24, hq24⟩ := qm31_mul_total pd cd
+  obtain ⟨out, hout⟩ := qm31_mul_total q24 unmuted
   exact ⟨out, by simp only [hq, hq1, hq2, hq3, hq4, hq5, hq6, hq7, hq8, hq9, hpd, hq10, hq11, hcd,
-    hq12, hq13, hq14, hq15, hpn, hq16, hq17, hq18, hq19, hcn, hq20, hq21, hq22, hq23, hout,
-    bind_tc_eq, bind_ok]⟩
+    hq12, hq13, hq14, hq15, hpn, hq16, hq17, hq18, hq19, hcn, hq20, hq21, hq22, hq23, hunmuted,
+    hq24, hout, bind_tc_eq, bind_ok]⟩
 
 private def linkValid (l : aspis_statement.pool_v1.pair_forest_copy_terminal.CompiledPoolV1PairForestLink) : Bool :=
   decide (l.weight_kind.val ≤ 4) &&

@@ -78,6 +78,7 @@ theorem copy_holds_helper (pub : Public K) (lam chi : K) (pad : Fin 1024 → K) 
     (hpole : OffPole lam chi A) : CHolds copyFamily pub lam chi (withHelper pub lam chi pad A) := by
   rw [copy_holds_iff]
   intro b hb
+  right
   simp only [rowValues_withHelper]
   have h26 : withHelper pub lam chi pad A 26 b = rowHelper pub lam chi A b := by
     simp only [withHelper, Fin.isValue, if_pos hb]
@@ -92,6 +93,33 @@ theorem copy_holds_helper (pub : Public K) (lam chi : K) (pad : Fin 1024 → K) 
   unfold rowHelper
   field_simp
   ring
+
+/-- With the muted copy residual, `withHelper` satisfies `CHolds copyFamily` unconditionally
+for EVERY `(lam, chi)` (including poles, where `0⁻¹ = 0` in `Field` matches the total helper
+and `copyDenomProd = 0` mutes the row). -/
+theorem copy_holds_helper_unconditional (pub : Public K) (lam chi : K) (pad : Fin 1024 → K)
+    (A : Trace K) : CHolds copyFamily pub lam chi (withHelper pub lam chi pad A) := by
+  rw [copy_holds_iff]
+  intro b hb
+  by_cases hden : copyDenomProd (copyRowsAt pub lam (withHelper pub lam chi pad A) b) chi = 0
+  · exact Or.inl hden
+  · right
+    simp only [copyDenomProd, copyRowsAt, rowValues_withHelper] at hden ⊢
+    have h26 : withHelper pub lam chi pad A 26 b = rowHelper pub lam chi A b := by
+      simp only [withHelper, Fin.isValue, if_pos hb]
+      rfl
+    rw [h26]
+    have dp0 : chi - copyRowValues A lam b CopyLink.producer 0 ≠ 0 :=
+      fun h => hden (by simp [h])
+    have dp1 : chi - copyRowValues A lam b CopyLink.producer 1 ≠ 0 :=
+      fun h => hden (by simp [h])
+    have dc0 : chi - copyRowValues A lam b CopyLink.consumer 0 ≠ 0 :=
+      fun h => hden (by simp [h])
+    have dc1 : chi - copyRowValues A lam b CopyLink.consumer 1 ≠ 0 :=
+      fun h => hden (by simp [h])
+    unfold rowHelper
+    field_simp
+    ring
 
 #print axioms copy_holds_helper
 #print axioms holds_withHelper

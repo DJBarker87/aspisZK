@@ -89,6 +89,43 @@ theorem masked_comp_zero49 {E : Type} [Field E]
     exact ht.1 j
   · exact ht.2
 
+/-- Unconditional composition vanishing on arbitrary model b-masks under the muted copy residual. -/
+theorem masked_comp_zero49_total {E : Type} [Field E]
+    (trailing : StdU16TrailingZerosAdopted16Nov)
+    (platform : I1.PlatformWord64) (pivot : Fin 10 → Bool)
+    (pub : Public QM31Exact E (PTOP.ComposeArithmetic22P.SemanticChallenges22 QM31Exact) 10 64 22)
+    (base : Subfield QM31Exact) (shape : PTOP.TraceReadsP.TerminalShape pivot pub)
+    (added_shift49 : PublicShiftOn10_45 pub.shift) (T : Columns QM31Exact 10)
+    (payment : Payment32) (compiled : I1.Compilation) (hcompile : CompileReturn32 payment compiled)
+    (sp : DigestPublic)
+    (added_public49 : ProverAspis.aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.semantic
+      (publicOf32 payment compiled) = ok sp)
+    (added_agree_value49 : ColumnsAgree23 (encodeColumns42 T) compiled)
+    (added_agree_copy49 : ColumnsAgreeCopy27 (encodeColumns42 T) compiled)
+    (added_agree_partial49 : ColumnsAgreePartial23 (encodeColumns42 T) compiled)
+    (bmask : PTOP.LinkModelPivot.BIndependent pivot pub base (PTOP.TraceModelP.elig pivot pub))
+    (c : aspis_core.state_only_prefix.r0.Challenges) (hlam : CanonQM31 c.lambda)
+    (added_genuine49 : GenuineColumns44Total sp c (encodeColumns42 T)) :
+    CompZero31 sp c (encodeColumns42 (T + PTOP.ConcreteSources2Pivot.bSource2 pivot pub base
+      (PTOP.TraceModelP.elig pivot pub) (PTOP.TraceModelP.depR pivot pub) bmask)) := by
+  let columns := encodeColumns42 (T + PTOP.ConcreteSources2Pivot.bSource2 pivot pub base
+      (PTOP.TraceModelP.elig pivot pub) (PTOP.TraceModelP.depR pivot pub) bmask)
+  have hag := masked_trace_agreements49 pivot pub base shape.toSelectedShape.toPublicShape T compiled
+    added_agree_value49 added_agree_copy49 bmask
+  have hpar := public_copy_parameters49 payment compiled sp added_public49
+  intro r hr point x hp
+  have ht := trace_constraints_arbitrary49 platform payment compiled hcompile sp
+    added_public49 columns hag.1 hag.2
+    (masked_trace_partial49 pivot pub base shape.toSelectedShape.toPublicShape T compiled added_agree_partial49 bmask) point x r hr hp
+  unfold completeCompositionPolynomial assembledCompositionPolynomial
+  apply comp_zero31
+  · exact masked_copy_zero49_total platform trailing pivot pub base shape added_shift49 T bmask sp
+      (modelVariantOf48 payment) hpar.2 c hlam added_genuine49 point ⟨r,hr⟩ x hp
+  · intro j _
+    exact ht.1 j
+  · exact ht.2
+
 #print axioms trace_constraints_arbitrary49
 #print axioms masked_comp_zero49
+#print axioms masked_comp_zero49_total
 end I3

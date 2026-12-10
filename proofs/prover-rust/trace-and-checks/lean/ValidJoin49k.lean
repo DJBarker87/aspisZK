@@ -44,7 +44,7 @@ theorem inactive_helper_readback49 (platform : I1.PlatformWord64)
   dsimp only
   rw [he]
   constructor
-  · constructor <;> intro i h <;> exact False.elim (h rfl)
+  · exact rowClear44_true _ _
   · rw [model_helper_inactive44 pre append.val variant (absQM31 lambda) chi (rowBits42 b) hi]
     simp [genuineHelper44, modelRowFields44, helperTerm43]
 

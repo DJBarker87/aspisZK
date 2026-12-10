@@ -46,7 +46,25 @@ theorem copyResidualFormula_zero_of_helperRow {F : Type*} [Field F]
     (copyHelperTerm_mul _ _ _ h0) (copyHelperTerm_mul _ _ _ h1)
     (copyHelperTerm_mul _ _ _ h2) (copyHelperTerm_mul _ _ _ h3) rfl
 
+/-- Unconditional vanishing of the muted copy residual at the total helper row:
+if any slot denominator `chi - v_i` vanishes, the outer muting factor `(Pden * Cden)` kills the residual;
+otherwise all four denominators are nonzero and `copyResidualFormula_zero_of_helperRow` closes it. -/
+theorem copyResidualFormula_zero_of_helperRow_total {F : Type*} [Field F]
+    (chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1 : F) :
+    copyResidualFormula chi (copyHelperRow chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1) pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1=0 := by
+  by_cases h0 : chi-pv0=0
+  · simp [copyResidualFormula, h0]
+  · by_cases h1 : chi-pv1=0
+    · simp [copyResidualFormula, h1]
+    · by_cases h2 : chi-cv0=0
+      · simp [copyResidualFormula, h2]
+      · by_cases h3 : chi-cv1=0
+        · simp [copyResidualFormula, h3]
+        · exact copyResidualFormula_zero_of_helperRow chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1
+            (fun _ => h0) (fun _ => h1) (fun _ => h2) (fun _ => h3)
+
 #print axioms copyResidualFormula_zero_of_terms
 #print axioms copyHelperTerm_mul
 #print axioms copyResidualFormula_zero_of_helperRow
+#print axioms copyResidualFormula_zero_of_helperRow_total
 end I3

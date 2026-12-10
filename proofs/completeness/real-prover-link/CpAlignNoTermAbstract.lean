@@ -39,7 +39,7 @@ theorem rowQuickInputAllSlots_ne_terminal_arithmetic
     (row : ManySpend.Multi.Row pivot F E)
     (g4 ndCheck : PublicChallenges7 → Bool)
     (pc : PC50)
-    (wClear : witnessValidClear_added pivot row.protocol.g row.protocol.base
+    (wTotal : witnessValidTotal_added pivot row.protocol.g row.protocol.base
       (protocolLayout row.protocol) row.protocol.words row.protocol.tower
       row.witness.pre row.witness.index row.witness.variant row.protocol.terminal)
     (haw : ∀ m k, row.aw m k = true)
@@ -61,42 +61,37 @@ theorem rowQuickInputAllSlots_ne_terminal_arithmetic
     exact helperAllSlots23_ne_publicError pivot P.g (protocolLayout P) R
       row.witness.pre row.witness.index row.witness.variant lam chi
   · intro ready lam chi raw hh
-    have hh23 : S.helper lam chi = .ok raw :=
-      helperAllSlots23_ok_imp_helper23_ok pivot P.g (protocolLayout P) R
-        row.witness.pre row.witness.index row.witness.variant lam chi raw hh
-    obtain ⟨hs, hp, hl⟩ := eps_padding_length pivot P.g P.base (protocolLayout P)
+    have hraw : raw = List.ofFn (fun k => R.symm
+        (PTOP.TraceValidityP.helperR row.witness.pre row.witness.index row.witness.variant
+          (R lam) (R chi) ((protocolLayout P).phys k))) :=
+      (Except.ok.inj hh).symm
+    obtain ⟨hs, hp, hl⟩ := eps_padding_length_total pivot P.g P.base (protocolLayout P)
       P.words P.tower P.ext row.witness.pre row.witness.index row.witness.variant P.terminal
       s.data row.publicInput row.wallet.history P.domain P.queryPoint P.foldPoint
-      realModelEarlyGuard P.traceGuard g4 row.aw row.ae wClear ready lam chi raw hh23
-    have hsum := eps_helper_total pivot P.g P.base (protocolLayout P)
+      realModelEarlyGuard P.traceGuard g4 row.aw row.ae wTotal ready lam chi raw hraw
+    have hsum := eps_helper_total_total pivot P.g P.base (protocolLayout P)
       P.words P.tower P.ext row.witness.pre row.witness.index row.witness.variant P.terminal
       s.data row.publicInput row.wallet.history P.domain P.queryPoint P.foldPoint
-      realModelEarlyGuard P.traceGuard g4 row.aw row.ae wClear ready lam chi raw hs hh23 hp
+      realModelEarlyGuard P.traceGuard g4 row.aw row.ae wTotal ready lam chi raw hs hraw hp
     exact ⟨hs, hp, hl, hsum⟩
-  · intro mat alpha ⟨raw, hraw⟩ hlen
-    have hh23 : ∃ raw', S.helper mat.semantic.lambda mat.semantic.chi = .ok raw' :=
-      ⟨raw, helperAllSlots23_ok_imp_helper23_ok pivot P.g (protocolLayout P) R
-        row.witness.pre row.witness.index row.witness.variant _ _ raw hraw⟩
+  · intro mat alpha _ hlen
     have bi : ∀ v q, S.arith4.boundaryOk v q = decide (boundaryValue23 P.g R v = R q) := fun _ _ => rfl
     change (liftArith421 S.arith4).boundaryOk _ _ = true
     dsimp only [liftArith421]
     rw [bi]
-    exact decide_eq_true (eps_boundaries pivot P.g P.base (protocolLayout P)
+    exact decide_eq_true (eps_boundaries_total pivot P.g P.base (protocolLayout P)
       P.words P.tower P.ext row.witness.pre row.witness.index row.witness.variant P.terminal
       s.data row.publicInput row.wallet.history P.domain P.queryPoint P.foldPoint
-      realModelEarlyGuard P.traceGuard g4 row.aw row.ae wClear mat alpha hh23 hlen)
-  · intro mat alpha ⟨raw, hraw⟩ hlen
-    have hh23 : ∃ raw', S.helper mat.semantic.lambda mat.semantic.chi = .ok raw' :=
-      ⟨raw, helperAllSlots23_ok_imp_helper23_ok pivot P.g (protocolLayout P) R
-        row.witness.pre row.witness.index row.witness.variant _ _ raw hraw⟩
+      realModelEarlyGuard P.traceGuard g4 row.aw row.ae wTotal mat alpha hlen)
+  · intro mat alpha _ hlen
     have ti : ∀ z sem alpha q, (liftArith421 S.arith4).terminalOk z sem alpha q =
         decide (oracle23 P.g R P.terminal z (alpha.map R) = R q) := fun _ _ _ _ => rfl
     change (liftArith421 S.arith4).terminalOk _ _ _ _ = true
     rw [ti]
-    exact decide_eq_true (eps_terminal_equality pivot P.g P.base (protocolLayout P)
+    exact decide_eq_true (eps_terminal_equality_total pivot P.g P.base (protocolLayout P)
       P.words P.tower P.ext row.witness.pre row.witness.index row.witness.variant P.terminal
       s.data row.publicInput row.wallet.history P.domain P.queryPoint P.foldPoint
-      realModelEarlyGuard P.traceGuard g4 row.aw row.ae wClear mat alpha hh23 hlen)
+      realModelEarlyGuard P.traceGuard g4 row.aw row.ae wTotal mat alpha hlen)
   · intro m kap
     change (if row.aw m kap then some _ else none) ≠ none
     simp only [haw m kap, ite_true, ne_eq, reduceCtorEq, not_false_eq_true]

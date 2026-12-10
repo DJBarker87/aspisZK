@@ -1,0 +1,194 @@
+@PTOP.R2L.Rel2.rel2Exhibit_regimes_reached_by_allowed_campaign : ∀ {Public Witness Request Q A Ctx : Type}
+  (allowedB : Request → Bool) (req : Request),
+  allowedB req = Bool.true →
+    ∀ (w0 w1 w2 w3 w4 w5 : ManySpend2.AspisPublication.Publication),
+      have ioOk :=
+        PTOP.R2L.Rel2.pageNonceFileIoOk PTOP.R2L.Rel2.rel2ExhibitCapacity PTOP.R2L.Rel2.rel2ExhibitWriteFlushOk;
+      have ioNext := PTOP.R2L.Rel2.pageNonceFileIoNext PTOP.R2L.Rel2.rel2ExhibitCapacity;
+      have aC := PTOP.R2L.Fix31Live.aCap fun x x_1 => Bool.true;
+      have u0 := PTOP.R2L.Rel2.pageNonceFileAvailState PTOP.R2L.Rel2.PageNonceFileState.empty;
+      have sC0 := PTOP.R2L.Fix31Live.storeCapFrom ioOk ioNext 8 u0;
+      have u1 :=
+        PTOP.R2L.Fix31Live.nextAvailState ioNext (Min.min (PTOP.R2L.Rel2.rel2ExhibitRngCap 0) aC) sC0
+          (Option.some (w0, 1)) u0;
+      have sC1 := PTOP.R2L.Fix31Live.storeCapFrom ioOk ioNext 8 u1;
+      have u2 :=
+        PTOP.R2L.Fix31Live.nextAvailState ioNext (Min.min (PTOP.R2L.Rel2.rel2ExhibitRngCap 1) aC) sC1
+          (Option.some (w1, 0)) u1;
+      have sC2 := PTOP.R2L.Fix31Live.storeCapFrom ioOk ioNext 8 u2;
+      have u3 :=
+        PTOP.R2L.Fix31Live.nextAvailState ioNext (Min.min (PTOP.R2L.Rel2.rel2ExhibitRngCap 2) aC) sC2
+          (Option.some (w2, 0)) u2;
+      have sC3 := PTOP.R2L.Fix31Live.storeCapFrom ioOk ioNext 8 u3;
+      have u4 :=
+        PTOP.R2L.Fix31Live.nextAvailState ioNext (Min.min (PTOP.R2L.Rel2.rel2ExhibitRngCap 3) aC) sC3
+          (Option.some (w3, 0)) u3;
+      have sC4 := PTOP.R2L.Fix31Live.storeCapFrom ioOk ioNext 8 u4;
+      have u5 :=
+        PTOP.R2L.Fix31Live.nextAvailState ioNext (Min.min (PTOP.R2L.Rel2.rel2ExhibitRngCap 4) aC) sC4
+          (Option.some (w4, 0)) u4;
+      have sC5 := PTOP.R2L.Fix31Live.storeCapFrom ioOk ioNext 8 u5;
+      have u6 :=
+        PTOP.R2L.Fix31Live.nextAvailState ioNext (Min.min (PTOP.R2L.Rel2.rel2ExhibitRngCap 5) aC) sC5
+          (Option.some (w5, 0)) u5;
+      have C :=
+        HonestCall.Campaign.call req Bool.true fun x =>
+          HonestCall.Campaign.call req Bool.true fun x =>
+            HonestCall.Campaign.call req Bool.true fun x =>
+              HonestCall.Campaign.call req Bool.true fun x =>
+                HonestCall.Campaign.call req Bool.true fun x =>
+                  HonestCall.Campaign.call req Bool.true fun x => HonestCall.Campaign.stop Bool.true;
+      have rawObs :=
+        (Bool.true,
+          [HonestCall.Seen.called req, HonestCall.Seen.reply (Option.some (w0, 1)), HonestCall.Seen.called req,
+            HonestCall.Seen.reply (Option.some (w1, 0)), HonestCall.Seen.called req,
+            HonestCall.Seen.reply (Option.some (w2, 0)), HonestCall.Seen.called req,
+            HonestCall.Seen.reply (Option.some (w3, 0)), HonestCall.Seen.called req,
+            HonestCall.Seen.reply (Option.some (w4, 0)), HonestCall.Seen.called req,
+            HonestCall.Seen.reply (Option.some (w5, 0))]);
+      ManySpend.CampaignBound.CBounded C 0 0 6 0 ∧
+        sC0 = 2 ∧
+          PTOP.R2L.Fix31Live.truncateReply sC0 (Option.some (w0, 1)) = Option.some (w0, 1) ∧
+            PTOP.R2L.Fix31Live.truncateReply (Min.min (Min.min (PTOP.R2L.Rel2.rel2ExhibitRngCap 0) aC) sC0)
+                  (Option.some (w0, 1)) =
+                Option.none ∧
+              u1 = (1, Bool.false) ∧
+                sC1 = 1 ∧
+                  u2 = (1, Bool.false) ∧
+                    sC2 = 1 ∧
+                      u3 = (2, Bool.false) ∧
+                        sC3 = 0 ∧
+                          PTOP.R2L.Rel2.rel2ExhibitWriteFlushOk 2 = Bool.false ∧
+                            u4 = (3, Bool.false) ∧
+                              sC4 = 1 ∧
+                                u5 = (4, Bool.false) ∧
+                                  sC5 = 0 ∧
+                                    PTOP.R2L.Rel2.rel2ExhibitWriteFlushOk 4 = Bool.true ∧
+                                      u6 = (4, Bool.false) ∧
+                                        PTOP.R2L.Rel2.rel2ExhibitAvail 2 ⟨0, ⋯⟩ ⟨1, ⋯⟩ = Bool.false ∧
+                                          PTOP.R2L.Fix31Live.maskObs allowedB PTOP.R2L.Rel2.rel2ExhibitRngCap aC ioOk
+                                              ioNext C 0 u0 rawObs =
+                                            (Bool.true,
+                                              [HonestCall.Seen.called req, HonestCall.Seen.reply Option.none,
+                                                HonestCall.Seen.called req, HonestCall.Seen.reply Option.none,
+                                                HonestCall.Seen.called req, HonestCall.Seen.reply (Option.some (w2, 0)),
+                                                HonestCall.Seen.called req, HonestCall.Seen.reply Option.none, ⋯])
+'PTOP.R2L.Rel2.rel2Exhibit_regimes_reached_by_allowed_campaign' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+PTOP.R2L.Rel2.privacy_two_exhibited_payments_browser_page_release : ∀ (std : PTOP.R2L.W32i.StdRowsNoPlatform),
+  I2.StdVecTryReserveExactRows72Success →
+    I3.StdU16CountOnesAdopted16Nov →
+      ∀ (htz : I3.StdU16TrailingZerosAdopted16Nov),
+        AspisContracts.CoreIteratorAny.rangeUsizeProver →
+          I3.StdSortUnstableU16Adopted16Nov →
+            I3.StdVecDedupU16Adopted16Nov →
+              PTOP.R2L.C.StdU32ReverseBits →
+                ∀ (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents),
+                  PTOP.R2L.Glue.GlueSortUnstableU16Total →
+                    PTOP.R2L.Glue.GlueVecDedupU16Total →
+                      PTOP.R2L.Rel2.ZeroizingArray32ZeroizeRow →
+                        ∀
+                          (wrap32 :
+                            Aeneas.Std.Array Aeneas.Std.U8 32#usize →
+                              zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 32#usize))
+                          (wrap64 :
+                            Aeneas.Std.Array Aeneas.Std.U8 64#usize →
+                              zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 64#usize)),
+                          PTOP.R2L.Asm.ZeroizingArrayRow 32#usize wrap32 →
+                            PTOP.R2L.Asm.ZeroizingArrayRow 64#usize wrap64 →
+                              PTOP.R2L.S8.ZeroizingAsRef32Row wrap32 →
+                                PTOP.R2L.NativeAllocationSuccess PTOP.R2L.S57.Stage57AllocationRequirements →
+                                  PTOP.R2L.FixClosure.Stage4AllocSuccess →
+                                    PTOP.R2L.NativeAllocationSuccess PTOP.R2L.X8.Stage8AllocationRequirements →
+                                      ∀ (e1 e2 ownEffects : PTOP.R2L.Compile.SourceEffects)
+                                        (ownWallet : ManySpend.WalletStore)
+                                        (cost : ManySpend.Request → HonestCall.CallCost)
+                                        (charges : ManySpend.Request → HonestCall.CallCharges)
+                                        (exposed : PTOP.R2L.Rel2.Wire✝ → List AspisV8R19.DuplexFrames.Bytes)
+                                        (D : AspisR1.LiteralByteProtocol.Decoder) (q k n p : ℕ)
+                                        (outside : AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State)
+                                        (tailSeed :
+                                          ManySpend.WireMulti.Seed
+                                            (ManySpend.Multi.compiledRows
+                                              (ManySpend.MsFinal.anyTable
+                                                (List.map
+                                                  (ManySpend.Quick.withCombinedGuard4
+                                                    ManySpend.Quick.realModelNonDegenerateCheck)
+                                                  (ManySpend.Quick.AllSlots.allSlotsSatRows ⋯ e1 e2)))))
+                                        (base program : Fin n → AspisV8R19.SourceDuplexStep.State)
+                                        (failure : ℕ → Fin 8 → Fin 16 → getrandom_1.error.Error)
+                                        (C' :
+                                          PTOP.R2L.FixChain.PostCampaign AspisRR.Public
+                                            (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request PTOP.R2L.Rel2.Wire✝
+                                            PTOP.R2L.Rel2.Wire✝ AspisV8R19.DuplexFrames.Bytes
+                                            AspisV8R19.SourceDuplexStep.State Unit),
+                                        PTOP.R2L.FixChain.CBoundedPost C' q k n p →
+                                          ∀
+                                            (test :
+                                              Bool ×
+                                                  List
+                                                    (PTOP.R2L.FixChain.PostSeen AspisRR.Public ManySpend.Request
+                                                      PTOP.R2L.Rel2.Wire✝ PTOP.R2L.Rel2.Wire✝
+                                                      AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State
+                                                      Unit) →
+                                                Prop),
+                                            let U := ManySpend.Quick.AllSlots.allSlotsSatRows ⋯ e1 e2;
+                                            let c0 := ManySpend.Quick.AllSlots.allSlotsSatWithdrawal ⋯ e1;
+                                            have h0 := ⋯;
+                                            let U' :=
+                                              List.map
+                                                (ManySpend.Quick.withCombinedGuard4
+                                                  ManySpend.Quick.realModelNonDegenerateCheck)
+                                                U;
+                                            let c0' :=
+                                              ManySpend.Quick.withCombinedGuard4
+                                                ManySpend.Quick.realModelNonDegenerateCheck c0;
+                                            have h0' := ⋯;
+                                            let schedule := ManySpend.MsFinal.anyTable U';
+                                            have fallback := ManySpend.MsFinal.anyFallback U' c0' h0';
+                                            have entry := ManySpend.MsFinal.anyEntry U' c0' h0';
+                                            let rows := ManySpend.Multi.compiledRows schedule;
+                                            have distinct := ⋯;
+                                            have serialize :=
+                                              PTOP.R2L.Asm2.payloadSerializer PTOP.R2L.S8.compactProofVecOfPublication;
+                                            have side := ⋯;
+                                            have rel :=
+                                              ManySpend.MsFinal.relSpecOfProto rows fallback entry side distinct
+                                                (ManySpend.Own2.ownProtoOf ownEffects) ⋯;
+                                            have env :=
+                                              ManySpend.Join2.statementEnv ManySpend.WireMulti.attAdapter rows
+                                                (ManySpend.Own2.ownProtoOf ownEffects) ownEffects.allocateWeights
+                                                ownEffects.allocateEvaluation serialize ownWallet D
+                                                ManySpend.Join2.attOwnReplyNoCount;
+                                            have pubOf := fun x r => r.publicInput;
+                                            have f := PvFinal.pubPostFn platformWord_holds U' fallback;
+                                            ⋯
+'PTOP.R2L.Rel2.privacy_two_exhibited_payments_browser_page_release' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ getrandom_1.error.Error,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]

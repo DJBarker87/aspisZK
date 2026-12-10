@@ -103,6 +103,44 @@ theorem all_compiled_payment_hypotheses
     degree, valid, h2.nodes_distinct_added, h4.helper_balance_added,
     materialDegree, h4.material_cube_clear_added, h4.padding_support_added, h4.padding_total_added⟩
 
+/-- Unconditional 6-field witness facts under the muted copy residual and total LogUp helper
+(no `helperClear23` guard, no `reserve` assumption). -/
+theorem all_compiled_payment_total_facts
+    (effects : Compile.SourceEffects) (payment : I3.Payment32) (compiled : I1.Compilation)
+    (platform : I1.PlatformWord64)
+    (trailing : I3.StdU16TrailingZerosAdopted16Nov)
+    (returned : I3.CompileReturn32 payment compiled) :
+    let m := Compile.compiledSourceModel effects payment compiled
+    m.nodes_distinct_added ∧
+    (∀ lambda chi, ∑ r, PTOP.TraceValidityP.helperR m.pre m.index m.variant lambda chi r = 0) ∧
+    m.material_degree_added ∧
+    (∀ mat : Material4,
+      let z := arithmeticColumns23 m.pivot m.g m.base
+        (PTOP.ComposeArithmetic25P.layout25 m.pivot m.g m.terminalShape.toSelectedShape.toPublicShape
+          m.hfacts.pv_notin (PTOP.ComposeFinal53.countShape_of_family m.pivot m.g m.hfacts m.hcode))
+        m.words m.tower (canonicalRep22 m.base m.words m.tower) m.pre m.index m.variant
+        (restrictMaterial21 mat)
+      row14 m.g.w (LateRowsPivot.extraCoefficients m.g.order m.g.first) z.1 =
+        cube 10 (oracle23 m.g (canonicalRep22 m.base m.words m.tower) m.terminal z)) ∧
+    m.padding_support_added ∧
+    m.padding_total_added := by
+  let m := Compile.compiledSourceModel effects payment compiled
+  obtain ⟨_, _, binding, h2, _, _⟩ :=
+    Compile.source_constructor_returns effects payment compiled platform returned
+  have terminal : m.terminal = I3.terminal40
+      (I3.terminalTransport42 m.base (I3.canonicalEmbedding42 m.base))
+      (CompileB.sourceSemantic payment compiled) := rfl
+  have weights : I3.PublicWeightsOnPoints42 m.g.w := PTOP.Satisfier.Native.weights_record
+  have coordinates : I3.PublicShiftCoordinates42 m.g.shift := PTOP.Satisfier.Native.shift_coordinates
+  have shift : I3.PublicShiftOn10_45 m.g.shift := fun point _ w j => coordinates point w j
+  have publicEq := CompileB.source_semantic_spec payment compiled
+  have hhb := Material.helper_balance_total m platform payment compiled returned binding _ publicEq
+  have hmc := Material.material_cube_total m trailing platform payment compiled returned binding _ publicEq shift terminal
+  have hmd := AttemptSum.material_degree_of_terminal_binding m _ terminal weights coordinates
+  have hps := Material.padding_support m
+  have hpt := Material.padding_total m
+  exact ⟨h2.nodes_distinct_added, hhb, hmd, hmc, hps, hpt⟩
+
 section Headline
 variable (effects : Compile.SourceEffects) (payment : I3.Payment32) (compiled : I1.Compilation)
 local notation "M" => Compile.compiledSourceModel effects payment compiled

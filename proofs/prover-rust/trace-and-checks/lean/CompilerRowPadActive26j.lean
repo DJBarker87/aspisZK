@@ -36,7 +36,7 @@ theorem copy_helper_canon26 (platform : I1.PlatformWord64) (trace : CTrace) (app
   rw [hu] at hout hget
   have hrow : (alloc.vec.Vec.deref rows).val[r]! = rows.val[r]! := by rw [vec_deref_val]
   rw [hrow] at hout
-  obtain ⟨hco,_⟩ := copy_logup_helper_row_readback _ u chi out hvp hvc hcp hcc hc hout
+  obtain ⟨hco,_⟩ := copy_logup_helper_row_readback _ chi out hvp hvc hcp hcc hc hout
   rw [hget]; exact hco
 
 /-- `hcolhelp` on the endpoint rows of the scheduled copy links: the helper lane (lane 26 of

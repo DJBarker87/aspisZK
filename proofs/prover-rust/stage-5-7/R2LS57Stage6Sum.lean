@@ -75,7 +75,7 @@ theorem helper_len_and_canon_of_build (platform : I1.PlatformWord64)
     exact List.getElem_mem hlt
   have hrvc := hvals_rows _ hrmem
   have hrw := hcan_rows _ hrmem
-  obtain ⟨hcout, _⟩ := I3.copy_logup_helper_row_readback _ u chi out
+  obtain ⟨hcout, _⟩ := I3.copy_logup_helper_row_readback _ chi out
     hrvc.1 hrvc.2 hrw.1 hrw.2 hchi hrow_ok
   rw [hout_eq]
   exact hcout

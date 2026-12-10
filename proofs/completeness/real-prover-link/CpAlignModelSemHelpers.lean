@@ -160,13 +160,12 @@ theorem columnsAt23_col26_eq_hs
       (PTOP.TraceValidityP.helperR (WR c).pre (WR c).index (WR c).variant (MRep lamQ) (MRep chiQ)
         (PTOP.TracePhysP.physEquiv k))) := by
     unfold helperAllSlots23 at hraw
-    split_ifs at hraw with hcl
-    · have hinj := Except.ok.inj hraw
-      rw [← hinj]
-      refine congrArg List.ofFn (funext fun k => ?_)
-      change MRep.symm (PTOP.TraceValidityP.helperR (WR c).pre (WR c).index (WR c).variant
-        (SRep lamQ) (SRep chiQ) ((protocolLayout (PR c)).phys k)) = _
-      rw [hph]; rfl
+    have hinj := Except.ok.inj hraw
+    rw [← hinj]
+    refine congrArg List.ofFn (funext fun k => ?_)
+    change MRep.symm (PTOP.TraceValidityP.helperR (WR c).pre (WR c).index (WR c).variant
+      (SRep lamQ) (SRep chiQ) ((protocolLayout (PR c)).phys k)) = _
+    rw [hph]; rfl
   have hsem_add_zero : ∀ q : Q4, PVSim.Semantic.add q PVSim.Semantic.zero = q := fun q => by
     funext i; apply Fin.ext
     simp only [PVSim.Semantic.add, PVSim.Semantic.zero, Fin.val_zero, add_zero, Nat.mod_eq_of_lt (q i).isLt]

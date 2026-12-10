@@ -61,19 +61,16 @@ theorem copy_holds (pub : Public K) (A : Trace K) (lam : K) :
     CHolds copyFamily pub lam 0 A := by
   rw [copy_holds_iff]
   intro b _
+  left
   by_cases hb : ConsumerDouble b
   · have hz := empty_slot pub A lam b CopyLink.producer (by
       intro link hl ⟨hr,hs⟩
       exact producer_absent link hl (hr ▸ hb) hs)
-    dsimp only
-    rw [hz.1, hz.2]
-    simp only [sub_zero, zero_sub, mul_zero, zero_mul, add_zero, zero_add]
+    simp only [copyDenomProd, copyRowsAt, hz.1, sub_zero, mul_zero, zero_mul]
   · have hz := empty_slot pub A lam b CopyLink.consumer (by
       intro link hl ⟨hr,hs⟩
       exact hb (hr ▸ consumer_support link hl hs))
-    dsimp only
-    rw [hz.1, hz.2]
-    simp only [sub_zero, zero_sub, mul_zero, zero_mul, add_zero, zero_add]
+    simp only [copyDenomProd, copyRowsAt, hz.1, sub_zero, mul_zero, zero_mul]
 
 #print axioms consumer_support
 #print axioms producer_absent

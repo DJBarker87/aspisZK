@@ -676,6 +676,47 @@ fn copy_logup_helper_term(
     }
 }
 
+/// Construct the copy helper with total quotients: as `build_copy_logup_helper`, except that a weighted endpoint
+/// whose `chi - endpoint` has no inverse contributes 0 instead of `ActivePole`. Together with the muted row
+/// constraint of the forest terminal (`copy_residual`, multiplied by the four denominators) an honest prover has
+/// no pole to reject: at such a chi the row constraint is trivially true on the rows where a denominator vanishes.
+/// Same loop shape as `build_copy_logup_helper`: a `0..rows.len()` range loop (avoiding `row_index += 1`, which
+/// Aeneas translates via `lift (wrapping_add ...)` and collides with `aspis_statement::logup::lift`).
+pub fn build_copy_logup_helper_total(rows: &[CopyLogUpRow], chi: QM31) -> Vec<QM31> {
+    let mut helper = Vec::with_capacity(rows.len());
+    for row_index in 0..rows.len() {
+        helper.push(copy_logup_helper_row_total(&rows[row_index], chi));
+    }
+    helper
+}
+
+/// The helper value of one row of `build_copy_logup_helper_total`: producer slots 0 and 1 added, then consumer
+/// slots 0 and 1 subtracted, a slot with weight zero skipped, a zero denominator contributing 0.
+fn copy_logup_helper_row_total(row: &CopyLogUpRow, chi: QM31) -> QM31 {
+    let mut value = QM31::ZERO;
+    if row.producer_weights[0] != M31::ZERO {
+        value = value.add(copy_logup_helper_term_total(chi, row.producer_values[0], row.producer_weights[0]));
+    }
+    if row.producer_weights[1] != M31::ZERO {
+        value = value.add(copy_logup_helper_term_total(chi, row.producer_values[1], row.producer_weights[1]));
+    }
+    if row.consumer_weights[0] != M31::ZERO {
+        value = value.sub(copy_logup_helper_term_total(chi, row.consumer_values[0], row.consumer_weights[0]));
+    }
+    if row.consumer_weights[1] != M31::ZERO {
+        value = value.sub(copy_logup_helper_term_total(chi, row.consumer_values[1], row.consumer_weights[1]));
+    }
+    value
+}
+
+/// `(chi - endpoint)^-1 * weight`, or 0 when `chi - endpoint` has no inverse.
+fn copy_logup_helper_term_total(chi: QM31, endpoint: QM31, weight: M31) -> QM31 {
+    match chi.sub(endpoint).try_inv() {
+        Some(inverse) => inverse.mul_m31(weight),
+        None => QM31::ZERO,
+    }
+}
+
 /// Body of `build_copy_logup_helper` at 6eccfb5dfa2, kept only for the
 /// differential test of the pv-aspis-r2s rewrite.
 #[cfg(test)]

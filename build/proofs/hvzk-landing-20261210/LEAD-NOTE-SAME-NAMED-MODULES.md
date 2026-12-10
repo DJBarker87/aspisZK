@@ -1,0 +1,2 @@
+Lead instruction (10 Dec): keep the M-F1-3 (f13-hvzk) versions of same-named e2e modules under the canonical names.
+Verified: the five shared modules in the landing tree are byte-identical to f13-hvzk (E2ENativeDebitsJoin 8e88ddf0, E2EAudit 275ede17, E2ERequestCodecBridge 860c6775, E2ESplCustodyBridge 511ca4ce, E2EVerifierSoundness af91a902). The f16 (c125f4e6 ...) and exh (1927ba44 ...) copies are not in the tree. Every f16 and exh module compiled against the f13 copies in the focused compile (no module needed a renamed old copy). Cases kept under a distinct name: none.

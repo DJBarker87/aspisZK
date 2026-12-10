@@ -9,7 +9,7 @@ use alloc::{vec, vec::Vec};
 use aspis_core::field::{M31, QM31};
 
 use crate::state_only_poseidon::StateOnlyPoseidonOpenings;
-use crate::{constraints_v4::multilinear_evaluate, logup::build_copy_logup_helper};
+use crate::{constraints_v4::multilinear_evaluate, logup::build_copy_logup_helper_total};
 
 use super::{
     pair_forest_hiding::pool_v1_pair_forest_copy_active_rows_v1,
@@ -160,9 +160,14 @@ fn copy_residual(row: CopyRowExtensionV1, helper: QM31, chi: QM31) -> QM31 {
     let consumer_numerator = row.consumer_weights[0]
         .mul(denominator[3])
         .add(row.consumer_weights[1].mul(denominator[2]));
-    producer_denominator
+    // Muted row constraint (changed): the unmuted value is multiplied by the product of the four denominators
+    // (`producer_denominator * consumer_denominator`, weighted or not). Where chi equals any slot value that product is
+    // zero and the row constraint holds without a pole rejection; elsewhere it is the old constraint times a
+    // nonzero factor. The helper builder is `build_copy_logup_helper_total` (a zero denominator contributes 0).
+    let unmuted = producer_denominator
         .mul(helper.mul(consumer_denominator).add(consumer_numerator))
-        .sub(consumer_denominator.mul(producer_numerator))
+        .sub(consumer_denominator.mul(producer_numerator));
+    producer_denominator.mul(consumer_denominator).mul(unmuted)
 }
 
 /// Construct the unique forest LogUp helper from the literal typed copy
@@ -175,7 +180,8 @@ pub fn build_pool_v1_pair_forest_copy_helper_v1(
     chi: QM31,
 ) -> Result<Vec<QM31>, PoolV1PairTraceErrorV1> {
     let rows = pool_v1_pair_forest_copy_rows_v1(trace, append_index, lambda)?;
-    build_copy_logup_helper(&rows, chi).map_err(|_| PoolV1PairTraceErrorV1::CopyImbalance)
+    // Changed: total quotients (a zero denominator contributes 0), so a helper exists at every chi.
+    Ok(build_copy_logup_helper_total(&rows, chi))
 }
 
 /// Evaluate the exact forest copy lane from the sixteen merged-C1 openings

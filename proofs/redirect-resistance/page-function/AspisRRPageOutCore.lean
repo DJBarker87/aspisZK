@@ -537,19 +537,14 @@ theorem realNtot_pageOutBudget (b : HonestCall.Budget) :
   rw [ManySpend.Capacity.providerReadCap_eq]
   omega
 
-/-- Updated per-call adaptive all-slots pole bound at `28,424,742` reads per call. -/
+/-- HVZK pin, step 3: the per-call all-slots pole bound at `28,424,742` reads per call is `0`
+(`Kpole = 0`).  Earlier: `Kpole (pageOutBudget b)` with the explicit non-zero formula. -/
 def KpolePageOut (b : HonestCall.Budget) : ℚ :=
   Kpole (pageOutBudget b)
 
-theorem KpolePageOut_eq (b : HonestCall.Budget) :
-    KpolePageOut b =
-      ((b.work : ℚ) + 1111 * (b.submissions : ℚ) + 28424742 * (b.calls : ℚ)) / (2 : ℚ) ^ 186 +
-      1256 / (2 : ℚ) ^ 159 + 1 / (2 : ℚ) ^ 108 + 1 / (2 : ℚ) ^ 200 + 56 / (2 : ℚ) ^ 190 := by
+theorem KpolePageOut_eq (b : HonestCall.Budget) : KpolePageOut b = 0 := by
   unfold KpolePageOut
-  rw [Kpole_eq]
-  dsimp only [pageOutBudget, pubFinishQueriesCore]
-  push_cast
-  ring
+  exact Kpole_eq_zero _
 
 /-- Updated upload-key ROM game-hop bound at `realNtotPageOut b = work + 28,424,742 * calls + 1,111 * submissions`. -/
 def pageKeyHopBoundPageOut (b : HonestCall.Budget) : ℚ :=

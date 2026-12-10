@@ -1,0 +1,31 @@
+AspisRRPageOut3Final7Num.walletTotalError7_001_le_two_pow_neg100 : ∀ (m initLen seenCard : ℕ),
+  m ≤ 2 ^ 20 →
+    initLen ≤ 2 ^ 32 →
+      seenCard ≤ 2 ^ 80 →
+        AspisRRPageOut3Final7Num.walletTotalError7 AspisRRPageOut.budget001 m initLen seenCard ≤ 1 / 2 ^ 100
+'AspisRRPageOut3Final7Num.walletTotalError7_001_le_two_pow_neg100' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+AspisRRPageOut3Final7Num.walletTotalError7_002p20_le : ∀ (m initLen seenCard : ℕ),
+  m ≤ 2 ^ 20 →
+    initLen ≤ 2 ^ 32 →
+      seenCard ≤ 2 ^ 80 →
+        AspisRRPageOut3Final7Num.walletTotalError7 AspisRRPageOut3Final7Num.budget002p20 m initLen seenCard ≤
+          96 / 100 / 2 ^ 80
+'AspisRRPageOut3Final7Num.walletTotalError7_002p20_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+AspisRRPageOut3Final7Num.walletTotalError7_zero_ws_le : ∀ (b : HonestCall.Budget) (m initLen seenCard : ℕ),
+  b.work = 0 →
+    b.submissions = 0 →
+      1 ≤ b.calls →
+        b.calls ≤ 2 ^ 20 →
+          m ≤ 2 ^ 20 →
+            initLen ≤ 2 ^ 32 →
+              seenCard ≤ 2 ^ 80 →
+                AspisRRPageOut3Final7Num.walletTotalError7 b m initLen seenCard ≤ 96 / 100 * ↑b.calls / 2 ^ 100
+'AspisRRPageOut3Final7Num.walletTotalError7_zero_ws_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+AspisRRPageOut3Final7Num.pfMass_pageOutBudget_le_two_pow_neg52 : ∀ (b : HonestCall.Budget),
+  b.work + 1526 * b.calls ≤ 2 ^ 100 →
+    b.submissions ≤ 2 ^ 100 → b.calls ≤ 2 ^ 20 → AspisRR.PfMass.pfMass (AspisRRPageOut.pageOutBudget b) ≤ 1 / 2 ^ 52
+'AspisRRPageOut3Final7Num.pfMass_pageOutBudget_le_two_pow_neg52' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]

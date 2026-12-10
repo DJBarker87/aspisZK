@@ -17,12 +17,12 @@ use solana_program::{
 };
 use std::{fs, io::Write, os::unix::fs::{DirBuilderExt, OpenOptionsExt}, path::{Path, PathBuf}, str::FromStr};
 use support::*;
-const POOL: &str = "4hxEyoU8MC3oFMya8D8MAcvhCPhLfHKDP1Ji9byYycn1";
+const POOL: &str = "FWWkFSxs9ZnbxLaqEmvCZYRRE9SZT9SJWV2tDADYr15t";
 const REGISTRY: &str = "9pWwAcBgwhnkA8JWSA6GvjpYqGzSibLF6GqGH8v6EC9Q";
 const UPLOAD: &str = "9DYn3ykkW6JEgYVKst7y7Jd9SqxSjoSNUVTgnGCHWqx5";
 const TOKEN: &str = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
 const REGISTRY_HASH: &str = "7ad46f0d4b102a7c9699149d23bf6e065b6151feeaca95977d0a3146167d01ab";
-const VERIFIER_HASH: &str = "a4ce4742bc3804cbe2d04d379736eb5dcd6849f102140e37a5f9c648f794fd61";
+const VERIFIER_HASH: &str = "e3af63e4f6c93632988d99852bb1d61b6f05a1e88b8dd406ad8e877ce48e6340";
 const PROFILE: [u8; 32] = [
     0x7e, 0xb0, 0xf1, 0x0d, 0x80, 0xaf, 0xab, 0x5b, 0xac, 0x95, 0x68, 0x00, 0xb9, 0x38, 0x83, 0x10,
     0xd1, 0x38, 0xce, 0x5e, 0xc0, 0x2c, 0x0d, 0xf8, 0xe2, 0x08, 0xee, 0xb7, 0x5e, 0xc5, 0x86, 0x6e,

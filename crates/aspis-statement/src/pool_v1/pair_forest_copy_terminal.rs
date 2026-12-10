@@ -374,9 +374,14 @@ fn copy_residual(row: CopyRowExtension, helper: QM31, chi: QM31) -> QM31 {
     let consumer_numerator = row.consumer_weights[0]
         .mul(denominators[3])
         .add(row.consumer_weights[1].mul(denominators[2]));
-    producer_denominator
+    // Muted row constraint (changed): the unmuted value is multiplied by the product of the four denominators
+    // (`producer_denominator * consumer_denominator`, weighted or not). Where chi equals any slot value that product is
+    // zero and the row constraint holds without a pole rejection; elsewhere it is the old constraint times a
+    // nonzero factor. The helper builder is `build_copy_logup_helper_total` (a zero denominator contributes 0).
+    let unmuted = producer_denominator
         .mul(helper.mul(consumer_denominator).add(consumer_numerator))
-        .sub(consumer_denominator.mul(producer_numerator))
+        .sub(consumer_denominator.mul(producer_numerator));
+    producer_denominator.mul(consumer_denominator).mul(unmuted)
 }
 
 #[inline(always)]

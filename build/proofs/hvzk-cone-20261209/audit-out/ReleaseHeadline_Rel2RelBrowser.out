@@ -1,0 +1,630 @@
+PTOP.R2L.Rel2.privacy_browser_page_release : ∀ (U : List PTOP.R2L.Rel2.RealCompiledPayment)
+  (c0 : PTOP.R2L.Rel2.RealCompiledPayment) (h0 : c0 ∈ U),
+  List.Pairwise (fun a b => ManySpend.MsFinal.anyPub a.toCompiledPayment ≠ ManySpend.MsFinal.anyPub b.toCompiledPayment)
+      U →
+    I2.StdVecTryReserveExactRows72Success →
+      I3.StdU16CountOnesAdopted16Nov →
+        ∀ (htz : I3.StdU16TrailingZerosAdopted16Nov),
+          AspisContracts.CoreIteratorAny.rangeUsizeProver →
+            I3.StdSortUnstableU16Adopted16Nov →
+              I3.StdVecDedupU16Adopted16Nov →
+                PTOP.R2L.C.StdU32ReverseBits →
+                  ∀ (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents),
+                    PTOP.R2L.Glue.GlueSortUnstableU16Total →
+                      PTOP.R2L.Glue.GlueVecDedupU16Total →
+                        PTOP.R2L.Rel2.ZeroizingArray32ZeroizeRow →
+                          ∀
+                            (wrap32 :
+                              Aeneas.Std.Array Aeneas.Std.U8 32#usize →
+                                zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 32#usize))
+                            (wrap64 :
+                              Aeneas.Std.Array Aeneas.Std.U8 64#usize →
+                                zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 64#usize)),
+                            PTOP.R2L.Asm.ZeroizingArrayRow 32#usize wrap32 →
+                              PTOP.R2L.Asm.ZeroizingArrayRow 64#usize wrap64 →
+                                PTOP.R2L.S8.ZeroizingAsRef32Row wrap32 →
+                                  ∀ (S UA : Type) (s0 : S)
+                                    (stStore : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S)
+                                    (seen : S → Finset AspisV8R19.SourceDuplexStep.State) (availState : S → UA)
+                                    (ioOk : UA → Bool) (ioNext : UA → UA)
+                                    (wc :
+                                      PTOP.R2L.Fix31Live.WalletStoreContractLive stStore seen availState ioOk ioNext),
+                                    PTOP.R2L.NativeAllocationSuccess PTOP.R2L.S57.Stage57AllocationRequirements →
+                                      PTOP.R2L.FixClosure.Stage4AllocSuccess →
+                                        PTOP.R2L.NativeAllocationSuccess PTOP.R2L.X8.Stage8AllocationRequirements →
+                                          ∀
+                                            (weights_total :
+                                              ∀ r ∈ U,
+                                                ∀ (material : PVSim.Causal.OpeningMaterial21) (key : PVSim.Causal.E5),
+                                                  r.allocateWeights material key = Bool.true)
+                                            (evaluation_total :
+                                              ∀ r ∈ U,
+                                                ∀ (query : PVSim.Causal.Vector5 256),
+                                                  r.allocateEvaluation query = Bool.true)
+                                            (returned : ∀ r ∈ U, I3.CompileReturn32 r.payment r.compiled)
+                                            (A : ℕ → Fin 16 → Bool),
+                                            (∀ r ∈ U, ∀ (t : ℕ), (r.data t).available = A t) →
+                                              ∀ (rngCap : ℕ → ℕ) (availTail : ℕ → Fin 8 → Fin 16 → Bool)
+                                                (failure : ℕ → Fin 8 → Fin 16 → getrandom_1.error.Error)
+                                                (ownWallet : ManySpend.WalletStore)
+                                                (ownEffects : PTOP.R2L.Compile.SourceEffects)
+                                                (cost : ManySpend.Request → HonestCall.CallCost)
+                                                (charges : ManySpend.Request → HonestCall.CallCharges)
+                                                (exposed : PTOP.R2L.Rel2.Wire✝ → List AspisV8R19.DuplexFrames.Bytes)
+                                                (D : AspisR1.LiteralByteProtocol.Decoder) (q k n p : ℕ)
+                                                (outside :
+                                                  AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State)
+                                                (tailSeed :
+                                                  ManySpend.WireMulti.Seed
+                                                    (ManySpend.Multi.compiledRows
+                                                      (ManySpend.MsFinal.anyTable
+                                                        (List.map
+                                                          (ManySpend.Quick.withCombinedGuard4
+                                                            ManySpend.Quick.realModelNonDegenerateCheck)
+                                                          (List.map PTOP.R2L.Rel2.RealCompiledPayment.toCompiledPayment
+                                                            U)))))
+                                                (base program : Fin n → AspisV8R19.SourceDuplexStep.State)
+                                                (C' :
+                                                  PTOP.R2L.FixChain.PostCampaign AspisRR.Public
+                                                    (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request
+                                                    PTOP.R2L.Rel2.Wire✝ PTOP.R2L.Rel2.Wire✝
+                                                    AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State
+                                                    Unit),
+                                                ⋯ → ⋯
+'PTOP.R2L.Rel2.privacy_browser_page_release' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ getrandom_1.error.Error,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+PTOP.R2L.Rel2.privacy_browser_page_release_rounded : ∀ (U : List PTOP.R2L.Rel2.RealCompiledPayment)
+  (c0 : PTOP.R2L.Rel2.RealCompiledPayment) (h0 : c0 ∈ U),
+  List.Pairwise (fun a b => ManySpend.MsFinal.anyPub a.toCompiledPayment ≠ ManySpend.MsFinal.anyPub b.toCompiledPayment)
+      U →
+    I2.StdVecTryReserveExactRows72Success →
+      I3.StdU16CountOnesAdopted16Nov →
+        ∀ (htz : I3.StdU16TrailingZerosAdopted16Nov),
+          AspisContracts.CoreIteratorAny.rangeUsizeProver →
+            I3.StdSortUnstableU16Adopted16Nov →
+              I3.StdVecDedupU16Adopted16Nov →
+                PTOP.R2L.C.StdU32ReverseBits →
+                  ∀ (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents),
+                    PTOP.R2L.Glue.GlueSortUnstableU16Total →
+                      PTOP.R2L.Glue.GlueVecDedupU16Total →
+                        PTOP.R2L.Rel2.ZeroizingArray32ZeroizeRow →
+                          ∀
+                            (wrap32 :
+                              Aeneas.Std.Array Aeneas.Std.U8 32#usize →
+                                zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 32#usize))
+                            (wrap64 :
+                              Aeneas.Std.Array Aeneas.Std.U8 64#usize →
+                                zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 64#usize)),
+                            PTOP.R2L.Asm.ZeroizingArrayRow 32#usize wrap32 →
+                              PTOP.R2L.Asm.ZeroizingArrayRow 64#usize wrap64 →
+                                PTOP.R2L.S8.ZeroizingAsRef32Row wrap32 →
+                                  ∀ (S UA : Type) (s0 : S)
+                                    (stStore : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S)
+                                    (seen : S → Finset AspisV8R19.SourceDuplexStep.State) (availState : S → UA)
+                                    (ioOk : UA → Bool) (ioNext : UA → UA)
+                                    (wc :
+                                      PTOP.R2L.Fix31Live.WalletStoreContractLive stStore seen availState ioOk ioNext),
+                                    (seen s0).card ≤ 2 ^ 80 →
+                                      PTOP.R2L.NativeAllocationSuccess PTOP.R2L.S57.Stage57AllocationRequirements →
+                                        PTOP.R2L.FixClosure.Stage4AllocSuccess →
+                                          PTOP.R2L.NativeAllocationSuccess PTOP.R2L.X8.Stage8AllocationRequirements →
+                                            ∀
+                                              (weights_total :
+                                                ∀ r ∈ U,
+                                                  ∀ (material : PVSim.Causal.OpeningMaterial21) (key : PVSim.Causal.E5),
+                                                    r.allocateWeights material key = Bool.true)
+                                              (evaluation_total :
+                                                ∀ r ∈ U,
+                                                  ∀ (query : PVSim.Causal.Vector5 256),
+                                                    r.allocateEvaluation query = Bool.true)
+                                              (returned : ∀ r ∈ U, I3.CompileReturn32 r.payment r.compiled)
+                                              (A : ℕ → Fin 16 → Bool),
+                                              (∀ r ∈ U, ∀ (t : ℕ), (r.data t).available = A t) →
+                                                ∀ (rngCap : ℕ → ℕ) (availTail : ℕ → Fin 8 → Fin 16 → Bool)
+                                                  (failure : ℕ → Fin 8 → Fin 16 → getrandom_1.error.Error)
+                                                  (ownWallet : ManySpend.WalletStore)
+                                                  (ownEffects : PTOP.R2L.Compile.SourceEffects)
+                                                  (cost : ManySpend.Request → HonestCall.CallCost)
+                                                  (charges : ManySpend.Request → HonestCall.CallCharges)
+                                                  (exposed : PTOP.R2L.Rel2.Wire✝ → List AspisV8R19.DuplexFrames.Bytes)
+                                                  (D : AspisR1.LiteralByteProtocol.Decoder) (q k n p : ℕ),
+                                                  1 ≤ n →
+                                                    n ≤ 2 ^ 20 →
+                                                      ∀
+                                                        (outside :
+                                                          AspisV8R19.DuplexFrames.Bytes →
+                                                            AspisV8R19.SourceDuplexStep.State)
+                                                        (tailSeed : ⋯), ⋯
+'PTOP.R2L.Rel2.privacy_browser_page_release_rounded' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ getrandom_1.error.Error,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+PTOP.R2L.Rel2.privacy_browser_page_release_q100_n1 : ∀ (U : List PTOP.R2L.Rel2.RealCompiledPayment)
+  (c0 : PTOP.R2L.Rel2.RealCompiledPayment) (h0 : c0 ∈ U),
+  List.Pairwise (fun a b => ManySpend.MsFinal.anyPub a.toCompiledPayment ≠ ManySpend.MsFinal.anyPub b.toCompiledPayment)
+      U →
+    I2.StdVecTryReserveExactRows72Success →
+      I3.StdU16CountOnesAdopted16Nov →
+        ∀ (htz : I3.StdU16TrailingZerosAdopted16Nov),
+          AspisContracts.CoreIteratorAny.rangeUsizeProver →
+            I3.StdSortUnstableU16Adopted16Nov →
+              I3.StdVecDedupU16Adopted16Nov →
+                PTOP.R2L.C.StdU32ReverseBits →
+                  ∀ (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents),
+                    PTOP.R2L.Glue.GlueSortUnstableU16Total →
+                      PTOP.R2L.Glue.GlueVecDedupU16Total →
+                        PTOP.R2L.Rel2.ZeroizingArray32ZeroizeRow →
+                          ∀
+                            (wrap32 :
+                              Aeneas.Std.Array Aeneas.Std.U8 32#usize →
+                                zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 32#usize))
+                            (wrap64 :
+                              Aeneas.Std.Array Aeneas.Std.U8 64#usize →
+                                zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 64#usize)),
+                            PTOP.R2L.Asm.ZeroizingArrayRow 32#usize wrap32 →
+                              PTOP.R2L.Asm.ZeroizingArrayRow 64#usize wrap64 →
+                                PTOP.R2L.S8.ZeroizingAsRef32Row wrap32 →
+                                  ∀ (S UA : Type) (s0 : S)
+                                    (stStore : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S)
+                                    (seen : S → Finset AspisV8R19.SourceDuplexStep.State) (availState : S → UA)
+                                    (ioOk : UA → Bool) (ioNext : UA → UA)
+                                    (wc :
+                                      PTOP.R2L.Fix31Live.WalletStoreContractLive stStore seen availState ioOk ioNext),
+                                    (seen s0).card ≤ 2 ^ 80 →
+                                      PTOP.R2L.NativeAllocationSuccess PTOP.R2L.S57.Stage57AllocationRequirements →
+                                        PTOP.R2L.FixClosure.Stage4AllocSuccess →
+                                          PTOP.R2L.NativeAllocationSuccess PTOP.R2L.X8.Stage8AllocationRequirements →
+                                            ∀
+                                              (weights_total :
+                                                ∀ r ∈ U,
+                                                  ∀ (material : PVSim.Causal.OpeningMaterial21) (key : PVSim.Causal.E5),
+                                                    r.allocateWeights material key = Bool.true)
+                                              (evaluation_total :
+                                                ∀ r ∈ U,
+                                                  ∀ (query : PVSim.Causal.Vector5 256),
+                                                    r.allocateEvaluation query = Bool.true)
+                                              (returned : ∀ r ∈ U, I3.CompileReturn32 r.payment r.compiled)
+                                              (A : ℕ → Fin 16 → Bool),
+                                              (∀ r ∈ U, ∀ (t : ℕ), (r.data t).available = A t) →
+                                                ∀ (rngCap : ℕ → ℕ) (availTail : ℕ → Fin 8 → Fin 16 → Bool)
+                                                  (failure : ℕ → Fin 8 → Fin 16 → getrandom_1.error.Error)
+                                                  (ownWallet : ManySpend.WalletStore)
+                                                  (ownEffects : PTOP.R2L.Compile.SourceEffects)
+                                                  (cost : ManySpend.Request → HonestCall.CallCost)
+                                                  (charges : ManySpend.Request → HonestCall.CallCharges)
+                                                  (exposed : PTOP.R2L.Rel2.Wire✝ → List AspisV8R19.DuplexFrames.Bytes)
+                                                  (D : AspisR1.LiteralByteProtocol.Decoder)
+                                                  (outside :
+                                                    AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State)
+                                                  (tailSeed :
+                                                    ManySpend.WireMulti.Seed
+                                                      (ManySpend.Multi.compiledRows
+                                                        (ManySpend.MsFinal.anyTable
+                                                          (List.map
+                                                            (ManySpend.Quick.withCombinedGuard4
+                                                              ManySpend.Quick.realModelNonDegenerateCheck)
+                                                            (List.map
+                                                              PTOP.R2L.Rel2.RealCompiledPayment.toCompiledPayment U)))))
+                                                  (base program : Fin 1 → AspisV8R19.SourceDuplexStep.State)
+                                                  (C' :
+                                                    PTOP.R2L.FixChain.PostCampaign AspisRR.Public
+                                                      (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request
+                                                      PTOP.R2L.Rel2.Wire✝ PTOP.R2L.Rel2.Wire✝
+                                                      AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State
+                                                      Unit),
+                                                  ⋯ → ⋯
+'PTOP.R2L.Rel2.privacy_browser_page_release_q100_n1' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ getrandom_1.error.Error,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+PTOP.R2L.Rel2.privacy_browser_page_release_q100_n20 : ∀ (U : List PTOP.R2L.Rel2.RealCompiledPayment)
+  (c0 : PTOP.R2L.Rel2.RealCompiledPayment) (h0 : c0 ∈ U),
+  List.Pairwise (fun a b => ManySpend.MsFinal.anyPub a.toCompiledPayment ≠ ManySpend.MsFinal.anyPub b.toCompiledPayment)
+      U →
+    I2.StdVecTryReserveExactRows72Success →
+      I3.StdU16CountOnesAdopted16Nov →
+        ∀ (htz : I3.StdU16TrailingZerosAdopted16Nov),
+          AspisContracts.CoreIteratorAny.rangeUsizeProver →
+            I3.StdSortUnstableU16Adopted16Nov →
+              I3.StdVecDedupU16Adopted16Nov →
+                PTOP.R2L.C.StdU32ReverseBits →
+                  ∀ (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents),
+                    PTOP.R2L.Glue.GlueSortUnstableU16Total →
+                      PTOP.R2L.Glue.GlueVecDedupU16Total →
+                        PTOP.R2L.Rel2.ZeroizingArray32ZeroizeRow →
+                          ∀
+                            (wrap32 :
+                              Aeneas.Std.Array Aeneas.Std.U8 32#usize →
+                                zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 32#usize))
+                            (wrap64 :
+                              Aeneas.Std.Array Aeneas.Std.U8 64#usize →
+                                zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 64#usize)),
+                            PTOP.R2L.Asm.ZeroizingArrayRow 32#usize wrap32 →
+                              PTOP.R2L.Asm.ZeroizingArrayRow 64#usize wrap64 →
+                                PTOP.R2L.S8.ZeroizingAsRef32Row wrap32 →
+                                  ∀ (S UA : Type) (s0 : S)
+                                    (stStore : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S)
+                                    (seen : S → Finset AspisV8R19.SourceDuplexStep.State) (availState : S → UA)
+                                    (ioOk : UA → Bool) (ioNext : UA → UA)
+                                    (wc :
+                                      PTOP.R2L.Fix31Live.WalletStoreContractLive stStore seen availState ioOk ioNext),
+                                    (seen s0).card ≤ 2 ^ 80 →
+                                      PTOP.R2L.NativeAllocationSuccess PTOP.R2L.S57.Stage57AllocationRequirements →
+                                        PTOP.R2L.FixClosure.Stage4AllocSuccess →
+                                          PTOP.R2L.NativeAllocationSuccess PTOP.R2L.X8.Stage8AllocationRequirements →
+                                            ∀
+                                              (weights_total :
+                                                ∀ r ∈ U,
+                                                  ∀ (material : PVSim.Causal.OpeningMaterial21) (key : PVSim.Causal.E5),
+                                                    r.allocateWeights material key = Bool.true)
+                                              (evaluation_total :
+                                                ∀ r ∈ U,
+                                                  ∀ (query : PVSim.Causal.Vector5 256),
+                                                    r.allocateEvaluation query = Bool.true)
+                                              (returned : ∀ r ∈ U, I3.CompileReturn32 r.payment r.compiled)
+                                              (A : ℕ → Fin 16 → Bool),
+                                              (∀ r ∈ U, ∀ (t : ℕ), (r.data t).available = A t) →
+                                                ∀ (rngCap : ℕ → ℕ) (availTail : ℕ → Fin 8 → Fin 16 → Bool)
+                                                  (failure : ℕ → Fin 8 → Fin 16 → getrandom_1.error.Error)
+                                                  (ownWallet : ManySpend.WalletStore)
+                                                  (ownEffects : PTOP.R2L.Compile.SourceEffects)
+                                                  (cost : ManySpend.Request → HonestCall.CallCost)
+                                                  (charges : ManySpend.Request → HonestCall.CallCharges)
+                                                  (exposed : PTOP.R2L.Rel2.Wire✝ → List AspisV8R19.DuplexFrames.Bytes)
+                                                  (D : AspisR1.LiteralByteProtocol.Decoder)
+                                                  (outside :
+                                                    AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State)
+                                                  (tailSeed :
+                                                    ManySpend.WireMulti.Seed
+                                                      (ManySpend.Multi.compiledRows
+                                                        (ManySpend.MsFinal.anyTable
+                                                          (List.map
+                                                            (ManySpend.Quick.withCombinedGuard4
+                                                              ManySpend.Quick.realModelNonDegenerateCheck)
+                                                            (List.map
+                                                              PTOP.R2L.Rel2.RealCompiledPayment.toCompiledPayment U)))))
+                                                  (base program : Fin (2 ^ 20) → AspisV8R19.SourceDuplexStep.State)
+                                                  (C' :
+                                                    PTOP.R2L.FixChain.PostCampaign AspisRR.Public
+                                                      (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request
+                                                      PTOP.R2L.Rel2.Wire✝ PTOP.R2L.Rel2.Wire✝
+                                                      AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State
+                                                      Unit),
+                                                  ⋯ → ⋯
+'PTOP.R2L.Rel2.privacy_browser_page_release_q100_n20' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ getrandom_1.error.Error,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+PTOP.R2L.Rel2.privacy_browser_page_release_nonceFile : ∀ (U : List PTOP.R2L.Rel2.RealCompiledPayment)
+  (c0 : PTOP.R2L.Rel2.RealCompiledPayment) (h0 : c0 ∈ U),
+  List.Pairwise (fun a b => ManySpend.MsFinal.anyPub a.toCompiledPayment ≠ ManySpend.MsFinal.anyPub b.toCompiledPayment)
+      U →
+    I2.StdVecTryReserveExactRows72Success →
+      I3.StdU16CountOnesAdopted16Nov →
+        ∀ (htz : I3.StdU16TrailingZerosAdopted16Nov),
+          AspisContracts.CoreIteratorAny.rangeUsizeProver →
+            I3.StdSortUnstableU16Adopted16Nov →
+              I3.StdVecDedupU16Adopted16Nov →
+                PTOP.R2L.C.StdU32ReverseBits →
+                  ∀ (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents),
+                    PTOP.R2L.Glue.GlueSortUnstableU16Total →
+                      PTOP.R2L.Glue.GlueVecDedupU16Total →
+                        PTOP.R2L.Rel2.ZeroizingArray32ZeroizeRow →
+                          ∀
+                            (wrap32 :
+                              Aeneas.Std.Array Aeneas.Std.U8 32#usize →
+                                zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 32#usize))
+                            (wrap64 :
+                              Aeneas.Std.Array Aeneas.Std.U8 64#usize →
+                                zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 64#usize)),
+                            PTOP.R2L.Asm.ZeroizingArrayRow 32#usize wrap32 →
+                              PTOP.R2L.Asm.ZeroizingArrayRow 64#usize wrap64 →
+                                PTOP.R2L.S8.ZeroizingAsRef32Row wrap32 →
+                                  ∀ (K : ℕ) (s0 : PTOP.R2L.Rel2.PageNonceFileState)
+                                    (writeFlushOk recordHitDisk : ℕ → Bool),
+                                    PTOP.R2L.NativeAllocationSuccess PTOP.R2L.S57.Stage57AllocationRequirements →
+                                      PTOP.R2L.FixClosure.Stage4AllocSuccess →
+                                        PTOP.R2L.NativeAllocationSuccess PTOP.R2L.X8.Stage8AllocationRequirements →
+                                          ∀
+                                            (weights_total :
+                                              ∀ r ∈ U,
+                                                ∀ (material : PVSim.Causal.OpeningMaterial21) (key : PVSim.Causal.E5),
+                                                  r.allocateWeights material key = Bool.true)
+                                            (evaluation_total :
+                                              ∀ r ∈ U,
+                                                ∀ (query : PVSim.Causal.Vector5 256),
+                                                  r.allocateEvaluation query = Bool.true)
+                                            (returned : ∀ r ∈ U, I3.CompileReturn32 r.payment r.compiled)
+                                            (A : ℕ → Fin 16 → Bool),
+                                            (∀ r ∈ U, ∀ (t : ℕ), (r.data t).available = A t) →
+                                              ∀ (rngCap : ℕ → ℕ) (availTail : ℕ → Fin 8 → Fin 16 → Bool)
+                                                (failure : ℕ → Fin 8 → Fin 16 → getrandom_1.error.Error)
+                                                (ownWallet : ManySpend.WalletStore)
+                                                (ownEffects : PTOP.R2L.Compile.SourceEffects)
+                                                (cost : ManySpend.Request → HonestCall.CallCost)
+                                                (charges : ManySpend.Request → HonestCall.CallCharges)
+                                                (exposed : PTOP.R2L.Rel2.Wire✝ → List AspisV8R19.DuplexFrames.Bytes)
+                                                (D : AspisR1.LiteralByteProtocol.Decoder) (q k n p : ℕ)
+                                                (outside :
+                                                  AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State)
+                                                (tailSeed :
+                                                  ManySpend.WireMulti.Seed
+                                                    (ManySpend.Multi.compiledRows
+                                                      (ManySpend.MsFinal.anyTable
+                                                        (List.map
+                                                          (ManySpend.Quick.withCombinedGuard4
+                                                            ManySpend.Quick.realModelNonDegenerateCheck)
+                                                          (List.map PTOP.R2L.Rel2.RealCompiledPayment.toCompiledPayment
+                                                            U)))))
+                                                (base program : Fin n → AspisV8R19.SourceDuplexStep.State)
+                                                (C' :
+                                                  PTOP.R2L.FixChain.PostCampaign AspisRR.Public
+                                                    (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request
+                                                    PTOP.R2L.Rel2.Wire✝ PTOP.R2L.Rel2.Wire✝
+                                                    AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State
+                                                    Unit),
+                                                PTOP.R2L.FixChain.CBoundedPost C' q k n p →
+                                                  ∀
+                                                    (test :
+                                                      Bool ×
+                                                          List
+                                                            (PTOP.R2L.FixChain.PostSeen AspisRR.Public ManySpend.Request
+                                                              PTOP.R2L.Rel2.Wire✝ PTOP.R2L.Rel2.Wire✝
+                                                              AspisV8R19.DuplexFrames.Bytes
+                                                              AspisV8R19.SourceDuplexStep.State Unit) →
+                                                        Prop),
+                                                    let U_cp :=
+                                                      List.map PTOP.R2L.Rel2.RealCompiledPayment.toCompiledPayment U;
+                                                    let c0_cp := c0.toCompiledPayment;
+                                                    have h0_cp := ⋯;
+                                                    let U' :=
+                                                      List.map
+                                                        (ManySpend.Quick.withCombinedGuard4
+                                                          ManySpend.Quick.realModelNonDegenerateCheck)
+                                                        U_cp;
+                                                    ⋯
+'PTOP.R2L.Rel2.privacy_browser_page_release_nonceFile' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ getrandom_1.error.Error,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]
+PTOP.R2L.Rel2.privacy_browser_page_release_inMemoryStore : ∀ (U : List PTOP.R2L.Rel2.RealCompiledPayment)
+  (c0 : PTOP.R2L.Rel2.RealCompiledPayment) (h0 : c0 ∈ U),
+  List.Pairwise (fun a b => ManySpend.MsFinal.anyPub a.toCompiledPayment ≠ ManySpend.MsFinal.anyPub b.toCompiledPayment)
+      U →
+    I2.StdVecTryReserveExactRows72Success →
+      I3.StdU16CountOnesAdopted16Nov →
+        ∀ (htz : I3.StdU16TrailingZerosAdopted16Nov),
+          AspisContracts.CoreIteratorAny.rangeUsizeProver →
+            I3.StdSortUnstableU16Adopted16Nov →
+              I3.StdVecDedupU16Adopted16Nov →
+                PTOP.R2L.C.StdU32ReverseBits →
+                  ∀ (tryReserveContents : PTOP.R2L.C.StdVecTryReserveExactContents),
+                    PTOP.R2L.Glue.GlueSortUnstableU16Total →
+                      PTOP.R2L.Glue.GlueVecDedupU16Total →
+                        PTOP.R2L.Rel2.ZeroizingArray32ZeroizeRow →
+                          ∀
+                            (wrap32 :
+                              Aeneas.Std.Array Aeneas.Std.U8 32#usize →
+                                zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 32#usize))
+                            (wrap64 :
+                              Aeneas.Std.Array Aeneas.Std.U8 64#usize →
+                                zeroize.Zeroizing (Aeneas.Std.Array Aeneas.Std.U8 64#usize)),
+                            PTOP.R2L.Asm.ZeroizingArrayRow 32#usize wrap32 →
+                              PTOP.R2L.Asm.ZeroizingArrayRow 64#usize wrap64 →
+                                PTOP.R2L.S8.ZeroizingAsRef32Row wrap32 →
+                                  ∀ (s0 : PVSim.Prelude.Store),
+                                    PTOP.R2L.NativeAllocationSuccess PTOP.R2L.S57.Stage57AllocationRequirements →
+                                      PTOP.R2L.FixClosure.Stage4AllocSuccess →
+                                        PTOP.R2L.NativeAllocationSuccess PTOP.R2L.X8.Stage8AllocationRequirements →
+                                          ∀
+                                            (weights_total :
+                                              ∀ r ∈ U,
+                                                ∀ (material : PVSim.Causal.OpeningMaterial21) (key : PVSim.Causal.E5),
+                                                  r.allocateWeights material key = Bool.true)
+                                            (evaluation_total :
+                                              ∀ r ∈ U,
+                                                ∀ (query : PVSim.Causal.Vector5 256),
+                                                  r.allocateEvaluation query = Bool.true)
+                                            (returned : ∀ r ∈ U, I3.CompileReturn32 r.payment r.compiled)
+                                            (A : ℕ → Fin 16 → Bool),
+                                            (∀ r ∈ U, ∀ (t : ℕ), (r.data t).available = A t) →
+                                              ∀ (rngCap : ℕ → ℕ) (availTail : ℕ → Fin 8 → Fin 16 → Bool)
+                                                (failure : ℕ → Fin 8 → Fin 16 → getrandom_1.error.Error)
+                                                (ownWallet : ManySpend.WalletStore)
+                                                (ownEffects : PTOP.R2L.Compile.SourceEffects)
+                                                (cost : ManySpend.Request → HonestCall.CallCost)
+                                                (charges : ManySpend.Request → HonestCall.CallCharges)
+                                                (exposed : PTOP.R2L.Rel2.Wire✝ → List AspisV8R19.DuplexFrames.Bytes)
+                                                (D : AspisR1.LiteralByteProtocol.Decoder) (q k n p : ℕ)
+                                                (outside :
+                                                  AspisV8R19.DuplexFrames.Bytes → AspisV8R19.SourceDuplexStep.State)
+                                                (tailSeed :
+                                                  ManySpend.WireMulti.Seed
+                                                    (ManySpend.Multi.compiledRows
+                                                      (ManySpend.MsFinal.anyTable
+                                                        (List.map
+                                                          (ManySpend.Quick.withCombinedGuard4
+                                                            ManySpend.Quick.realModelNonDegenerateCheck)
+                                                          (List.map PTOP.R2L.Rel2.RealCompiledPayment.toCompiledPayment
+                                                            U)))))
+                                                (base program : Fin n → AspisV8R19.SourceDuplexStep.State)
+                                                (C' :
+                                                  PTOP.R2L.FixChain.PostCampaign AspisRR.Public
+                                                    (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request
+                                                    PTOP.R2L.Rel2.Wire✝ PTOP.R2L.Rel2.Wire✝
+                                                    AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State
+                                                    Unit),
+                                                PTOP.R2L.FixChain.CBoundedPost C' q k n p →
+                                                  ∀
+                                                    (test :
+                                                      Bool ×
+                                                          List
+                                                            (PTOP.R2L.FixChain.PostSeen AspisRR.Public ManySpend.Request
+                                                              PTOP.R2L.Rel2.Wire✝ PTOP.R2L.Rel2.Wire✝
+                                                              AspisV8R19.DuplexFrames.Bytes
+                                                              AspisV8R19.SourceDuplexStep.State Unit) →
+                                                        Prop),
+                                                    let U_cp :=
+                                                      List.map PTOP.R2L.Rel2.RealCompiledPayment.toCompiledPayment U;
+                                                    let c0_cp := c0.toCompiledPayment;
+                                                    have h0_cp := ⋯;
+                                                    let U' :=
+                                                      List.map
+                                                        (ManySpend.Quick.withCombinedGuard4
+                                                          ManySpend.Quick.realModelNonDegenerateCheck)
+                                                        U_cp;
+                                                    let c0' :=
+                                                      ManySpend.Quick.withCombinedGuard4
+                                                        ManySpend.Quick.realModelNonDegenerateCheck c0_cp;
+                                                    have h0' := ⋯;
+                                                    ⋯
+'PTOP.R2L.Rel2.privacy_browser_page_release_inMemoryStore' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ getrandom_1.error.Error,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.chunks,
+ core.slice.Slice.sort_unstable,
+ core.slice.iter.Chunks,
+ zeroize.Zeroize.Blanket.zeroize,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ core.iter.traits.iterator.Iterator.any.default,
+ core.slice.iter.Chunks.Insts.CoreIterTraitsIteratorIteratorSharedASlice.next,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.all,
+ core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any]

@@ -65,8 +65,8 @@ theorem helper_row_eq (L : JoinRows) (c : CompiledPayment) (g4 : PublicChallenge
     (returned : I3.CompileReturn32 c.payment c.compiled) :
     (rowOf c g4).helper = s57HelperExact c.payment c.compiled := by
   rw [rowOf_helper_eq]
-  exact (s57HelperExact_eq_helperAllSlots23 L.platform L.guard2.toTryReserveContents L.reserve72 L.sortTotal
-    L.sortAdopted L.dedupTotal L.dedupAdopted c.payment c.compiled returned
+  exact (s57HelperExact_eq_helperAllSlots23 L.platform L.guard2.toTryReserveContents L.reserve72
+    c.payment c.compiled returned
     (hst_of_return32 c.payment c.compiled returned) (PR c).g (protocolLayout (PR c)) rfl).symm
 
 set_option maxHeartbeats 100000 in

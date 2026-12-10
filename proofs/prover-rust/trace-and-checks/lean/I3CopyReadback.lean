@@ -49,6 +49,8 @@ theorem copy_residual_readback
   obtain ⟨q21,h_q21,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨q22,h_q22,success⟩ := I1.bind_returns _ _ _ success
   obtain ⟨q23,h_q23,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨unmuted,h_unmuted,success⟩ := I1.bind_returns _ _ _ success
+  obtain ⟨q24,h_q24,success⟩ := I1.bind_returns _ _ _ success
   have e_q0 := I2.index_read row.producer_values 0#usize q0 h_q0
   have c_q0 := I1.array_index_preserves CanonQM31 row.producer_values hpv 0#usize q0 h_q0
   obtain ⟨c_q1,e_q1⟩ := returned_total (qm31_sub_refines chi q0 c_chi c_q0) h_q1
@@ -89,10 +91,12 @@ theorem copy_residual_readback
   obtain ⟨c_q21,e_q21⟩ := returned_total (qm31_add_refines q20 cn c_q20 c_cn) h_q21
   obtain ⟨c_q22,e_q22⟩ := returned_total (qm31_mul_refines pd q21 c_pd c_q21) h_q22
   obtain ⟨c_q23,e_q23⟩ := returned_total (qm31_mul_refines cd pn c_cd c_pn) h_q23
-  obtain ⟨co,eo⟩ := returned_total (qm31_sub_refines q22 q23 c_q22 c_q23) success
+  obtain ⟨c_unmuted,e_unmuted⟩ := returned_total (qm31_sub_refines q22 q23 c_q22 c_q23) h_unmuted
+  obtain ⟨c_q24,e_q24⟩ := returned_total (qm31_mul_refines pd cd c_pd c_cd) h_q24
+  obtain ⟨co,eo⟩ := returned_total (qm31_mul_refines q24 unmuted c_q24 c_unmuted) success
   refine ⟨co,?_⟩
   rw [eo]
-  simp only [e_q23,e_q22,e_q21,e_q20,e_cn,e_q19,e_q18,e_q17,e_q16,e_pn,e_q15,e_q14,e_q13,e_q12,e_cd,e_q11,e_q10,e_pd,e_q9,e_q8,e_q7,e_q6,e_q5,e_q4,e_q3,e_q2,e_q1,e_q0,copyResidualFormula,show (0#usize).val=0 from rfl,show (1#usize).val=1 from rfl]
+  simp only [e_q24,e_unmuted,e_q23,e_q22,e_q21,e_q20,e_cn,e_q19,e_q18,e_q17,e_q16,e_pn,e_q15,e_q14,e_q13,e_q12,e_cd,e_q11,e_q10,e_pd,e_q9,e_q8,e_q7,e_q6,e_q5,e_q4,e_q3,e_q2,e_q1,e_q0,copyResidualFormula,show (0#usize).val=0 from rfl,show (1#usize).val=1 from rfl]
 
 #print axioms copy_residual_readback
 end I3

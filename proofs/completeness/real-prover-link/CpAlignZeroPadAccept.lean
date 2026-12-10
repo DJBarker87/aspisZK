@@ -197,10 +197,6 @@ theorem explicit_accept_ks23_zeroPad
       (root2OfN AspisRR.RoundKS23.node H (foldedZeroPad (vRule P)) rand.salts)
     let B := baseRuleCausal semRule r0 c1w c2Rule openRule vRule
     let Pf := prefixOf [] H pub B
-    let lam := AspisRefine.PayloadW10.unlift (chalVal (chalAt [] H pub B 0))
-    let chi := AspisRefine.PayloadW10.unlift (chalVal (chalAt [] H pub B 1))
-    AspisRefine.HonestCopyHelper.OffPole lam chi
-      (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ T) →
     (hnotref : ¬ CompleteV2Row8.Row31Refused (chalAt [] H pub B 31).1) →
     let E : LiteralByteProtocol.Extractor := fun _ _ => none
     let q := Classical.choose (queries_ok D E [] H pub B 40 (by omega) _
@@ -225,7 +221,7 @@ theorem explicit_accept_ks23_zeroPad
     let pf := proofOf (storedOf pre H pub F U B) H pub (finalStep F U B)
     Accepts D H ⟨pub, pf, p.wire⟩ := by
   intro sw T reg sched sorted checks C dCol padQ c1w r0 c2Rule vRule semRaw semRule
-    openRaw openRule B Pf lam chi hpole0 hnotref E q c1D c2D vD n0 n1 n2 pre sem o
+    openRaw openRule B Pf hnotref E q c1D c2D vD n0 n1 n2 pre sem o
     rhoV data F U pairs p pf
   have hM : AspisRefine.HonestMaskReads.Agree C T := agree_rustMaskedTrace T rand.m
   have hp : AspisRefine.HonestHelperW2.ProverPad padQ :=
@@ -288,37 +284,19 @@ theorem explicit_accept_ks23_zeroPad
     intro n hn k hk
     rw [← hpf_eq n hn]
     exact readChal_prefix (c.S H data q) H c.pub (c.st data q) n k hk
-  have hrunQ0 : runQ 0 = lam := by
-    have hc0 := ch_clause (c.S H data q) H c.pub (c.st data q) c.semRule c.root c.c1 c.c2 hh.sem_rows 0
-    have h0 := congrArg chalVal (hchal_eq 0 (by omega))
-    have hu := congrArg AspisRefine.PayloadW10.unlift (hc0.symm.trans h0)
-    rw [AspisRefine.PayloadW10.unlift_lift] at hu
-    exact hu
-  have hrunQ1 : runQ 1 = chi := by
-    have hc1 := ch_clause (c.S H data q) H c.pub (c.st data q) c.semRule c.root c.c1 c.c2 hh.sem_rows 1
-    have h1 := congrArg chalVal (hchal_eq 1 (by omega))
-    have hu := congrArg AspisRefine.PayloadW10.unlift (hc1.symm.trans h1)
-    rw [AspisRefine.PayloadW10.unlift_lift] at hu
-    exact hu
-  have hpole_run : AspisRefine.HonestCopyHelper.OffPole (runQ 0) (runQ 1)
-      (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ T) := by
-    rw [hrunQ0, hrunQ1]; exact hpole0
   have hreg : AspisRefine.HelperColumnW8.RegReads IdentifyW6.lift (AspisRefine.WideW1X.pubE x)
       (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T) reg := honestReg_reads x T
   have hact : ∀ b, (AspisRefine.ActiveW10.activeRows sorted b = true) ↔ R0P.CopyActiveRow b :=
     AspisRefine.ActiveW10.hact_rust IdentifyW6.lift (AspisRefine.WideW1X.pubE x)
       (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T) reg hreg sched rfl sorted (fun _ => Iff.rfl)
-  have hpoleW : AspisRefine.HonestCopyHelper.OffPole (IdentifyW6.lift (runQ 0)) (IdentifyW6.lift (runQ 1))
-      (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T) :=
-    AspisRefine.WideW1X.offPole_wide (runQ 0) (runQ 1) T hpole_run
   have hME : AspisRefine.HonestMaskReads.Agree
       (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed C)
       (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T) :=
     fun c' b' hnm => congrArg AspisRefine.WideW1X.embed (hM c' b' hnm)
-  obtain ⟨h1H, hh1H, -⟩ := AspisRefine.HelperColumnW8.col26_generic IdentifyW6.lift (AspisRefine.WideW1X.pubE x)
+  obtain ⟨h1H, hh1H, -⟩ := AspisRefine.HelperColumnW8.col26_generic_total IdentifyW6.lift (AspisRefine.WideW1X.pubE x)
     (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed T)
     (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embed C)
-    (runQ 0) (runQ 1) reg (fun b => AspisRefine.ActiveW10.activeRows sorted b = true) padQ hreg hpoleW hp hact
+    (runQ 0) (runQ 1) reg (fun b => AspisRefine.ActiveW10.activeRows sorted b = true) padQ hreg hp hact
     hME
   have hh1_prefix : ∀ n, 2 ≤ n → n ≤ 33 → h1OfPrefix reg sorted padQ (Pf n) = h1H := by
     intro n hlo hhi
@@ -469,7 +447,7 @@ theorem explicit_accept_ks23_zeroPad
     rfl
   have ht : AspisRefine.TerminalW7.TermRun r x :=
     honestTermRun x w hw.1 sw.pubR sw.sp sw.hsem sw.hpub sw.pc sw.hprov sw.hfeeCanon r rfl
-  have htrace : IdentifyW6.TraceOK r x w := by
+  have htrace : IdentifyW6.TraceOKTotal r x w := by
     refine ⟨hw.1.1.1, AspisRefine.HelperColumnW8.proverPad_map IdentifyW6.lift padQ hp, ?_⟩
     by_cases hv : x.variant = .withdrawal
     · left
@@ -479,9 +457,8 @@ theorem explicit_accept_ks23_zeroPad
         split
         · rfl
         · rename_i h; rw [hv] at h; cases h
-      refine ⟨hv, ?_, ?_⟩
-      · intro c' b' hnm; exact (hM c' b' hnm).trans (congrFun (congrFun hT c') b')
-      · rw [← hT]; exact hpole_run
+      refine ⟨hv, ?_⟩
+      intro c' b' hnm; exact (hM c' b' hnm).trans (congrFun (congrFun hT c') b')
     · right
       have hv' : x.variant = .privateTransfer := by
         cases hxv : x.variant
@@ -493,15 +470,14 @@ theorem explicit_accept_ks23_zeroPad
         split
         · rename_i h; rw [hv'] at h; cases h
         · rfl
-      refine ⟨hv', ?_, ?_⟩
-      · intro c' b' hnm; exact (hM c' b' hnm).trans (congrFun (congrFun hT c') b')
-      · rw [← hT]; exact hpole_run
+      refine ⟨hv', ?_⟩
+      intro c' b' hnm; exact (hM c' b' hnm).trans (congrFun (congrFun hT c') b')
   have hh_p : Holds c x H p q (erased D E (c.S H data q) H c.pub (c.st data q) 40) data := by
     rw [hp_eq_pD]; exact hh
   have harith : AspisR33.arithmeticSR33 p q (erased D E (c.S H data q) H c.pub (c.st data q) 40) = true :=
-    AspisRefine.ComposeW11.complete_w11_wallet x w hw.1 H p q _ data (batch mH g27) c hh_p r
+    AspisRefine.ComposeW11.complete_w11_wallet_total x w hw.1 H p q _ data (batch mH g27) c hh_p r
       rfl h14 hcoef h25 T reg sched rfl sorted (fun _ => Iff.rfl)
-      padQ hh1H rfl hp hreg hM hpole_run (honestMaskFn_def r rfl) hclaims_eq ht htrace hmatch
+      padQ hh1H rfl hp hreg hM (honestMaskFn_def r rfl) hclaims_eq ht htrace hmatch
   have hhit := hitMass_verifier_of_holds AspisRR.RoundKS23.node c x H p q _ data hh_p htag hall harith
   simpa [Accepts, AcceptsAt, c, mkChoices, pf] using hhit
 

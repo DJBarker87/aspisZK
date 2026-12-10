@@ -1,0 +1,4 @@
+#!/bin/bash
+# show error context starting at a given line in the last proofs.out
+S=/private/tmp/claude-501/-Users-dominic-ZK/dd1e5acf-262b-429f-9dd1-c95d82658eac/scratchpad
+awk -v pat="E2EPoolCostProofs.lean:$1:" 'index($0,pat){f=1;n=0} f{print; n++} n>${2:-40}{exit}' $S/proofs.out | cut -c1-${3:-170}

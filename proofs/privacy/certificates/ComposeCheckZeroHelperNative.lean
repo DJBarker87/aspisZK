@@ -28,9 +28,7 @@ theorem balancedCopyPre_native_helper_zero
   have hr : raw = List.ofFn (fun k => rep.symm
       (TraceValidityP.helperR balancedCopyPre index variant (rep lambda) (rep chi) (layout.phys k))) := by
     unfold helper23 at success
-    split at success
-    · exact (Except.ok.inj success).symm
-    · cases success
+    exact (Except.ok.inj success).symm
   constructor
   · rw [hr]
     exact List.length_ofFn

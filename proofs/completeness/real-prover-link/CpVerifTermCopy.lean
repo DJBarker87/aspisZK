@@ -1043,15 +1043,20 @@ private theorem pa_copy_residual_refines
   obtain ⟨q21, hq21, cq21, eq21⟩ := pa_qm31_add_refines q20 cnum cq20 ccnum
   obtain ⟨q22, hq22, cq22, eq22⟩ := pa_qm31_mul_refines pden q21 cpden cq21
   obtain ⟨q23, hq23, cq23, eq23⟩ := pa_qm31_mul_refines cden pnum ccden cpnum
-  obtain ⟨out, hout, cout, eout⟩ := pa_qm31_sub_refines q22 q23 cq22 cq23
+  obtain ⟨unmuted, hunmuted, cunmuted, eunmuted⟩ := pa_qm31_sub_refines q22 q23 cq22 cq23
+  obtain ⟨q24, hq24, cq24, eq24⟩ := pa_qm31_mul_refines pden cden cpden ccden
+  obtain ⟨out, hout, cout, eout⟩ := pa_qm31_mul_refines q24 unmuted cq24 cunmuted
   have hd_arr0 : Array.index_usize (Array.make 4#usize [d0, d1, d2, d3]) 0#usize = ok d0 := by simp [Array.index_usize, Array.make]
   have hd_arr1 : Array.index_usize (Array.make 4#usize [d0, d1, d2, d3]) 1#usize = ok d1 := by simp [Array.index_usize, Array.make]
   have hd_arr2 : Array.index_usize (Array.make 4#usize [d0, d1, d2, d3]) 2#usize = ok d2 := by simp [Array.index_usize, Array.make]
   have hd_arr3 : Array.index_usize (Array.make 4#usize [d0, d1, d2, d3]) 3#usize = ok d3 := by simp [Array.index_usize, Array.make]
   simp only [hi0, hi1, hd0, hd1, hd2, hd3, hd_arr0, hd_arr1, hd_arr2, hd_arr3,
-    hpden, hcden, hpn0, hpn1, hpnum, hcn0, hcn1, hcnum, hq20, hq21, hq22, hq23, hout, bind_ok]
+    hpden, hcden, hpn0, hpn1, hpnum, hcn0, hcn1, hcnum, hq20, hq21, hq22, hq23, hunmuted, hq24, hout, bind_ok]
   refine ⟨out, rfl, cout, ?_⟩
-  rw [eout, eq22, eq23, eq21, eq20, epden, ecden, epnum, ecnum, epn0, epn1, ecn0, ecn1, ed0, ed1, ed2, ed3]
+  rw [eout, eq24, eunmuted, eq22, eq23, eq21, eq20, epden, ecden, epnum, ecnum, epn0, epn1, ecn0, ecn1, ed0, ed1, ed2, ed3]
+  unfold R0P.copyResidual R0P.copyDenomProd R0P.copyResidualUnmuted
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+    Matrix.head_cons, Matrix.tail_cons]
   rfl
 
 /-! ## 5. Main Copy Terminal Equivalence (`ProverAspis` ↔ `AspisX1`) -/

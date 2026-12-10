@@ -1,4 +1,5 @@
 import Fix31LiveNoTerm
+import AllPayStore
 
 /-!
 # Fix31LivePerCall — Emitted Rust Per-Call Bridge (`oneCall_live_step_general`)
@@ -135,14 +136,15 @@ theorem attemptCode21_rowOf_ne_terminal (cp : CompiledPayment)
     (haw : ∀ m k, cp.effects.allocateWeights m k = true)
     (hae : ∀ q, cp.effects.allocateEvaluation q = true)
     (hA_cp : ∀ k : Fin 8, (cp.effects.data k.val).available = A k.val)
-    (hvalid : WitnessValid Compile.maskPivot (compiledRow cp).protocol.g
+    (hvalid : PTOP.ComposeCheckZero.witnessValidTotal_added Compile.maskPivot (compiledRow cp).protocol.g
       (compiledRow cp).protocol.base
       (protocolLayout (compiledRow cp).protocol)
       (compiledRow cp).protocol.words
       (compiledRow cp).protocol.tower
-      (compiledRow cp).protocol.terminal
-      (compiledRow cp).publicInput
-      (compiledRow cp).witness)
+      (compiledRow cp).witness.pre
+      (compiledRow cp).witness.index
+      (compiledRow cp).witness.variant
+      (compiledRow cp).protocol.terminal)
     (pc : PC50) (H : Hash) (k : Fin 8) (sec : Secrets)
     (hg : getSecrets (coinsOf50 pc k) (A k.val) = .ok sec)
     (tag : Terminal21) :
@@ -272,13 +274,14 @@ theorem oneCall_live_step_general {S U : Type}
   have hpreM : publicPrecheck21 (withCoins50 { rowOf cp realModelGuard4 with publicCheck := realModelNonDegenerateCheck } pc) = true := by
     simp only [publicPrecheck21, withCoins50, rowOf_variant, rowOf_publicInput,
       hwf, decide_true, Bool.true_and]
+  have hvalidTotal := AllPay.witnessTotal_at_store cp.effects cp.payment cp.compiled platform htz hret
   have hnoTerm : ∀ (k : Fin 8) (sec : Secrets),
       k.val < min rngCap (aCap A) →
       getSecrets (coinsOf50 pc k) (A k.val) = .ok sec →
       ∀ tag : Terminal21,
         (eval H (attemptCode21 (withCoins50 { rowOf cp realModelGuard4 with publicCheck := realModelNonDegenerateCheck } pc) k.val [])).2.outcome ≠ .terminal tag := by
     intro k sec _ hg tag
-    exact attemptCode21_rowOf_ne_terminal cp A haw hae hA_cp hvalid pc H k sec hg tag
+    exact attemptCode21_rowOf_ne_terminal cp A haw hae hA_cp hvalidTotal pc H k sec hg tag
   have htrunc := honestCallStore21_truncate_and_avail
     { rowOf cpAv realModelGuard4 with publicCheck := realModelNonDegenerateCheck }
     { rowOf cp realModelGuard4 with publicCheck := realModelNonDegenerateCheck }

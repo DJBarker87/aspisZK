@@ -48,6 +48,27 @@ theorem original_at_store
   exact AllPayModel.original_of_model m hi hg hw hp hgeo hc hd hv hn hh hmd hmc hps hpt
     weights_total evaluation_total
 
+/-- Unconditional witness validity under the muted copy residual and total LogUp helper
+(no `helperClear23` guard, no `reserve` assumption). -/
+theorem witnessTotal_at_store
+    (platform : I1.PlatformWord64)
+    (trailing : I3.StdU16TrailingZerosAdopted16Nov)
+    (returned : I3.CompileReturn32 payment compiled) :
+    PTOP.ComposeCheckZero.witnessValidTotal_added (M).pivot
+      (protocol effects payment compiled).g
+      (protocol effects payment compiled).base
+      (protocolLayout (protocol effects payment compiled))
+      (protocol effects payment compiled).words
+      (protocol effects payment compiled).tower
+      (witness effects payment compiled).pre
+      (witness effects payment compiled).index
+      (witness effects payment compiled).variant
+      (protocol effects payment compiled).terminal := by
+  obtain ⟨hn, hhb, hmd, hmc, hps, hpt⟩ :=
+    all_compiled_payment_total_facts effects payment compiled platform trailing returned
+  exact AllPayModel.witnessTotal_of_model (M) hn hhb hmd hmc hps hpt
+
 end ManySpend.OnePayment.AllPay
 end
 #print axioms ManySpend.OnePayment.AllPay.original_at_store
+#print axioms ManySpend.OnePayment.AllPay.witnessTotal_at_store

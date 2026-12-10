@@ -32,6 +32,7 @@ pub mod sim;
 #[cfg(feature="prover")] mod host_sumcheck;
 #[cfg(feature="prover")] mod host_semantic;
 #[cfg(feature="prover")] mod host_commitment;
+#[cfg(all(test,feature="quick-check"))] mod mute_tests;
 
 // Adopted R1 proof format (PREREG-PROOF-SIZE-2, 2026-10-19): compact QM31
 // storage and binary multiproofs. UNPROVED: see PROOF-SIZE-OBLIGATIONS.

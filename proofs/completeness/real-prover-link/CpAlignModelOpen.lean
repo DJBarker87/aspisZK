@@ -69,12 +69,6 @@ structure ModelOpenAligned
     (q : Stage27 H (attemptInput27 H (attemptInput c pc) k8.val st_k)
           (attemptData7 (backbone21 (attemptInput c pc)).data k8.val st_k) modelPub)
     (hpub_ops_len : modelPub.openings.length = 22) : Prop where
-  offPole :
-    let B := g32B c x w hwh pc H k8
-    HonestCopyHelper.OffPole
-      (PayloadW10.unlift (chalVal (chalAt [] H pub B 0)))
-      (PayloadW10.unlift (chalVal (chalAt [] H pub B 1)))
-      (AspisRefine.WideW1X.mapTrace AspisRefine.WideW1X.embedQ (g32T x w hwh))
   notRef31 :
     let B := g32B c x w hwh pc H k8
     ¬ CompleteV2Row8.Row31Refused (chalAt [] H pub B 31).1
@@ -251,7 +245,7 @@ theorem model_open_aligned_of_stage27
   have hq_eq : modelPub.queries = List.ofFn (fun i : Fin 22 => (q22 i).val) :=
     queries_of_row31_accepted D E H pub B modelPub.queries s32 hchal31 q22 hq22_spec
   have hacc := explicit_accept_ks23_zeroPad x w hwh pub htag hpubW
-    H D (g32Rand c pc H k8) semAl.offPole opSt.notRef31
+    H D (g32Rand c pc H k8) opSt.notRef31
   -- All-depth node readbacks and 22 queried openings
   let s := attemptInput c pc
   let d := attemptData7 (backbone21 s).data k8.val st_k
@@ -376,7 +370,7 @@ theorem model_open_aligned_of_stage27
     simp only [Option.getD_some]
     exact ⟨hd1_pay _ hlt26, hd2_pay _ hlt26, hd1_salt _ hlt26, hd2_salt _ hlt26,
       hd3_pay _ hltdiv, hd3_salt _ hltdiv⟩
-  exact ⟨semAl.offPole, opSt.notRef31, semAl.circ_eq.2.2.2.2.2.2, hacc,
+  exact ⟨opSt.notRef31, semAl.circ_eq.2.2.2.2.2.2, hacc,
     ⟨semAl.r0_eq, semAl.r1_eq, opSt.r2_eq⟩, hq_eq, semAl.sem_records_eq, opSt.open_records_eq,
     hopen_all, ⟨hnodes1, hnodes2, hnodes3⟩⟩
 

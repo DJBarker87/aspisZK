@@ -70,22 +70,14 @@ assumption used by any theorem here. -/
 def CompositionAttachment (assembled : Parameters F → (Fin 3 → Fin 17 → F) → List F → F → F) : Prop :=
   ∀ a U x h, composition a U x h = assembled a U x h
 
-/-- The coefficient on helper in CopyCleared depends on the four denominators.
-R0P/Copy.lean:110-122. This symbolic identity avoids unfolding the registry. -/
+/-- The coefficient on helper in muted `copyResidual` is `(Pden * Cden)^2`.
+R0P/Copy.lean. This symbolic identity avoids unfolding the registry. -/
 theorem copy_helper_difference (row : R0P.CopyRowExtension F) (chi h k : F) :
     R0P.copyResidual row (h+k) chi - R0P.copyResidual row h chi =
-      ((chi-row.producerValues 0)*(chi-row.producerValues 1)) *
-      ((chi-row.consumerValues 0)*(chi-row.consumerValues 1)) * k := by
-  change ((chi-row.producerValues 0)*(chi-row.producerValues 1) *
-      ((h+k)*((chi-row.consumerValues 0)*(chi-row.consumerValues 1)) +
-        (row.consumerWeights 0*(chi-row.consumerValues 1)+row.consumerWeights 1*(chi-row.consumerValues 0))) -
-      (chi-row.consumerValues 0)*(chi-row.consumerValues 1)*
-        (row.producerWeights 0*(chi-row.producerValues 1)+row.producerWeights 1*(chi-row.producerValues 0))) -
-    ((chi-row.producerValues 0)*(chi-row.producerValues 1) *
-      (h*((chi-row.consumerValues 0)*(chi-row.consumerValues 1)) +
-        (row.consumerWeights 0*(chi-row.consumerValues 1)+row.consumerWeights 1*(chi-row.consumerValues 0))) -
-      (chi-row.consumerValues 0)*(chi-row.consumerValues 1)*
-        (row.producerWeights 0*(chi-row.producerValues 1)+row.producerWeights 1*(chi-row.producerValues 0))) = _
+      (R0P.copyDenomProd row chi * R0P.copyDenomProd row chi) * k := by
+  unfold R0P.copyResidual R0P.copyDenomProd R0P.copyResidualUnmuted
+  simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three,
+    Matrix.head_cons, Matrix.tail_cons]
   ring
 
 /-- A concrete obstruction at the CopyCleared component, not a claimed
@@ -97,7 +89,7 @@ theorem copy_no_public_helper_weight :
   rintro ⟨w,hw⟩
   have h0 := hw ⟨fun _ => 0,fun _ => 0,fun _ => 0,fun _ => 0⟩
   have h1 := hw ⟨fun _ => 1,fun _ => 0,fun _ => 0,fun _ => 0⟩
-  norm_num [R0P.copyResidual] at h0 h1
+  norm_num [R0P.copyResidual, R0P.copyDenomProd, R0P.copyResidualUnmuted] at h0 h1
   exact one_ne_zero (h0.trans h1.symm)
 end Terminal
 

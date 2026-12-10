@@ -1,0 +1,41 @@
+@PTOP.R2L.WrapD.emittedWrapDCampaignObs_eq_rust_page_release : ∀ {S : Type} (U' : List ManySpend.Multi.CompiledPayment)
+  (fallback : Fin (ManySpend.MsFinal.anyTable U').length) (entry : ℕ → Fin (ManySpend.MsFinal.anyTable U').length)
+  (rel : ManySpend.MsFinal.RelSpec (ManySpend.Multi.compiledRows (ManySpend.MsFinal.anyTable U')) entry) (s0 : S)
+  (stStore : ProverAspis.aspis_prover.state_only_hiding.StateOnlyMaskNonceStore S) (avail : ℕ → Fin 8 → Fin 16 → Bool)
+  (failure : ℕ → Fin 8 → Fin 16 → getrandom_1.error.Error) (dupAbort : Bool)
+  (env :
+    HonestCall.Environment AspisRR.Public (ManySpend.Witness PTOP.Satisfier.F) PTOP.R2L.WrapD.Wire✝
+      AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit
+      (ManySpend.WireMulti.Seed (ManySpend.Multi.compiledRows (ManySpend.MsFinal.anyTable U'))))
+  (C' :
+    PTOP.R2L.FixChain.PostCampaign AspisRR.Public (ManySpend.Witness PTOP.Satisfier.F) ManySpend.Request
+      PTOP.R2L.WrapD.Wire✝ PTOP.R2L.WrapD.Wire✝ AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State Unit)
+  (d :
+    HonestCall.Draw Unit AspisV8R19.DuplexFrames.Bytes AspisV8R19.SourceDuplexStep.State
+      (ManySpend.WireMulti.Seed (ManySpend.Multi.compiledRows (ManySpend.MsFinal.anyTable U')))),
+  PTOP.R2L.WrapD.emittedWrapDCampaignObs U' fallback entry rel s0 stStore avail failure dupAbort env C' d =
+    PvFinal.emittedClientQuickCampaignObsStorePost U' fallback entry rel s0 stStore avail failure dupAbort
+      platformWord_holds env C' d
+'PTOP.R2L.WrapD.emittedWrapDCampaignObs_eq_rust_page_release' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ zeroize.Zeroizing,
+ alloc.collections.TryReserveError,
+ getrandom_1.error.Error,
+ zeroize.Zeroizing.new,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from,
+ alloc.vec.Vec.dedup,
+ alloc.vec.Vec.into_boxed_slice,
+ alloc.vec.Vec.try_reserve_exact,
+ core.num.U16.count_ones,
+ core.num.U16.trailing_zeros,
+ core.num.U32.reverse_bits,
+ core.slice.Slice.sort_unstable,
+ zeroize.Zeroize.Blanket.zeroize,
+ zeroize.Zeroizing.Insts.CoreConvertAsMut.as_mut,
+ zeroize.Zeroizing.Insts.CoreConvertAsRef.as_ref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDeref.deref,
+ zeroize.Zeroizing.Insts.CoreOpsDerefDerefMut.deref_mut,
+ zeroize.Zeroizing.Insts.ZeroizeZeroize.zeroize,
+ core.iter.traits.iterator.Iterator.any.default]

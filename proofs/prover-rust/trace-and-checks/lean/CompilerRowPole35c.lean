@@ -5,35 +5,23 @@ noncomputable section
 namespace I3Pole35
 open scoped BigOperators
 
-/-! POLE CHECK (cref14, item 1).  The emitted copy residual (pair_forest_copy_terminal.rs, `copy_residual`) is, per active row,
-`Dp * (h * Dc + Nc) - Dc * Np` with Dp = D0 * D1 (producer denominators), Dc = D2 * D3, Np = w0 * D1 + w1 * D0,
-Nc = w2 * D3 + w3 * D2 and D_k = chi - value_k.  The model's helper (TraceValidity.helperTermR / helperR) is the SUCCESSFUL
-value `(chi - v)⁻¹ * w` with Lean's convention `0⁻¹ = 0`.  This module checks, over an arbitrary field, what the
-residual is at a producer pole and what it is away from poles. -/
+/-! POLE CHECK (cref14, item 1; updated for the muted copy residual).
+The emitted muted copy residual (`pair_forest_copy_terminal.rs`, `copy_residual`) is, per active row,
+`(Dp * Dc) * (Dp * (h * Dc + Nc) - Dc * Np)` with `Dp = D0 * D1`, `Dc = D2 * D3`,
+`Np = w0 * D1 + w1 * D0`, `Nc = w2 * D3 + w3 * D2`, and `D_k = chi - value_k`.
+With the outer `(Dp * Dc)` muting factor, the residual vanishes identically at every pole (and
+the old `residual_at_producer_pole` / `pole_counterexample_zmod7` theorems from the unmuted
+residual are false and retired here). -/
 
 variable {F : Type} [Field F]
 
-/-- the emitted residual, transcribed from `copy_residual` (denominators are chi - value). -/
+/-- The emitted muted residual, transcribed from `copy_residual` (denominators are `chi - value`).
+Definitionally equal to `I3.copyResidualFormula`. -/
 def residual {R : Type} [CommRing R] (chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1 h : R) : R :=
   let d0 := chi - pv0; let d1 := chi - pv1; let d2 := chi - cv0; let d3 := chi - cv1
   let pd := d0 * d1; let cd := d2 * d3
   let pn := pw0 * d1 + pw1 * d0; let cn := cw0 * d3 + cw1 * d2
-  pd * (h * cd + cn) - cd * pn
-
-/-- AT A PRODUCER POLE the residual does not depend on the helper value h at all, and it is nonzero when the pole term has a
-nonzero weight and the other denominators are nonzero.  So NO helper value (in particular not the model's 0-inverse value)
-satisfies the emitted check: this is exactly the emitted refusal `ActivePole`. -/
-theorem residual_at_producer_pole (chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1 : F)
-    (hpole : chi = pv0) (hw : pw0 ≠ 0) (h1 : chi - pv1 ≠ 0) (h2 : chi - cv0 ≠ 0) (h3 : chi - cv1 ≠ 0) (h : F) :
-    residual chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1 h ≠ 0 := by
-  subst hpole
-  unfold residual
-  simp only [sub_self, zero_mul, mul_zero, zero_sub, add_zero, mul_add, neg_eq_zero]
-  intro hz
-  have : (chi - cv0) * (chi - cv1) * (pw0 * (chi - pv1)) = 0 := by linear_combination -hz
-  rcases mul_eq_zero.mp this with h' | h'
-  · rcases mul_eq_zero.mp h' with h'' | h'' <;> contradiction
-  · rcases mul_eq_zero.mp h' with h'' | h'' <;> contradiction
+  (pd * cd) * (pd * (h * cd + cn) - cd * pn)
 
 /-- AWAY FROM POLES the helper `Np/Dp - Nc/Dc` (the model's helper with every inverse genuine) makes the residual zero. -/
 theorem residual_zero_off_poles (chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1 : F)
@@ -44,11 +32,11 @@ theorem residual_zero_off_poles (chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1 : F)
   field_simp
   ring
 
-/-- EXPLICIT COUNTEREXAMPLE over ZMod 7: chi = pv0 = 2, pw0 = 1, pv1 = 3, consumer values 4 and 5 with zero weights.
-Every helper value h gives a nonzero residual (checked by `decide` over all seven values). -/
-theorem pole_counterexample_zmod7 : ∀ h : ZMod 7,
-    residual (2 : ZMod 7) 2 3 4 5 1 0 0 0 h ≠ 0 := by
-  decide
+/-- AT ANY POLE the muted residual vanishes for every helper value `h`. -/
+theorem residual_zero_at_pole (chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1 h : F)
+    (hpole : chi = pv0 ∨ chi = pv1 ∨ chi = cv0 ∨ chi = cv1) :
+    residual chi pv0 pv1 cv0 cv1 pw0 pw1 cw0 cw1 h = 0 := by
+  rcases hpole with rfl | rfl | rfl | rfl <;> simp [residual]
 
 /-- Boolean selection: at a Boolean zerocheck point the eq-weighted cube sum picks out the row value, so a row where the
 residual is nonzero gives a nonzero sum.  (`eqw` is the multilinear equality polynomial.) -/
@@ -81,8 +69,7 @@ theorem cube_sum_at_boolean_point {n : ℕ} (res : (Fin n → Bool) → F) (r : 
   · intro x _ hx; simp [hx]
   · intro h; exact absurd (Finset.mem_univ r) h
 
-#print axioms residual_at_producer_pole
 #print axioms residual_zero_off_poles
-#print axioms pole_counterexample_zmod7
+#print axioms residual_zero_at_pole
 #print axioms cube_sum_at_boolean_point
 end I3Pole35

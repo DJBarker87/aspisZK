@@ -214,13 +214,14 @@ theorem oneCall_live_step_general {S U : Type}
   have hpreM : publicPrecheck21 (withCoins50 { rowOf cp realModelGuard4 with publicCheck := realModelNonDegenerateCheck } pc) = true := by
     simp only [publicPrecheck21, withCoins50, rowOf_variant, rowOf_publicInput,
       hwf, decide_true, Bool.true_and]
+  have hvalidTotal := AllPay.witnessTotal_at_store cp.effects cp.payment cp.compiled platform htz hret
   have hnoTerm : ∀ (k : Fin 8) (sec : Secrets),
       k.val < min rngCap (aCap A) →
       getSecrets (coinsOf50 pc k) (A k.val) = .ok sec →
       ∀ tag : Terminal21,
         (eval H (attemptCode21 (withCoins50 { rowOf cp realModelGuard4 with publicCheck := realModelNonDegenerateCheck } pc) k.val [])).2.outcome ≠ .terminal tag := by
     intro k sec _ hg tag
-    exact attemptCode21_rowOf_ne_terminal cp A haw hae hA_cp hvalid pc H k sec hg tag
+    exact attemptCode21_rowOf_ne_terminal cp A haw hae hA_cp hvalidTotal pc H k sec hg tag
   have htrunc := PTOP.R2L.Fix32.honestCallStore21_truncate_and_avail
     { rowOf cpAv realModelGuard4 with publicCheck := realModelNonDegenerateCheck }
     { rowOf cp realModelGuard4 with publicCheck := realModelNonDegenerateCheck }

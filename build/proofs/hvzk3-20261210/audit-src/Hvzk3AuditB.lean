@@ -1,0 +1,4 @@
+import OneSpendFinal
+set_option pp.fullNames true
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_one_spend_final
+#print axioms PTOP.AspisPrivacyCertificate62.privacy_native_wallet69_charged

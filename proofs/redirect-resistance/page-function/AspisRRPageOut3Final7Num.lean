@@ -184,15 +184,9 @@ theorem walletTotalError7_zero_ws_le (b : HonestCall.Budget) (m initLen seenCard
     linarith
   -- Component 8: pole, hop, fresh, nz, 1/2^126, calls/2^190
   have hkpole : ((b.calls : ℚ) * KpolePageOut b) * (2 : ℚ) ^ 100 ≤ (5 : ℚ) / 1000 * (b.calls : ℚ) := by
-    rw [KpolePageOut_eq, hw0, hs0]
-    have hkp : ((0 : ℚ) + 1111 * (0 : ℚ) + 28424742 * (b.calls : ℚ)) / (2 : ℚ) ^ 186 +
-        1256 / (2 : ℚ) ^ 159 + 1 / (2 : ℚ) ^ 108 + 1 / (2 : ℚ) ^ 200 + 56 / (2 : ℚ) ^ 190 ≤
-        5 / (1000 * (2 : ℚ) ^ 100) := by
-      have h1 : (28424742 * (b.calls : ℚ)) / (2 : ℚ) ^ 186 ≤ (28424742 * (2 : ℚ) ^ 20) / (2 : ℚ) ^ 186 := by
-        apply div_le_div_of_nonneg_right (by linarith) (by positivity)
-      linarith [show (28424742 * (2 : ℚ) ^ 20) / (2 : ℚ) ^ 186 + 1256 / (2 : ℚ) ^ 159 +
-        1 / (2 : ℚ) ^ 108 + 1 / (2 : ℚ) ^ 200 + 56 / (2 : ℚ) ^ 190 ≤ 5 / (1000 * (2 : ℚ) ^ 100) by norm_num]
-    nlinarith
+    rw [KpolePageOut_eq]
+    simp only [mul_zero, zero_mul]
+    positivity
   have hhop : pageKeyHopBoundPageOut b * (2 : ℚ) ^ 100 ≤ (1 : ℚ) / 1000 * (b.calls : ℚ) := by
     rw [pageKeyHopBoundPageOut_eq]
     unfold realNtotPageOut

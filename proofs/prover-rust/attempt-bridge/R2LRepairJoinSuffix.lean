@@ -39,7 +39,7 @@ open PTOP.AspisPrivacyCertificate50P V1Close PTOP.QuickObligations
 attribute [local instance high] AspisV8R15.ExactTowerBase.m31PrimeFact
   AspisV8R15.ExactTowerBase.cm31Rootless AspisV8R15.ExactTowerBase.qm31Rootless
 attribute [local instance] Classical.propDecidable Classical.decEq
-attribute [local irreducible] Compile.unissuedPublic
+attribute [local irreducible] Compile.unissuedPublic PTOP.R2L.Repair.helperAllSlots23
 
 private theorem field_exact_eq_54_join :
     (@QuadraticAlgebra.instField _
