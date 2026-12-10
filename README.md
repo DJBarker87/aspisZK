@@ -16,6 +16,15 @@ The verifying transaction also settles a private payment from a shielded pool fo
 | **Notes** | Encrypted to the recipient with X-Wing (X25519 with post-quantum ML-KEM-768) |
 | **Formal verification** | Lean 4 on Mathlib, more than ten thousand modules compiled from source against one frozen version of the code |
 
+
+## Try it
+
+The payment page at [aspis.djbmaths.uk/demo](https://aspis.djbmaths.uk/demo/) runs on Solana devnet with a Solflare wallet: a deposit, a private payment and a withdrawal each prove in the browser and settle in one transaction. To time the prover on a local machine:
+
+    cargo run --release -p aspis-r1-cost-probe --example mute_timing_quick --features prover,release-quick
+
+The command proves a transfer and a withdrawal three times each and prints the time of each proof.
+
 ## Verifying a STARK in one Solana transaction
 
 Most of the work in verifying a STARK is finite-field arithmetic, so I chose a field in which that arithmetic is cheap. Every element of M31 fits in one 32-bit machine word, and because 2^31 leaves remainder 1 when divided by p, a 62-bit product h·2^31 + l is congruent to h + l modulo p, so the verifier reduces a product with a shift, an addition and at most one subtraction of p. A STARK also needs evaluation domains whose sizes are large powers of two. The nonzero elements of M31 have no large power-of-two subgroups, but the circle x^2 + y^2 = 1 has exactly 2^31 points over M31, and a Circle STARK takes evaluation domains from the circle. The verifier draws random challenges from extension fields of roughly 2^124 and 2^248 elements and opens 22 positions out of 262,144. Lean proves 100 bits of soundness at 22 queries with no proof-of-work and without assuming any conjecture about error-correcting codes. The proof system needs only two hash functions, SHA-256 for the transcript and the Merkle trees and Poseidon2 over M31 inside the payment statement.
