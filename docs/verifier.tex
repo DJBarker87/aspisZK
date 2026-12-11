@@ -1,198 +1,736 @@
-\documentclass[12pt,a4paper]{article}
-\usepackage[margin=29mm]{geometry}
+\documentclass[11pt,a4paper]{article}
+
 \usepackage[T1]{fontenc}
-\usepackage{lmodern,amsmath,amssymb,booktabs,microtype,xcolor}
-\definecolor{ink}{HTML}{125B68}
-\usepackage[colorlinks=true,urlcolor=ink,linkcolor=ink]{hyperref}
-\hypersetup{pdftitle={A 22-query Circle STARK verifier on Solana},pdfauthor={Dominic Barker}}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array,needspace}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+
+\setlength{\parskip}{0.45em}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{game}[theorem]{Security Game}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Fp}{\mathbb{F}_p}
+\newcommand{\Ftwo}{\mathbb{F}_{p^2}}
+\newcommand{\Prob}{\mathrm{P}}
+\newcommand{\Adv}{\mathrm{Adv}}
+\newcommand{\Win}{\mathsf{Win}}
+\newcommand{\Real}{\mathsf{Real}}
+\newcommand{\Sim}{\mathsf{Sim}}
+\newcommand{\Rspend}{\mathcal{R}_{\mathrm{spend}}}
+
 \newcommand{\src}[2]{\href{https://github.com/DJBarker87/aspisZK/blob/91e698f73b8e537366033dc7de9a0c87d5cdc251/#1}{#2}}
 \newcommand{\rust}[2]{\src{crates/aspis-r1-cost-probe/src/#1}{#2}}
 \newcommand{\refine}[2]{\src{proofs/soundness/verifier-and-pool/refine/#1}{#2}}
-\newcommand{\where}[1]{\par\vfill{\small\color{ink}\hrule\vspace{7pt}#1\par}}
-\setlength{\parindent}{0pt}
-\setlength{\parskip}{7pt}
-\pagestyle{myheadings}\markright{\small ASPIS \quad / \quad Circle STARK verification on Solana}
-\raggedbottom
+\title{\textbf{Verifying a Circle STARK on Solana}\\[5pt]
+\large Verification and settlement in one transaction without proof of work}
+\author{Dominic Barker}
+\date{December 2026}
+
 \begin{document}
-\thispagestyle{plain}
-{\huge A 22-query Circle STARK verifier\\[4pt]on Solana\par}
-{\large Dominic Barker \quad December 2026\par}
-\section{Verifying a private payment}
-When you pay someone from the Aspis pool, you prove that you own a note in the pool without telling the other users which note you own. The pool needs to check the proof before it pays anyone. I wanted to make both operations in one Solana transaction, for which I had 1,400,000 compute units.
+\maketitle
 
-I used a Circle STARK over the field of order $2^{31}-1$. The verifier opens 22 positions out of 262,144 and checks a proof of 55,815 bytes. In the devnet transaction I examine in section 7, the verifier used 1,148,227 compute units and the whole transaction used 1,200,779. The relayer uploaded the proof beforehand.
+\begin{abstract}
+\noindent
+The October reference implementation of Aspis required $19{,}335{,}682$ compute units to verify a Circle STARK for a private transfer. Solana permits $1{,}400{,}000$ per transaction. We describe how to factor the weights used in the verification, combine the checks at 22 points and reduce two sums of 64 terms to a single sumcheck. We give the 100-bit knowledge soundness bound proved in Lean for the translated Rust verifier, without any allowance for proof of work.
 
-For an attacker who makes at most $Q$ hash queries and submits $k\geq1$ proofs, I proved the following upper bound in Lean for the Rust verifier translated with Charon and Aeneas:
-\[
-  \Pr[\text{some acceptance with failed extraction}]
-  \leq \frac{Q+k}{2^{100}}+\frac{6(Q+1111k)^2}{2^{256}}.
-\]
-I model SHA-256 as a random oracle. The attacker learns the verdict on each submission before choosing the next and can try different commitments as often as the query budget permits. I give no credit for proof of work.
+In a withdrawal on Solana devnet, verification required $1{,}148{,}227$ compute units. The total for verification and settlement was $1{,}200{,}779$, following an earlier upload of the proof.
+\end{abstract}
 
-I measured the cost of the two folds separately in a local simulation. On a withdrawal I spent 268,786 compute units on the folds and 200,479 on Merkle authentication. In sections 8 and 9 I give the measurements for both payments and compare three ways of reducing the arithmetic cost.
-\where{\src{proofs/soundness/rust-verifier/src/AspisBlitzRustCleanFinal.lean\#L194-L204}{Lean statement for the translated verifier} \quad
-\src{proofs/soundness/rust-verifier/src/AspisBlitzRustEmbFinal.lean\#L267-L282}{Failure event and probability}}
-\newpage
-\section{The statement and the arithmetic}
-In a private transfer Alice spends a note worth $v$, pays Bob $u$, keeps $c$ as change and pays the relayer a fee $f$. The arithmetic she proves includes
-\[
-                         v=u+c+f.
-\]
-Alice supplies the secret key and salt for her input note and a path from its commitment to the public root of the pool's Merkle tree. She also proves that she formed the two output commitments correctly. When Alice withdraws funds, the amount she withdraws is public.
+\section{The reference verifier}
 
-The equality above is an equality of integers. In a finite field Alice could add a multiple of the modulus to one side without changing the result. I therefore check the balance in two steps and check the range of the intermediate value. Two non-negative integers below $2^{30}$ sum to at most $2^{31}-2$, which is less than the modulus.
+In a private transfer the sender proves ownership of a note in the Aspis pool and proves that the payment, change and fee add up to its value, without revealing which note was spent. The construction of the proof is described in \href{https://aspis.djbmaths.uk/paper/aspis-security-arguments.pdf}{\emph{How Aspis Proves Soundness and Privacy}}. Here we consider how much work is involved in checking it on Solana.
 
-\subsection*{Multiplying in the base field}
-Write $p=2^{31}-1$. An element of the prime field fits in a 32-bit word. To multiply two elements I split their product after the low 31 bits. Since $2^{31}=p+1$,
-\[
-       ab=h2^{31}+l=hp+(h+l),\qquad ab\equiv h+l\pmod p.
-\]
-For $0\leq a,b<p$ we have $h<p$ and $l\leq p$, so I subtract $p$ at most once. The verifier uses this arithmetic even when it multiplies elements of the larger fields in section 3.
-
-\subsection*{A domain of size $2^{18}$}
-The multiplicative group of the prime field has order $2(2^{30}-1)$, so its largest subgroup of order a power of two has just two elements. Instead I use the circle $x^2+y^2=1$. As $p\equiv3\pmod4$, I can write a point as $x+iy$ in the quadratic extension. Its norm is $x^2+y^2$. The elements of norm one form a cyclic group of order $(p^2-1)/(p-1)=2^{31}$, so I can take a domain with 262,144 points and repeatedly halve its size.
-\where{\src{proofs/foundations/relayer-updates/SpendRelation.lean\#L42-L47}{Spend relation} \quad
-\src{proofs/foundations/core/GSByteJointSpendExtractor.lean\#L27-L41}{Validity of a recovered witness}}
-\newpage
-\section{Choosing the challenge fields}
-Alice commits to tables of evaluations by publishing Merkle roots. To check a relation between tables the verifier can take a random linear combination of the discrepancies. For example, suppose the 22 discrepancies are $d_0,\ldots,d_{21}$. If Alice has made any error, the polynomial
-\[
-             D(X)=\sum_{j=0}^{21} d_j X^j
-\]
-is nonzero. It has at most 21 roots, even when the coefficients belong to a larger field than the challenge. Alice must fix the relevant data before she learns the challenge $\rho$. The verifier checks $D(\rho)=0$.
-
-A uniform challenge in the base field would give an upper bound of $21/p$, about $2^{-26.6}$. I use two extensions of the base field,
-\[
-           K=\mathbb F_{p^4},\qquad E=\mathbb F_{p^8}.
-\]
-With a uniform challenge in $K$ the same calculation gives $21/p^4$, about $2^{-119.6}$. I can therefore use four coordinates for $\rho$ and accumulate contributions in $K$ before doing the more expensive arithmetic in $E$.
-
-For the earlier combination of committed words and the two folds I use $E$. At this stage Alice may have committed to a word close to several codewords. I have to count exceptional challenges across the candidate lists. The argument for a single polynomial of degree 21 would give the wrong count here. I use a nonzero challenge for the initial combination.
-
-\subsection*{Sampling from a hash}
-The verifier reads a 256-bit string as an integer. For an ordinary challenge in $E$ it takes the low eight base-$p$ digits. For the nonzero challenge it reduces modulo $p^8-1$ and adds one. For reduction modulo $m$, a set of $b$ residues has probability at most
-\[
-             b\,\lceil 2^{256}/m\rceil / 2^{256}.
-\]
-This accounts for the extra preimage of some residues when $m$ does not divide $2^{256}$. The uniform estimates above illustrate the choice of field.
-\where{\rust{sampler.rs\#L125-L141}{Sampling in the larger field} \quad
-\rust{transcript.rs\#L28-L40}{Challenge types} \quad
-\rust{one_tx.rs\#L349}{Accumulating the folds}}
-\newpage
-\section{Why I open 22 positions}
-Fix the committed words and the challenges up to the choice of positions. Call a position a match if the first fold agrees with the committed intermediate value and the second fold agrees with the final encoding at the corresponding parent. A match has to pass both tests at the same original position.
-
-I proved the following implication in Lean. Suppose the earlier challenges avoid the exceptional sets for combining and folding, and the final pairing and boundary equations hold. If at least 9,558 positions match, there is a tuple of candidate words satisfying the six families of evaluation claims and the combined claim. In particular I do not have to assume that each received word has a unique nearest codeword.
-
-It follows that, if those claims fail under the same hypotheses, at most 9,557 positions match. For $s$ distinct uniformly sampled positions, the probability that every position is a match is at most
-\[
- P_s=\frac{\binom{9557}{s}}{\binom{262144}{s}}
-     =\prod_{j=0}^{s-1}\frac{9557-j}{262144-j}.
-\]
-After each match there is one fewer matching position to sample, which accounts for the subtraction in both numerator and denominator.
-\begin{center}
-\begin{tabular}{rrr}
-\toprule
-Positions & $-\log_2 P_s$ & $2^{105}P_s$ \\
-\midrule
-21 & 100.3614 & 24.9094 \\
-22 & 105.1421 & 0.9062 \\
-\bottomrule
-\end{tabular}
-\end{center}
-With 21 positions I would have used most of $2^{-100}$ on this term alone. With 22 the term is below $0.029/2^{100}$. In section 6 I include the exceptional challenges, the verifier's own queries and the possibility that a nonzero discrepancy polynomial vanishes.
-
-The Rust verifier takes the low 18 bits of each 32-bit word and skips indices it has seen. It rejects if it cannot find 22 distinct indices in 64 draws. With independent uniform blocks the chance of obtaining any specified ordered sample is the same by symmetry.
-\where{\src{proofs/foundations/core/R1MatchingSupport.lean\#L55-L134}{Matching set and threshold} \quad
-\src{proofs/foundations/core/R1QueryResidualBridge.lean\#L53-L64}{Residual exception} \quad
-\src{crates/aspis-core/src/r0_transcript.rs\#L187-L227}{Sampling loop}}
-\newpage
-\section{What the verifier computes}
-The verifier checks the length, format and canonical encodings before expanding values that Alice could send in the smaller field. From the public statement and the proof it computes the transcript, the query indices and the weights for the folds. It rejects if the batched first-fold equality fails.
-
-After two folds I have 64 final values $f_j$ and two claims about them. One comes from the payment relation and the other from the queries. Write the claims as
-\[
-            \sum_j f_j W_j=a,\qquad \sum_j f_j w_j=b.
-\]
-I combine them using a fresh challenge $\lambda$ so that the verifier has to check a single sum with weights $W_j+\lambda w_j$ and value $a+\lambda b$.
-
-\subsection*{Six rounds for 64 values}
-I index the values by six bits and extend the tables multilinearly. The product of the two extensions has degree at most two in each variable. In each round Alice sums over the remaining Boolean variables, leaving a quadratic $s(X)=c_0+c_1X+c_2X^2$. If the current claim is $A$, she must have $s(0)+s(1)=A$. So she sends only $c_0,c_2$ and the verifier computes
-\[
-               c_1=A-2c_0-c_2.
-\]
-The verifier derives $r$ from the transcript and replaces $A$ by $s(r)$. After six rounds it evaluates the two extensions at the six challenges and compares their product with the last claim. Alice sends $6\cdot2\cdot32=384$ bytes for the six quadratics.
-
-\subsection*{Authentication}
-Finally the verifier recomputes the Merkle roots. When two siblings are already known it can hash them together without asking Alice for either digest again. I keep the order of transcript and Merkle queries explicit because the extractor uses a log of the oracle calls. In particular, a rejection in the algebra can occur before the verifier has hashed any Merkle path.
-\where{\rust{one_tx.rs\#L621-L663}{Final sumcheck} \quad
-\rust{one_tx.rs\#L930-L960}{Order of checks} \quad
-\rust{one_tx.rs\#L995-L1014}{Shared Merkle paths}}
-\newpage
-\section{Counting an adaptive attack}
-Suppose the attacker makes $Q$ queries and submits $k$ proofs. Even at $Q=0$ the attacker can ask the verifier to hash data by submitting a proof. I allow up to 1,111 verifier evaluations per submission. The attacker can reuse every verdict in choosing the next submission.
-
-For the mathematical model let $N=Q+1111(k+1)$, including the extra allowance in the model's read bound. I proved
-\[
- \Pr[\text{model failure}]\leq
- \frac{12N^2}{2^{256}}+QC+kV+\frac{k}{2^{126}}.
-\]
-The first term covers collisions in the transcript and authentication trees. For each query the attacker chooses where to try for a favourable answer, so I take the largest exceptional probability $C$ over transcript steps. For each submission I add the charges for the verifier's 40 steps to obtain $V$. The last term covers failure of the extractor. In units of $2^{-100}$ the bounds on $C$ and $V$ are 0.03 and 0.151 respectively.
-
-For $Q,k\leq 2^{100}$ I obtain $(0.03Q+0.152k+0.1)/2^{100}$ in the model. To pass to the Rust verdicts I allow another $QC+kV$ and the collision term for $Q+1111k$ queries. Since $k\geq1$,
-\[
- 0.06Q+0.303k+0.1\leq Q+k.
-\]
-This gives the bound in section 1. If $Q+k\geq2^{100}$ the first term alone is at least one, so the inequality still holds and gives no useful estimate.
-
-\subsection*{Trying different commitments}
-The attacker can discard an unfavourable challenge and start again. Each new hash query counts towards $Q$, and if the attacker also submits a proof I count it towards $k$. There is no nonce search with a required number of leading zero bits. For $Q=2^{60}$ and $k=10^6$ the bound for the entire campaign is about $9.095\times10^{-13}$.
-\where{\refine{AspisRRKSC5Final.lean\#L24-L47}{Model bounds} \quad
-\src{proofs/soundness/rust-verifier/src/AspisBlitzRustCleanFinal.lean\#L206-L249}{Additional terms for the translated verifier}}
-\newpage
-\section{Proof size and compute units}
-For each opening Alice sends 832 bytes. In the binary multiproofs I reserve space for 296 sibling hashes in each of the first two trees and 254 in the folded tree. The number of siblings needed depends on which paths meet. With fixed slots Alice can use the same offsets for every payment.
+We measured the cost of each part of the verification in LiteSVM, a local implementation of the Solana virtual machine. At the usual limit of $1{,}400{,}000$ compute units (CU), execution stopped during the first calculation. We raised the limit locally to obtain the remaining figures.
 \begin{center}
 \begin{tabular}{lr}
 \toprule
-Part of the packed proof & Bytes \\
+Reference verifier, 9 October & Transfer CU\\
 \midrule
-Header and messages before the openings & 10,055 \\
-22 openings at 832 bytes & 18,304 \\
-846 slots at 32 bytes & 27,072 \\
-Six sumcheck rounds & 384 \\
+Check the conditions on the payment & 2,693,892\\
+Calculate the claims on the line through two points & 1,008,549\\
+Check the Merkle paths for the 22 queries & 641,001\\
+Check the values at the 22 positions & 3,476,468\\
+Check the weighted sum of 1,024 entries & 11,507,624\\
+Parsing and remaining instructions & 8,148\\
+\midrule
+Total & 19,335,682\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The sender records the steps of the calculation in a table of $1{,}024$ rows and 29 columns. Before any points are chosen the sender commits to the columns by publishing the roots of two Merkle trees. One of the checks on the payment requires the value of a column at a point chosen afterwards. The sender calculates this value by interpolation. Checking the answer involves a sum with one term for each row. The cost of forming the weights and checking the sum is included in the fifth row of the table above.
+
+\section{Checking a value supplied by the sender}
+
+\subsection{Interpolation in a column}
+
+Consider first a column with just four entries. Number the rows $00,01,10,11$ and suppose the entries are $3,7,5,2$ respectively. We can regard these as values at the corners of a square,
+\[
+\begin{array}{c|cc}
+       & x=0 & x=1 \\ \hline
+ y=0   & 3 & 7 \\
+ y=1   & 5 & 2
+\end{array}
+\]
+Along the bottom edge the straight line through the two values has equation $z=3+4x$. Along the top edge we have $z=5-3x$. At $x=2$ the two values are therefore 11 and $-1$. Interpolating in the other direction gives the line $z=11-12y$, so at $(2,3)$ we obtain $-25$.
+
+Suppose the sender gives $-25$ as the answer. To check it directly we could repeat these three interpolations. We can also write the entire calculation as one sum. At an arbitrary point $(a,b)$ the value is
+\[
+ (1-b)\big((1-a)3+a\cdot7\big)+b\big((1-a)5+a\cdot2\big).
+\]
+At $(2,3)$ the four multipliers, or \emph{weights}, are $2,-4,-3,6$. Hence the equality to be checked is
+\[
+             2\cdot3-4\cdot7-3\cdot5+6\cdot2=-25.
+\]
+
+For $1{,}024=2^{10}$ rows we use ten binary digits in place of two. Each interpolation halves the number of values, so there are ten successive stages. Written out as a single sum, the equation for a column with entries $f_j$ and weights $w_j$ is
+\[
+                   \sum_{j=0}^{1023} f_jw_j=S,
+\]
+where $S$ is the answer supplied by the sender. We want to check this equality without asking the sender for all $1{,}024$ entries.
+
+\subsection{Reducing the number of terms}
+
+Return to the four entries above. Form two cubics, putting the weights in the order $w_0,w_3,w_2,w_1$,
+\[
+ F(X)=3+7X+5X^2+2X^3,\qquad W(X)=2+6X-3X^2-4X^3.
+\]
+In the product $F(X)W(X)$ the constant term is $3\times2=6$. The coefficient of $X^4$ is
+\[
+                 7(-4)+5(-3)+2(6)=-31.
+\]
+Their sum is $6-31=-25$. The reason for reversing the last three weights is that the powers of $X$ in each of the last three products must add up to four.
+
+Now group the $1{,}024$ entries in fours and form a pair of cubics $F_i,W_i$ for each group. Put
+\[
+                 H(X)=\sum_{i=0}^{255}F_i(X)W_i(X).
+\]
+The degree of $H$ is at most six, however many groups we have. The sender can therefore specify $H$ by sending seven coefficients. We first check that the constant term and the coefficient of $X^4$ add up to $S$.
+
+We still have to check that the sender gave the correct polynomial. Once its coefficients are fixed, we choose a number $b$, called a \emph{challenge}, and check
+\[
+                  \sum_{i=0}^{255}F_i(b)W_i(b)=H(b).
+\]
+Two different polynomials of degree at most six can agree at no more than six values of $b$. We discuss the choice of $b$ in Section~4. The new equation has the same form as the original one, with 256 terms in place of $1{,}024$. Repeating the procedure leaves 64 terms.
+
+In the \rust{weights.rs\#L237-L240}{Rust implementation} we divide each $W_i$ by four, so we compare the sum of the two coefficients with \rust{verifier.rs\#L367-L373}{one quarter of the claimed sum}.
+
+\subsection{Calculating the new weights}
+
+Even with 256 terms we would still have to calculate all $1{,}024$ original weights if we evaluated every $W_i(b)$ separately. To see how to avoid this, extend the example from four entries to sixteen. Suppose the next two interpolation coordinates are also 2 and 3. We use the same four multipliers $2,-4,-3,6$ to combine the four groups. The sixteen weights are then
+\[
+ \begin{pmatrix}
+  4&-8&-6&12\\
+ -8&16&12&-24\\
+ -6&12&9&-18\\
+ 12&-24&-18&36
+ \end{pmatrix}.
+\]
+Each row is a multiple of $(2,-4,-3,6)$. Thus the four new weights are
+\[
+             2W(b),\quad -4W(b),\quad -3W(b),\quad 6W(b),
+\]
+where $W$ is the cubic above. We evaluate it once.
+
+The coordinates need not be the same. For any pair $(a,b)$ we have a list of four factors
+\[
+              (1-a)(1-b),\quad a(1-b),\quad (1-a)b,\quad ab.
+\]
+Pairing the ten coordinates gives five such lists. Each weight is the product of one entry from each list. If we group together four entries which differ only in the first factor, we can evaluate the first cubic once for all 256 groups. At the next stage we can do the same with the second list.
+
+\subsection{The order of the rows}
+
+So far we have calculated the weights $W_i(b)$. To check the other factors $F_i(b)$ we use the values of a polynomial on the circle. Its coefficients are the entries of the column. We need to arrange them so that each group of four in the polynomial corresponds to one group of four in the interpolation. Write the coefficient number in base four as
+\[
+ j=d_0+4d_1+16d_2+64d_3+256d_4.
+\]
+In the \rust{transport.rs\#L3-L21}{Aspis ordering} the row corresponding to $j$ is
+\[
+               64d_0+256d_1+16d_2+d_3+4d_4.
+\]
+The first four coefficients therefore come from rows $0,64,128,192$. Their weights differ only in the first factor. The next four come from rows $256,320,384,448$. They have the same four first factors as before, and a different second factor.
+
+For every column and every choice of the ten interpolation coordinates, the weighted sum in coefficient order is \src{proofs/foundations/core/R1D18OpeningWeights.lean\#L34-L55}{equal to the original sum in row order}.
+
+\subsection{The four values used to check a group}
+
+In the example the new entry we need is $F(b)=3+7b+5b^2+2b^3$. The sender has committed to values of the polynomial
+\[
+                     f(x,y)=3+7y+5x+2xy
+\]
+at points on $x^2+y^2=1$. We can calculate $F(b)$ from the values at $(x,y),(x,-y),(-x,y),(-x,-y)$ without first recovering the four coefficients.
+If we know its values at $(x,y)$ and $(x,-y)$, we can add and subtract them to get
+\[
+ \frac{f(x,y)+f(x,-y)}2=3+5x,\qquad
+ \frac{f(x,y)-f(x,-y)}{2y}=7+2x
+\]
+provided $y\ne0$. Multiplying the second expression by $b$ and adding it to the first gives
+\[
+                   g(x)=(3+7b)+(5+2b)x.
+\]
+Now repeat the calculation with $g(x)$ and $g(-x)$ at $x\ne0$, using $b^2$ for the second multiplier. The answer is
+\[
+          \frac{g(x)+g(-x)}{2}+b^2\frac{g(x)-g(-x)}{2x}
+              =3+7b+5b^2+2b^3.
+\]
+This calculation is called a \emph{fold}. We have obtained the same $F(b)$ from four values on the circle as we obtained from the four entries in the column. At each of the 22 positions chosen for inspection we can therefore compare the result of a fold with the corresponding entry supplied by the sender.
+
+For a longer column the four coefficients $3,7,5,2$ are replaced by polynomials in $2x^2-1$. All four points give the same value of $2x^2-1$, so the additions and subtractions above work in exactly the same way.
+
+\section{Comparison of the two row orders}
+
+In Section~2 we considered one column at one point. In Aspis there are 29 columns. Rather than carry out the two folds separately for each column, we take a linear combination of the columns first. We discuss the choice of multipliers in Section~4.
+
+For this combined column we check seven sums. Three come from interpolation in the payment table and two from evaluation on the circle. The other two concern unused rows and the random additions used to hide the entries. All seven sums involve the same coefficients, so we can combine their weights before folding.
+
+The following three versions were tested on a transfer, with verification split between two calls. The middle column gives the cost of checking the relation between the coefficients and the claimed sums. The last column includes both calls in full.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Transfer, 11 October & Check the relation (CU) & Total CU\\
+\midrule
+One fold, 256 terms left & 1,848,829 & 6,770,982\\
+Two folds, 64 terms left & 1,059,165 & 4,853,255\\
+Two folds, old ordering of rows & 5,466,043 & 9,256,170\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+In the last two rows the final polynomial has 64 coefficients. With the earlier row order the point weights had to be constructed explicitly. With the order in Section~2 we can evaluate them in factored form. The difference in the middle column is $4{,}406{,}878$ CU. The division of work between calls also differed in these two tests.
+\subsection{Taking out common factors}
+
+The unused rows give a rather different example. After two folds, each of the 64 remaining positions corresponds to a group of sixteen original coefficients. For each group we can record which rows were unused with sixteen zeros and ones. There are $2^{16}$ possible patterns. In the payment table there are just twelve.
+
+Positions 5 and 6, for example, have the same pattern. Their contribution is $w(f_5+f_6)$, where $w$ need be calculated only once. Grouping the 64 positions according to their \rust{weights.rs\#L27-L49}{twelve patterns} saved between $40{,}517$ and $40{,}520$ CU in the second transaction on six test payments.
+
+With the proof and the public inputs held fixed, changes to the field arithmetic, the preparation of the weights and the evaluation of the sums reduced the combined cost from $4{,}853{,}255$ to $3{,}280{,}401$ CU. After further reductions the two calls required $1{,}331{,}566$ and $1{,}282{,}345$ CU respectively.
+
+\section{Verification in one transaction}
+
+The November measurements are for a single transfer, \texttt{transfer-13}, with the revised proof format. They exclude settlement. Reserving $125{,}000$ CU for the other instructions leaves $1{,}275{,}000$ CU for verification. Each saving is relative to the preceding row.
+\begin{center}
+\begin{tabular}{lrr}
+\toprule
+Change & Verifier CU & Saving\\
+\midrule
+Two calls, added together & 2,233,925 & \\
+Keep intermediate results in memory & 2,090,624 & 143,301\\
+Use sixteen products & 1,747,872 & 342,752\\
+Collect the 22 contributions by column & 1,602,695 & 145,177\\
+Simplify the arithmetic and the tree traversal & 1,438,749 & 163,946\\
+Check both sums in six rounds & 1,285,779 & 152,970\\
+Group unused rows and expand pairs & 1,260,414 & 25,365\\
+Write hashes in place & 1,226,151 & 34,263\\
+Reuse products and combine operations & 1,206,081 & 20,070\\
+Send one set of paths per tree & 1,188,076 & 18,005\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+
+Combining the two calls avoids writing the intermediate results to an account and reading them back. This left $2{,}090{,}624$ CU, of which we needed to save $815{,}624$. The largest further saving came from changing the way we multiply two numbers.
+
+\subsection{The field M31}
+
+We use the prime field $\Fp$ with $p=2^{31}-1$, usually called M31. The product of two residues between $0$ and $p-1$ is less than $2^{62}$, so we can multiply them in a 64-bit register. To take the remainder, write the product as $2^{31}q+r$, where $0\leq r<2^{31}$. Then
+\[
+             2^{31}q+r=(2^{31}-1)q+q+r\equiv q+r\pmod p.
+\]
+For example, $2^{20}\times 2^{15}=2^{35}=16\times 2^{31}$, so the remainder is 16. In \src{crates/aspis-core/src/field.rs\#L18-L45}{Rust} we obtain $q$ by shifting right by 31 bits and $r$ by retaining the lowest 31 bits. For an arbitrary 64-bit unsigned integer we do this twice and subtract $p$ if necessary.
+
+\subsection{The evaluation domain}
+
+For the folds in Section~2 we evaluate the polynomial at $2^{20}$ points. We need to be able to group these points in fours. The nonzero residues modulo $p$ form a group of order
+\[
+                  p-1=2(2^{30}-1).
+\]
+The second factor is odd, so this group has no subgroup of order four. Consider instead the points on the circle $x^2+y^2=1$ over the same field.
+
+We can count these points by drawing the line $y=t(x+1)$ through $(-1,0)$. Substituting in the equation of the circle gives
+\[
+        (x+1)\big((1+t^2)x+t^2-1\big)=0.
+\]
+Apart from $(-1,0)$ the point of intersection is
+\[
+        \left(\frac{1-t^2}{1+t^2},\frac{2t}{1+t^2}\right).
+\]
+Since $p\equiv3\pmod4$, $-1$ is not a square modulo $p$, so the denominator is nonzero for every $t$. Conversely, from any point other than $(-1,0)$ we recover $t=y/(x+1)$. There are therefore \src{proofs/foundations/core/AspisFormal/CircleGroupCardinality.lean\#L101-L117}{$p+1=2^{31}$ points}.
+
+Writing $(x,y)$ as $x+iy$ with $i^2=-1$, we can multiply two points just as we multiply complex numbers. Their product again has norm one. For the \src{proofs/foundations/core/AspisFormal/CircleGroupOrder.lean\#L202-L222}{generator $g$ of order $2^{31}$}, the powers of $g^{2^{11}}$ form a subgroup of order $2^{20}$. Multiplying this subgroup by $g^{2^{10}}$ gives all the odd powers of $g^{2^{10}}$. None lies on an axis, and changing either sign leaves us in the same set.
+
+\subsection{Multiplication with four coordinates}
+
+We wrote a point on the circle as $a+bi$, where $i^2=-1$. We can use the same notation for any pair of residues modulo $p$. There are $p$ choices for $a$ and $p$ for $b$, giving $p^2$ numbers in all.
+
+We can repeat this construction. Just as $-1$ has no square root amongst the residues modulo $p$, the number $2+i$ has \src{proofs/foundations/core/AspisV8R15/ExactTowerBase.lean\#L81-L93}{no square root} amongst the numbers $a+bi$. Introduce a symbol $u$ with $u^2=2+i$. We can now write numbers of the form
+\[
+                    (a+bi)+(c+di)u.
+\]
+There are four independent choices of a residue, so the field $K$ of these numbers has $p^4$ elements.
+
+To multiply $a+bi$ by $c+di$ we need $ac-bd$ and $ad+bc$. We can calculate both with three products since
+\[
+              ad+bc=(a+b)(c+d)-ac-bd.
+\]
+For two numbers $A+Bu$ and $C+Du$ in $K$ we have
+\[
+       (A+Bu)(C+Du)=AC+(2+i)BD+(AD+BC)u.
+\]
+We can again use the same identity to calculate $AD+BC$. This time each of $AC$, $BD$ and $(A+B)(C+D)$ is a product of two numbers of the form $a+bi$, so we need $3\times3=9$ ordinary products. Multiplication by $2+i$ requires only additions and subtractions.
+
+The nine-product method involves extra additions and subtractions and a reduction modulo $p$ after each product. With all sixteen products we can collect the terms for each of the four coordinates before taking the remainder. On the same transfer the cost fell from $2{,}090{,}624$ to $1{,}747{,}872$ CU.
+
+The intermediate values must fit in 64 bits. For inputs whose coordinates lie between $0$ and $p-1$, we have proved in Lean that the \refine{AspisQM31MulRefine.lean\#L19-L29}{translated Rust multiplication} succeeds and returns the field product with all four coordinates in the same range.
+
+\subsection{Choosing a multiplier}
+
+Suppose two numbers are wrong by 6 and $-3$ respectively. If we multiply the second by $r$ and add it to the first, the error in the result is $6-3r$. It vanishes when $r=2$. Suppose the errors are fixed and we then choose $r$ uniformly from $n$ numbers, one of which is 2. The probability of missing the errors is $1/n$.
+
+In earlier versions of Aspis the prover also had to find a number which, when included in the calculation of a hash, gave a prescribed number of leading zero bits. This search is called \emph{grinding}. For $g$ zero bits it takes an average of $2^g$ trials. To dispense with the search we need to bound the probability of missing an error without counting any of this extra work.
+
+For the 29 columns in Aspis, we form a single column by taking the first column, adding $r$ times the second, $r^2$ times the third and so on. There is an additional complication here. Several polynomials may agree with a large proportion of the entries in a column. We must allow for all the possible answers when we count the values of $r$ for which an error could go undetected. Appendix~A gives an example of how more than one answer can arise.
+
+The \src{proofs/foundations/core/R1ConcreteBinding.lean\#L55-L66}{upper bound on this count} is $336{,}869{,}026{,}622{,}539$. If we choose $r$ uniformly from the nonzero elements of $K$, the resulting probability bound is
+\[
+           \frac{336{,}869{,}026{,}622{,}539}{p^4-1}\simeq 2^{-75.7}.
+\]
+We need a bound below $2^{-100}$. We can keep the same numerator and increase the number of possible multipliers.
+
+\subsection{Multiplication with eight coordinates}
+
+Take two numbers $A$ and $B$ from $K$. Each has four coordinates. We shall use the eight coordinates together by writing
+\[
+                            A+Bt.
+\]
+Here $t$ plays the same part as $i$ in a complex number. The rule for multiplication is now $t^2=u$, where $u$ is the number defined above. We chose $u$ because it has \src{proofs/foundations/core/WideTower.lean\#L42-L55}{no square root in $K$}. For example,
+\[
+                    (2+3t)(4+t)=8+3u+14t.
+\]
+There are $p^4$ choices for $A$ and $p^4$ for $B$. We call the resulting field $E$. With the same count as before, a uniform choice of a nonzero multiplier now gives
+\[
+           \frac{336{,}869{,}026{,}622{,}539}{p^8-1}\simeq 2^{-199.7}.
+\]
+
+We use numbers of this size on four occasions. First we combine the 29 columns. Next we combine the seven weighted sums in Section~3. We then choose a value of $b$ for each of the two folds in Section~2. In Appendix~\ref{app:bound} we count the values that could conceal an error at each step and allow for the fact that some values occur slightly more often than others when we use SHA-256. For a single run, the probability of missing an error in one or more of these four steps is less than $2^{-199}$. We still have to account for the choice of the 22 positions and for repeated attempts.
+
+\subsection{A common multiplier for the two folds}
+
+At each of 22 positions we compare the value calculated from four entries with the corresponding entry in the intermediate table. Write $d_j$ for the difference at position $j$. Instead of checking each difference separately, we check
+\[
+                  d_0+d_1\rho+\cdots+d_{21}\rho^{21}=0.
+\]
+With $d_0=6$, $d_1=-3$ and all other differences zero, we recover the example in Section~4.4. If the prover knew $\rho\ne0$ in advance, errors of $1$ and $-1/\rho$ at positions 3 and 4 would cancel for any such $\rho$, since
+\[
+                   \rho^3-\frac{1}{\rho}\rho^4=0.
+\]
+In the \rust{one_tx.rs\#L1532-L1554}{Rust test} both individual comparisons fail although the sum is zero. In the protocol the prover must commit to the entries before $\rho$ is chosen.
+
+For the second fold write the corresponding differences as $e_j$. We use the same $\rho$ in two separate equations,
+\[
+    D(\rho)=\sum_{j=0}^{21} d_j\rho^j=0
+    \quad\hbox{and}\quad
+    F(\rho)=\sum_{j=0}^{21} e_j\rho^j=0.
+\]
+If $D$ is nonzero, every common root is one of at most 21 roots of $D$. If $D$ is identically zero but $F$ is nonzero, we apply the same argument to $F$. Thus for any fixed pair of error vectors, at least one of which is nonzero, there are \src{proofs/foundations/core/AspisPairResidualBridge.lean\#L52-L56}{at most 21 exceptional choices} in all. Outside this set the two equations imply \src{proofs/foundations/core/AspisPairResidualBridge.lean\#L104-L129}{all 44 individual equalities}.
+
+For a uniform choice in $K$ we obtain $21/p^4\simeq 2^{-119.6}$. We can therefore use the smaller field for $\rho$.
+
+\subsection{Accumulation by column}
+
+For two columns with weights $a,b$ in $E$ and entries in $K$, consider the first two positions,
+\[
+    (ax_0+by_0)+\rho(ax_1+by_1)
+      =a(x_0+\rho x_1)+b(y_0+\rho y_1).
+\]
+On the right we can calculate both brackets in $K$ before multiplying by $a$ and $b$. For 22 positions the corresponding brackets have 22 terms, but we still need only one multiplication by each column weight.
+
+Of the 29 columns, 26 contain residues modulo $p$ and three contain elements of $K$. For each of the four parts of the first fold we sum over the positions in $K$ before applying the column weights in $E$. Together with the rearrangement of the second fold this reduced the cost from $1{,}747{,}872$ to $1{,}602{,}695$ CU.
+
+\section{A sumcheck for the final 64 coefficients}
+
+At $1{,}602{,}695$ CU the verifier was still over the limit. Among the subsequent changes were a specialised calculation for squares and a single traversal of each Merkle tree to count and check its nodes. The cost fell to $1{,}438{,}749$ CU.
+
+Recall the sum of $1{,}024$ terms in Section~2. After two folds we have 64 coefficients $f_0,\ldots,f_{63}$. We use them twice. For the payment conditions we have weights $W_j$ and a claim $A$ left over from the second fold. For the 22 comparisons we have a different set of weights $w_j$ and a claim $B$. The two equations are
+\[
+             \sum_{j=0}^{63} f_jW_j=A,\qquad
+             \sum_{j=0}^{63} f_jw_j=B.
+\]
+To see where $w_j$ comes from, write $b_j(x)$ for the $j$th basis polynomial. At the first two query points $x_0,x_1$, the contribution of $f_j$ to the combined evaluation is
+\[
+         f_j b_j(x_0)+\rho f_j b_j(x_1)
+           = f_j\big(b_j(x_0)+\rho b_j(x_1)\big).
+\]
+For all 22 points we therefore have $w_j=\sum_{i=0}^{21}\rho^i b_j(x_i)$.
+
+Once the prover has committed to both claims, choose $\lambda$ in $K$ and form the single claim
+\[
+        \sum_{j=0}^{63}f_j(W_j+\lambda w_j)=A+\lambda B.
+\]
+If either claim is false, the difference between the two sides is a nonzero polynomial in $\lambda$ of degree at most one.
+
+\subsection{One round of the sumcheck}
+
+Number the 64 terms from 0 to 63 and write the indices in binary. Pair the terms which differ in the last digit. For example, suppose the first two coefficients are 5 and 8 and their combined weights are 2 and 6. Their contribution to the sum is $5\times2+8\times6=58$.
+
+The straight line through $(0,5)$ and $(1,8)$ has equation $y=5+3X$. In the same way we can interpolate between the weights 2 and 6. Multiplying the two expressions gives
+\[
+          (5+3X)(2+4X)=10+26X+12X^2.
+\]
+Substituting 0 and 1 gives 10 and 48, whose sum is 58. More generally, adding the quadratics for all 32 pairs gives a quadratic $s$ for which
+\[
+ s(X)=c_0+c_1X+c_2X^2,\qquad s(0)+s(1)=2c_0+c_1+c_2=A+\lambda B.
+\]
+The prover need send only $c_0$ and $c_2$, since we can find $c_1$ by subtraction. In the example $c_1=58-2\times10-12=26$.
+
+Now choose $r$ in $K$. For example, at $r=3$ the interpolated coefficient is 14 and the interpolated weight is also 14. We can check the calculation in either form,
+\[
+       10+26\times3+12\times3^2=196=14\times14.
+\]
+Thus each pair contributes one product to $s(r)$. We can repeat the calculation with 32 products, then 16, 8, 4 and 2. After six rounds we have one product to check.
+
+\subsection{Evaluating the final weight}
+
+The savings depend on how much work we do to obtain that last product. If we first calculated all 64 values of $w_j$ from the 22 points, we would have repeated much of the original calculation.
+
+For a query point $x$ put $t_0=x$ and $t_{j+1}=2t_j^2-1$. These are the same doublings as in Section~2. For the first two binary digits the \rust{one_tx.rs\#L704-L723}{basis values} are $1,t_0,t_1,t_0t_1$. Write $u=t_0$ and $v=t_1$. Interpolating in the first digit at $r$ gives
+\[
+             1+r(u-1),\qquad v+ r(uv-v)=v\big(1+r(u-1)\big).
+\]
+Interpolating between these two answers at $s$ gives
+\[
+               \big(1+r(u-1)\big)\big(1+s(v-1)\big).
+\]
+With six digits we have six such factors. We evaluate their product at each of the 22 points and then add with weights $1,\rho,\ldots,\rho^{21}$. This is legitimate because interpolation is linear in the entries.
+
+Put $a=u-1$ and $b=v-1$. These residues change from point to point, whereas $r$ and $s$ are fixed. Expanding a pair of factors gives
+\[
+                     (1+ra)(1+sb)=1+ra+sb+(rs)(ab).
+\]
+We calculate $rs$ once. Each of the three remaining products has a factor in M31, so we can multiply each of the four coordinates separately. On the November transfer, expanding the three pairs in this way saved $14{,}496$ CU.
+
+\subsection{Errors in the sumcheck}
+
+If either of the two claimed sums is wrong, at most one value of $\lambda$ can make the combined sum correct. In each of the six rounds an incorrect quadratic can agree with the correct one at no more than two points. The prover must fix the two claims before the choice of $\lambda$ and the coefficients of each quadratic before the next challenge. In the \rust{one_tx.rs\#L621-L663}{Rust implementation} we continue the transcript from the choice of $\rho$, hashing the two claims and then each successive pair of coefficients.
+
+Provided none of these cancellations occurs, including the one considered for $\rho$ in Section~4, the first sum check and the final product check imply \src{proofs/foundations/core/AspisFinalSumcheckModel.lean\#L631-L651}{both original sums and all 44 equalities}. Each round adds two elements of $E$ to the proof. At 32 bytes per element this costs $6\times2\times32=384$ bytes. Before the subsequent changes to the evaluation of the weights, verification with the sumcheck cost $1{,}285{,}779$ CU, a reduction of $152{,}970$ CU.
+
+\section{Proof format and settlement}
+
+The allowance for verification was $1{,}275{,}000$ CU. Grouping the unused rows and expanding the pairs of factors reduced the cost to
+\[
+             1{,}285{,}779-10{,}869-14{,}496=1{,}260{,}414\ \text{CU}.
+\]
+Writing each parent hash directly into the next level of the tree, combining multiplication with addition and reusing two products in the second fold reduced this to $1{,}206{,}081$ CU.
+
+\subsection{The number of hashes in the proof}
+
+To authenticate leaf 6 of a binary Merkle tree we need the hash of leaf 7 and the other hashes on the path to the root. If both leaves are supplied, we can calculate their parent directly. From there the paths coincide.
+
+When verification was split between two calls, the prover supplied two sets of paths for each tree. Combining the paths for all 22 positions allows us to count precisely how much space to reserve in the proof.
+
+For a tree of depth 18 let $n_d$ be the number of distinct nodes on the 22 paths at depth $d$, counting the root at depth zero. The $n_{d-1}$ parents have $2n_{d-1}$ children. We can calculate $n_d$ of their hashes from the paths, so the prover must supply the other $2n_{d-1}-n_d$. Adding over all levels, we obtain
+\[
+ \sum_{d=1}^{18}(2n_{d-1}-n_d)=2+n_1+\cdots+n_{17}-22.
+\]
+At depth four there are only 16 nodes. From depth five onwards there is room for all 22 paths to be separate. Thus the maximum number of hashes is
+\[
+             2+(2+4+8+16)+13\times22-22=296.
+\]
+
+For the folded table all the leaves lie in a subtree of depth 16. The same calculation with two fewer levels gives $296-2\times22=252$ hashes within it. We need two more to reach the root. The \rust{one_tx.rs\#L840-L855}{space reserved for hashes} is therefore $32(296+296+254)$ bytes. Unused slots are padded with zeros.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Part of the proof & Bytes \\
+\midrule
+Header and answers before opening the tables & 10,055 \\
+22 groups of entries at 832 bytes each & 18,304 \\
+Space for $296+296+254$ hashes at 32 bytes each & 27,072 \\
+Six final rounds & 384 \\
 \midrule
 Total & 55,815 \\
 \bottomrule
 \end{tabular}
 \end{center}
-The wallet prefixes 688 bytes to the packed proof, so its publication occupies 56,503 bytes. After setting up a temporary account the relayer uploads the data in fifteen pieces. The pool calls the verifier during settlement.
 
-\subsection*{A measurement on devnet}
-At slot 531548053 on devnet the pool paid 0.005 SOL to the withdrawal address and 0.003 SOL to the relayer. Solana reports 1,200,345 units for the pool call, including the nested verifier call. Subtracting the nested call gives the following breakdown.
+For the November transfer, verification of this proof format required $1{,}188{,}076$ CU. The relayer uploads the proof and a 688-byte prefix to a temporary account in fifteen pieces. Once the data are available, verification and settlement take place in one transaction.
+
+\subsection{Withdrawal on devnet}
+
+In a local replay of two recorded payments, including the pool instructions, the totals were $1{,}314{,}472$ CU for a transfer and $1{,}320{,}977$ CU for a withdrawal.
+
+For a later withdrawal on Solana devnet the recipient received $0.005$ SOL and the relayer received $0.003$ SOL. The two program costs in the transaction log were
+\[
+      \text{verifier}\quad 1{,}148{,}227,\qquad
+      \text{pool}\quad 1{,}200{,}345.
+\]
+The verifier ran within the pool instruction. Subtracting its cost gives $1{,}200{,}345-1{,}148{,}227=52{,}118$ CU for the other pool operations. A further 434 CU outside the pool instruction brings the transaction total to $1{,}200{,}779$ CU.
+
+\subsection{Comparison with other Solana verifiers}
+
+For a proof which has already been uploaded, the relevant figures are the total cost of verification and the number of calls over which that work is divided. In the table below the Aspis figure excludes the other pool operations. The Winterfell figure excludes signature verification.
+
 \begin{center}
-\begin{tabular}{lr}
+\begin{tabular}{@{}llrr@{}}
 \toprule
-Work & Compute units \\
+Implementation & Statement or phase & Verification CU & Calls\\
 \midrule
-Verifier & 1,148,227 \\
-Rest of the pool call & 52,118 \\
-Outside the pool call & 434 \\
-\midrule
-Whole transaction & 1,200,779 \\
-Unused out of 1,400,000 & 199,221 \\
+STARKraft 33 & Key ownership & $\simeq 2{,}630{,}000$ & 4\\
+STARKraft 34 & Preimage & $\simeq 1{,}290{,}000$ & 2\\
+Winterfell 0.12 & STARK verification & $1{,}104{,}510$ & 1\\
+Aspis & Private withdrawal & $1{,}148{,}227$ & 1\\
 \bottomrule
 \end{tabular}
 \end{center}
-For another payment the Merkle paths can meet at different heights, and a withdrawal can involve different account operations. To repeat the calculation, compare the nested program logs with the transaction total in the RPC response.
-\where{\rust{compact.rs\#L34-L47}{Openings} \quad \rust{one_tx.rs\#L832-L855}{Packed format} \quad
-\src{proofs/completeness/real-prover-link/CpAlignFinalAdopted.lean\#L340-L350}{Publication length} \quad
-\href{https://explorer.solana.com/tx/4QWi74gzmnDTzGzg3FjrT2CkEUc2L4qPE7xx7TQz14iQjeGtVLm4uvryi9AV5orPBexFqhnCTMaogaxpw6xSZhUY?cluster=devnet}{Devnet transaction}}
-\newpage
-\section{Inside the verifier}
-On devnet I can read the cost of the verifier call from the pool's transaction log. To measure the arithmetic separately I compiled a program that takes a proof and its public statement from two accounts, then calls the verifier directly. I used the same arithmetic options as on devnet and ran a transfer and a withdrawal in LiteSVM 0.16.0 with a 256 KiB heap.
 
-I recorded the remaining compute budget at each stage. For example, on the withdrawal I had 467,607 units left before verifying the Merkle paths and 267,128 afterwards, so I spent 200,479 units on authentication. This includes both tree traversal and SHA-256 calls.
+The two STARKraft figures are for different circuits. In the preimage example the total is below $1.4$ million CU, although the authors use two calls for buffered verification. In the key ownership example they use four calls, the largest of which costs about $821{,}000$ CU. Both configurations include three searches for proof of work (\emph{STARKraft}, \texttt{BENCHMARKS.md}, Section~1).
+
+Yano reports the mean over 100 devnet runs in \href{https://opencryptology.org/2025/1741/versions/20260428T172000Z.pdf}{\emph{Full L1 On-Chain ZK-STARK+PQC Verification on Solana}}, Section~4.2. The representative parameters include about eight bits of grinding. The Aspis measurement is for the single withdrawal above, with no grinding. In that transaction the remaining instructions and pool operations required a further $52{,}552$ CU.
+
+\section{Knowledge soundness without grinding}
+
+In Section~4 we bounded the probability that a nonzero vector of 22 discrepancies would give a zero sum. There is a second possibility. The two tables may disagree at many positions and yet agree at all 22 positions chosen for inspection. We first calculate the probability of this event for fixed tables, then consider a prover who can try different tables before submitting a proof.
+
+\subsection{Sampling without replacement}
+
+For each column we evaluate the polynomial at $2^{20}$ points. The first fold groups four points together, leaving $2^{18}=262{,}144$ positions. Call a position a match if the first fold agrees with the intermediate table and the second agrees with the final polynomial.
+
+Suppose first that the multipliers avoid the exceptional sets and that the sum checks hold. In Appendix~A we show that $9{,}558$ matches suffice to recover candidate columns satisfying the claims. Thus if no such columns exist there can be at most $9{,}557$ matches. The probability of a match on the first draw is therefore at most $9{,}557/262{,}144$. Given a match, at most $9{,}556$ of the remaining $262{,}143$ positions can match. For $s$ distinct positions chosen uniformly the upper bound is
+\[
+ P_s=\frac{9{,}557}{262{,}144}\times\frac{9{,}556}{262{,}143}\times\cdots
+       \times\frac{9{,}557-s+1}{262{,}144-s+1}
+     =\frac{\binom{9{,}557}{s}}{\binom{262{,}144}{s}}.
+\]
+For $s=21$ and $s=22$ we get
+\[
+              P_{21}\simeq\frac{0.7784}{2^{100}},\qquad
+              P_{22}\simeq\frac{0.02832}{2^{100}}.
+\]
+Considering the sample alone, 21 positions would suffice for a bound of $2^{-100}$. We allow for this error once in the model and again when comparing the model with the translated program (Appendix~\ref{app:bound}). With 21 positions we would already have $2\times0.7784>1$ in units of $2^{-100}$. With 22 the corresponding contribution is approximately $0.05664$.
+
+We derive the positions from the hash transcript, taking the low 18 bits of each candidate and discarding repeats. We reject the proof if there are fewer than 22 distinct positions after 64 draws.
+
+\subsection{From the table to a valid payment}
+
+The sampling argument concerns agreement with a table of field elements. For a payment we need to recover a secret key, a path showing that the note belongs to the pool and amounts which balance as integers. The last condition illustrates the extra step needed when interpreting the entries of the table.
+
+Let $v$ be the value of the note, $u$ the amount paid to the recipient, $c$ the change and $f$ the relayer's fee. The equality we require is
+\[
+                        v=u+c+f
+\]
+in the integers. Even if all four amounts are less than $2^{30}$, checking this equation modulo $p$ is insufficient. For example, take
+\[
+              v=1,\qquad u=c=2^{30}-1,\qquad f=2.
+\]
+Then $u+c+f=2^{31}\equiv1\pmod p$. The two sides agree in M31 although they differ by $2^{31}-1$.
+
+In Aspis we introduce an intermediate value $h$ and check
+\[
+                   h=c+f,\qquad v=u+h.
+\]
+We require $h$ to lie in the same range as the amounts. In the example $h=2^{30}+1$, which is outside that range. In general, the largest possible sum on the right of either equation is
+\[
+                   2(2^{30}-1)=2^{31}-2<p.
+\]
+Thus both equalities hold as equalities of integers. In the \src{proofs/foundations/relayer-updates/R1SpendValues.lean\#L22-L52}{Lean proof} we also check that the value of $h$ used in the second equation is the one calculated in the first. The two occurrences are in different rows of the table.
+
+\subsection{Repeated attempts}
+
+A prover may try many different commitments and submit only the proof with the most favourable challenges. We model SHA-256 as a random oracle. For each new input we choose a uniform 256-bit value and use the same value on every subsequent request for that input. We keep a common record across submissions, including queries made when checking rejected proofs.
+
+\subsection{The verdict and the record used for extraction}
+
+To count these queries we need to know when the verifier stops checking a faulty proof. Two implementations can agree on every verdict and still make different hash queries.
+
+For example, consider a proof with an incorrect Merkle path. We could check the path first and reject immediately. In the \rust{one_tx.rs\#L935-L958}{Rust implementation} we calculate the transcript challenges before authenticating the paths. Provided the other checks succeed, we reject the same proof, having made a different sequence of hash queries.
+
+In the proof we associate each submission with a verdict and a record of the hash queries. The attacker receives the verdict of the translated Rust program and may use it in choosing the next submission. For extraction we use the corresponding record of the model calculation, with the same random oracle. This record includes queries unavailable to an observer of the public transaction.
+
+An \emph{extractor} is a procedure for recovering a witness to the spend from this information. For example, it must recover values satisfying the integer balance equation above, together with a secret key and a path to the public root of the pool. In Lean we prove separately that \src{proofs/foundations/core/GSByteJointSpendExtractor.lean\#L27-L41}{every witness returned satisfies the spend relation}.
+
+The \src{proofs/soundness/rust-verifier/src/AspisBlitzRustEmbFinal.lean\#L263-L282}{failure event} is that the translated program accepts a submission for which extraction from the corresponding model record fails. We take the probability over the random oracle and the extractor's random choices.
+
+\needspace{9\baselineskip}
+\begin{theorem}[Knowledge soundness]
+In the random-oracle model, suppose an attacker makes at most $Q$ hash queries and submits $k\geq 1$ proofs, seeing the verdict on each before deciding what to do next. Under the library assumptions in Appendix~\ref{app:bound}, the probability that the translated Rust verifier accepts any of these proofs and the extractor fails to recover a valid spend for it is at most
+\[
+             \frac{Q+k}{2^{100}}+\frac{6(Q+1{,}111k)^2}{2^{256}}.
+\]
+\end{theorem}
+
+For example, suppose an attacker makes $2^{60}$ hash queries and submits a million proofs. Substituting $Q=2^{60}$ and $k=10^6$ gives
+\[
+  \frac{2^{60}+10^6}{2^{100}}+
+  \frac{6(2^{60}+1{,}111\times10^6)^2}{2^{256}}
+  \simeq 9.095\times10^{-13}.
+\]
+The first term is approximately $2^{-40}$ since $2^{60}/2^{100}=2^{-40}$. We count every query, including those in abandoned attempts, without any allowance for grinding. The second term allows for hash collisions.
+
+For an attacker who starts with a copy of another user's proof, the \src{proofs/redirect-resistance/page-function/AspisRRPageOut3Contract.lean\#L268-L315}{separate bound on redirecting a payment} includes a term for recovering a spending secret from public data. A numerical estimate of the work required still depends on bounds for the running times of the attacker and the extractor.
+
+\needspace{12\baselineskip}
+\section{Application to other circuits}
+
+Consider a circuit for which the two final sums have 128 terms rather than 64. Provided both sums use the same 128 coefficients, we can combine them with one multiplier as in Section~5. Indexing the coefficients now takes seven binary digits. Each round halves the number of products, so the prover sends seven pairs of field elements, occupying
+\[
+                         7\times2\times32=448\ \text{bytes}.
+\]
+The additional round introduces at most two exceptional choices for its challenge. To estimate the cost on Solana we also need to know how the weights are calculated. With weights of the form used in Section~5 we evaluate a product of seven factors at each query point. For an arbitrary list of weights we may have to interpolate all 128 entries.
+
+The same distinction applies to the row ordering. For a proposed layout, write the weights of one group of sixteen coefficients as a four by four matrix $M$. A factorisation $M_{ij}=b_i a_j$ implies
+\[
+                    M_{ij}M_{kl}=M_{il}M_{kj}
+\]
+for every choice of two rows and two columns. Conversely, if these equalities hold and $M_{00}\ne0$, then
+\[
+                    M_{ij}=M_{i0}\frac{M_{0j}}{M_{00}}.
+\]
+If necessary we can use any nonzero entry in place of $M_{00}$. For the example in Section~2, the entry in the third row and fourth column is $(-6)\times12/4=-18$. In a larger table we can apply the same test to one digit at a time, with the remaining digits indexing the rows. For a fixed circuit the factorisation must hold for every allowed choice of the interpolation coordinates.
+
+The M31 reduction and the method of combining Merkle paths are independent of the row ordering. The twelve patterns of unused rows in Section~3 are specific to the payment circuit. Moving even one entry may change the pattern for its group.
+
+There is a further calculation before we can choose the number of queries. Suppose that, for a new circuit, at most $m$ of $N$ positions can match a false claim outside the exceptional sets. The sampling term is then
+\[
+                  \frac{\binom{m}{s}}{\binom{N}{s}}.
+\]
+In Aspis we used $m=9{,}557$ and $N=262{,}144$. A change in the degree can alter $m$ even if the evaluation domain stays the same. We therefore need the agreement calculation in Appendix~A and the other error terms in Appendix~B to decide whether 22 positions still suffice.
+
+\appendix
+\section{Where the number 9,557 comes from}
+
+In Aspis we have a table of values and we want to work backwards to find a polynomial which agrees with a large number of them. There may be several answers.
+
+For example, suppose the first five entries in a table are
+\[
+\begin{array}{c|rrrrr}
+       x &0&1&2&3&4\\ \hline
+       u &0&1&4&3&4
+\end{array}
+\]
+The polynomial $x^2$ agrees at $0,1,2$ and the polynomial $x$ agrees at $0,1,3,4$. Both must be retained if we seek all polynomials of degree at most two which agree in at least three places.
+
+\subsection*{Finding candidates}
+
+For the table after the first fold there are $262{,}144$ distinct values of $x$ and we want polynomials $P$ of degree at most $255$. We can look for several answers at once by using a polynomial in two variables. To see why, try the polynomial
+\[
+             B(X,Y)=(Y-X)(Y-X^2)
+\]
+on the five entries above. Substituting $X=x$ and $Y=u$ gives zero at every entry. If we now substitute $Y=P(X)$, we get the zero polynomial for both the answers we found by inspection.
+
+In the real calculation we have to find $B$ before we know any of the answers. We write
+\[
+       B(X,Y)=B_0(X)+B_1(X)Y+\cdots+B_{112}(X)Y^{112}
+\]
+and allow $B_j$ to have degree at most $28{,}673-255j$. For example, $B_1$ can have degree $28{,}418$, since multiplying by $P(X)$ might add another $255$. Whichever $P$ we try, the degree of $B(X,P(X))$ is therefore at most $28{,}673$.
+
+At each table entry $(x,u)$ we require $B$ to vanish to order at least three. This means that when we expand $B(x+h,u+k)$ the coefficients of
+\[
+                    1,\quad h,\quad k,\quad h^2,\quad hk,\quad k^2
+\]
+must all be zero. These are six simultaneous linear equations in the unknown coefficients of $B$. There are altogether
+\[
+     6\times262{,}144=1{,}572{,}864\quad\text{equations},\qquad
+     \sum_{j=0}^{112}(28{,}674-255j)=1{,}626{,}522\quad\text{unknowns}.
+\]
+All the equations have zero on the right, so with more unknowns than equations there must be a solution in which the coefficients are not all zero.
+
+Now suppose $P(x)=u$. Then $P(x+h)-u$ is divisible by $h$. Putting $k=P(x+h)-u$ in our expansion makes every remaining term divisible by $h^3$. Each agreement therefore gives a root of $B(X,P(X))$ of multiplicity at least three. With $9{,}558$ agreements we would have at least
+\[
+                   3\times9{,}558=28{,}674
+\]
+roots counting multiplicities, one more than the degree allows. So $B(X,P(X))$ must vanish identically and we can look for $Y-P(X)$ amongst the factors of $B$.
+
+\subsection*{Counting the answers}
+
+We can sharpen the bound of 112 suggested by the degree in $Y$ using just the fact that two different polynomials of degree at most $255$ can agree in at most $255$ places.
+
+Suppose we have $L$ answers. For each answer mark exactly $m=9{,}558$ of its agreements, leaving any others unmarked. Write $a_i$ for the number of marks in column $i$ when we write the $L$ answers underneath the original table. We have $Lm$ marks in all. A column with four marks, for example, gives $\binom42=6$ pairs of polynomials which agree there. Counting pairs over all $N=262{,}144$ columns gives
+\[
+     \sum_{i=1}^N a_i=Lm,\qquad
+     \sum_{i=1}^N \binom{a_i}{2}\leq 255\binom L2.
+\]
+Expanding the second inequality and using Cauchy's inequality for the first step, we obtain
+\[
+   \frac{L^2m^2}{N}\leq\sum_{i=1}^N a_i^2\leq Lm+255L(L-1).
+\]
+Dividing through by $L$ when $L>0$ and rearranging gives
+\[
+              L\leq\frac{N(m-255)}{m^2-255N}=99.5047\ldots,
+\]
+so there are at most 99 answers.
+
+Provided the earlier multipliers avoid the exceptional values and the two round equations and final sum hold, \src{proofs/foundations/core/R1MatchingSupport.lean\#L55-L134}{$9{,}558$ matches suffice} to obtain candidate columns satisfying the claimed evaluations. Taking the contrapositive gives the upper bound of $9{,}557$ matches used in Section~7.
+
+\section{Adding up the probabilities of error}
+\label{app:bound}
+
+We allow up to $1{,}111$ calls to SHA-256 by the verifier for each submission. Write $N=Q+1{,}111(k+1)$, including one extra verifier allowance in the calculation. Before rounding, the bound is
+\[
+           \frac{12N^2}{2^{256}}+QC+kV+\frac{k}{2^{126}}.
+\]
+The first term allows for different inputs giving the same hash. To see why the square occurs, even with just ten inputs we have to compare $10\times9/2=45$ different pairs. The last term allows for the extractor failing to find an answer.
+
+In the middle two terms we count separately the hashes the attacker asks for and the ones the verifier calculates. The attacker may choose which of the 40 steps of the calculation to try again, so for $C$ we take the largest probability of getting a favourable answer at any one step. This occurs when choosing the 22 positions. For $V$ we add the bounds for all 40 steps because the verifier can go through all of them on a single submission.
+
+\subsection*{The four choices in the larger field}
+
+Suppose we choose one of the ten digits $0,\ldots,9$ at random and take the remainder on division by 3. The remainder is zero for $0,3,6,9$ but one for only $1,4,7$. Hence the largest probability of any one remainder is $4/10$, rather than $1/3$.
+
+In Aspis we use a 256-bit hash in place of the digit. We number the possible multipliers from zero and take the remainder on division by their number. There are $p^8-1$ possible multipliers when we exclude zero and $p^8$ otherwise. In either case the quotient on dividing $2^{256}$ by the number of choices is 256, with a remainder. Thus each multiplier occurs either 256 or 257 times amongst the $2^{256}$ possible hashes.
+
+Suppose no error has gone undetected in the preceding steps. The \src{proofs/foundations/core/R1ConcreteBinding.lean\#L58-L94}{upper bounds on the number of such values} at the next step are as follows.
+
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Calculation & Number of values\\
+\midrule
+Combining the 29 columns & 336,869,026,622,539\\
+Combining the seven weighted sums & 600\\
+First fold & 9,396,508,281,846\\
+Second fold & 9,396,508,281,846\\
+\midrule
+Total & 355,662,043,186,831\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+Multiplying each count by $257/2^{256}$ and adding gives the \src{proofs/foundations/core/R1OpeningSamplerBound.lean\#L141-L146}{bound for these four steps},
+\[
+        \frac{257\times355{,}662{,}043{,}186{,}831}{2^{256}}<2^{-199}.
+\]
+The probability of sampling 22 matching positions, calculated in Section~7, is much larger. We include both contributions in the calculation for the whole proof.
+
+\subsection*{The bound for repeated submissions}
+
+For $Q,k\leq2^{100}$ we obtain an upper bound of $(0.03Q+0.152k+0.1)/2^{100}$ in the model. When comparing the verdicts of the translated Rust program with the model, we allow a further $QC+kV$ and the collision term in the theorem. Since $2^{100}C\leq0.03$ and $2^{100}V\leq0.151$, the numerator of the first term is at most
+\[
+               0.06Q+0.303k+0.1\leq Q+k\qquad(k\geq1).
+\]
+For $Q+k\geq2^{100}$ the bound in the theorem is already at least one.
+
+The translation from Rust to Lean uses Charon and Aeneas. We assume that searching complete groups of eight bytes in Rust gives the same answer as testing the groups individually, and that a request for additional vector capacity preserves the existing contents even if the request fails.
+
+\section{Measurements on the current verifier}
+
+The measurements in Section~4 concern successive versions of the program on one transfer. Here we use the same version on two payments. Both tests call the verifier directly in LiteSVM, so neither includes the pool instructions.
+
+The figures in each row are differences between successive readings of the remaining compute allowance. For example, the readings before and after checking the Merkle trees on the withdrawal were $467{,}607$ and $267{,}128$ CU. The difference of $200{,}479$ includes the traversal of the trees as well as the hashes.
 \begin{center}
 \begin{tabular}{lrr}
 \toprule
@@ -200,76 +738,83 @@ Operation & Transfer & Withdrawal \\
 \midrule
 Read statement and check format & 23,632 & 23,573 \\
 Expand values and check spend relation & 353,484 & 352,823 \\
-Opening transcript and powers & 91,049 & 91,045 \\
-Query geometry and coefficients & 28,209 & 28,215 \\
+Choose positions and calculate powers & 91,049 & 91,045 \\
+Calculate the weights for the folds & 28,209 & 28,215 \\
 First fold, base columns & 137,912 & 137,912 \\
 First fold, extension columns & 69,771 & 69,696 \\
 Second fold & 61,117 & 61,178 \\
-Fold equality and relation & 10,945 & 10,940 \\
-Final sumcheck and evaluations & 156,051 & 156,060 \\
-Merkle authentication & 203,031 & 200,479 \\
+Compare the sums and check the two rounds & 10,945 & 10,940 \\
+Check the two sums & 156,051 & 156,060 \\
+Check the Merkle trees & 203,031 & 200,479 \\
 Entry and exit & 1,525 & 1,525 \\
 \midrule
-Total with phase counters & 1,136,726 & 1,133,446 \\
-Total without phase counters & 1,127,449 & 1,124,162 \\
+Total with logging & 1,136,726 & 1,133,446 \\
+Total without logging & 1,127,449 & 1,124,162 \\
 \bottomrule
 \end{tabular}
 \end{center}
-The largest cost in both runs was checking the spend relation after expanding the compact messages. Together the three rows for the two folds cost 268,786 units on the withdrawal, about a quarter of the total.
+Repeating the tests without logging reduced the totals by $9{,}277$ and $9{,}284$ CU respectively.
 
-Enabling the counters increased the cost by 9,277 units for the transfer and 9,284 for the withdrawal. I have left the cost of logging in the measured intervals. The pool and its account checks are outside these two experiments.
-\where{\src{programs/r1-cost-probe/src/lib.rs\#L118-L146}{Measurement entry} \quad
-\rust{one_tx.rs\#L930-L958}{Counter positions} \quad
-\rust{one_tx.rs\#L976-L988}{Spend checks}}
-\newpage
-\section{The cost of three arithmetic choices}
-I recompiled the local verifier three times, disabling a different optimisation each time. I left the phase counters off and used the same two proofs. Both verified in all three builds. The table gives the additional compute units over the last row of section 8.
+\subsection{Reduction modulo \texorpdfstring{$2^{31}-1$}{2147483647}}
+
+To calculate $ab+cd+ef$ modulo $p$ we can add the three products before taking the remainder, provided the sum fits in the available space. In the first fold there are four sums in $K$ for each of 26 columns. With four coordinates per field element we have $26\times4\times4=416$ running totals.
+
+In the code, one factor in each product is at most $p-1$ and the other can be as large as $p+3$. To see where the extra three come from, take a sum of four entries. Each is less than $2^{31}$ so the sum is less than $2^{33}$. On splitting at the 31st bit, the high part is at most $3$ and the low part at most $2^{31}-1=p$. The largest product is therefore
+\[
+                (p-1)(p+3)=(2^{31}-2)(2^{31}+2)=2^{62}-4.
+\]
+Four such products would leave room for only another 15 in an unsigned 64-bit integer. We must also allow for the amount carried forward from the previous addition. After every third position we therefore split each total at the 31st bit and add the two parts. Since $2^{31}\equiv1\pmod p$ this preserves the remainder. The amount carried forward is less than $2^{33}+2^{31}<2^{34}$.
+
+The \refine{AspisFirstBaseAccumulate.lean\#L75-L90}{proof of the bounds and remainders} for all 416 totals uses the earlier check on the bytes of the same openings.
+
+\subsection{Shared products in the second fold}
+
+For four entries $v_0,v_1,v_2,v_3$, we can evaluate both expressions
+\[
+    x(v_0-v_1)+y(v_3-v_2)\qquad\hbox{and}\qquad
+    x(v_0-v_1)-y(v_3-v_2)
+\]
+by calculating the two products once and taking their sum and difference.
+
+For each row below we disabled just the indicated optimisation, recompiled and repeated both tests without logging. For example, processing the base columns separately increased the withdrawal cost from $1{,}124{,}162$ to $1{,}137{,}250$ CU.
+
 \begin{center}
 \begin{tabular}{lrr}
 \toprule
-Change & Transfer & Withdrawal \\
+Saving in compute units & Transfer & Withdrawal \\
 \midrule
-Process base columns separately & 13,072 & 13,088 \\
-Evaluate six factors individually & 11,729 & 11,724 \\
-Recompute products in the second fold & 10,591 & 10,561 \\
+Accumulate the 26 columns together & 13,072 & 13,088 \\
+Expand the six factors in pairs & 11,729 & 11,724 \\
+Keep the two products in the second fold & 10,591 & 10,561 \\
 \bottomrule
 \end{tabular}
 \end{center}
-\subsection*{Accumulating the first fold}
-For each of 26 base columns I need four sums in $K$, each with four coordinates. I keep $26\cdot4\cdot4=416$ unsigned 64-bit accumulators and update them together as I read each opening. The largest product in an update is $(p-1)(p+3)=2^{62}-4$. After three queries I fold the upper bits back into the low bits as in section 2. Since the previous residue is less than $2^{34}$,
-\[
-                 3(2^{62}-4)+2^{34}<2^{64}.
-\]
-Four products would leave too little room for the residue.
 
-\subsection*{Evaluating weights in pairs}
-The final sumcheck uses the same six challenges at all 22 positions. With $a,b$ in the base field and $r,s$ in $K$, I expand
-\[
-             (1+ra)(1+sb)=1+ra+sb+(rs)(ab).
-\]
-I compute $rs$ once per pair of challenges. At each position I can then multiply each coordinate of $r,s,rs$ by a base-field element and reduce once.
 
-\subsection*{Sharing the second fold}
-From four values $v_0,\ldots,v_3$ I compute $x(v_0-v_1)$ and $y(v_3-v_2)$ using base-field weights $x,y$. I use their sum in one coefficient and their difference in another. This reduces six contributions to four before I apply the larger field weights. Each measurement compares complete binaries, so it includes any changes in the compiler's choice of instructions.
-\where{\rust{one_tx.rs\#L417-L490}{Base columns} \quad
-\rust{one_tx.rs\#L727-L755}{Paired factors} \quad
-\rust{one_tx.rs\#L309-L337}{Second fold}}
-\newpage
-\section{Checking the result in Lean and Rust}
-The event I bound concerns the extractor. For some submission the Rust verifier accepts and the extractor fails to recover a witness from the corresponding model log. I take the probability over the oracle and the extractor's coins. In a separate theorem I prove that any witness the extractor returns satisfies the spend relation.
+\needspace{21\baselineskip}
+\section*{Sources and reproduction}
 
-The distinction between the verdict and the log matters. An attacker can choose the next query after learning that a proof failed. In the comparison with the model I therefore keep the Rust replies in the attacker's history and use a model log for extraction. The extra terms in section 6 enter in this comparison.
+For the historical measurements see \texttt{docs/ENGINEERING.md}. To check a transfer and a withdrawal locally, run \texttt{./review.sh} from the \href{https://github.com/DJBarker87/aspisZK}{Aspis repository}. Use \texttt{./review.sh {-}{-}live} to compare the withdrawal with the devnet record. The \href{https://github.com/DJBarker87/aspisZK/tree/main/review/profile}{measurement instructions} include the original readings for both tests.
 
-For the translated verifier I assume that searching complete eight-byte chunks gives the specified Boolean result and that reserving vector capacity preserves the initialised elements on either return path. I also rely on the translation and the implementation of external functions. For example, I supply the pool and registry addresses when I compile the Solana program.
-
-\subsection*{Adapting the verifier}
-For a different payment circuit I would keep the field arithmetic and the algorithm for sharing Merkle paths. I could also reuse the six-round calculation whenever the final check consists of two inner products on the same 64 values. A change in the number of columns, degrees or folds would require a new calculation of the matching threshold and exceptional sets before choosing the query count. I would then measure the complete transaction again.
-
-\subsection*{Reproduction and scope}
-Run \texttt{./review.sh} to verify a transfer and a withdrawal locally. With \texttt{--live} you can also compare the transaction logs with devnet. To inspect the formal result, start with the failure event on page 1 and the two bounds on page 6.
-
-An attacker who copies an honest user's proof and tries to redirect the payment has additional information. In the separate reduction for copied proofs I retain a term for recovering a spending secret from public data. I still need concrete running time bounds for that attacker and for the extractor.
-\where{\src{proofs/redirect-resistance/page-function/AspisRRPageOut3Contract.lean\#L268-L315}{Copied proofs} \quad
-\src{proofs/extracted/relayer-base/verifier/src/AspisX1/FunsExternal.lean\#L212-L216}{External functions} \quad
-\src{build/proofs/selection/SELECTION-HVZK-20261210.tsv}{Source selection}}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Calculation & Source \\
+\midrule
+The withdrawal & \href{https://explorer.solana.com/tx/4QWi74gzmnDTzGzg3FjrT2CkEUc2L4qPE7xx7TQz14iQjeGtVLm4uvryi9AV5orPBexFqhnCTMaogaxpw6xSZhUY?cluster=devnet}{Devnet transaction} \\
+The note and the change & \src{proofs/foundations/relayer-updates/SpendRelation.lean\#L42-L47}{Spend relation} \\
+The two folds & \rust{one_tx.rs\#L342-L379}{Combining the entries at 22 positions} \\
+Sampling & \src{crates/aspis-core/src/r0_transcript.rs\#L187-L227}{Choosing distinct indices} \\
+The last six rounds & \rust{one_tx.rs\#L621-L663}{Checking the two sums} \\
+Proof length & \rust{one_tx.rs\#L832-L855}{Space for the hashes and final answers} \\
+Cost of the individual checks & \rust{one_tx.rs\#L930-L958}{Positions of the counters} \\
+The three experiments & \rust{one_tx.rs\#L417-L490}{Accumulation}, \rust{one_tx.rs\#L727-L755}{pairs of factors}, \rust{one_tx.rs\#L309-L337}{shared products} \\
+Finding candidate polynomials & \src{proofs/foundations/core/Wide/MultiplicityThreeGS.lean\#L53-L87}{Interpolation} and \src{proofs/foundations/core/Wide/MultiplicityThreeGS.lean\#L990-L1001}{list size} \\
+The threshold of 9,558 & \src{proofs/foundations/core/R1MatchingSupport.lean\#L55-L134}{The two matching conditions} \\
+Knowledge soundness & \refine{AspisRRKSC5Final.lean\#L24-L47}{Model}, \src{proofs/soundness/rust-verifier/src/AspisBlitzRustEmbFinal.lean\#L267-L282}{failure event}, \src{proofs/soundness/rust-verifier/src/AspisBlitzRustCleanFinal.lean\#L194-L249}{translated verifier} \\
+Recovered note & \src{proofs/foundations/core/GSByteJointSpendExtractor.lean\#L27-L41}{Validity of a witness} \\
+Copied proofs & \src{proofs/redirect-resistance/page-function/AspisRRPageOut3Contract.lean\#L268-L315}{Bound for redirecting a payment} \\
+\bottomrule
+\end{tabular}
+\end{center}
 \end{document}

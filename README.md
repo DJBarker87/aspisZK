@@ -6,7 +6,7 @@ Once the relayer has uploaded the proof, the pool verifies it and settles the pa
 
 I used Lean 4 to prove a 100-bit knowledge soundness bound for the translated Rust verifier in the random-oracle model, without proof of work. For the prover I proved honest-verifier zero knowledge and a bound on what an observer can learn from many payments.
 
-To check a transfer and a withdrawal on your computer, run `./review.sh`. The [reviewer guide](REVIEWERS.md) links each result to the code and the Lean statement. In the [verifier paper](docs/verifier.pdf) I explain why I chose 22 queries and how I fitted verification into one transaction.
+To check a transfer and a withdrawal on your computer, run `./review.sh`. The [reviewer guide](REVIEWERS.md) links each result to the code and the Lean statement. For the derivation of the 22-query bound and the implementation measurements, see the [verifier paper](docs/verifier.pdf) and [engineering history](docs/ENGINEERING.md).
 
 | | |
 | :--- | :--- |
