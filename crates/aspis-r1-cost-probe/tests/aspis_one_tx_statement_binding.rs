@@ -14,7 +14,7 @@
 //! how the verifier treats each: the sequence number is rejected by a guard,
 //! the current root is not bound by the proof at all.
 //!
-//! Run: cargo test --release -p aspis-r1-cost-probe --features prover --test aspis_one_tx_statement_binding
+//! Run: cargo test --locked --release -j2 -p aspis-r1-cost-probe --features r1p-check,aspis --test aspis_one_tx_statement_binding
 
 use aspis_core::field::M31;
 use aspis_core::Digest32;

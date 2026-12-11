@@ -86,22 +86,39 @@ def main():
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--live", action="store_true", help="also fetch the finalised devnet transaction")
     group.add_argument("--programs", type=Path, metavar="DIR", help="check both devnet ELF files")
-    group.add_argument("--formal", action="store_true", help="check source hashes and import dependencies")
+    group.add_argument("--sources", "--formal", action="store_true", help="check source hashes and imports without Lean")
     group.add_argument("--cached", type=Path, metavar="DIR", help="inspect declarations from compiled objects")
     group.add_argument("--rebuild", type=Path, metavar="NEW_DIR", help="compile project sources on a prepared Linux host")
     args = parser.parse_args()
     check_files()
     transaction(args.live)
+    checked = ["hashes", ("live" if args.live else "archived") + " devnet receipt"]
+    skipped = []
     if args.programs:
         programs(args.programs)
+        checked.append("program binaries")
     else:
-        print("NOT CHECKED local program binaries (use --programs DIR)")
-    print("ASSUMED random oracle, library and runtime behaviour, wallet randomness. See TRUST.md")
-    if args.formal or args.cached or args.rebuild:
+        skipped.append("program binaries")
+    if args.sources or args.cached or args.rebuild:
         import formal
         formal.run(SELECTION, TARGETS, args)
-    if not (args.cached or args.rebuild):
-        print("NOT CHECKED Lean type checking and axioms (use --cached DIR or --rebuild NEW_DIR)")
+        checked.append("imports")
+    if args.cached or args.rebuild:
+        checked.append(("cached declarations" if args.cached else "source rebuild") + " and axioms")
+    else:
+        skipped.append("Lean")
+    if not (args.sources or args.cached or args.rebuild or args.programs):
+        for label, features in [("Baseline", "r1p-check"), ("Optimised", "r1p-check,aspis")]:
+            print(f"\n{label} host verifier ({features})", flush=True)
+            subprocess.run(["cargo", "run", "--quiet", "--locked", "--release", "-j2",
+                            "-p", "aspis-r1-cost-probe", "--features", features,
+                            "--example", "review"], check=True)
+        checked.append("both host verifiers")
+    else:
+        skipped.append("host verifiers")
+    print("\nChecked " + ", ".join(checked))
+    print("Skipped " + ", ".join(skipped))
+    print("Assumptions in TRUST.md")
 
 
 if __name__ == "__main__":

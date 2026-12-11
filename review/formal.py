@@ -35,7 +35,7 @@ def run(selection, targets, args):
         rows = {r["module"]: r for r in csv.DictReader(f, delimiter="\t")}
     order = graph(rows, rows if args.rebuild else targets)
     print(f"PASS import scan of {len(order):,} project modules, including {', '.join(targets)}", flush=True)
-    if args.formal:
+    if args.sources:
         return
     base = os.environ.get("ASPIS_BASE_PATH")
     if not base or not all(Path(p).is_absolute() and Path(p).is_dir() for p in base.split(":")):
