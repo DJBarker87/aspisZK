@@ -1,0 +1,209 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage[margin=29mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,microtype,xcolor}
+\definecolor{ink}{HTML}{125B68}
+\usepackage[colorlinks=true,urlcolor=ink,linkcolor=ink]{hyperref}
+\hypersetup{pdftitle={A 22-query Circle STARK verifier on Solana},pdfauthor={Dominic Barker}}
+\newcommand{\src}[2]{\href{https://github.com/DJBarker87/aspisZK/blob/91e698f73b8e537366033dc7de9a0c87d5cdc251/#1}{#2}}
+\newcommand{\rust}[2]{\src{crates/aspis-r1-cost-probe/src/#1}{#2}}
+\newcommand{\refine}[2]{\src{proofs/soundness/verifier-and-pool/refine/#1}{#2}}
+\newcommand{\where}[1]{\par\vfill{\small\color{ink}\hrule\vspace{7pt}#1\par}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{7pt}
+\pagestyle{myheadings}\markright{\small ASPIS \quad / \quad Circle STARK verification on Solana}
+\raggedbottom
+\begin{document}
+\thispagestyle{plain}
+{\huge A 22-query Circle STARK verifier\\[4pt]on Solana\par}
+{\large Dominic Barker \quad December 2026\par}
+\section{Verifying a private payment}
+When you pay someone from the Aspis pool, you prove that you own a note in the pool without telling the other users which note you own. The pool needs to check the proof before it pays anyone. I wanted to make both operations in one Solana transaction, for which I had 1,400,000 compute units.
+
+I used a Circle STARK over the field of order $2^{31}-1$. The verifier opens 22 positions out of 262,144 and checks a proof of 55,815 bytes. In the devnet transaction I examine in section 7, the verifier used 1,148,227 compute units and the whole transaction used 1,200,779. The relayer uploaded the proof beforehand.
+
+For an attacker who makes at most $Q$ hash queries and submits $k\geq1$ proofs, I proved the following upper bound in Lean for the Rust verifier translated with Charon and Aeneas:
+\[
+  \Pr[\text{some acceptance with failed extraction}]
+  \leq \frac{Q+k}{2^{100}}+\frac{6(Q+1111k)^2}{2^{256}}.
+\]
+I model SHA-256 as a random oracle. The attacker learns the verdict on each submission before choosing the next and can try different commitments as often as the query budget permits. I give no credit for proof of work.
+
+The calculation starts with a question about the number of positions at which a prover can give consistent answers. To see why 22 suffice we need to count both the positions and the opportunities the attacker has to choose them.
+\where{\src{proofs/soundness/rust-verifier/src/AspisBlitzRustCleanFinal.lean\#L194-L204}{Lean statement for the translated verifier} \quad
+\src{proofs/soundness/rust-verifier/src/AspisBlitzRustEmbFinal.lean\#L267-L282}{Failure event and probability}}
+\newpage
+\section{The statement and the arithmetic}
+In a private transfer Alice spends a note worth $v$, pays Bob $u$, keeps $c$ as change and pays the relayer a fee $f$. The arithmetic she proves includes
+\[
+                         v=u+c+f.
+\]
+Alice supplies the secret key and salt for her input note and a path from its commitment to the public root of the pool's Merkle tree. She also proves that she formed the two output commitments correctly. When Alice withdraws funds, the amount she withdraws is public.
+
+The equality above is an equality of integers. In a finite field Alice could add a multiple of the modulus to one side without changing the result. I therefore check the balance in two steps and check the range of the intermediate value. Two non-negative integers below $2^{30}$ sum to at most $2^{31}-2$, which is less than the modulus.
+
+\subsection*{Multiplying in the base field}
+Write $p=2^{31}-1$. An element of the prime field fits in a 32-bit word. To multiply two elements I split their product after the low 31 bits. Since $2^{31}=p+1$,
+\[
+       ab=h2^{31}+l=hp+(h+l),\qquad ab\equiv h+l\pmod p.
+\]
+For $0\leq a,b<p$ we have $h<p$ and $l\leq p$, so I subtract $p$ at most once. The verifier uses this arithmetic even when it multiplies elements of the larger fields in section 3.
+
+\subsection*{A domain of size $2^{18}$}
+The multiplicative group of the prime field has order $2(2^{30}-1)$, so its largest subgroup of order a power of two has just two elements. Instead I use the circle $x^2+y^2=1$. As $p\equiv3\pmod4$, I can write a point as $x+iy$ in the quadratic extension. Its norm is $x^2+y^2$. The elements of norm one form a cyclic group of order $(p^2-1)/(p-1)=2^{31}$, so I can take a domain with 262,144 points and repeatedly halve its size.
+\where{\src{proofs/foundations/relayer-updates/SpendRelation.lean\#L42-L47}{Spend relation} \quad
+\src{proofs/foundations/core/GSByteJointSpendExtractor.lean\#L27-L41}{Validity of a recovered witness}}
+\newpage
+\section{Choosing the challenge fields}
+Alice commits to tables of evaluations by publishing Merkle roots. To check a relation between tables the verifier can take a random linear combination of the discrepancies. For example, suppose the 22 discrepancies are $d_0,\ldots,d_{21}$. If Alice has made any error, the polynomial
+\[
+             D(X)=\sum_{j=0}^{21} d_j X^j
+\]
+is nonzero. It has at most 21 roots, even when the coefficients belong to a larger field than the challenge. Alice must fix the relevant data before she learns the challenge $\rho$. The verifier checks $D(\rho)=0$.
+
+A uniform challenge in the base field would give an upper bound of $21/p$, about $2^{-26.6}$. I use two extensions of the base field,
+\[
+           K=\mathbb F_{p^4},\qquad E=\mathbb F_{p^8}.
+\]
+With a uniform challenge in $K$ the same calculation gives $21/p^4$, about $2^{-119.6}$. I can therefore use four coordinates for $\rho$ and accumulate contributions in $K$ before doing the more expensive arithmetic in $E$.
+
+For the earlier combination of committed words and the two folds I use $E$. At this stage Alice may have committed to a word close to several codewords. I have to count exceptional challenges across the candidate lists. The argument for a single polynomial of degree 21 would give the wrong count here. I use a nonzero challenge for the initial combination.
+
+\subsection*{Sampling from a hash}
+The verifier reads a 256-bit string as an integer. For an ordinary challenge in $E$ it takes the low eight base-$p$ digits. For the nonzero challenge it reduces modulo $p^8-1$ and adds one. For reduction modulo $m$, a set of $b$ residues has probability at most
+\[
+             b\,\lceil 2^{256}/m\rceil / 2^{256}.
+\]
+This accounts for the extra preimage of some residues when $m$ does not divide $2^{256}$. The uniform estimates above illustrate the choice of field.
+\where{\rust{sampler.rs\#L125-L141}{Sampling in the larger field} \quad
+\rust{transcript.rs\#L28-L40}{Challenge types} \quad
+\rust{one_tx.rs\#L349}{Accumulating the folds}}
+\newpage
+\section{Why I open 22 positions}
+Fix the committed words and the challenges up to the choice of positions. Call a position a match if the first fold agrees with the committed intermediate value and the second fold agrees with the final encoding at the corresponding parent. A match has to pass both tests at the same original position.
+
+I proved the following implication in Lean. Suppose the earlier challenges avoid the exceptional sets for combining and folding, and the final pairing and boundary equations hold. If at least 9,558 positions match, there is a tuple of candidate words satisfying the six families of evaluation claims and the combined claim. In particular I do not have to assume that each received word has a unique nearest codeword.
+
+It follows that, if those claims fail under the same hypotheses, at most 9,557 positions match. For $s$ distinct uniformly sampled positions, the probability that every position is a match is at most
+\[
+ P_s=\frac{\binom{9557}{s}}{\binom{262144}{s}}
+     =\prod_{j=0}^{s-1}\frac{9557-j}{262144-j}.
+\]
+After each match there is one fewer matching position to sample, which accounts for the subtraction in both numerator and denominator.
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+Positions & $-\log_2 P_s$ & $2^{105}P_s$ \\
+\midrule
+21 & 100.3614 & 24.9094 \\
+22 & 105.1421 & 0.9062 \\
+\bottomrule
+\end{tabular}
+\end{center}
+With 21 positions I would have used most of $2^{-100}$ on this term alone. With 22 the term is below $0.029/2^{100}$. In section 6 I include the exceptional challenges, the verifier's own queries and the possibility that a nonzero discrepancy polynomial vanishes.
+
+The Rust verifier takes the low 18 bits of each 32-bit word and skips indices it has seen. It rejects if it cannot find 22 distinct indices in 64 draws. With independent uniform blocks the chance of obtaining any specified ordered sample is the same by symmetry.
+\where{\src{proofs/foundations/core/R1MatchingSupport.lean\#L55-L134}{Matching set and threshold} \quad
+\src{proofs/foundations/core/R1QueryResidualBridge.lean\#L53-L64}{Residual exception} \quad
+\src{crates/aspis-core/src/r0_transcript.rs\#L187-L227}{Sampling loop}}
+\newpage
+\section{What the verifier computes}
+The verifier checks the length, format and canonical encodings before expanding values that Alice could send in the smaller field. From the public statement and the proof it computes the transcript, the query indices and the weights for the folds. It rejects if the batched first-fold equality fails.
+
+After two folds I have 64 final values $f_j$ and two claims about them. One comes from the payment relation and the other from the queries. Write the claims as
+\[
+            \sum_j f_j W_j=a,\qquad \sum_j f_j w_j=b.
+\]
+I combine them using a fresh challenge $\lambda$ so that the verifier has to check a single sum with weights $W_j+\lambda w_j$ and value $a+\lambda b$.
+
+\subsection*{Six rounds for 64 values}
+I index the values by six bits and extend the tables multilinearly. The product of the two extensions has degree at most two in each variable. In each round Alice sums over the remaining Boolean variables, leaving a quadratic $s(X)=c_0+c_1X+c_2X^2$. If the current claim is $A$, she must have $s(0)+s(1)=A$. So she sends only $c_0,c_2$ and the verifier computes
+\[
+               c_1=A-2c_0-c_2.
+\]
+The verifier derives $r$ from the transcript and replaces $A$ by $s(r)$. After six rounds it evaluates the two extensions at the six challenges and compares their product with the last claim. Alice sends $6\cdot2\cdot32=384$ bytes for the six quadratics.
+
+\subsection*{Authentication}
+Finally the verifier recomputes the Merkle roots. When two siblings are already known it can hash them together without asking Alice for either digest again. I keep the order of transcript and Merkle queries explicit because the extractor uses a log of the oracle calls. In particular, a rejection in the algebra can occur before the verifier has hashed any Merkle path.
+\where{\rust{one_tx.rs\#L621-L663}{Final sumcheck} \quad
+\rust{one_tx.rs\#L930-L960}{Order of checks} \quad
+\rust{one_tx.rs\#L995-L1014}{Shared Merkle paths}}
+\newpage
+\section{Counting an adaptive attack}
+Suppose the attacker makes $Q$ queries and submits $k$ proofs. Even at $Q=0$ the attacker can ask the verifier to hash data by submitting a proof. I allow up to 1,111 verifier evaluations per submission. The attacker can reuse every verdict in choosing the next submission.
+
+For the mathematical model let $N=Q+1111(k+1)$, including the extra allowance in the model's read bound. I proved
+\[
+ \Pr[\text{model failure}]\leq
+ \frac{12N^2}{2^{256}}+QC+kV+\frac{k}{2^{126}}.
+\]
+The first term covers collisions in the transcript and authentication trees. For each query the attacker chooses where to try for a favourable answer, so I take the largest exceptional probability $C$ over transcript steps. For each submission I add the charges for the verifier's 40 steps to obtain $V$. The last term covers failure of the extractor. In units of $2^{-100}$ the bounds on $C$ and $V$ are 0.03 and 0.151 respectively.
+
+For $Q,k\leq 2^{100}$ I obtain $(0.03Q+0.152k+0.1)/2^{100}$ in the model. To pass to the Rust verdicts I allow another $QC+kV$ and the collision term for $Q+1111k$ queries. Since $k\geq1$,
+\[
+ 0.06Q+0.303k+0.1\leq Q+k.
+\]
+This gives the bound in section 1. If $Q+k\geq2^{100}$ the first term alone is at least one, so the inequality still holds and gives no useful estimate.
+
+\subsection*{Trying different commitments}
+The attacker can discard an unfavourable challenge and start again. Each new hash query counts towards $Q$, and if the attacker also submits a proof I count it towards $k$. There is no nonce search with a required number of leading zero bits. For $Q=2^{60}$ and $k=10^6$ the bound for the entire campaign is about $9.095\times10^{-13}$.
+\where{\refine{AspisRRKSC5Final.lean\#L24-L47}{Model bounds} \quad
+\src{proofs/soundness/rust-verifier/src/AspisBlitzRustCleanFinal.lean\#L206-L249}{Additional terms for the translated verifier}}
+\newpage
+\section{Proof size and compute units}
+For each opening Alice sends 832 bytes. In the binary multiproofs I reserve space for 296 sibling hashes in each of the first two trees and 254 in the folded tree. The number of siblings needed depends on which paths meet. With fixed slots Alice can use the same offsets for every payment.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Part of the packed proof & Bytes \\
+\midrule
+Header and messages before the openings & 10,055 \\
+22 openings at 832 bytes & 18,304 \\
+846 slots at 32 bytes & 27,072 \\
+Six sumcheck rounds & 384 \\
+\midrule
+Total & 55,815 \\
+\bottomrule
+\end{tabular}
+\end{center}
+The wallet prefixes 688 bytes to the packed proof, so its publication occupies 56,503 bytes. After setting up a temporary account the relayer uploads the data in fifteen pieces. The pool calls the verifier during settlement.
+
+\subsection*{A measurement on devnet}
+I used the finalised transaction at slot 531548053. Solana reports 1,200,345 units for the pool call, including the nested verifier call. Subtracting the nested call gives the following breakdown.
+\begin{center}
+\begin{tabular}{lr}
+\toprule
+Work & Compute units \\
+\midrule
+Verifier & 1,148,227 \\
+Rest of the pool call & 52,118 \\
+Outside the pool call & 434 \\
+\midrule
+Whole transaction & 1,200,779 \\
+Unused out of 1,400,000 & 199,221 \\
+\bottomrule
+\end{tabular}
+\end{center}
+I measured a single settlement. For another payment the Merkle paths can meet at different heights, and a withdrawal can involve different account operations. To repeat the calculation, compare the nested program logs with the transaction total in the RPC response.
+\where{\rust{compact.rs\#L34-L47}{Openings} \quad \rust{one_tx.rs\#L832-L855}{Packed format} \quad
+\src{proofs/completeness/real-prover-link/CpAlignFinalAdopted.lean\#L340-L350}{Publication length} \quad
+\href{https://explorer.solana.com/tx/4QWi74gzmnDTzGzg3FjrT2CkEUc2L4qPE7xx7TQz14iQjeGtVLm4uvryi9AV5orPBexFqhnCTMaogaxpw6xSZhUY?cluster=devnet}{Devnet transaction}}
+\newpage
+\section{Checking the result in Lean and Rust}
+The event I bound concerns the extractor. For some submission the Rust verifier accepts and the extractor fails to recover a witness from the corresponding model log. I take the probability over the oracle and the extractor's coins. In a separate theorem I prove that any witness the extractor returns satisfies the spend relation.
+
+The distinction between the verdict and the log matters. An attacker can choose the next query after learning that a proof failed. In the comparison with the model I therefore keep the Rust replies in the attacker's history and use a model log for extraction. The extra terms in section 6 enter in this comparison.
+
+For the translated verifier I assume that searching complete eight-byte chunks gives the specified Boolean result and that reserving vector capacity preserves the initialised elements on either return path. I also rely on the translation and the implementation of external functions. For example, I supply the pool and registry addresses when I compile the Solana program.
+
+\subsection*{Adapting the verifier}
+For a different payment circuit I would keep the field arithmetic and the algorithm for sharing Merkle paths. I could also reuse the six-round calculation whenever the final check consists of two inner products on the same 64 values. A change in the number of columns, degrees or folds would require a new calculation of the matching threshold and exceptional sets before choosing the query count. I would then measure the complete transaction again.
+
+\subsection*{Reproduction and scope}
+Run \texttt{./review.sh} to verify a transfer and a withdrawal locally. With \texttt{--live} you can also compare the transaction logs with devnet. To inspect the formal result, start with the failure event on page 1 and the two bounds on page 6.
+
+An attacker who copies an honest user's proof and tries to redirect the payment has additional information. In the separate reduction for copied proofs I retain a term for recovering a spending secret from public data. I still need concrete running time bounds for that attacker and for the extractor.
+\where{\src{proofs/redirect-resistance/page-function/AspisRRPageOut3Contract.lean\#L268-L315}{Copied proofs} \quad
+\src{proofs/extracted/relayer-base/verifier/src/AspisX1/FunsExternal.lean\#L212-L216}{External functions} \quad
+\src{build/proofs/selection/SELECTION-HVZK-20261210.tsv}{Source selection}}
+\end{document}
