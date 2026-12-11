@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Compare freshly packaged emissions with published ones, file by file.
 
-usage: compare.py <fresh packages dir> <published packages dir>
+usage: compare.py --selected <fresh packages dir> <selection.tsv>
+       compare.py <fresh packages dir> <published packages dir>
          exit 0 iff every published file exists in the fresh package with the same sha256 and the fresh package has
          no extra .lean file.
        compare.py --source-lines-only <fresh packages dir> <published package sources dir>
@@ -10,19 +11,31 @@ usage: compare.py <fresh packages dir> <published packages dir>
          <package>/src/<NS>/<Module>.lean copies of the published files.
 """
 from pathlib import Path
-import hashlib, re, sys
+import csv, hashlib, re, sys
 
 PKGS = ('verifier', 'pool', 'client-quick')  # client-default retired 8 December 2026
 args = sys.argv[1:]
 source_only = args[:1] == ['--source-lines-only']
-if source_only:
+selected = args[:1] == ['--selected']
+if selected or source_only:
     args = args[1:]
 fresh, pub = Path(args[0]), Path(args[1])
+if selected:
+    with pub.open() as f:
+        selection = {row['module']: row['sha256'] for row in csv.DictReader(f, delimiter='\t')}
+    namespaces = {'pool': ('AspisX2', 'AspisShared'), 'verifier': ('AspisX1', 'AspisShared'),
+                  'client-quick': ('ProverAspis',)}
 bad = 0
 for p in PKGS:
     have = {str(x.relative_to(fresh / p)): x for x in sorted((fresh / p / 'src').rglob('*.lean'))}
     if not source_only:
-        want = dict(reversed(l.split('  ', 1)) for l in (pub / p / 'SHA256SUMS').read_text().splitlines() if l.strip())
+        if selected:
+            want = {f"src/{ns}/{part}.lean": selection[ns + "." + part]
+                    for ns in namespaces[p]
+                    for part in (("TypesExternal", "FunsExternal") if ns == "AspisShared"
+                                 else ("Types", "TypesExternal", "Funs", "FunsExternal"))}
+        else:
+            want = dict(reversed(l.split('  ', 1)) for l in (pub / p / 'SHA256SUMS').read_text().splitlines() if l.strip())
         hh = {f: hashlib.sha256(x.read_bytes()).hexdigest() for f, x in have.items()}
         for f in sorted(set(want) | set(hh)):
             ok = want.get(f) == hh.get(f)

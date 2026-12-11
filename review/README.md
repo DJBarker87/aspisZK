@@ -14,6 +14,8 @@ cargo run --release --locked -j2 -p aspis-r1-cost-probe --features r1p-check --e
 for f in review/*.bin; do cmp "$f" "$out/${f##*/}" || exit 1; done
 ```
 
+For a breakdown in compute units see [the LiteSVM measurements](profile/README.md).
+
 ## Lean
 
 `./review.sh --formal` checks the 10,335 selected source hashes and follows imports from the declarations in [check.py](check.py). I use the same import parser as the repository's replay scripts. You can run this check without installing Lean.
@@ -24,6 +26,8 @@ For the remaining commands use a Linux build host with GNU time, user systemd sc
 export ASPIS_BASE_PATH=$(cd "$BASE_ROOT" && lake env python3 -c 'import os; print(os.pathsep.join(os.path.abspath(p) for p in os.environ["LEAN_PATH"].split(os.pathsep) if p and os.path.isdir(p)))')
 ./review.sh --cached /absolute/path/to/objects
 ```
+
+I saved the [full output for the selected declarations](lean-audit.txt), including the wall time, peak memory and swap count for each Lean invocation.
 
 Use the directory containing the project .olean files in module order, for example AspisX1/Funs.olean. Lean prints the types and axioms for each selected declaration. Check the external declarations against [Trust](../TRUST.md). I check for sorryAx, and leave the other axioms visible. You supply the provenance of the compiled objects.
 

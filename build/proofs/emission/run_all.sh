@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Emit and package all four Lean translations of the pinned Rust from a checkout of this repository, then compare
-# them byte for byte with the published packages (build/proofs/frozen-pin/pin/packages/*/SHA256SUMS).
+# Emit and package all three Lean translations of the pinned Rust from a checkout of this repository, then compare
+# them byte for byte with the translations selected for the current Lean build.
 #
 # usage: run_all.sh <repository checkout> <empty work dir>
 # env:   ASPIS_TOOLS_BIN  directory with charon, charon-driver and aeneas (see TOOLS.md)
@@ -22,4 +22,4 @@ for P in client-quick; do
   python3 -I "$H/client_emit.py" "$P" "$R" "$W"
   python3 -I "$H/package.py" "$P" "$W" "$R"
 done
-python3 -I "$H/compare.py" "$W/packages" "$R/build/proofs/frozen-pin/pin/packages"
+python3 -I "$H/compare.py" --selected "$W/packages" "$R/build/proofs/selection/SELECTION-HVZK-20261210.tsv"

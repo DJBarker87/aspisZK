@@ -2,7 +2,7 @@
 
 Aspis is a private payment system for SOL and SPL tokens. I use a Circle STARK so that a Solana program can check each payment directly, without a Groth16 wrapper or a trusted setup.
 
-Once the relayer has uploaded the proof, the pool verifies it and settles the payment in a single transaction. On [Solana devnet](review/devnet.json#L44-L56) this took 1,200,779 of the 1,400,000 compute units available.
+Once the relayer has uploaded the proof, the pool verifies it and settles the payment in a single transaction. For a [withdrawal on Solana devnet](review/devnet.json#L44-L56) the verifier used 1,148,227 compute units and the whole transaction used 1,200,779 of the 1,400,000 available.
 
 I used Lean 4 to prove a 100-bit knowledge soundness bound for the translated Rust verifier in the random-oracle model, without proof of work. For the prover I proved honest-verifier zero knowledge and a bound on what an observer can learn from many payments.
 
@@ -11,7 +11,7 @@ To check a transfer and a withdrawal on your computer, run `./review.sh`. The [r
 | | |
 | :--- | :--- |
 | **Proof system** | Circle STARK over M31 (`p = 2^31 − 1`), 22 queries, 55,815 bytes, computed in about five and a half seconds in Chrome |
-| **On-chain verification** | 1,148,227 compute units inside the verifier in the [recorded transaction](review/devnet.json#L51) |
+| **On-chain verification** | [Devnet cost and local measurements by operation](review/profile/README.md) |
 | **Speed** | Under 20 seconds for a whole payment on devnet, from proof generation in the browser to settlement on chain |
 | **Setup and hashes** | Transparent, with no setup ceremony and no Groth16 wrapper; SHA-256 and Poseidon2 |
 | **Soundness** | Knowledge soundness in the random-oracle model, `(Q + k)/2^100 + 6(Q + 1111k)²/2^256`, with no proof-of-work, proved in Lean 4 for the translated Rust verifier |

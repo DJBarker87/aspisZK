@@ -18,6 +18,6 @@ For custody I assume Solana executes the recorded transactions with the specifie
 
 I rely on the Lean kernel and its logical axioms, on Charon and Aeneas for the translation from Rust and on the behaviour of external functions in that translation. For example, the [pool and registry addresses](proofs/extracted/relayer-base/verifier/src/AspisX1/FunsExternal.lean#L212-L216) are opaque in Lean. The [devnet build](build/programs/build-programs-devnet.sh) fixes their values.
 
-With `#check` you can read the hypotheses of a theorem. With `#print axioms` you can also see which declarations Lean used without a proof, including external functions. A library contract passed as a hypothesis appears in the first list even if you see no mention of it in the second.
+Compare the [axioms for the mathematical model](review/lean-audit.txt#L19) with the [external functions in the translated verifier](review/lean-audit.txt#L63-L81). With `#check` you can read the hypotheses of a theorem. With `#print axioms` you can also see which declarations Lean used without a proof, including external functions. A library contract passed as a hypothesis appears in the first list even if you see no mention of it in the second.
 
 I rely on the compiler, loader and Solana runtime to execute the program as specified. To check the actual bytes, rebuild the two devnet programs and [compare their hashes](review/README.md#programs). A match identifies the binaries produced by that toolchain.

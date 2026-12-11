@@ -8,7 +8,7 @@ This directory rebuilds the three Lean translations of the pinned Rust from a ch
 | `pool` | `AspisX2` | the on-chain Pool program |
 | `client-quick` | `ProverAspis` | the prover with `release-quick`: the prover the demo page runs |
 
-Since 8 December 2026 the build emits only the prover that the demo page runs; the translation of the prover's default build (`client-default`) and the proofs compiled against it are kept in the archive (see section 9 of `build/proofs/frozen-pin/pin/PIN-RECORD.md`). The published translations are listed with their sha256 in `build/proofs/frozen-pin/pin/packages/*/SHA256SUMS`. The Lean files of `verifier` and `pool` are rows of `build/proofs/selection/SELECTION.tsv`. The four `client-quick` files are in `build/proofs/frozen-pin/pin/packages/client-quick/src/`.
+I compare the freshly translated files with the hashes in the [current Lean selection](../selection/SELECTION-HVZK-20261210.tsv). The older package checksums under `frozen-pin` refer to an earlier translation. You can still check those packages by passing their directory to `compare.py` without `--selected`.
 
 Until 6 December 2026 these steps existed only on the build host. The public tree lacked four inputs, so the Lean proofs could be rebuilt from the published Lean but the published Lean could not be rebuilt from the published Rust:
 
