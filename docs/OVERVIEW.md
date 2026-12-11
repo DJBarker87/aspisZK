@@ -149,3 +149,11 @@ The soundness theorems for the model and the Rust verifier are set out and expla
 ## About
 
 I teach mathematics and built Aspis as a solo research project with AI-assisted engineering. Citation details are in [CITATION.cff](../CITATION.cff), and the code is licensed under [MIT](../LICENSE-MIT) or [Apache-2.0](../LICENSE-APACHE).
+
+## Wallet keys and recovery
+
+Only sign the [Aspis key derivation message](../demo-solflare-browser/web/keys.js#L7-L23) on `aspis.djbmaths.uk`. Check the address bar before signing. Another site can ask you to sign exactly the same words. With a copy of that signature, someone else can derive every Aspis key for that wallet.
+
+To recover an account, connect the same Solana account and sign the same message with a wallet that produces the same signature each time. The browser derives [numbered accounts](../demo-solflare-browser/web/page.js#L134-L144) in order. On a new device you start with three. If you used more, add them again in order and scan for notes. Keep the original browser profile while any payment is pending.
+
+The page keeps the signature in memory. The [Rust function](../demo-solflare-browser/src/browser_flow.rs#L23-L42) also returns the nullifier key, viewing secret, change key and X-Wing seed to JavaScript. The page saves the number of accounts in local storage. Where the browser supports private file storage, the [local journal](../demo-solflare-browser/web/rpc_bridge.js#L20-L32) also holds [note records](../demo-solflare-browser/web/flow-worker.js#L57-L65), including the [key for a note you own](../demo-solflare-browser/src/browser_flow.rs#L45-L57). Treat the browser profile as sensitive.

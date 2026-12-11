@@ -386,7 +386,7 @@ $('#connect').addEventListener('click',async()=>{
   const connection=await provider.connect();connected=(connection?.publicKey||provider.publicKey)?.toBase58();if(!connected)throw Error('wallet account unavailable');
   display=config.display||null;
   if(config.relayer){const f=await(await fetch(config.relayer+'/fees',{cache:'no-store'})).json();const row=f.fee_table.find(r=>r[0]===77);if(!row)throw Error('relayer fee table');relay={base:config.relayer,payout:f.payout_account,transfer:row[1],withdrawal:row[2]};}
-  await init();status.textContent='Sign in to Aspis';wallet('signing');
+  await init();status.textContent='Check the site address before signing to derive your Aspis keys.';wallet('signing');
   sig=await signIn(provider,{check:params.get('provider')==='test',verify:bridge_verify,connected});wallet('idle');await deriveAccounts();fillProfiles();
   view('home');$('#scan-select').hidden=false;$('#wallet-addr').textContent=short(connected);status.textContent='';balanceUi.text('Syncing…');   // wallet view first
   await step('identity');if(window.demoResult&&!window.demoResult.error)window.demoResult.click_seconds=(performance.now()-connectStart)/1000;

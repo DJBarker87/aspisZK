@@ -2,9 +2,15 @@
 
 Run `./review.sh` from the repository root with Python 3.10 or later and stable Rust. Cargo fetches the dependencies on the first run. You can leave it compiling while you read the [soundness theorem](proofs/soundness/rust-verifier/src/AspisBlitzRustCleanFinal.lean#L194-L204).
 
+## Which verifier runs on devnet?
+
+For the [devnet build](build/programs/build-programs-devnet.sh#L32-L55), use the [`aspis` features](programs/r1-cost-probe/Cargo.toml#L17-L41). Follow the [instruction](programs/r1-cost-probe/src/lib.rs#L74-L88) through the [pool adapter](programs/r1-cost-probe/src/r1_pool_adapter_owned.rs#L575) to [`verify_unobserved`](crates/aspis-r1-cost-probe/src/one_tx.rs#L930-L970). Compare it with the [Aeneas translation](proofs/extracted/relayer-base/verifier/src/AspisX1/Funs.lean#L25747-L25770). The older experiments under `history/` and the profiling entry point are outside this path.
+
+Only the pool program still has an upgrade authority. Check the [devnet accounts and program hashes](review/README.md#devnet-authorities) with `python3 review/authorities.py`.
+
 ## Verify a payment
 
-I generated a [transfer](review/transfer.packed.bin) and a [withdrawal](review/withdrawal.packed.bin) from public test data. Each proof occupies 55,815 bytes. In the [test](crates/aspis-r1-cost-probe/examples/review.rs#L9-L32) I call the [same Rust function](crates/aspis-r1-cost-probe/src/one_tx.rs#L930-L970) as the [Solana program](programs/r1-cost-probe/src/r1_pool_adapter_owned.rs#L575). Try swapping the two statements, removing the last byte or changing a bit in an opening. The verifier should reject all three changes for each payment.
+I generated a [transfer](review/transfer.packed.bin) and a [withdrawal](review/withdrawal.packed.bin) from public test data. Each proof occupies 55,815 bytes. In the [test](crates/aspis-r1-cost-probe/examples/review.rs#L9-L32) I call the [same Rust function](crates/aspis-r1-cost-probe/src/one_tx.rs#L930-L970) as the [Solana program](programs/r1-cost-probe/src/r1_pool_adapter_owned.rs#L575). The command tests both proofs, first with the baseline verifier and then with the [optimised arithmetic and Merkle checks](crates/aspis-r1-cost-probe/Cargo.toml#L16-L33). For each proof, both versions must reject the other payment’s statement, a missing final byte and a changed bit in an opening. See the [test matrix](review/README.md#test-matrix) for the browser, pool and Solana checks.
 
 The times you see are medians of 31 calls on your computer. For the cost on Solana, compare the [devnet transaction](https://explorer.solana.com/tx/4QWi74gzmnDTzGzg3FjrT2CkEUc2L4qPE7xx7TQz14iQjeGtVLm4uvryi9AV5orPBexFqhnCTMaogaxpw6xSZhUY?cluster=devnet) with the [saved logs](review/devnet.json#L44-L56), or run `./review.sh --live`. The verifier used 1,148,227 of the 1,200,779 compute units for the withdrawal, including settlement. The relayer had already uploaded the proof. I measured the [cost of each operation](review/profile/README.md) separately in LiteSVM.
 

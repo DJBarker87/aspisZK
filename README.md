@@ -25,7 +25,7 @@ To check a transfer and a withdrawal on your computer, run `./review.sh`. The [r
 
 An explanation of how Aspis works, with a short film, is at [aspis.djbmaths.uk](https://aspis.djbmaths.uk/).
 
-The payment page at [aspis.djbmaths.uk/demo](https://aspis.djbmaths.uk/demo/) runs on Solana devnet and has so far been tested with the Solflare wallet. Your browser generates the proof. After the upload, the pool verifies and settles the payment in one transaction. To time the prover on a local machine:
+The payment page at [aspis.djbmaths.uk/demo](https://aspis.djbmaths.uk/demo/) runs on Solana devnet and has so far been tested with the Solflare wallet. Only sign the [key derivation message](docs/OVERVIEW.md#wallet-keys-and-recovery) on `aspis.djbmaths.uk`. Anyone with that signature can recover your Aspis keys. Your browser generates the proof. After the upload, the pool verifies and settles the payment in one transaction. To time the prover on a local machine:
 
     cargo run --release -p aspis-r1-cost-probe --example mute_timing_quick --features prover,release-quick
 

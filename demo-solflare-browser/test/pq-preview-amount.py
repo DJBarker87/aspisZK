@@ -18,11 +18,13 @@ def main():
         b = p.chromium.launch(headless=True, executable_path=str(CHROME)) if CHROME.exists() else p.chromium.launch(headless=True)
         page = b.new_page()
         page.goto(f"http://127.0.0.1:{srv.server_address[1]}/?preview=1")
-        page.wait_for_timeout(1000)
+        page.locator("#key-warning").wait_for(state="visible")
+        if "aspis.djbmaths.uk" not in page.locator("#key-warning").inner_text():
+            fails.append("missing signing origin")
         page.click("#connect")
-        page.wait_for_timeout(3000)
+        page.locator("#v-home").wait_for(state="visible")
         page.click("#open-shield")
-        page.wait_for_timeout(500)
+        page.locator("#deposit-amount").wait_for(state="visible")
         box, hint = page.locator("#deposit-amount"), page.locator("#deposit-hint")
         for value, accepted, needle in [("0.5", True, None), ("0.001", True, None), ("2.5", True, None), ("1", True, None),
                                         ("0.0005", False, "0.001 SOL"), ("0", False, "0.001 SOL"), ("abc", False, None)]:
