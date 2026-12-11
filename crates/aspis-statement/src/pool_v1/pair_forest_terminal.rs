@@ -12,9 +12,8 @@ use crate::{decode_digest_canonical, encode_digest_canonical, poseidon2::Digest}
 
 use super::pair_tree_profile::decode_pool_v1_pair_late_public_statement_boxed_v1;
 use super::{
-    decode_pool_v1_pair_late_public_statement_v1, decode_pool_v1_pair_verified_afterstate_v1,
-    decode_pool_v1_private_transfer_public_v1, decode_pool_v1_withdrawal_public_v1,
-    encode_pool_v1_pair_late_public_statement_v1, encode_pool_v1_pair_verified_afterstate_v1,
+    decode_pool_v1_pair_verified_afterstate_v1, decode_pool_v1_private_transfer_public_v1,
+    decode_pool_v1_withdrawal_public_v1, encode_pool_v1_pair_late_public_statement_v1, encode_pool_v1_pair_verified_afterstate_v1,
     encode_pool_v1_private_transfer_public_v1, encode_pool_v1_withdrawal_public_v1,
     pool_v1_pair_forest_output_lane_v1, PoolV1PairForestAccountErrorV1,
     PoolV1PairForestCheckpointV1, PoolV1PairForestLaneStateV1, PoolV1PairForestMasterV1,

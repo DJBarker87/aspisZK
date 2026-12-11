@@ -16,11 +16,11 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
     pub struct BuiltSemantics<H: Digest32> {
         pub bytes: Vec<u8>,
         pub transcript: SemanticTranscript<H>,
-        pub challenges: Challenges,
+        #[allow(dead_code)] pub challenges: Challenges,
         pub alpha: [QM31; 10],
         /// Opening integration starts with this row-25 state, bound roots,
         /// and the 25 challenges (not the later diagnostic row-27 state).
-        pub state_before_z0: [u8; 32],
+        #[allow(dead_code)] pub state_before_z0: [u8; 32],
         pub roots: [[u8; 32]; 2],
         pub columns: [Vec<QM31>; 29],
         pub z: [aspis_core::circle::SecureCirclePoint; 2],
@@ -451,11 +451,11 @@ fn extra_side(coefficients:&[QM31;1024],s:usize,x:QM31)->QM31 {
 pub(crate) fn extra_old(coefficients:&[QM31;1024],a:QM31,b:QM31)->QM31 {
     (0..2).fold(QM31::ZERO,|sum,s|sum.add(coefficients[s*28..s*28+28].iter().rev().fold(QM31::ZERO,|v,&c|v.mul(if s==0 {a}else{b}).add(c))))
 }
-pub fn build<H: Digest32>(public:Public<'_>,compiled:&PoolV1PairForestMergedC1CompilationV1,mask_only:&[Vec<M31>;10],d:&[QM31;1024],g:&[QM31;1024],commitments:&mut impl Commitments,hash:H,variant:crate::transport::Variant)->Result<BuiltSemantics<H>,Error> {
-    if compiled.semantic_c1.c1.len()!=16 || &compiled.public_statement!=public.transition(){return Err(Error::Public);}
-    let c1=core::array::from_fn(|i| if i<16 {compiled.semantic_c1.c1[i].clone()}else{mask_only[i-16].clone()});
-    build_with_helper_mode(public,&c1,d,g,&[QM31::ZERO;1024],|lambda,chi|build_pool_v1_pair_forest_copy_helper_v1(&compiled.trace,public.transition().live_snapshot.next_pair_index,lambda,chi).map_err(|_|Error::Public),commitments,hash,variant)
-}
+// Dead `build` removed; blank lines retained for deployed source locations.
+
+
+
+
 
 /// Fixture-only entry for C1/H1 material from the existing state-only mask
 /// APIs. The compiled trace remains the helper source; only the semantic C1
@@ -519,7 +519,7 @@ pub fn build_with_material<H: Digest32>(
 /// 1), whatever the slot's weight; an unused slot has value 0. The weighted
 /// slots `build_copy_logup_helper` inverts are a subset, so this check is
 /// stronger than its `ActivePole`. Only the verdict leaves this function.
-#[cfg(feature = "r1p-check")]
+#[cfg(all(test, feature = "r1p-check"))]
 pub(crate) fn no_pole(
     compiled: &PoolV1PairForestMergedC1CompilationV1,
     lambda: QM31,
@@ -541,7 +541,7 @@ pub(crate) fn no_pole(
 /// slots 0, 1, then consumer slots 0, 1, the order of `iter().flatten()`).
 /// No early exit: the work done does not depend on where a pole is.
 /// pv-rw-c: the conjunction over all rows in order (no early exit).
-#[cfg(feature = "r1p-check")]
+#[cfg(all(test, feature = "r1p-check"))]
 fn rows_clear(values: &Vec<[[QM31; 2]; 2]>, masks: &[u16; 64], chi: QM31) -> bool {
     let mut clear = true;
     let mut row = 0;
@@ -557,7 +557,7 @@ fn rows_clear(values: &Vec<[[QM31; 2]; 2]>, masks: &[u16; 64], chi: QM31) -> boo
 
 /// pv-rw-c: `row_clear` on a copy-active row; `true` (no effect on the
 /// conjunction) on an inactive one. The activity mask is public.
-#[cfg(feature = "r1p-check")]
+#[cfg(all(test, feature = "r1p-check"))]
 fn masked_row_clear(masks: &[u16; 64], sides: &[[QM31; 2]; 2], row: usize, row32: u32, chi: QM31) -> bool {
     // pv-r3a: shift amounts of type `u32` (were an untyped literal and the `usize` expression `row & 15`);
     // `row32` is `row` counted as a `u32` by the caller.
@@ -567,7 +567,7 @@ fn masked_row_clear(masks: &[u16; 64], sides: &[[QM31; 2]; 2], row: usize, row32
     row_clear(sides, chi)
 }
 
-#[cfg(feature = "r1p-check")]
+#[cfg(all(test, feature = "r1p-check"))]
 fn row_clear(sides: &[[QM31; 2]; 2], chi: QM31) -> bool {
     let mut clear = true;
     let mut side = 0;
@@ -592,7 +592,7 @@ fn row_clear(sides: &[[QM31; 2]; 2], chi: QM31) -> bool {
 /// The prover's `pool_v1_pair_forest_copy_rows_v1` cannot be used here: it
 /// places an endpoint in the first slot whose weight is zero, so a zero-weight
 /// endpoint followed by another on the same row and side is overwritten.
-#[cfg(feature = "r1p-check")]
+#[cfg(all(test, feature = "r1p-check"))]
 pub(crate) fn lean_copy_row_values(
     trace: &aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1,
     lambda: QM31,
@@ -623,7 +623,7 @@ pub(crate) fn lean_copy_row_values(
 
 /// pv-aspis-r2s: both endpoints of one registry link (the former loop body of
 /// `lean_copy_row_values`): producer (side 0), then consumer (side 1).
-#[cfg(feature = "r1p-check")]
+#[cfg(all(test, feature = "r1p-check"))]
 fn add_copy_link(
     trace: &aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1,
     values: &mut Vec<[[QM31; 2]; 2]>,
@@ -637,7 +637,7 @@ fn add_copy_link(
 
 /// pv-rw-c: one endpoint of `lean_copy_row_values` (the former inner loop
 /// body): arity check, static slot, tuple read, compressed-tuple sum.
-#[cfg(feature = "r1p-check")]
+#[cfg(all(test, feature = "r1p-check"))]
 #[allow(clippy::too_many_arguments)]
 fn add_copy_endpoint(
     trace: &aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1,
@@ -662,7 +662,7 @@ fn add_copy_endpoint(
 
 /// pv-rw-c: the tuple read of pair_forest_trace.rs `tuple_value` (lines
 /// 580–591), limb by limb in order; the first missing cell is `Error::Public`.
-#[cfg(feature = "r1p-check")]
+#[cfg(all(test, feature = "r1p-check"))]
 fn tuple_limbs(
     trace: &aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1,
     tuple: &aspis_statement::pool_v1::pair_trace::PoolV1PairCopyTupleV1,
@@ -679,7 +679,7 @@ fn tuple_limbs(
 
 /// pv-rw-c: one limb, taken by value: `Zero` keeps the initial `M31::ZERO`,
 /// `Cell` is the cell plus its offset, a missing cell is `Error::Public`.
-#[cfg(feature = "r1p-check")]
+#[cfg(all(test, feature = "r1p-check"))]
 fn limb_value(
     trace: &aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1,
     limb: aspis_statement::pool_v1::pair_trace::PoolV1PairTupleLimbV1,
@@ -696,7 +696,7 @@ fn limb_value(
 
 /// pv-rw-c: `columns.get(column).and_then(|c| c.get(row))` on the bank's
 /// columns, as explicit bounds checks.
-#[cfg(feature = "r1p-check")]
+#[cfg(all(test, feature = "r1p-check"))]
 fn trace_cell(
     trace: &aspis_statement::pool_v1::pair_forest_trace::PoolV1PairForestTraceV1,
     source: &aspis_statement::pool_v1::pair_trace::PoolV1PairTraceCellV1,
@@ -712,7 +712,7 @@ fn trace_cell(
 
 /// pv-rw-c: `columns.get(column).and_then(|c| c.get(row)).copied()` on one
 /// 16-column bank, as explicit bounds checks.
-#[cfg(feature = "r1p-check")]
+#[cfg(all(test, feature = "r1p-check"))]
 fn bank_cell(columns: &[Vec<M31>; 16], column: usize, row: usize) -> Option<M31> {
     if column >= 16 {
         return None;

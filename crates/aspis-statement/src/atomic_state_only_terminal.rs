@@ -53,6 +53,7 @@ const _: () = {
     assert!(state_constants::ABSORPTION_ZERO_MASKS[48] == 0xfffc);
 };
 
+#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Copy)]
 struct CompiledAtomicPattern {
     /// 0 = zero, 1 = constant, 2 = affine local cell.
@@ -62,6 +63,7 @@ struct CompiledAtomicPattern {
     offsets: [u32; 16],
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Copy)]
 struct CompiledAtomicCopyEndpoint {
     row: u16,
@@ -69,6 +71,7 @@ struct CompiledAtomicCopyEndpoint {
     pattern: u8,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Copy)]
 struct CompiledAtomicCopyLink {
     tag: u32,
@@ -81,6 +84,7 @@ mod constants {
     include!("atomic_state_only_terminal_constants.rs");
 }
 
+#[allow(dead_code)]
 mod legacy_partition_constants {
     use super::{CompiledAtomicCopyEndpoint, CompiledAtomicCopyLink, CompiledAtomicPattern};
     include!("atomic_state_only_terminal_constants_legacy_partition.rs");
@@ -293,6 +297,7 @@ impl LegacyAtomicSelectors {
     }
 }
 
+#[cfg(test)]
 #[derive(Clone, Copy)]
 struct AtomicSemanticSelectors {
     high: [QM31; 64],
@@ -301,6 +306,7 @@ struct AtomicSemanticSelectors {
     path_block: QM31,
 }
 
+#[cfg(test)]
 impl AtomicSemanticSelectors {
     fn at_point(point: &[QM31; 10]) -> Self {
         let high = AtomicSelectors::expand(&point[..6]);
@@ -419,6 +425,7 @@ trait AtomicSemanticSelectorView {
     fn path_block(&self) -> QM31;
 }
 
+#[cfg(test)]
 impl AtomicSemanticSelectorView for AtomicSemanticSelectors {
     #[inline(always)]
     fn local(&self) -> &[QM31; 16] {

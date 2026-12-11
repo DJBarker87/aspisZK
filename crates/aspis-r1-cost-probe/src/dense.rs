@@ -135,7 +135,7 @@ pub fn verify(public:Public<'_>,proof:&[u8],hash:HashFn)->Result<(),Error> {
     let mut folding=vec![scalar(hash,&mut state,29,round0,false)];
     {let mut b=folded_root.to_vec();b.extend_from_slice(round1);folding.push(scalar(hash,&mut state,30,&b,false));}
     let query_row=31;let queries=queries(hash,&mut state,query_row,final_bytes)?;
-    absorb(hash,&mut state,query_row+1,&[]);let block=hash(&[&state,&[1]]);state=hash(&[&state,&[2]]);
+    absorb(hash,&mut state,query_row+1,&[]);let block=hash(&[&state,&[1]]);let _=hash(&[&state,&[2]]);
     let rho=E::from_qm31(sample::qm31_sample(&block));trace::value(4,(query_row+1) as usize,rho);let gp=powers(gamma,29);let kp=powers(kappa,7);
     let mut claims_batch=[E::ZERO;7];claims_batch[0]=v.inactive;
     for p in 0..3 {claims_batch[p+1]=dot(&gp,&claims[p]);}

@@ -21,8 +21,9 @@ use base64::{engine::general_purpose::STANDARD as BASE64, Engine};
 use serde::Serialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
+#[allow(deprecated)]
+use solana_sdk::bpf_loader_upgradeable::{self, UpgradeableLoaderState};
 use solana_sdk::{
-    bpf_loader_upgradeable::{self, UpgradeableLoaderState},
     hash::Hash,
     instruction::{AccountMeta, Instruction},
     pubkey::Pubkey,

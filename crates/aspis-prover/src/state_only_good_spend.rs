@@ -138,6 +138,7 @@ pub struct SpendAttemptsExhausted;
 /// only when the exact GoodSpend predicate successfully evaluated all three
 /// schedules and found none good. Builder/gate/schema failures are `Err(())`
 /// and stop the worker immediately (with the same opaque public outcome).
+#[cfg(test)]
 pub(crate) enum SpendAttemptBuild<C> {
     Candidate(C),
     Retry,
@@ -539,6 +540,7 @@ pub fn evaluate_spend_candidate_schedules_host(
 /// Fixed-cap first-good state machine for the production Spend worker.
 /// Every controlled internal failure collapses to one opaque error. `discard`
 /// must scrub all candidate-owned private buffers before return.
+#[cfg(test)]
 pub(crate) fn run_spend_first_good<S, C, Generate, Build, Decide, Discard>(
     mut generate: Generate,
     mut build: Build,

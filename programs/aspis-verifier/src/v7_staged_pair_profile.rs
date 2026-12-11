@@ -9,13 +9,16 @@ use aspis_core::{
     v6_onefold::V6WireError,
     v7_staged_pair::{V7StagedPairOneFoldWire, V7_STAGED_PAIR_MAX_BODY_BYTES},
 };
+#[cfg(test)]
+use aspis_statement::pool_v1::{
+    encode_pool_v1_pair_verified_afterstate_v1, PoolV1PairVerifiedAfterstateV1,
+};
 use aspis_statement::pool_v1::{
     decode_pool_v1_pair_live_snapshot_v1, decode_pool_v1_pair_verified_afterstate_v1,
-    encode_pool_v1_pair_verified_afterstate_v1, PoolV1PairLatePublicStatementErrorV1,
-    PoolV1PairLatePublicStatementV1, PoolV1PairLiveSnapshotErrorV1, PoolV1PairVerifiedAfterstateV1,
-    PoolV1PairVerifierTransportErrorV1, POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES,
+    PoolV1PairLatePublicStatementErrorV1, PoolV1PairLatePublicStatementV1,
+    PoolV1PairLiveSnapshotErrorV1, PoolV1PairVerifierTransportErrorV1,
+    POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES,
 };
-use solana_program::program;
 
 pub const V7_STAGED_PAIR_PROFILE_BINDING_PREIMAGE: &[u8] =
     b"aspis:pool-v1:verifier-profile:tag73-pair-merged-c1-pre-root:logical29:proof30504:asja688:v3";
@@ -110,6 +113,7 @@ pub fn parse_v7_staged_pair_inputs_v1<'a>(
 /// verifier has accepted the exact proof/snapshot pair. Keeping the field
 /// private prevents a caller outside the verifier crate from manufacturing a
 /// successful 688-byte result.
+#[cfg(test)]
 pub(crate) struct AcceptedV7StagedPairAfterstateV1 {
     afterstate: PoolV1PairVerifiedAfterstateV1,
 }
@@ -118,6 +122,7 @@ pub(crate) struct AcceptedV7StagedPairAfterstateV1 {
 /// public candidate bound before the C1 root; the caller must have checked every
 /// cryptographic equation before invoking it. One pair index step represents
 /// two commitment slots for a private transfer.
+#[cfg(test)]
 pub(crate) fn accept_v7_staged_pair_after_full_verification_v1(
     late_statement: &PoolV1PairLatePublicStatementV1,
 ) -> AcceptedV7StagedPairAfterstateV1 {
@@ -126,23 +131,13 @@ pub(crate) fn accept_v7_staged_pair_after_full_verification_v1(
     }
 }
 
+#[cfg(test)]
 pub(crate) fn encode_accepted_v7_staged_pair_result_v1(
     accepted: AcceptedV7StagedPairAfterstateV1,
 ) -> Result<[u8; POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES], V7StagedPairProfileErrorV1> {
     Ok(encode_pool_v1_pair_verified_afterstate_v1(
         &accepted.afterstate,
     )?)
-}
-
-/// The only return-data helper accepts the opaque post-verification token.
-/// No current instruction reaches it because the merged-C1 pair verifier is not
-/// yet complete or registered.
-pub(crate) fn emit_accepted_v7_staged_pair_result_v1(
-    accepted: AcceptedV7StagedPairAfterstateV1,
-) -> Result<(), V7StagedPairProfileErrorV1> {
-    let result = encode_accepted_v7_staged_pair_result_v1(accepted)?;
-    program::set_return_data(&result);
-    Ok(())
 }
 
 #[cfg(test)]

@@ -124,6 +124,7 @@ impl V5SumcheckMask {
     /// The order is the initial claim followed by `c1..c27` for rounds zero
     /// through nine. The omitted constant coefficient in each round is fixed
     /// by the zero-boundary equation.
+    #[cfg(test)]
     pub(crate) fn commitment_coordinates(&self) -> [QM31; V5_SUMCHECK_MASK_RANDOMNESS] {
         let mut coordinates = [QM31::ZERO; V5_SUMCHECK_MASK_RANDOMNESS];
         coordinates[0] = self.initial_claim;

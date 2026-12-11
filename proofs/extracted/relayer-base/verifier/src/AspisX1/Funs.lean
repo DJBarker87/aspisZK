@@ -11986,7 +11986,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::transcript::{aspis_r1_cost_probe::transcript::Transcript<H>}::queries]:
-    Source: 'crates/aspis-r1-cost-probe/src/transcript.rs', lines 40:4-40:93
+    Source: 'crates/aspis-r1-cost-probe/src/transcript.rs', lines 40:33-40:122
     Name pattern: [aspis_r1_cost_probe::transcript::{aspis_r1_cost_probe::transcript::Transcript<@H>}::queries]
     Visibility: public -/
 @[rust_fun
@@ -23686,7 +23686,7 @@ def aspis_r1_cost_probe.r1_semantic.claims
       (core.convert.FromSame aspis_r1_cost_probe.r1_wire.Error) residual
 
 /-- [aspis_r1_cost_probe::r1_semantic::verify_finish_unobserved]:
-    Source: 'crates/aspis-r1-cost-probe/src/r1_semantic.rs', lines 441:0-441:173
+    Source: 'crates/aspis-r1-cost-probe/src/r1_semantic.rs', lines 441:0-441:169
     Name pattern: [aspis_r1_cost_probe::r1_semantic::verify_finish_unobserved] -/
 @[rust_fun "aspis_r1_cost_probe::r1_semantic::verify_finish_unobserved"]
 def aspis_r1_cost_probe.r1_semantic.verify_finish_unobserved
@@ -27724,7 +27724,7 @@ def
                       residual
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 30:0-30:60
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 29:0-29:60
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -27735,7 +27735,7 @@ def
   Array.make 4#usize [ 65#u8, 83#u8, 82#u8, 56#u8 ]
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_VERSION]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 31:0-31:50
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 30:0-30:50
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_VERSION]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -27746,7 +27746,7 @@ def
   2#u8
 
 /-- [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_PAYLOAD_BYTES]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 37:0-37:63
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 36:0-36:63
     Name pattern: [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_PAYLOAD_BYTES]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -27757,7 +27757,7 @@ def
   680#usize
 
 /-- [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 39:0-39:55
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 38:0-38:55
     Name pattern: [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -27769,7 +27769,7 @@ def
     aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIED_AFTERSTATE_PAYLOAD_BYTES
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 34:0-34:58
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 33:0-33:58
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -27784,7 +27784,7 @@ def
   i1 + i2
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 39:0-39:61
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 38:0-38:61
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -27805,7 +27805,7 @@ def aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES
   284#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_BYTES]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 40:0-40:59
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 39:0-39:59
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_BYTES]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -27818,7 +27818,7 @@ def
   i1 + aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::RESULT_MASTER_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 52:0-52:33
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 51:0-51:33
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::RESULT_MASTER_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::RESULT_MASTER_OFFSET"]
@@ -27827,7 +27827,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.RESULT_MASTER_OFFSET
   8#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::RESULT_SELECTED_LANE_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 53:0-53:40
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 52:0-52:40
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::RESULT_SELECTED_LANE_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::RESULT_SELECTED_LANE_OFFSET"]
@@ -27836,7 +27836,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.RESULT_SELECTED_LANE_OFFSET
   40#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::RESULT_NULLIFIER_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 54:0-54:36
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 53:0-53:36
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::RESULT_NULLIFIER_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::RESULT_NULLIFIER_OFFSET"]
@@ -27845,7 +27845,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.RESULT_NULLIFIER_OFFSET
   72#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::RESULT_AFTERSTATE_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 55:0-55:37
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 54:0-54:37
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::RESULT_AFTERSTATE_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::RESULT_AFTERSTATE_OFFSET"]
@@ -27854,7 +27854,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.RESULT_AFTERSTATE_OFFSET
   104#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_PROFILE_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 57:0-57:35
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 56:0-56:35
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_PROFILE_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::REQUEST_PROFILE_OFFSET"]
@@ -27863,7 +27863,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.REQUEST_PROFILE_OFFSET
   8#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_RELEASE_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 58:0-58:35
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 57:0-57:35
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_RELEASE_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::REQUEST_RELEASE_OFFSET"]
@@ -27872,7 +27872,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.REQUEST_RELEASE_OFFSET
   40#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_POOL_PROGRAM_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 59:0-59:40
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 58:0-58:40
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_POOL_PROGRAM_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::REQUEST_POOL_PROGRAM_OFFSET"]
@@ -27881,7 +27881,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.REQUEST_POOL_PROGRAM_OFFSET
   72#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_PAYMENT_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 60:0-60:35
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 59:0-59:35
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_PAYMENT_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::REQUEST_PAYMENT_OFFSET"]
@@ -27890,7 +27890,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.REQUEST_PAYMENT_OFFSET
   104#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalPaymentV1}::nullifier]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 84:4-84:38
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 83:4-83:38
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalPaymentV1}::nullifier]
     Visibility: public -/
 @[rust_fun
@@ -27913,7 +27913,7 @@ def
     ok «public».nullifier
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::semantic_public]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 120:4-120:89
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 119:4-119:89
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::semantic_public]
     Visibility: public -/
 @[rust_fun
@@ -27940,7 +27940,7 @@ def
       «public» common.lane_transition)
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::common]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 133:4-133:61
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 132:4-132:61
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::common]
     Visibility: public -/
 @[rust_fun
@@ -27964,7 +27964,7 @@ def
     ok common
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::transition_kind]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 140:4-140:57
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 139:4-139:57
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::transition_kind]
     Visibility: public -/
 @[rust_fun
@@ -27989,7 +27989,7 @@ def
       aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::nullifier]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 148:4-148:38
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 147:4-147:38
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::nullifier]
     Visibility: public -/
 @[rust_fun
@@ -28012,7 +28012,7 @@ def
     ok «public».nullifier
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::Payment]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 198:4-198:11
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 197:4-197:11
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::Payment] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::Payment"]
@@ -28028,7 +28028,7 @@ def
     pvpsfe)
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::Payment}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 198:4-198:11
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 197:4-197:11
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::{core::ops::function::FnOnce<@, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::{core::ops::function::FnOnce<@, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -28047,7 +28047,7 @@ def
     args
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::Payment}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 198:4-198:11
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 197:4-197:11
     Name pattern: [core::ops::function::FnOnce<@, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<@, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -28065,7 +28065,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::transition_kind]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 204:0-206:72
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 203:0-205:72
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::transition_kind] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_terminal::transition_kind"]
 def aspis_statement.pool_v1.pair_forest_terminal.transition_kind
@@ -28092,7 +28092,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.transition_kind
         aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.InvalidTransitionKind)
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::statement_public_common]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 218:0-220:51
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 217:0-219:51
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::statement_public_common] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::statement_public_common"]
@@ -29324,7 +29324,7 @@ def
   1#u8
 
 /-- [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 41:0-41:57
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 40:0-40:57
     Name pattern: [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -29335,7 +29335,7 @@ def
   Array.make 4#usize [ 65#u8, 83#u8, 74#u8, 65#u8 ]
 
 /-- [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 133:4-140:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 132:4-139:1
     Name pattern: [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate"]
@@ -29362,7 +29362,7 @@ def
   else ok (done (core.result.Result.Ok ()))
 
 /-- [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 133:4-140:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 132:4-139:1
     Name pattern: [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate"]
@@ -29379,7 +29379,7 @@ def aspis_statement.pool_v1.pair_terminal.validate_verified_afterstate_loop
     level
 
 /-- [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 122:0-124:51
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 121:0-123:51
     Name pattern: [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate"]
@@ -29412,7 +29412,7 @@ def aspis_statement.pool_v1.pair_terminal.validate_verified_afterstate
           aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifierTransportErrorV1.NonCanonicalAfterstate)
 
 /-- [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIER_TRANSPORT_VERSION]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 30:0-30:53
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 29:0-29:53
     Name pattern: [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIER_TRANSPORT_VERSION]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -29423,7 +29423,7 @@ def
   1#u8
 
 /-- [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 154:4-157:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 153:4-156:5
     Name pattern: [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -29458,7 +29458,7 @@ def
     ok (cont (iter1, output1))
 
 /-- [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 154:4-157:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 153:4-156:5
     Name pattern: [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -29476,7 +29476,7 @@ def
     (iter, output)
 
 /-- [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 142:0-144:93
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 141:0-143:93
     Name pattern: [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]
     Visibility: public -/
 @[rust_fun
@@ -29702,7 +29702,7 @@ def
         ok (r2, output9)
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure#3}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 288:17-288:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 287:17-287:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#3, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#3, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -29721,7 +29721,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure#3}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 288:17-288:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 287:17-287:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#3, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#3, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -29737,7 +29737,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure#2}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 282:17-282:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 281:17-281:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#2, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#2, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -29756,7 +29756,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure#2}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 282:17-282:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 281:17-281:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#2, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#2, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -29772,7 +29772,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure#1}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 261:25-261:32
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 260:25-260:32
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#1, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#1, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -29790,7 +29790,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure#1}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 261:25-261:32
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 260:25-260:32
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#1, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#1, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -29806,7 +29806,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 257:25-257:32
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 256:25-256:32
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -29824,7 +29824,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 257:25-257:32
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 256:25-256:32
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -29840,7 +29840,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 241:0-243:54
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 240:0-242:54
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1]
     Visibility: public -/
 @[rust_fun
@@ -30929,7 +30929,7 @@ def
       residual
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{closure#2}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 506:21-506:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 505:21-505:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#2, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#2, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -30945,7 +30945,7 @@ def
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.WrongLength
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{closure#2}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 506:21-506:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 505:21-505:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#2, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#2, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -30961,7 +30961,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{closure#1}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 503:21-503:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 502:21-502:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#1, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#1, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -30977,7 +30977,7 @@ def
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.WrongLength
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{closure#1}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 503:21-503:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 502:21-502:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#1, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#1, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -30993,7 +30993,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 500:21-500:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 499:21-499:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -31009,7 +31009,7 @@ def
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.WrongLength
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 500:21-500:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 499:21-499:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -31025,7 +31025,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 466:0-468:85
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 465:0-467:85
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1]
     Visibility: public -/
 @[rust_fun
@@ -31379,7 +31379,7 @@ def
             residual
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_result::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_result::{closure#1}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 549:17-549:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 548:17-548:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_result::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::validate_result::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -31396,7 +31396,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::validate_result::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_result::{closure#1}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 549:17-549:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 548:17-548:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -31412,7 +31412,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_result::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_result::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 544:17-544:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 543:17-543:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_result::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::validate_result::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -31430,7 +31430,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::validate_result::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_result::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 544:17-544:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 543:17-543:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -31446,7 +31446,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_result]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 537:0-539:54
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 536:0-538:54
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_result] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_terminal::validate_result"]
 def aspis_statement.pool_v1.pair_forest_terminal.validate_result
@@ -31512,7 +31512,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.validate_result
           residual
 
 /-- [aspis_statement::pool_v1::pair_terminal::{impl core::cmp::PartialEq<aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1> for aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1}::eq]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 115:29-115:38
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 114:29-114:38
     Name pattern: [aspis_statement::pool_v1::pair_terminal::{core::cmp::PartialEq<aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1, aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -31539,7 +31539,7 @@ def
   else ok false
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_terminal::{impl core::cmp::PartialEq<aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1> for aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 115:29-115:38
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 114:29-114:38
     Name pattern: [core::cmp::PartialEq<aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1, aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1>] -/
 @[reducible, rust_trait_impl
   "core::cmp::PartialEq<aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1, aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1>"]
@@ -31555,7 +31555,7 @@ impl_def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_result_against_statement_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 557:0-560:54
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 556:0-559:54
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_result_against_statement_v1]
     Visibility: public -/
 @[rust_fun
@@ -31651,7 +31651,7 @@ def
       residual
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 595:21-595:28
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 594:21-594:28
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::closure, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::closure, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -31669,7 +31669,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 595:21-595:28
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 594:21-594:28
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::closure, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::closure, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -31685,7 +31685,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 576:0-578:99
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 575:0-577:99
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1]
     Visibility: public -/
 @[rust_fun
@@ -31793,7 +31793,7 @@ def
       residual
 
 /-- [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1> for aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 463:21-463:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 462:21-462:24
     Name pattern: [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>}::call_once"]
@@ -31809,7 +31809,7 @@ def
     aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifierTransportErrorV1.NonCanonicalAfterstate
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1> for aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 463:21-463:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 462:21-462:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>"]
@@ -31824,7 +31824,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_terminal::exact::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1> for aspis_statement::pool_v1::pair_terminal::exact::{closure}<N>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 197:17-197:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 196:17-196:20
     Name pattern: [aspis_statement::pool_v1::pair_terminal::exact::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::exact::closure<@N>, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_terminal::exact::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::exact::closure<@N>, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>}::call_once"]
@@ -31839,7 +31839,7 @@ def
     aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifierTransportErrorV1.WrongLength
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_terminal::exact::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1> for aspis_statement::pool_v1::pair_terminal::exact::{closure}<N>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 197:17-197:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 196:17-196:20
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::exact::closure<@N>, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::exact::closure<@N>, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>"]
@@ -31854,7 +31854,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_terminal::exact]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 194:0-194:93
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 193:0-193:93
     Name pattern: [aspis_statement::pool_v1::pair_terminal::exact] -/
 @[rust_fun "aspis_statement::pool_v1::pair_terminal::exact"]
 def aspis_statement.pool_v1.pair_terminal.exact
@@ -31869,7 +31869,7 @@ def aspis_statement.pool_v1.pair_terminal.exact
     N) r ()
 
 /-- [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 460:4-467:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 459:4-466:1
     Name pattern: [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1"]
@@ -31925,7 +31925,7 @@ def
   else ok (done (core.result.Result.Ok frontier))
 
 /-- [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 460:4-467:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 459:4-466:1
     Name pattern: [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1"]
@@ -31944,7 +31944,7 @@ def aspis_statement.pool_v1.pair_terminal.decode_afterstate_frontier_v1_loop
     (frontier, level)
 
 /-- [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 455:0-457:89
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 454:0-456:89
     Name pattern: [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1"]
@@ -31960,7 +31960,7 @@ def aspis_statement.pool_v1.pair_terminal.decode_afterstate_frontier_v1
     bytes frontier 0#usize
 
 /-- [aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1> for aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 183:17-183:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 182:17-182:20
     Name pattern: [aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>}::call_once"]
@@ -31976,7 +31976,7 @@ def
     aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifierTransportErrorV1.NonCanonicalAfterstate
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1> for aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 183:17-183:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 182:17-182:20
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>"]
@@ -31991,7 +31991,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 161:0-163:79
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 160:0-162:79
     Name pattern: [aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1]
     Visibility: public -/
 @[rust_fun
@@ -33689,812 +33689,29 @@ def r1_pool_adapter.v7_pair_empty_roots.V7_PAIR_EMPTY_ROOTS
       ]
     ]
 
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::base58_digit]:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 9:0-19:1 -/
-def r1_pool_adapter.deployment_ids.base58_digit
-  (c : Std.U8) : Result Std.Usize := do
-  if 49#u8 <= c
-  then
-    if c <= 57#u8
-    then
-      let i ← lift (Std.U8.wrapping_sub c 49#u8)
-      ok (UScalar.cast .Usize i)
-    else
-      if 65#u8 <= c
-      then
-        if c <= 72#u8
-        then
-          let i ← lift (Std.U8.wrapping_sub c 65#u8)
-          let i1 ← lift (UScalar.cast .Usize i)
-          ok (Std.Usize.wrapping_add i1 9#usize)
-        else
-          if 74#u8 <= c
-          then
-            if c <= 78#u8
-            then
-              let i ← lift (Std.U8.wrapping_sub c 74#u8)
-              let i1 ← lift (UScalar.cast .Usize i)
-              ok (Std.Usize.wrapping_add i1 17#usize)
-            else
-              if 80#u8 <= c
-              then
-                if c <= 90#u8
-                then
-                  let i ← lift (Std.U8.wrapping_sub c 80#u8)
-                  let i1 ← lift (UScalar.cast .Usize i)
-                  ok (Std.Usize.wrapping_add i1 22#usize)
-                else
-                  if 97#u8 <= c
-                  then
-                    if c <= 107#u8
-                    then
-                      let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                      let i1 ← lift (UScalar.cast .Usize i)
-                      ok (Std.Usize.wrapping_add i1 33#usize)
-                    else
-                      if 109#u8 <= c
-                      then
-                        if c <= 122#u8
-                        then
-                          let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                          let i1 ← lift (UScalar.cast .Usize i)
-                          ok (Std.Usize.wrapping_add i1 44#usize)
-                        else ok 58#usize
-                      else ok 58#usize
-                  else
-                    if 109#u8 <= c
-                    then
-                      if c <= 122#u8
-                      then
-                        let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                        let i1 ← lift (UScalar.cast .Usize i)
-                        ok (Std.Usize.wrapping_add i1 44#usize)
-                      else ok 58#usize
-                    else ok 58#usize
-              else
-                if 97#u8 <= c
-                then
-                  if c <= 107#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 33#usize)
-                  else
-                    if 109#u8 <= c
-                    then
-                      if c <= 122#u8
-                      then
-                        let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                        let i1 ← lift (UScalar.cast .Usize i)
-                        ok (Std.Usize.wrapping_add i1 44#usize)
-                      else ok 58#usize
-                    else ok 58#usize
-                else
-                  if 109#u8 <= c
-                  then
-                    if c <= 122#u8
-                    then
-                      let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                      let i1 ← lift (UScalar.cast .Usize i)
-                      ok (Std.Usize.wrapping_add i1 44#usize)
-                    else ok 58#usize
-                  else ok 58#usize
-          else
-            if 80#u8 <= c
-            then
-              if c <= 90#u8
-              then
-                let i ← lift (Std.U8.wrapping_sub c 80#u8)
-                let i1 ← lift (UScalar.cast .Usize i)
-                ok (Std.Usize.wrapping_add i1 22#usize)
-              else
-                if 97#u8 <= c
-                then
-                  if c <= 107#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 33#usize)
-                  else
-                    if 109#u8 <= c
-                    then
-                      if c <= 122#u8
-                      then
-                        let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                        let i1 ← lift (UScalar.cast .Usize i)
-                        ok (Std.Usize.wrapping_add i1 44#usize)
-                      else ok 58#usize
-                    else ok 58#usize
-                else
-                  if 109#u8 <= c
-                  then
-                    if c <= 122#u8
-                    then
-                      let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                      let i1 ← lift (UScalar.cast .Usize i)
-                      ok (Std.Usize.wrapping_add i1 44#usize)
-                    else ok 58#usize
-                  else ok 58#usize
-            else
-              if 97#u8 <= c
-              then
-                if c <= 107#u8
-                then
-                  let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                  let i1 ← lift (UScalar.cast .Usize i)
-                  ok (Std.Usize.wrapping_add i1 33#usize)
-                else
-                  if 109#u8 <= c
-                  then
-                    if c <= 122#u8
-                    then
-                      let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                      let i1 ← lift (UScalar.cast .Usize i)
-                      ok (Std.Usize.wrapping_add i1 44#usize)
-                    else ok 58#usize
-                  else ok 58#usize
-              else
-                if 109#u8 <= c
-                then
-                  if c <= 122#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 44#usize)
-                  else ok 58#usize
-                else ok 58#usize
-      else
-        if 74#u8 <= c
-        then
-          if c <= 78#u8
-          then
-            let i ← lift (Std.U8.wrapping_sub c 74#u8)
-            let i1 ← lift (UScalar.cast .Usize i)
-            ok (Std.Usize.wrapping_add i1 17#usize)
-          else
-            if 80#u8 <= c
-            then
-              if c <= 90#u8
-              then
-                let i ← lift (Std.U8.wrapping_sub c 80#u8)
-                let i1 ← lift (UScalar.cast .Usize i)
-                ok (Std.Usize.wrapping_add i1 22#usize)
-              else
-                if 97#u8 <= c
-                then
-                  if c <= 107#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 33#usize)
-                  else
-                    if 109#u8 <= c
-                    then
-                      if c <= 122#u8
-                      then
-                        let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                        let i1 ← lift (UScalar.cast .Usize i)
-                        ok (Std.Usize.wrapping_add i1 44#usize)
-                      else ok 58#usize
-                    else ok 58#usize
-                else
-                  if 109#u8 <= c
-                  then
-                    if c <= 122#u8
-                    then
-                      let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                      let i1 ← lift (UScalar.cast .Usize i)
-                      ok (Std.Usize.wrapping_add i1 44#usize)
-                    else ok 58#usize
-                  else ok 58#usize
-            else
-              if 97#u8 <= c
-              then
-                if c <= 107#u8
-                then
-                  let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                  let i1 ← lift (UScalar.cast .Usize i)
-                  ok (Std.Usize.wrapping_add i1 33#usize)
-                else
-                  if 109#u8 <= c
-                  then
-                    if c <= 122#u8
-                    then
-                      let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                      let i1 ← lift (UScalar.cast .Usize i)
-                      ok (Std.Usize.wrapping_add i1 44#usize)
-                    else ok 58#usize
-                  else ok 58#usize
-              else
-                if 109#u8 <= c
-                then
-                  if c <= 122#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 44#usize)
-                  else ok 58#usize
-                else ok 58#usize
-        else
-          if 80#u8 <= c
-          then
-            if c <= 90#u8
-            then
-              let i ← lift (Std.U8.wrapping_sub c 80#u8)
-              let i1 ← lift (UScalar.cast .Usize i)
-              ok (Std.Usize.wrapping_add i1 22#usize)
-            else
-              if 97#u8 <= c
-              then
-                if c <= 107#u8
-                then
-                  let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                  let i1 ← lift (UScalar.cast .Usize i)
-                  ok (Std.Usize.wrapping_add i1 33#usize)
-                else
-                  if 109#u8 <= c
-                  then
-                    if c <= 122#u8
-                    then
-                      let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                      let i1 ← lift (UScalar.cast .Usize i)
-                      ok (Std.Usize.wrapping_add i1 44#usize)
-                    else ok 58#usize
-                  else ok 58#usize
-              else
-                if 109#u8 <= c
-                then
-                  if c <= 122#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 44#usize)
-                  else ok 58#usize
-                else ok 58#usize
-          else
-            if 97#u8 <= c
-            then
-              if c <= 107#u8
-              then
-                let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                let i1 ← lift (UScalar.cast .Usize i)
-                ok (Std.Usize.wrapping_add i1 33#usize)
-              else
-                if 109#u8 <= c
-                then
-                  if c <= 122#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 44#usize)
-                  else ok 58#usize
-                else ok 58#usize
-            else
-              if 109#u8 <= c
-              then
-                if c <= 122#u8
-                then
-                  let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                  let i1 ← lift (UScalar.cast .Usize i)
-                  ok (Std.Usize.wrapping_add i1 44#usize)
-                else ok 58#usize
-              else ok 58#usize
-  else
-    if 65#u8 <= c
-    then
-      if c <= 72#u8
-      then
-        let i ← lift (Std.U8.wrapping_sub c 65#u8)
-        let i1 ← lift (UScalar.cast .Usize i)
-        ok (Std.Usize.wrapping_add i1 9#usize)
-      else
-        if 74#u8 <= c
-        then
-          if c <= 78#u8
-          then
-            let i ← lift (Std.U8.wrapping_sub c 74#u8)
-            let i1 ← lift (UScalar.cast .Usize i)
-            ok (Std.Usize.wrapping_add i1 17#usize)
-          else
-            if 80#u8 <= c
-            then
-              if c <= 90#u8
-              then
-                let i ← lift (Std.U8.wrapping_sub c 80#u8)
-                let i1 ← lift (UScalar.cast .Usize i)
-                ok (Std.Usize.wrapping_add i1 22#usize)
-              else
-                if 97#u8 <= c
-                then
-                  if c <= 107#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 33#usize)
-                  else
-                    if 109#u8 <= c
-                    then
-                      if c <= 122#u8
-                      then
-                        let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                        let i1 ← lift (UScalar.cast .Usize i)
-                        ok (Std.Usize.wrapping_add i1 44#usize)
-                      else ok 58#usize
-                    else ok 58#usize
-                else
-                  if 109#u8 <= c
-                  then
-                    if c <= 122#u8
-                    then
-                      let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                      let i1 ← lift (UScalar.cast .Usize i)
-                      ok (Std.Usize.wrapping_add i1 44#usize)
-                    else ok 58#usize
-                  else ok 58#usize
-            else
-              if 97#u8 <= c
-              then
-                if c <= 107#u8
-                then
-                  let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                  let i1 ← lift (UScalar.cast .Usize i)
-                  ok (Std.Usize.wrapping_add i1 33#usize)
-                else
-                  if 109#u8 <= c
-                  then
-                    if c <= 122#u8
-                    then
-                      let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                      let i1 ← lift (UScalar.cast .Usize i)
-                      ok (Std.Usize.wrapping_add i1 44#usize)
-                    else ok 58#usize
-                  else ok 58#usize
-              else
-                if 109#u8 <= c
-                then
-                  if c <= 122#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 44#usize)
-                  else ok 58#usize
-                else ok 58#usize
-        else
-          if 80#u8 <= c
-          then
-            if c <= 90#u8
-            then
-              let i ← lift (Std.U8.wrapping_sub c 80#u8)
-              let i1 ← lift (UScalar.cast .Usize i)
-              ok (Std.Usize.wrapping_add i1 22#usize)
-            else
-              if 97#u8 <= c
-              then
-                if c <= 107#u8
-                then
-                  let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                  let i1 ← lift (UScalar.cast .Usize i)
-                  ok (Std.Usize.wrapping_add i1 33#usize)
-                else
-                  if 109#u8 <= c
-                  then
-                    if c <= 122#u8
-                    then
-                      let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                      let i1 ← lift (UScalar.cast .Usize i)
-                      ok (Std.Usize.wrapping_add i1 44#usize)
-                    else ok 58#usize
-                  else ok 58#usize
-              else
-                if 109#u8 <= c
-                then
-                  if c <= 122#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 44#usize)
-                  else ok 58#usize
-                else ok 58#usize
-          else
-            if 97#u8 <= c
-            then
-              if c <= 107#u8
-              then
-                let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                let i1 ← lift (UScalar.cast .Usize i)
-                ok (Std.Usize.wrapping_add i1 33#usize)
-              else
-                if 109#u8 <= c
-                then
-                  if c <= 122#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 44#usize)
-                  else ok 58#usize
-                else ok 58#usize
-            else
-              if 109#u8 <= c
-              then
-                if c <= 122#u8
-                then
-                  let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                  let i1 ← lift (UScalar.cast .Usize i)
-                  ok (Std.Usize.wrapping_add i1 44#usize)
-                else ok 58#usize
-              else ok 58#usize
-    else
-      if 74#u8 <= c
-      then
-        if c <= 78#u8
-        then
-          let i ← lift (Std.U8.wrapping_sub c 74#u8)
-          let i1 ← lift (UScalar.cast .Usize i)
-          ok (Std.Usize.wrapping_add i1 17#usize)
-        else
-          if 80#u8 <= c
-          then
-            if c <= 90#u8
-            then
-              let i ← lift (Std.U8.wrapping_sub c 80#u8)
-              let i1 ← lift (UScalar.cast .Usize i)
-              ok (Std.Usize.wrapping_add i1 22#usize)
-            else
-              if 97#u8 <= c
-              then
-                if c <= 107#u8
-                then
-                  let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                  let i1 ← lift (UScalar.cast .Usize i)
-                  ok (Std.Usize.wrapping_add i1 33#usize)
-                else
-                  if 109#u8 <= c
-                  then
-                    if c <= 122#u8
-                    then
-                      let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                      let i1 ← lift (UScalar.cast .Usize i)
-                      ok (Std.Usize.wrapping_add i1 44#usize)
-                    else ok 58#usize
-                  else ok 58#usize
-              else
-                if 109#u8 <= c
-                then
-                  if c <= 122#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 44#usize)
-                  else ok 58#usize
-                else ok 58#usize
-          else
-            if 97#u8 <= c
-            then
-              if c <= 107#u8
-              then
-                let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                let i1 ← lift (UScalar.cast .Usize i)
-                ok (Std.Usize.wrapping_add i1 33#usize)
-              else
-                if 109#u8 <= c
-                then
-                  if c <= 122#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 44#usize)
-                  else ok 58#usize
-                else ok 58#usize
-            else
-              if 109#u8 <= c
-              then
-                if c <= 122#u8
-                then
-                  let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                  let i1 ← lift (UScalar.cast .Usize i)
-                  ok (Std.Usize.wrapping_add i1 44#usize)
-                else ok 58#usize
-              else ok 58#usize
-      else
-        if 80#u8 <= c
-        then
-          if c <= 90#u8
-          then
-            let i ← lift (Std.U8.wrapping_sub c 80#u8)
-            let i1 ← lift (UScalar.cast .Usize i)
-            ok (Std.Usize.wrapping_add i1 22#usize)
-          else
-            if 97#u8 <= c
-            then
-              if c <= 107#u8
-              then
-                let i ← lift (Std.U8.wrapping_sub c 97#u8)
-                let i1 ← lift (UScalar.cast .Usize i)
-                ok (Std.Usize.wrapping_add i1 33#usize)
-              else
-                if 109#u8 <= c
-                then
-                  if c <= 122#u8
-                  then
-                    let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                    let i1 ← lift (UScalar.cast .Usize i)
-                    ok (Std.Usize.wrapping_add i1 44#usize)
-                  else ok 58#usize
-                else ok 58#usize
-            else
-              if 109#u8 <= c
-              then
-                if c <= 122#u8
-                then
-                  let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                  let i1 ← lift (UScalar.cast .Usize i)
-                  ok (Std.Usize.wrapping_add i1 44#usize)
-                else ok 58#usize
-              else ok 58#usize
-        else
-          if 97#u8 <= c
-          then
-            if c <= 107#u8
-            then
-              let i ← lift (Std.U8.wrapping_sub c 97#u8)
-              let i1 ← lift (UScalar.cast .Usize i)
-              ok (Std.Usize.wrapping_add i1 33#usize)
-            else
-              if 109#u8 <= c
-              then
-                if c <= 122#u8
-                then
-                  let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                  let i1 ← lift (UScalar.cast .Usize i)
-                  ok (Std.Usize.wrapping_add i1 44#usize)
-                else ok 58#usize
-              else ok 58#usize
-          else
-            if 109#u8 <= c
-            then
-              if c <= 122#u8
-              then
-                let i ← lift (Std.U8.wrapping_sub c 109#u8)
-                let i1 ← lift (UScalar.cast .Usize i)
-                ok (Std.Usize.wrapping_add i1 44#usize)
-              else ok 58#usize
-            else ok 58#usize
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::mul_add_58]: loop body 0:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 25:4-30:5 -/
-@[rust_loop_body]
-def r1_pool_adapter.deployment_ids.mul_add_58_loop.body
-  (bytes : Array Std.U8 32#usize) (carry : Std.U32) (j : Std.Usize) :
-  Result (ControlFlow ((Array Std.U8 32#usize) × Std.U32 × Std.Usize) ((Array
-    Std.U8 32#usize) × Std.U32))
-  := do
-  if j > 0#usize
-  then
-    let j1 ← lift (Std.Usize.wrapping_sub j 1#usize)
-    let i ← Array.index_usize bytes j1
-    let i1 ← lift (UScalar.cast .U32 i)
-    let i2 ← lift (Std.U32.wrapping_mul i1 58#u32)
-    let carry1 ← lift (Std.U32.wrapping_add carry i2)
-    let i3 ← lift (UScalar.cast .U8 carry1)
-    let a ← Array.update bytes j1 i3
-    let carry2 ← lift (Std.U32.wrapping_shr carry1 8#u32)
-    ok (cont (a, carry2, j1))
-  else ok (done (bytes, carry))
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::mul_add_58]: loop 0:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 25:4-30:5 -/
-@[rust_loop]
-def r1_pool_adapter.deployment_ids.mul_add_58_loop
-  (bytes : Array Std.U8 32#usize) (carry : Std.U32) (j : Std.Usize) :
-  Result ((Array Std.U8 32#usize) × Std.U32)
-  := do
-  loop
-    (fun (bytes1, carry1, j1) =>
-      r1_pool_adapter.deployment_ids.mul_add_58_loop.body bytes1 carry1 j1)
-    (bytes, carry, j)
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::mul_add_58]:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 22:0-32:1 -/
-@[reducible]
-def r1_pool_adapter.deployment_ids.mul_add_58
-  (bytes : Array Std.U8 32#usize) (digit : Std.U32) :
-  Result ((Array Std.U8 32#usize) × Std.U32)
-  := do
-  r1_pool_adapter.deployment_ids.mul_add_58_loop bytes digit 32#usize
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::leading_ones]: loop body 0:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 38:4-40:5 -/
-@[rust_loop_body]
-def r1_pool_adapter.deployment_ids.leading_ones_loop.body
-  (input : Slice Std.U8) (k : Std.Usize) (go : Bool) :
-  Result (ControlFlow (Std.Usize × Bool) Std.Usize)
-  := do
-  if go
-  then
-    let i := Slice.len input
-    if k < i
-    then
-      let i1 ← Slice.index_usize input k
-      if i1 = 49#u8
-      then
-        let k1 ← lift (Std.Usize.wrapping_add k 1#usize)
-        ok (cont (k1, go))
-      else ok (cont (k, false))
-    else ok (done k)
-  else ok (done k)
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::leading_ones]: loop 0:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 38:4-40:5 -/
-@[rust_loop]
-def r1_pool_adapter.deployment_ids.leading_ones_loop
-  (input : Slice Std.U8) (k : Std.Usize) (go : Bool) : Result Std.Usize := do
-  loop
-    (fun (k1, go1) => r1_pool_adapter.deployment_ids.leading_ones_loop.body
-      input k1 go1)
-    (k, go)
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::leading_ones]:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 35:0-42:1 -/
-@[reducible]
-def r1_pool_adapter.deployment_ids.leading_ones
-  (input : Slice Std.U8) : Result Std.Usize := do
-  r1_pool_adapter.deployment_ids.leading_ones_loop input 0#usize true
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::leading_zeros]: loop body 0:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 48:4-50:5 -/
-@[rust_loop_body]
-def r1_pool_adapter.deployment_ids.leading_zeros_loop.body
-  (bytes : Array Std.U8 32#usize) (k : Std.Usize) (go : Bool) :
-  Result (ControlFlow (Std.Usize × Bool) Std.Usize)
-  := do
-  if go
-  then
-    if k < 32#usize
-    then
-      let i ← Array.index_usize bytes k
-      if i = 0#u8
-      then
-        let k1 ← lift (Std.Usize.wrapping_add k 1#usize)
-        ok (cont (k1, go))
-      else ok (cont (k, false))
-    else ok (done k)
-  else ok (done k)
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::leading_zeros]: loop 0:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 48:4-50:5 -/
-@[rust_loop]
-def r1_pool_adapter.deployment_ids.leading_zeros_loop
-  (bytes : Array Std.U8 32#usize) (k : Std.Usize) (go : Bool) :
-  Result Std.Usize
-  := do
-  loop
-    (fun (k1, go1) => r1_pool_adapter.deployment_ids.leading_zeros_loop.body
-      bytes k1 go1)
-    (k, go)
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::leading_zeros]:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 45:0-52:1 -/
-@[reducible]
-def r1_pool_adapter.deployment_ids.leading_zeros
-  (bytes : Array Std.U8 32#usize) : Result Std.Usize := do
-  r1_pool_adapter.deployment_ids.leading_zeros_loop bytes 0#usize true
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::program_id]: loop body 0:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 65:4-77:5 -/
-@[rust_loop_body]
-def r1_pool_adapter.deployment_ids.program_id_loop.body
-  (input : Slice Std.U8) (n : Std.Usize) (bytes : Array Std.U8 32#usize)
-  (error1 : Std.U8) (i : Std.Usize) :
-  Result (ControlFlow ((Array Std.U8 32#usize) × Std.U8 × Std.Usize) ((Array
-    Std.U8 32#usize) × Std.U8))
-  := do
-  if error1 = 0#u8
-  then
-    if i < n
-    then
-      let i1 ← Slice.index_usize input i
-      let digit ← r1_pool_adapter.deployment_ids.base58_digit i1
-      let (bytes1, error2) ←
-        if digit = 58#usize
-        then ok (bytes, 1#u8)
-        else
-          do
-          let i2 ← lift (UScalar.cast .U32 digit)
-          let (next, carry) ←
-            r1_pool_adapter.deployment_ids.mul_add_58 bytes i2
-          let i3 ← if carry != 0#u32
-                     then ok 2#u8
-                     else ok error1
-          ok (next, i3)
-      let i2 ← lift (Std.Usize.wrapping_add i 1#usize)
-      ok (cont (bytes1, error2, i2))
-    else ok (done (bytes, error1))
-  else ok (done (bytes, error1))
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::program_id]: loop 0:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 65:4-77:5 -/
-@[rust_loop]
-def r1_pool_adapter.deployment_ids.program_id_loop
-  (input : Slice Std.U8) (n : Std.Usize) (bytes : Array Std.U8 32#usize)
-  (error1 : Std.U8) (i : Std.Usize) :
-  Result ((Array Std.U8 32#usize) × Std.U8)
-  := do
-  loop
-    (fun (bytes1, error2, i1) =>
-      r1_pool_adapter.deployment_ids.program_id_loop.body input n bytes1 error2
-      i1)
-    (bytes, error1, i)
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::program_id]:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 54:0-88:1 -/
-def r1_pool_adapter.deployment_ids.program_id
-  (value : Str) : Result (core.result.Result (Array Std.U8 32#usize) Str) := do
-  let input ← core.str.Str.as_bytes value
-  let n := Slice.len input
-  if n = 0#usize
-  then
-    ok (core.result.Result.Err (toStr "expected a base58 32-byte program id"))
-  else
-    if n > 44#usize
-    then
-      ok (core.result.Result.Err (toStr
-        "expected a base58 32-byte program id"))
-    else
-      let bytes := Array.repeat 32#usize 0#u8
-      let (bytes1, error1) ←
-        r1_pool_adapter.deployment_ids.program_id_loop input n bytes 0#u8
-          0#usize
-      if error1 = 1#u8
-      then ok (core.result.Result.Err (toStr "invalid base58 character"))
-      else
-        if error1 = 2#u8
-        then ok (core.result.Result.Err (toStr "program id exceeds 32 bytes"))
-        else
-          let i ← r1_pool_adapter.deployment_ids.leading_ones input
-          let i1 ← r1_pool_adapter.deployment_ids.leading_zeros bytes1
-          if i != i1
-          then
-            ok (core.result.Result.Err (toStr
-              "program id must decode to exactly 32 bytes"))
-          else ok (core.result.Result.Ok bytes1)
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::deployment_ids::deployment_id]:
-    Source: 'programs/r1-cost-probe/src/deployment_ids.rs', lines 90:0-98:1 -/
-def r1_pool_adapter.deployment_ids.deployment_id
-  (value : Option Str) (default : Array Std.U8 32#usize) :
-  Result (Array Std.U8 32#usize)
-  := do
-  match value with
-  | none => ok default
-  | some value1 =>
-    let r ← r1_pool_adapter.deployment_ids.program_id value1
-    match r with
-    | core.result.Result.Ok bytes => ok bytes
-    | core.result.Result.Err _ => fail panic
-
 /-- [aspis_r1_cost_probe_program::{impl core::clone::Clone for aspis_r1_cost_probe_program::SolanaDigest}::clone]:
-    Source: 'programs/r1-cost-probe/src/lib.rs', lines 9:9-9:14
+    Source: 'programs/r1-cost-probe/src/lib.rs', lines 11:9-11:14
     Visibility: public -/
 def SolanaDigest.Insts.CoreCloneClone.clone
   (self : SolanaDigest) : Result SolanaDigest := do
   ok self
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::{impl core::clone::Clone for aspis_r1_cost_probe_program::SolanaDigest}]
-    Source: 'programs/r1-cost-probe/src/lib.rs', lines 9:9-9:14 -/
+    Source: 'programs/r1-cost-probe/src/lib.rs', lines 11:9-11:14 -/
 @[reducible]
 def SolanaDigest.Insts.CoreCloneClone : core.clone.Clone SolanaDigest := {
   clone := SolanaDigest.Insts.CoreCloneClone.clone
 }
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::{impl core::marker::Copy for aspis_r1_cost_probe_program::SolanaDigest}]
-    Source: 'programs/r1-cost-probe/src/lib.rs', lines 9:16-9:20 -/
+    Source: 'programs/r1-cost-probe/src/lib.rs', lines 11:16-11:20 -/
 @[reducible]
 def SolanaDigest.Insts.CoreMarkerCopy : core.marker.Copy SolanaDigest := {
   cloneInst := SolanaDigest.Insts.CoreCloneClone
 }
 
 /-- [aspis_r1_cost_probe_program::{impl aspis_core::digest::Digest32 for aspis_r1_cost_probe_program::SolanaDigest}::digest_into]:
-    Source: 'programs/r1-cost-probe/src/lib.rs', lines 20:4-30:5
+    Source: 'programs/r1-cost-probe/src/lib.rs', lines 22:4-32:5
     Visibility: public -/
 def SolanaDigest.Insts.Aspis_coreDigestDigest32.digest_into
   (self : SolanaDigest) (parts : Slice (Slice Std.U8))
@@ -34505,7 +33722,7 @@ def SolanaDigest.Insts.Aspis_coreDigestDigest32.digest_into
   solana_hash.Hash.to_bytes h
 
 /-- [aspis_r1_cost_probe_program::{impl aspis_core::digest::Digest32 for aspis_r1_cost_probe_program::SolanaDigest}::digest]:
-    Source: 'programs/r1-cost-probe/src/lib.rs', lines 13:4-15:5
+    Source: 'programs/r1-cost-probe/src/lib.rs', lines 15:4-17:5
     Visibility: public -/
 def SolanaDigest.Insts.Aspis_coreDigestDigest32.digest
   (self : SolanaDigest) (parts : Slice (Slice Std.U8)) :
@@ -34515,7 +33732,7 @@ def SolanaDigest.Insts.Aspis_coreDigestDigest32.digest
   solana_hash.Hash.to_bytes h
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::{impl aspis_core::digest::Digest32 for aspis_r1_cost_probe_program::SolanaDigest}]
-    Source: 'programs/r1-cost-probe/src/lib.rs', lines 11:0-31:1 -/
+    Source: 'programs/r1-cost-probe/src/lib.rs', lines 13:0-33:1 -/
 @[reducible]
 def SolanaDigest.Insts.Aspis_coreDigestDigest32 : aspis_core.digest.Digest32
   SolanaDigest := {
@@ -34525,7 +33742,7 @@ def SolanaDigest.Insts.Aspis_coreDigestDigest32 : aspis_core.digest.Digest32
 }
 
 /-- [aspis_r1_cost_probe_program::error_log]:
-    Source: 'programs/r1-cost-probe/src/lib.rs', lines 271:0-278:1 -/
+    Source: 'programs/r1-cost-probe/src/lib.rs', lines 273:0-280:1 -/
 def error_log (e : aspis_r1_cost_probe.verifier.Error) : Result Str := do
   match e with
   | aspis_r1_cost_probe.verifier.Error.Parse => ok (toStr "r1:error:Parse")
@@ -34543,7 +33760,7 @@ def error_log (e : aspis_r1_cost_probe.verifier.Error) : Result Str := do
     ok (toStr "r1:error:Allocation")
 
 /-- [aspis_r1_cost_probe_program::error]:
-    Source: 'programs/r1-cost-probe/src/lib.rs', lines 55:0-55:98 -/
+    Source: 'programs/r1-cost-probe/src/lib.rs', lines 57:0-57:98 -/
 def error
   (e : aspis_r1_cost_probe.verifier.Error) :
   Result solana_program_error.ProgramError
@@ -34553,7 +33770,7 @@ def error
   ok solana_program_error.ProgramError.InvalidInstructionData
 
 /-- [aspis_r1_cost_probe_program::{impl core::ops::function::FnOnce<(aspis_r1_cost_probe::verifier::Error,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::error}::call_once]:
-    Source: 'programs/r1-cost-probe/src/lib.rs', lines 55:0-55:98 -/
+    Source: 'programs/r1-cost-probe/src/lib.rs', lines 57:0-57:98 -/
 def P.Insts.CoreOpsFunctionFnOnceTupleErrorProgramError.call_once
   (state : aspis_r1_cost_probe.verifier.Error → Result
   solana_program_error.ProgramError)
@@ -34563,7 +33780,7 @@ def P.Insts.CoreOpsFunctionFnOnceTupleErrorProgramError.call_once
   error args
 
 /-- Trait implementation: [aspis_r1_cost_probe_program::{impl core::ops::function::FnOnce<(aspis_r1_cost_probe::verifier::Error,), solana_program_error::ProgramError> for aspis_r1_cost_probe_program::error}]
-    Source: 'programs/r1-cost-probe/src/lib.rs', lines 55:0-55:98 -/
+    Source: 'programs/r1-cost-probe/src/lib.rs', lines 57:0-57:98 -/
 @[reducible]
 def P.Insts.CoreOpsFunctionFnOnceTupleErrorProgramError :
   core.ops.function.FnOnce (aspis_r1_cost_probe.verifier.Error → Result
@@ -35754,34 +34971,6 @@ def
   call_once :=
     r1_pool_adapter.owned.authenticate_invariant_release_registry.closure.Insts.CoreOpsFunctionFnOnceTuplePoolV1FormatErrorProgramError.call_once
 }
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::AUDIT_REGISTRY_PROGRAM]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 84:0-86:2 -/
-@[global_simps, irreducible]
-def r1_pool_adapter.AUDIT_REGISTRY_PROGRAM : Result (Array Std.U8 32#usize) :=
-  let a := Array.repeat 32#usize 68#u8
-  r1_pool_adapter.deployment_ids.deployment_id (some (toStr
-    "9pWwAcBgwhnkA8JWSA6GvjpYqGzSibLF6GqGH8v6EC9Q")) a
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::registry_program_id]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 94:0-96:1 -/
-def r1_pool_adapter.registry_program_id : Result (Array Std.U8 32#usize) := do
-  let a ← r1_pool_adapter.AUDIT_REGISTRY_PROGRAM
-  core.hint.black_box a
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::AUDIT_POOL_PROGRAM]
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 80:0-82:2 -/
-@[global_simps, irreducible]
-def r1_pool_adapter.AUDIT_POOL_PROGRAM : Result (Array Std.U8 32#usize) :=
-  let a := Array.repeat 32#usize 65#u8
-  r1_pool_adapter.deployment_ids.deployment_id (some (toStr
-    "FWWkFSxs9ZnbxLaqEmvCZYRRE9SZT9SJWV2tDADYr15t")) a
-
-/-- [aspis_r1_cost_probe_program::r1_pool_adapter::pool_program_id]:
-    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 89:0-91:1 -/
-def r1_pool_adapter.pool_program_id : Result (Array Std.U8 32#usize) := do
-  let a ← r1_pool_adapter.AUDIT_POOL_PROGRAM
-  core.hint.black_box a
 
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::owned::authenticate_invariant_release_registry]:
     Source: 'programs/r1-cost-probe/src/r1_pool_adapter_owned.rs', lines 151:0-176:412 -/
@@ -38526,7 +37715,7 @@ def pool_route.admitted (data : Slice Std.U8) : Result Bool := do
       else pool_route.is_close_checkpoint data
 
 /-- [aspis_r1_cost_probe_program::process_r1_cost_probe_instruction]:
-    Source: 'programs/r1-cost-probe/src/lib.rs', lines 72:0-114:1
+    Source: 'programs/r1-cost-probe/src/lib.rs', lines 74:0-116:1
     Visibility: public -/
 def process_r1_cost_probe_instruction
   (program_id : solana_pubkey.Pubkey)

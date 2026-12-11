@@ -37,7 +37,7 @@ impl<H: Digest32> Transcript<H> {
         let out=crate::sampler::qm31_sample(&self.block(row,payload));
         crate::trace::value(4,row as usize,E::from_qm31(out)); out
     }
-    pub fn queries(&mut self, row:u8, payload:&[u8])->Result<[u32;22],crate::verifier::Error> {
+    #[allow(unused_assignments)] pub fn queries(&mut self, row:u8, payload:&[u8])->Result<[u32;22],crate::verifier::Error> {
         self.absorb(row,payload);
         let mut blocks=[[0;32];8];let mut advances=blocks; let mut state=self.state;
         blocks[0]=self.hash.digest(&[&state,&[1]]);

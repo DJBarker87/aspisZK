@@ -93,3 +93,6 @@ sha2.workspace = true
 [[test]]
 name = "pair_forest_writer_migration"
 required-features = ["pool-v1-pair-forest-writer-reference"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(kani)', 'cfg(aeneas_ref)'] }

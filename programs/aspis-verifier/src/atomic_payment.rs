@@ -6,13 +6,14 @@
 //! public-input check and full proof verification complete before the first CPI
 //! or data write, so a failed check leaves all state untouched.
 
+#[allow(deprecated)]
+use solana_program::{system_instruction, system_program};
 use solana_program::{
     account_info::AccountInfo,
     entrypoint::ProgramResult,
     program::{invoke, invoke_signed},
     program_error::ProgramError,
     pubkey::Pubkey,
-    system_instruction, system_program,
     sysvar::{rent::Rent, Sysvar},
 };
 

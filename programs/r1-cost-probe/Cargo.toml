@@ -72,3 +72,6 @@ aspis-r1-cost-probe = { path = "../../crates/aspis-r1-cost-probe", features = ["
 aspis-statement = { path = "../../crates/aspis-statement", features = ["r0", "pool-v1-kernel"] }
 solana-program.workspace = true
 aspis-core = { path = "../../crates/aspis-core" }
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))'] }

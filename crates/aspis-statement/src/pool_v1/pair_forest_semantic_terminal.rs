@@ -738,7 +738,7 @@ fn public_digest_lanes(
 /// The two outputs are the unchanged semantic theta lanes 21 and 22.  Keeping
 /// the literal evaluator above available to tests makes the source-level
 /// equivalence executable for both variants and every selector point.
-#[cfg(any(test, feature = "pool-v1-pair-forest-packed-digest-audit"))]
+#[cfg(any(test, all(feature = "pool-v1-pair-forest-packed-digest-audit", not(feature = "pool-v1-pair-forest-packed-digest-selector-tensor-audit"))))]
 #[inline(always)]
 fn add_digest_binding_packed(
     output: &mut [QM31; DIGEST_ELEMS / 4],

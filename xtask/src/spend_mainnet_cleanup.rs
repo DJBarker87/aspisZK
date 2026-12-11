@@ -23,6 +23,9 @@ use base64::{engine::general_purpose::STANDARD as BASE64, Engine};
 use serde::Serialize;
 use serde_json::{json, Map, Value};
 use sha2::{Digest, Sha256};
+#[cfg(test)]
+#[allow(deprecated)]
+use solana_sdk::system_instruction;
 use solana_sdk::{
     bpf_loader_upgradeable,
     compute_budget::ComputeBudgetInstruction,
@@ -31,7 +34,6 @@ use solana_sdk::{
     message::VersionedMessage,
     pubkey::Pubkey,
     signature::{read_keypair_file, Keypair, Signature, Signer},
-    system_instruction,
     transaction::{Transaction, VersionedTransaction},
 };
 
@@ -117,6 +119,7 @@ struct Simulation {
 
 #[derive(Clone, Debug)]
 struct FinalizedTransaction {
+    #[allow(dead_code)]
     slot: u64,
     block_time: Option<i64>,
     fee_lamports: u64,
@@ -293,6 +296,7 @@ pub struct ProgramDataCleanupOutcome {
     pub postclose_evidence: ImmutableEvidenceReceipt,
 }
 
+#[cfg(test)]
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct RefundSweepPlan {
     pub instruction: Instruction,
@@ -981,6 +985,7 @@ fn validate_programdata_cleanup_transaction(
 /// Build an instruction that sweeps every lamport except an explicit future
 /// transaction-fee reserve back to the original refund source. This helper is
 /// intentionally not called by [`execute`].
+#[cfg(test)]
 pub fn sweep_remaining_to_refund_source(
     payer: &Pubkey,
     refund_source: &Pubkey,
@@ -1008,6 +1013,7 @@ pub fn sweep_remaining_to_refund_source(
     Ok(plan)
 }
 
+#[cfg(test)]
 pub fn check_sweep_remaining_to_refund_source(
     plan: &RefundSweepPlan,
     payer: &Pubkey,

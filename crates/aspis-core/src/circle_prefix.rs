@@ -13,10 +13,11 @@ use crate::proof::{
     Header, FLAG_EVALUATION_CLAIM, FLAG_M31_CIRCLE_C1_DIAGNOSTIC, FLAG_SECOND_PHASE, HEADER_LEN,
     M31_CIRCLE_BASIS_DISCRIMINATOR, ROOT_LEN, VERSION_V4_S2,
 };
+#[cfg(not(target_os = "solana"))]
+use crate::statement_sumcheck::{begin_payment_zerocheck, verify_payment_sumcheck_messages};
 use crate::statement_sumcheck::{
-    begin_payment_zerocheck, decode_wire, verify_payment_sumcheck_messages,
-    PaymentConstraintChallenges, PaymentSumcheckWirePolynomial, PAYMENT_SUMCHECK_BYTES,
-    PAYMENT_SUMCHECK_ROUNDS, PAYMENT_SUMCHECK_ROUND_BYTES,
+    decode_wire, PaymentConstraintChallenges, PaymentSumcheckWirePolynomial,
+    PAYMENT_SUMCHECK_BYTES, PAYMENT_SUMCHECK_ROUNDS, PAYMENT_SUMCHECK_ROUND_BYTES,
 };
 use crate::sumcheck::{SUMCHECK_BYTES, SUMCHECK_COEFFICIENTS};
 use crate::transcript::{

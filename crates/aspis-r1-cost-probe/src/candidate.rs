@@ -316,7 +316,7 @@ fn batch_tree<H: Digest32>(proof: &[u8], queries: [u32; 22], root: [u8; 32], bat
 /// The pinned tail of `batch_tree`: count the sibling nodes, check the slot's
 /// padding, then verify the counted prefix. `nodes` is the whole fixed slot
 /// (its length is `32 * SLOT_NODES[s]`).
-#[inline(always)]
+#[cfg(test)] #[inline(always)]
 fn merkle_tail_two_pass<H: Digest32>(hash: H, root: &[u8; 32], idx: &mut [u32; multiproof::MAX_BATCH], val: &mut [[u8; 32]; multiproof::MAX_BATCH], d: usize, nodes: &[u8]) -> Result<(), Error> {
     let count = multiproof::node_count(Arity::Two, &idx[..d]).ok_or(Error::Merkle)?;
     // Padding is whole 32-byte words: scan it 8 bytes at a time.
@@ -394,7 +394,7 @@ fn query_values(proof: &[u8], p: &Prepared, mut a: Accumulator, g: &[E; 29], obs
 
 
 #[inline(always)]
-fn query_loop(proof: &[u8], p: &Prepared, mut a: Accumulator, g: &[E; 29], obs: Observer, geometry: &QueryGeometry, pending: BatchedWeights, end: usize) -> Result<(Accumulator, BatchedWeights), Error> {
+fn query_loop(proof: &[u8], p: &Prepared, a: Accumulator, g: &[E; 29], obs: Observer, geometry: &QueryGeometry, pending: BatchedWeights, end: usize) -> Result<(Accumulator, BatchedWeights), Error> {
     let mut state = Ok((a, pending));
     loop {
         match state {

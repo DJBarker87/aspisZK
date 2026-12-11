@@ -916,6 +916,7 @@ pub(crate) fn simulate_atomic_program_account_instructions_with_absent_marker(
 /// This is the third creation branch accepted by the atomic wrapper. It must
 /// top up, allocate, and assign the PDA before the verifier can write the
 /// marker.
+#[cfg(test)]
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn simulate_atomic_program_account_instructions_with_prefunded_system_marker(
     so: &Path,
@@ -940,11 +941,13 @@ pub(crate) fn simulate_atomic_program_account_instructions_with_prefunded_system
     )
 }
 
+#[cfg(test)]
 const PREFUNDED_SYSTEM_MARKER_LAMPORTS: u64 = 1;
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum AtomicMarkerFixture<'a> {
     ProgramOwned(&'a [u8]),
+    #[cfg_attr(not(test), allow(dead_code))]
     SystemOwnedEmpty { lamports: u64 },
 }
 

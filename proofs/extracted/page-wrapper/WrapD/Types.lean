@@ -213,7 +213,7 @@ structure aspis_r1_cost_probe.prover.AttemptSecretsProvider (Self : Type _)
     aspis_r1_cost_probe.verifier.Error) × Self)
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalPaymentV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 71:0-71:42
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 70:0-70:42
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalPaymentV1]
     Visibility: public -/
 @[discriminant isize, rust_type

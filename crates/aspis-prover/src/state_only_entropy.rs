@@ -43,7 +43,7 @@ use crate::state_only_hiding::{
 };
 
 const RESERVATION_DOMAIN_BYTES: [u8; 39] = *b"aspis:state-only:attempt-reservation:v1";
-const ATTEMPT_RESERVATION_DOMAIN: &[u8] = &RESERVATION_DOMAIN_BYTES;
+#[cfg(test)] const ATTEMPT_RESERVATION_DOMAIN: &[u8] = &RESERVATION_DOMAIN_BYTES;
 const PROFILE21_ATTEMPT_BINDING_DOMAIN: &[u8] = b"aspis:state-only:profile21:attempt-binding:v1";
 const PROFILE22_PRIVATE_ATTEMPT_BINDING_DOMAIN: &[u8] =
     b"aspis:state-only:profile22-private:attempt-binding:v1";

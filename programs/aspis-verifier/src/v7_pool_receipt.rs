@@ -34,6 +34,8 @@ use aspis_statement::{
     },
     AtomicPaymentStatementV4,
 };
+#[allow(deprecated)]
+use solana_program::{system_instruction, system_program};
 use solana_program::{
     account_info::AccountInfo,
     clock::Clock,
@@ -42,7 +44,6 @@ use solana_program::{
     program_error::ProgramError,
     pubkey::Pubkey,
     rent::Rent,
-    system_instruction, system_program,
     sysvar::Sysvar,
 };
 

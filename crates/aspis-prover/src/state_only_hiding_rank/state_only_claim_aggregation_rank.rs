@@ -2024,17 +2024,6 @@ pub fn probe_atomic_state_only_compact_claim_rank_with_constant_pad(
     run_atomic_state_only_compact_claim_rank(schedule, tau, delta, true, true, None)
 }
 
-/// Same compact full-domain pad, but with zero masked-sumcheck carry. This is
-/// kept as a distinct diagnostic and must not be confused with the
-/// constant-one-factor construction.
-pub fn probe_atomic_state_only_compact_claim_rank_with_zero_factor_pad(
-    schedule: &StateOnlyTranscriptScheduleResult,
-    tau: QM31,
-    delta: QM31,
-) -> Result<AtomicProfile21CompactClaimRankReport, StateOnlyHidingRankGateError> {
-    run_atomic_state_only_compact_claim_rank(schedule, tau, delta, true, false, None)
-}
-
 /// Compact-claim baseline plus an exact physically bound root-zero X/F
 /// source switch. Both source words expose all four authenticated C2 symbols
 /// at every production query. X alone enters the main root-zero gamma lane at

@@ -42,13 +42,6 @@ axiom Slice.Insts.CoreCmpPartialEqArray.eq
 axiom core.cell.Ref.Insts.CoreOpsDerefDeref.deref
   {T : Type _} : core.cell.Ref T → Result T
 
-/-- [core::hint::black_box]:
-    Source: '/rustc/library/core/src/hint.rs', lines 490:0-490:40
-    Name pattern: [core::hint::black_box]
-    Visibility: public -/
-@[rust_fun "core::hint::black_box"]
-axiom core.hint.black_box {T : Type _} : T → Result T
-
 /-- [core::iter::traits::iterator::Iterator::any]:
     Source: '/rustc/library/core/src/iter/traits/iterator.rs', lines 2897:4-2900:37
     Name pattern: [core::iter::traits::iterator::Iterator::any]
@@ -79,13 +72,6 @@ axiom core.slice.iter.Iter.Insts.CoreIterTraitsIteratorIteratorSharedAT.any
 @[rust_fun "core::str::converts::from_utf8"]
 axiom core.str.converts.from_utf8
   : Slice Std.U8 → Result (core.result.Result Str core.str.error.Utf8Error)
-
-/-- [core::str::{str}::as_bytes]:
-    Source: '/rustc/library/core/src/str/mod.rs', lines 514:4-514:41
-    Name pattern: [core::str::{str}::as_bytes]
-    Visibility: public -/
-@[rust_fun "core::str::{str}::as_bytes"]
-axiom core.str.Str.as_bytes : Str → Result (Slice Std.U8)
 
 /-- [alloc::boxed::convert::{impl core::convert::TryFrom<alloc::boxed::Box<[T]>, alloc::boxed::Box<[T]>> for alloc::boxed::Box<[T; N]>}::try_from]:
     Source: '/rustc/library/alloc/src/boxed/convert.rs', lines 272:4-272:67
@@ -221,6 +207,14 @@ axiom solana_clock.Clock.Insts.Solana_sysvarSysvar.get
   Result (core.result.Result solana_clock.Clock
     solana_program_error.ProgramError)
 
+/-- [aspis_r1_cost_probe_program::r1_pool_adapter::registry_program_id]:
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 94:0-96:1 -/
+axiom r1_pool_adapter.registry_program_id : Result (Array Std.U8 32#usize)
+
+/-- [aspis_r1_cost_probe_program::r1_pool_adapter::pool_program_id]:
+    Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 89:0-91:1 -/
+axiom r1_pool_adapter.pool_program_id : Result (Array Std.U8 32#usize)
+
 /-- [aspis_r1_cost_probe_program::r1_pool_adapter::write_lamports]:
     Source: 'programs/r1-cost-probe/src/r1_pool_adapter.rs', lines 1157:0-1161:1 -/
 axiom r1_pool_adapter.write_lamports
@@ -236,7 +230,7 @@ axiom r1_pool_adapter.write_zero_data
     solana_program_error.ProgramError)
 
 /-- [aspis_r1_cost_probe_program::set_return_data_v1]:
-    Source: 'programs/r1-cost-probe/src/lib.rs', lines 293:0-295:1 -/
+    Source: 'programs/r1-cost-probe/src/lib.rs', lines 295:0-297:1 -/
 axiom set_return_data_v1 : Slice Std.U8 → Result Unit
 
 

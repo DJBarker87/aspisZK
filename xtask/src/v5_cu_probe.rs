@@ -24,9 +24,6 @@ use aspis_core::circle_line_merkle::{
 };
 use aspis_core::field::{qm31_power_table, CM31, M31, P, QM31};
 use aspis_core::state_only_private_merkle::STATE_ONLY_PRIVATE_LEAF_SALT_BYTES;
-use aspis_core::state_only_sumcheck::{
-    decode_state_only_polynomial, state_only_boundary_sum, STATE_ONLY_SUMCHECK_ROUND_BYTES,
-};
 use aspis_core::transcript::label;
 use aspis_prover::circle_candidate::{
     combined_layer_leaves, fold_candidate_codeword_round_for_domain_log, COMBINED_LAYER_LEAF_BYTES,
@@ -58,9 +55,6 @@ use aspis_statement::{
 use aspis_verifier::atomic_payment::{
     atomic_nullifier_address, AtomicPoolStateV2, ATOMIC_NULLIFIER_MARKER_LEN, ATOMIC_POOL_STATE_LEN,
 };
-use aspis_verifier::v5_atomic_terminal::{
-    encode_v5_atomic_terminal_context, V5AtomicTerminalChallenges,
-};
 use aspis_verifier::v5_cu_probe::wire_skeleton::{
     build_deterministic_synthetic_v5_wire, V5_WIRE_OPENINGS_OFFSET, V5_WIRE_TERMINALS_OFFSET,
 };
@@ -89,43 +83,43 @@ use aspis_verifier::v5_cu_probe::{
     V5_CU_PROBE_RELATION_ALPHAS_OFFSET, V5_CU_PROBE_RELATION_CLAIMS_OFFSET,
     V5_CU_PROBE_RELATION_CLAIMS_PER_LANE, V5_CU_PROBE_RELATION_DENSE_VALUES,
     V5_CU_PROBE_RELATION_FINAL_OFFSET, V5_CU_PROBE_RELATION_FINAL_VALUES,
-    V5_CU_PROBE_RELATION_FINAL_ZERO_TAIL_BYTES, V5_CU_PROBE_RELATION_FINAL_ZERO_TAIL_OFFSET,
-    V5_CU_PROBE_RELATION_FOLDS, V5_CU_PROBE_RELATION_LANES, V5_CU_PROBE_RELATION_LOG_ROWS,
-    V5_CU_PROBE_RELATION_POINTS, V5_CU_PROBE_RELATION_POINTS_OFFSET,
-    V5_CU_PROBE_RELATION_SCALES_OFFSET, V5_CU_PROBE_RELATION_STRESS_OFFSET, V5_CU_PROBE_TAG,
-    V5_CU_PROBE_WIRE_BYTES, V5_CU_REAL_PREFIX_C1_ROOT_OFFSET, V5_CU_REAL_PREFIX_C2_ROOT_OFFSET,
-    V5_CU_REAL_PREFIX_CLAIMS_OFFSET, V5_CU_REAL_PREFIX_HEADER_BYTES,
-    V5_CU_REAL_PREFIX_INITIAL_B_CLAIM_OFFSET, V5_CU_REAL_PREFIX_MAGIC,
-    V5_CU_REAL_PREFIX_RESERVED_OFFSET, V5_CU_REAL_PREFIX_SUMCHECK_OFFSET,
-    V5_CU_REAL_PREFIX_TERMINAL_OFFSET, V5_CU_REAL_PREFIX_VERSION,
+    V5_CU_PROBE_RELATION_FINAL_ZERO_TAIL_OFFSET, V5_CU_PROBE_RELATION_FOLDS,
+    V5_CU_PROBE_RELATION_LANES, V5_CU_PROBE_RELATION_LOG_ROWS, V5_CU_PROBE_RELATION_POINTS,
+    V5_CU_PROBE_RELATION_POINTS_OFFSET, V5_CU_PROBE_RELATION_SCALES_OFFSET,
+    V5_CU_PROBE_RELATION_STRESS_OFFSET, V5_CU_PROBE_TAG, V5_CU_PROBE_WIRE_BYTES,
+};
+#[cfg(test)]
+use aspis_verifier::v5_cu_probe::{
+    V5_CU_PROBE_RELATION_FINAL_ZERO_TAIL_BYTES, V5_CU_REAL_PREFIX_CLAIMS_OFFSET,
 };
 use aspis_verifier::v5_full_transaction::{
     V5_FULL_CU_TRANSACTION_TAG, V5_FULL_CU_TRANSACTION_WIRE_BYTES,
 };
-use aspis_verifier::v5_relation_stress::{
-    V5_RELATION_STRESS_BYTES, V5_RELATION_STRESS_CIRCLE_OFFSET, V5_RELATION_STRESS_FINAL_OFFSET,
-    V5_RELATION_STRESS_LINE_OFFSET, V5_RELATION_STRESS_MIX_OFFSET, V5_RELATION_STRESS_OOD_OFFSET,
-    V5_RELATION_STRESS_SUMCHECK_OFFSET,
-};
+use aspis_verifier::v5_relation_stress::V5_RELATION_STRESS_BYTES;
 use aspis_verifier::PROOF_ACCOUNT_HEADER_LEN;
 
+#[cfg(test)]
+use crate::spend_measure::{
+    simulate_atomic_program_account_instructions_with_prefunded_system_marker,
+    V5_CU_COMPUTE_UNIT_PRICE_ENV,
+};
 use crate::spend_measure::{
     parse_cu_markers, simulate_atomic_program_account_instructions,
     simulate_atomic_program_account_instructions_with_absent_marker,
-    simulate_atomic_program_account_instructions_with_prefunded_system_marker,
     simulate_readonly_program_account_instructions, StatelessSimulationResult,
-    V5_CU_COMPUTE_UNIT_PRICE_ENV,
 };
 
 const REPEATS: usize = 3;
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 enum V5NullifierMarkerFixtureMode {
     MissingCreateCpi,
+    #[cfg_attr(not(test), allow(dead_code))]
     PreloadedProgramOwnedControl,
 }
 
 const V5_DEVNET_PATH_MARKER_MODE: V5NullifierMarkerFixtureMode =
     V5NullifierMarkerFixtureMode::MissingCreateCpi;
+#[cfg(test)]
 const V5_PRELOADED_MARKER_CONTROL_MODE: V5NullifierMarkerFixtureMode =
     V5NullifierMarkerFixtureMode::PreloadedProgramOwnedControl;
 
@@ -373,6 +367,7 @@ pub struct V5Layer0CuProbeSummary {
     pub conclusion: String,
 }
 
+#[allow(dead_code)]
 pub struct V5Layer0CuProbeOutcome {
     pub path: PathBuf,
     pub production_kernel_cu: u64,
@@ -937,6 +932,7 @@ fn real_v5_statement_and_witness_for_runtime(
     (statement, witness)
 }
 
+#[cfg(test)]
 fn real_v5_statement_and_witness() -> (AtomicPaymentStatementV4, SpendWitness) {
     real_v5_statement_and_witness_for_runtime([0x5a; 32], 73, [0x5d; 32])
 }
@@ -1517,6 +1513,7 @@ fn completed_system_program_cpi_log_evidence(logs: &[String]) -> Option<Vec<Stri
     )
 }
 
+#[cfg(test)]
 fn system_program_cpi_counts(logs: &[String]) -> (usize, usize) {
     let system_program = Pubkey::default().to_string();
     let invoke_prefix = format!("Program {system_program} invoke");
@@ -1529,6 +1526,7 @@ fn system_program_cpi_counts(logs: &[String]) -> (usize, usize) {
     )
 }
 
+#[cfg(test)]
 fn system_program_log_lines(logs: &[String]) -> Vec<String> {
     let prefix = format!("Program {} ", Pubkey::default());
     logs.iter()
@@ -1800,6 +1798,7 @@ fn run_real_full_transaction(results_dir: &Path, root: &Path) -> Result<V5Layer0
     run_real_full_transaction_for_marker_mode(results_dir, root, V5_DEVNET_PATH_MARKER_MODE)
 }
 
+#[cfg(test)]
 fn run_real_full_transaction_preloaded_marker_control(
     results_dir: &Path,
     root: &Path,
@@ -1807,6 +1806,7 @@ fn run_real_full_transaction_preloaded_marker_control(
     run_real_full_transaction_for_marker_mode(results_dir, root, V5_PRELOADED_MARKER_CONTROL_MODE)
 }
 
+#[cfg(test)]
 fn run_real_full_transactions_all_selectors_for_marker_mode(
     results_dir: &Path,
     root: &Path,
@@ -1885,6 +1885,7 @@ fn run_real_full_transactions_all_selectors_for_marker_mode(
     Ok(outcomes)
 }
 
+#[cfg(test)]
 fn run_real_full_transactions_all_selectors(
     results_dir: &Path,
     root: &Path,
@@ -1896,6 +1897,7 @@ fn run_real_full_transactions_all_selectors(
     )
 }
 
+#[cfg(test)]
 fn run_real_full_transactions_all_selectors_preloaded_marker_control(
     results_dir: &Path,
     root: &Path,
@@ -1911,6 +1913,7 @@ fn run_real_full_transactions_all_selectors_preloaded_marker_control(
 /// completed proof body is persisted before simulation so a later replay does
 /// not need the expensive retained-codeword artifact. This deliberately does
 /// not call either all-selector helper.
+#[cfg(test)]
 fn run_real_full_transaction_single_selector(
     results_dir: &Path,
     root: &Path,
@@ -1974,6 +1977,7 @@ fn run_real_full_transaction_single_selector(
 /// Replay one retained selector-specific proof against the frozen SBF without
 /// rebuilding the proof or program. The hashes below authenticate the exact
 /// proof bodies generated by the independent selector runs.
+#[cfg(test)]
 fn replay_cached_selected_good_branch(
     frozen_dir: &Path,
     selector: u8,

@@ -15,9 +15,9 @@ use aspis_core::field::{
 };
 
 use crate::poseidon2::{
-    trace_round_constant, trace_round_descriptor, EXTERNAL_FINAL, EXTERNAL_INITIAL, INTERNAL,
+    EXTERNAL_FINAL, EXTERNAL_INITIAL, INTERNAL,
     POSEIDON2_WIDTH, RATE,
-};
+}; #[cfg(test)] use crate::poseidon2::{trace_round_constant, trace_round_descriptor};
 
 pub const STATE_ONLY_POSEIDON_COLUMNS: usize = POSEIDON2_WIDTH;
 pub const STATE_ONLY_POSEIDON_PACKED_LANES: usize = POSEIDON2_WIDTH / 4;

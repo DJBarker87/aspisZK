@@ -326,6 +326,7 @@ pub fn verify_radix4_minimal_subtree_bytes(
 /// with sorted, unique, in-range leaf entries derived from transcript
 /// queries. This removes the temporary entry vector and copy in composed
 /// circle verification while retaining all proof-byte framing checks.
+#[cfg(test)]
 pub(crate) fn verify_radix4_minimal_subtree_prevalidated_in_place(
     hash: HashFn,
     root: &[u8; 32],

@@ -113,9 +113,11 @@ required-features = ["prover", "audit-eight-way"]
 name = "proof_size_s2"
 required-features = ["prover"]
 
+# Historical read-budget comparison (eight-way vs compact-binary before adoption);
+# kept for the record, not buildable on the adopted tree.
 [[example]]
 name = "readbudget_count"
-required-features = ["prover", "compact-binary"]
+required-features = ["prover", "audit-eight-way"]
 
 [[example]]
 name = "semantic_gate"
@@ -163,3 +165,6 @@ required-features = ["r1p-check"]
 [[example]]
 name = "mute_timing_quick"
 required-features = ["release-quick"]
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(target_os, values("solana"))', 'cfg(kani)', 'cfg(aeneas_ref)'] }

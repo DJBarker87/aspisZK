@@ -105,17 +105,17 @@ fn fold_group(q:&[E],at:usize,alpha:E,dual:bool)->E {
 }
 pub fn encoded(values:impl IntoIterator<Item=E>)->Vec<u8> {values.into_iter().flat_map(E::to_le_bytes).collect()}
 
-/// Deterministic fixture-only rejection sampling of K limbs. No distribution
-/// property is inferred from these fixed test samples.
-fn tail_samples(hash:HashFn,seed:&[u8;32])->[K;56] {
-    let mut counter=0u64;
-    let mut limb=||loop {
-        let b=hash(&[b"UNPROVED:R1:P2:fixture-tail",seed,&counter.to_le_bytes()]);counter+=1;
-        let x=u32::from_le_bytes(b[..4].try_into().unwrap())&0x7fffffff;
-        if x<aspis_core::field::P {break M31(x);}
-    };
-    core::array::from_fn(|_|K{c0:CM31::new(limb(),limb()),c1:CM31::new(limb(),limb())})
-}
+// Dead `tail_samples` removed; blank lines retained for deployed source locations.
+
+
+
+
+
+
+
+
+
+
 /// Convenience API, deliberately fixture-only: it always emits a fully masked
 /// P3 proof in the adopted compact binary-multiproof format.
 pub fn prove(public:Public<'_>,compiled:&PoolV1PairForestMergedC1CompilationV1,variant:Variant,hash:HashFn,seed:&[u8;32])->Result<Vec<u8>,Error> {
@@ -134,7 +134,7 @@ pub struct MaskedFixtureAudit {
 }
 
 fn fixture_secret(hash:HashFn,domain:&[u8],seed:&[u8;32],public:&[u8],variant:Variant)->Result<[u8;32],Error> {
-    let mut value=hash(&[domain,seed,public,&[variant.tag()]]);
+    let value=hash(&[domain,seed,public,&[variant.tag()]]);
     if value==[0;32] { return Err(Error::Semantic); }
     Ok(value)
 }
@@ -451,7 +451,7 @@ fn derive_private_salts<H:Digest32>(reserved:&ReservedStateOnlyAttemptSecrets,co
 /// message is the logical byte string of the retired eight-way format; only
 /// the roots (binary trees) and the stored encoding differ. R1 is variant S2.
 fn prove_from_semantics<H:Digest32,C:AttemptCheck>(public:Public<'_>,variant:Variant,hash:H,backend:Backend<H>,sem:BuiltSemantics<H>,salts:(&ReservedStateOnlyAttemptSecrets,StateOnlyHidingContext),check:&mut C)->Result<Vec<u8>,Error> {
-    use crate::{compact,multiproof};
+    use crate::multiproof;
     // pv-aspis-rw: at `C = CheckTimesLog`, `check` receives the duration record of the P_R1 check below.
     // pv-r4c: `check` is the caller's way of running that check (`AttemptCheck`).
     #[cfg(not(feature="r1p-check"))]

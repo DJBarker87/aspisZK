@@ -17,8 +17,9 @@ use anyhow::{anyhow, Context, Result};
 use serde::Serialize;
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
+#[allow(deprecated)]
+use solana_sdk::bpf_loader_upgradeable;
 use solana_sdk::{
-    bpf_loader_upgradeable,
     pubkey::Pubkey,
     signature::{read_keypair_file, Signer},
 };

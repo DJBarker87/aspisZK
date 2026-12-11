@@ -6,6 +6,7 @@
 //! every transaction around these deterministic helpers.
 
 #![allow(deprecated)]
+#![cfg_attr(not(test), allow(dead_code))]
 
 use anyhow::{anyhow, ensure, Context, Result};
 use solana_sdk::{

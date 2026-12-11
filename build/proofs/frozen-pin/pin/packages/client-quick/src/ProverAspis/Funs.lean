@@ -17367,7 +17367,7 @@ def aspis_statement.pool_v1.pair_tree_profile.POOL_V1_PAIR_TREE_DEPTH
   20#usize
 
 /-- [aspis_statement::pool_v1::pair_trace::pair_empty_roots]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 221:4-223:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 223:4-225:5
     Name pattern: [aspis_statement::pool_v1::pair_trace::pair_empty_roots] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_trace::pair_empty_roots"]
@@ -17390,7 +17390,7 @@ def aspis_statement.pool_v1.pair_trace.pair_empty_roots_loop.body
     ok (cont (iter1, a2))
 
 /-- [aspis_statement::pool_v1::pair_trace::pair_empty_roots]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 221:4-223:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 223:4-225:5
     Name pattern: [aspis_statement::pool_v1::pair_trace::pair_empty_roots] -/
 @[rust_loop, rust_fun "aspis_statement::pool_v1::pair_trace::pair_empty_roots"]
 def aspis_statement.pool_v1.pair_trace.pair_empty_roots_loop
@@ -17405,7 +17405,7 @@ def aspis_statement.pool_v1.pair_trace.pair_empty_roots_loop
     (iter, roots)
 
 /-- [aspis_statement::pool_v1::pair_trace::pair_empty_roots]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 217:0-217:73
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 219:0-219:73
     Name pattern: [aspis_statement::pool_v1::pair_trace::pair_empty_roots] -/
 @[rust_fun "aspis_statement::pool_v1::pair_trace::pair_empty_roots"]
 def aspis_statement.pool_v1.pair_trace.pair_empty_roots
@@ -18921,7 +18921,7 @@ def aspis_statement.pool_v1.pair_forest_copy_terminal.link_weight
   | _ => fail panic
 
 /-- [aspis_statement::pool_v1::pair_forest_copy_terminal::accumulate_endpoint]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 452:0-462:1
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_copy_terminal.rs', lines 452:146-462:1
     Name pattern: [aspis_statement::pool_v1::pair_forest_copy_terminal::accumulate_endpoint] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_copy_terminal::accumulate_endpoint"]
@@ -20227,7 +20227,7 @@ def aspis_statement.pool_v1.pair_forest_trace.place_copy_link
     ok (r1, rows1)
 
 /-- [aspis_statement::pool_v1::pair_trace::{impl core::cmp::PartialEq<aspis_statement::pool_v1::pair_trace::PoolV1PairTraceVariantV1> for aspis_statement::pool_v1::pair_trace::PoolV1PairTraceVariantV1}::eq]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 63:29-63:38
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 65:29-65:38
     Name pattern: [aspis_statement::pool_v1::pair_trace::{core::cmp::PartialEq<aspis_statement::pool_v1::pair_trace::PoolV1PairTraceVariantV1, aspis_statement::pool_v1::pair_trace::PoolV1PairTraceVariantV1>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -20289,7 +20289,7 @@ def aspis_statement.pool_v1.pair_forest_trace.copy_weight
     ok i3
 
 /-- [aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1,), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1> for aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::{closure}}::call_once]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1119:17-1119:20
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1121:17-1121:20
     Name pattern: [aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::closure, (aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::closure, (aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>}::call_once"]
@@ -20304,7 +20304,7 @@ def
   ok aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1.CopyLayout
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1,), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1> for aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::{closure}}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1119:17-1119:20
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1121:17-1121:20
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::closure, (aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::closure, (aspis_statement::pool_v1::pair_tree_hiding::PoolV1PairHidingLayoutErrorV1), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>"]
@@ -20319,7 +20319,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_trace::bank_for_row]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1076:0-1076:52
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1078:0-1078:52
     Name pattern: [aspis_statement::pool_v1::pair_trace::bank_for_row] -/
 @[rust_fun "aspis_statement::pool_v1::pair_trace::bank_for_row"]
 def aspis_statement.pool_v1.pair_trace.bank_for_row
@@ -20334,7 +20334,7 @@ def aspis_statement.pool_v1.pair_trace.bank_for_row
   else ok aspis_statement.pool_v1.pair_trace.PoolV1PairTraceBankV1.Stable
 
 /-- [aspis_statement::pool_v1::pair_trace::{impl core::clone::Clone for aspis_statement::pool_v1::pair_trace::PoolV1PairTupleLimbV1}::clone]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1050:9-1050:14
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1052:9-1052:14
     Name pattern: [aspis_statement::pool_v1::pair_trace::{core::clone::Clone<aspis_statement::pool_v1::pair_trace::PoolV1PairTupleLimbV1>}::clone]
     Visibility: public -/
 @[rust_fun
@@ -20347,7 +20347,7 @@ def
   ok self
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_trace::{impl core::clone::Clone for aspis_statement::pool_v1::pair_trace::PoolV1PairTupleLimbV1}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1050:9-1050:14
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1052:9-1052:14
     Name pattern: [core::clone::Clone<aspis_statement::pool_v1::pair_trace::PoolV1PairTupleLimbV1>] -/
 @[reducible, rust_trait_impl
   "core::clone::Clone<aspis_statement::pool_v1::pair_trace::PoolV1PairTupleLimbV1>"]
@@ -20360,7 +20360,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_trace::tuple_cells]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1088:4-1105:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1090:4-1107:5
     Name pattern: [aspis_statement::pool_v1::pair_trace::tuple_cells] -/
 @[rust_loop_body, rust_fun "aspis_statement::pool_v1::pair_trace::tuple_cells"]
 def aspis_statement.pool_v1.pair_trace.tuple_cells_loop.body
@@ -20402,7 +20402,7 @@ def aspis_statement.pool_v1.pair_trace.tuple_cells_loop.body
     ok (cont (iter2, a))
 
 /-- [aspis_statement::pool_v1::pair_trace::tuple_cells]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1088:4-1105:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1090:4-1107:5
     Name pattern: [aspis_statement::pool_v1::pair_trace::tuple_cells] -/
 @[rust_loop, rust_fun "aspis_statement::pool_v1::pair_trace::tuple_cells"]
 def aspis_statement.pool_v1.pair_trace.tuple_cells_loop
@@ -20421,7 +20421,7 @@ def aspis_statement.pool_v1.pair_trace.tuple_cells_loop
     (iter, limbs)
 
 /-- [aspis_statement::pool_v1::pair_trace::tuple_cells]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1085:0-1085:98
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1087:0-1087:98
     Name pattern: [aspis_statement::pool_v1::pair_trace::tuple_cells] -/
 @[rust_fun "aspis_statement::pool_v1::pair_trace::tuple_cells"]
 def aspis_statement.pool_v1.pair_trace.tuple_cells
@@ -20441,7 +20441,7 @@ def aspis_statement.pool_v1.pair_trace.tuple_cells
   ok { row := i, limbs := limbs1 }
 
 /-- [aspis_statement::pool_v1::pair_trace::aux_tuple]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1112:0-1112:77
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1114:0-1114:77
     Name pattern: [aspis_statement::pool_v1::pair_trace::aux_tuple] -/
 @[rust_fun "aspis_statement::pool_v1::pair_trace::aux_tuple"]
 def aspis_statement.pool_v1.pair_trace.aux_tuple
@@ -20451,7 +20451,7 @@ def aspis_statement.pool_v1.pair_trace.aux_tuple
   aspis_statement.pool_v1.pair_trace.tuple_cells row start count false
 
 /-- [aspis_statement::pool_v1::pair_trace::POOL_V1_PAIR_COPY_TAG_BASE_V1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 55:0-55:44
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 57:0-57:44
     Name pattern: [aspis_statement::pool_v1::pair_trace::POOL_V1_PAIR_COPY_TAG_BASE_V1]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -20461,7 +20461,7 @@ def aspis_statement.pool_v1.pair_trace.POOL_V1_PAIR_COPY_TAG_BASE_V1
   1124073472#u32
 
 /-- [aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1121:4-1246:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1123:4-1248:5
     Name pattern: [aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -20808,7 +20808,7 @@ def
     ok (cont (iter2, output1))
 
 /-- [aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1121:4-1246:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1123:4-1248:5
     Name pattern: [aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -20828,7 +20828,7 @@ def aspis_statement.pool_v1.pair_trace.build_pool_v1_pair_copy_registry_v1_loop
     (iter, output)
 
 /-- [aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1116:0-1117:62
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1118:0-1119:62
     Name pattern: [aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1]
     Visibility: public -/
 @[rust_fun
@@ -29178,7 +29178,7 @@ def
       aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafErrorV1) residual
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::PairLeaf]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 138:4-138:12
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 140:4-140:12
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::PairLeaf] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::PairLeaf"]
@@ -29191,7 +29191,7 @@ def
     pvplev)
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLeafErrorV1,), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1> for aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::PairLeaf}::call_once]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 138:4-138:12
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 140:4-140:12
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::{core::ops::function::FnOnce<@, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLeafErrorV1), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::{core::ops::function::FnOnce<@, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLeafErrorV1), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>}::call_once"]
@@ -29206,7 +29206,7 @@ def
     args
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLeafErrorV1,), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1> for aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::PairLeaf}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 138:4-138:12
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 140:4-140:12
     Name pattern: [core::ops::function::FnOnce<@, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLeafErrorV1), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<@, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLeafErrorV1), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>"]
@@ -29895,7 +29895,7 @@ def aspis_statement.pool_v1.pair_forest_trace.validate_forest_poseidon_rows
     banks (core.result.Result.Ok ()) 0#usize
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::Tree]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 139:4-139:8
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 141:4-141:8
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::Tree] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::Tree"]
@@ -29906,7 +29906,7 @@ def aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1.Tree.constructor
   ok (aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1.Tree pvte)
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::incremental_merkle::PoolV1TreeError,), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1> for aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::Tree}::call_once]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 139:4-139:8
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 141:4-141:8
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::{core::ops::function::FnOnce<@, (aspis_statement::pool_v1::incremental_merkle::PoolV1TreeError), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::{core::ops::function::FnOnce<@, (aspis_statement::pool_v1::incremental_merkle::PoolV1TreeError), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>}::call_once"]
@@ -29921,7 +29921,7 @@ def
     args
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::incremental_merkle::PoolV1TreeError,), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1> for aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::Tree}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 139:4-139:8
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 141:4-141:8
     Name pattern: [core::ops::function::FnOnce<@, (aspis_statement::pool_v1::incremental_merkle::PoolV1TreeError), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<@, (aspis_statement::pool_v1::incremental_merkle::PoolV1TreeError), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>"]
@@ -30127,7 +30127,7 @@ def
   else ok self.first_commitment
 
 /-- [aspis_statement::pool_v1::pair_trace::POOL_V1_PAIR_VALUE_BITS]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 53:0-53:40
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 55:0-55:40
     Name pattern: [aspis_statement::pool_v1::pair_trace::POOL_V1_PAIR_VALUE_BITS]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -30136,7 +30136,7 @@ def aspis_statement.pool_v1.pair_trace.POOL_V1_PAIR_VALUE_BITS : Std.Usize :=
   30#usize
 
 /-- [aspis_statement::pool_v1::pair_trace::value_bits]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 257:4-260:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 259:4-262:5
     Name pattern: [aspis_statement::pool_v1::pair_trace::value_bits] -/
 @[rust_loop_body, rust_fun "aspis_statement::pool_v1::pair_trace::value_bits"]
 def aspis_statement.pool_v1.pair_trace.value_bits_loop.body
@@ -30157,7 +30157,7 @@ def aspis_statement.pool_v1.pair_trace.value_bits_loop.body
   else ok (done result)
 
 /-- [aspis_statement::pool_v1::pair_trace::value_bits]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 257:4-260:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 259:4-262:5
     Name pattern: [aspis_statement::pool_v1::pair_trace::value_bits] -/
 @[rust_loop, rust_fun "aspis_statement::pool_v1::pair_trace::value_bits"]
 def aspis_statement.pool_v1.pair_trace.value_bits_loop
@@ -30172,7 +30172,7 @@ def aspis_statement.pool_v1.pair_trace.value_bits_loop
     (result, bit)
 
 /-- [aspis_statement::pool_v1::pair_trace::value_bits]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 254:0-254:70
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 256:0-256:70
     Name pattern: [aspis_statement::pool_v1::pair_trace::value_bits] -/
 @[rust_fun "aspis_statement::pool_v1::pair_trace::value_bits"]
 def aspis_statement.pool_v1.pair_trace.value_bits
@@ -31344,7 +31344,7 @@ def
       aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafErrorV1) residual
 
 /-- [aspis_statement::pool_v1::pair_trace::digest_canonical::{impl core::ops::function::FnMut<(&'_0 aspis_core::field::M31,), bool> for aspis_statement::pool_v1::pair_trace::digest_canonical::{closure}<'_0>}::call_mut]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 214:21-214:27
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 216:21-216:27
     Name pattern: [aspis_statement::pool_v1::pair_trace::digest_canonical::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_trace::digest_canonical::closure<'0>, (&'0 aspis_core::field::M31), bool>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_trace::digest_canonical::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_trace::digest_canonical::closure<'0>, (&'0 aspis_core::field::M31), bool>}::call_mut"]
@@ -31357,7 +31357,7 @@ def
   ok (tupled_args < aspis_core.field.P, ())
 
 /-- [aspis_statement::pool_v1::pair_trace::digest_canonical::{impl core::ops::function::FnOnce<(&'_0 aspis_core::field::M31,), bool> for aspis_statement::pool_v1::pair_trace::digest_canonical::{closure}<'_0>}::call_once]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 214:21-214:27
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 216:21-216:27
     Name pattern: [aspis_statement::pool_v1::pair_trace::digest_canonical::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_trace::digest_canonical::closure<'0>, (&'0 aspis_core::field::M31), bool>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_trace::digest_canonical::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_trace::digest_canonical::closure<'0>, (&'0 aspis_core::field::M31), bool>}::call_once"]
@@ -31373,7 +31373,7 @@ def
   ok b
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_trace::digest_canonical::{impl core::ops::function::FnOnce<(&'_0 aspis_core::field::M31,), bool> for aspis_statement::pool_v1::pair_trace::digest_canonical::{closure}<'_0>}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 214:21-214:27
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 216:21-216:27
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_trace::digest_canonical::closure<'0>, (&'0 aspis_core::field::M31), bool>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_trace::digest_canonical::closure<'0>, (&'0 aspis_core::field::M31), bool>"]
@@ -31387,7 +31387,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_trace::digest_canonical::{impl core::ops::function::FnMut<(&'_0 aspis_core::field::M31,), bool> for aspis_statement::pool_v1::pair_trace::digest_canonical::{closure}<'_0>}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 214:21-214:27
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 216:21-216:27
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_trace::digest_canonical::closure<'0>, (&'0 aspis_core::field::M31), bool>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_trace::digest_canonical::closure<'0>, (&'0 aspis_core::field::M31), bool>"]
@@ -31403,7 +31403,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_trace::digest_canonical]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 213:0-213:43
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 215:0-215:43
     Name pattern: [aspis_statement::pool_v1::pair_trace::digest_canonical] -/
 @[rust_fun "aspis_statement::pool_v1::pair_trace::digest_canonical"]
 def aspis_statement.pool_v1.pair_trace.digest_canonical
@@ -31417,7 +31417,7 @@ def aspis_statement.pool_v1.pair_trace.digest_canonical
   ok b
 
 /-- [aspis_statement::pool_v1::pair_trace::validate_common::{impl core::ops::function::FnMut<(&'_0 [aspis_core::field::M31; 8usize],), bool> for aspis_statement::pool_v1::pair_trace::validate_common::{closure}<'_0>}::call_mut]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 504:17-504:23
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 506:17-506:23
     Name pattern: [aspis_statement::pool_v1::pair_trace::validate_common::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_trace::validate_common::closure<'0>, (&'0 [aspis_core::field::M31; 8]), bool>}::call_mut] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_trace::validate_common::{core::ops::function::FnMut<aspis_statement::pool_v1::pair_trace::validate_common::closure<'0>, (&'0 [aspis_core::field::M31; 8]), bool>}::call_mut"]
@@ -31431,7 +31431,7 @@ def
   ok (¬ b, ())
 
 /-- [aspis_statement::pool_v1::pair_trace::validate_common::{impl core::ops::function::FnOnce<(&'_0 [aspis_core::field::M31; 8usize],), bool> for aspis_statement::pool_v1::pair_trace::validate_common::{closure}<'_0>}::call_once]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 504:17-504:23
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 506:17-506:23
     Name pattern: [aspis_statement::pool_v1::pair_trace::validate_common::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_trace::validate_common::closure<'0>, (&'0 [aspis_core::field::M31; 8]), bool>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_trace::validate_common::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_trace::validate_common::closure<'0>, (&'0 [aspis_core::field::M31; 8]), bool>}::call_once"]
@@ -31447,7 +31447,7 @@ def
   ok b
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_trace::validate_common::{impl core::ops::function::FnOnce<(&'_0 [aspis_core::field::M31; 8usize],), bool> for aspis_statement::pool_v1::pair_trace::validate_common::{closure}<'_0>}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 504:17-504:23
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 506:17-506:23
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_trace::validate_common::closure<'0>, (&'0 [aspis_core::field::M31; 8]), bool>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_trace::validate_common::closure<'0>, (&'0 [aspis_core::field::M31; 8]), bool>"]
@@ -31461,7 +31461,7 @@ def
 }
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_trace::validate_common::{impl core::ops::function::FnMut<(&'_0 [aspis_core::field::M31; 8usize],), bool> for aspis_statement::pool_v1::pair_trace::validate_common::{closure}<'_0>}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 504:17-504:23
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 506:17-506:23
     Name pattern: [core::ops::function::FnMut<aspis_statement::pool_v1::pair_trace::validate_common::closure<'0>, (&'0 [aspis_core::field::M31; 8]), bool>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnMut<aspis_statement::pool_v1::pair_trace::validate_common::closure<'0>, (&'0 [aspis_core::field::M31; 8]), bool>"]
@@ -31477,7 +31477,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_trace::validate_common]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 477:0-486:39
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 479:0-488:39
     Name pattern: [aspis_statement::pool_v1::pair_trace::validate_common] -/
 @[rust_fun "aspis_statement::pool_v1::pair_trace::validate_common"]
 def aspis_statement.pool_v1.pair_trace.validate_common
@@ -31592,7 +31592,7 @@ def aspis_statement.pool_v1.pair_trace.validate_common
                   aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1.WitnessDigest)
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::Statement]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 137:4-137:13
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 139:4-139:13
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::Statement] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::Statement"]
@@ -31606,7 +31606,7 @@ def
     pvpsfe)
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1> for aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::Statement}::call_once]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 137:4-137:13
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 139:4-139:13
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::{core::ops::function::FnOnce<@, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::{core::ops::function::FnOnce<@, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>}::call_once"]
@@ -31623,7 +31623,7 @@ def
     args
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1> for aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1::Statement}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 137:4-137:13
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 139:4-139:13
     Name pattern: [core::ops::function::FnOnce<@, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<@, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1>"]
@@ -31979,7 +31979,7 @@ def
       aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1) residual
 
 /-- [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIER_TRANSPORT_VERSION]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 30:0-30:53
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 29:0-29:53
     Name pattern: [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIER_TRANSPORT_VERSION]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -31990,7 +31990,7 @@ def
   1#u8
 
 /-- [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 41:0-41:57
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 40:0-40:57
     Name pattern: [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -32001,7 +32001,7 @@ def
   Array.make 4#usize [ 65#u8, 83#u8, 74#u8, 65#u8 ]
 
 /-- [aspis_statement::pool_v1::pair_terminal::{impl core::cmp::PartialEq<aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1> for aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1}::eq]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 115:29-115:38
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 114:29-114:38
     Name pattern: [aspis_statement::pool_v1::pair_terminal::{core::cmp::PartialEq<aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1, aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -32028,7 +32028,7 @@ def
   else ok false
 
 /-- [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 133:4-140:1
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 132:4-139:1
     Name pattern: [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate"]
@@ -32055,7 +32055,7 @@ def
   else ok (done (core.result.Result.Ok ()))
 
 /-- [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 133:4-140:1
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 132:4-139:1
     Name pattern: [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate"]
@@ -32072,7 +32072,7 @@ def aspis_statement.pool_v1.pair_terminal.validate_verified_afterstate_loop
     level
 
 /-- [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 122:0-124:51
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 121:0-123:51
     Name pattern: [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate"]
@@ -32116,7 +32116,7 @@ def
   1#u8
 
 /-- [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]: loop body 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 154:4-157:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 153:4-156:5
     Name pattern: [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -32151,7 +32151,7 @@ def
     ok (cont (iter1, output1))
 
 /-- [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]: loop 0:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 154:4-157:5
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 153:4-156:5
     Name pattern: [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -32169,7 +32169,7 @@ def
     (iter, output)
 
 /-- [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 142:0-144:93
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 141:0-143:93
     Name pattern: [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]
     Visibility: public -/
 @[rust_fun
@@ -33099,7 +33099,7 @@ def trace.value
   ok ()
 
 /-- [aspis_r1_cost_probe::transcript::{aspis_r1_cost_probe::transcript::Transcript<H>}::queries]:
-    Source: 'src/transcript.rs', lines 40:4-84:5
+    Source: 'src/transcript.rs', lines 40:33-84:5
     Visibility: public -/
 def transcript.Transcript.queries
   {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H)
@@ -49802,7 +49802,7 @@ def prover.NonDegenerateCheck.Insts.Aspis_r1_cost_probeProverAttemptCheck :
 }
 
 /-- [aspis_r1_cost_probe::RealR1_client::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::RealR1_client::ProofAccountAttemptSecrets<F, E>}::attempt_secrets::{impl core::ops::function::FnOnce<(aspis_prover::state_only_entropy::StateOnlyAttemptEntropyError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::RealR1_client::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::RealR1_client::ProofAccountAttemptSecrets<F, E>}::attempt_secrets::{closure}<F, E>}::call_once]:
-    Source: 'src/RealR1_client.rs', lines 97:122-97:140 -/
+    Source: 'src/RealR1_client.rs', lines 100:122-100:140 -/
 def
   RealR1_client.AttemptSecretsProviderProofAccountAttemptSecrets.attempt_secrets.closure.Insts.CoreOpsFunctionFnOnceTupleStateOnlyAttemptEntropyErrorError.call_once
   {F : Type _} {E : Type _} (coreopsfunctionFnMutFTupleUsizeArrayU832Inst :
@@ -49819,7 +49819,7 @@ def
   ok verifier.Error.Entropy
 
 /-- Trait implementation: [aspis_r1_cost_probe::RealR1_client::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::RealR1_client::ProofAccountAttemptSecrets<F, E>}::attempt_secrets::{impl core::ops::function::FnOnce<(aspis_prover::state_only_entropy::StateOnlyAttemptEntropyError,), aspis_r1_cost_probe::verifier::Error> for aspis_r1_cost_probe::RealR1_client::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::RealR1_client::ProofAccountAttemptSecrets<F, E>}::attempt_secrets::{closure}<F, E>}]
-    Source: 'src/RealR1_client.rs', lines 97:122-97:140 -/
+    Source: 'src/RealR1_client.rs', lines 100:122-100:140 -/
 @[reducible]
 def
   RealR1_client.AttemptSecretsProviderProofAccountAttemptSecrets.attempt_secrets.closure.Insts.CoreOpsFunctionFnOnceTupleStateOnlyAttemptEntropyErrorError
@@ -49837,7 +49837,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::RealR1_client::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::RealR1_client::ProofAccountAttemptSecrets<F, E>}::attempt_secrets]:
-    Source: 'src/RealR1_client.rs', lines 96:4-98:5
+    Source: 'src/RealR1_client.rs', lines 99:4-101:5
     Visibility: public -/
 def
   RealR1_client.ProofAccountAttemptSecrets.Insts.Aspis_r1_cost_probeProverAttemptSecretsProvider.attempt_secrets
@@ -49863,7 +49863,7 @@ def
   ok (r1, { entropy := t1, proof_account := t })
 
 /-- Trait implementation: [aspis_r1_cost_probe::RealR1_client::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::RealR1_client::ProofAccountAttemptSecrets<F, E>}]
-    Source: 'src/RealR1_client.rs', lines 95:0-99:1 -/
+    Source: 'src/RealR1_client.rs', lines 98:0-102:1 -/
 @[reducible]
 def
   RealR1_client.ProofAccountAttemptSecrets.Insts.Aspis_r1_cost_probeProverAttemptSecretsProvider
@@ -49880,7 +49880,7 @@ def
 }
 
 /-- [aspis_r1_cost_probe::RealR1_client::prove_for_proof_accounts_sha256_core]:
-    Source: 'src/RealR1_client.rs', lines 63:0-71:1
+    Source: 'src/RealR1_client.rs', lines 66:0-74:1
     Visibility: public -/
 def RealR1_client.prove_for_proof_accounts_sha256_core
   {S : Type _} {F : Type _} {E : Type _}
@@ -49910,7 +49910,7 @@ def RealR1_client.prove_for_proof_accounts_sha256_core
   ok (r, nonce_store1, provider1)
 
 /-- [aspis_r1_cost_probe::RealR1_client::prove_for_proof_accounts_sha256]:
-    Source: 'src/RealR1_client.rs', lines 49:0-57:1
+    Source: 'src/RealR1_client.rs', lines 52:0-60:1
     Visibility: public -/
 def RealR1_client.prove_for_proof_accounts_sha256
   {S : Type _} {F : Type _}

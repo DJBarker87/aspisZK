@@ -76,16 +76,18 @@ enum StateOnlySemanticDiagnosticPhase {
     Public,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Copy)]
-struct CompiledCopyEndpoint {
+pub(crate) struct CompiledCopyEndpoint {
     row: u16,
     slot: u8,
     present: u16,
     columns: u64,
 }
 
+#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Copy)]
-struct CompiledCopyLink {
+pub(crate) struct CompiledCopyLink {
     tag: u32,
     producer: CompiledCopyEndpoint,
     consumer: CompiledCopyEndpoint,

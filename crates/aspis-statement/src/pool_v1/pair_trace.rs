@@ -47,8 +47,10 @@ use super::{
         PoolV1MembershipWitnessV1, PoolV1OutputNoteWitnessV1, PoolV1PaymentRelationContextV1,
         PoolV1PaymentStatementFormatError, PoolV1PrivateTransferPublicV1, PoolV1WithdrawalPublicV1,
     },
-    pool_v1_note_commitment, pool_v1_nullifier, pool_v1_tree_parent,
+    pool_v1_nullifier, pool_v1_tree_parent,
 };
+#[cfg(test)]
+use super::pool_v1_note_commitment;
 
 pub const POOL_V1_PAIR_VALUE_BITS: usize = 30;
 pub const POOL_V1_PAIR_VALUE_COUNT: usize = 3;

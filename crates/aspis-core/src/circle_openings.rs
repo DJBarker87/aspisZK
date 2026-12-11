@@ -1000,28 +1000,6 @@ pub fn verify_circle_openings<'a>(
     Ok(VerifiedCircleOpenings { layer0, later })
 }
 
-/// Authenticate all fixed openings while deferring canonical decoding to the
-/// immediately following all-query check. Every opened leaf is visited by
-/// that check, so the composed acceptance predicate is unchanged.
-pub(crate) fn verify_circle_openings_deferred_canonical<'a>(
-    hash: HashFn,
-    c1_root: &[u8; 32],
-    c2_root: &[u8; 32],
-    later_roots: &[[u8; 32]; CIRCLE_LINE_LAYER_COUNT],
-    layer0_queries: &[u32],
-    proof_bytes: &'a [u8],
-) -> Result<VerifiedCircleOpenings<'a>, CircleOpeningsError> {
-    verify_circle_openings_deferred_canonical_for_geometry(
-        hash,
-        c1_root,
-        c2_root,
-        later_roots,
-        layer0_queries,
-        proof_bytes,
-        FIXED_CIRCLE_OPENING_GEOMETRY,
-    )
-}
-
 pub(crate) fn verify_circle_openings_deferred_canonical_for_geometry<'a>(
     hash: HashFn,
     c1_root: &[u8; 32],

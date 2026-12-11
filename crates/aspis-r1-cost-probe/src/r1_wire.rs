@@ -189,7 +189,7 @@ pub fn decode_values<const N: usize>(row: u8, payload: &[u8]) -> Result<[WideExa
 }
 
 /// E3: load `N` already-validated QM31 values (32 bytes each, low 16 used) from `bytes`.
-#[inline(always)]
+#[cfg(any(feature = "validated-decode", test))] #[inline(always)]
 fn validated_values<const N: usize>(bytes: &[u8]) -> [QM31; N] {
     let mut out = [QM31::ZERO; N];
     let mut value = 0;
@@ -203,7 +203,7 @@ fn validated_values<const N: usize>(bytes: &[u8]) -> [QM31; N] {
     }
     out
 }
-#[inline(always)]
+#[cfg(any(feature = "validated-decode", test))] #[inline(always)]
 fn validated_limb(part: &[u8], at: usize) -> aspis_core::field::M31 {
     aspis_core::field::M31(u32::from_le_bytes([part[at], part[at + 1], part[at + 2], part[at + 3]]))
 }

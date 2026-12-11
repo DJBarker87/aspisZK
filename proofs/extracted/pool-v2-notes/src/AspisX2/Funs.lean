@@ -6043,7 +6043,7 @@ def
       residual
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 30:0-30:60
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 29:0-29:60
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_RESULT_MAGIC]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -6054,7 +6054,7 @@ def
   Array.make 4#usize [ 65#u8, 83#u8, 82#u8, 56#u8 ]
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_VERSION]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 31:0-31:50
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 30:0-30:50
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_VERSION]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -6065,7 +6065,7 @@ def
   2#u8
 
 /-- [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_PAYLOAD_BYTES]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 37:0-37:63
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 36:0-36:63
     Name pattern: [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_PAYLOAD_BYTES]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -6076,7 +6076,7 @@ def
   680#usize
 
 /-- [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 39:0-39:55
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 38:0-38:55
     Name pattern: [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -6088,7 +6088,7 @@ def
     aspis_statement.pool_v1.pair_terminal.POOL_V1_PAIR_VERIFIED_AFTERSTATE_PAYLOAD_BYTES
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 34:0-34:58
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 33:0-33:58
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -6103,7 +6103,7 @@ def
   i1 + i2
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 39:0-39:61
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 38:0-38:61
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_MAGIC]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -6124,7 +6124,7 @@ def aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES
   284#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_BYTES]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 40:0-40:59
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 39:0-39:59
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_BYTES]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -6137,7 +6137,7 @@ def
   i1 + aspis_statement.pool_v1.payment_relation.POOL_V1_PAYMENT_STATEMENT_BYTES
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::RESULT_MASTER_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 52:0-52:33
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 51:0-51:33
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::RESULT_MASTER_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::RESULT_MASTER_OFFSET"]
@@ -6146,7 +6146,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.RESULT_MASTER_OFFSET
   8#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::RESULT_SELECTED_LANE_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 53:0-53:40
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 52:0-52:40
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::RESULT_SELECTED_LANE_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::RESULT_SELECTED_LANE_OFFSET"]
@@ -6155,7 +6155,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.RESULT_SELECTED_LANE_OFFSET
   40#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::RESULT_NULLIFIER_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 54:0-54:36
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 53:0-53:36
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::RESULT_NULLIFIER_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::RESULT_NULLIFIER_OFFSET"]
@@ -6164,7 +6164,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.RESULT_NULLIFIER_OFFSET
   72#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::RESULT_AFTERSTATE_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 55:0-55:37
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 54:0-54:37
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::RESULT_AFTERSTATE_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::RESULT_AFTERSTATE_OFFSET"]
@@ -6173,7 +6173,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.RESULT_AFTERSTATE_OFFSET
   104#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_PROFILE_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 57:0-57:35
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 56:0-56:35
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_PROFILE_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::REQUEST_PROFILE_OFFSET"]
@@ -6182,7 +6182,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.REQUEST_PROFILE_OFFSET
   8#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_RELEASE_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 58:0-58:35
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 57:0-57:35
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_RELEASE_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::REQUEST_RELEASE_OFFSET"]
@@ -6191,7 +6191,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.REQUEST_RELEASE_OFFSET
   40#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_POOL_PROGRAM_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 59:0-59:40
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 58:0-58:40
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_POOL_PROGRAM_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::REQUEST_POOL_PROGRAM_OFFSET"]
@@ -6200,7 +6200,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.REQUEST_POOL_PROGRAM_OFFSET
   72#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_PAYMENT_OFFSET]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 60:0-60:35
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 59:0-59:35
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::REQUEST_PAYMENT_OFFSET] -/
 @[global_simps, irreducible, rust_const
   "aspis_statement::pool_v1::pair_forest_terminal::REQUEST_PAYMENT_OFFSET"]
@@ -6209,7 +6209,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.REQUEST_PAYMENT_OFFSET
   104#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalPaymentV1}::transition_kind]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 77:4-77:57
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 76:4-76:57
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalPaymentV1}::transition_kind]
     Visibility: public -/
 @[rust_fun
@@ -6234,7 +6234,7 @@ def
       aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalPaymentV1}::nullifier]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 84:4-84:38
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 83:4-83:38
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalPaymentV1}::nullifier]
     Visibility: public -/
 @[rust_fun
@@ -6257,7 +6257,7 @@ def
     ok «public».nullifier
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::common]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 133:4-133:61
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 132:4-132:61
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::common]
     Visibility: public -/
 @[rust_fun
@@ -6281,7 +6281,7 @@ def
     ok common
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::transition_kind]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 140:4-140:57
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 139:4-139:57
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::transition_kind]
     Visibility: public -/
 @[rust_fun
@@ -6306,7 +6306,7 @@ def
       aspis_statement.pool_v1.historical_anchor.PoolV1TransitionKind.Withdrawal
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::nullifier]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 148:4-148:38
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 147:4-147:38
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::{aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalStatementV1}::nullifier]
     Visibility: public -/
 @[rust_fun
@@ -6329,7 +6329,7 @@ def
     ok «public».nullifier
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::Payment]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 198:4-198:11
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 197:4-197:11
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::Payment] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::Payment"]
@@ -6345,7 +6345,7 @@ def
     pvpsfe)
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::Payment}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 198:4-198:11
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 197:4-197:11
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::{core::ops::function::FnOnce<@, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::{core::ops::function::FnOnce<@, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -6364,7 +6364,7 @@ def
     args
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1::Payment}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 198:4-198:11
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 197:4-197:11
     Name pattern: [core::ops::function::FnOnce<@, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<@, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -6382,7 +6382,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::transition_kind]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 204:0-206:72
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 203:0-205:72
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::transition_kind] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_terminal::transition_kind"]
 def aspis_statement.pool_v1.pair_forest_terminal.transition_kind
@@ -6409,7 +6409,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.transition_kind
         aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.InvalidTransitionKind)
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::statement_public_common]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 218:0-220:51
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 217:0-219:51
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::statement_public_common] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::statement_public_common"]
@@ -7672,7 +7672,7 @@ def
   1#u8
 
 /-- [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 41:0-41:57
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 40:0-40:57
     Name pattern: [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIED_AFTERSTATE_MAGIC]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -7683,7 +7683,7 @@ def
   Array.make 4#usize [ 65#u8, 83#u8, 74#u8, 65#u8 ]
 
 /-- [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 133:4-140:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 132:4-139:1
     Name pattern: [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate"]
@@ -7710,7 +7710,7 @@ def
   else ok (done (core.result.Result.Ok ()))
 
 /-- [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 133:4-140:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 132:4-139:1
     Name pattern: [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate"]
@@ -7727,7 +7727,7 @@ def aspis_statement.pool_v1.pair_terminal.validate_verified_afterstate_loop
     level
 
 /-- [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 122:0-124:51
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 121:0-123:51
     Name pattern: [aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_terminal::validate_verified_afterstate"]
@@ -7760,7 +7760,7 @@ def aspis_statement.pool_v1.pair_terminal.validate_verified_afterstate
           aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifierTransportErrorV1.NonCanonicalAfterstate)
 
 /-- [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIER_TRANSPORT_VERSION]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 30:0-30:53
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 29:0-29:53
     Name pattern: [aspis_statement::pool_v1::pair_terminal::POOL_V1_PAIR_VERIFIER_TRANSPORT_VERSION]
     Visibility: public -/
 @[global_simps, irreducible, rust_const
@@ -7771,7 +7771,7 @@ def
   1#u8
 
 /-- [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 154:4-157:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 153:4-156:5
     Name pattern: [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]
     Visibility: public -/
 @[rust_loop_body, rust_fun
@@ -7806,7 +7806,7 @@ def
     ok (cont (iter1, output1))
 
 /-- [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 154:4-157:5
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 153:4-156:5
     Name pattern: [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]
     Visibility: public -/
 @[rust_loop, rust_fun
@@ -7824,7 +7824,7 @@ def
     (iter, output)
 
 /-- [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 142:0-144:93
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 141:0-143:93
     Name pattern: [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]
     Visibility: public -/
 @[rust_fun
@@ -8050,7 +8050,7 @@ def
         ok (r2, output9)
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure#3}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 288:17-288:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 287:17-287:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#3, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#3, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -8069,7 +8069,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure#3}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 288:17-288:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 287:17-287:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#3, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#3, (aspis_statement::pool_v1::pair_tree_profile::PoolV1PairLatePublicStatementErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -8085,7 +8085,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure#2}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 282:17-282:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 281:17-281:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#2, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#2, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -8104,7 +8104,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure#2}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 282:17-282:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 281:17-281:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#2, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#2, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -8120,7 +8120,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure#1}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 261:25-261:32
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 260:25-260:32
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#1, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#1, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -8138,7 +8138,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure#1}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 261:25-261:32
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 260:25-260:32
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#1, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure#1, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -8154,7 +8154,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 257:25-257:32
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 256:25-256:32
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -8172,7 +8172,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 257:25-257:32
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 256:25-256:32
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1::closure, (aspis_statement::pool_v1::payment_relation::PoolV1PaymentStatementFormatError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -8188,7 +8188,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 241:0-243:54
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 240:0-242:54
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_statement_v1]
     Visibility: public -/
 @[rust_fun
@@ -8445,7 +8445,7 @@ def
                 residual
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_request_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 432:0-434:100
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 431:0-433:100
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_request_v1]
     Visibility: public -/
 @[rust_fun
@@ -9421,7 +9421,7 @@ def
       residual
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{closure#2}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 506:21-506:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 505:21-505:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#2, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#2, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -9437,7 +9437,7 @@ def
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.WrongLength
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{closure#2}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 506:21-506:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 505:21-505:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#2, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#2, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -9453,7 +9453,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{closure#1}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 503:21-503:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 502:21-502:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#1, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#1, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -9469,7 +9469,7 @@ def
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.WrongLength
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{closure#1}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 503:21-503:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 502:21-502:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#1, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure#1, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -9485,7 +9485,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 500:21-500:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 499:21-499:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -9501,7 +9501,7 @@ def
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.WrongLength
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 500:21-500:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 499:21-499:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1::closure, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -9517,7 +9517,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 466:0-468:85
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 465:0-467:85
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_request_v1]
     Visibility: public -/
 @[rust_fun
@@ -9871,7 +9871,7 @@ def
             residual
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_result::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_result::{closure#1}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 549:17-549:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 548:17-548:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_result::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::validate_result::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -9888,7 +9888,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::validate_result::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_result::{closure#1}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 549:17-549:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 548:17-548:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure#1, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -9904,7 +9904,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_result::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_result::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 544:17-544:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 543:17-543:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_result::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::validate_result::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -9922,7 +9922,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::validate_result::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::validate_result::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 544:17-544:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 543:17-543:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::validate_result::closure, (aspis_statement::pool_v1::pair_forest_accounts::PoolV1PairForestAccountErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -9938,7 +9938,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_result]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 537:0-539:54
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 536:0-538:54
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_result] -/
 @[rust_fun "aspis_statement::pool_v1::pair_forest_terminal::validate_result"]
 def aspis_statement.pool_v1.pair_forest_terminal.validate_result
@@ -10004,7 +10004,7 @@ def aspis_statement.pool_v1.pair_forest_terminal.validate_result
           residual
 
 /-- [aspis_statement::pool_v1::pair_terminal::{impl core::cmp::PartialEq<aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1> for aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1}::eq]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 115:29-115:38
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 114:29-114:38
     Name pattern: [aspis_statement::pool_v1::pair_terminal::{core::cmp::PartialEq<aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1, aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1>}::eq]
     Visibility: public -/
 @[rust_fun
@@ -10031,7 +10031,7 @@ def
   else ok false
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_terminal::{impl core::cmp::PartialEq<aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1> for aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 115:29-115:38
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 114:29-114:38
     Name pattern: [core::cmp::PartialEq<aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1, aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1>] -/
 @[reducible, rust_trait_impl
   "core::cmp::PartialEq<aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1, aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1>"]
@@ -10047,7 +10047,7 @@ impl_def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_result_against_statement_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 557:0-560:54
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 556:0-559:54
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::validate_pool_v1_pair_forest_terminal_result_against_statement_v1]
     Visibility: public -/
 @[rust_fun
@@ -10143,7 +10143,7 @@ def
       residual
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 595:21-595:28
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 594:21-594:28
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::closure, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::closure, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -10161,7 +10161,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 595:21-595:28
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 594:21-594:28
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::closure, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1::closure, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -10177,7 +10177,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 576:0-578:99
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 575:0-577:99
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::encode_pool_v1_pair_forest_terminal_result_v1]
     Visibility: public -/
 @[rust_fun
@@ -10285,7 +10285,7 @@ def
       residual
 
 /-- [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1> for aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 463:21-463:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 462:21-462:24
     Name pattern: [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>}::call_once"]
@@ -10301,7 +10301,7 @@ def
     aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifierTransportErrorV1.NonCanonicalAfterstate
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1> for aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 463:21-463:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 462:21-462:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>"]
@@ -10316,7 +10316,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_terminal::exact::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1> for aspis_statement::pool_v1::pair_terminal::exact::{closure}<N>}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 197:17-197:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 196:17-196:20
     Name pattern: [aspis_statement::pool_v1::pair_terminal::exact::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::exact::closure<@N>, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_terminal::exact::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::exact::closure<@N>, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>}::call_once"]
@@ -10331,7 +10331,7 @@ def
     aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifierTransportErrorV1.WrongLength
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_terminal::exact::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1> for aspis_statement::pool_v1::pair_terminal::exact::{closure}<N>}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 197:17-197:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 196:17-196:20
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::exact::closure<@N>, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::exact::closure<@N>, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>"]
@@ -10346,7 +10346,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_terminal::exact]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 194:0-194:93
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 193:0-193:93
     Name pattern: [aspis_statement::pool_v1::pair_terminal::exact] -/
 @[rust_fun "aspis_statement::pool_v1::pair_terminal::exact"]
 def aspis_statement.pool_v1.pair_terminal.exact
@@ -10361,7 +10361,7 @@ def aspis_statement.pool_v1.pair_terminal.exact
     N) r ()
 
 /-- [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1]: loop body 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 460:4-467:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 459:4-466:1
     Name pattern: [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1] -/
 @[rust_loop_body, rust_fun
   "aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1"]
@@ -10417,7 +10417,7 @@ def
   else ok (done (core.result.Result.Ok frontier))
 
 /-- [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1]: loop 0:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 460:4-467:1
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 459:4-466:1
     Name pattern: [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1] -/
 @[rust_loop, rust_fun
   "aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1"]
@@ -10436,7 +10436,7 @@ def aspis_statement.pool_v1.pair_terminal.decode_afterstate_frontier_v1_loop
     (frontier, level)
 
 /-- [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 455:0-457:89
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 454:0-456:89
     Name pattern: [aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_terminal::decode_afterstate_frontier_v1"]
@@ -10452,7 +10452,7 @@ def aspis_statement.pool_v1.pair_terminal.decode_afterstate_frontier_v1
     bytes frontier 0#usize
 
 /-- [aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1> for aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 183:17-183:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 182:17-182:20
     Name pattern: [aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>}::call_once"]
@@ -10468,7 +10468,7 @@ def
     aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifierTransportErrorV1.NonCanonicalAfterstate
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1> for aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 183:17-183:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 182:17-182:20
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1::closure, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1>"]
@@ -10483,7 +10483,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 161:0-163:79
+    Source: 'crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 160:0-162:79
     Name pattern: [aspis_statement::pool_v1::pair_terminal::decode_pool_v1_pair_verified_afterstate_v1]
     Visibility: public -/
 @[rust_fun
@@ -10628,7 +10628,7 @@ def
                   residual
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{closure#4}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 634:17-634:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 633:17-633:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#4, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#4, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -10646,7 +10646,7 @@ def
     tupled_args)
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{closure#4}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 634:17-634:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 633:17-633:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#4, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#4, (aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -10662,7 +10662,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{closure#3}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 630:17-630:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 629:17-629:20
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#3, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#3, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -10678,7 +10678,7 @@ def
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.NonCanonicalDigest
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(aspis_statement::atomic_statement::AtomicStatementError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{closure#3}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 630:17-630:20
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 629:17-629:20
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#3, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#3, (aspis_statement::atomic_statement::AtomicStatementError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -10694,7 +10694,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{closure#2}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 628:25-628:28
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 627:25-627:28
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#2, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#2, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -10710,7 +10710,7 @@ def
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.WrongLength
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{closure#2}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 628:25-628:28
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 627:25-627:28
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#2, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#2, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -10726,7 +10726,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{closure#1}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 623:21-623:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 622:21-622:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#1, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#1, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -10742,7 +10742,7 @@ def
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.WrongLength
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{closure#1}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 623:21-623:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 622:21-622:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#1, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure#1, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -10758,7 +10758,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{closure}}::call_once]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 620:21-620:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 619:21-619:24
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once] -/
 @[rust_fun
   "aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>}::call_once"]
@@ -10774,7 +10774,7 @@ def
     aspis_statement.pool_v1.pair_forest_terminal.PoolV1PairForestTerminalFormatErrorV1.WrongLength
 
 /-- Trait implementation: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{impl core::ops::function::FnOnce<(core::array::TryFromSliceError,), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1> for aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::{closure}}]
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 620:21-620:24
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 619:21-619:24
     Name pattern: [core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>] -/
 @[reducible, rust_trait_impl
   "core::ops::function::FnOnce<aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1::closure, (core::array::TryFromSliceError), aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalFormatErrorV1>"]
@@ -10790,7 +10790,7 @@ def
 }
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1]:
-    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 600:0-602:84
+    Source: 'crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 599:0-601:84
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::decode_pool_v1_pair_forest_terminal_result_v1]
     Visibility: public -/
 @[rust_fun

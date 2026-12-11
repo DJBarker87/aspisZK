@@ -330,6 +330,7 @@ impl RecoveryJournal {
         })
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn run_directory(&self) -> &Path {
         &self.run_directory
     }
@@ -342,6 +343,7 @@ impl RecoveryJournal {
         &self.state
     }
 
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn next_sequence(&self) -> u64 {
         self.next_sequence
     }
@@ -358,6 +360,7 @@ impl RecoveryJournal {
     }
 
     /// Durably and irreversibly enters cleanup-only mode for this run.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn enter_cleanup_only(&mut self, reason: impl Into<String>) -> Result<JournalEntry> {
         let reason = reason.into();
         validate_text("cleanup-only reason", &reason)?;
@@ -455,6 +458,7 @@ impl RecoveryJournal {
     /// Records a submission observed by a separate executor. This method does
     /// not submit anything and cannot record a forward submission in
     /// cleanup-only mode.
+    #[cfg_attr(not(test), allow(dead_code))]
     pub fn record_submission(
         &mut self,
         wire_id: impl Into<String>,

@@ -9,10 +9,9 @@
 //! Poseidon call.
 
 use alloc::{vec, vec::Vec};
-use aspis_core::{
-    field::{M31, P},
-    transcript::HashFn,
-};
+#[cfg(test)]
+use aspis_core::field::M31;
+use aspis_core::{field::P, transcript::HashFn};
 
 use crate::{decode_digest_canonical, encode_digest_canonical, poseidon2::Digest};
 

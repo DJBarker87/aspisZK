@@ -62,7 +62,7 @@ axiom aspis_prover.state_only_entropy.StateOnlyAttemptSecrets : Type
 axiom aspis_r1_cost_probe.prover.MaskedFixtureAudit : Type
 
 /-- [aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 56:0-56:43
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 55:0-55:43
     Name pattern: [aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1]
     Visibility: public -/
 @[rust_type
@@ -96,7 +96,7 @@ axiom aspis_statement.pool_v1.payment_relation.PoolV1PrivateTransferPublicV1 :
 axiom aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLiveSnapshotV1 : Type
 
 /-- [aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 116:0-116:41
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 115:0-115:41
     Name pattern: [aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1]
     Visibility: public -/
 @[rust_type

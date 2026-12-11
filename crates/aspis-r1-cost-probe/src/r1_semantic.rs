@@ -338,7 +338,7 @@ fn semantic_rounds<H: Digest32>(prefix: &Prefix<'_>, mut transcript: SemanticTra
 }
 
 #[inline(never)]
-fn verify_finish<H: Digest32>(public: Public<'_>, prefix: Prefix<'_>, mut transcript: SemanticTranscript<H>, challenges: Challenges, obs: crate::verifier::Observer) -> Result<Verified<H>, Error> {
+fn verify_finish<H: Digest32>(public: Public<'_>, prefix: Prefix<'_>, transcript: SemanticTranscript<H>, challenges: Challenges, obs: crate::verifier::Observer) -> Result<Verified<H>, Error> {
     #[cfg(not(feature = "prover"))]
     let (running, alpha, mut transcript) = semantic_rounds(&prefix, transcript)?;
     #[cfg(feature = "prover")]
@@ -438,7 +438,7 @@ pub fn verify_unobserved<H: Digest32>(public: Public<'_>, bytes: &[u8], hash: H)
 
 /// Aspis form of `verify_finish` (new gate): the same body without the observer parameter and its four marks.
 #[inline(never)]
-fn verify_finish_unobserved<H: Digest32>(public: Public<'_>, prefix: Prefix<'_>, mut transcript: SemanticTranscript<H>, challenges: Challenges) -> Result<Verified<H>, Error> {
+fn verify_finish_unobserved<H: Digest32>(public: Public<'_>, prefix: Prefix<'_>, transcript: SemanticTranscript<H>, challenges: Challenges) -> Result<Verified<H>, Error> {
     #[cfg(not(feature = "prover"))]
     let (running, alpha, mut transcript) = semantic_rounds(&prefix, transcript)?;
     #[cfg(feature = "prover")]

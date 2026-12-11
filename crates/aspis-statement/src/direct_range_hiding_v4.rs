@@ -6,7 +6,9 @@
 
 use alloc::{vec, vec::Vec};
 
-use aspis_core::field::{CM31, M31, QM31};
+#[cfg(test)]
+use aspis_core::field::CM31;
+use aspis_core::field::{M31, QM31};
 
 use crate::{
     hiding_v4::expanded_hiding_padding_cells_v4,
@@ -61,11 +63,6 @@ pub enum DirectRangeHidingError {
     CopyRelation { row: u16 },
     CopyTotal,
     C1PaddingSum { column: u8 },
-}
-
-#[inline(always)]
-fn lift(value: M31) -> QM31 {
-    QM31::from_cm31(CM31::from_m31(value))
 }
 
 fn source_limb(trace: &SpendTraceV4, limb: usize) -> M31 {

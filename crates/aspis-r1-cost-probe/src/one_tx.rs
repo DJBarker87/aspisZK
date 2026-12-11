@@ -406,7 +406,7 @@ fn accumulate_weights(p: &Prepared, a: &mut Accumulator, geometry: &QueryGeometr
     }
 }
 
-#[inline(always)]
+#[cfg(any(feature = "tight-base", feature = "final-pair-expansion", test))] #[inline(always)]
 fn k_of(limbs: [u64; 4]) -> K {
     K {
         c0: aspis_core::field::CM31 { a: M31::reduce_u64(limbs[0]), b: M31::reduce_u64(limbs[1]) },
@@ -423,7 +423,7 @@ fn k_of(limbs: [u64; 4]) -> K {
 /// `(P-1)(P+3) = 2^62 - 4`; the accumulators are folded after every third
 /// query, so each holds at most three products plus a folded residue below
 /// `2^34`, which is below `2^64`.
-#[inline(always)]
+#[cfg(any(feature = "tight-base", test))] #[inline(always)]
 fn base_query(acc: &mut [u64; 416], q: &[u8; 480], c: &[K; 4]) {
     let mut l = [0u64; 16];
     for k in 0..4 {
@@ -452,7 +452,7 @@ fn base_query(acc: &mut [u64; 416], q: &[u8; 480], c: &[K; 4]) {
 }
 /// The periodic fold of every accumulator, eight per step (same operation on each entry as a
 /// one-entry loop; the loop overhead is paid once per eight).
-#[inline(always)]
+#[cfg(any(feature = "tight-base", test))] #[inline(always)]
 fn base_fold(acc: &mut [u64; 416]) {
     let mut t = 0;
     while t < 52 {
@@ -468,7 +468,7 @@ fn base_fold(acc: &mut [u64; 416]) {
         t += 1;
     }
 }
-#[inline(always)]
+#[cfg(any(feature = "tight-base", test))] #[inline(always)]
 fn base_accumulate(acc: &mut [u64; 416], openings: &[u8], circle: &[[K; 4]]) -> Result<(), Error> {
     for i in 0..QUERIES {
         let q: &[u8; 480] = openings[i * OPENING..i * OPENING + 480].try_into().map_err(|_| Error::Parse)?;
@@ -479,7 +479,7 @@ fn base_accumulate(acc: &mut [u64; 416], openings: &[u8], circle: &[[K; 4]]) -> 
     }
     Ok(())
 }
-#[inline(never)]
+#[cfg(any(feature = "tight-base", test))] #[inline(never)]
 fn base_lanes_tight(openings: &[u8], circle: &[[K; 4]]) -> Result<Vec<[K; 4]>, Error> {
     let mut acc = aspis_core::r0::heap::filled(26 * 16, 0u64).map_err(|_| Error::Allocation)?;
     {
@@ -503,7 +503,7 @@ fn base_lanes_tight(openings: &[u8], circle: &[[K; 4]]) -> Result<Vec<[K; 4]>, E
 /// reduced once, in place of four checked decodes and eight canonical QM31
 /// additions per lane and query. Same sums as `extension_lane`. Precondition:
 /// canonical limbs, from the caller's scan.
-#[inline(never)]
+#[cfg(test)] #[inline(never)]
 fn extension_lanes_tight(openings: &[u8], circle: &[[K; 4]]) -> Result<[[K; 4]; 3], Error> {
     let mut dots: [[KbyKDot; 4]; 3] = core::array::from_fn(|_| core::array::from_fn(|_| KbyKDot::new()));
     for i in 0..QUERIES {
@@ -728,7 +728,7 @@ fn query_weight_mle(p: &Prepared, geometry: &QueryGeometry, r: &[K; 6]) -> Resul
 /// `(1 + r_b a_b)(1 + r_{b+1} a_{b+1}) = 1 + r_b a_b + r_{b+1} a_{b+1} +
 /// (r_b r_{b+1}) a_b a_{b+1}` with `a = t - 1` in the base field: per limb,
 /// three products of canonical limbs (each below `2^62`) and one reduction.
-#[inline(never)]
+#[cfg(any(feature = "final-pair-expansion", test))] #[inline(never)]
 fn query_weight_mle_pairs(p: &Prepared, geometry: &QueryGeometry, r: &[K; 6]) -> Result<K, Error> {
     let limbs = |k: K| [u64::from(k.c0.a.0), u64::from(k.c0.b.0), u64::from(k.c1.a.0), u64::from(k.c1.b.0)];
     let pairs: [[[u64; 4]; 3]; 3] = core::array::from_fn(|q| [limbs(r[2 * q]), limbs(r[2 * q + 1]), limbs(r[2 * q].mul(r[2 * q + 1]))]);

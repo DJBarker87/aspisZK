@@ -1,5 +1,7 @@
 //! The verifier program (unproved). With features `aspis` it is the deployed verifier; other feature sets build probes.
-use aspis_r1_cost_probe::verifier::{self,Phase};
+use aspis_r1_cost_probe::verifier;
+#[cfg(feature = "cu-profiling")]
+use aspis_r1_cost_probe::verifier::Phase;
 use aspis_statement::pool_v1::decode_pool_v1_pair_forest_terminal_statement_v1;
 use solana_program::{account_info::AccountInfo,entrypoint::ProgramResult,pubkey::Pubkey,program_error::ProgramError,hash::hashv,msg,log::sol_log_compute_units};
 // PREREG-PROOF-SIZE-2: the program verifies the adopted compact

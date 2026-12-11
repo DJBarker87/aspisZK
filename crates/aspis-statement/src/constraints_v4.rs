@@ -28,8 +28,7 @@ use crate::poseidon2::{
 use crate::spend::{SpendPublic, VALUE_LIMIT};
 use crate::trace_v4::{
     copy_terminal_pattern, has_carry_payload, is_poseidon_active_row, is_poseidon_padding_row,
-    merkle_boundary_layout, permutation_block_schedule, source_relation_layout,
-    visit_copy_exceptional_terminal_links, visit_copy_links, visit_copy_terminal_links,
+    merkle_boundary_layout, permutation_block_schedule, source_relation_layout, visit_copy_links,
     witness_aux_layout, CopyTuple, SpendTraceV4, TraceCell, TupleLimb, ABSORPTION_ROW_IN_BLOCK,
     ACTIVE_ROWS_PER_BLOCK, AUX_ABSORPTION_PRODUCER_ROW_START, BLOCK_ROWS, COPY_LINK_COUNT,
     COPY_TERMINAL_PATTERN_COUNT, EXCEPTIONAL_COPY_TERMINAL_LINKS, FIRST_ROUND_OUTPUT_COLUMN_START,
@@ -37,6 +36,7 @@ use crate::trace_v4::{
     PERMUTATION_COUNT, SECOND_ROUND_OUTPUT_COLUMN_START, STATE_AND_INTERFACE_COLUMNS, TRACE_ROWS,
     VALUE_RECONSTRUCTION_COLUMN,
 };
+#[cfg(test)] use crate::trace_v4::{visit_copy_exceptional_terminal_links, visit_copy_terminal_links};
 
 pub const POSEIDON_FIRST_START: usize = 0;
 pub const POSEIDON_SECOND_START: usize = POSEIDON_FIRST_START + POSEIDON2_WIDTH;
@@ -368,7 +368,7 @@ fn compose_terminal_packed_residuals(
 /// lanes.  Coefficient order is the same as the generic/table path:
 /// 63 base lanes, copy LogUp, then nine packed range lanes.
 #[inline(never)]
-fn compose_direct_range_terminal_packed_residuals(
+#[cfg(test)] fn compose_direct_range_terminal_packed_residuals(
     direct_packed: &[QM31],
     copy_residual: QM31,
     direct_range_packed: &[QM31; DIRECT_RANGE_PACKED_LANE_COUNT],
@@ -584,19 +584,19 @@ impl DirectRangeHidingPointOpeningsV4 {
     }
 }
 
-#[inline(always)]
-fn eq_row(point: &[QM31; 10], row: usize) -> QM31 {
-    let mut weight = QM31::ONE;
-    for (coordinate, value) in point.iter().enumerate() {
-        let bit = (row >> (point.len() - 1 - coordinate)) & 1;
-        weight = weight.mul(if bit == 0 {
-            QM31::ONE.sub(*value)
-        } else {
-            *value
-        });
-    }
-    weight
-}
+// Dead `eq_row` removed; blank lines retained for deployed source locations.
+
+
+
+
+
+
+
+
+
+
+
+
 
 fn sparse_eq_weights(point: &[QM31; 10]) -> Vec<(usize, QM31)> {
     // pv-aspis-r2s: `point.iter().rev().take_while(|value| **value == ZERO ||
@@ -1311,26 +1311,26 @@ fn evaluate_poseidon_constraints_reference(
     );
 }
 
-fn compress_opened_tuple(
-    tuple: CopyTuple,
-    tag: M31,
-    openings: &[QM31; STATE_AND_INTERFACE_COLUMNS + 1],
-    lambda: QM31,
-) -> QM31 {
-    let mut compressed = lift(tag);
-    let mut power = lambda;
-    for limb in tuple.limbs {
-        if let TupleLimb::Cell(cell) = limb {
-            compressed = compressed.add(power.mul(openings[cell.column as usize]));
-        }
-        power = power.mul(lambda);
-    }
-    compressed
-}
+// Dead `compress_opened_tuple` removed; blank lines retained for deployed source locations.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 const COPY_ROUTING_MATRIX_COUNT: usize = 4 * (2 + COPY_TERMINAL_PATTERN_COUNT);
 const COPY_ROUTING_RANK: usize = 47;
-const COPY_ROUTING_EXPANDED_FACTOR_SUPPORT: usize = 674;
+#[cfg(test)] const COPY_ROUTING_EXPANDED_FACTOR_SUPPORT: usize = 674;
 const COPY_ROUTING_UNIQUE_LEFT_FACTOR_COUNT: usize = 33;
 const COPY_ROUTING_UNIQUE_RIGHT_FACTOR_COUNT: usize = 31;
 const COPY_ROUTING_UNIQUE_FACTOR_SUPPORT: usize = 639;
@@ -1844,7 +1844,7 @@ fn evaluate_exceptional_copy_routing(
 }
 
 #[inline(never)]
-fn evaluate_exceptional_copy_routing_direct(
+#[cfg(test)] fn evaluate_exceptional_copy_routing_direct(
     selectors: &TensorSelectors,
 ) -> [QM31; COPY_ROUTING_MATRIX_COUNT] {
     let mut matrices = [QM31::ZERO; COPY_ROUTING_MATRIX_COUNT];

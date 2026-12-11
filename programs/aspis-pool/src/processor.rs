@@ -9,7 +9,7 @@ extern crate alloc;
 #[cfg(target_os = "solana")]
 use alloc::format;
 use alloc::{vec, vec::Vec};
-use aspis_statement::pool_v1::POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES;
+#[cfg(feature = "pair-forest-account-evidence")] use aspis_statement::pool_v1::POOL_V1_NULLIFIER_MARKER_ACCOUNT_BYTES;
 #[cfg(target_os = "solana")]
 use solana_program::instruction::get_stack_height;
 use solana_program::instruction::TRANSACTION_LEVEL_STACK_HEIGHT;
@@ -17,7 +17,6 @@ use solana_program::instruction::TRANSACTION_LEVEL_STACK_HEIGHT;
 use solana_program::system_instruction;
 use solana_program::{
     account_info::AccountInfo,
-    clock::Clock,
     entrypoint::ProgramResult,
     instruction::{AccountMeta, Instruction},
     program,
@@ -26,6 +25,7 @@ use solana_program::{
     rent::Rent,
     sysvar::Sysvar,
 };
+#[cfg(any(feature = "pair-forest-account-evidence", feature = "pair-afterstate-evidence"))] use solana_program::clock::Clock;
 use solana_sdk_ids::{
     bpf_loader, bpf_loader_upgradeable, loader_v4, native_loader, system_program,
 };
@@ -33,11 +33,11 @@ use solana_sdk_ids::{
 use crate::{
     account_write::AccountCopyV1,
     error::PoolV1ProgramError,
-    nullifier::NullifierMarkerPreparationV1,
     vault::{parse_legacy_token_account_v1, pool_v1_vault_authority_address,
         pool_v1_vault_token_account_address, LEGACY_SPL_TOKEN_ACCOUNT_BYTES,
         LEGACY_SPL_TOKEN_PROGRAM_ID, POOL_V1_VAULT_TOKEN_ACCOUNT_SEED},
 };
+#[cfg(feature = "pair-forest-account-evidence")] use crate::nullifier::NullifierMarkerPreparationV1;
 
 #[cfg(feature = "pair-afterstate-evidence")]
 use crate::{
@@ -1285,7 +1285,7 @@ pub fn process_instruction(
 }
 
 /// The frozen dispatch chain of `process_instruction`, unchanged, as a helper (see the caller).
-#[inline(always)]
+#[cfg_attr(not(any(feature = "pair-forest-account-evidence", feature = "pair-afterstate-evidence")), allow(unused_variables, unused_mut))] #[inline(always)]
 fn dispatch_pool_instruction_v1(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'_>],

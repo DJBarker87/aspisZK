@@ -276,6 +276,7 @@ struct ReadinessConfig {
 #[derive(Clone, Debug)]
 struct ExecuteConfig {
     readiness: ReadinessConfig,
+    #[allow(dead_code)]
     readiness_arguments: Vec<String>,
     solana_cli: PathBuf,
     evidence: PathBuf,
@@ -3053,7 +3054,7 @@ fn nullifier_prestate_from_checkpoint(
     }
 }
 
-#[allow(clippy::too_many_arguments)]
+#[allow(dead_code, clippy::too_many_arguments)]
 fn recover_attempt02_setup(
     rpc: &Rpc,
     recovery_journal: &mut crate::spend_mainnet_journal::RecoveryJournal,

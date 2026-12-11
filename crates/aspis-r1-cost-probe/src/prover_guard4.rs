@@ -136,11 +136,11 @@ fn fold_bases(queries:&[u32;22])->Result<[[M31;256];88],Error>{
  let mut out=[[M31::ZERO;256];88];let mut i=0;let mut ok=true;
  while i<88{let index=4*(queries[i/4] as usize/4)+i%4;match fold_basis(index){Ok(v)=>out[i]=v,Err(_)=>ok=false}i+=1;}if ok{Ok(out)}else{Err(Error::Rejected)}
 }
-fn coefficient_index(row:usize)->usize{
+#[cfg(test)] fn coefficient_index(row:usize)->usize{
  // Inverse of the fixed S2 digit permutation, without a narrowing shift cast.
  let shifts=[0u32,2,4,6,8];let mut j=0;let mut d=0;while d<5{j|=((row>>shifts[crate::transport::TAU[d]])&3)<<shifts[d];d+=1;}j
 }
-fn global_column(row:usize,w:&Weights,public_weights:&[E],w1:&[E],a0:&[E;4],a1:&[E;4],fb:&[[M31;256];88])->[E;167]{
+#[cfg(test)] fn global_column(row:usize,w:&Weights,public_weights:&[E],w1:&[E],a0:&[E;4],a1:&[E;4],fb:&[[M31;256];88])->[E;167]{
  let j=coefficient_index(row);let mut v=[E::ZERO;167];v[0]=E::from_qm31(w.raw(0,j));let scale=a0[j%4];let mut t=0;
  while t<4{v[1+j%4+PERM[t]]=public_weights[4*(j/4)+t].mul_m31(QUARTER);v[8+(j/4)%4+PERM[t]]=w1[4*(j/16)+t].mul(scale).mul_m31(QUARTER);t+=1;}
  v[15+j/16]=scale.mul(a1[(j/4)%4]);let mut i=0;while i<88{v[79+i]=scale.mul_m31(fb[i][j/4]);i+=1;}v

@@ -8,6 +8,7 @@
 
 #![no_std]
 #![allow(unexpected_cfgs)]
+#![cfg_attr(not(feature = "pair-forest-account-evidence"), allow(dead_code))]
 
 #[cfg(test)]
 extern crate std;

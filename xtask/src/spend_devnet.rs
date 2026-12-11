@@ -28,16 +28,17 @@ use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
 use solana_loader_v3_interface::instruction as loader_v3_instruction;
 #[allow(deprecated)]
-use solana_sdk::system_instruction;
 use solana_sdk::{
     bpf_loader_upgradeable::{self, UpgradeableLoaderState},
+    system_instruction, system_program,
+};
+use solana_sdk::{
     compute_budget::ComputeBudgetInstruction,
     hash::Hash,
     instruction::{AccountMeta, Instruction},
     message::VersionedMessage,
     pubkey::Pubkey,
     signature::{read_keypair_file, Keypair, Signature, Signer},
-    system_program,
     transaction::{Transaction, VersionedTransaction},
 };
 
@@ -2931,6 +2932,7 @@ fn create_and_init_proof_transaction(
     ))
 }
 
+#[cfg(test)]
 pub(crate) fn finalize_and_close_partial_proof_transaction(
     program_id: &Pubkey,
     payer: &Keypair,

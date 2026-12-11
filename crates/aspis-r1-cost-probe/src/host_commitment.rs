@@ -69,7 +69,7 @@ impl Word {
 pub struct Commitment {
     time: CommitmentTime,
     lanes: Vec<usize>,
-    messages: Vec<Message<E>>,
+    #[allow(dead_code)] messages: Vec<Message<E>>,
     words: Vec<Word>,
     /// Binary tree of the adopted format (PREREG-PROOF-SIZE-2). The eight-way
     /// tree is retired: a prover build cannot emit an eight-way proof.
@@ -168,12 +168,12 @@ impl Commitment {
     pub(crate) fn multiproof(&self, indices: &[u32]) -> Option<Vec<u8>> {
         self.tree.multiproof(indices)
     }
-    fn matches(&self, messages: &[Message<E>]) -> bool {
-        self.lanes
-            .iter()
-            .enumerate()
-            .all(|(j, &l)| self.messages[j] == messages[l])
-    }
+    // Dead `matches` removed; blank lines retained for deployed source locations.
+
+
+
+
+
     pub(crate) fn fill_opening(&self, u: FibreIndex, out: &mut FibreOpening) {
         out.values = opening_values(self, 4 * u.get(), out.values, 0);
         // No per-query path: authentication is the batch multiproof.

@@ -1020,7 +1020,7 @@ structure aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1
   second_occupancy_inverse : aspis_core.field.M31
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairInputNoteWitnessV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 72:0-72:39
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 74:0-74:39
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairInputNoteWitnessV1]
     Visibility: public -/
 @[rust_type
@@ -1248,7 +1248,7 @@ inductive aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafErrorV1 where
   aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafErrorV1
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 136:0-136:31
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 138:0-138:31
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceErrorV1]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -1297,7 +1297,7 @@ inductive aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1 where
 | CopyImbalance : aspis_statement.pool_v1.pair_trace.PoolV1PairTraceErrorV1
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceBankV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1030:0-1030:30
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1032:0-1032:30
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceBankV1]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -1307,7 +1307,7 @@ inductive aspis_statement.pool_v1.pair_trace.PoolV1PairTraceBankV1 where
 | Late : aspis_statement.pool_v1.pair_trace.PoolV1PairTraceBankV1
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceCellV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1036:0-1036:32
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1038:0-1038:32
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceCellV1]
     Visibility: public -/
 @[rust_type "aspis_statement::pool_v1::pair_trace::PoolV1PairTraceCellV1"]
@@ -1316,7 +1316,7 @@ structure aspis_statement.pool_v1.pair_trace.PoolV1PairTraceCellV1 where
   cell : aspis_statement.trace_v4.TraceCell
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairTupleLimbV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1051:0-1051:30
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1053:0-1053:30
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairTupleLimbV1]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -1329,7 +1329,7 @@ inductive aspis_statement.pool_v1.pair_trace.PoolV1PairTupleLimbV1 where
   aspis_statement.pool_v1.pair_trace.PoolV1PairTupleLimbV1
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairCopyTupleV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1060:0-1060:32
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1062:0-1062:32
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairCopyTupleV1]
     Visibility: public -/
 @[rust_type "aspis_statement::pool_v1::pair_trace::PoolV1PairCopyTupleV1"]
@@ -1339,7 +1339,7 @@ structure aspis_statement.pool_v1.pair_trace.PoolV1PairCopyTupleV1 where
     16#usize
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairCopyWeightV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1042:0-1042:31
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1044:0-1044:31
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairCopyWeightV1]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -1357,7 +1357,7 @@ inductive aspis_statement.pool_v1.pair_trace.PoolV1PairCopyWeightV1 where
   aspis_statement.pool_v1.pair_trace.PoolV1PairCopyWeightV1
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairCopyLinkV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1066:0-1066:31
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1068:0-1068:31
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairCopyLinkV1]
     Visibility: public -/
 @[rust_type "aspis_statement::pool_v1::pair_trace::PoolV1PairCopyLinkV1"]
@@ -1370,7 +1370,7 @@ structure aspis_statement.pool_v1.pair_trace.PoolV1PairCopyLinkV1 where
   consumer : aspis_statement.pool_v1.pair_trace.PoolV1PairCopyTupleV1
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceVariantV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 64:0-64:33
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 66:0-66:33
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairTraceVariantV1]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -1380,7 +1380,7 @@ inductive aspis_statement.pool_v1.pair_trace.PoolV1PairTraceVariantV1 where
 | Withdrawal : aspis_statement.pool_v1.pair_trace.PoolV1PairTraceVariantV1
 
 /-- [aspis_statement::pool_v1::pair_trace::PoolV1PairTracePublicOutputsV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 95:0-95:39
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 97:0-97:39
     Name pattern: [aspis_statement::pool_v1::pair_trace::PoolV1PairTracePublicOutputsV1]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -1402,7 +1402,7 @@ inductive aspis_statement.pool_v1.pair_trace.PoolV1PairTracePublicOutputsV1
   aspis_statement.pool_v1.pair_trace.PoolV1PairTracePublicOutputsV1
 
 /-- [aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 116:0-116:41
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 115:0-115:41
     Name pattern: [aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifiedAfterstateV1]
     Visibility: public -/
 @[rust_type
@@ -1432,7 +1432,7 @@ structure aspis_statement.pool_v1.pair_forest_trace.PoolV1PairForestTraceV1
     aspis_statement.pool_v1.pair_terminal.PoolV1PairVerifiedAfterstateV1
 
 /-- [aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1119:17-1119:20
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 1121:17-1121:20
     Name pattern: [aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_trace::build_pool_v1_pair_copy_registry_v1::closure"]
@@ -1817,7 +1817,7 @@ def aspis_statement.pool_v1.pair_forest_semantic_terminal.r0.Public.terminal_qm3
   Array (Array aspis_core.field.QM31 29#usize) 3#usize
 
 /-- [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalPaymentV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 71:0-71:42
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_forest_terminal.rs', lines 70:0-70:42
     Name pattern: [aspis_statement::pool_v1::pair_forest_terminal::PoolV1PairForestTerminalPaymentV1]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -1929,21 +1929,21 @@ structure aspis_statement.pool_v1.payment_relation.CommonPublicV1 where
   asset_id : aspis_core.field.M31
 
 /-- [aspis_statement::pool_v1::pair_trace::validate_common::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 504:17-504:23
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 506:17-506:23
     Name pattern: [aspis_statement::pool_v1::pair_trace::validate_common::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_trace::validate_common::closure"]
 def aspis_statement.pool_v1.pair_trace.validate_common.closure := Unit
 
 /-- [aspis_statement::pool_v1::pair_trace::digest_canonical::{closure}]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 214:21-214:27
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_trace.rs', lines 216:21-216:27
     Name pattern: [aspis_statement::pool_v1::pair_trace::digest_canonical::closure] -/
 @[reducible, rust_type
   "aspis_statement::pool_v1::pair_trace::digest_canonical::closure"]
 def aspis_statement.pool_v1.pair_trace.digest_canonical.closure := Unit
 
 /-- [aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1]
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 56:0-56:43
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 55:0-55:43
     Name pattern: [aspis_statement::pool_v1::pair_terminal::PoolV1PairVerifierTransportErrorV1]
     Visibility: public -/
 @[discriminant isize, rust_type
@@ -2018,7 +2018,7 @@ structure prover.RetriedProof where
   attempts : Std.Usize
 
 /-- [aspis_r1_cost_probe::RealR1_client::ProofAccountAttemptSecrets]
-    Source: 'src/RealR1_client.rs', lines 91:0-94:1
+    Source: 'src/RealR1_client.rs', lines 94:0-97:1
     Visibility: public -/
 structure RealR1_client.ProofAccountAttemptSecrets (F : Type _) (E : Type _)
   where
@@ -2451,7 +2451,7 @@ def prover.HostSha256 := Unit
 def prover.NonDegenerateCheck := Unit
 
 /-- [aspis_r1_cost_probe::RealR1_client::{impl aspis_r1_cost_probe::prover::AttemptSecretsProvider for aspis_r1_cost_probe::RealR1_client::ProofAccountAttemptSecrets<F, E>}::attempt_secrets::{closure}]
-    Source: 'src/RealR1_client.rs', lines 97:122-97:140 -/
+    Source: 'src/RealR1_client.rs', lines 100:122-100:140 -/
 @[reducible]
 def RealR1_client.AttemptSecretsProviderProofAccountAttemptSecrets.attempt_secrets.closure
   (F : Type _) (E : Type _) :=

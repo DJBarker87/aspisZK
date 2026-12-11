@@ -137,7 +137,7 @@ axiom aspis_r1_cost_probe.prover.prove_masked_retrying_from_timed_with_digest
     aspis_r1_cost_probe.verifier.Error) × S × P × C)
 
 /-- [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]:
-    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 142:0-144:93
+    Source: '<SOURCE_TREE>/crates/aspis-statement/src/pool_v1/pair_terminal.rs', lines 141:0-143:93
     Name pattern: [aspis_statement::pool_v1::pair_terminal::encode_pool_v1_pair_verified_afterstate_v1]
     Visibility: public -/
 @[rust_fun

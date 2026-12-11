@@ -53,7 +53,7 @@ struct RW {
     salt: [u32; 8],
     bits: [u32; 24],
     sibs: [[u32; 8]; 24],
-    pair_first: [u32; 8],
+    #[allow(dead_code)] pair_first: [u32; 8],
     pair_occupied: u32,
     pair_second: [u32; 8],
     pair_inverse: u32,

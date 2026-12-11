@@ -173,7 +173,7 @@ fn external_linear(state: &mut [M31; 16]) {
 /// output. Each row has coefficient sum seven, so every temporary is far
 /// below the `M31::reduce_u62` bound.
 #[inline(always)]
-fn apply_mat4_lazy(values: &mut [M31]) {
+#[cfg(any(test, kani, aeneas_ref))] fn apply_mat4_lazy(values: &mut [M31]) {
     let a = values[0].0 as u64;
     let b = values[1].0 as u64;
     let c = values[2].0 as u64;
@@ -571,7 +571,7 @@ pub const MERKLE_NODE_COMPRESSION_V3_KAT: Digest = [
 /// Retired two-permutation node sponge, retained as a v3 migration reference.
 ///
 /// `pub(crate)`: nothing outside the crate consumes the retired node hash.
-pub(crate) fn merkle_node_sponge_v2(left: &Digest, right: &Digest) -> Digest {
+#[cfg(test)] pub(crate) fn merkle_node_sponge_v2(left: &Digest, right: &Digest) -> Digest {
     let mut input = [M31::ZERO; DIGEST_ELEMS * 2];
     input[..DIGEST_ELEMS].copy_from_slice(left);
     input[DIGEST_ELEMS..].copy_from_slice(right);

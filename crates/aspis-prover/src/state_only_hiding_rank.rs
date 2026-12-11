@@ -3359,26 +3359,6 @@ fn sparse_extended_folded_row_value(
     Ok(value)
 }
 
-fn extended_row_pcs_tail_sparse(
-    encoder: &CircleEncoder,
-    domain_log: u32,
-    row: usize,
-    schedule: &StateOnlyTranscriptScheduleResult,
-    later_indices: &[Vec<u32>; CANDIDATE_ROUND_COUNT - 1],
-    layout: RankLayout,
-) -> Result<Vec<QM31>, StateOnlyHidingRankGateError> {
-    extended_row_pcs_tail_sparse_at(
-        encoder,
-        domain_log,
-        row,
-        schedule,
-        later_indices,
-        layout,
-        0,
-        QM31::ZERO,
-    )
-}
-
 fn extended_row_pcs_tail_sparse_at(
     encoder: &CircleEncoder,
     domain_log: u32,
@@ -3467,21 +3447,6 @@ fn extended_row_pcs_tail_sparse_at(
     }
     tail.extend_from_slice(&coefficients);
     Ok(tail)
-}
-
-fn extended_row_public_maps_sparse_atomic_profile21(
-    encoder: &CircleEncoder,
-    domain_log: u32,
-    schedule: &StateOnlyTranscriptScheduleResult,
-) -> Result<(Vec<RowPublicMaps>, [Vec<u32>; CANDIDATE_ROUND_COUNT - 1]), StateOnlyHidingRankGateError>
-{
-    extended_row_public_maps_sparse_atomic_profile21_at(
-        encoder,
-        domain_log,
-        schedule,
-        0,
-        QM31::ZERO,
-    )
 }
 
 fn extended_row_public_maps_sparse_atomic_profile21_at(

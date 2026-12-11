@@ -414,31 +414,6 @@ pub fn verify_circle_layer0_opening_from_proof<'a>(
     Ok((opening, remainder))
 }
 
-/// Authenticate layer zero while deferring field canonicality to the fixed
-/// composed verifier, which subsequently decodes every opened leaf.
-pub(crate) fn verify_circle_layer0_opening_from_proof_deferred_canonical_for_depth_and_c2_leaf_bytes<
-    'a,
->(
-    hash: HashFn,
-    c1_root: &[u8; 32],
-    c2_root: &[u8; 32],
-    unique_indices: &[u32],
-    proof_bytes: &'a [u8],
-    binary_depth: u32,
-    c2_leaf_bytes: usize,
-) -> Result<(CircleLayer0Opening<'a>, &'a [u8]), CircleMerkleError> {
-    verify_circle_layer0_opening_from_proof_deferred_canonical_for_depth_and_leaf_bytes(
-        hash,
-        c1_root,
-        c2_root,
-        unique_indices,
-        proof_bytes,
-        binary_depth,
-        CIRCLE_C1_LEAF_BYTES,
-        c2_leaf_bytes,
-    )
-}
-
 pub(crate) fn verify_circle_layer0_opening_from_proof_deferred_canonical_for_depth_and_leaf_bytes<
     'a,
 >(

@@ -5,7 +5,7 @@
 //! active-row masks. The allocation-heavy typed registry remains the
 //! independent host compiler/reference boundary and is not linked on SBF.
 
-use alloc::{boxed::Box, vec};
+use alloc::boxed::Box; #[cfg(any(test, feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit"))] use alloc::vec;
 
 #[cfg(any(test, feature = "pool-v1-pair-forest-copy-finish-dot-basis-audit"))]
 use aspis_core::field::{qm31_sum_products2, qm31_sum_products3, qm31_sum_products4};
@@ -76,7 +76,7 @@ pub struct PoolV1PairForestCompiledCopyTerminalV1 {
     pub active: QM31,
 }
 
-#[derive(Clone, Copy)]
+#[allow(dead_code)] #[derive(Clone, Copy)]
 struct CompiledPoolV1PairForestPattern {
     /// 0 = zero, 1 = row-local C1 cell plus a canonical M31 offset.
     kinds: [u8; POSEIDON2_WIDTH],
@@ -115,7 +115,7 @@ fn lift_m31(value: M31) -> QM31 {
     QM31::from_cm31(CM31::from_m31(value))
 }
 
-#[inline(always)]
+#[cfg(any(test, not(feature = "pool-v1-pair-forest-active-mask-basis-audit")))] #[inline(always)]
 fn selector_mask_sum_16(values: &[QM31; 16], mut mask: u16) -> QM31 {
     let complement = mask.count_ones() > 8;
     if complement {
@@ -407,7 +407,7 @@ fn link_weight(
 /// Exact specialization of `sum + selector * weight` for the generated Copy
 /// grammar. `link_weight` has image `{0,1}` for every variant and append
 /// index; focused tests bind that image to every checked-in generated link.
-#[cfg(any(test, feature = "pool-v1-pair-forest-binary-copy-weights-audit"))]
+#[cfg(any(test, all(feature = "pool-v1-pair-forest-binary-copy-weights-audit", not(feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit"))))]
 #[inline(always)]
 fn add_binary_weight(sum: QM31, selector: QM31, weight: M31) -> QM31 {
     match weight.0 {
@@ -420,13 +420,13 @@ fn add_binary_weight(sum: QM31, selector: QM31, weight: M31) -> QM31 {
 /// Small direct-mapped memo for the checked-in generated endpoint stream.
 /// The row tag makes collision behavior purely a performance concern: a
 /// collision always recomputes the literal selector before replacing a slot.
-#[cfg(any(test, feature = "pool-v1-pair-forest-endpoint-selector-cache-audit"))]
+#[cfg(any(test, all(feature = "pool-v1-pair-forest-endpoint-selector-cache-audit", not(feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit"))))]
 struct EndpointSelectorCache {
     rows: [u16; 32],
     values: [QM31; 32],
 }
 
-#[cfg(any(test, feature = "pool-v1-pair-forest-endpoint-selector-cache-audit"))]
+#[cfg(any(test, all(feature = "pool-v1-pair-forest-endpoint-selector-cache-audit", not(feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit"))))]
 impl EndpointSelectorCache {
     fn new() -> Self {
         Self {
@@ -449,7 +449,7 @@ impl EndpointSelectorCache {
     }
 }
 
-fn accumulate_endpoint(
+#[cfg(all(not(feature = "pool-v1-pair-forest-copy-pattern-basis-audit"), not(feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit")))] fn accumulate_endpoint(
     values: &mut [QM31; 2],
     weights: &mut [QM31; 2],
     endpoint: CompiledPoolV1PairForestEndpoint,
@@ -480,9 +480,9 @@ fn accumulate_endpoint(
 /// Exact support of the four `(side, slot)` linear forms in the generated
 /// fourteen-pattern basis.  The masks are derived from `COPY_LINKS` and are
 /// checked against that table in the focused tests below.
-#[cfg(any(test, feature = "pool-v1-pair-forest-copy-pattern-basis-audit"))]
+#[cfg(any(test, all(feature = "pool-v1-pair-forest-copy-pattern-basis-audit", not(feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit"))))]
 const COPY_PATTERN_GROUP_SUPPORT: [u16; 4] = [0x0ed7, 0x2042, 0x1dcb, 0x01e2];
-#[cfg(any(test, feature = "pool-v1-pair-forest-copy-pattern-basis-audit"))]
+#[cfg(any(test, all(feature = "pool-v1-pair-forest-copy-pattern-basis-audit", not(feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit"))))]
 const COPY_PATTERN_COORDINATES: [[u8; POOL_V1_PAIR_FOREST_COPY_TERMINAL_PATTERNS_V1]; 4] = [
     [
         0,
@@ -617,7 +617,7 @@ const fn build_pattern_local_coordinates() -> [[[u8; 16]; 14]; 4] {
 const COPY_GROUP_LOCAL_COORDINATES: [[u8; 16]; 4] = build_group_local_coordinates();
 #[cfg(any(test, feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit"))]
 const COPY_PATTERN_LOCAL_COORDINATES: [[[u8; 16]; 14]; 4] = build_pattern_local_coordinates();
-#[cfg(any(test, feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit"))]
+#[allow(dead_code)] #[cfg(any(test, feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit"))]
 const COPY_SELECTOR_TENSOR_TAG_OFFSET: usize = 0;
 #[cfg(any(test, feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit"))]
 const COPY_SELECTOR_TENSOR_WEIGHT_OFFSET: usize = 30;
@@ -766,7 +766,7 @@ fn copy_tag_coordinate_value(_scratch: &[QM31], coordinate: usize, selectors: &S
 /// The first product is by an M31 value.  Dynamic QM31 pattern values are
 /// multiplied only once per nonzero `(side, slot, pattern)` coordinate after
 /// all 272 endpoint selectors have been collected.
-#[cfg(any(test, feature = "pool-v1-pair-forest-copy-pattern-basis-audit"))]
+#[cfg(any(test, all(feature = "pool-v1-pair-forest-copy-pattern-basis-audit", not(feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit"))))]
 fn accumulate_endpoint_pattern_basis(
     tag_values: &mut [QM31; 4],
     pattern_selectors: &mut [QM31; 26],

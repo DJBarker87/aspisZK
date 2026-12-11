@@ -3,8 +3,8 @@ mod canonical {
     //! Private canonical representation: validate at the boundary, preserve internally.
     //! No public unchecked constructor. This does NOT change aspis_core::M31.
     pub const P:u32=0x7fff_ffff;
-    const MASK:u64=0x7fff_ffff_7fff_ffff;
-    const ONES:u64=0x0000_0001_0000_0001;
+    // Dead unused constants/helpers removed; blank lines retained for deployed source locations.
+
     #[derive(Clone,Copy,Debug,PartialEq,Eq,Default)]
     pub struct Q([u32;4]);
     #[inline(always)] pub(crate) fn reduce(mut x:u64)->u32 {
@@ -12,20 +12,20 @@ mod canonical {
         x=(x & u64::from(P))+(x>>31u32);
         if x>=u64::from(P) {(x-u64::from(P)) as u32}else{x as u32}
     }
-    #[inline(always)] pub(crate) fn add(a:u32,b:u32)->u32 {
-        let s=a.wrapping_add(b);if s>=P{s-P}else{s}
-    }
-    #[inline(always)] fn pair(a:u32,b:u32)->u64 {u64::from(a)|(u64::from(b)<<32)}
-    #[inline(always)] fn reduce_pair(s:u64)->u64 {
-        (s.wrapping_add(((s.wrapping_add(ONES))>>31u32)&ONES))&MASK
-    }
+
+
+
+
+
+
+
     impl Q {
-        pub const ZERO:Self=Self([0;4]);pub const ONE:Self=Self([1,0,0,0]);
+
         pub fn from_limbs(x:[u32;4])->Option<Self>{
             let [a,b,c,d]=x;
             if a<P && b<P && c<P && d<P {Some(Self([a,b,c,d]))}else{None}
         }
-        pub fn from_m31(x:u32)->Option<Self>{if x<P{Some(Self([x,0,0,0]))}else{None}}
+
         pub const fn limbs(self)->[u32;4]{self.0}
         /// WideExact owns private, canonical coordinates; this constructor
         /// accepts only that validated type, never raw QM31 limbs or bytes.
@@ -34,31 +34,31 @@ mod canonical {
             let [a,b,c,d,e,f,g,h]=value.to_limbs();
             [Self([a,b,c,d]),Self([e,f,g,h])]
         }
-        #[inline(always)] pub fn add(self,rhs:Self)->Self {
-            let a=reduce_pair(pair(self.0[0],self.0[1]).wrapping_add(pair(rhs.0[0],rhs.0[1])));
-            let b=reduce_pair(pair(self.0[2],self.0[3]).wrapping_add(pair(rhs.0[2],rhs.0[3])));
-            Self([a as u32,(a>>32) as u32,b as u32,(b>>32) as u32])
-        }
-        #[inline(always)] pub fn sub(self,rhs:Self)->Self {
-            let a=reduce_pair(pair(self.0[0],self.0[1]).wrapping_add(MASK).wrapping_sub(pair(rhs.0[0],rhs.0[1])));
-            let b=reduce_pair(pair(self.0[2],self.0[3]).wrapping_add(MASK).wrapping_sub(pair(rhs.0[2],rhs.0[3])));
-            Self([a as u32,(a>>32) as u32,b as u32,(b>>32) as u32])
-        }
-        #[inline(always)] pub fn half(self)->Self {
-            let h=|x:u32|(x>>1)|((x&1)<<30);
-            let mut out=[0u32;4]; for i in 0..4 {out[i]=h(self.0[i]);} Self(out)
-        }
-        pub fn half_pow(self,n:u8)->Option<Self>{
-            if n>30{return None}if n==0{return Some(self)}
-            let mut out=[0u32;4];
-            for i in 0..4 {let x=self.0[i];out[i]=(x>>n)|((x&((1u32<<n)-1))<<(31-n));}
-            Some(Self(out))
-        }
-        #[inline(always)] pub fn mul_m31(self,rhs:u32)->Option<Self>{
-            if rhs>=P{return None}
-            let mut out=[0u32;4]; for i in 0..4 {out[i]=reduce(u64::from(self.0[i])*u64::from(rhs));}
-            Some(Self(out))
-        }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
         /// Benchmark candidate, not an assertion of superiority over staged R19.
         /// All intermediates are nonnegative and strictly below 2^64.
         #[inline(always)] pub fn mul(self,rhs:Self)->Self {
@@ -91,18 +91,18 @@ mod canonical {
              (a*g).wrapping_add(c*e).wrapping_add(2*PP).wrapping_sub(b*h).wrapping_sub(d*f),
              (a*h).wrapping_add(b*g).wrapping_add(c*f).wrapping_add(d*e)]
         }
-        #[inline(always)]
-        pub fn dot<const N:usize>(left:[Self;N],right:[Self;N])->Self {
-            assert!(N<=4);let mut sums=[0u64;4];
-            for i in 0..N {
-                let raw=left[i].raw(right[i]);
-                for j in 0..4 {sums[j]=sums[j].wrapping_add((raw[j]&u64::from(P)).wrapping_add(raw[j]>>31u32));}
-            }
-            // Retained R59 bounds: each folded raw value <2^34, N<=4.
-            Self([reduce(sums[0]),reduce(sums[1]),reduce(sums[2]),reduce(sums[3])])
-        }
-        #[inline(always)] pub fn neg(self)->Self {Self::ZERO.sub(self)}
-        #[inline(always)] pub fn square(self)->Self {self.mul(self)}
+
+
+
+
+
+
+
+
+
+
+
+
     }
 
     // Private canonical operands; bounded raw representatives, canonical result.

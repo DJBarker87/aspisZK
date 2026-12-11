@@ -1,6 +1,9 @@
 //! Host-side proof-account caller selected in LOG D162.
+#[cfg(feature = "full-check")]
 use aspis_core::{digest::LegacyHashFn, Digest32, HashFn};
-use aspis_prover::{state_only_entropy::{DurableStateOnlyMaskNonceStore, StateOnlyAttemptSecrets, EntropySource, OsEntropy}, state_only_hiding::StateOnlyMaskNonceStore};
+#[cfg(feature = "full-check")]
+use aspis_prover::state_only_entropy::DurableStateOnlyMaskNonceStore;
+use aspis_prover::{state_only_entropy::{StateOnlyAttemptSecrets, EntropySource, OsEntropy}, state_only_hiding::StateOnlyMaskNonceStore};
 use aspis_statement::pool_v1::{
     pair_forest_semantic_terminal::r0::Public,
     pair_forest_trace::PoolV1PairForestMergedC1CompilationV1,

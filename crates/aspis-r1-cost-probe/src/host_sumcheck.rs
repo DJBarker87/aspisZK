@@ -70,7 +70,7 @@
         }
     }
 
-    pub fn prove_sumcheck<H: aspis_core::Digest32>(
+    #[cfg(test)] pub fn prove_sumcheck<H: aspis_core::Digest32>(
         transcript: &mut SemanticTranscript<H>,
         output: &mut Vec<u8>,
         initial_claim: QM31,
@@ -98,7 +98,7 @@
 
     /// One sumcheck round: the 28 sample sums, the round polynomial, its
     /// boundary check, the framed record, the challenge and the new claim.
-    fn prove_round<H: aspis_core::Digest32, F: FnMut(&[QM31; 10]) -> Result<QM31, Error>>(
+    #[cfg(test)] fn prove_round<H: aspis_core::Digest32, F: FnMut(&[QM31; 10]) -> Result<QM31, Error>>(
         transcript: &mut SemanticTranscript<H>,
         output: &mut Vec<u8>,
         point: &mut [QM31; 10],
@@ -131,7 +131,7 @@
 
     /// Sample sums in sample order; the oracle is called in the pinned order
     /// and the first oracle error is returned unchanged.
-    fn round_values<F: FnMut(&[QM31; 10]) -> Result<QM31, Error>>(
+    #[cfg(test)] fn round_values<F: FnMut(&[QM31; 10]) -> Result<QM31, Error>>(
         point: &mut [QM31; 10],
         round: u32,
         oracle: &mut F,
@@ -147,7 +147,7 @@
     }
 
     /// Sum over the Boolean suffix assignments, in ascending assignment order.
-    fn sample_sum<F: FnMut(&[QM31; 10]) -> Result<QM31, Error>>(
+    #[cfg(test)] fn sample_sum<F: FnMut(&[QM31; 10]) -> Result<QM31, Error>>(
         point: &mut [QM31; 10],
         round: u32,
         oracle: &mut F,

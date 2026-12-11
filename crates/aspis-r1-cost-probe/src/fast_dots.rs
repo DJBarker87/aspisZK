@@ -43,7 +43,7 @@ fn four_dots_one(q: &[u8; 608], g: &[WideExact; 29], slot: usize) -> WideExact {
             limbs[7] += (sums[7] & 0x7fff_ffff) + (sums[7] >> 31);
         }
 
-        let mut value = WideExact::from_limbs([
+        let value = WideExact::from_limbs([
             M31::reduce_u64(limbs[0]).0,
             M31::reduce_u64(limbs[1]).0,
             M31::reduce_u64(limbs[2]).0,

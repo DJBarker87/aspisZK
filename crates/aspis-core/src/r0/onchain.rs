@@ -16,7 +16,7 @@ use crate::{
     field::{WideExact as E, M31, QM31},
     HashFn,
 };
-use alloc::{boxed::Box, vec::Vec};
+use alloc::boxed::Box;
 pub struct Prepared {
     pub data: Box<OpeningData>,
     pub challenges: Challenges,

@@ -14,8 +14,8 @@ use solana_program::{
     program_error::ProgramError,
     pubkey::Pubkey,
     rent::Rent,
-    system_instruction,
 };
+#[allow(deprecated)] use solana_program::system_instruction;
 use solana_sdk_ids::system_program;
 
 use aspis_statement::pool_v1::PoolIdentityV1;

@@ -135,12 +135,14 @@ fn v5_c_free_coordinates_checked_with_masks(
     V5CDecodeCorrespondence::Decoded(v5_c_free_coordinates_with_pivot(values, pivot))
 }
 
+#[cfg(test)]
 fn v5_c_encode_free_coordinates_correspondence(
     free: &[QM31; V5_C_FREE_COORDINATES],
 ) -> V5CEncodeCorrespondence {
     v5_c_encode_free_coordinates_checked(free)
 }
 
+#[cfg(test)]
 fn v5_c_free_coordinates_correspondence(values: &[QM31; V5_C_ROWS]) -> V5CDecodeCorrespondence {
     v5_c_free_coordinates_checked(values)
 }
