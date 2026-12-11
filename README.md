@@ -19,6 +19,8 @@ The verifying transaction also settles a private payment from a shielded pool fo
 
 ## Try it
 
+An explanation of how Aspis works, with a short film, is at [aspis.djbmaths.uk](https://aspis.djbmaths.uk/).
+
 The payment page at [aspis.djbmaths.uk/demo](https://aspis.djbmaths.uk/demo/) runs on Solana devnet and has so far been tested with the Solflare wallet. A deposit, a private payment and a withdrawal each prove in the browser and settle in one transaction. To time the prover on a local machine:
 
     cargo run --release -p aspis-r1-cost-probe --example mute_timing_quick --features prover,release-quick
