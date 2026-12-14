@@ -1,0 +1,92 @@
+Aspis V2 Smaller-Domain Study Build-Host & Apple M3 Receipt (Redacted)
+======================================================================
+Date: 2026-12-14
+Build host: BUILD_USER@BUILD_HOST (Intel Core Ultra 7 155H, 22 logical CPUs, x86_64 Linux, SHA-NI + AVX2)
+Local host: Apple M3 (8 cores: 4 performance + 4 efficiency, aarch64 macOS)
+Base commit: 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+Branch: v2-128-domain
+Workspace: dedicated sibling workspace initialized from pinned bincu opt7 tree (prepared tree untouched)
+Resource scope (BUILD_HOST): systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0, -j3, release builds only, zero swap across all runs.
+Simulator keys: local simulator keypair set (sigverify ON, LiteSVM only, no network transactions, no deployment).
+
+1. Source Reconstruction Verification
+-------------------------------------
+Clean local reconstruction from pinned base 43efee80665356da7e07ca4cbb9617f7f1f01cbc via
+`bash docs/v2-128/prepare_domain2.sh <dir> <log2_n> <queries> --speed` succeeded for all four
+points: (22, 19), (21, 21), (20, 23), and (24, 17), verifying 14/14 bincu-sources.sha256 hashes
+prior to applying domain2_scale.py and domain2_speed.py.
+
+2. Verifier SBF v3 ELFs (--tools-version v1.57 --arch v3 -j 3 -- --locked)
+--------------------------------------------------------------------------
+Pool ELF (unchanged from F5H / BINCU):
+  pool_h_sbf_final/aspis_pool.so                411,544 B  sha256=a0f5175f7b1bba93b6b658e0ac274540b9b7547b323bd797ce1d415f2632e16b
+
+b=22, q=19 (N=2^22, 62,548 B proofs):
+  domain2_b22_sbf/aspis_r1_cost_probe_program.so           sha256=224ab48e14b6fe1a5864c17c71557280bb5019afe7e7617601e043c7de8ce132
+  Frame diagnostics: 34 total (0 in f5w24_*, decic, quintic, poseidon24, r1_pool_adapter_w24)
+
+b=21, q=21 (N=2^21, 65,372 B proofs):
+  domain2_b21_sbf/aspis_r1_cost_probe_program.so           sha256=518de699cb450b91feaf6d905da7430d368e76edd47a7e6cb470314095b9fc1c
+  Frame diagnostics: 34 total (0 in f5w24_*, decic, quintic, poseidon24, r1_pool_adapter_w24)
+
+b=20, q=23 (N=2^20, 67,812 B proofs):
+  domain2_b20_sbf/aspis_r1_cost_probe_program.so           sha256=e65e85df0f157347c575541b5b15763e32b5c77e3f402ebbfbe302806fda59fd
+  Frame diagnostics: 34 total (0 in f5w24_*, decic, quintic, poseidon24, r1_pool_adapter_w24)
+
+3. Native Verification, Rank Guards, and Mutation Suite (bincu_fixture, release)
+--------------------------------------------------------------------------------
+b=22, q=19 (wall=1:00.23 incl. build, peak_rss=549,080 KiB, swaps=0):
+  Decic G differential (2,000 + extremal): passed; at_table_g (8 trials): passed; Merkle cap [336,336,300]: passed
+  withdrawal: 62,548 B | attempt=0 | round=[271,1,271] | joint=[477,478,478] | trace=27x111 | mutations=561/561
+              sha256=1ccff7427a0fd35d5d5b57960cd05d9f1bb72c760ced3a051d576eb6ee7b9f22 (matched bit-for-bit after domain2_speed.py)
+  transfer:   62,548 B | attempt=0 | round=[271,1,271] | joint=[477,478,478] | trace=27x111 | mutations=561/561
+              sha256=097d7c2445b318734e08cf042da09c5a453941a449edec7f3fffd281b76b1197 (matched bit-for-bit after domain2_speed.py)
+
+b=21, q=21 (wall=0:49.12 incl. build, peak_rss=547,520 KiB, swaps=0):
+  Decic G differential (2,000 + extremal): passed; at_table_g (8 trials): passed; Merkle cap [347,347,307]: passed
+  withdrawal: 65,372 B | attempt=0 | round=[271,1,271] | joint=[509,510,510] | trace=27x119 | mutations=561/561
+              sha256=ff9f2200b2728b138e9247c6454224cc5fdd6223f20bfb113e806f8892e790cf (matched bit-for-bit after domain2_speed.py)
+  transfer:   65,372 B | attempt=0 | round=[271,1,271] | joint=[509,510,510] | trace=27x119 | mutations=561/561
+              sha256=9d6a39b17bbdfa0058379567913ca8ae53f728aebf680ed0477c29351bc9134f (matched bit-for-bit after domain2_speed.py)
+
+b=20, q=23 (wall=0:44.27 incl. build, peak_rss=549,236 KiB, swaps=0):
+  Decic G differential (2,000 + extremal): passed; at_table_g (8 trials): passed; Merkle cap [354,354,310]: passed
+  withdrawal: 67,812 B | attempt=0 | round=[271,1,271] | joint=[541,542,542] | trace=27x127 | mutations=561/561
+              sha256=29e9d36d48fbb18bf31383b135f35ced0f62144577700b2ba82fa104ed07471b (matched bit-for-bit after domain2_speed.py)
+  transfer:   67,812 B | attempt=0 | round=[271,1,271] | joint=[541,542,542] | trace=27x127 | mutations=561/561
+              sha256=bbf5d75557d7e601d2ad41e5c6bf316700f3237c2987c87a02bde44242257cdc (matched bit-for-bit after domain2_speed.py)
+
+b=24, q=17 (parity check after domain2_speed.py):
+  withdrawal: sha256=b6690a6d983f476c332cede264732818f0b05cb90920470ddd4dd3ae94cc27b8 (matched BINCU.md bit-for-bit)
+  transfer:   sha256=16ceb8f3b916ec41dc9e05f3213eda547f531a97554ecd8f8508a4fe8467f2b3 (matched BINCU.md bit-for-bit)
+
+4. Signed LiteSVM Eight-Payment Matrices and 48 Negative/Rollover Suites
+------------------------------------------------------------------------
+b=22, q=19 strict matrix (limit 1,299,999, sigverify ON; wall=1:35.10, peak_rss=67,100 KiB, swaps=0):
+  8/8 PASSED; peak SPL-withdrawal-fee37 = 1,249,254 CU (headroom +50,745 below 1,299,999)
+  48/48 negative/rollover PASSED (wall=0:47.97, peak_rss=50,424 KiB, swaps=0; pool_rollover_boundary_ok = 1,249,774 CU, pool_marker_prefunded_succeeds = 1,252,200 CU)
+
+b=21, q=21 strict matrix (limit 1,299,999, sigverify ON; wall=0:52.81, peak_rss=69,428 KiB, swaps=0):
+  8/8 PASSED; peak SPL-withdrawal-fee37 = 1,286,190 CU (headroom +13,809 below 1,299,999)
+  48/48 negative/rollover PASSED (wall=0:26.94, peak_rss=50,836 KiB, swaps=0; pool_rollover_boundary_ok = 1,282,587 CU, pool_marker_prefunded_succeeds = 1,289,136 CU)
+
+b=20, q=23 diagnostic matrix (DIAG_LIMIT=1,400,000, sigverify ON; wall=0:32.12, peak_rss=71,484 KiB, swaps=0):
+  8/8 passed diagnostic; 5/8 under 1,299,999; 3 SPL cases exceed 1,299,999:
+    SPL-withdrawal-fee0:  1,300,017 CU (-18)
+    SPL-transfer-fee37:   1,306,480 CU (-6,481)
+    SPL-withdrawal-fee37: 1,318,067 CU (-18,068) [PEAK]
+
+5. Prover Benchmarks (SIMD128 + fused salts + 2-block G inactive midstate + threads)
+------------------------------------------------------------------------------------
+Toolchains:
+  - BUILD_HOST native: rustc 1.94.1, --release --locked --offline -j3
+  - BUILD_HOST wasm32: rustc nightly-2026-09-17 (-Z build-std=panic_abort,std, +atomics,+bulk-memory,+mutable-globals,+simd128, --shared-memory --import-memory --max-memory=268435456)
+  - BUILD_HOST browser: HeadlessChrome/149.0.7827.55 (COOP/COEP crossOriginIsolated=true)
+  - Apple M3 browser: Google Chrome 158.0.8127.109 (HeadlessChrome/158.0.0.0, COOP/COEP crossOriginIsolated=true) running identical .wasm binaries
+
+All 36 benchmark runs (4 domains x {native, Chrome 149, Apple M3 Chrome 158} x {1t wd, 8t wd, 8t tr})
+passed self_test=1, verified=true (native), and matched SHA-256 digests identically per domain and fixture:
+  b=24, q=17 (60,972 B): M3 Chrome 41.070 s (1t) / 8.742 s (8t wd) / 8.908 s (8t tr) | BUILD_HOST Chrome 44.989 s / 8.007 s / 8.157 s | native 29.065 s / 5.056 s / 5.048 s | linear 89.13 / 96.13 MiB
+  b=22, q=19 (62,548 B): M3 Chrome 11.130 s (1t) / 3.156 s (8t wd) / 3.092 s (8t tr) | BUILD_HOST Chrome 12.397 s / 3.122 s / 3.211 s | native  7.929 s / 2.084 s / 2.075 s | linear 77.88 / 86.19 MiB
+  b=21, q=21 (65,372 B): M3 Chrome  6.479 s (1t) / 2.283 s (8t wd) / 2.264 s (8t tr) | BUILD_HOST Chrome  7.073 s / 2.527 s / 2.504 s | native  4.703 s / 1.643 s / 1.703 s | linear 78.63 / 88.25 MiB
+  b=20, q=23 (67,812 B): M3 Chrome  3.974 s (1t) / 1.859 s (8t wd) / 1.865 s (8t tr) | BUILD_HOST Chrome  4.487 s / 2.230 s / 2.258 s | native  2.932 s / 1.478 s / 1.536 s | linear 80.38 / 90.50 MiB

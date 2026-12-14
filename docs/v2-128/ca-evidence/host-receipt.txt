@@ -1,0 +1,59 @@
+# Aspis V2 correlated-agreement (CA) design study — BUILD_HOST execution receipt
+# Redacted: host login, network address, and scratch directories replaced with placeholders.
+
+host: BUILD_USER@BUILD_HOST
+workspace: sibling copy ca-20261214 (copied from arity-20261213 F5H-A4T, prepared tree untouched)
+pinned_rust_base_commit: 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+branch_base_commit: 9bbee0b2b5a
+overlay: docs/v2-128/ca_bench.py
+bounds_script: docs/v2-128/ca_bound.py
+cgroup_scope: systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0
+parallelism: -j3 (release profile only)
+network_transactions: 0 (LiteSVM only)
+
+1. Native differential test (ca_diff)
+   command: cargo +1.94.1 run --locked --release -j3 -p aspis-r1-cost-probe --features r1p-check,aspis --example ca_diff
+   result: ALL HYBRID G DIFFERENTIAL TESTS PASSED
+     - G primitives (10,000 random + extremal): passed
+     - DenseDotGF and G samplers: passed
+     - batch_parts_and_horner_g commuted == naive (100 cases): passed
+     - joint_base_g (20 cases): passed
+     - line_sums_and_cubic_g (20 cases): passed
+     - PointWeights at_table_g == brute-force 1024-entry dual fold (20 cases): passed
+     - Relation rounds, final rounds, final_message_at_g, simultaneous OOD: passed
+   wall_time: 11.63 s
+   peak_rss_kib: 408396
+   swaps: 0
+   exit_status: 0
+
+2. SBF v3 diagnostic program build (optimized two-pass DenseDot & bilinear at_table_g)
+   command: cargo-build-sbf --manifest-path programs/r1-cost-probe/Cargo.toml --features aspis --tools-version v1.57 --arch v3 -j 3 --sbf-out-dir ca_sbf -- --locked
+   elf: ca_sbf/aspis_r1_cost_probe_program.so
+   elf_bytes: 897720
+   elf_sha256: 4fa31b68362a24cbaaa15be07d7259126946c9b5357630bee3da974cebd248a4
+   frame_diagnostics_total: 34 (baseline 34; 0 in decic, ca_proto, or harness)
+   wall_time: 28.44 s
+   peak_rss_kib: 636884
+   swaps: 0
+   exit_status: 0
+
+3. LiteSVM SBF v3 execution (quint_runner, modes 0..=5 x seeds 17, 23, 31)
+   command: ./quint_runner ca_sbf/aspis_r1_cost_probe_program.so
+   transactions_passed: 18 / 18
+   wall_time: 0.03 s
+   peak_rss_kib: 20148
+   swaps: 0
+   exit_status: 0
+   integrated_delta_g_pow_simul_ood_cu: +129244 (component sum +129594, diff -350)
+   integrated_delta_g_aff_simul_ood_cu: +125860 (component sum +126302, diff -442)
+   simultaneous_ood_delta_cu: -706
+
+4. Native single-threaded whole-domain prover benchmark (ca_prover_bench)
+   command: cargo +1.94.1 run --locked --release -j3 -p aspis-r1-cost-probe --features r1p-check,aspis --example ca_prover_bench
+   wall_time: 48.98 s (35.32 s release build + 13.66 s benchmark execution)
+   peak_rss_kib: 1839280
+   swaps: 0
+   exit_status: 0
+   delta_eval_m31_s: +0.3974 s
+   delta_hash_leaves_s: +1.1458 s
+   delta_total_m31_s: +1.5432 s (+1.4419 s vs generic F prover)

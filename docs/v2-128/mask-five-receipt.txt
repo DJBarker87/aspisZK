@@ -1,0 +1,27 @@
+Source revision at start: ea1f799965ce7cbb5da8eed9603a83fdc7feb43e
+Pinned Rust base: 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+Workspace: /home/BUILD_USER/project-offloads/v2-smoke.Z4CgcQve/security-five-20261213
+Copied prepared workspace with cp -a --reflink=auto, including target cache.
+All builds/runs: systemd-run --user --scope MemoryHigh=6G MemoryMax=8G MemorySwapMax=0
+Rust: +1.94.1 --offline --locked --release -j2
+Heavy step: joint K-linear masking elimination, not proof generation.
+Initial guard build (mask_five_probe and opening_fixture): exit 0, 0.40 s, 154844 KiB RSS, 0 swaps.
+After adding direct round-map rank check: build exit 0, 8.66 s, 331108 KiB RSS, 0 swaps.
+Final probe: exit 0, 5.73 s, 22176 KiB RSS, 0 swaps.
+Both fixtures: round rank 542, terminal rank 4, stacked rank 542, conditioned rank 538.
+Cached withdrawal guard: expected exit 101; wrapper exited 0 on this status.
+Guard rejects Error::Rejected before verification/publication; no retry success claimed.
+Initial compilation repairs: from_m31 trait import, View construction, std Vec imports,
+module import in example. Exit 101 each; no OOM or cap increase.
+No Lean/Aeneas/SBF/release regression or transaction run.
+#print axioms: not applicable (Rust rank measurement; no formal theorem compiled).
+Fixture SHA-256:
+7ca3051e7fcc8c15e26fabd3a9467e8373ac0e92ddc79959eacfc7f7787e26da  point-withdrawal.compact
+1408a86c7e90d2ba313df57f5d31586e3c74e21795514ba6c6c029dff007e809  point-withdrawal.bin
+2b94d1b9b1a02b5c181f59ae9046b6793cb92e6fbd64be78024750640f2a6b8b  point-transfer.compact
+29a0751878e568ead039eedfe454bfb479be2c9a0dc5d23535d14c2e17faf9c3  point-transfer.bin
+Host source SHA-256 after guard overlay:
+dc63bbb46b8dd27444086ab948a8092fb720216326c5b3e389fec4ce45f01b07  crates/aspis-r1-cost-probe/src/one_tx.rs
+68622dec5d146c22af14a7cd652773fc8ef5d6412a9d4966f4da386ad733bc6f  crates/aspis-r1-cost-probe/src/prover.rs
+ca9121c2411009edb3aa6252751b78de87e2c4a6c079ddfcfbebdc13c4bc85e0  crates/aspis-r1-cost-probe/src/weights.rs
+5e1eb0f09a2656c6d54e2013f39d6bd178080a9d31a278fe99abbbbc760beb56  crates/aspis-r1-cost-probe/src/mask_five.rs

@@ -1,0 +1,96 @@
+Aspis V2 Design-of-Record (N = 2^21, q = 21) Build-Host Receipt (Redacted)
+===========================================================================
+Date: 2026-12-14
+Build host: BUILD_USER@BUILD_HOST (Intel Core Ultra 7 155H, x86_64 Linux)
+Base commit: 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+Branch: v2-128-d21
+Workspace: dedicated sibling workspace copied from pinned domain2 build tree (prepared tree untouched)
+Resource scope: systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0, -j3, release builds only, zero swap across all runs.
+Simulator keys: local simulator keypair set (sigverify ON, LiteSVM only, no network transactions, no deployment).
+
+1. Source Reconstruction Verification
+-------------------------------------
+Clean local reconstruction from pinned base 43efee80665356da7e07ca4cbb9617f7f1f01cbc via
+`bash docs/v2-128/prepare_v2_record.sh <new_dir>` verified 30/30 entries in
+`docs/v2-128/v2-record-sources.sha256`. All 29 unchanged entries also matched bit-for-bit
+on BUILD_HOST (`v2_record_test_exports.py` adds only `#[cfg(feature = "prover")]` host test
+wrappers to `f5w24_one_tx.rs` and produced an identical SBF v3 verifier ELF).
+
+2. SBF v3 ELFs (--tools-version v1.57 --arch v3 -j 3 -- --locked)
+------------------------------------------------------------------
+Pool ELF (unchanged from F5H / BINCU / DOMAIN2):
+  pool_h_sbf_final/aspis_pool.so                411,544 B  sha256=a0f5175f7b1bba93b6b658e0ac274540b9b7547b323bd797ce1d415f2632e16b
+
+Pre-opt8 b=21, q=21 verifier ELF (baseline from DOMAIN2.md):
+  domain2_b21_sbf/aspis_r1_cost_probe_program.so  1,776,288 B  sha256=518de699cb450b91feaf6d905da7430d368e76edd47a7e6cb470314095b9fc1c
+
+Final opt8 design-of-record verifier ELF (build wall=0:28.89, peak_rss=637,304 KiB, swaps=0, exit=0):
+  v2_record_sbf/aspis_r1_cost_probe_program.so    1,749,208 B  sha256=26413556643c199929b383d1a0d656436561caf43807e9408f90cc9322bf82f5
+  Frame diagnostics: 34 total (0 in f5w24_*, decic, quintic, poseidon24, r1_pool_adapter_w24)
+  Rebuild with `v2_record_test_exports.py` applied: identical sha256=26413556643c199929b383d1a0d656436561caf43807e9408f90cc9322bf82f5
+
+3. Native Differential & Extended Review Suite (release)
+--------------------------------------------------------
+3a. `f5h_diff` (REVIEW-BINCU.md §5 item 8; wall=0:09.62 incl. build, peak_rss=435,424 KiB, swaps=0, exit=0):
+  - Plonky3 0.6.1 width-24 KAT: passed
+  - PAIR_EMPTY_ROOTS_24 (21 levels): passed
+  - Poseidon24 quad AIR (all 16 local rows + aux soundness, with opt8 fused MDS-4): passed
+  - Dual-copy shared-selector vs literal (16 random F^10 points, with opt3 + opt8 lazy-u64): passed
+  - Transfer & Withdrawal noised traces: 27/27 base cols inactive-balanced, 1,024 rows vanished, H1/H2 sums == 0, 6/6 perturbations caught.
+
+3b. `v2_record_fixture` withdrawal & transfer (REVIEW-BINCU.md §5 items 3n, 4, 5, 6, 7; wall=0:10.57, peak_rss=42,776 KiB, swaps=0, exit=0):
+  - Decic G differential (2,000 + extremal): passed
+  - PointWeightsF5W24::at_table_g differential (8 trials): passed
+  - OOD & queries edge paths (OOD_MAX_ATTEMPTS=16 exhaustion, M-redraw [3,1,5], 3x pairwise equal-point rejection, duplicate-skip + word-7 boundary, 64-draw exhaustion): passed
+  - Merkle single + opt7 lockstep pair structural checks + duplicate folded-leaf inconsistency: passed | wc_full_sibs=347 (367 parents) | wc_fold_sibs=307 (327 parents)
+  - withdrawal: proof_bytes=65,372 | attempt=0 | round_ranks=[271,1,271] | joint_ranks=[509,510,510] | trace_guard=27x119 | used_sibs=[339,339,299]/[347,347,307] | sha_calls=1,290 | mutations=672/672 | sha256=ff9f2200b2728b138e9247c6454224cc5fdd6223f20bfb113e806f8892e790cf
+  - transfer:   proof_bytes=65,372 | attempt=0 | round_ranks=[271,1,271] | joint_ranks=[509,510,510] | trace_guard=27x119 | used_sibs=[325,325,285]/[347,347,307] | sha_calls=1,248 | mutations=672/672 | sha256=9d6a39b17bbdfa0058379567913ca8ae53f728aebf680ed0477c29351bc9134f
+
+4. Strict Eight-Payment Signed LiteSVM Matrix (limit 1,299,999, sigverify ON)
+----------------------------------------------------------------------------
+Command: f5w24_matrix pool.so v2_record_sbf/verifier.so spl_noop.so v2_record_matrix_strict.json
+Exit=0 | Wall=0:36.69 | Peak RSS=65,852 KiB | Swaps=0
+All 8/8 proof SHA-256 digests, 888-byte return-data SHA-256 digests, and post-settlement balances match DOMAIN2.md bit-for-bit:
+  SPL-transfer-fee0:    1,244,778 CU (headroom +55,221 below 1,299,999; -17,905 vs pre-opt8)
+  SPL-transfer-fee37:   1,257,629 CU (headroom +42,370 below 1,299,999; -17,946 vs pre-opt8)
+  SPL-withdrawal-fee0:  1,255,799 CU (headroom +44,200 below 1,299,999; -17,881 vs pre-opt8)
+  SPL-withdrawal-fee37: 1,268,450 CU (headroom +31,549 below 1,299,999; -17,740 vs pre-opt8) [PEAK]
+  SOL-transfer-fee0:    1,244,176 CU (headroom +55,823 below 1,299,999; -17,976 vs pre-opt8)
+  SOL-transfer-fee37:   1,247,246 CU (headroom +52,753 below 1,299,999; -17,910 vs pre-opt8)
+  SOL-withdrawal-fee0:  1,247,383 CU (headroom +52,616 below 1,299,999; -17,907 vs pre-opt8)
+  SOL-withdrawal-fee37: 1,245,772 CU (headroom +54,227 below 1,299,999; -17,937 vs pre-opt8)
+
+5. Signed 61-Test Negative & Root-History Rollover Suite (`v2_record_negative`, strict 1,299,999)
+-------------------------------------------------------------------------------------------------
+Exit=0 | Wall=0:18.99 | Peak RSS=50,560 KiB | Swaps=0
+61/61 PASSED (55 negative tests rejected with protected account state unchanged; 6 positive tests succeeded):
+  - Includes all 48 prior tests plus 13 new REVIEW-BINCU.md §5 items 1-3 tests (adapter capacity live_seq == PAIR_CAPACITY_24, afterstate sequence +2 and +0 mismatches, short/long proof_data length, wrong variant byte, non-canonical afterstate limb, nonzero unused frontier slot, CanonicalPublicSlices delivery_digest and change_commitment mismatches in adapter and pool, PaymentPublic24 padding bytes [200..204] and [312..316]).
+  - Positive CU values:
+      adapter_baseline_v2_ok:         1,203,299 CU (+96,700)
+      adapter_v1_flag_clear_valid_ok: 1,199,933 CU (+100,066)
+      pool_spl_baseline_ok:           1,268,450 CU (+31,549)
+      pool_marker_prefunded_succeeds: 1,271,396 CU (+28,603)
+      pool_root_page_genesis_ok:      1,266,801 CU (+33,198)
+      pool_rollover_boundary_ok:      1,264,768 CU (+35,231)
+
+6. Worst-Case Query-Set Signed LiteSVM Measurement (`v2_worst_cu`, strict 1,299,999, 1,500,000 trials/case)
+-------------------------------------------------------------------------------------------------------------
+Pre-opt8 ELF (518de699...; wall=1:00.13, peak_rss=66,196 KiB, swaps=0, exit=0):
+  pool_spl5_fixture_normal (par=1025, odd=440, swaps=79):          1,286,190 CU (+13,809)
+  pool_spl5_wc_min_odd_normal (par=1061, odd=420, swaps=86):       1,289,199 CU (+10,800)
+  pool_spl5_wc_max_odd_normal (par=1061, odd=545, swaps=98):       1,290,371 CU (+9,628)
+  pool_spl5_wc_max_odd_prefunded (par=1061, odd=545, swaps=98):    1,293,317 CU (+6,682)
+  pool_rol127_wc_max_odd_normal (par=1061, odd=560, swaps=129):    1,291,983 CU (+8,016)
+  pool_rol127_wc_max_odd_prefunded (par=1061, odd=560, swaps=129): 1,294,929 CU (+5,070) [analytical all-odd ceiling < 5,000 headroom]
+  pool_gen0_wc_max_odd_normal (par=1061, odd=528, swaps=78):       1,291,119 CU (+8,880)
+  pool_gen0_wc_max_odd_prefunded (par=1061, odd=528, swaps=78):    1,294,065 CU (+5,934)
+
+Final opt8 ELF (26413556...; wall=0:59.93, peak_rss=66,180 KiB, swaps=0, exit=0):
+  pool_spl5_fixture_normal (par=1025, odd=440, swaps=79):          1,268,450 CU (+31,549)
+  pool_spl5_wc_min_odd_normal (par=1061, odd=420, swaps=86):       1,271,459 CU (+28,540)
+  pool_spl5_wc_max_odd_normal (par=1061, odd=545, swaps=98):       1,272,647 CU (+27,352)
+  pool_spl5_wc_max_odd_prefunded (par=1061, odd=545, swaps=98):    1,275,593 CU (+24,406)
+  pool_rol127_wc_max_odd_normal (par=1061, odd=560, swaps=129):    1,274,079 CU (+25,920)
+  pool_rol127_wc_max_odd_prefunded (par=1061, odd=560, swaps=129): 1,277,025 CU (+22,974) [PEAK WORST CASE; -17,904 vs pre-opt8]
+  pool_gen0_wc_max_odd_normal (par=1061, odd=528, swaps=78):       1,273,417 CU (+26,582)
+  pool_gen0_wc_max_odd_prefunded (par=1061, odd=528, swaps=78):    1,276,363 CU (+23,636)

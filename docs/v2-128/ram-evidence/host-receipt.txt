@@ -1,0 +1,47 @@
+Host receipt for Aspis V2 prover RAM profiling and byte-identical reduction (F5H-A4T, F5H-A2T)
+Host: BUILD_USER@BUILD_HOST
+Workspace: ram-20261214 (copied from arity-20261213; unmodified baseline files verified against arity-a4t-sources.sha256 and arity-a2t-sources.sha256 before Phase 1; Stage 5 source sets verified bit-for-bit against local prepare_ram.sh reconstruction from pinned base commit 43efee80665356da7e07ca4cbb9617f7f1f01cbc)
+Pinned Rust base commit: 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+Toolchains: rustc 1.94.1 (x86_64-unknown-linux-gnu and wasm32-unknown-unknown), Node v26.13.1, HeadlessChrome/149.0.7827.55
+Scope limits: MemoryHigh=6G MemoryMax=8G MemorySwapMax=0, -j3, RAYON_NUM_THREADS=1, release optimisation only, 0 swaps across all runs
+
+Reference baseline proof SHA-256 digests (matching arity-evidence/host-receipt.txt):
+  - F5H-A4T withdrawal (73,458 B): c09804cc90e9fad82cdf1f482c4da23c6e1509d6c22b2ae63f8433dc1f61b0f2
+  - F5H-A4T transfer   (73,458 B): 33cf777d412c50f652b1c48ef982fa724d144a1c43eba40534d80ada220a34ea
+  - F5H-A2T withdrawal (57,842 B): 09d3232dba5237c87bfd4a2d14ed40b908d92b1b5e1a38f0e785be41c219467e
+  - F5H-A2T transfer   (57,842 B): 844fa4751631910565fde106c09b0d1312174807ed112d3ea9ed5c279db7ad20
+
+Phase 1 (unmodified prover, fee-37 withdrawal):
+  1. F5H-A4T native uninstrumented: exit=0, wall=82.523 s (user 76.72 s, sys 5.79 s), peak_rss=3,964,680 KiB (3,871.76 MiB), swaps=0, sha256=c09804cc90e9fad8...
+     F5H-A4T native transfer:       exit=0, wall=81.393 s, peak_rss=3,964,596 KiB, swaps=0, sha256=33cf777d412c50f6...
+     F5H-A4T native profile:        exit=0, wall=83.356 s, peak_live=4,054,725,682 B (3,866.89 MiB), total_alloc=120,886,363,559 B (8,007,178 calls), peak_phase=rank_guards
+     F5H-A4T wasm32 (1 MiB stack):  trap="memory access out of bounds", linear_peak=269,549,568 B (257.063 MiB), wall=2.793 s
+     F5H-A4T wasm32 (4 MiB stack):  exit=0, rc=73458, linear_peak=4,059,168,768 B (3,871.125 MiB), wall=138.860 s, sha256=c09804cc90e9fad8...
+  2. F5H-A2T native uninstrumented: exit=0, wall=83.976 s (user 78.15 s, sys 5.81 s), peak_rss=5,013,188 KiB (4,895.69 MiB), swaps=0, sha256=09d3232dba5237c8...
+     F5H-A2T native transfer:       exit=0, wall=87.346 s, peak_rss=5,012,744 KiB, swaps=0, sha256=844fa47516319105...
+     F5H-A2T native profile:        exit=0, wall=84.969 s, peak_live=5,128,468,306 B (4,890.89 MiB), total_alloc=121,960,078,247 B (8,007,331 calls), peak_phase=rank_guards
+     F5H-A2T wasm32 (1 MiB stack):  trap="memory access out of bounds", linear_peak=269,549,568 B (257.063 MiB), wall=2.726 s
+     F5H-A2T wasm32 (4 MiB stack):  rc=-1 (Error::Allocation), linear_peak=4,033,544,192 B (3,846.688 MiB), wall=143.193 s
+
+Phase 2 (byte-identical memory reductions, Stages 1..5, fee-37 withdrawal):
+  - F5H-A4T native stages (all sha256=c09804cc90e9fad8..., 0 swaps):
+      Stage 1: peak_rss=2,390,484 KiB (2,334.46 MiB), wall=97.372 s
+      Stage 2: peak_rss=436,328 KiB   (426.10 MiB),   wall=85.869 s
+      Stage 3: peak_rss=34,380 KiB    (33.57 MiB),    wall=41.124 s
+      Stage 4: peak_rss=31,916 KiB    (31.17 MiB),    wall=40.193 s
+      Stage 5: peak_rss=28,572 KiB    (27.90 MiB),    wall=40.477 s (transfer --verify: 28,748 KiB, 39.953 s, sha256=33cf777d412c50f6...)
+      Stage 5 profile: peak_live=25,541,058 B (24.36 MiB), total_alloc=188,708,835 B (94,146 calls), peak_phase=rank_guards (22,978,560 B flat matrix)
+      Stage 5 arity_fixture withdrawal: 544/544 mutations rejected, round_ranks=[271,1,271], joint_ranks=[336,337,337], base_trace_guard=27x103
+      Stage 5 wasm32 Node (1 MiB stack): withdrawal linear_peak=28,311,552 B (27.000 MiB), wall=96.633 s, sha256=c09804cc90e9fad8...
+                                         transfer   linear_peak=28,311,552 B (27.000 MiB), wall=96.569 s, sha256=33cf777d412c50f6...
+  - F5H-A2T native stages (all sha256=09d3232dba5237c8..., 0 swaps):
+      Stage 1: peak_rss=3,439,396 KiB (3,358.79 MiB), wall=90.464 s
+      Stage 2: peak_rss=436,272 KiB   (426.05 MiB),   wall=88.436 s
+      Stage 3: peak_rss=35,260 KiB    (34.43 MiB),    wall=52.971 s
+      Stage 4: peak_rss=33,324 KiB    (32.54 MiB),    wall=57.449 s
+      Stage 5: peak_rss=29,276 KiB    (28.59 MiB),    wall=42.368 s (transfer --verify: 28,980 KiB, 43.711 s, sha256=844fa47516319105...)
+      Stage 5 profile: peak_live=26,590,074 B (25.36 MiB), total_alloc=190,849,059 B (94,539 calls), peak_phase=rank_guards (22,978,560 B flat matrix)
+      Stage 5 arity_fixture withdrawal: 544/544 mutations rejected, round_ranks=[271,1,271], joint_ranks=[336,337,337], base_trace_guard=27x103
+      Stage 5 wasm32 Node (1 MiB stack): withdrawal linear_peak=28,311,552 B (27.000 MiB), wall=100.030 s, sha256=09d3232dba5237c8...
+                                         transfer   linear_peak=28,311,552 B (27.000 MiB), wall=146.802 s, sha256=844fa47516319105...
+      Stage 5 wasm32 HeadlessChrome/149: withdrawal linear_peak=28,311,552 B (27.000 MiB), wall=136.964 s, sha256=09d3232dba5237c8...

@@ -1,0 +1,32 @@
+# Native single-threaded whole-domain opening fold & commitment benchmark (F vs G)
+# Host: BUILD_USER@BUILD_HOST (sibling workspace ca-20261214)
+# Scope: systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0
+# Command: cargo +1.94.1 run --locked --release -j3 -p aspis-r1-cost-probe --features r1p-check,aspis --example ca_prover_bench
+# Domain: 2^24 fibres (N0 = 2^26, N1 = 2^24, N2 = 2^22), 2^22 active + 3*2^22 zero folded leaves
+
+domain_init_ms=2327.91
+coeff_batch_fold_f_ms=0.2933
+coeff_batch_fold_g_ms=0.6192
+eval_f_generic_s=0.7836
+eval_f_m31_s=0.6943
+hash_active_f_s=0.3511
+hash_zero_f_s=1.1346
+total_folded_leaves_f_generic_s=2.4270
+eval_g_m31_s=1.0917
+hash_active_g_s=0.6256
+hash_zero_g_s=2.0059
+total_folded_leaves_g_m31_s=3.8689
+tree4_s=0.7337
+tree2_s=1.5666
+delta_eval_m31_s=0.3974
+delta_hash_leaves_s=1.1458
+delta_total_m31_s=1.5432
+delta_total_vs_generic_f_s=1.4419
+roots=38d3/0899/c2d8
+
+# /usr/bin/time -v (including release build 35.32 s + single-threaded benchmark run 13.66 s)
+# Elapsed (wall clock): 0:48.98
+# User time: 109.64 s, System time: 2.73 s
+# Maximum resident set size: 1,839,280 KiB (1.75 GiB)
+# Swaps: 0
+# Exit status: 0

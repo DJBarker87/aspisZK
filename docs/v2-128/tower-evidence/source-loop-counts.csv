@@ -1,0 +1,10 @@
+build,component,operation,count,source
+COPY,horner,specialised_K_multiply_add,540,"r1_semantic.rs:541; ten rounds, 27 steps, two K halves"
+E,horner,specialised_five_coordinate_E_multiply_add,270,"point_verify.rs:55-80; ten rounds, 27 steps"
+COPY,horner,variable_base_products_in_horner,8640,r1_semantic.rs:541; 32 products per step
+E,horner,variable_base_products_in_horner,11340,"point_verify.rs:65-77; 42 products per step, constant factors excluded"
+both,opening_joint_base,raw_limb_products,12920,one_tx.rs:3574-3590; 17*38*4*5
+both,opening_joint_base,raw_high_scalar_products,832,one_tx.rs:3620-3625; 26*4*8
+both,opening_joint_base,EbyK_dot_push,116,one_tx.rs:3620-3649; (26+3)*4
+both,opening_line_sums,raw_high_scalar_products,680,one_tx.rs:3671-3677; 17*5*8
+both,opening_line_sums,EbyK_dot_push,85,one_tx.rs:3671-3677; 17*5
