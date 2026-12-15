@@ -70,7 +70,7 @@ The adaptive calculation covers the shared random oracle of the mathematical ver
 
 The [release spend relation](PROOF128.md#zero-private-values) allows zero private amounts. Integer conservation then forces a zero input to fund a zero transfer with no fee. A public withdrawal must be positive. No verifier change is needed.
 
-For privacy the uniform rank-drop bound and joint adaptive simulation remain open for the 600 × 3,072 guard over F, the 27 × 119 guards over M and the retry procedure.
+For honest-verifier zero knowledge in the exact-field random-oracle model, [ZK128.md](ZK128.md) proves a uniform rank-drop bound (`δ ≤ 0.061291` across all witnesses) and constructs a complete transcript simulator covering the `600 × 3,072` guard over `F`, the `27 × 119` guards over `M`, and the eight-attempt retry loop. On the baseline fixture invocation that passed a fixed seed, an observer achieves a distinguishing gap above `0.9387`. With the two prover-only overlays [v2_zkfix_seed.py](v2_zkfix_seed.py) (fresh 32-byte master seed from `getrandom` or `crypto.getRandomValues`, deterministic seeding restricted to an opt-in `deterministic-test-seed` feature rejected on `wasm32` and `solana`) and [v2_zkfix_reject.py](v2_zkfix_reject.py) (two-try rejection sampling below `U − (U mod p⁵)` for private `F` mask columns), the proved single-proof statistical distance bound drops from `< 2^(-106.4962)` to `< 2^(-130.9998)` at `Q ≤ 2⁹⁶` external random-oracle reads and `< 2^(-143.9125)` at `Q = 0`. Correspondence of the compiled prover with the model, cross-call entropy freshness in production wallets, and accounting for all shared oracle calls remain open.
 
 ## 3. Worst-case CU analysis and `opt8` SBF v3 optimisation
 
@@ -146,9 +146,14 @@ Because [v2_opt8_d21_cu.py](v2_opt8_d21_cu.py) does not modify `f5w24_prover.rs`
 
 | Platform & workload (`2²¹, q = 21`, `65,372`-byte proof) | 1 thread (withdrawal) | 8 threads (withdrawal / transfer) | Peak memory (1t / 8t) |
 |---|---:|---:|---:|
-| Apple M3 Headless Chrome 158 (measured) | **6.48 s** | **2.28 s** / **2.26 s** | 78.63 / 88.25 MiB linear |
-| `BUILD_HOST` Headless Chrome 149 (measured) | **7.07 s** | **2.53 s** / **2.50 s** | 78.63 / 88.25 MiB linear |
-| `BUILD_HOST` native x86_64 (measured) | **4.70 s** | **1.64 s** / **1.70 s** | 40.82 / 49.49 MiB RSS |
+| Apple M3 Headless Chrome 158 (baseline, measured) | **6.48 s** | **2.28 s** / **2.26 s** | 78.63 / 88.25 MiB linear |
+| `BUILD_HOST` Headless Chrome 149 (baseline, measured) | **7.07 s** | **2.53 s** / **2.50 s** | 78.63 / 88.25 MiB linear |
+| `BUILD_HOST` native x86_64 (baseline, measured) | **4.70 s** | **1.64 s** / **1.70 s** | 40.82 / 49.49 MiB RSS |
+| `BUILD_HOST` native x86_64 (`zkfix` CSPRNG + rejection, measured) | **4.57 s** / **4.61 s** (tr **4.56 s**) | **1.63 s** / — | 40.45–40.77 / 42.15 MiB RSS |
+| `BUILD_HOST` Headless Chrome 149 (`zkfix` CSPRNG + rejection, measured) | **6.98 s** / **7.00 s** (tr **6.99 s**) | **2.45 s** / — | 78.63 / 88.25 MiB linear |
+| Apple M3 Headless Chrome 158 (`zkfix` CSPRNG + rejection, measured) | **7.39 s** / **7.24 s** | **2.52 s** / — | 78.63 / 88.25 MiB linear |
+
+Applying [v2_zkfix_seed.py](v2_zkfix_seed.py) and [v2_zkfix_reject.py](v2_zkfix_reject.py) via [prepare_v2_zkfix.sh](prepare_v2_zkfix.sh) leaves all 27 verifier, statement, core, and pool source files unchanged, reproduces both SBF v3 ELFs below byte for byte, passes all `672/672` native mutations on fresh-seed withdrawal and transfer proofs, passes all rejection-sampling edge cases and distinct-proof verification checks in [v2_zkfix_tests.rs](v2_zkfix_tests.rs), rejects `deterministic-test-seed` at compile time on `wasm32`, and produces distinct verified proof hashes across repeated runs on both native and headless Chrome ([v2-zkfix-evidence/host-receipt.txt](v2-zkfix-evidence/host-receipt.txt)).
 
 ## 6. Frozen artifacts, ELF hashes, and reproduction
 
@@ -156,9 +161,10 @@ Reconstructing the frozen source tree from pinned base commit `43efee80665356da7
 
 ```sh
 bash docs/v2-128/prepare_v2_record.sh /tmp/aspis-v2-record
+bash docs/v2-128/prepare_v2_zkfix.sh <new_dir>
 ```
 
-Pass `--with-test-exports` as the second argument to include the host-only `#[cfg(feature = "prover")]` wrappers required by `v2_record_fixture` (verified to produce a bit-for-bit identical SBF v3 verifier ELF).
+Pass `--with-test-exports` as the second argument to include the host-only `#[cfg(feature = "prover")]` wrappers required by `v2_record_fixture` (verified to produce a bit-for-bit identical SBF v3 verifier ELF). Rebuilding both SBF v3 ELFs after applying `prepare_v2_zkfix.sh` produces the exact same sizes and SHA-256 digests listed below.
 
 | Artifact | Size (bytes) | SHA-256 | Notes |
 |---|---:|---|---|
@@ -171,6 +177,6 @@ Pass `--with-test-exports` as the second argument to include the host-only `#[cf
 
 All build-host builds and LiteSVM simulations executed on `BUILD_USER@BUILD_HOST` inside `systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0` with `-j3`, release optimisation, zero swap, LiteSVM only, and no deployment or network transactions, on branch `v2-128-d21` from pinned Rust base `43efee80665356da7e07ca4cbb9617f7f1f01cbc`.
 
-- Reconstruction and overlays: [prepare_v2_record.sh](prepare_v2_record.sh), [v2_opt8_d21_cu.py](v2_opt8_d21_cu.py), [v2_record_test_exports.py](v2_record_test_exports.py), [v2-record-sources.sha256](v2-record-sources.sha256).
-- Verification and measurement suites: [v2_record_fixture.rs](v2_record_fixture.rs), [v2_record_negative.rs](v2_record_negative.rs), [v2_worst_harness.py](v2_worst_harness.py), [v2_worst_cu.rs](v2_worst_cu.rs), [f5h_diff.rs](f5h_diff.rs).
-- Redacted evidence records: [v2-record-evidence/host-receipt.txt](v2-record-evidence/host-receipt.txt), [v2-record-evidence/v2_record_matrix_strict.json](v2-record-evidence/v2_record_matrix_strict.json), [v2-record-evidence/v2_record_negative_61.json](v2-record-evidence/v2_record_negative_61.json), [v2-record-evidence/v2_worst_cu_base.json](v2-record-evidence/v2_worst_cu_base.json), [v2-record-evidence/v2_worst_cu_opt8.json](v2-record-evidence/v2_worst_cu_opt8.json), [domain2-evidence/domain2-bounds.json](domain2-evidence/domain2-bounds.json).
+- Reconstruction and overlays: [prepare_v2_record.sh](prepare_v2_record.sh), [prepare_v2_zkfix.sh](prepare_v2_zkfix.sh), [v2_opt8_d21_cu.py](v2_opt8_d21_cu.py), [v2_record_test_exports.py](v2_record_test_exports.py), [v2_zkfix_seed.py](v2_zkfix_seed.py), [v2_zkfix_reject.py](v2_zkfix_reject.py), [v2-record-sources.sha256](v2-record-sources.sha256), [v2-zkfix-sources.sha256](v2-zkfix-sources.sha256).
+- Verification and measurement suites: [v2_record_fixture.rs](v2_record_fixture.rs), [v2_zkfix_tests.rs](v2_zkfix_tests.rs), [v2_record_negative.rs](v2_record_negative.rs), [v2_worst_harness.py](v2_worst_harness.py), [v2_worst_cu.rs](v2_worst_cu.rs), [f5h_diff.rs](f5h_diff.rs).
+- Redacted evidence records: [v2-record-evidence/host-receipt.txt](v2-record-evidence/host-receipt.txt), [v2-record-evidence/v2_record_matrix_strict.json](v2-record-evidence/v2_record_matrix_strict.json), [v2-record-evidence/v2_record_negative_61.json](v2-record-evidence/v2_record_negative_61.json), [v2-record-evidence/v2_worst_cu_base.json](v2-record-evidence/v2_worst_cu_base.json), [v2-record-evidence/v2_worst_cu_opt8.json](v2-record-evidence/v2_worst_cu_opt8.json), [domain2-evidence/domain2-bounds.json](domain2-evidence/domain2-bounds.json), [v2-zkfix-evidence/host-receipt.txt](v2-zkfix-evidence/host-receipt.txt), and [v2-zkfix.sha256](v2-zkfix.sha256).
