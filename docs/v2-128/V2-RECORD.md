@@ -2,7 +2,11 @@
 
 This document freezes the Aspis V2 experimental Circle STARK payment verifier and prover design of record on Solana: binary SHA-256 Merkle trees over `2²¹` leaf fibres per tree, `21` distinct opening queries, the hybrid decic challenge field `G = F[Y]/(Y² + 1)` with independent affine column batching (`G-aff`), simultaneous three-point out-of-domain sampling in `C(F) \ C(M)`, width-24 Plonky3 Poseidon2 commitments, and single-transaction verification and pool settlement after proof staging. On the signed eight-payment LiteSVM matrix with signature verification enabled under the strict `1,299,999`-CU limit, the final `opt8` SBF v3 verifier peaks at **1,268,450 CU** on the fixture fee-37 SPL withdrawal (**31,549 CU** headroom below `1,299,999` CU, measured) after staging a **65,372-byte** proof (exact), and peaks at **1,277,025 CU** (**22,974 CU** headroom, measured) when a worst-case `[347, 347, 307]`-sibling, `1,061`-parent query set runs on the heaviest settlement path combining a fee-37 SPL withdrawal, a circular root-history page rollover from leaf `127` to leaf `128`, and a prefunded nullifier marker account. Single-threaded browser proving runs in **6.48 seconds** on Apple M3 Chrome (**2.28 seconds** at 8 threads, `78.63` to `88.25` MiB linear memory, measured) and **7.07 seconds** on `BUILD_HOST` Chrome (**2.53 seconds** at 8 threads, measured). All `8/8` strict signed payments, all `61/61` signed LiteSVM negative and root-history rollover tests (including every adapter, afterstate, and `CanonicalPublicSlices` check requested in [REVIEW-BINCU.md](REVIEW-BINCU.md) §5), `f5h_diff`, and all `672/672` native mutations on both withdrawal and transfer fixtures pass with `34` SBF v3 frame diagnostics (zero in all V2 and modified modules).
 
-Target not yet established for overall classical attack-work security above 128 bits without grinding. The proved per-query composed soundness sum reaches **132.624 bits** (**132.505 bits** including the conditional 160-trial decoder bank, proved), while six V2 security obligations remain open and are listed explicitly in Section 2. Throughout this record, every figure is labelled as proved, measured, or estimated, and the frozen release implementation outside `docs/v2-128/` remains untouched.
+The owner's decision of 15 December 2026 was
+
+> the V2 target reads as "128-bit class": every STARK/IOP soundness term above 128 bits, and hash binding at the SHA-256 generic-collision level (2^128 birthday), as for any SHA-256 system.
+
+The upper bound on success reaches 1/2 at about 2^127.2 units when counting all reads and 2^116.8 when counting each submission once. The [campaign calculation](PROOF128.md#work-and-the-remaining-margin) gives the two conventions. Neither crossing estimates an attack cost. In the exact-field model every STARK/IOP term exceeds 128 bits and the sum for one submission gives 133.546341 bits without grinding. SHA-256 binding has a quadratic random-oracle bound at the generic birthday scale. A claim for compiled verification and settlement in one transaction still requires correspondence with the model and an account of every shared hash call.
 
 ## 1. Frozen protocol parameters
 
@@ -33,7 +37,7 @@ Every proof has fixed length `65,372` bytes with canonical `< p` enforcement on 
 
 ## 2. Security accounting (proved terms and open obligations)
 
-All numerical bounds below are computed in exact rational arithmetic (`fractions.Fraction`) by [domain2_bound.py](domain2_bound.py) (output recorded in [domain2-evidence/domain2-bounds.json](domain2-evidence/domain2-bounds.json)) using Johnson multiplicity `m = 5`, `COLS = 30`, `k₀ = 1,024`, `n₀ = 2²³`, `ρ = 2⁻¹³`, thresholds `T₀ = 101,951`, `T₁ = 25,488`, `T₂ = 6,372`, list caps `L₀ = 469`, `L₁ = 460`, `L₂ = 436`, and bad support `max(⌈T₀/4⌉, T₁) − 1 = 25,487`. Because `√(1/ρ) = √8,192` is irrational at odd `b = 21`, the script uses a strict rational upper bound on `√(1/ρ)` to 60 fractional bits so every correlated-agreement exponent is a strict lower bound.
+The earlier estimates in the table below are computed in exact rational arithmetic (`fractions.Fraction`) by [domain2_bound.py](domain2_bound.py) (output recorded in [domain2-evidence/domain2-bounds.json](domain2-evidence/domain2-bounds.json)) using Johnson multiplicity `m = 5`, `COLS = 30`, `k₀ = 1,024`, `n₀ = 2²³`, `ρ = 2⁻¹³`, thresholds `T₀ = 101,951`, `T₁ = 25,488`, `T₂ = 6,372`, list caps `L₀ = 469`, `L₁ = 460`, `L₂ = 436`, and bad support `max(⌈T₀/4⌉, T₁) − 1 = 25,487`. Because `√(1/ρ) = √8,192` is irrational at odd `b = 21`, the script uses a strict rational upper bound on `√(1/ρ)` to 60 fractional bits so every correlated-agreement exponent is a strict lower bound.
 
 | Security term (`b = 21, q = 21, m = 5, COLS = 30`) | `−log₂` (bits) | Status |
 |---|---:|---|
@@ -58,14 +62,15 @@ All numerical bounds below are computed in exact rational arithmetic (`fractions
 | **Composed per-query sum + 160-trial decoder bank** | **132.504577** | Proved (conditional) |
 | Composed sum at `q = 20` (for comparison) | 126.261136 | Proved (`q = 21` is minimal for `> 128` bits) |
 
-Overall classical attack-work security above 128 bits without grinding is **Target not yet established**. Six obligations remain open before the per-query sum above lifts to a complete V2 release security theorem:
+For the current bounds I use [the argument for both folds](PROOF128.md). The 21 indices are common to both tests, so the probability of sampling their intersection costs H once. The list of at most 469 tuples for 30 columns depends on both roots. Only the projection onto 27 base columns and D is fixed by C1. The union over candidates applies to the early semantic challenges as well as to the opening checks. The largest charge for a fresh attacker query is 2^−133.624793, and the sum over verifier draws per submission is 2^−133.546341, rounded.
 
-1. A V2 joint candidate-list theorem establishing the `C1` list bound `L₀ = 469` for 30-column `G-aff` batching over the `2²¹`-fibre circle code.
-2. An effective V2 knowledge extractor with an explicit classical running-time bound and abort budget, rather than an existential or per-attempt error sum alone.
-3. Shared-oracle adaptive transcript transport linking the implemented SHA-256 Fiat–Shamir transcript (including repeated verifier interactions and campaign-level attack work) to the ideal interactive argument.
-4. Accepted-run source refinement connecting the Rust verifier, adapter, and pool settlement implementation to the mathematical model.
-5. A uniform rank-drop probability bound and joint adaptive zero-knowledge simulation covering the `600 × 3,072` `F`-linear rank guard, the `27 × 119` `M31` trace guard, and retry behaviour.
-6. Assessment of SHA-256 Merkle tree collision resistance above `2¹²⁸` classical attack work (where generic birthday collisions on 32-byte digests occur near `2¹²⁸` queries, and cross-row 35-byte squeeze separation between `sample_ood_f_simul` and `sample_affine_g` also relies on SHA-256 collision resistance).
+The [straight-line extractor](PROOF128.md#straight-line-extraction) tests both folds on leaves recovered from the SHA log. Interpolating on the first 256 distinct successes costs 47,798,272 base-field operations with no additional error. Including the scan and a transfer check costs at most 985,435,588 field operations per acceptance, plus log processing.
+
+The adaptive calculation covers the shared random oracle of the mathematical verifier, including repeated reads, rejected prefixes and the two 35-byte squeeze formats. Applying the calculation to the compiled payment path requires accepted-run refinement of the parser, arithmetic, public slices, adapter and pool, and transport of the ordered hash log. For a historical deposit I assume an authenticated history with the original note openings. [The combined bound](PROOF128.md#combined-campaign-bound) adds explicit Poseidon2 collision and preimage terms for the cost of the entire reduction. I derived the terms for an ideal permutation with forward and inverse queries. For the fixed width-24 permutation they remain assumptions. The owner preimage bound requires independent uniform secret keys and disclosure through the owner digests alone.
+
+The [release spend relation](PROOF128.md#zero-private-values) allows zero private amounts. Integer conservation then forces a zero input to fund a zero transfer with no fee. A public withdrawal must be positive. No verifier change is needed.
+
+For privacy the uniform rank-drop bound and joint adaptive simulation remain open for the 600 × 3,072 guard over F, the 27 × 119 guards over M and the retry procedure.
 
 ## 3. Worst-case CU analysis and `opt8` SBF v3 optimisation
 
