@@ -31,8 +31,14 @@ def graph(rows, roots):
 
 
 def run(selection, targets, args):
-    with selection.open() as f:
-        rows = {r["module"]: r for r in csv.DictReader(f, delimiter="\t")}
+    selections = selection if isinstance(selection, (list, tuple)) else [selection]
+    rows = {}
+    for sel in selections:
+        with sel.open() as f:
+            for r in csv.DictReader(f, delimiter="\t"):
+                if r["module"] in rows:
+                    sys.exit(f"FAIL duplicate module across selections: {r['module']}")
+                rows[r["module"]] = r
     order = graph(rows, rows if args.rebuild else targets)
     print(f"PASS import scan of {len(order):,} project modules, including {', '.join(targets)}", flush=True)
     if args.sources:

@@ -2,6 +2,7 @@ import E2ESplCustodyBridge
 import AspisNativePhysicalSeq
 import AspisPoolTerminalVerify
 import AspisPoolReadonlyAcceptance
+import PoolNativeLamportBounds32
 
 /-!
 # E2ENativeDebitsJoin — Unaided Random-Oracle Join of Native SOL Custody and Rust Verifier Soundness
@@ -438,6 +439,18 @@ def PoolLamportsCarried (cellLamports : AspisX2.PoolCellLamports) : Prop :=
   ∀ (acc : AspisX2.solana_account_info.AccountInfo) (lam : U64),
     AspisX2.solana_account_info.AccountInfo.impl.lamports acc = .ok lam →
     lam = cellLamports acc.lamports
+
+/-- Equivalence between `AspisE2E.NativeJoin.PoolLamportsCarried` and the adopted constant
+`AspisSequenceInvariants.NativeBounds32.PoolLamportsCarried` (identical body). -/
+theorem poolLamportsCarried_iff_nativeBounds32 (cellLamports : AspisX2.PoolCellLamports) :
+    PoolLamportsCarried cellLamports ↔
+      AspisSequenceInvariants.NativeBounds32.PoolLamportsCarried cellLamports :=
+  Iff.rfl
+
+theorem poolLamportsCarried_eq_nativeBounds32 (cellLamports : AspisX2.PoolCellLamports) :
+    PoolLamportsCarried cellLamports =
+      AspisSequenceInvariants.NativeBounds32.PoolLamportsCarried cellLamports :=
+  rfl
 
 /-- Per-transaction entry-lamports binding (parallel to adopted `AspisContracts.EntryLamports`):
 every `AccountInfo` passed in THIS transaction's `accounts` slice carries `before acc.key`'s
@@ -1623,7 +1636,7 @@ def e2eNativeDebitsFailureMass
       indicator (e2eNativeDebitsBad D d program_id vaultKey rentMin adv k deltas before after
         (extendWith (embDomainF AspisBlitzRustConvW15.callerFilter2 D d adv k) h g) coins)))
 
-private theorem forall₂_backed_of_aligned
+theorem forall₂_backed_of_aligned
     {P : Nat → Submission Bytes State EntryContext Bool → Prop}
     {dc : DataCells} {lc : LamportCells} {cellLamports : AspisX2.PoolCellLamports}
     {H : Bytes → State}
@@ -1668,7 +1681,7 @@ private theorem forall₂_backed_of_aligned
                 (fun r' hr' => hsub r' (List.mem_cons_of_mem _ hr')) htail)
   exact hgo ts deltas runs hlen (fun _ hr => hr) hall
 
-private theorem native_debits_failure_le_rustCampaignMass
+theorem native_debits_failure_le_rustCampaignMass
     (D : LiteralByteProtocol.Decoder) (d : Input)
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
     (dc : DataCells) (lc : LamportCells) (cellLamports : AspisX2.PoolCellLamports)

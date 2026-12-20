@@ -917,7 +917,7 @@ private theorem multiIx33_tx_exhaust_and_solvency
     rw [hPre] at hSolv
     exact ⟨ixDeltas, .committed hCom hPre hTh hF2, hShapeT, hRentT, hSolv⟩
 
-private theorem multiIx33_seq_exhaust_and_solvency
+theorem multiIx33_seq_exhaust_and_solvency
     (H : Bytes → State)
     (program_id vaultKey : solana_pubkey.Pubkey) (rentMin : Nat) (hRentPos : 0 < rentMin)
     (ts : List ObservedTransaction13)
@@ -966,7 +966,7 @@ private theorem multiIx33_seq_exhaust_and_solvency
   rw [← sumDeposited_map_eq_flatten, ← sumWithdrawn_map_eq_flatten]
   exact hMapSolv
 
-private theorem multiIx33_flatten_debits_backed
+theorem multiIx33_flatten_debits_backed
     {D : LiteralByteProtocol.Decoder} {d : Input}
     (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
     {H : Bytes → State} {program_id vaultKey : solana_pubkey.Pubkey} {rentMin : Nat}

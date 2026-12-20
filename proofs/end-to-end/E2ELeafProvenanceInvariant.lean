@@ -2260,11 +2260,29 @@ theorem initialize_later_preserves_tree_inv
     rw [hOutSplit]; exact fold_append u s v w root.pre cpiLog writeLog
   exact poolTreeStateInv_of_data_owner_eq hFoldInv (fun k => by simpa only [hFoldSplit] using hEp k)
 
+/-- One committed root either leaves this forest unchanged or appends its
+recorded leaf to exactly one lane. -/
+inductive LaneHistoryStep (before : Fin 8 → List Digest12) :
+    (Fin 8 → List Digest12) → List InsertedLeafEvent → Prop where
+  | unchanged : LaneHistoryStep before before []
+  | append (event : InsertedLeafEvent) : LaneHistoryStep before
+      (fun i => if i = event.lane then before event.lane ++ [event.pairLeaf] else before i) [event]
+
+theorem LaneHistoryStep.prefix {before after : Fin 8 → List Digest12}
+    {events : List InsertedLeafEvent} (h : LaneHistoryStep before after events) (i : Fin 8) :
+    ∃ suffix, after i = before i ++ suffix := by
+  cases h with
+  | unchanged => exact ⟨[], by simp⟩
+  | append event =>
+    by_cases hi : i = event.lane
+    · exact ⟨[event.pairLeaf], by simp [hi]⟩
+    · exact ⟨[], by simp [hi]⟩
+
 /-- **Handler 2 (`AS8D` `deposit`, SPL & native)**: advances `PoolTreeStateInv` by appending the
 exact deposit pair-leaf `poolCompress commitment poolEmptyLeaf` to the deposit lane (and recording
 `InsertedLeafEvent.deposit`) when targeting `master`, or preserves `PoolTreeStateInv` unchanged
 when targeting another Pool! -/
-theorem deposit_preserves_tree_inv
+theorem deposit_preserves_tree_inv_with_lane_step
     (pool token system master : solana_pubkey.Pubkey) (masterBytes : Array U8 32#usize)
     (hMasterBytes : solana_pubkey.Pubkey.to_bytes master = .ok masterBytes)
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
@@ -2306,6 +2324,7 @@ theorem deposit_preserves_tree_inv
           pair_forest.decode_pair_forest_deposit_instruction_v1 data = .ok (.Ok drv) ∧
           Slice.index_usize accounts 0#usize = .ok a0 ∧ a0.key = master ∧
           ev = .deposit ⟨laneId.val, hLt⟩ drv.owner_key drv.amount inputs.master.identity.asset_id drv.salt commitment leaf hComm hDepLane hPair) ∧
+      LaneHistoryStep laneLeaves nextLeaves newEvents ∧
       PoolTreeStateInv pool master masterBytes laneKeys nextLeaves (newEvents ++ events) snapshots root.post := by
   have hEp := hFaithful hSucc log ⟨r1, hSrc⟩
   obtain ⟨hPoolCpi, _⟩ := deposit_cpis_foreign builders pool token hPoolNeSys hPoolNeTok tokenId
@@ -2616,7 +2635,10 @@ theorem deposit_preserves_tree_inv
         (fold u s v w root.pre log3) := by
       rw [hLogSplit0, fold_append]
       simpa [fold, List.foldl, effect, st2, stL] using hRWPres hBRW
-    refine ⟨nextLeaves, [evNew], ?_, poolTreeStateInv_of_data_owner_eq hInvFinal hEp⟩
+    have hStep : LaneHistoryStep laneLeaves nextLeaves [evNew] := by
+      simpa only [nextLeaves, evNew, InsertedLeafEvent.lane, InsertedLeafEvent.pairLeaf] using
+        LaneHistoryStep.append (before := laneLeaves) evNew
+    refine ⟨nextLeaves, [evNew], ?_, hStep, poolTreeStateInv_of_data_owner_eq hInvFinal hEp⟩
     intro ev hev; simp only [List.mem_singleton] at hev; subst hev
     have hFinSame : i' = ⟨laneId.val, hLidLt⟩ := Fin.ext hIVal
     have hDepLaneId : aspis_statement.pool_v1.pair_forest_accounts.pool_v1_pair_forest_deposit_lane_v1 commitment =
@@ -2730,7 +2752,58 @@ theorem deposit_preserves_tree_inv
         (fold u s v w root.pre log3) := by
       rw [hLogSplit0, fold_append]
       simpa [fold, List.foldl, effect, st2, stL] using hRWPres hBRW
-    exact ⟨laneLeaves, [], (fun _ h => nomatch h), poolTreeStateInv_of_data_owner_eq hInvFinal hEp⟩
+    exact ⟨laneLeaves, [], (fun _ h => nomatch h), .unchanged,
+      poolTreeStateInv_of_data_owner_eq hInvFinal hEp⟩
+
+theorem deposit_preserves_tree_inv
+    (pool token system master : solana_pubkey.Pubkey) (masterBytes : Array U8 32#usize)
+    (hMasterBytes : solana_pubkey.Pubkey.to_bytes master = .ok masterBytes)
+    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (bytesRow : AspisContracts.SdkTypeModels.poolPubkeyBytes)
+    (cellBytes : PoolCellBytes)
+    (carried : AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried cellBytes)
+    (builders : SystemBuilders12)
+    (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
+    (hPoolNeSys : ∀ sys, solana_sdk_ids.system_program.id = .ok sys → pool ≠ sys)
+    (hPoolNeTok : pool ≠ token)
+    (u : InvocationPostState) (s : SignedInvocationPostState)
+    (v : InvocationPostState) (w : WriteDataPostState)
+    (ownerRow : PoolCpiOwnerWriteRow pool u s v)
+    (zeroAssign : ForeignZeroAssignCpi pool u s v)
+    (writeData : AspisContracts.AccountWriteBoundary.poolWriteData w)
+    (writeFrame : AspisContracts.AccountWriteBoundary.poolFrame12 w)
+    (root : Execution21) (hSucc : root.RootSuccess)
+    (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)
+    (rent : solana_rent.Rent) (r0 r1 : Unit) (log : List (Entry Unit))
+    (hSrc : depositTrace solana pool accounts data rent r0 [] = .ok ((.Ok (), r1), log))
+    (hFaithful : DataOwnerFaithfulLogs
+      (fun l => ∃ st, depositTrace solana pool accounts data rent r0 [] = .ok ((.Ok (), st), l))
+      u s v w root)
+    (hBounds : WriteLogInBounds u s v w root.pre log)
+    (hEntryOwner : EntryOwner8 accounts root.pre)
+    (hEntryData : AspisContracts.EntryData cellBytes accounts root)
+    (laneKeys : Fin 8 → solana_pubkey.Pubkey) (laneLeaves : Fin 8 → List Digest12)
+    (events : List InsertedLeafEvent) (snapshots : List (RecordedForestSnapshot pool master))
+    (hInv : PoolTreeStateInv pool master masterBytes laneKeys laneLeaves events snapshots root.pre) :
+    ∃ (nextLeaves : Fin 8 → List Digest12) (newEvents : List InsertedLeafEvent),
+      (∀ ev ∈ newEvents, ∃ (inputs : pair_forest.DepositInputsV1) (drv : deposit.DepositRequestV1)
+          (a0 : solana_account_info.AccountInfo) (commitment leaf : Digest12) (laneId : U8) (hLt : laneId.val < 8)
+          (hComm : aspis_statement.pool_v1.format.pool_v1_note_commitment drv.owner_key drv.amount inputs.master.identity.asset_id drv.salt = .ok commitment)
+          (hDepLane : aspis_statement.pool_v1.pair_forest_accounts.pool_v1_pair_forest_deposit_lane_v1 commitment =
+            .ok (.Ok (UScalar.ofNatCore laneId.val (by scalar_tac))))
+          (hPair : ∃ w, aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.single_output commitment = .ok (.Ok w) ∧
+                        aspis_statement.pool_v1.pair_tree_profile.PoolV1PairLeafWitnessV1.leaf_digest w = .ok (.Ok leaf)),
+          pair_forest.load_deposit_inputs_v1 pool accounts data = .ok (.Ok inputs) ∧
+          pair_forest.decode_pair_forest_deposit_instruction_v1 data = .ok (.Ok drv) ∧
+          Slice.index_usize accounts 0#usize = .ok a0 ∧ a0.key = master ∧
+          ev = .deposit ⟨laneId.val, hLt⟩ drv.owner_key drv.amount inputs.master.identity.asset_id drv.salt commitment leaf hComm hDepLane hPair) ∧
+      PoolTreeStateInv pool master masterBytes laneKeys nextLeaves (newEvents ++ events) snapshots root.post := by
+  obtain ⟨nextLeaves, newEvents, hEvents, _, hNext⟩ :=
+    deposit_preserves_tree_inv_with_lane_step pool token system master masterBytes hMasterBytes
+      eqRow bytesRow cellBytes carried builders tokenId hPoolNeSys hPoolNeTok u s v w
+      ownerRow zeroAssign writeData writeFrame root hSucc accounts data rent r0 r1 log hSrc
+      hFaithful hBounds hEntryOwner hEntryData laneKeys laneLeaves events snapshots hInv
+  exact ⟨nextLeaves, newEvents, hEvents, hNext⟩
 
 /-- **Handler 3 (`AS8C` `checkpoint`)**: records a `RecordedForestSnapshot` whose `globalRoot`
 equals `forestGlobalRoot poolCompress poolEmptyLeaf laneLeaves` when `accounts[0].key = master`,
@@ -3368,7 +3441,7 @@ private theorem logged_seed_calls_foreign {R : Type} (builders : SystemBuilders1
 (B) Advances `PoolTreeStateInv` by appending `terminalOutputPairDigest inputs.request` to
     `laneLeaves output_lane` (and recording `.terminalTransfer` or `.terminalWithdrawal`) when
     targeting `master`, or preserves `PoolTreeStateInv` unchanged when targeting another Pool! -/
-theorem terminal_preserves_tree_inv
+theorem terminal_preserves_tree_inv_with_lane_step
     (pool token system master : solana_pubkey.Pubkey) (masterBytes : Array U8 32#usize)
     (hMasterBytes : solana_pubkey.Pubkey.to_bytes master = .ok masterBytes)
     (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
@@ -3427,6 +3500,7 @@ theorem terminal_preserves_tree_inv
            (∃ pub, inputs.request.public = .Withdrawal pub ∧
               ev = .terminalWithdrawal ⟨inputs.output_lane.val, hLt⟩ pub
                 (poolCompress pub.change_commitment zeroDigest) rfl))) ∧
+      LaneHistoryStep laneLeaves nextLeaves newEvents ∧
       PoolTreeStateInv pool master masterBytes laneKeys nextLeaves (newEvents ++ events) snapshots root.post := by
   -- Part A: Anchor-root lookup in `snapshots`
   have hAnchor : ∀ inputs,
@@ -3988,7 +4062,9 @@ theorem terminal_preserves_tree_inv
         (fold u s v w root.pre log) := by
       rw [hLogTotal, fold_append, fold_append, fold_append]
       simpa [fold, List.foldl, effect, st4, stL] using hInvMk
-    refine ⟨nextLeaves, [evNew], ?_, poolTreeStateInv_of_data_owner_eq hInvFinal hEp⟩
+    have hStep : LaneHistoryStep laneLeaves nextLeaves [evNew] := by
+      simpa only [nextLeaves, hEvLane, hEvPair] using LaneHistoryStep.append (before := laneLeaves) evNew
+    refine ⟨nextLeaves, [evNew], ?_, hStep, poolTreeStateInv_of_data_owner_eq hInvFinal hEp⟩
     intro ev hev; simp only [List.mem_singleton] at hev; subst hev
     have hIFinEq : i' = ⟨inputs.output_lane.val, hOutLt⟩ := Fin.ext hIVal
     refine ⟨inputs, hOutLt, hload, hPoolBytesEq, ?_⟩
@@ -4137,7 +4213,77 @@ theorem terminal_preserves_tree_inv
         (fold u s v w root.pre log) := by
       rw [hLogTotal, fold_append, fold_append, fold_append]
       simpa [fold, List.foldl, effect, st4, stL] using hInvMk
-    exact ⟨laneLeaves, [], (fun _ h => nomatch h), poolTreeStateInv_of_data_owner_eq hInvFinal hEp⟩
+    exact ⟨laneLeaves, [], (fun _ h => nomatch h), .unchanged,
+      poolTreeStateInv_of_data_owner_eq hInvFinal hEp⟩
+
+theorem terminal_preserves_tree_inv
+    (pool token system master : solana_pubkey.Pubkey) (masterBytes : Array U8 32#usize)
+    (hMasterBytes : solana_pubkey.Pubkey.to_bytes master = .ok masterBytes)
+    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (bytesRow : AspisContracts.SdkTypeModels.poolPubkeyBytes)
+    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)
+    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
+    (invoke : InvocationSemantics)
+    (verifierBoundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData invoke)
+    (cellBytes : PoolCellBytes)
+    (carried : AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried cellBytes)
+    (builders : SystemBuilders12)
+    (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
+    (hPoolNeSys : ∀ sys, solana_sdk_ids.system_program.id = .ok sys → pool ≠ sys)
+    (hPoolNeTok : pool ≠ token)
+    (u : InvocationPostState) (s : SignedInvocationPostState)
+    (v : InvocationPostState) (w : WriteDataPostState)
+    (ownerRow : PoolCpiOwnerWriteRow pool u s v)
+    (zeroAssign : ForeignZeroAssignCpi pool u s v)
+    (verifierFrame : AspisContracts.RuntimeCpi.poolInvokeFrame invoke v)
+    (writeData : AspisContracts.AccountWriteBoundary.poolWriteData w)
+    (writeFrame : AspisContracts.AccountWriteBoundary.poolFrame12 w)
+    (root : Execution21) (hSucc : root.RootSuccess)
+    (env : InvocationSyscalls7)
+    (ix : solana_instruction.Instruction) (infos : Slice solana_account_info.AccountInfo)
+    (sg : List solana_pubkey.Pubkey) (b a : PhysicalAccountState) (ok : Bool) (body : Execution21)
+    (hRootEq : root = .call ix infos sg b a ok body)
+    (hProg : ix.program_id = pool)
+    (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)
+    (clock : solana_clock.Clock) (slot : U64) (rent : solana_rent.Rent)
+    (hClock : env.clock = .ok (.Ok clock))
+    (hRent : env.rent = .ok (.Ok rent))
+    (hAccEq : accounts = infos) (hDataEq : data = ix.data.slice) (hSlotEq : slot = clock.slot)
+    (r0 r1 : Unit) (log : List (Entry Unit))
+    (hSrc : run solana pool accounts data slot rent r0 [] = .ok ((.Ok (), r1), log))
+    (hFaithful : DataOwnerFaithfulTerminal solana pool accounts data slot rent r0 u s v w root)
+    (hBounds : WriteLogInBounds u s v w root.pre log)
+    (hEntryOwner : EntryOwner8 accounts root.pre)
+    (hEntryData : AspisContracts.EntryData cellBytes accounts root)
+    (hAppendSound : TerminalRootAppendSound env pool masterBytes root)
+    (laneKeys : Fin 8 → solana_pubkey.Pubkey) (laneLeaves : Fin 8 → List Digest12)
+    (events : List InsertedLeafEvent) (snapshots : List (RecordedForestSnapshot pool master))
+    (hInv : PoolTreeStateInv pool master masterBytes laneKeys laneLeaves events snapshots root.pre) :
+    (∀ inputs,
+      pair_forest.load_terminal_inputs_v1 pool accounts data = .ok (.Ok inputs) →
+      terminalPoolBytes inputs.request = masterBytes →
+      ∃ snap ∈ snapshots,
+        snap.globalRoot = terminalAnchorRoot inputs.request ∧
+        snap.checkpointSeq = terminalAnchorSeq inputs.request) ∧
+    ∃ (nextLeaves : Fin 8 → List Digest12) (newEvents : List InsertedLeafEvent),
+      (∀ ev ∈ newEvents, ∃ (inputs : pair_forest.TerminalInputsV1) (hLt : inputs.output_lane.val < 8),
+          pair_forest.load_terminal_inputs_v1 pool accounts data = .ok (.Ok inputs) ∧
+          terminalPoolBytes inputs.request = masterBytes ∧
+          ((∃ pub, inputs.request.public = .PrivateTransfer pub ∧
+              ev = .terminalTransfer ⟨inputs.output_lane.val, hLt⟩ pub
+                (poolCompress pub.recipient_commitment pub.change_commitment) rfl) ∨
+           (∃ pub, inputs.request.public = .Withdrawal pub ∧
+              ev = .terminalWithdrawal ⟨inputs.output_lane.val, hLt⟩ pub
+                (poolCompress pub.change_commitment zeroDigest) rfl))) ∧
+      PoolTreeStateInv pool master masterBytes laneKeys nextLeaves (newEvents ++ events) snapshots root.post := by
+  obtain ⟨hAnchor, nextLeaves, newEvents, hEvents, _, hNext⟩ :=
+    terminal_preserves_tree_inv_with_lane_step pool token system master masterBytes hMasterBytes
+      eqRow bytesRow clone metas invoke verifierBoundary cellBytes carried builders tokenId
+      hPoolNeSys hPoolNeTok u s v w ownerRow zeroAssign verifierFrame writeData writeFrame
+      root hSucc env ix infos sg b a ok body hRootEq hProg accounts data clock slot rent
+      hClock hRent hAccEq hDataEq hSlotEq r0 r1 log hSrc hFaithful hBounds hEntryOwner hEntryData
+      hAppendSound laneKeys laneLeaves events snapshots hInv
+  exact ⟨hAnchor, nextLeaves, newEvents, hEvents, hNext⟩
 
 /-- **Handler 5 (Non-Pool root, adopted per-invocation `RuntimePoolNestedOutcome15At7` + `ForeignZeroAssignAtom`)**:
 preserves `PoolTreeStateInv` UNCHANGED! -/
@@ -4394,6 +4540,204 @@ private def LeafProvenanceSnapshot.weakenPrefix {pool master : solana_pubkey.Pub
 
 /-- Inner root-sequence induction (`Thread21`) for a single committed transaction, carrying
 `PoolTreeStateInv` together with strictly-ordered `(rootIdx, ev)` and `(rootIdx, snap)` witnesses! -/
+theorem thread21_leaf_provenance_invariant_with_lane_prefix
+    (pool token system master : solana_pubkey.Pubkey) (masterBytes : Array U8 32#usize)
+    (hMasterBytes : solana_pubkey.Pubkey.to_bytes master = .ok masterBytes)
+    (eqRow : AspisContracts.SdkTypeModels.poolPubkeyEq)
+    (bytesRow : AspisContracts.SdkTypeModels.poolPubkeyBytes)
+    (boxFromVec : BoxArrayFromVec8 Lane12)
+    (clone : AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone)
+    (metas : AspisContracts.SdkInstructionBuilders.poolAccountMeta)
+    (createExecute : SignedCopyOneSemantics)
+    (createBoundary : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.invokeSignedCopyOne createExecute)
+    (createMeta : AspisContracts.SdkInstructionBuilders.createWithSeedWritable)
+    (allocateMeta : AspisContracts.SdkInstructionBuilders.allocateWithSeedWritable)
+    (assignMeta : AspisContracts.SdkInstructionBuilders.assignWithSeedWritable)
+    (transferMeta : AspisContracts.SdkInstructionBuilders.transferWritable)
+    (invoke : InvocationSemantics)
+    (verifierBoundary : AspisContracts.RuntimeCpi_RuntimeReturnData.invokeForReturnData invoke)
+    (cellBytes : PoolCellBytes)
+    (carried : AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried cellBytes)
+    (cellLamports : PoolCellLamports)
+    (lamportsCarried : PoolLamportsCarried cellLamports)
+    (builders : SystemBuilders12)
+    (systemId : solana_sdk_ids.system_program.id = .ok system)
+    (tokenId : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok token)
+    (hPoolNeSys : ∀ sys, solana_sdk_ids.system_program.id = .ok sys → pool ≠ sys)
+    (hPoolNeTok : pool ≠ token)
+    (u : InvocationPostState) (s : SignedInvocationPostState)
+    (v : InvocationPostState) (w : WriteDataPostState)
+    (lamportPost : AspisRefine.NativeSol.TransferLamportsPostState)
+    (ownerRow : PoolCpiOwnerWriteRow pool u s v)
+    (zeroAssign : ForeignZeroAssignCpi pool u s v)
+    (unsignedFrame : AspisContracts.RuntimeCpi.poolInvokeUnsignedFrame u)
+    (signedFrame : AspisContracts.RuntimeCpi.poolInvokeSignedFrame s)
+    (createFrame : AspisContracts.RuntimeCpi_S2TrustedSdkBorrow.copyOneFrame createExecute s)
+    (verifierFrame : AspisContracts.RuntimeCpi.poolInvokeFrame invoke v)
+    (writeData : AspisContracts.AccountWriteBoundary.poolWriteData w)
+    (writeFrame : AspisContracts.AccountWriteBoundary.poolFrame12 w)
+    (lamportBoundary : AspisContracts.AccountWriteBoundary.transferLamportsPoolFnV2 lamportPost)
+    (laneKeys : Fin 8 → solana_pubkey.Pubkey)
+    (rs : List Execution21) (entrySt afterSt : PhysicalAccountState)
+    (hThread : Thread21 rs entrySt afterSt)
+    (hRoots : ∀ r ∈ rs,
+      RootClassF16P (fun env r' => TerminalRootAppendSound env pool masterBytes r')
+        pool cellBytes cellLamports u s v w lamportPost r)
+    (laneLeaves0 : Fin 8 → List Digest12) (events0 : List InsertedLeafEvent)
+    (snapshots0 : List (RecordedForestSnapshot pool master))
+    (hInv0 : PoolTreeStateInv pool master masterBytes laneKeys laneLeaves0 events0 snapshots0 entrySt) :
+    ∃ (laneLeaves1 : Fin 8 → List Digest12)
+      (addedEvs : List (Nat × InsertedLeafEvent))
+      (addedSnaps : List (Nat × RecordedForestSnapshot pool master)),
+      (∀ p ∈ addedEvs, ∃ hlt : p.1 < rs.length, LeafEventFromRoot pool master masterBytes (rs[p.1]'hlt) p.2) ∧
+      (∀ q ∈ addedSnaps, q.1 < rs.length ∧
+        ∀ (i : Fin 8) (leaf : Digest12), leaf ∈ q.2.laneLeaves i →
+          (∃ ev ∈ events0, ev.lane = i ∧ ev.pairLeaf = leaf) ∨
+          (∃ p ∈ addedEvs, p.1 < q.1 ∧ p.2.lane = i ∧ p.2.pairLeaf = leaf)) ∧
+      PoolTreeStateInv pool master masterBytes laneKeys laneLeaves1
+        (addedEvs.map Prod.snd ++ events0) (addedSnaps.map Prod.snd ++ snapshots0) afterSt ∧
+      (∀ i, ∃ suffix, laneLeaves1 i = laneLeaves0 i ++ suffix) ∧
+      (∀ (j : Nat) (hj : j < rs.length)
+        (accounts : Slice solana_account_info.AccountInfo) (data : Slice U8)
+        (slot : U64) (rent : solana_rent.Rent) (r0 r1 : Unit) (log : List (Entry Unit))
+        (inputs : pair_forest.TerminalInputsV1),
+        (rs[j]'hj).RootSuccess →
+        run solana pool accounts data slot rent r0 [] = .ok ((.Ok (), r1), log) →
+        EntryOwner8 accounts (rs[j]'hj).pre →
+        AspisContracts.EntryData cellBytes accounts (rs[j]'hj) →
+        pair_forest.load_terminal_inputs_v1 pool accounts data = .ok (.Ok inputs) →
+        terminalPoolBytes inputs.request = masterBytes →
+        (∃ snap ∈ snapshots0,
+          snap.globalRoot = terminalAnchorRoot inputs.request ∧
+          snap.checkpointSeq = terminalAnchorSeq inputs.request) ∨
+        (∃ q ∈ addedSnaps, q.1 < j ∧
+          q.2.globalRoot = terminalAnchorRoot inputs.request ∧
+          q.2.checkpointSeq = terminalAnchorSeq inputs.request)) := by
+  induction hThread generalizing laneLeaves0 events0 snapshots0 with
+  | nil st =>
+    refine ⟨laneLeaves0, [], [], (fun _ h => nomatch h), (fun _ h => nomatch h), hInv0, fun _ => ⟨[], by simp⟩, ?_⟩
+    intro j hj; simp at hj
+  | cons r rest b a link hTail ih =>
+    have hInvR : PoolTreeStateInv pool master masterBytes laneKeys laneLeaves0 events0 snapshots0 r.pre := by
+      rw [link]; exact hInv0
+    have hClassR := hRoots r List.mem_cons_self
+    -- Step across single root `r`
+    have hStepR : ∃ (lMid : Fin 8 → List Digest12) (evR : List InsertedLeafEvent)
+        (snR : List (RecordedForestSnapshot pool master)),
+        (∀ ev ∈ evR, LeafEventFromRoot pool master masterBytes r ev) ∧
+        (∀ sn ∈ snR, ∀ (i : Fin 8) (leaf : Digest12), leaf ∈ sn.laneLeaves i →
+          ∃ ev ∈ events0, ev.lane = i ∧ ev.pairLeaf = leaf) ∧
+        LaneHistoryStep laneLeaves0 lMid evR ∧
+        PoolTreeStateInv pool master masterBytes laneKeys lMid (evR ++ events0) (snR ++ snapshots0) r.post := by
+      cases hClassR with
+      | nonPoolRoot ix infos sg b' a' ok body hNe hAll hEp hAtom hZero hGate =>
+        exact ⟨laneLeaves0, [], [], (fun _ h => nomatch h), (fun _ h => nomatch h), .unchanged,
+          by simpa only [Execution21.post, List.nil_append, hAll.1, ↓reduceIte] using
+            nonPool_preserves_tree_inv pool master masterBytes laneKeys laneLeaves0 events0 snapshots0
+              ix infos sg b' a' ok body hNe hAll hEp hAtom hZero hGate hInvR⟩
+      | poolRoot env _ hSucc hEp hAppR =>
+        have hSrc := poolRootSourceF16_of_entrypoint env pool eqRow clone metas createExecute createBoundary
+          createMeta allocateMeta assignMeta transferMeta invoke verifierBoundary
+          u s v w lamportPost unsignedFrame signedFrame createFrame verifierFrame
+          writeData lamportBoundary cellBytes cellLamports lamportsCarried r hEp
+        cases hSrc with
+        | «initialize» ix infos _ _ _ _ _ _ _ rent _ r0 r1 log hT hF hB hEO hED =>
+          exact ⟨laneLeaves0, [], [], (fun _ h => nomatch h), (fun _ h => nomatch h), .unchanged,
+            initialize_later_preserves_tree_inv pool token system master masterBytes hMasterBytes
+              eqRow bytesRow cellBytes carried builders tokenId hPoolNeSys hPoolNeTok u s v w
+              ownerRow zeroAssign writeData writeFrame r hSucc infos ix.data.slice rent r0 r1 log hT hF hB hEO hED
+              laneKeys laneLeaves0 events0 snapshots0 hInvR⟩
+        | deposit ix infos _ _ _ _ _ _ _ rent _ r0 r1 log hT hF hB hEO hED =>
+          obtain ⟨lMid, evR, hEvSpec, hLaneStep, hInvPost⟩ :=
+            deposit_preserves_tree_inv_with_lane_step pool token system master masterBytes hMasterBytes
+              eqRow bytesRow cellBytes carried builders tokenId hPoolNeSys hPoolNeTok u s v w
+              ownerRow zeroAssign writeData writeFrame r hSucc infos ix.data.slice rent r0 r1 log hT hF hB hEO hED
+              laneKeys laneLeaves0 events0 snapshots0 hInvR
+          refine ⟨lMid, evR, [], ?_, (fun _ h => nomatch h), hLaneStep, hInvPost⟩
+          intro ev hev
+          obtain ⟨inputs, drv, a0, comm, leaf, lid, hLt, hC, hDL, hPair, hLd, _, hA0, hA0M, rfl⟩ := hEvSpec ev hev
+          exact ⟨hSucc, infos, ix.data.slice, rent, r0, r1, log, inputs, drv, a0, hT, hLd, hA0, hA0M, rfl, rfl, rfl, rfl, hC, hDL, hPair⟩
+        | checkpoint ix infos _ _ _ _ _ _ _ rent _ r0 r1 log hT hF hB hEO hED =>
+          obtain ⟨snR, hSnLeaves, hInvPost⟩ :=
+            checkpoint_preserves_tree_inv pool system master masterBytes hMasterBytes
+              eqRow bytesRow boxFromVec cellBytes carried builders hPoolNeSys u s v w
+              ownerRow zeroAssign writeData writeFrame r hSucc infos ix.data.slice rent r0 r1 log hT hF hB hEO hED
+              laneKeys laneLeaves0 events0 snapshots0 hInvR
+          refine ⟨laneLeaves0, [], snR, (fun _ h => nomatch h), ?_, .unchanged, hInvPost⟩
+          intro sn hsn i leaf hMem
+          rw [hSnLeaves sn hsn] at hMem
+          exact hInvR.leavesFromEvents i leaf hMem
+        | terminal ix infos sg b' a' ok body hEq hProg clock rent hClock hRent r0 r1 log hT hF hB hEO hED =>
+          obtain ⟨_, lMid, evR, hEvSpec, hLaneStep, hInvPost⟩ :=
+            terminal_preserves_tree_inv_with_lane_step pool token system master masterBytes hMasterBytes
+              eqRow bytesRow clone metas invoke verifierBoundary cellBytes carried builders
+              tokenId hPoolNeSys hPoolNeTok u s v w ownerRow zeroAssign verifierFrame writeData writeFrame
+              r hSucc env ix infos sg b' a' ok body hEq hProg infos ix.data.slice clock clock.slot rent
+              hClock hRent rfl rfl rfl r0 r1 log hT hF hB hEO hED hAppR
+              laneKeys laneLeaves0 events0 snapshots0 hInvR
+          refine ⟨lMid, evR, [], ?_, (fun _ h => nomatch h), hLaneStep, hInvPost⟩
+          intro ev hev
+          obtain ⟨inputs, hLt, hLd, hPB, hCase⟩ := hEvSpec ev hev
+          rcases hCase with ⟨pub, hPub, rfl⟩ | ⟨pub, hPub, rfl⟩
+          · exact ⟨hSucc, infos, ix.data.slice, clock.slot, rent, r0, r1, log, inputs, hT, hLd, hPB, hPub, rfl⟩
+          · exact ⟨hSucc, infos, ix.data.slice, clock.slot, rent, r0, r1, log, inputs, hT, hLd, hPB, hPub, rfl⟩
+    obtain ⟨lMid, evR, snR, hEvR, hSnR, hLaneStep, hInvMid⟩ := hStepR
+    obtain ⟨lEnd, evTail, snTail, hEvTail, hSnTail, hInvEnd, hTailPrefix, hTermTail⟩ :=
+      ih (fun x hx => hRoots x (List.mem_cons_of_mem r hx)) lMid (evR ++ events0) (snR ++ snapshots0) hInvMid
+    let addedEvs : List (Nat × InsertedLeafEvent) :=
+      evTail.map (fun p => (p.1 + 1, p.2)) ++ evR.map (fun ev => (0, ev))
+    let addedSnaps : List (Nat × RecordedForestSnapshot pool master) :=
+      snTail.map (fun q => (q.1 + 1, q.2)) ++ snR.map (fun sn => (0, sn))
+    refine ⟨lEnd, addedEvs, addedSnaps, ?_, ?_, ?_, ?_, ?_⟩
+    · intro p hp
+      simp only [addedEvs, List.mem_append, List.mem_map] at hp
+      rcases hp with ⟨q, hq, rfl⟩ | ⟨ev, hev, rfl⟩
+      · obtain ⟨hlt, hFr⟩ := hEvTail q hq
+        exact ⟨Nat.succ_lt_succ hlt, by simpa using hFr⟩
+      · exact ⟨Nat.zero_lt_succ _, by simpa using hEvR ev hev⟩
+    · intro q hq
+      simp only [addedSnaps, List.mem_append, List.mem_map] at hq
+      rcases hq with ⟨q', hq', rfl⟩ | ⟨sn, hsn, rfl⟩
+      · obtain ⟨hlt, hL⟩ := hSnTail q' hq'
+        refine ⟨Nat.succ_lt_succ hlt, fun i leaf hMem => ?_⟩
+        rcases hL i leaf hMem with ⟨ev, hev, h1, h2⟩ | ⟨p, hp, hpLt, h1, h2⟩
+        · rcases List.mem_append.mp hev with hInR | hOld
+          · exact Or.inr ⟨(0, ev), List.mem_append_right _ (List.mem_map.mpr ⟨ev, hInR, rfl⟩),
+              Nat.zero_lt_succ _, h1, h2⟩
+          · exact Or.inl ⟨ev, hOld, h1, h2⟩
+        · exact Or.inr ⟨(p.1 + 1, p.2), List.mem_append_left _ (List.mem_map.mpr ⟨p, hp, rfl⟩),
+            Nat.succ_lt_succ hpLt, h1, h2⟩
+      · exact ⟨Nat.zero_lt_succ _, fun i leaf hMem => Or.inl (hSnR sn hsn i leaf hMem)⟩
+    · have hEvMap : addedEvs.map Prod.snd ++ events0 = evTail.map Prod.snd ++ (evR ++ events0) := by
+        simp [addedEvs, List.map_append, List.map_map, Function.comp_def, List.append_assoc]
+      have hSnMap : addedSnaps.map Prod.snd ++ snapshots0 = snTail.map Prod.snd ++ (snR ++ snapshots0) := by
+        simp [addedSnaps, List.map_append, List.map_map, Function.comp_def, List.append_assoc]
+      rw [hEvMap, hSnMap]; exact hInvEnd
+    · intro i
+      obtain ⟨s1, h1⟩ := hLaneStep.prefix i
+      obtain ⟨s2, h2⟩ := hTailPrefix i
+      exact ⟨s1 ++ s2, by rw [h2, h1, List.append_assoc]⟩
+    · intro j hj accounts data slot rent r0 r1 log inputs hSuccR hRunR hEO hED hLoad hTarget
+      cases j with
+      | zero =>
+        simp only [List.getElem_cons_zero] at hEO hED
+        obtain ⟨_, ca, _, _, _, hCkDec, hRootEq, hSeqEq⟩ :=
+          terminal_load_anchor_extract eqRow cellBytes carried r pool accounts data hEO hED inputs hLoad
+        rw [hTarget] at hCkDec
+        obtain ⟨sn, hSn, hR, hS⟩ := hInvR.checkpointsBacked ca.key inputs.checkpoint hCkDec
+        exact Or.inl ⟨sn, hSn, hR.symm.trans hRootEq, hS.symm.trans hSeqEq⟩
+      | succ j' =>
+        have hj' : j' < rest.length := Nat.lt_of_succ_lt_succ hj
+        simp only [List.getElem_cons_succ] at hSuccR hEO hED
+        rcases hTermTail j' hj' accounts data slot rent r0 r1 log inputs hSuccR hRunR hEO hED hLoad hTarget with
+          ⟨sn, hSn, hR, hS⟩ | ⟨q, hq, hqLt, hR, hS⟩
+        · rcases List.mem_append.mp hSn with hInR | hOld
+          · exact Or.inr ⟨(0, sn), List.mem_append_right _ (List.mem_map.mpr ⟨sn, hInR, rfl⟩),
+              Nat.zero_lt_succ j', hR, hS⟩
+          · exact Or.inl ⟨sn, hOld, hR, hS⟩
+        · exact Or.inr ⟨(q.1 + 1, q.2), List.mem_append_left _ (List.mem_map.mpr ⟨q, hq, rfl⟩),
+            Nat.succ_lt_succ hqLt, hR, hS⟩
+
 theorem thread21_leaf_provenance_invariant
     (pool token system master : solana_pubkey.Pubkey) (masterBytes : Array U8 32#usize)
     (hMasterBytes : solana_pubkey.Pubkey.to_bytes master = .ok masterBytes)
@@ -4466,125 +4810,14 @@ theorem thread21_leaf_provenance_invariant
         (∃ q ∈ addedSnaps, q.1 < j ∧
           q.2.globalRoot = terminalAnchorRoot inputs.request ∧
           q.2.checkpointSeq = terminalAnchorSeq inputs.request)) := by
-  induction hThread generalizing laneLeaves0 events0 snapshots0 with
-  | nil st =>
-    refine ⟨laneLeaves0, [], [], (fun _ h => nomatch h), (fun _ h => nomatch h), hInv0, ?_⟩
-    intro j hj; simp at hj
-  | cons r rest b a link hTail ih =>
-    have hInvR : PoolTreeStateInv pool master masterBytes laneKeys laneLeaves0 events0 snapshots0 r.pre := by
-      rw [link]; exact hInv0
-    have hClassR := hRoots r List.mem_cons_self
-    -- Step across single root `r`
-    have hStepR : ∃ (lMid : Fin 8 → List Digest12) (evR : List InsertedLeafEvent)
-        (snR : List (RecordedForestSnapshot pool master)),
-        (∀ ev ∈ evR, LeafEventFromRoot pool master masterBytes r ev) ∧
-        (∀ sn ∈ snR, ∀ (i : Fin 8) (leaf : Digest12), leaf ∈ sn.laneLeaves i →
-          ∃ ev ∈ events0, ev.lane = i ∧ ev.pairLeaf = leaf) ∧
-        PoolTreeStateInv pool master masterBytes laneKeys lMid (evR ++ events0) (snR ++ snapshots0) r.post := by
-      cases hClassR with
-      | nonPoolRoot ix infos sg b' a' ok body hNe hAll hEp hAtom hZero hGate =>
-        exact ⟨laneLeaves0, [], [], (fun _ h => nomatch h), (fun _ h => nomatch h),
-          by simpa only [Execution21.post, List.nil_append, hAll.1, ↓reduceIte] using
-            nonPool_preserves_tree_inv pool master masterBytes laneKeys laneLeaves0 events0 snapshots0
-              ix infos sg b' a' ok body hNe hAll hEp hAtom hZero hGate hInvR⟩
-      | poolRoot env _ hSucc hEp hAppR =>
-        have hSrc := poolRootSourceF16_of_entrypoint env pool eqRow clone metas createExecute createBoundary
-          createMeta allocateMeta assignMeta transferMeta invoke verifierBoundary
-          u s v w lamportPost unsignedFrame signedFrame createFrame verifierFrame
-          writeData lamportBoundary cellBytes cellLamports lamportsCarried r hEp
-        cases hSrc with
-        | «initialize» ix infos _ _ _ _ _ _ _ rent _ r0 r1 log hT hF hB hEO hED =>
-          exact ⟨laneLeaves0, [], [], (fun _ h => nomatch h), (fun _ h => nomatch h),
-            initialize_later_preserves_tree_inv pool token system master masterBytes hMasterBytes
-              eqRow bytesRow cellBytes carried builders tokenId hPoolNeSys hPoolNeTok u s v w
-              ownerRow zeroAssign writeData writeFrame r hSucc infos ix.data.slice rent r0 r1 log hT hF hB hEO hED
-              laneKeys laneLeaves0 events0 snapshots0 hInvR⟩
-        | deposit ix infos _ _ _ _ _ _ _ rent _ r0 r1 log hT hF hB hEO hED =>
-          obtain ⟨lMid, evR, hEvSpec, hInvPost⟩ :=
-            deposit_preserves_tree_inv pool token system master masterBytes hMasterBytes
-              eqRow bytesRow cellBytes carried builders tokenId hPoolNeSys hPoolNeTok u s v w
-              ownerRow zeroAssign writeData writeFrame r hSucc infos ix.data.slice rent r0 r1 log hT hF hB hEO hED
-              laneKeys laneLeaves0 events0 snapshots0 hInvR
-          refine ⟨lMid, evR, [], ?_, (fun _ h => nomatch h), hInvPost⟩
-          intro ev hev
-          obtain ⟨inputs, drv, a0, comm, leaf, lid, hLt, hC, hDL, hPair, hLd, _, hA0, hA0M, rfl⟩ := hEvSpec ev hev
-          exact ⟨hSucc, infos, ix.data.slice, rent, r0, r1, log, inputs, drv, a0, hT, hLd, hA0, hA0M, rfl, rfl, rfl, rfl, hC, hDL, hPair⟩
-        | checkpoint ix infos _ _ _ _ _ _ _ rent _ r0 r1 log hT hF hB hEO hED =>
-          obtain ⟨snR, hSnLeaves, hInvPost⟩ :=
-            checkpoint_preserves_tree_inv pool system master masterBytes hMasterBytes
-              eqRow bytesRow boxFromVec cellBytes carried builders hPoolNeSys u s v w
-              ownerRow zeroAssign writeData writeFrame r hSucc infos ix.data.slice rent r0 r1 log hT hF hB hEO hED
-              laneKeys laneLeaves0 events0 snapshots0 hInvR
-          refine ⟨laneLeaves0, [], snR, (fun _ h => nomatch h), ?_, hInvPost⟩
-          intro sn hsn i leaf hMem
-          rw [hSnLeaves sn hsn] at hMem
-          exact hInvR.leavesFromEvents i leaf hMem
-        | terminal ix infos sg b' a' ok body hEq hProg clock rent hClock hRent r0 r1 log hT hF hB hEO hED =>
-          obtain ⟨_, lMid, evR, hEvSpec, hInvPost⟩ :=
-            terminal_preserves_tree_inv pool token system master masterBytes hMasterBytes
-              eqRow bytesRow clone metas invoke verifierBoundary cellBytes carried builders
-              tokenId hPoolNeSys hPoolNeTok u s v w ownerRow zeroAssign verifierFrame writeData writeFrame
-              r hSucc env ix infos sg b' a' ok body hEq hProg infos ix.data.slice clock clock.slot rent
-              hClock hRent rfl rfl rfl r0 r1 log hT hF hB hEO hED hAppR
-              laneKeys laneLeaves0 events0 snapshots0 hInvR
-          refine ⟨lMid, evR, [], ?_, (fun _ h => nomatch h), hInvPost⟩
-          intro ev hev
-          obtain ⟨inputs, hLt, hLd, hPB, hCase⟩ := hEvSpec ev hev
-          rcases hCase with ⟨pub, hPub, rfl⟩ | ⟨pub, hPub, rfl⟩
-          · exact ⟨hSucc, infos, ix.data.slice, clock.slot, rent, r0, r1, log, inputs, hT, hLd, hPB, hPub, rfl⟩
-          · exact ⟨hSucc, infos, ix.data.slice, clock.slot, rent, r0, r1, log, inputs, hT, hLd, hPB, hPub, rfl⟩
-    obtain ⟨lMid, evR, snR, hEvR, hSnR, hInvMid⟩ := hStepR
-    obtain ⟨lEnd, evTail, snTail, hEvTail, hSnTail, hInvEnd, hTermTail⟩ :=
-      ih (fun x hx => hRoots x (List.mem_cons_of_mem r hx)) lMid (evR ++ events0) (snR ++ snapshots0) hInvMid
-    let addedEvs : List (Nat × InsertedLeafEvent) :=
-      evTail.map (fun p => (p.1 + 1, p.2)) ++ evR.map (fun ev => (0, ev))
-    let addedSnaps : List (Nat × RecordedForestSnapshot pool master) :=
-      snTail.map (fun q => (q.1 + 1, q.2)) ++ snR.map (fun sn => (0, sn))
-    refine ⟨lEnd, addedEvs, addedSnaps, ?_, ?_, ?_, ?_⟩
-    · intro p hp
-      simp only [addedEvs, List.mem_append, List.mem_map] at hp
-      rcases hp with ⟨q, hq, rfl⟩ | ⟨ev, hev, rfl⟩
-      · obtain ⟨hlt, hFr⟩ := hEvTail q hq
-        exact ⟨Nat.succ_lt_succ hlt, by simpa using hFr⟩
-      · exact ⟨Nat.zero_lt_succ _, by simpa using hEvR ev hev⟩
-    · intro q hq
-      simp only [addedSnaps, List.mem_append, List.mem_map] at hq
-      rcases hq with ⟨q', hq', rfl⟩ | ⟨sn, hsn, rfl⟩
-      · obtain ⟨hlt, hL⟩ := hSnTail q' hq'
-        refine ⟨Nat.succ_lt_succ hlt, fun i leaf hMem => ?_⟩
-        rcases hL i leaf hMem with ⟨ev, hev, h1, h2⟩ | ⟨p, hp, hpLt, h1, h2⟩
-        · rcases List.mem_append.mp hev with hInR | hOld
-          · exact Or.inr ⟨(0, ev), List.mem_append_right _ (List.mem_map.mpr ⟨ev, hInR, rfl⟩),
-              Nat.zero_lt_succ _, h1, h2⟩
-          · exact Or.inl ⟨ev, hOld, h1, h2⟩
-        · exact Or.inr ⟨(p.1 + 1, p.2), List.mem_append_left _ (List.mem_map.mpr ⟨p, hp, rfl⟩),
-            Nat.succ_lt_succ hpLt, h1, h2⟩
-      · exact ⟨Nat.zero_lt_succ _, fun i leaf hMem => Or.inl (hSnR sn hsn i leaf hMem)⟩
-    · have hEvMap : addedEvs.map Prod.snd ++ events0 = evTail.map Prod.snd ++ (evR ++ events0) := by
-        simp [addedEvs, List.map_append, List.map_map, Function.comp_def, List.append_assoc]
-      have hSnMap : addedSnaps.map Prod.snd ++ snapshots0 = snTail.map Prod.snd ++ (snR ++ snapshots0) := by
-        simp [addedSnaps, List.map_append, List.map_map, Function.comp_def, List.append_assoc]
-      rw [hEvMap, hSnMap]; exact hInvEnd
-    · intro j hj accounts data slot rent r0 r1 log inputs hSuccR hRunR hEO hED hLoad hTarget
-      cases j with
-      | zero =>
-        simp only [List.getElem_cons_zero] at hEO hED
-        obtain ⟨_, ca, _, _, _, hCkDec, hRootEq, hSeqEq⟩ :=
-          terminal_load_anchor_extract eqRow cellBytes carried r pool accounts data hEO hED inputs hLoad
-        rw [hTarget] at hCkDec
-        obtain ⟨sn, hSn, hR, hS⟩ := hInvR.checkpointsBacked ca.key inputs.checkpoint hCkDec
-        exact Or.inl ⟨sn, hSn, hR.symm.trans hRootEq, hS.symm.trans hSeqEq⟩
-      | succ j' =>
-        have hj' : j' < rest.length := Nat.lt_of_succ_lt_succ hj
-        simp only [List.getElem_cons_succ] at hSuccR hEO hED
-        rcases hTermTail j' hj' accounts data slot rent r0 r1 log inputs hSuccR hRunR hEO hED hLoad hTarget with
-          ⟨sn, hSn, hR, hS⟩ | ⟨q, hq, hqLt, hR, hS⟩
-        · rcases List.mem_append.mp hSn with hInR | hOld
-          · exact Or.inr ⟨(0, sn), List.mem_append_right _ (List.mem_map.mpr ⟨sn, hInR, rfl⟩),
-              Nat.zero_lt_succ j', hR, hS⟩
-          · exact Or.inl ⟨sn, hOld, hR, hS⟩
-        · exact Or.inr ⟨(q.1 + 1, q.2), List.mem_append_left _ (List.mem_map.mpr ⟨q, hq, rfl⟩),
-            Nat.succ_lt_succ hqLt, hR, hS⟩
+  obtain ⟨laneLeaves1, addedEvs, addedSnaps, hEvents, hSnapshots, hNext, _, hAnchors⟩ :=
+    thread21_leaf_provenance_invariant_with_lane_prefix pool token system master masterBytes hMasterBytes
+      eqRow bytesRow boxFromVec clone metas createExecute createBoundary
+      createMeta allocateMeta assignMeta transferMeta invoke verifierBoundary cellBytes carried
+      cellLamports lamportsCarried builders systemId tokenId hPoolNeSys hPoolNeTok u s v w lamportPost
+      ownerRow zeroAssign unsignedFrame signedFrame createFrame verifierFrame writeData writeFrame
+      lamportBoundary laneKeys rs entrySt afterSt hThread hRoots laneLeaves0 events0 snapshots0 hInv0
+  exact ⟨laneLeaves1, addedEvs, addedSnaps, hEvents, hSnapshots, hNext, hAnchors⟩
 
 /-- **HEADLINE 2 (`checkpoint_tree_sequence_invariant`) — Full M-F1-6 Combined Invariant (ROOTS + LEAVES + CR Dichotomy + Depth-24 Path)**:
 Over ANY committed transaction sequence `Transactions13 (initTx :: rest) before after` starting from a
@@ -5076,12 +5309,15 @@ theorem checkpoint_tree_sequence_invariant_with_p2cr
 #print axioms initialize_establishes_tree_inv
 #print axioms initialize_later_preserves_tree_inv
 #print axioms deposit_preserves_tree_inv
+#print axioms deposit_preserves_tree_inv_with_lane_step
 #print axioms checkpoint_preserves_tree_inv
 #print axioms terminal_preserves_tree_inv
+#print axioms terminal_preserves_tree_inv_with_lane_step
 #print axioms nonPool_preserves_tree_inv
 #print axioms preprocess_preserves_tree_inv
 #print axioms failed_preserves_tree_inv
 #print axioms thread21_leaf_provenance_invariant
+#print axioms thread21_leaf_provenance_invariant_with_lane_prefix
 #print axioms checkpoint_tree_sequence_invariant
 #print axioms checkpoint_tree_sequence_invariant_with_p2cr
 

@@ -1,6 +1,7 @@
 import E2EPoolLedgerRefinement
 import E2EExtractorCost
 import E2EPoolCost
+import E2EPoolCostF
 import AspisV8R19.DuplexFrames
 import AspisV8R19.SourceDuplexStep
 import AspisV8R19.OracleResampling
@@ -646,6 +647,334 @@ theorem m_f1_7_utxo_conservation_unaided
     collFound hP2Coll hReduceColl zeroPreFound hZeroPre hReduceZero
   exact le_trans (campaignMass_mono S g (fun _ _ h => Or.inr h)) hJoint
 
+/-! ## Failure-aware `QueryAccountAll` variants (`E2EPoolCostF`) -/
+
+/-- **Core Joint M-F1-3 + M-F1-7 Union Bound (`m_f1_7_campaign_conservation_relative_all`)**:
+Over M-F1-3's exact probability space `campaignMass S g`, sharing ONE extraction failure event
+`BadExtract` (`rustFails`) between M-F1-3 (`DebitsBacked`) and M-F1-7 (`SpendExtractionCoversTerminals_HVZK`),
+with Pool-side refinement discharged directly from M-F1-5 (`hF15`, giving `ε_marker = 0`), M-F1-6
+(`hF16`, via strengthened corollary `E2EF16BoundCorollary`), and ADOPTED `poolChunksM31_12`:
+
+$$\Pr[\neg\mathrm{DebitsBacked} \;\lor\; \mathrm{utxoConservationBad}]
+  \;\le\; \Pr[\mathrm{BadExtract}] + \mathrm{epsP2Coll}(Q_P + 8{,}064\,k) + \mathrm{epsZeroPreimage}(Q_P + 8{,}064\,k).$$
+
+Verifier soundness (`BadExtract`) is counted **ONCE** for both M-F1-3 and M-F1-7. -/
+theorem m_f1_7_campaign_conservation_relative_all
+    (S : Finset Bytes) (g : Bytes → State)
+    (pool token system master : solana_pubkey.Pubkey) (masterBytes : Array U8 32#usize)
+    (cellBytes : PoolCellBytes)
+    (cellLamports : PoolCellLamports)
+    -- Adopted Rust core library row (18 Nov 2026, OWNER-DECISIONS-20261118.md §11):
+    (hChunks : AspisContracts.CoreSliceIteratorModel.poolChunksM31_12)
+    -- Per-oracle committed Pool sequences:
+    (initTx : (Bytes → State) → ObservedTransaction13)
+    (rest : (Bytes → State) → List ObservedTransaction13)
+    (before after : (Bytes → State) → PhysicalAccountState)
+    -- Proved Pool-side M-F1-5 (deterministic → ε_marker = 0):
+    (hF15 : ∀ H, (committedNullifiers pool (initTx H :: rest H)).Nodup)
+    -- Proved Pool-side M-F1-6 (exact premises; REFINE items (a) & (b) closed):
+    (hF16 : ∀ H, F16SequenceHyps pool token system master masterBytes cellBytes cellLamports
+      (initTx H) (rest H) (before H) (after H))
+    -- Shared M-F1-3 extraction failure event & extracted spend witnesses:
+    (BadExtract : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Prop)
+    (DebitsBacked : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Prop)
+    (extW : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Nat → Option SpendWitness)
+    -- M-F1-3 debit-backing covered by the SAME `¬ BadExtract` (no double-counting soundness):
+    (hDebitsCovers : ∀ H coins, ¬ BadExtract H coins → DebitsBacked H coins)
+    -- Waits for HVZK root (Item H2): M-F1-3 extraction yields `SpendRelationCore` on `¬ BadExtract`:
+    (hSpendCovers : SpendExtractionCoversTerminals_HVZK BadExtract
+      (fun H => projectF16Seq (hF16 H)) extW)
+    -- Adversary & composed Poseidon2 query counts (Q_P adversary, k submissions, Q_P_tot reduction):
+    (Q_P k Q_P_tot : Nat)
+    -- Item H3: extractor term PROVED (`E2EExtractorCost`); Pool term PROVED on every outcome of every
+    -- submitted Pool instruction, accepted or not (`E2EPoolCostF`, job cost-k T09):
+    (hAcct : AspisE2E.PoolCostF.QueryAccountAll Q_P k Q_P_tot)
+    -- Adopted 3-primitive Poseidon2 CR assumption (owner, 9 Dec 2026):
+    (collFound : CampaignSample → Prop)
+    (hP2Coll : Poseidon2CR3Bound (campaignMassPair S g) Q_P_tot epsP2Coll collFound)
+    (hReduceColl : ∀ H coins,
+      SeqPoseidon2Collision (projectF16Seq (hF16 H)) (extW H coins) → collFound (H, coins))
+    -- Separate ADOPTED zero-preimage hypothesis (owner, 9 Dec 2026 ~20:35 GMT: "Adopt now, remove later"):
+    (zeroPreFound : CampaignSample → Prop)
+    (hZeroPre : NoteCommitmentZeroPreimageBound (campaignMassPair S g) Q_P_tot epsZeroPreimage zeroPreFound)
+    (hReduceZero : ∀ H coins,
+      SeqNoteCommitmentZeroPreimage (projectF16Seq (hF16 H)) (extW H coins) → zeroPreFound (H, coins)) :
+    campaignMass S g (fun H coins =>
+      ¬ DebitsBacked H coins ∨
+      utxoConservationBad (fun H' => projectF16Seq (hF16 H')) extW H coins) ≤
+      campaignMass S g BadExtract +
+      epsP2Coll (Q_P + 8064 * k) +
+      epsZeroPreimage (Q_P + 8064 * k) := by
+  have hCost : ExtractorPoseidon2QueryCostBound_HVZK Q_P k Q_P_tot := hAcct.bound hChunks
+  have hSub : ∀ H coins,
+      (¬ DebitsBacked H coins ∨
+        utxoConservationBad (fun H' => projectF16Seq (hF16 H')) extW H coins) →
+      (BadExtract H coins ∨ collFound (H, coins)) ∨ zeroPreFound (H, coins) := by
+    intro H coins hBad
+    by_cases hExt : BadExtract H coins
+    · exact Or.inl (Or.inl hExt)
+    · rcases hBad with hNoDeb | hConsBad
+      · exact False.elim (hNoDeb (hDebitsCovers H coins hExt))
+      · rcases pool_ledger_refinement_to_conservation hChunks (hF15 H) (hF16 H) (extW H coins)
+            (hSpendCovers H coins hExt) with ⟨_, hLe1, hLe2, _⟩ | hColl | hZero
+        · exfalso
+          dsimp only [utxoConservationBad] at hConsBad
+          rcases hConsBad with hGt1 | hGt2 <;> omega
+        · exact Or.inl (Or.inr (hReduceColl H coins hColl))
+        · exact Or.inr (hReduceZero H coins hZero)
+  have h1 := campaignMass_mono S g hSub
+  have h2 := campaignMass_union_le S g
+    (fun H coins => BadExtract H coins ∨ collFound (H, coins))
+    (fun H coins => zeroPreFound (H, coins))
+  have h3 := campaignMass_union_le S g BadExtract (fun H coins => collFound (H, coins))
+  have hCollLe : campaignMass S g (fun H coins => collFound (H, coins)) ≤ epsP2Coll (Q_P + 8064 * k) :=
+    le_trans hP2Coll.2.2 (epsP2Coll_mono hCost)
+  have hZeroLe : campaignMass S g (fun H coins => zeroPreFound (H, coins)) ≤ epsZeroPreimage (Q_P + 8064 * k) :=
+    le_trans hZeroPre.2.2 (epsZeroPreimage_mono hCost)
+  linarith
+
+/-- **HEADLINE 1 — Campaign-Level M-F1-7 Theorem (Absorbed `ε_sound = (Q + k) / 2^100`)**:
+Matches M-F1-3 `native_debits_backed_unaided` and `spl_debits_backed_unaided` on the SAME
+probability space `campaignMass S g` and SAME extraction event `BadExtract` (`rustFails`),
+counting soundness ONCE. -/
+theorem m_f1_7_campaign_conservation_unaided_all
+    (S : Finset Bytes) (g : Bytes → State)
+    (pool token system master : solana_pubkey.Pubkey) (masterBytes : Array U8 32#usize)
+    (cellBytes : PoolCellBytes)
+    (cellLamports : PoolCellLamports)
+    (hChunks : AspisContracts.CoreSliceIteratorModel.poolChunksM31_12)
+    (initTx : (Bytes → State) → ObservedTransaction13)
+    (rest : (Bytes → State) → List ObservedTransaction13)
+    (before after : (Bytes → State) → PhysicalAccountState)
+    (hF15 : ∀ H, (committedNullifiers pool (initTx H :: rest H)).Nodup)
+    (hF16 : ∀ H, F16SequenceHyps pool token system master masterBytes cellBytes cellLamports
+      (initTx H) (rest H) (before H) (after H))
+    (BadExtract : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Prop)
+    (DebitsBacked : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Prop)
+    (extW : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Nat → Option SpendWitness)
+    (hDebitsCovers : ∀ H coins, ¬ BadExtract H coins → DebitsBacked H coins)
+    (hSpendCovers : SpendExtractionCoversTerminals_HVZK BadExtract
+      (fun H => projectF16Seq (hF16 H)) extW)
+    (Q Q_P k Q_P_tot : Nat)
+    -- Waits for HVZK root (Item H1a): absorbed M-F1-3 soundness bound `(Q + k) / 2^100`:
+    (hSound : VerifierCampaignSoundnessStrictD4_HVZK S g BadExtract Q k)
+    -- Item H3: extractor term PROVED (`E2EExtractorCost`); Pool term `≤ 64` per submitted instruction,
+    -- every outcome (`E2EPoolCostF`, job cost-k T09):
+    (hAcct : AspisE2E.PoolCostF.QueryAccountAll Q_P k Q_P_tot)
+    (collFound : CampaignSample → Prop)
+    (hP2Coll : Poseidon2CR3Bound (campaignMassPair S g) Q_P_tot epsP2Coll collFound)
+    (hReduceColl : ∀ H coins,
+      SeqPoseidon2Collision (projectF16Seq (hF16 H)) (extW H coins) → collFound (H, coins))
+    (zeroPreFound : CampaignSample → Prop)
+    (hZeroPre : NoteCommitmentZeroPreimageBound (campaignMassPair S g) Q_P_tot epsZeroPreimage zeroPreFound)
+    (hReduceZero : ∀ H coins,
+      SeqNoteCommitmentZeroPreimage (projectF16Seq (hF16 H)) (extW H coins) → zeroPreFound (H, coins)) :
+    campaignMass S g (fun H coins =>
+      ¬ DebitsBacked H coins ∨
+      utxoConservationBad (fun H' => projectF16Seq (hF16 H')) extW H coins) ≤
+      ((Q : ℚ) + (k : ℚ)) / (2 : ℚ) ^ 100 +
+      epsP2Coll (Q_P + 8064 * k) +
+      epsZeroPreimage (Q_P + 8064 * k) := by
+  have hRel := m_f1_7_campaign_conservation_relative_all S g pool token system master masterBytes
+    cellBytes cellLamports hChunks initTx rest before after hF15 hF16 BadExtract DebitsBacked
+    extW hDebitsCovers hSpendCovers Q_P k Q_P_tot hAcct collFound hP2Coll hReduceColl
+    zeroPreFound hZeroPre hReduceZero
+  unfold VerifierCampaignSoundnessStrictD4_HVZK at hSound
+  linarith [hRel, hSound]
+
+/-- **HEADLINE 1 (`2^-100`-multiple form)**:
+Shows EVERY term of `m_f1_7_campaign_conservation_unaided_all` explicitly as a multiple of `2^-100`
+(for `Q_P ≤ 2^100, k ≤ 2^100`; `ε_marker = 0`):
+- `ε_sound = (Q + k) · 2^-100`
+- `ε_P2CR(Q_P + 8064k) ≤ (2^-20 · (Q_P + k)) · 2^-100`
+- `ε_zero(Q_P + 8064k) ≤ (2^-134 · (Q_P + k)) · 2^-100` -/
+theorem m_f1_7_campaign_conservation_unaided_2pow100_all
+    (S : Finset Bytes) (g : Bytes → State)
+    (pool token system master : solana_pubkey.Pubkey) (masterBytes : Array U8 32#usize)
+    (cellBytes : PoolCellBytes)
+    (cellLamports : PoolCellLamports)
+    (hChunks : AspisContracts.CoreSliceIteratorModel.poolChunksM31_12)
+    (initTx : (Bytes → State) → ObservedTransaction13)
+    (rest : (Bytes → State) → List ObservedTransaction13)
+    (before after : (Bytes → State) → PhysicalAccountState)
+    (hF15 : ∀ H, (committedNullifiers pool (initTx H :: rest H)).Nodup)
+    (hF16 : ∀ H, F16SequenceHyps pool token system master masterBytes cellBytes cellLamports
+      (initTx H) (rest H) (before H) (after H))
+    (BadExtract : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Prop)
+    (DebitsBacked : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Prop)
+    (extW : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Nat → Option SpendWitness)
+    (hDebitsCovers : ∀ H coins, ¬ BadExtract H coins → DebitsBacked H coins)
+    (hSpendCovers : SpendExtractionCoversTerminals_HVZK BadExtract
+      (fun H => projectF16Seq (hF16 H)) extW)
+    (Q Q_P k Q_P_tot : Nat) (hQP : Q_P ≤ 2 ^ 100) (hk : k ≤ 2 ^ 100)
+    (hSound : VerifierCampaignSoundnessStrictD4_HVZK S g BadExtract Q k)
+    (hAcct : AspisE2E.PoolCostF.QueryAccountAll Q_P k Q_P_tot)
+    (collFound : CampaignSample → Prop)
+    (hP2Coll : Poseidon2CR3Bound (campaignMassPair S g) Q_P_tot epsP2Coll collFound)
+    (hReduceColl : ∀ H coins,
+      SeqPoseidon2Collision (projectF16Seq (hF16 H)) (extW H coins) → collFound (H, coins))
+    (zeroPreFound : CampaignSample → Prop)
+    (hZeroPre : NoteCommitmentZeroPreimageBound (campaignMassPair S g) Q_P_tot epsZeroPreimage zeroPreFound)
+    (hReduceZero : ∀ H coins,
+      SeqNoteCommitmentZeroPreimage (projectF16Seq (hF16 H)) (extW H coins) → zeroPreFound (H, coins)) :
+    campaignMass S g (fun H coins =>
+      ¬ DebitsBacked H coins ∨
+      utxoConservationBad (fun H' => projectF16Seq (hF16 H')) extW H coins) ≤
+      ((Q : ℚ) + (k : ℚ)) * (1 / (2 : ℚ) ^ 100) +
+      ((1 / (2 : ℚ) ^ 20) * ((Q_P : ℚ) + (k : ℚ))) * (1 / (2 : ℚ) ^ 100) +
+      ((1 / (2 : ℚ) ^ 134) * ((Q_P : ℚ) + (k : ℚ))) * (1 / (2 : ℚ) ^ 100) := by
+  have hMain := m_f1_7_campaign_conservation_unaided_all S g pool token system master masterBytes
+    cellBytes cellLamports hChunks initTx rest before after hF15 hF16 BadExtract DebitsBacked
+    extW hDebitsCovers hSpendCovers Q Q_P k Q_P_tot hSound hAcct collFound hP2Coll hReduceColl
+    zeroPreFound hZeroPre hReduceZero
+  have hS := epsSoundStrict_eq_2pow100 Q k
+  have hC := epsP2Coll_with_extractor_overhead_le_2pow100 Q_P k hQP hk
+  have hZ := epsZero_with_extractor_overhead_as_2pow100 Q_P k
+  linarith
+
+/-- **HEADLINE 2 — Campaign-Level M-F1-7 Theorem (Unabsorbed `ε_sound = (Q + k)/2^100 + kappa(Q + 1111k)`)**:
+Matches M-F1-3 `native_debits_backed_unaided_with_kappa` and `spl_debits_backed_unaided_with_kappa`
+on the SAME probability space `campaignMass S g` and SAME extraction event `BadExtract` (`rustFails`),
+counting soundness ONCE. -/
+theorem m_f1_7_campaign_conservation_unaided_with_kappa_all
+    (S : Finset Bytes) (g : Bytes → State)
+    (pool token system master : solana_pubkey.Pubkey) (masterBytes : Array U8 32#usize)
+    (cellBytes : PoolCellBytes)
+    (cellLamports : PoolCellLamports)
+    (hChunks : AspisContracts.CoreSliceIteratorModel.poolChunksM31_12)
+    (initTx : (Bytes → State) → ObservedTransaction13)
+    (rest : (Bytes → State) → List ObservedTransaction13)
+    (before after : (Bytes → State) → PhysicalAccountState)
+    (hF15 : ∀ H, (committedNullifiers pool (initTx H :: rest H)).Nodup)
+    (hF16 : ∀ H, F16SequenceHyps pool token system master masterBytes cellBytes cellLamports
+      (initTx H) (rest H) (before H) (after H))
+    (BadExtract : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Prop)
+    (DebitsBacked : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Prop)
+    (extW : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Nat → Option SpendWitness)
+    (hDebitsCovers : ∀ H coins, ¬ BadExtract H coins → DebitsBacked H coins)
+    (hSpendCovers : SpendExtractionCoversTerminals_HVZK BadExtract
+      (fun H => projectF16Seq (hF16 H)) extW)
+    (Q Q_P k Q_P_tot : Nat)
+    -- Waits for HVZK root (Item H1b): unabsorbed M-F1-3 soundness bound with `kappa`:
+    (hSound : VerifierCampaignSoundnessWithKappa_HVZK S g BadExtract Q k)
+    -- Item H3: extractor term PROVED (`E2EExtractorCost`); Pool term `≤ 64` per submitted instruction,
+    -- every outcome (`E2EPoolCostF`, job cost-k T09):
+    (hAcct : AspisE2E.PoolCostF.QueryAccountAll Q_P k Q_P_tot)
+    (collFound : CampaignSample → Prop)
+    (hP2Coll : Poseidon2CR3Bound (campaignMassPair S g) Q_P_tot epsP2Coll collFound)
+    (hReduceColl : ∀ H coins,
+      SeqPoseidon2Collision (projectF16Seq (hF16 H)) (extW H coins) → collFound (H, coins))
+    (zeroPreFound : CampaignSample → Prop)
+    (hZeroPre : NoteCommitmentZeroPreimageBound (campaignMassPair S g) Q_P_tot epsZeroPreimage zeroPreFound)
+    (hReduceZero : ∀ H coins,
+      SeqNoteCommitmentZeroPreimage (projectF16Seq (hF16 H)) (extW H coins) → zeroPreFound (H, coins)) :
+    campaignMass S g (fun H coins =>
+      ¬ DebitsBacked H coins ∨
+      utxoConservationBad (fun H' => projectF16Seq (hF16 H')) extW H coins) ≤
+      ((Q : ℚ) + (k : ℚ)) / (2 : ℚ) ^ 100 +
+      BinCombinedMerkleCollision.kappa (Q + k * 1111) +
+      epsP2Coll (Q_P + 8064 * k) +
+      epsZeroPreimage (Q_P + 8064 * k) := by
+  have hRel := m_f1_7_campaign_conservation_relative_all S g pool token system master masterBytes
+    cellBytes cellLamports hChunks initTx rest before after hF15 hF16 BadExtract DebitsBacked
+    extW hDebitsCovers hSpendCovers Q_P k Q_P_tot hAcct collFound hP2Coll hReduceColl
+    zeroPreFound hZeroPre hReduceZero
+  unfold VerifierCampaignSoundnessWithKappa_HVZK at hSound
+  linarith [hRel, hSound]
+
+/-- **HEADLINE 2 (`2^-100`-multiple form)**:
+Shows EVERY term of `m_f1_7_campaign_conservation_unaided_with_kappa_all` explicitly as a multiple of `2^-100`
+(for `Q, Q_P, k ≤ 2^100`; `ε_marker = 0`):
+- `ε_sound (with kappa) ≤ ((1 + 2^-33) · (Q + k)) · 2^-100`
+- `ε_P2CR(Q_P + 8064k) ≤ (2^-20 · (Q_P + k)) · 2^-100`
+- `ε_zero(Q_P + 8064k) ≤ (2^-134 · (Q_P + k)) · 2^-100` -/
+theorem m_f1_7_campaign_conservation_unaided_with_kappa_2pow100_all
+    (S : Finset Bytes) (g : Bytes → State)
+    (pool token system master : solana_pubkey.Pubkey) (masterBytes : Array U8 32#usize)
+    (cellBytes : PoolCellBytes)
+    (cellLamports : PoolCellLamports)
+    (hChunks : AspisContracts.CoreSliceIteratorModel.poolChunksM31_12)
+    (initTx : (Bytes → State) → ObservedTransaction13)
+    (rest : (Bytes → State) → List ObservedTransaction13)
+    (before after : (Bytes → State) → PhysicalAccountState)
+    (hF15 : ∀ H, (committedNullifiers pool (initTx H :: rest H)).Nodup)
+    (hF16 : ∀ H, F16SequenceHyps pool token system master masterBytes cellBytes cellLamports
+      (initTx H) (rest H) (before H) (after H))
+    (BadExtract : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Prop)
+    (DebitsBacked : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Prop)
+    (extW : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Nat → Option SpendWitness)
+    (hDebitsCovers : ∀ H coins, ¬ BadExtract H coins → DebitsBacked H coins)
+    (hSpendCovers : SpendExtractionCoversTerminals_HVZK BadExtract
+      (fun H => projectF16Seq (hF16 H)) extW)
+    (Q Q_P k Q_P_tot : Nat) (hQ : Q ≤ 2 ^ 100) (hQP : Q_P ≤ 2 ^ 100) (hk : k ≤ 2 ^ 100)
+    (hSound : VerifierCampaignSoundnessWithKappa_HVZK S g BadExtract Q k)
+    (hAcct : AspisE2E.PoolCostF.QueryAccountAll Q_P k Q_P_tot)
+    (collFound : CampaignSample → Prop)
+    (hP2Coll : Poseidon2CR3Bound (campaignMassPair S g) Q_P_tot epsP2Coll collFound)
+    (hReduceColl : ∀ H coins,
+      SeqPoseidon2Collision (projectF16Seq (hF16 H)) (extW H coins) → collFound (H, coins))
+    (zeroPreFound : CampaignSample → Prop)
+    (hZeroPre : NoteCommitmentZeroPreimageBound (campaignMassPair S g) Q_P_tot epsZeroPreimage zeroPreFound)
+    (hReduceZero : ∀ H coins,
+      SeqNoteCommitmentZeroPreimage (projectF16Seq (hF16 H)) (extW H coins) → zeroPreFound (H, coins)) :
+    campaignMass S g (fun H coins =>
+      ¬ DebitsBacked H coins ∨
+      utxoConservationBad (fun H' => projectF16Seq (hF16 H')) extW H coins) ≤
+      ((1 + 1 / (2 : ℚ) ^ 33) * ((Q : ℚ) + (k : ℚ))) * (1 / (2 : ℚ) ^ 100) +
+      ((1 / (2 : ℚ) ^ 20) * ((Q_P : ℚ) + (k : ℚ))) * (1 / (2 : ℚ) ^ 100) +
+      ((1 / (2 : ℚ) ^ 134) * ((Q_P : ℚ) + (k : ℚ))) * (1 / (2 : ℚ) ^ 100) := by
+  have hMain := m_f1_7_campaign_conservation_unaided_with_kappa_all S g pool token system master masterBytes
+    cellBytes cellLamports hChunks initTx rest before after hF15 hF16 BadExtract DebitsBacked
+    extW hDebitsCovers hSpendCovers Q Q_P k Q_P_tot hSound hAcct collFound hP2Coll hReduceColl
+    zeroPreFound hZeroPre hReduceZero
+  have hS := epsSoundStrict_eq_2pow100 Q k
+  have hK := kappa_overhead_le_2pow100 Q k hQ hk
+  have hC := epsP2Coll_with_extractor_overhead_le_2pow100 Q_P k hQP hk
+  have hZ := epsZero_with_extractor_overhead_as_2pow100 Q_P k
+  have hCombine : ((Q : ℚ) + (k : ℚ)) * (1 / (2 : ℚ) ^ 100) +
+      ((1 / (2 : ℚ) ^ 33) * ((Q : ℚ) + (k : ℚ))) * (1 / (2 : ℚ) ^ 100) =
+      ((1 + 1 / (2 : ℚ) ^ 33) * ((Q : ℚ) + (k : ℚ))) * (1 / (2 : ℚ) ^ 100) := by ring
+  linarith
+
+/-- **Standalone Pure-Conservation Corollary (Absorbed `ε_sound`)**:
+Direct `Pr[totalWithdrawn + totalFees + unspent > totalDeposited]` form (`DebitsBacked := True`). -/
+theorem m_f1_7_utxo_conservation_unaided_all
+    (S : Finset Bytes) (g : Bytes → State)
+    (pool token system master : solana_pubkey.Pubkey) (masterBytes : Array U8 32#usize)
+    (cellBytes : PoolCellBytes)
+    (cellLamports : PoolCellLamports)
+    (hChunks : AspisContracts.CoreSliceIteratorModel.poolChunksM31_12)
+    (initTx : (Bytes → State) → ObservedTransaction13)
+    (rest : (Bytes → State) → List ObservedTransaction13)
+    (before after : (Bytes → State) → PhysicalAccountState)
+    (hF15 : ∀ H, (committedNullifiers pool (initTx H :: rest H)).Nodup)
+    (hF16 : ∀ H, F16SequenceHyps pool token system master masterBytes cellBytes cellLamports
+      (initTx H) (rest H) (before H) (after H))
+    (BadExtract : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Prop)
+    (extW : (Bytes → State) → GSConcreteByteDecoderBank.RawCoins → Nat → Option SpendWitness)
+    (hSpendCovers : SpendExtractionCoversTerminals_HVZK BadExtract
+      (fun H => projectF16Seq (hF16 H)) extW)
+    (Q Q_P k Q_P_tot : Nat)
+    (hSound : VerifierCampaignSoundnessStrictD4_HVZK S g BadExtract Q k)
+    (hAcct : AspisE2E.PoolCostF.QueryAccountAll Q_P k Q_P_tot)
+    (collFound : CampaignSample → Prop)
+    (hP2Coll : Poseidon2CR3Bound (campaignMassPair S g) Q_P_tot epsP2Coll collFound)
+    (hReduceColl : ∀ H coins,
+      SeqPoseidon2Collision (projectF16Seq (hF16 H)) (extW H coins) → collFound (H, coins))
+    (zeroPreFound : CampaignSample → Prop)
+    (hZeroPre : NoteCommitmentZeroPreimageBound (campaignMassPair S g) Q_P_tot epsZeroPreimage zeroPreFound)
+    (hReduceZero : ∀ H coins,
+      SeqNoteCommitmentZeroPreimage (projectF16Seq (hF16 H)) (extW H coins) → zeroPreFound (H, coins)) :
+    campaignMass S g (utxoConservationBad (fun H => projectF16Seq (hF16 H)) extW) ≤
+      ((Q : ℚ) + (k : ℚ)) / (2 : ℚ) ^ 100 +
+      epsP2Coll (Q_P + 8064 * k) +
+      epsZeroPreimage (Q_P + 8064 * k) := by
+  have hJoint := m_f1_7_campaign_conservation_unaided_all S g pool token system master masterBytes
+    cellBytes cellLamports hChunks initTx rest before after hF15 hF16 BadExtract
+    (fun _ _ => True) extW (fun _ _ _ => trivial) hSpendCovers Q Q_P k Q_P_tot hSound hAcct
+    collFound hP2Coll hReduceColl zeroPreFound hZeroPre hReduceZero
+  exact le_trans (campaignMass_mono S g (fun _ _ h => Or.inr h)) hJoint
+
 #print axioms campaignMass_mono
 #print axioms campaignMass_union_le
 #print axioms campaignMassPair_subadditive
@@ -661,6 +990,12 @@ theorem m_f1_7_utxo_conservation_unaided
 #print axioms m_f1_7_campaign_conservation_unaided_with_kappa
 #print axioms m_f1_7_campaign_conservation_unaided_with_kappa_2pow100
 #print axioms m_f1_7_utxo_conservation_unaided
+#print axioms m_f1_7_campaign_conservation_relative_all
+#print axioms m_f1_7_campaign_conservation_unaided_all
+#print axioms m_f1_7_campaign_conservation_unaided_2pow100_all
+#print axioms m_f1_7_campaign_conservation_unaided_with_kappa_all
+#print axioms m_f1_7_campaign_conservation_unaided_with_kappa_2pow100_all
+#print axioms m_f1_7_utxo_conservation_unaided_all
 
 end AspisE2E.CampaignConservation
 end

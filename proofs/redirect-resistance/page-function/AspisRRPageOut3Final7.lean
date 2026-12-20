@@ -1,6 +1,7 @@
 import AspisRRPageOut3Final
 import AspisRRPageOut3Sim7Inv
 import AspisRRPfMassBound
+import F2MorningPageOutModel
 
 /-!
 # AspisRRPageOut3Final7 — Complete `kLive = 7` Wallet Headlines over `emittedWrapDCall`
@@ -401,7 +402,7 @@ private theorem pageout2_pmb_imp_union {W : Type} {pivot : Fin 10 → Bool} {m :
     rw [← hreq]; exact hCircM
 
 
-private theorem pageout2_per_perm_bound_7 {W UA : Type}
+private theorem pageout2_per_perm_bound_7 (shared : Bool) {W UA : Type}
     (schedule : List CompiledPayment) (fallback : Fin schedule.length) (entry : Nat → Fin schedule.length)
     (distinct : Function.Injective (fun i => (compiledRows schedule i).publicInput))
     (side : Multi.ScheduleSide (compiledRows schedule) fallback entry walletMu walletNu 0)
@@ -437,7 +438,7 @@ private theorem pageout2_per_perm_bound_7 {W UA : Type}
       D d0 own (pageOutBudget b) A'
     (MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls rest
       (PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) (wallet_keysTag s))).mass PMB ≤
-    B_pageout2_base b schedule.length (initial.nonces.length + simInitial.nonces.length) +
+    B_pageout2_base b (if shared then 1 else schedule.length) (initial.nonces.length + simInitial.nonces.length) +
     ((7 * b.calls : Nat) : ℚ) * capMax +
     walletRareEventBound b +
     1 / (2 : ℚ) ^ 126 +
@@ -507,7 +508,7 @@ private theorem pageout2_per_perm_bound_7 {W UA : Type}
     (fun d => ∃ kF : Fin b.calls,
       TablePoleAt rows fallback entry side_s initial simInitial cost charges serialize exposed
         Env Cmod_s kF d)
-  have hModel := redirect_resistance_table_wallet_7_of_pf rows fallback entry side_s
+  have hModel := AspisE2E.F2Morning.redirect_resistance_table_wallet_7_route shared rows fallback entry side_s
     initial simInitial cost charges serialize exposed D rustParser pad x0
     (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok)
     (1 / (2 : ℚ) ^ 126) (by positivity)
@@ -569,7 +570,7 @@ private theorem pageout2_compiledRows_hsuff
 /-! ## 3. Parameterized `kLive` Headlines (`*_of_kLive`) -/
 
 
-theorem redirect_resistance_wallet7_table_raw {S UA W : Type}
+theorem redirect_resistance_wallet7_table_raw_route (shared : Bool) {S UA W : Type}
     (schedule : List CompiledPayment) (fallback : Fin schedule.length)
     (entry : Nat → Fin schedule.length)
     (distinct : Function.Injective (fun i => (compiledRows schedule i).publicInput))
@@ -670,7 +671,7 @@ theorem redirect_resistance_wallet7_table_raw {S UA W : Type}
         (fun sd : MultiTable.Seed rows => sd.realCoins)
         (Fwallet schedule fallback stStore avail failure dupAbort)
         (fun _ _ => ()) (pubOfIdx d0) rustVerdict own (0, s0) () A d)) ≤
-      walletExplicitError7 b schedule.length (initial.nonces.length + simInitial.nonces.length) (seen s0).card +
+      walletExplicitError7 b (if shared then 1 else schedule.length) (initial.nonces.length + simInitial.nonces.length) (seen s0).card +
       permMean (fun s : Equiv.Perm State =>
         let side_s := sideTag side s
         let RPL_s := MultiRpl.provider rows fallback entry side_s initial simInitial cost charges serialize exposed
@@ -728,14 +729,14 @@ theorem redirect_resistance_wallet7_table_raw {S UA W : Type}
     dsimp only [PMB, PureModelBad]
     rw [hlogEq, hcongr.1, hcongr.2.1]
   have hperm := lawInd_mass_wallet_le_permMean_tag (MultiTable.protocols rows) dom b.calls rest PMB hPMB_rc
-  have hper_s := pageout2_per_perm_bound_7 schedule fallback entry distinct
+  have hper_s := pageout2_per_perm_bound_7 shared schedule fallback entry distinct
     side initial simInitial cost charges exposed D d0 pad x0 interp hok rest own
     rngCap (aCap A_avail) ioOk ioNext (availState s0) b dom A hrowsTag hw hs hc hA hdom
   have hmean :
       permMean (fun s : Equiv.Perm State =>
         (MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls rest
           (PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) (wallet_keysTag s))).mass PMB) ≤
-      B_pageout2_base b schedule.length (initial.nonces.length + simInitial.nonces.length) +
+      B_pageout2_base b (if shared then 1 else schedule.length) (initial.nonces.length + simInitial.nonces.length) +
       ((7 * b.calls : Nat) : ℚ) * capMax +
       walletRareEventBound b +
       1 / (2 : ℚ) ^ 126 +
@@ -944,6 +945,711 @@ theorem redirect_resistance_wallet7_table_raw {S UA W : Type}
     linarith
 
 
+theorem redirect_resistance_wallet7_table_route (shared : Bool) {S UA W : Type}
+    (schedule : List CompiledPayment) (fallback : Fin schedule.length)
+    (entry : Nat → Fin schedule.length)
+    (distinct : Function.Injective (fun i => (compiledRows schedule i).publicInput))
+    (stStore : StateOnlyMaskNonceStore S) (seen : S → Finset State)
+    (availState : S → UA) (ioOk : UA → Bool) (ioNext : UA → UA)
+    (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
+    (s0 : S)
+    (hseen0 : (seen s0).card ≤ 2 ^ 80)
+    -- Prover stdlib rows (no PlatformWord64; no AtomicCounter*; no ProgressSink*; no mapId/mapRow/hmapQ/hmap)
+    (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
+    (reserve72 : I2.StdVecTryReserveExactRows72Success)
+    (hco : I3.StdU16CountOnesAdopted16Nov)
+    (htz : I3.StdU16TrailingZerosAdopted16Nov)
+    (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
+    (sortTotal : GlueSortUnstableU16Total)
+    (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
+    (dedupTotal : GlueVecDedupU16Total)
+    (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
+    (intoIter : StdVecIntoIterU16)
+    (zRow : ZeroizingArray32Row)
+    (hrev : StdU32ReverseBitsRow)
+    (htry_arr : StdTryFromSliceArrayRow)
+    (guard2 : GuardLibraryRows2)
+    (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
+    (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
+    (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
+    (row32 : Asm.ZeroizingArrayRow 32#usize wrap32)
+    (row64 : Asm.ZeroizingArrayRow 64#usize wrap64)
+    (hasref32 : ZeroizingAsRef32Row wrap32)
+    (hAlloc57 : NativeAllocationSuccess Stage57AllocationRequirements)
+    (halloc : PTOP.R2L.FixClosure.Stage4AllocSuccess)
+    (havail8 : NativeAllocationSuccess Stage8AllocationRequirements)
+    (A_avail : Nat → Fin 16 → Bool)
+    (hA_avail : ∀ (i : Fin schedule.length) (k : Fin 8),
+      ((schedule[i.val]'i.isLt).effects.data k.val).available = A_avail k.val)
+    (haw : ∀ (i : Fin schedule.length) m k, (schedule[i.val]'i.isLt).effects.allocateWeights m k = true)
+    (hae : ∀ (i : Fin schedule.length) q, (schedule[i.val]'i.isLt).effects.allocateEvaluation q = true)
+    (returned : ∀ i : Fin schedule.length, I3.CompileReturn32 (schedule[i.val]'i.isLt).payment (schedule[i.val]'i.isLt).compiled)
+    (htg : ∀ i : Fin schedule.length, (schedule[i.val]'i.isLt).effects.traceGuard = realModelTraceGuard)
+    (hg4 : ∀ i : Fin schedule.length,
+      (schedule[i.val]'i.isLt).effects.guard4 = fun ch => realModelGuard4 ch && realModelNonDegenerateCheck ch)
+    (rngCap : Nat → Nat)
+    (avail : Nat → Fin 8 → Fin 16 → Bool)
+    (havBelow : ∀ i (k : Fin 8), k.val < rngCap i → avail i k 0 = A_avail k.val 0)
+    (havFail : ∀ i (h : rngCap i < 8), avail i ⟨rngCap i, h⟩ 0 = false)
+    (failure : Nat → Fin 8 → Fin 16 → getrandom_1.error.Error)
+    (dupAbort : Bool)
+    (side : Multi.ScheduleSide (compiledRows schedule) fallback entry walletMu walletNu 0)
+    (initial simInitial : WalletStore)
+    (hinitEmpty : initial.nonces = [])
+    (cost : ManySpend.Request → CallCost) (charges : ManySpend.Request → CallCharges)
+    (exposed : AspisRRPage.RplWire → List Bytes)
+    (D : LiteralByteProtocol.Decoder) (d0 pad : Input)
+    (x0 : AspisRR.Public)
+    (interp : _root_.Array (WideExact × WideExact) → Option (CBivariate WideExact))
+    (hok : InterpOK interp)
+    (rest : MultiCampaign.Rest (MultiTable.protocols (compiledRows schedule)))
+    (own : Nat → Unit → AspisRR.Public → W → HonestCall.Program Bytes State (Reply WireI))
+    (b : HonestCall.Budget) (dom : Finset Bytes)
+    (base program : Fin b.calls → State)
+    (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
+    (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
+    (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
+    (hrowsTag : ∀ j : Fin schedule.length, (compiledRows schedule j).publicInput.tag = 2)
+    (hearly : ∀ j : Fin schedule.length, (compiledRows schedule j).protocol.earlyGuard = realModelEarlyGuard)
+    (hsuff : ∀ (j : Fin schedule.length) (ch : PublicChallenges7),
+      (compiledRows schedule j).protocol.traceGuard ch = true →
+      (compiledRows schedule j).protocol.guard4 ch = true →
+      (ManySpend.input Compile.maskPivot (compiledRows schedule j).protocol.g (compiledRows schedule j).protocol.base
+        (protocolLayout (compiledRows schedule j).protocol) (compiledRows schedule j).protocol.words
+        (compiledRows schedule j).protocol.tower (compiledRows schedule j).protocol.ext
+        (compiledRows schedule j).protocol.terminal (compiledRows schedule j).protocol.domain
+        (compiledRows schedule j).protocol.queryPoint (compiledRows schedule j).protocol.foldPoint
+        (compiledRows schedule j).protocol.earlyGuard (compiledRows schedule j).protocol.traceGuard
+        (compiledRows schedule j).protocol.guard4 (compiledRows schedule j).aw (compiledRows schedule j).ae
+        (compiledRows schedule j).witness (compiledRows schedule j).publicInput
+        (compiledRows schedule j).wallet.history).publicCheck ch = true)
+    (hw : b.work + 1526 * b.calls ≤ 2 ^ 100) (hs : b.submissions ≤ 2 ^ 100)
+    (hc : b.calls ≤ 2 ^ 20)
+    (hA : OwnInClass own b A)
+    (hdom : idxTableCarrier (compiledRows schedule) fallback entry side initial simInitial
+      cost charges (payloadSerializer compactProofVecOfPublication) exposed D d0 pad rest own
+      (pageOutBudget b)
+      (pageOutMaskWrap2 (walletPostProg7Map) schedule fallback
+        (MultiTable.provider (compiledRows schedule) fallback entry side initial simInitial
+          cost charges (payloadSerializer compactProofVecOfPublication) exposed).base.allowed
+        (MultiTable.provider (compiledRows schedule) fallback entry side initial simInitial
+          cost charges (payloadSerializer compactProofVecOfPublication) exposed).base.allowedDecidable
+        rngCap (aCap A_avail) ioOk ioNext A 0 (availState s0)) ⊆ dom)
+        :
+    let rows := compiledRows schedule
+    let serialize := payloadSerializer compactProofVecOfPublication
+    let RP := MultiTable.provider rows fallback entry side initial simInitial cost charges serialize exposed
+    let A' := pageOutMaskWrap2 (walletPostProg7Map) schedule fallback RP.base.allowed RP.base.allowedDecidable
+      rngCap (aCap A_avail) ioOk ioNext A 0 (availState s0)
+    let lawPage := uploadLawInd (MultiTable.protocols rows) dom b.calls rest base program
+    lawPage.mass (fun d => IdxRedirectContract realSourceParser
+      (fnLog RP.base.publicOf RP.base.allowed RP.base.allowedDecidable
+        (fun sd : MultiTable.Seed rows => sd.realCoins)
+        (Fwallet schedule fallback stStore avail failure dupAbort)
+        (fun _ _ => ()) (pubOfIdx d0) rustVerdict own (0, s0) () A d)) ≤
+      walletExplicitError7 b (if shared then 1 else schedule.length) (initial.nonces.length + simInitial.nonces.length) (seen s0).card +
+      ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b) +
+      permMean (fun s : Equiv.Perm State =>
+        let side_s := sideTag side s
+        let RPL_s := MultiRpl.provider rows fallback entry side_s initial simInitial cost charges serialize exposed
+        let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
+        let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own () A'
+        let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
+        let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
+        let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
+        let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls rest wallet_s
+        mean (fun c' : Bank.Coins =>
+          witnessAdvantageAnyX RPL_s.base realSourceParser RelS lawB_s
+            (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
+              (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c')))) := by
+  intro rows serialize RP A' lawPage
+  have hraw := redirect_resistance_wallet7_table_raw_route shared schedule fallback entry distinct
+    stStore seen availState ioOk ioNext wc s0 hseen0 contents_exact
+    reserve72 hco htz hrange sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+    guard2 hRevSpec wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc
+    havail8 A_avail hA_avail haw hae returned htg hg4 rngCap avail havBelow havFail failure dupAbort
+    side initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok rest own b dom
+    base program A ContractAny ContractReserve
+    hrowsTag hearly hsuff hw hs hc hA hdom
+  have hpf_le :
+      permMean (fun s : Equiv.Perm State =>
+        let side_s := sideTag side s
+        let RPL_s := MultiRpl.provider rows fallback entry side_s initial simInitial cost charges serialize exposed
+        let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
+        let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own () A'
+        let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
+        let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
+        let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
+        let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls rest wallet_s
+        ((35 * b.calls : Nat) : ℚ) * capMax *
+          lawB_s.mass (fun d => ProgrammingFailure (simJournal RPL_s Env () Cmod_s d))) ≤
+      ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b) := by
+    have hA' : OwnInClass own (pageOutBudget b) A' :=
+      pageOutMaskWrap2_inClass (walletPostProg7Map) schedule fallback RP.base.allowed RP.base.allowedDecidable
+        rngCap (aCap A_avail) ioOk ioNext own b A 0 (availState s0) hA
+    have hpt : ∀ s : Equiv.Perm State,
+        (let side_s := sideTag side s
+         let RPL_s := MultiRpl.provider rows fallback entry side_s initial simInitial cost charges serialize exposed
+         let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
+         let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own () A'
+         let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
+         let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
+         let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
+         let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls rest wallet_s
+         ((35 * b.calls : Nat) : ℚ) * capMax *
+           lawB_s.mass (fun d => ProgrammingFailure (simJournal RPL_s Env () Cmod_s d))) ≤
+        ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b) := fun s => by
+      dsimp only
+      let b' := pageOutBudget b
+      let side_s := sideTag side s
+      let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own () A'
+      let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
+      let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
+      have hdom_s :
+          rrTableCarrier rows fallback entry side_s initial simInitial cost charges serialize exposed
+            D rustParser pad rest b' Cmod_s ⊆ dom := fun x hx =>
+        hdom (Finset.mem_biUnion.mpr ⟨s, Finset.mem_univ s, hx⟩)
+      have hCctx_s : CtxInClass b' Cctx_s :=
+        ctxCampBounded_inlineFree (fun _ _ => ()) ownTriv A_s b'.work b'.submissions b'.calls () 0
+          (untag_inClass (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own ownTriv b' () A' hA')
+      have hCmod_s : InClass b' Cmod_s := inClass_toModel (pubOf d0) adm b' Cctx_s hCctx_s
+      have hpf_s := AspisRR.PfMass.pfMass_table_bound rows fallback entry side_s initial simInitial
+        cost charges serialize exposed D rustParser pad rest b' dom Cmod_s
+        hw hs hc hCmod_s hdom_s
+      exact mul_le_mul_of_nonneg_left hpf_s (mul_nonneg (Nat.cast_nonneg _) capMax_nonneg)
+    have hm := permMean_mono hpt
+    rw [permMean_const] at hm
+    exact hm
+  linarith
+
+theorem redirect_resistance_wallet7_compiled_route (shared : Bool) {S UA W : Type}
+    (schedule : List CompiledPayment) (fallback : Fin schedule.length)
+    (entry : Nat → Fin schedule.length)
+    (distinct : Function.Injective (fun i => (compiledRows schedule i).publicInput))
+    (stStore : StateOnlyMaskNonceStore S) (seen : S → Finset State)
+    (availState : S → UA) (ioOk : UA → Bool) (ioNext : UA → UA)
+    (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
+    (s0 : S)
+    (hseen0 : (seen s0).card ≤ 2 ^ 80)
+    (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
+    (reserve72 : I2.StdVecTryReserveExactRows72Success)
+    (hco : I3.StdU16CountOnesAdopted16Nov)
+    (htz : I3.StdU16TrailingZerosAdopted16Nov)
+    (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
+    (sortTotal : GlueSortUnstableU16Total)
+    (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
+    (dedupTotal : GlueVecDedupU16Total)
+    (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
+    (intoIter : StdVecIntoIterU16)
+    (zRow : ZeroizingArray32Row)
+    (hrev : StdU32ReverseBitsRow)
+    (htry_arr : StdTryFromSliceArrayRow)
+    (guard2 : GuardLibraryRows2)
+    (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
+    (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
+    (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
+    (row32 : Asm.ZeroizingArrayRow 32#usize wrap32)
+    (row64 : Asm.ZeroizingArrayRow 64#usize wrap64)
+    (hasref32 : ZeroizingAsRef32Row wrap32)
+    (hAlloc57 : NativeAllocationSuccess Stage57AllocationRequirements)
+    (halloc : PTOP.R2L.FixClosure.Stage4AllocSuccess)
+    (havail8 : NativeAllocationSuccess Stage8AllocationRequirements)
+    (A_avail : Nat → Fin 16 → Bool)
+    (hA_avail : ∀ (i : Fin schedule.length) (k : Fin 8),
+      ((schedule[i.val]'i.isLt).effects.data k.val).available = A_avail k.val)
+    (haw : ∀ (i : Fin schedule.length) m k, (schedule[i.val]'i.isLt).effects.allocateWeights m k = true)
+    (hae : ∀ (i : Fin schedule.length) q, (schedule[i.val]'i.isLt).effects.allocateEvaluation q = true)
+    (returned : ∀ i : Fin schedule.length, I3.CompileReturn32 (schedule[i.val]'i.isLt).payment (schedule[i.val]'i.isLt).compiled)
+    (hmu : ∀ i : Fin schedule.length, (schedule[i.val]'i.isLt).effects.mu = walletMu)
+    (hnu : ∀ i : Fin schedule.length, (schedule[i.val]'i.isLt).effects.nu = walletNu)
+    (hearly : ∀ i : Fin schedule.length, (schedule[i.val]'i.isLt).effects.earlyGuard = realModelEarlyGuard)
+    (htg : ∀ i : Fin schedule.length, (schedule[i.val]'i.isLt).effects.traceGuard = realModelTraceGuard)
+    (hg4 : ∀ i : Fin schedule.length,
+      (schedule[i.val]'i.isLt).effects.guard4 = fun ch => realModelGuard4 ch && realModelNonDegenerateCheck ch)
+    (rngCap : Nat → Nat)
+    (avail : Nat → Fin 8 → Fin 16 → Bool)
+    (havBelow : ∀ i (k : Fin 8), k.val < rngCap i → avail i k 0 = A_avail k.val 0)
+    (havFail : ∀ i (h : rngCap i < 8), avail i ⟨rngCap i, h⟩ 0 = false)
+    (failure : Nat → Fin 8 → Fin 16 → getrandom_1.error.Error)
+    (dupAbort : Bool)
+    (initial simInitial : WalletStore)
+    (hinitEmpty : initial.nonces = [])
+    (cost : ManySpend.Request → CallCost) (charges : ManySpend.Request → CallCharges)
+    (exposed : AspisRRPage.RplWire → List Bytes)
+    (D : LiteralByteProtocol.Decoder) (d0 pad : Input)
+    (x0 : AspisRR.Public)
+    (interp : _root_.Array (WideExact × WideExact) → Option (CBivariate WideExact))
+    (hok : InterpOK interp)
+    (rest : MultiCampaign.Rest (MultiTable.protocols (compiledRows schedule)))
+    (own : Nat → Unit → AspisRR.Public → W → HonestCall.Program Bytes State (Reply WireI))
+    (b : HonestCall.Budget) (dom : Finset Bytes)
+    (base program : Fin b.calls → State)
+    (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
+    (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
+    (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
+    (hw : b.work + 1526 * b.calls ≤ 2 ^ 100) (hs : b.submissions ≤ 2 ^ 100)
+    (hc : b.calls ≤ 2 ^ 20)
+    (hA : OwnInClass own b A)
+    (hdom : idxTableCarrier (compiledRows schedule) fallback entry
+      (finite_compiled_schedule_side schedule fallback entry distinct platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz returned haw hae
+        walletMu walletNu hmu hnu wallet_product 0 (le_refl 0))
+      initial simInitial cost charges (payloadSerializer compactProofVecOfPublication) exposed
+      D d0 pad rest own (pageOutBudget b)
+      (pageOutMaskWrap2 (walletPostProg7Map) schedule fallback
+        (MultiTable.provider (compiledRows schedule) fallback entry
+          (finite_compiled_schedule_side schedule fallback entry distinct platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz returned haw hae
+            walletMu walletNu hmu hnu wallet_product 0 (le_refl 0))
+          initial simInitial cost charges (payloadSerializer compactProofVecOfPublication) exposed).base.allowed
+        (MultiTable.provider (compiledRows schedule) fallback entry
+          (finite_compiled_schedule_side schedule fallback entry distinct platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz returned haw hae
+            walletMu walletNu hmu hnu wallet_product 0 (le_refl 0))
+          initial simInitial cost charges (payloadSerializer compactProofVecOfPublication) exposed).base.allowedDecidable
+        rngCap (aCap A_avail) ioOk ioNext A 0 (availState s0)) ⊆ dom)
+        :
+    let rows := compiledRows schedule
+    let serialize := payloadSerializer compactProofVecOfPublication
+    let side := finite_compiled_schedule_side schedule fallback entry distinct platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz returned haw hae
+      walletMu walletNu hmu hnu wallet_product 0 (le_refl 0)
+    let RP := MultiTable.provider rows fallback entry side initial simInitial cost charges serialize exposed
+    let A' := pageOutMaskWrap2 (walletPostProg7Map) schedule fallback RP.base.allowed RP.base.allowedDecidable
+      rngCap (aCap A_avail) ioOk ioNext A 0 (availState s0)
+    let lawPage := uploadLawInd (MultiTable.protocols rows) dom b.calls rest base program
+    lawPage.mass (fun d => IdxRedirectContract realSourceParser
+      (fnLog RP.base.publicOf RP.base.allowed RP.base.allowedDecidable
+        (fun sd : MultiTable.Seed rows => sd.realCoins)
+        (Fwallet schedule fallback stStore avail failure dupAbort)
+        (fun _ _ => ()) (pubOfIdx d0) rustVerdict own (0, s0) () A d)) ≤
+      walletExplicitError7 b (if shared then 1 else schedule.length) (initial.nonces.length + simInitial.nonces.length) (seen s0).card +
+      ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b) +
+      permMean (fun s : Equiv.Perm State =>
+        let side_s := sideTag side s
+        let RPL_s := MultiRpl.provider rows fallback entry side_s initial simInitial cost charges serialize exposed
+        let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
+        let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own () A'
+        let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
+        let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
+        let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
+        let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls rest wallet_s
+        mean (fun c' : Bank.Coins =>
+          witnessAdvantageAnyX RPL_s.base realSourceParser RelS lawB_s
+            (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
+              (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c')))) :=
+  redirect_resistance_wallet7_table_route shared
+    schedule fallback entry distinct
+    stStore seen availState ioOk ioNext wc s0 hseen0 contents_exact
+    reserve72 hco htz hrange sortTotal sortAdopted
+    dedupTotal dedupAdopted intoIter zRow hrev htry_arr
+    guard2 hRevSpec wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc
+    havail8 A_avail hA_avail haw hae returned htg hg4 rngCap avail havBelow havFail failure dupAbort
+    (finite_compiled_schedule_side schedule fallback entry distinct platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz returned haw hae
+      walletMu walletNu hmu hnu wallet_product 0 (le_refl 0))
+    initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok rest own b dom
+    base program A ContractAny ContractReserve
+    (compiledRows_publicInput_tag schedule) hearly (pageout2_compiledRows_hsuff schedule htg hg4)
+    hw hs hc hA hdom
+
+
+theorem redirect_resistance_wallet7_averaged_public_aux_route (shared : Bool) {I S UA W Aux : Type}
+    (Phi : HonestCall.Law I)
+    (sched : I → List CompiledPayment)
+    (hnonempty : ∀ i : I, 0 < (sched i).length)
+    (aux : I → Aux)
+    (stStore : StateOnlyMaskNonceStore S) (seen : S → Finset State)
+    (availState : S → UA) (ioOk : UA → Bool) (ioNext : UA → UA)
+    (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
+    (s0 : S)
+    (hseen0 : (seen s0).card ≤ 2 ^ 80)
+    (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
+    (reserve72 : I2.StdVecTryReserveExactRows72Success)
+    (hco : I3.StdU16CountOnesAdopted16Nov)
+    (htz : I3.StdU16TrailingZerosAdopted16Nov)
+    (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
+    (sortTotal : GlueSortUnstableU16Total)
+    (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
+    (dedupTotal : GlueVecDedupU16Total)
+    (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
+    (intoIter : StdVecIntoIterU16)
+    (zRow : ZeroizingArray32Row)
+    (hrev : StdU32ReverseBitsRow)
+    (htry_arr : StdTryFromSliceArrayRow)
+    (guard2 : GuardLibraryRows2)
+    (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
+    (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
+    (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
+    (row32 : Asm.ZeroizingArrayRow 32#usize wrap32)
+    (row64 : Asm.ZeroizingArrayRow 64#usize wrap64)
+    (hasref32 : ZeroizingAsRef32Row wrap32)
+    (hAlloc57 : NativeAllocationSuccess Stage57AllocationRequirements)
+    (halloc : PTOP.R2L.FixClosure.Stage4AllocSuccess)
+    (havail8 : NativeAllocationSuccess Stage8AllocationRequirements)
+    (A_avail : Nat → Fin 16 → Bool)
+    (hA_avail : ∀ i ∈ Phi.weights.map Prod.fst, ∀ (j : Fin (sched i).length) (k : Fin 8),
+      (((sched i)[j.val]'j.isLt).effects.data k.val).available = A_avail k.val)
+    (rngCap : Nat → Nat)
+    (avail : Nat → Fin 8 → Fin 16 → Bool)
+    (havBelow : ∀ idx (k : Fin 8), k.val < rngCap idx → avail idx k 0 = A_avail k.val 0)
+    (havFail : ∀ idx (h : rngCap idx < 8), avail idx ⟨rngCap idx, h⟩ 0 = false)
+    (failure : I → Nat → Fin 8 → Fin 16 → getrandom_1.error.Error)
+    (dupAbort : Bool)
+    (initial simInitial : WalletStore)
+    (hinitEmpty : initial.nonces = [])
+    (cost : ManySpend.Request → CallCost) (charges : ManySpend.Request → CallCharges)
+    (exposed : AspisRRPage.RplWire → List Bytes)
+    (D : LiteralByteProtocol.Decoder) (d0 pad : Input)
+    (x0 : AspisRR.Public)
+    (interp : _root_.Array (WideExact × WideExact) → Option (CBivariate WideExact))
+    (hok : InterpOK interp)
+    (rest : ∀ i : I, MultiCampaign.Rest (MultiTable.protocols (compiledRows (sched i))))
+    (own : List TypedPublic → Aux → Nat → Unit → AspisRR.Public → W → HonestCall.Program Bytes State (Reply WireI))
+    (camp : List TypedPublic → Aux → OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
+    (b : HonestCall.Budget) (dom : Finset Bytes)
+    (base program : I → Fin b.calls → State)
+    (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
+    (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
+    (hdistinct : ∀ i ∈ Phi.weights.map Prod.fst,
+      Function.Injective (fun j : Fin (sched i).length => (compiledRows (sched i) j).publicInput))
+    (hreturned : ∀ i ∈ Phi.weights.map Prod.fst, ∀ j : Fin (sched i).length,
+      I3.CompileReturn32 ((sched i)[j.val]'j.isLt).payment ((sched i)[j.val]'j.isLt).compiled)
+    (hwt : ∀ i ∈ Phi.weights.map Prod.fst, ∀ (j : Fin (sched i).length) m k,
+      ((sched i)[j.val]'j.isLt).effects.allocateWeights m k = true)
+    (het : ∀ i ∈ Phi.weights.map Prod.fst, ∀ (j : Fin (sched i).length) q,
+      ((sched i)[j.val]'j.isLt).effects.allocateEvaluation q = true)
+    (hmu : ∀ i ∈ Phi.weights.map Prod.fst, ∀ j : Fin (sched i).length,
+      ((sched i)[j.val]'j.isLt).effects.mu = walletMu)
+    (hnu : ∀ i ∈ Phi.weights.map Prod.fst, ∀ j : Fin (sched i).length,
+      ((sched i)[j.val]'j.isLt).effects.nu = walletNu)
+    (hguards : ∀ i ∈ Phi.weights.map Prod.fst, ∀ j : Fin (sched i).length,
+      ((sched i)[j.val]'j.isLt).effects.earlyGuard = realModelEarlyGuard ∧
+      ((sched i)[j.val]'j.isLt).effects.traceGuard = realModelTraceGuard ∧
+      ((sched i)[j.val]'j.isLt).effects.guard4 = fun ch => realModelGuard4 ch && realModelNonDegenerateCheck ch)
+    (hw : b.work + 1526 * b.calls ≤ 2 ^ 100) (hs : b.submissions ≤ 2 ^ 100)
+    (hc : b.calls ≤ 2 ^ 20)
+    (hC : ∀ i ∈ Phi.weights.map Prod.fst,
+      OwnInClass (own (publicSchedule (sched i)) (aux i)) b (camp (publicSchedule (sched i)) (aux i)))
+    (hdom : ∀ i (hi : i ∈ Phi.weights.map Prod.fst),
+      let rows := compiledRows (sched i)
+      let fb := fixedFallback (sched i).length (hnonempty i)
+      let en := fixedEntry (sched i).length (hnonempty i)
+      let side0 := finite_compiled_schedule_side (sched i) fb en (hdistinct i hi)
+        platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz (hreturned i hi) (hwt i hi) (het i hi) walletMu walletNu
+        (hmu i hi) (hnu i hi) wallet_product 0 (le_refl 0)
+      let RP := MultiTable.provider rows fb en side0 initial simInitial cost charges
+        (payloadSerializer compactProofVecOfPublication) exposed
+      idxTableCarrier rows fb en side0 initial simInitial cost charges
+        (payloadSerializer compactProofVecOfPublication) exposed D d0 pad (rest i)
+        (own (publicSchedule (sched i)) (aux i)) (pageOutBudget b)
+        (pageOutMaskWrap2 (walletPostProg7Map) (sched i) fb RP.base.allowed RP.base.allowedDecidable
+          rngCap (aCap A_avail) ioOk ioNext (camp (publicSchedule (sched i)) (aux i)) 0 (availState s0)) ⊆ dom)
+        :
+    let serialize := payloadSerializer compactProofVecOfPublication
+    tableLawExp Phi (fun i =>
+      if hi : i ∈ Phi.weights.map Prod.fst then
+        let rows := compiledRows (sched i)
+        let fb := fixedFallback (sched i).length (hnonempty i)
+        let en := fixedEntry (sched i).length (hnonempty i)
+        let side0 := finite_compiled_schedule_side (sched i) fb en (hdistinct i hi)
+          platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz (hreturned i hi) (hwt i hi) (het i hi) walletMu walletNu
+          (hmu i hi) (hnu i hi) wallet_product 0 (le_refl 0)
+        let RP := MultiTable.provider rows fb en side0 initial simInitial cost charges serialize exposed
+        let lawPage := uploadLawInd (MultiTable.protocols rows) dom b.calls (rest i) (base i) (program i)
+        lawPage.mass (fun d => IdxRedirectContract realSourceParser
+          (fnLog RP.base.publicOf RP.base.allowed RP.base.allowedDecidable
+            (fun sd : MultiTable.Seed rows => sd.realCoins)
+            (Fwallet (sched i) fb stStore avail (failure i) dupAbort)
+            (fun _ _ => ()) (pubOfIdx d0) rustVerdict
+            (own (publicSchedule (sched i)) (aux i)) (0, s0) ()
+            (camp (publicSchedule (sched i)) (aux i)) d))
+      else 0) ≤
+      tableLawExp Phi (fun i =>
+        walletExplicitError7 b (if shared then 1 else (sched i).length) (initial.nonces.length + simInitial.nonces.length)
+          (seen s0).card) +
+      ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b) +
+      permMean (fun s : Equiv.Perm State =>
+        mean (fun c' : Bank.Coins =>
+          tableLawExp Phi (fun i =>
+            if hi : i ∈ Phi.weights.map Prod.fst then
+              let rows := compiledRows (sched i)
+              let fb := fixedFallback (sched i).length (hnonempty i)
+              let en := fixedEntry (sched i).length (hnonempty i)
+              let side0 := finite_compiled_schedule_side (sched i) fb en (hdistinct i hi)
+                platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz (hreturned i hi) (hwt i hi) (het i hi) walletMu walletNu
+                (hmu i hi) (hnu i hi) wallet_product 0 (le_refl 0)
+              let RP := MultiTable.provider rows fb en side0 initial simInitial cost charges serialize exposed
+              let side_s := sideTag side0 s
+              let RPL_s := MultiRpl.provider rows fb en side_s initial simInitial cost charges serialize exposed
+              let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
+              let A' := pageOutMaskWrap2 (walletPostProg7Map) (sched i) fb RP.base.allowed RP.base.allowedDecidable
+                rngCap (aCap A_avail) ioOk ioNext (camp (publicSchedule (sched i)) (aux i)) 0 (availState s0)
+              let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ())
+                (own (publicSchedule (sched i)) (aux i)) () A'
+              let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
+              let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
+              let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
+              let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls (rest i) wallet_s
+              witnessAdvantageAnyX RPL_s.base realSourceParser RelS lawB_s
+                (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
+                  (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c'))
+            else 0))) := by
+  intro serialize
+  have hpt : ∀ i ∈ Phi.weights.map Prod.fst,
+      (if hi : i ∈ Phi.weights.map Prod.fst then
+        let rows := compiledRows (sched i)
+        let fb := fixedFallback (sched i).length (hnonempty i)
+        let en := fixedEntry (sched i).length (hnonempty i)
+        let side0 := finite_compiled_schedule_side (sched i) fb en (hdistinct i hi)
+          platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz (hreturned i hi) (hwt i hi) (het i hi) walletMu walletNu
+          (hmu i hi) (hnu i hi) wallet_product 0 (le_refl 0)
+        let RP := MultiTable.provider rows fb en side0 initial simInitial cost charges serialize exposed
+        let lawPage := uploadLawInd (MultiTable.protocols rows) dom b.calls (rest i) (base i) (program i)
+        lawPage.mass (fun d => IdxRedirectContract realSourceParser
+          (fnLog RP.base.publicOf RP.base.allowed RP.base.allowedDecidable
+            (fun sd : MultiTable.Seed rows => sd.realCoins)
+            (Fwallet (sched i) fb stStore avail (failure i) dupAbort)
+            (fun _ _ => ()) (pubOfIdx d0) rustVerdict
+            (own (publicSchedule (sched i)) (aux i)) (0, s0) ()
+            (camp (publicSchedule (sched i)) (aux i)) d))
+      else 0) ≤
+      (walletExplicitError7 b (if shared then 1 else (sched i).length) (initial.nonces.length + simInitial.nonces.length)
+        (seen s0).card +
+      ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b)) +
+      permMean (fun s : Equiv.Perm State =>
+        mean (fun c' : Bank.Coins =>
+          if hi : i ∈ Phi.weights.map Prod.fst then
+            let rows := compiledRows (sched i)
+            let fb := fixedFallback (sched i).length (hnonempty i)
+            let en := fixedEntry (sched i).length (hnonempty i)
+            let side0 := finite_compiled_schedule_side (sched i) fb en (hdistinct i hi)
+              platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz (hreturned i hi) (hwt i hi) (het i hi) walletMu walletNu
+              (hmu i hi) (hnu i hi) wallet_product 0 (le_refl 0)
+            let RP := MultiTable.provider rows fb en side0 initial simInitial cost charges serialize exposed
+            let side_s := sideTag side0 s
+            let RPL_s := MultiRpl.provider rows fb en side_s initial simInitial cost charges serialize exposed
+            let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
+            let A' := pageOutMaskWrap2 (walletPostProg7Map) (sched i) fb RP.base.allowed RP.base.allowedDecidable
+              rngCap (aCap A_avail) ioOk ioNext (camp (publicSchedule (sched i)) (aux i)) 0 (availState s0)
+            let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ())
+              (own (publicSchedule (sched i)) (aux i)) () A'
+            let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
+            let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
+            let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
+            let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls (rest i) wallet_s
+            witnessAdvantageAnyX RPL_s.base realSourceParser RelS lawB_s
+              (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
+                (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c'))
+          else 0)) := by
+    intro i hi
+    simp only [dite_eq_left hi]
+    exact redirect_resistance_wallet7_compiled_route shared
+      (sched i) (fixedFallback (sched i).length (hnonempty i))
+      (fixedEntry (sched i).length (hnonempty i)) (hdistinct i hi)
+      stStore seen availState ioOk ioNext wc s0 hseen0 contents_exact
+      reserve72 hco htz hrange sortTotal sortAdopted
+      dedupTotal dedupAdopted intoIter zRow hrev htry_arr 
+      guard2 hRevSpec wrap32 wrap64 row32 row64 hasref32
+      hAlloc57 halloc havail8 A_avail (hA_avail i hi) (hwt i hi) (het i hi) (hreturned i hi)
+      (hmu i hi) (hnu i hi) (fun j => (hguards i hi j).1) (fun j => (hguards i hi j).2.1)
+      (fun j => (hguards i hi j).2.2) rngCap avail havBelow havFail (failure i) dupAbort
+      initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok (rest i)
+      (own (publicSchedule (sched i)) (aux i)) b dom (base i) (program i)
+      (camp (publicSchedule (sched i)) (aux i)) ContractAny
+        ContractReserve hw hs hc (hC i hi) (hdom i hi)
+  have h1 := tableLawExp_mono Phi hpt
+  rw [tableLawExp_add_local, tableLawExp_add_local, tableLawExp_permMean_comm] at h1
+  have hconst : tableLawExp Phi (fun _ => ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b)) =
+      ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b) := expectation_const Phi _
+  rw [hconst] at h1
+  have h2 :
+      permMean (fun s : Equiv.Perm State =>
+        tableLawExp Phi (fun i =>
+          mean (fun c' : Bank.Coins =>
+            if hi : i ∈ Phi.weights.map Prod.fst then
+              let rows := compiledRows (sched i)
+              let fb := fixedFallback (sched i).length (hnonempty i)
+              let en := fixedEntry (sched i).length (hnonempty i)
+              let side0 := finite_compiled_schedule_side (sched i) fb en (hdistinct i hi)
+                platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz (hreturned i hi) (hwt i hi) (het i hi) walletMu walletNu
+                (hmu i hi) (hnu i hi) wallet_product 0 (le_refl 0)
+              let RP := MultiTable.provider rows fb en side0 initial simInitial cost charges serialize exposed
+              let side_s := sideTag side0 s
+              let RPL_s := MultiRpl.provider rows fb en side_s initial simInitial cost charges serialize exposed
+              let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
+              let A' := pageOutMaskWrap2 (walletPostProg7Map) (sched i) fb RP.base.allowed RP.base.allowedDecidable
+                rngCap (aCap A_avail) ioOk ioNext (camp (publicSchedule (sched i)) (aux i)) 0 (availState s0)
+              let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ())
+                (own (publicSchedule (sched i)) (aux i)) () A'
+              let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
+              let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
+              let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
+              let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls (rest i) wallet_s
+              witnessAdvantageAnyX RPL_s.base realSourceParser RelS lawB_s
+                (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
+                  (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c'))
+            else 0))) =
+      permMean (fun s : Equiv.Perm State =>
+        mean (fun c' : Bank.Coins =>
+          tableLawExp Phi (fun i =>
+            if hi : i ∈ Phi.weights.map Prod.fst then
+              let rows := compiledRows (sched i)
+              let fb := fixedFallback (sched i).length (hnonempty i)
+              let en := fixedEntry (sched i).length (hnonempty i)
+              let side0 := finite_compiled_schedule_side (sched i) fb en (hdistinct i hi)
+                platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz (hreturned i hi) (hwt i hi) (het i hi) walletMu walletNu
+                (hmu i hi) (hnu i hi) wallet_product 0 (le_refl 0)
+              let RP := MultiTable.provider rows fb en side0 initial simInitial cost charges serialize exposed
+              let side_s := sideTag side0 s
+              let RPL_s := MultiRpl.provider rows fb en side_s initial simInitial cost charges serialize exposed
+              let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
+              let A' := pageOutMaskWrap2 (walletPostProg7Map) (sched i) fb RP.base.allowed RP.base.allowedDecidable
+                rngCap (aCap A_avail) ioOk ioNext (camp (publicSchedule (sched i)) (aux i)) 0 (availState s0)
+              let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ())
+                (own (publicSchedule (sched i)) (aux i)) () A'
+              let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
+              let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
+              let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
+              let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls (rest i) wallet_s
+              witnessAdvantageAnyX RPL_s.base realSourceParser RelS lawB_s
+                (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
+                  (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c'))
+            else 0))) := by
+    congr 1; funext s
+    exact tableLawExp_mean_comm_local Phi _
+  rw [h2] at h1
+  exact h1
+
+
+
+
+theorem redirect_resistance_wallet7_table_raw {S UA W : Type}
+    (schedule : List CompiledPayment) (fallback : Fin schedule.length)
+    (entry : Nat → Fin schedule.length)
+    (distinct : Function.Injective (fun i => (compiledRows schedule i).publicInput))
+    (stStore : StateOnlyMaskNonceStore S) (seen : S → Finset State)
+    (availState : S → UA) (ioOk : UA → Bool) (ioNext : UA → UA)
+    (wc : WalletStoreContractLive stStore seen availState ioOk ioNext)
+    (s0 : S)
+    (hseen0 : (seen s0).card ≤ 2 ^ 80)
+    -- Prover stdlib rows (no PlatformWord64; no AtomicCounter*; no ProgressSink*; no mapId/mapRow/hmapQ/hmap)
+    (contents_exact : PTOP.R2L.C.StdVecTryReserveExactContents)
+    (reserve72 : I2.StdVecTryReserveExactRows72Success)
+    (hco : I3.StdU16CountOnesAdopted16Nov)
+    (htz : I3.StdU16TrailingZerosAdopted16Nov)
+    (hrange : AspisContracts.CoreIteratorAny.rangeUsizeProver)
+    (sortTotal : GlueSortUnstableU16Total)
+    (sortAdopted : I3.StdSortUnstableU16Adopted16Nov)
+    (dedupTotal : GlueVecDedupU16Total)
+    (dedupAdopted : I3.StdVecDedupU16Adopted16Nov)
+    (intoIter : StdVecIntoIterU16)
+    (zRow : ZeroizingArray32Row)
+    (hrev : StdU32ReverseBitsRow)
+    (htry_arr : StdTryFromSliceArrayRow)
+    (guard2 : GuardLibraryRows2)
+    (hRevSpec : PTOP.QuickPin3.StdU32ReverseBits)
+    (wrap32 : Array U8 32#usize → zeroize.Zeroizing (Array U8 32#usize))
+    (wrap64 : Array U8 64#usize → zeroize.Zeroizing (Array U8 64#usize))
+    (row32 : Asm.ZeroizingArrayRow 32#usize wrap32)
+    (row64 : Asm.ZeroizingArrayRow 64#usize wrap64)
+    (hasref32 : ZeroizingAsRef32Row wrap32)
+    (hAlloc57 : NativeAllocationSuccess Stage57AllocationRequirements)
+    (halloc : PTOP.R2L.FixClosure.Stage4AllocSuccess)
+    (havail8 : NativeAllocationSuccess Stage8AllocationRequirements)
+    (A_avail : Nat → Fin 16 → Bool)
+    (hA_avail : ∀ (i : Fin schedule.length) (k : Fin 8),
+      ((schedule[i.val]'i.isLt).effects.data k.val).available = A_avail k.val)
+    (haw : ∀ (i : Fin schedule.length) m k, (schedule[i.val]'i.isLt).effects.allocateWeights m k = true)
+    (hae : ∀ (i : Fin schedule.length) q, (schedule[i.val]'i.isLt).effects.allocateEvaluation q = true)
+    (returned : ∀ i : Fin schedule.length, I3.CompileReturn32 (schedule[i.val]'i.isLt).payment (schedule[i.val]'i.isLt).compiled)
+    (htg : ∀ i : Fin schedule.length, (schedule[i.val]'i.isLt).effects.traceGuard = realModelTraceGuard)
+    (hg4 : ∀ i : Fin schedule.length,
+      (schedule[i.val]'i.isLt).effects.guard4 = fun ch => realModelGuard4 ch && realModelNonDegenerateCheck ch)
+    (rngCap : Nat → Nat)
+    (avail : Nat → Fin 8 → Fin 16 → Bool)
+    (havBelow : ∀ i (k : Fin 8), k.val < rngCap i → avail i k 0 = A_avail k.val 0)
+    (havFail : ∀ i (h : rngCap i < 8), avail i ⟨rngCap i, h⟩ 0 = false)
+    (failure : Nat → Fin 8 → Fin 16 → getrandom_1.error.Error)
+    (dupAbort : Bool)
+    (side : Multi.ScheduleSide (compiledRows schedule) fallback entry walletMu walletNu 0)
+    (initial simInitial : WalletStore)
+    (hinitEmpty : initial.nonces = [])
+    (cost : ManySpend.Request → CallCost) (charges : ManySpend.Request → CallCharges)
+    (exposed : AspisRRPage.RplWire → List Bytes)
+    (D : LiteralByteProtocol.Decoder) (d0 pad : Input)
+    (x0 : AspisRR.Public)
+    (interp : _root_.Array (WideExact × WideExact) → Option (CBivariate WideExact))
+    (hok : InterpOK interp)
+    (rest : MultiCampaign.Rest (MultiTable.protocols (compiledRows schedule)))
+    (own : Nat → Unit → AspisRR.Public → W → HonestCall.Program Bytes State (Reply WireI))
+    (b : HonestCall.Budget) (dom : Finset Bytes)
+    (base program : Fin b.calls → State)
+    (A : OwnCampaign AspisRR.Public W ManySpend.Request WireI EntryContext Bytes State Unit)
+    (ContractAny : AspisContracts.CoreIteratorAny.chunksExactU8)
+    (ContractReserve : AspisContracts.AllocatorABICompilerSourceToELF.tryReserveExact)
+    (hrowsTag : ∀ j : Fin schedule.length, (compiledRows schedule j).publicInput.tag = 2)
+    (hearly : ∀ j : Fin schedule.length, (compiledRows schedule j).protocol.earlyGuard = realModelEarlyGuard)
+    (hsuff : ∀ (j : Fin schedule.length) (ch : PublicChallenges7),
+      (compiledRows schedule j).protocol.traceGuard ch = true →
+      (compiledRows schedule j).protocol.guard4 ch = true →
+      (ManySpend.input Compile.maskPivot (compiledRows schedule j).protocol.g (compiledRows schedule j).protocol.base
+        (protocolLayout (compiledRows schedule j).protocol) (compiledRows schedule j).protocol.words
+        (compiledRows schedule j).protocol.tower (compiledRows schedule j).protocol.ext
+        (compiledRows schedule j).protocol.terminal (compiledRows schedule j).protocol.domain
+        (compiledRows schedule j).protocol.queryPoint (compiledRows schedule j).protocol.foldPoint
+        (compiledRows schedule j).protocol.earlyGuard (compiledRows schedule j).protocol.traceGuard
+        (compiledRows schedule j).protocol.guard4 (compiledRows schedule j).aw (compiledRows schedule j).ae
+        (compiledRows schedule j).witness (compiledRows schedule j).publicInput
+        (compiledRows schedule j).wallet.history).publicCheck ch = true)
+    (hw : b.work + 1526 * b.calls ≤ 2 ^ 100) (hs : b.submissions ≤ 2 ^ 100)
+    (hc : b.calls ≤ 2 ^ 20)
+    (hA : OwnInClass own b A)
+    (hdom : idxTableCarrier (compiledRows schedule) fallback entry side initial simInitial
+      cost charges (payloadSerializer compactProofVecOfPublication) exposed D d0 pad rest own
+      (pageOutBudget b)
+      (pageOutMaskWrap2 (walletPostProg7Map) schedule fallback
+        (MultiTable.provider (compiledRows schedule) fallback entry side initial simInitial
+          cost charges (payloadSerializer compactProofVecOfPublication) exposed).base.allowed
+        (MultiTable.provider (compiledRows schedule) fallback entry side initial simInitial
+          cost charges (payloadSerializer compactProofVecOfPublication) exposed).base.allowedDecidable
+        rngCap (aCap A_avail) ioOk ioNext A 0 (availState s0)) ⊆ dom) :
+    let rows := compiledRows schedule
+    let serialize := payloadSerializer compactProofVecOfPublication
+    let RP := MultiTable.provider rows fallback entry side initial simInitial cost charges serialize exposed
+    let A' := pageOutMaskWrap2 (walletPostProg7Map) schedule fallback RP.base.allowed RP.base.allowedDecidable
+      rngCap (aCap A_avail) ioOk ioNext A 0 (availState s0)
+    let lawPage := uploadLawInd (MultiTable.protocols rows) dom b.calls rest base program
+    lawPage.mass (fun d => IdxRedirectContract realSourceParser
+      (fnLog RP.base.publicOf RP.base.allowed RP.base.allowedDecidable
+        (fun sd : MultiTable.Seed rows => sd.realCoins)
+        (Fwallet schedule fallback stStore avail failure dupAbort)
+        (fun _ _ => ()) (pubOfIdx d0) rustVerdict own (0, s0) () A d)) ≤
+      walletExplicitError7 b schedule.length (initial.nonces.length + simInitial.nonces.length) (seen s0).card +
+      permMean (fun s : Equiv.Perm State =>
+        let side_s := sideTag side s
+        let RPL_s := MultiRpl.provider rows fallback entry side_s initial simInitial cost charges serialize exposed
+        let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
+        let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own () A'
+        let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
+        let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
+        let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
+        let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls rest wallet_s
+        ((35 * b.calls : Nat) : ℚ) * capMax *
+          lawB_s.mass (fun d => ProgrammingFailure (simJournal RPL_s Env () Cmod_s d))) +
+      permMean (fun s : Equiv.Perm State =>
+        let side_s := sideTag side s
+        let RPL_s := MultiRpl.provider rows fallback entry side_s initial simInitial cost charges serialize exposed
+        let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
+        let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own () A'
+        let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
+        let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
+        let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
+        let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls rest wallet_s
+        mean (fun c' : Bank.Coins =>
+          witnessAdvantageAnyX RPL_s.base realSourceParser RelS lawB_s
+            (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
+              (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c')))) := by
+  simpa only [Bool.false_eq_true, ↓reduceIte] using
+    redirect_resistance_wallet7_table_raw_route false
+      schedule fallback entry distinct stStore seen availState ioOk ioNext wc s0 hseen0 contents_exact reserve72 hco htz hrange sortTotal sortAdopted dedupTotal dedupAdopted intoIter zRow hrev htry_arr guard2 hRevSpec wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8 A_avail hA_avail haw hae returned htg hg4 rngCap avail havBelow havFail failure dupAbort side initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok rest own b dom base program A ContractAny ContractReserve hrowsTag hearly hsuff hw hs hc hA hdom
+
 theorem redirect_resistance_wallet7_table {S UA W : Type}
     (schedule : List CompiledPayment) (fallback : Fin schedule.length)
     (entry : Nat → Fin schedule.length)
@@ -1061,66 +1767,9 @@ theorem redirect_resistance_wallet7_table {S UA W : Type}
           witnessAdvantageAnyX RPL_s.base realSourceParser RelS lawB_s
             (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
               (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c')))) := by
-  intro rows serialize RP A' lawPage
-  have hraw := redirect_resistance_wallet7_table_raw schedule fallback entry distinct
-    stStore seen availState ioOk ioNext wc s0 hseen0 contents_exact
-    reserve72 hco htz hrange sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter zRow hrev htry_arr
-    guard2 hRevSpec wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc
-    havail8 A_avail hA_avail haw hae returned htg hg4 rngCap avail havBelow havFail failure dupAbort
-    side initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok rest own b dom
-    base program A ContractAny ContractReserve
-    hrowsTag hearly hsuff hw hs hc hA hdom
-  have hpf_le :
-      permMean (fun s : Equiv.Perm State =>
-        let side_s := sideTag side s
-        let RPL_s := MultiRpl.provider rows fallback entry side_s initial simInitial cost charges serialize exposed
-        let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
-        let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own () A'
-        let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
-        let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
-        let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
-        let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls rest wallet_s
-        ((35 * b.calls : Nat) : ℚ) * capMax *
-          lawB_s.mass (fun d => ProgrammingFailure (simJournal RPL_s Env () Cmod_s d))) ≤
-      ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b) := by
-    have hA' : OwnInClass own (pageOutBudget b) A' :=
-      pageOutMaskWrap2_inClass (walletPostProg7Map) schedule fallback RP.base.allowed RP.base.allowedDecidable
-        rngCap (aCap A_avail) ioOk ioNext own b A 0 (availState s0) hA
-    have hpt : ∀ s : Equiv.Perm State,
-        (let side_s := sideTag side s
-         let RPL_s := MultiRpl.provider rows fallback entry side_s initial simInitial cost charges serialize exposed
-         let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
-         let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own () A'
-         let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
-         let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
-         let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
-         let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls rest wallet_s
-         ((35 * b.calls : Nat) : ℚ) * capMax *
-           lawB_s.mass (fun d => ProgrammingFailure (simJournal RPL_s Env () Cmod_s d))) ≤
-        ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b) := fun s => by
-      dsimp only
-      let b' := pageOutBudget b
-      let side_s := sideTag side s
-      let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own () A'
-      let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
-      let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
-      have hdom_s :
-          rrTableCarrier rows fallback entry side_s initial simInitial cost charges serialize exposed
-            D rustParser pad rest b' Cmod_s ⊆ dom := fun x hx =>
-        hdom (Finset.mem_biUnion.mpr ⟨s, Finset.mem_univ s, hx⟩)
-      have hCctx_s : CtxInClass b' Cctx_s :=
-        ctxCampBounded_inlineFree (fun _ _ => ()) ownTriv A_s b'.work b'.submissions b'.calls () 0
-          (untag_inClass (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ()) own ownTriv b' () A' hA')
-      have hCmod_s : InClass b' Cmod_s := inClass_toModel (pubOf d0) adm b' Cctx_s hCctx_s
-      have hpf_s := AspisRR.PfMass.pfMass_table_bound rows fallback entry side_s initial simInitial
-        cost charges serialize exposed D rustParser pad rest b' dom Cmod_s
-        hw hs hc hCmod_s hdom_s
-      exact mul_le_mul_of_nonneg_left hpf_s (mul_nonneg (Nat.cast_nonneg _) capMax_nonneg)
-    have hm := permMean_mono hpt
-    rw [permMean_const] at hm
-    exact hm
-  linarith
+  simpa only [Bool.false_eq_true, ↓reduceIte] using
+    redirect_resistance_wallet7_table_route false
+      schedule fallback entry distinct stStore seen availState ioOk ioNext wc s0 hseen0 contents_exact reserve72 hco htz hrange sortTotal sortAdopted dedupTotal dedupAdopted intoIter zRow hrev htry_arr guard2 hRevSpec wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8 A_avail hA_avail haw hae returned htg hg4 rngCap avail havBelow havFail failure dupAbort side initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok rest own b dom base program A ContractAny ContractReserve hrowsTag hearly hsuff hw hs hc hA hdom
 
 theorem redirect_resistance_wallet7_compiled {S UA W : Type}
     (schedule : List CompiledPayment) (fallback : Fin schedule.length)
@@ -1233,21 +1882,10 @@ theorem redirect_resistance_wallet7_compiled {S UA W : Type}
         mean (fun c' : Bank.Coins =>
           witnessAdvantageAnyX RPL_s.base realSourceParser RelS lawB_s
             (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
-              (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c')))) :=
-  redirect_resistance_wallet7_table
-    schedule fallback entry distinct
-    stStore seen availState ioOk ioNext wc s0 hseen0 contents_exact
-    reserve72 hco htz hrange sortTotal sortAdopted
-    dedupTotal dedupAdopted intoIter zRow hrev htry_arr
-    guard2 hRevSpec wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc
-    havail8 A_avail hA_avail haw hae returned htg hg4 rngCap avail havBelow havFail failure dupAbort
-    (finite_compiled_schedule_side schedule fallback entry distinct platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz returned haw hae
-      walletMu walletNu hmu hnu wallet_product 0 (le_refl 0))
-    initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok rest own b dom
-    base program A ContractAny ContractReserve
-    (compiledRows_publicInput_tag schedule) hearly (pageout2_compiledRows_hsuff schedule htg hg4)
-    hw hs hc hA hdom
-
+              (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c')))) := by
+  simpa only [Bool.false_eq_true, ↓reduceIte] using
+    redirect_resistance_wallet7_compiled_route false
+      schedule fallback entry distinct stStore seen availState ioOk ioNext wc s0 hseen0 contents_exact reserve72 hco htz hrange sortTotal sortAdopted dedupTotal dedupAdopted intoIter zRow hrev htry_arr guard2 hRevSpec wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8 A_avail hA_avail haw hae returned hmu hnu hearly htg hg4 rngCap avail havBelow havFail failure dupAbort initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok rest own b dom base program A ContractAny ContractReserve hw hs hc hA hdom
 
 theorem redirect_resistance_wallet7_averaged_public_aux {I S UA W Aux : Type}
     (Phi : HonestCall.Law I)
@@ -1390,135 +2028,13 @@ theorem redirect_resistance_wallet7_averaged_public_aux {I S UA W Aux : Type}
                 (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
                   (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c'))
             else 0))) := by
-  intro serialize
-  have hpt : ∀ i ∈ Phi.weights.map Prod.fst,
-      (if hi : i ∈ Phi.weights.map Prod.fst then
-        let rows := compiledRows (sched i)
-        let fb := fixedFallback (sched i).length (hnonempty i)
-        let en := fixedEntry (sched i).length (hnonempty i)
-        let side0 := finite_compiled_schedule_side (sched i) fb en (hdistinct i hi)
-          platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz (hreturned i hi) (hwt i hi) (het i hi) walletMu walletNu
-          (hmu i hi) (hnu i hi) wallet_product 0 (le_refl 0)
-        let RP := MultiTable.provider rows fb en side0 initial simInitial cost charges serialize exposed
-        let lawPage := uploadLawInd (MultiTable.protocols rows) dom b.calls (rest i) (base i) (program i)
-        lawPage.mass (fun d => IdxRedirectContract realSourceParser
-          (fnLog RP.base.publicOf RP.base.allowed RP.base.allowedDecidable
-            (fun sd : MultiTable.Seed rows => sd.realCoins)
-            (Fwallet (sched i) fb stStore avail (failure i) dupAbort)
-            (fun _ _ => ()) (pubOfIdx d0) rustVerdict
-            (own (publicSchedule (sched i)) (aux i)) (0, s0) ()
-            (camp (publicSchedule (sched i)) (aux i)) d))
-      else 0) ≤
-      (walletExplicitError7 b (sched i).length (initial.nonces.length + simInitial.nonces.length)
-        (seen s0).card +
-      ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b)) +
-      permMean (fun s : Equiv.Perm State =>
-        mean (fun c' : Bank.Coins =>
-          if hi : i ∈ Phi.weights.map Prod.fst then
-            let rows := compiledRows (sched i)
-            let fb := fixedFallback (sched i).length (hnonempty i)
-            let en := fixedEntry (sched i).length (hnonempty i)
-            let side0 := finite_compiled_schedule_side (sched i) fb en (hdistinct i hi)
-              platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz (hreturned i hi) (hwt i hi) (het i hi) walletMu walletNu
-              (hmu i hi) (hnu i hi) wallet_product 0 (le_refl 0)
-            let RP := MultiTable.provider rows fb en side0 initial simInitial cost charges serialize exposed
-            let side_s := sideTag side0 s
-            let RPL_s := MultiRpl.provider rows fb en side_s initial simInitial cost charges serialize exposed
-            let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
-            let A' := pageOutMaskWrap2 (walletPostProg7Map) (sched i) fb RP.base.allowed RP.base.allowedDecidable
-              rngCap (aCap A_avail) ioOk ioNext (camp (publicSchedule (sched i)) (aux i)) 0 (availState s0)
-            let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ())
-              (own (publicSchedule (sched i)) (aux i)) () A'
-            let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
-            let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
-            let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
-            let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls (rest i) wallet_s
-            witnessAdvantageAnyX RPL_s.base realSourceParser RelS lawB_s
-              (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
-                (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c'))
-          else 0)) := by
-    intro i hi
-    simp only [dite_eq_left hi]
-    exact redirect_resistance_wallet7_compiled
-      (sched i) (fixedFallback (sched i).length (hnonempty i))
-      (fixedEntry (sched i).length (hnonempty i)) (hdistinct i hi)
-      stStore seen availState ioOk ioNext wc s0 hseen0 contents_exact
-      reserve72 hco htz hrange sortTotal sortAdopted
-      dedupTotal dedupAdopted intoIter zRow hrev htry_arr 
-      guard2 hRevSpec wrap32 wrap64 row32 row64 hasref32
-      hAlloc57 halloc havail8 A_avail (hA_avail i hi) (hwt i hi) (het i hi) (hreturned i hi)
-      (hmu i hi) (hnu i hi) (fun j => (hguards i hi j).1) (fun j => (hguards i hi j).2.1)
-      (fun j => (hguards i hi j).2.2) rngCap avail havBelow havFail (failure i) dupAbort
-      initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok (rest i)
-      (own (publicSchedule (sched i)) (aux i)) b dom (base i) (program i)
-      (camp (publicSchedule (sched i)) (aux i)) ContractAny
-        ContractReserve hw hs hc (hC i hi) (hdom i hi)
-  have h1 := tableLawExp_mono Phi hpt
-  rw [tableLawExp_add_local, tableLawExp_add_local, tableLawExp_permMean_comm] at h1
-  have hconst : tableLawExp Phi (fun _ => ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b)) =
-      ((35 * b.calls : Nat) : ℚ) * capMax * AspisRR.PfMass.pfMass (pageOutBudget b) := expectation_const Phi _
-  rw [hconst] at h1
-  have h2 :
-      permMean (fun s : Equiv.Perm State =>
-        tableLawExp Phi (fun i =>
-          mean (fun c' : Bank.Coins =>
-            if hi : i ∈ Phi.weights.map Prod.fst then
-              let rows := compiledRows (sched i)
-              let fb := fixedFallback (sched i).length (hnonempty i)
-              let en := fixedEntry (sched i).length (hnonempty i)
-              let side0 := finite_compiled_schedule_side (sched i) fb en (hdistinct i hi)
-                platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz (hreturned i hi) (hwt i hi) (het i hi) walletMu walletNu
-                (hmu i hi) (hnu i hi) wallet_product 0 (le_refl 0)
-              let RP := MultiTable.provider rows fb en side0 initial simInitial cost charges serialize exposed
-              let side_s := sideTag side0 s
-              let RPL_s := MultiRpl.provider rows fb en side_s initial simInitial cost charges serialize exposed
-              let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
-              let A' := pageOutMaskWrap2 (walletPostProg7Map) (sched i) fb RP.base.allowed RP.base.allowedDecidable
-                rngCap (aCap A_avail) ioOk ioNext (camp (publicSchedule (sched i)) (aux i)) 0 (availState s0)
-              let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ())
-                (own (publicSchedule (sched i)) (aux i)) () A'
-              let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
-              let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
-              let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
-              let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls (rest i) wallet_s
-              witnessAdvantageAnyX RPL_s.base realSourceParser RelS lawB_s
-                (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
-                  (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c'))
-            else 0))) =
-      permMean (fun s : Equiv.Perm State =>
-        mean (fun c' : Bank.Coins =>
-          tableLawExp Phi (fun i =>
-            if hi : i ∈ Phi.weights.map Prod.fst then
-              let rows := compiledRows (sched i)
-              let fb := fixedFallback (sched i).length (hnonempty i)
-              let en := fixedEntry (sched i).length (hnonempty i)
-              let side0 := finite_compiled_schedule_side (sched i) fb en (hdistinct i hi)
-                platformWord_holds (i2_tryReserveContents_of_c contents_exact) htz (hreturned i hi) (hwt i hi) (het i hi) walletMu walletNu
-                (hmu i hi) (hnu i hi) wallet_product 0 (le_refl 0)
-              let RP := MultiTable.provider rows fb en side0 initial simInitial cost charges serialize exposed
-              let side_s := sideTag side0 s
-              let RPL_s := MultiRpl.provider rows fb en side_s initial simInitial cost charges serialize exposed
-              let Env := modelEnvT (F := F) (MultiTable.Seed rows) D rustParser
-              let A' := pageOutMaskWrap2 (walletPostProg7Map) (sched i) fb RP.base.allowed RP.base.allowedDecidable
-                rngCap (aCap A_avail) ioOk ioNext (camp (publicSchedule (sched i)) (aux i)) 0 (availState s0)
-              let A_s := untag (W' := Unit) (fun x => (tag s x).val) (fun _ _ => ())
-                (own (publicSchedule (sched i)) (aux i)) () A'
-              let Cctx_s := inlineFree (fun _ _ => ()) ownTriv A_s () 0
-              let Cmod_s := toModel (Witness := ManySpend.Witness F) (pubOf d0) adm Cctx_s
-              let wallet_s := PublicCampaign.walletLaw (muTag s walletNu) (nuTag s walletNu) side_s.keys
-              let lawB_s := MultiRpl.lawInd (MultiTable.protocols rows) dom b.calls (rest i) wallet_s
-              witnessAdvantageAnyX RPL_s.base realSourceParser RelS lawB_s
-                (witnessAdversaryFirst RPL_s Env realSourceParser () x0 Cmod_s
-                  (extFast (ManySpend.RplPrem.toInput rustParser) D interp hok c'))
-            else 0))) := by
-    congr 1; funext s
-    exact tableLawExp_mean_comm_local Phi _
-  rw [h2] at h1
-  exact h1
-
+  simpa only [Bool.false_eq_true, ↓reduceIte] using
+    redirect_resistance_wallet7_averaged_public_aux_route false
+      Phi sched hnonempty aux stStore seen availState ioOk ioNext wc s0 hseen0 contents_exact reserve72 hco htz hrange sortTotal sortAdopted dedupTotal dedupAdopted intoIter zRow hrev htry_arr guard2 hRevSpec wrap32 wrap64 row32 row64 hasref32 hAlloc57 halloc havail8 A_avail hA_avail rngCap avail havBelow havFail failure dupAbort initial simInitial hinitEmpty cost charges exposed D d0 pad x0 interp hok rest own camp b dom base program ContractAny ContractReserve hdistinct hreturned hwt het hmu hnu hguards hw hs hc hC hdom
 
 
 end AspisRRPageOut3Final7
+
 
 #check @AspisRRPageOut3Final7.walletExplicitError7
 #check @AspisRRPageOut3Final7.redirect_resistance_wallet7_table_raw

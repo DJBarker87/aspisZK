@@ -686,7 +686,7 @@ def e2eSplDebitsFailureMass
       indicator (e2eSplDebitsBad D d pool token key adv k observations before after
         (extendWith (embDomainF AspisBlitzRustConvW15.callerFilter2 D d adv k) h g) coins)))
 
-private theorem forall₂_spl_backed_of_aligned
+theorem forall₂_spl_backed_of_aligned
     {P : List (List Receipt1) → Submission Bytes State EntryContext Bool → Prop}
     {dc : DataCells} {lc : LamportCells}
     {cells : AspisX2.PoolCellBytes} {lamports : AspisX2.PoolCellLamports}
