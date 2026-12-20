@@ -10,6 +10,7 @@ import sys
 
 SELECTION = Path("build/proofs/selection/SELECTION-HVZK-20261210.tsv")
 E2E_SELECTION = Path("build/proofs/selection/SELECTION-E2E-20261220.tsv")
+E2E_SPL_SELECTION = Path("build/proofs/selection/SELECTION-E2E-SPL-20261220.tsv")
 TARGETS = {
     "AspisRRKSC5Final": ["AspisRR.RoundKSC5.campaign_D4_final"],
     "AspisBlitzRustCleanFinal": ["AspisBlitzRustClean.rust_campaign_soundness_final"],
@@ -42,6 +43,26 @@ E2E_TARGETS = {
     ],
     "E2ETheoremB6ConditionalNonVacuity": [
         "AspisE2E.TheoremB6ConditionalNonVacuity.nonvacuity_theoremB6_conditional",
+    ],
+}
+E2E_SPL_TARGETS = {
+    "E2ESplTheoremA5": [
+        "AspisE2E.Spl.theoremA5_SPL",
+        "AspisE2E.Spl.theoremA5_SPL_from_as8i_genesis",
+    ],
+    "E2ESplTheoremB6": [
+        "AspisE2E.Spl.theoremB6_SPL_unified",
+        "AspisE2E.Spl.theoremB6_SPL_inMemory",
+        "AspisE2E.Spl.theoremB6_SPL_unified_from_as8i_genesis",
+        "AspisE2E.Spl.theoremB6_SPL_inMemory_from_as8i_genesis",
+    ],
+    "E2ESplNonVacuity": [
+        "AspisE2E.Spl.nonvacuity_theoremA5_SPL_conditional",
+        "AspisE2E.Spl.spl_rows_jointly_satisfiable_unconditional",
+        "AspisE2E.Spl.spl_rows_jointly_satisfiable_concrete",
+    ],
+    "E2ESplB6NonVacuity": [
+        "AspisE2E.Spl.nonvacuity_theoremB6_SPL_conditional",
     ],
 }
 
@@ -80,7 +101,18 @@ def check_files():
                 short = declaration.split(".")[-1]
                 require(any(kw + short in text for kw in ("theorem ", "abbrev ", "def ")), declaration)
     require(E2E_TARGETS.keys() <= e2e_names, str(E2E_TARGETS.keys() - e2e_names))
-    print(f"PASS {len(names):,} base + {len(e2e_names):,} end-to-end Lean source hashes and selected declaration names")
+    spl_names = set()
+    with E2E_SPL_SELECTION.open() as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            name, path = row["module"], Path(row["source_path"])
+            require(name not in names and name not in e2e_names and name not in spl_names and digest(path) == row["sha256"], f"{name} in {path}")
+            spl_names.add(name)
+            text = path.read_text()
+            for declaration in E2E_SPL_TARGETS.get(name, []):
+                short = declaration.split(".")[-1]
+                require(any(kw + short in text for kw in ("theorem ", "abbrev ", "def ")), declaration)
+    require(E2E_SPL_TARGETS.keys() <= spl_names, str(E2E_SPL_TARGETS.keys() - spl_names))
+    print(f"PASS {len(names):,} base + {len(e2e_names):,} end-to-end + {len(spl_names):,} SPL Lean source hashes and selected declaration names")
 
 
 def transaction(live):
@@ -134,7 +166,7 @@ def main():
         skipped.append("program binaries")
     if args.sources or args.cached or args.rebuild:
         import formal
-        formal.run([SELECTION, E2E_SELECTION], {**TARGETS, **E2E_TARGETS}, args)
+        formal.run([SELECTION, E2E_SELECTION, E2E_SPL_SELECTION], {**TARGETS, **E2E_TARGETS, **E2E_SPL_TARGETS}, args)
         checked.append("imports")
     if args.cached or args.rebuild:
         checked.append(("cached declarations" if args.cached else "source rebuild") + " and axioms")

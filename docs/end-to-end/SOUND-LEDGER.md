@@ -3278,3 +3278,35 @@ On branch `e2e-final-repair` (without altering `main` or the historical `build/p
 3. Added `ASPIS_TOOL_HASHES=record` mode to `build/proofs/emission/page-wrapper/emit.sh`, matching `emit_onchain.py` and `client_emit.py`, so an outsider running freshly compiled Charon/Aeneas binaries records translator digests without bypassing checks manually.
 4. Documented and verified that `proofs/extracted/page-wrapper/WrapD/{TypesExternal,FunsExternal}.lean` are hand-authored bridge modules forwarding to `ProverAspis` and declaring zero Lean axioms (`verify-hvzk.py` checks both files for `axiom` declarations and checks their digests against `HVZK-SHA256SUMS`).
 5. **End-to-end regeneration receipt**: `run_all.sh` ran against the exported `1b85fbcc301` archive with `ASPIS_TOOL_HASHES=record` on the Linux x86_64 build host (`exit=0`, wall `852.96 s`, peak RSS `2,755,060 KiB` / `2.63 GiB`, `0` swaps). `verify-hvzk.py` output `ALL 18 INPUTS BYTE-IDENTICAL (14 generated, 2 shared, 2 hand-authored)`, matching `HVZK-SHA256SUMS` and `1b85fbcc301` byte-for-byte across all 18 files (`AspisX1` × 4, `AspisX2` × 4, `ProverAspis` × 4, `WrapD.{Types,Funs}` × 2 generated; `AspisShared` × 2 shared; `WrapD.{TypesExternal,FunsExternal}` × 2 hand-authored zero-axiom bridges).
+
+---
+
+## 28. Legacy SPL Token End-to-End Soundness and Owner Adoption of `SPL-R1`–`SPL-R5` (20 December 2026)
+
+On 20 December 2026, following independent re-audit `AUDIT-SPL-3` (`PASS-WITH-SCOPE`, `docs/end-to-end/AUDIT-SPL-3.md`) and cleanup of `SPL3-F1` at `75d0c833083` on branch `e2e-spl2`, the owner adopted all five legacy SPL Token runtime rows (`SPL-R1` through `SPL-R5`) for V1 end-to-end soundness on the frozen HVZK pin `1b85fbcc3012a1ca8d856d671a4f215c82cd5d79`.
+
+### Adopted SPL runtime rows (owner, 20 December 2026)
+
+| Row ID | Lean symbol (`proofs/end-to-end/E2ESplRows.lean`) | Classification | Scope and boundary |
+|---|---|---|---|
+| `SPL-R1` | `AspisE2E.Spl.SignedCopyTwoCpiReadbackRow32` | **ADOPTED (owner, 20 Dec 2026)** | Agave `4.2.1` post-CPI readback for `account_write::invoke_signed_copy_two_v1` and `account_write::invoke_copy_v1` on committed Pool roots. |
+| `SPL-R2` | `AspisE2E.Spl.TokenCpiOwnerWriteRow` | **ADOPTED (owner, 20 Dec 2026)** | Agave `4.2.1` System program (`ix.program_id = system`, `system ≠ token`, `pool ≠ token`) non-owner write exclusion and `SafeAuthorityOwner` preservation via `SystemSafeOwnerIx` and empty-data `allocate; assign(token)`. |
+| `SPL-R3` | `AspisE2E.Spl.SplTokenProgramPoolCpiRow` | **ADOPTED (owner, 20 Dec 2026)** | Legacy `TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA` semantics for tags `18` (`InitializeAccount3`) and `12` (`TransferChecked`) on Pool CPIs, preserving `SafeAuthorityOwner` and narrowed on clause (b) by `SafeAuthorityOwner` and non-signer `sv.authority`. |
+| `SPL-R4` | `AspisE2E.Spl.NonPoolSplTokenCustodyRow` | **ADOPTED (owner, 20 Dec 2026)** | Combined Agave owner-write and legacy `Tokenkeg` authority-signer custody on committed non-Pool roots (`NoPool44`), narrowed to `SafeAuthorityOwner` vaults (`sv.authority ≠ system`, `sv.authority ≠ incinerator`); includes 256-bit SHA-256 cross-program PDA / `create_with_seed` non-collision scope (`SPL3-S1`). |
+| `SPL-R5` | `AspisE2E.Spl.RootPdaNonSignerRow` | **ADOPTED (owner, 20 Dec 2026)** | Agave top-level transaction Ed25519 signature provenance excluding canonical off-curve Pool PDAs from root `is_signer = true` flags. |
+
+### Explicit scope conditions (`AUDIT-SPL-3`)
+
+1. **Legacy `Tokenkeg` only (`SPL3-S3`):** The Rust Pool program and all `E2ESpl*` theorems cover legacy SPL Token (`TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA`) only; Token-2022 accounts and extensions fail closed in Rust and lie outside scope.
+2. **SHA-256 PDA non-collision scope (`SPL3-S1`):** Adopting `SPL-R4` includes 256-bit SHA-256 second-preimage resistance against cross-program PDA (`X ≠ pool`) and `create_with_seed` collisions for System-owned `sv.authority` (matching native SOL's `NonPoolVaultCustodyRow`), with `system = solana_sdk_ids.system_program.id` enforced by `rows.systemId`.
+3. **Four pre-genesis deployment premises (`SPL3-S2`):** Because 14-account `AS8I` does not pass `sv.authority` as an `AccountInfo`, `as8i_spl_establishes_full_valid_and_shape` and the `*_from_as8i_genesis` headline theorems take four explicit pre-genesis inputs: a committed single-instruction 14-account `AS8I` inside `(fullTs H).take nPre`, `(initTx.1.before sv.authority).copied_owner = system`, `sv.authority ≠ system`, and `sv.authority ≠ incinerator`.
+4. **Explicit non-adopted prover allocation premise:** `HonestProverAllocSucceeds` remains an explicit non-adopted premise on `theoremB6_SPL_unified*` and `theoremB6_SPL_inMemory*` (owner, 19 Dec 2026), matching native-SOL `theoremB6_*`; `theoremA5_SPL*` carries zero non-adopted premises.
+
+### Statement preservation and single-file recompilation receipts (`e2e-spl2`)
+
+Marking `SPL-R1`–`SPL-R5` adopted updated docstrings, comments, `docs/end-to-end/SPL-ROWS-PROPOSED.md` (filename retained to preserve links from `AUDIT-SPL*.md`), `docs/end-to-end/SPL.md`, and this ledger with **zero statement changes** to any definition or theorem. All nine `E2ESpl*` modules were recompiled single-file from an empty object directory against the pinned `1b85fbcc301` and native-SOL landing objects inside per-module capped scopes (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `TasksMax=256`, `Lean 4.36.0-rc2`, `-j1 -M7000 -DElab.async=false`), with exit status `0`, `0` warnings, and `0` swaps (detailed per-module SHA-256, wall time, and peak RSS table in `docs/end-to-end/SPL.md` §5; peak RSS `7,075,544 KiB` in `E2ESplNonVacuity`).
+
+Unchanged `#print axioms` / `Lean.collectAxioms` audit (`0` forbidden axioms, `0` unexpected axiom modules):
+- `AspisE2E.Spl.theoremA5_SPL` and `theoremA5_SPL_from_as8i_genesis`: **`89`** axioms (`104.141939` bits at `Q = 2^64, k = 2^20`).
+- `AspisE2E.Spl.theoremB6_SPL_unified`, `theoremB6_SPL_unified_from_as8i_genesis`, `theoremB6_SPL_inMemory`, and `theoremB6_SPL_inMemory_from_as8i_genesis`: **`114`** axioms (`103.102108` bits at `releaseBudget`).
+- `AspisE2E.Spl.nonvacuity_theoremA5_SPL_conditional`: **`89`** axioms; `nonvacuity_theoremB6_SPL_conditional`: **`114`** axioms; `spl_rows_jointly_satisfiable_unconditional` and `spl_rows_jointly_satisfiable_concrete`: **`17`** axioms each.
