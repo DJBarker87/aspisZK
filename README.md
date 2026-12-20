@@ -41,7 +41,7 @@ cargo run --release -p aspis-r1-cost-probe --example mute_timing_quick --feature
 
 On devnet, the verifier, registry and upload programs are deployed without an upgrade authority and rebuild byte for byte from this repository.
 
-The end-to-end soundness theorems cover native SOL and legacy SPL Token pools (not Token-2022); end-to-end privacy is in progress. Still to do: finish some of the formal verification on the wallet.
+The end-to-end soundness theorems cover native SOL and legacy SPL Token pools (not Token-2022); end-to-end privacy is in progress. Still to do: finish some of the formal verification on the wallet. The [`v2128bit`](https://github.com/DJBarker87/aspisZK/tree/v2128bit) branch holds V2, a 128-bit-class verifier with 65 KB proofs that verifies and settles in one transaction.
 
 ## About
 
