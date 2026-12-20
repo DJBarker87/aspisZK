@@ -1,0 +1,965 @@
+{
+  "negative_passed": 123,
+  "pool_elf_sha256": "af42551c000e2e5a50204fdf8f72d8885a114831614e84a727cbb0968486f640",
+  "positive_passed": 16,
+  "tests": [
+    {
+      "cu": 93090,
+      "kind": "positive",
+      "name": "as2i_native_ok",
+      "passed": true
+    },
+    {
+      "cu": 105587,
+      "kind": "positive",
+      "name": "as2i_spl_ok",
+      "passed": true
+    },
+    {
+      "cu": 96033,
+      "kind": "positive",
+      "name": "as2i_native_prefunded_master_ok",
+      "passed": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: 4EBZZszHswYjzqnuiNebiBtrQvjVH6jmpTibxFmUEMS6vAFPsin2NiPkeAXqphEWDVNjiLvTcCThpeb9Cop8hxYy, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 2762 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 2818, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_wrong_digest_version",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: T8zEzyUgYjUgc2bWvMrmU4ssWUqcnJCjYekrouEo7e7G26Z5y4uLoRvCCdNCNmZMQcT9JfwjWF1c732Gzgm4Mg7, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 2758 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 2814, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_wrong_instruction_version",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: 5SCYLwJUDYJjQQhv1AXSBsds5xS4DAA57xFmvPcff9QeyWHKxtEFX383vTYJDxtCmmVCACdMnKsZnEpM9iQdCGdd, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 2760 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 2816, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_wrong_lane_count",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: 5ziEGM5gnHXDLoqgZW669vT1Q3EaQU2N7XVytzfXVWKrSmy7e5qDH1AWxGdK3hUZUcpNXkvzctNxEvy7Vpm2ztad, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 2764 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 2820, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_nonzero_reserved_byte",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: 2T32nAiJ13C3SkdZsN6gAXaUGD11ZsWaCow4Mxm4UDTnCL9EMFLMLaaHX19qDnQpCreJTx88XSF4xdthde8kW8hh, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 2754 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 2810, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_trailing_data",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966721)), meta: TransactionMetadata { signature: uve3Yswuc56D6Z2gz9aJoejoweTAvukmVoWt2Xg8A9wHNu4JhJ9ajyspD9cJJYj9vk9jX8JzLLDk7YeNoCvXfyg, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 35700 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532001\"], inner_instructions: [[]], compute_units_consumed: 35756, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_zero_deployment_domain",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: r6nqjfa51KRCi3uQiqBDTrnjt7Q6qwtfLPVTWYbW4w1yy7dbM9c3x8id2RcrMV1sEzVjLcDmc4fRggRkbKtYBnf, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 2818 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 2874, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_noncanonical_asset_id",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: 63qNpsXSzXXTbwzXNpY1jscJt5XRdcuEt72N6sEWyyDutajkyw2KWKwS6861Bm2dYMv4B3PmwfrZEWLBJ7ob9skZ, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 2839 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 2895, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_invalid_verifier_policy",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, NotEnoughAccountKeys), meta: TransactionMetadata { signature: 2iZ5x91dVHFnswv2VHDgFs3FjscbdEAK2uFhnwhHPZHtafTHYDxM2jGGAvHswH8yXXQCy3innmNQnRHDhk3WxN42, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 2938 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: insufficient account keys for instruction\"], inner_instructions: [[]], compute_units_consumed: 2994, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_short_accounts",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidArgument), meta: TransactionMetadata { signature: TLmTVpiDRktqcEsyYLE87Fx5xiGWHM4LNqpgwoE42kjLkKJyd4BzZnco1U88hT7nG38oEZHizNHG6WpYsm4dtaP, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 3294 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid program argument\"], inner_instructions: [[]], compute_units_consumed: 3350, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_trailing_account",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966773)), meta: TransactionMetadata { signature: wkmeKJYwcuksnYKQzWJ9ksca5FWpthprFZW99AaupDiG6R26iur6eHnHADeAr5Pk6jEP41bYoZRdZsUEe6pffJP, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 5754 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532035\"], inner_instructions: [[]], compute_units_consumed: 5810, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_wrong_master_pda",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966773)), meta: TransactionMetadata { signature: 5m42HihTLhszVKYgXUYCbm6mum2yJCcb3p8znbVCtH2kYxDmX22mQhxxFUuJwJyvz9f7AmmbsLvGcbPatiSZHZaf, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 5774 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532035\"], inner_instructions: [[]], compute_units_consumed: 5830, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_master_not_writable",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966773)), meta: TransactionMetadata { signature: 5iYZzyt5D5KXY49uaoisq2zo4wuGd796Cm2viVeRqXfyNXPxDpaTtS2EKnYq7SJgGLt5sQYEwohVhoj6VtdCYtvN, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 13745 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532035\"], inner_instructions: [[]], compute_units_consumed: 13801, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_wrong_lane_pda",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966773)), meta: TransactionMetadata { signature: 5aiPVkj1PpRMpTvjshF6fbF2HW1zVEmRn7DHAm9PdM1mR4kvPh2isPQm11QaTEMvVjY37whisd68XoJQDReYUcpo, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 13765 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532035\"], inner_instructions: [[]], compute_units_consumed: 13821, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_lane_not_writable",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966743)), meta: TransactionMetadata { signature: 122PMXpqJ96hskT2SAVxCVaZk1u6WSDrpAQwtyVpDdfznBErdLXALqc5w1GvPaChmrhbq72nX98jpQBh1c77Mw7M, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 7373 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532017\"], inner_instructions: [[]], compute_units_consumed: 7429, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_wrong_native_vault_pda",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966771)), meta: TransactionMetadata { signature: 4d7FUTPptAvr56CPmF7fotHFWaKF9dY5keokjocViSJp5DkNiQUjcpJeXE2w7g6Jz4kciP8kQMHoxoV9xReWEsRS, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 4086 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532033\"], inner_instructions: [[]], compute_units_consumed: 4142, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_wrong_system_program",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidArgument), meta: TransactionMetadata { signature: y8CsiqGSdNWqH6F4AyZ1aNvnHvyPGPqP1ctDHoxDoZhTRPfq93exZ1gX5nKswhi6Wx1FA3DU25eKfCQ8jrj2Vp5, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 3459 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid program argument\"], inner_instructions: [[]], compute_units_consumed: 3515, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_duplicate_accounts",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966772)), meta: TransactionMetadata { signature: 4PimNisvT6LpyJ3Fh8mnYoNPczWt2DxFrithdqgv7KDBuLL4hURtjmFUDSrDsN1r12SYh3MwR7jPwyfC5xeBuDy7, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 4069 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532034\"], inner_instructions: [[]], compute_units_consumed: 4125, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 10000 } }",
+      "kind": "negative",
+      "name": "as2i_payer_not_writable",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966772)), meta: TransactionMetadata { signature: 5GX9VEFGa7Kc41XcMppuCdUEEsP2vcEtmmZMAQ4BpyWgC3GYrng4d2iqAy7spPGcBLhCLr16dsTfXFcEytV6sKvX, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 4066 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532034\"], inner_instructions: [[]], compute_units_consumed: 4122, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_payer_not_signer",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966773)), meta: TransactionMetadata { signature: 2sZvKnofLi649mPLWdM54k8Hqm1e8u4KgMpNMthpwqyVGBGqNdoEHhx5dmuax5HkJzVZHp7kWK6s3PmKfmbdF7Vh, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 5801 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532035\"], inner_instructions: [[]], compute_units_consumed: 5857, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_reinit_rejected",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966773)), meta: TransactionMetadata { signature: 51XnJm3pDKay4YPSxySNeXqnzUnAk94npnrCrhSHoYMCi1a6dbwtuTQwdMs525gBqGhWYG7GSmMuP7Q7rrLPzbsC, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 87371 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532035\"], inner_instructions: [[InnerInstruction { instruction: CompiledInstruction { program_id_index: 11, accounts: [0, 5], data: [0, 0, 0, 0, 0, 38, 112, 0, 0, 0, 0, 0, 160, 3, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 11, accounts: [0, 1], data: [0, 0, 0, 0, 0, 38, 112, 0, 0, 0, 0, 0, 160, 3, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 11, accounts: [0, 3], data: [0, 0, 0, 0, 0, 38, 112, 0, 0, 0, 0, 0, 160, 3, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 11, accounts: [0, 6], data: [0, 0, 0, 0, 0, 38, 112, 0, 0, 0, 0, 0, 160, 3, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 11, accounts: [0, 8], data: [0, 0, 0, 0, 0, 38, 112, 0, 0, 0, 0, 0, 160, 3, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 11, accounts: [0, 10], data: [0, 0, 0, 0, 0, 38, 112, 0, 0, 0, 0, 0, 160, 3, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 11, accounts: [0, 9], data: [0, 0, 0, 0, 0, 38, 112, 0, 0, 0, 0, 0, 160, 3, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 11, accounts: [0, 4], data: [0, 0, 0, 0, 0, 38, 112, 0, 0, 0, 0, 0, 160, 3, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 11, accounts: [0, 2], data: [0, 0, 0, 0, 0, 152, 13, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }]], compute_units_consumed: 87427, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_preexisting_underrent_master",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966740)), meta: TransactionMetadata { signature: 3GfAAN4TE7TkPBpGAUxYP6WV7hdbLR7f4bC4Y5c9UGFFZPnjybdXgxjtHdeJmJWKAzaUMkgZuYfG69NdStqj5rtS, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 5340 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532014\"], inner_instructions: [[]], compute_units_consumed: 5396, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_spl_uninitialized_mint",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966740)), meta: TransactionMetadata { signature: 3GfAAN4TE7TkPBpGAUxYP6WV7hdbLR7f4bC4Y5c9UGFFZPnjybdXgxjtHdeJmJWKAzaUMkgZuYfG69NdStqj5rtS, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 4746 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532014\"], inner_instructions: [[]], compute_units_consumed: 4802, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_spl_mint_wrong_owner",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966728)), meta: TransactionMetadata { signature: 3GfAAN4TE7TkPBpGAUxYP6WV7hdbLR7f4bC4Y5c9UGFFZPnjybdXgxjtHdeJmJWKAzaUMkgZuYfG69NdStqj5rtS, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 5342 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532008\"], inner_instructions: [[]], compute_units_consumed: 5398, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_spl_mint_decimals_overflow",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966739)), meta: TransactionMetadata { signature: 28mL9ZfUGWwPca6iyfVV9vaZyF1vuSF5hMF7Sk7X4CDkRjKrqe87R1b8HRNvQ8j3EkXHxByVkf4xrT3itExYqTyT, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 4667 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532013\"], inner_instructions: [[]], compute_units_consumed: 4723, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_spl_wrong_token_program",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966740)), meta: TransactionMetadata { signature: cYdRNsUivAJQ4wZXT2rRWnoekXFTEpEVKaJSzsT2i4sxTujp4au1WT8n66Lwcwqs3HXojaXq64feYRWyZUAknog, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 4721 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532014\"], inner_instructions: [[]], compute_units_consumed: 4777, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_spl_mint_mismatch",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966740)), meta: TransactionMetadata { signature: 5cqi9QYmkARQh4SNYGXrbyw8fhScLaqU955zEQpc48YzvX4Ea4nJudDtWHiFNiSfU51vNrXc7xXKbS4kXetn9Fbj, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 4761 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532014\"], inner_instructions: [[]], compute_units_consumed: 4817, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_spl_mint_writable",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966743)), meta: TransactionMetadata { signature: 2L6T83CEJ31P6P6NBQJ4QfapwashdziDStWM6TYrw8hgouJAv52x7Dq2Us68V5ui6aZ9WYirRhytSwBpTfSxLVj7, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 13095 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532017\"], inner_instructions: [[]], compute_units_consumed: 13151, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2i_spl_wrong_vault_pda",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 713340,
+      "kind": "positive",
+      "name": "as2d_native_genesis_ok",
+      "passed": true
+    },
+    {
+      "cu": 711664,
+      "kind": "positive",
+      "name": "as2d_native_same_page_ok",
+      "passed": true
+    },
+    {
+      "cu": 716345,
+      "kind": "positive",
+      "name": "as2d_native_rollover_ok",
+      "passed": true
+    },
+    {
+      "cu": 722525,
+      "kind": "positive",
+      "name": "as2d_spl_genesis_ok",
+      "passed": true
+    },
+    {
+      "cu": 720466,
+      "kind": "positive",
+      "name": "as2d_spl_same_page_ok",
+      "passed": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966748)), meta: TransactionMetadata { signature: 2XF1gsJvDroTPJ1TPfNPPUvdUeWgYzTjSLdBAGUcXBzmdkkvB3YMb6Gv5T6ENGdLzHSEpwQV1FJCUhEhiGTyjPsA, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]\", \"Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 834 of 580532 compute units\", \"Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 722624 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153201c\"], inner_instructions: [[InnerInstruction { instruction: CompiledInstruction { program_id_index: 6, accounts: [0, 5], data: [0, 0, 0, 0, 0, 36, 52, 2, 0, 0, 0, 0, 64, 20, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 7, accounts: [2, 10, 4, 1], data: [12, 80, 195, 0, 0, 0, 0, 0, 0, 6] }, stack_height: 2 }]], compute_units_consumed: 722680, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 10000 } }",
+      "kind": "negative",
+      "name": "as2d_spl_post_cpi_delta_mismatch",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966745)), meta: TransactionMetadata { signature: 2XF1gsJvDroTPJ1TPfNPPUvdUeWgYzTjSLdBAGUcXBzmdkkvB3YMb6Gv5T6ENGdLzHSEpwQV1FJCUhEhiGTyjPsA, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 714642 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532019\"], inner_instructions: [[]], compute_units_consumed: 714698, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 10000 } }",
+      "kind": "negative",
+      "name": "as2d_spl_insufficient_tokens",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966739)), meta: TransactionMetadata { signature: 2FZDHZT1aaqkacQZBWic45eDNH5bCk8RGC1WwsMFqMWeyfkJ7EQeExfu95nGP2WiiQQcsUnJjK7jFUwdJoZCjtor, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 704722 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532013\"], inner_instructions: [[]], compute_units_consumed: 704778, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 10000 } }",
+      "kind": "negative",
+      "name": "as2d_spl_wrong_token_program",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966740)), meta: TransactionMetadata { signature: jjRSzag7NqJpF7fjoz5ramPEsEHQ1u6EFGSYooJdNU9Bx1kQLimprRhf5pKCQ69BPoo54PvdP64KaJpRrRJrmT3, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 704876 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532014\"], inner_instructions: [[]], compute_units_consumed: 704932, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 10000 } }",
+      "kind": "negative",
+      "name": "as2d_spl_wrong_mint",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966749)), meta: TransactionMetadata { signature: 4Aw7p1WNxqAjDDokLtJU6PwS15xgkZsitodfYkhRoGyGzd3iXX6cBXfQSZRqqR1U7XvRPt9cHUnkBXJYQSs5g55y, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 705533 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153201d\"], inner_instructions: [[]], compute_units_consumed: 705589, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_spl_authority_not_signer",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966772)), meta: TransactionMetadata { signature: 4CLFcB9k4DdAhwbDq7okVPgL7sGGzML4WSgpySFgc8rU3U8cj7UEt5fLeereq6HFUCgGHAuWKo5zRDDLCTrVGoXD, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 715090 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532034\"], inner_instructions: [[]], compute_units_consumed: 715146, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 10000 } }",
+      "kind": "negative",
+      "name": "as2d_spl_genesis_payer_not_signer",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 713340,
+      "kind": "positive",
+      "name": "as2d_native_encrypted_payload_32b_ok",
+      "passed": true
+    },
+    {
+      "cu": 713340,
+      "kind": "positive",
+      "name": "as2d_native_encrypted_payload_512b_ok",
+      "passed": true
+    },
+    {
+      "cu": 722525,
+      "kind": "positive",
+      "name": "as2d_spl_encrypted_payload_512b_ok",
+      "passed": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: 4KUtxhb15ZWixSeMSY6wGK399T6FgPuJBi5hyKiG3ANf3C8bjyECR6n4zKcVn6FXJiRYJt3fy33AQR1goVuxmhev, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 1743 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 1799, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_wrong_digest_version",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: 3wFteXKkjS1Ht7BzaGLhUqdG9hELAhfB1ZJncbJ8SunadAWA1kcy1e6ppw6HWuiSWfK2UTkrA6GS6acCWgaVUbZZ, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 1755 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 1811, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_trailing_data",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: 5YwcFyH7ZpAGbHVcj2vHHF1cdKANUE2MJVTTpsW6VmRkpe1DWgMR2d15UQqkjWzPckUVYNN6cUeKAiLnCkxSQ6j8, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 1747 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 1803, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_nonzero_reserved_tail",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: mgX2ffM9a2dyDztbSXCtPNRqBheNYmjiVVpN97qLxFnQGPE2kGNgosyGsBNKY6i3syzQ5n2za89rYr2WNi4gjBs, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 1755 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 1811, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_payload_length_mismatch_short",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: 51PrbzSbecFrgi26KH2AVE5YCn6BeCGZWn8d2qxAY7gURr8gRrRX4gMHN8VvQzdYrzNPAmw1GvnE7sds1mdPBzCU, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 1755 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 1811, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_payload_length_mismatch_long",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966744)), meta: TransactionMetadata { signature: rFSnowHvxgAEGr3jnc4aVnmv4YfAFMGipfmrpB2sp9K1pCR9kXZx8qdLoFeUasssateVQoTSaYKEp84KcBoFefb, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 1873 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532018\"], inner_instructions: [[]], compute_units_consumed: 1929, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_zero_amount",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: 67nxASXrs9wPHBuvMBu7UoFbRi6ViVvEfpgaCc7vXdZ7qsUX33LQzUFEDFyqx69WngMyhgu2VnN7waWNVbwNpjhj, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 1770 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 1826, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_noncanonical_owner_key",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: 45KiU1aanWkrsCuQh3wB7o1UZDoZG5Ev3NaVkaySz2jLdC6qP6T7CAK54gcX6WiufEMHM35XfKrjN2Vqz6y9m9DA, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 1826 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 1882, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_noncanonical_salt",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidAccountData), meta: TransactionMetadata { signature: 3LbbSNf6d5GpwSHhaWLj9oXAunjYjcWgmnVcTQyBQ4YHGshuSFKLcbasBtNcY6CPyaHzRYuA9DxZuE159LQ2ecPe, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 1966 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid account data for instruction\"], inner_instructions: [[]], compute_units_consumed: 2022, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_master_writable",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidAccountData), meta: TransactionMetadata { signature: 2t2QAA3FAKDMoSX7XoJJoSkVsBPj2cQ8Ut8VuoSWas24Hx7FzQw6JiGozoiTnQ5A2m7x3wDDhJacBuw9agZCnVvc, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 4180 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid account data for instruction\"], inner_instructions: [[]], compute_units_consumed: 4236, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_lane_not_writable",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966773)), meta: TransactionMetadata { signature: 4XmQh5hpqkJDRpKSuBqQbJnPH6BYxRUW5V1mtWHj4Z5Z4S1BKQPa4yZbkVDh53Cbh9gpH6ALpHdbvSfjYX8sQoLh, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 704694 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532035\"], inner_instructions: [[]], compute_units_consumed: 704750, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_wrong_genesis_page_pda",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966743)), meta: TransactionMetadata { signature: 5cMHDa33Zz4SaYwb746mXgWkbrhgeccRzfSN9Rcv9ucwFpHcmAVCo9dQ28PBEygPmL7ixzWSEKnLu9JYXLMKRcqZ, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 706959 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532017\"], inner_instructions: [[]], compute_units_consumed: 707015, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_native_wrong_vault",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966771)), meta: TransactionMetadata { signature: iB289dX5CcDR57hSvaUotqAug62Q8uiGBHMJrwdiupEtc6EYy4gk7vtx8Ui4eE2A4JBZ2BHsVuo973wiNSZSQVq, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 705387 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532033\"], inner_instructions: [[]], compute_units_consumed: 705443, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_native_wrong_system_program",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidArgument), meta: TransactionMetadata { signature: qmwYFEpYPQ1t5XUDL5SYAxJsh7HvGvc8Vj4bxRYnUufEro3MgiLCMozDceA28DsmV4xy21xaWY88U9rHce5WqMS, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 704997 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid program argument\"], inner_instructions: [[]], compute_units_consumed: 705053, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_trailing_account",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, NotEnoughAccountKeys), meta: TransactionMetadata { signature: 4Ubgqw8FHDcKa1DfwN8BuuYTpVCXKys1RB5zJxDFU54zFc7mNEiotGn7LKvHU3H5thvsUFTsxC5NJLWTqyi12MGC, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 704640 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: insufficient account keys for instruction\"], inner_instructions: [[]], compute_units_consumed: 704696, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_short_accounts",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidArgument), meta: TransactionMetadata { signature: jsyY2Sw5kkitGdpb6Hhw9BRjNEN27ANXwgDUbCrpkvM8eERvJzoGaAHp1PmMdxy94m62g5x5exqAaBajexNzg46, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 705172 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid program argument\"], inner_instructions: [[]], compute_units_consumed: 705228, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_duplicate_accounts",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966747)), meta: TransactionMetadata { signature: 5u951dim4za8WpaWntbPUSNSaRWaRiDX5TL6Ewm1RqMgbqkfLZLZif1JU5miXsMZuBNeevEeH81ZsiqxBnrbxXUP, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 1751 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153201b\"], inner_instructions: [[]], compute_units_consumed: 1807, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_payload_exceeds_512_max",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966744)), meta: TransactionMetadata { signature: 4fJbxEXD3osfMCbZLGkhpXArHC4kzkVxkuPHqRcwL3VNGLpYjxqyE2Cb662YYjRoRrZy45JJnFLyHrRUgaBZFqPP, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 1873 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532018\"], inner_instructions: [[]], compute_units_consumed: 1929, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_amount_at_value_limit",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966729)), meta: TransactionMetadata { signature: i2fCQu4i2jRtPKG3XPntLNnzv1E17mmevpdjznrkG9uvDWZBBgmyJ3WAorfrAFhbdyhGwP7wRVa6YrnQiHCbwjt, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 699934 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532009\"], inner_instructions: [[]], compute_units_consumed: 699990, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_wrong_lane_for_commitment",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, IncorrectProgramId), meta: TransactionMetadata { signature: 2u7NB5sQsjMn3CeMgDyxDuF8Hn4zmXgGmTsjebo7iqvPZADGysVV6qZwXAoETbnxBEnRLb2qfRVrBSPnVve6DkGB, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 1953 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: incorrect program id for instruction\"], inner_instructions: [[]], compute_units_consumed: 2009, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_master_wrong_owner",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966729)), meta: TransactionMetadata { signature: 5AuXGrWeGjRG8vvHgwnahsHMjdXxXF8e1tpoUSxkw3TmgefCmN5NKa2Vy2duZ8bUHoctj8z41gJtmmLkqYKQWasX, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 4135 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532009\"], inner_instructions: [[]], compute_units_consumed: 4191, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_master_wrong_pda",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, IncorrectProgramId), meta: TransactionMetadata { signature: 2u7NB5sQsjMn3CeMgDyxDuF8Hn4zmXgGmTsjebo7iqvPZADGysVV6qZwXAoETbnxBEnRLb2qfRVrBSPnVve6DkGB, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 4162 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: incorrect program id for instruction\"], inner_instructions: [[]], compute_units_consumed: 4218, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_lane_wrong_owner",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966723)), meta: TransactionMetadata { signature: 2u7NB5sQsjMn3CeMgDyxDuF8Hn4zmXgGmTsjebo7iqvPZADGysVV6qZwXAoETbnxBEnRLb2qfRVrBSPnVve6DkGB, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 698352 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532003\"], inner_instructions: [[]], compute_units_consumed: 698408, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_uninitialized_lane_mask",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966724)), meta: TransactionMetadata { signature: 2u7NB5sQsjMn3CeMgDyxDuF8Hn4zmXgGmTsjebo7iqvPZADGysVV6qZwXAoETbnxBEnRLb2qfRVrBSPnVve6DkGB, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 8200 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532004\"], inner_instructions: [[]], compute_units_consumed: 8256, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_tree_full",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966773)), meta: TransactionMetadata { signature: 2u7NB5sQsjMn3CeMgDyxDuF8Hn4zmXgGmTsjebo7iqvPZADGysVV6qZwXAoETbnxBEnRLb2qfRVrBSPnVve6DkGB, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 708190 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532035\"], inner_instructions: [[]], compute_units_consumed: 708246, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_genesis_page_underrent_preexisting",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966723)), meta: TransactionMetadata { signature: z6TEQeMhNaLVv415cnvn5SHHKAt8fpteK7FRHDgkLApyCaS4FifC4ro77zKJAf8WXzXKCKotxC77K258pvrDqqL, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 706144 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532003\"], inner_instructions: [[]], compute_units_consumed: 706200, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_same_page_corrupted_filled",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966723)), meta: TransactionMetadata { signature: z6TEQeMhNaLVv415cnvn5SHHKAt8fpteK7FRHDgkLApyCaS4FifC4ro77zKJAf8WXzXKCKotxC77K258pvrDqqL, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 706219 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532003\"], inner_instructions: [[]], compute_units_consumed: 706275, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_same_page_wrong_retained_root",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidAccountData), meta: TransactionMetadata { signature: z6TEQeMhNaLVv415cnvn5SHHKAt8fpteK7FRHDgkLApyCaS4FifC4ro77zKJAf8WXzXKCKotxC77K258pvrDqqL, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 706349 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid account data for instruction\"], inner_instructions: [[]], compute_units_consumed: 706405, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_same_page_nonzero_unused_tail",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidAccountData), meta: TransactionMetadata { signature: 2u7NB5sQsjMn3CeMgDyxDuF8Hn4zmXgGmTsjebo7iqvPZADGysVV6qZwXAoETbnxBEnRLb2qfRVrBSPnVve6DkGB, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 704013 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid account data for instruction\"], inner_instructions: [[]], compute_units_consumed: 704069, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_rollover_missing_next_page",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966773)), meta: TransactionMetadata { signature: 2Tyu8UomfhTB8CokkxSBu3EwG2xtzXvPgtAXTJeoB9xzC1Uwr3iuUo551tmGXaU8scc4qnPh3cDb17npghJ3GayU, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 707673 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532035\"], inner_instructions: [[]], compute_units_consumed: 707729, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_rollover_nonzero_next_page",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966745)), meta: TransactionMetadata { signature: 2u7NB5sQsjMn3CeMgDyxDuF8Hn4zmXgGmTsjebo7iqvPZADGysVV6qZwXAoETbnxBEnRLb2qfRVrBSPnVve6DkGB, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 707295 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532019\"], inner_instructions: [[]], compute_units_consumed: 707351, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_native_insufficient_funds",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966745)), meta: TransactionMetadata { signature: 2u7NB5sQsjMn3CeMgDyxDuF8Hn4zmXgGmTsjebo7iqvPZADGysVV6qZwXAoETbnxBEnRLb2qfRVrBSPnVve6DkGB, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 710889 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532019\"], inner_instructions: [[InnerInstruction { instruction: CompiledInstruction { program_id_index: 4, accounts: [0, 3], data: [0, 0, 0, 0, 0, 36, 52, 2, 0, 0, 0, 0, 64, 20, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }]], compute_units_consumed: 710945, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_r13_native_insufficient_after_page_rent",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966749)), meta: TransactionMetadata { signature: 5DQdFwRpnY6SVd15FoSwFzvXgU3Numnk7kneDgCUVePXKpHFF3rmjfjN2Bp4TY6JVFDnosXngSMdbjeaBWUpSwZz, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 705411 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153201d\"], inner_instructions: [[]], compute_units_consumed: 705467, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2d_native_payer_not_signer",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 267035,
+      "kind": "positive",
+      "name": "as2c_checkpoint_0_ok",
+      "passed": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966723)), meta: TransactionMetadata { signature: 25wASHjFMGQRhSHsRvfZFVKqenFm2SWZcUymveuint2ACqRL6XU5gq6S9XMVnrJwJPe8FrQ1KpnwTxPSuFfiNrcQ, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 52395 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532003\"], inner_instructions: [[]], compute_units_consumed: 52451, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_no_progress_rejected",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 268394,
+      "kind": "positive",
+      "name": "as2c_checkpoint_1_ok",
+      "passed": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: XQgevtLY7Hr61ZCk5mDTgByjgGT2Ma86Tp8abgNfE9yZtS9mM8cAPFiaxjSz5hwZVEWeFCGkAwz4tuaxaZyfXRi, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 2772 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 2828, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_wrong_header",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: 4SN2AT34UpPbyZtRL4RUc1tuCkAmZpf3DHFGvcZZBfBbcAnk3R397Mc2VCxmTRi6jJeRmZcSbXViTL6BqA5EFSHd, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 2769 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 2825, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_trailing_data",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, NotEnoughAccountKeys), meta: TransactionMetadata { signature: 3UiUvhY6GGLMYjuuBgj45hGbrC7rLUMMdK8fYAGpbnRHdTMZ7R65g7FyifC7KQePtwQ3CXs66vedhLrkJXXi5Xbk, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 2595 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: insufficient account keys for instruction\"], inner_instructions: [[]], compute_units_consumed: 2651, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_short_accounts",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidArgument), meta: TransactionMetadata { signature: 5DzVDRJH6oWqM2SQsm3wsaLxvTkmtnWz3KjP28GgcfafoPwB5wJhKE26oLjgDAASipNfzPEdAexPahuZ267Fdb6d, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 2953 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid program argument\"], inner_instructions: [[]], compute_units_consumed: 3009, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_trailing_account",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966729)), meta: TransactionMetadata { signature: 4MjfAu8v2n9JELKA6AoRzeCe7haSbJYtsQq5kNeSR21Ei9yGQy96pVkDcUNZVsDuWfpQnLQW91cFEmXyEfTMvfNj, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 11759 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532009\"], inner_instructions: [[]], compute_units_consumed: 11815, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_swapped_lane_order",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidArgument), meta: TransactionMetadata { signature: 2kTZBJYh5HGtXtRhGpAV3Jb4n8v5A3CNiF3v1yUMwZf8k9GomFifijPF2a17NU2KJ4J3eq64jyXLnaZTT3BUgAUX, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 3123 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid program argument\"], inner_instructions: [[]], compute_units_consumed: 3179, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_duplicate_lane",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966771)), meta: TransactionMetadata { signature: 2LVqxRjY3SkcYapskhrmSah5mpoMga9tn7Eag4HE63rg9nmqSp8T2DCzbji9Fm4MsuYAUnVxqiow1TkSk3UyUDpZ, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 3753 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532033\"], inner_instructions: [[]], compute_units_consumed: 3809, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_wrong_system_program",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidAccountData), meta: TransactionMetadata { signature: 67iVJmy14FdQVnFgFkHP7d4CQypLx51oREbWVtSSPknbCQAdj6nXpAWVf3ULaJKZ93Q5xWrSSsUkBwzAcn7m33hb, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 3801 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid account data for instruction\"], inner_instructions: [[]], compute_units_consumed: 3857, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_master_not_writable",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidAccountData), meta: TransactionMetadata { signature: 49gW9dLJVYiomzRMadhJZbsHwQyH5Exe45AviiQCCh2xuomM6Xwz9uo96ARou2a9EJ5dK6e1SGwGuucPcPNm6BzN, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 6049 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid account data for instruction\"], inner_instructions: [[]], compute_units_consumed: 6105, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_lane_writable",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966773)), meta: TransactionMetadata { signature: 24xXXBqZV7485sQAUiWkSPMfXMz93PZd65GsDj5no2u79zrzwyQJhzJhAnccVbDCxUyx8qqvWLHd7ZnuaXVTQvDY, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 263130 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532035\"], inner_instructions: [[]], compute_units_consumed: 263186, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_wrong_checkpoint_pda",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966772)), meta: TransactionMetadata { signature: 2FMrd92T5LXZo2qL6xhHLrox4uiStiFnWC9SwFzL8LMSXoiGHNYkAM3iudwXGJtpAkgnFNhANMvEMufCv1HCRYtu, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 3736 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532034\"], inner_instructions: [[]], compute_units_consumed: 3792, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 10000 } }",
+      "kind": "negative",
+      "name": "as2c_payer_not_writable",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966772)), meta: TransactionMetadata { signature: 2rSxpcA49Tm64D6uaedaVfvnVPsVWBPsXPgGuxLTLNPSURMRwMn8tYUTYxm37VhQR78jMabm4iEGirDMrm35yPAh, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 3733 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532034\"], inner_instructions: [[]], compute_units_consumed: 3789, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_payer_not_signer",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, IncorrectProgramId), meta: TransactionMetadata { signature: nfS329H5jbQZdN6LXnmorjkvxTDjXASFkUgL4GdDJFkaqP4Dboq9HCtvwqgEFAhQ3YouiVmqLZwL2v4vF41Pdjd, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 3785 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: incorrect program id for instruction\"], inner_instructions: [[]], compute_units_consumed: 3841, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_master_wrong_owner",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966729)), meta: TransactionMetadata { signature: nfS329H5jbQZdN6LXnmorjkvxTDjXASFkUgL4GdDJFkaqP4Dboq9HCtvwqgEFAhQ3YouiVmqLZwL2v4vF41Pdjd, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 5991 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532009\"], inner_instructions: [[]], compute_units_consumed: 6047, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_master_incomplete_lane_mask",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, IncorrectProgramId), meta: TransactionMetadata { signature: nfS329H5jbQZdN6LXnmorjkvxTDjXASFkUgL4GdDJFkaqP4Dboq9HCtvwqgEFAhQ3YouiVmqLZwL2v4vF41Pdjd, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 6036 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: incorrect program id for instruction\"], inner_instructions: [[]], compute_units_consumed: 6092, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_lane_wrong_owner",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966723)), meta: TransactionMetadata { signature: 24xXXBqZV7485sQAUiWkSPMfXMz93PZd65GsDj5no2u79zrzwyQJhzJhAnccVbDCxUyx8qqvWLHd7ZnuaXVTQvDY, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 52332 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532003\"], inner_instructions: [[]], compute_units_consumed: 52388, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_lane_regression_rejected",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966728)), meta: TransactionMetadata { signature: sXzqjWUiPYd2ks5C4csmtn51T6moRfH5JRvdNWwHro8hWyrG1QAJRymEk4SEa7Un6RDuK15VhQ698WKEF3kSvfc, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 261397 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532008\"], inner_instructions: [[]], compute_units_consumed: 261453, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_checkpoint_seq_overflow",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966773)), meta: TransactionMetadata { signature: nfS329H5jbQZdN6LXnmorjkvxTDjXASFkUgL4GdDJFkaqP4Dboq9HCtvwqgEFAhQ3YouiVmqLZwL2v4vF41Pdjd, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 263177 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532035\"], inner_instructions: [[]], compute_units_consumed: 263233, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_checkpoint_reinit_rejected",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966773)), meta: TransactionMetadata { signature: nfS329H5jbQZdN6LXnmorjkvxTDjXASFkUgL4GdDJFkaqP4Dboq9HCtvwqgEFAhQ3YouiVmqLZwL2v4vF41Pdjd, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 264345 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532035\"], inner_instructions: [[]], compute_units_consumed: 264401, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "as2c_checkpoint_preexisting_underrent",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966765)), meta: TransactionMetadata { signature: 3B1mujwTTumREgLiiywUFA6GWviWtCzdMWpxXnvnXYwBR3cdqWr4LJwYAYiEA6cG6KxJcn2iZnNrpuXVq4GSF7L8, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV invoke [2]\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV consumed 1364 of 1251135 compute units\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 51063 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153202d\"], inner_instructions: [[], [InnerInstruction { instruction: CompiledInstruction { program_id_index: 7, accounts: [0, 3, 11], data: [3, 0, 0, 0, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 32, 0, 0, 0, 0, 0, 0, 0, 78, 101, 95, 114, 81, 97, 29, 120, 40, 122, 68, 127, 91, 38, 11, 100, 69, 108, 37, 124, 1, 103, 45, 70, 7, 16, 65, 112, 28, 34, 28, 119, 0, 177, 18, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 14, accounts: [16, 11, 18, 4, 20, 19, 15], data: [65, 83, 81, 50, 52, 86, 48, 49, 126, 176, 241, 13, 128, 175, 171, 91, 172, 149, 104, 0, 185, 56, 131, 16, 209, 56, 206, 94, 192, 44, 13, 248, 226, 8, 238, 183, 94, 197, 134, 110, 171, 236, 133, 28, 206, 63, 197, 225, 87, 78, 218, 242, 231, 36, 130, 19, 204, 69, 61, 48, 89, 32, 23, 35, 78, 125, 92, 203, 78, 135, 242, 25, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 4, 0, 0, 0, 0, 0, 0, 0, 0, 65, 83, 80, 50, 52, 87, 68, 49, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 0, 0, 0, 0, 0, 0, 0, 0, 77, 0, 0, 0, 118, 185, 243, 80, 64, 32, 139, 43, 235, 136, 121, 49, 184, 21, 161, 9, 140, 4, 74, 93, 24, 161, 157, 35, 3, 138, 207, 121, 96, 251, 27, 103, 104, 29, 84, 97, 9, 202, 103, 121, 68, 172, 90, 33, 53, 26, 27, 78, 157, 113, 23, 87, 103, 33, 204, 89, 42, 1, 219, 117, 219, 208, 230, 89, 68, 101, 110, 11, 151, 255, 171, 110, 140, 233, 34, 98, 26, 48, 182, 78, 10, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 157, 127, 62, 99, 210, 83, 82, 61, 185, 53, 224, 3, 58, 38, 204, 125, 7, 131, 148, 84, 195, 3, 62, 89, 27, 14, 215, 21, 188, 30, 4, 110, 206, 255, 82, 96, 84, 253, 138, 2, 5, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 236, 103, 138, 244, 235, 124, 241, 56, 148, 130, 55, 224, 154, 9, 54, 10, 143, 2, 108, 81, 142, 138, 69, 118, 94, 160, 136, 149, 36, 129, 128, 219, 0, 0, 0, 0] }, stack_height: 2 }]], compute_units_consumed: 51481, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_bad_return_data_before_spl_custody_cpi",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966765)), meta: TransactionMetadata { signature: 3TNJjNC1nGs7Ffd9wshaEJaE8xN8BxKEjkjDoFtXwziU3tXd7gE7zCM4Mr1p2jUbqorYFZCymHHQ8MkRxKJr2hCH, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV invoke [2]\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV consumed 1478 of 1251135 compute units\", \"Program return: 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV 7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u7u\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 51317 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153202d\"], inner_instructions: [[], [InnerInstruction { instruction: CompiledInstruction { program_id_index: 7, accounts: [0, 3, 11], data: [3, 0, 0, 0, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 32, 0, 0, 0, 0, 0, 0, 0, 78, 101, 95, 114, 81, 97, 29, 120, 40, 122, 68, 127, 91, 38, 11, 100, 69, 108, 37, 124, 1, 103, 45, 70, 7, 16, 65, 112, 28, 34, 28, 119, 0, 177, 18, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 14, accounts: [16, 11, 18, 4, 20, 19, 15], data: [65, 83, 81, 50, 52, 86, 48, 49, 126, 176, 241, 13, 128, 175, 171, 91, 172, 149, 104, 0, 185, 56, 131, 16, 209, 56, 206, 94, 192, 44, 13, 248, 226, 8, 238, 183, 94, 197, 134, 110, 171, 236, 133, 28, 206, 63, 197, 225, 87, 78, 218, 242, 231, 36, 130, 19, 204, 69, 61, 48, 89, 32, 23, 35, 78, 125, 92, 203, 78, 135, 242, 25, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 4, 0, 0, 0, 0, 0, 0, 0, 0, 65, 83, 80, 50, 52, 87, 68, 49, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 0, 0, 0, 0, 0, 0, 0, 0, 77, 0, 0, 0, 118, 185, 243, 80, 64, 32, 139, 43, 235, 136, 121, 49, 184, 21, 161, 9, 140, 4, 74, 93, 24, 161, 157, 35, 3, 138, 207, 121, 96, 251, 27, 103, 104, 29, 84, 97, 9, 202, 103, 121, 68, 172, 90, 33, 53, 26, 27, 78, 157, 113, 23, 87, 103, 33, 204, 89, 42, 1, 219, 117, 219, 208, 230, 89, 68, 101, 110, 11, 151, 255, 171, 110, 140, 233, 34, 98, 26, 48, 182, 78, 10, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 157, 127, 62, 99, 210, 83, 82, 61, 185, 53, 224, 3, 58, 38, 204, 125, 7, 131, 148, 84, 195, 3, 62, 89, 27, 14, 215, 21, 188, 30, 4, 110, 206, 255, 82, 96, 84, 253, 138, 2, 5, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 236, 103, 138, 244, 235, 124, 241, 56, 148, 130, 55, 224, 154, 9, 54, 10, 143, 2, 108, 81, 142, 138, 69, 118, 94, 160, 136, 149, 36, 129, 128, 219, 0, 0, 0, 0] }, stack_height: 2 }]], compute_units_consumed: 51735, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_nonempty_bad_return_data_before_spl_custody_cpi",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966759)), meta: TransactionMetadata { signature: 41S6s3ev7to1rwaa1ma1JFUfSjPGCk8kQtXZvLR9ZAmWKJWs7fB7d7U4MpWngY6gsR6X2AJ6K5W829chUm2m2hBQ, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 46578 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532027\"], inner_instructions: [[], [InnerInstruction { instruction: CompiledInstruction { program_id_index: 7, accounts: [0, 3, 11], data: [3, 0, 0, 0, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 32, 0, 0, 0, 0, 0, 0, 0, 78, 101, 95, 114, 81, 97, 29, 120, 40, 122, 68, 127, 91, 38, 11, 100, 69, 108, 37, 124, 1, 103, 45, 70, 7, 16, 65, 112, 28, 34, 28, 119, 0, 177, 18, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }]], compute_units_consumed: 46996, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_f2_verifier_policy_loader_mismatch",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966759)), meta: TransactionMetadata { signature: 5zsqCopTCwLE2W5Vhzgu3LCc9Xb3BkfzMEFwbQp9PVSGHVz52vvWkcDrADrbSQBiqJrpEmtosSg9r5Xjrf9mwEmH, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 46058 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532027\"], inner_instructions: [[], [InnerInstruction { instruction: CompiledInstruction { program_id_index: 7, accounts: [0, 3, 12], data: [3, 0, 0, 0, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 32, 0, 0, 0, 0, 0, 0, 0, 78, 101, 95, 114, 81, 97, 29, 120, 40, 122, 68, 127, 91, 38, 11, 100, 69, 108, 37, 124, 1, 103, 45, 70, 7, 16, 65, 112, 28, 34, 28, 119, 0, 177, 18, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }]], compute_units_consumed: 46476, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_f2_verifier_unsupported_loader",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, InvalidInstructionData), meta: TransactionMetadata { signature: 4qbzHyuYpVwBE6CGeps243uhUJXHNe4HrJUjA3vKnfkRqiduAWobGBLbLkuNBrmtrPYtuZoXXo3zTwffM59BUMe3, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 13771 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[], []], compute_units_consumed: 14189, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_f4_zero_fee_transfer_nonzero_vault_auth_hint",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, InvalidInstructionData), meta: TransactionMetadata { signature: 2syK9hjLR4NKQp4avreA4K6z3HmBTbpDAxGjgpA3TBG6Kj7nDafsTQeqe97KAnL1qKaYcSfH53BFVzdPtJRreU8N, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 13771 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[], []], compute_units_consumed: 14189, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_f4_zero_fee_transfer_nonzero_vault_hint",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: ZEBjRZsb2x8xeD6cz1iX12WjiasmCM1jBHBkcjHA575TssMWBaUrtCrH1gMdb2ET5Ejh7S1bTVvArD2RzBJfmdk, logs: [\"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV invoke [1]\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV consumed 2152 of 1299999 compute units\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 2208, return_data: TransactionReturnData { program_id: 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "adapter_l01_wrong_output_lane",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidInstructionData), meta: TransactionMetadata { signature: Vdr2UQRYEpg4Whqs6qzuZLNTqFFWf8osREw55kCcNSyRCW8oUHCX29FD2Zd6yEMpo2EcmnidhybnPdDGLqdGW5w, logs: [\"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV invoke [1]\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV consumed 2159 of 1299999 compute units\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV failed: invalid instruction data\"], inner_instructions: [[]], compute_units_consumed: 2215, return_data: TransactionReturnData { program_id: 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "adapter_l02_wrong_checkpoint_sequence",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, InvalidAccountData), meta: TransactionMetadata { signature: 5XfMYN8R5eGK59JNiFgMednZHUSc9waE9k2QUS8eTPE3zcVTfHXnpiGLYH7qjRPS9Mu7VLeP9rz8Uvpc5DKyojKS, logs: [\"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV invoke [1]\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV consumed 13864 of 1299999 compute units\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV failed: invalid account data for instruction\"], inner_instructions: [[]], compute_units_consumed: 13920, return_data: TransactionReturnData { program_id: 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "adapter_l03_wrong_ckpt_and_anchor_sequence",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 1248049,
+      "kind": "positive",
+      "name": "asq2_f1_first_spend_b1_marker_ok",
+      "passed": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966758)), meta: TransactionMetadata { signature: 2hxjf4nu7UpSC2wBpmVn89ymVe9eHoYkkXiwwarnvZZF8eGNMNiDpJ8gdamtsx1ZeK2wgJdmwPhNfoAw4bK3TqXF, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 24058 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532026\"], inner_instructions: [[], []], compute_units_consumed: 24476, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_f1_replay_same_b1_marker",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966756)), meta: TransactionMetadata { signature: 3J5Jz6AiYa87UFkBFsLwJp6aJAqEwYwn5YvQEFFfRNAm8NvXD3JqpwMeMRBPR3jPdhWt1VmhJ6SYSzN9KHsqxeEF, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 23941 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532024\"], inner_instructions: [[], []], compute_units_consumed: 24359, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_f1_second_spend_pda_bump_255_idx0",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966756)), meta: TransactionMetadata { signature: 2hJ85aL4fYAdm7cJRpAQfAMQZ4b7VSR4yBBN6QGUrvUsoqKefkWk5w8Y9rSgCYmfmiXCb3gnDXH2kmdJ9ndAuvK9, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 23941 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532024\"], inner_instructions: [[], []], compute_units_consumed: 24359, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_f1_second_spend_pda_bump_251_idx1",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966756)), meta: TransactionMetadata { signature: 5AQPzmoikd8G8e1f1tZyT3hnkPv1VvxPMNrtNPTNakRA4CJ3yrmZUtFdqXSK6WVJgLCspAurVLTuFDCwLYfNQ7FU, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 23941 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532024\"], inner_instructions: [[], []], compute_units_consumed: 24359, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_f1_second_spend_pda_bump_248_idx2",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, InvalidInstructionData), meta: TransactionMetadata { signature: 47wpcC8PsLLUprWD5pJHuu97LgSzkGNdNQywDx4TGANxygRC3Rd4FNEPnVFZhFvF994XJHf7AhcdukGsYwaxjapP, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 3653 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[], []], compute_units_consumed: 4071, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_f1_old_5byte_marker_bump_hint_rejected",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 67969,
+      "kind": "positive",
+      "name": "asq2_g1_spl_mode3_baseline_ok",
+      "passed": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966765)), meta: TransactionMetadata { signature: 3XzRDK6k6tp9Jk63mCMKA9xY6155uJheCDitaodZeCpLmCsiu3eKT68SHRB9EfVuG7PZygrkTgTTCmAo4fJojJRk, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV invoke [2]\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV consumed 1569 of 1251135 compute units\", \"Program return: 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV QVNSMjRWMDFCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQgIAAAAAAAAA5MFxaJ1CEAroM580G8VUBhnBKifD75UIRvlMO9anBRJYVs4IcMNxKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACwxpR/fODlUr+VeD/kunYQhEHSa1l0zW5YGOU657qMIe/rSEGtnYxeCgBWQehdzwsPgcIN2Yw6ObV8iyunoYpoEb8kUcbAIgtsU7R+el7SQRjFjjN/Q194z/j4DEEWGgJmMk5yN5xabTvZSRPqI1pMgXumOYQ4IETnzrlqNLSNKARP7DUjlkUoiAcwJc8aISFPesspqCLRSbcu2AO0XHdERBvvZ3G/WyTEg8R7WpWIHfzxNQ00B8IXKLE0HTY8QS17zPhCaNSGHp4nO2jicWtnUfx/byVqtCX1cqxcwjzHWMpcqE9U2lIt6OPLMDskChRqr84G0BRsGtoawgjCSF0jFeKtSkYcwAP2ODFYoA6QaLWU9wZkFWcjahenelBpjkqiRJxPZX2XPUCV71uUtYFflJqaUlDStF6Cczx3m85ddrAnEGHjfPcxOHBYTzrDoxsuPtZpEcYyKDT50gsdmzwhV2LVX+MEsjA3myxaYRn4cMN4Qh9HErouoMJNEU8/uXNevkg03gA+eUhhJhTp4XhRTcnBQ+weYWY+nNpWN/xVHNGTMUXMNYZXYiDUStJSjQCA0RNxS1nAWujzSD28ulIYxKHfd46P8TQ+iAQJVT8YbA8e+GBQZskyradzFGI9aSnDij88YD4iSOAQxhWn/vJ/3sMFS1PBNzPqFo4cLL4vF4EdJm1xfQoHZg+3TV804mLY9NIYfMjQNii9TU0ba1sK4VS2Xw06CyhrJwpGK0pgavtXdj58THkZ3D+QfW8nxhMmIyNay1/zVP5kbSdPf+J89oUbGlHTHjDK9R8PoE4fHohwDlucM0JJ+rVvPlNUsQ3jSHpGIy6RLa8L6WHEydIJT96+Kr2S/C8xgDp+SUZRL8gELX+HzaMThvupIYrKgUlNF/1aO3NcP+RTC1QWWZUwz4+rJA/7xTo07bRUn3wcTJg9Q1dvklNF7kiVINzIOA84mlIqkh6FSV8aiDpYtTIVOJHiGsjqJ0kGbL9u1HwlXgDVuRJGRphE\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 56579 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153202d\"], inner_instructions: [[], [InnerInstruction { instruction: CompiledInstruction { program_id_index: 7, accounts: [0, 5, 11], data: [3, 0, 0, 0, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 32, 0, 0, 0, 0, 0, 0, 0, 17, 57, 97, 9, 54, 28, 43, 107, 61, 83, 44, 15, 18, 52, 15, 6, 31, 77, 91, 84, 77, 63, 81, 125, 10, 79, 18, 68, 48, 64, 62, 112, 0, 177, 18, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 14, accounts: [16, 11, 18, 3, 20, 19, 15], data: [65, 83, 81, 50, 52, 86, 48, 49, 126, 176, 241, 13, 128, 175, 171, 91, 172, 149, 104, 0, 185, 56, 131, 16, 209, 56, 206, 94, 192, 44, 13, 248, 226, 8, 238, 183, 94, 197, 134, 110, 171, 236, 133, 28, 206, 63, 197, 225, 87, 78, 218, 242, 231, 36, 130, 19, 204, 69, 61, 48, 89, 32, 23, 35, 78, 125, 92, 203, 78, 135, 242, 25, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 4, 0, 0, 0, 0, 0, 0, 0, 0, 65, 83, 80, 50, 52, 87, 68, 49, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 0, 0, 0, 0, 0, 0, 0, 0, 77, 0, 0, 0, 118, 185, 243, 80, 64, 32, 139, 43, 235, 136, 121, 49, 184, 21, 161, 9, 140, 4, 74, 93, 24, 161, 157, 35, 3, 138, 207, 121, 96, 251, 27, 103, 104, 29, 84, 97, 9, 202, 103, 121, 172, 244, 101, 103, 228, 221, 96, 2, 46, 94, 107, 28, 223, 100, 24, 94, 135, 119, 56, 4, 16, 182, 193, 121, 150, 91, 1, 91, 58, 18, 183, 17, 151, 83, 62, 66, 141, 84, 214, 102, 10, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 31, 222, 211, 116, 41, 176, 77, 114, 59, 136, 244, 56, 145, 90, 28, 98, 56, 157, 156, 58, 17, 71, 93, 10, 1, 82, 98, 123, 42, 250, 219, 59, 133, 202, 67, 120, 88, 138, 214, 95, 5, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 236, 103, 138, 244, 235, 124, 241, 56, 148, 130, 55, 224, 154, 9, 54, 10, 143, 2, 108, 81, 142, 138, 69, 118, 94, 160, 136, 149, 36, 129, 128, 219, 0, 0, 0, 0] }, stack_height: 2 }]], compute_units_consumed: 56997, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r02_bad_binding_hash_rejected_before_custody",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966765)), meta: TransactionMetadata { signature: 3XzRDK6k6tp9Jk63mCMKA9xY6155uJheCDitaodZeCpLmCsiu3eKT68SHRB9EfVuG7PZygrkTgTTCmAo4fJojJRk, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV invoke [2]\", \"Program 5sAHJgXjaUPK3X1YQWV9x2ZvaS9VVaS3ENzFCNE8nzDu invoke [3]\", \"Program 5sAHJgXjaUPK3X1YQWV9x2ZvaS9VVaS3ENzFCNE8nzDu consumed 159 of 1249015 compute units\", \"Program return: 5sAHJgXjaUPK3X1YQWV9x2ZvaS9VVaS3ENzFCNE8nzDu QVNSMjRWMDErRz9vr0I/4UNkWU+S+7ULoAA5nPZnIWP1hVhlXNIZ5wIAAAAAAAAA5MFxaJ1CEAroM580G8VUBhnBKifD75UIRvlMO9anBRJYVs4IcMNxKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACwxpR/fODlUr+VeD/kunYQhEHSa1l0zW5YGOU657qMIe/rSEGtnYxeCgBWQehdzwsPgcIN2Yw6ObV8iyunoYpoEb8kUcbAIgtsU7R+el7SQRjFjjN/Q194z/j4DEEWGgJmMk5yN5xabTvZSRPqI1pMgXumOYQ4IETnzrlqNLSNKARP7DUjlkUoiAcwJc8aISFPesspqCLRSbcu2AO0XHdERBvvZ3G/WyTEg8R7WpWIHfzxNQ00B8IXKLE0HTY8QS17zPhCaNSGHp4nO2jicWtnUfx/byVqtCX1cqxcwjzHWMpcqE9U2lIt6OPLMDskChRqr84G0BRsGtoawgjCSF0jFeKtSkYcwAP2ODFYoA6QaLWU9wZkFWcjahenelBpjkqiRJxPZX2XPUCV71uUtYFflJqaUlDStF6Cczx3m85ddrAnEGHjfPcxOHBYTzrDoxsuPtZpEcYyKDT50gsdmzwhV2LVX+MEsjA3myxaYRn4cMN4Qh9HErouoMJNEU8/uXNevkg03gA+eUhhJhTp4XhRTcnBQ+weYWY+nNpWN/xVHNGTMUXMNYZXYiDUStJSjQCA0RNxS1nAWujzSD28ulIYxKHfd46P8TQ+iAQJVT8YbA8e+GBQZskyradzFGI9aSnDij88YD4iSOAQxhWn/vJ/3sMFS1PBNzPqFo4cLL4vF4EdJm1xfQoHZg+3TV804mLY9NIYfMjQNii9TU0ba1sK4VS2Xw06CyhrJwpGK0pgavtXdj58THkZ3D+QfW8nxhMmIyNay1/zVP5kbSdPf+J89oUbGlHTHjDK9R8PoE4fHohwDlucM0JJ+rVvPlNUsQ3jSHpGIy6RLa8L6WHEydIJT96+Kr2S/C8xgDp+SUZRL8gELX+HzaMThvupIYrKgUlNF/1aO3NcP+RTC1QWWZUwz4+rJA/7xTo07bRUn3wcTJg9Q1dvklNF7kiVINzIOA84mlIqkh6FSV8aiDpYtTIVOJHiGsjqJ0kGbL9u1HwlXgDVuRJGRphE\", \"Program 5sAHJgXjaUPK3X1YQWV9x2ZvaS9VVaS3ENzFCNE8nzDu success\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV consumed 2867 of 1251399 compute units\", \"Program return: 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV QVNSMjRWMDErRz9vr0I/4UNkWU+S+7ULoAA5nPZnIWP1hVhlXNIZ5wIAAAAAAAAA5MFxaJ1CEAroM580G8VUBhnBKifD75UIRvlMO9anBRJYVs4IcMNxKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACwxpR/fODlUr+VeD/kunYQhEHSa1l0zW5YGOU657qMIe/rSEGtnYxeCgBWQehdzwsPgcIN2Yw6ObV8iyunoYpoEb8kUcbAIgtsU7R+el7SQRjFjjN/Q194z/j4DEEWGgJmMk5yN5xabTvZSRPqI1pMgXumOYQ4IETnzrlqNLSNKARP7DUjlkUoiAcwJc8aISFPesspqCLRSbcu2AO0XHdERBvvZ3G/WyTEg8R7WpWIHfzxNQ00B8IXKLE0HTY8QS17zPhCaNSGHp4nO2jicWtnUfx/byVqtCX1cqxcwjzHWMpcqE9U2lIt6OPLMDskChRqr84G0BRsGtoawgjCSF0jFeKtSkYcwAP2ODFYoA6QaLWU9wZkFWcjahenelBpjkqiRJxPZX2XPUCV71uUtYFflJqaUlDStF6Cczx3m85ddrAnEGHjfPcxOHBYTzrDoxsuPtZpEcYyKDT50gsdmzwhV2LVX+MEsjA3myxaYRn4cMN4Qh9HErouoMJNEU8/uXNevkg03gA+eUhhJhTp4XhRTcnBQ+weYWY+nNpWN/xVHNGTMUXMNYZXYiDUStJSjQCA0RNxS1nAWujzSD28ulIYxKHfd46P8TQ+iAQJVT8YbA8e+GBQZskyradzFGI9aSnDij88YD4iSOAQxhWn/vJ/3sMFS1PBNzPqFo4cLL4vF4EdJm1xfQoHZg+3TV804mLY9NIYfMjQNii9TU0ba1sK4VS2Xw06CyhrJwpGK0pgavtXdj58THkZ3D+QfW8nxhMmIyNay1/zVP5kbSdPf+J89oUbGlHTHjDK9R8PoE4fHohwDlucM0JJ+rVvPlNUsQ3jSHpGIy6RLa8L6WHEydIJT96+Kr2S/C8xgDp+SUZRL8gELX+HzaMThvupIYrKgUlNF/1aO3NcP+RTC1QWWZUwz4+rJA/7xTo07bRUn3wcTJg9Q1dvklNF7kiVINzIOA84mlIqkh6FSV8aiDpYtTIVOJHiGsjqJ0kGbL9u1HwlXgDVuRJGRphE\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 52384 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153202d\"], inner_instructions: [[], [InnerInstruction { instruction: CompiledInstruction { program_id_index: 7, accounts: [0, 5, 11], data: [3, 0, 0, 0, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 32, 0, 0, 0, 0, 0, 0, 0, 17, 57, 97, 9, 54, 28, 43, 107, 61, 83, 44, 15, 18, 52, 15, 6, 31, 77, 91, 84, 77, 63, 81, 125, 10, 79, 18, 68, 48, 64, 62, 112, 0, 177, 18, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 14, accounts: [16, 11, 18, 3, 20, 19, 15], data: [65, 83, 81, 50, 52, 86, 48, 49, 126, 176, 241, 13, 128, 175, 171, 91, 172, 149, 104, 0, 185, 56, 131, 16, 209, 56, 206, 94, 192, 44, 13, 248, 226, 8, 238, 183, 94, 197, 134, 110, 171, 236, 133, 28, 206, 63, 197, 225, 87, 78, 218, 242, 231, 36, 130, 19, 204, 69, 61, 48, 89, 32, 23, 35, 78, 125, 92, 203, 78, 135, 242, 25, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 4, 0, 0, 0, 0, 0, 0, 0, 0, 65, 83, 80, 50, 52, 87, 68, 49, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 0, 0, 0, 0, 0, 0, 0, 0, 77, 0, 0, 0, 118, 185, 243, 80, 64, 32, 139, 43, 235, 136, 121, 49, 184, 21, 161, 9, 140, 4, 74, 93, 24, 161, 157, 35, 3, 138, 207, 121, 96, 251, 27, 103, 104, 29, 84, 97, 9, 202, 103, 121, 172, 244, 101, 103, 228, 221, 96, 2, 46, 94, 107, 28, 223, 100, 24, 94, 135, 119, 56, 4, 16, 182, 193, 121, 150, 91, 1, 91, 58, 18, 183, 17, 151, 83, 62, 66, 141, 84, 214, 102, 10, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 31, 222, 211, 116, 41, 176, 77, 114, 59, 136, 244, 56, 145, 90, 28, 98, 56, 157, 156, 58, 17, 71, 93, 10, 1, 82, 98, 123, 42, 250, 219, 59, 133, 202, 67, 120, 88, 138, 214, 95, 5, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 236, 103, 138, 244, 235, 124, 241, 56, 148, 130, 55, 224, 154, 9, 54, 10, 143, 2, 108, 81, 142, 138, 69, 118, 94, 160, 136, 149, 36, 129, 128, 219, 0, 0, 0, 0] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 16, accounts: [], data: [65, 83, 82, 50, 52, 86, 48, 49, 43, 71, 63, 111, 175, 66, 63, 225, 67, 100, 89, 79, 146, 251, 181, 11, 160, 0, 57, 156, 246, 103, 33, 99, 245, 133, 88, 101, 92, 210, 25, 231, 2, 0, 0, 0, 0, 0, 0, 0, 228, 193, 113, 104, 157, 66, 16, 10, 232, 51, 159, 52, 27, 197, 84, 6, 25, 193, 42, 39, 195, 239, 149, 8, 70, 249, 76, 59, 214, 167, 5, 18, 88, 86, 206, 8, 112, 195, 113, 40, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 176, 198, 148, 127, 124, 224, 229, 82, 191, 149, 120, 63, 228, 186, 118, 16, 132, 65, 210, 107, 89, 116, 205, 110, 88, 24, 229, 58, 231, 186, 140, 33, 239, 235, 72, 65, 173, 157, 140, 94, 10, 0, 86, 65, 232, 93, 207, 11, 15, 129, 194, 13, 217, 140, 58, 57, 181, 124, 139, 43, 167, 161, 138, 104, 17, 191, 36, 81, 198, 192, 34, 11, 108, 83, 180, 126, 122, 94, 210, 65, 24, 197, 142, 51, 127, 67, 95, 120, 207, 248, 248, 12, 65, 22, 26, 2, 102, 50, 78, 114, 55, 156, 90, 109, 59, 217, 73, 19, 234, 35, 90, 76, 129, 123, 166, 57, 132, 56, 32, 68, 231, 206, 185, 106, 52, 180, 141, 40, 4, 79, 236, 53, 35, 150, 69, 40, 136, 7, 48, 37, 207, 26, 33, 33, 79, 122, 203, 41, 168, 34, 209, 73, 183, 46, 216, 3, 180, 92, 119, 68, 68, 27, 239, 103, 113, 191, 91, 36, 196, 131, 196, 123, 90, 149, 136, 29, 252, 241, 53, 13, 52, 7, 194, 23, 40, 177, 52, 29, 54, 60, 65, 45, 123, 204, 248, 66, 104, 212, 134, 30, 158, 39, 59, 104, 226, 113, 107, 103, 81, 252, 127, 111, 37, 106, 180, 37, 245, 114, 172, 92, 194, 60, 199, 88, 202, 92, 168, 79, 84, 218, 82, 45, 232, 227, 203, 48, 59, 36, 10, 20, 106, 175, 206, 6, 208, 20, 108, 26, 218, 26, 194, 8, 194, 72, 93, 35, 21, 226, 173, 74, 70, 28, 192, 3, 246, 56, 49, 88, 160, 14, 144, 104, 181, 148, 247, 6, 100, 21, 103, 35, 106, 23, 167, 122, 80, 105, 142, 74, 162, 68, 156, 79, 101, 125, 151, 61, 64, 149, 239, 91, 148, 181, 129, 95, 148, 154, 154, 82, 80, 210, 180, 94, 130, 115, 60, 119, 155, 206, 93, 118, 176, 39, 16, 97, 227, 124, 247, 49, 56, 112, 88, 79, 58, 195, 163, 27, 46, 62, 214, 105, 17, 198, 50, 40, 52, 249, 210, 11, 29, 155, 60, 33, 87, 98, 213, 95, 227, 4, 178, 48, 55, 155, 44, 90, 97, 25, 248, 112, 195, 120, 66, 31, 71, 18, 186, 46, 160, 194, 77, 17, 79, 63, 185, 115, 94, 190, 72, 52, 222, 0, 62, 121, 72, 97, 38, 20, 233, 225, 120, 81, 77, 201, 193, 67, 236, 30, 97, 102, 62, 156, 218, 86, 55, 252, 85, 28, 209, 147, 49, 69, 204, 53, 134, 87, 98, 32, 212, 74, 210, 82, 141, 0, 128, 209, 19, 113, 75, 89, 192, 90, 232, 243, 72, 61, 188, 186, 82, 24, 196, 161, 223, 119, 142, 143, 241, 52, 62, 136, 4, 9, 85, 63, 24, 108, 15, 30, 248, 96, 80, 102, 201, 50, 173, 167, 115, 20, 98, 61, 105, 41, 195, 138, 63, 60, 96, 62, 34, 72, 224, 16, 198, 21, 167, 254, 242, 127, 222, 195, 5, 75, 83, 193, 55, 51, 234, 22, 142, 28, 44, 190, 47, 23, 129, 29, 38, 109, 113, 125, 10, 7, 102, 15, 183, 77, 95, 52, 226, 98, 216, 244, 210, 24, 124, 200, 208, 54, 40, 189, 77, 77, 27, 107, 91, 10, 225, 84, 182, 95, 13, 58, 11, 40, 107, 39, 10, 70, 43, 74, 96, 106, 251, 87, 118, 62, 124, 76, 121, 25, 220, 63, 144, 125, 111, 39, 198, 19, 38, 35, 35, 90, 203, 95, 243, 84, 254, 100, 109, 39, 79, 127, 226, 124, 246, 133, 27, 26, 81, 211, 30, 48, 202, 245, 31, 15, 160, 78, 31, 30, 136, 112, 14, 91, 156, 51, 66, 73, 250, 181, 111, 62, 83, 84, 177, 13, 227, 72, 122, 70, 35, 46, 145, 45, 175, 11, 233, 97, 196, 201, 210, 9, 79, 222, 190, 42, 189, 146, 252, 47, 49, 128, 58, 126, 73, 70, 81, 47, 200, 4, 45, 127, 135, 205, 163, 19, 134, 251, 169, 33, 138, 202, 129, 73, 77, 23, 253, 90, 59, 115, 92, 63, 228, 83, 11, 84, 22, 89, 149, 48, 207, 143, 171, 36, 15, 251, 197, 58, 52, 237, 180, 84, 159, 124, 28, 76, 152, 61, 67, 87, 111, 146, 83, 69, 238, 72, 149, 32, 220, 200, 56, 15, 56, 154, 82, 42, 146, 30, 133, 73, 95, 26, 136, 58, 88, 181, 50, 21, 56, 145, 226, 26, 200, 234, 39, 73, 6, 108, 191, 110, 212, 124, 37, 94, 0, 213, 185, 18, 70, 70, 152, 68] }, stack_height: 3 }]], compute_units_consumed: 52802, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r03_wrong_return_data_program_rejected_before_custody",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966777)), meta: TransactionMetadata { signature: 4iY8M6rcPopW5Z71QTmCCTDqcG9VKreGhWP3veaeKwPysnycXrNLJZsmXP7udiXvTEyT7qKTZ3a1T94Peasf8xHr, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 19201 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532039\"], inner_instructions: [[], []], compute_units_consumed: 19619, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r04_delivery_digest_mismatch",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(0, Custom(1095966776)), meta: TransactionMetadata { signature: Nbi8MkJSEP3t9kim16yVM4ensFKSz9SMGByBxrhysEbvrYWiUYaSaT53SLaJCLkm8f9gDX1LsrYcaUyA88ecDgV, logs: [\"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 18842 of 1299999 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532038\"], inner_instructions: [[]], compute_units_consumed: 18898, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r04_missing_delivery_carrier",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966775)), meta: TransactionMetadata { signature: QSfMH98cT6qDZfsrFdw7YcoGQxT1hZvnzLW1ooeabzURaY5hdR875j3CNjeFR6m81eLUHasDy5fjcSqTrkYcjeo, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 18796 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532037\"], inner_instructions: [[], []], compute_units_consumed: 19214, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r04_wrong_instructions_sysvar",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, InvalidInstructionData), meta: TransactionMetadata { signature: 58d2NuEZbRnX12rBvp4ZgmZgmizPbeUpHLuTp4gZuEc5mnG1QYJEi9JmhPQy2UQabrAVefx3n2mvNaHLZxMDeAv2, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 16790 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid instruction data\"], inner_instructions: [[], []], compute_units_consumed: 17208, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r05_nonzero_unused_next_page_bump",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966748)), meta: TransactionMetadata { signature: 3XzRDK6k6tp9Jk63mCMKA9xY6155uJheCDitaodZeCpLmCsiu3eKT68SHRB9EfVuG7PZygrkTgTTCmAo4fJojJRk, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV invoke [2]\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV consumed 1575 of 1251135 compute units\", \"Program return: 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV QVNSMjRWMDErRz9vr0I/4UNkWU+S+7ULoAA5nPZnIWP1hVhlXNIZ5wIAAAAAAAAA5MFxaJ1CEAroM580G8VUBhnBKifD75UIRvlMO9anBRJYVs4IcMNxKAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACwxpR/fODlUr+VeD/kunYQhEHSa1l0zW5YGOU657qMIe/rSEGtnYxeCgBWQehdzwsPgcIN2Yw6ObV8iyunoYpoEb8kUcbAIgtsU7R+el7SQRjFjjN/Q194z/j4DEEWGgJmMk5yN5xabTvZSRPqI1pMgXumOYQ4IETnzrlqNLSNKARP7DUjlkUoiAcwJc8aISFPesspqCLRSbcu2AO0XHdERBvvZ3G/WyTEg8R7WpWIHfzxNQ00B8IXKLE0HTY8QS17zPhCaNSGHp4nO2jicWtnUfx/byVqtCX1cqxcwjzHWMpcqE9U2lIt6OPLMDskChRqr84G0BRsGtoawgjCSF0jFeKtSkYcwAP2ODFYoA6QaLWU9wZkFWcjahenelBpjkqiRJxPZX2XPUCV71uUtYFflJqaUlDStF6Cczx3m85ddrAnEGHjfPcxOHBYTzrDoxsuPtZpEcYyKDT50gsdmzwhV2LVX+MEsjA3myxaYRn4cMN4Qh9HErouoMJNEU8/uXNevkg03gA+eUhhJhTp4XhRTcnBQ+weYWY+nNpWN/xVHNGTMUXMNYZXYiDUStJSjQCA0RNxS1nAWujzSD28ulIYxKHfd46P8TQ+iAQJVT8YbA8e+GBQZskyradzFGI9aSnDij88YD4iSOAQxhWn/vJ/3sMFS1PBNzPqFo4cLL4vF4EdJm1xfQoHZg+3TV804mLY9NIYfMjQNii9TU0ba1sK4VS2Xw06CyhrJwpGK0pgavtXdj58THkZ3D+QfW8nxhMmIyNay1/zVP5kbSdPf+J89oUbGlHTHjDK9R8PoE4fHohwDlucM0JJ+rVvPlNUsQ3jSHpGIy6RLa8L6WHEydIJT96+Kr2S/C8xgDp+SUZRL8gELX+HzaMThvupIYrKgUlNF/1aO3NcP+RTC1QWWZUwz4+rJA/7xTo07bRUn3wcTJg9Q1dvklNF7kiVINzIOA84mlIqkh6FSV8aiDpYtTIVOJHiGsjqJ0kGbL9u1HwlXgDVuRJGRphE\", \"Program 5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV success\", \"Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA invoke [2]\", \"Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA consumed 834 of 1239460 compute units\", \"Program TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 63716 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153201c\"], inner_instructions: [[], [InnerInstruction { instruction: CompiledInstruction { program_id_index: 7, accounts: [0, 5, 11], data: [3, 0, 0, 0, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 32, 0, 0, 0, 0, 0, 0, 0, 17, 57, 97, 9, 54, 28, 43, 107, 61, 83, 44, 15, 18, 52, 15, 6, 31, 77, 91, 84, 77, 63, 81, 125, 10, 79, 18, 68, 48, 64, 62, 112, 0, 177, 18, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 14, accounts: [16, 11, 18, 3, 20, 19, 15], data: [65, 83, 81, 50, 52, 86, 48, 49, 126, 176, 241, 13, 128, 175, 171, 91, 172, 149, 104, 0, 185, 56, 131, 16, 209, 56, 206, 94, 192, 44, 13, 248, 226, 8, 238, 183, 94, 197, 134, 110, 171, 236, 133, 28, 206, 63, 197, 225, 87, 78, 218, 242, 231, 36, 130, 19, 204, 69, 61, 48, 89, 32, 23, 35, 78, 125, 92, 203, 78, 135, 242, 25, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 4, 0, 0, 0, 0, 0, 0, 0, 0, 65, 83, 80, 50, 52, 87, 68, 49, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 85, 0, 0, 0, 0, 0, 0, 0, 0, 77, 0, 0, 0, 118, 185, 243, 80, 64, 32, 139, 43, 235, 136, 121, 49, 184, 21, 161, 9, 140, 4, 74, 93, 24, 161, 157, 35, 3, 138, 207, 121, 96, 251, 27, 103, 104, 29, 84, 97, 9, 202, 103, 121, 172, 244, 101, 103, 228, 221, 96, 2, 46, 94, 107, 28, 223, 100, 24, 94, 135, 119, 56, 4, 16, 182, 193, 121, 150, 91, 1, 91, 58, 18, 183, 17, 151, 83, 62, 66, 141, 84, 214, 102, 10, 0, 0, 0, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 6, 0, 0, 0, 0, 31, 222, 211, 116, 41, 176, 77, 114, 59, 136, 244, 56, 145, 90, 28, 98, 56, 157, 156, 58, 17, 71, 93, 10, 1, 82, 98, 123, 42, 250, 219, 59, 133, 202, 67, 120, 88, 138, 214, 95, 5, 0, 0, 0, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 9, 236, 103, 138, 244, 235, 124, 241, 56, 148, 130, 55, 224, 154, 9, 54, 10, 143, 2, 108, 81, 142, 138, 69, 118, 94, 160, 136, 149, 36, 129, 128, 219, 0, 0, 0, 0] }, stack_height: 2 }, InnerInstruction { instruction: CompiledInstruction { program_id_index: 9, accounts: [4, 13, 1, 17], data: [12, 16, 39, 0, 0, 0, 0, 0, 0, 6] }, stack_height: 2 }]], compute_units_consumed: 64134, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r06_spl_post_cpi_delta_mismatch",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966760)), meta: TransactionMetadata { signature: 3XzRDK6k6tp9Jk63mCMKA9xY6155uJheCDitaodZeCpLmCsiu3eKT68SHRB9EfVuG7PZygrkTgTTCmAo4fJojJRk, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 46654 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532028\"], inner_instructions: [[], [InnerInstruction { instruction: CompiledInstruction { program_id_index: 7, accounts: [0, 5, 11], data: [3, 0, 0, 0, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 32, 0, 0, 0, 0, 0, 0, 0, 17, 57, 97, 9, 54, 28, 43, 107, 61, 83, 44, 15, 18, 52, 15, 6, 31, 77, 91, 84, 77, 63, 81, 125, 10, 79, 18, 68, 48, 64, 62, 112, 0, 177, 18, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }]], compute_units_consumed: 47072, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r08_vcheck_wrong_owner",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966760)), meta: TransactionMetadata { signature: 3XzRDK6k6tp9Jk63mCMKA9xY6155uJheCDitaodZeCpLmCsiu3eKT68SHRB9EfVuG7PZygrkTgTTCmAo4fJojJRk, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 46686 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532028\"], inner_instructions: [[], [InnerInstruction { instruction: CompiledInstruction { program_id_index: 7, accounts: [0, 5, 11], data: [3, 0, 0, 0, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 32, 0, 0, 0, 0, 0, 0, 0, 17, 57, 97, 9, 54, 28, 43, 107, 61, 83, 44, 15, 18, 52, 15, 6, 31, 77, 91, 84, 77, 63, 81, 125, 10, 79, 18, 68, 48, 64, 62, 112, 0, 177, 18, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }]], compute_units_consumed: 47104, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r08_vcheck_wrong_len_short",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966760)), meta: TransactionMetadata { signature: 3XzRDK6k6tp9Jk63mCMKA9xY6155uJheCDitaodZeCpLmCsiu3eKT68SHRB9EfVuG7PZygrkTgTTCmAo4fJojJRk, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 46686 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532028\"], inner_instructions: [[], [InnerInstruction { instruction: CompiledInstruction { program_id_index: 7, accounts: [0, 5, 11], data: [3, 0, 0, 0, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 32, 0, 0, 0, 0, 0, 0, 0, 17, 57, 97, 9, 54, 28, 43, 107, 61, 83, 44, 15, 18, 52, 15, 6, 31, 77, 91, 84, 77, 63, 81, 125, 10, 79, 18, 68, 48, 64, 62, 112, 0, 177, 18, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }]], compute_units_consumed: 47104, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r08_vcheck_wrong_len_long",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966760)), meta: TransactionMetadata { signature: 4vhXFZKEcfe3yNDfGsAU1rnq2PDJ7mbriPJvCxGUF27iprZnyB4pdim8M5T2vHvwYqaVnQ9D6pvr1D6H7Qdej8Ng, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 46667 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532028\"], inner_instructions: [[], [InnerInstruction { instruction: CompiledInstruction { program_id_index: 8, accounts: [0, 6, 12], data: [3, 0, 0, 0, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 32, 0, 0, 0, 0, 0, 0, 0, 17, 57, 97, 9, 54, 28, 43, 107, 61, 83, 44, 15, 18, 52, 15, 6, 31, 77, 91, 84, 77, 63, 81, 125, 10, 79, 18, 68, 48, 64, 62, 112, 0, 177, 18, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }]], compute_units_consumed: 47085, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r08_vcheck_writable",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966760)), meta: TransactionMetadata { signature: 5LFmJo2r6heJhbRqhhJ71DTN7jTeS5CcVz92w3MsfqC8QYZtfY8eDYxHuCMZv3Kt7otcR27GDgiJhsPd3DyqiSvM, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 11111111111111111111111111111111 invoke [2]\", \"Program 11111111111111111111111111111111 success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 46671 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532028\"], inner_instructions: [[], [InnerInstruction { instruction: CompiledInstruction { program_id_index: 8, accounts: [0, 6, 12], data: [3, 0, 0, 0, 34, 8, 198, 55, 61, 211, 19, 178, 242, 118, 165, 45, 20, 254, 147, 25, 55, 157, 211, 124, 152, 170, 59, 88, 182, 77, 252, 152, 45, 26, 82, 63, 32, 0, 0, 0, 0, 0, 0, 0, 17, 57, 97, 9, 54, 28, 43, 107, 61, 83, 44, 15, 18, 52, 15, 6, 31, 77, 91, 84, 77, 63, 81, 125, 10, 79, 18, 68, 48, 64, 62, 112, 0, 177, 18, 0, 0, 0, 0, 0, 48, 0, 0, 0, 0, 0, 0, 0, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65, 65] }, stack_height: 2 }]], compute_units_consumed: 47089, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 10000 } }",
+      "kind": "negative",
+      "name": "asq2_r08_vcheck_signer",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966757)), meta: TransactionMetadata { signature: 3XzRDK6k6tp9Jk63mCMKA9xY6155uJheCDitaodZeCpLmCsiu3eKT68SHRB9EfVuG7PZygrkTgTTCmAo4fJojJRk, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 35909 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532025\"], inner_instructions: [[], []], compute_units_consumed: 36327, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r09_preexisting_pool_owned_marker_underrent",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966729)), meta: TransactionMetadata { signature: 3gJNknDmn9GqJSWYJc3ubXSb8GJ7ZQvj9crvwVLuoSKy32hNNYVf1yDjt7igJo7x6eoGT2KZxqsEgFFTTzbjkQ5D, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 8951 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532009\"], inner_instructions: [[], []], compute_units_consumed: 9369, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r10_forged_ckpt_non_pda",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966763)), meta: TransactionMetadata { signature: mT9TxsoUEcD8SpuML1PTeNv8p4Q8xyAfzjJ6qnTQ8k3bymopG3QCEiRHmCkjVSb7fm8z6sTqFGyYs7ZcfJ7ziwY, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 4937 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153202b\"], inner_instructions: [[], []], compute_units_consumed: 5355, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_l01_wrong_output_lane",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966763)), meta: TransactionMetadata { signature: 5pspHHMP7BVJnKda6RC5YJDXEQkHJyLS7FraByE33WDrrjHxcGUtbFa2bdYCp4bN8nPp2W51g4APpK2sr6FhEFTZ, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 14644 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153202b\"], inner_instructions: [[], []], compute_units_consumed: 15062, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_l02_wrong_checkpoint_sequence",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966763)), meta: TransactionMetadata { signature: 2kTK71J8xC5GvBAQX6uQcbMRMHsm7uvMmYuMa47g21UdCqQBs9X1bKJ8WU3NpqmR3TJQjg8gZtjRLaZ47A1cypUY, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 14642 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153202b\"], inner_instructions: [[], []], compute_units_consumed: 15060, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_l03_wrong_anchor_sequence",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 49011,
+      "kind": "positive",
+      "name": "asq2_g1_sol_mode3_baseline_ok",
+      "passed": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966769)), meta: TransactionMetadata { signature: 5aSw3MysUk5NktcpLXn58a3KDxzdRVgapNPFLD15jwGGud1i8uFsegoc194Soc4hWgWwpcR82LTFFnxM3EAJJdnj, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 22868 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532031\"], inner_instructions: [[], []], compute_units_consumed: 23286, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r07_native_vault_zero_drain_below_rent_floor",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966769)), meta: TransactionMetadata { signature: 5aSw3MysUk5NktcpLXn58a3KDxzdRVgapNPFLD15jwGGud1i8uFsegoc194Soc4hWgWwpcR82LTFFnxM3EAJJdnj, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 22868 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x41532031\"], inner_instructions: [[], []], compute_units_consumed: 23286, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r07_native_vault_1_lamport_below_rent_floor",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, InvalidArgument), meta: TransactionMetadata { signature: 2zTGfLFXYHbDyj3odPtm395nHLkD4qdS947ekqqA99PbGA647jqmKfXsGKREttr3NZUvKGTrBb2dvHbKvg3XMz7h, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 17527 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: invalid program argument\"], inner_instructions: [[], []], compute_units_consumed: 17945, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_r15_duplicate_dest_and_payout_accounts",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966763)), meta: TransactionMetadata { signature: mT9TxsoUEcD8SpuML1PTeNv8p4Q8xyAfzjJ6qnTQ8k3bymopG3QCEiRHmCkjVSb7fm8z6sTqFGyYs7ZcfJ7ziwY, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 4937 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153202b\"], inner_instructions: [[], []], compute_units_consumed: 5355, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_real_verifier_wrong_output_lane",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "error": "FailedTransactionMetadata { err: InstructionError(1, Custom(1095966763)), meta: TransactionMetadata { signature: 2eGrm3Hc6WmGbE8JWT8KauVQdVM2FC8VNutGUREjaanfbeGEZcTdkkezBqmFVRQrSfdMe3wF5x9cGAYzGmtbUDCU, logs: [\"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV invoke [1]\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV consumed 306 of 1299999 compute units\", \"Program noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV success\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx invoke [1]\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx consumed 14644 of 1299637 compute units\", \"Program 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx failed: custom program error: 0x4153202b\"], inner_instructions: [[], []], compute_units_consumed: 15062, return_data: TransactionReturnData { program_id: 5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx, data: [] }, fee: 5000 } }",
+      "kind": "negative",
+      "name": "asq2_real_verifier_wrong_checkpoint_sequence",
+      "passed": true,
+      "state_unchanged": true
+    }
+  ],
+  "total": 139
+}

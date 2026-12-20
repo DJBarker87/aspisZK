@@ -75,12 +75,12 @@ We distinguish **proved** rational inequalities in Lean from **computed** floati
 | Quantity | Proved in Lean (`Geom/Soundness.lean`) | Exact rational value in bits (computed in Python) |
 | --- | --- | --- |
 | Per-submission interactive bound $R$ (`v2_record_bound`, `v2_payment_interactive`, `v2_per_submission_bits`) | $R \le \mathrm{submitLimit} = \frac{7}{10}\cdot 2^{-133}$, $\mathrm{submitLimit}^2 < 2^{-267}$ ($R < 2^{-133.5}$) | $R \approx 6.2885 \times 10^{-41} \approx 2^{-133.5463}$ ($H \approx 2^{-133.6248}$, other 14 tests $\approx 2^{-137.7862}$) |
-| Per-query read limit `readLimit` (`v2_per_query_bits`) | $\mathrm{readLimit}^5 < 2^{-668}$ ($\mathrm{readLimit} < 2^{-133.6}$) | $\mathrm{readLimit} = \frac{659}{1000}\cdot 2^{-133} \approx 2^{-133.6017}$ |
+| Per-query read limit `readLimit` (`v2_per_query_bits`) | $\mathrm{readLimit}^5 < 2^{-668}$ ($\mathrm{readLimit} < 2^{-133.6}$) | $\mathrm{readLimit} = \frac{659}{1000}\cdot 2^{-133} \approx 2^{-133.6016}$ |
 | Packing inflation `factor - 1` (`v2_per_query_bits`) | $\mathrm{factor} - 1 < 2^{-95}$ | $\mathrm{factor} - 1 \approx 2^{-95.1420}$ |
-| Online per-query linear term `factor * readLimit` (`v2_per_query_bits`) | $\mathrm{factor} \cdot \mathrm{readLimit} < R$, $(\mathrm{factor} \cdot \mathrm{readLimit})^2 < 2^{-267}$ ($< 2^{-133.5}$) | $\mathrm{factor} \cdot \mathrm{readLimit} \approx 2^{-133.6017}$ |
-| Online byte-oracle bound at $Q = 2^{96}$ (`v2_online_byteOracle_at_2_96`) | $\Pr[\mathrm{Online.wireFailure}] < 2^{-37}$ | $2^{96}\cdot(\mathrm{factor}\cdot\mathrm{readLimit}) + J(2^{96}) \approx 2^{-37.6017}$ |
+| Online per-query linear term `factor * readLimit` (`v2_per_query_bits`) | $\mathrm{factor} \cdot \mathrm{readLimit} < R$, $(\mathrm{factor} \cdot \mathrm{readLimit})^2 < 2^{-267}$ ($< 2^{-133.5}$) | $\mathrm{factor} \cdot \mathrm{readLimit} \approx 2^{-133.6016}$ |
+| Online byte-oracle bound at $Q = 2^{96}$ (`v2_online_byteOracle_at_2_96`) | $\Pr[\mathrm{Online.wireFailure}] < 2^{-37}$ | $2^{96}\cdot(\mathrm{factor}\cdot\mathrm{readLimit}) + J(2^{96}) \approx 2^{-37.6016}$ |
 | Online byte-oracle bound at $Q = 2^{127}$ (`v2_online_byteOracle_at_2_127`) | $\Pr[\mathrm{Online.wireFailure}] < \frac{2}{5} < \frac{1}{2}$ | $\approx 0.3853 \approx 2^{-1.3760}$ (STARK term $\approx 0.0103$, SHA-256 term $J(2^{127}) = \frac{3}{8} + 2^{-130}$) |
-| Linear STARK term alone at $Q = 2^{128}$ (`v2_stark_term_at_2_128`) | $2^{128}\cdot(\mathrm{factor}\cdot\mathrm{readLimit}) \le \frac{7}{320} < 2^{-5}$ | $\approx 0.02059 \approx 2^{-5.6017}$ |
+| Linear STARK term alone at $Q = 2^{128}$ (`v2_stark_term_at_2_128`) | $2^{128}\cdot(\mathrm{factor}\cdot\mathrm{readLimit}) \le \frac{7}{320} < 2^{-5}$ | $\approx 0.02059 \approx 2^{-5.6016}$ |
 
 In `v2_online_byteOracle`, the failure probability for any $Q$-query byte-oracle adversary is bounded by $Q \cdot (\mathrm{factor} \cdot \mathrm{readLimit}) + J(Q)$, where $J(Q) = (3 Q^2 + Q) / 2^{257}$. The linear STARK soundness term contributes strictly less than $2^{-133.5}$ per query (and stays below $7/320$ even at $Q = 2^{128}$), while the quadratic SHA-256 collision and prefix-binding term $J(Q)$ reaches $3/8$ at $Q = 2^{127}$ and crosses $1/2$ near $Q \approx 2^{127.21}$.
 

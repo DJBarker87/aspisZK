@@ -1,3 +1,5 @@
+> **Referee note (lead, 20 Dec):** REFEREE-REFINE-3.md: the per-function arithmetic refinements and the 48 hash-order dispatch proofs PASS. The headline `emitted_accepts_v2` FAILS to compose with the soundness theorem: its geometry hypotheses require the unscaled leaf map and so contradict `Codes v2Geometry`, it assumes `QueryOrderAligned` (true for one of 21! orderings; false on real proofs), and it covers only the verifier's own call trace under assumed `TraceConditions`/`LeafInjective` rather than an adaptive attacker log. The forward direction is not established until a repair is refereed.
+
 # Relating the V2 verifier to the Lean models
 
 I proved agreement between parts of the [strict translation](EXTRACT.md) of the V2 verifier and the Lean models for arithmetic, binary authentication, transcript sampling and polynomial evaluation. For example, given a 480-byte final certificate and a canonical starting claim, I proved which coefficient encodings the verifier rejects and how it computes the final claim on success. The statements refer to applications of the emitted functions, with their return values and state changes.

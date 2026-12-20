@@ -153,7 +153,7 @@ Verification and settlement stay in one transaction. Target not yet established:
 
 ## 5. Evidence and reproduction
 
-Work was conducted on branch `v2-128-quint` over pinned Rust base `43efee80665356da7e07ca4cbb9617f7f1f01cbc` in the new Linux build-host sibling `/home/BUILD_USER/project-offloads/v2-smoke.Z4CgcQve/quint-20261213`, copied from the prepared tree `review-1797176133749` (kept intact) and patched with the OPENING2 overlays verified against `opening2-sources.sha256`. All builds and runs executed in release mode inside `systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0` at `-j3` with zero swap, leaving concurrent host jobs untouched. No Lean campaign, deployment, network transaction or key cleanup ran.
+Work was conducted on branch `v2-128-quint` over pinned Rust base `43efee80665356da7e07ca4cbb9617f7f1f01cbc` in the new Linux build-host sibling `<build-workspace>/quint-20261213`, copied from the prepared tree `review-1797176133749` (kept intact) and patched with the OPENING2 overlays verified against `opening2-sources.sha256`. All builds and runs executed in release mode inside `systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0` at `-j3` with zero swap, leaving concurrent host jobs untouched. No Lean campaign, deployment, network transaction or key cleanup ran.
 
 - Generator and parser scripts: [quint_bench.py](quint_bench.py), [quint_results.py](quint_results.py), extended [security128.py](security128.py).
 - Retained evidence CSVs and logs in [quint-evidence/](quint-evidence/host-receipt.txt), authenticated by [quint.sha256](quint.sha256).

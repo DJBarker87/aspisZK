@@ -1,0 +1,76 @@
+@V2.Sound.BCH25_Theorem_4_6 (@V2.Sound.G V2.Sound.quinticFact)
+  (@AdjoinRoot.instField.{0} V2.Sound.F
+    (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+      V2.Sound.quintic V2.Sound.quinticFact)
+    (@V2.Sound.quadratic V2.Sound.F
+      (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+        V2.Sound.quintic V2.Sound.quinticFact))
+    V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4)
+  V2.Sound.Concrete.instFintypeG_p4
+
+∀ {I : Type} [inst : Fintype.{0} I] {n d T D cap : Nat},
+  V2.Sound.Row n d T D cap →
+    @Eq.{1} Nat (Nat.card.{0} (@V2.Sound.G V2.Sound.quinticFact))
+        (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+          (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+          (@HSub.hSub.{0, 0, 0} Nat Nat Nat (@instHSub.{0} Nat instSubNat)
+            (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+              (@instHPow.{0, 0} Nat Nat
+                (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 31) (instOfNatNat (nat_lit 31))))
+            (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1))))
+          (@OfNat.ofNat.{0} Nat (nat_lit 10) (instOfNatNat (nat_lit 10)))) →
+      @Eq.{1} Nat (@Fintype.card.{0} I inst) n →
+        ∀ (x : I → @V2.Sound.G V2.Sound.quinticFact),
+          @Function.Injective.{1, 1} I (@V2.Sound.G V2.Sound.quinticFact) x →
+            ∀
+              (u :
+                Fin
+                    (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) D
+                      (@OfNat.ofNat.{0} Nat (nat_lit 1) (instOfNatNat (nat_lit 1)))) →
+                  I → @V2.Sound.G V2.Sound.quinticFact),
+              @LE.le.{0} Nat instLENat
+                (@Finset.card.{0} (@V2.Sound.G V2.Sound.quinticFact)
+                  (@Finset.filter.{0} (@V2.Sound.G V2.Sound.quinticFact)
+                    (fun (z : @V2.Sound.G V2.Sound.quinticFact) =>
+                      Not
+                        (@V2.Sound.lifts (@V2.Sound.G V2.Sound.quinticFact) I
+                          (@AdjoinRoot.instField.{0} V2.Sound.F
+                            (@AdjoinRoot.instField.{0} V2.Sound.M
+                              (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+                              V2.Sound.quinticFact)
+                            (@V2.Sound.quadratic V2.Sound.F
+                              (@AdjoinRoot.instField.{0} V2.Sound.M
+                                (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                                V2.Sound.quintic V2.Sound.quinticFact))
+                            V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4)
+                          D x d T u z))
+                    (fun (a : @V2.Sound.G V2.Sound.quinticFact) =>
+                      @instDecidableNot
+                        (@V2.Sound.lifts (@V2.Sound.G V2.Sound.quinticFact) I
+                          (@AdjoinRoot.instField.{0} V2.Sound.F
+                            (@AdjoinRoot.instField.{0} V2.Sound.M
+                              (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+                              V2.Sound.quinticFact)
+                            (@V2.Sound.quadratic V2.Sound.F
+                              (@AdjoinRoot.instField.{0} V2.Sound.M
+                                (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                                V2.Sound.quintic V2.Sound.quinticFact))
+                            V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4)
+                          D x d T u a)
+                        (Classical.propDecidable
+                          (@V2.Sound.lifts (@V2.Sound.G V2.Sound.quinticFact) I
+                            (@AdjoinRoot.instField.{0} V2.Sound.F
+                              (@AdjoinRoot.instField.{0} V2.Sound.M
+                                (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                                V2.Sound.quintic V2.Sound.quinticFact)
+                              (@V2.Sound.quadratic V2.Sound.F
+                                (@AdjoinRoot.instField.{0} V2.Sound.M
+                                  (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                                  V2.Sound.quintic V2.Sound.quinticFact))
+                              V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4)
+                            D x d T u a)))
+                    (@Finset.univ.{0} (@V2.Sound.G V2.Sound.quinticFact)
+                      V2.Sound.Concrete.instFintypeG_p4)))
+                cap

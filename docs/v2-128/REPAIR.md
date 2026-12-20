@@ -108,7 +108,7 @@ Because `note_commitment`, `merkle_node_compress_v3` and `derive_owner_key` all 
 
 ## Reproduction and provenance
 
-All overlays apply cleanly to a fresh tree reconstructed from base commit `43efee80665356da7e07ca4cbb9617f7f1f01cbc` after `prepare_opening.sh` (`opening_frames.py`, `opening_opt.py`, `opening_sparse.py`, matching `opening-sources.sha256`). Host verification ran on `BUILD_USER@BUILD_HOST` in the isolated sibling workspace `/home/BUILD_USER/project-offloads/v2-smoke.Z4CgcQve/fix-20261213`, with every Rust and SBF build executed in release mode inside `systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0` at `-j2` or `-j3`. No Lean campaign, deployment or network transaction ran.
+All overlays apply cleanly to a fresh tree reconstructed from base commit `43efee80665356da7e07ca4cbb9617f7f1f01cbc` after `prepare_opening.sh` (`opening_frames.py`, `opening_opt.py`, `opening_sparse.py`, matching `opening-sources.sha256`). Host verification ran on `BUILD_USER@BUILD_HOST` in the isolated sibling workspace `<build-workspace>/fix-20261213`, with every Rust and SBF build executed in release mode inside `systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0` at `-j2` or `-j3`. No Lean campaign, deployment or network transaction ran.
 
 | Variant | Proof bytes (compact / one-tx) | Signed diag SPL withdrawal CU | SBF frame diagnostics | ELF SHA-256 |
 | --- | ---: | ---: | ---: | --- |
