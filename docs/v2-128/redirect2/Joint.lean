@@ -159,7 +159,7 @@ theorem joint
     keyLaw hkeys (witness more submit) actOf (honest more submit) (fun _ _ => rfl)
     (link more submit) paid pre cr
   exact ⟨hkeys,
-    charge_prefixes _ (fun _ => le_rfl) (by decide),
+    charge_reservations (by decide),
     fun x => no_remainder demoSchedule build hlinks x,
     lt_of_le_of_lt (hs.1.trans (min_le_right _ _)) total96,
     lt_of_le_of_lt (hd.trans (min_le_right _ _)) total96⟩

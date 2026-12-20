@@ -1,0 +1,139 @@
+{
+  "adv_1a_two_tabs_race": {
+    "tabA_ok": true,
+    "tabA_cu": 1247167,
+    "tabB_error": "Error: Error: another tab holds the device ledger lock ",
+    "tabB_refused_by_web_lock": true,
+    "d9_receipt_sigs_rendered": 44
+  },
+  "adv_7a_wrong_key_xwing": {
+    "wrong_key_empty": true,
+    "right_key_recovered_value": 300
+  },
+  "adv_2a_crash_between_nonce_and_submit": {
+    "crash_error": "Error: Error: Relayer unavailable (503) ",
+    "nonces_before": 1,
+    "nonces_after_crash": 2,
+    "nonces_after_retry": 4,
+    "reopen_rejects_flushed_nonce": true,
+    "retry_distinct_nonce": true,
+    "retry_settled_cu": 1248733,
+    "dest_lamports": 200000000
+  },
+  "adv_2b_nonce_flush_failure_closed": {
+    "response": {
+      "error": "Error: injected nonce flush fail"
+    },
+    "failed_closed": true
+  },
+  "adv_3_relayer_errors_d5": {
+    "http_409": "Error: Error: Try again ",
+    "http_429": "Error: Error: Too many payments right now; nothing was sent. Try again shortly ",
+    "http_500": "Error: Error: Relayer unavailable (500) ",
+    "outcome_reprove": "Error: Error: Try again ",
+    "outcome_unknown": "Error: Error: Outcome unknown; do not resend ",
+    "status_404": "Error: Error: Outcome unknown; do not resend ",
+    "d5_status_404_clean": true,
+    "d5_status_persisted_across_restart": true,
+    "d5_restarted_job_outcome": "settled"
+  },
+  "adv_3g_d4_replay_preflight": {
+    "http_status": 409,
+    "response": {
+      "error": "nullifier marker already exists on chain",
+      "outcome": "already_spent"
+    },
+    "relayer_lamports_lost": 0
+  },
+  "adv_4_malicious_relayer_tamper": {
+    "4a_alter_recipient_dest": {
+      "rejected_on_chain": true,
+      "outcome": "unknown",
+      "closed_on_failure": true,
+      "swept_lamports": 478093200,
+      "net_lamports_delta_fees_only": 120000
+    },
+    "4b_alter_fee_and_payout": {
+      "rejected_on_chain": true,
+      "outcome": "unknown",
+      "closed_on_failure": true,
+      "swept_lamports": 478093200
+    },
+    "4c_alter_payout_only": {
+      "rejected_on_chain": true,
+      "outcome": "unknown",
+      "closed_on_failure": true,
+      "swept_lamports": 478093200
+    },
+    "4d_alter_asc8_carrier": {
+      "rejected_preflight_400": true,
+      "response": {
+        "error": "ASC8 delivery_digest mismatch"
+      },
+      "relayer_lamports_lost": 0
+    },
+    "state_unchanged": true
+  },
+  "adv_3h_d4_stale_lane": {
+    "target_lane": 7,
+    "preflight_http_status": 409,
+    "preflight_outcome": "reprove",
+    "preflight_lamports_lost": 0,
+    "inflight_race_outcome": "reprove",
+    "inflight_race_closed_on_failure": true,
+    "inflight_race_swept_lamports": 478093200,
+    "inflight_race_net_fees_only_lamports": 120000
+  },
+  "adv_5b_faerie_gold_already_spent": {
+    "balance_unchanged": true,
+    "shadowed_500_count": 1,
+    "warning_banner_visible": true,
+    "warnings_count": 1
+  },
+  "adv_1b_two_devices_double_spend_race": {
+    "dev1_settled": true,
+    "dev1_cu": 1246871,
+    "dev2_rejected_status": 409,
+    "dev2_response": {
+      "error": "nullifier marker already exists on chain",
+      "outcome": "already_spent"
+    },
+    "vault_unchanged_on_second_spend": true
+  },
+  "key_1_d3_d6_audit": {
+    "total_receipt_files": 29,
+    "receipt_leaks": 0,
+    "window_globals_clean": true,
+    "opfs_audit": {
+      "hasV1": false,
+      "sessionRows": 0,
+      "plaintextKey": 0,
+      "plaintextSalt": 0,
+      "encRows": 38
+    }
+  },
+  "adv_7c_d1_d8_cosign_validation": {
+    "sol_drain_http_status": 400,
+    "spl_drain_http_status": 400,
+    "spl_sneaky_extra_transfer_status": 400,
+    "spl_excess_priority_fee_status": 400,
+    "spl_missing_user_sig_status": 400,
+    "spl_valid_bounded_priority_fee_status": 200,
+    "spl_valid_bounded_priority_fee_finalized": true,
+    "attacker_lamports_gained": 0,
+    "sponsor_lamports_delta_valid_tx_only": 75000
+  },
+  "adv_7b_d2_malformed_payload_resilience": {
+    "poison_deposit_finalized": true,
+    "main_scan_error": null,
+    "main_balance_preserved": true,
+    "main_skipped_payloads": 1,
+    "w2_scan_error": null,
+    "w2_recovered_value": 300,
+    "w2_skipped_payloads": 1,
+    "recorded_reasons": [
+      "WrongHeader"
+    ]
+  },
+  "status": "PASS"
+}

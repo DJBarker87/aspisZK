@@ -233,6 +233,18 @@ for crate in ("AspisV2", "AspisV2Prover", "AspisV2Pool"):
             if sha256_file(dest) != r["sha256"]:
                 raise SystemExit(f"SHA-256 mismatch for {r['module']}: {sha256_file(dest)} != {r['sha256']}")
         continue
+    if crate == "AspisV2Prover":
+        raw_prover_dir = find_emit_file(ed, crate, "Types").parent
+        subprocess.run(
+            [sys.executable, "-B", str(v2 / "model/joint_prover_externals.py"), str(raw_prover_dir), str(dest_dir)],
+            check=True,
+        )
+        for r in needed:
+            stem = r["module"].split(".", 1)[1]
+            dest = dest_dir / f"{stem}.lean"
+            if sha256_file(dest) != r["sha256"]:
+                raise SystemExit(f"SHA-256 mismatch for {r['module']}: {sha256_file(dest)} != {r['sha256']}")
+        continue
     for r in needed:
         stem = r["module"].split(".", 1)[1]
         dest = dest_dir / f"{stem}.lean"

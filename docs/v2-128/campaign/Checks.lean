@@ -94,7 +94,7 @@ theorem joint (more : Exchange.Bytes → Client Unit Bool (2^20-2) (2^96-4))
       min 1 (V2.Campaign.budget (2^20) (2^96) (2^20) (3840*2^96) (2^20) +
         remainder wFamily t submit redirects (fun _ => False)) := by
   intro t
-  refine ⟨charge_prefixes _ (fun _ => le_rfl) (by decide), ?_⟩
+  refine ⟨charge_reservations (by decide), ?_⟩
   have hs := V2.Campaign.sound wFamily t submit redirects data wActOf honest (fun _ => rfl)
     (3840*2^96) (2^20) (fun _ => False) (noViolation _ _ _ _)
   refine ⟨lt_of_le_of_lt (hs.2.1.trans (min_le_right _ _)) ?_, hs.1⟩

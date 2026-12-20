@@ -179,9 +179,9 @@ order	module	rule	source_path	sha256	flags	deps_count	origin
 178	AspisV2Pool.Types	emitted-pool	emit:AspisV2Pool/Types.lean	03cdf99dedf165ea67cdea6ab2f5c04bbad203b41bd0331f2f019c74005d2e78		1	V2-PIN-2 pin2/pool-lean.sha256 (ELF af42551c)
 179	AspisV2Pool.FunsExternal	emitted-pool-joint	emit:AspisV2Pool/FunsExternal.lean	80604dc38c2c2437dcb51831964ea3394e5f3b820218e3c0b7c02013b9c69722		1	V2-PIN-2 raw ec2903ec + docs/v2-128/funds4/joint_externals.py
 180	AspisV2Pool.Funs	emitted-pool	emit:AspisV2Pool/Funs.lean	19acebaa3332f0b5222d71c257a352b610c570575e0aec3c9068f543caf50d9b		2	V2-PIN-2 pin2/pool-lean.sha256 (ELF af42551c)
-181	AspisV2Prover.TypesExternal	emitted-prover	emit:AspisV2Prover/TypesExternal.lean	21a65c6e70be49f22aeaa32675f8c76497a481c88787f6f7be7b999ff8626f3d		0	V2-PIN-1/V2-PIN-2 extract/lean.sha256
+181	AspisV2Prover.TypesExternal	emitted-prover-joint	emit:AspisV2Prover/TypesExternal.lean	be54bc8eba92930072de6c0902c89ea5d76412ff2d6e21973015b0291c8fefbb		1	V2-PIN-1/V2-PIN-2 raw 21a65c6e + docs/v2-128/model/joint_prover_externals.py
 182	AspisV2Prover.Types	emitted-prover	emit:AspisV2Prover/Types.lean	5d4485fb0be7cf79fa03c22f2086780a725d177e40c75d181b06987638f49ff9		1	V2-PIN-1/V2-PIN-2 extract/lean.sha256
-183	AspisV2Prover.FunsExternal	emitted-prover	emit:AspisV2Prover/FunsExternal.lean	dd9cba183d7f9a0c2923aa3c74112c3815f528f81f697080d7f0effd02748dfb		1	V2-PIN-1/V2-PIN-2 extract/lean.sha256
+183	AspisV2Prover.FunsExternal	emitted-prover-joint	emit:AspisV2Prover/FunsExternal.lean	4c6946127afad0d86990607cc45bed8a944e022df91fe159a5979da12cb69327		2	V2-PIN-1/V2-PIN-2 raw dd9cba18 + docs/v2-128/model/joint_prover_externals.py
 184	AspisV2Prover.Funs	emitted-prover	emit:AspisV2Prover/Funs.lean	4dced9af8d93dbef2d319e63aecf00a6b27412d048457dbc45b81e44cb43ff9d		2	V2-PIN-1/V2-PIN-2 extract/lean.sha256
 185	CompPoly.ToMathlib.Polynomial.BivariateDegree	bchlink-vendor	docs/v2-128/bchlink/vendor/CompPoly/ToMathlib/Polynomial/BivariateDegree.lean	0d5a4eed2dd3fb4b78ce0fb5e515a11f390083e46b5f4764170765804ced7055		0	repo:docs/v2-128
 186	ArkLib.Data.Polynomial.ResultantDegree	bchlink-vendor	docs/v2-128/bchlink/vendor/ArkLib/Data/Polynomial/ResultantDegree.lean	e221d065a9f7f533231d2038b0c77a0e843928da433c27f17f5244f601c28bf5	-DautoImplicit=false	1	repo:docs/v2-128
@@ -594,533 +594,566 @@ order	module	rule	source_path	sha256	flags	deps_count	origin
 593	Priv.P12.Interface	lean436	docs/v2-128/lean436/Priv/P12/Interface.lean	6d039f32e3d454a3023d0412eda8401ae506ce96fd98600eae8589c6bf901b77		1	repo:docs/v2-128
 594	Priv.P12.Support	lean436	docs/v2-128/lean436/Priv/P12/Support.lean	e40630033b85a8ac88ad588b332b4c0463ad9891959f779d804261ba3e74dd49		1	repo:docs/v2-128
 595	Priv.P12.Owner	lean436	docs/v2-128/lean436/Priv/P12/Owner.lean	a065ab5eacc6da1c5e2392aec7314ad6e2da8915ab0c805c7433c58ea4f40d1f		1	repo:docs/v2-128
-596	Priv.P12.Result	lean436	docs/v2-128/lean436/Priv/P12/Result.lean	f2d2453e53ab5dc2ec7a88cc07f4330f494b569a37b0379cec78a01eba8aad8a		3	repo:docs/v2-128
-597	Priv.P13.Buckets	lean436	docs/v2-128/lean436/Priv/P13/Buckets.lean	52af6e38437e6a71bbcc87e987b11ab8e16b26f2caefd2c1897a95410e7d06c3		1	repo:docs/v2-128
-598	Priv.P13.Scan	lean436	docs/v2-128/lean436/Priv/P13/Scan.lean	336e72651e7fde8c78aa47234cf7e95dd53251abb868856810a1513960eabb53		1	repo:docs/v2-128
-599	Priv.P13.Disclosure	lean436	docs/v2-128/lean436/Priv/P13/Disclosure.lean	b09b186ff5e174298c775370946366dc47776a14585044ace437b92affda58e3		2	repo:docs/v2-128
-600	Priv.P13.Folded	lean436	docs/v2-128/lean436/Priv/P13/Folded.lean	32e846ce85ab62856fd005d0c2bc46fb665ec650f7a5a36d207e7b5bce1f1eee		1	repo:docs/v2-128
-601	Priv.P13.Frequency	lean436	docs/v2-128/lean436/Priv/P13/Frequency.lean	0076f9f0ce0abb38678cf65af73c7d192a83319140d7f66eb484f3372ac369c7		1	repo:docs/v2-128
-602	Priv.P13.Gate	lean436	docs/v2-128/lean436/Priv/P13/Gate.lean	14288614d9c60ac563af27bf4b7381ed4a491b8f947ce71fbcb820890d50ffd8		1	repo:docs/v2-128
-603	Priv.P13.Prefix	lean436	docs/v2-128/lean436/Priv/P13/Prefix.lean	a215b25cf055227c0bd2637737d87ed4ebf4f29dde1eaa955c186bbe8d06df38		1	repo:docs/v2-128
-604	Priv.P13.Origin	lean436	docs/v2-128/lean436/Priv/P13/Origin.lean	b37d8fa5becbd846978b67128b8b644741e893437936086c5e037d401aecadf9		1	repo:docs/v2-128
-605	Priv.P13.HashTree	lean436	docs/v2-128/lean436/Priv/P13/HashTree.lean	556a4d1b9e636101869d82d08f9303864fb17685692cccdb1dca15834bc89aa9		1	repo:docs/v2-128
-606	Priv.P13.Frames	lean436	docs/v2-128/lean436/Priv/P13/Frames.lean	833763f413790c2127ce89579f0501bb4667f879909c0461247a7f29ac872105		1	repo:docs/v2-128
-607	Priv.P13.HashStep	lean436	docs/v2-128/lean436/Priv/P13/HashStep.lean	c4857a11e34f86acb36452799da7106337f898450a8f454f72c8a73de800f958		1	repo:docs/v2-128
-608	Priv.P13.Retention	lean436	docs/v2-128/lean436/Priv/P13/Retention.lean	5cc9c9edce3f239730c434e32d7b643ce73c6c11d0d7cf46a6f394c7d4f3a477		1	repo:docs/v2-128
-609	Priv.P13.Saved	lean436	docs/v2-128/lean436/Priv/P13/Saved.lean	5089568ad6fb8cc6a2fd07309dc142ce33ff01e1637ddcfc0e951d57eb8d68e2		1	repo:docs/v2-128
-610	Priv.P13.Mismatch	lean436	docs/v2-128/lean436/Priv/P13/Mismatch.lean	1e08e7c33e17985988662d74f7bdaa19521a6e8ee461fb4efc5c4be09d458b85		1	repo:docs/v2-128
-611	Priv.P13.Cost	lean436	docs/v2-128/lean436/Priv/P13/Cost.lean	f781c1194d13f0771cd2bc40b51173987f0c42de886f2f1b4af62995b5d1b792		2	repo:docs/v2-128
-612	Priv.P13.Trace	lean436	docs/v2-128/lean436/Priv/P13/Trace.lean	4ab5553eed44b7d2ac8ae7c407296e6803635e3e23d6bffc4e44a879b6014bac		1	repo:docs/v2-128
-613	Priv.P13.Outside	lean436	docs/v2-128/lean436/Priv/P13/Outside.lean	0fcb1218c07933053b05694b130e57d242e0cc23a7792a1ad53f2f756f28b811		1	repo:docs/v2-128
-614	Priv.P13.Decision	lean436	docs/v2-128/lean436/Priv/P13/Decision.lean	00bfb302555f60dcbe1bf9d077e5e6ee36364a9f10cdf985e271041dc4c78801		1	repo:docs/v2-128
-615	Priv.P13.Comparison	lean436	docs/v2-128/lean436/Priv/P13/Comparison.lean	484d3a06d123189a7587ea9a9bac60ce700cf93b3661221aa059eb0c2fba41ec		1	repo:docs/v2-128
-616	Priv.P13.Distribution	lean436	docs/v2-128/lean436/Priv/P13/Distribution.lean	6a23a2bc86dd4f57e1357ce8b6298750828397597ff202315f90520d8b02bd06		2	repo:docs/v2-128
-617	Priv.P13.Bound	lean436	docs/v2-128/lean436/Priv/P13/Bound.lean	d459e702ca09f4dc08888a5a227b39f12cd115c5832e0e499eaf37134a730652		2	repo:docs/v2-128
-618	Priv.P13.Publication	lean436	docs/v2-128/lean436/Priv/P13/Publication.lean	fa187ad58b042c8d4ec479a3aa7e1718d7b8ba042602221650ae9dd3a8f15484		2	repo:docs/v2-128
-619	Priv.P13.Sampler	lean436	docs/v2-128/lean436/Priv/P13/Sampler.lean	d530eb60b8abb83ba41cbdd4a2994fa218dca817a2aa653c8f9a5d679d3140b3		1	repo:docs/v2-128
-620	Priv.P13.First	lean436	docs/v2-128/lean436/Priv/P13/First.lean	d3b392f25ea0692b02cfee597823e2342cd6ad80fef41969cc4cd9d07207edf7		1	repo:docs/v2-128
-621	Priv.P13.Unconditional	lean436	docs/v2-128/lean436/Priv/P13/Unconditional.lean	e2f7e00317ed777a1411d1700e4b047a86c69f3dc7c7e260fe47ef4498aa9e75		1	repo:docs/v2-128
-622	Priv.P13.Payment	lean436	docs/v2-128/lean436/Priv/P13/Payment.lean	b7d6e70d805153e41f3d953dd9b503898f8e5899567de4c00fdf135cdb354346		1	repo:docs/v2-128
-623	Priv.P13.Values	lean436	docs/v2-128/lean436/Priv/P13/Values.lean	77d9c8939de7d0b03df5a0f48f058b1419c4ff743decad203e9c05893d38cd8c		1	repo:docs/v2-128
-624	Priv.P14.Clock	lean436	docs/v2-128/lean436/Priv/P14/Clock.lean	5c4d2541a54100b9a7c911e87403f5e38031af51db9e5815f1f7ce7f3b90c45f		1	repo:docs/v2-128
-625	Priv.P14.Keys	lean436	docs/v2-128/lean436/Priv/P14/Keys.lean	249a61c356c96d507ec26c1cc36951dc052d9b0cee32469213b66c3589946aa5		2	repo:docs/v2-128
-626	Priv.P14.Frames	lean436	docs/v2-128/lean436/Priv/P14/Frames.lean	dcbc8806e56936975006b7940e0d249a931a61adb4645e3b858cdf687a3c86ac		2	repo:docs/v2-128
-627	Priv.P14.Step	lean436	docs/v2-128/lean436/Priv/P14/Step.lean	35196163fab2d23716e48001c62a47fb9d5fa766403c4d983eae7dea4d8615d2		1	repo:docs/v2-128
-628	Priv.P14.Replay	lean436	docs/v2-128/lean436/Priv/P14/Replay.lean	8ce067c88efc321b2cacc88ec322bec20acf55722d141f409d546feb95d84781		2	repo:docs/v2-128
-629	Priv.P14.History	lean436	docs/v2-128/lean436/Priv/P14/History.lean	50ed9d5700d9ac7b4d12fa4bf9aee1891a63a282e2b34694765e719de85cc558		2	repo:docs/v2-128
-630	Priv.P14.View	lean436	docs/v2-128/lean436/Priv/P14/View.lean	c4f7599630de39448475f5a21d791e44e2658575022ceb8a518dfc4e27f6a5ca		1	repo:docs/v2-128
-631	Priv.P14.Compare	lean436	docs/v2-128/lean436/Priv/P14/Compare.lean	9a18ffca6add5e824c9f691c5a531844da0c8869be7b7b0b64e4a5cb0ef92579		1	repo:docs/v2-128
-632	Priv.P14.Masks	lean436	docs/v2-128/lean436/Priv/P14/Masks.lean	64757a6f94bbb61c97325e76deb17e28dd1612478fc8edf517f235e30a99241c		1	repo:docs/v2-128
-633	Priv.P14.RealArith	lean436	docs/v2-128/lean436/Priv/P14/RealArith.lean	7cbd0839072258c0830f1d8004fa114e839f5e0cc81e30278eba97d3aba80e76		2	repo:docs/v2-128
-634	Priv.P14.Instance	lean436	docs/v2-128/lean436/Priv/P14/Instance.lean	015147ed944d3473b9363c4bf118cc3c2d0b1dd777e139bc5025fcab143ae2bd		1	repo:docs/v2-128
-635	Priv.P14.Attempted	lean436	docs/v2-128/lean436/Priv/P14/Attempted.lean	0f55dc2500b685dd8cdf96f1f0d16a852d742115dfa0213bbbac0734003f5845		4	repo:docs/v2-128
-636	Priv.P14.Causal	lean436	docs/v2-128/lean436/Priv/P14/Causal.lean	acf3d4c57a593d4276af180fd4502447cb3eeca9edbc19a33878bdfe670ac9de		3	repo:docs/v2-128
-637	Priv.P14.ReplayDeep	lean436	docs/v2-128/lean436/Priv/P14/ReplayDeep.lean	096cc8bc7036cd85555311039d9c5ace7d55d1d5dd0e089aeca94b5980f53cff		1	repo:docs/v2-128
-638	Priv.P14.Match	lean436	docs/v2-128/lean436/Priv/P14/Match.lean	4f301c6053b71529436c0617eaf90b7320756e1271a31140ff95ca098f109284		1	repo:docs/v2-128
-639	Priv.P14.Inject	lean436	docs/v2-128/lean436/Priv/P14/Inject.lean	9c26173400329679058c772ec1e26c5d3870f4a23ccaf4c5a5bcc3fb01a6d6be		2	repo:docs/v2-128
-640	Priv.P14.Frontier	lean436	docs/v2-128/lean436/Priv/P14/Frontier.lean	8ea938165dd45c13ff30d86183f6aeea30a0650db2698c0c9c259fc33bd5fb6a		1	repo:docs/v2-128
-641	Priv.P14.Hybrid	lean436	docs/v2-128/lean436/Priv/P14/Hybrid.lean	1cc896a173fc9894ef61c9c96d5feb5a83b261a675f22b1e3f2cc6c4aa734cc4		1	repo:docs/v2-128
-642	Priv.P14.Measure	lean436	docs/v2-128/lean436/Priv/P14/Measure.lean	cb27e0ef8a6214c17a12b328cad8d1a67ac8875a3611d4fb31bb4dba174bf705		2	repo:docs/v2-128
-643	Priv.P14.Owner	lean436	docs/v2-128/lean436/Priv/P14/Owner.lean	b6a96a2673443e30ab3ca22c3f812b16987781e661ead2c6393086c2404c1d41		1	repo:docs/v2-128
-644	Priv.P15.FreeDisjoint	lean436	docs/v2-128/lean436/Priv/P15/FreeDisjoint.lean	ee3ddc61042975696e88d2c563332ce2aaa6cfe3906fd801a3b444538acae0d0		2	repo:docs/v2-128
-645	Priv.P15.NonVacuity	lean436	docs/v2-128/lean436/Priv/P15/NonVacuity.lean	b6798a5899e7aee97ec0c5b692d6f1253ed6a6a036b84504d57f37a783572124		3	repo:docs/v2-128
-646	Priv.P16.Binding	lean436	docs/v2-128/lean436/Priv/P16/Binding.lean	b6790152d45dbb2cea2a8050640bd117ad5ab5274c73d3e25677b2b9b0249590		3	repo:docs/v2-128
-647	Priv.P16.AdaptiveSound	lean436	docs/v2-128/lean436/Priv/P16/AdaptiveSound.lean	fbe25e514620f383fdb59742a38093dbf22116e09f71807b245f52d92260aa16		2	repo:docs/v2-128
-648	Priv.P16.SimCore	lean436	docs/v2-128/lean436/Priv/P16/SimCore.lean	561ddddef1f4b66e14525a0d7345f342dcbaafbdf551ce0fcf0456c4a8f8b12a		2	repo:docs/v2-128
-649	Priv.P16.SimOracle	lean436	docs/v2-128/lean436/Priv/P16/SimOracle.lean	e5983662e904645fd6161850588e3cf42a1254180bcf308568def8053b31243e		1	repo:docs/v2-128
-650	Priv.P16.SimTape	lean436	docs/v2-128/lean436/Priv/P16/SimTape.lean	72c02c36837f4f69b038233093003022e47480ae053f4ab76bd5905be2811b0e		1	repo:docs/v2-128
-651	Priv.P16.SimSound	lean436	docs/v2-128/lean436/Priv/P16/SimSound.lean	457f99e39d3c36427b9c233c0af4561794927cb04108a038f7aa04f5cac31728		2	repo:docs/v2-128
-652	Priv.P16.Numerics	lean436	docs/v2-128/lean436/Priv/P16/Numerics.lean	db1a0515585ab9c73665cad42372d0a6b3d0366ac1674f201230473d8f6baaa5		2	repo:docs/v2-128
-653	Priv.P16.NonVacuity	lean436	docs/v2-128/lean436/Priv/P16/NonVacuity.lean	37a0c337dfca150437ec28790d3ffabe03a0963da51914f9e6c69faf0fc81422		2	repo:docs/v2-128
-654	Priv.V2GeomLink	lean436	docs/v2-128/lean436/Priv/V2GeomLink.lean	1001d28c678017ed629a6fca06fc3e6863dd773409347efb0b53ff1e957f9316		4	repo:docs/v2-128
-655	Referee.XCost2Probe	lean436	docs/v2-128/lean436/Referee/XCost2Probe.lean	60a9c026d8a716cc7840ee3b154b2e16135245f479e74ebd8376fb8976b62d7b		2	repo:docs/v2-128
-656	Cost3.Decode	lean436	docs/v2-128/lean436/Cost3/Decode.lean	94ce37443b100dd3cea778f1becbada827700592d146273a5090e797087f0177		1	repo:docs/v2-128
-657	Cost3.ByteReplay	lean436	docs/v2-128/lean436/Cost3/ByteReplay.lean	30f8b898842a9a76051ca822db1fb05552a880b55f3025cc773582a9ce9b3050		3	repo:docs/v2-128
-658	Cost3.Extractor	lean436	docs/v2-128/lean436/Cost3/Extractor.lean	9dea31a348f544f8a4045b02b6becd3ea359ff45f1c25614d3233140b193b19a		1	repo:docs/v2-128
-659	Cost3.ByteExtractor	lean436	docs/v2-128/lean436/Cost3/ByteExtractor.lean	1179fdbc287f304483bd4cfe5a842fa25af1e465917fa236bc9135a974d0cbef		2	repo:docs/v2-128
-660	Cost3.Security	lean436	docs/v2-128/lean436/Cost3/Security.lean	cc6bbd3d76178d67929a837f5191469c840eaa46f16998f4de2431617f03b8eb		2	repo:docs/v2-128
-661	Cost3.Proved	lean436	docs/v2-128/lean436/Cost3/Proved.lean	059fe47a1878d3550194408b0fa5bdec3ffed2eccb8a0eaa1fbe2406b9a83d3c		2	repo:docs/v2-128
-662	Reference	generated-redirect	gen:docs/v2-128/redirect/reference.py	10ad0a16c03959ff29589cc68be13d32e4109e0c7084817a7d07c318ed11b312		1	generated from docs/v2-128/lean436/Priv/P15/NonVacuity.lean
-663	Permutation	redirect	docs/v2-128/redirect/Permutation.lean	a782d076b85ba8c318996ac199841bc7bf20fd0239446de4f740ba4cbc57d588		2	repo:docs/v2-128
-664	Opening	redirect	docs/v2-128/redirect/Opening.lean	f6246a2d03fe0a72266d7badd2f3494d1bcb9a2f0aa360af4ee601ba06b06c4a		1	repo:docs/v2-128
-665	Sha256	prover-refine2	docs/v2-128/prover-refine2/Sha256.lean	9a8579975046bbf3f4dbbd898ed5d28c17522e470c5703cc23d0635c71eedae0		1	repo:docs/v2-128
-666	ProverBase	prover-refine2	docs/v2-128/prover-refine2/ProverBase.lean	c731c693c683040bc9053b84f5f7d518bf05b24148819398e4440874759c1ee6		7	repo:docs/v2-128
-667	OrdinarySample	prover-refine2	docs/v2-128/prover-refine2/OrdinarySample.lean	bbb35f5f3ae44d223fa1e63279af1dc19970b0784f4da492de205bb223cb98ff		2	repo:docs/v2-128
-668	MaskSampler	prover-refine2	docs/v2-128/prover-refine2/MaskSampler.lean	2c523b9937ad098b008b76c520ff0f2d2381d48524dc40e3faa5503d42903d48		1	repo:docs/v2-128
-669	ProverMerkle	prover-refine2	docs/v2-128/prover-refine2/ProverMerkle.lean	b82f822109b96796f2a40263baa15d5c855925b82adc117320f11a964e0b30ed		1	repo:docs/v2-128
-670	LogUpPole	prover-refine2	docs/v2-128/prover-refine2/LogUpPole.lean	969afd2a8377216c3ee6e58aea1a0b1ef85a8e28a390560ed42859de2823d4b7		4	repo:docs/v2-128
-671	ProverTranscript	prover-refine2	docs/v2-128/prover-refine2/ProverTranscript.lean	1f6dc9117835de6495afa30f9c6455e2d5476bcb02076fcec14ef675d4e30477		2	repo:docs/v2-128
-672	QuinticArith	prover-refine3	docs/v2-128/prover-refine3/QuinticArith.lean	9a1f877af22ebf597b399ad3b7a3c1408c1e10e5a0bb914b36c21771787b46c6		2	repo:docs/v2-128
-673	CopyHelperRefine	prover-refine3	docs/v2-128/prover-refine3/CopyHelperRefine.lean	356afc7d15125aea6c7ce1705b8facc7aa649683e6cdc21234dd3be0cb04a147		3	repo:docs/v2-128
-674	RetrySchedule	prover-refine2	docs/v2-128/prover-refine2/RetrySchedule.lean	6915f98555a22194525e028ac2f46f4b310c4a3685336eb2ff29d5e025dfb14d		3	repo:docs/v2-128
-675	SeedDerivation	prover-refine2	docs/v2-128/prover-refine2/SeedDerivation.lean	c23d24ecb1be02a0e2f9e2f8b5f1dd96a4a94438ab08b4b22142a7f78fff4aa3		1	repo:docs/v2-128
-676	StateOrigin	refine	docs/v2-128/refine/StateOrigin.lean	a8f852ca362877bb9ea276f7343ee65a4b5cce5e432648d4c01de998041a98f8		1	repo:docs/v2-128
-677	CoinFrame	refine	docs/v2-128/refine/CoinFrame.lean	7d17a349ab505ac30bfa6b4fc1c4d250e41a07942c0f6017e05be37b321acb50		1	repo:docs/v2-128
-678	GroupOrigin	refine	docs/v2-128/refine/GroupOrigin.lean	4294ac6ba000652f780a83a2ad608c0d8a933435a74874ea20ee8f35233a7142		1	repo:docs/v2-128
-679	GroupRows	refine	docs/v2-128/refine/GroupRows.lean	da78108421e9c7f2556a84b00af7edd02fd991a16fbff6b2d59c466bae3b72b5		1	repo:docs/v2-128
-680	CoinAddresses	refine	docs/v2-128/refine/CoinAddresses.lean	f632df5e887babc98a40f0ff1861045a7123d9e9664393d115822894b38d57d9		1	repo:docs/v2-128
-681	FieldSlots	refine	docs/v2-128/refine/FieldSlots.lean	ef8cdcfb1e6207d3c7c6c481b16a79979b84e3522dce7e85525e2bb4a1d61c63		1	repo:docs/v2-128
-682	OrdinarySlots	refine	docs/v2-128/refine/OrdinarySlots.lean	ec483e2e43560deb015fe75822e45f77c483b499829c28d3cc4b926caa20651a		1	repo:docs/v2-128
-683	StopSlots	refine	docs/v2-128/refine/StopSlots.lean	bc905e04ec517e3d56d915e1f27ea0d974f7958259da9b88578e18834b362365		1	repo:docs/v2-128
-684	ReadStops	refine	docs/v2-128/refine/ReadStops.lean	bafc9f6f4d2267aeb6b278fe272adfcd1422e23d140deb8e13fa1b072e05cc40		1	repo:docs/v2-128
-685	ReadReservations	refine	docs/v2-128/refine/ReadReservations.lean	a56b10988fbfdc4cc6bebd21daff31c43b2a931359b5f4a94ad8fb63af023e21		2	repo:docs/v2-128
-686	PacketChecks	refine	docs/v2-128/refine/PacketChecks.lean	36447a63b611fd8af9f1b83e5a47528f6c74f92809965a77ac8d7eecb46208f7		1	repo:docs/v2-128
-687	TraceNoise	prover-refine2	docs/v2-128/prover-refine2/TraceNoise.lean	fb679f40bbd74e543883d855265882288ec47cc6c00a373801a7b4cf260998ca		2	repo:docs/v2-128
-688	Assumptions	prover-refine2	docs/v2-128/prover-refine2/Assumptions.lean	f4b98f22233f0acfb9be80fe0ef2aa7b8f853f5b71b5e473916039b7a959e6d7		13	repo:docs/v2-128
-689	LazyCoinsAndSetup	prover-refine3	docs/v2-128/prover-refine3/LazyCoinsAndSetup.lean	ae7717a62b8d91124bc79c997aa95bf46dbcd929ba0d6bd20e061b8362720fa2		9	repo:docs/v2-128
-690	ErrorSurface	prover-refine3	docs/v2-128/prover-refine3/ErrorSurface.lean	3787194a259457d02271bfe9335c51ffff618b88a86ea80f2bfde156b8b2c612		6	repo:docs/v2-128
-691	TraceNoiseFull	prover-refine3	docs/v2-128/prover-refine3/TraceNoiseFull.lean	90edae4e53f0239edf306df05417dcbb7c93f896076ceb2167661e85d5426bdb		6	repo:docs/v2-128
-692	AttemptRefine	prover-refine3	docs/v2-128/prover-refine3/AttemptRefine.lean	915f2fa8fa840a907bdb1ddc06f086eab67387380dc610dc60248f5def804dba		6	repo:docs/v2-128
-693	SummaryAndNonVacuity	prover-refine3	docs/v2-128/prover-refine3/SummaryAndNonVacuity.lean	6d70f5aa2579190885dc8101650ee302daddf2c238808ed83df9d47affd0302b		8	repo:docs/v2-128
-694	Word	refine	docs/v2-128/refine/Word.lean	bde5747742eae2f1cd89e8b4ea107f6ae8a99e3d1045160a441377f6ad319853		2	repo:docs/v2-128
-695	Basis	refine	docs/v2-128/refine/Basis.lean	7326a23099c8946227739a197a6bdf10e43e3a38b44029cf71a432f5b1f39217		1	repo:docs/v2-128
-696	Decode	refine	docs/v2-128/refine/Decode.lean	5177bc5c80089cfb53c9c2bf1555e563e5310bbabbe60ba44ca210708a17c734		2	repo:docs/v2-128
-697	BadWord	refine	docs/v2-128/refine/BadWord.lean	10dc251f101d669ec0aab89ff0361cf1a20a2ddc6f0fda948775a1d2a07e7d48		1	repo:docs/v2-128
-698	Pair	refine	docs/v2-128/refine/Pair.lean	37bdf964fed348aa336c2b733b3a6f8c3ed81d1f0e241c9f9c3bfed01504fb91		1	repo:docs/v2-128
-699	Encode	refine	docs/v2-128/refine/Encode.lean	ed68339fa45de24d42067ec0394e2b3816b9de7b2ef32fb57c381fdfd50eb54a		1	repo:docs/v2-128
-700	Hash	refine	docs/v2-128/refine/Hash.lean	e5d4f16793ee002de1f10777dbfdd73dd86a51967ee42750c60930227afc5c5a		1	repo:docs/v2-128
-701	Carry	refine	docs/v2-128/refine/Carry.lean	9cd6d5ccf34026935ed0aa034dd1a1b093944df186ebef995908cc010c0317c4		1	repo:docs/v2-128
-702	Header	refine	docs/v2-128/refine/Header.lean	980dbc7ea8a7c76c91268d4006922234eb6e37b144fc10fbd83b81b6bf6724e0		1	repo:docs/v2-128
-703	History	refine	docs/v2-128/refine/History.lean	a472103512da96743d0b1f2d3187c22ed039b33917326c6f80759e54b63b147c		1	repo:docs/v2-128
-704	HistoryLoop	refine	docs/v2-128/refine/HistoryLoop.lean	99833e0d58beab1d5bf97b047a1c50678e0093e765835422413338ef2ee23fdb		1	repo:docs/v2-128
-705	Erase	refine	docs/v2-128/refine/Erase.lean	14f7ce8715d5e193c719aa8e858717ddca6f634658b7f98fc53e9a93a868aaf3		1	repo:docs/v2-128
-706	Branches	refine	docs/v2-128/refine/Branches.lean	c45fc7343e3dbf0dbbb81fd31192ee612bde09f41b5633c1b5078da7089234f2		1	repo:docs/v2-128
-707	BranchBind	refine	docs/v2-128/refine/BranchBind.lean	66f6b62399c97d537cfcff1088d9391eb97deb5f98a92453ac8a0999eb7606b5		1	repo:docs/v2-128
-708	Nodes	refine	docs/v2-128/refine/Nodes.lean	8747606b3aa50791d6e81c6acaf826d6e3ea3a71ae3a3ed78874f3d911e50160		1	repo:docs/v2-128
-709	Observe1	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe1.lean	ab0be762449fd59ef791efcfd70761b542a8af315ab80524d944b04431bf6440		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-710	Observe2	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe2.lean	2ab1ca0fa30799793618d9e9ed8dfbdf6144e44bebf0df7c833dd34c341addf3		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-711	Observe3	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe3.lean	885f6c22b8f2e23b5299899053d8a4af32f6e9719736250aad447369079e53df		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-712	Observe4	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe4.lean	aaad75f142f22d142a886fb6d4544a507e7519c6dc99708684f83910589094dd		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-713	Observe5	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe5.lean	e1cc3c5e286b01a760eaa732eac34284dd9701341760b22ce6d0a78c230280f1		2	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-714	Observe6	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe6.lean	63fa4ce543925204c71635aef142fbbfd6a687db434f9797690e89ee5efb2f88		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-715	Observe7	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe7.lean	46219fa6190050422e4e400c56b102d03c8e657a8af0e5aa10ecb69799f6a9ca		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-716	Observe8	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe8.lean	b75e0c91cd0c6d7071b52c5b93e31dc8053969a0b29b717e924b4309952791c7		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-717	Observe9	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe9.lean	0939ee98957370570f3a6d6bd2029f8f1f0a06df60f4307e68026cb914ea007a		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-718	Observe10	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe10.lean	9957bcba97fd3bb861630db81205e0ad7487fbc2f339a95181b45e7decf9ed62		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-719	Observe11	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe11.lean	a0b6559a343e5c82bb5cfbe21b6b66ceed941306446952200a19c919d65d202b		2	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-720	Observe12	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe12.lean	a65e81f7a58e38d857c6b3fa2709f9006d5c454e292e0fa2ba4379e676059a8d		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-721	Observe13	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe13.lean	a604ee40454a738a69775d52be2478a90377ee800b4557185100f5d8c83aa15e		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-722	Observe14	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe14.lean	d181cfcf9f44b756edf1e750ad4ce20b7595582277bd6d314cd66ea484182bb5		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-723	Observe15	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe15.lean	fbfde789d861a4bf64cd679509acbbcc14492a128dfbce020515641c7f7f0b43		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-724	Observe16	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe16.lean	4a9c0dacdaf3e48abc2a8646f4e035a2d75c99de055ff4d6784ff21e172e6530		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-725	Observe17	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe17.lean	dddf0a5b4389e5354744b30632661ad54b75d110db78406f8c1e07540edbd04d		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-726	Observe18	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe18.lean	8c22ba0cf2343b2d07bb3854a11452a97554d0702d5e62454fc9f36d93d50f12		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-727	Observe19	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe19.lean	c357dd49aa7dc7bae06734563741f18ab52bb8dc1692b6539523c6d1edbe143d		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-728	Observe20	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe20.lean	ed376d8fae776c33eaf47ef4713a53aab764cd36b3f4d7a1ba97c4c502a72759		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-729	Observe21	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe21.lean	2df24e505935b8a8d42aa98f7d3d176b20c5d9fa29be798dc495d8b6f7c81da4		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-730	Observe22	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe22.lean	01cb5baec456f8595387bcbb6c2b2894c7a967c34a7a548f79923353bed144cb		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-731	Observe23	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe23.lean	70bb3ebfdaf7d3fd69bc13ecde4b7accf28dd4dc48cc41a6b41fa87e3044edee		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-732	Observe24	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe24.lean	5047d40736912485e8ed67265697e29fd722f4a73e7869b0a2dcc8e01e6c7318		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-733	Observe25	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe25.lean	1aed4b8130782a1017f1cb7ff2565201fd38c7232a1d521eb4716e1d568b8e55		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-734	Observe26	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe26.lean	0786fae00be043114f2f14c78c14e3d9b6b3fd3bad544d128f5ae0cf722c8c8f		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-735	Observe27	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe27.lean	900a811e97011b113ed6fcdbd1ab465cca3910bb641abf38342dfe3ff8d3b959		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-736	Observe28	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe28.lean	bce7b45e03448733049ac93e76253b627f9313387a8519593b763fb24dd127f9		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-737	Observe29	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe29.lean	e9e53528f56bb927bc3d628cc45e812f2ce76fdd3e80ed3241d27d967093c6c4		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-738	Observe30	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe30.lean	0bf582b6f189adbf67b15b66fc58cdffeee00a047c57dcf37e21a9b10f10c073		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-739	Parent	refine	docs/v2-128/refine/Parent.lean	9cb6be4e6659a27c5135282a77f3ff791643b4ec0636857dd74fb6d1e660acc1		1	repo:docs/v2-128
-740	RowCase	refine	docs/v2-128/refine/RowCase.lean	13b1a81a1dd728a10e70d6cd00b2cf16990cacf9cf63405d22e767c14c87b6cd		1	repo:docs/v2-128
-741	Observe31	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe31.lean	5627893815722794ba2efb76c615ae31e675a8129b1fa751a2bdea1f794d1627		2	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-742	Observe32	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe32.lean	090cdddaba10972cda770c7812e4343ff384060a69a8082337129206674126d2		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-743	Observe33	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe33.lean	3b90db8499982d58ff310f95e01b6d6ade879dcbf26172e22ad52ae28ab5907a		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-744	Observe34	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe34.lean	92a7efa73f3d126d5d3206a15948defe776af2a0b6b6f7001551c299c591fa0d		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-745	Observe35	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe35.lean	e58e4b7491d2b8d7da5ce6d6b27852a205c1c182c2723cada2ee625453d46ec8		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-746	Observe36	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe36.lean	adc7926f0e78af368a5d3092f4d4b1800d9b2062678afb40ddd82b58a25115db		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-747	Observe37	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe37.lean	f3f301c898b5fe1e66fcf735041ffd34e11ed2163d070d77b2e74db97d724fd9		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-748	Observe38	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe38.lean	397742e4e37bd39e482843e8a988869738926b7c6ff3272bddbc8c63e32f4202		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-749	Observe39	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe39.lean	958f2dcdc0ea4089f8d12b9522a69307dd3df2b30b36905175c531cd4586bd85		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-750	Observe40	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe40.lean	65e0ce07bc0fda2987b358593dbfe101b957374074a152516993d9ba645662b2		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-751	Observe41	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe41.lean	51f47d5fb8cdbe71f97e371607d35d595e760a8afd3edbdb36dece0f670ce060		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-752	Observe42	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe42.lean	0ec1fde9b03de63c23659f337b1d91af3ef13071b9c3ba73369263b8f018e00e		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-753	Observe43	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe43.lean	995112b4cac438f095c8c841e2117d44064011a0f4229339b2caf5edc5492861		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-754	Observe44	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe44.lean	f96dccda37fbe713d40bcec432681f9e8954c06b59f4ebabcdb628b244f65505		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-755	Observe45	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe45.lean	67206d9720305ff6a0644a50b699f12e407c6b4b3dc505571699eb7fc0d18281		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-756	Observe46	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe46.lean	344e91f18693725d202e1e21c83647914995362258340418e5c186befe757e7f		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-757	Observe47	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe47.lean	2a8d81faf70cc5bb4da4ae3b8f01401229781d354e736d2588da6879f82b6bdf		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-758	Observe48	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe48.lean	a7a48d0d47434c37e4ebeff8ccf436412a922d973e9dbe718ba1f3915e3ed01e		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
-759	SamplerRows	refine	docs/v2-128/refine/SamplerRows.lean	bf4aecbd96c7b0f0311ee512c211086150f218e21419893574c1e4094d1844f3		1	repo:docs/v2-128
-760	SampleMod	refine	docs/v2-128/refine/SampleMod.lean	7623c575dcf63267e0fb713bbf2065a3e5f623d1875b5261cff63e7ca61a1911		1	repo:docs/v2-128
-761	SampleRead	refine	docs/v2-128/refine/SampleRead.lean	e92876ef3af3b42cdc808f2d1c4b41774a71dcb71eac769192f4902cc9619b5c		1	repo:docs/v2-128
-762	Ordinary	refine	docs/v2-128/refine/Ordinary.lean	3ad24c65d34a1376aa1bb16def63a51164ea36534bb1f21b480ef78ae82a222c		1	repo:docs/v2-128
-763	Reduction	refine	docs/v2-128/refine/Reduction.lean	cef8513b47cbc89d4b4f6e8baacc3044101efd0de33c5e456af188076d341217		2	repo:docs/v2-128
-764	Sibling	refine	docs/v2-128/refine/Sibling.lean	7f1b572467be8bf2cebb98977a6d057793f5a2a1b45debd8ca2bbb7322815dd5		1	repo:docs/v2-128
-765	Path	refine	docs/v2-128/refine/Path.lean	81170252b460e479795f28834b01bf8cdf397ad0f48f206b25335df4b5b6386c		1	repo:docs/v2-128
-766	CheckedNodes	refine	docs/v2-128/refine/CheckedNodes.lean	77cceeef126ffcf21fe9a51bd578502c721bb065464b46e358439a0c86e5c73c		1	repo:docs/v2-128
-767	Frontier	refine	docs/v2-128/refine/Frontier.lean	58a5e16ad05d5357a973450bf254eea28ea5ba544103a0535ec84e6477dcf802		1	repo:docs/v2-128
-768	Double	refine	docs/v2-128/refine/Double.lean	203d3811fd6fe845904b1bd5332a1ccb28109b6b3f6fdb2a13ed1d313d664018		1	repo:docs/v2-128
-769	DoubleRead	refine	docs/v2-128/refine/DoubleRead.lean	4a6b1714f0fa296a0c40d66fc2b4b00322d30d6c20da4610680dbf920eec1b2a		1	repo:docs/v2-128
-770	Drive	refine	docs/v2-128/refine/Drive.lean	c28286a78dc6b39cb546090f1cecf5a91e2df462a01e9ebcd4e11917ca58f840		1	repo:docs/v2-128
-771	PaddingWord	refine	docs/v2-128/refine/PaddingWord.lean	faa165ee2d686e7d2ee78fce0b1aa233c7a9d043de553564ec64016a20496603		1	repo:docs/v2-128
-772	Padding	refine	docs/v2-128/refine/Padding.lean	6a15bf6f987bfce7070d9ecef2728a9979994a725129c9bf094710f8e8afe495		1	repo:docs/v2-128
-773	PaddingPair	refine	docs/v2-128/refine/PaddingPair.lean	02afb4e7c582ae4bd2083fac1c22c36fa1bfee35aa59a53f04ea286e060b751b		1	repo:docs/v2-128
-774	Query	refine	docs/v2-128/refine/Query.lean	21de7ea8291741fee38065d9c74dae5010f302e596cfab247a31d900e96ac4fc		2	repo:docs/v2-128
-775	Scan	refine	docs/v2-128/refine/Scan.lean	bb59dddd4790c3f482e37905f5cbb56b8dd49a8db05f16a216bd59ae50d4f6e2		1	repo:docs/v2-128
-776	Sweep	refine	docs/v2-128/refine/Sweep.lean	9beb72a52be3c72c210e02d1560195f6e0706f0d57d0e45266baef6c13373dc6		1	repo:docs/v2-128
-777	Iteration	refine	docs/v2-128/refine/Iteration.lean	f728e26900c83b307483f4b5148f4e9eeaa64bb0e46e07c417e311ec43477521		1	repo:docs/v2-128
-778	Level	refine	docs/v2-128/refine/Level.lean	c29ec34649a07b9ade2dbc1a25850a90d3d7eee9a2ae42004d006365b72baa23		1	repo:docs/v2-128
-779	Swap	refine	docs/v2-128/refine/Swap.lean	645696149c35ebf39eb3bbe5e83736edfc216a185ecd0784a3a6ac606a7f92a2		1	repo:docs/v2-128
-780	Tables	refine	docs/v2-128/refine/Tables.lean	070be65158aa3f4aba67a37b7332776ffe5332d7f6ca8600ec23ea05befd2f8d		2	repo:docs/v2-128
-781	Frobenius	refine	docs/v2-128/refine/Frobenius.lean	9e108482c200cf4bbbc7f51f8a119599012705e7d425b815f9c5af93867c6d10		1	repo:docs/v2-128
-782	Norm	refine	docs/v2-128/refine/Norm.lean	594a4354dad7ee52c2f5c4e156aa5263464d6e24e83201e0f2bec762cfbebf74		1	repo:docs/v2-128
-783	DecicScalars	refine	docs/v2-128/refine/DecicScalars.lean	9ad15f92c1d4dceabebe2865262b4fa6ad8b6fc4155703c39198178bd302bcb1		2	repo:docs/v2-128
-784	Quarter	refine	docs/v2-128/refine/Quarter.lean	59f3cbb5107a7fc6476126d10d08ebef4ca6ea27f6dc77694cfc3b6ebcaf1227		1	repo:docs/v2-128
-785	QuinticInverse	refine	docs/v2-128/refine/QuinticInverse.lean	24277420b0f5c5ed9c4379c782e5ee8d6a3fde2c5e1c1f53cc3a22c2b6985fac		1	repo:docs/v2-128
-786	Square	refine	docs/v2-128/refine/Square.lean	ad78302e8fc1ce71c08fcc08c8ac443ec3f2855d52b74532f7fde366f32293a9		3	repo:docs/v2-128
-787	CircleDraw	refine	docs/v2-128/refine/CircleDraw.lean	4ffccdc04e2fe5868c482ac627e9584ef46af05a9a86b0c2954c2fd4b63cd54b		2	repo:docs/v2-128
-788	TaggedShape	refine	docs/v2-128/refine/TaggedShape.lean	4eecc0dfd1a73ee33248014e956a351b07ab4e9d32712bfcf7991c9d15c8a768		1	repo:docs/v2-128
-789	Transcript	refine	docs/v2-128/refine/Transcript.lean	1dc5651a4554bda39f29cc3f8933048ef53a9305c01dac99572c5865da8d7858		1	repo:docs/v2-128
-790	Reader	refine	docs/v2-128/refine/Reader.lean	55b4155ef0a289ea948adb76ac21156b0e4180e7aa2f2b7a54fb11fa8a28e4b5		1	repo:docs/v2-128
-791	Boundary	refine	docs/v2-128/refine/Boundary.lean	f9ef7689b10a6c0aa3845071327bc5cd8ef5b0a302b269e7e88aac072e913e1f		2	repo:docs/v2-128
-792	Fold	refine	docs/v2-128/refine/Fold.lean	6186464f197adc86693bfdf863e2e3d3d4ea8aa3ee400827a90394e4b91a936e		1	repo:docs/v2-128
-793	Horner	refine	docs/v2-128/refine/Horner.lean	0a4d4aa6d3ba6a706a37eed9bdb3cea67c83566c5cbbf506bb8c5b97ad732280		3	repo:docs/v2-128
-794	Cubic	refine	docs/v2-128/refine/Cubic.lean	e4b91bcd92c425b7ebe0901bcadd19bf7d42d2d2f89c48e1addef98f11c092b1		1	repo:docs/v2-128
-795	FoldPair	refine	docs/v2-128/refine/FoldPair.lean	d97e4654c28a856960d38265223d3654af68f292699b2a4183baad09498f9bc3		1	repo:docs/v2-128
-796	AffineStep	refine	docs/v2-128/refine/AffineStep.lean	e59750c29c3d16584c23a4ba607405c0c94b5252e38cdbe6d8970de0d7443b1c		2	repo:docs/v2-128
-797	Affine	refine	docs/v2-128/refine/Affine.lean	6da2e07ac9a2d17e462fff5662ad97909c156ce5b1180f7a7cec4c2f3bf710ed		1	repo:docs/v2-128
-798	PoseidonArithmetic	refine	docs/v2-128/refine/PoseidonArithmetic.lean	090a242c072dfedaeeab87a4c43a688b26d90b16951533068da16956c89037f1		2	repo:docs/v2-128
-799	PoseidonDot	refine	docs/v2-128/refine/PoseidonDot.lean	5271ccf5b13bda3a22eaa56c47cbf5bec08ffff96503370f65383f6b16a1a57d		1	repo:docs/v2-128
-800	PoseidonLanes	refine	docs/v2-128/refine/PoseidonLanes.lean	1538922f29d08e7cc9c433f18c810a4a06f3c131f1de46d9f5a9f910fd1c086e		1	repo:docs/v2-128
-801	PoseidonStep	refine	docs/v2-128/refine/PoseidonStep.lean	788e1b640d5272b052c4c80e22338b7faaa004c6713c40673a3e452669dae5ea		1	repo:docs/v2-128
-802	PoseidonLoop	refine	docs/v2-128/refine/PoseidonLoop.lean	8fd7b562c76fb09e13b70796e85fea82df50c19b7a48a0d1b349f89b232c84a4		1	repo:docs/v2-128
-803	LaneLoop	refine	docs/v2-128/refine/LaneLoop.lean	c204c8ca32e1f4959a82130f271c4531983ab2249db6b627e942081394610883		1	repo:docs/v2-128
-804	FullSecond	refine	docs/v2-128/refine/FullSecond.lean	69a0e1c8ae99394534ef9c32977185602036e484c2aa6c96e5ef55cc8262a99e		1	repo:docs/v2-128
-805	LeadingRate	refine	docs/v2-128/refine/LeadingRate.lean	f38a879e1e49f9965af5b2ffce48342fabc471cc38f760601e672649544109b7		1	repo:docs/v2-128
-806	LeadingPowers	refine	docs/v2-128/refine/LeadingPowers.lean	da364d7d9790cf75963c15993749b35bd581ed89deb3590d729db1f9818b78e1		1	repo:docs/v2-128
-807	ReadSpecial	refine	docs/v2-128/refine/ReadSpecial.lean	f1b846c3d3831084246023ddcf9ebac94edc2b0c4867b451bb299f5689f91faf		1	repo:docs/v2-128
-808	Replay	refine	docs/v2-128/refine/Replay.lean	625cf3234b2fa188d66979165bf184e58c0219efd5ba5cd9979254c7866331d1		3	repo:docs/v2-128
-809	Execution	refine	docs/v2-128/refine/Execution.lean	56a78dba430b3d8cce6da713d75d8069c5bd71333988279fb4ed0e722d76234f		2	repo:docs/v2-128
-810	ExecutionTotal	refine	docs/v2-128/refine/ExecutionTotal.lean	e70c4baed19da46b7d24a9a0045b9b75d2a097b302bbed840e78bd38331bda10		1	repo:docs/v2-128
-811	RecordedCalls	refine	docs/v2-128/refine/RecordedCalls.lean	313b10d288a9f57e1e88d4a7f28a76b0faf0f92aff91194b0680b02aee40470a		1	repo:docs/v2-128
-812	Reify	refine	docs/v2-128/refine/Reify.lean	132fd7220255b9fe1cec9c7fdf75dbefe83d7c23f9fbf14cc35d0671767d9159		1	repo:docs/v2-128
-813	Retry	refine	docs/v2-128/refine/Retry.lean	56e0e66599e548643dc755ae0b67f22847dd2a37b9008eeebd428eaa5d54dcf0		2	repo:docs/v2-128
-814	RetryLoop	refine	docs/v2-128/refine/RetryLoop.lean	49fed1c14ccbd681df66943e3ee5c7f5c47cdaba74413cac4e78fd2c66fa9b72		2	repo:docs/v2-128
-815	Outside	refine	docs/v2-128/refine/Outside.lean	d0cbdf18ab1e44904b994232e1c6d8892bab840663576ecdfa47fcccdc026c88		1	repo:docs/v2-128
-816	Draws	refine	docs/v2-128/refine/Draws.lean	ab9a8f79f4c2074d986e8a18b26e05b9e835cf12ae4fe10db777f5fc3d6d507e		1	repo:docs/v2-128
-817	Counters	refine	docs/v2-128/refine/Counters.lean	2e5d5f36ddab58e8fb93f318f586d9ffe6e03172385d45b4971dbeb5f120b122		1	repo:docs/v2-128
-818	SpecialRows	refine	docs/v2-128/refine/SpecialRows.lean	7b15a62563083743516d8bb3463b353431611738c8308ebf8c170a05ea4f0e06		1	repo:docs/v2-128
-819	TraceRules	refine	docs/v2-128/refine/TraceRules.lean	983ce0c38c2bfde6be04db3853025b2fe52aed9359f4cea8f0134194fcf1aa2e		2	repo:docs/v2-128
-820	Traversal	refine	docs/v2-128/refine/Traversal.lean	071ade3d844d4878834979d9d4f0ecde3b23be329da556a0eeddb67487204852		1	repo:docs/v2-128
-821	Routes	refine	docs/v2-128/refine/Routes.lean	83e2f66b62413d7e2e77346dad22cd10fffc725b2bbc58fcddb670b3dcb51726		1	repo:docs/v2-128
-822	Order	refine	docs/v2-128/refine/Order.lean	5807cfa394fbfaf54032a6ec8052b9eed22f3d55db31c327e2678d06eb753aae		2	repo:docs/v2-128
-823	Top	refine	docs/v2-128/refine/Top.lean	dd66c337fc2b505443dfac4764014f083fc6221890f342da180bf71131efa0e3		1	repo:docs/v2-128
-824	Root	refine	docs/v2-128/refine/Root.lean	3e4ce6afdbd7c691693253f0ca5039938d3d72effd77bf0021681068fccdc5e8		1	repo:docs/v2-128
-825	LeafBytes	refine	docs/v2-128/refine/LeafBytes.lean	94179f8ccf90ff80c5bc238fb2a07b52970e23e8c567815546223a0220604693		1	repo:docs/v2-128
-826	Absorb27	refine	docs/v2-128/refine/Absorb27.lean	c66882d12e8452be0c8a79b8d9a69623de06904e43f518a631b9c83e47b28822		2	repo:docs/v2-128
-827	Coeff	refine	docs/v2-128/refine/Coeff.lean	80e4d82672d627cd3e729c1188970ad60b2718919de71d78a5408f0f0bdc6176		2	repo:docs/v2-128
-828	FieldRead	refine	docs/v2-128/refine/FieldRead.lean	50cfa858b182139dfdd70a4c5d372bf860e9da955480ce3c388b778517c1484f		2	repo:docs/v2-128
-829	Leaves	refine	docs/v2-128/refine/Leaves.lean	5c2c564db59d7aa3ae7ce45e11b4071bc9ff62e005d634ea4f1ac0f1546984db		2	repo:docs/v2-128
-830	LibraryLaws	refine	docs/v2-128/refine/LibraryLaws.lean	d7175afb290ec309f3b69fc94f8c94e3e220ca02f1b338d1385de97904668281		2	repo:docs/v2-128
-831	Quadratic	refine	docs/v2-128/refine/Quadratic.lean	c9e079ddaf4964d9567331f59cf703ecc195d54b2db46bc6d801129685983cc8		1	repo:docs/v2-128
-832	ReadDecic	refine	docs/v2-128/refine/ReadDecic.lean	b7ea21319b90ab11ea22fb8cfb47cc7f78d353d6bef83ecf95525cac83e631b4		2	repo:docs/v2-128
-833	RoundStep	refine	docs/v2-128/refine/RoundStep.lean	405d827e15d65e01a66cc045d11c1b72005d54bea9e0c20df3384cb542ceb6df		1	repo:docs/v2-128
-834	FinalRounds	refine	docs/v2-128/refine/FinalRounds.lean	366afcbe7f4292831d5a1992cec46fdfc1d6287b7641658b90f350d70278e6ce		1	repo:docs/v2-128
-835	Simul	refine	docs/v2-128/refine/Simul.lean	957b4359cb7c3265738f23412a32ef5d290177dfa5647c1eaf8774f822f20b9f		1	repo:docs/v2-128
-836	Reseed	refine	docs/v2-128/refine/Reseed.lean	617febe9cc392cf4a2a898e466d972f2b5c978eb9c96d9ce0bb1d77bf356f6c5		1	repo:docs/v2-128
-837	Read27	refine	docs/v2-128/refine/Read27.lean	1f55267a9de08e9212cbd77615b43f5166ef5b1c2b78982206018f2527fcaec8		1	repo:docs/v2-128
-838	Row27	refine	docs/v2-128/refine/Row27.lean	ee42d6b862123eb42c0319778020e75e822d2abdb1726573d48ed6032f0fab4e		1	repo:docs/v2-128
-839	Six	refine	docs/v2-128/refine/Six.lean	884f63e873a1c413ec5002916553da779cde27a18f803161c76f7f74a77e87a9		1	repo:docs/v2-128
-840	Polynomial	refine	docs/v2-128/refine/Polynomial.lean	1a99b8e792cd8ab2f81714c43613daead0863b2f9a75f8cae88d4a065ae84c69		3	repo:docs/v2-128
-841	FoldPolynomial	refine	docs/v2-128/refine/FoldPolynomial.lean	dca63241bb29944f8735c276bac50f694ccbb61e2ad1767bec2541e00677177f		2	repo:docs/v2-128
-842	FoldRelation	refine	docs/v2-128/refine/FoldRelation.lean	c4ecf415afeac926777d5143a85240f8498e08010e65150bb6b04f63fce1e7d2		3	repo:docs/v2-128
-843	Running	refine	docs/v2-128/refine/Running.lean	a7ab69802818f05d2af1dca129b587df84a5ea4e445e42cb1dd11e50690d39e7		1	repo:docs/v2-128
-844	TaggedParse	refine	docs/v2-128/refine/TaggedParse.lean	0a6a7c6a97de3f6a0c7dd6f1962a88e888a087b422606f79d58c6c34bdb4452a		4	repo:docs/v2-128
-845	Verdict	refine	docs/v2-128/refine/Verdict.lean	4e6a9d9e01dcf1b9545d27bc5335672bef9a932cf45a8f6e3c11ff5219e46335		1	repo:docs/v2-128
-846	PairVerdict	refine	docs/v2-128/refine/PairVerdict.lean	2d881653fe691bcfa8d75c0265e95dff070957f5fed47bb8f062a396ac41a69c		1	repo:docs/v2-128
-847	SingleVerdict	refine	docs/v2-128/refine/SingleVerdict.lean	68da70502686102de81500ea6a2bc60f50e97e8362ce7b273c2e9bdfc057939d		1	repo:docs/v2-128
-848	LibraryUse	refine	docs/v2-128/refine/LibraryUse.lean	11787731947ee386691801955ef9a770d2b664659dda1d2191d6ab2b8a9bc66b		4	repo:docs/v2-128
-849	Missing	refine	docs/v2-128/refine/Missing.lean	accef180e071e0661a526659fcae6f2080483c528cda0a269284864ed9374575		2	repo:docs/v2-128
-850	Layer	refine	docs/v2-128/refine/Layer.lean	76a2d481bc26186b84d15ba7d7fd348a74c425b96792f7af5e345ab70224bf82		1	repo:docs/v2-128
-851	LevelData	refine	docs/v2-128/refine/LevelData.lean	ec7653fbd01b39d8d7b609bef234028ee7e2eb8ce2ae491effde2b3ae1bc0e03		1	repo:docs/v2-128
-852	LevelLog	refine	docs/v2-128/refine/LevelLog.lean	8828c591230b2151e4ca1d1974f707040db4d72d542f2ed0b46b73f8618715bc		1	repo:docs/v2-128
-853	Layers	refine	docs/v2-128/refine/Layers.lean	3d0424aeb4508bac59efa2de8a405ad0d3c179d0df6080242ede60e9d4aeacf8		1	repo:docs/v2-128
-854	Merge	refine	docs/v2-128/refine/Merge.lean	d8c793ed32b0f8ff27ff0d1181f9ddf8eb66971114ff3812a78faad4e2df566e		2	repo:docs/v2-128
-855	TaggedFrame	refine	docs/v2-128/refine/TaggedFrame.lean	70280a350a8465a1eea854407a749d272692071c7998e08e3e0405fb25888d06		2	repo:docs/v2-128
-856	TaggedHash	refine	docs/v2-128/refine/TaggedHash.lean	5427a25a573b94ef9c0c284138e21b1cda4bc6ade91a3444aeb9179581c17672		2	repo:docs/v2-128
-857	TagCalls	refine	docs/v2-128/refine/TagCalls.lean	6574770f1bb5f595352c8ff742bbfa532f2e3d1d686224948a94346b21c3e448		1	repo:docs/v2-128
-858	RowTail	refine	docs/v2-128/refine/RowTail.lean	3e9a1d1c1fd0bf1b4c6cf6a9e8e4ea19b1eba54cfd6c5cb951d05785581a7455		1	repo:docs/v2-128
-859	RowRead	refine	docs/v2-128/refine/RowRead.lean	5d18f03d19a905bc1576cf36bf78a71554ad4808a6fb23dceabe1c77a8503329		2	repo:docs/v2-128
-860	RowOffset	refine	docs/v2-128/refine/RowOffset.lean	e58f3c37b1317d896bc34c2c90377a64f04375d9def1cf43bd820d6f57c58061		1	repo:docs/v2-128
-861	VerifierHistory	refine	docs/v2-128/refine/VerifierHistory.lean	6f4e331421dc4a80237607838731d01c317597c1a78f2a05cd0399112b4cbc29		2	repo:docs/v2-128
-862	FreshAnswers	refine	docs/v2-128/refine/FreshAnswers.lean	500981fa87aeb93d2069ee18b52a475aa5828b5a3ed85e5c6a4cabd22c100fd0		1	repo:docs/v2-128
-863	ObserveRules	refine	docs/v2-128/refine/ObserveRules.lean	5df5abac7d50b60c4fd49b1f605a4d93c43b394254146c351e10b5baab481949		2	repo:docs/v2-128
-864	PlanLaws	refine	docs/v2-128/refine/PlanLaws.lean	fcfdf730cd7678fabd069ae07596d81edfe28a94990035794bd35d40f3fa01a8		2	repo:docs/v2-128
-865	CallSplit	refine	docs/v2-128/refine/CallSplit.lean	7e576627a735dc7c5c56076f36dab3afd2fcc2806731147147a41d4aa03f2e67		1	repo:docs/v2-128
-866	HostRounds	refine	docs/v2-128/refine/HostRounds.lean	83196b4c91aed6d0c05306676f13e8cdf8f7353f1da13f4804f6702f20b30d54		1	repo:docs/v2-128
-867	HostParents	refine	docs/v2-128/refine/HostParents.lean	338c5d9a3e85a38fce6e924d193e27ce85fb0914c56f07a505e200d5bd92a4f8		1	repo:docs/v2-128
-868	HostPair	refine	docs/v2-128/refine/HostPair.lean	dceb73a6cf0e68234f8d39f89ca1ad63c18143499cfc5ac1790e3cee52b4eccc		1	repo:docs/v2-128
-869	HostState	refine	docs/v2-128/refine/HostState.lean	9d5a6303255b64fa09f043fe5f1e8e0a065277c825ab58eb7e1ec2a6b65af0cc		1	repo:docs/v2-128
-870	HostSampler	refine	docs/v2-128/refine/HostSampler.lean	ffa5dae06748456961603d813410fc2939f9fd909fc54f6c519cefd0dc79d79d		1	repo:docs/v2-128
-871	HostVerifier	refine	docs/v2-128/refine/HostVerifier.lean	9038ff41993effacde28d4036265bd07aef76b2ce574a6eb94742ec77ee088ff		1	repo:docs/v2-128
-872	LoopLog	refine	docs/v2-128/refine/LoopLog.lean	0dc50a01cbaa8162106d274e99607d85aca042c5c713b804ff0c2b2d52648b07		1	repo:docs/v2-128
-873	Operational	refine	docs/v2-128/refine/Operational.lean	d4b64ef6e7b5f03ccdf342e9d342a1d7f7327c52888692345d62215126844b73		2	repo:docs/v2-128
-874	Dispatch	refine	docs/v2-128/refine/Dispatch.lean	55ada4302cf8594d027819f36e2eab5d8f66eb6c4a693bfa9fbf676ca9c2d0da		1	repo:docs/v2-128
-875	DispatchRounds	refine	docs/v2-128/refine/DispatchRounds.lean	da851ba1ea7e9145de3eb3e2a8a5e17450661ac989f76307b2577eabd6ddff30		1	repo:docs/v2-128
-876	DispatchParents	refine	docs/v2-128/refine/DispatchParents.lean	6a29232b38e87550b51083e8ffa95005ae0bb9aec608bbab22d70d0dc24b53bb		1	repo:docs/v2-128
-877	DispatchPair	refine	docs/v2-128/refine/DispatchPair.lean	4c734a72e45c118db98c8e21cb00f1769938dd3782155ee153e52cbd80ed69cb		1	repo:docs/v2-128
-878	DispatchState	refine	docs/v2-128/refine/DispatchState.lean	1bd18bd8dd00d4fd69b4df6ba78f6f5daa4cb6e54b567585d01fe2072e52ba67		1	repo:docs/v2-128
-879	DispatchSampler	refine	docs/v2-128/refine/DispatchSampler.lean	e201d1f920704674dbd06da911b5003bbc3cee68b20032eb820861e5a9fe93c3		1	repo:docs/v2-128
-880	DispatchVerifier	refine	docs/v2-128/refine/DispatchVerifier.lean	e800f26233a163c1b4b768004ac4fc52787cc65bbdf240b3def9c01fa6bd3bcd		1	repo:docs/v2-128
-881	Explicit	refine	docs/v2-128/refine/Explicit.lean	5d29607837995bee4bd8704daa84b1c7d16ed22685071e69e5dce97a0c4508b5		1	repo:docs/v2-128
-882	ExplicitRounds	refine	docs/v2-128/refine/ExplicitRounds.lean	f7a55cdb2d0885f80a7e3383dad50bf04aac4c700b1c37c0cbf8201eabe57d28		1	repo:docs/v2-128
-883	ExplicitParents	refine	docs/v2-128/refine/ExplicitParents.lean	e77cdd2f6734f1ad7ab39222aa268d81794b94f2748f078a0916ef7a8d2eb4c8		1	repo:docs/v2-128
-884	ExplicitPair	refine	docs/v2-128/refine/ExplicitPair.lean	be70d045d9b3789d8942f3ba039c3f3a498f3f8c79f7034f267080d64fac69ee		1	repo:docs/v2-128
-885	ExplicitState	refine	docs/v2-128/refine/ExplicitState.lean	f0f288e48c00dd3d65676fe41cfc35880720d29348290e6449d34e990d297597		1	repo:docs/v2-128
-886	ExplicitSampler	refine	docs/v2-128/refine/ExplicitSampler.lean	4804a793f4841da49532160471145b59711486831d3d824ce61a5940a7d949e1		1	repo:docs/v2-128
-887	ExplicitVerifier	refine	docs/v2-128/refine/ExplicitVerifier.lean	a604250185e969ce5e18bb687f374e8b95afd5bd582f8198634763ca2d8a5501		1	repo:docs/v2-128
-888	Pass	refine	docs/v2-128/refine/Pass.lean	1b045b9cc0d05341bf0d27e13640af58fec3334e258e3f276e36c2d98d6c25ab		1	repo:docs/v2-128
-889	Unroll	refine	docs/v2-128/refine/Unroll.lean	cf76abc7ea34d220c8112c9a5285f5a27da8ef1c01843573a5652455f77e97b1		1	repo:docs/v2-128
-890	Visits	refine	docs/v2-128/refine/Visits.lean	9eaed2badf9e9895584adf23ae6306dba815948f3262fcfe1c467967ccb84169		1	repo:docs/v2-128
-891	Intercept	refine	docs/v2-128/refine/Intercept.lean	de8efe926adbe28ee39fa38d3c31b66108539d8def12812a13c7bf713fd5900a		1	repo:docs/v2-128
-892	Tape	refine	docs/v2-128/refine/Tape.lean	d2caf4c5f640658f48b722a8ae0d5bd9d13f9b2a3c03bc0bf0bd80766106e180		1	repo:docs/v2-128
-893	OracleVerifier	refine	docs/v2-128/refine/OracleVerifier.lean	4fc8255ba4a8f5efbcd527002f1fe46470d69f4ae2ad091e45e8c5d93825a124		1	repo:docs/v2-128
-894	WideScan	refine	docs/v2-128/refine/WideScan.lean	45e917646ba5386f4f10c83eec480ea2fe6867e91073023938bb5e4d179491b7		1	repo:docs/v2-128
-895	PrepHorner	refine	docs/v2-128/refine/PrepHorner.lean	60f70adaa1effd1ed7ab068a4da3149489f25ee0475f8dd1e0c39eccfdd2e697		3	repo:docs/v2-128
-896	WideGuard	refine	docs/v2-128/refine/WideGuard.lean	34e4a92d7c7c138cf63cdfea2fe130d134cb634f687e01f1673b162e1286db99		2	repo:docs/v2-128
-897	ExactChunks	refine	docs/v2-128/refine/ExactChunks.lean	848ed9ca34a0cec868c467a54e8e872dacb43aa7caeff9eeeccdb7555b32a2f0		1	repo:docs/v2-128
-898	DecodeBody	refine	docs/v2-128/refine/DecodeBody.lean	7eab20c5182bff840867628cd52cb6e516f59896bd96f6ff986c31f2d28f22b7		1	repo:docs/v2-128
-899	DecodeLoop	refine	docs/v2-128/refine/DecodeLoop.lean	a5b092dac1d0f4a07a39fb48304a12a5028ea8d4426820eacd095e8644e5decc		1	repo:docs/v2-128
-900	DecodeData	refine	docs/v2-128/refine/DecodeData.lean	8d0974b597da1a602ce279e1da5786df41793cb52fbed2ba763146ed689b7847		1	repo:docs/v2-128
-901	PackedGuard	refine	docs/v2-128/refine/PackedGuard.lean	183e8623209b74bd4856a34b32b7fa40f9008328e36a2d5d1de06595e4f22fd9		1	repo:docs/v2-128
-902	PackedRead	refine	docs/v2-128/refine/PackedRead.lean	b59cea708e8df6ccdb0d450a1778f3e636349f3aeb3bbdc48dee5ef9f59ba43c		1	repo:docs/v2-128
-903	PackedLoops	refine	docs/v2-128/refine/PackedLoops.lean	de386ede445ca55b6bbf9881f7f5d7078e06e60900c0e316a04e71f24229af6e		1	repo:docs/v2-128
-904	PartialChunks	refine	docs/v2-128/refine/PartialChunks.lean	37f32cb84e6558bd7b4e5f83c812cb16b768f801ec86a5bcbe0c3cf39769b958		1	repo:docs/v2-128
-905	ChunkWords	refine	docs/v2-128/refine/ChunkWords.lean	87d6f03155d20e05557b11d07b7deb3d37c5746b4ffde50466e1f36f8b005083		1	repo:docs/v2-128
-906	Reserve	refine	docs/v2-128/refine/Reserve.lean	88f22d66d893b487d037fc2364529e2862818e639995f0ed19510d067a848a09		1	repo:docs/v2-128
-907	DecodeSlice	refine	docs/v2-128/refine/DecodeSlice.lean	1bfbb375667a3357a538cc318d691abe36c332863047435c2d8b12b959cc96d0		1	repo:docs/v2-128
-908	DecodeVerdict	refine	docs/v2-128/refine/DecodeVerdict.lean	46bc21a2b60aab5d85fe70c99107edd300bb5132d015ac3ab49ed98a1712bdf2		1	repo:docs/v2-128
-909	LastRecord	refine	docs/v2-128/refine/LastRecord.lean	9f150005ad9a1180668a8828650be9e49818a2fb220a04d55315dbdaf0993314		2	repo:docs/v2-128
-910	Allocation	refine	docs/v2-128/refine/Allocation.lean	475df26a96bee15692ca904fae30d67bb0a7588538c1584e0f432ad324a90d23		1	repo:docs/v2-128
-911	ScanParts	refine	docs/v2-128/refine/ScanParts.lean	a9e4ba58574d7c6939d7f20393375a5fd4b0cc0ead61876b13ddfdf67832861c		2	repo:docs/v2-128
-912	ScanCanonical	refine	docs/v2-128/refine/ScanCanonical.lean	ff99ce245b0e06c098d068ea846f6741bd81db8151695c1aa89da28b7eb8c4ed		1	repo:docs/v2-128
-913	ScanOffsets	refine	docs/v2-128/refine/ScanOffsets.lean	d2ec2d38ef8e21d285decb95b5ba91d3dfa8fcbbf4205d7941a29c9216958d5f		2	repo:docs/v2-128
-914	OpeningArea	refine	docs/v2-128/refine/OpeningArea.lean	9d38e64801c5027253e09dd178554b50b90ee376e62c3ef2e6cd0abc3361edd1		1	repo:docs/v2-128
-915	KeySwap	refine	docs/v2-128/refine/KeySwap.lean	7ae201b57bc01f8555586a14a8fb76aca89070eac7248df9895791cffaf29e83		1	repo:docs/v2-128
-916	KeyInsert	refine	docs/v2-128/refine/KeyInsert.lean	c6a4823de84131b1245d3eef2b17ab89f6fc3720ff5c0f186cf934109fe51f53		1	repo:docs/v2-128
-917	KeyPasses	refine	docs/v2-128/refine/KeyPasses.lean	80d3eab7ad2c83ee5e868417476d07046f1325c49d669ee95e22e5fbac36d58b		1	repo:docs/v2-128
-918	KeyPacking	refine	docs/v2-128/refine/KeyPacking.lean	dfdb7f229b17f9199afdf155162c8438f16212ed94aed0de97e7faa3147dcb48		1	repo:docs/v2-128
-919	KeyRows	refine	docs/v2-128/refine/KeyRows.lean	9ed7be2507a797ac97a6e54d1cd2bfebb3ab43c52f2beea41d50e75de4642c22		1	repo:docs/v2-128
-920	FoldedRows	refine	docs/v2-128/refine/FoldedRows.lean	e35a47fdcab33a4d3635914b0a7d8b61a89e6004c457b220b03c250d04443d96		1	repo:docs/v2-128
-921	OpeningRead	refine	docs/v2-128/refine/OpeningRead.lean	9fee665a18cbe6474d8f6f832d975d69944d5d3f7bbb08eab2caea3c3fc4177c		3	repo:docs/v2-128
-922	DuplicateLeaves	refine	docs/v2-128/refine/DuplicateLeaves.lean	3a175ada2a6f929b648874e08bd5e675525747c371a933833f5adbf4a1056e6f		1	repo:docs/v2-128
-923	FreshLeaves	refine	docs/v2-128/refine/FreshLeaves.lean	5904d9163d93d6d1d7a78b692f2d388f9b434dc9030487dc04fe970981c46013		1	repo:docs/v2-128
-924	BufferSpan	refine	docs/v2-128/refine/BufferSpan.lean	f2eca4034920ee885a622bfa7e863a743d8531dcb44a21264709c41ac099352c		2	repo:docs/v2-128
-925	BufferWalk	refine	docs/v2-128/refine/BufferWalk.lean	128c46c13ea62e0c3b2389c6b77844f7d0259552787f1b07cc06bbab600dcbe8		1	repo:docs/v2-128
-926	BufferPrefix	refine	docs/v2-128/refine/BufferPrefix.lean	c439f82bbb8ae2bfa0b7e1d0150dd9e90bc369a07a0bb4997d1c065df9da326d		1	repo:docs/v2-128
-927	BufferReady	refine	docs/v2-128/refine/BufferReady.lean	8b82dff8238db58014d17e0625df243e501bf06949220b1973c518f9766f6fef		1	repo:docs/v2-128
-928	OpeningScan	refine	docs/v2-128/refine/OpeningScan.lean	76a1ce829901572c1bbb77a7592b5fb8f4e12f7d0bf9f467a6227ce573776fae		1	repo:docs/v2-128
-929	ProofScan	refine	docs/v2-128/refine/ProofScan.lean	37287251f1f933dcbf9ba5072089621f67fbe4879c5d78b8b633b7e21cf11143		1	repo:docs/v2-128
-930	HeaderShape	refine	docs/v2-128/refine/HeaderShape.lean	7a1efc5e97457ff1210fbd789acc4754623a2b827a2209e557793cc91fab9267		2	repo:docs/v2-128
-931	ParseShape	refine	docs/v2-128/refine/ParseShape.lean	e831704573fae60b8121e770dee209c198dcf97249bbc312899c8057ee4e235e		1	repo:docs/v2-128
-932	TailWords	refine	docs/v2-128/refine/TailWords.lean	2a92d3dec07e5f8b884a0688685e22fded4df6c51012043a7dcc2fa8f9c3829f		2	repo:docs/v2-128
-933	RowAgreement	refine	docs/v2-128/refine/RowAgreement.lean	09fbf648725818a48ddc0e89c07651539aefae58e5b3ffb17cab06792fc8cc4f		2	repo:docs/v2-128
-934	TaggedStep	refine	docs/v2-128/refine/TaggedStep.lean	6cb230bc57b1fc16ec7468d453aff6015e9047d4c09334d034d9675bc58ed225		1	repo:docs/v2-128
-935	RowBody	refine	docs/v2-128/refine/RowBody.lean	d7ef7a18e1c941d9248bb624eef9e6f2a300dafaa2f96bb29cc8f4281a6e6248		2	repo:docs/v2-128
-936	RowChain	refine	docs/v2-128/refine/RowChain.lean	3f3930de6cd5929216f3e4c1858b95329e2be33856ef81bccb022eb3f4ce1f0a		1	repo:docs/v2-128
-937	RowScript	refine	docs/v2-128/refine/RowScript.lean	d4fee73b9e7b30ddd6ea19e7180f47d219eb955a42c2fc1c90c3c10df8848686		1	repo:docs/v2-128
-938	WireFormat	refine	docs/v2-128/refine/WireFormat.lean	c454301196b68d4c925ac410aa0c5ebb60da0213c1dc98498317d7a13aab8a25		2	repo:docs/v2-128
-939	VerifierFormat	refine	docs/v2-128/refine/VerifierFormat.lean	8c70e9965572aca2ba081035db6f451ec2b24cee958feea2f1451f21a4a0a3ab		3	repo:docs/v2-128
-940	StageInputs	refine	docs/v2-128/refine/StageInputs.lean	214bb44fca53937424dc897d83fbd045a8c7370589b006132c9ec573530114ec		2	repo:docs/v2-128
-941	Relations	refine	docs/v2-128/refine/Relations.lean	73c9b8241ff36158188c529c819a860f0bba58046787641fd0fa35863d0f5c2f		2	repo:docs/v2-128
-942	Segments	refine	docs/v2-128/refine/Segments.lean	206c99a10e2cbba181d06ac904c422f3b06e78deed63c3d5d38104c459a71e13		3	repo:docs/v2-128
-943	Stages	refine	docs/v2-128/refine/Stages.lean	4de15ac045a978600ef7e2fd8f29755b6b3f8b1b0bc8185b5f853561a0088e90		1	repo:docs/v2-128
-944	FoldWindows	refine	docs/v2-128/refine/FoldWindows.lean	f1249f0ce35e9da3d387c9dcc5ff944ee0d258e593d2f019290c476f86d75123		2	repo:docs/v2-128
-945	LastComparison	refine	docs/v2-128/refine/LastComparison.lean	5e597af60e73c5c54491a50b0580c3d2665f778473938b374207ca77bf016eba		4	repo:docs/v2-128
-946	FinalSplit	refine	docs/v2-128/refine/FinalSplit.lean	f013aaced99087e195bde540b2e109fd9e3258922bb96a09836d848df64e4fd2		1	repo:docs/v2-128
-947	StateRows	refine	docs/v2-128/refine/StateRows.lean	ae7331b2fb0b6eec2d4a3c17c4b9fb760d1c6c3eb1ca16e32b295aa95a509697		3	repo:docs/v2-128
-948	RetryCalls	refine	docs/v2-128/refine/RetryCalls.lean	1c05d8efc065cf62c86ef2401565e4676f8939326350740dd7793e7a32428981		2	repo:docs/v2-128
-949	RetryRun	refine	docs/v2-128/refine/RetryRun.lean	7a847267886be6bd7d3b08dd80b97ee5051cd592c02848df6a7950cbdaee1fcb		1	repo:docs/v2-128
-950	DrawRun	refine	docs/v2-128/refine/DrawRun.lean	72e3b1933e3c8e4a26ef5acebd5951685922025fbbc20b897fa091f896a2bf8c		1	repo:docs/v2-128
-951	AbsorbRun	refine	docs/v2-128/refine/AbsorbRun.lean	be7fe181516d91a705ecac27e043b4dc9d728a032e154a78f267d77f3a4afa4e		2	repo:docs/v2-128
-952	OutsideRun	refine	docs/v2-128/refine/OutsideRun.lean	0d75958b5390549eadaa40786ce0416f2b3bd5cf874f84488011724437e0c7c4		1	repo:docs/v2-128
-953	StateExtract	refine	docs/v2-128/refine/StateExtract.lean	d97e1987801c1f6f9a7d308010a24ce70054aa52020b56c72f625c64b606273c		1	repo:docs/v2-128
-954	TwoFolds	refine	docs/v2-128/refine/TwoFolds.lean	85f4793eb03e104c303f467b240bc56e5a2d505011b52194810c7f547a41ea84		1	repo:docs/v2-128
-955	Words	refine	docs/v2-128/refine/Words.lean	ed7f1973e736c147a04dc18ea1e2cd1810b78458c98a00974481cff9a8cb58bf		1	repo:docs/v2-128
-956	Blocks	refine	docs/v2-128/refine/Blocks.lean	ed6d9f7bd8f4776d94c5f4b5afb2fdd3c08948e204f50058cc31090957fff093		1	repo:docs/v2-128
-957	Queries	refine	docs/v2-128/refine/Queries.lean	1bc714cc3aeb310c2491a7ca12e496d2ee0d0b2f2e73fd311699cd7b1d8da52c		1	repo:docs/v2-128
-958	Line	refine	docs/v2-128/refine/Line.lean	632d1bca968cdacdcc8ef6870bd17b1ee8366e4679da9cec3ed6a19a02c206f3		3	repo:docs/v2-128
-959	Packed	refine	docs/v2-128/refine/Packed.lean	db27ed393028b98e4ee9173fbd9ff2ae82983d63d387acc33911eb4279317b1b		1	repo:docs/v2-128
-960	LineScan	refine	docs/v2-128/refine/LineScan.lean	91bfe85f76c2b8af1a3ad3ab9e149deb1eb44d9dac0d31e079f6d61f1253cfa5		1	repo:docs/v2-128
-961	OpeningLog	refine	docs/v2-128/refine/OpeningLog.lean	5f2320a51d2f7471f7c95059ff13e8e8deca48d3ece7bb7e3b5854bb9f3a5498		2	repo:docs/v2-128
-962	QueryRequests	refine	docs/v2-128/refine/QueryRequests.lean	6532980c568393aed34748a46da4d756687708de955af63ac7d8ebce5c330132		2	repo:docs/v2-128
-963	QuerySchedule	refine	docs/v2-128/refine/QuerySchedule.lean	d319be5438c3bfb83d21b19cf51bedde9f90fb62cceaeae22b4acbacfb51354d		2	repo:docs/v2-128
-964	PrepQuery	refine	docs/v2-128/refine/PrepQuery.lean	f5381e7e099c0bea016c9a6c666525ed46e6a062eca1639e052b1e80b4e46cb5		2	repo:docs/v2-128
-965	ScalarLog	refine	docs/v2-128/refine/ScalarLog.lean	92be42a250949ff3272fa1e12cebdef36965cf08afb01e2930d6c7a7c2a27bb9		2	repo:docs/v2-128
-966	RoundLog	refine	docs/v2-128/refine/RoundLog.lean	e0596e3d1a8d756461c4a70ebb078dff07856186a678d4b39fe52af6d969e6cb		1	repo:docs/v2-128
-967	SixLog	refine	docs/v2-128/refine/SixLog.lean	de84c44550e548558decc8c1dc338bca00f2c6b8ac32a8f319a5dfe47aa19fba		2	repo:docs/v2-128
-968	FinalLog	refine	docs/v2-128/refine/FinalLog.lean	e847f71e6893f2a076e23f533edc2f063ac594f023dc4981980765f4d9523bb1		2	repo:docs/v2-128
-969	ThreeTrees	refine	docs/v2-128/refine/ThreeTrees.lean	68485a0b15517a9f23a5817cb345f5368032000ac9da3765c7d3ba778fe86470		1	repo:docs/v2-128
-970	Binding	refine	docs/v2-128/refine/Binding.lean	1ed6f120647b23ecf41518eb85648aea4b13e7dc38e2117ae1e72a3060290f61		2	repo:docs/v2-128
-971	Enforced	refine	docs/v2-128/refine/Enforced.lean	7399fbe81dfd1c6316f398add25ee165ce39e6b8c5e2a764dffae90ff257b9d2		2	repo:docs/v2-128
-972	SlotLayout	refine	docs/v2-128/refine/SlotLayout.lean	ceb60324aedbcf3c9c7c05bf2e437176f25624b603b1f08ae9614ed8fde8ddfb		1	repo:docs/v2-128
-973	SlotFinish	refine	docs/v2-128/refine/SlotFinish.lean	58485f2316415283053b3829c2298e357cafc85ff77039acf663a562c5bad2ad		1	repo:docs/v2-128
-974	OpeningReports	refine	docs/v2-128/refine/OpeningReports.lean	c2377f9a8471901b2241cb1d30b5f839f8c0d1f1711f4fef1ff9049733f34971		1	repo:docs/v2-128
-975	MergeSuccess	refine	docs/v2-128/refine/MergeSuccess.lean	0571895188d7ca0f2fe6ef26561b9f690def4d36b05ab3acca82348c9cde9c3f		1	repo:docs/v2-128
-976	MergedOpenings	refine	docs/v2-128/refine/MergedOpenings.lean	d0271be9035b61636198ae315b34d989fe7bc28db03a4591081b955398f9fb31		1	repo:docs/v2-128
-977	QueryPosition	refine	docs/v2-128/refine/QueryPosition.lean	6488aa91dab9a60d31cb8003452b90f0f79e0c40be0500a54041927675cb7f41		3	repo:docs/v2-128
-978	QueryJoin	refine	docs/v2-128/refine/QueryJoin.lean	722712aaa0e933c76f1676591de529c9b1d70e59760b01ed92d901d0a63a1716		1	repo:docs/v2-128
-979	AcceptedLog	refine	docs/v2-128/refine/AcceptedLog.lean	8b47ced58a6304bdcec6e56a42f69b828b68ecab4a7e3b628c1dbad78608a3c4		3	repo:docs/v2-128
-980	SemanticWindow	refine	docs/v2-128/refine/SemanticWindow.lean	8a50b8759805dad0a63802d39a60cb1512f424a73633a3949c966c89344a37cc		3	repo:docs/v2-128
-981	PrepPhases	refine	docs/v2-128/refine/PrepPhases.lean	5504ee94e861384f1eeaba27733c601c2f0033e598fc04207d39ea75341626da		2	repo:docs/v2-128
-982	PreparedCoins	refine	docs/v2-128/refine/PreparedCoins.lean	8d4ed50c0d4cc30927fda4fe88ca2f80768f84fdddeee545e868f9a8cb49c1a0		2	repo:docs/v2-128
-983	TreeSuffix	refine	docs/v2-128/refine/TreeSuffix.lean	26fa9fc76435dd8d9b5d2e95fd2f40be317151b97e440d18e8749f96de12840f		1	repo:docs/v2-128
-984	OnlineLeaves	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineLeaves.lean	c748d86b73edd0690eaf8bec9cb2507d685e8efd907112e614094a9aac6b79bb		2	generated from docs/v2-128/refine/*.lean
-985	OnlineParents	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineParents.lean	61f3f8564b82b4574712b0a6d76ae6592537ad80752c350e46358d350a5e6055		1	generated from docs/v2-128/refine/*.lean
-986	OnlineReports	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineReports.lean	4e08a03ecfb273cff65a5a413a510008980811e91e0614e3fc22ce79350e9561		1	generated from docs/v2-128/refine/*.lean
-987	WeightCalls	refine	docs/v2-128/refine/WeightCalls.lean	4b49250f02f3639fcc506e8e2c18e7df6a87f1cbd7e3ac662daa8ae3e247e99c		2	repo:docs/v2-128
-988	WeightRun	refine	docs/v2-128/refine/WeightRun.lean	76b376011838e01a44762bf1f10910c8989f641d13af6da00d4661f2ae66811f		1	repo:docs/v2-128
-989	OnlineFrames	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineFrames.lean	3acb5da32a05574161845594af73f0bdafbe789c973a5f9a0a2776577bb9b51d		4	generated from docs/v2-128/refine/*.lean
-990	OnlineLine	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineLine.lean	6e60dd1fe20eb29b34f155a128e70195d498a3d304e0dced60b5b2d035f02153		2	generated from docs/v2-128/refine/*.lean
-991	OnlineCanonical	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineCanonical.lean	e1fbfd6b10b5aa338760683c89e3d1fe3b0c76778b62d695ca4c109cca8b0591		2	generated from docs/v2-128/refine/*.lean
-992	OnlineWindows	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineWindows.lean	b638e0a8027613e2b5ea4206f3abd9da9836f026a28a4c1623ec9afcb389a8fc		1	generated from docs/v2-128/refine/*.lean
-993	OnlineSchedule	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineSchedule.lean	cbb81148ffdc4240e44b974b7976ba7931a090513f0cf437507d65b1670b5155		1	generated from docs/v2-128/refine/*.lean
-994	OnlineOrigins	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineOrigins.lean	88350e6f8f351886554a2f6e3ca5287c3082431f41224cd4b438da240d9db664		2	generated from docs/v2-128/refine/*.lean
-995	OnlinePublic	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlinePublic.lean	7daf1aae1d3a5c770eb7404e7693a7bda8674d0e00d85fd62df80a29365acebf		2	generated from docs/v2-128/refine/*.lean
-996	OnlineRecord	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineRecord.lean	978d222cfc4c656513a201aa9a11ae1547ec772881b7b724a884205cd8af7860		1	generated from docs/v2-128/refine/*.lean
-997	OnlineRoots	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineRoots.lean	bcbaf0df817f0e430695c1264ca47b123c3a0ff20173dbd10ed1b0fe1f92e9ac		1	generated from docs/v2-128/refine/*.lean
-998	OnlineSlices	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineSlices.lean	3ddb1c186682ea8bce323461ab22c6fe539cf9cdb1fb0c5a948f64c9b939447a		1	generated from docs/v2-128/refine/*.lean
-999	IssuedStops	refine	docs/v2-128/refine/IssuedStops.lean	66922837fceb9475bf3a1c8f44bc9708e242be833d293142c19ce6ec57feb6f5		4	repo:docs/v2-128
-1000	PermutedMerges	refine	docs/v2-128/refine/PermutedMerges.lean	1246756535b87abce49907308c7de9f9fd0ec6998502e5f6697f390c4b0df637		3	repo:docs/v2-128
-1001	StopEvidence	refine	docs/v2-128/refine/StopEvidence.lean	fff130dd465d4e95e28ba0471ad8066ed097cee5d753bdd07a81ff1b8d16385d		1	repo:docs/v2-128
-1002	StopRuns	refine	docs/v2-128/refine/StopRuns.lean	3a56edfc5bbd8601fe55fe053546db37e5f999bbbbc840bfbae1d4db9b138cbb		1	repo:docs/v2-128
-1003	StopPositions	refine	docs/v2-128/refine/StopPositions.lean	82d4e7f8ffd1fc7b94892e709f050edef4b850430191f8e48d830b53593045d2		1	repo:docs/v2-128
-1004	SourceRows	refine	docs/v2-128/refine/SourceRows.lean	e534a9e252c9b4c387c9b9a6cb6d25b9dc8cbd491469b6789d8cb4ffd84f5910		1	repo:docs/v2-128
-1005	SourceLog	refine	docs/v2-128/refine/SourceLog.lean	696eafda1737818fb86f5544fdafbc9a83b2e4f3e17cae5464ac514e20809a47		1	repo:docs/v2-128
-1006	PacketBytes	refine	docs/v2-128/refine/PacketBytes.lean	00f87badd9f5d40839a7b53e6592536dc3ffaff6989ca9e4fef37814b0404d62		2	repo:docs/v2-128
-1007	ProductEndpoint	refine	docs/v2-128/refine/ProductEndpoint.lean	8e45d7c3bfefb336943ab83861225d97631ad5fe65785c25396fb024b6b1f7c6		1	repo:docs/v2-128
-1008	LineEndpoint	refine	docs/v2-128/refine/LineEndpoint.lean	c6c1a9353b31f7f06c86a19c48231cc0dcffbf4bf51f12f5a330ce84fd56fa72		1	repo:docs/v2-128
-1009	QueryOrder	refine	docs/v2-128/refine/QueryOrder.lean	27b40990b868ae6d44fbba9632fa573dc41956440f88a9981b7cda0ac10c4934		2	repo:docs/v2-128
-1010	SourceNodes	refine	docs/v2-128/refine/SourceNodes.lean	b5fac10250bb7d3a328a87c263bcbe776b88fd1515d89699e7d0893f2845d999		1	repo:docs/v2-128
-1011	HintWord	refine	docs/v2-128/refine/HintWord.lean	d741f9e25b079b66f0243234ddd91f405b524429df9e746bacfbf4bb9f60620e		1	repo:docs/v2-128
-1012	DomainMul	refine	docs/v2-128/refine/DomainMul.lean	554d0c8be3f71728cc7251ddd19b9a1be4620d7fed7a6d84a5ab6b7c43436424		1	repo:docs/v2-128
-1013	DomainTableB	refine	docs/v2-128/refine/DomainTableB.lean	1bca558fe9f7705a6513a435f366570a0be44b39da744a7e030619a725123a48		1	repo:docs/v2-128
-1014	DomainTableA	refine	docs/v2-128/refine/DomainTableA.lean	33d53846dded3551cbe8c5c7781afad4ca57b53de9ab2a22bce85670ba7692db		1	repo:docs/v2-128
-1015	DomainPoint	refine	docs/v2-128/refine/DomainPoint.lean	b1d32b01438f19e5b0ac92ef1e68a4b14d05a9ac12ba8835b1e0c9d018032907		1	repo:docs/v2-128
-1016	GeometryCells	refine	docs/v2-128/refine/GeometryCells.lean	20c154bd80a0a20eb8c13abfe882f3ea38bc01cc517464722985b778bb6502ed		1	repo:docs/v2-128
-1017	CheckedGeometry	refine	docs/v2-128/refine/CheckedGeometry.lean	7b7170335286177e2adfed07a900df419a603d4bd5a8aad0544915d03e90d1c7		2	repo:docs/v2-128
-1018	OrderedReader	refine	docs/v2-128/refine/OrderedReader.lean	c65fa4b1def46e44603549de5f27cf5e06134777953f16c56aa91dcef32bd4ea		1	repo:docs/v2-128
-1019	V2Packing	refine	docs/v2-128/refine/V2Packing.lean	4cff4500902f1350bfe38f68964943b80a4f32090bb13956cc45990ffe075949		1	repo:docs/v2-128
-1020	CoinDeterminism	refine	docs/v2-128/refine/CoinDeterminism.lean	d752282cdb552ef02d8e10137a43b2ccc6f6f94c832fe0d5fcf8116198526288		1	repo:docs/v2-128
-1021	CoinValues	refine	docs/v2-128/refine/CoinValues.lean	bc785d78635cf5a80707bb505db5d2b0f98dbaf2c0ba7aa5b23f32a4072d69a3		2	repo:docs/v2-128
-1022	AbsorbedMatch	refine	docs/v2-128/refine/AbsorbedMatch.lean	f3d972662685cd68898427ea75f4d1f183293d7b27f3ec7f68f385b41fa3d939		1	repo:docs/v2-128
-1023	FirstClaim	refine	docs/v2-128/refine/FirstClaim.lean	47534d7e731c8f630af715afdfeecb0833bc5d119d1553b942000cdebd99bef6		1	repo:docs/v2-128
-1024	FinalMessage	refine	docs/v2-128/refine/FinalMessage.lean	1ea110d22a3df2f5e1207554ed1c3809a8aedbe368a3a7d09fcf772fc579ebdc		1	repo:docs/v2-128
-1025	ProjectedRefine	refine	docs/v2-128/refine/ProjectedRefine.lean	899c1422ee04247f35be73cc91718a85c3afec4184a7ff7c163c558e0a1b284d		3	repo:docs/v2-128
-1026	LaneValsRefine	refine	docs/v2-128/refine/LaneValsRefine.lean	09c99723c464346dcc2010691846d499fcf656833e8621cc8d477b53683a5138		1	repo:docs/v2-128
-1027	ExtColRefine	refine	docs/v2-128/refine/ExtColRefine.lean	6316d755d3d985ec627efbbd2b1a46b3e76892d5852311182d6794000aaf0dbe		1	repo:docs/v2-128
-1028	JointBaseRefine	refine	docs/v2-128/refine/JointBaseRefine.lean	f1da54a8b5225ab9044ae593965edcc3a6a8133d26747884e8d6558f6c46cf37		1	repo:docs/v2-128
-1029	LineSumsRefine	refine	docs/v2-128/refine/LineSumsRefine.lean	694c7fd024d3df178ab13fabcdad52624ae90dcfc53f4099aa602f03ebe4d48b		2	repo:docs/v2-128
-1030	QueryWeightRefine	refine	docs/v2-128/refine/QueryWeightRefine.lean	e378e44c914f91c6331380fda362e4498d517bb333d8f62096b6222e12f6309e		2	repo:docs/v2-128
-1031	FoldedWeightMath	refine	docs/v2-128/refine/FoldedWeightMath.lean	67ded2d836538837eba9809baa1d625bb3a9f0abfcf0f1dc9dea7c8d93cffc73		1	repo:docs/v2-128
-1032	RowSamples	refine	docs/v2-128/refine/RowSamples.lean	c48f15c74d3a822940389c80c21589f1f6e9baf7e422b8344c0f64a29158adc9		1	repo:docs/v2-128
-1033	FoldedWeightRefine	refine	docs/v2-128/refine/FoldedWeightRefine.lean	86cee39c1f9db566b1732878ed35813cbb91965e09cb4b59326d3450f52891cd		2	repo:docs/v2-128
-1034	SemanticRunningRefine	refine	docs/v2-128/refine/SemanticRunningRefine.lean	9717c1564e02c94317b4ac72be19396d34ffa7ae668ea2f839d5bce0931af3cc		3	repo:docs/v2-128
-1035	SelectorsRefine	refine	docs/v2-128/refine/SelectorsRefine.lean	7a2653b20bbe4a4db88a30e53f13880ff634a92f3cbb499c07c9ac5ab8128dd1		3	repo:docs/v2-128
-1036	CopyPairRefine	refine	docs/v2-128/refine/CopyPairRefine.lean	7ca0a05229e89ac2782f4adb5751a91c1027b0074a46ee6298e7a805e9d8664b		1	repo:docs/v2-128
-1037	PoseidonQuadRefine	refine	docs/v2-128/refine/PoseidonQuadRefine.lean	1d5c4d9b9c24264bb7d18c0ec8969305c046a88ab60e7a3c2557fea5d0c0cb3d		2	repo:docs/v2-128
-1038	SemanticPackedRefine	refine	docs/v2-128/refine/SemanticPackedRefine.lean	7d9aeaaae37ae8844259d11602bc22e96a4c98dd7a93ac066e8146e22ef26da9		1	repo:docs/v2-128
-1039	TerminalRefine	refine	docs/v2-128/refine/TerminalRefine.lean	78bbd5bac2716a9f2de603531838177720bb0d3cb099a19657d2560c5e866e7c		3	repo:docs/v2-128
-1040	WireRoots	refine	docs/v2-128/refine/WireRoots.lean	a46c13fbeb94f293e251f4c6f1b2e1bb93458e84fdc4a886b8976727dec191e7		1	repo:docs/v2-128
-1041	LeavesMatch	refine	docs/v2-128/refine/LeavesMatch.lean	a86b212341d5266062a9c50503df72a89fb669586aa8b3cff8b9a68344e7df8c		1	repo:docs/v2-128
-1042	TopForward	refine	docs/v2-128/refine/TopForward.lean	de51a6a79a464fb865b38fd76781c6354801a357412bbafcae08c04958787995		4	repo:docs/v2-128
-1043	funds.BoundedCollision	funds	docs/v2-128/funds/BoundedCollision.lean	5665727b815871faa6577a0018b5ba27d514275cdacd3523758262c3a0b6df9e		1	repo:docs/v2-128
-1044	funds.DoubleSpend	funds	docs/v2-128/funds/DoubleSpend.lean	b35aa8c3ce934b28646fa78e64b3c553feebca902b972bbed209f9a466037155		0	repo:docs/v2-128
-1045	funds.MerkleForest24	funds	docs/v2-128/funds/MerkleForest24.lean	2395169558de227984d7c1974a6b1079f2280dba80afd5212c7d6ac3e6b9ff50		0	repo:docs/v2-128
-1046	funds.UtxoConservation24	funds	docs/v2-128/funds/UtxoConservation24.lean	a5d153c8600438252fc8ecf1c6293ff0ab5967ddae5ca0b860d8171fc6f17392		2	repo:docs/v2-128
-1047	funds2.RuntimeRows24	funds2	docs/v2-128/funds2/RuntimeRows24.lean	25d0f9bd465190399789ec1d45980b3504a9ac486dc41988546d5a3ce9ba765e		2	repo:docs/v2-128
-1048	funds2.CheckpointProvenance24	funds2	docs/v2-128/funds2/CheckpointProvenance24.lean	70d13a427313fe0fa0e78f2ceed5b494662917aa19dfef804b3bdac6b7e66716		4	repo:docs/v2-128
-1049	funds2.MarkerUniqueness24	funds2	docs/v2-128/funds2/MarkerUniqueness24.lean	717ca637d91ea2bd4a67119a90cc0c931bf9b7b810dd7219b67c027079b07eb5		3	repo:docs/v2-128
-1050	funds2.SoundnessReduction24	funds2	docs/v2-128/funds2/SoundnessReduction24.lean	1f3b1765c39afdff2d83e7875e62437998df94a0a02fa255ffe54416ce2859ff		6	repo:docs/v2-128
-1051	funds2.VaultCustody24	funds2	docs/v2-128/funds2/VaultCustody24.lean	cbbc2b87b7d5f38709f2fe7228132967ec71f7680366f250d32c7c304d9f9c71		3	repo:docs/v2-128
-1052	funds2.TheoremA5V2Pin2	funds2	docs/v2-128/funds2/TheoremA5V2Pin2.lean	03ef8996248d924ef00fa0cfc1e3dd7450d64e0fcba26154a723cc577721f4db		9	repo:docs/v2-128
-1053	funds2.NonVacuity24	funds2	docs/v2-128/funds2/NonVacuity24.lean	3140288d32eb689026ebe5c2aee9bb5debdebdc36845ce8c9428c9bd40094cd4		11	repo:docs/v2-128
-1054	funds3.Poseidon24Match	funds3	docs/v2-128/funds3/Poseidon24Match.lean	65adaf17788d446a5198d59c8de8753843b884775ca3f70b5d752f696f4fbcf4		6	repo:docs/v2-128
-1055	funds3.AppendInvariant24	funds3	docs/v2-128/funds3/AppendInvariant24.lean	c1e24c7bd7b0ce66f1b5e9424043e065aef772fb3a4426fd1511a4521b4c6e3f		1	repo:docs/v2-128
-1056	funds3.AirToSpend24	funds3	docs/v2-128/funds3/AirToSpend24.lean	a8f4d24e725b635a57a87c9ea11cc248bfb53d46403997a4779d7574a15a8f8b		2	repo:docs/v2-128
-1057	funds3.SplVaultCustody24	funds3	docs/v2-128/funds3/SplVaultCustody24.lean	11077f98104cccd6b68f81ca0d1b434f8a2a10c48cab1326e4cfeaf5c3da1fd4		9	repo:docs/v2-128
-1058	funds3.WholeDispatch24	funds3	docs/v2-128/funds3/WholeDispatch24.lean	4c043045f83cd54af61112e87f0a6bb0b55f65d61b4f2f0432ba134a44db6f40		4	repo:docs/v2-128
-1059	fwd8.OrderedScaled	refine	docs/v2-128/refine/fwd8/OrderedScaled.lean	ae3243e164d3fb0170cead6a0190340375ab34ddd108f4b8550ac223f976060e		1	repo:docs/v2-128
-1060	fwd8.StrictFormat	refine	docs/v2-128/refine/fwd8/StrictFormat.lean	601ddc03c665f7d560cbf6a411f48ed5906b4fb3432a4c38c2e405ed98e820cc		1	repo:docs/v2-128
-1061	fwd8.DecoderBridge	refine	docs/v2-128/refine/fwd8/DecoderBridge.lean	284ab12799fbf789101a886040787fbc0073a30a8048923cdfb50740c0977dc6		8	repo:docs/v2-128
-1062	fwd8.ScaledLineRefine	refine	docs/v2-128/refine/fwd8/ScaledLineRefine.lean	669836b90baa2377ef13e42e36c621fbf5202a1dd5a91e83b736692e7e59f8ae		3	repo:docs/v2-128
-1063	fwd8.TraceFromClean	refine	docs/v2-128/refine/fwd8/TraceFromClean.lean	a020cff22d8b21b197322f7b7cb47f1bd3eb470e738acd3efe15f28412f38a56		1	repo:docs/v2-128
-1064	Book	campaign	docs/v2-128/campaign/Book.lean	bce7c57723ee2aad7ba426aac133bd86307697181b758e9b1e966e7f7c197797		3	repo:docs/v2-128
-1065	Transfer	generated-campaign	gen:docs/v2-128/campaign/transfer.py	b76d6ad92dcfc3db736e5135c8ac284d623ef488abae6e36fbdea775399af24e		2	generated from docs/v2-128/lean436/Priv/P16/SimSound.lean
-1066	Batch	campaign	docs/v2-128/campaign/Batch.lean	eea19c944cea6546480bf5f1424a2715e782f15a775ebdb6f473174dd050ad0a		2	repo:docs/v2-128
-1067	Simulation	campaign	docs/v2-128/campaign/Simulation.lean	1b83e4c8e3921a87f2db7e25ad63aed4fb6bb98885167e6dc73709f26ae369a8		1	repo:docs/v2-128
-1068	Campaign	campaign	docs/v2-128/campaign/Campaign.lean	fc462819df8a5780bf16a943fe896de4a5101b4a1f974813f6ec9944af2e538f		2	repo:docs/v2-128
-1069	Checks	campaign	docs/v2-128/campaign/Checks.lean	7b0da9a1eb095e858e9c4667c8292bc4a30eaa53ca96a6973b1276c51d94dc9f		2	repo:docs/v2-128
-1070	Coupling	generated-redirect	gen:docs/v2-128/redirect/coupling.py	ac20d39384d4b80a004a870385e1bd1ea272f355eeb1b3b2f9e8494ed1ae88fe		1	generated from docs/v2-128/campaign/Simulation.lean
-1071	Fresh	redirect	docs/v2-128/redirect/Fresh.lean	ac5223c330bbde153c444138af642b46c3f5e401db92a04a75eac33ac4f3fc37		1	repo:docs/v2-128
-1072	RedirectReduction	redirect	docs/v2-128/redirect/RedirectReduction.lean	86f492e08566cd89bc9b71fba13cc9c525df6f677ecf92553cdf360204fe2c9c		2	repo:docs/v2-128
-1073	OwnerGame	redirect2	docs/v2-128/redirect2/OwnerGame.lean	b64afd12efa84235d8607c7d7ab62dc282419d0a9d32832c970ba32cca241157		1	repo:docs/v2-128
-1074	Disclosure	redirect2	docs/v2-128/redirect2/Disclosure.lean	c4c5d158fa11a7e8c55abab6eb0159d550e99d817abeb655fba94275229b879f		1	repo:docs/v2-128
-1075	Support	redirect	docs/v2-128/redirect/Support.lean	c2363c0c5ae81cc110f30f5640f5bc21f90919c282c01a93e88e1d324295aed4		1	repo:docs/v2-128
-1076	Positive	redirect	docs/v2-128/redirect/Positive.lean	25bf1cc85a8a1a0c3fa68b5190bec815784e8fd28554aa6c898cf21c4aec21ab		1	repo:docs/v2-128
-1077	Composition	redirect	docs/v2-128/redirect/Composition.lean	913f8008860ce2cea4f283f6b0f42c3ed3dd4f8b38b0c91bb4b96a9a6e3225a5		2	repo:docs/v2-128
-1078	Bound	redirect2	docs/v2-128/redirect2/Bound.lean	82056507c8498a1edb5a2257c36774e7a9da79daa4020d421c4a85096cde1e10		2	repo:docs/v2-128
-1079	Enclosure	redirect2	docs/v2-128/redirect2/Enclosure.lean	95901769ed0e46be32a1d75a0ec755ed84dc37466c8b577ecd82b0b489e01651		1	repo:docs/v2-128
-1080	Witness	generated-redirect2	gen:docs/v2-128/redirect2/witness.py	0ecbb194a2349a2b4dc5b908d1c707515444ed4b76b615d257a7d5ee18e9ab5f		2	generated from docs/v2-128/lean436/Priv/P15/NonVacuity.lean
-1081	Joint	redirect2	docs/v2-128/redirect2/Joint.lean	0077d3d0a72b584d3c1f05f5fd716734b57e5eb3ac489b128be557280dbc6e33		3	repo:docs/v2-128
-1082	fwd8.SupertraceLift	refine	docs/v2-128/refine/fwd8/SupertraceLift.lean	440e2eb24d72632c98a3d455a67cb1f1b84210a33c7f7b0d6bfb5c9b970c2e5b		3	repo:docs/v2-128
-1083	fwd8.TopForward8	refine	docs/v2-128/refine/fwd8/TopForward8.lean	88777a8926c94f74b1f2cead1c35383ee5c382b11dd0af6c786e0b7733d1662f		4	repo:docs/v2-128
-1084	fwd8.Compose8	refine	docs/v2-128/refine/fwd8/Compose8.lean	7541cc23851d8e3dfe1749ad78c62673954da2eb256c6d663cf23847e8f23aaf		1	repo:docs/v2-128
-1085	fwd8.Oracle8	refine	docs/v2-128/refine/fwd8/Oracle8.lean	9dfbc9643c55379784b5c7ec0b30813d744c8e5a6b82a297ccc96689eaf89b36		2	repo:docs/v2-128
-1086	fwd8.Adaptive8	refine	docs/v2-128/refine/fwd8/Adaptive8.lean	1175fdd3a7cfd51a4ca8180f99cb2d04b56444614ea62cbe112c58e5abe045d1		2	repo:docs/v2-128
-1087	Forward	campaign	docs/v2-128/campaign/Forward.lean	e3c3f5f62e809aa68fd3f5c5a153938017bab8dabda5d1bf4735ec1ec1221e33		2	repo:docs/v2-128
-1088	Interleaved	redirect	docs/v2-128/redirect/Interleaved.lean	7e2bc766be46ca5f8d6acc6402f4bc51278f635232ed0c7ff449b312abd18130		3	repo:docs/v2-128
-1089	fwd8.Interleave8	refine	docs/v2-128/refine/fwd8/Interleave8.lean	0ae0f6d99c0f39bcef32f5a933f2f2024da6bafc5647e08dc4d963f1029b1966		1	repo:docs/v2-128
-1090	fwd8.RealOrder8	refine	docs/v2-128/refine/fwd8/RealOrder8.lean	fa514630009657c117214b377c23f6f3559038d5a26dd8a7962f72ffab5c444d		1	repo:docs/v2-128
-1091	fwd8.Fixture8	refine	docs/v2-128/refine/fwd8/Fixture8.lean	99223c27dacdc2e437da6c0ec85c969f1b5f1118c990e5e3ef8ea37fa7b62afe		1	repo:docs/v2-128
-1092	fwd8.Withdrawal8	refine	docs/v2-128/refine/fwd8/Withdrawal8.lean	bffe75a5ed15eab4ec264019ed4bb51a61b1472f1e879e4927f796fd6d54fb1f		2	repo:docs/v2-128
-1093	rev.QueryOrderModel	refine	docs/v2-128/refine/rev/QueryOrderModel.lean	a5220b700623f0b02ecae646241edeeb09dd44b81f1f2c06802eb15de7a087de		2	repo:docs/v2-128
-1094	rev.FixtureScan	refine	docs/v2-128/refine/rev/FixtureScan.lean	e393ad584244ce6d87c688ae5cceba74c9b508fe4a51c950c06780e2c9b1bb22		1	repo:docs/v2-128
-1095	rev.RevSort	refine	docs/v2-128/refine/rev/RevSort.lean	ec205649f216e0a2e47119b79bb3c1f1071566d06cc4a66b7116560ab49e2bc2		2	repo:docs/v2-128
-1096	rev.SoundTransport	refine	docs/v2-128/refine/rev/SoundTransport.lean	4969e66ae2ce406a33feafca19b60251cff2439af1091c0361701529fdb0abd8		1	repo:docs/v2-128
-1097	rev.RevFormat	refine	docs/v2-128/refine/rev/RevFormat.lean	aa694c7d1bf222ef827b7119b735957add81c6a30d765a26a50ad64b678f9222		1	repo:docs/v2-128
-1098	iff.InterfaceBridge	refine	docs/v2-128/refine/iff/InterfaceBridge.lean	9224a1d2cbf5a537a5c9dd9713898b5cfcbedf70ecf4d8575b187f9747aabf0b		3	repo:docs/v2-128
-1099	rev.RevSemantic	refine	docs/v2-128/refine/rev/RevSemantic.lean	4ca1fd4a24504ff415005fa3b20d0a2861d185ae96cf31d3c0d4db84e426c959		1	repo:docs/v2-128
-1100	rev.RevPrep	refine	docs/v2-128/refine/rev/RevPrep.lean	2c875606a4605db467e02d3b01eaeb5eb27e2c3eb706be7df5be0c218104e807		5	repo:docs/v2-128
-1101	rev.RevRelations	refine	docs/v2-128/refine/rev/RevRelations.lean	a7a504d4b9d47ba777d8d5d4a3a6751947f55132ec1f43c0f88d7b8eae3acb6d		4	repo:docs/v2-128
-1102	rev.RevFinal	refine	docs/v2-128/refine/rev/RevFinal.lean	c75c58a797c83208da9ba87e5b91f164551b87c06c04fae6f056456b3990e62e		5	repo:docs/v2-128
-1103	rev.RevSweep	refine	docs/v2-128/refine/rev/RevSweep.lean	ec238295bbf8809fddd959ca63cd594c5baa9d9beb30990a758f7be91110d2fc		3	repo:docs/v2-128
-1104	rev.RevParents	refine	docs/v2-128/refine/rev/RevParents.lean	56f8281bf111390e8a7ace1faa120e93ad4bed97b4530fc92969118641d699d7		2	repo:docs/v2-128
-1105	rev.RevLeaves	refine	docs/v2-128/refine/rev/RevLeaves.lean	66b8e4cac206c87122be46eeee97be3aae74a93ed193edbbf4d5ad405bc577f3		2	repo:docs/v2-128
-1106	rev.RevMerkle	refine	docs/v2-128/refine/rev/RevMerkle.lean	fe19173796ac791da8ab97f0efecb6ac313ca354e8ce6238411c87d31e613693		4	repo:docs/v2-128
-1107	rev.TopReverse	refine	docs/v2-128/refine/rev/TopReverse.lean	d45fd42ff973c18d74e7f4e41369d20a1fd92d43a1b5abdbebf450b720753b67		4	repo:docs/v2-128
-1108	iff.ForwardExport	refine	docs/v2-128/refine/iff/ForwardExport.lean	0750eec7e997810d68e9183c83c0ca9e59877ce3bc4bfb43a06d92a80b81d123		2	repo:docs/v2-128
-1109	iff.ReverseContains	refine	docs/v2-128/refine/iff/ReverseContains.lean	92bf384b59d9a082996c4aca23ff5256d40375c79e02da86127ae553f92cb67f		4	repo:docs/v2-128
-1110	iff.OracleIff	refine	docs/v2-128/refine/iff/OracleIff.lean	c6015a67fbe9760a6f12a40ac88dec283e529d92c12126e4b7dce2f330c7ced2		2	repo:docs/v2-128
-1111	rev.WireBound	refine	docs/v2-128/refine/rev/WireBound.lean	49560f22912b79676bd8bc49fd3f845b3f15727386db034d7004ef41895100e4		1	repo:docs/v2-128
-1112	BCHLink.Refinement	bchlink	docs/v2-128/bchlink/BCHLink/Refinement.lean	67655a26d21764564b9e2ed8bb1fc0256d02dc0f6ccd7101c10ddebcc246fdca		3	repo:docs/v2-128
-1113	iff.TopIff	refine	docs/v2-128/refine/iff/TopIff.lean	7d5d013176d6d03b4ab6a8bf095c30f65ceb227e296edf08907610ffefb26164		3	repo:docs/v2-128
-1114	funds3.CpiBridgeO5	funds3	docs/v2-128/funds3/CpiBridgeO5.lean	d6d3d43412100bcf674dc603ef4374a4f059ebdca434ba1b8903f70ec526ae0a		10	repo:docs/v2-128
-1115	funds3.TheoremA5V2Pin2Complete	funds3	docs/v2-128/funds3/TheoremA5V2Pin2Complete.lean	87d32335db042f4e89c4586c8a01ddf354c4ac820856bd67f8ac6a51006d4b50		8	repo:docs/v2-128
-1116	funds4.AdaptiveCpiBridge24	funds4	docs/v2-128/funds4/AdaptiveCpiBridge24.lean	c0939aa581cb387e4a66f066f508aea0bd7f837415d7134d47c8c5de374009f2		12	repo:docs/v2-128
-1117	funds4.Cost3Soundness24	funds4	docs/v2-128/funds4/Cost3Soundness24.lean	da9cf44d34db9ccccfe600a7d103ebfc144b5c1686eac748dce327d37d5af6b6		8	repo:docs/v2-128
-1118	funds4.NativePoolHandlers24	funds4	docs/v2-128/funds4/NativePoolHandlers24.lean	aa989ffabc9785c0090c5a4d6c52e4582710c7e94991fd658a76beef0776c375		6	repo:docs/v2-128
-1119	funds4.TheoremA5V2Pin2V4	funds4	docs/v2-128/funds4/TheoremA5V2Pin2V4.lean	f5b46255f0a4c3583ce68cfc4e62701d5b95286dcbf6496d2829f88b8cb6d2c4		4	repo:docs/v2-128
-1120	funds4.NonVacuityV4	funds4	docs/v2-128/funds4/NonVacuityV4.lean	5dfb3a47cf375cc098666b4e35a027ae25457feb0debc813ade203ab1dac9338		5	repo:docs/v2-128
-1121	iff.NonVacuity	refine	docs/v2-128/refine/iff/NonVacuity.lean	6f4270a6d34f0c2157a18562513d811a28adac73f7f7fbc04390e8a9e47b7fba		3	repo:docs/v2-128
-1122	iff.Referee.BchDischargeProbe	refine	docs/v2-128/refine/iff/Referee/BchDischargeProbe.lean	0c5ec322b4347364d8bc91426ce98310dc513f2172eb769e1b5162cc0646219b		2	repo:docs/v2-128
+596	OracleTape	multirho	docs/v2-128/multirho/OracleTape.lean	8996dfc379d94cdd6fa231cf0942e4d5937d2145c2e1107ffe0a9ddbd0ad13f3		1	repo:docs/v2-128
+597	Priv.P12.Result	lean436	docs/v2-128/lean436/Priv/P12/Result.lean	f2d2453e53ab5dc2ec7a88cc07f4330f494b569a37b0379cec78a01eba8aad8a		3	repo:docs/v2-128
+598	Priv.P13.Buckets	lean436	docs/v2-128/lean436/Priv/P13/Buckets.lean	52af6e38437e6a71bbcc87e987b11ab8e16b26f2caefd2c1897a95410e7d06c3		1	repo:docs/v2-128
+599	Priv.P13.Scan	lean436	docs/v2-128/lean436/Priv/P13/Scan.lean	336e72651e7fde8c78aa47234cf7e95dd53251abb868856810a1513960eabb53		1	repo:docs/v2-128
+600	Priv.P13.Disclosure	lean436	docs/v2-128/lean436/Priv/P13/Disclosure.lean	b09b186ff5e174298c775370946366dc47776a14585044ace437b92affda58e3		2	repo:docs/v2-128
+601	Priv.P13.Folded	lean436	docs/v2-128/lean436/Priv/P13/Folded.lean	32e846ce85ab62856fd005d0c2bc46fb665ec650f7a5a36d207e7b5bce1f1eee		1	repo:docs/v2-128
+602	Priv.P13.Frequency	lean436	docs/v2-128/lean436/Priv/P13/Frequency.lean	0076f9f0ce0abb38678cf65af73c7d192a83319140d7f66eb484f3372ac369c7		1	repo:docs/v2-128
+603	Priv.P13.Gate	lean436	docs/v2-128/lean436/Priv/P13/Gate.lean	14288614d9c60ac563af27bf4b7381ed4a491b8f947ce71fbcb820890d50ffd8		1	repo:docs/v2-128
+604	Priv.P13.Prefix	lean436	docs/v2-128/lean436/Priv/P13/Prefix.lean	a215b25cf055227c0bd2637737d87ed4ebf4f29dde1eaa955c186bbe8d06df38		1	repo:docs/v2-128
+605	Priv.P13.Origin	lean436	docs/v2-128/lean436/Priv/P13/Origin.lean	b37d8fa5becbd846978b67128b8b644741e893437936086c5e037d401aecadf9		1	repo:docs/v2-128
+606	Priv.P13.HashTree	lean436	docs/v2-128/lean436/Priv/P13/HashTree.lean	556a4d1b9e636101869d82d08f9303864fb17685692cccdb1dca15834bc89aa9		1	repo:docs/v2-128
+607	Priv.P13.Frames	lean436	docs/v2-128/lean436/Priv/P13/Frames.lean	833763f413790c2127ce89579f0501bb4667f879909c0461247a7f29ac872105		1	repo:docs/v2-128
+608	Priv.P13.HashStep	lean436	docs/v2-128/lean436/Priv/P13/HashStep.lean	c4857a11e34f86acb36452799da7106337f898450a8f454f72c8a73de800f958		1	repo:docs/v2-128
+609	Priv.P13.Retention	lean436	docs/v2-128/lean436/Priv/P13/Retention.lean	5cc9c9edce3f239730c434e32d7b643ce73c6c11d0d7cf46a6f394c7d4f3a477		1	repo:docs/v2-128
+610	Priv.P13.Saved	lean436	docs/v2-128/lean436/Priv/P13/Saved.lean	5089568ad6fb8cc6a2fd07309dc142ce33ff01e1637ddcfc0e951d57eb8d68e2		1	repo:docs/v2-128
+611	Priv.P13.Mismatch	lean436	docs/v2-128/lean436/Priv/P13/Mismatch.lean	1e08e7c33e17985988662d74f7bdaa19521a6e8ee461fb4efc5c4be09d458b85		1	repo:docs/v2-128
+612	Priv.P13.Cost	lean436	docs/v2-128/lean436/Priv/P13/Cost.lean	f781c1194d13f0771cd2bc40b51173987f0c42de886f2f1b4af62995b5d1b792		2	repo:docs/v2-128
+613	Priv.P13.Trace	lean436	docs/v2-128/lean436/Priv/P13/Trace.lean	4ab5553eed44b7d2ac8ae7c407296e6803635e3e23d6bffc4e44a879b6014bac		1	repo:docs/v2-128
+614	Priv.P13.Outside	lean436	docs/v2-128/lean436/Priv/P13/Outside.lean	0fcb1218c07933053b05694b130e57d242e0cc23a7792a1ad53f2f756f28b811		1	repo:docs/v2-128
+615	Priv.P13.Decision	lean436	docs/v2-128/lean436/Priv/P13/Decision.lean	00bfb302555f60dcbe1bf9d077e5e6ee36364a9f10cdf985e271041dc4c78801		1	repo:docs/v2-128
+616	Priv.P13.Comparison	lean436	docs/v2-128/lean436/Priv/P13/Comparison.lean	484d3a06d123189a7587ea9a9bac60ce700cf93b3661221aa059eb0c2fba41ec		1	repo:docs/v2-128
+617	Priv.P13.Distribution	lean436	docs/v2-128/lean436/Priv/P13/Distribution.lean	6a23a2bc86dd4f57e1357ce8b6298750828397597ff202315f90520d8b02bd06		2	repo:docs/v2-128
+618	Priv.P13.Bound	lean436	docs/v2-128/lean436/Priv/P13/Bound.lean	d459e702ca09f4dc08888a5a227b39f12cd115c5832e0e499eaf37134a730652		2	repo:docs/v2-128
+619	Priv.P13.Publication	lean436	docs/v2-128/lean436/Priv/P13/Publication.lean	fa187ad58b042c8d4ec479a3aa7e1718d7b8ba042602221650ae9dd3a8f15484		2	repo:docs/v2-128
+620	Priv.P13.Sampler	lean436	docs/v2-128/lean436/Priv/P13/Sampler.lean	d530eb60b8abb83ba41cbdd4a2994fa218dca817a2aa653c8f9a5d679d3140b3		1	repo:docs/v2-128
+621	Priv.P13.First	lean436	docs/v2-128/lean436/Priv/P13/First.lean	d3b392f25ea0692b02cfee597823e2342cd6ad80fef41969cc4cd9d07207edf7		1	repo:docs/v2-128
+622	Priv.P13.Unconditional	lean436	docs/v2-128/lean436/Priv/P13/Unconditional.lean	e2f7e00317ed777a1411d1700e4b047a86c69f3dc7c7e260fe47ef4498aa9e75		1	repo:docs/v2-128
+623	Priv.P13.Payment	lean436	docs/v2-128/lean436/Priv/P13/Payment.lean	b7d6e70d805153e41f3d953dd9b503898f8e5899567de4c00fdf135cdb354346		1	repo:docs/v2-128
+624	Priv.P13.Values	lean436	docs/v2-128/lean436/Priv/P13/Values.lean	77d9c8939de7d0b03df5a0f48f058b1419c4ff743decad203e9c05893d38cd8c		1	repo:docs/v2-128
+625	Priv.P14.Clock	lean436	docs/v2-128/lean436/Priv/P14/Clock.lean	5c4d2541a54100b9a7c911e87403f5e38031af51db9e5815f1f7ce7f3b90c45f		1	repo:docs/v2-128
+626	Priv.P14.Keys	lean436	docs/v2-128/lean436/Priv/P14/Keys.lean	249a61c356c96d507ec26c1cc36951dc052d9b0cee32469213b66c3589946aa5		2	repo:docs/v2-128
+627	Priv.P14.Frames	lean436	docs/v2-128/lean436/Priv/P14/Frames.lean	dcbc8806e56936975006b7940e0d249a931a61adb4645e3b858cdf687a3c86ac		2	repo:docs/v2-128
+628	Priv.P14.Step	lean436	docs/v2-128/lean436/Priv/P14/Step.lean	35196163fab2d23716e48001c62a47fb9d5fa766403c4d983eae7dea4d8615d2		1	repo:docs/v2-128
+629	Priv.P14.Replay	lean436	docs/v2-128/lean436/Priv/P14/Replay.lean	8ce067c88efc321b2cacc88ec322bec20acf55722d141f409d546feb95d84781		2	repo:docs/v2-128
+630	Priv.P14.History	lean436	docs/v2-128/lean436/Priv/P14/History.lean	50ed9d5700d9ac7b4d12fa4bf9aee1891a63a282e2b34694765e719de85cc558		2	repo:docs/v2-128
+631	Priv.P14.View	lean436	docs/v2-128/lean436/Priv/P14/View.lean	c4f7599630de39448475f5a21d791e44e2658575022ceb8a518dfc4e27f6a5ca		1	repo:docs/v2-128
+632	Priv.P14.Compare	lean436	docs/v2-128/lean436/Priv/P14/Compare.lean	9a18ffca6add5e824c9f691c5a531844da0c8869be7b7b0b64e4a5cb0ef92579		1	repo:docs/v2-128
+633	Priv.P14.Masks	lean436	docs/v2-128/lean436/Priv/P14/Masks.lean	64757a6f94bbb61c97325e76deb17e28dd1612478fc8edf517f235e30a99241c		1	repo:docs/v2-128
+634	Priv.P14.RealArith	lean436	docs/v2-128/lean436/Priv/P14/RealArith.lean	7cbd0839072258c0830f1d8004fa114e839f5e0cc81e30278eba97d3aba80e76		2	repo:docs/v2-128
+635	Priv.P14.Instance	lean436	docs/v2-128/lean436/Priv/P14/Instance.lean	015147ed944d3473b9363c4bf118cc3c2d0b1dd777e139bc5025fcab143ae2bd		1	repo:docs/v2-128
+636	Priv.P14.Attempted	lean436	docs/v2-128/lean436/Priv/P14/Attempted.lean	0f55dc2500b685dd8cdf96f1f0d16a852d742115dfa0213bbbac0734003f5845		4	repo:docs/v2-128
+637	Priv.P14.Causal	lean436	docs/v2-128/lean436/Priv/P14/Causal.lean	acf3d4c57a593d4276af180fd4502447cb3eeca9edbc19a33878bdfe670ac9de		3	repo:docs/v2-128
+638	Priv.P14.ReplayDeep	lean436	docs/v2-128/lean436/Priv/P14/ReplayDeep.lean	096cc8bc7036cd85555311039d9c5ace7d55d1d5dd0e089aeca94b5980f53cff		1	repo:docs/v2-128
+639	Priv.P14.Match	lean436	docs/v2-128/lean436/Priv/P14/Match.lean	4f301c6053b71529436c0617eaf90b7320756e1271a31140ff95ca098f109284		1	repo:docs/v2-128
+640	Priv.P14.Inject	lean436	docs/v2-128/lean436/Priv/P14/Inject.lean	9c26173400329679058c772ec1e26c5d3870f4a23ccaf4c5a5bcc3fb01a6d6be		2	repo:docs/v2-128
+641	Priv.P14.Frontier	lean436	docs/v2-128/lean436/Priv/P14/Frontier.lean	8ea938165dd45c13ff30d86183f6aeea30a0650db2698c0c9c259fc33bd5fb6a		1	repo:docs/v2-128
+642	Priv.P14.Hybrid	lean436	docs/v2-128/lean436/Priv/P14/Hybrid.lean	1cc896a173fc9894ef61c9c96d5feb5a83b261a675f22b1e3f2cc6c4aa734cc4		1	repo:docs/v2-128
+643	Priv.P14.Measure	lean436	docs/v2-128/lean436/Priv/P14/Measure.lean	cb27e0ef8a6214c17a12b328cad8d1a67ac8875a3611d4fb31bb4dba174bf705		2	repo:docs/v2-128
+644	Priv.P14.Owner	lean436	docs/v2-128/lean436/Priv/P14/Owner.lean	b6a96a2673443e30ab3ca22c3f812b16987781e661ead2c6393086c2404c1d41		1	repo:docs/v2-128
+645	Priv.P15.FreeDisjoint	lean436	docs/v2-128/lean436/Priv/P15/FreeDisjoint.lean	ee3ddc61042975696e88d2c563332ce2aaa6cfe3906fd801a3b444538acae0d0		2	repo:docs/v2-128
+646	Priv.P15.NonVacuity	lean436	docs/v2-128/lean436/Priv/P15/NonVacuity.lean	b6798a5899e7aee97ec0c5b692d6f1253ed6a6a036b84504d57f37a783572124		3	repo:docs/v2-128
+647	Priv.P16.Binding	lean436	docs/v2-128/lean436/Priv/P16/Binding.lean	b6790152d45dbb2cea2a8050640bd117ad5ab5274c73d3e25677b2b9b0249590		3	repo:docs/v2-128
+648	Priv.P16.AdaptiveSound	lean436	docs/v2-128/lean436/Priv/P16/AdaptiveSound.lean	fbe25e514620f383fdb59742a38093dbf22116e09f71807b245f52d92260aa16		2	repo:docs/v2-128
+649	Priv.P16.SimCore	lean436	docs/v2-128/lean436/Priv/P16/SimCore.lean	561ddddef1f4b66e14525a0d7345f342dcbaafbdf551ce0fcf0456c4a8f8b12a		2	repo:docs/v2-128
+650	Priv.P16.SimOracle	lean436	docs/v2-128/lean436/Priv/P16/SimOracle.lean	e5983662e904645fd6161850588e3cf42a1254180bcf308568def8053b31243e		1	repo:docs/v2-128
+651	Priv.P16.SimTape	lean436	docs/v2-128/lean436/Priv/P16/SimTape.lean	72c02c36837f4f69b038233093003022e47480ae053f4ab76bd5905be2811b0e		1	repo:docs/v2-128
+652	Priv.P16.SimSound	lean436	docs/v2-128/lean436/Priv/P16/SimSound.lean	457f99e39d3c36427b9c233c0af4561794927cb04108a038f7aa04f5cac31728		2	repo:docs/v2-128
+653	Priv.P16.Numerics	lean436	docs/v2-128/lean436/Priv/P16/Numerics.lean	db1a0515585ab9c73665cad42372d0a6b3d0366ac1674f201230473d8f6baaa5		2	repo:docs/v2-128
+654	Priv.P16.NonVacuity	lean436	docs/v2-128/lean436/Priv/P16/NonVacuity.lean	37a0c337dfca150437ec28790d3ffabe03a0963da51914f9e6c69faf0fc81422		2	repo:docs/v2-128
+655	Priv.V2GeomLink	lean436	docs/v2-128/lean436/Priv/V2GeomLink.lean	1001d28c678017ed629a6fca06fc3e6863dd773409347efb0b53ff1e957f9316		4	repo:docs/v2-128
+656	Referee.XCost2Probe	lean436	docs/v2-128/lean436/Referee/XCost2Probe.lean	60a9c026d8a716cc7840ee3b154b2e16135245f479e74ebd8376fb8976b62d7b		2	repo:docs/v2-128
+657	Cost3.Decode	lean436	docs/v2-128/lean436/Cost3/Decode.lean	94ce37443b100dd3cea778f1becbada827700592d146273a5090e797087f0177		1	repo:docs/v2-128
+658	Cost3.ByteReplay	lean436	docs/v2-128/lean436/Cost3/ByteReplay.lean	30f8b898842a9a76051ca822db1fb05552a880b55f3025cc773582a9ce9b3050		3	repo:docs/v2-128
+659	Cost3.Extractor	lean436	docs/v2-128/lean436/Cost3/Extractor.lean	9dea31a348f544f8a4045b02b6becd3ea359ff45f1c25614d3233140b193b19a		1	repo:docs/v2-128
+660	Cost3.ByteExtractor	lean436	docs/v2-128/lean436/Cost3/ByteExtractor.lean	1179fdbc287f304483bd4cfe5a842fa25af1e465917fa236bc9135a974d0cbef		2	repo:docs/v2-128
+661	Cost3.Security	lean436	docs/v2-128/lean436/Cost3/Security.lean	cc6bbd3d76178d67929a837f5191469c840eaa46f16998f4de2431617f03b8eb		2	repo:docs/v2-128
+662	Cost3.Proved	lean436	docs/v2-128/lean436/Cost3/Proved.lean	059fe47a1878d3550194408b0fa5bdec3ffed2eccb8a0eaa1fbe2406b9a83d3c		2	repo:docs/v2-128
+663	Reference	generated-redirect	gen:docs/v2-128/redirect/reference.py	10ad0a16c03959ff29589cc68be13d32e4109e0c7084817a7d07c318ed11b312		1	generated from docs/v2-128/lean436/Priv/P15/NonVacuity.lean
+664	Permutation	redirect	docs/v2-128/redirect/Permutation.lean	a782d076b85ba8c318996ac199841bc7bf20fd0239446de4f740ba4cbc57d588		2	repo:docs/v2-128
+665	Opening	redirect	docs/v2-128/redirect/Opening.lean	f6246a2d03fe0a72266d7badd2f3494d1bcb9a2f0aa360af4ee601ba06b06c4a		1	repo:docs/v2-128
+666	Sha256	prover-refine2	docs/v2-128/prover-refine2/Sha256.lean	9a8579975046bbf3f4dbbd898ed5d28c17522e470c5703cc23d0635c71eedae0		1	repo:docs/v2-128
+667	ProverBase	prover-refine2	docs/v2-128/prover-refine2/ProverBase.lean	c731c693c683040bc9053b84f5f7d518bf05b24148819398e4440874759c1ee6		7	repo:docs/v2-128
+668	OrdinarySample	prover-refine2	docs/v2-128/prover-refine2/OrdinarySample.lean	bbb35f5f3ae44d223fa1e63279af1dc19970b0784f4da492de205bb223cb98ff		2	repo:docs/v2-128
+669	MaskSampler	prover-refine2	docs/v2-128/prover-refine2/MaskSampler.lean	2c523b9937ad098b008b76c520ff0f2d2381d48524dc40e3faa5503d42903d48		1	repo:docs/v2-128
+670	ProverMerkle	prover-refine2	docs/v2-128/prover-refine2/ProverMerkle.lean	b82f822109b96796f2a40263baa15d5c855925b82adc117320f11a964e0b30ed		1	repo:docs/v2-128
+671	LogUpPole	prover-refine2	docs/v2-128/prover-refine2/LogUpPole.lean	969afd2a8377216c3ee6e58aea1a0b1ef85a8e28a390560ed42859de2823d4b7		4	repo:docs/v2-128
+672	ProverTranscript	prover-refine2	docs/v2-128/prover-refine2/ProverTranscript.lean	1f6dc9117835de6495afa30f9c6455e2d5476bcb02076fcec14ef675d4e30477		2	repo:docs/v2-128
+673	QuinticArith	prover-refine3	docs/v2-128/prover-refine3/QuinticArith.lean	9a1f877af22ebf597b399ad3b7a3c1408c1e10e5a0bb914b36c21771787b46c6		2	repo:docs/v2-128
+674	CopyHelperRefine	prover-refine3	docs/v2-128/prover-refine3/CopyHelperRefine.lean	356afc7d15125aea6c7ce1705b8facc7aa649683e6cdc21234dd3be0cb04a147		3	repo:docs/v2-128
+675	RetrySchedule	prover-refine2	docs/v2-128/prover-refine2/RetrySchedule.lean	6915f98555a22194525e028ac2f46f4b310c4a3685336eb2ff29d5e025dfb14d		3	repo:docs/v2-128
+676	SeedDerivation	prover-refine2	docs/v2-128/prover-refine2/SeedDerivation.lean	c23d24ecb1be02a0e2f9e2f8b5f1dd96a4a94438ab08b4b22142a7f78fff4aa3		1	repo:docs/v2-128
+677	Shared	multirho	docs/v2-128/multirho/Shared.lean	8f9d2baab91e0b1b8ec0cb43667f68dba03d56ff70f2f1e7d5239a2128f1b621		1	repo:docs/v2-128
+678	Seeds	multirho	docs/v2-128/multirho/Seeds.lean	3124e1207d5427d88523c09fa3ae2c9d4234c8cd52c3c17282adac62faacc8b9		1	repo:docs/v2-128
+679	StateOrigin	refine	docs/v2-128/refine/StateOrigin.lean	a8f852ca362877bb9ea276f7343ee65a4b5cce5e432648d4c01de998041a98f8		1	repo:docs/v2-128
+680	CoinFrame	refine	docs/v2-128/refine/CoinFrame.lean	7d17a349ab505ac30bfa6b4fc1c4d250e41a07942c0f6017e05be37b321acb50		1	repo:docs/v2-128
+681	GroupOrigin	refine	docs/v2-128/refine/GroupOrigin.lean	4294ac6ba000652f780a83a2ad608c0d8a933435a74874ea20ee8f35233a7142		1	repo:docs/v2-128
+682	GroupRows	refine	docs/v2-128/refine/GroupRows.lean	da78108421e9c7f2556a84b00af7edd02fd991a16fbff6b2d59c466bae3b72b5		1	repo:docs/v2-128
+683	CoinAddresses	refine	docs/v2-128/refine/CoinAddresses.lean	f632df5e887babc98a40f0ff1861045a7123d9e9664393d115822894b38d57d9		1	repo:docs/v2-128
+684	FieldSlots	refine	docs/v2-128/refine/FieldSlots.lean	ef8cdcfb1e6207d3c7c6c481b16a79979b84e3522dce7e85525e2bb4a1d61c63		1	repo:docs/v2-128
+685	OrdinarySlots	refine	docs/v2-128/refine/OrdinarySlots.lean	ec483e2e43560deb015fe75822e45f77c483b499829c28d3cc4b926caa20651a		1	repo:docs/v2-128
+686	StopSlots	refine	docs/v2-128/refine/StopSlots.lean	bc905e04ec517e3d56d915e1f27ea0d974f7958259da9b88578e18834b362365		1	repo:docs/v2-128
+687	ReadStops	refine	docs/v2-128/refine/ReadStops.lean	bafc9f6f4d2267aeb6b278fe272adfcd1422e23d140deb8e13fa1b072e05cc40		1	repo:docs/v2-128
+688	ReadReservations	refine	docs/v2-128/refine/ReadReservations.lean	a56b10988fbfdc4cc6bebd21daff31c43b2a931359b5f4a94ad8fb63af023e21		2	repo:docs/v2-128
+689	PacketChecks	refine	docs/v2-128/refine/PacketChecks.lean	36447a63b611fd8af9f1b83e5a47528f6c74f92809965a77ac8d7eecb46208f7		1	repo:docs/v2-128
+690	TraceNoise	prover-refine2	docs/v2-128/prover-refine2/TraceNoise.lean	fb679f40bbd74e543883d855265882288ec47cc6c00a373801a7b4cf260998ca		2	repo:docs/v2-128
+691	Assumptions	prover-refine2	docs/v2-128/prover-refine2/Assumptions.lean	f4b98f22233f0acfb9be80fe0ef2aa7b8f853f5b71b5e473916039b7a959e6d7		13	repo:docs/v2-128
+692	LazyCoinsAndSetup	prover-refine3	docs/v2-128/prover-refine3/LazyCoinsAndSetup.lean	ae7717a62b8d91124bc79c997aa95bf46dbcd929ba0d6bd20e061b8362720fa2		9	repo:docs/v2-128
+693	ErrorSurface	prover-refine3	docs/v2-128/prover-refine3/ErrorSurface.lean	3787194a259457d02271bfe9335c51ffff618b88a86ea80f2bfde156b8b2c612		6	repo:docs/v2-128
+694	LazyCampaign	multirho	docs/v2-128/multirho/LazyCampaign.lean	62c14d13c86aa29f61feb0d51faa4836bfd1a192a1b827135f67d7645f90a54c		2	repo:docs/v2-128
+695	Privacy	multirho	docs/v2-128/multirho/Privacy.lean	a022bd8a5808beb2fd3ce6695c616f00639a1f52e7e20fb9e0f1191fac5ee229		2	repo:docs/v2-128
+696	TraceNoiseFull	prover-refine3	docs/v2-128/prover-refine3/TraceNoiseFull.lean	90edae4e53f0239edf306df05417dcbb7c93f896076ceb2167661e85d5426bdb		6	repo:docs/v2-128
+697	AttemptRefine	prover-refine3	docs/v2-128/prover-refine3/AttemptRefine.lean	915f2fa8fa840a907bdb1ddc06f086eab67387380dc610dc60248f5def804dba		6	repo:docs/v2-128
+698	Counter	multirho	docs/v2-128/multirho/Counter.lean	b3eab226296925c77410cc2d1063e1dc0a046870d12c54b3dcceb85e3aa8ebd6		2	repo:docs/v2-128
+699	Reorder	multirho	docs/v2-128/multirho/Reorder.lean	94a64437603e0dd6acc1847c6bb23e35b0c25d7b2452bd868840cad9fb45ce52		2	repo:docs/v2-128
+700	RunningPrivacy	multirho	docs/v2-128/multirho/RunningPrivacy.lean	e9031f58dea0bca6816cee91af2ca13b974e1dd5d31b3b753ec487023ca998d9		2	repo:docs/v2-128
+701	Aborts	multirho	docs/v2-128/multirho/Aborts.lean	d5b07eb391daeccae8814383077f873dcb5021aeecb6694d7649b5884f6e00cf		2	repo:docs/v2-128
+702	Example	multirho	docs/v2-128/multirho/Example.lean	a510cf8bc41bd633c7f05ce645a0aa8e5952e024ff08afa922f8d7e554556878		1	repo:docs/v2-128
+703	Helper	multirho	docs/v2-128/multirho/Helper.lean	c4a143fa2dc0d056bb0b0350340620734a5052817a2bb8e120a5d46f2613b178		2	repo:docs/v2-128
+704	CampaignView	multirho	docs/v2-128/multirho/CampaignView.lean	74cd353f81f003122de3caff9cf8dc28799556449ae65c881783dc5d2e0798bb		2	repo:docs/v2-128
+705	SummaryAndNonVacuity	prover-refine3	docs/v2-128/prover-refine3/SummaryAndNonVacuity.lean	6d70f5aa2579190885dc8101650ee302daddf2c238808ed83df9d47affd0302b		8	repo:docs/v2-128
+706	Word	refine	docs/v2-128/refine/Word.lean	bde5747742eae2f1cd89e8b4ea107f6ae8a99e3d1045160a441377f6ad319853		2	repo:docs/v2-128
+707	Basis	refine	docs/v2-128/refine/Basis.lean	7326a23099c8946227739a197a6bdf10e43e3a38b44029cf71a432f5b1f39217		1	repo:docs/v2-128
+708	Decode	refine	docs/v2-128/refine/Decode.lean	5177bc5c80089cfb53c9c2bf1555e563e5310bbabbe60ba44ca210708a17c734		2	repo:docs/v2-128
+709	BadWord	refine	docs/v2-128/refine/BadWord.lean	10dc251f101d669ec0aab89ff0361cf1a20a2ddc6f0fda948775a1d2a07e7d48		1	repo:docs/v2-128
+710	Pair	refine	docs/v2-128/refine/Pair.lean	37bdf964fed348aa336c2b733b3a6f8c3ed81d1f0e241c9f9c3bfed01504fb91		1	repo:docs/v2-128
+711	Encode	refine	docs/v2-128/refine/Encode.lean	ed68339fa45de24d42067ec0394e2b3816b9de7b2ef32fb57c381fdfd50eb54a		1	repo:docs/v2-128
+712	Hash	refine	docs/v2-128/refine/Hash.lean	e5d4f16793ee002de1f10777dbfdd73dd86a51967ee42750c60930227afc5c5a		1	repo:docs/v2-128
+713	Carry	refine	docs/v2-128/refine/Carry.lean	9cd6d5ccf34026935ed0aa034dd1a1b093944df186ebef995908cc010c0317c4		1	repo:docs/v2-128
+714	Header	refine	docs/v2-128/refine/Header.lean	980dbc7ea8a7c76c91268d4006922234eb6e37b144fc10fbd83b81b6bf6724e0		1	repo:docs/v2-128
+715	History	refine	docs/v2-128/refine/History.lean	a472103512da96743d0b1f2d3187c22ed039b33917326c6f80759e54b63b147c		1	repo:docs/v2-128
+716	HistoryLoop	refine	docs/v2-128/refine/HistoryLoop.lean	99833e0d58beab1d5bf97b047a1c50678e0093e765835422413338ef2ee23fdb		1	repo:docs/v2-128
+717	Erase	refine	docs/v2-128/refine/Erase.lean	14f7ce8715d5e193c719aa8e858717ddca6f634658b7f98fc53e9a93a868aaf3		1	repo:docs/v2-128
+718	Branches	refine	docs/v2-128/refine/Branches.lean	c45fc7343e3dbf0dbbb81fd31192ee612bde09f41b5633c1b5078da7089234f2		1	repo:docs/v2-128
+719	BranchBind	refine	docs/v2-128/refine/BranchBind.lean	66f6b62399c97d537cfcff1088d9391eb97deb5f98a92453ac8a0999eb7606b5		1	repo:docs/v2-128
+720	Nodes	refine	docs/v2-128/refine/Nodes.lean	8747606b3aa50791d6e81c6acaf826d6e3ea3a71ae3a3ed78874f3d911e50160		1	repo:docs/v2-128
+721	Observe1	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe1.lean	ab0be762449fd59ef791efcfd70761b542a8af315ab80524d944b04431bf6440		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+722	Observe2	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe2.lean	2ab1ca0fa30799793618d9e9ed8dfbdf6144e44bebf0df7c833dd34c341addf3		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+723	Observe3	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe3.lean	885f6c22b8f2e23b5299899053d8a4af32f6e9719736250aad447369079e53df		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+724	Observe4	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe4.lean	aaad75f142f22d142a886fb6d4544a507e7519c6dc99708684f83910589094dd		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+725	Observe5	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe5.lean	e1cc3c5e286b01a760eaa732eac34284dd9701341760b22ce6d0a78c230280f1		2	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+726	Observe6	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe6.lean	63fa4ce543925204c71635aef142fbbfd6a687db434f9797690e89ee5efb2f88		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+727	Observe7	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe7.lean	46219fa6190050422e4e400c56b102d03c8e657a8af0e5aa10ecb69799f6a9ca		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+728	Observe8	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe8.lean	b75e0c91cd0c6d7071b52c5b93e31dc8053969a0b29b717e924b4309952791c7		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+729	Observe9	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe9.lean	0939ee98957370570f3a6d6bd2029f8f1f0a06df60f4307e68026cb914ea007a		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+730	Observe10	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe10.lean	9957bcba97fd3bb861630db81205e0ad7487fbc2f339a95181b45e7decf9ed62		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+731	Observe11	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe11.lean	a0b6559a343e5c82bb5cfbe21b6b66ceed941306446952200a19c919d65d202b		2	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+732	Observe12	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe12.lean	a65e81f7a58e38d857c6b3fa2709f9006d5c454e292e0fa2ba4379e676059a8d		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+733	Observe13	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe13.lean	a604ee40454a738a69775d52be2478a90377ee800b4557185100f5d8c83aa15e		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+734	Observe14	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe14.lean	d181cfcf9f44b756edf1e750ad4ce20b7595582277bd6d314cd66ea484182bb5		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+735	Observe15	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe15.lean	fbfde789d861a4bf64cd679509acbbcc14492a128dfbce020515641c7f7f0b43		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+736	Observe16	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe16.lean	4a9c0dacdaf3e48abc2a8646f4e035a2d75c99de055ff4d6784ff21e172e6530		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+737	Observe17	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe17.lean	dddf0a5b4389e5354744b30632661ad54b75d110db78406f8c1e07540edbd04d		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+738	Observe18	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe18.lean	8c22ba0cf2343b2d07bb3854a11452a97554d0702d5e62454fc9f36d93d50f12		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+739	Observe19	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe19.lean	c357dd49aa7dc7bae06734563741f18ab52bb8dc1692b6539523c6d1edbe143d		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+740	Observe20	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe20.lean	ed376d8fae776c33eaf47ef4713a53aab764cd36b3f4d7a1ba97c4c502a72759		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+741	Observe21	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe21.lean	2df24e505935b8a8d42aa98f7d3d176b20c5d9fa29be798dc495d8b6f7c81da4		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+742	Observe22	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe22.lean	01cb5baec456f8595387bcbb6c2b2894c7a967c34a7a548f79923353bed144cb		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+743	Observe23	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe23.lean	70bb3ebfdaf7d3fd69bc13ecde4b7accf28dd4dc48cc41a6b41fa87e3044edee		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+744	Observe24	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe24.lean	5047d40736912485e8ed67265697e29fd722f4a73e7869b0a2dcc8e01e6c7318		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+745	Observe25	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe25.lean	1aed4b8130782a1017f1cb7ff2565201fd38c7232a1d521eb4716e1d568b8e55		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+746	Observe26	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe26.lean	0786fae00be043114f2f14c78c14e3d9b6b3fd3bad544d128f5ae0cf722c8c8f		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+747	Observe27	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe27.lean	900a811e97011b113ed6fcdbd1ab465cca3910bb641abf38342dfe3ff8d3b959		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+748	Observe28	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe28.lean	bce7b45e03448733049ac93e76253b627f9313387a8519593b763fb24dd127f9		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+749	Observe29	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe29.lean	e9e53528f56bb927bc3d628cc45e812f2ce76fdd3e80ed3241d27d967093c6c4		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+750	Observe30	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe30.lean	0bf582b6f189adbf67b15b66fc58cdffeee00a047c57dcf37e21a9b10f10c073		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+751	Parent	refine	docs/v2-128/refine/Parent.lean	9cb6be4e6659a27c5135282a77f3ff791643b4ec0636857dd74fb6d1e660acc1		1	repo:docs/v2-128
+752	RowCase	refine	docs/v2-128/refine/RowCase.lean	13b1a81a1dd728a10e70d6cd00b2cf16990cacf9cf63405d22e767c14c87b6cd		1	repo:docs/v2-128
+753	Observe31	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe31.lean	5627893815722794ba2efb76c615ae31e675a8129b1fa751a2bdea1f794d1627		2	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+754	Observe32	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe32.lean	090cdddaba10972cda770c7812e4343ff384060a69a8082337129206674126d2		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+755	Observe33	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe33.lean	3b90db8499982d58ff310f95e01b6d6ade879dcbf26172e22ad52ae28ab5907a		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+756	Observe34	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe34.lean	92a7efa73f3d126d5d3206a15948defe776af2a0b6b6f7001551c299c591fa0d		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+757	Observe35	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe35.lean	e58e4b7491d2b8d7da5ce6d6b27852a205c1c182c2723cada2ee625453d46ec8		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+758	Observe36	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe36.lean	adc7926f0e78af368a5d3092f4d4b1800d9b2062678afb40ddd82b58a25115db		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+759	Observe37	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe37.lean	f3f301c898b5fe1e66fcf735041ffd34e11ed2163d070d77b2e74db97d724fd9		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+760	Observe38	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe38.lean	397742e4e37bd39e482843e8a988869738926b7c6ff3272bddbc8c63e32f4202		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+761	Observe39	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe39.lean	958f2dcdc0ea4089f8d12b9522a69307dd3df2b30b36905175c531cd4586bd85		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+762	Observe40	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe40.lean	65e0ce07bc0fda2987b358593dbfe101b957374074a152516993d9ba645662b2		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+763	Observe41	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe41.lean	51f47d5fb8cdbe71f97e371607d35d595e760a8afd3edbdb36dece0f670ce060		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+764	Observe42	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe42.lean	0ec1fde9b03de63c23659f337b1d91af3ef13071b9c3ba73369263b8f018e00e		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+765	Observe43	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe43.lean	995112b4cac438f095c8c841e2117d44064011a0f4229339b2caf5edc5492861		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+766	Observe44	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe44.lean	f96dccda37fbe713d40bcec432681f9e8954c06b59f4ebabcdb628b244f65505		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+767	Observe45	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe45.lean	67206d9720305ff6a0644a50b699f12e407c6b4b3dc505571699eb7fc0d18281		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+768	Observe46	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe46.lean	344e91f18693725d202e1e21c83647914995362258340418e5c186befe757e7f		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+769	Observe47	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe47.lean	2a8d81faf70cc5bb4da4ae3b8f01401229781d354e736d2588da6879f82b6bdf		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+770	Observe48	generated-refine-emit	gen:docs/v2-128/refine/histories.py:Observe48.lean	a7a48d0d47434c37e4ebeff8ccf436412a922d973e9dbe718ba1f3915e3ed01e		1	generated from AspisV2/Funs.lean (d43f8547) via refine/histories.py
+771	SamplerRows	refine	docs/v2-128/refine/SamplerRows.lean	bf4aecbd96c7b0f0311ee512c211086150f218e21419893574c1e4094d1844f3		1	repo:docs/v2-128
+772	SampleMod	refine	docs/v2-128/refine/SampleMod.lean	7623c575dcf63267e0fb713bbf2065a3e5f623d1875b5261cff63e7ca61a1911		1	repo:docs/v2-128
+773	SampleRead	refine	docs/v2-128/refine/SampleRead.lean	e92876ef3af3b42cdc808f2d1c4b41774a71dcb71eac769192f4902cc9619b5c		1	repo:docs/v2-128
+774	Ordinary	refine	docs/v2-128/refine/Ordinary.lean	3ad24c65d34a1376aa1bb16def63a51164ea36534bb1f21b480ef78ae82a222c		1	repo:docs/v2-128
+775	Reduction	refine	docs/v2-128/refine/Reduction.lean	cef8513b47cbc89d4b4f6e8baacc3044101efd0de33c5e456af188076d341217		2	repo:docs/v2-128
+776	Sibling	refine	docs/v2-128/refine/Sibling.lean	7f1b572467be8bf2cebb98977a6d057793f5a2a1b45debd8ca2bbb7322815dd5		1	repo:docs/v2-128
+777	Path	refine	docs/v2-128/refine/Path.lean	81170252b460e479795f28834b01bf8cdf397ad0f48f206b25335df4b5b6386c		1	repo:docs/v2-128
+778	CheckedNodes	refine	docs/v2-128/refine/CheckedNodes.lean	77cceeef126ffcf21fe9a51bd578502c721bb065464b46e358439a0c86e5c73c		1	repo:docs/v2-128
+779	Frontier	refine	docs/v2-128/refine/Frontier.lean	58a5e16ad05d5357a973450bf254eea28ea5ba544103a0535ec84e6477dcf802		1	repo:docs/v2-128
+780	Double	refine	docs/v2-128/refine/Double.lean	203d3811fd6fe845904b1bd5332a1ccb28109b6b3f6fdb2a13ed1d313d664018		1	repo:docs/v2-128
+781	DoubleRead	refine	docs/v2-128/refine/DoubleRead.lean	4a6b1714f0fa296a0c40d66fc2b4b00322d30d6c20da4610680dbf920eec1b2a		1	repo:docs/v2-128
+782	Drive	refine	docs/v2-128/refine/Drive.lean	c28286a78dc6b39cb546090f1cecf5a91e2df462a01e9ebcd4e11917ca58f840		1	repo:docs/v2-128
+783	PaddingWord	refine	docs/v2-128/refine/PaddingWord.lean	faa165ee2d686e7d2ee78fce0b1aa233c7a9d043de553564ec64016a20496603		1	repo:docs/v2-128
+784	Padding	refine	docs/v2-128/refine/Padding.lean	6a15bf6f987bfce7070d9ecef2728a9979994a725129c9bf094710f8e8afe495		1	repo:docs/v2-128
+785	PaddingPair	refine	docs/v2-128/refine/PaddingPair.lean	02afb4e7c582ae4bd2083fac1c22c36fa1bfee35aa59a53f04ea286e060b751b		1	repo:docs/v2-128
+786	Query	refine	docs/v2-128/refine/Query.lean	21de7ea8291741fee38065d9c74dae5010f302e596cfab247a31d900e96ac4fc		2	repo:docs/v2-128
+787	Scan	refine	docs/v2-128/refine/Scan.lean	bb59dddd4790c3f482e37905f5cbb56b8dd49a8db05f16a216bd59ae50d4f6e2		1	repo:docs/v2-128
+788	Sweep	refine	docs/v2-128/refine/Sweep.lean	9beb72a52be3c72c210e02d1560195f6e0706f0d57d0e45266baef6c13373dc6		1	repo:docs/v2-128
+789	Iteration	refine	docs/v2-128/refine/Iteration.lean	f728e26900c83b307483f4b5148f4e9eeaa64bb0e46e07c417e311ec43477521		1	repo:docs/v2-128
+790	Level	refine	docs/v2-128/refine/Level.lean	c29ec34649a07b9ade2dbc1a25850a90d3d7eee9a2ae42004d006365b72baa23		1	repo:docs/v2-128
+791	Swap	refine	docs/v2-128/refine/Swap.lean	645696149c35ebf39eb3bbe5e83736edfc216a185ecd0784a3a6ac606a7f92a2		1	repo:docs/v2-128
+792	Tables	refine	docs/v2-128/refine/Tables.lean	070be65158aa3f4aba67a37b7332776ffe5332d7f6ca8600ec23ea05befd2f8d		2	repo:docs/v2-128
+793	Frobenius	refine	docs/v2-128/refine/Frobenius.lean	9e108482c200cf4bbbc7f51f8a119599012705e7d425b815f9c5af93867c6d10		1	repo:docs/v2-128
+794	Norm	refine	docs/v2-128/refine/Norm.lean	594a4354dad7ee52c2f5c4e156aa5263464d6e24e83201e0f2bec762cfbebf74		1	repo:docs/v2-128
+795	DecicScalars	refine	docs/v2-128/refine/DecicScalars.lean	9ad15f92c1d4dceabebe2865262b4fa6ad8b6fc4155703c39198178bd302bcb1		2	repo:docs/v2-128
+796	Quarter	refine	docs/v2-128/refine/Quarter.lean	59f3cbb5107a7fc6476126d10d08ebef4ca6ea27f6dc77694cfc3b6ebcaf1227		1	repo:docs/v2-128
+797	QuinticInverse	refine	docs/v2-128/refine/QuinticInverse.lean	24277420b0f5c5ed9c4379c782e5ee8d6a3fde2c5e1c1f53cc3a22c2b6985fac		1	repo:docs/v2-128
+798	Square	refine	docs/v2-128/refine/Square.lean	ad78302e8fc1ce71c08fcc08c8ac443ec3f2855d52b74532f7fde366f32293a9		3	repo:docs/v2-128
+799	CircleDraw	refine	docs/v2-128/refine/CircleDraw.lean	4ffccdc04e2fe5868c482ac627e9584ef46af05a9a86b0c2954c2fd4b63cd54b		2	repo:docs/v2-128
+800	TaggedShape	refine	docs/v2-128/refine/TaggedShape.lean	4eecc0dfd1a73ee33248014e956a351b07ab4e9d32712bfcf7991c9d15c8a768		1	repo:docs/v2-128
+801	Transcript	refine	docs/v2-128/refine/Transcript.lean	1dc5651a4554bda39f29cc3f8933048ef53a9305c01dac99572c5865da8d7858		1	repo:docs/v2-128
+802	Reader	refine	docs/v2-128/refine/Reader.lean	55b4155ef0a289ea948adb76ac21156b0e4180e7aa2f2b7a54fb11fa8a28e4b5		1	repo:docs/v2-128
+803	Boundary	refine	docs/v2-128/refine/Boundary.lean	f9ef7689b10a6c0aa3845071327bc5cd8ef5b0a302b269e7e88aac072e913e1f		2	repo:docs/v2-128
+804	Fold	refine	docs/v2-128/refine/Fold.lean	6186464f197adc86693bfdf863e2e3d3d4ea8aa3ee400827a90394e4b91a936e		1	repo:docs/v2-128
+805	Horner	refine	docs/v2-128/refine/Horner.lean	0a4d4aa6d3ba6a706a37eed9bdb3cea67c83566c5cbbf506bb8c5b97ad732280		3	repo:docs/v2-128
+806	Cubic	refine	docs/v2-128/refine/Cubic.lean	e4b91bcd92c425b7ebe0901bcadd19bf7d42d2d2f89c48e1addef98f11c092b1		1	repo:docs/v2-128
+807	FoldPair	refine	docs/v2-128/refine/FoldPair.lean	d97e4654c28a856960d38265223d3654af68f292699b2a4183baad09498f9bc3		1	repo:docs/v2-128
+808	AffineStep	refine	docs/v2-128/refine/AffineStep.lean	e59750c29c3d16584c23a4ba607405c0c94b5252e38cdbe6d8970de0d7443b1c		2	repo:docs/v2-128
+809	Affine	refine	docs/v2-128/refine/Affine.lean	6da2e07ac9a2d17e462fff5662ad97909c156ce5b1180f7a7cec4c2f3bf710ed		1	repo:docs/v2-128
+810	PoseidonArithmetic	refine	docs/v2-128/refine/PoseidonArithmetic.lean	090a242c072dfedaeeab87a4c43a688b26d90b16951533068da16956c89037f1		2	repo:docs/v2-128
+811	PoseidonDot	refine	docs/v2-128/refine/PoseidonDot.lean	5271ccf5b13bda3a22eaa56c47cbf5bec08ffff96503370f65383f6b16a1a57d		1	repo:docs/v2-128
+812	PoseidonLanes	refine	docs/v2-128/refine/PoseidonLanes.lean	1538922f29d08e7cc9c433f18c810a4a06f3c131f1de46d9f5a9f910fd1c086e		1	repo:docs/v2-128
+813	PoseidonStep	refine	docs/v2-128/refine/PoseidonStep.lean	788e1b640d5272b052c4c80e22338b7faaa004c6713c40673a3e452669dae5ea		1	repo:docs/v2-128
+814	PoseidonLoop	refine	docs/v2-128/refine/PoseidonLoop.lean	8fd7b562c76fb09e13b70796e85fea82df50c19b7a48a0d1b349f89b232c84a4		1	repo:docs/v2-128
+815	LaneLoop	refine	docs/v2-128/refine/LaneLoop.lean	c204c8ca32e1f4959a82130f271c4531983ab2249db6b627e942081394610883		1	repo:docs/v2-128
+816	FullSecond	refine	docs/v2-128/refine/FullSecond.lean	69a0e1c8ae99394534ef9c32977185602036e484c2aa6c96e5ef55cc8262a99e		1	repo:docs/v2-128
+817	LeadingRate	refine	docs/v2-128/refine/LeadingRate.lean	f38a879e1e49f9965af5b2ffce48342fabc471cc38f760601e672649544109b7		1	repo:docs/v2-128
+818	LeadingPowers	refine	docs/v2-128/refine/LeadingPowers.lean	da364d7d9790cf75963c15993749b35bd581ed89deb3590d729db1f9818b78e1		1	repo:docs/v2-128
+819	ReadSpecial	refine	docs/v2-128/refine/ReadSpecial.lean	f1b846c3d3831084246023ddcf9ebac94edc2b0c4867b451bb299f5689f91faf		1	repo:docs/v2-128
+820	Replay	refine	docs/v2-128/refine/Replay.lean	625cf3234b2fa188d66979165bf184e58c0219efd5ba5cd9979254c7866331d1		3	repo:docs/v2-128
+821	Execution	refine	docs/v2-128/refine/Execution.lean	56a78dba430b3d8cce6da713d75d8069c5bd71333988279fb4ed0e722d76234f		2	repo:docs/v2-128
+822	ExecutionTotal	refine	docs/v2-128/refine/ExecutionTotal.lean	e70c4baed19da46b7d24a9a0045b9b75d2a097b302bbed840e78bd38331bda10		1	repo:docs/v2-128
+823	RecordedCalls	refine	docs/v2-128/refine/RecordedCalls.lean	313b10d288a9f57e1e88d4a7f28a76b0faf0f92aff91194b0680b02aee40470a		1	repo:docs/v2-128
+824	Reify	refine	docs/v2-128/refine/Reify.lean	132fd7220255b9fe1cec9c7fdf75dbefe83d7c23f9fbf14cc35d0671767d9159		1	repo:docs/v2-128
+825	Retry	refine	docs/v2-128/refine/Retry.lean	56e0e66599e548643dc755ae0b67f22847dd2a37b9008eeebd428eaa5d54dcf0		2	repo:docs/v2-128
+826	RetryLoop	refine	docs/v2-128/refine/RetryLoop.lean	49fed1c14ccbd681df66943e3ee5c7f5c47cdaba74413cac4e78fd2c66fa9b72		2	repo:docs/v2-128
+827	Outside	refine	docs/v2-128/refine/Outside.lean	d0cbdf18ab1e44904b994232e1c6d8892bab840663576ecdfa47fcccdc026c88		1	repo:docs/v2-128
+828	Draws	refine	docs/v2-128/refine/Draws.lean	ab9a8f79f4c2074d986e8a18b26e05b9e835cf12ae4fe10db777f5fc3d6d507e		1	repo:docs/v2-128
+829	Counters	refine	docs/v2-128/refine/Counters.lean	2e5d5f36ddab58e8fb93f318f586d9ffe6e03172385d45b4971dbeb5f120b122		1	repo:docs/v2-128
+830	SpecialRows	refine	docs/v2-128/refine/SpecialRows.lean	7b15a62563083743516d8bb3463b353431611738c8308ebf8c170a05ea4f0e06		1	repo:docs/v2-128
+831	TraceRules	refine	docs/v2-128/refine/TraceRules.lean	983ce0c38c2bfde6be04db3853025b2fe52aed9359f4cea8f0134194fcf1aa2e		2	repo:docs/v2-128
+832	Traversal	refine	docs/v2-128/refine/Traversal.lean	071ade3d844d4878834979d9d4f0ecde3b23be329da556a0eeddb67487204852		1	repo:docs/v2-128
+833	Routes	refine	docs/v2-128/refine/Routes.lean	83e2f66b62413d7e2e77346dad22cd10fffc725b2bbc58fcddb670b3dcb51726		1	repo:docs/v2-128
+834	Order	refine	docs/v2-128/refine/Order.lean	5807cfa394fbfaf54032a6ec8052b9eed22f3d55db31c327e2678d06eb753aae		2	repo:docs/v2-128
+835	Top	refine	docs/v2-128/refine/Top.lean	dd66c337fc2b505443dfac4764014f083fc6221890f342da180bf71131efa0e3		1	repo:docs/v2-128
+836	Root	refine	docs/v2-128/refine/Root.lean	3e4ce6afdbd7c691693253f0ca5039938d3d72effd77bf0021681068fccdc5e8		1	repo:docs/v2-128
+837	LeafBytes	refine	docs/v2-128/refine/LeafBytes.lean	94179f8ccf90ff80c5bc238fb2a07b52970e23e8c567815546223a0220604693		1	repo:docs/v2-128
+838	Absorb27	refine	docs/v2-128/refine/Absorb27.lean	c66882d12e8452be0c8a79b8d9a69623de06904e43f518a631b9c83e47b28822		2	repo:docs/v2-128
+839	Coeff	refine	docs/v2-128/refine/Coeff.lean	80e4d82672d627cd3e729c1188970ad60b2718919de71d78a5408f0f0bdc6176		2	repo:docs/v2-128
+840	FieldRead	refine	docs/v2-128/refine/FieldRead.lean	50cfa858b182139dfdd70a4c5d372bf860e9da955480ce3c388b778517c1484f		2	repo:docs/v2-128
+841	Leaves	refine	docs/v2-128/refine/Leaves.lean	5c2c564db59d7aa3ae7ce45e11b4071bc9ff62e005d634ea4f1ac0f1546984db		2	repo:docs/v2-128
+842	LibraryLaws	refine	docs/v2-128/refine/LibraryLaws.lean	d7175afb290ec309f3b69fc94f8c94e3e220ca02f1b338d1385de97904668281		2	repo:docs/v2-128
+843	Quadratic	refine	docs/v2-128/refine/Quadratic.lean	c9e079ddaf4964d9567331f59cf703ecc195d54b2db46bc6d801129685983cc8		1	repo:docs/v2-128
+844	ReadDecic	refine	docs/v2-128/refine/ReadDecic.lean	b7ea21319b90ab11ea22fb8cfb47cc7f78d353d6bef83ecf95525cac83e631b4		2	repo:docs/v2-128
+845	RoundStep	refine	docs/v2-128/refine/RoundStep.lean	405d827e15d65e01a66cc045d11c1b72005d54bea9e0c20df3384cb542ceb6df		1	repo:docs/v2-128
+846	FinalRounds	refine	docs/v2-128/refine/FinalRounds.lean	366afcbe7f4292831d5a1992cec46fdfc1d6287b7641658b90f350d70278e6ce		1	repo:docs/v2-128
+847	Simul	refine	docs/v2-128/refine/Simul.lean	957b4359cb7c3265738f23412a32ef5d290177dfa5647c1eaf8774f822f20b9f		1	repo:docs/v2-128
+848	Reseed	refine	docs/v2-128/refine/Reseed.lean	617febe9cc392cf4a2a898e466d972f2b5c978eb9c96d9ce0bb1d77bf356f6c5		1	repo:docs/v2-128
+849	Read27	refine	docs/v2-128/refine/Read27.lean	1f55267a9de08e9212cbd77615b43f5166ef5b1c2b78982206018f2527fcaec8		1	repo:docs/v2-128
+850	Row27	refine	docs/v2-128/refine/Row27.lean	ee42d6b862123eb42c0319778020e75e822d2abdb1726573d48ed6032f0fab4e		1	repo:docs/v2-128
+851	Six	refine	docs/v2-128/refine/Six.lean	884f63e873a1c413ec5002916553da779cde27a18f803161c76f7f74a77e87a9		1	repo:docs/v2-128
+852	Polynomial	refine	docs/v2-128/refine/Polynomial.lean	1a99b8e792cd8ab2f81714c43613daead0863b2f9a75f8cae88d4a065ae84c69		3	repo:docs/v2-128
+853	FoldPolynomial	refine	docs/v2-128/refine/FoldPolynomial.lean	dca63241bb29944f8735c276bac50f694ccbb61e2ad1767bec2541e00677177f		2	repo:docs/v2-128
+854	FoldRelation	refine	docs/v2-128/refine/FoldRelation.lean	c4ecf415afeac926777d5143a85240f8498e08010e65150bb6b04f63fce1e7d2		3	repo:docs/v2-128
+855	Running	refine	docs/v2-128/refine/Running.lean	a7ab69802818f05d2af1dca129b587df84a5ea4e445e42cb1dd11e50690d39e7		1	repo:docs/v2-128
+856	TaggedParse	refine	docs/v2-128/refine/TaggedParse.lean	0a6a7c6a97de3f6a0c7dd6f1962a88e888a087b422606f79d58c6c34bdb4452a		4	repo:docs/v2-128
+857	Verdict	refine	docs/v2-128/refine/Verdict.lean	4e6a9d9e01dcf1b9545d27bc5335672bef9a932cf45a8f6e3c11ff5219e46335		1	repo:docs/v2-128
+858	PairVerdict	refine	docs/v2-128/refine/PairVerdict.lean	2d881653fe691bcfa8d75c0265e95dff070957f5fed47bb8f062a396ac41a69c		1	repo:docs/v2-128
+859	SingleVerdict	refine	docs/v2-128/refine/SingleVerdict.lean	68da70502686102de81500ea6a2bc60f50e97e8362ce7b273c2e9bdfc057939d		1	repo:docs/v2-128
+860	LibraryUse	refine	docs/v2-128/refine/LibraryUse.lean	11787731947ee386691801955ef9a770d2b664659dda1d2191d6ab2b8a9bc66b		4	repo:docs/v2-128
+861	Missing	refine	docs/v2-128/refine/Missing.lean	accef180e071e0661a526659fcae6f2080483c528cda0a269284864ed9374575		2	repo:docs/v2-128
+862	Layer	refine	docs/v2-128/refine/Layer.lean	76a2d481bc26186b84d15ba7d7fd348a74c425b96792f7af5e345ab70224bf82		1	repo:docs/v2-128
+863	LevelData	refine	docs/v2-128/refine/LevelData.lean	ec7653fbd01b39d8d7b609bef234028ee7e2eb8ce2ae491effde2b3ae1bc0e03		1	repo:docs/v2-128
+864	LevelLog	refine	docs/v2-128/refine/LevelLog.lean	8828c591230b2151e4ca1d1974f707040db4d72d542f2ed0b46b73f8618715bc		1	repo:docs/v2-128
+865	Layers	refine	docs/v2-128/refine/Layers.lean	3d0424aeb4508bac59efa2de8a405ad0d3c179d0df6080242ede60e9d4aeacf8		1	repo:docs/v2-128
+866	Merge	refine	docs/v2-128/refine/Merge.lean	d8c793ed32b0f8ff27ff0d1181f9ddf8eb66971114ff3812a78faad4e2df566e		2	repo:docs/v2-128
+867	TaggedFrame	refine	docs/v2-128/refine/TaggedFrame.lean	70280a350a8465a1eea854407a749d272692071c7998e08e3e0405fb25888d06		2	repo:docs/v2-128
+868	TaggedHash	refine	docs/v2-128/refine/TaggedHash.lean	5427a25a573b94ef9c0c284138e21b1cda4bc6ade91a3444aeb9179581c17672		2	repo:docs/v2-128
+869	TagCalls	refine	docs/v2-128/refine/TagCalls.lean	6574770f1bb5f595352c8ff742bbfa532f2e3d1d686224948a94346b21c3e448		1	repo:docs/v2-128
+870	RowTail	refine	docs/v2-128/refine/RowTail.lean	3e9a1d1c1fd0bf1b4c6cf6a9e8e4ea19b1eba54cfd6c5cb951d05785581a7455		1	repo:docs/v2-128
+871	RowRead	refine	docs/v2-128/refine/RowRead.lean	5d18f03d19a905bc1576cf36bf78a71554ad4808a6fb23dceabe1c77a8503329		2	repo:docs/v2-128
+872	RowOffset	refine	docs/v2-128/refine/RowOffset.lean	e58f3c37b1317d896bc34c2c90377a64f04375d9def1cf43bd820d6f57c58061		1	repo:docs/v2-128
+873	VerifierHistory	refine	docs/v2-128/refine/VerifierHistory.lean	6f4e331421dc4a80237607838731d01c317597c1a78f2a05cd0399112b4cbc29		2	repo:docs/v2-128
+874	FreshAnswers	refine	docs/v2-128/refine/FreshAnswers.lean	500981fa87aeb93d2069ee18b52a475aa5828b5a3ed85e5c6a4cabd22c100fd0		1	repo:docs/v2-128
+875	ObserveRules	refine	docs/v2-128/refine/ObserveRules.lean	5df5abac7d50b60c4fd49b1f605a4d93c43b394254146c351e10b5baab481949		2	repo:docs/v2-128
+876	PlanLaws	refine	docs/v2-128/refine/PlanLaws.lean	fcfdf730cd7678fabd069ae07596d81edfe28a94990035794bd35d40f3fa01a8		2	repo:docs/v2-128
+877	CallSplit	refine	docs/v2-128/refine/CallSplit.lean	7e576627a735dc7c5c56076f36dab3afd2fcc2806731147147a41d4aa03f2e67		1	repo:docs/v2-128
+878	HostRounds	refine	docs/v2-128/refine/HostRounds.lean	83196b4c91aed6d0c05306676f13e8cdf8f7353f1da13f4804f6702f20b30d54		1	repo:docs/v2-128
+879	HostParents	refine	docs/v2-128/refine/HostParents.lean	338c5d9a3e85a38fce6e924d193e27ce85fb0914c56f07a505e200d5bd92a4f8		1	repo:docs/v2-128
+880	HostPair	refine	docs/v2-128/refine/HostPair.lean	dceb73a6cf0e68234f8d39f89ca1ad63c18143499cfc5ac1790e3cee52b4eccc		1	repo:docs/v2-128
+881	HostState	refine	docs/v2-128/refine/HostState.lean	9d5a6303255b64fa09f043fe5f1e8e0a065277c825ab58eb7e1ec2a6b65af0cc		1	repo:docs/v2-128
+882	HostSampler	refine	docs/v2-128/refine/HostSampler.lean	ffa5dae06748456961603d813410fc2939f9fd909fc54f6c519cefd0dc79d79d		1	repo:docs/v2-128
+883	HostVerifier	refine	docs/v2-128/refine/HostVerifier.lean	9038ff41993effacde28d4036265bd07aef76b2ce574a6eb94742ec77ee088ff		1	repo:docs/v2-128
+884	LoopLog	refine	docs/v2-128/refine/LoopLog.lean	0dc50a01cbaa8162106d274e99607d85aca042c5c713b804ff0c2b2d52648b07		1	repo:docs/v2-128
+885	Operational	refine	docs/v2-128/refine/Operational.lean	d4b64ef6e7b5f03ccdf342e9d342a1d7f7327c52888692345d62215126844b73		2	repo:docs/v2-128
+886	Dispatch	refine	docs/v2-128/refine/Dispatch.lean	55ada4302cf8594d027819f36e2eab5d8f66eb6c4a693bfa9fbf676ca9c2d0da		1	repo:docs/v2-128
+887	DispatchRounds	refine	docs/v2-128/refine/DispatchRounds.lean	da851ba1ea7e9145de3eb3e2a8a5e17450661ac989f76307b2577eabd6ddff30		1	repo:docs/v2-128
+888	DispatchParents	refine	docs/v2-128/refine/DispatchParents.lean	6a29232b38e87550b51083e8ffa95005ae0bb9aec608bbab22d70d0dc24b53bb		1	repo:docs/v2-128
+889	DispatchPair	refine	docs/v2-128/refine/DispatchPair.lean	4c734a72e45c118db98c8e21cb00f1769938dd3782155ee153e52cbd80ed69cb		1	repo:docs/v2-128
+890	DispatchState	refine	docs/v2-128/refine/DispatchState.lean	1bd18bd8dd00d4fd69b4df6ba78f6f5daa4cb6e54b567585d01fe2072e52ba67		1	repo:docs/v2-128
+891	DispatchSampler	refine	docs/v2-128/refine/DispatchSampler.lean	e201d1f920704674dbd06da911b5003bbc3cee68b20032eb820861e5a9fe93c3		1	repo:docs/v2-128
+892	DispatchVerifier	refine	docs/v2-128/refine/DispatchVerifier.lean	e800f26233a163c1b4b768004ac4fc52787cc65bbdf240b3def9c01fa6bd3bcd		1	repo:docs/v2-128
+893	Explicit	refine	docs/v2-128/refine/Explicit.lean	5d29607837995bee4bd8704daa84b1c7d16ed22685071e69e5dce97a0c4508b5		1	repo:docs/v2-128
+894	ExplicitRounds	refine	docs/v2-128/refine/ExplicitRounds.lean	f7a55cdb2d0885f80a7e3383dad50bf04aac4c700b1c37c0cbf8201eabe57d28		1	repo:docs/v2-128
+895	ExplicitParents	refine	docs/v2-128/refine/ExplicitParents.lean	e77cdd2f6734f1ad7ab39222aa268d81794b94f2748f078a0916ef7a8d2eb4c8		1	repo:docs/v2-128
+896	ExplicitPair	refine	docs/v2-128/refine/ExplicitPair.lean	be70d045d9b3789d8942f3ba039c3f3a498f3f8c79f7034f267080d64fac69ee		1	repo:docs/v2-128
+897	ExplicitState	refine	docs/v2-128/refine/ExplicitState.lean	f0f288e48c00dd3d65676fe41cfc35880720d29348290e6449d34e990d297597		1	repo:docs/v2-128
+898	ExplicitSampler	refine	docs/v2-128/refine/ExplicitSampler.lean	4804a793f4841da49532160471145b59711486831d3d824ce61a5940a7d949e1		1	repo:docs/v2-128
+899	ExplicitVerifier	refine	docs/v2-128/refine/ExplicitVerifier.lean	a604250185e969ce5e18bb687f374e8b95afd5bd582f8198634763ca2d8a5501		1	repo:docs/v2-128
+900	Meter	campaign	docs/v2-128/campaign/Meter.lean	f44562c8926503adb27bf31fbe839f7dd3c6109eb5c4f3e9c59e57f10939a89d		1	repo:docs/v2-128
+901	Pass	refine	docs/v2-128/refine/Pass.lean	1b045b9cc0d05341bf0d27e13640af58fec3334e258e3f276e36c2d98d6c25ab		1	repo:docs/v2-128
+902	Unroll	refine	docs/v2-128/refine/Unroll.lean	cf76abc7ea34d220c8112c9a5285f5a27da8ef1c01843573a5652455f77e97b1		1	repo:docs/v2-128
+903	Visits	refine	docs/v2-128/refine/Visits.lean	9eaed2badf9e9895584adf23ae6306dba815948f3262fcfe1c467967ccb84169		1	repo:docs/v2-128
+904	Intercept	refine	docs/v2-128/refine/Intercept.lean	de8efe926adbe28ee39fa38d3c31b66108539d8def12812a13c7bf713fd5900a		1	repo:docs/v2-128
+905	Tape	refine	docs/v2-128/refine/Tape.lean	d2caf4c5f640658f48b722a8ae0d5bd9d13f9b2a3c03bc0bf0bd80766106e180		1	repo:docs/v2-128
+906	OracleVerifier	refine	docs/v2-128/refine/OracleVerifier.lean	4fc8255ba4a8f5efbcd527002f1fe46470d69f4ae2ad091e45e8c5d93825a124		1	repo:docs/v2-128
+907	WideScan	refine	docs/v2-128/refine/WideScan.lean	45e917646ba5386f4f10c83eec480ea2fe6867e91073023938bb5e4d179491b7		1	repo:docs/v2-128
+908	PrepHorner	refine	docs/v2-128/refine/PrepHorner.lean	60f70adaa1effd1ed7ab068a4da3149489f25ee0475f8dd1e0c39eccfdd2e697		3	repo:docs/v2-128
+909	WideGuard	refine	docs/v2-128/refine/WideGuard.lean	34e4a92d7c7c138cf63cdfea2fe130d134cb634f687e01f1673b162e1286db99		2	repo:docs/v2-128
+910	ExactChunks	refine	docs/v2-128/refine/ExactChunks.lean	848ed9ca34a0cec868c467a54e8e872dacb43aa7caeff9eeeccdb7555b32a2f0		1	repo:docs/v2-128
+911	DecodeBody	refine	docs/v2-128/refine/DecodeBody.lean	7eab20c5182bff840867628cd52cb6e516f59896bd96f6ff986c31f2d28f22b7		1	repo:docs/v2-128
+912	DecodeLoop	refine	docs/v2-128/refine/DecodeLoop.lean	a5b092dac1d0f4a07a39fb48304a12a5028ea8d4426820eacd095e8644e5decc		1	repo:docs/v2-128
+913	DecodeData	refine	docs/v2-128/refine/DecodeData.lean	8d0974b597da1a602ce279e1da5786df41793cb52fbed2ba763146ed689b7847		1	repo:docs/v2-128
+914	PackedGuard	refine	docs/v2-128/refine/PackedGuard.lean	183e8623209b74bd4856a34b32b7fa40f9008328e36a2d5d1de06595e4f22fd9		1	repo:docs/v2-128
+915	PackedRead	refine	docs/v2-128/refine/PackedRead.lean	b59cea708e8df6ccdb0d450a1778f3e636349f3aeb3bbdc48dee5ef9f59ba43c		1	repo:docs/v2-128
+916	PackedLoops	refine	docs/v2-128/refine/PackedLoops.lean	de386ede445ca55b6bbf9881f7f5d7078e06e60900c0e316a04e71f24229af6e		1	repo:docs/v2-128
+917	PartialChunks	refine	docs/v2-128/refine/PartialChunks.lean	37f32cb84e6558bd7b4e5f83c812cb16b768f801ec86a5bcbe0c3cf39769b958		1	repo:docs/v2-128
+918	ChunkWords	refine	docs/v2-128/refine/ChunkWords.lean	87d6f03155d20e05557b11d07b7deb3d37c5746b4ffde50466e1f36f8b005083		1	repo:docs/v2-128
+919	Reserve	refine	docs/v2-128/refine/Reserve.lean	88f22d66d893b487d037fc2364529e2862818e639995f0ed19510d067a848a09		1	repo:docs/v2-128
+920	DecodeSlice	refine	docs/v2-128/refine/DecodeSlice.lean	1bfbb375667a3357a538cc318d691abe36c332863047435c2d8b12b959cc96d0		1	repo:docs/v2-128
+921	DecodeVerdict	refine	docs/v2-128/refine/DecodeVerdict.lean	46bc21a2b60aab5d85fe70c99107edd300bb5132d015ac3ab49ed98a1712bdf2		1	repo:docs/v2-128
+922	LastRecord	refine	docs/v2-128/refine/LastRecord.lean	9f150005ad9a1180668a8828650be9e49818a2fb220a04d55315dbdaf0993314		2	repo:docs/v2-128
+923	Allocation	refine	docs/v2-128/refine/Allocation.lean	475df26a96bee15692ca904fae30d67bb0a7588538c1584e0f432ad324a90d23		1	repo:docs/v2-128
+924	ScanParts	refine	docs/v2-128/refine/ScanParts.lean	a9e4ba58574d7c6939d7f20393375a5fd4b0cc0ead61876b13ddfdf67832861c		2	repo:docs/v2-128
+925	ScanCanonical	refine	docs/v2-128/refine/ScanCanonical.lean	ff99ce245b0e06c098d068ea846f6741bd81db8151695c1aa89da28b7eb8c4ed		1	repo:docs/v2-128
+926	ScanOffsets	refine	docs/v2-128/refine/ScanOffsets.lean	d2ec2d38ef8e21d285decb95b5ba91d3dfa8fcbbf4205d7941a29c9216958d5f		2	repo:docs/v2-128
+927	OpeningArea	refine	docs/v2-128/refine/OpeningArea.lean	9d38e64801c5027253e09dd178554b50b90ee376e62c3ef2e6cd0abc3361edd1		1	repo:docs/v2-128
+928	KeySwap	refine	docs/v2-128/refine/KeySwap.lean	7ae201b57bc01f8555586a14a8fb76aca89070eac7248df9895791cffaf29e83		1	repo:docs/v2-128
+929	KeyInsert	refine	docs/v2-128/refine/KeyInsert.lean	c6a4823de84131b1245d3eef2b17ab89f6fc3720ff5c0f186cf934109fe51f53		1	repo:docs/v2-128
+930	KeyPasses	refine	docs/v2-128/refine/KeyPasses.lean	80d3eab7ad2c83ee5e868417476d07046f1325c49d669ee95e22e5fbac36d58b		1	repo:docs/v2-128
+931	KeyPacking	refine	docs/v2-128/refine/KeyPacking.lean	dfdb7f229b17f9199afdf155162c8438f16212ed94aed0de97e7faa3147dcb48		1	repo:docs/v2-128
+932	KeyRows	refine	docs/v2-128/refine/KeyRows.lean	9ed7be2507a797ac97a6e54d1cd2bfebb3ab43c52f2beea41d50e75de4642c22		1	repo:docs/v2-128
+933	FoldedRows	refine	docs/v2-128/refine/FoldedRows.lean	e35a47fdcab33a4d3635914b0a7d8b61a89e6004c457b220b03c250d04443d96		1	repo:docs/v2-128
+934	OpeningRead	refine	docs/v2-128/refine/OpeningRead.lean	9fee665a18cbe6474d8f6f832d975d69944d5d3f7bbb08eab2caea3c3fc4177c		3	repo:docs/v2-128
+935	DuplicateLeaves	refine	docs/v2-128/refine/DuplicateLeaves.lean	3a175ada2a6f929b648874e08bd5e675525747c371a933833f5adbf4a1056e6f		1	repo:docs/v2-128
+936	FreshLeaves	refine	docs/v2-128/refine/FreshLeaves.lean	5904d9163d93d6d1d7a78b692f2d388f9b434dc9030487dc04fe970981c46013		1	repo:docs/v2-128
+937	BufferSpan	refine	docs/v2-128/refine/BufferSpan.lean	f2eca4034920ee885a622bfa7e863a743d8531dcb44a21264709c41ac099352c		2	repo:docs/v2-128
+938	BufferWalk	refine	docs/v2-128/refine/BufferWalk.lean	128c46c13ea62e0c3b2389c6b77844f7d0259552787f1b07cc06bbab600dcbe8		1	repo:docs/v2-128
+939	BufferPrefix	refine	docs/v2-128/refine/BufferPrefix.lean	c439f82bbb8ae2bfa0b7e1d0150dd9e90bc369a07a0bb4997d1c065df9da326d		1	repo:docs/v2-128
+940	BufferReady	refine	docs/v2-128/refine/BufferReady.lean	8b82dff8238db58014d17e0625df243e501bf06949220b1973c518f9766f6fef		1	repo:docs/v2-128
+941	OpeningScan	refine	docs/v2-128/refine/OpeningScan.lean	76a1ce829901572c1bbb77a7592b5fb8f4e12f7d0bf9f467a6227ce573776fae		1	repo:docs/v2-128
+942	ProofScan	refine	docs/v2-128/refine/ProofScan.lean	37287251f1f933dcbf9ba5072089621f67fbe4879c5d78b8b633b7e21cf11143		1	repo:docs/v2-128
+943	HeaderShape	refine	docs/v2-128/refine/HeaderShape.lean	7a1efc5e97457ff1210fbd789acc4754623a2b827a2209e557793cc91fab9267		2	repo:docs/v2-128
+944	ParseShape	refine	docs/v2-128/refine/ParseShape.lean	e831704573fae60b8121e770dee209c198dcf97249bbc312899c8057ee4e235e		1	repo:docs/v2-128
+945	TailWords	refine	docs/v2-128/refine/TailWords.lean	2a92d3dec07e5f8b884a0688685e22fded4df6c51012043a7dcc2fa8f9c3829f		2	repo:docs/v2-128
+946	RowAgreement	refine	docs/v2-128/refine/RowAgreement.lean	09fbf648725818a48ddc0e89c07651539aefae58e5b3ffb17cab06792fc8cc4f		2	repo:docs/v2-128
+947	TaggedStep	refine	docs/v2-128/refine/TaggedStep.lean	6cb230bc57b1fc16ec7468d453aff6015e9047d4c09334d034d9675bc58ed225		1	repo:docs/v2-128
+948	RowBody	refine	docs/v2-128/refine/RowBody.lean	d7ef7a18e1c941d9248bb624eef9e6f2a300dafaa2f96bb29cc8f4281a6e6248		2	repo:docs/v2-128
+949	RowChain	refine	docs/v2-128/refine/RowChain.lean	3f3930de6cd5929216f3e4c1858b95329e2be33856ef81bccb022eb3f4ce1f0a		1	repo:docs/v2-128
+950	RowScript	refine	docs/v2-128/refine/RowScript.lean	d4fee73b9e7b30ddd6ea19e7180f47d219eb955a42c2fc1c90c3c10df8848686		1	repo:docs/v2-128
+951	WireFormat	refine	docs/v2-128/refine/WireFormat.lean	c454301196b68d4c925ac410aa0c5ebb60da0213c1dc98498317d7a13aab8a25		2	repo:docs/v2-128
+952	VerifierFormat	refine	docs/v2-128/refine/VerifierFormat.lean	8c70e9965572aca2ba081035db6f451ec2b24cee958feea2f1451f21a4a0a3ab		3	repo:docs/v2-128
+953	StageInputs	refine	docs/v2-128/refine/StageInputs.lean	214bb44fca53937424dc897d83fbd045a8c7370589b006132c9ec573530114ec		2	repo:docs/v2-128
+954	Relations	refine	docs/v2-128/refine/Relations.lean	73c9b8241ff36158188c529c819a860f0bba58046787641fd0fa35863d0f5c2f		2	repo:docs/v2-128
+955	Segments	refine	docs/v2-128/refine/Segments.lean	206c99a10e2cbba181d06ac904c422f3b06e78deed63c3d5d38104c459a71e13		3	repo:docs/v2-128
+956	Stages	refine	docs/v2-128/refine/Stages.lean	4de15ac045a978600ef7e2fd8f29755b6b3f8b1b0bc8185b5f853561a0088e90		1	repo:docs/v2-128
+957	FoldWindows	refine	docs/v2-128/refine/FoldWindows.lean	f1249f0ce35e9da3d387c9dcc5ff944ee0d258e593d2f019290c476f86d75123		2	repo:docs/v2-128
+958	LastComparison	refine	docs/v2-128/refine/LastComparison.lean	5e597af60e73c5c54491a50b0580c3d2665f778473938b374207ca77bf016eba		4	repo:docs/v2-128
+959	FinalSplit	refine	docs/v2-128/refine/FinalSplit.lean	f013aaced99087e195bde540b2e109fd9e3258922bb96a09836d848df64e4fd2		1	repo:docs/v2-128
+960	StateRows	refine	docs/v2-128/refine/StateRows.lean	ae7331b2fb0b6eec2d4a3c17c4b9fb760d1c6c3eb1ca16e32b295aa95a509697		3	repo:docs/v2-128
+961	RetryCalls	refine	docs/v2-128/refine/RetryCalls.lean	1c05d8efc065cf62c86ef2401565e4676f8939326350740dd7793e7a32428981		2	repo:docs/v2-128
+962	RetryRun	refine	docs/v2-128/refine/RetryRun.lean	7a847267886be6bd7d3b08dd80b97ee5051cd592c02848df6a7950cbdaee1fcb		1	repo:docs/v2-128
+963	DrawRun	refine	docs/v2-128/refine/DrawRun.lean	72e3b1933e3c8e4a26ef5acebd5951685922025fbbc20b897fa091f896a2bf8c		1	repo:docs/v2-128
+964	AbsorbRun	refine	docs/v2-128/refine/AbsorbRun.lean	be7fe181516d91a705ecac27e043b4dc9d728a032e154a78f267d77f3a4afa4e		2	repo:docs/v2-128
+965	OutsideRun	refine	docs/v2-128/refine/OutsideRun.lean	0d75958b5390549eadaa40786ce0416f2b3bd5cf874f84488011724437e0c7c4		1	repo:docs/v2-128
+966	StateExtract	refine	docs/v2-128/refine/StateExtract.lean	d97e1987801c1f6f9a7d308010a24ce70054aa52020b56c72f625c64b606273c		1	repo:docs/v2-128
+967	TwoFolds	refine	docs/v2-128/refine/TwoFolds.lean	85f4793eb03e104c303f467b240bc56e5a2d505011b52194810c7f547a41ea84		1	repo:docs/v2-128
+968	Words	refine	docs/v2-128/refine/Words.lean	ed7f1973e736c147a04dc18ea1e2cd1810b78458c98a00974481cff9a8cb58bf		1	repo:docs/v2-128
+969	Blocks	refine	docs/v2-128/refine/Blocks.lean	ed6d9f7bd8f4776d94c5f4b5afb2fdd3c08948e204f50058cc31090957fff093		1	repo:docs/v2-128
+970	Queries	refine	docs/v2-128/refine/Queries.lean	1bc714cc3aeb310c2491a7ca12e496d2ee0d0b2f2e73fd311699cd7b1d8da52c		1	repo:docs/v2-128
+971	Line	refine	docs/v2-128/refine/Line.lean	632d1bca968cdacdcc8ef6870bd17b1ee8366e4679da9cec3ed6a19a02c206f3		3	repo:docs/v2-128
+972	Packed	refine	docs/v2-128/refine/Packed.lean	db27ed393028b98e4ee9173fbd9ff2ae82983d63d387acc33911eb4279317b1b		1	repo:docs/v2-128
+973	LineScan	refine	docs/v2-128/refine/LineScan.lean	91bfe85f76c2b8af1a3ad3ab9e149deb1eb44d9dac0d31e079f6d61f1253cfa5		1	repo:docs/v2-128
+974	OpeningLog	refine	docs/v2-128/refine/OpeningLog.lean	5f2320a51d2f7471f7c95059ff13e8e8deca48d3ece7bb7e3b5854bb9f3a5498		2	repo:docs/v2-128
+975	QueryRequests	refine	docs/v2-128/refine/QueryRequests.lean	6532980c568393aed34748a46da4d756687708de955af63ac7d8ebce5c330132		2	repo:docs/v2-128
+976	QuerySchedule	refine	docs/v2-128/refine/QuerySchedule.lean	d319be5438c3bfb83d21b19cf51bedde9f90fb62cceaeae22b4acbacfb51354d		2	repo:docs/v2-128
+977	PrepQuery	refine	docs/v2-128/refine/PrepQuery.lean	f5381e7e099c0bea016c9a6c666525ed46e6a062eca1639e052b1e80b4e46cb5		2	repo:docs/v2-128
+978	ScalarLog	refine	docs/v2-128/refine/ScalarLog.lean	92be42a250949ff3272fa1e12cebdef36965cf08afb01e2930d6c7a7c2a27bb9		2	repo:docs/v2-128
+979	RoundLog	refine	docs/v2-128/refine/RoundLog.lean	e0596e3d1a8d756461c4a70ebb078dff07856186a678d4b39fe52af6d969e6cb		1	repo:docs/v2-128
+980	SixLog	refine	docs/v2-128/refine/SixLog.lean	de84c44550e548558decc8c1dc338bca00f2c6b8ac32a8f319a5dfe47aa19fba		2	repo:docs/v2-128
+981	FinalLog	refine	docs/v2-128/refine/FinalLog.lean	e847f71e6893f2a076e23f533edc2f063ac594f023dc4981980765f4d9523bb1		2	repo:docs/v2-128
+982	ThreeTrees	refine	docs/v2-128/refine/ThreeTrees.lean	68485a0b15517a9f23a5817cb345f5368032000ac9da3765c7d3ba778fe86470		1	repo:docs/v2-128
+983	Binding	refine	docs/v2-128/refine/Binding.lean	1ed6f120647b23ecf41518eb85648aea4b13e7dc38e2117ae1e72a3060290f61		2	repo:docs/v2-128
+984	Enforced	refine	docs/v2-128/refine/Enforced.lean	7399fbe81dfd1c6316f398add25ee165ce39e6b8c5e2a764dffae90ff257b9d2		2	repo:docs/v2-128
+985	SlotLayout	refine	docs/v2-128/refine/SlotLayout.lean	ceb60324aedbcf3c9c7c05bf2e437176f25624b603b1f08ae9614ed8fde8ddfb		1	repo:docs/v2-128
+986	MeterSteps	campaign	docs/v2-128/campaign/MeterSteps.lean	9096c327b990637701921e0f29e2652fc74ca0027a05f44e0c74169af83b860f		4	repo:docs/v2-128
+987	MeterParents	campaign	docs/v2-128/campaign/MeterParents.lean	da5adf71cf4eb167eb9a6c1b600343fd802370d20d4fd9c0cb3be4457b0ea35f		1	repo:docs/v2-128
+988	MeterTranscript	campaign	docs/v2-128/campaign/MeterTranscript.lean	9a954044386b94039f555abbdde47a50934e25c173931e6b7feabad30e4533b8		1	repo:docs/v2-128
+989	MeterTrees	campaign	docs/v2-128/campaign/MeterTrees.lean	e0a5a8efd253ba2b815698e9c9b24029dc48564a799acb953bb28fbf03d81770		1	repo:docs/v2-128
+990	PrefixBound	campaign	docs/v2-128/campaign/PrefixBound.lean	a2b0511e266e7685aa8786086d786a6fe78f3b24c8354ed10895ede9f64e832e		2	repo:docs/v2-128
+991	SlotFinish	refine	docs/v2-128/refine/SlotFinish.lean	58485f2316415283053b3829c2298e357cafc85ff77039acf663a562c5bad2ad		1	repo:docs/v2-128
+992	OpeningReports	refine	docs/v2-128/refine/OpeningReports.lean	c2377f9a8471901b2241cb1d30b5f839f8c0d1f1711f4fef1ff9049733f34971		1	repo:docs/v2-128
+993	MergeSuccess	refine	docs/v2-128/refine/MergeSuccess.lean	0571895188d7ca0f2fe6ef26561b9f690def4d36b05ab3acca82348c9cde9c3f		1	repo:docs/v2-128
+994	MergedOpenings	refine	docs/v2-128/refine/MergedOpenings.lean	d0271be9035b61636198ae315b34d989fe7bc28db03a4591081b955398f9fb31		1	repo:docs/v2-128
+995	QueryPosition	refine	docs/v2-128/refine/QueryPosition.lean	6488aa91dab9a60d31cb8003452b90f0f79e0c40be0500a54041927675cb7f41		3	repo:docs/v2-128
+996	QueryJoin	refine	docs/v2-128/refine/QueryJoin.lean	722712aaa0e933c76f1676591de529c9b1d70e59760b01ed92d901d0a63a1716		1	repo:docs/v2-128
+997	AcceptedLog	refine	docs/v2-128/refine/AcceptedLog.lean	8b47ced58a6304bdcec6e56a42f69b828b68ecab4a7e3b628c1dbad78608a3c4		3	repo:docs/v2-128
+998	SemanticWindow	refine	docs/v2-128/refine/SemanticWindow.lean	8a50b8759805dad0a63802d39a60cb1512f424a73633a3949c966c89344a37cc		3	repo:docs/v2-128
+999	PrepPhases	refine	docs/v2-128/refine/PrepPhases.lean	5504ee94e861384f1eeaba27733c601c2f0033e598fc04207d39ea75341626da		2	repo:docs/v2-128
+1000	PreparedCoins	refine	docs/v2-128/refine/PreparedCoins.lean	8d4ed50c0d4cc30927fda4fe88ca2f80768f84fdddeee545e868f9a8cb49c1a0		2	repo:docs/v2-128
+1001	TreeSuffix	refine	docs/v2-128/refine/TreeSuffix.lean	26fa9fc76435dd8d9b5d2e95fd2f40be317151b97e440d18e8749f96de12840f		1	repo:docs/v2-128
+1002	OnlineLeaves	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineLeaves.lean	c748d86b73edd0690eaf8bec9cb2507d685e8efd907112e614094a9aac6b79bb		2	generated from docs/v2-128/refine/*.lean
+1003	OnlineParents	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineParents.lean	61f3f8564b82b4574712b0a6d76ae6592537ad80752c350e46358d350a5e6055		1	generated from docs/v2-128/refine/*.lean
+1004	OnlineReports	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineReports.lean	4e08a03ecfb273cff65a5a413a510008980811e91e0614e3fc22ce79350e9561		1	generated from docs/v2-128/refine/*.lean
+1005	WeightCalls	refine	docs/v2-128/refine/WeightCalls.lean	4b49250f02f3639fcc506e8e2c18e7df6a87f1cbd7e3ac662daa8ae3e247e99c		2	repo:docs/v2-128
+1006	WeightRun	refine	docs/v2-128/refine/WeightRun.lean	76b376011838e01a44762bf1f10910c8989f641d13af6da00d4661f2ae66811f		1	repo:docs/v2-128
+1007	OnlineFrames	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineFrames.lean	3acb5da32a05574161845594af73f0bdafbe789c973a5f9a0a2776577bb9b51d		4	generated from docs/v2-128/refine/*.lean
+1008	OnlineLine	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineLine.lean	6e60dd1fe20eb29b34f155a128e70195d498a3d304e0dced60b5b2d035f02153		2	generated from docs/v2-128/refine/*.lean
+1009	OnlineCanonical	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineCanonical.lean	e1fbfd6b10b5aa338760683c89e3d1fe3b0c76778b62d695ca4c109cca8b0591		2	generated from docs/v2-128/refine/*.lean
+1010	OnlineWindows	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineWindows.lean	b638e0a8027613e2b5ea4206f3abd9da9836f026a28a4c1623ec9afcb389a8fc		1	generated from docs/v2-128/refine/*.lean
+1011	OnlineSchedule	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineSchedule.lean	cbb81148ffdc4240e44b974b7976ba7931a090513f0cf437507d65b1670b5155		1	generated from docs/v2-128/refine/*.lean
+1012	OnlineOrigins	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineOrigins.lean	88350e6f8f351886554a2f6e3ca5287c3082431f41224cd4b438da240d9db664		2	generated from docs/v2-128/refine/*.lean
+1013	OnlinePublic	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlinePublic.lean	7daf1aae1d3a5c770eb7404e7693a7bda8674d0e00d85fd62df80a29365acebf		2	generated from docs/v2-128/refine/*.lean
+1014	OnlineRecord	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineRecord.lean	978d222cfc4c656513a201aa9a11ae1547ec772881b7b724a884205cd8af7860		1	generated from docs/v2-128/refine/*.lean
+1015	OnlineRoots	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineRoots.lean	bcbaf0df817f0e430695c1264ca47b123c3a0ff20173dbd10ed1b0fe1f92e9ac		1	generated from docs/v2-128/refine/*.lean
+1016	OnlineSlices	generated-refine	gen:docs/v2-128/refine/online_sources.py:OnlineSlices.lean	3ddb1c186682ea8bce323461ab22c6fe539cf9cdb1fb0c5a948f64c9b939447a		1	generated from docs/v2-128/refine/*.lean
+1017	IssuedStops	refine	docs/v2-128/refine/IssuedStops.lean	66922837fceb9475bf3a1c8f44bc9708e242be833d293142c19ce6ec57feb6f5		4	repo:docs/v2-128
+1018	PermutedMerges	refine	docs/v2-128/refine/PermutedMerges.lean	1246756535b87abce49907308c7de9f9fd0ec6998502e5f6697f390c4b0df637		3	repo:docs/v2-128
+1019	StopEvidence	refine	docs/v2-128/refine/StopEvidence.lean	fff130dd465d4e95e28ba0471ad8066ed097cee5d753bdd07a81ff1b8d16385d		1	repo:docs/v2-128
+1020	StopRuns	refine	docs/v2-128/refine/StopRuns.lean	3a56edfc5bbd8601fe55fe053546db37e5f999bbbbc840bfbae1d4db9b138cbb		1	repo:docs/v2-128
+1021	StopPositions	refine	docs/v2-128/refine/StopPositions.lean	82d4e7f8ffd1fc7b94892e709f050edef4b850430191f8e48d830b53593045d2		1	repo:docs/v2-128
+1022	SourceRows	refine	docs/v2-128/refine/SourceRows.lean	e534a9e252c9b4c387c9b9a6cb6d25b9dc8cbd491469b6789d8cb4ffd84f5910		1	repo:docs/v2-128
+1023	SourceLog	refine	docs/v2-128/refine/SourceLog.lean	696eafda1737818fb86f5544fdafbc9a83b2e4f3e17cae5464ac514e20809a47		1	repo:docs/v2-128
+1024	PacketBytes	refine	docs/v2-128/refine/PacketBytes.lean	00f87badd9f5d40839a7b53e6592536dc3ffaff6989ca9e4fef37814b0404d62		2	repo:docs/v2-128
+1025	ProductEndpoint	refine	docs/v2-128/refine/ProductEndpoint.lean	8e45d7c3bfefb336943ab83861225d97631ad5fe65785c25396fb024b6b1f7c6		1	repo:docs/v2-128
+1026	LineEndpoint	refine	docs/v2-128/refine/LineEndpoint.lean	c6c1a9353b31f7f06c86a19c48231cc0dcffbf4bf51f12f5a330ce84fd56fa72		1	repo:docs/v2-128
+1027	QueryOrder	refine	docs/v2-128/refine/QueryOrder.lean	27b40990b868ae6d44fbba9632fa573dc41956440f88a9981b7cda0ac10c4934		2	repo:docs/v2-128
+1028	SourceNodes	refine	docs/v2-128/refine/SourceNodes.lean	b5fac10250bb7d3a328a87c263bcbe776b88fd1515d89699e7d0893f2845d999		1	repo:docs/v2-128
+1029	HintWord	refine	docs/v2-128/refine/HintWord.lean	d741f9e25b079b66f0243234ddd91f405b524429df9e746bacfbf4bb9f60620e		1	repo:docs/v2-128
+1030	DomainMul	refine	docs/v2-128/refine/DomainMul.lean	554d0c8be3f71728cc7251ddd19b9a1be4620d7fed7a6d84a5ab6b7c43436424		1	repo:docs/v2-128
+1031	DomainTableB	refine	docs/v2-128/refine/DomainTableB.lean	1bca558fe9f7705a6513a435f366570a0be44b39da744a7e030619a725123a48		1	repo:docs/v2-128
+1032	DomainTableA	refine	docs/v2-128/refine/DomainTableA.lean	33d53846dded3551cbe8c5c7781afad4ca57b53de9ab2a22bce85670ba7692db		1	repo:docs/v2-128
+1033	DomainPoint	refine	docs/v2-128/refine/DomainPoint.lean	b1d32b01438f19e5b0ac92ef1e68a4b14d05a9ac12ba8835b1e0c9d018032907		1	repo:docs/v2-128
+1034	GeometryCells	refine	docs/v2-128/refine/GeometryCells.lean	20c154bd80a0a20eb8c13abfe882f3ea38bc01cc517464722985b778bb6502ed		1	repo:docs/v2-128
+1035	CheckedGeometry	refine	docs/v2-128/refine/CheckedGeometry.lean	7b7170335286177e2adfed07a900df419a603d4bd5a8aad0544915d03e90d1c7		2	repo:docs/v2-128
+1036	OrderedReader	refine	docs/v2-128/refine/OrderedReader.lean	c65fa4b1def46e44603549de5f27cf5e06134777953f16c56aa91dcef32bd4ea		1	repo:docs/v2-128
+1037	V2Packing	refine	docs/v2-128/refine/V2Packing.lean	4cff4500902f1350bfe38f68964943b80a4f32090bb13956cc45990ffe075949		1	repo:docs/v2-128
+1038	CoinDeterminism	refine	docs/v2-128/refine/CoinDeterminism.lean	d752282cdb552ef02d8e10137a43b2ccc6f6f94c832fe0d5fcf8116198526288		1	repo:docs/v2-128
+1039	CoinValues	refine	docs/v2-128/refine/CoinValues.lean	bc785d78635cf5a80707bb505db5d2b0f98dbaf2c0ba7aa5b23f32a4072d69a3		2	repo:docs/v2-128
+1040	AbsorbedMatch	refine	docs/v2-128/refine/AbsorbedMatch.lean	f3d972662685cd68898427ea75f4d1f183293d7b27f3ec7f68f385b41fa3d939		1	repo:docs/v2-128
+1041	FirstClaim	refine	docs/v2-128/refine/FirstClaim.lean	47534d7e731c8f630af715afdfeecb0833bc5d119d1553b942000cdebd99bef6		1	repo:docs/v2-128
+1042	FinalMessage	refine	docs/v2-128/refine/FinalMessage.lean	1ea110d22a3df2f5e1207554ed1c3809a8aedbe368a3a7d09fcf772fc579ebdc		1	repo:docs/v2-128
+1043	ProjectedRefine	refine	docs/v2-128/refine/ProjectedRefine.lean	899c1422ee04247f35be73cc91718a85c3afec4184a7ff7c163c558e0a1b284d		3	repo:docs/v2-128
+1044	LaneValsRefine	refine	docs/v2-128/refine/LaneValsRefine.lean	09c99723c464346dcc2010691846d499fcf656833e8621cc8d477b53683a5138		1	repo:docs/v2-128
+1045	ExtColRefine	refine	docs/v2-128/refine/ExtColRefine.lean	6316d755d3d985ec627efbbd2b1a46b3e76892d5852311182d6794000aaf0dbe		1	repo:docs/v2-128
+1046	JointBaseRefine	refine	docs/v2-128/refine/JointBaseRefine.lean	f1da54a8b5225ab9044ae593965edcc3a6a8133d26747884e8d6558f6c46cf37		1	repo:docs/v2-128
+1047	LineSumsRefine	refine	docs/v2-128/refine/LineSumsRefine.lean	694c7fd024d3df178ab13fabcdad52624ae90dcfc53f4099aa602f03ebe4d48b		2	repo:docs/v2-128
+1048	QueryWeightRefine	refine	docs/v2-128/refine/QueryWeightRefine.lean	e378e44c914f91c6331380fda362e4498d517bb333d8f62096b6222e12f6309e		2	repo:docs/v2-128
+1049	FoldedWeightMath	refine	docs/v2-128/refine/FoldedWeightMath.lean	67ded2d836538837eba9809baa1d625bb3a9f0abfcf0f1dc9dea7c8d93cffc73		1	repo:docs/v2-128
+1050	RowSamples	refine	docs/v2-128/refine/RowSamples.lean	c48f15c74d3a822940389c80c21589f1f6e9baf7e422b8344c0f64a29158adc9		1	repo:docs/v2-128
+1051	FoldedWeightRefine	refine	docs/v2-128/refine/FoldedWeightRefine.lean	86cee39c1f9db566b1732878ed35813cbb91965e09cb4b59326d3450f52891cd		2	repo:docs/v2-128
+1052	SemanticRunningRefine	refine	docs/v2-128/refine/SemanticRunningRefine.lean	9717c1564e02c94317b4ac72be19396d34ffa7ae668ea2f839d5bce0931af3cc		3	repo:docs/v2-128
+1053	SelectorsRefine	refine	docs/v2-128/refine/SelectorsRefine.lean	7a2653b20bbe4a4db88a30e53f13880ff634a92f3cbb499c07c9ac5ab8128dd1		3	repo:docs/v2-128
+1054	CopyPairRefine	refine	docs/v2-128/refine/CopyPairRefine.lean	7ca0a05229e89ac2782f4adb5751a91c1027b0074a46ee6298e7a805e9d8664b		1	repo:docs/v2-128
+1055	PoseidonQuadRefine	refine	docs/v2-128/refine/PoseidonQuadRefine.lean	1d5c4d9b9c24264bb7d18c0ec8969305c046a88ab60e7a3c2557fea5d0c0cb3d		2	repo:docs/v2-128
+1056	SemanticPackedRefine	refine	docs/v2-128/refine/SemanticPackedRefine.lean	7d9aeaaae37ae8844259d11602bc22e96a4c98dd7a93ac066e8146e22ef26da9		1	repo:docs/v2-128
+1057	TerminalRefine	refine	docs/v2-128/refine/TerminalRefine.lean	78bbd5bac2716a9f2de603531838177720bb0d3cb099a19657d2560c5e866e7c		3	repo:docs/v2-128
+1058	WireRoots	refine	docs/v2-128/refine/WireRoots.lean	a46c13fbeb94f293e251f4c6f1b2e1bb93458e84fdc4a886b8976727dec191e7		1	repo:docs/v2-128
+1059	LeavesMatch	refine	docs/v2-128/refine/LeavesMatch.lean	a86b212341d5266062a9c50503df72a89fb669586aa8b3cff8b9a68344e7df8c		1	repo:docs/v2-128
+1060	TopForward	refine	docs/v2-128/refine/TopForward.lean	de51a6a79a464fb865b38fd76781c6354801a357412bbafcae08c04958787995		4	repo:docs/v2-128
+1061	funds.BoundedCollision	funds	docs/v2-128/funds/BoundedCollision.lean	5665727b815871faa6577a0018b5ba27d514275cdacd3523758262c3a0b6df9e		1	repo:docs/v2-128
+1062	funds.DoubleSpend	funds	docs/v2-128/funds/DoubleSpend.lean	b35aa8c3ce934b28646fa78e64b3c553feebca902b972bbed209f9a466037155		0	repo:docs/v2-128
+1063	funds.MerkleForest24	funds	docs/v2-128/funds/MerkleForest24.lean	2395169558de227984d7c1974a6b1079f2280dba80afd5212c7d6ac3e6b9ff50		0	repo:docs/v2-128
+1064	funds.UtxoConservation24	funds	docs/v2-128/funds/UtxoConservation24.lean	a5d153c8600438252fc8ecf1c6293ff0ab5967ddae5ca0b860d8171fc6f17392		2	repo:docs/v2-128
+1065	funds2.RuntimeRows24	funds2	docs/v2-128/funds2/RuntimeRows24.lean	25d0f9bd465190399789ec1d45980b3504a9ac486dc41988546d5a3ce9ba765e		2	repo:docs/v2-128
+1066	funds2.CheckpointProvenance24	funds2	docs/v2-128/funds2/CheckpointProvenance24.lean	70d13a427313fe0fa0e78f2ceed5b494662917aa19dfef804b3bdac6b7e66716		4	repo:docs/v2-128
+1067	funds2.MarkerUniqueness24	funds2	docs/v2-128/funds2/MarkerUniqueness24.lean	717ca637d91ea2bd4a67119a90cc0c931bf9b7b810dd7219b67c027079b07eb5		3	repo:docs/v2-128
+1068	funds2.SoundnessReduction24	funds2	docs/v2-128/funds2/SoundnessReduction24.lean	1f3b1765c39afdff2d83e7875e62437998df94a0a02fa255ffe54416ce2859ff		6	repo:docs/v2-128
+1069	funds2.VaultCustody24	funds2	docs/v2-128/funds2/VaultCustody24.lean	cbbc2b87b7d5f38709f2fe7228132967ec71f7680366f250d32c7c304d9f9c71		3	repo:docs/v2-128
+1070	funds2.TheoremA5V2Pin2	funds2	docs/v2-128/funds2/TheoremA5V2Pin2.lean	03ef8996248d924ef00fa0cfc1e3dd7450d64e0fcba26154a723cc577721f4db		9	repo:docs/v2-128
+1071	funds2.NonVacuity24	funds2	docs/v2-128/funds2/NonVacuity24.lean	3140288d32eb689026ebe5c2aee9bb5debdebdc36845ce8c9428c9bd40094cd4		11	repo:docs/v2-128
+1072	funds3.Poseidon24Match	funds3	docs/v2-128/funds3/Poseidon24Match.lean	65adaf17788d446a5198d59c8de8753843b884775ca3f70b5d752f696f4fbcf4		6	repo:docs/v2-128
+1073	funds3.AppendInvariant24	funds3	docs/v2-128/funds3/AppendInvariant24.lean	c1e24c7bd7b0ce66f1b5e9424043e065aef772fb3a4426fd1511a4521b4c6e3f		1	repo:docs/v2-128
+1074	funds3.AirToSpend24	funds3	docs/v2-128/funds3/AirToSpend24.lean	a8f4d24e725b635a57a87c9ea11cc248bfb53d46403997a4779d7574a15a8f8b		2	repo:docs/v2-128
+1075	funds3.SplVaultCustody24	funds3	docs/v2-128/funds3/SplVaultCustody24.lean	11077f98104cccd6b68f81ca0d1b434f8a2a10c48cab1326e4cfeaf5c3da1fd4		9	repo:docs/v2-128
+1076	funds3.WholeDispatch24	funds3	docs/v2-128/funds3/WholeDispatch24.lean	4c043045f83cd54af61112e87f0a6bb0b55f65d61b4f2f0432ba134a44db6f40		4	repo:docs/v2-128
+1077	fwd8.OrderedScaled	refine	docs/v2-128/refine/fwd8/OrderedScaled.lean	ae3243e164d3fb0170cead6a0190340375ab34ddd108f4b8550ac223f976060e		1	repo:docs/v2-128
+1078	fwd8.StrictFormat	refine	docs/v2-128/refine/fwd8/StrictFormat.lean	601ddc03c665f7d560cbf6a411f48ed5906b4fb3432a4c38c2e405ed98e820cc		1	repo:docs/v2-128
+1079	fwd8.DecoderBridge	refine	docs/v2-128/refine/fwd8/DecoderBridge.lean	284ab12799fbf789101a886040787fbc0073a30a8048923cdfb50740c0977dc6		8	repo:docs/v2-128
+1080	fwd8.ScaledLineRefine	refine	docs/v2-128/refine/fwd8/ScaledLineRefine.lean	669836b90baa2377ef13e42e36c621fbf5202a1dd5a91e83b736692e7e59f8ae		3	repo:docs/v2-128
+1081	fwd8.TraceFromClean	refine	docs/v2-128/refine/fwd8/TraceFromClean.lean	a020cff22d8b21b197322f7b7cb47f1bd3eb470e738acd3efe15f28412f38a56		1	repo:docs/v2-128
+1082	Book	campaign	docs/v2-128/campaign/Book.lean	bce7c57723ee2aad7ba426aac133bd86307697181b758e9b1e966e7f7c197797		3	repo:docs/v2-128
+1083	Transfer	generated-campaign	gen:docs/v2-128/campaign/transfer.py	b76d6ad92dcfc3db736e5135c8ac284d623ef488abae6e36fbdea775399af24e		2	generated from docs/v2-128/lean436/Priv/P16/SimSound.lean
+1084	Batch	campaign	docs/v2-128/campaign/Batch.lean	eea19c944cea6546480bf5f1424a2715e782f15a775ebdb6f473174dd050ad0a		2	repo:docs/v2-128
+1085	Simulation	campaign	docs/v2-128/campaign/Simulation.lean	1b83e4c8e3921a87f2db7e25ad63aed4fb6bb98885167e6dc73709f26ae369a8		1	repo:docs/v2-128
+1086	Campaign	campaign	docs/v2-128/campaign/Campaign.lean	b87e23cbd07e37c8a69ee955c7e198af54fede6d6b682821130815ddea65352a		3	repo:docs/v2-128
+1087	Checks	campaign	docs/v2-128/campaign/Checks.lean	8a098a396accfa5bda8d589acc9ce6aa64a317905a77fef755dc961255c3ba4a		2	repo:docs/v2-128
+1088	Coupling	generated-redirect	gen:docs/v2-128/redirect/coupling.py	ac20d39384d4b80a004a870385e1bd1ea272f355eeb1b3b2f9e8494ed1ae88fe		1	generated from docs/v2-128/campaign/Simulation.lean
+1089	Fresh	redirect	docs/v2-128/redirect/Fresh.lean	ac5223c330bbde153c444138af642b46c3f5e401db92a04a75eac33ac4f3fc37		1	repo:docs/v2-128
+1090	RedirectReduction	redirect	docs/v2-128/redirect/RedirectReduction.lean	86f492e08566cd89bc9b71fba13cc9c525df6f677ecf92553cdf360204fe2c9c		2	repo:docs/v2-128
+1091	OwnerGame	redirect2	docs/v2-128/redirect2/OwnerGame.lean	b64afd12efa84235d8607c7d7ab62dc282419d0a9d32832c970ba32cca241157		1	repo:docs/v2-128
+1092	Disclosure	redirect2	docs/v2-128/redirect2/Disclosure.lean	c4c5d158fa11a7e8c55abab6eb0159d550e99d817abeb655fba94275229b879f		1	repo:docs/v2-128
+1093	Support	redirect	docs/v2-128/redirect/Support.lean	c2363c0c5ae81cc110f30f5640f5bc21f90919c282c01a93e88e1d324295aed4		1	repo:docs/v2-128
+1094	Positive	redirect	docs/v2-128/redirect/Positive.lean	25bf1cc85a8a1a0c3fa68b5190bec815784e8fd28554aa6c898cf21c4aec21ab		1	repo:docs/v2-128
+1095	Composition	redirect	docs/v2-128/redirect/Composition.lean	913f8008860ce2cea4f283f6b0f42c3ed3dd4f8b38b0c91bb4b96a9a6e3225a5		2	repo:docs/v2-128
+1096	Bound	redirect2	docs/v2-128/redirect2/Bound.lean	82056507c8498a1edb5a2257c36774e7a9da79daa4020d421c4a85096cde1e10		2	repo:docs/v2-128
+1097	Enclosure	redirect2	docs/v2-128/redirect2/Enclosure.lean	95901769ed0e46be32a1d75a0ec755ed84dc37466c8b577ecd82b0b489e01651		1	repo:docs/v2-128
+1098	Witness	generated-redirect2	gen:docs/v2-128/redirect2/witness.py	0ecbb194a2349a2b4dc5b908d1c707515444ed4b76b615d257a7d5ee18e9ab5f		2	generated from docs/v2-128/lean436/Priv/P15/NonVacuity.lean
+1099	Joint	redirect2	docs/v2-128/redirect2/Joint.lean	4deb7189ae638e6ac15ddd115d739da6b82d0f16b94a6217d6f7459e3bc8ec2c		3	repo:docs/v2-128
+1100	fwd8.SupertraceLift	refine	docs/v2-128/refine/fwd8/SupertraceLift.lean	440e2eb24d72632c98a3d455a67cb1f1b84210a33c7f7b0d6bfb5c9b970c2e5b		3	repo:docs/v2-128
+1101	fwd8.TopForward8	refine	docs/v2-128/refine/fwd8/TopForward8.lean	88777a8926c94f74b1f2cead1c35383ee5c382b11dd0af6c786e0b7733d1662f		4	repo:docs/v2-128
+1102	fwd8.Compose8	refine	docs/v2-128/refine/fwd8/Compose8.lean	7541cc23851d8e3dfe1749ad78c62673954da2eb256c6d663cf23847e8f23aaf		1	repo:docs/v2-128
+1103	fwd8.Oracle8	refine	docs/v2-128/refine/fwd8/Oracle8.lean	9dfbc9643c55379784b5c7ec0b30813d744c8e5a6b82a297ccc96689eaf89b36		2	repo:docs/v2-128
+1104	fwd8.Adaptive8	refine	docs/v2-128/refine/fwd8/Adaptive8.lean	1175fdd3a7cfd51a4ca8180f99cb2d04b56444614ea62cbe112c58e5abe045d1		2	repo:docs/v2-128
+1105	Forward	campaign	docs/v2-128/campaign/Forward.lean	e3c3f5f62e809aa68fd3f5c5a153938017bab8dabda5d1bf4735ec1ec1221e33		2	repo:docs/v2-128
+1106	Interleaved	redirect	docs/v2-128/redirect/Interleaved.lean	7e2bc766be46ca5f8d6acc6402f4bc51278f635232ed0c7ff449b312abd18130		3	repo:docs/v2-128
+1107	LinkSteps	prefix	docs/v2-128/prefix/LinkSteps.lean	4611947db3d5c2ca53bdc5f4a56dddf493db7a7f86aae7f79d3db2cca9a1e3a1		1	repo:docs/v2-128
+1108	LinkTranscript	prefix	docs/v2-128/prefix/LinkTranscript.lean	308b6c20389957ffc2ac55bdb3bd305008ea9b68c4c297dd874c2d4f9679e268		1	repo:docs/v2-128
+1109	LinkTrees	prefix	docs/v2-128/prefix/LinkTrees.lean	0df35d9615d6ff1585d891fd989f207f229b5a7ea93b32e16eb001f804ae48f8		1	repo:docs/v2-128
+1110	LinkCall	prefix	docs/v2-128/prefix/LinkCall.lean	78dedb475e690587e6a6d46205638fbcc4a31b46deac03cc365ef36354427b8b		2	repo:docs/v2-128
+1111	OrderedCalls	prefix	docs/v2-128/prefix/OrderedCalls.lean	408639c754bb2e66b7928f481bfd599f00e777139d5388131180f1754cbf440f		2	repo:docs/v2-128
+1112	SharedExecution	prefix	docs/v2-128/prefix/SharedExecution.lean	fe78d36076993ab6ca40a29d43b59c914ef47a62e1990ecaeaa70aadb7312753		1	repo:docs/v2-128
+1113	SharedSound	prefix	docs/v2-128/prefix/SharedSound.lean	d122a4813e709f9d0677764de13aa8243b2b455c7e85f6e7ec3941624bc4f2e1		1	repo:docs/v2-128
+1114	WireSteps	prefix	docs/v2-128/prefix/WireSteps.lean	3be51f788343fb1e009b83de93473a2ecec9b060cfb083dce96c2ef286fde086		1	repo:docs/v2-128
+1115	fwd8.Interleave8	refine	docs/v2-128/refine/fwd8/Interleave8.lean	0ae0f6d99c0f39bcef32f5a933f2f2024da6bafc5647e08dc4d963f1029b1966		1	repo:docs/v2-128
+1116	fwd8.RealOrder8	refine	docs/v2-128/refine/fwd8/RealOrder8.lean	fa514630009657c117214b377c23f6f3559038d5a26dd8a7962f72ffab5c444d		1	repo:docs/v2-128
+1117	fwd8.Fixture8	refine	docs/v2-128/refine/fwd8/Fixture8.lean	99223c27dacdc2e437da6c0ec85c969f1b5f1118c990e5e3ef8ea37fa7b62afe		1	repo:docs/v2-128
+1118	fwd8.Withdrawal8	refine	docs/v2-128/refine/fwd8/Withdrawal8.lean	bffe75a5ed15eab4ec264019ed4bb51a61b1472f1e879e4927f796fd6d54fb1f		2	repo:docs/v2-128
+1119	model.SpendRelation	model	docs/v2-128/model/SpendRelation.lean	d6e8b0397e207b59c9231d71919073a49474bd0ef7e23b35c7a9afed4552463b		2	repo:docs/v2-128
+1120	model.NoDuplicateNotes	model	docs/v2-128/model/NoDuplicateNotes.lean	e63c831dc3cf98335f39289b1a79a508230d04ebd95dea5c48029205ae1ac420		1	repo:docs/v2-128
+1121	model.Hypotheses	model	docs/v2-128/model/Hypotheses.lean	00826c7bc837b58194f5728c4673f53075b22611fbd96173477167f5e2467127		4	repo:docs/v2-128
+1122	model.Pin3Witness	model	docs/v2-128/model/Pin3Witness.lean	8ee90541c93f3c39ddc6c1767759352688b7f1e4821542a4979a8ea50c2feefb		1	repo:docs/v2-128
+1123	model.V2Model	model	docs/v2-128/model/V2Model.lean	2c99c0cc48863f87a05cf6ea03c5ffd409272120044164b1ddcda78c69ef9a38		2	repo:docs/v2-128
+1124	model.Bounds	model	docs/v2-128/model/Bounds.lean	16fc86e7f7ffd62b73b2681965e095afed4defa934e847c63112e6f4f8b6eea0		3	repo:docs/v2-128
+1125	model.NonVacuity	model	docs/v2-128/model/NonVacuity.lean	5201d4bae5348a7399c8b00ad6c536d884b8339f462d8bc5f8d10dc5a6af3fb9		3	repo:docs/v2-128
+1126	rev.QueryOrderModel	refine	docs/v2-128/refine/rev/QueryOrderModel.lean	a5220b700623f0b02ecae646241edeeb09dd44b81f1f2c06802eb15de7a087de		2	repo:docs/v2-128
+1127	rev.FixtureScan	refine	docs/v2-128/refine/rev/FixtureScan.lean	e393ad584244ce6d87c688ae5cceba74c9b508fe4a51c950c06780e2c9b1bb22		1	repo:docs/v2-128
+1128	rev.RevSort	refine	docs/v2-128/refine/rev/RevSort.lean	ec205649f216e0a2e47119b79bb3c1f1071566d06cc4a66b7116560ab49e2bc2		2	repo:docs/v2-128
+1129	rev.SoundTransport	refine	docs/v2-128/refine/rev/SoundTransport.lean	4969e66ae2ce406a33feafca19b60251cff2439af1091c0361701529fdb0abd8		1	repo:docs/v2-128
+1130	rev.RevFormat	refine	docs/v2-128/refine/rev/RevFormat.lean	aa694c7d1bf222ef827b7119b735957add81c6a30d765a26a50ad64b678f9222		1	repo:docs/v2-128
+1131	iff.InterfaceBridge	refine	docs/v2-128/refine/iff/InterfaceBridge.lean	9224a1d2cbf5a537a5c9dd9713898b5cfcbedf70ecf4d8575b187f9747aabf0b		3	repo:docs/v2-128
+1132	rev.RevSemantic	refine	docs/v2-128/refine/rev/RevSemantic.lean	4ca1fd4a24504ff415005fa3b20d0a2861d185ae96cf31d3c0d4db84e426c959		1	repo:docs/v2-128
+1133	rev.RevPrep	refine	docs/v2-128/refine/rev/RevPrep.lean	2c875606a4605db467e02d3b01eaeb5eb27e2c3eb706be7df5be0c218104e807		5	repo:docs/v2-128
+1134	rev.RevRelations	refine	docs/v2-128/refine/rev/RevRelations.lean	a7a504d4b9d47ba777d8d5d4a3a6751947f55132ec1f43c0f88d7b8eae3acb6d		4	repo:docs/v2-128
+1135	rev.RevFinal	refine	docs/v2-128/refine/rev/RevFinal.lean	c75c58a797c83208da9ba87e5b91f164551b87c06c04fae6f056456b3990e62e		5	repo:docs/v2-128
+1136	rev.RevSweep	refine	docs/v2-128/refine/rev/RevSweep.lean	ec238295bbf8809fddd959ca63cd594c5baa9d9beb30990a758f7be91110d2fc		3	repo:docs/v2-128
+1137	rev.RevParents	refine	docs/v2-128/refine/rev/RevParents.lean	56f8281bf111390e8a7ace1faa120e93ad4bed97b4530fc92969118641d699d7		2	repo:docs/v2-128
+1138	rev.RevLeaves	refine	docs/v2-128/refine/rev/RevLeaves.lean	66b8e4cac206c87122be46eeee97be3aae74a93ed193edbbf4d5ad405bc577f3		2	repo:docs/v2-128
+1139	rev.RevMerkle	refine	docs/v2-128/refine/rev/RevMerkle.lean	fe19173796ac791da8ab97f0efecb6ac313ca354e8ce6238411c87d31e613693		4	repo:docs/v2-128
+1140	rev.TopReverse	refine	docs/v2-128/refine/rev/TopReverse.lean	d45fd42ff973c18d74e7f4e41369d20a1fd92d43a1b5abdbebf450b720753b67		4	repo:docs/v2-128
+1141	iff.ForwardExport	refine	docs/v2-128/refine/iff/ForwardExport.lean	0750eec7e997810d68e9183c83c0ca9e59877ce3bc4bfb43a06d92a80b81d123		2	repo:docs/v2-128
+1142	iff.ReverseContains	refine	docs/v2-128/refine/iff/ReverseContains.lean	92bf384b59d9a082996c4aca23ff5256d40375c79e02da86127ae553f92cb67f		4	repo:docs/v2-128
+1143	iff.OracleIff	refine	docs/v2-128/refine/iff/OracleIff.lean	c6015a67fbe9760a6f12a40ac88dec283e529d92c12126e4b7dce2f330c7ced2		2	repo:docs/v2-128
+1144	rev.WireBound	refine	docs/v2-128/refine/rev/WireBound.lean	49560f22912b79676bd8bc49fd3f845b3f15727386db034d7004ef41895100e4		1	repo:docs/v2-128
+1145	BCHLink.Refinement	bchlink	docs/v2-128/bchlink/BCHLink/Refinement.lean	67655a26d21764564b9e2ed8bb1fc0256d02dc0f6ccd7101c10ddebcc246fdca		3	repo:docs/v2-128
+1146	iff.TopIff	refine	docs/v2-128/refine/iff/TopIff.lean	7d5d013176d6d03b4ab6a8bf095c30f65ceb227e296edf08907610ffefb26164		3	repo:docs/v2-128
+1147	funds3.CpiBridgeO5	funds3	docs/v2-128/funds3/CpiBridgeO5.lean	d6d3d43412100bcf674dc603ef4374a4f059ebdca434ba1b8903f70ec526ae0a		10	repo:docs/v2-128
+1148	funds3.TheoremA5V2Pin2Complete	funds3	docs/v2-128/funds3/TheoremA5V2Pin2Complete.lean	87d32335db042f4e89c4586c8a01ddf354c4ac820856bd67f8ac6a51006d4b50		8	repo:docs/v2-128
+1149	funds4.AdaptiveCpiBridge24	funds4	docs/v2-128/funds4/AdaptiveCpiBridge24.lean	c0939aa581cb387e4a66f066f508aea0bd7f837415d7134d47c8c5de374009f2		12	repo:docs/v2-128
+1150	funds4.Cost3Soundness24	funds4	docs/v2-128/funds4/Cost3Soundness24.lean	da9cf44d34db9ccccfe600a7d103ebfc144b5c1686eac748dce327d37d5af6b6		8	repo:docs/v2-128
+1151	funds4.NativePoolHandlers24	funds4	docs/v2-128/funds4/NativePoolHandlers24.lean	aa989ffabc9785c0090c5a4d6c52e4582710c7e94991fd658a76beef0776c375		6	repo:docs/v2-128
+1152	funds4.TheoremA5V2Pin2V4	funds4	docs/v2-128/funds4/TheoremA5V2Pin2V4.lean	f5b46255f0a4c3583ce68cfc4e62701d5b95286dcbf6496d2829f88b8cb6d2c4		4	repo:docs/v2-128
+1153	funds4.NonVacuityV4	funds4	docs/v2-128/funds4/NonVacuityV4.lean	5dfb3a47cf375cc098666b4e35a027ae25457feb0debc813ade203ab1dac9338		5	repo:docs/v2-128
+1154	iff.NonVacuity	refine	docs/v2-128/refine/iff/NonVacuity.lean	6f4270a6d34f0c2157a18562513d811a28adac73f7f7fbc04390e8a9e47b7fba		3	repo:docs/v2-128
+1155	iff.Referee.BchDischargeProbe	refine	docs/v2-128/refine/iff/Referee/BchDischargeProbe.lean	0c5ec322b4347364d8bc91426ce98310dc513f2172eb769e1b5162cc0646219b		2	repo:docs/v2-128
 0	Lean	toolchain	leanprover/lean4:v4.36.0-rc2	b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a		0	LEAN_BIN_DIR
 0	Aeneas	library	aeneas/backends/lean	0d21a9ec7bbbb110110cacc14464a47fd71c8705		0	AENEAS_LEAN (Aeneas.olean=1847435c5582d59ef9c0b26977f454e2902e610ed359e6a5bce2361e2c6dd608)
 0	Mathlib	library	.lake/packages/mathlib	9d581dfff2e41de989072ea63abf3daf69311520		0	AENEAS_LEAN/.lake/packages/mathlib

@@ -1,0 +1,55 @@
+import Priv.P12.Publication
+import Priv.P10.Secret
+
+noncomputable section
+namespace V2.ZK.Pin3
+open Sound Sound.RO Hybrid Hybrid.Lazy Honest
+open scoped Classical V2.Sound.Concrete
+set_option autoImplicit false
+set_option maxRecDepth 2048
+set_option exponentiation.threshold 512
+set_option maxHeartbeats 600000
+
+-- The generator inserts the field cardinality and remainder lemmas from P8,
+-- the loss and limit from P11 and the campaign definitions and bounds from P14.
+-- PIN3_NUMERICS
+
+def reads (free : ℕ) := 8*(9*2^21 - 3 + 2*21345 + 2*free + 2*3072 + 245 + 64)
+
+def lossAt (free : ℕ) : ℝ :=
+  8 * (3 / (radix : ℝ) + ((21345+free : ℕ) : ℝ) / 2^496) +
+    8*3072*rejected radix orderF^2
+
+theorem count :
+    Fintype.card Concrete.Free = 8246 ∧ internal = reads 8246 ∧ reads 8246 = 151520000 :=
+  ⟨Concrete.sizeFree, rfl, by decide⟩
+
+theorem substituted (n q k p : ℕ) :
+    privacyBoundOfFree (Fintype.card Concrete.Free) n q k p = campaignBound n q k p := by
+  rw [Concrete.sizeFree]
+  rfl
+
+/-- Exact rational expression, keeping the eight-term geometric sum symbolic. -/
+theorem exactCampaign :
+    privacyBoundOfFree 8246 (2^20) (2^96) (2^20) (2^20) =
+      5704349895550914321503969724863606035518925029910996403767696548951978154723852369765006635133642006247 /
+      24388660549343689307668728357759111763660922989570087116087163747073216709529418907189891430183531024686147899385989241370687309994439728955392 +
+      37098911089424064601276851 / 105312291668557186697918027683670432318895095400549111254310977536 *
+      ∑ i : Fin 8, (Trial.Four.cost : ℝ) ^ i.val := by
+  change campaignBound (2^20) (2^96) (2^20) (2^20) = _
+  unfold campaignBound badBound
+  rw [Strict.floorValue]
+  generalize (∑ i : Fin 8, (Trial.Four.cost : ℝ) ^ i.val) = g
+  norm_num [Secret.cost, internal, Strict.limit, radix, N]
+  ring
+
+theorem campaign :
+    let x := privacyBoundOfFree 8246 (2^20) (2^96) (2^20) (2^20)
+    620900 / 10^45 < x ∧ x < 620901 / 10^45 ∧ x < dy 130 :=
+  ⟨owner_campaignBound_enclosure.1, owner_campaignBound_enclosure.2, owner_campaignBound_bits.2⟩
+
+#print axioms count
+#print axioms substituted
+#print axioms exactCampaign
+#print axioms campaign
+end V2.ZK.Pin3

@@ -1,4 +1,5 @@
 import Simulation
+import PrefixBound
 import Cost2.Security
 
 noncomputable section
@@ -30,8 +31,15 @@ abbrev HonestData {I : Type} (family : I → PublicPayment) :=
 def charged {k : ℕ} (Q outside : ℕ) (calls : Fin k → ℕ) :=
   (∀ i, calls i ≤ 1369) ∧ outside + ∑ i, calls i ≤ Q
 
-theorem charge_prefixes {k Q outside : ℕ} (c : Fin k → ℕ)
-    (h : ∀ i, c i ≤ 1369) (room : outside + 1369 * k ≤ Q) : charged Q outside c := by
+/-- The example budgets reserve the whole allowance for every submission. -/
+theorem charge_reservations {k Q outside : ℕ} (room : outside + 1369 * k ≤ Q) :
+    charged Q outside (fun _ : Fin k => 1369) := by
+  exact ⟨fun _ => le_rfl, by simpa [Nat.mul_comm] using room⟩
+
+theorem charge_prefixes {k Q outside : ℕ} (runs : Fin k → Meter.Prefix)
+    (room : outside + 1369 * k ≤ Q) :
+    charged Q outside (fun i => (runs i).reads.length) := by
+  have h := fun i => Meter.prefix_bound (runs i).run
   refine ⟨h, le_trans (Nat.add_le_add_left (Finset.sum_le_sum
     (s := Finset.univ) (fun i _ => h i)) outside) ?_⟩
   simpa [Nat.mul_comm] using room

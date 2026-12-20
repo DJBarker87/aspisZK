@@ -87,11 +87,11 @@ EMITTED_SPECS = {
         "origin": "V2-PIN-1/V2-PIN-2 extract/lean.sha256 (ELF 86bd5702)",
     },
     "AspisV2Prover.TypesExternal": {
-        "rule": "emitted-prover",
+        "rule": "emitted-prover-joint",
         "source_path": "emit:AspisV2Prover/TypesExternal.lean",
-        "sha256": "21a65c6e70be49f22aeaa32675f8c76497a481c88787f6f7be7b999ff8626f3d",
-        "deps": ["Aeneas"],
-        "origin": "V2-PIN-1/V2-PIN-2 extract/lean.sha256",
+        "sha256": "be54bc8eba92930072de6c0902c89ea5d76412ff2d6e21973015b0291c8fefbb",
+        "deps": ["Aeneas", "AspisV2.TypesExternal"],
+        "origin": "V2-PIN-1/V2-PIN-2 raw 21a65c6e + docs/v2-128/model/joint_prover_externals.py",
     },
     "AspisV2Prover.Types": {
         "rule": "emitted-prover",
@@ -101,11 +101,11 @@ EMITTED_SPECS = {
         "origin": "V2-PIN-1/V2-PIN-2 extract/lean.sha256",
     },
     "AspisV2Prover.FunsExternal": {
-        "rule": "emitted-prover",
+        "rule": "emitted-prover-joint",
         "source_path": "emit:AspisV2Prover/FunsExternal.lean",
-        "sha256": "dd9cba183d7f9a0c2923aa3c74112c3815f528f81f697080d7f0effd02748dfb",
-        "deps": ["Aeneas", "AspisV2Prover.Types"],
-        "origin": "V2-PIN-1/V2-PIN-2 extract/lean.sha256",
+        "sha256": "4c6946127afad0d86990607cc45bed8a944e022df91fe159a5979da12cb69327",
+        "deps": ["Aeneas", "AspisV2Prover.Types", "AspisV2.FunsExternal"],
+        "origin": "V2-PIN-1/V2-PIN-2 raw dd9cba18 + docs/v2-128/model/joint_prover_externals.py",
     },
     "AspisV2Prover.Funs": {
         "rule": "emitted-prover",
@@ -356,6 +356,7 @@ def build_release_root_index() -> tuple[dict[str, tuple[str, pathlib.Path]], dic
         ("bchlink", V2_DIR / "bchlink", "BCHLink"),
         ("bch-bridge", V2_DIR / "lean-arklib", "BCH"),
         ("campaign", V2_DIR / "campaign", None),
+        ("prefix", V2_DIR / "prefix", None),
         ("refine", V2_DIR / "refine", None),
         ("prover-refine2", V2_DIR / "prover-refine2", None),
         ("prover-refine3", V2_DIR / "prover-refine3", None),
@@ -365,6 +366,8 @@ def build_release_root_index() -> tuple[dict[str, tuple[str, pathlib.Path]], dic
         ("funds4", V2_DIR, "funds4"),
         ("redirect", V2_DIR / "redirect", None),
         ("redirect2", V2_DIR / "redirect2", None),
+        ("multirho", V2_DIR / "multirho", None),
+        ("model", V2_DIR, "model"),
     ]
 
     all_hits: dict[str, list[tuple[str, pathlib.Path]]] = defaultdict(list)
@@ -376,17 +379,17 @@ def build_release_root_index() -> tuple[dict[str, tuple[str, pathlib.Path]], dic
                 continue
             if rule == "bchlink" and "vendor" in rel.parts:
                 continue
-            if rule == "campaign" and "Referee" in rel.parts:
+            if rule in ("campaign", "prefix") and "Referee" in rel.parts:
                 continue
             if rule == "refine" and rel.parts[0] == "Referee":
                 continue
             if rule == "refine" and rel.parts[:2] == ("rev", "Referee"):
                 continue
-            if rule in ("funds2", "funds3", "funds4") and "Referee" in rel.parts:
+            if rule in ("funds2", "funds3", "funds4", "model") and "Referee" in rel.parts:
                 continue
             if rule == "redirect2" and "Referee" in rel.parts:
                 continue
-            if rule in ("prover-refine2", "prover-refine3") and "Referee" in rel.parts:
+            if rule in ("prover-refine2", "prover-refine3", "multirho") and "Referee" in rel.parts:
                 continue
             if rule == "lean436" and rel.parts[:2] == ("Cost3", "Referee"):
                 continue
@@ -573,8 +576,16 @@ def per_headline_closure_check(
         emitted = sorted({x.split(".", 1)[0] for x in cone if x in EMITTED_SPECS})
         # Under funds4/joint_externals.py, AspisV2 and AspisV2Pool share TypesExternal
         # (and three concrete stdlib defs) and coexist in one Lean environment;
-        # AspisV2Prover remains disjoint.
-        single_ok = (len(emitted) <= 1) or (set(emitted) == {"AspisV2", "AspisV2Pool"})
+        # under model/joint_prover_externals.py, AspisV2 and AspisV2Prover share
+        # TypesExternal and FunsExternal (2 types + 11 stdlib functions, zero axiom
+        # duplication) and coexist in one Lean environment. AspisV2Pool and
+        # AspisV2Prover remain disjoint.
+        em_set = set(emitted)
+        single_ok = (
+            (len(em_set) <= 1)
+            or (em_set == {"AspisV2", "AspisV2Pool"})
+            or (em_set == {"AspisV2", "AspisV2Prover"})
+        )
         report[m] = {
             "modules": len(cone),
             "emitted": emitted,
@@ -624,7 +635,7 @@ def main() -> int:
     # Verify audit buckets match emitted closures.
     for row in headlines:
         em = set(hl_report[row["module"]]["emitted"])
-        if em == {"AspisV2Prover"}:
+        if "AspisV2Prover" in em:
             exp = "prover"
         elif "AspisV2Pool" in em:
             exp = "pool"
