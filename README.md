@@ -14,6 +14,7 @@ For an explanation of how the verifier and proofs work, together with a short fi
 | **Zero-knowledge & privacy** | Masked algebraic part of every proof simulated with zero error; `(q + k + n + p)/2^100` across up to `2^20` payments, proved on the [translated browser Rust prover](proofs/privacy/real-prover/release/Rel2RelBrowser.lean#L185-L287) |
 | **Copied proofs & completeness** | `(work + submissions + honest proofs)/2^100` plus public-data secret recovery on the [translated payment page and verifier](docs/COVERAGE.md#copied-proofs-and-running-time); fresh-wallet first-payment completeness (`≤ 33/10,000` retry exhaustion) |
 | **Application & custody** | Shielded pool for SOL and SPL tokens, under 20 s end to end via relayer, notes encrypted with X-Wing (X25519 + post-quantum ML-KEM-768), vault accounting and no-double-spend proved on the translated pool Rust |
+| **End-to-end soundness** | For native SOL pools, two Lean theorems covering the translated verifier, pool, browser prover and payment page: no double spend, conservation of funds and no payment without a valid witness, about 104 bits against an attacker alone and about 103 bits with up to 2^20 honest users in the same campaign ([summary](docs/end-to-end/README.md)) |
 | **Documentation & proofs** | [Fifteen-minute reviewer guide](REVIEWERS.md) · [Theorems and hypotheses](docs/COVERAGE.md) · [Trust boundary](TRUST.md) · [Verifier paper (PDF)](docs/verifier.pdf) · [CU engineering history](docs/ENGINEERING.md) |
 
 ## Quick start
@@ -40,7 +41,7 @@ cargo run --release -p aspis-r1-cost-probe --example mute_timing_quick --feature
 
 On devnet, the verifier, registry and upload programs are deployed without an upgrade authority and rebuild byte for byte from this repository.
 
-Still to do: finish some of the formal verification on the wallet, and begin development of V2 targeting 128-bit soundness.
+The end-to-end soundness theorems cover native SOL; SPL token pools and end-to-end privacy are in progress. Still to do: finish some of the formal verification on the wallet. The [`v2128bit`](https://github.com/DJBarker87/aspisZK/tree/v2128bit) branch holds V2, a 128-bit-class verifier with 65 KB proofs that verifies and settles in one transaction.
 
 ## About
 
