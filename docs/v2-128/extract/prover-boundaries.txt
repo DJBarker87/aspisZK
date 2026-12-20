@@ -1,0 +1,210 @@
+Types
+std	core::array::iter::IntoIter
+std	core::iter::adapters::filter::Filter
+std	core::mem::maybe_uninit::MaybeUninit
+std	core::num::error::ParseIntError
+std	core::slice::iter::Windows
+std	core::slice::iter::ChunksExactMut
+std	core::sync::atomic::private::Align1
+std	core::sync::atomic::private::Align8
+std	core::sync::atomic::Atomic
+std	std::ffi::os_str::OsStr
+std	std::ffi::os_str::OsString
+std	std::thread::scoped::Scope
+std	std::thread::scoped::ScopedJoinHandle
+std	alloc::collections::btree::set::BTreeSet
+std	alloc::collections::TryReserveError
+other	typenum::uint::UInt
+other	sha2::core_api::Sha256VarCore
+other	generic_array::GenericArray
+other	generic_array::GenericArrayImplOdd
+other	generic_array::GenericArrayImplEven
+other	block_buffer::BlockBuffer
+other	digest::core_api::wrapper::CoreWrapper
+other	digest::core_api::ct_variable::CtVariableCoreWrapper
+other	zeroize::Zeroizing
+other	getrandom::error::Error
+{'std': 15, 'other': 10}
+sorry 0
+axiom 0
+opaque 0
+Funs
+std	core::array::equality::{impl core::cmp::PartialEq<[U; N]> for [T]}::ne
+std	core::array::iter::{impl core::iter::traits::collect::IntoIterator<T, core::array::iter::IntoIter<T, N>> for [T; N]}::into_iter
+std	core::array::iter::{impl core::iter::traits::iterator::Iterator<T> for core::array::iter::IntoIter<T, N>}::next
+std	core::array::{impl core::cmp::PartialOrd<[T; N]> for [T; N]}::lt
+std	core::array::{impl core::cmp::PartialOrd<[T; N]> for [T; N]}::partial_cmp
+std	core::array::{impl core::cmp::Ord for [T; N]}::cmp
+std	core::convert::{impl core::convert::AsRef<U> for &'_0 T}::as_ref
+std	core::convert::{impl core::convert::AsRef<U> for &'_0 mut T}::as_ref
+std	core::convert::{impl core::convert::AsRef<[T]> for [T]}::as_ref
+std	core::iter::traits::iterator::Iterator::find
+std	core::iter::traits::iterator::Iterator::any
+std	core::iter::traits::iterator::Iterator::all
+std	core::iter::traits::iterator::Iterator::filter
+std	core::iter::traits::iterator::Iterator::map
+std	core::iter::adapters::filter::{impl core::iter::traits::iterator::Iterator<Clause0_Item> for core::iter::adapters::filter::Filter<I, P>}::count
+std	core::iter::traits::iterator::Iterator::count
+std	core::iter::adapters::map::{impl core::iter::traits::iterator::Iterator<B> for core::iter::adapters::map::Map<I, F>}::next
+std	core::iter::adapters::take::{impl core::iter::traits::iterator::Iterator<Clause0_Item> for core::iter::adapters::take::Take<I>}::count
+std	core::iter::range::{impl core::iter::traits::iterator::Iterator<A> for core::ops::range::Range<A>}::count
+std	core::iter::range::{impl core::iter::traits::iterator::Iterator<A> for core::ops::range::RangeInclusive<A>}::count
+std	core::iter::traits::iterator::{impl core::iter::traits::iterator::Iterator<Clause0_Item> for &'_0 mut I}::next
+std	core::mem::drop
+std	core::num::{u8}::reverse_bits
+std	core::num::{u32}::reverse_bits
+std	core::num::{impl core::str::traits::FromStr<core::num::error::ParseIntError> for usize}::from_str
+std	core::ops::range::{core::ops::range::Range<Idx>}::contains
+std	core::option::{core::option::Option<T>}::as_deref
+std	core::option::{impl core::cmp::PartialEq<core::option::Option<T>> for core::option::Option<T>}::eq
+std	core::option::{impl core::ops::try_trait::Try for core::option::Option<T>}::branch
+std	core::option::{impl core::ops::try_trait::FromResidual<core::option::Option<!>> for core::option::Option<T>}::from_residual
+std	core::ptr::write_volatile
+std	core::ptr::mut_ptr::{*mut T}::add
+std	core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::any
+std	core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::all
+std	core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a T> for core::slice::iter::Iter<'a, T>}::count
+std	core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a mut T> for core::slice::iter::IterMut<'a, T>}::any
+std	core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a mut T> for core::slice::iter::IterMut<'a, T>}::all
+std	core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a mut T> for core::slice::iter::IterMut<'a, T>}::count
+std	core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a [T]> for core::slice::iter::ChunksExact<'a, T>}::count
+std	core::slice::iter::{impl core::iter::traits::iterator::Iterator<&'a mut [T]> for core::slice::iter::ChunksExactMut<'a, T>}::next
+std	core::slice::{[T]}::chunks_exact_mut
+std	core::slice::{[T]}::sort_unstable
+std	core::str::{str}::parse
+std	core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::new
+std	core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::load
+std	core::sync::atomic::{core::sync::atomic::Atomic<bool, core::sync::atomic::private::Align1<u8>>}::store
+std	core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::new
+std	core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::fetch_add
+std	core::sync::atomic::{core::sync::atomic::Atomic<usize, core::sync::atomic::private::Align8<usize>>}::load
+std	core::sync::atomic::compiler_fence
+std	core::tuple::{impl core::cmp::Ord for (U, T)}::cmp
+std	core::tuple::{impl core::cmp::PartialOrd<(U, T)> for (U, T)}::lt
+std	core::tuple::{impl core::cmp::PartialOrd<(U, T)> for (U, T)}::partial_cmp
+std	core::tuple::{impl core::cmp::PartialEq<(U, T)> for (U, T)}::ne
+std	core::tuple::{impl core::cmp::PartialEq<(U, T)> for (U, T)}::eq
+std	std::env::var
+std	std::ffi::os_str::{impl core::convert::AsRef<std::ffi::os_str::OsStr> for str}::as_ref
+std	std::thread::scoped::{std::thread::scoped::Scope<'scope, 'env>}::spawn
+std	alloc::collections::btree::set::{alloc::collections::btree::set::BTreeSet<T, A>}::insert
+std	alloc::collections::btree::set::{impl core::default::Default for alloc::collections::btree::set::BTreeSet<T, alloc::alloc::Global>}::default
+std	alloc::string::{impl core::ops::deref::Deref<str> for alloc::string::String}::deref
+std	alloc::vec::{alloc::vec::Vec<T>}::try_reserve_exact
+std	alloc::vec::{alloc::vec::Vec<T>}::truncate
+std	alloc::vec::{alloc::vec::Vec<T>}::as_mut_ptr
+std	alloc::vec::{alloc::vec::Vec<T>}::clear
+std	alloc::vec::{alloc::vec::Vec<T>}::dedup
+std	alloc::vec::{impl core::iter::traits::collect::IntoIterator<&'a T, core::slice::iter::Iter<'a, T>> for &'a alloc::vec::Vec<T>}::into_iter
+other	typenum::uint::{impl typenum::private::PrivateCmp<typenum::uint::UTerm, SoFar, SoFar> for typenum::uint::UTerm}::private_cmp
+other	typenum::uint::{impl typenum::private::PrivateCmp<typenum::uint::UInt<U, B>, SoFar, typenum::Less> for typenum::uint::UTerm}::private_cmp
+other	typenum::uint::{impl typenum::private::PrivateCmp<typenum::uint::UInt<Ur, typenum::bit::B0>, SoFar, Clause3_Output> for typenum::uint::UInt<Ul, typenum::bit::B1>}::private_cmp
+other	typenum::uint::{impl typenum::private::PrivateCmp<typenum::uint::UInt<Ur, typenum::bit::B1>, SoFar, Clause3_Output> for typenum::uint::UInt<Ul, typenum::bit::B1>}::private_cmp
+other	typenum::uint::{impl typenum::private::PrivateCmp<typenum::uint::UInt<Ur, typenum::bit::B0>, SoFar, Clause3_Output> for typenum::uint::UInt<Ul, typenum::bit::B0>}::private_cmp
+other	typenum::uint::{impl typenum::type_operators::Cmp<typenum::uint::UInt<Ur, typenum::bit::B0>, Clause2_Output> for typenum::uint::UInt<Ul, typenum::bit::B0>}::compare
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::to_isize
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::to_i64
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::to_i32
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::to_i16
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::to_i8
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::to_usize
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::to_u64
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::to_u32
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::to_u16
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::to_u8
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::ISIZE
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::I64
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::I32
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::I16
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::I8
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::USIZE
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::U64
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::U32
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::U16
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UInt<U, B>}::U8
+other	typenum::uint::{impl core::default::Default for typenum::uint::UInt<U, B>}::default
+other	typenum::uint::{impl core::clone::Clone for typenum::uint::UInt<U, B>}::clone
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::to_isize
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::to_i64
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::to_i32
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::to_i16
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::to_i8
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::to_usize
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::to_u64
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::to_u32
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::to_u16
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::to_u8
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::ISIZE
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::I64
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::I32
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::I16
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::I8
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::USIZE
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::U64
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::U32
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::U16
+other	typenum::uint::{impl typenum::marker_traits::Unsigned for typenum::uint::UTerm}::U8
+other	typenum::uint::{impl core::default::Default for typenum::uint::UTerm}::default
+other	typenum::uint::{impl core::clone::Clone for typenum::uint::UTerm}::clone
+other	typenum::type_operators::{impl typenum::type_operators::IsLessOrEqual<B, Clause1_Output> for A}::is_less_or_equal
+other	typenum::type_operators::{impl typenum::type_operators::IsLess<B, Clause1_Output> for A}::is_less
+other	typenum::private::{impl typenum::private::IsLessOrEqualPrivate<B, typenum::Equal, typenum::bit::B1> for A}::is_less_or_equal_private
+other	typenum::bit::{impl typenum::marker_traits::Bit for typenum::bit::B1}::to_bool
+other	typenum::bit::{impl typenum::marker_traits::Bit for typenum::bit::B1}::to_u8
+other	typenum::bit::{impl typenum::marker_traits::Bit for typenum::bit::B1}::new
+other	typenum::bit::{impl typenum::marker_traits::Bit for typenum::bit::B1}::BOOL
+other	typenum::bit::{impl typenum::marker_traits::Bit for typenum::bit::B1}::U8
+other	typenum::bit::{impl core::default::Default for typenum::bit::B1}::default
+other	typenum::bit::{impl core::clone::Clone for typenum::bit::B1}::clone
+other	typenum::private::{impl typenum::private::IsLessPrivate<B, typenum::Less, typenum::bit::B1> for A}::is_less_private
+other	typenum::{impl typenum::marker_traits::Ord for typenum::Equal}::to_ordering
+other	typenum::{impl typenum::marker_traits::Ord for typenum::Greater}::to_ordering
+other	typenum::bit::{impl typenum::marker_traits::Bit for typenum::bit::B0}::to_bool
+other	typenum::bit::{impl typenum::marker_traits::Bit for typenum::bit::B0}::to_u8
+other	typenum::bit::{impl typenum::marker_traits::Bit for typenum::bit::B0}::new
+other	typenum::bit::{impl typenum::marker_traits::Bit for typenum::bit::B0}::BOOL
+other	typenum::bit::{impl typenum::marker_traits::Bit for typenum::bit::B0}::U8
+other	typenum::bit::{impl core::default::Default for typenum::bit::B0}::default
+other	typenum::bit::{impl core::clone::Clone for typenum::bit::B0}::clone
+other	sha2::core_api::{impl digest::core_api::VariableOutputCore<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplOdd<u8, [u8; 0usize]>>>>>>>, typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplOdd<u8, [u8; 0usize]>>>>>>, block_buffer::Eager, typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplOdd<u8, [u8; 0usize]>>>>>>>, typenum::bit::B1> for sha2::core_api::Sha256VarCore}::finalize_variable_core
+other	sha2::core_api::{impl digest::core_api::VariableOutputCore<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplOdd<u8, [u8; 0usize]>>>>>>>, typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplOdd<u8, [u8; 0usize]>>>>>>, block_buffer::Eager, typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplOdd<u8, [u8; 0usize]>>>>>>>, typenum::bit::B1> for sha2::core_api::Sha256VarCore}::new
+other	sha2::core_api::{impl digest::core_api::VariableOutputCore<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplOdd<u8, [u8; 0usize]>>>>>>>, typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplOdd<u8, [u8; 0usize]>>>>>>, block_buffer::Eager, typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplOdd<u8, [u8; 0usize]>>>>>>>, typenum::bit::B1> for sha2::core_api::Sha256VarCore}::TRUNC_SIDE
+other	sha2::core_api::{impl digest::core_api::UpdateCore<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplEven<u8, generic_array::GenericArrayImplOdd<u8, [u8; 0usize]>>>>>>>> for sha2::core_api::Sha256VarCore}::update_blocks
+other	block_buffer::sealed::{impl block_buffer::sealed::Sealed for block_buffer::Eager}::split_blocks
+other	block_buffer::sealed::{impl block_buffer::sealed::Sealed for block_buffer::Eager}::invariant
+other	generic_array::impls::{impl core::convert::From<generic_array::GenericArray<T, typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UInt<typenum::uint::UTerm, typenum::bit::B1>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, typenum::bit::B0>, generic_array::GenericArrayImplEven<T, generic_array::GenericArrayImplEven<T, generic_array::GenericArrayImplEven<T, generic_array::GenericArrayImplEven<T, generic_array::GenericArrayImplEven<T, generic_array::GenericArrayImplOdd<T, [T; 0usize]>>>>>>>> for [T; 32usize]}::from
+other	digest::digest::{impl digest::digest::Digest<Clause0_Clause1_OutputSize, Clause0_Clause1_Clause0_ArrayType> for D}::finalize
+other	digest::digest::{impl digest::digest::Digest<Clause0_Clause1_OutputSize, Clause0_Clause1_Clause0_ArrayType> for D}::update
+other	digest::digest::{impl digest::digest::Digest<Clause0_Clause1_OutputSize, Clause0_Clause1_Clause0_ArrayType> for D}::new
+other	digest::core_api::wrapper::{impl digest::FixedOutput<Clause0_Clause2_OutputSize, Clause0_Clause2_Clause0_ArrayType> for digest::core_api::wrapper::CoreWrapper<T, Clause0_Clause1_BufferKind, Clause0_Clause1_Clause0_BlockSize, Clause0_Clause1_Clause0_Clause0_ArrayType, Clause1_Output>}::finalize_into
+other	digest::core_api::wrapper::{impl digest::Update for digest::core_api::wrapper::CoreWrapper<T, Clause0_BufferKind, Clause0_Clause0_BlockSize, Clause0_Clause0_Clause0_ArrayType, Clause2_Output>}::update
+other	digest::core_api::wrapper::{impl core::default::Default for digest::core_api::wrapper::CoreWrapper<T, Clause1_BufferKind, Clause1_Clause0_BlockSize, Clause1_Clause0_Clause0_ArrayType, Clause2_Output>}::default
+other	digest::core_api::ct_variable::{impl core::default::Default for digest::core_api::ct_variable::CtVariableCoreWrapper<T, OutSize, O, Clause0_Clause0_Clause0_BlockSize, Clause0_Clause0_Clause0_Clause0_ArrayType, Clause0_Clause1_OutputSize, Clause0_Clause1_Clause0_ArrayType, Clause0_Clause2_BufferKind, Clause0_Clause2_Clause0_BlockSize, Clause0_Clause2_Clause0_Clause0_ArrayType, Clause0_Clause3_Output, Clause1_ArrayType, Clause2_Output, Clause4_Output>}::default
+other	digest::core_api::ct_variable::{impl digest::core_api::FixedOutputCore<Clause0_Clause0_Clause0_BlockSize, Clause0_Clause0_Clause0_Clause0_ArrayType, Clause0_Clause2_BufferKind, Clause0_Clause0_Clause0_BlockSize, Clause0_Clause0_Clause0_Clause0_ArrayType, OutSize, Clause1_ArrayType, Clause4_Output> for digest::core_api::ct_variable::CtVariableCoreWrapper<T, OutSize, O, Clause0_Clause0_Clause0_BlockSize, Clause0_Clause0_Clause0_Clause0_ArrayType, Clause0_Clause1_OutputSize, Clause0_Clause1_Clause0_ArrayType, Clause0_Clause2_BufferKind, Clause0_Clause2_Clause0_BlockSize, Clause0_Clause2_Clause0_Clause0_ArrayType, Clause0_Clause3_Output, Clause1_ArrayType, Clause2_Output, Clause4_Output>}::finalize_fixed_core
+other	digest::core_api::ct_variable::{impl digest::core_api::UpdateCore<Clause0_Clause0_Clause0_BlockSize, Clause0_Clause0_Clause0_Clause0_ArrayType> for digest::core_api::ct_variable::CtVariableCoreWrapper<T, OutSize, O, Clause0_Clause0_Clause0_BlockSize, Clause0_Clause0_Clause0_Clause0_ArrayType, Clause0_Clause1_OutputSize, Clause0_Clause1_Clause0_ArrayType, Clause0_Clause2_BufferKind, Clause0_Clause2_Clause0_BlockSize, Clause0_Clause2_Clause0_Clause0_ArrayType, Clause0_Clause3_Output, Clause1_ArrayType, Clause2_Output, Clause4_Output>}::update_blocks
+other	block_buffer::{impl core::default::Default for block_buffer::Eager}::default
+other	zeroize::{impl zeroize::Zeroize for [Z; N]}::zeroize
+other	zeroize::{impl zeroize::Zeroize for Z}::zeroize
+other	zeroize::{zeroize::Zeroizing<Z>}::new
+other	zeroize::{impl zeroize::Zeroize for zeroize::Zeroizing<Z>}::zeroize
+other	zeroize::{impl core::convert::AsRef<T> for zeroize::Zeroizing<Z>}::as_ref
+other	zeroize::{impl core::ops::deref::Deref<Z> for zeroize::Zeroizing<Z>}::deref
+Aspis	aspis_statement::pool_v1::f5w24_trace::apply_hiding_noise_24::{impl core::ops::function::FnMut<(), aspis_core::field::M31> for aspis_statement::pool_v1::f5w24_trace::apply_hiding_noise_24::{closure}<'_0, '_1, '_2, F>}::call_mut
+other	block_buffer::{impl core::clone::Clone for block_buffer::Eager}::clone
+other	digest::core_api::ct_variable::{impl core::clone::Clone for digest::core_api::ct_variable::CtVariableCoreWrapper<T, OutSize, O, Clause3_Clause0_Clause0_BlockSize, Clause3_Clause0_Clause0_Clause0_ArrayType, Clause3_Clause1_OutputSize, Clause3_Clause1_Clause0_ArrayType, Clause3_Clause2_BufferKind, Clause3_Clause2_Clause0_BlockSize, Clause3_Clause2_Clause0_Clause0_ArrayType, Clause3_Clause3_Output, Clause4_ArrayType, Clause5_Output, Clause7_Output>}::clone
+other	digest::core_api::wrapper::{impl core::clone::Clone for digest::core_api::wrapper::CoreWrapper<T, Clause1_BufferKind, Clause1_Clause0_BlockSize, Clause1_Clause0_Clause0_ArrayType, Clause2_Output>}::clone
+other	digest::digest::{impl digest::digest::Digest<Clause0_Clause1_OutputSize, Clause0_Clause1_Clause0_ArrayType> for D}::digest
+other	getrandom::fill
+other	sha2::core_api::{impl core::clone::Clone for sha2::core_api::Sha256VarCore}::clone
+other	sha2::{impl core::clone::Clone for sha2::OidSha256}::clone
+Aspis	aspis_r1_cost_probe::f5w24_one_tx::compute_geometry_hints_f5
+Aspis	aspis_r1_cost_probe::f5w24_verify::read_state_f5_with_slices
+Aspis	aspis_r1_cost_probe::speed_kernels::parallel_work
+Aspis	aspis_r1_cost_probe::f5w24_prover::{aspis_r1_cost_probe::f5w24_prover::PrunedArityTree}::multiproof_recomputed
+Aspis	aspis_r1_cost_probe::f5w24_prover::{aspis_r1_cost_probe::f5w24_prover::BlockDomainF5}::new
+Aspis	aspis_r1_cost_probe::f5w24_prover::prove_sumcheck_f5
+Aspis	aspis_r1_cost_probe::f5w24_rank::trace_guard_w24
+{'std': 67, 'other': 100, 'Aspis': 8}
+sorry 33
+axiom 0
+opaque 0

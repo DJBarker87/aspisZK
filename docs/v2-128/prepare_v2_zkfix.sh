@@ -9,7 +9,8 @@ cd "$out/source"
 
 cp "$here/v2_zkfix_seed.py" \
    "$here/v2_zkfix_reject.py" \
-   "$here/v2_zkfix_tests.rs" .
+   "$here/v2_zkfix_tests.rs" \
+   "$here/v2_zkfix_worker_test.py" .
 
 cp "$here/v2_zkfix_tests.rs" crates/aspis-r1-cost-probe/examples/v2_zkfix_tests.rs
 

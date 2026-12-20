@@ -11,16 +11,23 @@ Changes:
    `crates/aspis-r1-cost-probe/Cargo.toml`.
 2. Adds compile-time guards in `crates/aspis-r1-cost-probe/src/lib.rs`
    forbidding `deterministic-test-seed` on `wasm32`, `solana`, and
-   `program-build` targets.
+   non-`prover` builds (including verifier-only `program-build` targets such
+   as `programs/r1-cost-probe`). On native hosts, the crate's `aspis` feature
+   enables `program-build` alongside `prover` for host test harnesses, so
+   `deterministic-test-seed` is allowed only when explicitly requested in a
+   native host `prover` test build.
 3. Replaces the production prover entrypoints in
    `crates/aspis-r1-cost-probe/src/f5w24_prover.rs` with CSPRNG-seeded
    `prove_f5w24_with_ranks` / `prove_f5w24` backed by `getrandom::fill`
    (returning `Error::Entropy` on RNG failure), and gates the deterministic
-   fixture entrypoints strictly behind `#[cfg(feature = "deterministic-test-seed")]`.
-4. Wires `speed_wasm_lib.rs` and `speed_chrome_worker.js` / `speed_chrome_index.html`
-   to `crypto.getRandomValues` via an imported `env.host_getrandom` host call
-   (copying from a non-shared `Uint8Array` into `SharedArrayBuffer`), and updates
-   `speed_bench.rs` and `v2_record_fixture.rs` to call the production CSPRNG prover.
+   fixture entrypoints strictly behind
+   `#[cfg(all(feature = "deterministic-test-seed", not(target_arch = "wasm32"), not(target_os = "solana")))]`.
+4. Wires `speed_wasm_lib.rs` and `speed_chrome_worker.js` to
+   `crypto.getRandomValues` via an imported `env.host_getrandom` host call
+   (copying from a non-shared `Uint8Array` into `SharedArrayBuffer`, catching
+   any thrown exception to return `-1`, and wiping the temporary in `finally`),
+   and updates `speed_bench.rs` and `v2_record_fixture.rs` to call the
+   production CSPRNG prover.
 """
 
 from pathlib import Path
@@ -39,8 +46,10 @@ def patch_cargo_toml(root: Path) -> None:
     old = 'prover = ["private-leaf-salts", "dep:aspis-prover", "dep:serde_json", "dep:sha2"]'
     new = (
         'prover = ["private-leaf-salts", "dep:aspis-prover", "dep:serde_json", "dep:sha2", "dep:getrandom"]\n'
-        '# Test-only deterministic seeding for reproducible fixture harnesses.\n'
-        '# Never enabled by default, by `prover`, by `aspis`, or on wasm32/browser/program builds.\n'
+        '# Opt-in test-only deterministic seeding for native host fixture harnesses.\n'
+        '# Never enabled by default, by `prover`, by `aspis`, or by program crates;\n'
+        '# compile-time guarded off on `wasm32`, `solana`, and non-`prover` builds\n'
+        '# (including verifier-only `program-build` targets).\n'
         'deterministic-test-seed = []'
     )
     replace_once(p, old, new, "Cargo.toml prover + deterministic-test-seed")
@@ -54,6 +63,8 @@ def patch_lib_rs(root: Path) -> None:
         'compile_error!("`deterministic-test-seed` is test-only and cannot be enabled on wasm32/browser builds");\n'
         '#[cfg(all(feature = "deterministic-test-seed", target_os = "solana"))]\n'
         'compile_error!("`deterministic-test-seed` is test-only and cannot be enabled on Solana SBF builds");\n'
+        '#[cfg(all(feature = "deterministic-test-seed", not(feature = "prover")))]\n'
+        'compile_error!("`deterministic-test-seed` is test-only and requires the native `prover` feature");\n'
     )
     assert "deterministic-test-seed" not in text, "lib.rs already patched"
     p.write_text(text + guard)
@@ -152,8 +163,15 @@ pub fn prove_f5w24(
 }
 
 /// Test-only deterministic prover entrypoint gated behind `deterministic-test-seed`.
-/// Cannot be compiled on `wasm32`, `solana`, or `program-build` targets.
-#[cfg(feature = "deterministic-test-seed")]
+/// Available only in explicit native host `prover` test builds (rejected at compile
+/// time on `wasm32`, `solana`, and non-`prover` builds including verifier-only
+/// `program-build` targets; native `aspis` test builds enable `program-build`
+/// alongside `prover`).
+#[cfg(all(
+    feature = "deterministic-test-seed",
+    not(target_arch = "wasm32"),
+    not(target_os = "solana")
+))]
 pub fn prove_f5w24_fixture_with_ranks(
     public: &PairForestTerminalStatement24,
     trace: &Trace24,
@@ -164,7 +182,11 @@ pub fn prove_f5w24_fixture_with_ranks(
     prove_f5w24_with_master_seed(public, trace, variant, raw_hash, fixture_seed)
 }
 
-#[cfg(feature = "deterministic-test-seed")]
+#[cfg(all(
+    feature = "deterministic-test-seed",
+    not(target_arch = "wasm32"),
+    not(target_os = "solana")
+))]
 pub fn prove_f5w24_fixture(
     public: &PairForestTerminalStatement24,
     trace: &Trace24,
@@ -265,7 +287,7 @@ unsafe extern "Rust" fn __getrandom_v03_custom(
     replace_once(
         path,
         "    match prove_f5w24_fixture_with_ranks(&stmt, &trace, Variant::S2, HOST_HASH, &[1u8; 32]) {",
-        "    match prove_f5w24_with_ranks(&stmt, &trace, Variant::S2, HOST_HASH) {",
+        "    unsafe {\n        LAST_PROOF.clear();\n        LAST_ATTEMPT = 0;\n    }\n    match prove_f5w24_with_ranks(&stmt, &trace, Variant::S2, HOST_HASH) {",
         f"{path.name} prove call",
     )
     replace_once(
@@ -294,18 +316,26 @@ let sharedMem = null;
 const hostGetRandom = (ptr, len) => {
   const n = len >>> 0;
   if (n === 0) return 0;
-  if (typeof crypto === "undefined" || typeof crypto.getRandomValues !== "function") {
+  let tmp = null;
+  try {
+    if (typeof crypto === "undefined" || typeof crypto.getRandomValues !== "function") {
+      return -1;
+    }
+    // crypto.getRandomValues rejects SharedArrayBuffer views directly; fill a local
+    // non-shared Uint8Array in <=65536-byte chunks, copy into linear memory, and wipe.
+    tmp = new Uint8Array(n);
+    for (let off = 0; off < n; off += 65536) {
+      crypto.getRandomValues(tmp.subarray(off, Math.min(off + 65536, n)));
+    }
+    new Uint8Array(sharedMem.buffer, ptr >>> 0, n).set(tmp);
+    return 0;
+  } catch (_) {
     return -1;
+  } finally {
+    if (tmp !== null) {
+      tmp.fill(0);
+    }
   }
-  // crypto.getRandomValues rejects SharedArrayBuffer views directly; fill a local
-  // non-shared Uint8Array in <=65536-byte chunks, copy into linear memory, and wipe.
-  const tmp = new Uint8Array(n);
-  for (let off = 0; off < n; off += 65536) {
-    crypto.getRandomValues(tmp.subarray(off, Math.min(off + 65536, n)));
-  }
-  new Uint8Array(sharedMem.buffer, ptr >>> 0, n).set(tmp);
-  tmp.fill(0);
-  return 0;
 };
 
 self.onmessage = async (e) => {
