@@ -39,7 +39,7 @@ cargo run --release -p aspis-r1-cost-probe --example mute_timing_quick --feature
 
 ## Deployment and branches
 
-On Solana devnet, the verifier, registry and upload programs are deployed without an upgrade authority and rebuild byte for byte from this repository; the pool program keeps an upgrade authority during V1 development. The end-to-end soundness theorems cover native SOL and legacy SPL Token pools across single-instruction campaign transactions. The [`v2128bit`](https://github.com/DJBarker87/aspisZK/tree/v2128bit) branch holds V2, a 128-bit-class verifier with 65 KB proofs that verifies and settles in one transaction.
+On Solana devnet, the verifier, registry and upload programs are deployed without an upgrade authority and rebuild byte for byte from this repository; the pool program keeps an upgrade authority during V1 development. The end-to-end soundness theorems cover native SOL and legacy SPL Token pools for transactions that call the pool once. The [`v2128bit`](https://github.com/DJBarker87/aspisZK/tree/v2128bit) branch holds V2, a 128-bit-class verifier with 65 KB proofs that verifies and settles in one transaction.
 
 ## About
 
