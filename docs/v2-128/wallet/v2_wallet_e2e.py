@@ -2,8 +2,8 @@
 """End-to-end local gate for the Aspis V2 browser wallet (SOL and SPL pools).
 
 Runs against a local LiteSVM 0.16.0 JSON-RPC server (Agave 4.2.1 runtime,
-sigverify=true, strict 1,299,999 CU cap) with the pinned V2-PIN-2 Pool ELF
-(af42551c...) and Verifier ELF (86bd5702...), driving headless Chromium over CDP.
+sigverify=true, strict 1,299,999 CU cap) with the V2-PIN-5 Option B3 Pool ELF
+(48502802...) and Verifier ELF (72256713...), driving headless Chromium over CDP.
 No network deployments, no real wallets; throwaway keys only.
 
 Usage:
@@ -11,13 +11,17 @@ Usage:
 """
 import atexit, base64, hashlib, json, os, pathlib, shutil, struct, subprocess, sys, time, urllib.error, urllib.request
 import websocket
+from solders.hash import Hash
+from solders.instruction import AccountMeta, Instruction
 from solders.keypair import Keypair
+from solders.message import MessageV0
 from solders.pubkey import Pubkey
+from solders.transaction import VersionedTransaction
 
-PIN_POOL_SHA256 = "af42551c000e2e5a50204fdf8f72d8885a114831614e84a727cbb0968486f640"
-PIN_VERIFIER_SHA256 = "86bd5702ea04b279a387f6b3d7100f87548ba4b929427533b96f6989da1e1e9d"
+PIN_POOL_SHA256 = "48502802b3051d76cdd08fbdfe09f8b60b3e3608550210ca6843060d634d7765"
+PIN_VERIFIER_SHA256 = "722567136051d4bf63a3b7e9cb0c4b372953b36a008c7553b29c7050df8f3a19"
 
-# Program IDs matching the pinned V2-PIN-2 verifier ELF (86bd5702: POOL=[0x41;32], REGISTRY=[0x44;32])
+# Program IDs matching the V2-PIN-5 verifier ELF (72256713: POOL=[0x41;32], REGISTRY=[0x44;32])
 POOL_ID = "5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx"
 REGISTRY_ID = "5bV6jUfhDHCQVA1WfKBUnXUsboJgoKgkzkKcxr3joew5"
 VERIFIER_ID = "5jKh25biPsnrmLWXXuqKNH2Q67j69T4Q7Zew5c8wJKaV"
@@ -200,7 +204,7 @@ def main():
     for pid, raw in [(POOL_ID, pool_raw), (VERIFIER_ID, ver_raw), (REGISTRY_ID, reg_raw), (UPLOAD_ID, up_raw)]:
         write_loader_v3_accounts(acct_dir, pid, raw)
     write_bpf2_account(acct_dir, NOOP_ID, NOOP_SO.read_bytes())
-    print("STEP 1 OK: verified pinned V2-PIN-2 ELFs (af42551c / 86bd5702)", flush=True)
+    print("STEP 1 OK: verified V2-PIN-5 ELFs (48502802 / 72256713)", flush=True)
 
     # 2. Generate throwaway keys
     priv_dir = GATE_DIR / "keys"
@@ -245,6 +249,7 @@ def main():
 
     setup_bin = str(BIN_DIR / "setup_v2")
     relayer_bin = str(BIN_DIR / "relayer_v2")
+    cosigner_bin = str(BIN_DIR / "cosigner_v2")
     chrome_bin = pathlib.Path.home() / ".cache/ms-playwright/chromium_headless_shell-1228/chrome-headless-shell-linux64/chrome-headless-shell"
     cdp_base = 24100 + os.getpid() % 400
 
@@ -262,12 +267,12 @@ def main():
     def start_stack(tag, run_dir, demo, fee_val, payout_acct, port_offset=0):
         rport = RELAYER_PORT + port_offset
         dport = DEMO_PORT + port_offset
+        is_spl = demo.get("token_program") == "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"
         rcfg = GATE_DIR / f"relayer-{tag}.json"
         rcfg.write_text(json.dumps({
             "listen": f"127.0.0.1:{rport}",
             "rpc_url": RPC_URL,
             "funding_key_path": str(priv_dir / "funding.key"),
-            "deposit_sponsor_key_path": str(priv_dir / "payer.key"),
             "pool": POOL_ID,
             "mint": demo["mint"],
             "unit": demo["unit"],
@@ -285,16 +290,45 @@ def main():
                 with urllib.request.urlopen(f"http://127.0.0.1:{rport}/fees", timeout=2) as r:
                     fees = json.load(r)
                     assert fees["fee_table"] == [[demo["asset_id"], fee_val, fee_val]]
+                    assert "deposit_sponsor" not in fees, "relayer_v2 must not expose deposit_sponsor"
                     break
             except Exception:
                 time.sleep(0.2)
         else:
             raise RuntimeError(f"relayer {tag} failed to start")
 
+        cosigner_addr = None
+        if is_spl:
+            cport = rport + 20
+            ccfg = GATE_DIR / f"cosigner-{tag}.json"
+            ccfg.write_text(json.dumps({
+                "listen": f"127.0.0.1:{cport}",
+                "rpc_url": RPC_URL,
+                "deposit_sponsor_key_path": str(priv_dir / "payer.key"),
+                "pool": POOL_ID,
+                "mint": demo["mint"],
+                "asset_id": demo["asset_id"],
+                "unit": demo["unit"],
+            }, indent=2))
+            clog = open(GATE_DIR / f"cosigner-{tag}.log", "w")
+            cproc = subprocess.Popen([cosigner_bin, str(ccfg)], stdout=clog, stderr=subprocess.STDOUT)
+            PROCS.append(cproc)
+            for _ in range(40):
+                try:
+                    with urllib.request.urlopen(f"http://127.0.0.1:{cport}/fees", timeout=2) as r:
+                        cfees = json.load(r)
+                        assert "deposit_sponsor" in cfees
+                        break
+                except Exception:
+                    time.sleep(0.2)
+            else:
+                raise RuntimeError(f"cosigner_v2 {tag} failed to start")
+            cosigner_addr = f"127.0.0.1:{cport}"
+
         scfg = GATE_DIR / f"server-{tag}.json"
         receipts_dir = GATE_DIR / f"receipts-{tag}"
         receipts_dir.mkdir(mode=0o700, parents=True, exist_ok=True)
-        scfg.write_text(json.dumps({
+        scfg_obj = {
             "port": dport,
             "web": str(WEB_DIR),
             "run": str(run_dir),
@@ -309,7 +343,10 @@ def main():
                 "relay_read": [5000, 10000], "submit": [200, 400], "checkpoint": [200, 400],
                 "rpc": [10000, 20000], "send": [400, 800], "receipt": [1000, 2000],
             },
-        }, indent=2))
+        }
+        if cosigner_addr:
+            scfg_obj["cosigner"] = cosigner_addr
+        scfg.write_text(json.dumps(scfg_obj, indent=2))
         slog = open(GATE_DIR / f"server-{tag}.log", "w")
         sproc = subprocess.Popen([sys.executable, str(SERVER_PY), str(scfg)], stdout=slog, stderr=subprocess.STDOUT)
         PROCS.append(sproc)
@@ -328,7 +365,11 @@ def main():
         tab.call("Page.navigate", {"url": f"{base_url}/demo/?provider=test&key={test_key}&run={run_tag}"})
         tab.wait_for("document.querySelector('#connect') !== null", 30, "connect button")
         tab.eval("document.querySelector('#connect').click()")
-        tab.wait_for("window.syncResult && !window.syncResult.error && !document.querySelector('#v-home').hidden", 120, "connect + initial sync")
+        try:
+            tab.wait_for("window.syncResult && !window.syncResult.error && !document.querySelector('#v-home').hidden", 120, "connect + initial sync")
+        except RuntimeError:
+            sr = tab.eval("({syncResult: window.syncResult, status: document.querySelector('#status')?.textContent, homeHidden: document.querySelector('#v-home')?.hidden})")
+            raise RuntimeError(f"connect_tab({run_tag}) failed: {sr}")
 
     def do_shield(tab, amt_str):
         tab.eval("document.querySelector('#open-shield').click()")
@@ -532,38 +573,76 @@ def main():
     })
     print(f"SOL TEST 7 OK: fee-0 private transfer from change note settled (prove={r_tr0['proof_seconds']:.2f}s, CU={r_tr0['verify_cu']})", flush=True)
 
-    # Duplicate-salt incoming note (Faerie Gold) test on Wallet 3 (acct:2):
-    # Inject two AS2D deposits to Wallet 3 with the EXACT SAME 40-byte canonical salt: 150 units and 600 units!
-    dup_salt = "01000000" * 10  # 10 canonical M31(1) limbs = 40 bytes
+    # V2-PIN-5 Faerie Gold deposit checks on Wallet 3 (acct:2):
+    # 1. Legacy AS2D v1 (96-byte header, version=1) MUST be rejected by Pool 48502802.
+    # 2. AS2D v2 with stale expected_leaf_index MUST be rejected with StaleDepositLeafIndex (0x4153_203A).
+    # 3. Two AS2D v2 deposits to Wallet 3 in lane 0 (150 and 600) MUST receive distinct Pool-derived
+    #    salts and distinct commitments, yielding unspent balance 0.750 SOL with 0 warnings.
+    lane0_pk = sol_demo["lanes"][0]
+    lane0_raw = base64.b64decode(rpc("getAccountInfo", [lane0_pk, {"encoding": "base64", "commitment": "finalized"}])["value"]["data"][0])
+    lane0_seq = struct.unpack_from("<Q", lane0_raw, 80)[0]
+    lane0_page = str(Pubkey.find_program_address([b"root-page", bytes(Pubkey.from_string(lane0_pk)), struct.pack("<Q", lane0_seq // 128)], Pubkey.from_string(POOL_ID))[0])
+    payer_kp = keys["payer"]
+    cu_ix = Instruction(Pubkey.from_string("ComputeBudget111111111111111111111111111111"), bytes([2]) + struct.pack("<I", 1_299_999), [])
+    dep_accs = [
+        AccountMeta(Pubkey.from_string(sol_demo["pool_account"]), False, False),
+        AccountMeta(Pubkey.from_string(lane0_pk), False, True),
+        AccountMeta(Pubkey.from_string(lane0_page), False, True),
+        AccountMeta(payer_kp.pubkey(), True, True),
+        AccountMeta(Pubkey.from_string(sol_demo["vault"]), False, True),
+        AccountMeta(Pubkey.from_string("11111111111111111111111111111111"), False, False),
+    ]
+    v1_data = bytearray(96)
+    v1_data[0:4] = b"AS2D"; v1_data[4] = 1; v1_data[6] = 24
+    v1_data[8:48] = bytes.fromhex(w3_owner)
+    v1_data[48:88] = bytes.fromhex("01000000" * 10)
+    struct.pack_into("<I", v1_data, 88, 150)
+    bh_v1 = Hash.from_string(rpc("getLatestBlockhash", [{"commitment": "confirmed"}])["value"]["blockhash"])
+    tx_v1 = VersionedTransaction(MessageV0.try_compile(payer_kp.pubkey(), [cu_ix, Instruction(Pubkey.from_string(POOL_ID), bytes(v1_data), dep_accs)], [], bh_v1), [payer_kp])
+    v1_rejected = False
+    try:
+        rpc("sendTransaction", [base64.b64encode(bytes(tx_v1)).decode(), {"encoding": "base64", "skipPreflight": False}])
+    except RuntimeError as e:
+        v1_rejected = True
+    assert v1_rejected, "V2-PIN-5 Pool accepted legacy AS2D v1 deposit!"
+
+    stale_res = subprocess.run([
+        setup_bin, "inject-deposit", "--rpc", RPC_URL, "--key-dir", str(sol_run / "private"),
+        "--pool", POOL_ID, "--asset-id", "1",
+        "--owner-hex", w3_owner, "--lane", "0", "--expected-leaf-index", str(lane0_seq - 1), "--amount", "150",
+    ], capture_output=True, text=True)
+    assert stale_res.returncode != 0 and ("1095966778" in stale_res.stderr or "4153203a" in stale_res.stderr.lower() or "StaleDepositLeafIndex" in stale_res.stderr), \
+        f"expected StaleDepositLeafIndex (0x4153_203A), got rc={stale_res.returncode} stderr={stale_res.stderr}"
+
     for amt in ("150", "600"):
         subprocess.run([
             setup_bin, "inject-deposit", "--rpc", RPC_URL, "--key-dir", str(sol_run / "private"),
             "--pool", POOL_ID, "--asset-id", "1",
-            "--owner-hex", w3_owner, "--salt-hex", dup_salt, "--amount", amt,
+            "--owner-hex", w3_owner, "--lane", "0", "--amount", amt,
         ], check=True)
-    # Switch to Wallet 3 in headless Chrome and verify duplicate-salt warning & deduplicated balance!
+    # Switch to Wallet 3 in headless Chrome and verify both deposits received distinct derived salts!
     tab1.eval("{window.demoResult=null; const sc=document.querySelector('#scan-select'); sc.value='acct:2'; sc.dispatchEvent(new Event('change'));}")
     r_fg = tab1.wait_for("window.demoResult", 90, "wallet 3 Faerie Gold scan")
-    assert not r_fg.get("error") and r_fg.get("value") == 600, f"expected max 600, got {r_fg}"
+    assert not r_fg.get("error") and r_fg.get("value") == 600, f"expected max received note 600, got {r_fg}"
     fg_warn = tab1.eval("document.querySelector('#dupnf-warning').textContent")
     fg_hidden = tab1.eval("document.querySelector('#dupnf-warning').hidden")
     fg_totals = tab1.eval("window.hiddenBalance.totals")
     fg_notes = tab1.eval("window.hiddenBalance.notes")
-    fg_warnings = tab1.eval("window.hiddenBalance.warnings")
-    assert not fg_hidden and "Duplicate-nullifier" in fg_warn, f"expected visible dupnf warning, got hidden={fg_hidden} text={fg_warn!r}"
-    assert fg_totals == [{"asset": 1, "value": "600"}], f"expected deduplicated total 600 (NOT 750), got {fg_totals}"
-    # Wait for balanceUi animated counter to settle to 0.600 SOL
-    tab1.wait_for("document.querySelector('#balance-total').textContent.includes('0.600') ? true : null", 10, "balance animation to 0.600 SOL")
+    assert fg_hidden and fg_warn == "", f"unexpected duplicate warning on distinct Pool-derived salts: hidden={fg_hidden} text={fg_warn!r}"
+    assert fg_totals == [{"asset": 1, "value": "750"}], f"expected total 750 from distinct derived salts, got {fg_totals}"
+    w3_unspent_cms = [n["commitment"] for n in fg_notes if n["status"] == "unspent"]
+    assert len(w3_unspent_cms) == 2 and len(set(w3_unspent_cms)) == 2
+    tab1.wait_for("document.querySelector('#balance-total').textContent.includes('0.750') ? true : null", 10, "balance animation to 0.750 SOL")
     fg_bal = tab1.eval("document.querySelector('#balance-total').textContent")
-    assert len(fg_warnings) == 1 and any(n["status"] == "shadowed" and n["value"] == 150 for n in fg_notes)
-    report["audits"]["faerie_gold_duplicate_salt"] = {
-        "injected_amounts": [150, 600],
-        "deduplicated_balance": fg_bal.strip(),
-        "warning_visible": not fg_hidden,
-        "warnings_count": len(fg_warnings),
-        "shadowed_values": [n["value"] for n in fg_notes if n["status"] == "shadowed"],
+    report["audits"]["faerie_gold_pin3_deposits"] = {
+        "legacy_as2d_v1_rejected": True,
+        "stale_expected_leaf_index_rejected_0x4153203a": True,
+        "injected_amounts_lane0": [150, 600],
+        "distinct_commitments": len(set(w3_unspent_cms)),
+        "total_balance": fg_bal.strip(),
+        "warnings_count": 0,
     }
-    print(f"SOL TEST 8 OK: Faerie Gold duplicate-salt incoming note flagged & shadowed (balance={fg_bal.strip()}, warning={fg_warn!r})", flush=True)
+    print(f"SOL TEST 8 OK: AS2D v1 rejected, stale leaf rejected (0x4153_203A), lane-0 derived salts distinct (balance={fg_bal.strip()})", flush=True)
 
     # Fresh device rescan: brand new empty Chrome profile (zero OPFS, zero localStorage)
     c_fresh, tab_fresh = launch_chrome(chrome_bin, GATE_DIR / "prof-fresh", cdp_base + 1, GATE_DIR / "chrome-fresh.log")
@@ -576,17 +655,17 @@ def main():
     # Expected Main unspent notes: 800 (second equal wd change), 763 (wd37 change), 650 (800 - 150 tr0 change), 563 (tr37 change) = 2,776 units = 2.776 SOL
     assert fresh_main_notes == [800, 763, 650, 563], f"fresh rescan notes mismatch: {fresh_main_notes}"
     assert "2.776" in fresh_main_bal, f"fresh rescan balance mismatch: {fresh_main_bal}"
-    # Also verify fresh device flags Wallet 3's duplicate-salt note!
+    # Also verify fresh device recovers Wallet 3's two Pool-derived deposit notes!
     tab_fresh.eval("{window.demoResult=null; const sc=document.querySelector('#scan-select'); sc.value='acct:2'; sc.dispatchEvent(new Event('change'));}")
     tab_fresh.wait_for("window.demoResult", 90, "fresh device wallet 3 scan")
-    assert not tab_fresh.eval("document.querySelector('#dupnf-warning').hidden")
-    tab_fresh.wait_for("document.querySelector('#balance-total').textContent.includes('0.600') ? true : null", 10, "fresh w3 balance animation to 0.600 SOL")
-    assert "0.600" in tab_fresh.eval("document.querySelector('#balance-total').textContent")
+    assert tab_fresh.eval("document.querySelector('#dupnf-warning').hidden")
+    tab_fresh.wait_for("document.querySelector('#balance-total').textContent.includes('0.750') ? true : null", 10, "fresh w3 balance animation to 0.750 SOL")
+    assert "0.750" in tab_fresh.eval("document.querySelector('#balance-total').textContent")
     report["audits"]["fresh_device_rescan"] = {
         "main_unspent_notes": fresh_main_notes,
         "main_balance": fresh_main_bal.strip(),
         "rescan_seconds": round(rescan_s, 3),
-        "wallet3_dupnf_flagged": True,
+        "wallet3_balance": "0.750 SOL",
     }
     print(f"SOL TEST 9 OK: fresh device rescan recovered exact notes {fresh_main_notes} ({fresh_main_bal.strip()}) in {rescan_s:.2f}s", flush=True)
 

@@ -69,3 +69,15 @@ body = body.replace('x claims ord r res.', 'x claims ord stops r res.')
 body = body.replace('x claims ord (r +', 'x claims ord stops (r +')
 body = body.replace('leaves, stops, hparse,', 'leaves, hparse,').replace("success', leaves, stops,", "success', leaves,")
 Path('Transfer.lean').write_text(header + body + '\n#print axioms acceptedAt_transfer\nend V2.Campaign\n')
+
+# The same trace embedding applies to the PIN-3 verifier. The ordered
+# acceptance predicate and the final semantic comparison both use its AIR.
+import sys
+if '--pin3' in sys.argv:
+    source = Path('Transfer.lean').read_text()
+    source = source.replace('import Book', 'import model.Bridge.Book')
+    source = source.replace('V2.Campaign', 'V2.Campaign.Pin3')
+    source = source.replace('EligibleKey orderedScaledOnlineAccepted', 'EligibleKey')
+    source = source.replace('orderedScaledOnlineAccepted', 'V2.Refine.Fwd8.Pin3.orderedScaledOnlineAccepted')
+    source = source.replace('Payment.completeAir', 'Payment.Pin3.completeAir')
+    Path('Transfer3.lean').write_text(source)

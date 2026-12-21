@@ -12,8 +12,8 @@ def ReadsProof (H : Bytes → Block) (x claims : Bytes) (ks : List Bytes) :=
     ∃ j : Script ks.reverse.length, Positions stops j ∧
       (∀ t i, ((j t i).prev,(j t i).root,(j t i).path) = fields t i) ∧
       ∀ pubBytes : Bytes, pubBytes.length = 2037 →
-        ks.head? = some (header ++ pubBytes ++ slice x 16 32) →
-        parseProof (history H ks) j x claims stops pubBytes = some z
+        ks.head? = some (Pin3Wire.pin3Header ++ pubBytes ++ slice x 16 32) →
+        Pin3Wire.pin3ParseProof (history H ks) j x claims stops pubBytes = some z
 
 theorem read_verified {H : Bytes → Block} {x claims : Bytes} {p : PreparedF5W24}
     {ks pre mid post : List Bytes} {z : Digest} (valid : wireChecks x)

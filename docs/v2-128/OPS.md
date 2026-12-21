@@ -2,7 +2,7 @@
 
 This document records the parameterised operations scripts ported from Aspis V1 to Aspis V2 (`V2-PIN-2`) under [docs/v2-128/ops/](ops/), the end-to-end validation executed against a local Agave `4.4.2` `solana-test-validator` with fresh throwaway keys, the exact command sequence for a future devnet deployment, and the recovery guarantee separating recoverable staging and buffer funds from permanently locked immutable program rent. No deployment to devnet or mainnet was performed, and no existing wallet or simulator key files were read or modified.
 
-Target not yet established for the broader Aspis V2 objective of more than 128 bits of classical attack-work security without grinding within 1,300,000 compute units for verification and settlement in one Solana transaction after proof staging. The operations scripts documented here close the V1-to-V2 tooling gap for authority auditing, immutable-verifier deployment, and SOL recovery listed under Categories A and G of [PARITY.md](PARITY.md); completing the security contract still requires the formal refinement, SPL custody, multi-user composition, Faerie Gold pin, and full clean-room replay obligations summarised in [V2-PIN-2.md](V2-PIN-2.md) and [PARITY.md](PARITY.md).
+Target not yet established for the broader Aspis V2 objective of more than 128 bits of classical attack-work security without grinding within 1,300,000 compute units for verification and settlement in one Solana transaction after proof staging. The operations scripts documented here close the V1-to-V2 tooling gap for authority auditing, immutable-verifier deployment, and SOL recovery; completing the security contract still requires the formal refinement, SPL custody, multi-user composition, Faerie Gold pin, and full clean-room replay obligations summarised in [V2-PIN-2.md](V2-PIN-2.md).
 
 Every number below is labelled as **measured** (observed directly from local Agave `4.4.2` RPC execution, compiler output, or script checks on `BUILD_HOST`) or **estimated** (computed by multiplying measured byte lengths by the devnet rent rate).
 
@@ -75,7 +75,7 @@ Reconciling the authority wallet from start to finish yields zero unexplained la
 
 ## Exact commands for a future devnet deployment
 
-These commands are recorded for reference only; do not run them until the pre-deployment gates in [V2-PIN-2.md](V2-PIN-2.md) and [PARITY.md](PARITY.md) close. Replace every `<...>` placeholder at run time.
+These commands are recorded for reference only; do not run them until the pre-deployment gates in [V2-PIN-2.md](V2-PIN-2.md) close. Replace every `<...>` placeholder at run time.
 
 1. Build the deployment verifier ELF from the pinned `V2-PIN-2` source tree with the real target Pool and Registry program ids (leaving `aspis_pool.so` at the pinned ELF `af42551c...` unless a new pin is cut):
 

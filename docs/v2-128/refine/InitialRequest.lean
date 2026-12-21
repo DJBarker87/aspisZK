@@ -10,7 +10,7 @@ open alloc.vec aspis_statement.pool_v1.f5w24_types
 
 def EncodedFirst (pub : PairForestTerminalStatement24) (x : Bytes) (ks : List Bytes) :=
   ∃ v, PairForestTerminalStatement24.encode_public_bytes pub = Result.ok (.Ok v) ∧
-    (bytes v.val).length = 2037 ∧ ks.head? = some (header ++ bytes v.val ++ slice x 16 32)
+    (bytes v.val).length = 2037 ∧ ks.head? = some (Pin3Wire.pin3Header ++ bytes v.val ++ slice x 16 32)
 
 set_option maxRecDepth 4096 in
 theorem state_public {H : Bytes → Block} (h : SHA H) (pub : PairForestTerminalStatement24)

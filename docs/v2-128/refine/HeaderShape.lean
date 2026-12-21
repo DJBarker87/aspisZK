@@ -1,5 +1,6 @@
 import ProofScan
 import LibraryLaws
+import Pin3Wire
 namespace V2.Refine
 open Aeneas Aeneas.Std AspisV2 V2.Sound V2.Sound.RO.Exchange
 open AspisV2.aspis_core.field.quintic AspisV2.aspis_r1_cost_probe
@@ -25,7 +26,7 @@ theorem proof_size : PROOF_BYTES = Result.ok 65372#usize := by
     usize_mul_result 21#usize 20#usize 420#usize (by simp)]
   exact usize_add_result _ _ _ (by simp)
 
-def magicBytes : Bytes := "ASPIS5BG".toUTF8.data.toList
+def magicBytes : Bytes := Pin3Wire.pin3MagicBytes
 def wireHead (x : Bytes) :=
   x.length = 65372 ∧ x.take 16 = magicBytes ++ [2] ++ List.replicate 7 0
 

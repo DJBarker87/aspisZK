@@ -30,21 +30,55 @@ def LeavesAt (x : Bytes) (lines : Fin 21 → Line₁) (leaves : Leaves Bytes) :=
   ∀ j, let i := lines j
     openingsAt x j = (leaves.first i,leaves.second i,leaves.folded i.1)
 
+theorem openingsAt_swapMagic (x : Bytes) (j : Fin 21) :
+    openingsAt (Pin3Wire.swapMagic x) j = openingsAt x j := by
+  unfold openingsAt
+  dsimp only
+  rw [Pin3Wire.swapMagic_slice_ge7 _ _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 _ _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 _ _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 _ _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 _ _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 _ _ _ (by omega)]
+
+theorem area_swapMagic {x used : Bytes} {start cap : ℕ} (hs : 7 ≤ start)
+    (h : area x start cap used) : area (Pin3Wire.swapMagic x) start cap used := by
+  obtain ⟨hl, heq⟩ := h
+  exact ⟨hl, (Pin3Wire.swapMagic_slice_ge7 x start (32 * cap) hs).trans heq⟩
+
+theorem word_swapMagic (x : Bytes) (o : ℕ) (ho : 7 ≤ o) :
+    Payload.word (Pin3Wire.swapMagic x) o = Payload.word x o := by
+  have hget : ∀ k, (Pin3Wire.swapMagic x)[o + k]? = x[o + k]? := fun k => by
+    have h1 := congrArg (fun l => l[k]?) (Pin3Wire.swapMagic_drop_ge7 x o ho)
+    simpa [List.getElem?_drop] using h1
+  have h0 : (Pin3Wire.swapMagic x)[o]? = x[o]? := by simpa using hget 0
+  unfold Payload.word
+  rw [h0, hget 1, hget 2, hget 3]
+
+theorem hints_swapMagic {x : Bytes} {lines : Fin 21 → Line₁}
+    (h : hints x lines) : hints (Pin3Wire.swapMagic x) lines := by
+  intro j k
+  have hj := h j k
+  unfold hint at hj ⊢
+  rwa [word_swapMagic x _ (by omega)]
+
 theorem source_nodes (h : SHA H) (src : Source H pub o b s ks r)
     (roots : WireRoots b r) (geo : hints (bytes b.val) r.lines)
-    {stops : Stops} {data : Bytes} {z : Digest} {l : List (Fin ks.reverse.length)}
-    {log : Recorded (Refine.history H ks) basisF l}
-    (ord : OrderedStates (Refine.history H ks) ks.reverse.length)
-    (uniq : Uncontested basisF (Refine.history H ks) ks.reverse.length)
-    (ok : parseProof (Refine.history H ks) (script log) (bytes b.val) r.claims stops data = some z)
-    (scan : ScanTest (Refine.history H ks) (absorbed (Refine.history H ks) (script log) 34)
+    {stops : Stops} {data : Bytes} {z : Digest} {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
+    (ord : OrderedStates (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (uniq : Uncontested basisF (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (ok : parseProof (Refine.history (pin3H H) (pin3Ks ks)) (script log)
+      (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
+    (scan : ScanTest (Refine.history (pin3H H) (pin3Ks ks))
+      (absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) 34)
       stops.scan r.p.queries)
     (packing : Packing (v2 basisF) (Game D m)) (query : QueryPacking D packing)
-    (success : ∀ i, (Online.readCoins basisF D packing (Refine.history H ks) log i).isSome)
+    (success : ∀ i, (Online.readCoins basisF D packing (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome)
     (leaves : Leaves Bytes) (consistent : LeavesAt (bytes b.val) r.lines leaves) :
-    let t := Refine.history H ks
+    let t := Refine.history (pin3H H) (pin3Ks ks)
     let a := Online.attempt basisF D packing t log success leaves
-    ∃ perm l c n, Run.Nodes D t a (bytes b.val) perm l c n := by
+    ∃ perm l c n, Run.Nodes D t a (Pin3Wire.swapMagic (bytes b.val)) perm l c n := by
   obtain ⟨pre,mid,order,_,_,trees⟩ := src.phases
   have len := src.wire.1.1
   rw [bytes_length] at len
@@ -52,9 +86,32 @@ theorem source_nodes (h : SHA H) (src : Source H pub o b s ks r)
   obtain ⟨sorted,_,_,_,_,_,_,_,_,_,merges⟩ :=
     exact_openings h s b (by omega) r.p r.root r.lines src.sample.1 trees (pre ++ mid)
   rw [← order] at merges
+  have merges' : OpeningMerges (Refine.history (pin3H H) (pin3Ks ks)) b r.p r.root r.lines sorted := by
+    rw [← mapTrace_history]
+    obtain ⟨c1, c2, c3, m1, m2, m3, a1, a2, a3⟩ := merges
+    exact ⟨c1, c2, c3, merge_mapTrace m1, merge_mapTrace m2, merge_mapTrace m3, a1, a2, a3⟩
   obtain ⟨perm,align⟩ := query_order ord uniq ok scan src.sample.1 packing query success leaves
-  exact ⟨perm,node_match (att := Online.attempt basisF D packing (Refine.history H ks) log success leaves)
-    merges (recorded_roots log ok) roots.first roots.second roots.folded perm ⟨align,consistent⟩ geo⟩
+  have hnodes0 := node_match (att := Online.attempt basisF D packing (Refine.history (pin3H H) (pin3Ks ks)) log success leaves)
+    merges' (by
+      have hr := recorded_roots log ok
+      unfold ScriptRoots at hr ⊢
+      rw [Pin3Wire.swapMagic_slice_ge7 _ 16 32 (by decide),
+          Pin3Wire.swapMagic_slice_ge7 _ 73 32 (by decide),
+          Pin3Wire.swapMagic_slice_ge7 _ 10120 32 (by decide)] at hr
+      exact hr)
+    roots.first roots.second roots.folded perm ⟨align,consistent⟩ geo
+  obtain ⟨c1, c2, c3, hnd⟩ := hnodes0
+  refine ⟨perm, c1, c2, c3, ?_⟩
+  refine ⟨fun j => (openingsAt_swapMagic _ _).trans (hnd.bytes j), ?_, ?_, ?_, ?_, ?_, hints_swapMagic hnd.geometry⟩
+  · simpa only [openingsAt_swapMagic] using hnd.first
+  · simpa only [openingsAt_swapMagic] using hnd.second
+  · simpa only [openingsAt_swapMagic] using hnd.fold
+  · rw [Pin3Wire.swapMagic_slice_ge7 _ 16 32 (by decide),
+        Pin3Wire.swapMagic_slice_ge7 _ 73 32 (by decide),
+        Pin3Wire.swapMagic_slice_ge7 _ 10120 32 (by decide)]
+    exact hnd.roots
+  · exact ⟨area_swapMagic (by decide) hnd.slots.1, area_swapMagic (by decide) hnd.slots.2.1,
+      area_swapMagic (by decide) hnd.slots.2.2⟩
 
 #print axioms source_nodes
 end

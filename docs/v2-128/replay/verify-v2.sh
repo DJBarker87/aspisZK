@@ -261,8 +261,8 @@ for crate in ("AspisV2", "AspisV2Prover", "AspisV2Pool"):
             raise SystemExit(f"SHA-256 mismatch for {r['module']}: {sha256_file(dest)} != {r['sha256']}")
 
 # Stage generated sources if needed.
-if "Transfer" in plan_mods:
-    subprocess.run([sys.executable, "-B", str(v2 / "campaign/transfer.py")], cwd=src_root, check=True)
+if {"Transfer", "Transfer3"}.intersection(plan_mods):
+    subprocess.run([sys.executable, "-B", str(v2 / "campaign/transfer.py"), "--pin3"], cwd=src_root, check=True)
 
 if "Cells" in plan_mods:
     powers_text = (v2 / "lean436/Sound/Powers.lean").read_text()
@@ -305,6 +305,9 @@ if "Witness" in plan_mods:
     (src_root / "Witness.lean").write_bytes(
         subprocess.check_output([sys.executable, "-B", str(v2 / "redirect2/witness.py")])
     )
+
+if any(m.startswith("Priv3.") for m in plan_mods):
+    subprocess.run([sys.executable, "-B", str(v2 / "priv3/generate.py"), str(src_root)], check=True)
 
 # Stage all repository .lean files in plan and verify every SHA-256.
 for r in plan:

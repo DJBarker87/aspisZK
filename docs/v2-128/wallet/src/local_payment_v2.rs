@@ -6,7 +6,8 @@ use crate::envelope_v2::{
     NoteContext24, CHANGE_ENVELOPE_24_BYTES, RECIPIENT_ENVELOPE_24_BYTES,
 };
 use crate::note_format_v2::{
-    compute_note_commitment_24, derive_note_nullifier_24, owner_key_from_nullifier_key_24,
+    compute_note_commitment_24, derive_deposit_salt_24,
+    derive_note_nullifier_24, derive_output_salts_24, owner_key_from_nullifier_key_24,
     NoteOpening24, DIGEST24_BYTES,
 };
 use crate::pq_address_v2::PqAddressV2;
@@ -45,12 +46,12 @@ use std::str::FromStr;
 
 pub const DEFAULT_DOMAIN: [u8; 32] = [0x55; 32];
 pub const DEFAULT_PROFILE: [u8; 32] = [
-    0x7e, 0xb0, 0xf1, 0x0d, 0x80, 0xaf, 0xab, 0x5b, 0xac, 0x95, 0x68, 0x00, 0xb9, 0x38, 0x83, 0x10,
-    0xd1, 0x38, 0xce, 0x5e, 0xc0, 0x2c, 0x0d, 0xf8, 0xe2, 0x08, 0xee, 0xb7, 0x5e, 0xc5, 0x86, 0x6e,
+    0xdb, 0x47, 0xc8, 0xa2, 0x3d, 0x29, 0x1b, 0x4f, 0x0e, 0x32, 0x1a, 0xf8, 0x2f, 0xe5, 0x66, 0xee,
+    0xe7, 0x98, 0x68, 0xe5, 0x79, 0x13, 0x55, 0xe6, 0x53, 0x78, 0x79, 0x52, 0x97, 0x05, 0x19, 0xef,
 ];
 pub const DEFAULT_RELEASE: [u8; 32] = [
-    0xab, 0xec, 0x85, 0x1c, 0xce, 0x3f, 0xc5, 0xe1, 0x57, 0x4e, 0xda, 0xf2, 0xe7, 0x24, 0x82, 0x13,
-    0xcc, 0x45, 0x3d, 0x30, 0x59, 0x20, 0x17, 0x23, 0x4e, 0x7d, 0x5c, 0xcb, 0x4e, 0x87, 0xf2, 0x19,
+    0x84, 0x7c, 0x81, 0xe2, 0xb6, 0xaa, 0xc3, 0xb1, 0x4f, 0x50, 0x58, 0xb7, 0xb9, 0x77, 0xf4, 0x44,
+    0x43, 0x14, 0x62, 0xa4, 0xc2, 0xae, 0x07, 0xc5, 0x87, 0x62, 0xe8, 0x53, 0x76, 0xf1, 0x3b, 0x14,
 ];
 
 #[derive(Clone, Debug)]
@@ -141,7 +142,6 @@ pub fn cm24(n: &Value, asset_id: u32) -> Result<Digest24, String> {
 pub fn output24(n: &Value) -> Result<OutputNoteWitness24, String> {
     Ok(OutputNoteWitness24 {
         owner_key: dg24(&n["owner"])?,
-        salt: dg24(&n["salt"])?,
         value: n["value"].as_u64().ok_or("value")? as u32,
     })
 }
@@ -219,10 +219,19 @@ pub fn forest24(events: &[Value], asset_id: u32) -> Result<[Vec<PairLeafWitness2
         if data.starts_with(&POOL_V24_DEPOSIT_MAGIC) {
             let dep = decode_pair_forest_deposit_w24_instruction(&data)
                 .map_err(|e| format!("decode AS2D: {e:?}"))?;
-            let cm = compute_note_commitment_24(&dep.owner_key, dep.amount, asset_id, &dep.salt);
-            let lane = pair_forest_output_lane_24(&cm).map_err(|_| "deposit lane")?;
+            let lane = usize::from(dep.lane_id);
+            let leaf_index = leaves[lane].len() as u64;
+            if dep.expected_leaf_index != leaf_index {
+                return Err(format!(
+                    "AS2D expected_leaf_index mismatch: header={} replay={leaf_index}",
+                    dep.expected_leaf_index
+                ));
+            }
+            let salt = derive_deposit_salt_24(dep.lane_id, leaf_index)
+                .map_err(|e| format!("derive deposit salt: {e:?}"))?;
+            let cm = compute_note_commitment_24(&dep.owner_key, dep.amount, asset_id, &salt);
             let leaf = PairLeafWitness24::single_output(cm).map_err(|_| "single leaf")?;
-            leaves[usize::from(lane)].push(leaf);
+            leaves[lane].push(leaf);
         } else if data.len() == TERMINAL_REQUEST_24_BYTES + W24_BUMP_HINTS_BYTES
             && data.starts_with(MAGIC_REQUEST_24)
         {
@@ -458,7 +467,11 @@ pub fn prepare_24(v: &Value, rpc: &mut impl ReadRpc24) -> Result<PreparedPayment
 
     let change_key_bytes: [u8; 32] = unhex_fixed(v["change_key"].as_str().ok_or("change_key")?)?;
     let change_key = ChangeNoteKey::from_bytes(change_key_bytes);
+    let (derived_change_salt, derived_recipient_salt) = derive_output_salts_24(&nk, &salt);
     let change_opening = opening24(&v["change"], d.asset_id)?;
+    if change_opening.salt() != derived_change_salt {
+        return Err("change salt does not match Option D1 derived change salt".into());
+    }
     let change_w = output24(&v["change"])?;
     let change_cm = change_opening.commitment();
 
@@ -519,6 +532,9 @@ pub fn prepare_24(v: &Value, rpc: &mut impl ReadRpc24) -> Result<PreparedPayment
         )
     } else {
         let rec_opening = opening24(&v["recipient"], d.asset_id)?;
+        if rec_opening.salt() != derived_recipient_salt {
+            return Err("recipient salt does not match Option D1 derived recipient salt".into());
+        }
         let rec_w = output24(&v["recipient"])?;
         if u64::from(rec_w.value) + u64::from(change_w.value) + u64::from(fee) != u64::from(in_val) {
             return Err("transfer conservation mismatch".into());
@@ -603,7 +619,7 @@ pub fn prepare_24(v: &Value, rpc: &mut impl ReadRpc24) -> Result<PreparedPayment
         return Err("carrier digest mismatch".into());
     }
 
-    // Compute exact 4-byte bump hints for V2-PIN-2:
+    // Compute exact 4-byte bump hints for V2-PIN-4:
     // [current_page_bump, next_page_bump, vault_auth_bump, vault_bump]
     let cur_seq = live_lane.tree.next_leaf_index;
     let next_seq = cur_seq + 1;
@@ -849,5 +865,25 @@ mod tests {
         assert_eq!(rpc.gpa_calls[0].0, d.pool);
         assert_eq!(rpc.gpa_calls[0].1, NULLIFIER_MARKER_24_BYTES as u64);
         assert_eq!(rpc.gpa_calls[0].3, MARKER_24_MAGIC_B58);
+    }
+
+    #[test]
+    fn pin5_root_and_path_uses_pair_leaf_occupancy_and_internal_nodes() {
+        use aspis_statement::poseidon24::pair_leaf_compress_24;
+        let a = [M31(1); 10];
+        let b = [M31(2); 10];
+        let zero = [M31::ZERO; 10];
+        let l0 = PairLeafWitness24::single_output(a).unwrap();
+        let l1 = PairLeafWitness24::two_outputs(a, b).unwrap();
+        assert_eq!(l0.leaf_digest(), pair_leaf_compress_24(&a, &zero, false));
+        assert_eq!(l1.leaf_digest(), pair_leaf_compress_24(&a, &b, true));
+        let (root, sibs) = root_and_path_24(&[l0.clone(), l1.clone()], 0);
+        assert_eq!(sibs[0], l1.leaf_digest());
+        let mut expected = merkle_node_compress_24(&l0.leaf_digest(), &l1.leaf_digest());
+        for level in 1..20 {
+            assert_eq!(sibs[level], PAIR_EMPTY_ROOTS_24[level]);
+            expected = merkle_node_compress_24(&expected, &PAIR_EMPTY_ROOTS_24[level]);
+        }
+        assert_eq!(root, expected);
     }
 }

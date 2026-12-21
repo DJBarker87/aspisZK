@@ -543,7 +543,7 @@ def read_state_f5_with_slices
       let i9 := Slice.len cps.afterstate_bytes
       let i10 ← lift (Std.Usize.wrapping_add i8 i9)
       let total_len ← lift (UScalar.cast .U32 i10)
-      let hdr := Array.repeat 80#usize 0#u8
+      let hdr := Array.repeat 96#usize 0#u8
       let i11 := Slice.len aspis_r1_cost_probe.r1_wire.DOMAIN
       let i12 ← lift (Std.Usize.wrapping_add 0#usize i11)
       let (s, index_mut_back) ←

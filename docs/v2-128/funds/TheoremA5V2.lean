@@ -183,10 +183,43 @@ structure V2FundsOpenObligations
       ((Q + A : Nat) : ℚ) * V2.Sound.readLimit +
       (k : ℚ) * V2.Sound.submitLimit +
       V2.Sound.J (Q + A + 1369 * k)
-  /-- **Obligation O6 (Width-24 Poseidon2 CR and node-zero-preimage assumption, `PROOF128.md`)**:
-  Probability of `SeqPoseidon2Break24` over the campaign is at most `epsP2Coll24 t`. -/
+  /-- **Obligation O6 (Option B3 width-24 Poseidon2 CR and pair-leaf zero-preimage bound)**:
+  Decomposes the total Poseidon2-24 work budget `t = external + allowance`, charges the
+  ledger transcript `ledgerQueries24` (covering `ownerKey`, `noteCommit`, internal `nodeCompress`
+  at `0x41531005`, and level-0 `pairLeafCompress` at `0x41531006`), and asserts the generic
+  `CollisionBound24` bound `epsP2Coll24 (external + allowance)`. -/
   o6_poseidon2Bound :
-    μ.prob (fun ω => SeqPoseidon2Break24 ops (events ω) (extW ω)) ≤ epsP2Coll24 t
+    ∃ (external allowance : Nat), external + allowance = t ∧
+      (∀ ω, charge24 (ledgerQueries24 ops (events ω) (extW ω)) ≤ allowance) ∧
+      CollisionBound24 μ.prob
+        ops.ownerKey
+        (NotePreimage24.commit ops)
+        (fun p => ops.nodeCompress p.1 p.2)
+        (fun p => pairLeafCompress24 ops p.1 p.2.1 p.2.2)
+        external allowance (fun ω => ledgerQueries24 ops (events ω) (extW ω))
+
+/-- Connect `SeqPoseidon2Break24` directly to `epsP2Coll24` via `seqPoseidon2Break24_imp_found24`
+and `BoundedCollision.CollisionBound24` (including `pairLeafCompress` at `0x41531006`). -/
+theorem poseidon2Break_prob_le_epsP2Coll24
+    {Ω : Type} (μ : CampaignProb Ω) (ops : HashOps24)
+    (events : Ω → List LedgerEvent24) (extW : Ω → Nat → Option SpendWitness24)
+    (external allowance : Nat)
+    (hCharge : ∀ ω, charge24 (ledgerQueries24 ops (events ω) (extW ω)) ≤ allowance)
+    (hBound : CollisionBound24 μ.prob
+      ops.ownerKey
+      (NotePreimage24.commit ops)
+      (fun p => ops.nodeCompress p.1 p.2)
+      (fun p => pairLeafCompress24 ops p.1 p.2.1 p.2.2)
+      external allowance (fun ω => ledgerQueries24 ops (events ω) (extW ω))) :
+    μ.prob (fun ω => SeqPoseidon2Break24 ops (events ω) (extW ω)) ≤
+      epsP2Coll24 (external + allowance) := by
+  calc μ.prob (fun ω => SeqPoseidon2Break24 ops (events ω) (extW ω))
+      ≤ μ.prob (fun ω => wins24 ops.ownerKey (NotePreimage24.commit ops)
+          (fun p => ops.nodeCompress p.1 p.2)
+          (fun p => pairLeafCompress24 ops p.1 p.2.1 p.2.2)
+          allowance (ledgerQueries24 ops (events ω) (extW ω))) :=
+        μ.mono fun ω h => ⟨hCharge ω, seqPoseidon2Break24_imp_found24 ops _ _ h⟩
+    _ ≤ epsP2Coll24 (external + allowance) := hBound
 
 /-- **Theorem A5-V2 (`theoremA5_V2`)**:
 Establishes all four Aspis V2 funds properties under `V2FundsOpenObligations`:
@@ -281,6 +314,9 @@ theorem theoremA5_V2
         · exact hN hNd
         · exact hC hEq
         · exact Nat.not_lt.mpr hLe hU
+  have hO6 : μ.prob (fun ω => SeqPoseidon2Break24 ops (events ω) (extW ω)) ≤ epsP2Coll24 t := by
+    obtain ⟨external, allowance, hSum, hCharge, hBound⟩ := hObs.o6_poseidon2Bound
+    simpa [hSum] using poseidon2Break_prob_le_epsP2Coll24 μ ops events extW external allowance hCharge hBound
   have hProb : μ.prob (TheoremA5V2Bad ops events extW) ≤ v2FundsSoundBound Q A k t := by
     calc μ.prob (TheoremA5V2Bad ops events extW)
         ≤ μ.prob (fun ω => ExtractionFailure24 ops events extW ω ∨
@@ -290,12 +326,13 @@ theorem theoremA5_V2
       _ ≤ ((Q + A : Nat) : ℚ) * V2.Sound.readLimit +
             (k : ℚ) * V2.Sound.submitLimit +
             V2.Sound.J (Q + A + 1369 * k) + epsP2Coll24 t :=
-            add_le_add hObs.o5_extractionSound hObs.o6_poseidon2Bound
+            add_le_add hObs.o5_extractionSound hO6
       _ = v2FundsSoundBound Q A k t := rfl
   exact ⟨hNull, hCustody, hDet, hProb, (V2.Sound.stark_terms .queries).2⟩
 
 #print axioms v2FundsSoundBound_nonneg
 #print axioms v2FundsSoundBound_single_lt
+#print axioms poseidon2Break_prob_le_epsP2Coll24
 #print axioms theoremA5_V2
 
 end V2.Funds.TheoremA5V2

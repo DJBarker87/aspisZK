@@ -49,20 +49,20 @@ structure FinalInputs (D : Geometry M F G) (layout : Layout M F G Bytes)
   canonical : CanonG v.f ∧ CanonG v.a ∧ CanonF v.q
   batch : D.e (a.w .finalBatch) = algebraMap F G (absF v.coin)
   rounds : lastPoint D m a.w = fun j => algebraMap F G (atCoin v.qs j)
-  message : (Payment.completeAir pay.toStatement D).finalEval (messages D layout a).final (lastPoint D m a.w) = absG v.f
-  weight : (Payment.completeAir pay.toStatement D).finalEval (lastWeight D (Payment.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) =
+  message : (Payment.Pin3.completeAir pay.toStatement D).finalEval (messages D layout a).final (lastPoint D m a.w) = absG v.f
+  weight : (Payment.Pin3.completeAir pay.toStatement D).finalEval (lastWeight D (Payment.Pin3.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) =
     absG v.a + algebraMap F G (absF v.q * absF v.coin)
 
 theorem product_endpoint {stops : Stops} {data : Bytes} {z : Digest} {mid : List Bytes}
     (src : Source H pub o b s ks r)
-    (ok : parseProof t att.script (bytes b.val) r.claims stops data = some z)
+    (ok : parseProof t att.script (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
     (final : FinalEvidence H r.p r.msg r.claim r.rhs r.geo r.cert s r.w mid)
     (evals : ∀ v, LastRun H r s mid v → FinalInputs D layout pay (packet D t att) v) :
     let a := packet D t att
     IOP.Sequential.running (fun j : Fin 6 => quad (a.body .finalRounds j.val))
       (lastPoint D m a.w) (startLast D a) 6 =
-      (Payment.completeAir pay.toStatement D).finalEval (messages D layout a).final (lastPoint D m a.w) *
-      (Payment.completeAir pay.toStatement D).finalEval (lastWeight D (Payment.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) := by
+      (Payment.Pin3.completeAir pay.toStatement D).finalEval (messages D layout a).final (lastPoint D m a.w) *
+      (Payment.Pin3.completeAir pay.toStatement D).finalEval (lastWeight D (Payment.Pin3.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) := by
   intro a
   obtain ⟨buf,coin,current,qs,f,u,q,enc,draw,cc,log,_,_,arr,test,eq,_⟩ := final
   have ev := evals ⟨qs,coin,current,f,u,q⟩ ⟨buf,enc,draw,cc,log,arr,test,eq⟩
@@ -80,7 +80,10 @@ theorem product_endpoint {stops : Stops} {data : Bytes} {z : Digest} {mid : List
       finalPolys (bytes r.cert.val) := by
     funext i
     rw [finalPolys,ce]
-    exact congrArg quad (final_body ok i)
+    have hcert : certPart (Pin3Wire.swapMagic (bytes b.val)) i.val = certPart (bytes b.val) i.val := by
+      unfold certPart
+      rw [Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide)]
+    exact congrArg quad ((final_body ok i).trans hcert)
   have start : startLast D a = absG r.claim + absG r.rhs * algebraMap F G (absF coin) := by
     have same : a.body .finalBatch 0 = r.claims := claimBytes _ _ _ _ _ _ _ ok
     rw [startLast,same,src.claims₀,src.claims₁,ev.batch,mul_comm (absG r.rhs)]

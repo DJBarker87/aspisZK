@@ -47,24 +47,50 @@ theorem single {x : Bytes}
   exact ⟨by simpa [All] using hx,x,hx,t _ List.mem_cons_self⟩
 
 theorem successor (h : Known z pub a) (f : Bytes)
-    (ne : 32 + f.length ≠ 66) (short : 32 + f.length ≠ header.length + 2037 + 32) :
+    (ne : 32 + f.length ≠ 66)
+    (short : 32 + f.length ≠ Pin3Wire.pin3Header.length + 2037 + 32)
+    (short2 : 32 + f.length ≠ header.length + 2037 + 32) :
     Linked z pub (octets (value a) ++ f) := by
   obtain ⟨x,prev,read⟩ := h
-  refine .child prev read (by simpa only [List.length_append, octets, List.length_ofFn] using short) ?_
+  refine .child prev read
+    (by simpa only [List.length_append, octets, List.length_ofFn] using short)
+    (by simpa only [List.length_append, octets, List.length_ofFn] using short2) ?_
   have size : (octets (value a) ++ f).length ≠ 66 := by
     simpa only [List.length_append,octets,List.length_ofFn] using ne
   rw [ite_eq_right size,digest_head]
 
 theorem small (h : Known z pub a) (f : Bytes) (hf : f.length ≤ 4) :
     Linked z pub (octets (value a) ++ f) :=
-  successor h f (by omega) (by omega)
+  successor h f (by omega)
+    (by rw [Pin3Wire.pin3Header_length]; omega)
+    (by rw [Pin3Wire.header_length]; omega)
 
 theorem framedFlow {x claims f : Bytes} {i : ℕ} (hi : i ≤ 55)
     (hf : frameBytes x claims i = some f) :
     Flow H a (H (octets (value a) ++ f)) [octets (value a) ++ f] := by
   have len := V2.SimSound.framed_len_props (frame_shape hi hf (value a)).1
   simp only [List.length_append,octets,List.length_ofFn] at len
-  exact single fun h => successor h _ len.2.1 len.2.2.2.2.1
+  have hne2142 : 32 + f.length ≠ Pin3Wire.pin3Header.length + 2037 + 32 := by
+    rw [Pin3Wire.pin3Header_length]
+    unfold frameBytes at hf
+    cases hsp : shape i with
+    | none => rw [hsp] at hf; cases hf
+    | some p =>
+      rcases p with ⟨tag, n⟩
+      simp only [hsp, Option.bind_eq_bind, Option.bind_some] at hf
+      by_cases hc : (i ≤ 27 → slice x (recordOffset i) 5 = tag ++ le32 n) ∧
+          (Sequential.pieces x claims i n).length = n ∧
+          (i ≠ 4 → if i = 33 then wordsOK ((Sequential.pieces x claims i n).drop 32) 240
+                   else wordsOK (Sequential.pieces x claims i n) n)
+      · rw [ite_eq_left hc, Option.some.injEq] at hf
+        subst hf
+        have hfl : (([0, (160 + i).toUInt8] ++ (tag ++ le32 n) ++ Sequential.pieces x claims i n).length) =
+            2 + tag.length + 4 + n := by
+          simp only [List.length_append, List.length_cons, List.length_nil, le32, hc.2.1]; omega
+        rw [hfl]
+        interval_cases i <;> simp [shape] at hsp <;> rcases hsp with ⟨rfl, rfl⟩ <;> decide
+      · rw [ite_eq_right hc] at hf; cases hf
+  exact single fun h => successor h _ len.2.1 hne2142 len.2.2.2.2.1
 
 theorem advance {x : Bytes} (h : Flow H a (H x) [x])
     (extra : ∀ {z pub}, Known z pub (H x) → All z pub ks) :
@@ -109,7 +135,7 @@ theorem seed (H : Bytes → B) (a : B) : Flow H a (H (seedKey a)) [seedKey a] :=
   rintro z pub ⟨x,prev,read⟩
   have len : (seedKey a).length = 66 := by
     simp [seedKey,V2.SimSound.reseed_length,octets]
-  refine .child prev read (by omega) ?_
+  refine .child prev read (by rw [Pin3Wire.pin3Header_length]; omega) (by rw [Pin3Wire.header_length]; omega) ?_
   rw [ite_eq_left len]
   simpa only [seedKey,List.append_nil, V2.SimSound.reseed_length] using
     V2.ZK.Hybrid.Lazy.Forest.recover Exchange.reseed [] (value a)

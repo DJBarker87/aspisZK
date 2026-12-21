@@ -109,10 +109,10 @@ open V2.ZK V2.ZK.Campaign.Seeded.Online V2.ZK.Campaign.Seeded.Online.Wire
 theorem recover_plays {I V : Type} {n Q j k : ℕ} {family : I → PublicPayment}
     {client : Client I V n Q} {v : View I} (ok : realized family client k v)
     (size : j ≤ k) (cs : Fin j → Call)
-    (runs : ∀ i, played v.1 (cs i) ∧ newInput family v (cs i)) :
+    (runs : ∀ i, played (Pin3Wire.mapTrace v.1) (cs i) ∧ newInput family v (cs i)) :
     ∃ sw, seen family client sw = v ∧ ∃ b : Fin j → Offer,
       (∀ i, sameInput (cs i) (b i)) ∧
-      recovered (Q + 1124*n) (sim family client sw).tr_pure_final b := by
+      Pin3.recovered (Q + 1124*n) (sim family client sw).tr_pure_final b := by
   obtain ⟨sw,_,rfl,_,exec⟩ := ok
   exact ⟨sw,rfl,exec j size cs (fun i => ⟨scheduled_of_play (runs i).1,(runs i).2⟩)⟩
 

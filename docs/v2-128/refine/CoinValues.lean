@@ -66,56 +66,58 @@ theorem at_coin_get (qs : DrawArray) (j : Fin 6) {x : F}
 
 /-- Every absorbed digest of the recorded script matches the corresponding emitted block. -/
 structure AbsorbedMatch (H : Bytes → Block) (ks : List Bytes)
-    {l : List (Fin ks.reverse.length)} (log : Recorded (Refine.history H ks) basisF l)
+    {l : List (Fin (pin3Ks ks).reverse.length)}
+    (log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l)
     (b : Slice U8) (s : SolanaDigest) (r : Values) : Prop where
   ood : ∃ last tail d27 u v w a b' c,
     d27 = H (row27 last tail) ∧
     First H d27 0#u8 0 a u ∧ First H d27 1#u8 0 b' v ∧ First H d27 2#u8 0 c w ∧
     Different u v w ∧ r.p.z = triple u v w ∧
-    absorbed (Refine.history H ks) (script log) 27 = value d27
+    absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) 27 = value d27
   affine : ∃ d30, BatchPrefix H d30 r.g 30 ∧
-    absorbed (Refine.history H ks) (script log) 30 = value d30
+    absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) 30 = value d30
   kappa : ∃ d31, absF r.p.kappa = ordinaryCoin H d31 ∧
-    absorbed (Refine.history H ks) (script log) 31 = value d31
+    absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) 31 = value d31
   fold₀ : ∃ d32, absG r.u = pairedCoin (H (drawKey d32 0)) (H (drawKey d32 1)) ∧
-    absorbed (Refine.history H ks) (script log) 32 = value d32
+    absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) 32 = value d32
   fold₁ : ∃ d33, absG r.v = pairedCoin (H (drawKey d33 0)) (H (drawKey d33 1)) ∧
-    absorbed (Refine.history H ks) (script log) 33 = value d33
+    absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) 33 = value d33
   residual : ∃ d35, absF r.p.rho = ordinaryCoin H d35 ∧
-    absorbed (Refine.history H ks) (script log) 35 = value d35
+    absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) 35 = value d35
   final : ∀ pre mid, ks = pre ++ mid ++ callsOf (Observed.merged_merkle_f5 b r.p r.root s) H →
     FinalEvidence H r.p r.msg r.claim r.rhs r.geo r.cert s r.w mid →
     ∀ v, LastRun H r s mid v →
       (∃ d49, absF v.coin = ordinaryCoin H d49 ∧
-        absorbed (Refine.history H ks) (script log) 49 = value d49) ∧
+        absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) 49 = value d49) ∧
       (∀ j : Fin 6, ∃ dj, atCoin v.qs j = ordinaryCoin H dj ∧
-        absorbed (Refine.history H ks) (script log) (50 + j.val) = value dj)
+        absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) (50 + j.val) = value dj)
 
 /-- All model coins in `Online.attempt` with `v2Packing` match the emitted verifier values. -/
 structure SourceCoins (D : Geometry M F G) (H : Bytes → Block)
     (b : Slice U8) (s : SolanaDigest) (ks : List Bytes) (r : Values)
-    {l : List (Fin ks.reverse.length)} (log : Recorded (Refine.history H ks) basisF l)
-    (success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome)
+    {l : List (Fin (pin3Ks ks).reverse.length)}
+    (log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l)
+    (success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome)
     (leaves : Leaves Bytes) : Prop where
-  outside : let a := Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves
+  outside : let a := Online.attempt basisF D (v2Packing D) (Refine.history (pin3H H) (pin3Ks ks)) log success leaves
             let pts := points D m a.w
             pts.1 ≠ pts.2.1 ∧ pts.1 ≠ pts.2.2 ∧ pts.2.1 ≠ pts.2.2
-  affine : let a := Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves
+  affine : let a := Online.attempt basisF D (v2Packing D) (Refine.history (pin3H H) (pin3Ks ks)) log success leaves
            ∀ j : Fin 29, ∃ z, r.g.val[j.val + 1]? = some z ∧ CanonG z ∧
              (a.w .affineBatch : Coeff G) j = absG z
-  kappa : let a := Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves
+  kappa : let a := Online.attempt basisF D (v2Packing D) (Refine.history (pin3H H) (pin3Ks ks)) log success leaves
           a.w .kappa = absF r.p.kappa
-  fold₀ : let a := Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves
+  fold₀ : let a := Online.attempt basisF D (v2Packing D) (Refine.history (pin3H H) (pin3Ks ks)) log success leaves
           (a.w .fold₀ : G) = absG r.u
-  fold₁ : let a := Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves
+  fold₁ : let a := Online.attempt basisF D (v2Packing D) (Refine.history (pin3H H) (pin3Ks ks)) log success leaves
           (a.w .fold₁ : G) = absG r.v
-  residual : let a := Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves
+  residual : let a := Online.attempt basisF D (v2Packing D) (Refine.history (pin3H H) (pin3Ks ks)) log success leaves
              a.w .residual = absF r.p.rho
-  finalBatch : let a := Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves
+  finalBatch : let a := Online.attempt basisF D (v2Packing D) (Refine.history (pin3H H) (pin3Ks ks)) log success leaves
     ∀ pre mid, ks = pre ++ mid ++ callsOf (Observed.merged_merkle_f5 b r.p r.root s) H →
       FinalEvidence H r.p r.msg r.claim r.rhs r.geo r.cert s r.w mid →
       ∀ v, LastRun H r s mid v → a.w .finalBatch = absF v.coin
-  finalRounds : let a := Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves
+  finalRounds : let a := Online.attempt basisF D (v2Packing D) (Refine.history (pin3H H) (pin3Ks ks)) log success leaves
     ∀ pre mid, ks = pre ++ mid ++ callsOf (Observed.merged_merkle_f5 b r.p r.root s) H →
       FinalEvidence H r.p r.msg r.claim r.rhs r.geo r.cert s r.w mid →
       ∀ v, LastRun H r s mid v → ∀ j : Fin 6, (a.w .finalRounds : Fin 6 → F) j = atCoin v.qs j
@@ -409,16 +411,52 @@ theorem coins_final {D : Geometry M F G} {H : Bytes → Block} {ks : List Bytes}
     subst ey
     rw [← ry, reduce_basis, hqj, ordinaryCoin]
 
+theorem pin3H_ordinaryCoin (H : Bytes → Block) (d : Block) :
+    ordinaryCoin (pin3H H) d = ordinaryCoin H d := by
+  unfold ordinaryCoin
+  have hlen : (suffix d 1).length = 33 := by simp [suffix, octets]
+  rw [pin3H_of_len_ne (by omega) (by omega)]
+
+theorem pin3H_drawKey (H : Bytes → Block) (d : Block) (j : UInt8) :
+    pin3H H (drawKey d j) = H (drawKey d j) := by
+  have hlen : (drawKey d j).length = 34 := by simp [drawKey, octets]
+  exact pin3H_of_len_ne (by omega) (by omega)
+
+theorem pin3H_first {H : Bytes → Block} {d : Block} {ku : U8} {start : ℕ} {c : U8}
+    {pt : QuinticCirclePoint} (h : First H d ku start c pt) :
+    First (pin3H H) d ku start c pt := by
+  have hparam : ∀ j, parameter (pin3H H) d ku j = parameter H d ku j := fun j => by
+    unfold parameter
+    have hlen : (attemptKey d ku j).length = 35 := by simp [attemptKey, octets]
+    rw [pin3H_of_len_ne (by omega) (by omega)]
+  refine ⟨h.1, h.2.1, fun j h1 h2 => ?_, ?_, ?_⟩
+  · rw [hparam]; exact h.2.2.1 j h1 h2
+  · rw [hparam]; exact h.2.2.2.1
+  · rw [hparam]; exact h.2.2.2.2
+
+theorem pin3H_batchPrefix {H : Bytes → Block} {d : Block} {g : BatchValues} {n : ℕ}
+    (h : BatchPrefix H d g n) : BatchPrefix (pin3H H) d g n := by
+  intro i hi
+  obtain ⟨z, hz, cz, vz⟩ := h i hi
+  refine ⟨z, hz, cz, ?_⟩
+  rw [vz]
+  unfold weight
+  split_ifs
+  · rfl
+  · have hlen0 : (affineKey d i 0).length = 35 := by simp [affineKey, octets]
+    have hlen1 : (affineKey d i 1).length = 35 := by simp [affineKey, octets]
+    rw [pin3H_of_len_ne (by omega) (by omega), pin3H_of_len_ne (by omega) (by omega)]
+
 theorem coins_from_absorbed {D : Geometry M F G} {H : Bytes → Block}
     {b : Slice U8} {s : SolanaDigest} {ks : List Bytes} {r : Values}
-    {x data : Bytes} {stops : Stops} {z : Digest} {l : List (Fin ks.reverse.length)}
-    {log : Recorded (Refine.history H ks) basisF l}
-    (ord : OrderedStates (Refine.history H ks) ks.reverse.length)
-    (uniq : Uncontested basisF (Refine.history H ks) ks.reverse.length)
-    (ok : parseProof (Refine.history H ks) (script log) x r.claims stops data = some z)
-    (valid : StopsValid basisF (Refine.history H ks) (script log) stops)
+    {x data : Bytes} {stops : Stops} {z : Digest} {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
+    (ord : OrderedStates (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (uniq : Uncontested basisF (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (ok : parseProof (Refine.history (pin3H H) (pin3Ks ks)) (script log) x r.claims stops data = some z)
+    (valid : StopsValid basisF (Refine.history (pin3H H) (pin3Ks ks)) (script log) stops)
     (ab : AbsorbedMatch H ks log b s r)
-    (success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome)
+    (success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome)
     (leaves : Leaves Bytes) :
     SourceCoins D H b s ks r log success leaves := by
   obtain ⟨_, _, _, _, _, _, _, _, _, _, fa, fb, fc, diff, _, hab27⟩ := ab.ood
@@ -427,17 +465,28 @@ theorem coins_from_absorbed {D : Geometry M F G} {H : Bytes → Block}
   obtain ⟨_, hu, hab32⟩ := ab.fold₀
   obtain ⟨_, hv, hab33⟩ := ab.fold₁
   obtain ⟨_, hrho, hab35⟩ := ab.residual
-  have hs := coins_single_group ord uniq ok success leaves hkap hab31 hrho hab35
-  have hf := coins_folds ord uniq ok success leaves hu hab32 hv hab33
-  exact ⟨coins_outside ord uniq ok valid success leaves fa fb fc diff hab27,
-    coins_affine ord uniq ok success leaves hpref hab30,
+  have hs := coins_single_group ord uniq ok success leaves
+    (hkap.trans (pin3H_ordinaryCoin H _).symm) hab31
+    (hrho.trans (pin3H_ordinaryCoin H _).symm) hab35
+  have hf := coins_folds ord uniq ok success leaves
+    (by rw [hu, pin3H_drawKey, pin3H_drawKey]) hab32
+    (by rw [hv, pin3H_drawKey, pin3H_drawKey]) hab33
+  exact ⟨coins_outside ord uniq ok valid success leaves
+      (pin3H_first fa) (pin3H_first fb) (pin3H_first fc) diff hab27,
+    coins_affine ord uniq ok success leaves (pin3H_batchPrefix hpref) hab30,
     hs.1, hf.1, hf.2, hs.2,
     fun pre mid order fin v lrun =>
       (coins_final ord uniq ok success leaves
-        (ab.final pre mid order fin v lrun).1 (ab.final pre mid order fin v lrun).2).1,
+        (by obtain ⟨d49, h1, h2⟩ := (ab.final pre mid order fin v lrun).1
+            exact ⟨d49, h1.trans (pin3H_ordinaryCoin H _).symm, h2⟩)
+        (fun j => by obtain ⟨dj, h1, h2⟩ := (ab.final pre mid order fin v lrun).2 j
+                     exact ⟨dj, h1.trans (pin3H_ordinaryCoin H _).symm, h2⟩)).1,
     fun pre mid order fin v lrun =>
       (coins_final ord uniq ok success leaves
-        (ab.final pre mid order fin v lrun).1 (ab.final pre mid order fin v lrun).2).2⟩
+        (by obtain ⟨d49, h1, h2⟩ := (ab.final pre mid order fin v lrun).1
+            exact ⟨d49, h1.trans (pin3H_ordinaryCoin H _).symm, h2⟩)
+        (fun j => by obtain ⟨dj, h1, h2⟩ := (ab.final pre mid order fin v lrun).2 j
+                     exact ⟨dj, h1.trans (pin3H_ordinaryCoin H _).symm, h2⟩)).2⟩
 
 #print axioms readFinal_at
 #print axioms at_coin_get

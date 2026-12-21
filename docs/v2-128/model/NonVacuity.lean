@@ -3,10 +3,10 @@ import model.Pin3Witness
 import Joint
 
 /-!
-# Concrete Non-Vacuity Instantiation of `V2Model.secure` (Non-Empty PIN-3 Ledger & Realistic Meters)
+# Concrete Non-Vacuity Instantiation of `V2Model.secure_conditional` (Non-Empty PIN-3 Ledger & Realistic Meters)
 
 Constructs a completely concrete, zero-uninstantiated-assumption instantiation of
-`V2Model.secure` (`nonvacuous_secure`) and `V2Model.secure_source` (`nonvacuous_secure_source`)
+`V2Model.secure_conditional` (`nonvacuous_secure`) and `V2Model.secure_source_pin2` (`nonvacuous_secure_source`)
 at `n = 2^20 ≥ 2`, `k = 2^20 ≥ 1`, `Q = 2^96 ≥ 1`, `h = m = 2^20`, `U = 3840 * 2^96`, with:
 
 1. **Concrete non-empty PIN-3 ledger (`demoPin3Ledger` from `model.Pin3Witness`)**:
@@ -510,7 +510,7 @@ theorem badDupNoteEvent_fires_on_dupNoteHit {I V : Type} {h m n Q k : ℕ}
 /-! ## 5. Zero-Assumption Concrete Non-Vacuity Headlines (`nonvacuous_secure`, `nonvacuous_secure_source`) -/
 
 /-- **Concrete Zero-Assumption Non-Vacuity Headline (`V2Model.nonvacuous_secure`)**:
-Jointly inhabits EVERY hypothesis of `V2Model.secure` — with ZERO uninstantiated abstract
+Jointly inhabits EVERY hypothesis of `V2Model.secure_conditional` — with ZERO uninstantiated abstract
 parameters — at `n = 2^20 ≥ 2`, `k = 2^20 ≥ 1`, `Q = 2^96 ≥ 1`, proving simultaneously:
 * a proved non-constant adaptive attacker (`nonConstMore [1] ≠ nonConstMore [0]`),
 * real V2 withdrawal fixture validity & distinct redirected public bytes,
@@ -563,7 +563,7 @@ theorem nonvacuous_secure :
     (∃ L, LedgerValid (pin2Profile modelPoseidon24Ops) L ∧
       ¬ NoDuplicateNullifiers modelPoseidon24Ops L) := by
   intro keyLaw μ_run μ_sim
-  have hsec := secure demoSetting demoBridge demo_workAccounting keyLaw
+  have hsec := secure_conditional demoSetting demoBridge demo_workAccounting keyLaw
     demoRunningModelling demo_cryptoAssumptions
   have hmod96 := modelBound_96_lt_dy37
   have hpriv96 := privacy_96_lt_dy130
@@ -590,7 +590,7 @@ theorem nonvacuous_secure :
   · exact lt_of_le_of_lt (hsec.2.2.2.1.trans (min_le_right _ _)) (by unfold modelBound at hmod96; linarith)
   · exact lt_of_le_of_lt (hsec.2.2.2.2.trans (min_le_right _ _)) hmod96
 
-/-- Concrete zero-assumption non-vacuity of `V2Model.secure_source` (composing `multirho/Aborts.lean`
+/-- Concrete zero-assumption non-vacuity of `V2Model.secure_source_pin2` (composing `multirho/Aborts.lean`
 `sourcePrivacy` and `RefinesUntilFailure`) on the same non-empty PIN-3 ledger and realistic meters. -/
 theorem nonvacuous_secure_source :
     let keyLaw := V2.ZK.uniformOfFintype (Keys (2 ^ 20))
@@ -603,7 +603,7 @@ theorem nonvacuous_secure_source :
         badRedirectEvent demoSchedule (plan nonConstMore demoSubmit) demoSetting.redirectTarget p ∨
         badDupNoteEvent demoSetting demoBridge p) < dy 37 := by
   intro keyLaw μ_src μ_sim
-  have hsec := secure_source demoSetting demoBridge demo_workAccounting keyLaw
+  have hsec := secure_source_pin2 demoSetting demoBridge demo_workAccounting keyLaw
     demoSourceModelling demo_cryptoAssumptions
   exact ⟨hsec.2.2.1.1.mono privacy_96_lt_dy130.le,
     lt_of_le_of_lt (hsec.2.2.2.2.trans (min_le_right _ _)) modelBound_96_lt_dy37⟩

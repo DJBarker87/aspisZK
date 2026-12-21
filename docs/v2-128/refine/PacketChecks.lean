@@ -1,4 +1,5 @@
 import ReadReservations
+import model.Bridge.Terminal
 
 namespace V2.Refine.OnlineProof
 open V2.Sound V2.Sound.RO V2.Sound.RO.Exchange
@@ -13,7 +14,7 @@ open V2.Sound.IOP
 set_option maxRecDepth 4096
 variable (D : Geometry M F G) (layout : Layout M F G Bytes)
     (pay : Payment.Public) (a : Packet D)
-local notation "air" => Payment.completeAir pay.toStatement D
+local notation "air" => Payment.Pin3.completeAir pay.toStatement D
 local notation "T" => messages D layout a
 local notation "m" => Record.excluded
 
@@ -41,6 +42,21 @@ theorem packet_accept (four : (4 : G) ≠ 0) (checks : Endpoints D layout pay a)
 
 def packet (t : Trace) (r : Attempt D Q) : Packet D := ⟨bodies t r.script,r.leaves,r.w⟩
 
+/-- PIN-3 analogue of `Online.accepted`, parameterized by `Payment.Pin3.completeAir`. -/
+def Pin3OnlineAccepted (e : Fin orderF ≃ F) (D : Geometry M F G)
+    (packing : Packing (v2 e) (Game D m)) (layout : Layout M F G Bytes)
+    (t : Exchange.Trace) {l : List (Fin Q)} (log : Recorded t e l)
+    (success : ∀ i, (Online.readCoins e D packing t log i).isSome)
+    (leaves : Leaves Bytes) (p : Payment.Public) (env : Envelope)
+    (x claims : Bytes) (stops : Stops) : Prop :=
+  let r := Online.attempt e D packing t log success leaves
+  let c := Sequential.claim D layout t r
+  parseProof t (script log) x claims stops (publicBytes p env) ≠ none ∧
+  (∃ perm c₁ c₂ v, Run.Nodes D t r x perm c₁ c₂ v) ∧
+  readG claims 0 = secondOut D m c.messages r.w ∧
+  readG claims 1 = queryClaim D m c.messages r.w ∧
+  Accept D (Payment.Pin3.completeAir p.toStatement D) m (fill layout c.messages leaves) r.w
+
 theorem accept_online (four : (4 : G) ≠ 0)
     (packing : Packing (v2 e) (Game D m)) (log : Recorded t e l)
     (success : ∀ i, (Online.readCoins e D packing t log i).isSome)
@@ -52,7 +68,7 @@ theorem accept_online (four : (4 : G) ≠ 0)
     Endpoints D layout pay b →
     readG claims 0 = secondOut D m (messages D layout b) b.w →
     readG claims 1 = queryClaim D m (messages D layout b) b.w →
-    Online.accepted e D packing layout t log success leaves pay env x claims stops := by
+    Pin3OnlineAccepted e D packing layout t log success leaves pay env x claims stops := by
   intro r b nodes checks u v
   refine ⟨by rw [ok]; simp,nodes,u,v,packet_accept D layout pay b four checks ?_ ?_⟩
   all_goals

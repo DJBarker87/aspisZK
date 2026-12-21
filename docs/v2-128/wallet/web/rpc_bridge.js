@@ -75,7 +75,7 @@ export async function createRpcBridge(endpoint, crypto, connected, run, onEvent,
     xhr.open('POST', url.href, false);
     xhr.setRequestHeader('Content-Type', 'application/json');
     xhr.send(JSON.stringify({jsonrpc:'2.0', id:1, method, params}));
-    if (xhr.status !== 200) throw Error('RPC transport failed');
+    if (xhr.status !== 200) throw Error(`RPC ${method} transport failed`);
     const result = JSON.parse(xhr.responseText);
     if (result.id !== 1 || result.error || !Object.hasOwn(result, 'result')) throw Error(`RPC ${method} rejected: ${JSON.stringify(result.error)}`);
     return result.result;
@@ -150,7 +150,7 @@ export async function createRpcBridge(endpoint, crypto, connected, run, onEvent,
   }
   const bridge=request=>{try{return JSON.stringify({ok:dispatch(JSON.parse(request))});}catch(error){bridge.error=String(error);return JSON.stringify({error:bridge.error});}};
   bridge.balanceRpc=(method,params)=>{
-    if(!['getProgramAccounts','getSignaturesForAddress','getTransaction','getAccountInfo','getMultipleAccounts','getSignatureStatuses','getMinimumBalanceForRentExemption','getBalance','getTokenAccountBalance'].includes(method))throw Error('balance RPC method refused');
+    if(!['getProgramAccounts','getSignaturesForAddress','getTransaction','getAccountInfo','getMultipleAccounts','getSignatureStatuses','getMinimumBalanceForRentExemption','getBalance','getTokenAccountBalance','getBlockHeight','isBlockhashValid'].includes(method))throw Error('balance RPC method refused');
     return rpc(method,params);
   };
   bridge.poolIndex=after=>{

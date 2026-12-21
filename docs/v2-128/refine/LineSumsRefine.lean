@@ -1018,18 +1018,22 @@ and `LineSumsRefine`, under concrete geometry/layout instantiation and `QueryOrd
 theorem source_line_inputs {D : Geometry M F G} {layout : Layout M F G Bytes}
     {H : Bytes → Block} {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
     {b : Slice U8} {s : SolanaDigest} {ks : List Bytes} {r : Values}
-    {l : List (Fin ks.reverse.length)} {log : Recorded (Refine.history H ks) basisF l}
-    {success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome}
+    {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
+    {success : ∀ i, (Online.readCoins basisF D (v2Packing D)
+      (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome}
     {leaves : Leaves Bytes}
     (hgeoD : GeometryLineMatch D) (hlay : LayoutOpeningMatch layout)
     (src : Source H pub o b s ks r)
     (hleaves : LeavesAt (bytes b.val) r.lines leaves)
     (coins : SourceCoins D H b s ks r log success leaves)
-    (hord : QueryOrderAligned D (packet D (Refine.history H ks)
-      (Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves)) r) :
-    LineInputs D layout (packet D (Refine.history H ks)
-      (Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves)) b r := by
-  let t := Refine.history H ks
+    (hord : QueryOrderAligned D (packet D (Refine.history (pin3H H) (pin3Ks ks))
+      (Online.attempt basisF D (v2Packing D)
+        (Refine.history (pin3H H) (pin3Ks ks)) log success leaves)) r) :
+    LineInputs D layout (packet D (Refine.history (pin3H H) (pin3Ks ks))
+      (Online.attempt basisF D (v2Packing D)
+        (Refine.history (pin3H H) (pin3Ks ks)) log success leaves)) b r := by
+  let t := Refine.history (pin3H H) (pin3Ks ks)
   let att := Online.attempt basisF D (v2Packing D) t log success leaves
   let a := packet D t att
   intro openings proj joint lo hi hop hproj hjoint hlo hhi

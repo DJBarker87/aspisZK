@@ -1,6 +1,6 @@
 //! Local Solana JSON-RPC server backed by LiteSVM 0.16.0 (Agave 4.2.1 runtime).
 //!
-//! Executes the pinned Aspis V2-PIN-2 sBPF v3 ELFs (`aspis_pool.so`,
+//! Executes the pinned Aspis V2-PIN-4 sBPF v3 ELFs (`aspis_pool.so`,
 //! `aspis_r1_cost_probe_program.so`), sBPF v0 support ELFs (`aspis_registry.so`,
 //! `aspis_upload.so`, `spl_noop.so`), and LiteSVM's built-in SPL Token / ATA
 //! programs with real Ed25519 signature verification (`with_sigverify(true)`),

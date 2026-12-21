@@ -72,16 +72,19 @@ theorem leaves_from_consistent {x : Bytes} {lines : Fin 21 → Line₁}
   simp only [first, second, folded, dite_eq_left h1, dite_eq_left h2, eq1, eq2]
 
 theorem source_leaves (h : SHA H) (src : Source H pub o b s ks r)
-    {stops : Stops} {data : Bytes} {z : Digest} {l : List (Fin ks.reverse.length)}
-    {log : Recorded (Refine.history H ks) basisF l}
-    (ord : OrderedStates (Refine.history H ks) ks.reverse.length)
-    (uniq : Uncontested basisF (Refine.history H ks) ks.reverse.length)
-    (nocol : LeafInjective (Refine.history H ks))
-    (ok : parseProof (Refine.history H ks) (script log) (bytes b.val) r.claims stops data = some z)
-    (scan : ScanTest (Refine.history H ks) (absorbed (Refine.history H ks) (script log) 34)
+    {stops : Stops} {data : Bytes} {z : Digest} {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
+    (ord : OrderedStates (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (uniq : Uncontested basisF (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (nocol : LeafInjective (Refine.history (pin3H H) (pin3Ks ks)))
+    (ok : parseProof (Refine.history (pin3H H) (pin3Ks ks)) (script log)
+      (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
+    (scan : ScanTest (Refine.history (pin3H H) (pin3Ks ks))
+      (absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) 34)
       stops.scan r.p.queries)
     (packing : Packing (v2 basisF) (Game D m)) (query : QueryPacking D packing)
-    (success : ∀ i, (Online.readCoins basisF D packing (Refine.history H ks) log i).isSome) :
+    (success : ∀ i, (Online.readCoins basisF D packing
+      (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome) :
     ∃ leaves : Leaves Bytes, LeavesAt (bytes b.val) r.lines leaves := by
   obtain ⟨pre, mid, order, _, _, trees⟩ := src.phases
   have len := src.wire.1.1
@@ -91,10 +94,12 @@ theorem source_leaves (h : SHA H) (src : Source H pub o b s ks r)
     exact_openings h s b (by omega) r.p r.root r.lines src.sample.1 trees (pre ++ mid)
   rw [← order] at merges
   obtain ⟨_, _, _, _, _, foldMerge, _, _, _⟩ := merges
+  have foldMerge' := merge_mapTrace foldMerge
+  rw [mapTrace_history] at foldMerge'
   obtain ⟨perm, align⟩ := query_order ord uniq ok scan src.sample.1 packing query success
     ⟨fun _ => [], fun _ => [], fun _ => []⟩
   exact leaves_from_consistent (lines_injective D _ r.lines perm align)
-    (folded_leaves_consistent foldMerge nocol)
+    (folded_leaves_consistent foldMerge' nocol)
 
 #print axioms lines_injective
 #print axioms folded_leaves_consistent

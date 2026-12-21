@@ -322,17 +322,37 @@ theorem prep_has_state_rows {H : Bytes → Block} (h : SHA H)
 
 /-! ### 3. Connecting early rows `0..26` and OOD points to `Online.attempt` -/
 
+private theorem castScript_foldlM {m₀ n₀ : ℕ} (h : m₀ = n₀) (H : Bytes → Block) (ks : List Bytes)
+    (j : Script m₀) (x claims : Bytes) (stops : Stops) (rs : List ℕ) (st : Digest) :
+    rs.foldlM (Sequential.step (Refine.history (pin3H H) (pin3Ks ks)) (castScript h j)
+      (Pin3Wire.swapMagic x) claims stops) st =
+    rs.foldlM (Sequential.step (Refine.history H ks) j x claims stops) st := by
+  induction rs generalizing st with
+  | nil => rw [List.foldlM_nil, List.foldlM_nil]
+  | cons r' tl ih =>
+    rw [List.foldlM_cons, List.foldlM_cons]
+    have hstep : Sequential.step (Refine.history (pin3H H) (pin3Ks ks)) (castScript h j)
+        (Pin3Wire.swapMagic x) claims stops st r' =
+      Sequential.step (Refine.history H ks) j x claims stops st r' := by
+      rw [castScript_step, ← mapTrace_history, Pin3Wire.step_mapTrace]
+    rw [hstep]
+    cases Sequential.step (Refine.history H ks) j x claims stops st r' with
+    | none => simp only [Option.bind_eq_bind, Option.bind_none]
+    | some nxt => simp only [Option.bind_eq_bind, Option.bind_some]; exact ih nxt
+
 theorem early_absorbed_match {H : Bytes → Block} {ks : List Bytes} {x claims data : Bytes}
-    {stops : Stops} {z : Digest} {l : List (Fin ks.reverse.length)}
-    {log : Recorded (Refine.history H ks) basisF l}
+    {stops : Stops} {z : Digest} {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
     {init : Bytes} {tagged rest : List Bytes} {last : Block}
     (hks : ks = (init :: tagged) ++ rest) (hnt : tagged.length = 81)
     (chain : TaggedChain H x 0 27 (H init) last tagged)
-    (hinit : init = header ++ data ++ slice x 16 32)
-    (ok : parseProof (Refine.history H ks) (script log) x claims stops data = some z) :
+    (hinit : init = Pin3Wire.pin3Header ++ data ++ slice x 16 32)
+    (ok : parseProof (Refine.history (pin3H H) (pin3Ks ks)) (script log)
+      (Pin3Wire.swapMagic x) claims stops data = some z) :
     ∀ r < 27, ∃ kr, tagged[3 * r]? = some kr ∧
-      absorbed (Refine.history H ks) (script log) r = value (H kr) := by
+      absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) r = value (H kr) := by
   have hlen_ks : 82 ≤ ks.length := by rw [hks]; simp [hnt]
+  have hlenEq : ks.reverse.length = (pin3Ks ks).reverse.length := by simp [pin3Ks]
   let mkScript : Script ks.reverse.length := fun st idx =>
     let p : ℕ :=
       match st with
@@ -362,20 +382,38 @@ theorem early_absorbed_match {H : Bytes → Block} {ks : List Bytes} {x claims d
       interval_cases r <;> decide
     dsimp only [mkScript]
     rw [hpos, dite_eq_left hlt]
-  have hsteps := chain.steps claims stops ks [init] rest (by simpa using hks) mkScript
+  have hsteps0 := chain.steps claims stops ks [init] rest (by simpa using hks) mkScript
     (fun r _ hr => by simpa using hmk_early r hr)
+  -- Transport `hsteps0` along `Pin3Wire.step_mapTrace` + `mapTrace_history`
+  have hsteps1 : (List.range' 0 27).foldlM
+      (Sequential.step (Refine.history (pin3H H) (pin3Ks ks)) (castScript hlenEq mkScript)
+        (Pin3Wire.swapMagic x) claims stops)
+      (value (H init)) = some (value last) :=
+    (castScript_foldlM hlenEq H ks mkScript x claims stops (List.range' 0 27) (value (H init))).trans hsteps0
   -- Extract the prefix fold from `ok : parseProof ... = some z`.
   unfold parseProof at ok
   simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at ok
-  obtain ⟨_, _, _, _, d0, hd0, hfold⟩ := ok
-  rw [← hinit] at hd0
-  have hd0_val : d0 = value (H init) := history_lookup_eq hd0
+  obtain ⟨_, hfmt_ok, _, _, d0, hd0, hfold⟩ := ok
+  have hpub_len : data.length = 2037 := by
+    by_contra hne; simp [guard, hne] at hfmt_ok
+  have hx_len : x.length = 65372 := by
+    by_contra hne
+    have hf : ¬ format (Pin3Wire.swapMagic x) := fun h => hne (by simpa [Pin3Wire.swapMagic_length] using h.1)
+    simp [guard, hf] at hfmt_ok
+  have hroot_len : (slice x 16 32).length = 32 := by simp [slice, hx_len]
+  have hsw : Pin3Wire.swapHeader init = header ++ data ++ slice (Pin3Wire.swapMagic x) 16 32 := by
+    rw [hinit, Pin3Wire.swapMagic_slice_ge7 x 16 32 (by decide)]
+    exact Pin3Wire.swapHeader_pin3Initial data (slice x 16 32) hpub_len hroot_len
+  rw [← hsw] at hd0
+  have hd0_val : d0 = value (H init) := by
+    have h1 := history_lookup_eq hd0
+    simpa [pin3H, Pin3Wire.swapHeader_involutive] using h1
   subst hd0_val
   have hrows_split : rows = List.range' 0 27 ++ (27 :: List.range' 30 6 ++ List.range' 49 7) := by
     decide
   rw [hrows_split, List.foldlM_append, Option.bind_eq_bind, Option.bind_eq_some_iff] at hfold
   obtain ⟨u1, hfold1, _⟩ := hfold
-  obtain ⟨hab_eq, _⟩ := foldlM_det hfold1 hsteps
+  obtain ⟨hab_eq, _⟩ := foldlM_det hfold1 hsteps1
   intro r hr
   have hmem : r ∈ List.range' 0 27 := by simp; omega
   have hab_r := hab_eq r hmem
@@ -394,26 +432,33 @@ theorem early_absorbed_match {H : Bytes → Block} {ks : List Bytes} {x claims d
     rw [List.append_assoc, List.cons_append] at hta
     exact hta
   rw [hab_r]
-  exact request_value hreq (hmk_early r hr) rfl
+  have hout : output (Refine.history (pin3H H) (pin3Ks ks))
+      (castScript hlenEq mkScript (stageOf r).1 (stageOf r).2).pos =
+      output (Refine.history H ks) (mkScript (stageOf r).1 (stageOf r).2).pos := by
+    rw [castScript_output, ← mapTrace_history]
+    exact Pin3Wire.mapTrace_output (Refine.history H ks) (mkScript (stageOf r).1 (stageOf r).2).pos
+  exact hout.trans (request_value hreq (hmk_early r hr) rfl)
 
 /-- Connects `r.p.point_alpha` (all 10 coordinates, canonical) directly to `a.w .masked`,
 and returns `wide` from `Observed.read_rows` with all 17 early coins matching `a.w`. -/
 theorem source_masked_coins {D : Geometry M F G} {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
     {b : Slice U8} {s : SolanaDigest} {ks : List Bytes} {r : Values}
-    {data : Bytes} {stops : Stops} {z : Digest} {l : List (Fin ks.reverse.length)}
-    {log : Recorded (Refine.history H ks) basisF l}
+    {data : Bytes} {stops : Stops} {z : Digest} {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
     (h : SHA H) (inputs : PublicMatch pub o data)
     (src : Source H pub o b s ks r)
-    (ord : OrderedStates (Refine.history H ks) ks.reverse.length)
-    (uniq : Uncontested basisF (Refine.history H ks) ks.reverse.length)
-    (ok : parseProof (Refine.history H ks) (script log) (bytes b.val) r.claims stops data = some z)
-    (success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome)
+    (ord : OrderedStates (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (uniq : Uncontested basisF (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (ok : parseProof (Refine.history (pin3H H) (pin3Ks ks)) (script log)
+      (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
+    (success : ∀ i, (Online.readCoins basisF D (v2Packing D)
+      (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome)
     (leaves : Leaves Bytes) :
-    let a := Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves
+    let a := Online.attempt basisF D (v2Packing D) (Refine.history (pin3H H) (pin3Ks ks)) log success leaves
     ∀ j : Fin 10, ∃ q, r.p.point_alpha.val[j.val]? = some q ∧ CanonF q ∧
       absF q = (a.w .masked : Fin 10 → F) j := by
-  let t := Refine.history H ks
+  let t := Refine.history (pin3H H) (pin3Ks ks)
   let a := Online.attempt basisF D (v2Packing D) t log success leaves
   have exec := Online.execution basisF D (v2Packing D) t log success leaves
   have len := src.wire.1.1
@@ -423,7 +468,7 @@ theorem source_masked_coins {D : Geometry M F G} {H : Bytes → Block}
   obtain ⟨sem, initial, vals, last, tail, esem, hpre_eq, hsr⟩ :=
     prep_has_state_rows h pub o b s _ r.g r.p pre len prep
   obtain ⟨init, pos, sum, wide, _, _, hinit_eq, hrows_ev, _, _, _⟩ := hsr
-  have hinit_match : init = header ++ data ++ slice (bytes b.val) 16 32 := by
+  have hinit_match : init = Pin3Wire.pin3Header ++ data ++ slice (bytes b.val) 16 32 := by
     have h1 : pre.head? = some init := by rw [hpre_eq, hinit_eq]; rfl
     exact Option.some.inj (h1.symm.trans hhead)
   obtain ⟨u_sem, eu_sem, sz_sem, eq_sem⟩ := region b 16#usize 8040#usize 8024 (by decide) (by simp; omega)
@@ -450,33 +495,34 @@ theorem source_masked_coins {D : Geometry M F G} {H : Bytes → Block}
   obtain ⟨y, hy, ry⟩ := exec.semanticWords j
   have hs : Single .masked := ⟨by decide, by decide, by decide, by decide, by decide⟩
   have hp := probe_ordinary_eq ord uniq ok (i := .masked) hs j (0 : Fin 1) rfl habj
-  have ey : y = value (H (suffix (H kr1) 1)) := Option.some.inj (hy.symm.trans hp)
+  have ey : y = value (pin3H H (suffix (H kr1) 1)) := Option.some.inj (hy.symm.trans hp)
   subst ey
   refine ⟨q, hq, cq, ?_⟩
-  rw [vq, ordinaryCoin, ← reduce_basis, ry]
+  rw [vq, ← pin3H_ordinaryCoin H (H kr1), ordinaryCoin, ← reduce_basis, ry]
 
 /-- Connects the three OOD circle points in `r.p.z` directly to `points D m a.w` via `onCircle`. -/
 theorem source_ood_onCircle {D : Geometry M F G} {H : Bytes → Block}
     {b : Slice U8} {s : SolanaDigest} {ks : List Bytes} {r : Values}
-    {x data : Bytes} {stops : Stops} {z : Digest} {l : List (Fin ks.reverse.length)}
-    {log : Recorded (Refine.history H ks) basisF l}
-    (ord : OrderedStates (Refine.history H ks) ks.reverse.length)
-    (uniq : Uncontested basisF (Refine.history H ks) ks.reverse.length)
-    (ok : parseProof (Refine.history H ks) (script log) x r.claims stops data = some z)
-    (valid : StopsValid basisF (Refine.history H ks) (script log) stops)
+    {x data : Bytes} {stops : Stops} {z : Digest} {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
+    (ord : OrderedStates (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (uniq : Uncontested basisF (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (ok : parseProof (Refine.history (pin3H H) (pin3Ks ks)) (script log) x r.claims stops data = some z)
+    (valid : StopsValid basisF (Refine.history (pin3H H) (pin3Ks ks)) (script log) stops)
     (ab : AbsorbedMatch H ks log b s r)
-    (success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome)
+    (success : ∀ i, (Online.readCoins basisF D (v2Packing D)
+      (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome)
     (leaves : Leaves Bytes) :
-    let a := Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves
+    let a := Online.attempt basisF D (v2Packing D) (Refine.history (pin3H H) (pin3Ks ks)) log success leaves
     let pts := points D m a.w
     let ts : Fin 3 → F := fun k => match k.val with | 0 => pts.1 | 1 => pts.2.1 | _ => pts.2.2
     ∀ k : Fin 3, ∃ pt, r.p.z.val[k.val]? = some pt ∧ onCircle (ts k) pt := by
-  let t := Refine.history H ks
+  let t := Refine.history (pin3H H) (pin3Ks ks)
   let a := Online.attempt basisF D (v2Packing D) t log success leaves
   obtain ⟨_, _, d27, u, v, w, ca, cb, cc, _, fa, fb, fc, _, hpz, hab27⟩ := ab.ood
-  have h0 := ood_coord_eq ord uniq ok valid success leaves hab27 (0 : Fin 3) 0#u8 rfl fa
-  have h1 := ood_coord_eq ord uniq ok valid success leaves hab27 (1 : Fin 3) 1#u8 rfl fb
-  have h2 := ood_coord_eq ord uniq ok valid success leaves hab27 (2 : Fin 3) 2#u8 rfl fc
+  have h0 := ood_coord_eq ord uniq ok valid success leaves hab27 (0 : Fin 3) 0#u8 rfl (pin3H_first fa)
+  have h1 := ood_coord_eq ord uniq ok valid success leaves hab27 (1 : Fin 3) 1#u8 rfl (pin3H_first fb)
+  have h2 := ood_coord_eq ord uniq ok valid success leaves hab27 (2 : Fin 3) 2#u8 rfl (pin3H_first fc)
   have hp : points D m a.w = (((v2Packing D .ood).symm (a.w .ood) (0 : Fin 3)).val,
       ((v2Packing D .ood).symm (a.w .ood) (1 : Fin 3)).val,
       ((v2Packing D .ood).symm (a.w .ood) (2 : Fin 3)).val) := by
@@ -487,13 +533,13 @@ theorem source_ood_onCircle {D : Geometry M F G} {H : Bytes → Block}
   fin_cases k
   · refine ⟨u, by rw [hpz]; rfl, ?_⟩
     show onCircle (points D m (Online.attempt basisF D (v2Packing D) t log success leaves).w).1 u
-    rw [hp, h0]; exact fa.2.2.2.2
+    rw [hp, h0]; exact (pin3H_first fa).2.2.2.2
   · refine ⟨v, by rw [hpz]; rfl, ?_⟩
     show onCircle (points D m (Online.attempt basisF D (v2Packing D) t log success leaves).w).2.1 v
-    rw [hp, h1]; exact fb.2.2.2.2
+    rw [hp, h1]; exact (pin3H_first fb).2.2.2.2
   · refine ⟨w, by rw [hpz]; rfl, ?_⟩
     show onCircle (points D m (Online.attempt basisF D (v2Packing D) t log success leaves).w).2.2 w
-    rw [hp, h2]; exact fc.2.2.2.2
+    rw [hp, h2]; exact (pin3H_first fc).2.2.2.2
 
 #print axioms row_body_updates
 #print axioms read_rows_samples

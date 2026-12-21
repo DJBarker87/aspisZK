@@ -25,7 +25,7 @@ theorem initial_match {H : Bytes → Block} (h : SHA H) {pub o data b s g p ks}
     (matchPub : PublicMatch pub o data) (len : b.val.length = 65372)
     (prep : Returns H (Observed.PreparedF5W24_from_proof_with_slices pub o (b : Slice U8) s
       (Array.repeat 30#usize Decic.ZERO)) (.Ok p,g) ks) :
-    data.length = 2037 ∧ ks.head? = some (header ++ data ++ slice (bytes b.val) 16 32) := by
+    data.length = 2037 ∧ ks.head? = some (Pin3Wire.pin3Header ++ data ++ slice (bytes b.val) 16 32) := by
   cases o with
   | none =>
     obtain ⟨v,ev,sz,head⟩ := prepared_public h pub b s len prep

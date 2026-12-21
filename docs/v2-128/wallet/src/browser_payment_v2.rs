@@ -4,7 +4,7 @@
 //!    envelopes (`prepare_24`).
 //! 2. Reserves `(statement_sha256, master_seed)` in the browser worker's durable OPFS
 //!    `nonces.bin` BEFORE every prover attempt (including retries).
-//! 3. Runs the pinned V2 prover (`f5w24_prover::prove_f5w24_with_nonce_store`, with
+//! 3. Runs the pinned V2-PIN-4 prover (`f5w24_prover::prove_f5w24_with_nonce_store`, with
 //!    CSPRNG seeding, uniform rejection sampling, private rank guard, and SIMD128).
 //! 4. Host-verifies the 65,372-byte proof before returning the binary `POST /submit/async`
 //!    payload for `relayer_v2`.
@@ -51,7 +51,6 @@ impl BrowserPayment {
             &prepared.statement,
             &prepared.trace,
             Variant::S2,
-            HOST_HASH,
             |stmt_hash, seed| reserve_nonce(stmt_hash, seed),
         )
         .map_err(js)?;

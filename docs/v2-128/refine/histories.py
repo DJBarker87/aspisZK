@@ -6,7 +6,7 @@ import sys
 
 root = Path(sys.argv[1])
 source = (root / "AspisV2/Funs.lean").read_bytes()
-assert sha256(source).hexdigest() == "d43f85478bf9f5113279e685e4131e36f02e221edf18d4c9af527fb8538deff1"
+assert sha256(source).hexdigest() == "fe9969ccac470594c2c87d6e39ec4274f43cfd735b568d420e08c2841780ae6c"
 inst = "aspis_coredigestDigest32Inst"
 prefix = "aspis_r1_cost_probe.f5w24_"
 decls = dict(re.findall(r"^def (\S+)(.*?)(?=\n\n)", source.decode(), re.M | re.S))

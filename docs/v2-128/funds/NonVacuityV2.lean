@@ -120,6 +120,13 @@ def realPoseidon24Ops : HashOps24 where
       else if h2 : i.val < 20 then right ⟨i.val - 10, by omega⟩
       else if i.val = 23 then (0x41531005 : M24)
       else 0)
+  pairLeafCompress first second secondOccupied :=
+    p24Trunc10 (poseidon24Perm fun i =>
+      if h : i.val < 10 then first ⟨i.val, h⟩
+      else if h2 : i.val < 20 then second ⟨i.val - 10, by omega⟩
+      else if i.val = 22 then (if secondOccupied then (1 : M24) else 0)
+      else if i.val = 23 then (0x41531006 : M24)
+      else 0)
 
 /-! ## 2. Real V2 SOL-withdrawal-fee37 Fixture Parameters -/
 
@@ -146,7 +153,7 @@ def v2Owner : Digest24 := ops.ownerKey v2Sk
 def v2InputComm : Digest24 := ops.noteCommitment (v2Owner ops) (v2DepositVal.val : M24) v2AssetSol v2Salt
 def v2ChangeComm : Digest24 := ops.noteCommitment v2ChangeOwner (v2ChangeVal.val : M24) v2AssetSol v2ChangeSalt
 def v2Nullifier : Digest24 := ops.nullifierHash v2Sk v2Salt
-def v2DepositLeaf : Digest24 := ops.nodeCompress (v2InputComm ops) zeroDigest24
+def v2DepositLeaf : Digest24 := pairLeafCompress24 ops (v2InputComm ops) zeroDigest24 false
 
 def v2LaneLeaves : Fin 8 → List Digest24 := fun l =>
   if l = 0 then [v2DepositLeaf ops] else []
@@ -173,7 +180,7 @@ def v2Pair : PairLeaf24 where
   firstCommitment := v2InputComm ops
   secondCommitment := zeroDigest24
   secondOccupied := false
-  occupancyValid := ⟨fun _ => rfl, fun h => Bool.noConfusion h⟩
+  occupancyValid := trivial
 
 def v2Witness : SpendWitness24 where
   sk := v2Sk
@@ -227,19 +234,19 @@ private theorem subtreeAt_singleton_eq (leaf : Digest24) (d : Nat) :
     rfl
 
 private theorem merklePathFold_v2Path_21 :
-    merklePathFold ops.nodeCompress (v2InputComm ops) 21 (fun i => v2Path ops ⟨i.val, by omega⟩) =
+    pairLeafFold24 ops false (v2InputComm ops) 21 (fun i => v2Path ops ⟨i.val, by omega⟩) =
       subtreeAt ops.nodeCompress zeroDigest24 20 0 [v2DepositLeaf ops] := by
   rw [subtreeAt_singleton_eq]
   have hGen : ∀ k (hk : k ≤ 20),
-      merklePathFold ops.nodeCompress (v2InputComm ops) (k + 1) (fun i => v2Path ops ⟨i.val, by omega⟩) =
+      pairLeafFold24 ops false (v2InputComm ops) (k + 1) (fun i => v2Path ops ⟨i.val, by omega⟩) =
       merklePathFold ops.nodeCompress (v2DepositLeaf ops) k
         (fun i => (false, emptyNode ops.nodeCompress zeroDigest24 i.val)) := by
     intro k hk
     induction k with
     | zero =>
-      simp [merklePathFold, merkleStep, v2Path, v2DepositLeaf]
+      simp [pairLeafFold24, merklePathFold, merkleStep, v2Path, v2DepositLeaf]
     | succ k ih =>
-      unfold merklePathFold
+      unfold pairLeafFold24 merklePathFold
       have hPre := ih (by omega)
       have hStep : v2Path ops ⟨k + 1, by omega⟩ =
           (false, emptyNode ops.nodeCompress zeroDigest24 k) := by
@@ -247,7 +254,7 @@ private theorem merklePathFold_v2Path_21 :
         have h2 : k + 1 ≤ 20 := by omega
         simp [h2]
       change merkleStep ops.nodeCompress
-          (merklePathFold ops.nodeCompress (v2InputComm ops) (k + 1) (fun i => v2Path ops ⟨i.val, by omega⟩))
+          (pairLeafFold24 ops false (v2InputComm ops) (k + 1) (fun i => v2Path ops ⟨i.val, by omega⟩))
           (v2Path ops ⟨k + 1, by omega⟩).1 (v2Path ops ⟨k + 1, by omega⟩).2 = _
       rw [hPre, hStep]
       rfl
@@ -257,7 +264,7 @@ theorem v2Witness_valid : SpendRelation24 ops (v2Pub ops) (v2Witness ops) := by
   refine ⟨rfl, ?_, rfl, rfl, rfl, rfl, fun h => by simp [v2Witness, v2Path] at h, ?_⟩
   · change v2DepositVal.val = v2WithdrawVal.val + v2ChangeVal.val + v2FeeVal.val
     decide
-  · change merklePathFold ops.nodeCompress (v2InputComm ops) 24 (v2Path ops) =
+  · change pairLeafFold24 ops false (v2InputComm ops) 24 (v2Path ops) =
       forestGlobalRoot ops.nodeCompress zeroDigest24 (v2LaneLeaves ops)
     unfold forestGlobalRoot forestSuperRoot
     dsimp only
@@ -265,7 +272,7 @@ theorem v2Witness_valid : SpendRelation24 ops (v2Pub ops) (v2Witness ops) := by
     have hLne : ∀ l : Fin 8, l ≠ 0 → v2LaneLeaves ops l = [] := fun l hl => by
       simp [v2LaneLeaves, hl]
     have hR0 : subtreeAt ops.nodeCompress zeroDigest24 20 0 (v2LaneLeaves ops 0) =
-        merklePathFold ops.nodeCompress (v2InputComm ops) 21 (fun i => v2Path ops ⟨i.val, by omega⟩) := by
+        pairLeafFold24 ops false (v2InputComm ops) 21 (fun i => v2Path ops ⟨i.val, by omega⟩) := by
       rw [hL0, ← merklePathFold_v2Path_21]
     have hRe : ∀ l : Fin 8, l ≠ 0 →
         subtreeAt ops.nodeCompress zeroDigest24 20 0 (v2LaneLeaves ops l) =
@@ -287,7 +294,7 @@ theorem v2Witness_valid : SpendRelation24 ops (v2Pub ops) (v2Witness ops) := by
     change merkleStep ops.nodeCompress
       (merkleStep ops.nodeCompress
         (merkleStep ops.nodeCompress
-          (merklePathFold ops.nodeCompress (v2InputComm ops) 21 (fun i => v2Path ops ⟨i.val, by omega⟩))
+          (pairLeafFold24 ops false (v2InputComm ops) 21 (fun i => v2Path ops ⟨i.val, by omega⟩))
           (v2Path ops ⟨21, by decide⟩).1 (v2Path ops ⟨21, by decide⟩).2)
         (v2Path ops ⟨22, by decide⟩).1 (v2Path ops ⟨22, by decide⟩).2)
       (v2Path ops ⟨23, by decide⟩).1 (v2Path ops ⟨23, by decide⟩).2 = _
@@ -335,9 +342,13 @@ def v2NativeVault : NativeVaultSpec24 Unit where
   rentPos := by decide
 
 /-- Builds `V2FundsOpenObligations` on the concrete real-parameter V2 withdrawal scenario for
-any `HashOps24` and any `t` whenever `¬ SeqPoseidon2Break24` holds on the 3-event sequence. -/
+any `HashOps24` and any `t` covering `charge24` whenever `¬ found24` holds on the 3-event sequence. -/
 theorem v2_open_obligations_sat (t : Nat)
-    (hNoBreak : ¬ SeqPoseidon2Break24 ops (v2Events ops) (v2ExtW ops)) :
+    (hCharge : charge24 (ledgerQueries24 ops (v2Events ops) (v2ExtW ops)) ≤ t)
+    (hNoFound : ¬ found24 ops.ownerKey (NotePreimage24.commit ops)
+      (fun p => ops.nodeCompress p.1 p.2)
+      (fun p => pairLeafCompress24 ops p.1 p.2.1 p.2.2)
+      (ledgerQueries24 ops (v2Events ops) (v2ExtW ops))) :
     V2FundsOpenObligations
       unitProb ops 0 0 1 t
       (fun _ => v2Txs ops)
@@ -416,10 +427,16 @@ theorem v2_open_obligations_sat (t : Nat)
         simp only [hNoExt, ↓reduceIte]
         unfold V2.Sound.readLimit V2.Sound.submitLimit V2.Sound.J V2.Sound.unit133
         positivity
-      o6_poseidon2Bound := by
-        change (if SeqPoseidon2Break24 ops (v2Events ops) (v2ExtW ops) then (1 : ℚ) else 0) ≤ _
-        simp only [hNoBreak, ↓reduceIte]
-        exact epsP2Coll24_nonneg t }
+      o6_poseidon2Bound := ⟨0, t, by omega, fun _ => hCharge, by
+        unfold CollisionBound24
+        have hNoWin : ¬ wins24 ops.ownerKey (NotePreimage24.commit ops)
+            (fun p => ops.nodeCompress p.1 p.2)
+            (fun p => pairLeafCompress24 ops p.1 p.2.1 p.2.2)
+            t (ledgerQueries24 ops (v2Events ops) (v2ExtW ops)) :=
+          fun hw => hNoFound hw.2
+        change (if wins24 _ _ _ _ _ _ then (1 : ℚ) else 0) ≤ _
+        simp only [hNoWin, ↓reduceIte]
+        exact epsP2Coll24_nonneg (0 + t)⟩ }
 
 end Scenario
 
@@ -431,8 +448,10 @@ end Scenario
 all deterministic and probabilistic conclusions of `theoremA5_V2` hold simultaneously,
 with `v2FundsSoundBound 0 0 1 (2^38) < 2^-133 + epsP2Coll24 (2^38)`. -/
 theorem nonvacuity_theoremA5_V2_realPoseidon24
-    (hNoBreak : ¬ SeqPoseidon2Break24 realPoseidon24Ops
-      (v2Events realPoseidon24Ops) (v2ExtW realPoseidon24Ops)) :
+    (hNoFound : ¬ found24 realPoseidon24Ops.ownerKey (NotePreimage24.commit realPoseidon24Ops)
+      (fun p => realPoseidon24Ops.nodeCompress p.1 p.2)
+      (fun p => pairLeafCompress24 realPoseidon24Ops p.1 p.2.1 p.2.2)
+      (ledgerQueries24 realPoseidon24Ops (v2Events realPoseidon24Ops) (v2ExtW realPoseidon24Ops))) :
     (committedNullifiersMulti (fun _ => true) (fun tx => [tx]) MockTx.nf (v2Txs realPoseidon24Ops)).Nodup ∧
     totalDeposited24 (v2Events realPoseidon24Ops) = 1000000 ∧
     totalWithdrawn24 (v2Events realPoseidon24Ops) = 250000 ∧
@@ -444,7 +463,80 @@ theorem nonvacuity_theoremA5_V2_realPoseidon24
       (fun _ => v2ExtW realPoseidon24Ops)) ≤ v2FundsSoundBound 0 0 1 (2 ^ 38) ∧
     v2FundsSoundBound 0 0 1 (2 ^ 38) < V2.Sound.unit133 + epsP2Coll24 (2 ^ 38) ∧
     V2.Sound.R < V2.Sound.unit133 := by
-  have hObs := v2_open_obligations_sat realPoseidon24Ops (2 ^ 38) hNoBreak
+  have hNoBreak : ¬ SeqPoseidon2Break24 realPoseidon24Ops
+      (v2Events realPoseidon24Ops) (v2ExtW realPoseidon24Ops) :=
+    fun hb => hNoFound (seqPoseidon2Break24_imp_found24 _ _ _ hb)
+  have hSubEmpty : ∀ d start,
+      (subtreeCompressPairs realPoseidon24Ops.nodeCompress zeroDigest24 d start []).length = d := by
+    intro d
+    induction d with
+    | zero => intro _; rfl
+    | succ d ih =>
+      intro start
+      simp [subtreeCompressPairs, ih]
+  have hSubGe : ∀ d start, 1 ≤ start →
+      (subtreeCompressPairs realPoseidon24Ops.nodeCompress zeroDigest24 d start
+        [v2DepositLeaf realPoseidon24Ops]).length = d := by
+    intro d
+    cases d with
+    | zero => intros; rfl
+    | succ d =>
+      intro start hs
+      simp [subtreeCompressPairs, hs, hSubEmpty]
+  have hSubSingle : ∀ d,
+      (subtreeCompressPairs realPoseidon24Ops.nodeCompress zeroDigest24 d 0
+        [v2DepositLeaf realPoseidon24Ops]).length ≤ 2 ^ (d + 1) := by
+    intro d
+    induction d with
+    | zero => simp [subtreeCompressPairs]
+    | succ d ih =>
+      have hR : (subtreeCompressPairs realPoseidon24Ops.nodeCompress zeroDigest24 d (0 + 2 ^ d)
+          [v2DepositLeaf realPoseidon24Ops]).length = d :=
+        hSubGe d (0 + 2 ^ d) (by simp only [zero_add]; exact Nat.one_le_pow d 2 (by decide))
+      have hd : d ≤ 2 ^ d := Nat.le_of_lt Nat.lt_two_pow_self
+      unfold subtreeCompressPairs
+      simp only [List.length_cons, List.length_nil, Nat.reduceAdd,
+        show ¬ (1 ≤ 0) by decide, ↓reduceIte, List.length_append, hR]
+      have h1 : 1 ≤ 2 ^ d := Nat.one_le_pow d 2 (by decide)
+      have hPow : 2 ^ (d + 2) = 2 ^ (d + 1) + 2 ^ (d + 1) := by ring
+      have hPow1 : 2 ^ (d + 1) = 2 ^ d + 2 ^ d := by ring
+      omega
+  have hPathLen : ∀ d (leaf : Digest24) (path : Fin d → Bool × Digest24),
+      (pathCompressPairs realPoseidon24Ops.nodeCompress leaf d path).length = d := by
+    intro d
+    induction d with
+    | zero => intros; rfl
+    | succ d ih =>
+      intro leaf path
+      simp [pathCompressPairs, ih]
+  have hForestLen : (forestCompressPairs realPoseidon24Ops.nodeCompress zeroDigest24
+      (v2LaneLeaves realPoseidon24Ops)).length ≤ 7 + (2 ^ 21 + 7 * 20) := by
+    unfold forestCompressPairs
+    simp only [List.length_append, List.length_cons, List.length_nil]
+    have hSum : ((List.finRange 8).flatMap (fun l =>
+        subtreeCompressPairs realPoseidon24Ops.nodeCompress zeroDigest24 20 0
+          (v2LaneLeaves realPoseidon24Ops l))).length ≤ 2 ^ 21 + 7 * 20 := by
+      have hExpand : List.finRange 8 = [0, 1, 2, 3, 4, 5, 6, 7] := by decide
+      rw [hExpand]
+      simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_append,
+        v2LaneLeaves, ↓reduceIte, show (1 : Fin 8) ≠ 0 by decide, show (2 : Fin 8) ≠ 0 by decide,
+        show (3 : Fin 8) ≠ 0 by decide, show (4 : Fin 8) ≠ 0 by decide,
+        show (5 : Fin 8) ≠ 0 by decide, show (6 : Fin 8) ≠ 0 by decide,
+        show (7 : Fin 8) ≠ 0 by decide, hSubEmpty]
+      have h0 := hSubSingle 20
+      omega
+    omega
+  have hCharge : charge24 (ledgerQueries24 realPoseidon24Ops
+      (v2Events realPoseidon24Ops) (v2ExtW realPoseidon24Ops)) ≤ 2 ^ 38 := by
+    have hR3 : List.range (v2Events realPoseidon24Ops).length = [0, 1, 2] := rfl
+    unfold charge24 ledgerQueries24 seqSpendSks24 seqNotePreimages24
+      seqCompressInputs24 eventLeafPairs24 seqPairLeafInputs24
+    rw [hR3]
+    simp only [v2Events, v2ExtW, v2Pub, List.flatMap_cons, List.flatMap_nil, List.append_nil,
+      List.length_map, List.length_append, List.length_cons, List.length_nil,
+      List.getElem?_cons_zero, List.getElem?_cons_succ, hPathLen]
+    omega
+  have hObs := v2_open_obligations_sat realPoseidon24Ops (2 ^ 38) hCharge hNoFound
   have hMain := theoremA5_V2 unitProb realPoseidon24Ops 0 0 1 (2 ^ 38)
     (fun _ => v2Txs realPoseidon24Ops)
     (fun _ => ⟨false, v2VaultInitial⟩)
@@ -485,14 +577,18 @@ def testOps24 : HashOps24 where
   nodeCompress l r := fun i =>
     if i.val = 0 then l 0 + 13 * r 0 + 5
     else l i + 7 * r i + 1
+  pairLeafCompress l r occ := fun i =>
+    if i.val = 0 then l 0 + 13 * r 0 + (if occ then 11 else 5)
+    else l i + 7 * r i + (if occ then 2 else 1)
 
 private theorem testOps24_no_break_empty :
     ¬ SeqPoseidon2Break24 testOps24 [] (fun _ => none) := by
-  rintro (⟨p, hp, _⟩ | ⟨p, hp, _⟩ | ⟨s, hs, _⟩ | ⟨p, hp, _⟩)
+  rintro (⟨p, hp, _⟩ | ⟨p, hp, _⟩ | ⟨s, hs, _⟩ | hPL | hPZ)
   · simp [seqCompressInputs24, eventLeafPairs24] at hp
   · simp [seqNotePreimages24] at hp
   · simp [seqSpendSks24] at hs
-  · simp [seqCompressInputs24, eventLeafPairs24] at hp
+  · exact hPL (fun p hp => by simp [seqPairLeafInputs24] at hp)
+  · exact hPZ (fun p hp => by simp [seqSpentPairLeaves24] at hp)
 
 /-- **Unconditional zero-hypothesis non-vacuity witness for `theoremA5_V2`** at `Q = 0, A = 0,
 k = 1, t = 0`, establishing satisfiability of `V2FundsOpenObligations` with `v2FundsSoundBound 0 0 1 0 < 2^-133`
@@ -532,10 +628,19 @@ theorem nonvacuity_theoremA5_V2_unconditional :
         simp only [hNoExt, ↓reduceIte]
         unfold V2.Sound.readLimit V2.Sound.submitLimit V2.Sound.J V2.Sound.unit133
         positivity
-      o6_poseidon2Bound := by
-        change (if SeqPoseidon2Break24 testOps24 [] (fun _ => none) then (1 : ℚ) else 0) ≤ _
-        simp only [testOps24_no_break_empty, ↓reduceIte]
-        exact epsP2Coll24_nonneg 0 }
+      o6_poseidon2Bound := ⟨0, 0, rfl, fun _ => by
+          simp [charge24, ledgerQueries24, seqSpendSks24, seqNotePreimages24,
+            seqCompressInputs24, eventLeafPairs24, seqPairLeafInputs24],
+        by
+          unfold CollisionBound24
+          have hNoWin : ¬ wins24 testOps24.ownerKey (NotePreimage24.commit testOps24)
+              (fun p => testOps24.nodeCompress p.1 p.2)
+              (fun p => pairLeafCompress24 testOps24 p.1 p.2.1 p.2.2)
+              0 (ledgerQueries24 testOps24 [] (fun _ => none)) :=
+            empty24 _ _ _ _ 0
+          change (if wins24 _ _ _ _ _ _ then (1 : ℚ) else 0) ≤ _
+          simp only [hNoWin, ↓reduceIte]
+          exact epsP2Coll24_nonneg (0 + 0)⟩ }
   have hMain := theoremA5_V2 unitProb testOps24 0 0 1 0
     (fun _ => ([] : List MockTx))
     (fun _ => ⟨false, v2VaultInitial⟩) (fun _ => ⟨false, v2VaultInitial⟩)

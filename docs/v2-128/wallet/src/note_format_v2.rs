@@ -1,19 +1,32 @@
-//! Single-source-of-truth note construction, salt derivation, deposit-salt handling,
-//! commitment derivation, nullifier derivation, and width-24 identity key derivation
-//! for the Aspis V2 wallet.
+//! Single-source-of-truth note construction, Faerie Gold salt derivation,
+//! deposit-salt derivation, commitment derivation, nullifier derivation, and
+//! width-24 identity key derivation for the Aspis V2 browser wallet.
 //!
-//! Current target: `V2-PIN-2` (`docs/v2-128/V2-PIN-2.md`), where every note carries
-//! a random canonical 40-byte `Digest24` salt and nullifiers are
-//! `derive_nullifier_24(&nullifier_key, &salt)`.
-//!
-//! Every created note resamples its salt until `commitment[9] != M31::ZERO`
-//! (`accepted_commitment_24`, matching V1 `crates/aspis-wallet/src/notes.rs:60-62`).
-//! Secret note types redact `Debug` and zeroise on drop (`ZeroizeOnDrop`).
+//! Current target: `V2-PIN-5` (`docs/v2-128/V2-PIN-5.md`, `SENTINEL.md` Option B3,
+//! `FAERIE-V2.md` Option D1):
+//! - Deposit salts are derived publicly from `(lane_id, leaf_index)` via one
+//!   width-24 Poseidon2 permutation under `DOMAIN_DEPOSIT_SALT = M31(0x4153_0006)`.
+//! - Spend output salts are derived from parallel two-block domain-separated
+//!   Poseidon2-24 squeezes from `S = derive_nullifier_state_24(nk, s_in)`:
+//!   `T_chg = permute24(S + [DOMAIN_CHANGE_SALT, 0^23])`,
+//!   `T_rec = permute24(S + [DOMAIN_RECIPIENT_SALT, 0^23])`,
+//!   `s_chg = T_chg[10..14] || T_chg[0..6]`,
+//!   `s_rec = T_rec[10..14] || T_rec[0..6]`.
+//! - Pair leaves encode occupancy explicitly in lane `22` under
+//!   `PAIR_LEAF_COMPRESSION_TWEAK = M31(0x4153_1006)`. Every canonical commitment
+//!   in `M31^10` is accepted unconditionally (no `cm[9] == 0` sentinel refusal).
+//! - `hash_to_digest24` samples each `M31` limb by unbiased 31-bit rejection
+//!   sampling (rejecting `2^31 - 1 = P` from a counter-incremented SHA-256 stream,
+//!   with no modular fold and no limb-9 clamp). Zero-value dummy change keys draw
+//!   uniformly from `M31^10` via the same rejection-sampled derivation.
+//! - Secret note types redact `Debug` and zeroise on drop (`ZeroizeOnDrop`).
 
 use aspis_core::field::{M31, P};
 use aspis_statement::poseidon24::{
-    decode_digest24_canonical, derive_nullifier_24, derive_owner_key_24,
-    encode_digest24_canonical, note_commitment_24, Digest24, POSEIDON24_DIGEST_BYTES,
+    decode_digest24_canonical, derive_deposit_salt_24 as p24_derive_deposit_salt_24,
+    derive_nullifier_24, derive_output_salts_24 as p24_derive_output_salts_24,
+    derive_owner_key_24, encode_digest24_canonical, is_valid_deposit_position_24,
+    note_commitment_24, Digest24, POSEIDON24_DIGEST_BYTES,
 };
 use aspis_statement::VALUE_LIMIT;
 use core::fmt;
@@ -21,19 +34,13 @@ use sha2::{Digest as _, Sha256};
 use zeroize::{Zeroize, ZeroizeOnDrop};
 
 /// Active note-format profile identifier.
-pub const NOTE_FORMAT_VERSION: &str = "v2-pin2";
+pub const NOTE_FORMAT_VERSION: &str = "v2-pin5";
 
 /// Width-24 canonical digest byte length (`10` M31 limbs, little-endian).
 pub const DIGEST24_BYTES: usize = POSEIDON24_DIGEST_BYTES; // 40
 
 /// Domain tag for deriving a width-24 spending (`nullifier_key`) from a 32-byte account seed.
 const IDENTITY_KEY_24_DOMAIN: &[u8] = b"aspis:v2:identity-nullifier-key:w24:v1";
-
-/// Domain tag for expanding 32 bytes of CSPRNG entropy into a canonical 40-byte `Digest24` salt.
-const RANDOM_SALT_24_DOMAIN: &[u8] = b"aspis:v2:note-salt:w24:pin2";
-
-/// Domain tag for deposit-salt derivation (isolated here for V2-PIN-3 `FAERIE-V2.md`).
-const DEPOSIT_SALT_24_DOMAIN: &[u8] = b"aspis:v2:deposit-salt:w24:pin2";
 
 /// Errors returned by width-24 note construction and validation.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -44,12 +51,7 @@ pub enum NoteFormatError {
     InvalidAssetId,
     ZeroValueNotAllowed,
     OwnerKeyMismatch,
-}
-
-/// Sentinel acceptance rule for width-24 note commitments (`cm[9] != 0`), matching V1
-/// `crates/aspis-wallet/src/notes.rs:60-62` and `PairLeafWitness24::two_outputs`.
-pub fn accepted_commitment_24(commitment: &Digest24) -> bool {
-    commitment[9] != M31::ZERO
+    InvalidDepositPosition,
 }
 
 /// Validated canonical width-24 note opening (`owner_key`, `value`, `asset_id`, `salt`).
@@ -103,7 +105,8 @@ impl NoteOpening24 {
         if asset_id >= P {
             return Err(NoteFormatError::InvalidAssetId);
         }
-        let _ = decode_digest24_canonical(&owner_key).map_err(|_| NoteFormatError::NonCanonicalDigest)?;
+        let _ = decode_digest24_canonical(&owner_key)
+            .map_err(|_| NoteFormatError::NonCanonicalDigest)?;
         let _ = decode_digest24_canonical(&salt).map_err(|_| NoteFormatError::NonCanonicalDigest)?;
         Ok(Self {
             owner_key,
@@ -216,30 +219,48 @@ impl OwnedNote24 {
     }
 }
 
-/// Map `(domain, material)` deterministically to a canonical `Digest24` via rejection-free
-/// domain-separated SHA-256 expansion (two 32-byte blocks = 64 bytes -> 10 limbs mod `P`).
-/// Enforces `d[9] != 0` so the digest is non-zero and canonical.
-fn hash_to_digest24(domain: &[u8], material: &[&[u8]]) -> Digest24 {
-    let mut blocks = [0u8; 64];
-    for (ctr, chunk) in blocks.chunks_exact_mut(32).enumerate() {
-        let mut h = Sha256::new();
-        h.update(domain);
-        h.update([ctr as u8]);
-        for m in material {
-            h.update(m);
-        }
-        chunk.copy_from_slice(&h.finalize());
-    }
+/// Draw a canonical `Digest24` by unbiased 31-bit rejection sampling: mask each
+/// 32-bit word to 31 bits (`0..=2^31 - 1`), reject `P = 2^31 - 1`, and accept
+/// `masked < P` with no modular fold and no limb-9 clamp (`SENTINEL.md` §2.1).
+fn digest24_from_word_stream<F: FnMut() -> u32>(mut next_word: F) -> Digest24 {
     let mut out = [M31::ZERO; 10];
-    for i in 0..10 {
-        let raw = u32::from_le_bytes(blocks[4 * i..4 * i + 4].try_into().unwrap());
-        let masked = raw & 0x7fff_ffff;
-        out[i] = M31(if masked == P { 0 } else { masked });
+    for limb in &mut out {
+        loop {
+            let masked = next_word() & 0x7fff_ffff;
+            if masked < P {
+                *limb = M31(masked);
+                break;
+            }
+        }
     }
-    blocks.zeroize();
-    if out[9] == M31::ZERO {
-        out[9] = M31::ONE;
-    }
+    out
+}
+
+/// Map `(domain, material)` deterministically to an exact uniform `Digest24` in
+/// `M31^10` by unbiased 31-bit rejection sampling over a counter-incremented
+/// domain-separated SHA-256 stream (`ctr` encoded little-endian as `u32`).
+/// Performs no modular fold and no limb-9 clamp (`TVD = 0` in the ROM).
+fn hash_to_digest24(domain: &[u8], material: &[&[u8]]) -> Digest24 {
+    let mut ctr: u32 = 0;
+    let mut block = [0u8; 32];
+    let mut word_idx: usize = 8; // trigger refill on first call
+    let out = digest24_from_word_stream(|| {
+        if word_idx == 8 {
+            let mut h = Sha256::new();
+            h.update(domain);
+            h.update(ctr.to_le_bytes());
+            for m in material {
+                h.update(m);
+            }
+            block.copy_from_slice(&h.finalize());
+            ctr = ctr.wrapping_add(1);
+            word_idx = 0;
+        }
+        let raw = u32::from_le_bytes(block[4 * word_idx..4 * word_idx + 4].try_into().unwrap());
+        word_idx += 1;
+        raw
+    });
+    block.zeroize();
     out
 }
 
@@ -282,63 +303,33 @@ pub fn derive_note_nullifier_24(nullifier_key: &Digest24, salt: &Digest24) -> Di
     derive_nullifier_24(nullifier_key, salt)
 }
 
-/// Draw a fresh random canonical `Digest24` salt from OS/browser CSPRNG (`getrandom`).
-pub fn random_salt_24() -> Result<Digest24, NoteFormatError> {
-    let mut entropy = [0u8; 32];
-    getrandom::fill(&mut entropy).map_err(|_| NoteFormatError::EntropyFailed)?;
-    let out = hash_to_digest24(RANDOM_SALT_24_DOMAIN, &[&entropy]);
-    entropy.zeroize();
-    Ok(out)
+/// Derive `V2-PIN-5` Option D1 `(change_salt, recipient_salt)` from the spent note's
+/// `(nullifier_key, salt)` via parallel domain-separated Poseidon2-24 squeezes (`FAERIE-V2.md` §2.2).
+pub fn derive_output_salts_24(
+    input_nullifier_key: &Digest24,
+    input_salt: &Digest24,
+) -> (Digest24, Digest24) {
+    p24_derive_output_salts_24(input_nullifier_key, input_salt)
 }
 
-/// Sample salts using `sample_salt` until `compute_cm(owner_key, value, asset_id, &salt)` satisfies
-/// `accepted_commitment_24` (`cm[9] != M31::ZERO`). Matches V1 `notes.rs:190-204`.
-fn sample_accepted_salt_24<S, C>(
-    mut sample_salt: S,
-    mut compute_cm: C,
-    owner_key: &Digest24,
-    value: u32,
-    asset_id: u32,
-) -> Result<(Digest24, Digest24), NoteFormatError>
-where
-    S: FnMut() -> Result<Digest24, NoteFormatError>,
-    C: FnMut(&Digest24, u32, u32, &Digest24) -> Digest24,
-{
-    loop {
-        let salt = sample_salt()?;
-        let cm = compute_cm(owner_key, value, asset_id, &salt);
-        if accepted_commitment_24(&cm) {
-            return Ok((salt, cm));
-        }
+/// Derive the deterministic public `V2-PIN-5` deposit salt for `(lane_id, leaf_index)`
+/// (`FAERIE-V2.md` §2.3, `DOMAIN_DEPOSIT_SALT = M31(0x4153_0006)`).
+pub fn derive_deposit_salt_24(lane_id: u8, leaf_index: u64) -> Result<Digest24, NoteFormatError> {
+    if !is_valid_deposit_position_24(lane_id, leaf_index) {
+        return Err(NoteFormatError::InvalidDepositPosition);
     }
+    Ok(p24_derive_deposit_salt_24(lane_id, leaf_index))
 }
 
-/// Construct a deposit salt for `AS2D`.
-///
-/// Under `V2-PIN-2`, deposits carry a fresh CSPRNG `Digest24` salt. Under `V2-PIN-3`
-/// (`FAERIE-V2.md`), this single function switches to the PIN-3 deposit-salt rule.
-pub fn derive_deposit_salt_24(
-    owner_key: &Digest24,
-    value: u32,
-    asset_id: u32,
-) -> Result<Digest24, NoteFormatError> {
-    let mut entropy = [0u8; 32];
-    getrandom::fill(&mut entropy).map_err(|_| NoteFormatError::EntropyFailed)?;
-    let owner_bytes = encode_digest24_canonical(owner_key);
-    let out = hash_to_digest24(
-        DEPOSIT_SALT_24_DOMAIN,
-        &[&entropy, &owner_bytes, &value.to_le_bytes(), &asset_id.to_le_bytes()],
-    );
-    entropy.zeroize();
-    Ok(out)
-}
-
-/// Construct a self-owned deposit note (`value > 0`) for `AS2D`, resampling the salt until
-/// `commitment[9] != 0`.
-pub fn construct_deposit_note_24(
+/// Construct a self-owned `V2-PIN-5` deposit note (`value > 0`) for `AS2D` v2 at
+/// `(lane_id, leaf_index)`. Under Option B3 every canonical commitment in `M31^10`
+/// (including `cm[9] == 0`) is accepted unconditionally.
+pub fn construct_deposit_note_24_at(
     nullifier_key: &Digest24,
     value: u32,
     asset_id: u32,
+    lane_id: u8,
+    leaf_index: u64,
 ) -> Result<OwnedNote24, NoteFormatError> {
     if value == 0 {
         return Err(NoteFormatError::ZeroValueNotAllowed);
@@ -350,13 +341,7 @@ pub fn construct_deposit_note_24(
         return Err(NoteFormatError::InvalidAssetId);
     }
     let owner_key = owner_key_from_nullifier_key_24(nullifier_key);
-    let (salt, _) = sample_accepted_salt_24(
-        || derive_deposit_salt_24(&owner_key, value, asset_id),
-        compute_note_commitment_24,
-        &owner_key,
-        value,
-        asset_id,
-    )?;
+    let salt = derive_deposit_salt_24(lane_id, leaf_index)?;
     let opening = NoteOpening24::from_digests(&owner_key, value, asset_id, &salt)?;
     Ok(OwnedNote24 {
         nullifier_key: *nullifier_key,
@@ -364,85 +349,118 @@ pub fn construct_deposit_note_24(
     })
 }
 
-/// Construct an output note for a recipient (`value > 0`) with a fresh CSPRNG salt,
-/// resampling the salt until `commitment[9] != 0`.
-pub fn construct_recipient_note_24(
-    recipient_owner_key: &Digest24,
-    value: u32,
-    asset_id: u32,
-) -> Result<NoteOpening24, NoteFormatError> {
-    if value == 0 {
-        return Err(NoteFormatError::ZeroValueNotAllowed);
-    }
-    if value >= VALUE_LIMIT {
-        return Err(NoteFormatError::InvalidValue);
-    }
-    if asset_id >= P {
-        return Err(NoteFormatError::InvalidAssetId);
-    }
-    let (salt, _) = sample_accepted_salt_24(
-        random_salt_24,
-        compute_note_commitment_24,
-        recipient_owner_key,
-        value,
-        asset_id,
-    )?;
-    NoteOpening24::from_digests(recipient_owner_key, value, asset_id, &salt)
+/// Sample a fresh uniform canonical key in `M31^10` via `getrandom` and unbiased
+/// 31-bit rejection sampling (`hash_to_digest24`, no modular fold, no limb-9 clamp).
+fn sample_uniform_key_24() -> Result<Digest24, NoteFormatError> {
+    let mut seed = [0u8; 32];
+    getrandom::fill(&mut seed).map_err(|_| NoteFormatError::EntropyFailed)?;
+    let nk = derive_identity_key_24(&seed);
+    seed.zeroize();
+    Ok(nk)
 }
 
-/// Construct a change note (`value >= 0`), resampling the salt until `commitment[9] != 0`
-/// so `PairLeafWitness24::two_outputs` never rejects the change commitment.
-pub fn construct_change_note_24(
+/// Construct the `(recipient, change)` output notes for a `V2-PIN-5` private transfer,
+/// deriving both salts from `S = derive_nullifier_state_24(input_nullifier_key, input_salt)`
+/// via Option D1 parallel squeezes (`FAERIE-V2.md` §2.2). Under Option B3 every canonical
+/// commitment in `M31^10` (including `cm[9] == 0`) is accepted without refusal or retry.
+/// Zero-value dummy change keys are drawn via unbiased rejection sampling in `M31^10`.
+pub fn construct_transfer_outputs_24(
+    input_nullifier_key: &Digest24,
+    input_salt: &Digest24,
+    recipient_owner_key: &Digest24,
+    recipient_value: u32,
     self_nullifier_key: &Digest24,
-    value: u32,
+    change_value: u32,
     asset_id: u32,
-) -> Result<OwnedNote24, NoteFormatError> {
-    if value >= VALUE_LIMIT {
+) -> Result<(NoteOpening24, OwnedNote24), NoteFormatError> {
+    if recipient_value == 0 {
+        return Err(NoteFormatError::ZeroValueNotAllowed);
+    }
+    if recipient_value >= VALUE_LIMIT || change_value >= VALUE_LIMIT {
         return Err(NoteFormatError::InvalidValue);
     }
     if asset_id >= P {
         return Err(NoteFormatError::InvalidAssetId);
     }
-    if value == 0 {
-        let mut seed = [0u8; 32];
-        getrandom::fill(&mut seed).map_err(|_| NoteFormatError::EntropyFailed)?;
-        let nk = derive_identity_key_24(&seed);
-        seed.zeroize();
+    let (change_salt, recipient_salt) = derive_output_salts_24(input_nullifier_key, input_salt);
+    let recipient =
+        NoteOpening24::from_digests(recipient_owner_key, recipient_value, asset_id, &recipient_salt)?;
+
+    let (change_nk, change_owner) = if change_value == 0 {
+        let nk = sample_uniform_key_24()?;
         let owner = owner_key_from_nullifier_key_24(&nk);
-        let (salt, _) = sample_accepted_salt_24(
-            random_salt_24,
-            compute_note_commitment_24,
-            &owner,
-            0,
-            asset_id,
-        )?;
-        let opening = NoteOpening24::from_digests(&owner, 0, asset_id, &salt)?;
-        return Ok(OwnedNote24 {
-            nullifier_key: nk,
-            opening,
-        });
+        (nk, owner)
+    } else {
+        (
+            *self_nullifier_key,
+            owner_key_from_nullifier_key_24(self_nullifier_key),
+        )
+    };
+    let change_opening =
+        NoteOpening24::from_digests(&change_owner, change_value, asset_id, &change_salt)?;
+    Ok((
+        recipient,
+        OwnedNote24 {
+            nullifier_key: change_nk,
+            opening: change_opening,
+        },
+    ))
+}
+
+/// Construct the change note (`value >= 0`) for a `V2-PIN-5` withdrawal, deriving its salt
+/// via `extract_packed_salt_24(&derive_salt_state_from_nullifier_state_24(&S, DOMAIN_CHANGE_SALT))`
+/// (`FAERIE-V2.md` §2.2). Under Option B3 every canonical commitment in `M31^10`
+/// (including `cm[9] == 0`) is accepted without refusal or retry.
+pub fn construct_withdrawal_change_24(
+    input_nullifier_key: &Digest24,
+    input_salt: &Digest24,
+    self_nullifier_key: &Digest24,
+    change_value: u32,
+    asset_id: u32,
+) -> Result<OwnedNote24, NoteFormatError> {
+    if change_value >= VALUE_LIMIT {
+        return Err(NoteFormatError::InvalidValue);
     }
-    let owner_key = owner_key_from_nullifier_key_24(self_nullifier_key);
-    let (salt, _) = sample_accepted_salt_24(
-        random_salt_24,
-        compute_note_commitment_24,
-        &owner_key,
-        value,
-        asset_id,
-    )?;
-    let opening = NoteOpening24::from_digests(&owner_key, value, asset_id, &salt)?;
+    if asset_id >= P {
+        return Err(NoteFormatError::InvalidAssetId);
+    }
+    let (change_salt, _) = derive_output_salts_24(input_nullifier_key, input_salt);
+    let (change_nk, change_owner) = if change_value == 0 {
+        let nk = sample_uniform_key_24()?;
+        let owner = owner_key_from_nullifier_key_24(&nk);
+        (nk, owner)
+    } else {
+        (
+            *self_nullifier_key,
+            owner_key_from_nullifier_key_24(self_nullifier_key),
+        )
+    };
+    let change_opening =
+        NoteOpening24::from_digests(&change_owner, change_value, asset_id, &change_salt)?;
     Ok(OwnedNote24 {
-        nullifier_key: *self_nullifier_key,
-        opening,
+        nullifier_key: change_nk,
+        opening: change_opening,
     })
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use aspis_statement::pool_v1::f5w24_types::PairLeafWitness24;
+    use aspis_statement::poseidon24::{
+        derive_nullifier_state_24, derive_salt_state_from_nullifier_state_24,
+        extract_packed_salt_24, merkle_node_compress_24, pair_leaf_compress_24,
+        DOMAIN_CHANGE_SALT, DOMAIN_DEPOSIT_SALT, DOMAIN_RECIPIENT_SALT,
+        PAIR_LEAF_COMPRESSION_TWEAK,
+    };
 
     #[test]
     fn identity_derivation_is_deterministic_and_canonical() {
+        assert_eq!(NOTE_FORMAT_VERSION, "v2-pin5");
+        assert_eq!(DOMAIN_DEPOSIT_SALT, M31(0x4153_0006));
+        assert_eq!(DOMAIN_CHANGE_SALT, M31(0x4153_0007));
+        assert_eq!(DOMAIN_RECIPIENT_SALT, M31(0x4153_0008));
+        assert_eq!(PAIR_LEAF_COMPRESSION_TWEAK, M31(0x4153_1006));
         let seed_a = [0x11u8; 32];
         let seed_b = [0x22u8; 32];
         let nk_a1 = derive_identity_key_24(&seed_a);
@@ -454,66 +472,129 @@ mod tests {
     }
 
     #[test]
-    fn deposit_and_change_notes_use_fresh_salts_and_nonzero_cm9() {
-        let nk = derive_identity_key_24(&[0x33u8; 32]);
-        let d1 = construct_deposit_note_24(&nk, 1000, 1).unwrap();
-        let d2 = construct_deposit_note_24(&nk, 1000, 1).unwrap();
-        assert_ne!(d1.opening().salt_bytes(), d2.opening().salt_bytes());
-        assert_ne!(d1.nullifier_bytes(), d2.nullifier_bytes());
-        assert!(accepted_commitment_24(&d1.opening().commitment()));
-        assert!(accepted_commitment_24(&d2.opening().commitment()));
-        assert!(note_matches_spending_key_24(d1.opening(), &d1.nullifier_key_bytes()).unwrap());
-
-        let c1 = construct_change_note_24(&nk, 900, 1).unwrap();
-        let c2 = construct_change_note_24(&nk, 900, 1).unwrap();
-        assert_ne!(c1.opening().salt_bytes(), c2.opening().salt_bytes());
-        assert_ne!(c1.nullifier_bytes(), c2.nullifier_bytes());
-        assert!(accepted_commitment_24(&c1.opening().commitment()));
-        assert!(accepted_commitment_24(&c2.opening().commitment()));
-
-        let c0 = construct_change_note_24(&nk, 0, 1).unwrap();
-        assert_eq!(c0.opening().value(), 0);
-        assert!(accepted_commitment_24(&c0.opening().commitment()));
-        assert!(construct_deposit_note_24(&nk, 0, 1).is_err());
+    fn unbiased_hash_to_digest24_rejects_p_and_keeps_zero_limb9() {
+        // Feed P (must be rejected), 0x8000_0000 (masked=0, kept), 1..=8, P (rejected),
+        // 0xffffffff (masked=P, rejected), and 0 (limb 9, MUST NOT be clamped to 1).
+        let stream = [
+            P, 0x8000_0000, 1, 2, 3, 4, 5, 6, 7, 8, P, 0xffff_ffff, 0,
+        ];
+        let mut idx = 0usize;
+        let out = digest24_from_word_stream(|| {
+            let w = stream[idx];
+            idx += 1;
+            w
+        });
+        assert_eq!(idx, stream.len());
+        assert_eq!(out[0], M31::ZERO);
+        for i in 1..9 {
+            assert_eq!(out[i], M31(i as u32));
+        }
+        assert_eq!(out[9], M31::ZERO, "limb 9 must not be clamped to 1");
     }
 
-    /// Regression test for Defect D7: when a sampled salt produces `cm[9] == M31::ZERO`,
-    /// `sample_accepted_salt_24` rejects it and resamples only the salt until `cm[9] != 0`.
     #[test]
-    fn d7_cm9_zero_sentinel_resamples_only_salt() {
-        assert!(!accepted_commitment_24(&[M31::ZERO; 10]));
-        let mut ok_cm = [M31::ZERO; 10];
-        ok_cm[9] = M31::ONE;
-        assert!(accepted_commitment_24(&ok_cm));
+    fn pin5_deposit_and_output_salts_follow_option_d1() {
+        let nk = derive_identity_key_24(&[0x33u8; 32]);
+        let rec_nk = derive_identity_key_24(&[0x55u8; 32]);
+        let rec_owner = owner_key_from_nullifier_key_24(&rec_nk);
 
-        let owner = [M31(9); 10];
-        let mut draw_count = 0u32;
-        let mut cm_calls = 0usize;
-        let (salt, cm) = sample_accepted_salt_24(
-            || {
-                draw_count += 1;
-                Ok([M31(draw_count); 10])
-            },
-            |o, v, a, _s| {
-                assert_eq!(*o, owner);
-                assert_eq!(v, 800);
-                assert_eq!(a, 77);
-                cm_calls += 1;
-                let mut d = [M31(5); 10];
-                if cm_calls <= 2 {
-                    d[9] = M31::ZERO;
-                }
-                d
-            },
-            &owner,
-            800,
-            77,
+        // Domain validation on deposit positions (lane < 8, leaf_index < 2^20).
+        assert!(derive_deposit_salt_24(8, 0).is_err());
+        assert!(derive_deposit_salt_24(0, 1u64 << 20).is_err());
+
+        // Distinct positions give distinct Pool-derived deposit salts and nullifiers.
+        let d0 = construct_deposit_note_24_at(&nk, 1000, 1, 0, 0).unwrap();
+        let d1 = construct_deposit_note_24_at(&nk, 1000, 1, 0, 1).unwrap();
+        let d_lane1 = construct_deposit_note_24_at(&nk, 1000, 1, 1, 0).unwrap();
+        assert_ne!(d0.opening().salt_bytes(), d1.opening().salt_bytes());
+        assert_ne!(d0.opening().salt_bytes(), d_lane1.opening().salt_bytes());
+        assert_ne!(d0.nullifier_bytes(), d1.nullifier_bytes());
+        assert!(note_matches_spending_key_24(d0.opening(), &d0.nullifier_key_bytes()).unwrap());
+        assert!(construct_deposit_note_24_at(&nk, 0, 1, 0, 0).is_err());
+
+        // Spend output salts match Option D1 parallel domain-separated squeezes T[10..14] || T[0..6].
+        let (rec, chg) = construct_transfer_outputs_24(
+            &nk,
+            &d0.opening().salt(),
+            &rec_owner,
+            400,
+            &nk,
+            563,
+            1,
         )
         .unwrap();
-        assert_eq!(draw_count, 3);
-        assert_eq!(cm_calls, 3);
-        assert_eq!(salt[0], M31(3));
-        assert!(accepted_commitment_24(&cm));
+        let chg_salt = chg.opening().salt();
+        let rec_salt = rec.salt();
+        let nf_st = derive_nullifier_state_24(&nk, &d0.opening().salt());
+        let t_chg = derive_salt_state_from_nullifier_state_24(&nf_st, DOMAIN_CHANGE_SALT);
+        let t_rec = derive_salt_state_from_nullifier_state_24(&nf_st, DOMAIN_RECIPIENT_SALT);
+        assert_eq!(chg_salt, extract_packed_salt_24(&t_chg));
+        assert_eq!(rec_salt, extract_packed_salt_24(&t_rec));
+        // Neither salt equals raw capacity S[14..24], they are distinct from each other,
+        // and they do not satisfy the legacy V2-PIN-3 RECIPIENT_SALT_OFFSET_24 relation.
+        let raw_cap: Digest24 = core::array::from_fn(|i| nf_st[14 + i]);
+        const LEGACY_PIN3_OFFSET: [u32; 10] = [
+            0x7bdadee9, 0x3be856f4, 0x2bc8f149, 0x5ee51f40, 0x0472058a,
+            0x35aff69e, 0x630ea046, 0x30f37b3c, 0x09bdd504, 0x520438da,
+        ];
+        let legacy_off: Digest24 = core::array::from_fn(|i| M31(LEGACY_PIN3_OFFSET[i]));
+        let legacy_rec: Digest24 = core::array::from_fn(|i| raw_cap[i].add(legacy_off[i]));
+        let rec_minus_chg: Digest24 = core::array::from_fn(|i| rec_salt[i].sub(chg_salt[i]));
+        assert_ne!(chg_salt, raw_cap);
+        assert_ne!(rec_salt, raw_cap);
+        assert_ne!(rec_salt, legacy_rec);
+        assert_ne!(rec_minus_chg, legacy_off);
+        assert_ne!(rec_salt, chg_salt);
+
+        // Two equal withdrawals from two distinct deposits yield distinct derived change salts.
+        let w0 = construct_withdrawal_change_24(&nk, &d0.opening().salt(), &nk, 800, 1).unwrap();
+        let w1 = construct_withdrawal_change_24(&nk, &d1.opening().salt(), &nk, 800, 1).unwrap();
+        assert_eq!(w0.opening().salt(), chg_salt);
+        assert_ne!(w0.opening().salt_bytes(), w1.opening().salt_bytes());
+        assert_ne!(w0.nullifier_bytes(), w1.nullifier_bytes());
+
+        // Zero-value withdrawal and transfer change use derived change_salt and uniform dummy keys.
+        let w_zero = construct_withdrawal_change_24(&nk, &d0.opening().salt(), &nk, 0, 1).unwrap();
+        assert_eq!(w_zero.opening().value(), 0);
+        assert_eq!(w_zero.opening().salt(), chg_salt);
+        let (_, t_zero) = construct_transfer_outputs_24(
+            &nk,
+            &d0.opening().salt(),
+            &rec_owner,
+            963,
+            &nk,
+            0,
+            1,
+        )
+        .unwrap();
+        assert_eq!(t_zero.opening().value(), 0);
+        assert_eq!(t_zero.opening().salt(), chg_salt);
+    }
+
+    /// Under Option B3, the real PIN-3 zero-lane-9 vector (`PIN3-FIX.md` Section 1) and
+    /// `[0; 10]` are accepted unconditionally, and `PairLeafWitness24::leaf_digest` matches
+    /// `pair_leaf_compress_24` with explicit occupancy bit separated from internal nodes.
+    #[test]
+    fn pin5_option_b3_accepts_zero_cm9_and_separates_pair_leaf_occupancy() {
+        let zero_owner: Digest24 = [
+            M31(2), M31(11), M31(22), M31(33), M31(44),
+            M31(55), M31(66), M31(77), M31(88), M31(99),
+        ];
+        let salt = derive_deposit_salt_24(0, 0).unwrap();
+        let cm = compute_note_commitment_24(&zero_owner, 89_520_956, 77, &salt);
+        assert_eq!(cm[9], M31::ZERO);
+
+        let zero = [M31::ZERO; 10];
+        let single = PairLeafWitness24::single_output(cm).expect("single zero-cm9 leaf accepted");
+        let two = PairLeafWitness24::two_outputs(cm, zero).expect("two-output zero-cm9 leaf accepted");
+        let all_zero = PairLeafWitness24::single_output(zero).expect("all-zero leaf accepted");
+
+        assert_eq!(single.leaf_digest(), pair_leaf_compress_24(&cm, &zero, false));
+        assert_eq!(two.leaf_digest(), pair_leaf_compress_24(&cm, &zero, true));
+        assert_eq!(all_zero.leaf_digest(), pair_leaf_compress_24(&zero, &zero, false));
+        assert_ne!(single.leaf_digest(), two.leaf_digest());
+        assert_ne!(single.leaf_digest(), merkle_node_compress_24(&cm, &zero));
+        assert_ne!(two.leaf_digest(), merkle_node_compress_24(&cm, &zero));
     }
 
     /// Regression test for Defect D6: `NoteOpening24` and `OwnedNote24` implement
@@ -525,12 +606,11 @@ mod tests {
         assert_wipes::<OwnedNote24>();
 
         let nk = derive_identity_key_24(&[0x44u8; 32]);
-        let note = construct_change_note_24(&nk, 500, 1).unwrap();
+        let d0 = construct_deposit_note_24_at(&nk, 500, 1, 0, 0).unwrap();
+        let note = construct_withdrawal_change_24(&nk, &d0.opening().salt(), &nk, 400, 1).unwrap();
         let dbg = format!("{note:?}");
         assert!(dbg.contains("<redacted>"), "expected redacted debug: {dbg}");
-        let salt_byte = format!("{:02x}", note.opening().salt_bytes()[0]);
         assert!(!dbg.contains(&format!("{:?}", note.opening().salt_bytes())));
         assert!(!dbg.contains(&format!("{:?}", note.nullifier_key_bytes())));
-        let _ = salt_byte;
     }
 }

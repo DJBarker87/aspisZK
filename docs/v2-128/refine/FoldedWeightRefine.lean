@@ -1089,7 +1089,7 @@ theorem at_table_g_refines (hMapF : ArrayMapFactor)
           ∑ v : Fin 4, a1 ^ ((4 - v.val) % 4) *
             ∑ u : Fin 4, a0 ^ ((4 - u.val) % 4) *
               algebraMap F G (
-                (if V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
+                (if Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
                 kap ^ 1 * V2.ZK.Concrete.weights pts 0 (16 * t.val + 4 * v.val + u.val) +
                 kap ^ 2 * V2.ZK.Concrete.weights pts 1 (16 * t.val + 4 * v.val + u.val) +
                 kap ^ 3 * V2.ZK.Concrete.weights pts 2 (16 * t.val + 4 * v.val + u.val) +
@@ -1115,7 +1115,7 @@ theorem at_table_g_refines (hMapF : ArrayMapFactor)
     intro t ht; obtain ⟨q, hq, _, vq⟩ := heq t ht; rw [hq, Option.getD_some, vq]
   let baseV : Fin 4 → Fin 4 → F := fun u v =>
     ∑ t : Fin 64, eqProd rVal 6 t.val *
-      ((if V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
+      ((if Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
        kap ^ 4 * V2.ZK.Concrete.weights pts 3 (16 * t.val + 4 * v.val + u.val))
   have hm1' : ∀ u v : Fin 4, ∃ q, Mat4Get m1 u.val v.val q ∧ CanonF q ∧
       absF q = baseV u v + ∑ j ∈ Finset.range (0#usize).val,
@@ -1238,7 +1238,7 @@ theorem at_table_g_refines (hMapF : ArrayMapFactor)
           ∑ v : Fin 4, a1 ^ ((4 - v.val) % 4) *
             ∑ u : Fin 4, a0 ^ ((4 - u.val) % 4) *
               algebraMap F G (
-                (if V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
+                (if Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
                 kap ^ 4 * V2.ZK.Concrete.weights pts 3 (16 * t.val + 4 * v.val + u.val) +
                 kap ^ 5 * circleOodWeight (ts 0) (16 * t.val + 4 * v.val + u.val) +
                 kap ^ 6 * circleOodWeight (ts 1) (16 * t.val + 4 * v.val + u.val) +
@@ -1254,7 +1254,7 @@ theorem at_table_g_refines (hMapF : ArrayMapFactor)
       have hmatV_sum : ∀ u v : Fin 4, algebraMap F G (matV u v) =
           ∑ t : Fin 64, algebraMap F G (eqProd rVal 6 t.val) *
             algebraMap F G (
-              (if V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
+              (if Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
               kap ^ 4 * V2.ZK.Concrete.weights pts 3 (16 * t.val + 4 * v.val + u.val) +
               kap ^ 5 * circleOodWeight (ts 0) (16 * t.val + 4 * v.val + u.val) +
               kap ^ 6 * circleOodWeight (ts 1) (16 * t.val + 4 * v.val + u.val) +
@@ -1279,7 +1279,7 @@ theorem at_table_g_refines (hMapF : ArrayMapFactor)
     unfold semPointContrib
     refine (sum3_combine
       (A := fun t v u => algebraMap F G (
-        (if V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
+        (if Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
         kap ^ 4 * V2.ZK.Concrete.weights pts 3 (16 * t.val + 4 * v.val + u.val) +
         kap ^ 5 * circleOodWeight (ts 0) (16 * t.val + 4 * v.val + u.val) +
         kap ^ 6 * circleOodWeight (ts 1) (16 * t.val + 4 * v.val + u.val) +
@@ -1315,13 +1315,13 @@ theorem cube_evaluate_folded_eq {D : Geometry M F G} (hEmb : D.e = algebraMap F 
     let a0 : G := w .fold₀
     let a1 : G := w .fold₁
     let kap : F := w .kappa
-    Cube.evaluate 6 (folded D (Payment.completeAir pay.toStatement D) m w) (lastPoint D m w) =
+    Cube.evaluate 6 (folded D (Payment.Pin3.completeAir pay.toStatement D) m w) (lastPoint D m w) =
       (4 : G)⁻¹ * (4 : G)⁻¹ *
       ∑ t : Fin 64, algebraMap F G (eqProd rVal 6 t.val) *
         ∑ v : Fin 4, a1 ^ ((4 - v.val) % 4) *
           ∑ u : Fin 4, a0 ^ ((4 - u.val) % 4) *
             algebraMap F G (
-              (if V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
+              (if Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
               kap ^ 1 * V2.ZK.Concrete.weights pts 0 (16 * t.val + 4 * v.val + u.val) +
               kap ^ 2 * V2.ZK.Concrete.weights pts 1 (16 * t.val + 4 * v.val + u.val) +
               kap ^ 3 * V2.ZK.Concrete.weights pts 2 (16 * t.val + 4 * v.val + u.val) +
@@ -1344,9 +1344,9 @@ theorem cube_evaluate_folded_eq {D : Geometry M F G} (hEmb : D.e = algebraMap F 
   intro t _
   rw [heq_map t]
   have hwt : ∀ v u : Lane,
-      weights D (Payment.completeAir pay.toStatement D) m w ((t, v), u) =
+      weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, v), u) =
       algebraMap F G (
-        (if V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
+        (if Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
         kap ^ 1 * V2.ZK.Concrete.weights pts 0 (16 * t.val + 4 * v.val + u.val) +
         kap ^ 2 * V2.ZK.Concrete.weights pts 1 (16 * t.val + 4 * v.val + u.val) +
         kap ^ 3 * V2.ZK.Concrete.weights pts 2 (16 * t.val + 4 * v.val + u.val) +
@@ -1362,49 +1362,50 @@ theorem cube_evaluate_folded_eq {D : Geometry M F G} (hEmb : D.e = algebraMap F 
     rw [weights, combined, Polynomial.ofFn_eq_sum_monomial, Polynomial.eval_finsetSum]
     rw [Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ,
         Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_succ, Fin.sum_univ_one]
-    simp only [Polynomial.eval_monomial, Fin.cons_zero, Fin.cons_succ, Payment.completeAir,
+    simp only [Polynomial.eval_monomial, Fin.cons_zero, Fin.cons_succ, Payment.Pin3.completeAir,
       Payment.pointWeights, hC, number_val_eq, hEmb,
       Fin.val_zero, Fin.val_one, Fin.val_two, Fin.val_succ, Nat.reduceAdd, ↓reduceIte,
       Nat.reduceLT, Nat.reduceEqDiff, pow_zero, pow_one, mul_one]
     simp only [map_add, map_mul, map_pow]
     split_ifs <;> simp only [map_one, map_zero] <;> ring
-  have hfold_val : IOP.folded D (Payment.completeAir pay.toStatement D) m w t =
+  have hfold_val : IOP.folded D (Payment.Pin3.completeAir pay.toStatement D) m w t =
       (4 : G)⁻¹ * (4 : G)⁻¹ *
       ∑ v : Fin 4, a1 ^ ((4 - v.val) % 4) *
         ∑ u : Fin 4, a0 ^ ((4 - u.val) % 4) *
-          weights D (Payment.completeAir pay.toStatement D) m w ((t, v), u) := by
+          weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, v), u) := by
     unfold IOP.folded dual
     simp only [Fin.sum_univ_four, Fin.val_zero, Fin.val_one, Fin.val_two,
       show (3 : Fin 4).val = 3 from rfl, Nat.reduceSub, Nat.reduceMod, pow_zero, pow_one, one_mul, div_eq_mul_inv]
-    change (((weights D (Payment.completeAir pay.toStatement D) m w ((t, 0), 0) +
-        a0 * weights D (Payment.completeAir pay.toStatement D) m w ((t, 0), 3) +
-        a0 ^ 2 * weights D (Payment.completeAir pay.toStatement D) m w ((t, 0), 2) +
-        a0 ^ 3 * weights D (Payment.completeAir pay.toStatement D) m w ((t, 0), 1)) * 4⁻¹ +
-      a1 * ((weights D (Payment.completeAir pay.toStatement D) m w ((t, 3), 0) +
-        a0 * weights D (Payment.completeAir pay.toStatement D) m w ((t, 3), 3) +
-        a0 ^ 2 * weights D (Payment.completeAir pay.toStatement D) m w ((t, 3), 2) +
-        a0 ^ 3 * weights D (Payment.completeAir pay.toStatement D) m w ((t, 3), 1)) * 4⁻¹) +
-      a1 ^ 2 * ((weights D (Payment.completeAir pay.toStatement D) m w ((t, 2), 0) +
-        a0 * weights D (Payment.completeAir pay.toStatement D) m w ((t, 2), 3) +
-        a0 ^ 2 * weights D (Payment.completeAir pay.toStatement D) m w ((t, 2), 2) +
-        a0 ^ 3 * weights D (Payment.completeAir pay.toStatement D) m w ((t, 2), 1)) * 4⁻¹) +
-      a1 ^ 3 * ((weights D (Payment.completeAir pay.toStatement D) m w ((t, 1), 0) +
-        a0 * weights D (Payment.completeAir pay.toStatement D) m w ((t, 1), 3) +
-        a0 ^ 2 * weights D (Payment.completeAir pay.toStatement D) m w ((t, 1), 2) +
-        a0 ^ 3 * weights D (Payment.completeAir pay.toStatement D) m w ((t, 1), 1)) * 4⁻¹)) * 4⁻¹) = _
+    change (((weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 0), 0) +
+        a0 * weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 0), 3) +
+        a0 ^ 2 * weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 0), 2) +
+        a0 ^ 3 * weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 0), 1)) * 4⁻¹ +
+      a1 * ((weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 3), 0) +
+        a0 * weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 3), 3) +
+        a0 ^ 2 * weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 3), 2) +
+        a0 ^ 3 * weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 3), 1)) * 4⁻¹) +
+      a1 ^ 2 * ((weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 2), 0) +
+        a0 * weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 2), 3) +
+        a0 ^ 2 * weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 2), 2) +
+        a0 ^ 3 * weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 2), 1)) * 4⁻¹) +
+      a1 ^ 3 * ((weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 1), 0) +
+        a0 * weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 1), 3) +
+        a0 ^ 2 * weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 1), 2) +
+        a0 ^ 3 * weights D (Payment.Pin3.completeAir pay.toStatement D) m w ((t, 1), 1)) * 4⁻¹)) * 4⁻¹) = _
     ring
   rw [hfold_val]
   simp_rw [hwt]
   ring
 
 /-- Discharges `RemainingArithmetic.foldedWeight`: proves `CanonG v.a` and
-`Cube.evaluate 6 (folded D (Payment.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) = absG v.a`. -/
+`Cube.evaluate 6 (folded D (Payment.Pin3.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) = absG v.a`. -/
 theorem source_folded_weight {D : Geometry M F G} {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
     {b : Slice U8} {s : SolanaDigest} {ks : List Bytes} {r : Values}
-    {data : Bytes} {stops : Stops} {z : Digest} {l : List (Fin ks.reverse.length)}
-    {log : Recorded (Refine.history H ks) basisF l}
-    {success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome}
+    {data : Bytes} {stops : Stops} {z : Digest} {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
+    {success : ∀ i, (Online.readCoins basisF D (v2Packing D)
+      (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome}
     {leaves : Leaves Bytes} {pre mid : List Bytes} {v : LastValues}
     (h : SHA H) (hEmb : D.e = algebraMap F G) (hCircle : CircleBasisMatch D)
     (inputs : PublicMatch pub o data)
@@ -1412,22 +1413,24 @@ theorem source_folded_weight {D : Geometry M F G} {H : Bytes → Block}
     (hSlice : SliceContents) (hMapF : ArrayMapFactor)
     (pay : Payment.Public)
     (src : Source H pub o b s ks r)
-    (ord : OrderedStates (Refine.history H ks) ks.reverse.length)
-    (uniq : Uncontested basisF (Refine.history H ks) ks.reverse.length)
-    (ok : parseProof (Refine.history H ks) (script log) (bytes b.val) r.claims stops data = some z)
-    (valid : StopsValid basisF (Refine.history H ks) (script log) stops)
+    (ord : OrderedStates (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (uniq : Uncontested basisF (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (ok : parseProof (Refine.history (pin3H H) (pin3Ks ks)) (script log)
+      (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
+    (valid : StopsValid basisF (Refine.history (pin3H H) (pin3Ks ks)) (script log) stops)
     (ab : AbsorbedMatch H ks log b s r)
     (coins : SourceCoins D H b s ks r log success leaves)
     (order : ks = pre ++ mid ++ callsOf (Observed.merged_merkle_f5 b r.p r.root s) H)
     (fin : FinalEvidence H r.p r.msg r.claim r.rhs r.geo r.cert s r.w mid)
     (lrun : LastRun H r s mid v)
     (cqs : ∀ i < 6, ∃ q, v.qs.val[i]? = some q ∧ CanonF q) :
-    let a := packet D (Refine.history H ks)
-      (Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves)
+    let a := packet D (Refine.history (pin3H H) (pin3Ks ks))
+      (Online.attempt basisF D (v2Packing D)
+        (Refine.history (pin3H H) (pin3Ks ks)) log success leaves)
     CanonG v.a ∧
-    Cube.evaluate 6 (folded D (Payment.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) =
+    Cube.evaluate 6 (folded D (Payment.Pin3.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) =
       absG v.a := by
-  let t := Refine.history H ks
+  let t := Refine.history (pin3H H) (pin3Ks ks)
   let att := Online.attempt basisF D (v2Packing D) t log success leaves
   let a := packet D t att
   have hprod : ProductCheck r.p r.msg r.geo r.w v.qs v.coin v.current v.f v.a v.q := by
@@ -1503,7 +1506,7 @@ theorem source_folded_weight {D : Geometry M F G} {H : Bytes → Block}
   rw [hat, Result.ok.injEq] at eout
   subst out
   refine ⟨cout, ?_⟩
-  show Cube.evaluate 6 (IOP.folded D (Payment.completeAir pay.toStatement D) m att.w) (lastPoint D m att.w) = absG v.a
+  show Cube.evaluate 6 (IOP.folded D (Payment.Pin3.completeAir pay.toStatement D) m att.w) (lastPoint D m att.w) = absG v.a
   rw [cube_evaluate_folded_eq hEmb hCircle pay att.w, vout]
   have hu_eq : (att.w .fold₀ : G) = absG r.u := coins.fold₀
   have hv_eq : (att.w .fold₁ : G) = absG r.v := coins.fold₁

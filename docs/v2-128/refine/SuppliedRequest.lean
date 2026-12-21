@@ -14,7 +14,7 @@ theorem prepared_supplied {H : Bytes → Block} (h : SHA H) (pub : PairForestTer
     {c g g' p ks} (sizes : SliceSizes c)
     (run : Returns H (Observed.PreparedF5W24_from_proof_with_slices pub (some c) b s g)
       (.Ok p,g') ks) :
-      ks.head? = some (header ++ supplied pub c ++ slice (bytes b.val) 16 32) := by
+      ks.head? = some (Pin3Wire.pin3Header ++ supplied pub c ++ slice (bytes b.val) 16 32) := by
   have size : SEMANTIC_PREFIX_BYTES = Result.ok 8024#usize :=
     by simpa only [SEMANTIC_BYTES] using semantic_size
   obtain ⟨sem,es,sz,wire⟩ := region b 16#usize 8040#usize 8024 (by simp) (by simp; omega)
@@ -38,7 +38,7 @@ theorem supplied_request {H : Bytes → Block} (h : SHA H) (pub : PairForestTerm
     (b : Slice U8) (s : SolanaDigest) {c} (sizes : SliceSizes c)
     {ps} (ev : Executes (Explicit.verify_unobserved_with_slices pub (some c) b s)
       ps (.ok (.Ok ()))) :
-    (ps.map keyBytes).head? = some (header ++ supplied pub c ++ slice (bytes b.val) 16 32) := by
+    (ps.map keyBytes).head? = some (Pin3Wire.pin3Header ++ supplied pub c ++ slice (bytes b.val) 16 32) := by
   rw [Explicit.exact_verify_unobserved_with_slices] at ev
   obtain ⟨ok,_,_⟩ := (verifier_execution H h pub (some c) b s _ _).mp ⟨ps,ev,rfl⟩
   have len := (verifier_format pub (some c) b s ok).1.1

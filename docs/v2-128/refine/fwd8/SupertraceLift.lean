@@ -473,32 +473,48 @@ private theorem foldlM_step_supertrace {Q₁ Q₂ : ℕ} {t₁ t₂ : Exchange.T
     rw [hsame r List.mem_cons_self]
     exact gu
 
+/-- Transport `TraceContains` along `Pin3Wire.mapTrace`, `pin3H`, and `pin3Ks`. -/
+theorem traceContains_mapTrace {H : Bytes → Block} {ks : List Bytes} {t : Exchange.Trace}
+    (hsub : TraceContains t (value ∘ H) ks) :
+    TraceContains (Pin3Wire.mapTrace t) (value ∘ pin3H H) (pin3Ks ks) := by
+  intro k' hk'
+  unfold pin3Ks at hk'
+  rw [List.mem_map] at hk'
+  obtain ⟨k, hk, rfl⟩ := hk'
+  have hmem : (k, value (H k)) ∈ t := hsub k hk
+  have hpin : pin3H H (Pin3Wire.swapHeader k) = H k := by
+    simp [pin3H, Pin3Wire.swapHeader_involutive]
+  rw [Function.comp_apply, hpin]
+  exact List.mem_map.mpr ⟨(k, value (H k)), hmem, rfl⟩
+
 /-- Lift `parseProof`, `Recorded`, `StopsValid`, `ScanTest`, and `absorbed` agreement from
-verifier-only `t₀ := Refine.history H ks` to any key-consistent supertrace `t` of length `Q`
-containing `ks` with answers `value ∘ H`. -/
+verifier-only `t₀ := Refine.history (pin3H H) (pin3Ks ks)` to any key-consistent supertrace `t`
+of length `Q` containing `pin3Ks ks` with answers `value ∘ pin3H H`. -/
 theorem supertrace_lift_reader {Q : ℕ} {H : Bytes → Block} {ks : List Bytes}
     {t : Exchange.Trace} (hlen : t.length = Q) (hc : TraceConsistent t)
-    (hsub : TraceContains t (value ∘ H) ks)
-    {x data : Bytes} {r : Values} {l₀ : List (Fin ks.reverse.length)}
-    {log₀ : Recorded (Refine.history H ks) basisF l₀} {stops : Stops} {z : Digest}
+    (hsub : TraceContains t (value ∘ pin3H H) (pin3Ks ks))
+    {x data : Bytes} {r : Values} {l₀ : List (Fin (pin3Ks ks).reverse.length)}
+    {log₀ : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l₀} {stops : Stops} {z : Digest}
     (rd : Reader H ks x data r l₀ log₀ stops z) :
     ∃ (l_t : List (Fin Q)) (log_t : Recorded t v2EquivFDec l_t),
       l_t.length ≤ 91 ∧
-      parseProof t (script log_t) x r.claims stops data = some z ∧
+      parseProof t (script log_t) (Pin3Wire.swapMagic x) r.claims stops data = some z ∧
       StopsValid v2EquivFDec t (script log_t) stops ∧
       ScanTest t (absorbed t (script log_t) 34) stops.scan r.p.queries ∧
       (∀ p ∈ (.copy, 0) :: rows.map stageOf,
-        input t (script log_t p.1 p.2).pos = input (Refine.history H ks) (script log₀ p.1 p.2).pos ∧
-        output t (script log_t p.1 p.2).pos = output (Refine.history H ks) (script log₀ p.1 p.2).pos) := by
-  let t₀ := Refine.history H ks
+        input t (script log_t p.1 p.2).pos =
+          input (Refine.history (pin3H H) (pin3Ks ks)) (script log₀ p.1 p.2).pos ∧
+        output t (script log_t p.1 p.2).pos =
+          output (Refine.history (pin3H H) (pin3Ks ks)) (script log₀ p.1 p.2).pos) := by
+  let t₀ := Refine.history (pin3H H) (pin3Ks ks)
   have hsub' : ∀ p ∈ t₀, p ∈ t := history_subtrace_of_contains hsub
-  have hlen₀ : t₀.length = ks.reverse.length := by simp [t₀, Refine.history]
-  have hmap_idx : ∀ a₀ : Fin ks.reverse.length,
+  have hlen₀ : t₀.length = (pin3Ks ks).reverse.length := by simp [t₀, Refine.history]
+  have hmap_idx : ∀ a₀ : Fin (pin3Ks ks).reverse.length,
       ∃ a : Fin Q, input t a = input t₀ a₀ ∧ output t a = output t₀ a₀ := by
     intro a₀
     have he := entry_eq_getElem hlen₀ a₀
-    have hmem₀ : t₀[ks.reverse.length - (a₀.val + 1)]'(by omega) ∈ t₀ := List.getElem_mem _
-    have hmem : t₀[ks.reverse.length - (a₀.val + 1)]'(by omega) ∈ t := hsub' _ hmem₀
+    have hmem₀ : t₀[(pin3Ks ks).reverse.length - (a₀.val + 1)]'(by omega) ∈ t₀ := List.getElem_mem _
+    have hmem : t₀[(pin3Ks ks).reverse.length - (a₀.val + 1)]'(by omega) ∈ t := hsub' _ hmem₀
     obtain ⟨a, hf⟩ := freshAt_of_lookup hlen hc (lookup_eq_some_of_mem_consistent hc hmem)
     refine ⟨a, ?_, ?_⟩
     · dsimp only [input]; rw [hf.1, he]; rfl
@@ -509,7 +525,7 @@ theorem supertrace_lift_reader {Q : ℕ} {H : Bytes → Block} {ks : List Bytes}
     ⟨φ r₀.pos, r₀.prev, r₀.root, r₀.path.map φ⟩
   have hj_in : ∀ i k, input t (j_t i k).pos = input t₀ (script log₀ i k).pos :=
     fun i k => hφ_in (script log₀ i k).pos
-  have hparse_jt : parseProof t j_t x r.claims stops data = some z := by
+  have hparse_jt : parseProof t j_t (Pin3Wire.swapMagic x) r.claims stops data = some z := by
     have ok₀ := rd.parsed
     simp only [parseProof, Option.bind_eq_bind, Option.bind_eq_some_iff] at ok₀ ⊢
     obtain ⟨u, gu, v, gv, init, hit, run⟩ := ok₀
@@ -867,21 +883,33 @@ theorem query_schedule_ordered (H : Bytes → Block) (h : SHA H) (st : State) (d
       · simp [returns_pure]
     · simpa only [seen, UScalar.ofNatCore_val_eq, List.take_zero] using r
 
+private theorem queryCalls_swapHeader (H : Bytes → Block) :
+    ∀ n d k, k ∈ queryCalls H n d → Pin3Wire.swapHeader k = k
+  | 0, _, _, hk => by simp [queryCalls] at hk
+  | n + 1, d, k, hk => by
+    simp only [queryCalls, List.mem_cons] at hk
+    rcases hk with rfl | rfl | hk
+    · have hlen : (suffix d 1).length = 33 := by simp [suffix, octets]
+      exact Pin3Wire.swapHeader_of_len_ne (by omega) (by omega)
+    · have hlen : (suffix d 2).length = 33 := by simp [suffix, octets]
+      exact Pin3Wire.swapHeader_of_len_ne (by omega) (by omega)
+    · exact queryCalls_swapHeader H n (H (suffix d 2)) k hk
+
 /-- Exact scan-order bridge: proves `traceScanTuple v2EquivFDec t (script log_t .queries 0).pos =
 some r.lines`, directly matching the verifier's `r.lines` without `QueryOrderAligned`! -/
 theorem traceScanTuple_eq_lines {Q : ℕ} {H : Bytes → Block}
-    {b : Slice U8} {r : Values} {t : Exchange.Trace}
+    {r : Values} {t : Exchange.Trace} {x : Bytes}
     {l_t : List (Fin Q)} {log_t : Recorded t v2EquivFDec l_t} {stops : Stops} {data : Bytes} {z : Digest}
     (h : SHA H) (hids : ∀ j : Fin 21, (at21 r.p.queries j).val = (Exchange.line (r.lines j)).val)
     (ord : OrderedStates t Q) (uniq : Uncontested v2EquivFDec t Q)
     (hc : TraceConsistent t)
-    (ok_t : parseProof t (script log_t) (bytes b.val) r.claims stops data = some z)
+    (ok_t : parseProof t (script log_t) x r.claims stops data = some z)
     (st : State) (final_msg : Slice U8) (hlen_fm : final_msg.val.length < 2 ^ 32)
     (t5 : State) (l34 : List Bytes)
     (r34 : Returns H (Observed.TranscriptF5_queries st 34#u8 final_msg) (.Ok r.p.queries, t5) l34)
     (hlen34 : l34.length = width34 stops)
     (hab34 : absorbed t (script log_t) 34 = value (H (absorbKey st 34#u8 final_msg)))
-    (hcalls_in_t : ∀ k ∈ l34, (k, value (H k)) ∈ t) :
+    (hcalls_in_t : ∀ k ∈ l34, (Pin3Wire.swapHeader k, value (H k)) ∈ t) :
     traceScanTuple v2EquivFDec t (script log_t .queries 0).pos = some r.lines := by
   let key := absorbKey st 34#u8 final_msg
   let d := H key
@@ -907,8 +935,9 @@ theorem traceScanTuple_eq_lines {Q : ℕ} {H : Bytes → Block}
     intro j hj
     have hle : j ≤ stops.scan := Fin.le_def.mpr (by omega)
     rw [OnlineProof.truncated, ite_eq_left hle, hab34]
-    have hmem_calls : ∀ k ∈ queryCalls H (stops.scan.val + 1) d, (k, value (H k)) ∈ t :=
-      fun k hk => hcalls_in_t k (hl34 ▸ List.mem_cons_of_mem _ hk)
+    have hmem_calls : ∀ k ∈ queryCalls H (stops.scan.val + 1) d, (k, value (H k)) ∈ t := fun k hk => by
+      have hm := hcalls_in_t k (hl34 ▸ List.mem_cons_of_mem _ hk)
+      rwa [queryCalls_swapHeader H (stops.scan.val + 1) d k hk] at hm
     have hhist : ∀ p ∈ Refine.history H (queryCalls H (stops.scan.val + 1) d), p ∈ t := by
       intro p hp
       unfold Refine.history at hp

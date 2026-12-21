@@ -1,0 +1,106 @@
+--- a/docs/v2-128/prover-refine2/TraceNoise.lean
++++ b/src/TraceNoise.lean
+@@ -1,17 +1,17 @@
+ import ProverBase
+-import P6.Free
++import Priv3.P6.Free
+ 
+ namespace V2.ProverRefine2
+ open Aeneas Aeneas.Std AspisV2Prover V2.Sound
+ open AspisV2Prover.aspis_core.field
+ open AspisV2Prover.aspis_statement.pool_v1.f5w24_trace
+-open V2.Sound.RO V2.Sound.RO.Exchange V2.ZK V2.ZK.Concrete
++open V2.Sound.RO V2.Sound.RO.Exchange V2.ZK
+ open V2.ZK.Hybrid.Lazy.PrivateDraws
+ noncomputable section
+ 
+ /-! ## Trace free-cell map and `TRACE-NOISE` M31 draw refinement
+ 
+-1. Proves that the Aeneas-emitted `is_free_base_cell_24` matches `V2.ZK.Concrete.width`
++1. Proves that the Aeneas-emitted `is_free_base_cell_24` matches `V2.ZK.V2.ZK3.Concrete.width`
+    (`P6/Free.lean`, post-Pass-15 trailing-column repair) across all `1,023 × 27` noise-loop
+    cells (`row < 1023`), and returns `true` on all 27 cells of the deterministic balancing
+    row `row = 1023 = TRACE_ROWS_24 - 1` (which `apply_hiding_noise_24` excludes from the
+@@ -48,7 +48,7 @@
+ private theorem b63_free_val (k : ℕ) (hk : k < 15) :
+     ∃ v, Array.index_usize is_free_base_cell_24.B63_FREE
+         (UScalar.ofNatCore k (usize_lt_pow k (by omega))) = Result.ok v ∧
+-      v.val = 27 - Concrete.width 63 k := by
++      v.val = 27 - V2.ZK3.Concrete.width 63 k := by
+   interval_cases k <;>
+     refine ⟨_, by unfold is_free_base_cell_24.B63_FREE; rfl, by decide⟩
+ 
+@@ -61,7 +61,7 @@
+     let ru : Usize := UScalar.ofNatCore r (usize_lt_pow r (by omega))
+     let cu : Usize := UScalar.ofNatCore c (usize_lt_pow c (by omega))
+     is_free_base_cell_24 ru cu =
+-      Result.ok (decide (27 - Concrete.width (r / 16) (r % 16) ≤ c)) := by
++      Result.ok (decide (27 - V2.ZK3.Concrete.width (r / 16) (r % 16) ≤ c)) := by
+   intro ru cu
+   have hcu_val : cu.val = c := rfl
+   have hshr : (Usize.wrapping_shr ru 4#u32).val = r / 16 := by
+@@ -90,9 +90,9 @@
+     by_cases h57 : blk < 57#usize
+     · have hb57 : r / 16 < 57 := by change blk.val < 57 at h57; omega
+       simp only [h57, ↓reduceIte]
+-      have hw : Concrete.width (r / 16) (r % 16) =
++      have hw : V2.ZK3.Concrete.width (r / 16) (r % 16) =
+           if r % 16 ≥ 13 then 27 else if 2 ≤ r % 16 ∧ r % 16 < 6 then 0 else 3 := by
+-        unfold Concrete.width Concrete.early; simp only [hb57, ↓reduceIte]
++        unfold V2.ZK3.Concrete.width V2.ZK3.Concrete.early; simp only [hb57, ↓reduceIte]
+       rw [hw]
+       change Result.ok (decide (13 ≤ loc.val)) = _
+       rw [hloc_val]
+@@ -102,9 +102,9 @@
+       by_cases h63 : blk < 63#usize
+       · have hb63 : r / 16 < 63 := by change blk.val < 63 at h63; omega
+         simp only [h63, ↓reduceIte]
+-        have hw : Concrete.width (r / 16) (r % 16) =
++        have hw : V2.ZK3.Concrete.width (r / 16) (r % 16) =
+             if (r % 16) % 4 = 1 then 16 else if (r % 16) % 4 = 2 then 7 else 27 := by
+-          unfold Concrete.width Concrete.middle; simp only [hb57, hb63, ↓reduceIte]
++          unfold V2.ZK3.Concrete.width V2.ZK3.Concrete.middle; simp only [hb57, hb63, ↓reduceIte]
+         rw [hw, hloc_val]
+         have hm : r % 16 < 16 := by omega
+         interval_cases (r % 16) <;> simp [hcu_val]
+@@ -112,7 +112,7 @@
+         have hm15 : r % 16 < 15 := by omega
+         simp only [h63, ↓reduceIte]
+         have hidx : ∃ v, Array.index_usize is_free_base_cell_24.B63_FREE loc = Result.ok v ∧
+-            v.val = 27 - Concrete.width (r / 16) (r % 16) := by
++            v.val = 27 - V2.ZK3.Concrete.width (r / 16) (r % 16) := by
+           have hloc_eq : loc = UScalar.ofNatCore (r % 16) (usize_lt_pow (r % 16) (by omega)) :=
+             UScalar.val_eq_imp _ _ hloc_val
+           rw [hloc_eq, hb63]
+@@ -127,9 +127,9 @@
+     by_cases h57 : blk < 57#usize
+     · have hb57 : r / 16 < 57 := by change blk.val < 57 at h57; omega
+       simp only [h57, ↓reduceIte]
+-      have hw : Concrete.width (r / 16) (r % 16) =
++      have hw : V2.ZK3.Concrete.width (r / 16) (r % 16) =
+           if r % 16 ≥ 13 then 27 else if 2 ≤ r % 16 ∧ r % 16 < 6 then 0 else 3 := by
+-        unfold Concrete.width Concrete.early; simp only [hb57, ↓reduceIte]
++        unfold V2.ZK3.Concrete.width V2.ZK3.Concrete.early; simp only [hb57, ↓reduceIte]
+       rw [hw]
+       by_cases hge2 : loc ≥ 2#usize
+       · have hr2 : 2 ≤ r % 16 := by change 2 ≤ loc.val at hge2; omega
+@@ -145,8 +145,8 @@
+     · have hb57 : ¬ (r / 16 < 57) := by change ¬ (blk.val < 57) at h57; omega
+       simp only [h57, ↓reduceIte, bind_ok]
+       congr 1
+-      have hw : 3 ≤ Concrete.width (r / 16) (r % 16) := by
+-        unfold Concrete.width Concrete.middle Concrete.last
++      have hw : 3 ≤ V2.ZK3.Concrete.width (r / 16) (r % 16) := by
++        unfold V2.ZK3.Concrete.width V2.ZK3.Concrete.middle V2.ZK3.Concrete.last
+         simp only [hb57, ↓reduceIte]
+         by_cases h63 : r / 16 < 63
+         · simp only [h63, ↓reduceIte]; split_ifs <;> omega
+@@ -161,7 +161,7 @@
+ theorem is_free_base_cell_24_refines (row col : Usize)
+     (hr : row.val < 1023) (hc : col.val < 27) :
+     is_free_base_cell_24 row col =
+-      Result.ok (decide (27 - Concrete.width (row.val / 16) (row.val % 16) ≤ col.val)) := by
++      Result.ok (decide (27 - V2.ZK3.Concrete.width (row.val / 16) (row.val % 16) ≤ col.val)) := by
+   have h := is_free_nat row.val col.val hr hc
+   have hreq : row = UScalar.ofNatCore row.val (usize_lt_pow row.val (by omega)) :=
+     UScalar.val_eq_imp _ _ rfl

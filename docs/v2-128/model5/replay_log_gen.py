@@ -1,0 +1,2193 @@
+"""Generate docs/v2-128/model5/ReplayLog.lean for the frozen PIN-3 withdrawal replay."""
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "model4"))
+import fixture
+
+
+def chunks_of(b: bytes):
+    return [(len(b[j:j + 128]), int.from_bytes(b[j:j + 128], "little"))
+            for j in range(0, len(b), 128)]
+
+
+def stage_of(r: int):
+    if r <= 3:
+        return ("copy", 1 + r)
+    if 5 <= r <= 14:
+        return ("equality", r - 5)
+    if 17 <= r <= 26:
+        return ("masked", r - 17)
+    if 50 <= r <= 55:
+        return ("finalRounds", r - 50)
+    return {
+        4: ("theta", 0), 15: ("mu", 0), 16: ("eta", 0), 27: ("ood", 0),
+        30: ("affineBatch", 0), 31: ("kappa", 0), 32: ("fold₀", 0),
+        33: ("fold₁", 0), 34: ("queries", 0), 35: ("residual", 0),
+    }.get(r, ("finalBatch", 0))
+
+
+def test_id(name: str) -> int:
+    return [
+        "copy", "theta", "equality", "mu", "eta", "masked", "ood",
+        "affineBatch", "kappa", "fold₀", "fold₁", "queries",
+        "residual", "finalBatch", "finalRounds",
+    ].index(name)
+
+
+def position(r: int, suf: bytes, scan: int):
+    if suf == b"\x01":
+        if r == 34:
+            return (0, scan)
+        if r <= 3:
+            return (r, 0)
+        if 5 <= r <= 14:
+            return (r - 5, 0)
+        if 17 <= r <= 26:
+            return (r - 17, 0)
+        if 50 <= r <= 55:
+            return (r - 50, 0)
+        if r in (4, 15, 16, 31, 35, 49):
+            return (0, 0)
+        return None
+    if len(suf) == 2 and suf[0] == 1:
+        if r in (32, 33):
+            return (suf[1], 0)
+        return None
+    if len(suf) == 3 and suf[0] == 1:
+        if r == 27:
+            return (suf[1], suf[2])
+        if r == 30 and 1 <= suf[1] and suf[2] < 2:
+            return (2 * (suf[1] - 1) + suf[2], 0)
+        return None
+    return None
+
+
+def main():
+    proof, ks, _rows = fixture.load()
+    _pub, indices = fixture.transcript(proof, ks)
+    outs = [int.from_bytes(fixture.H(k), "little") for k in ks]
+
+    # Prefix entries 1..189 as (len, nat_val)
+    prefix_entries = [(len(ks[i]), int.from_bytes(ks[i], "little")) for i in range(1, 190)]
+
+    # Producers in chronological order 0..189
+    producers = [i for i in range(190) if not (33 <= len(ks[i]) <= 35 and ks[i][32] == 1)]
+    squeezes = [i for i in range(190) if 33 <= len(ks[i]) <= 35 and ks[i][32] == 1]
+    assert len(producers) == 86 and len(squeezes) == 104
+
+    # Compute clock for each producer in chronological order
+    # tick(i, k) = 10 * ctorIdx(i) + k + 1
+    def arity(st):
+        if st == "masked":
+            return 10
+        if st == "finalRounds":
+            return 6
+        return 1
+
+    prod_clocks = []
+    cur_clock = 0
+    for idx in producers:
+        b = ks[idx]
+        if idx == 0:
+            st, k = "copy", 0
+        elif len(b) == 66 and b[:34] == b"UNPROVED:V2:F5G:PRIVATE-SALTED:P3\x02":
+            st, k = "copy", 5
+        elif 33 <= len(b) <= 36 and b[32] == 2:
+            st, k = "copy", 6
+        else:
+            r = b[33] - 160
+            st, k = stage_of(r)
+        if k < arity(st):
+            tk = 10 * test_id(st) + k + 1
+            assert cur_clock < tk, (idx, cur_clock, tk)
+            cur_clock = tk
+        prod_clocks.append((idx, cur_clock))
+
+    # Build multi-chunk proofs for ks[1..189]
+    multi_0 = [i for i in range(1, 128) if len(ks[i]) > 128]
+    multi_1 = [i for i in range(128, 190) if len(ks[i]) > 128]
+
+    # Squeeze routes
+    def prod_lookup(i, d):
+        for j in range(i):
+            b = ks[j]
+            if outs[j] == d and not (33 <= len(b) <= 35 and b[32] == 1):
+                return (j, b)
+        return None
+
+    def back_sim(i, start, n, idx, x):
+        if n == 0:
+            if start == 0:
+                j, _ = prod_lookup(i, int.from_bytes(x[:32], "little"))
+                return j
+            return idx
+        _, a = prod_lookup(i, int.from_bytes(x[:32], "little"))
+        j, y = prod_lookup(i, int.from_bytes(a[:32], "little"))
+        return back_sim(i, start, n - 1, j, y)
+
+    def locate_sim(i, d, n=0, fuel=8):
+        idx, x = prod_lookup(i, d)
+        if x[32:] == b"\x02":
+            return locate_sim(i, int.from_bytes(x[:32], "little"), n + 1, fuel - 1)
+        r = x[33] - 160
+        if r <= 3:
+            return (back_sim(i, 0, r, idx, x), r, n)
+        if 6 <= r <= 14:
+            return (back_sim(i, 5, r - 5, idx, x), r, n)
+        return (idx, r, n)
+
+    squeeze_routes = []
+    for s in squeezes:
+        b = ks[s]
+        pos, r, n = locate_sim(s, int.from_bytes(b[:32], "little"))
+        ci, cj = position(r, b[32:], n)
+        st = stage_of(r)[0]
+        squeeze_routes.append((s, pos, st, ci, cj))
+
+    out = []
+    out.append("""import model5.ReplayLogData
+
+/-!
+# Frozen PIN-3 Withdrawal Transcript Log, Producer Schedule, and Squeezes (`V2Model.Model5.Replay`)
+
+Generated by `docs/v2-128/model5/replay_log_gen.py`. Proves:
+1. Symbolic `packed` / `cat` / `slice` / `wordsOK` toolkit (zero `List.ofFn` reduction).
+2. `view_input_prefix`: exact `(len, val)` representation of `input view.1` for entries `1..189`.
+3. `route_none_of_sig` / `route_none_ge_190`: all 1,183 non-squeeze queries have `route = none`.
+4. `withdrawalRecorded : Run.Recorded Withdrawal.view.1 v2EquivF_comp producerList` (86 producers).
+5. `route_eq_routeNat` and `probe_at_squeeze`: exact output digest for all 104 squeezes.
+6. `withdrawalScanTuple`: `traceScanTuple v2EquivF_comp Withdrawal.view.1 (script .queries 0).pos = some Withdrawal.order`.
+
+Zero `sorry`, zero `native_decide`, standard axioms only.
+-/
+
+noncomputable section
+namespace V2Model.Model5.Replay
+
+open V2 V2.Sound V2.Sound.IOP V2.Sound.RO V2.Sound.RO.Exchange
+open V2.Sound.RO.Exchange.Strict V2.Sound.RO.Exchange.Strict.Sequential
+open V2.Sound.RO.Exchange.Strict.Run
+open V2.Cost2 V2.Refine.Fwd8 V2Model V2Model.Withdrawal
+open scoped Classical V2.Sound.Concrete
+set_option autoImplicit false
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1200000
+set_option exponentiation.threshold 25000
+
+/-! ### 1. Symbolic `packed`, `cat`, `slice`, `digest`, `wordsOK` toolkit -/
+
+theorem packed_mod (n x : ℕ) :
+    (Withdrawal.packed n (x % 2 ^ (8 * n))).data = (Withdrawal.packed n x).data := by
+  unfold Withdrawal.packed
+  apply List.ext_getElem
+  · simp
+  · intro i h1 h2
+    have hi : i < n := by simpa [List.length_ofFn] using h1
+    simp only [List.getElem_ofFn, Nat.shiftRight_eq_div_pow]
+    apply UInt8.eq_of_toBitVec_eq
+    apply BitVec.eq_of_toNat_eq
+    change ((x % 2 ^ (8 * n)) / 2 ^ (8 * i)) % 256 = (x / 2 ^ (8 * i)) % 256
+    have hsplit : 2 ^ (8 * n) = (256 * 2 ^ (8 * (n - i - 1))) * 2 ^ (8 * i) := by
+      rw [show (256 : ℕ) = 2 ^ 8 by decide, ← pow_add, ← pow_add]
+      congr 1; omega
+    rw [hsplit, Nat.mod_mul_left_div_self, Nat.mod_mul_right_mod]
+
+theorem packed_append (m n a b : ℕ) (ha : a < 2 ^ (8 * m)) :
+    (Withdrawal.packed m a).data ++ (Withdrawal.packed n b).data =
+      (Withdrawal.packed (m + n) (a + b * 2 ^ (8 * m))).data := by
+  unfold Withdrawal.packed
+  apply List.ext_getElem
+  · simp
+  · intro i h1 h2
+    have hi : i < m + n := by simpa [List.length_ofFn] using h2
+    rw [List.getElem_ofFn]
+    by_cases him : i < m
+    · rw [List.getElem_append_left (by simp [him]), List.getElem_ofFn]
+      simp only [Nat.shiftRight_eq_div_pow]
+      apply UInt8.eq_of_toBitVec_eq; apply BitVec.eq_of_toNat_eq
+      change (a / 2 ^ (8 * i)) % 256 = ((a + b * 2 ^ (8 * m)) / 2 ^ (8 * i)) % 256
+      have hpow : 2 ^ (8 * m) = 2 ^ (8 * i) * (256 * 2 ^ (8 * (m - i - 1))) := by
+        rw [show (256 : ℕ) = 2 ^ 8 by decide, ← pow_add, ← pow_add]
+        congr 1; omega
+      rw [hpow, ← mul_assoc, mul_comm b (2 ^ (8 * i)), mul_assoc,
+        Nat.add_mul_div_left _ _ (Nat.pos_of_ne_zero (by positivity)),
+        ← mul_assoc, mul_comm b 256, mul_assoc, Nat.add_mul_mod_self_left]
+    · rw [List.getElem_append_right (by simp; omega), List.getElem_ofFn]
+      simp only [List.length_ofFn, Nat.shiftRight_eq_div_pow]
+      apply UInt8.eq_of_toBitVec_eq; apply BitVec.eq_of_toNat_eq
+      change (b / 2 ^ (8 * (i - m))) % 256 = ((a + b * 2 ^ (8 * m)) / 2 ^ (8 * i)) % 256
+      have hpow : 2 ^ (8 * i) = 2 ^ (8 * m) * 2 ^ (8 * (i - m)) := by
+        rw [← pow_add]; congr 1; omega
+      rw [hpow, ← Nat.div_div_eq_div_mul,
+        Nat.add_mul_div_right _ _ (Nat.pos_of_ne_zero (by positivity)),
+        Nat.div_eq_of_lt ha, Nat.zero_add]
+
+def packChunks : List (ℕ × ℕ) → Bytes
+  | [] => []
+  | (n, x) :: rest => (Withdrawal.packed n x).data ++ packChunks rest
+
+def mergeChunks : List (ℕ × ℕ) → ℕ × ℕ
+  | [] => (0, 0)
+  | (n, x) :: rest =>
+    let p := mergeChunks rest
+    (n + p.1, x + p.2 * 2 ^ (8 * n))
+
+theorem packChunks_eq (l : List (ℕ × ℕ))
+    (h : l.all (fun p => decide (p.2 < 2 ^ (8 * p.1))) = true) :
+    packChunks l = (Withdrawal.packed (mergeChunks l).1 (mergeChunks l).2).data := by
+  induction l with
+  | nil => rfl
+  | cons p ps ih =>
+    rcases p with ⟨n, x⟩
+    simp only [List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at h
+    simp only [packChunks, mergeChunks]
+    rw [ih h.2, packed_append n (mergeChunks ps).1 x (mergeChunks ps).2 h.1]
+
+theorem packed_eq_of_chunks (b : Bytes) (l : List (ℕ × ℕ)) (n x : ℕ)
+    (hb : b = packChunks l)
+    (h : l.all (fun p => decide (p.2 < 2 ^ (8 * p.1))) = true)
+    (hm : mergeChunks l = (n, x)) :
+    b = (Withdrawal.packed n x).data := by
+  rw [hb, packChunks_eq l h, hm]
+
+theorem drop_packed (n x off : ℕ) (h : off ≤ n) :
+    (Withdrawal.packed n x).data.drop off = (Withdrawal.packed (n - off) (x >>> (8 * off))).data := by
+  unfold Withdrawal.packed
+  apply List.ext_getElem
+  · simp
+  · intro i h1 h2
+    have hi : i < n - off := by simpa [List.length_ofFn] using h2
+    rw [List.getElem_drop, List.getElem_ofFn, List.getElem_ofFn]
+    simp only [Nat.shiftRight_eq_div_pow, Nat.div_div_eq_div_mul, ← pow_add, ← Nat.mul_add]
+
+theorem take_packed (n x len : ℕ) (h : len ≤ n) :
+    (Withdrawal.packed n x).data.take len = (Withdrawal.packed len (x % 2 ^ (8 * len))).data := by
+  rw [packed_mod]
+  unfold Withdrawal.packed
+  apply List.ext_getElem
+  · simp [Nat.min_eq_left h]
+  · intro i h1 h2
+    rw [List.getElem_take, List.getElem_ofFn, List.getElem_ofFn]
+
+theorem slice_packed (n x off len : ℕ) (h : off + len ≤ n) :
+    slice (Withdrawal.packed n x).data off len =
+      (Withdrawal.packed len ((x >>> (8 * off)) % 2 ^ (8 * len))).data := by
+  unfold slice
+  rw [drop_packed n x off (by omega), take_packed (n - off) (x >>> (8 * off)) len (by omega)]
+
+theorem getElem?_packed_lt (n x k : ℕ) (hk : k < n) :
+    (Withdrawal.packed n x).data[k]? = some ((x >>> (8 * k)).toUInt8) := by
+  unfold Withdrawal.packed
+  rw [List.getElem?_ofFn, dite_eq_left hk]
+
+theorem digest_packed_off (n x off : ℕ) (h : off + 32 ≤ n) :
+    digest (Withdrawal.packed n x).data off =
+      digest (Withdrawal.packed 32 ((x >>> (8 * off)) % 2 ^ 256)).data 0 := by
+  have h1 : digest (Withdrawal.packed n x).data off =
+      digest ((Withdrawal.packed n x).data.drop off) 0 := by
+    unfold digest
+    apply congrArg (finFunctionFinEquiv (m := 256) (n := 32))
+    funext j
+    simp only [Nat.zero_add, List.getElem?_drop]
+  rw [h1, drop_packed n x off (by omega)]
+  apply digest_congr_take
+  rw [take_packed (n - off) (x >>> (8 * off)) 32 (by omega),
+    List.take_of_length_le (le_of_eq (Withdrawal.packed 32 _).size)]
+
+theorem row_packed (n x : ℕ) (h : 34 ≤ n) :
+    Exchange.row (Withdrawal.packed n x).data = ((x >>> 264) % 256) - 160 := by
+  unfold Exchange.row
+  rw [getElem?_packed_lt n x 33 (by omega), Option.getD_some]
+  rfl
+
+def wordsOKNat (n x : ℕ) : Bool :=
+  (List.range (n / 4)).all (fun i => decide (((x >>> (32 * i)) % 2 ^ 32) < p))
+
+theorem wordsOK_packed (n x : ℕ) (h : wordsOKNat n x = true) :
+    wordsOK (Withdrawal.packed n x).data n := by
+  refine ⟨(Withdrawal.packed n x).size, fun i hi => ?_⟩
+  unfold wordsOKNat at h
+  rw [List.all_eq_true] at h
+  have hlt := of_decide_eq_true (h i (List.mem_range.mpr hi))
+  have hword : Payload.word (Withdrawal.packed n x).data (4 * i) = (x >>> (32 * i)) % 2 ^ 32 := by
+    unfold Payload.word
+    have h4 : 4 * i + 3 < n := by omega
+    rw [getElem?_packed_lt n x (4 * i) (by omega),
+      getElem?_packed_lt n x (4 * i + 1) (by omega),
+      getElem?_packed_lt n x (4 * i + 2) (by omega),
+      getElem?_packed_lt n x (4 * i + 3) (by omega)]
+    simp only [Option.getD_some, Nat.toUInt8, Nat.shiftRight_eq_div_pow]
+    have hto : ∀ a : ℕ, (UInt8.ofNat a).toNat = a % 256 := fun _ => rfl
+    simp only [hto]
+    set y := x / 2 ^ (32 * i)
+    have h0 : x / 2 ^ (8 * (4 * i)) = y := by congr 1; ring
+    have h1 : x / 2 ^ (8 * (4 * i + 1)) = y / 256 := by
+      rw [show 8 * (4 * i + 1) = 32 * i + 8 by omega, pow_add, ← Nat.div_div_eq_div_mul]; rfl
+    have h2 : x / 2 ^ (8 * (4 * i + 2)) = y / 65536 := by
+      rw [show 8 * (4 * i + 2) = 32 * i + 16 by omega, pow_add, ← Nat.div_div_eq_div_mul]; rfl
+    have h3 : x / 2 ^ (8 * (4 * i + 3)) = y / 16777216 := by
+      rw [show 8 * (4 * i + 3) = 32 * i + 24 by omega, pow_add, ← Nat.div_div_eq_div_mul]; rfl
+    rw [h0, h1, h2, h3]
+    omega
+  rw [hword]
+  exact hlt
+
+theorem slice_append_left (a b : Bytes) (off len : ℕ) (h : off + len ≤ a.length) :
+    slice (a ++ b) off len = slice a off len := by
+  unfold slice
+  rw [List.drop_append_of_le_length (by omega), List.take_append_of_le_length (by rw [List.length_drop]; omega)]
+
+theorem slice_append_right (a b : Bytes) (off len : ℕ) (h : a.length ≤ off) :
+    slice (a ++ b) off len = slice b (off - a.length) len := by
+  unfold slice
+  rw [List.drop_append, List.drop_of_length_le h, List.nil_append]
+
+theorem slice_append_split (a b : Bytes) (off len : ℕ) (h1 : off ≤ a.length) (h2 : a.length ≤ off + len) :
+    slice (a ++ b) off len = slice a off (a.length - off) ++ slice b 0 (off + len - a.length) := by
+  unfold slice
+  rw [List.drop_append_of_le_length h1, List.take_append, List.length_drop, List.drop_zero]
+  congr 1
+  · rw [List.take_of_length_le (by rw [List.length_drop]; omega),
+      List.take_of_length_le (by rw [List.length_drop])]
+  · rw [show len - (a.length - off) = off + len - a.length by omega]
+
+/-! ### 2. `sig1` squeeze classification (all 1,287 entries) -/
+
+private theorem w5_lt_local (b : Bytes) (off : ℕ) : w5 b off < 2 ^ 40 := by
+  unfold w5
+  have h0 := (b[off]?.getD 0).toNat_lt
+  have h1 := (b[off + 1]?.getD 0).toNat_lt
+  have h2 := (b[off + 2]?.getD 0).toNat_lt
+  have h3 := (b[off + 3]?.getD 0).toNat_lt
+  have h4 := (b[off + 4]?.getD 0).toNat_lt
+  omega
+
+theorem sig1_div_2_80 (b : Bytes) : sig1 b / 2 ^ 80 = b.length := by
+  unfold sig1
+  have h0 := w5_lt_local b 0
+  have h32 := w5_lt_local b 32
+  omega
+
+theorem sig1_mod_256 (b : Bytes) : sig1 b % 256 = (b[32]?.getD 0).toNat := by
+  unfold sig1 w5
+  have h0 := (b[32]?.getD 0).toNat_lt
+  omega
+
+def isSqueezeSig (s : ℕ) : Bool :=
+  decide (33 ≤ s / 2 ^ 80) && decide (s / 2 ^ 80 ≤ 35) && decide (s % 256 = 1)
+
+theorem isSqueezeSig_iff (b : Bytes) :
+    isSqueezeSig (sig1 b) = true ↔ (33 ≤ b.length ∧ b.length ≤ 35 ∧ b[32]? = some 1) := by
+  unfold isSqueezeSig
+  rw [sig1_div_2_80, sig1_mod_256]
+  simp only [Bool.and_eq_true, decide_eq_true_eq]
+  constructor
+  · rintro ⟨⟨h1, h2⟩, h3⟩
+    refine ⟨h1, h2, ?_⟩
+    have hlt : 32 < b.length := by omega
+    rw [List.getElem?_eq_getElem hlt] at h3 ⊢
+    simp only [Option.getD_some] at h3
+    congr 1
+    apply UInt8.eq_of_toBitVec_eq; apply BitVec.eq_of_toNat_eq; exact h3
+  · rintro ⟨h1, h2, h3⟩
+    refine ⟨⟨h1, h2⟩, ?_⟩
+    rw [h3]; rfl
+
+theorem view_sig1_eq (i : Fin 1287) :
+    sig1 (input Withdrawal.view.1 i) = allSigs[i.val]'(by rw [← frozenLog_sigs, List.length_map, frozenLog.size]; exact i.isLt) := by
+  have hi_len : i.val < frozenLog.data.length := by rw [frozenLog.size]; exact i.isLt
+  have hin : input Withdrawal.view.1 i = (frozenLog.data[i.val]'hi_len).1 := by
+    unfold input; rw [orderOfReads i, List.getElem?_eq_getElem hi_len]; rfl
+  rw [hin]
+  have hget := congrArg (fun l => l[i.val]?) frozenLog_sigs
+  rw [List.getElem?_map, List.getElem?_eq_getElem hi_len, Option.map_some,
+    List.getElem?_eq_getElem (by rw [← frozenLog_sigs, List.length_map]; exact hi_len)] at hget
+  exact Option.some.inj hget
+
+theorem not_squeeze_of_sig (i : Fin 1287)
+    (h : isSqueezeSig (allSigs[i.val]'(by rw [← frozenLog_sigs, List.length_map, frozenLog.size]; exact i.isLt)) = false) :
+    ¬ (33 ≤ (input Withdrawal.view.1 i).length ∧ (input Withdrawal.view.1 i).length ≤ 35 ∧
+      (input Withdrawal.view.1 i)[32]? = some 1) := by
+  rw [← isSqueezeSig_iff, view_sig1_eq i, h]
+  decide
+
+theorem route_none_of_sig (e : Fin orderF ≃ F) (i : Fin 1287)
+    (h : isSqueezeSig (allSigs[i.val]'(by rw [← frozenLog_sigs, List.length_map, frozenLog.size]; exact i.isLt)) = false) :
+    route e Withdrawal.view.1 i = none :=
+  route_none_of_not_squeeze e Withdrawal.view.1 i (not_squeeze_of_sig i h)
+
+theorem assignment_none_of_sig (e : Fin orderF ≃ F) (i : Fin 1287)
+    (h : isSqueezeSig (allSigs[i.val]'(by rw [← frozenLog_sigs, List.length_map, frozenLog.size]; exact i.isLt)) = false) :
+    assignment e Withdrawal.view.1 i = none :=
+  assignment_none_of_route_none e Withdrawal.view.1 i (route_none_of_sig e i h)
+
+theorem allSigs_len : allSigs.length = 1287 := by
+  rw [← frozenLog_sigs, List.length_map, frozenLog.size]
+
+private theorem drop190_not_squeeze :
+    (allSigs.drop 190).all (fun s => !isSqueezeSig s) = true := by
+  decide +kernel
+
+theorem route_none_ge_190 (e : Fin orderF ≃ F) (i : Fin 1287) (hi : 190 ≤ i.val) :
+    route e Withdrawal.view.1 i = none := by
+  apply route_none_of_sig
+  have h := List.all_eq_true.mp drop190_not_squeeze
+  have hmem : allSigs[i.val]'(by rw [allSigs_len]; exact i.isLt) ∈ allSigs.drop 190 := by
+    have hk : i.val - 190 < (allSigs.drop 190).length := by rw [List.length_drop, allSigs_len]; omega
+    have heq : (allSigs.drop 190)[i.val - 190]'hk = allSigs[i.val]'(by rw [allSigs_len]; exact i.isLt) := by
+      rw [List.getElem_drop]; congr 1; omega
+    rw [← heq]
+    exact List.getElem_mem hk
+  have hb := h _ hmem
+  simpa using hb
+
+/-! ### 3. Exact `packed` representation of prefix inputs `1..189` -/
+
+""")
+
+    # Emit prefixPacked (189 entries)
+    out.append("def prefixPacked : List (ℕ × ℕ) := [\n")
+    for idx, (ln, val) in enumerate(prefix_entries):
+        comma = "," if idx + 1 < len(prefix_entries) else ""
+        out.append(f"  ({ln}, {hex(val)}){comma}\n")
+    out.append("]\n\n")
+    out.append("theorem prefixPacked_len : prefixPacked.length = 189 := by rfl\n\n")
+    out.append("theorem prefixPacked_lt : prefixPacked.all (fun p => decide (p.2 < 2 ^ (8 * p.1))) = true := by\n  decide +kernel\n\n")
+
+    # Emit multi-chunk proofs for Reads0 and Reads1
+    out.append("section MultiChunks\n")
+    for i in multi_0 + multi_1:
+        ch = chunks_of(ks[i])
+        ch_str = ", ".join(f"({n}, {hex(v)})" for n, v in ch)
+        ln, val = prefix_entries[i - 1]
+        # Build exact cat-tree expression matching packet.py's blob(ks[i])
+        def join_blob(xs):
+            if len(xs) == 1:
+                return xs[0]
+            m = len(xs) // 2
+            return f"(cat {join_blob(xs[:m])} {join_blob(xs[m:])})"
+        expr = join_blob([f"(Withdrawal.packed {n} {hex(v)})" for n, v in ch])
+        out.append(f"private theorem key_{i}_packed :\n")
+        out.append(f"    {expr}.data = (Withdrawal.packed {ln} {hex(val)}).data := by\n")
+        out.append(f"  apply packed_eq_of_chunks _ [{ch_str}] {ln} {hex(val)}\n")
+        out.append(f"  · simp only [cat, packChunks, List.append_nil, List.append_assoc]\n")
+        out.append(f"  · decide +kernel\n")
+        out.append(f"  · decide +kernel\n\n")
+    out.append("end MultiChunks\n\n")
+
+    # Link Reads0 and Reads1.take 62 to prefixPacked
+    m0_names = ", ".join(f"key_{i}_packed" for i in multi_0)
+    m1_names = ", ".join(f"key_{i}_packed" for i in multi_1)
+    out.append("""private theorem map_fst_cat {m n : ℕ} (a : Withdrawal.Log m) (b : Withdrawal.Log n) :
+    (cat a b).data.map Prod.fst = a.data.map Prod.fst ++ b.data.map Prod.fst :=
+  List.map_append
+
+private theorem map_fst_answer {{n : ℕ}} (k : Blob n) (d : ℕ) :
+    (answer k d).data.map Prod.fst = [k.data] := rfl
+
+private theorem reads0_keys_eq :
+    Reads0.data.map Prod.fst =
+      initialKey.data :: (prefixPacked.take 127).map (fun p => (Withdrawal.packed p.1 p.2).data) := by
+  unfold Reads0
+  simp only [map_fst_cat, map_fst_answer, List.cons_append, List.nil_append]
+  simp only [__M0_NAMES__]
+  rfl
+
+private theorem reads1_take62_keys_eq :
+    (Reads1.data.map Prod.fst).take 62 =
+      (prefixPacked.drop 127).map (fun p => (Withdrawal.packed p.1 p.2).data) := by
+  unfold Reads1
+  simp only [map_fst_cat, map_fst_answer, List.cons_append, List.nil_append, List.take_succ_cons, List.take_zero]
+  simp only [__M1_NAMES__]
+  rfl
+
+private theorem frozenLog_take190_keys :
+    (frozenLog.data.map Prod.fst).take 190 =
+      initialKey.data :: prefixPacked.map (fun p => (Withdrawal.packed p.1 p.2).data) := by
+  rw [frozenLog_data_eq]
+  simp only [List.map_append]
+  have hlen0 : (Reads0.data.map Prod.fst).length = 128 := by rw [List.length_map, Reads0.size]
+  have hlen1 : (Reads1.data.map Prod.fst).length = 128 := by rw [List.length_map, Reads1.size]
+  have htake : ∀ (a b c : List Bytes), a.length = 128 → b.length = 128 →
+      (a ++ b ++ c).take 190 = a ++ b.take 62 := by
+    intro a b c ha hb
+    rw [List.append_assoc, List.take_append, ha]
+    simp only [show 190 - 128 = 62 by decide, List.take_of_length_le (by omega : a.length ≤ 190)]
+    rw [List.take_append_of_le_length (by omega)]
+  have h01 : (Reads0.data.map Prod.fst ++ Reads1.data.map Prod.fst ++
+      Reads2.data.map Prod.fst ++ Reads3.data.map Prod.fst ++ Reads4.data.map Prod.fst ++
+      Reads5.data.map Prod.fst ++ Reads6.data.map Prod.fst ++ Reads7.data.map Prod.fst ++
+      Reads8.data.map Prod.fst ++ Reads9.data.map Prod.fst ++ Reads10.data.map Prod.fst).take 190 =
+      Reads0.data.map Prod.fst ++ (Reads1.data.map Prod.fst).take 62 := by
+    simp only [List.append_assoc]
+    rw [← List.append_assoc (Reads0.data.map Prod.fst) (Reads1.data.map Prod.fst)]
+    exact htake _ _ _ hlen0 hlen1
+  rw [h01, reads0_keys_eq, reads1_take62_keys_eq, List.cons_append, ← List.map_append, List.take_append_drop]
+
+theorem view_input_prefix (i : Fin 189) :
+    input Withdrawal.view.1 (⟨i.val + 1, by omega⟩ : Fin 1287) =
+      (Withdrawal.packed (prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)).1
+        (prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)).2).data := by
+  have hi_len : i.val + 1 < frozenLog.data.length := by rw [frozenLog.size]; omega
+  have hin : input Withdrawal.view.1 (⟨i.val + 1, by omega⟩ : Fin 1287) = (frozenLog.data[i.val + 1]'hi_len).1 := by
+    unfold input; rw [orderOfReads (⟨i.val + 1, by omega⟩ : Fin 1287), List.getElem?_eq_getElem hi_len]; rfl
+  rw [hin]
+  have h1 := congrArg (fun l => l[i.val + 1]?) frozenLog_take190_keys
+  rw [List.getElem?_take_of_lt (by omega), List.getElem?_map, List.getElem?_eq_getElem hi_len,
+    Option.map_some, List.getElem?_cons_succ, List.getElem?_map,
+    List.getElem?_eq_getElem (by rw [prefixPacked_len]; exact i.isLt), Option.map_some] at h1
+  exact Option.some.inj h1
+
+theorem prefixPacked_val_lt (i : Fin 189) :
+    (prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)).2 <
+      2 ^ (8 * (prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)).1) := by
+  have h := List.all_eq_true.mp prefixPacked_lt _ (List.getElem_mem (by rw [prefixPacked_len]; exact i.isLt))
+  exact of_decide_eq_true h
+
+/-! ### 4. Symbolic `parse` on `0..189` and `withdrawalRecorded : Run.Recorded` -/
+
+theorem key_0 :
+    key Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287) =
+      .ask .copy 0 (input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287)) 0 (digest rootBytes.data 0) := by
+  have hin0 : input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287) = initialKey.data := by
+    unfold input; rw [orderOfReads (⟨0, by decide⟩ : Fin 1287)]
+    have h1 := congrArg (fun l => l[0]?) frozenLog_take190_keys
+    rw [List.getElem?_take_of_lt (by decide), List.getElem?_map,
+      List.getElem?_eq_getElem (by rw [frozenLog.size]; decide), Option.map_some,
+      List.getElem?_cons_zero] at h1
+    rw [List.getElem?_eq_getElem (by rw [frozenLog.size]; decide), Option.getD_some]
+    exact Option.some.inj h1
+  have hlen : (input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287)).length = header.length + 2037 + 32 := by
+    rw [hin0, initialKey.size, V2.SimSound3.header_length]
+  have htake : (input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287)).take header.length = header := by
+    rw [hin0]
+    change (header ++ Run.publicBytes pay envelope ++ rootBytes.data).take header.length = header
+    rw [List.append_assoc, List.take_left]
+  have hnb : input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287) ≠
+      branch (digest (input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287)) 2)
+        (digest (input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287)) 34) := by
+    intro h
+    have hl := congrArg List.length h
+    have hbl : ∀ l r : Digest, (branch l r).length = 66 := by
+      intro l r; unfold branch octets; simp [List.length_ofFn]
+    rw [hlen, V2.SimSound3.header_length, hbl] at hl
+    omega
+  have hnl : ¬ leaf (input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287)) := by
+    unfold leaf; rw [hlen, V2.SimSound3.header_length]; omega
+  have hroot : digest (input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287)) (header.length + 2037) =
+      digest rootBytes.data 0 := by
+    rw [hin0]
+    unfold digest
+    apply congrArg (finFunctionFinEquiv (m := 256) (n := 32))
+    funext j
+    have hpre : (header ++ Run.publicBytes pay envelope).length = header.length + 2037 := by
+      rw [List.length_append, (Run.sizes pay envelope).2]
+    apply Fin.ext; dsimp only; congr 1
+    change ((header ++ Run.publicBytes pay envelope ++ rootBytes.data)[header.length + 2037 + j.val]?.getD 0) = _
+    rw [← hpre, List.getElem?_append_right (by omega)]
+    simp only [Nat.add_sub_cancel_left, Nat.zero_add]
+  unfold key parse
+  rw [if_neg hnb, if_neg hnl, if_pos ⟨hlen, htake⟩, hroot]
+
+def reseedNat : ℕ := __RESEED_NAT__
+
+theorem reseed_eq_packed : reseed = (Withdrawal.packed 34 reseedNat).data := by
+  decide +kernel
+
+def le32Nat (n : ℕ) : ℕ := n % 2 ^ 32
+
+private theorem u8_eq_of_mod (a b : ℕ) (h : a % 256 = b % 256) : a.toUInt8 = b.toUInt8 := by
+  apply UInt8.eq_of_toBitVec_eq; apply BitVec.eq_of_toNat_eq; exact h
+
+theorem le32_eq_packed (n : ℕ) : le32 n = (Withdrawal.packed 4 (le32Nat n)).data := by
+  change [n.toUInt8, (n / 256).toUInt8, (n / 65536).toUInt8, (n / 16777216).toUInt8] =
+    List.ofFn (fun i : Fin 4 => ((n % 2 ^ 32) >>> (8 * i.val)).toUInt8)
+  rw [List.ofFn_succ, List.ofFn_succ, List.ofFn_succ, List.ofFn_succ, List.ofFn_zero]
+  simp only [Fin.val_zero, Fin.val_succ, Nat.mul_zero, Nat.shiftRight_eq_div_pow]
+  refine congrArg₂ List.cons (u8_eq_of_mod _ _ (by omega))
+    (congrArg₂ List.cons (u8_eq_of_mod _ _ (by omega))
+    (congrArg₂ List.cons (u8_eq_of_mod _ _ (by omega))
+    (congrArg₂ List.cons (u8_eq_of_mod _ _ (by omega)) rfl)))
+
+def hdrNat (r : ℕ) (tag : Bytes) (n : ℕ) : ℕ :=
+  match tag with
+  | [] => 256 * ((160 + r) % 256) + 65536 * (n % 2 ^ 32)
+  | [t] => 256 * ((160 + r) % 256) + 65536 * t.toNat + 16777216 * (n % 2 ^ 32)
+  | _ => 0
+
+theorem hdr_eq_packed (r : ℕ) (tag : Bytes) (n : ℕ) (htag : tag.length ≤ 1) :
+    [0, (160 + r).toUInt8] ++ tag ++ le32 n =
+      (Withdrawal.packed (6 + tag.length) (hdrNat r tag n)).data := by
+  rcases tag with _ | ⟨t, _ | ⟨_, _⟩⟩
+  · change [0, (160 + r).toUInt8] ++ le32 n = (Withdrawal.packed 6 (hdrNat r [] n)).data
+    rw [le32_eq_packed n]
+    have h2 : [0, (160 + r).toUInt8] = (Withdrawal.packed 2 (256 * ((160 + r) % 256))).data := by
+      change [0, (160 + r).toUInt8] = List.ofFn (fun i : Fin 2 => ((256 * ((160 + r) % 256)) >>> (8 * i.val)).toUInt8)
+      rw [List.ofFn_succ, List.ofFn_succ, List.ofFn_zero]
+      simp only [Fin.val_zero, Fin.val_succ, Nat.mul_zero, Nat.shiftRight_eq_div_pow]
+      refine congrArg₂ List.cons (u8_eq_of_mod 0 _ (by omega))
+        (congrArg₂ List.cons (u8_eq_of_mod _ _ (by omega)) rfl)
+    rw [h2, packed_append 2 4 _ _ (by omega)]
+    dsimp only [hdrNat, le32Nat]
+    congr 2; omega
+  · change [0, (160 + r).toUInt8, t] ++ le32 n = (Withdrawal.packed 7 (hdrNat r [t] n)).data
+    rw [le32_eq_packed n]
+    have ht : t.toNat < 256 := t.toNat_lt
+    have h3 : [0, (160 + r).toUInt8, t] =
+        (Withdrawal.packed 3 (256 * ((160 + r) % 256) + 65536 * t.toNat)).data := by
+      change [0, (160 + r).toUInt8, t] =
+        List.ofFn (fun i : Fin 3 => ((256 * ((160 + r) % 256) + 65536 * t.toNat) >>> (8 * i.val)).toUInt8)
+      rw [List.ofFn_succ, List.ofFn_succ, List.ofFn_succ, List.ofFn_zero]
+      simp only [Fin.val_zero, Fin.val_succ, Nat.mul_zero, Nat.shiftRight_eq_div_pow]
+      have ht_eq : t = t.toNat.toUInt8 := by apply UInt8.eq_of_toBitVec_eq; apply BitVec.eq_of_toNat_eq; change t.toNat = t.toNat % 256; omega
+      refine congrArg₂ List.cons (u8_eq_of_mod 0 _ (by omega))
+        (congrArg₂ List.cons (u8_eq_of_mod _ _ (by omega))
+        (congrArg₂ List.cons (ht_eq.trans (u8_eq_of_mod _ _ (by omega))) rfl))
+    rw [h3, packed_append 3 4 _ _ (by omega)]
+    dsimp only [hdrNat, le32Nat]
+    congr 2; omega
+  · simp at htag
+
+def framedNat (len x r : ℕ) : Bool :=
+  match shape r with
+  | some (tag, n) =>
+    decide (len = 38 + tag.length + n) &&
+    decide (((x >>> 256) % 2 ^ (8 * (6 + tag.length))) = hdrNat r tag n)
+  | none => false
+
+theorem shape_tag_le1 (r : ℕ) (tag : Bytes) (n : ℕ) (h : shape r = some (tag, n)) :
+    tag.length ≤ 1 := by
+  unfold shape at h
+  split_ifs at h
+  · obtain ⟨rfl, rfl⟩ := Option.some.inj h; decide
+  · obtain ⟨rfl, rfl⟩ := Option.some.inj h; decide
+  · obtain ⟨rfl, rfl⟩ := Option.some.inj h; decide
+  · obtain ⟨rfl, rfl⟩ := Option.some.inj h; decide
+  · obtain ⟨rfl, rfl⟩ := Option.some.inj h; decide
+  · obtain ⟨rfl, rfl⟩ := Option.some.inj h; decide
+  · cases r with
+    | zero => contradiction
+    | succ r' =>
+      split at h <;> try contradiction
+      all_goals (obtain ⟨rfl, rfl⟩ := Option.some.inj h; decide)
+
+theorem framed_packed_iff (len x r : ℕ) :
+    framed (Withdrawal.packed len x).data r ↔ framedNat len x r = true := by
+  unfold framed framedNat
+  cases hs : shape r with
+  | none => simp
+  | some tn =>
+    rcases tn with ⟨tag, n⟩
+    have htag := shape_tag_le1 r tag n hs
+    simp only [Bool.and_eq_true, decide_eq_true_eq]
+    rw [(Withdrawal.packed len x).size]
+    constructor
+    · rintro ⟨tag', n', htn, hlen, hpre⟩
+      obtain ⟨rfl, rfl⟩ := Option.some.inj htn
+      refine ⟨hlen, ?_⟩
+      have hsub : 32 + (6 + tag.length) ≤ len := by omega
+      have hslice : ((Withdrawal.packed len x).data.drop 32).take (6 + tag.length) =
+          (Withdrawal.packed (6 + tag.length) ((x >>> 256) % 2 ^ (8 * (6 + tag.length)))).data :=
+        slice_packed len x 32 (6 + tag.length) hsub
+      rw [hslice, hdr_eq_packed r tag n htag] at hpre
+      have hlt1 : (x >>> 256) % 2 ^ (8 * (6 + tag.length)) < 2 ^ (8 * (6 + tag.length)) :=
+        Nat.mod_lt _ (by positivity)
+      have hlt2 : hdrNat r tag n < 2 ^ (8 * (6 + tag.length)) := by
+        rcases tag with _ | ⟨t, _ | ⟨_, _⟩⟩
+        · dsimp only [hdrNat, List.length_nil]; omega
+        · dsimp only [hdrNat, List.length_cons, List.length_nil]; have := t.toNat_lt; omega
+        · simp at htag
+      -- Compare byte by byte using sum_base256 / packed injectivity
+      have hbyte : ∀ k < 6 + tag.length,
+          (((x >>> 256) % 2 ^ (8 * (6 + tag.length))) / 256 ^ k) % 256 =
+            (hdrNat r tag n / 256 ^ k) % 256 := by
+        intro k hk
+        have hg := congrArg (fun l => l[k]?) hpre
+        rw [getElem?_packed_lt _ _ k hk, getElem?_packed_lt _ _ k hk, Option.some.injEq] at hg
+        have hv := congrArg UInt8.toNat hg
+        have hto : ∀ a : ℕ, (UInt8.ofNat a).toNat = a % 256 := fun _ => rfl
+        simp only [Nat.toUInt8, hto, Nat.shiftRight_eq_div_pow] at hv
+        rw [show 2 ^ (8 * k) = 256 ^ k by rw [show (256 : ℕ) = 2 ^ 8 by decide, ← pow_mul]] at hv
+        simpa only [Nat.shiftRight_eq_div_pow] using hv
+      have hsum : ∀ m a b : ℕ, a < 256 ^ m → b < 256 ^ m →
+          (∀ k < m, (a / 256 ^ k) % 256 = (b / 256 ^ k) % 256) → a = b := by
+        intro m
+        induction m with
+        | zero => intro a b ha hb _; omega
+        | succ m ih =>
+          intro a b ha hb h
+          have h0 := h 0 (Nat.zero_lt_succ m)
+          simp only [pow_zero, Nat.div_one] at h0
+          have hd : a / 256 = b / 256 := by
+            apply ih (a / 256) (b / 256)
+            · rw [pow_succ'] at ha; exact Nat.div_lt_of_lt_mul ha
+            · rw [pow_succ'] at hb; exact Nat.div_lt_of_lt_mul hb
+            · intro k hk
+              have hk1 := h (k + 1) (Nat.succ_lt_succ hk)
+              rw [pow_succ', ← Nat.div_div_eq_div_mul, ← Nat.div_div_eq_div_mul] at hk1
+              exact hk1
+          omega
+      have hpow : 2 ^ (8 * (6 + tag.length)) = 256 ^ (6 + tag.length) := by
+        rw [show (256 : ℕ) = 2 ^ 8 by decide, ← pow_mul]
+      exact hsum (6 + tag.length) _ _ (hpow ▸ hlt1) (hpow ▸ hlt2) hbyte
+    · rintro ⟨hlen, hnat⟩
+      refine ⟨tag, n, rfl, hlen, ?_⟩
+      have hsub : 32 + (6 + tag.length) ≤ len := by omega
+      change slice (Withdrawal.packed len x).data 32 (6 + tag.length) = _
+      rw [slice_packed len x 32 (6 + tag.length) hsub, hnat, hdr_eq_packed r tag n htag]
+
+inductive PrefixKind where
+  | reseed (prev : ℕ)
+  | framed (r : ℕ) (prev : ℕ) (root : ℕ)
+  | adv (prev : ℕ)
+  deriving DecidableEq
+
+def classifyPrefix (len x : ℕ) : Option PrefixKind :=
+  if len = 66 ∧ x % 2 ^ 272 = reseedNat then
+    some (.reseed ((x >>> 272) % 2 ^ 256))
+  else if 34 ≤ len ∧ framedNat len x (((x >>> 264) % 256) - 160) then
+    let r := ((x >>> 264) % 256) - 160
+    let rt := if r = 4 then (x >>> 312) % 2 ^ 256 else if r = 33 then (x >>> 304) % 2 ^ 256 else 0
+    some (.framed r (x % 2 ^ 256) rt)
+  else if 33 ≤ len ∧ len ≤ 36 ∧ ((x >>> 256) % 256 = 1 ∨ (x >>> 256) % 256 = 2) then
+    some (.adv (x % 2 ^ 256))
+  else none
+
+private theorem packed_ne_branch (len x : ℕ) (h : len ≠ 66 ∨ x % 65536 ≠ 0x0252) :
+    (Withdrawal.packed len x).data ≠
+      branch (digest (Withdrawal.packed len x).data 2) (digest (Withdrawal.packed len x).data 34) := by
+  intro heq
+  rcases h with hlen | h2
+  · have hl := congrArg List.length heq
+    have hbl : ∀ l r : Digest, (branch l r).length = 66 := by
+      intro l r; unfold branch octets; simp [List.length_ofFn]
+    rw [(Withdrawal.packed len x).size, hbl] at hl
+    exact hlen hl
+  · have hge : 2 ≤ len := by
+      have hl := congrArg List.length heq
+      have hbl : ∀ l r : Digest, (branch l r).length = 66 := by
+        intro l r; unfold branch octets; simp [List.length_ofFn]
+      rw [(Withdrawal.packed len x).size, hbl] at hl; omega
+    have hb0 := congrArg (fun l => l[0]?) heq
+    have hb1 := congrArg (fun l => l[1]?) heq
+    rw [getElem?_packed_lt len x 0 (by omega)] at hb0
+    rw [getElem?_packed_lt len x 1 (by omega)] at hb1
+    unfold branch at hb0 hb1
+    simp only [List.cons_append, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.some.injEq] at hb0 hb1
+    have hv0 := congrArg UInt8.toNat hb0
+    have hv1 := congrArg UInt8.toNat hb1
+    have hto : ∀ a : ℕ, (UInt8.ofNat a).toNat = a % 256 := fun _ => rfl
+    simp only [Nat.toUInt8, hto, Nat.shiftRight_eq_div_pow, Nat.mul_zero, pow_zero, Nat.div_one, Nat.mul_one] at hv0 hv1
+    change x % 256 = 82 at hv0
+    change (x / 256) % 256 = 2 at hv1
+    omega
+
+private theorem packed_not_leaf (len x : ℕ) (h : len ≠ 546 ∧ len ≠ 194) :
+    ¬ leaf (Withdrawal.packed len x).data := by
+  unfold leaf
+  rw [(Withdrawal.packed len x).size]
+  omega
+
+private theorem packed_ne_init (len x : ℕ) (h : len ≠ 2142) :
+    ¬ ((Withdrawal.packed len x).data.length = header.length + 2037 + 32 ∧
+      (Withdrawal.packed len x).data.take header.length = header) := by
+  rw [(Withdrawal.packed len x).size, V2.SimSound3.header_length]
+  omega
+
+private theorem packed_not_reseed (len x : ℕ) (h : len ≠ 66 ∨ x % 2 ^ 272 ≠ reseedNat) :
+    ¬ ((Withdrawal.packed len x).data.length = 66 ∧ (Withdrawal.packed len x).data.take 34 = reseed) := by
+  rintro ⟨hlen, htake⟩
+  rw [(Withdrawal.packed len x).size] at hlen
+  rcases h with hne | hx
+  · exact hne hlen
+  · rw [take_packed len x 34 (by omega), reseed_eq_packed] at htake
+    have hlt1 : x % 2 ^ 272 < 2 ^ 272 := Nat.mod_lt _ (by positivity)
+    have hlt2 : reseedNat < 2 ^ 272 := by decide +kernel
+    have hbyte : ∀ k < 34, ((x % 2 ^ 272) / 256 ^ k) % 256 = (reseedNat / 256 ^ k) % 256 := by
+      intro k hk
+      have hg := congrArg (fun l => l[k]?) htake
+      rw [getElem?_packed_lt 34 _ k hk, getElem?_packed_lt 34 _ k hk, Option.some.injEq] at hg
+      have hv := congrArg UInt8.toNat hg
+      simp only [Nat.toUInt8, UInt8.toNat_ofNat, Nat.shiftRight_eq_div_pow] at hv
+      rw [show 2 ^ (8 * k) = 256 ^ k by rw [show (256 : ℕ) = 2 ^ 8 by decide, ← pow_mul]] at hv
+      exact hv
+    have hsum : ∀ m a b : ℕ, a < 256 ^ m → b < 256 ^ m →
+        (∀ k < m, (a / 256 ^ k) % 256 = (b / 256 ^ k) % 256) → a = b := by
+      intro m; induction m with
+      | zero => intro a b ha hb _; omega
+      | succ m ih =>
+        intro a b ha hb h
+        have h0 := h 0 (Nat.zero_lt_succ m); simp only [pow_zero, Nat.div_one] at h0
+        have hd : a / 256 = b / 256 := by
+          apply ih (a / 256) (b / 256)
+          · rw [pow_succ'] at ha; exact Nat.div_lt_of_lt_mul ha
+          · rw [pow_succ'] at hb; exact Nat.div_lt_of_lt_mul hb
+          · intro k hk
+            have hk1 := h (k + 1) (Nat.succ_lt_succ hk)
+            rw [pow_succ', ← Nat.div_div_eq_div_mul, ← Nat.div_div_eq_div_mul] at hk1
+            exact hk1
+        omega
+    have hpow : (2 : ℕ) ^ 272 = 256 ^ 34 := by decide
+    exact hx (hsum 34 _ _ (hpow ▸ hlt1) (hpow ▸ hlt2) hbyte)
+
+def prefixOk (p : ℕ × ℕ) : Bool :=
+  (decide (p.1 ≠ 66) || decide (p.2 % 65536 ≠ 0x0252)) &&
+  decide (p.1 ≠ 546) && decide (p.1 ≠ 194) && decide (p.1 ≠ 2142) &&
+  (classifyPrefix p.1 p.2).isSome
+
+private theorem all_prefix_ok : prefixPacked.all prefixOk = true := by
+  decide +kernel
+
+theorem parse_prefix_reseed (i : Fin 189) {prev : ℕ}
+    (hk : classifyPrefix (prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)).1
+      (prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)).2 = some (.reseed prev)) :
+    key Withdrawal.view.1 (⟨i.val + 1, by omega⟩ : Fin 1287) =
+      .ask .copy 5 (input Withdrawal.view.1 (⟨i.val + 1, by omega⟩ : Fin 1287))
+        (digest (Withdrawal.packed 32 prev).data 0) 0 := by
+  set p := prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)
+  have hok := List.all_eq_true.mp all_prefix_ok p (List.getElem_mem _)
+  unfold prefixOk at hok; simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hok
+  unfold classifyPrefix at hk
+  split_ifs at hk with h1 h2 h3
+  · obtain ⟨rfl⟩ := Option.some.inj hk
+    unfold key; rw [view_input_prefix i]; unfold parse
+    rw [if_neg (packed_ne_branch p.1 p.2 hok.1.1.1.1),
+      if_neg (packed_not_leaf p.1 p.2 ⟨hok.1.1.1.2, hok.1.1.2⟩),
+      if_neg (packed_ne_init p.1 p.2 hok.1.2)]
+    have hrs : (Withdrawal.packed p.1 p.2).data.length = 66 ∧
+        (Withdrawal.packed p.1 p.2).data.take 34 = reseed := by
+      refine ⟨by rw [(Withdrawal.packed p.1 p.2).size]; exact h1.1, ?_⟩
+      rw [take_packed p.1 p.2 34 (by omega), h1.2, reseed_eq_packed]
+    rw [if_pos hrs, digest_packed_off p.1 p.2 34 (by omega)]
+  · cases hk
+  · cases hk
+
+theorem parse_prefix_framed (i : Fin 189) {r prev rt : ℕ}
+    (hk : classifyPrefix (prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)).1
+      (prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)).2 = some (.framed r prev rt)) :
+    key Withdrawal.view.1 (⟨i.val + 1, by omega⟩ : Fin 1287) =
+      .ask (stageOf r).1 (stageOf r).2 (input Withdrawal.view.1 (⟨i.val + 1, by omega⟩ : Fin 1287))
+        (digest (Withdrawal.packed 32 prev).data 0)
+        (if r = 4 ∨ r = 33 then digest (Withdrawal.packed 32 rt).data 0 else 0) := by
+  set p := prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)
+  have hok := List.all_eq_true.mp all_prefix_ok p (List.getElem_mem _)
+  unfold prefixOk at hok; simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hok
+  unfold classifyPrefix at hk
+  split_ifs at hk with h1 h2 h3
+  · cases hk
+  · obtain ⟨rfl, rfl, rfl⟩ := Option.some.inj hk
+    unfold key; rw [view_input_prefix i]; unfold parse
+    have hnr : p.1 ≠ 66 ∨ p.2 % 2 ^ 272 ≠ reseedNat := by
+      by_contra hc; push_neg at hc; exact h1 hc
+    have hrow : Exchange.row (Withdrawal.packed p.1 p.2).data = ((p.2 >>> 264) % 256) - 160 :=
+      row_packed p.1 p.2 h2.1
+    have hfr : framed (Withdrawal.packed p.1 p.2).data (Exchange.row (Withdrawal.packed p.1 p.2).data) := by
+      rw [hrow, framed_packed_iff]; exact h2.2
+    rw [if_neg (packed_ne_branch p.1 p.2 hok.1.1.1.1),
+      if_neg (packed_not_leaf p.1 p.2 ⟨hok.1.1.1.2, hok.1.1.2⟩),
+      if_neg (packed_ne_init p.1 p.2 hok.1.2),
+      if_neg (packed_not_reseed p.1 p.2 hnr),
+      if_pos hfr, hrow, digest_packed_off p.1 p.2 0 (by omega)]
+    simp only [Nat.mul_zero, Nat.shiftRight_zero]
+    congr 1
+    set rr := ((p.2 >>> 264) % 256) - 160
+    by_cases h4 : rr = 4
+    · have hlen4 : p.1 = 71 := by
+        have hf := h2.2; unfold framedNat at hf; rw [h4] at hf
+        change (decide (p.1 = 38 + 1 + 32) && _) = true at hf
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at hf; exact hf.1
+      rw [if_pos h4, if_pos (Or.inl h4), if_pos h4, digest_packed_off p.1 p.2 39 (by omega)]
+    · by_cases h33 : rr = 33
+      · have hlen33 : p.1 = 310 := by
+          have hf := h2.2; unfold framedNat at hf; rw [h33] at hf
+          change (decide (p.1 = 38 + 0 + 272) && _) = true at hf
+          simp only [Bool.and_eq_true, decide_eq_true_eq] at hf; exact hf.1
+        rw [if_neg h4, if_pos h33, if_pos (Or.inr h33), if_neg h4, if_pos h33,
+          digest_packed_off p.1 p.2 38 (by omega)]
+      · rw [if_neg h4, if_neg h33, if_neg (by intro hc; rcases hc with hc | hc <;> contradiction)]
+  · cases hk
+
+theorem parse_prefix_adv (i : Fin 189) {prev : ℕ}
+    (hk : classifyPrefix (prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)).1
+      (prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)).2 = some (.adv prev)) :
+    key Withdrawal.view.1 (⟨i.val + 1, by omega⟩ : Fin 1287) =
+      .ask .copy 6 (input Withdrawal.view.1 (⟨i.val + 1, by omega⟩ : Fin 1287))
+        (digest (Withdrawal.packed 32 prev).data 0) 0 := by
+  set p := prefixPacked[i.val]'(by rw [prefixPacked_len]; exact i.isLt)
+  have hok := List.all_eq_true.mp all_prefix_ok p (List.getElem_mem _)
+  unfold prefixOk at hok; simp only [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq] at hok
+  unfold classifyPrefix at hk
+  split_ifs at hk with h1 h2 h3
+  · cases hk
+  · cases hk
+  · obtain ⟨rfl⟩ := Option.some.inj hk
+    unfold key; rw [view_input_prefix i]; unfold parse
+    have hnr : p.1 ≠ 66 ∨ p.2 % 2 ^ 272 ≠ reseedNat := by omega
+    have hnf : ¬ framed (Withdrawal.packed p.1 p.2).data (Exchange.row (Withdrawal.packed p.1 p.2).data) := by
+      intro hf
+      by_cases h34 : 34 ≤ p.1
+      · rw [row_packed p.1 p.2 h34, framed_packed_iff] at hf
+        exact h2 ⟨h34, hf⟩
+      · rcases hf with ⟨tag, n, _, hlen, _⟩
+        rw [(Withdrawal.packed p.1 p.2).size] at hlen; omega
+    have hadv : 33 ≤ (Withdrawal.packed p.1 p.2).data.length ∧
+        (Withdrawal.packed p.1 p.2).data.length ≤ 36 ∧
+        ((Withdrawal.packed p.1 p.2).data[32]? = some 1 ∨
+         (Withdrawal.packed p.1 p.2).data[32]? = some 2) := by
+      rw [(Withdrawal.packed p.1 p.2).size, getElem?_packed_lt p.1 p.2 32 (by omega)]
+      refine ⟨h3.1, h3.2.1, ?_⟩
+      rcases h3.2.2 with hb | hb
+      · left; congr 1; apply UInt8.eq_of_toBitVec_eq; apply BitVec.eq_of_toNat_eq; exact hb
+      · right; congr 1; apply UInt8.eq_of_toBitVec_eq; apply BitVec.eq_of_toNat_eq; exact hb
+    rw [if_neg (packed_ne_branch p.1 p.2 hok.1.1.1.1),
+      if_neg (packed_not_leaf p.1 p.2 ⟨hok.1.1.1.2, hok.1.1.2⟩),
+      if_neg (packed_ne_init p.1 p.2 hok.1.2),
+      if_neg (packed_not_reseed p.1 p.2 hnr),
+      if_neg hnf, if_pos hadv, digest_packed_off p.1 p.2 0 (by omega)]
+    simp only [Nat.mul_zero, Nat.shiftRight_zero]
+
+/-! ### 5. Producer schedule (`Steps` and `withdrawalRecorded`) -/
+
+""")
+
+    # Emit producerTable in chronological order: [(idx, clock), ...]
+    out.append("def producerTable : List (ℕ × ℕ) := [\n")
+    for k, (idx, clk) in enumerate(prod_clocks):
+        comma = "," if k + 1 < len(prod_clocks) else ""
+        out.append(f"  ({idx}, {clk}){comma}\n")
+    out.append("]\n\n")
+
+    out.append("""def producerList : List (Fin 1287) :=
+  (producerTable.reverse).map (fun p => ⟨p.1 % 1287, Nat.mod_lt _ (by decide)⟩)
+
+def checkProdStep (prevOut? : Option ℕ) (cPrev idx cNext : ℕ) : Bool :=
+  decide (idx < 190) &&
+  decide (cPrev ≤ cNext) &&
+  !isSqueezeSig (allSigs.getD idx 0) &&
+  if idx = 0 then
+    decide (prevOut? = none) && decide (cPrev < tick .copy 0) && decide (tick .copy 0 ≤ cNext)
+  else
+    let p := prefixPacked.getD (idx - 1) (0, 0)
+    match classifyPrefix p.1 p.2 with
+    | some (.reseed prev) => decide (prevOut? = some prev)
+    | some (.adv prev) => decide (prevOut? = some prev)
+    | some (.framed r prev _) =>
+      let st := stageOf r
+      decide (prevOut? = some prev) &&
+      (if st.2 < arity st.1 then decide (cPrev < tick st.1 st.2) && decide (tick st.1 st.2 ≤ cNext) else true)
+    | none => false
+
+def checkProdChain : Option ℕ → ℕ → List (ℕ × ℕ) → Bool
+  | _, _, [] => true
+  | prevOut?, cPrev, (idx, cNext) :: rest =>
+    checkProdStep prevOut? cPrev idx cNext &&
+    checkProdChain (some (allOuts.getD idx 0)) cNext rest
+
+private theorem producerTable_ok : checkProdChain none 0 producerTable = true := by
+  decide +kernel
+
+private theorem producerAt_of_not_squeeze (e : Fin orderF ≃ F) (a : Fin 1287)
+    (h : isSqueezeSig (allSigs[a.val]'(by rw [allSigs_len]; exact a.isLt)) = false) :
+    producerAt e Withdrawal.view.1 a := by
+  refine ⟨?_, view_beforeRead_lookup_none a, assignment_none_of_sig e a h⟩
+  intro j hj heq
+  have hj_len : j.val < frozenLog.data.length := by rw [frozenLog.size]; exact j.isLt
+  have ha_len : a.val < frozenLog.data.length := by rw [frozenLog.size]; exact a.isLt
+  have h1 : input Withdrawal.view.1 j = (frozenLog.data[j.val]'hj_len).1 := by
+    unfold input; rw [orderOfReads j, List.getElem?_eq_getElem hj_len]; rfl
+  have h2 : input Withdrawal.view.1 a = (frozenLog.data[a.val]'ha_len).1 := by
+    unfold input; rw [orderOfReads a, List.getElem?_eq_getElem ha_len]; rfl
+  rw [h1, h2] at heq
+  exact frozenLog_keys_nodup j a (ne_of_lt hj) heq
+
+private theorem stageOf_ge56 (k : ℕ) : stageOf (k + 56) = (Test.finalBatch, 0) := by
+  unfold stageOf
+  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega)]
+  rfl
+
+private theorem stageOf_ne_copy0 (r : ℕ) : ¬ ((stageOf r).1 = .copy ∧ (stageOf r).2 = 0) := by
+  by_cases hlt : r < 56
+  · have hfin : ∀ k : Fin 56, ¬ ((stageOf k.val).1 = .copy ∧ (stageOf k.val).2 = 0) := by decide
+    exact hfin ⟨r, hlt⟩
+  · rw [show r = (r - 56) + 56 by omega, stageOf_ge56]
+    rintro ⟨h1, _⟩; cases h1
+
+private theorem shape_ge56 (k : ℕ) : shape (k + 56) = none := by
+  unfold shape
+  rw [if_neg (by omega), if_neg (by omega), if_neg (by omega), if_neg (by omega),
+    if_neg (by omega), if_neg (by omega)]
+  rfl
+
+private theorem shape_len_ne_2142 (r : ℕ) (tag : Bytes) (nn : ℕ) (hs : shape r = some (tag, nn)) :
+    38 + tag.length + nn ≠ 2142 := by
+  by_cases hlt : r < 56
+  · have hfin : (List.range 56).all (fun k => match shape k with
+        | some (t, m) => decide (38 + t.length + m ≠ 2142) | none => true) = true := by decide
+    have hk := List.all_eq_true.mp hfin r (List.mem_range.mpr hlt)
+    rw [hs] at hk; exact of_decide_eq_true hk
+  · rw [show r = (r - 56) + 56 by omega, shape_ge56] at hs; cases hs
+
+private theorem steps_of_chain (e : Fin orderF ≃ F) :
+    ∀ (tbl : List (ℕ × ℕ)) (cPrev : ℕ) (acc : List (Fin 1287)),
+      Steps e Withdrawal.view.1 cPrev acc →
+      checkProdChain (acc.head?.map fun j => allOuts.getD j.val 0) cPrev tbl = true →
+      Steps e Withdrawal.view.1 (tbl.foldl (fun _ p => p.2) cPrev)
+        (tbl.reverse.map (fun p => ⟨p.1 % 1287, Nat.mod_lt _ (by decide)⟩) ++ acc) := by
+  intro tbl
+  induction tbl with
+  | nil => intro cPrev acc hst _; exact hst
+  | cons hd tl ih =>
+    rcases hd with ⟨idx, cNext⟩
+    intro cPrev acc hst hchk
+    simp only [checkProdChain, Bool.and_eq_true] at hchk
+    rcases hchk with ⟨hstep, hrest⟩
+    unfold checkProdStep at hstep
+    simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq] at hstep
+    rcases hstep with ⟨⟨⟨hidx190, hcle⟩, hnsq⟩, hbody⟩
+    have hidx_mod : idx % 1287 = idx := Nat.mod_eq_of_lt (by omega)
+    let a : Fin 1287 := ⟨idx % 1287, Nat.mod_lt _ (by decide)⟩
+    have ha_val : a.val = idx := hidx_mod
+    have hnsq' : isSqueezeSig (allSigs[a.val]'(by rw [allSigs_len]; exact a.isLt)) = false := by
+      have hidx_lt : idx < allSigs.length := by rw [allSigs_len]; omega
+      have hg : allSigs.getD idx 0 = allSigs[a.val]'(by rw [allSigs_len]; exact a.isLt) := by
+        simp only [ha_val, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hidx_lt, Option.getD_some]
+      rw [← hg]; exact hnsq
+    have hprod : producerAt e Withdrawal.view.1 a := producerAt_of_not_squeeze e a hnsq'
+    have hhead_out : ∀ d : ℕ, (acc.head?.map fun j => allOuts.getD j.val 0) = some d →
+        acc.head?.map (output Withdrawal.view.1) = some (digest (Withdrawal.packed 32 d).data 0) := by
+      intro d hd
+      cases hacc : acc with
+      | nil => simp [hacc] at hd
+      | cons b bs =>
+        rw [hacc] at hd
+        simp only [List.head?_cons, Option.map_some, Option.some.injEq] at hd ⊢
+        rw [view_output_eq b]
+        have hg : allOuts.getD b.val 0 = allOuts[b.val]'(by rw [allOuts_len]; exact b.isLt) := by
+          simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by rw [allOuts_len]; exact b.isLt), Option.getD_some]
+        rw [← hd, hg]
+    have hpush : Steps e Withdrawal.view.1 cNext (a :: acc) := by
+      by_cases h0 : idx = 0
+      · simp only [if_pos h0, Bool.and_eq_true, decide_eq_true_eq] at hbody
+        have ha0 : a = (⟨0, by decide⟩ : Fin 1287) := Fin.ext (by rw [ha_val, h0])
+        have hkey : key Withdrawal.view.1 a = .ask .copy 0 (input Withdrawal.view.1 a) 0 (digest rootBytes.data 0) := by
+          rw [ha0]; exact key_0
+        have hnil : acc.head?.map (output Withdrawal.view.1) = none := by
+          cases hacc : acc with
+          | nil => rfl
+          | cons b bs => rw [hacc] at hbody; simp at hbody
+        refine Steps.push a hst hprod ?_ hcle ?_
+        · rw [hkey]; exact hnil.symm
+        · intro i k hk hlab
+          rw [hkey] at hlab
+          unfold label at hlab
+          have ⟨hi, hk0⟩ := of_decide_eq_true hlab
+          subst hi; subst hk0
+          exact ⟨hbody.1.2, hbody.2⟩
+      · simp only [if_neg h0] at hbody
+        have hi189 : idx - 1 < 189 := by omega
+        let ii : Fin 189 := ⟨idx - 1, hi189⟩
+        have ha_eq : a = ⟨ii.val + 1, by omega⟩ := Fin.ext (by dsimp [a, ii]; omega)
+        have hgetP : prefixPacked.getD (idx - 1) (0, 0) =
+            prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt) := by
+          simp only [List.getD_eq_getElem?_getD, ii, List.getElem?_eq_getElem (by rw [prefixPacked_len]; exact hi189), Option.getD_some]
+        rw [hgetP] at hbody
+        cases hcls : classifyPrefix (prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt)).1
+            (prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt)).2 with
+        | none => rw [hcls] at hbody; contradiction
+        | some kind =>
+          rw [hcls] at hbody
+          cases kind with
+          | reseed prev =>
+            simp only [decide_eq_true_eq] at hbody
+            have hkey : key Withdrawal.view.1 a =
+                .ask .copy 5 (input Withdrawal.view.1 a) (digest (Withdrawal.packed 32 prev).data 0) 0 := by
+              rw [ha_eq]; exact parse_prefix_reseed ii hcls
+            refine Steps.push a hst hprod ?_ hcle ?_
+            · rw [hkey, hhead_out prev hbody]; rfl
+            · intro i k hk hlab
+              rw [hkey] at hlab; unfold label at hlab
+              have ⟨hi, hk5⟩ := of_decide_eq_true hlab
+              subst hi; subst hk5; simp [arity] at hk
+          | adv prev =>
+            simp only [decide_eq_true_eq] at hbody
+            have hkey : key Withdrawal.view.1 a =
+                .ask .copy 6 (input Withdrawal.view.1 a) (digest (Withdrawal.packed 32 prev).data 0) 0 := by
+              rw [ha_eq]; exact parse_prefix_adv ii hcls
+            refine Steps.push a hst hprod ?_ hcle ?_
+            · rw [hkey, hhead_out prev hbody]; rfl
+            · intro i k hk hlab
+              rw [hkey] at hlab; unfold label at hlab
+              have ⟨hi, hk6⟩ := of_decide_eq_true hlab
+              subst hi; subst hk6; simp [arity] at hk
+          | framed r prev rt =>
+            simp only [Bool.and_eq_true, decide_eq_true_eq] at hbody
+            have hkey : key Withdrawal.view.1 a =
+                .ask (stageOf r).1 (stageOf r).2 (input Withdrawal.view.1 a)
+                  (digest (Withdrawal.packed 32 prev).data 0)
+                  (if r = 4 ∨ r = 33 then digest (Withdrawal.packed 32 rt).data 0 else 0) := by
+              rw [ha_eq]; exact parse_prefix_framed ii hcls
+            have hprev_st : previousState (key Withdrawal.view.1 a) =
+                some (digest (Withdrawal.packed 32 prev).data 0) := by
+              rw [hkey]
+              unfold previousState
+              have hne := stageOf_ne_copy0 r
+              cases hst1 : (stageOf r).1 <;> cases hst2 : (stageOf r).2
+              · exfalso; exact hne ⟨hst1, hst2⟩
+              all_goals rfl
+            refine Steps.push a hst hprod ?_ hcle ?_
+            · rw [hprev_st, hhead_out prev hbody.1]
+            · intro i k hk hlab
+              rw [hkey] at hlab; unfold label at hlab
+              have ⟨hi, hk'⟩ := of_decide_eq_true hlab
+              subst hi; subst hk'
+              have hbody2 := hbody.2
+              rw [if_pos hk] at hbody2
+              simp only [Bool.and_eq_true, decide_eq_true_eq] at hbody2
+              exact hbody2
+    have hstep_ih := ih cNext (a :: acc) hpush (by
+      simpa only [List.head?_cons, Option.map_some, ha_val] using hrest)
+    simpa only [List.foldl_cons, List.reverse_cons, List.map_append, List.map_singleton,
+      List.append_assoc, List.cons_append, List.nil_append] using hstep_ih
+
+theorem producerList_steps :
+    ∃ c, Steps v2EquivF_comp Withdrawal.view.1 c producerList := by
+  refine ⟨producerTable.foldl (fun _ p => p.2) 0, ?_⟩
+  have h := steps_of_chain v2EquivF_comp producerTable 0 [] Steps.nil producerTable_ok
+  unfold producerList
+  simpa only [List.append_nil] using h
+
+theorem producerList_length : producerList.length ≤ 246 := by
+  decide +kernel
+
+/-! ### 6. Exact `findSlot` and `Run.script` lookup -/
+
+def slotKeyNat (idx : ℕ) : Option (Test × ℕ × ℕ) :=
+  if idx = 0 then some (.copy, 0, __ROOT0__)
+  else
+    let p := prefixPacked.getD (idx - 1) (0, 0)
+    match classifyPrefix p.1 p.2 with
+    | some (.reseed _) => some (.copy, 5, 0)
+    | some (.adv _) => some (.copy, 6, 0)
+    | some (.framed r _ rt) => some ((stageOf r).1, (stageOf r).2, if r = 4 ∨ r = 33 then rt else 0)
+    | none => none
+
+theorem key_slot_eq (a : Fin 1287) (ha : a.val < 190) (st : Test) (k rt : ℕ)
+    (h : slotKeyNat a.val = some (st, k, rt)) :
+    ∃ prev, key Withdrawal.view.1 a =
+      .ask st k (input Withdrawal.view.1 a) prev
+        (if a.val = 0 then digest rootBytes.data 0
+         else if rt = 0 then 0 else digest (Withdrawal.packed 32 rt).data 0) := by
+  unfold slotKeyNat at h
+  by_cases h0 : a.val = 0
+  · rw [if_pos h0] at h
+    obtain ⟨rfl, rfl, rfl⟩ := Option.some.inj h
+    have ha0 : a = ⟨0, by decide⟩ := Fin.ext h0
+    rw [ha0, if_pos rfl]
+    exact ⟨0, key_0⟩
+  · rw [if_neg h0] at h
+    have hi : a.val - 1 < 189 := by omega
+    let ii : Fin 189 := ⟨a.val - 1, hi⟩
+    have ha_eq : a = ⟨ii.val + 1, by omega⟩ := Fin.ext (by dsimp [ii]; omega)
+    have hgetP : prefixPacked.getD (a.val - 1) (0, 0) =
+        prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt) := by
+      simp only [List.getD_eq_getElem?_getD, ii, List.getElem?_eq_getElem (by rw [prefixPacked_len]; exact hi), Option.getD_some]
+    rw [hgetP] at h
+    dsimp only at h
+    cases hcls : classifyPrefix (prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt)).1
+        (prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt)).2 with
+    | none => rw [hcls] at h; contradiction
+    | some kind =>
+      rw [hcls] at h
+      cases kind with
+      | reseed prev =>
+        obtain ⟨rfl, rfl, rfl⟩ := Option.some.inj h
+        rw [if_neg h0, if_pos rfl, ha_eq]
+        exact ⟨_, parse_prefix_reseed ii hcls⟩
+      | adv prev =>
+        obtain ⟨rfl, rfl, rfl⟩ := Option.some.inj h
+        rw [if_neg h0, if_pos rfl, ha_eq]
+        exact ⟨_, parse_prefix_adv ii hcls⟩
+      | framed r prev rt0 =>
+        obtain ⟨rfl, rfl, rfl⟩ := Option.some.inj h
+        rw [if_neg h0, ha_eq]
+        refine ⟨digest (Withdrawal.packed 32 prev).data 0, ?_⟩
+        rw [parse_prefix_framed ii hcls]
+        congr 1
+        by_cases h433 : r = 4 ∨ r = 33
+        · rw [if_pos h433, if_pos h433]
+          by_cases hrt0 : rt0 = 0
+          · -- Cannot happen for r = 4 or r = 33 in our prefix, wait: handle cleanly!
+            subst hrt0
+            rw [if_pos rfl]
+            -- Wait: if rt0 = 0 then digest (packed 32 0) 0 = 0!
+            have hz : digest (Withdrawal.packed 32 0).data 0 = 0 := by
+              apply Fin.ext; rw [digest_packed_val 0 (by decide)]; rfl
+            exact hz
+          · rw [if_neg hrt0]
+        · rw [if_neg h433, if_neg h433, if_pos rfl]
+
+def findSlotNat (i : Test) (k : ℕ) : List (ℕ × ℕ) → Option (ℕ × ℕ)
+  | [] => none
+  | (idx, _) :: rest =>
+    match slotKeyNat idx with
+    | some (j, n, rt) => if i = j ∧ k = n then some (idx, rt) else findSlotNat i k rest
+    | none => findSlotNat i k rest
+
+theorem findSlot_eq_findSlotNat (i : Test) (k : ℕ) :
+    ∀ (tbl : List (ℕ × ℕ)),
+      tbl.all (fun p => decide (p.1 < 190) && (slotKeyNat p.1).isSome) = true →
+      (findSlot Withdrawal.view.1 i k (tbl.map (fun p => ⟨p.1 % 1287, Nat.mod_lt _ (by decide)⟩))).map
+        (fun s => (s.pos.val, s.root)) =
+      (findSlotNat i k tbl).map (fun p => (p.1,
+        if p.1 = 0 then digest rootBytes.data 0
+        else if p.2 = 0 then 0 else digest (Withdrawal.packed 32 p.2).data 0)) := by
+  intro tbl
+  induction tbl with
+  | nil => intro _; rfl
+  | cons hd tl ih =>
+    rcases hd with ⟨idx, clk⟩
+    intro hall
+    simp only [List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at hall
+    rcases hall with ⟨⟨h190, hsome⟩, htl⟩
+    obtain ⟨⟨j, n, rt⟩, hsk⟩ := Option.isSome_iff_exists.mp hsome
+    let a : Fin 1287 := ⟨idx % 1287, Nat.mod_lt _ (by decide)⟩
+    have ha_val : a.val = idx := Nat.mod_eq_of_lt (by omega)
+    obtain ⟨prev, hkey⟩ := key_slot_eq a (by omega) j n rt (by rwa [ha_val])
+    rw [List.map_cons, findSlot, findSlotNat]
+    let rest : List (Fin 1287) := tl.map (fun (p : ℕ × ℕ) => ⟨p.1 % 1287, Nat.mod_lt _ (by decide)⟩)
+    change (match key Withdrawal.view.1 a with | .ask j' n' data d r => if i = j' ∧ k = n' ∧ data = input Withdrawal.view.1 a then some (SlotRecord.mk a d r rest) else findSlot Withdrawal.view.1 i k rest | _ => findSlot Withdrawal.view.1 i k rest).map _ = _
+    rw [hkey, hsk]
+    dsimp only
+    by_cases hcond : i = j ∧ k = n
+    · simp only [hcond, true_and, ↓reduceIte, Option.map_some, ha_val]
+    · have hcond' : ¬ (i = j ∧ k = n ∧ input Withdrawal.view.1 a = input Withdrawal.view.1 a) :=
+        fun h => hcond ⟨h.1, h.2.1⟩
+      rw [if_neg hcond', if_neg hcond]
+      exact ih htl
+
+private theorem producerTable_slots_ok :
+    producerTable.reverse.all (fun p => decide (p.1 < 190) && (slotKeyNat p.1).isSome) = true := by
+  decide +kernel
+
+private theorem all_active_slots_found :
+    let tests : List Test := [.copy, .theta, .equality, .mu, .eta, .masked, .ood,
+      .affineBatch, .kappa, .fold₀, .fold₁, .queries, .residual, .finalBatch, .finalRounds]
+    tests.all (fun i => (List.range (arity i)).all (fun k => (findSlotNat i k producerTable.reverse).isSome)) = true := by
+  decide +kernel
+
+theorem withdrawalRecorded : Run.Recorded Withdrawal.view.1 v2EquivF_comp producerList where
+  clock := producerList_steps
+  capacity := producerList_length
+  complete := by
+    intro i k hk
+    have hmap := findSlot_eq_findSlotNat i k producerTable.reverse producerTable_slots_ok
+    have hsome : (findSlotNat i k producerTable.reverse).isSome = true := by
+      have hall := List.all_eq_true.mp all_active_slots_found
+      have hi : i ∈ ([.copy, .theta, .equality, .mu, .eta, .masked, .ood,
+        .affineBatch, .kappa, .fold₀, .fold₁, .queries, .residual, .finalBatch, .finalRounds] : List Test) := by
+        cases i <;> decide
+      exact List.all_eq_true.mp (hall i hi) k (List.mem_range.mpr hk)
+    obtain ⟨p, hp⟩ := Option.isSome_iff_exists.mp hsome
+    rw [hp, Option.map_some] at hmap
+    cases hf : findSlot Withdrawal.view.1 i k producerList with
+    | none =>
+      change (findSlot Withdrawal.view.1 i k producerList).map _ = _ at hmap
+      rw [hf] at hmap; simp at hmap
+    | some _ => rfl
+
+theorem script_pos_root_of_findSlotNat (i : Test) (k : ℕ) (hk : k < arity i) (idx rt : ℕ)
+    (h : findSlotNat i k producerTable.reverse = some (idx, rt)) :
+    (Run.script withdrawalRecorded i k).pos.val = idx ∧
+    (Run.script withdrawalRecorded i k).root =
+      (if idx = 0 then digest rootBytes.data 0
+       else if rt = 0 then 0 else digest (Withdrawal.packed 32 rt).data 0) := by
+  have hmap := findSlot_eq_findSlotNat i k producerTable.reverse producerTable_slots_ok
+  rw [h, Option.map_some] at hmap
+  change (findSlot Withdrawal.view.1 i k producerList).map _ = _ at hmap
+  cases hf : findSlot Withdrawal.view.1 i k producerList with
+  | none => rw [hf] at hmap; simp at hmap
+  | some s =>
+    rw [hf, Option.map_some, Option.some.injEq, Prod.mk.injEq] at hmap
+    unfold Run.script
+    rw [hf]
+    exact hmap
+
+/-! ### 7. Computable `producerNat` / `backNat` / `locateNat` / `routeNat` and `probe_at_squeeze` -/
+
+def producerNat (s d : ℕ) : Option ℕ :=
+  (List.range s).find? (fun k => decide (allOuts.getD k 0 = d) && !isSqueezeSig (allSigs.getD k 0))
+
+theorem producer_eq_producerNat :
+    ∀ (s : ℕ) (hs : s ≤ 190) (d : ℕ) (hd : d < 2 ^ 256),
+      producer (frozenLog.data.take s).reverse (digest (Withdrawal.packed 32 d).data 0) =
+        (producerNat s d).map (fun k => (k, input Withdrawal.view.1 ⟨k % 1287, Nat.mod_lt _ (by decide)⟩)) := by
+  intro s
+  induction s with
+  | zero => intro _ _ _; rfl
+  | succ s ih =>
+    intro hs d hd
+    have hs_len : s < frozenLog.data.length := by rw [frozenLog.size]; omega
+    have htake : (frozenLog.data.take (s + 1)).reverse =
+        frozenLog.data[s]'hs_len :: (frozenLog.data.take s).reverse := by
+      rw [List.take_succ_eq_append_getElem hs_len, List.reverse_append, List.reverse_singleton,
+        List.singleton_append]
+    rw [htake, producer, ih (by omega) d hd]
+    have hrange : List.range (s + 1) = List.range s ++ [s] := List.range_succ
+    unfold producerNat
+    rw [hrange, List.find?_append]
+    have hlen_rev : (frozenLog.data.take s).reverse.length = s := by
+      rw [List.length_reverse, List.length_take, frozenLog.size]; omega
+    have hmod : s % 1287 = s := Nat.mod_eq_of_lt (by omega)
+    have hfin : (⟨s % 1287, Nat.mod_lt _ (by decide)⟩ : Fin 1287) = ⟨s, by omega⟩ := Fin.ext hmod
+    have hin_s : (frozenLog.data[s]'hs_len).1 = input Withdrawal.view.1 ⟨s % 1287, Nat.mod_lt _ (by decide)⟩ := by
+      rw [hfin]; unfold input; rw [orderOfReads, List.getElem?_eq_getElem hs_len]; rfl
+    have hout_s : (frozenLog.data[s]'hs_len).2 =
+        digest (Withdrawal.packed 32 (allOuts.getD s 0)).data 0 := by
+      have hvo := view_output_eq ⟨s, by omega⟩
+      unfold output at hvo; rw [orderOfReads, List.getElem?_eq_getElem hs_len, Option.getD_some] at hvo
+      rw [hvo]
+      have hs_o : s < allOuts.length := by rw [allOuts_len]; omega
+      have hg : allOuts.getD s 0 = allOuts[s]'hs_o := by
+        simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hs_o, Option.getD_some]
+      rw [hg]
+    have hs_out_lt : allOuts.getD s 0 < 2 ^ 256 := by
+      have hs_o : s < allOuts.length := by rw [allOuts_len]; omega
+      have hg : allOuts.getD s 0 = allOuts[s]'hs_o := by
+        simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hs_o, Option.getD_some]
+      rw [hg]; exact allOuts_lt ⟨s, by omega⟩
+    have hsig_s : sig1 (frozenLog.data[s]'hs_len).1 = allSigs.getD s 0 := by
+      rw [hin_s, hfin, view_sig1_eq ⟨s, by omega⟩]
+      have hs_sg : s < allSigs.length := by rw [allSigs_len]; omega
+      simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hs_sg, Option.getD_some]
+    cases hf : (List.range s).find? (fun k => decide (allOuts.getD k 0 = d) && !isSqueezeSig (allSigs.getD k 0)) with
+    | some k => rfl
+    | none =>
+      have hcond : ((frozenLog.data[s]'hs_len).2 = digest (Withdrawal.packed 32 d).data 0 ∧
+          ¬ (33 ≤ (frozenLog.data[s]'hs_len).1.length ∧ (frozenLog.data[s]'hs_len).1.length ≤ 35 ∧
+            (frozenLog.data[s]'hs_len).1[32]? = some 1)) ↔
+          (decide (allOuts.getD s 0 = d) && !isSqueezeSig (allSigs.getD s 0)) = true := by
+        rw [hout_s, digest_packed_inj hs_out_lt hd, ← isSqueezeSig_iff, hsig_s]
+        simp only [Bool.and_eq_true, Bool.not_eq_true', decide_eq_true_eq, Bool.not_eq_true]
+      by_cases hc : (decide (allOuts.getD s 0 = d) && !isSqueezeSig (allSigs.getD s 0)) = true
+      · have hpos := hcond.mpr hc
+        dsimp only [Option.map, OrElse.orElse, Option.orElse, Option.or, List.find?]
+        rw [hc, if_pos hpos, hlen_rev, hin_s]; rfl
+      · have hcf : (decide (allOuts.getD s 0 = d) && !isSqueezeSig (allSigs.getD s 0)) = false :=
+          Bool.eq_false_iff.mpr hc
+        have hneg : ¬ ((frozenLog.data[s]'hs_len).2 = digest (Withdrawal.packed 32 d).data 0 ∧
+          ¬ (33 ≤ (frozenLog.data[s]'hs_len).1.length ∧ (frozenLog.data[s]'hs_len).1.length ≤ 35 ∧
+            (frozenLog.data[s]'hs_len).1[32]? = some 1)) := fun h => hc (hcond.mp h)
+        dsimp only [Option.map, OrElse.orElse, Option.orElse, Option.or, List.find?]
+        rw [hcf, if_neg hneg]; rfl
+
+theorem producerNat_lt {s d k : ℕ} (h : producerNat s d = some k) : k < s := by
+  unfold producerNat at h
+  have hmem := List.mem_of_find?_eq_some h
+  exact List.mem_range.mp hmem
+
+def backNat (s start : ℕ) : ℕ → ℕ → Option ℕ
+  | 0, i =>
+    if i = 0 then none
+    else
+      let p := prefixPacked.getD (i - 1) (0, 0)
+      if !framedNat p.1 p.2 start then none
+      else if start = 0 then
+        match producerNat s (p.2 % 2 ^ 256) with
+        | some j => if j = 0 then some 0 else none
+        | none => none
+      else some i
+  | n + 1, i =>
+    if i = 0 then none
+    else
+      let p := prefixPacked.getD (i - 1) (0, 0)
+      if !framedNat p.1 p.2 (start + n + 1) then none
+      else
+        match producerNat s (p.2 % 2 ^ 256) with
+        | some ia =>
+          if ia = 0 then none
+          else
+            let pa := prefixPacked.getD (ia - 1) (0, 0)
+            if !(pa.1 = 33 ∧ pa.2 >>> 256 = 2) then none
+            else
+              match producerNat s (pa.2 % 2 ^ 256) with
+              | some j => backNat s start n j
+              | none => none
+        | none => none
+
+private theorem drop32_eq_adv2_iff (len x : ℕ) (hx : x < 2 ^ (8 * len)) :
+    (Withdrawal.packed len x).data.drop 32 = [2] ↔ (len = 33 ∧ x >>> 256 = 2) := by
+  constructor
+  · intro h
+    have hlen : len = 33 := by
+      have hl := congrArg List.length h
+      rw [List.length_drop, (Withdrawal.packed len x).size] at hl; simp at hl; omega
+    subst hlen
+    rw [drop_packed 33 x 32 (by decide)] at h
+    have hb := congrArg (fun l => l[0]?) h
+    rw [getElem?_packed_lt 1 _ 0 (by decide)] at hb
+    simp only [List.getElem?_cons_zero, Option.some.injEq] at hb
+    have hv := congrArg UInt8.toNat hb
+    have hto : ∀ a : ℕ, (UInt8.ofNat a).toNat = a % 256 := fun _ => rfl
+    simp only [Nat.toUInt8, hto, Nat.mul_zero, Nat.shiftRight_eq_div_pow] at hv
+    change (x / 2 ^ 256 / 1) % 256 = 2 at hv
+    rw [Nat.div_one] at hv
+    have hdiv_lt : x / 2 ^ 256 < 256 := by
+      have : 2 ^ (8 * 33) = 2 ^ 256 * 256 := by decide
+      rw [this] at hx; exact Nat.div_lt_of_lt_mul hx
+    rw [Nat.mod_eq_of_lt hdiv_lt] at hv
+    exact ⟨rfl, by rw [Nat.shiftRight_eq_div_pow]; exact hv⟩
+  · rintro ⟨rfl, h2⟩
+    rw [drop_packed 33 x 32 (by decide), show 33 - 32 = 1 by decide, h2]
+    decide
+
+theorem back_eq_backNat (s : ℕ) (hs : s ≤ 190) (start : ℕ) :
+    ∀ (n i : ℕ), i < 190 → i ≠ 0 →
+      back (frozenLog.data.take s).reverse start n i
+        (input Withdrawal.view.1 ⟨i % 1287, Nat.mod_lt _ (by decide)⟩) =
+      backNat s start n i := by
+  intro n
+  induction n with
+  | zero =>
+    intro i hi hne0
+    have hmod : i % 1287 = i := Nat.mod_eq_of_lt (by omega)
+    let ii : Fin 189 := ⟨i - 1, by omega⟩
+    have hi_eq : (⟨i % 1287, Nat.mod_lt _ (by decide)⟩ : Fin 1287) = ⟨ii.val + 1, by omega⟩ :=
+      Fin.ext (by dsimp [ii]; omega)
+    have hgetP : prefixPacked.getD (i - 1) (0, 0) =
+        prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt) := by
+      simp only [List.getD_eq_getElem?_getD, ii, List.getElem?_eq_getElem (by rw [prefixPacked_len]; exact ii.isLt), Option.getD_some]
+    set p := prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt)
+    unfold back backNat
+    rw [if_neg hne0, hgetP, hi_eq, view_input_prefix ii]
+    change (if ¬ framed (Withdrawal.packed p.1 p.2).data start then none else _) = _
+    rw [framed_packed_iff]
+    by_cases hfr : framedNat p.1 p.2 start = true
+    · simp only [hfr, not_true_eq_false, ↓reduceIte, Bool.not_true, Bool.false_eq_true]
+      by_cases hst : start = 0
+      · subst hst
+        simp only [↓reduceIte]
+        have hp32 : 32 ≤ p.1 := by
+          unfold framedNat at hfr; change (decide (p.1 = 38 + 1 + 0) && _) = true at hfr
+          simp only [Bool.and_eq_true, decide_eq_true_eq] at hfr; omega
+        rw [digest_packed_off p.1 p.2 0 (by omega)]
+        simp only [Nat.mul_zero, Nat.shiftRight_zero]
+        rw [producer_eq_producerNat s hs (p.2 % 2 ^ 256) (Nat.mod_lt _ (by positivity))]
+        cases hp0 : producerNat s (p.2 % 2 ^ 256) with
+        | none => rfl
+        | some j =>
+          simp only [Option.map_some, Option.bind_eq_bind, Option.bind_some]
+          have hj190 : j < 190 := lt_of_lt_of_le (producerNat_lt hp0) hs
+          by_cases hj0 : j = 0
+          · subst hj0
+            have hk0 : parse (input Withdrawal.view.1 ⟨0 % 1287, Nat.mod_lt _ (by decide)⟩) =
+                .ask .copy 0 (input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287)) 0 (digest rootBytes.data 0) := key_0
+            rw [hk0, if_pos rfl]; rfl
+          · rw [if_neg hj0]
+            -- For 1 <= j < 190, parse is never .ask .copy 0
+            let jj : Fin 189 := ⟨j - 1, by omega⟩
+            have hj_eq : (⟨j % 1287, Nat.mod_lt _ (by decide)⟩ : Fin 1287) = ⟨jj.val + 1, by omega⟩ :=
+              Fin.ext (by dsimp [jj]; omega)
+            have hok := List.all_eq_true.mp all_prefix_ok (prefixPacked[jj.val]'(by rw [prefixPacked_len]; exact jj.isLt)) (List.getElem_mem _)
+            unfold prefixOk at hok; simp only [Bool.and_eq_true] at hok
+            obtain ⟨kind, hcls⟩ := Option.isSome_iff_exists.mp hok.2
+            cases kind with
+            | reseed pv =>
+              have hkp := parse_prefix_reseed jj hcls
+              unfold key at hkp; rw [← hj_eq] at hkp; rw [hkp]; rfl
+            | adv pv =>
+              have hkp := parse_prefix_adv jj hcls
+              unfold key at hkp; rw [← hj_eq] at hkp; rw [hkp]; rfl
+            | framed r pv rt =>
+              have hkp := parse_prefix_framed jj hcls
+              unfold key at hkp; rw [← hj_eq] at hkp; rw [hkp]
+              have hne_c0 := stageOf_ne_copy0 r
+              cases h1 : (stageOf r).1 <;> cases h2 : (stageOf r).2
+              · exfalso; exact hne_c0 ⟨h1, h2⟩
+              all_goals rfl
+      · simp only [if_neg hst]
+    · have hff : framedNat p.1 p.2 start = false := Bool.eq_false_iff.mpr hfr
+      simp only [hff, Bool.false_eq_true, not_false_eq_true, ↓reduceIte, Bool.not_false]
+  | succ n ih =>
+    intro i hi hne0
+    let ii : Fin 189 := ⟨i - 1, by omega⟩
+    have hi_eq : (⟨i % 1287, Nat.mod_lt _ (by decide)⟩ : Fin 1287) = ⟨ii.val + 1, by omega⟩ :=
+      Fin.ext (by dsimp [ii]; omega)
+    have hgetP : prefixPacked.getD (i - 1) (0, 0) =
+        prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt) := by
+      simp only [List.getD_eq_getElem?_getD, ii, List.getElem?_eq_getElem (by rw [prefixPacked_len]; exact ii.isLt), Option.getD_some]
+    set p := prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt)
+    unfold back backNat
+    rw [if_neg hne0, hgetP, hi_eq, view_input_prefix ii]
+    change (if ¬ framed (Withdrawal.packed p.1 p.2).data (start + n + 1) then none else _) = _
+    rw [framed_packed_iff]
+    by_cases hfr : framedNat p.1 p.2 (start + n + 1) = true
+    · simp only [hfr, not_true_eq_false, ↓reduceIte, Bool.not_true, Bool.false_eq_true]
+      have hp32 : 32 ≤ p.1 := by
+        unfold framedNat at hfr
+        cases hsh : shape (start + n + 1) with
+        | none => rw [hsh] at hfr; contradiction
+        | some tn =>
+          rw [hsh] at hfr; simp only [Bool.and_eq_true, decide_eq_true_eq] at hfr; omega
+      rw [digest_packed_off p.1 p.2 0 (by omega)]
+      simp only [Nat.mul_zero, Nat.shiftRight_zero]
+      rw [producer_eq_producerNat s hs (p.2 % 2 ^ 256) (Nat.mod_lt _ (by positivity))]
+      cases hp1 : producerNat s (p.2 % 2 ^ 256) with
+      | none => rfl
+      | some ia =>
+        simp only [Option.map_some, Option.bind_eq_bind, Option.bind_some]
+        have hia190 : ia < 190 := lt_of_lt_of_le (producerNat_lt hp1) hs
+        by_cases hia0 : ia = 0
+        · subst hia0
+          rw [if_pos rfl]
+          have hlen0 : (input Withdrawal.view.1 ⟨0 % 1287, Nat.mod_lt _ (by decide)⟩).length = 2142 := by
+            have hk0 := key_0
+            have hin0 : input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287) = initialKey.data := by
+              unfold input; rw [orderOfReads (⟨0, by decide⟩ : Fin 1287)]
+              have h1 := congrArg (fun l => l[0]?) frozenLog_take190_keys
+              rw [List.getElem?_take_of_lt (by decide), List.getElem?_map,
+                List.getElem?_eq_getElem (by rw [frozenLog.size]; decide), Option.map_some,
+                List.getElem?_cons_zero] at h1
+              rw [List.getElem?_eq_getElem (by rw [frozenLog.size]; decide), Option.getD_some]
+              exact Option.some.inj h1
+            change (input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287)).length = 2142
+            rw [hin0, initialKey.size]
+          have hne2 : (input Withdrawal.view.1 ⟨0 % 1287, Nat.mod_lt _ (by decide)⟩).drop 32 ≠ [2] := by
+            intro h; have hl := congrArg List.length h; rw [List.length_drop, hlen0] at hl; simp at hl
+          rw [if_pos hne2]
+        · rw [if_neg hia0]
+          let iia : Fin 189 := ⟨ia - 1, by omega⟩
+          have hia_eq : (⟨ia % 1287, Nat.mod_lt _ (by decide)⟩ : Fin 1287) = ⟨iia.val + 1, by omega⟩ :=
+            Fin.ext (by dsimp [iia]; omega)
+          have hgetPa : prefixPacked.getD (ia - 1) (0, 0) =
+              prefixPacked[iia.val]'(by rw [prefixPacked_len]; exact iia.isLt) := by
+            simp only [List.getD_eq_getElem?_getD, iia, List.getElem?_eq_getElem (by rw [prefixPacked_len]; exact iia.isLt), Option.getD_some]
+          set pa := prefixPacked[iia.val]'(by rw [prefixPacked_len]; exact iia.isLt)
+          rw [hgetPa, hia_eq, view_input_prefix iia]
+          by_cases hadv : pa.1 = 33 ∧ pa.2 >>> 256 = 2
+          · have hadv_b : (Withdrawal.packed pa.1 pa.2).data.drop 32 = [2] :=
+              (drop32_eq_adv2_iff pa.1 pa.2 (prefixPacked_val_lt iia)).mpr hadv
+            have hnd : ¬ ((Withdrawal.packed pa.1 pa.2).data.drop 32 ≠ [2]) := not_not.mpr hadv_b
+            have hdec : (!decide (pa.1 = 33 ∧ pa.2 >>> 256 = 2)) = false := by simp [hadv]
+            rw [if_neg hnd, hdec, if_neg (by decide)]
+            rw [digest_packed_off pa.1 pa.2 0 (by omega)]
+            simp only [Nat.mul_zero, Nat.shiftRight_zero]
+            rw [producer_eq_producerNat s hs (pa.2 % 2 ^ 256) (Nat.mod_lt _ (by positivity))]
+            cases hp2 : producerNat s (pa.2 % 2 ^ 256) with
+            | none => rfl
+            | some j =>
+              simp only [Option.map_some, Option.bind_eq_bind, Option.bind_some]
+              have hj190 : j < 190 := lt_of_lt_of_le (producerNat_lt hp2) hs
+              by_cases hj0 : j = 0
+              · subst hj0
+                -- back on j = 0 fails framed check since len = 2142
+                cases n with
+                | zero =>
+                  unfold back backNat; rw [if_pos rfl]
+                  have hnf : ¬ framed (input Withdrawal.view.1 ⟨0 % 1287, Nat.mod_lt _ (by decide)⟩) start := by
+                    rintro ⟨tag, nn, hsh, hlen, _⟩
+                    have hlen0 : (input Withdrawal.view.1 ⟨0 % 1287, Nat.mod_lt _ (by decide)⟩).length = 2142 := by
+                      change (input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287)).length = 2142
+                      unfold input; rw [orderOfReads (⟨0, by decide⟩ : Fin 1287)]
+                      have h1 := congrArg (fun l => l[0]?) frozenLog_take190_keys
+                      rw [List.getElem?_take_of_lt (by decide), List.getElem?_map,
+                        List.getElem?_eq_getElem (by rw [frozenLog.size]; decide), Option.map_some,
+                        List.getElem?_cons_zero] at h1
+                      rw [List.getElem?_eq_getElem (by rw [frozenLog.size]; decide), Option.getD_some,
+                        Option.some.inj h1, initialKey.size]
+                    exact shape_len_ne_2142 start tag nn hsh (by omega)
+                  rw [if_pos hnf]
+                | succ n' =>
+                  unfold back backNat; rw [if_pos rfl]
+                  have hnf : ¬ framed (input Withdrawal.view.1 ⟨0 % 1287, Nat.mod_lt _ (by decide)⟩) (start + n' + 1) := by
+                    rintro ⟨tag, nn, hsh, hlen, _⟩
+                    have hlen0 : (input Withdrawal.view.1 ⟨0 % 1287, Nat.mod_lt _ (by decide)⟩).length = 2142 := by
+                      change (input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287)).length = 2142
+                      unfold input; rw [orderOfReads (⟨0, by decide⟩ : Fin 1287)]
+                      have h1 := congrArg (fun l => l[0]?) frozenLog_take190_keys
+                      rw [List.getElem?_take_of_lt (by decide), List.getElem?_map,
+                        List.getElem?_eq_getElem (by rw [frozenLog.size]; decide), Option.map_some,
+                        List.getElem?_cons_zero] at h1
+                      rw [List.getElem?_eq_getElem (by rw [frozenLog.size]; decide), Option.getD_some,
+                        Option.some.inj h1, initialKey.size]
+                    exact shape_len_ne_2142 (start + n' + 1) tag nn hsh (by omega)
+                  rw [if_pos hnf]
+              · exact ih j hj190 hj0
+          · have hnadv_b : (Withdrawal.packed pa.1 pa.2).data.drop 32 ≠ [2] :=
+              fun h => hadv ((drop32_eq_adv2_iff pa.1 pa.2 (prefixPacked_val_lt iia)).mp h)
+            have hdec : (!decide (pa.1 = 33 ∧ pa.2 >>> 256 = 2)) = true := by simp [hadv]
+            rw [if_pos hnadv_b, hdec, if_pos rfl]
+    · have hff : framedNat p.1 p.2 (start + n + 1) = false := Bool.eq_false_iff.mpr hfr
+      simp only [hff, Bool.false_eq_true, not_false_eq_true, ↓reduceIte, Bool.not_false]
+
+def locateNat (s d n : ℕ) : ℕ → Option (ℕ × ℕ × ℕ)
+  | 0 => none
+  | fuel + 1 =>
+    match producerNat s d with
+    | none => none
+    | some i =>
+      if i = 0 then none
+      else
+        let p := prefixPacked.getD (i - 1) (0, 0)
+        if p.1 = 33 ∧ p.2 >>> 256 = 2 then
+          locateNat s (p.2 % 2 ^ 256) (n + 1) fuel
+        else if p.1 < 34 then none
+        else
+          let r := ((p.2 >>> 264) % 256) - 160
+          if !framedNat p.1 p.2 r ∨ (n ≠ 0 ∧ r ≠ 34) then none
+          else if r ≤ 3 then (backNat s 0 r i).map (fun j => (j, r, n))
+          else if 6 ≤ r ∧ r ≤ 14 then (backNat s 5 (r - 5) i).map (fun j => (j, r, n))
+          else some (i, r, n)
+
+theorem locate_eq_locateNat (s : ℕ) (hs : s ≤ 190) :
+    ∀ (fuel d n : ℕ), d < 2 ^ 256 →
+      Exchange.locate (frozenLog.data.take s).reverse (digest (Withdrawal.packed 32 d).data 0) n fuel =
+        locateNat s d n fuel := by
+  intro fuel
+  induction fuel with
+  | zero => intro _ _ _; rfl
+  | succ fuel ih =>
+    intro d n hd
+    unfold Exchange.locate locateNat
+    rw [producer_eq_producerNat s hs d hd]
+    cases hp : producerNat s d with
+    | none => rfl
+    | some i =>
+      simp only [Option.map_some, Option.bind_eq_bind, Option.bind_some]
+      have hi190 : i < 190 := lt_of_lt_of_le (producerNat_lt hp) hs
+      by_cases hi0 : i = 0
+      · subst hi0
+        rw [if_pos rfl]
+        have hlen0 : (input Withdrawal.view.1 ⟨0 % 1287, Nat.mod_lt _ (by decide)⟩).length = 2142 := by
+          change (input Withdrawal.view.1 (⟨0, by decide⟩ : Fin 1287)).length = 2142
+          unfold input; rw [orderOfReads (⟨0, by decide⟩ : Fin 1287)]
+          have h1 := congrArg (fun l => l[0]?) frozenLog_take190_keys
+          rw [List.getElem?_take_of_lt (by decide), List.getElem?_map,
+            List.getElem?_eq_getElem (by rw [frozenLog.size]; decide), Option.map_some,
+            List.getElem?_cons_zero] at h1
+          rw [List.getElem?_eq_getElem (by rw [frozenLog.size]; decide), Option.getD_some,
+            Option.some.inj h1, initialKey.size]
+        have hne2 : (input Withdrawal.view.1 ⟨0 % 1287, Nat.mod_lt _ (by decide)⟩).drop 32 ≠ [2] := by
+          intro h; have hl := congrArg List.length h; rw [List.length_drop, hlen0] at hl; simp at hl
+        have hnf : ¬ framed (input Withdrawal.view.1 ⟨0 % 1287, Nat.mod_lt _ (by decide)⟩)
+            (Exchange.row (input Withdrawal.view.1 ⟨0 % 1287, Nat.mod_lt _ (by decide)⟩)) := by
+          rintro ⟨tag, nn, hsh, hlen, _⟩
+          exact shape_len_ne_2142 _ tag nn hsh (by omega)
+        rw [if_neg hne2, if_pos (Or.inl hnf)]
+      · rw [if_neg hi0]
+        let ii : Fin 189 := ⟨i - 1, by omega⟩
+        have hi_eq : (⟨i % 1287, Nat.mod_lt _ (by decide)⟩ : Fin 1287) = ⟨ii.val + 1, by omega⟩ :=
+          Fin.ext (by dsimp [ii]; omega)
+        have hgetP : prefixPacked.getD (i - 1) (0, 0) =
+            prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt) := by
+          simp only [List.getD_eq_getElem?_getD, ii, List.getElem?_eq_getElem (by rw [prefixPacked_len]; exact ii.isLt), Option.getD_some]
+        set p := prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt)
+        rw [hgetP, hi_eq, view_input_prefix ii]
+        by_cases hadv : p.1 = 33 ∧ p.2 >>> 256 = 2
+        · have hadv_b : (Withdrawal.packed p.1 p.2).data.drop 32 = [2] :=
+            (drop32_eq_adv2_iff p.1 p.2 (prefixPacked_val_lt ii)).mpr hadv
+          rw [if_pos hadv_b, if_pos hadv, digest_packed_off p.1 p.2 0 (by omega)]
+          simp only [Nat.mul_zero, Nat.shiftRight_zero]
+          exact ih (p.2 % 2 ^ 256) (n + 1) (Nat.mod_lt _ (by positivity))
+        · have hnadv_b : (Withdrawal.packed p.1 p.2).data.drop 32 ≠ [2] :=
+            fun h => hadv ((drop32_eq_adv2_iff p.1 p.2 (prefixPacked_val_lt ii)).mp h)
+          rw [if_neg hnadv_b, if_neg hadv]
+          by_cases hlt34 : p.1 < 34
+          · rw [if_pos hlt34]
+            have hnf : ¬ framed (Withdrawal.packed p.1 p.2).data (Exchange.row (Withdrawal.packed p.1 p.2).data) := by
+              rintro ⟨tag, nn, _, hlen, _⟩; rw [(Withdrawal.packed p.1 p.2).size] at hlen; omega
+            rw [if_pos (Or.inl hnf)]
+          · rw [if_neg hlt34, row_packed p.1 p.2 (by omega)]
+            set r := ((p.2 >>> 264) % 256) - 160
+            rw [framed_packed_iff]
+            have hcond : (¬ framedNat p.1 p.2 r = true ∨ n ≠ 0 ∧ r ≠ 34) ↔
+                ((!framedNat p.1 p.2 r) = true ∨ n ≠ 0 ∧ r ≠ 34) := by
+              simp
+            by_cases hbad : (!framedNat p.1 p.2 r) = true ∨ n ≠ 0 ∧ r ≠ 34
+            · rw [if_pos (hcond.mpr hbad), if_pos hbad]
+            · rw [if_neg (fun h => hbad (hcond.mp h)), if_neg hbad]
+              by_cases hr3 : r ≤ 3
+              · rw [if_pos hr3, if_pos hr3]
+                have hb := back_eq_backNat s hs 0 r i hi190 hi0
+                rw [hi_eq, view_input_prefix ii] at hb
+                rw [hb]
+                cases backNat s 0 r i <;> rfl
+              · rw [if_neg hr3, if_neg hr3]
+                by_cases hr6 : 6 ≤ r ∧ r ≤ 14
+                · rw [if_pos hr6, if_pos hr6]
+                  have hb := back_eq_backNat s hs 5 (r - 5) i hi190 hi0
+                  rw [hi_eq, view_input_prefix ii] at hb
+                  rw [hb]
+                  cases backNat s 5 (r - 5) i <;> rfl
+                · rw [if_neg hr6, if_neg hr6]
+
+def suffixOfPacked (len x : ℕ) : Bytes :=
+  if len = 33 then [((x >>> 256) % 256).toUInt8]
+  else if len = 34 then [((x >>> 256) % 256).toUInt8, ((x >>> 264) % 256).toUInt8]
+  else if len = 35 then [((x >>> 256) % 256).toUInt8, ((x >>> 264) % 256).toUInt8, ((x >>> 272) % 256).toUInt8]
+  else []
+
+private theorem drop32_packed_33_35 (len x : ℕ) (h1 : 33 ≤ len) (h2 : len ≤ 35) :
+    (Withdrawal.packed len x).data.drop 32 = suffixOfPacked len x := by
+  unfold suffixOfPacked
+  rw [drop_packed len x 32 (by omega)]
+  have hcase : len = 33 ∨ len = 34 ∨ len = 35 := by omega
+  rcases hcase with rfl | rfl | rfl
+  · simp only [↓reduceIte]
+    change List.ofFn (fun i : Fin 1 => ((x >>> 256) >>> (8 * i.val)).toUInt8) = _
+    rw [List.ofFn_succ, List.ofFn_zero]
+    simp only [Fin.val_zero, Nat.mul_zero, Nat.shiftRight_eq_div_pow]
+    exact congrArg₂ List.cons (u8_eq_of_mod _ _ (by simp [Nat.div_one])) rfl
+  · simp only [show (34 : ℕ) ≠ 33 by decide, ↓reduceIte]
+    change List.ofFn (fun i : Fin 2 => ((x >>> 256) >>> (8 * i.val)).toUInt8) = _
+    rw [List.ofFn_succ, List.ofFn_succ, List.ofFn_zero]
+    simp only [Fin.val_zero, Fin.val_succ, Nat.mul_zero, Nat.shiftRight_eq_div_pow]
+    refine congrArg₂ List.cons (u8_eq_of_mod _ _ (by simp [Nat.div_one]))
+      (congrArg₂ List.cons (u8_eq_of_mod _ _ (by rw [Nat.div_div_eq_div_mul, show 2^256 * 2^8 = 2^264 by decide]; simp)) rfl)
+  · simp only [show (35 : ℕ) ≠ 33 by decide, show (35 : ℕ) ≠ 34 by decide, ↓reduceIte]
+    change List.ofFn (fun i : Fin 3 => ((x >>> 256) >>> (8 * i.val)).toUInt8) = _
+    rw [List.ofFn_succ, List.ofFn_succ, List.ofFn_succ, List.ofFn_zero]
+    simp only [Fin.val_zero, Fin.val_succ, Nat.mul_zero, Nat.shiftRight_eq_div_pow]
+    refine congrArg₂ List.cons (u8_eq_of_mod _ _ (by simp [Nat.div_one]))
+      (congrArg₂ List.cons (u8_eq_of_mod _ _ (by rw [Nat.div_div_eq_div_mul, show 2^256 * 2^8 = 2^264 by decide]; simp))
+      (congrArg₂ List.cons (u8_eq_of_mod _ _ (by rw [Nat.div_div_eq_div_mul, show 2^256 * 2^16 = 2^272 by decide]; simp)) rfl))
+
+def v2CountNat : Test → ℕ
+  | .copy => 4
+  | .theta => 1
+  | .equality => 10
+  | .mu => 1
+  | .eta => 1
+  | .masked => 10
+  | .ood => 3
+  | .affineBatch => 58
+  | .kappa => 1
+  | .fold₀ => 2
+  | .fold₁ => 2
+  | .queries => 1
+  | .residual => 1
+  | .finalBatch => 1
+  | .finalRounds => 6
+
+theorem v2CountNat_eq (e : Fin orderF ≃ F) (t : Test) : (v2 e t).count = v2CountNat t := by
+  cases t <;> rfl
+
+def routeNat (s : ℕ) : Option (ℕ × Test × ℕ × ℕ) :=
+  if s = 0 ∨ ¬ isSqueezeSig (allSigs.getD s 0) then none
+  else
+    let p := prefixPacked.getD (s - 1) (0, 0)
+    match locateNat s (p.2 % 2 ^ 256) 0 8 with
+    | none => none
+    | some (j, r, n) =>
+      match position r (suffixOfPacked p.1 p.2) n with
+      | none => none
+      | some (ci, cj) =>
+        let t := (stageOf r).1
+        if ci < v2CountNat t ∧ cj < width t ∧ j < s then some (j, t, ci, cj) else none
+
+def liftRoute (e : Fin orderF ≃ F) : Option (ℕ × Test × ℕ × ℕ) → Option (Reservoir e 1287)
+  | none => none
+  | some (j, t, ci, cj) =>
+    if h : j < 1287 ∧ ci < (v2 e t).count ∧ cj < width t then
+      some (⟨j, h.1⟩, ⟨t, ⟨ci, h.2.1⟩, ⟨cj, h.2.2⟩⟩)
+    else none
+
+theorem route_eq_routeNat (e : Fin orderF ≃ F) (s : Fin 190) :
+    route e Withdrawal.view.1 ⟨s.val, by omega⟩ = liftRoute e (routeNat s.val) := by
+  unfold routeNat
+  by_cases hns : s.val = 0 ∨ ¬ isSqueezeSig (allSigs.getD s.val 0) = true
+  · rw [if_pos hns]; unfold liftRoute
+    have hs_sg : s.val < allSigs.length := by rw [allSigs_len]; omega
+    have hsig_f : isSqueezeSig (allSigs[s.val]'hs_sg) = false := by
+      have hg : allSigs.getD s.val 0 = allSigs[s.val]'hs_sg := by
+        simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hs_sg, Option.getD_some]
+      rcases hns with h0 | hnf
+      · rw [← hg, h0]; decide +kernel
+      · rw [← hg]; exact Bool.eq_false_iff.mpr hnf
+    exact route_none_of_sig e ⟨s.val, by omega⟩ hsig_f
+  · rw [if_neg hns]
+    push_neg at hns
+    rcases hns with ⟨hne0, hsq⟩
+    let ii : Fin 189 := ⟨s.val - 1, by omega⟩
+    have hs_eq : (⟨s.val, by omega⟩ : Fin 1287) = ⟨ii.val + 1, by omega⟩ := Fin.ext (by dsimp [ii]; omega)
+    have hgetP : prefixPacked.getD (s.val - 1) (0, 0) =
+        prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt) := by
+      simp only [List.getD_eq_getElem?_getD, ii, List.getElem?_eq_getElem (by rw [prefixPacked_len]; exact ii.isLt), Option.getD_some]
+    set p := prefixPacked[ii.val]'(by rw [prefixPacked_len]; exact ii.isLt)
+    have hsq_b : 33 ≤ p.1 ∧ p.1 ≤ 35 ∧ (Withdrawal.packed p.1 p.2).data[32]? = some 1 := by
+      have hs_sg : s.val < allSigs.length := by rw [allSigs_len]; omega
+      have hg : allSigs.getD s.val 0 = allSigs[s.val]'hs_sg := by
+        simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hs_sg, Option.getD_some]
+      rw [hg, ← view_sig1_eq ⟨s.val, by omega⟩, hs_eq, view_input_prefix ii, isSqueezeSig_iff] at hsq
+      rwa [(Withdrawal.packed p.1 p.2).size] at hsq
+    unfold route
+    have hent : entry Withdrawal.view.1 (⟨s.val, by omega⟩ : Fin 1287) =
+        some (input Withdrawal.view.1 (⟨s.val, by omega⟩ : Fin 1287), output Withdrawal.view.1 (⟨s.val, by omega⟩ : Fin 1287)) := by
+      have hl : s.val < frozenLog.data.length := by rw [frozenLog.size]; omega
+      unfold input output; rw [orderOfReads, List.getElem?_eq_getElem hl]; rfl
+    rw [hent, hs_eq, view_input_prefix ii]
+    have hbr : beforeRead Withdrawal.view.1 (⟨ii.val + 1, by omega⟩ : Fin 1287) = (frozenLog.data.take (ii.val + 1)).reverse :=
+      beforeRead_eq_take_reverse frozenLog ⟨ii.val + 1, by omega⟩
+    rw [hbr]
+    simp only [Option.bind_eq_bind, Option.bind_some]
+    rw [digest_packed_off p.1 p.2 0 (by omega)]
+    simp only [Nat.mul_zero, Nat.shiftRight_zero, show ii.val + 1 = s.val by dsimp [ii]; omega]
+    rw [locate_eq_locateNat s.val (by omega) 8 (p.2 % 2 ^ 256) 0 (Nat.mod_lt _ (by positivity)), hgetP]
+    cases hloc : locateNat s.val (p.2 % 2 ^ 256) 0 8 with
+    | none => rfl
+    | some jrn =>
+      rcases jrn with ⟨j, r, n⟩
+      simp only [Option.bind_some]
+      unfold slot
+      rw [drop32_packed_33_35 p.1 p.2 hsq_b.1 hsq_b.2.1]
+      cases hpos : position r (suffixOfPacked p.1 p.2) n with
+      | none => rfl
+      | some cicj =>
+        rcases cicj with ⟨ci, cj⟩
+        dsimp only [Option.bind, bind]
+        by_cases hc : ci < v2CountNat (stageOf r).1 ∧ cj < width (stageOf r).1
+        · have hc' : ci < (v2 e (stageOf r).1).count ∧ cj < width (stageOf r).1 := by
+            rwa [v2CountNat_eq]
+          rw [dif_pos hc']
+          simp only [Option.bind_some]
+          by_cases hj : j < s.val
+          · rw [dif_pos hj, if_pos ⟨hc.1, hc.2, hj⟩]
+            dsimp only [liftRoute]
+            rw [dif_pos ⟨by omega, hc'.1, hc'.2⟩]
+          · rw [dif_neg hj, if_neg (fun h => hj h.2.2)]; rfl
+        · have hc' : ¬ (ci < (v2 e (stageOf r).1).count ∧ cj < width (stageOf r).1) := by
+            rwa [v2CountNat_eq]
+          rw [dif_neg hc', if_neg (fun h => hc ⟨h.1, h.2.1⟩)]; rfl
+
+private theorem liftRoute_inj (e : Fin orderF ≃ F) {a b : ℕ × Test × ℕ × ℕ}
+    {r : Reservoir e 1287}
+    (ha : liftRoute e (some a) = some r) (hb : liftRoute e (some b) = some r) :
+    a = b := by
+  rcases a with ⟨j1, t1, ci1, cj1⟩
+  rcases b with ⟨j2, t2, ci2, cj2⟩
+  dsimp only [liftRoute] at ha hb
+  split_ifs at ha with h1 <;> try contradiction
+  split_ifs at hb with h2 <;> try contradiction
+  have heq := Option.some.inj (ha.trans hb.symm)
+  have hj := congrArg (fun x => x.1.val) heq
+  have hslot := congrArg Prod.snd heq
+  dsimp only at hj hslot
+  have ht : t1 = t2 := congrArg Sigma.fst hslot
+  subst ht
+  have hpair := eq_of_heq (Sigma.mk.inj hslot).2
+  have hci := congrArg (fun p => p.1.val) hpair
+  have hcj := congrArg (fun p => p.2.val) hpair
+  dsimp only at hci hcj
+  exact Prod.ext hj (Prod.ext rfl (Prod.ext hci hcj))
+
+def allRoutes190 : List (Option (ℕ × Test × ℕ × ℕ)) :=
+  (List.range 190).map routeNat
+
+private theorem routeNat_unique_check :
+    let pairs := (List.range 190).filterMap (fun s => (routeNat s).map fun r => (s, r))
+    pairs.all (fun p => pairs.all (fun q => decide (p.2 = q.2 → p.1 = q.1))) = true := by
+  decide +kernel
+
+theorem probe_eq_of_unique_route {Q : ℕ} (e : Fin orderF ≃ F) (t : Exchange.Trace)
+    {pos : Fin Q} {i : Test} {k : Fin (v2 e i).count} {j : Fin (width i)} {s : Fin Q}
+    (hent : entry t s = some (input t s, output t s))
+    (hfresh : (beforeRead t s).lookup (input t s) = none)
+    (hroute_s : route e t s = some (pos, ⟨i, k, j⟩))
+    (hunique : ∀ a : Fin Q, route e t a = some (pos, ⟨i, k, j⟩) → a = s) :
+    Run.probe e t pos i k j = some (output t s) := by
+  set r : Reservoir e Q := (pos, ⟨i, k, j⟩)
+  have hass_s : assignment e t s = some r := by
+    unfold assignment; rw [hroute_s]
+    have hno : ¬ ∃ a, a < s ∧ route e t a = some r := by
+      rintro ⟨a, hlt, ha⟩; exact ne_of_lt hlt (hunique a ha)
+    rw [if_neg hno]
+  have hiss_uniq : ∀ (b : Bytes) (a : Fin Q) (y : Digest),
+      issue e t b a r y → a = s ∧ b = input t s ∧ y = output t s := by
+    intro b a y ⟨hea, _, hassa⟩
+    have hra : route e t a = some r := by
+      unfold assignment at hassa
+      by_cases hex : ∃ j, j < a ∧ route e t j = route e t a
+      · rw [if_pos hex] at hassa; contradiction
+      · rwa [if_neg hex] at hassa
+    have has : a = s := hunique a hra
+    subst has
+    rw [hent, Option.some.injEq, Prod.mk.injEq] at hea
+    exact ⟨rfl, hea.1.symm, hea.2.symm⟩
+  have hsq_eq : ∀ (b : Bytes) (y : Digest), squeeze e t b r = some y → y = output t s := by
+    intro b y hsq
+    unfold squeeze at hsq
+    split at hsq
+    · rename_i hex
+      obtain rfl := Option.some.inj hsq
+      obtain ⟨a, ha⟩ := hex.choose_spec
+      exact (hiss_uniq b a _ ha).2.2
+    · contradiction
+  have hex_probe : ∃ b y, squeeze e t b r = some y := by
+    refine ⟨input t s, output t s, ?_⟩
+    have hiss_s : ∃ y, ∃ a, issue e t (input t s) a r y := ⟨output t s, s, hent, hfresh, hass_s⟩
+    unfold squeeze; rw [dif_pos hiss_s]
+    obtain ⟨a, ha⟩ := hiss_s.choose_spec
+    rw [(hiss_uniq _ a _ ha).2.2]
+  unfold Run.probe
+  rw [dif_pos hex_probe]
+  obtain ⟨y, hy⟩ := hex_probe.choose_spec
+  rw [hy, hsq_eq _ y hy]
+
+theorem probe_at_squeeze (e : Fin orderF ≃ F) {s pos ci cj : ℕ} {t : Test}
+    (hs : s < 190) (hpos : pos < 1287) (hci : ci < (v2 e t).count) (hcj : cj < width t)
+    (hroute : routeNat s = some (pos, t, ci, cj)) :
+    Run.probe e Withdrawal.view.1 ⟨pos, hpos⟩ t ⟨ci, hci⟩ ⟨cj, hcj⟩ =
+      some (digest (Withdrawal.packed 32 (allOuts[s]'(by rw [allOuts_len]; omega))).data 0) := by
+  have h1 := route_eq_routeNat e ⟨s, hs⟩
+  rw [hroute] at h1
+  dsimp only [liftRoute] at h1
+  rw [dif_pos ⟨hpos, hci, hcj⟩] at h1
+  let sFin : Fin 1287 := ⟨s, by omega⟩
+  have hent : entry Withdrawal.view.1 sFin =
+      some (input Withdrawal.view.1 sFin, output Withdrawal.view.1 sFin) := by
+    have hl : s < frozenLog.data.length := by rw [frozenLog.size]; omega
+    unfold input output; rw [orderOfReads sFin, List.getElem?_eq_getElem hl]; rfl
+  rw [← view_output_eq sFin]
+  apply probe_eq_of_unique_route e Withdrawal.view.1 hent (view_beforeRead_lookup_none sFin) h1
+  intro a ha
+  by_cases ha190 : a.val < 190
+  · have h2 := route_eq_routeNat e ⟨a.val, ha190⟩
+    rw [ha] at h2
+    cases hra : routeNat a.val with
+    | none => rw [hra] at h2; unfold liftRoute at h2; contradiction
+    | some ra =>
+      rw [hra] at h2
+      have hlift_s : liftRoute e (some (pos, t, ci, cj)) =
+          some (⟨pos, hpos⟩, ⟨t, ⟨ci, hci⟩, ⟨cj, hcj⟩⟩) := by
+        dsimp only [liftRoute]; rw [dif_pos ⟨hpos, hci, hcj⟩]
+      have hreq : ra = (pos, t, ci, cj) := liftRoute_inj e h2.symm hlift_s
+      have hall := List.all_eq_true.mp routeNat_unique_check
+      have hmem_a : (a.val, ra) ∈ (List.range 190).filterMap (fun s => (routeNat s).map fun r => (s, r)) := by
+        rw [List.mem_filterMap]; exact ⟨a.val, List.mem_range.mpr ha190, by simp [hra]⟩
+      have hmem_s : (s, (pos, t, ci, cj)) ∈ (List.range 190).filterMap (fun s => (routeNat s).map fun r => (s, r)) := by
+        rw [List.mem_filterMap]; exact ⟨s, List.mem_range.mpr hs, by simp [hroute]⟩
+      have himp := of_decide_eq_true (List.all_eq_true.mp (hall _ hmem_a) _ hmem_s)
+      exact Fin.ext (himp hreq)
+  · rw [route_none_ge_190 e a (by omega)] at ha; contradiction
+
+/-! ### 8. `withdrawalScanTuple : traceScanTuple ... = some Withdrawal.order` -/
+
+theorem unpack_packed_word (u : Fin ((2 ^ 32) ^ 8)) (d : ℕ) (hu : u.val = d) (k : Fin 8) :
+    (word.symm ((finFunctionFinEquiv (m := 2 ^ 32) (n := 8)).symm u k)).1 =
+    Exchange.line.symm ⟨(d / 2 ^ (32 * k.val)) % 2 ^ 21, Nat.mod_lt _ (by decide)⟩ := by
+  have hval : ((finFunctionFinEquiv (m := 2 ^ 32) (n := 8)).symm u k).val =
+      (d / 2 ^ (32 * k.val)) % 2 ^ 32 := by
+    have hsplit : ∀ (B : ℕ) (hB : 0 < B) (m : ℕ) (g : Fin m → ℕ), (∀ j, g j < B) → ∀ r : Fin m,
+        ((∑ j : Fin m, g j * B ^ j.val) / B ^ r.val) % B = g r := by
+      intro B hB m
+      induction m with
+      | zero => intro _ _ r; exact Fin.elim0 r
+      | succ m ih =>
+        intro g hg r
+        rw [Fin.sum_univ_succ]
+        simp only [Fin.val_zero, pow_zero, mul_one, Fin.val_succ, pow_succ']
+        have hfac : ∑ x : Fin m, g x.succ * (B * B ^ x.val) = B * ∑ x : Fin m, g x.succ * B ^ x.val := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun x _ => by ring
+        rw [hfac]
+        cases r using Fin.cases with
+        | zero =>
+          simp only [Fin.val_zero, pow_zero, Nat.div_one, Nat.add_mul_mod_self_left]
+          exact Nat.mod_eq_of_lt (hg 0)
+        | succ r' =>
+          simp only [Fin.val_succ, pow_succ', ← Nat.div_div_eq_div_mul]
+          rw [Nat.add_mul_div_left _ _ hB, Nat.div_eq_of_lt (hg 0), Nat.zero_add]
+          exact ih (fun j => g j.succ) (fun j => hg j.succ) r'
+    have hsum : ∀ (f : Fin 8 → Fin (2 ^ 32)),
+        ((finFunctionFinEquiv f).val / 2 ^ (32 * k.val)) % 2 ^ 32 = (f k).val := by
+      intro f
+      rw [finFunctionFinEquiv_apply, show 2 ^ (32 * k.val) = (2 ^ 32) ^ k.val by rw [← pow_mul]]
+      exact hsplit (2 ^ 32) (by decide) 8 (fun j => (f j).val) (fun j => (f j).isLt) k
+    have hinv := hsum ((finFunctionFinEquiv (m := 2 ^ 32) (n := 8)).symm u)
+    rw [Equiv.apply_symm_apply, hu] at hinv
+    exact hinv.symm
+  apply Exchange.line.injective
+  rw [Equiv.apply_symm_apply]
+  apply Fin.ext
+  have hlow := Exchange.low (word.symm ((finFunctionFinEquiv (m := 2 ^ 32) (n := 8)).symm u k))
+  rw [Equiv.apply_symm_apply, hval] at hlow
+  rw [← hlow]
+  change ((d / 2 ^ (32 * k.val)) % 2 ^ 32) % 2 ^ 21 = (d / 2 ^ (32 * k.val)) % 2 ^ 21
+  have : 2 ^ 32 = 2 ^ 21 * 2 ^ 11 := by decide
+  rw [this, Nat.mod_mul_right_mod]
+
+theorem unpack_packed_some (f : Fin 8 → Option Digest) (i : Fin 64) (d : ℕ) (hd : d < 2 ^ 256)
+    (hf : f ((finProdFinEquiv (m := 8) (n := 8)).symm i).1 = some (digest (Withdrawal.packed 32 d).data 0)) :
+    Partial.unpack f i =
+      some (Exchange.line.symm ⟨(d / 2 ^ (32 * ((finProdFinEquiv (m := 8) (n := 8)).symm i).2.val)) % 2 ^ 21,
+        Nat.mod_lt _ (by decide)⟩) := by
+  unfold Partial.unpack
+  dsimp only
+  rw [hf]
+  exact congrArg some (unpack_packed_word (digest (Withdrawal.packed 32 d).data 0) d (digest_packed_val d hd) _)
+
+private theorem partialScanOrdered_of_first21 {I : Type} (x : Fin 64 → Option I) (vals : List I)
+    (hlen : vals.length = 21) (hnd : vals.Nodup)
+    (hmatch : ∀ i : Fin 21, x ⟨i.val, by omega⟩ = some (vals[i.val]'(by omega))) :
+    partialScanOrdered 64 x [] = some vals := by
+  have hgo : ∀ (d : ℕ) (hd : d ≤ 21),
+      partialScanOrdered (43 + d) (fun j => x ⟨21 - d + j.val, by omega⟩) (vals.take (21 - d)) =
+        some vals := by
+    intro d
+    induction d with
+    | zero =>
+      intro _
+      have htk : vals.take (21 - 0) = vals := List.take_of_length_le (by omega)
+      rw [htk]
+      unfold partialScanOrdered
+      rw [if_pos hlen]
+    | succ d ih =>
+      intro hd
+      set k := 21 - (d + 1)
+      have hk : k < 21 := by omega
+      have hlen_k : (vals.take k).length = k := by rw [List.length_take]; omega
+      unfold partialScanOrdered
+      rw [if_neg (by omega : (vals.take k).length ≠ 21)]
+      have h0 : x ⟨k + (0 : Fin ((43 + d) + 1)).val, by omega⟩ = some (vals[k]'(by omega)) := by
+        simpa only [Fin.val_zero, Nat.add_zero] using hmatch ⟨k, hk⟩
+      dsimp only
+      change (do let u ← x ⟨k + (0 : Fin ((43 + d) + 1)).val, by omega⟩; _) = _
+      rw [h0]
+      simp only [Option.bind_eq_bind, Option.bind_some]
+      have hnotmem : vals[k]'(by omega) ∉ vals.take k := by
+        intro hm
+        obtain ⟨j, hj, hjv⟩ := List.getElem_of_mem hm
+        rw [List.length_take] at hj
+        rw [List.getElem_take] at hjv
+        have heq := (List.Nodup.getElem_inj_iff hnd).mp hjv
+        omega
+      rw [if_neg hnotmem]
+      have htake_succ : vals.take k ++ [vals[k]'(by omega)] = vals.take (21 - d) := by
+        rw [show 21 - d = k + 1 by omega, List.take_succ_eq_append_getElem (by omega)]
+      rw [htake_succ]
+      have htail : Fin.tail (fun j : Fin ((43 + d) + 1) => x ⟨21 - (d + 1) + j.val, by omega⟩) =
+          fun j : Fin (43 + d) => x ⟨21 - d + j.val, by omega⟩ := by
+        funext j; unfold Fin.tail; dsimp only; congr 1; apply Fin.ext; simp only [Fin.val_succ]; omega
+      change partialScanOrdered (43 + d) (Fin.tail fun j : Fin ((43 + d) + 1) => x ⟨21 - (d + 1) + j.val, by omega⟩) _ = _
+      rw [htail]
+      exact ih (by omega)
+  simpa using hgo 21 (le_refl 21)
+
+private theorem scan21_check :
+    let d0 := allOuts.getD 160 0
+    let d1 := allOuts.getD 162 0
+    let d2 := allOuts.getD 164 0
+    let ws := (List.range 21).map (fun i =>
+      let blk := if i / 8 = 0 then d0 else if i / 8 = 1 then d1 else d2
+      (blk / 2 ^ (32 * (i % 8))) % 2 ^ 21)
+    ws = positions ∧ ws.Nodup := by
+  decide +kernel
+
+theorem withdrawalScanTuple :
+    traceScanTuple v2EquivF_comp Withdrawal.view.1
+      (Run.script withdrawalRecorded .queries 0).pos = some Withdrawal.order := by
+  have hqpos : (Run.script withdrawalRecorded .queries 0).pos = ⟨159, by decide⟩ := by
+    apply Fin.ext
+    exact (script_pos_root_of_findSlotNat .queries 0 (by decide) 159 0 (by decide +kernel)).1
+  rw [hqpos]
+  have hp0 : Run.probe v2EquivF_comp Withdrawal.view.1 (⟨159, by decide⟩ : Fin 1287) .queries ⟨0, by decide⟩ ⟨0, by decide⟩ =
+      some (digest (Withdrawal.packed 32 (allOuts[160]'(by rw [allOuts_len]; decide))).data 0) :=
+    probe_at_squeeze v2EquivF_comp (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
+  have hp1 : Run.probe v2EquivF_comp Withdrawal.view.1 (⟨159, by decide⟩ : Fin 1287) .queries ⟨0, by decide⟩ ⟨1, by decide⟩ =
+      some (digest (Withdrawal.packed 32 (allOuts[162]'(by rw [allOuts_len]; decide))).data 0) :=
+    probe_at_squeeze v2EquivF_comp (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
+  have hp2 : Run.probe v2EquivF_comp Withdrawal.view.1 (⟨159, by decide⟩ : Fin 1287) .queries ⟨0, by decide⟩ ⟨2, by decide⟩ =
+      some (digest (Withdrawal.packed 32 (allOuts[164]'(by rw [allOuts_len]; decide))).data 0) :=
+    probe_at_squeeze v2EquivF_comp (by decide) (by decide) (by decide) (by decide) (by decide +kernel)
+  let vals : List Line₁ := List.ofFn Withdrawal.order
+  have hlen : vals.length = 21 := List.length_ofFn
+  have hnd : vals.Nodup := by
+    have hpos_nd : positions.Nodup := scan21_check.1 ▸ scan21_check.2
+    have hvals_eq : vals = positions.map (fun v => Exchange.line.symm ⟨v % 2 ^ 21, Nat.mod_lt _ (by decide)⟩) := by
+      apply List.ext_getElem
+      · rw [hlen, List.length_map]; decide
+      · intro i h1 h2
+        rw [List.getElem_ofFn, List.getElem_map]
+        unfold Withdrawal.order
+        have hi : i < positions.length := by rw [List.length_map] at h2; exact h2
+        simp only [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some]
+    rw [hvals_eq]
+    have hpos_lt : positions.all (fun v => decide (v < 2 ^ 21)) = true := by decide
+    apply List.Nodup.map_on _ hpos_nd
+    intro a ha b hb hab
+    have hlt_a := of_decide_eq_true (List.all_eq_true.mp hpos_lt a ha)
+    have hlt_b := of_decide_eq_true (List.all_eq_true.mp hpos_lt b hb)
+    have hfin := Exchange.line.symm.injective hab
+    have hval := congrArg Fin.val hfin
+    dsimp only at hval
+    rwa [Nat.mod_eq_of_lt hlt_a, Nat.mod_eq_of_lt hlt_b] at hval
+  have hmatch : ∀ i : Fin 21,
+      Partial.unpack (Run.probe v2EquivF_comp Withdrawal.view.1 (⟨159, by decide⟩ : Fin 1287) .queries (0 : Fin 1))
+        ⟨i.val, by omega⟩ = some (vals[i.val]'(by rw [hlen]; exact i.isLt)) := by
+    intro i
+    have hdiv : ((finProdFinEquiv (m := 8) (n := 8)).symm ⟨i.val, by omega⟩).1.val = i.val / 8 := by
+      simp [finProdFinEquiv]
+    have hmod : ((finProdFinEquiv (m := 8) (n := 8)).symm ⟨i.val, by omega⟩).2.val = i.val % 8 := by
+      simp [finProdFinEquiv]
+    have hi_pos : positions.getD i.val 0 =
+        (let d0 := allOuts.getD 160 0; let d1 := allOuts.getD 162 0; let d2 := allOuts.getD 164 0
+         let blk := if i.val / 8 = 0 then d0 else if i.val / 8 = 1 then d1 else d2
+         (blk / 2 ^ (32 * (i.val % 8))) % 2 ^ 21) := by
+      have hget := congrArg (fun l => l.getD i.val 0) scan21_check.1
+      rw [← hget]
+      simp only [List.getD_eq_getElem?_getD, List.getElem?_map,
+        List.getElem?_eq_getElem (show i.val < (List.range 21).length by simp),
+        List.getElem_range, Option.map_some, Option.getD_some]
+    have hblk_case : i.val / 8 = 0 ∨ i.val / 8 = 1 ∨ i.val / 8 = 2 := by omega
+    rw [List.getElem_ofFn]
+    unfold Withdrawal.order
+    rcases hblk_case with h0 | h1 | h2
+    · have hj1 : ((finProdFinEquiv (m := 8) (n := 8)).symm ⟨i.val, by omega⟩).1 = ⟨0, by decide⟩ :=
+        Fin.ext (by rw [hdiv, h0])
+      refine (unpack_packed_some _ ⟨i.val, by omega⟩ _ (allOuts_lt ⟨160, by decide⟩) (by rw [hj1]; exact hp0)).trans ?_
+      rw [hmod]
+      congr 2; apply Fin.ext; dsimp only
+      rw [hi_pos]; dsimp only; rw [if_pos h0]
+      have hg0 : allOuts.getD 160 0 = allOuts[160]'(by rw [allOuts_len]; decide) := rfl
+      rw [hg0, Nat.mod_mod]
+    · have hj1 : ((finProdFinEquiv (m := 8) (n := 8)).symm ⟨i.val, by omega⟩).1 = ⟨1, by decide⟩ :=
+        Fin.ext (by rw [hdiv, h1])
+      refine (unpack_packed_some _ ⟨i.val, by omega⟩ _ (allOuts_lt ⟨162, by decide⟩) (by rw [hj1]; exact hp1)).trans ?_
+      rw [hmod]
+      congr 2; apply Fin.ext; dsimp only
+      rw [hi_pos]; dsimp only; rw [if_neg (by omega), if_pos h1]
+      have hg1 : allOuts.getD 162 0 = allOuts[162]'(by rw [allOuts_len]; decide) := rfl
+      rw [hg1, Nat.mod_mod]
+    · have hj1 : ((finProdFinEquiv (m := 8) (n := 8)).symm ⟨i.val, by omega⟩).1 = ⟨2, by decide⟩ :=
+        Fin.ext (by rw [hdiv, h2])
+      refine (unpack_packed_some _ ⟨i.val, by omega⟩ _ (allOuts_lt ⟨164, by decide⟩) (by rw [hj1]; exact hp2)).trans ?_
+      rw [hmod]
+      congr 2; apply Fin.ext; dsimp only
+      rw [hi_pos]; dsimp only; rw [if_neg (by omega), if_neg (by omega)]
+      have hg2 : allOuts.getD 164 0 = allOuts[164]'(by rw [allOuts_len]; decide) := rfl
+      rw [hg2, Nat.mod_mod]
+  unfold traceScanTuple
+  rw [partialScanOrdered_of_first21 _ vals hlen hnd hmatch]
+  dsimp only
+  rw [dif_pos hlen]
+  congr 1
+  funext i
+  exact List.getElem_ofFn (h := by rw [hlen]; exact i.isLt)
+
+#print axioms withdrawalRecorded
+#print axioms probe_at_squeeze
+#print axioms withdrawalScanTuple
+end V2Model.Model5.Replay
+""")
+    out_path = Path(__file__).resolve().parent / "ReplayLog.lean"
+    text = "".join(out)
+    text = text.replace("__M0_NAMES__", m0_names)
+    text = text.replace("__M1_NAMES__", m1_names)
+    text = text.replace("__RESEED_NAT__", hex(int.from_bytes(b"UNPROVED:V2:F5G:PRIVATE-SALTED:P3\x02", "little")))
+    text = text.replace("__ROOT0__", hex(int.from_bytes(proof[16:48], "little")))
+    out_path.write_text(text)
+    print(f"Wrote {out_path} ({out_path.stat().st_size} bytes)")
+
+
+if __name__ == "__main__":
+    main()

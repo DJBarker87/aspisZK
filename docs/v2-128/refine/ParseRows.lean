@@ -49,8 +49,8 @@ theorem parse_rows (H : Bytes → Block) (x claims : Bytes) (keys : List Bytes)
     (finish : (List.range' 49 7).foldlM (step (history H keys) j x claims s)
         (value next) = some z)
     (pubBytes : Bytes) (size : pubBytes.length = 2037)
-    (eq : init = header ++ pubBytes ++ slice x 16 32) :
-    parseProof (history H keys) j x claims s pubBytes = some z := by
+    (eq : init = Pin3Wire.pin3Header ++ pubBytes ++ slice x 16 32) :
+    Pin3Wire.pin3ParseProof (history H keys) j x claims s pubBytes = some z := by
   obtain ⟨rest,e⟩ : ∃ rest, keys = init :: rest := by
     cases keys with
     | nil => simp at first
@@ -62,7 +62,7 @@ theorem parse_rows (H : Bytes → Block) (x claims : Bytes) (keys : List Bytes)
       (List.range' 0 27) [27]]
     rfl
   unfold history at *
-  simp only [parseProof,← eq,guard,size,valid.1,inp,look,and_self,↓reduceIte,
+  simp only [Pin3Wire.pin3ParseProof,← eq,guard,size,valid.1,inp,look,and_self,↓reduceIte,
     Option.bind_eq_bind,Option.bind_some,Option.pure_def,split,List.foldlM_append,early,middle,finish]
 
 #print axioms parse_rows

@@ -1,12 +1,13 @@
-//! WASM browser identity, note construction, and SOL/SPL `AS2D` deposit builder for Aspis V2.
+//! WASM browser identity, Faerie Gold note construction, and SOL/SPL `AS2D` v2 deposit builder for Aspis V2-PIN-5.
 
 use crate::envelope_v2::{encrypt_change_note_24, opfs_open_bytes, opfs_seal_bytes, NoteContext24};
 use crate::local_payment_v2::{
-    cm24, deployment24, dg24, hex, opening24, p, read_all_8_lanes_24, unhex, unhex_fixed,
+    deployment24, dg24, hex, p, read_all_8_lanes_24, unhex, unhex_fixed,
 };
 use crate::note_format_v2::{
-    construct_change_note_24, construct_deposit_note_24, construct_recipient_note_24,
-    derive_identity_key_24, owner_key_from_nullifier_key_24, OwnedNote24, DIGEST24_BYTES,
+    compute_note_commitment_24, construct_transfer_outputs_24,
+    construct_withdrawal_change_24, derive_deposit_salt_24, derive_identity_key_24,
+    owner_key_from_nullifier_key_24, NoteOpening24, OwnedNote24, DIGEST24_BYTES,
     NOTE_FORMAT_VERSION,
 };
 use crate::pq_address_v2::PqAddressV2;
@@ -21,7 +22,7 @@ use aspis_pq_notes::{
     ChangeNoteKey,
 };
 use aspis_statement::pool_v1::f5w24_types::{
-    pair_forest_output_lane_24, PairForestLaneState24, ROOT_PAGE_24_CAPACITY,
+    PairForestLaneState24, PAIR_CAPACITY_24, ROOT_PAGE_24_CAPACITY,
 };
 use aspis_statement::poseidon24::{decode_digest24_canonical, encode_digest24_canonical};
 use serde_json::{json, Value};
@@ -120,7 +121,8 @@ pub fn flow_identity_from_seed(seed: &[u8]) -> Result<String, JsValue> {
     .to_string())
 }
 
-/// Build fresh input (deposit), recipient, and change notes via the single `note_format_v2` module.
+/// Build derived `(recipient, change)` notes for a `V2-PIN-5` private transfer via
+/// `derive_output_salts_24(self_nk, input_salt)` (`FAERIE-V2.md` §2.2).
 #[wasm_bindgen]
 pub fn flow_notes(
     recipient_owner_hex: &str,
@@ -128,7 +130,7 @@ pub fn flow_notes(
     pay: u32,
     fee: u32,
     self_key_hex: &str,
-    _self_owner_hex: &str,
+    input_salt_hex: &str,
     asset_id: u32,
 ) -> Result<String, JsValue> {
     if u64::from(pay) + u64::from(fee) > u64::from(value) {
@@ -136,12 +138,20 @@ pub fn flow_notes(
     }
     let self_nk_bytes: [u8; DIGEST24_BYTES] = unhex_fixed(self_key_hex).map_err(js)?;
     let self_nk = decode_digest24_canonical(&self_nk_bytes).map_err(js)?;
+    let input_salt_bytes: [u8; DIGEST24_BYTES] = unhex_fixed(input_salt_hex).map_err(js)?;
+    let input_salt = decode_digest24_canonical(&input_salt_bytes).map_err(js)?;
     let rec_owner = dg24(&json!(recipient_owner_hex)).map_err(js)?;
-    let input = construct_deposit_note_24(&self_nk, value, asset_id).map_err(js)?;
-    let recipient = construct_recipient_note_24(&rec_owner, pay, asset_id).map_err(js)?;
-    let change = construct_change_note_24(&self_nk, value - pay - fee, asset_id).map_err(js)?;
+    let (recipient, change) = construct_transfer_outputs_24(
+        &self_nk,
+        &input_salt,
+        &rec_owner,
+        pay,
+        &self_nk,
+        value - pay - fee,
+        asset_id,
+    )
+    .map_err(js)?;
     Ok(json!({
-        "input": note_json(&input),
         "recipient": {
             "owner": hex(recipient.owner_key_bytes()),
             "salt": hex(recipient.salt_bytes()),
@@ -153,22 +163,29 @@ pub fn flow_notes(
     .to_string())
 }
 
+/// Build the derived change note for a `V2-PIN-5` withdrawal via
+/// `derive_output_salts_24(self_nk, input_salt)` (`FAERIE-V2.md` §2.2).
 #[wasm_bindgen]
 pub fn flow_change(
     value: u32,
     self_key_hex: &str,
-    _self_owner_hex: &str,
+    input_salt_hex: &str,
     asset_id: u32,
 ) -> Result<String, JsValue> {
     let self_nk_bytes: [u8; DIGEST24_BYTES] = unhex_fixed(self_key_hex).map_err(js)?;
     let self_nk = decode_digest24_canonical(&self_nk_bytes).map_err(js)?;
-    let change = construct_change_note_24(&self_nk, value, asset_id).map_err(js)?;
+    let input_salt_bytes: [u8; DIGEST24_BYTES] = unhex_fixed(input_salt_hex).map_err(js)?;
+    let input_salt = decode_digest24_canonical(&input_salt_bytes).map_err(js)?;
+    let change =
+        construct_withdrawal_change_24(&self_nk, &input_salt, &self_nk, value, asset_id)
+            .map_err(js)?;
     Ok(note_json(&change).to_string())
 }
 
-/// Build an unsigned v0 transaction carrying one width-24 `AS2D` deposit instruction
-/// (for either a native SOL pool or a legacy SPL token pool) with its `152`-byte
-/// symmetric encrypted-note payload for fresh-device rescan recovery.
+/// Build an unsigned v0 transaction carrying one width-24 `AS2D` v2 deposit instruction
+/// (`64`-byte header, depositor-chosen `lane_id`, live `expected_leaf_index`, Pool-derived
+/// deposit salt; Option B3 accepts every canonical commitment unconditionally with no
+/// `cm[9] == 0` refusal or retry) and its `152`-byte symmetric encrypted-note payload.
 #[wasm_bindgen]
 pub fn flow_deposit(config: &str) -> Result<String, JsValue> {
     let v: Value = serde_json::from_str(config).map_err(js)?;
@@ -176,15 +193,48 @@ pub fn flow_deposit(config: &str) -> Result<String, JsValue> {
     let mut rpc = Bridge24::new();
     let connected = p(v["connected"].as_str().ok_or_else(|| js("connected account"))?).map_err(js)?;
     let master = d.master();
-    let opening = opening24(&v["input"], d.asset_id).map_err(js)?;
-    let cm = cm24(&v["input"], d.asset_id).map_err(js)?;
-    let lane_id = pair_forest_output_lane_24(&cm).map_err(js)?;
+    let owner_hex = v["input"]["owner"]
+        .as_str()
+        .or_else(|| v.get("owner").and_then(Value::as_str))
+        .ok_or_else(|| js("deposit owner required"))?;
+    let owner_key = dg24(&json!(owner_hex)).map_err(js)?;
+    let amount = v["input"]["value"]
+        .as_u64()
+        .or_else(|| v.get("amount").and_then(Value::as_u64))
+        .ok_or_else(|| js("deposit amount required"))? as u32;
+    if amount == 0 || amount >= (1u32 << 30) {
+        return Err(js("invalid deposit amount"));
+    }
+
     let (lane_pks, mut all_lanes_raw) = read_all_8_lanes_24(&mut rpc, &d, &master).map_err(js)?;
+    let mut lane_order: Vec<usize> = if let Some(lid) = v.get("lane_id").and_then(Value::as_u64) {
+        if lid >= 8 {
+            return Err(js("lane_id must be in 0..8"));
+        }
+        vec![lid as usize]
+    } else {
+        let mut r = [0u8; 1];
+        getrandom::fill(&mut r).map_err(js)?;
+        let start = (r[0] & 7) as usize;
+        (0..8).map(|k| (start + k) & 7).collect()
+    };
+    let mut chosen = None;
+    for lidx in lane_order.drain(..) {
+        let raw = std::mem::replace(&mut all_lanes_raw[lidx], Err("moved".into())).map_err(js)?;
+        let lane_state = PairForestLaneState24::decode(&raw).map_err(js)?;
+        let seq = lane_state.tree.next_leaf_index;
+        if seq >= PAIR_CAPACITY_24 {
+            continue;
+        }
+        let salt = derive_deposit_salt_24(lidx as u8, seq).map_err(js)?;
+        let cm = compute_note_commitment_24(&owner_key, amount, d.asset_id, &salt);
+        chosen = Some((lidx as u8, seq, salt, cm));
+        break;
+    }
+    let (lane_id, cur_seq, salt, cm) =
+        chosen.ok_or_else(|| js("no available lane has remaining deposit capacity"))?;
+    let opening = NoteOpening24::from_digests(&owner_key, amount, d.asset_id, &salt).map_err(js)?;
     let lane_pk = lane_pks[usize::from(lane_id)];
-    let lane_raw = std::mem::replace(&mut all_lanes_raw[usize::from(lane_id)], Err("moved".into()))
-        .map_err(js)?;
-    let lane_state = PairForestLaneState24::decode(&lane_raw).map_err(js)?;
-    let cur_seq = lane_state.tree.next_leaf_index;
     let next_seq = cur_seq + 1;
     let cur_page_num = cur_seq / (ROOT_PAGE_24_CAPACITY as u64);
     let next_page_num = next_seq / (ROOT_PAGE_24_CAPACITY as u64);
@@ -207,8 +257,9 @@ pub fn flow_deposit(config: &str) -> Result<String, JsValue> {
 
     let ix_data = encode_pair_forest_deposit_w24_instruction_with_payload(
         &opening.owner_key(),
-        &opening.salt(),
         opening.value(),
+        lane_id,
+        cur_seq,
         &payload,
     )
     .map_err(js)?;
@@ -273,8 +324,11 @@ pub fn flow_deposit(config: &str) -> Result<String, JsValue> {
     let block = rpc
         .rpc("getLatestBlockhash", json!([{"commitment": "confirmed"}]))
         .map_err(js)?;
-    let hash = Hash::from_str(block["value"]["blockhash"].as_str().ok_or_else(|| js("blockhash"))?)
-        .map_err(js)?;
+    let hash_str = block["value"]["blockhash"]
+        .as_str()
+        .ok_or_else(|| js("blockhash"))?;
+    let hash = Hash::from_str(hash_str).map_err(js)?;
+    let last_valid_block_height = block["value"]["lastValidBlockHeight"].as_u64();
     let ixs = vec![compute_budget_limit(1_299_999), deposit_ix.clone()];
     let message =
         VersionedMessage::V0(v0::Message::try_compile(&fee_payer, &ixs, &[], hash).map_err(js)?);
@@ -289,6 +343,15 @@ pub fn flow_deposit(config: &str) -> Result<String, JsValue> {
         "connected": connected.to_string(),
         "lane": lane_id,
         "index": cur_seq,
+        "blockhash": hash_str,
+        "last_valid_block_height": last_valid_block_height,
+        "note": {
+            "owner": hex(opening.owner_key_bytes()),
+            "salt": hex(opening.salt_bytes()),
+            "value": opening.value(),
+            "asset": opening.asset_id(),
+            "commitment": hex(&encode_digest24_canonical(&cm)),
+        },
     })
     .to_string())
 }

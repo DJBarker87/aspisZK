@@ -56,13 +56,15 @@ structure FoldInputs (D : Geometry M F G) (a : Packet D) (r : Values) : Prop whe
   v : (a.w .fold₁ : G) = absG r.v
 
 theorem second_claim (src : Source H pub o b s ks r)
-    (ok : parseProof t att.script (bytes b.val) r.claims stops data = some z)
+    (ok : parseProof t att.script (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
     (agree : FoldInputs D (packet D t att) r) (layout : Layout M F G Bytes) :
     readG r.claims 0 = secondOut D m (messages D layout (packet D t att)) att.w := by
   have f : bodies t att.script .fold₀ 0 = slice (bytes b.val) 9880 240 :=
-    boundBody _ _ _ _ _ _ _ ok 32 [] 240 (by decide) rfl (by decide)
+    (boundBody _ _ _ _ _ _ _ ok 32 [] 240 (by decide) rfl (by decide)).trans
+      (Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide))
   have g : bodies t att.script .fold₁ 0 = slice (bytes b.val) 10120 272 :=
-    boundBody _ _ _ _ _ _ _ ok 33 [] 272 (by decide) rfl (by decide)
+    (boundBody _ _ _ _ _ _ _ ok 33 [] 272 (by decide) rfl (by decide)).trans
+      (Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide))
   rw [src.claims₀,src.folds]
   let a := packet D t att
   change _ = (secondPoly D a).val.eval (show G from a.w .fold₁)

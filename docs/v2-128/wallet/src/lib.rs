@@ -1,6 +1,8 @@
 //! Aspis V2 browser wallet crate (width-24 notes, 65,372-byte Circle STARK proofs,
-//! V2-PIN-2 Pool `AS2I`/`AS2D`/`AS2C`/`ASQ2`, deterministic B1 nullifier markers,
-//! X-Wing post-quantum envelopes, and Faerie Gold duplicate-nullifier deduplication).
+//! V2-PIN-5 Pool `AS2I`/`AS2D` v2/`AS2C`/`ASQ2`, deterministic B1 nullifier markers,
+//! Faerie Gold derived output and deposit salts, Option B3 pair-leaf occupancy bit
+//! with unconditional canonical commitment acceptance, unbiased rejection-sampled
+//! key derivation, X-Wing post-quantum envelopes, and Q6 A duplicate-nullifier deduplication).
 //!
 //! Compiled natively for unit tests (`rlib`) and to `wasm32-unknown-unknown` with
 //! `+simd128,+bulk-memory` (`cdylib`) for the browser Web Worker.

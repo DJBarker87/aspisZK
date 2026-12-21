@@ -1,0 +1,16 @@
+--- a/docs/v2-128/prover-refine2/Assumptions.lean
++++ b/src/Assumptions.lean
+@@ -1,3 +1,4 @@
++import Priv3.P6.Free
+ import ProverBase
+ import OrdinarySample
+ import MaskSampler
+@@ -174,7 +175,7 @@
+     (x : AllWords) (u : Fin 8) (j : Blocks 8250)
+     (hseed : x (blockSource (u, .inr (.inl j))) = value seed) :
+     (aspis_statement.pool_v1.f5w24_trace.is_free_base_cell_24 row col =
+-      Result.ok (decide (27 - V2.ZK.Concrete.width (row.val / 16) (row.val % 16) ≤ col.val))) ∧
++      Result.ok (decide (27 - V2.ZK3.Concrete.width (row.val / 16) (row.val % 16) ≤ col.val))) ∧
+     (aspis_statement.pool_v1.f5w24_trace.is_free_base_cell_24 1023#usize col = Result.ok true) ∧
+     (let b0 := O (traceNoiseKey seed counter.val)
+      let b1 := O (traceNoiseKey seed (counter.val + 1))

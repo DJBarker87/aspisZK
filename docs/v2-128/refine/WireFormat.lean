@@ -10,7 +10,7 @@ noncomputable section
 open AspisV2.aspis_r1_cost_probe.f5w24_format
 
 def wireChecks (x : Bytes) :=
-  V2.Sound.RO.Exchange.Strict.Sequential.format x ∧ wordsOK (slice x 8040 2080) 2080 ∧ wordsOK (slice x 10152 2800) 2800
+  Pin3Wire.pin3Format x ∧ wordsOK (slice x 8040 2080) 2080 ∧ wordsOK (slice x 10152 2800) 2800
 
 theorem wire_checks (x : Bytes) : wireChecks x ↔ wireHead x ∧ scanned x := by
   constructor

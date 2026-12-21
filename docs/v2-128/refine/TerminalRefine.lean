@@ -347,7 +347,7 @@ theorem terminal_f5w24_refines (pub : PairForestTerminalStatement24) (pay : Paym
       have hpos_len : Slice.len (Array.to_slice poseidon) = 7#usize := by
         apply UScalar.eq_of_val_eq; simp [Array.to_slice, poseidon.property]
       obtain ⟨comp1, ecomp1, ccomp1, vcomp1⟩ := terminal_loop1_refines semantic
-        (fun k => ∑ r : Fin 1024, Payment.selector x r.val * Payment.pack (Payment.payment pay.toStatement r.val (st 0) (st 1) (st 2)) k)
+        (fun k => ∑ r : Fin 1024, Payment.selector x r.val * Payment.pack (Payment.Pin3.payment pay.toStatement r.val (st 0) (st 1) (st 2)) k)
         (fun k hk => hsem ⟨k, hk⟩) p_th hp_th comp ccomp 24#usize (by decide)
       obtain ⟨comp2, ecomp2, ccomp2, vcomp2⟩ := terminal_loop2_refines poseidon
         (Payment.evaluatePoseidon24Quad (Payment.localSelector x) (absF pblk) (st 0) (st 1) (st 2))
@@ -372,24 +372,24 @@ theorem terminal_f5w24_refines (pub : PairForestTerminalStatement24) (pay : Paym
       subst hrun8
       refine ⟨cq10, ?_⟩
       rw [vq10, vq8, vq9, veqQ, vcoeff, vq6, vq5, absF_one, vact, vh_comb, vq7, vmu2, vqMu, vh1, vh2]
-      have hcomp2 : absF comp2 = (Polynomial.ofFn 33 (Payment.atPoint pay.toStatement z x a)).eval theta := by
+      have hcomp2 : absF comp2 = (Polynomial.ofFn 33 (Payment.Pin3.atPoint pay.toStatement z x a)).eval theta := by
         rw [vcomp2, vcomp1, vcomp, vp_th, vqTh, vres2, vres1, vpblk, poly_ofFn_33_eval]
         simp only [UScalar.ofNatCore_val_eq]
         have h7 : (∑ j : Fin 7, if j.val < 7 then
             Payment.evaluatePoseidon24Quad (Payment.localSelector x) (Payment.block x) (st 0) (st 1) (st 2) j.val * theta ^ j.val else 0) =
-            ∑ j : Fin 7, Payment.atPoint pay.toStatement z x a ⟨j.val, by omega⟩ * theta ^ j.val := by
+            ∑ j : Fin 7, Payment.Pin3.atPoint pay.toStatement z x a ⟨j.val, by omega⟩ * theta ^ j.val := by
           apply Finset.sum_congr rfl; intro j _
-          simp only [j.isLt, ↓reduceIte, Payment.atPoint]; rfl
+          simp only [j.isLt, ↓reduceIte, Payment.Pin3.atPoint]; rfl
         have h24 : (∑ j : Fin 24, if j.val < 24 then
-            (∑ r : Fin 1024, Payment.selector x r.val * Payment.pack (Payment.payment pay.toStatement r.val (st 0) (st 1) (st 2)) j.val) * theta ^ j.val else 0) =
-            ∑ j : Fin 24, Payment.atPoint pay.toStatement z x a ⟨7 + j.val, by omega⟩ * theta ^ j.val := by
+            (∑ r : Fin 1024, Payment.selector x r.val * Payment.pack (Payment.Pin3.payment pay.toStatement r.val (st 0) (st 1) (st 2)) j.val) * theta ^ j.val else 0) =
+            ∑ j : Fin 24, Payment.Pin3.atPoint pay.toStatement z x a ⟨7 + j.val, by omega⟩ * theta ^ j.val := by
           apply Finset.sum_congr rfl; intro j _
-          simp only [j.isLt, ↓reduceIte, Payment.atPoint, show ¬ (7 + j.val < 7) by omega,
+          simp only [j.isLt, ↓reduceIte, Payment.Pin3.atPoint, show ¬ (7 + j.val < 7) by omega,
             show 7 + j.val < 31 by omega, Nat.add_sub_cancel_left]; rfl
-        have h31 : Payment.atPoint pay.toStatement z x a 31 = Payment.helperAt pay.toStatement x a z.1 (a 0 27) := by
-          unfold Payment.atPoint; simp
-        have h32 : Payment.atPoint pay.toStatement z x a 32 = Payment.helperAt pay.toStatement x a z.2 (a 0 28) := by
-          unfold Payment.atPoint; simp
+        have h31 : Payment.Pin3.atPoint pay.toStatement z x a 31 = Payment.Pin3.helperAt pay.toStatement x a z.1 (a 0 27) := by
+          unfold Payment.Pin3.atPoint; simp
+        have h32 : Payment.Pin3.atPoint pay.toStatement z x a 32 = Payment.Pin3.helperAt pay.toStatement x a z.2 (a 0 28) := by
+          unfold Payment.Pin3.atPoint; simp
         rw [h7, h24, h31, h32]; ring
       rw [hcomp2]
       have ha27 : a ⟨(0 : Fin 3).val, by decide⟩ ⟨27, by decide⟩ = a 0 27 := rfl

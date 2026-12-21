@@ -641,7 +641,7 @@ pub fn decode_carrier_24<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::note_format_v2::{construct_deposit_note_24, derive_identity_key_24};
+    use crate::note_format_v2::{construct_deposit_note_24_at, derive_identity_key_24};
     use aspis_pq_notes::{
         derive_change_key_from_account_seed, derive_xwing_key_from_account_seed, AccountSeed,
     };
@@ -657,8 +657,8 @@ mod tests {
         let alice_ck = derive_change_key_from_account_seed(&alice_seed);
         let bob_ck = derive_change_key_from_account_seed(&bob_seed);
 
-        let rec_note = construct_deposit_note_24(&bob_nk, 600, 77).unwrap();
-        let chg_note = construct_deposit_note_24(&alice_nk, 363, 77).unwrap();
+        let rec_note = construct_deposit_note_24_at(&bob_nk, 600, 77, 0, 0).unwrap();
+        let chg_note = construct_deposit_note_24_at(&alice_nk, 363, 77, 1, 0).unwrap();
         let rec_ctx = NoteContext24::new(
             [0x41; 32],
             [0x55; 32],
@@ -725,7 +725,7 @@ mod tests {
         let bob_xwing = derive_xwing_key_from_account_seed(&bob_seed);
         let bob_ck = derive_change_key_from_account_seed(&bob_seed);
 
-        let valid_note = construct_deposit_note_24(&bob_nk, 500, 1).unwrap();
+        let valid_note = construct_deposit_note_24_at(&bob_nk, 500, 1, 0, 0).unwrap();
         let valid_ctx = NoteContext24::new(
             [0x41; 32],
             [0x55; 32],
@@ -746,7 +746,7 @@ mod tests {
 
         // 2. Targeted X-Wing recipient DoS: authentic AEAD ciphertext encrypted under victim's
         // public X-Wing key with a valid ASPN plaintext whose commitment != ctx.note_commitment!
-        let other_note = construct_deposit_note_24(&bob_nk, 999, 1).unwrap();
+        let other_note = construct_deposit_note_24_at(&bob_nk, 999, 1, 2, 0).unwrap();
         let (ss, xwing_ct) = bob_xwing.public_key().encapsulate().unwrap();
         let ctx_bytes = valid_ctx.encode();
         let kdf_salt = recipient_kdf_salt(&ctx_bytes, xwing_ct.as_bytes());

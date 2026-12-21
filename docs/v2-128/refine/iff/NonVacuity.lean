@@ -3,33 +3,14 @@ import rev.FixtureScan
 import fwd8.Fixture8
 
 /-!
-# Concrete Non-Vacuity on the Pinned `V2-PIN-1` Lane-0 Withdrawal Fixture (`iff.NonVacuity`)
+# Concrete Non-Vacuity on the Frozen `V2-PIN-3` Withdrawal (`5406a314`) and Transfer (`aae7ac78`) (`iff.NonVacuity`)
 
-Instantiates the unified verifier equivalence (`iff.TopIff`) on the concrete lane-0 withdrawal
-fixture `docs/v2-128/refine/rev/withdrawal.bin` (67,489 bytes = 2,037 public + 80 claims +
-65,372 proof; proof SHA-256 `f4725dc30cf8b86333ab82701fe196239e03fbe3a24309196832283a9ed4d923`,
-public bytes SHA-256 `f38d74b0b7376deb990a7603304f6e72be20225308a10e233c1da6f1856532fa`),
-proving inside Lean 4.36.0-rc2 (zero `sorry`, zero `native_decide`, zero `solana_hash` axioms):
-
-1. `fixture_payment_validate`: `Payment.validate fixturePay = some fixturePay.toStatement`.
-2. `fixture_statementValid`: `StatementValid fixturePub` (both `PaymentPublic24.validate` and
-   `validate_transition_24` return `Result.ok (.Ok ())`).
-3. `fixture_statementMatch`: `StatementMatch fixturePub fixturePay.toStatement`.
-4. `fixture_publicBytes_eq`: `publicBytes fixturePay fixtureEnv = fixturePubBytes` (exact
-   2,037-byte match against `withdrawal.bin[0..2037)`).
-5. `fixture_commonCaller`: `CommonCaller fixturePub (some fixtureSlices) fixturePay fixtureEnv`
-   (simultaneously discharging `InputBytesMatch`, `StatementValid`, and `StatementMatch`).
-6. `fixture_order_unique`, `fixture_order_eq_rev_indices`, `fixture_order_not_sorted`: the 420
-   inverse-hint bytes at the tail of `withdrawal.bin` uniquely determine the 21-element query
-   tuple `fixtureOrd`, matching `Rev.Withdrawal.indices` (`[1484042, 1135989, ..., 1680114]`),
-   which is non-monotone (`1484042 > 1135989`).
-7. `fixture_stopsMinimal_scan`: concrete `StopsMinimal` scan boundary on `Rev.Withdrawal.blocks`
-   (request indices 160, 162, 164): 7 distinct indices after 7 draws (< 21), 15 after 15 draws
-   (< 21), and 21 after 23 draws (`stops.scan = 2`).
-8. `fixture_verify_iff_model_recorded_pure`, `fixture_soundness_bound_at_2_96`,
-   `fixture_soundness_bound_at_2_127`: concrete non-vacuous specializations of the headline
-   equivalence and soundness bounds with `CommonCaller` and `Payment.validate` fully discharged
-   and ZERO `solana_hash` axioms.
+Instantiates the unified verifier equivalence (`iff.TopIff`) on the frozen `V2-PIN-3`
+lane-0 withdrawal fixture `docs/v2-128/refine/rev/withdrawal.bin` (`67,489` bytes = `2,037`
+public + `80` claims + `65,372` proof; proof SHA-256 `5406a31451950239...`, magic `ASPIS5FG`,
+byte-identical to `model4/withdrawal.bin`, `1,287` SHA-256 queries) and the frozen `V2-PIN-3`
+lane-0 transfer fixture `docs/v2-128/refine/rev/transfer.bin` (`67,489` bytes; proof SHA-256
+`aae7ac78017b7e54...`, magic `ASPIS5FG`, `1,275` SHA-256 queries).
 -/
 
 open Finset
@@ -53,15 +34,20 @@ open V2.Refine V2.Refine.OnlineProof V2.Refine.Rev V2.Refine.Fwd8 V2.Refine.Iff
 
 open Lean Elab Command in
 run_cmd do
-  let file := ((System.FilePath.mk (← getFileName)).parent.getD ".") / ".." / "rev" / "withdrawal.bin"
+  let dir := (System.FilePath.mk (← getFileName)).parent.getD "."
+  let file := dir / ".." / "rev" / "withdrawal.bin"
+  let splFile := dir / ".." / "fwd8" / "SPL-withdrawal-fee37.bin"
   let bs ← IO.FS.readBinFile file
+  let splBs ← IO.FS.readBinFile splFile
   unless bs.size == 67489 do throwError "Unexpected withdrawal.bin length: {bs.size}"
   let pubList := (bs.extract 0 2037).data.toList.map UInt8.toNat
   let proofBs := bs.extract 2117 67489
+  unless proofBs == splBs do
+    throwError "withdrawal.bin proof slice does not match fwd8/SPL-withdrawal-fee37.bin"
   let headStr := String.ofList ((proofBs.extract 0 64952).data.toList.map fun x => Char.ofNat x.toNat)
   let tailList := (proofBs.extract 64952 65372).data.toList.map UInt8.toNat
   unless ((headStr.toList.map (fun c => c.toNat.toUInt8)) ++ tailList.map Nat.toUInt8 == proofBs.data.toList) do
-    throwError "withdrawal.bin proof byte conversion failed"
+    throwError "withdrawal.bin full-head conversion failed"
   let add (n : Name) (ty v : Expr) := liftCoreM <| addDecl <| Declaration.defnDecl
     (.mk (.mk n [] ty) v .abbrev .safe [n])
   add `V2.Refine.Iff.Fixture.withdrawalPubNat (toTypeExpr (List Nat)) (toExpr pubList)
@@ -70,23 +56,16 @@ run_cmd do
 
 def fixturePubBytes : Bytes := withdrawalPubNat.map Nat.toUInt8
 
-def fixtureProofPrefix : Bytes :=
-  List.ofFn fun i : Fin 64952 => (withdrawalProofHead.toList[i.val]?.getD ' ').toNat.toUInt8
-
-def fixtureProofHints : Bytes := withdrawalProofTail.map Nat.toUInt8
-def fixtureProofBytes : Bytes := fixtureProofPrefix ++ fixtureProofHints
+def fixtureProofPrefix : Bytes := Fwd8.proofPrefix
+def fixtureProofHints : Bytes := Fwd8.proofHints
+def fixtureProofBytes : Bytes := Fwd8.proofBytes37
 
 theorem fixturePubBytes_length : fixturePubBytes.length = 2037 := by
   rw [fixturePubBytes, List.length_map]; rfl
 
-theorem fixtureProofPrefix_length : fixtureProofPrefix.length = 64952 := by
-  rw [fixtureProofPrefix, List.length_ofFn]
-
-theorem fixtureProofHints_length : fixtureProofHints.length = 420 := by
-  rw [fixtureProofHints, List.length_map]; rfl
-
-theorem fixtureProofBytes_length : fixtureProofBytes.length = 65372 := by
-  rw [fixtureProofBytes, List.length_append, fixtureProofPrefix_length, fixtureProofHints_length]
+theorem fixtureProofPrefix_length : fixtureProofPrefix.length = 64952 := Fwd8.prefix_size
+theorem fixtureProofHints_length : fixtureProofHints.length = 420 := Fwd8.tail_size
+theorem fixtureProofBytes_length : fixtureProofBytes.length = 65372 := Fwd8.withdrawal_size
 
 private def u8OfByte (b : UInt8) : U8 :=
   U8.ofNat b.toNat (by have := b.toNat_lt; change b.toNat ≤ 255; omega)
@@ -95,22 +74,23 @@ private theorem byte_u8OfByte (b : UInt8) : byte (u8OfByte b) = b := by
   apply UInt8.toNat_inj.mp
   rw [byte_val]; simp [u8OfByte]
 
-private theorem map_byte_u8OfByte (xs : Bytes) : (xs.map u8OfByte).map byte = xs := by
-  rw [List.map_map]
-  have eq : byte ∘ u8OfByte = id := funext byte_u8OfByte
-  rw [eq, List.map_id]
+def fixtureProof : Slice U8 := Fwd8.withdrawal37
 
-def fixtureProof : Slice U8 :=
-  Array.to_slice (Array.from (n := 65372#usize) (fixtureProofBytes.map u8OfByte)
-    (by rw [List.length_map, fixtureProofBytes_length]; rfl))
-
-theorem fixtureProof_bytes : bytes fixtureProof.val = fixtureProofBytes := by
-  unfold bytes fixtureProof
-  rw [Array.val_to_slice, Array.from_val]
-  exact map_byte_u8OfByte fixtureProofBytes
+theorem fixtureProof_bytes : bytes fixtureProof.val = fixtureProofBytes := Fwd8.withdrawal_bytes
 
 theorem fixtureProof_len : fixtureProof.val.length = 65372 := by
   rw [← bytes_length, fixtureProof_bytes, fixtureProofBytes_length]
+
+theorem fixtureProof_take16 :
+    (bytes fixtureProof.val).take 16 = Pin3Wire.pin3MagicBytes ++ [2] ++ List.replicate 7 0 :=
+  Fwd8.withdrawal_take16
+
+theorem fixtureProof_magic_pin3 :
+    (bytes fixtureProof.val).take 8 = Pin3Wire.pin3MagicBytes :=
+  Fwd8.withdrawal_magic_pin3
+
+theorem fixtureProof_byte6_eq_70 : (bytes fixtureProof.val)[6]? = some (70 : UInt8) :=
+  Fwd8.withdrawal_byte6_eq_70
 
 def fixtureSlices : CanonicalPublicSlices where
   pay_bytes := Array.to_slice (Array.from (n := 316#usize)
@@ -138,16 +118,16 @@ private def natNullifier : List ℕ :=
    475082671, 69322343, 2016404648, 1605029935, 1363652594]
 
 private def natChange : List ℕ :=
-  [1136217553, 2109817854, 166637972, 329194215, 1052175064,
-   1057271766, 930741811, 226209824, 1750601286, 1595404911]
+  [1636582291, 2029407534, 665401711, 982884652, 1280348569,
+   1306207552, 167688182, 189020189, 533783403, 1769567162]
 
 private def natCurrRoot : List ℕ :=
   [31133524, 940395931, 640364489, 326562492, 1482795704,
    1865459289, 480136577, 1055206060, 1037662978, 1467229018]
 
 private def natNextRoot : List ℕ :=
-  [571150853, 1175169150, 385520555, 1888767172, 1736779082,
-   1890850615, 411717348, 243453516, 627640484, 446344504]
+  [1860012783, 717808831, 1661513428, 1611068054, 237581337,
+   1678462973, 1635598500, 1386437783, 789347419, 1614756681]
 
 private def natFront0 : List ℕ :=
   [872537860, 393824850, 1851263627, 1184476242, 50649320,
@@ -158,8 +138,8 @@ private def natFront2 : List ℕ :=
    915297840, 1030131388, 542576955, 551972422, 416997391]
 
 private def natAfter1 : List ℕ :=
-  [1280465665, 418826673, 229199025, 1604308093, 184210544,
-   337343412, 1267535697, 1102610932, 1838568140, 299139015]
+  [1222258324, 71282257, 900081419, 610551689, 1747175124,
+   397885312, 653585951, 85697806, 2141211200, 428540218]
 
 private def m31OfNat (n : ℕ) : aspis_core.field.M31 :=
   U32.ofNat (n % 2147483648) (by
@@ -522,7 +502,18 @@ theorem fixture_statementValid : StatementValid fixturePub := by
     rw [digest24_canonical_of_lt _ (natDigest_lt_p natNullifier rfl hnull), bind_ok]
     simp only [↓reduceIte]
     rw [digest24_canonical_of_lt _ (natDigest_lt_p natChange rfl hchg), bind_ok]
-    simp only [↓reduceIte, hfee_lt]
+    simp only [↓reduceIte]
+    have hchg9 : Array.index_usize (m31Digest natChange rfl) 9#usize = Result.ok (m31OfNat 1769567162) := by
+      simp [Array.index_usize, m31Digest, natChange]
+    have hchg9_ne : aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq (m31OfNat 1769567162)
+        aspis_core.field.M31.ZERO = Result.ok false := by
+      unfold aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq aspis_core.field.M31.ZERO m31OfNat
+      simp only [Result.ok.injEq, decide_eq_false_iff_not]
+      intro h
+      have hv := congrArg UScalar.val h
+      simp at hv
+    rw [hchg9, bind_ok, hchg9_ne, bind_ok]
+    simp only [Bool.false_eq_true, ↓reduceIte, hfee_lt]
     rw [partialEqArray_u8_repeat_eq 0x99#u8 0#u8, bind_ok]
     simp only [show decide (0x99#u8 = 0#u8) = false by decide,
       show ((37#u32 = 0#u32) != false) = false by decide, Bool.false_eq_true, ↓reduceIte]
@@ -963,19 +954,12 @@ theorem fixture_order_eq_rev_indices (j : Fin 21) :
   simp [fixtureOrd, fixtureResidue, Rev.Withdrawal.indices]
 
 theorem fixture_order_not_sorted :
-    (Exchange.line (fixtureOrd 0)).val > (Exchange.line (fixtureOrd 1)).val := by
+    (Exchange.line (fixtureOrd 2)).val > (Exchange.line (fixtureOrd 3)).val := by
   simp [fixtureOrd, fixtureResidue, Rev.Withdrawal.residues]
 
 private theorem fixture_hint_first (j : Fin 21) :
-    hint fixtureProofBytes j 0 = Payload.word fixtureProofHints (20 * j.val) := by
-  unfold hint Payload.word fixtureProofBytes
-  have hget (k : ℕ) : (fixtureProofPrefix ++ fixtureProofHints)[64952 + 20 * j.val + k]? =
-      fixtureProofHints[20 * j.val + k]? := by
-    rw [List.getElem?_append_right (by rw [fixtureProofPrefix_length]; omega),
-      fixtureProofPrefix_length, show 64952 + 20 * j.val + k - 64952 = 20 * j.val + k by omega]
-  simp only [Fin.val_zero, Nat.mul_zero, Nat.add_zero]
-  have h0 := hget 0; simp only [Nat.add_zero] at h0
-  rw [h0, hget 1, hget 2, hget 3]
+    hint fixtureProofBytes j 0 = Payload.word fixtureProofHints (20 * j.val) :=
+  Fwd8.hint_first j
 
 def checkFixtureRow (j : Fin 21) : Bool :=
   Payload.word fixtureProofHints (20 * j.val) * (fastPoint (fixtureResidue j).val).1 % pNat == 1
@@ -983,8 +967,9 @@ def checkFixtureRow (j : Fin 21) : Bool :=
 theorem check_fixture_rows (j : Fin 21) : checkFixtureRow j = true := by
   fin_cases j <;> decide
 
-/-- The 420 hint bytes of `withdrawal.bin` (`f4725dc30cf8...`) uniquely determine the 21 queried
-fibres `fixtureOrd`, matching `Rev.Withdrawal.indices` (`[1484042, 1135989, ..., 1680114]`). -/
+/-- The 420 hint bytes of frozen V2-PIN-3 `withdrawal.bin` (`5406a3145195...`) uniquely determine
+the 21 queried fibres `fixtureOrd`, matching `Rev.Withdrawal.indices`
+(`[7080, 1098866, ..., 637750]`). -/
 theorem fixture_order_unique {lines : Fin 21 → Line₁}
     (geo : hints (bytes fixtureProof.val) lines) : lines = fixtureOrd := by
   rw [fixtureProof_bytes] at geo
@@ -1114,8 +1099,8 @@ theorem fixture_stopsMinimal_scan :
 
 /-! ### 5. Non-vacuous specialization of the headline equivalence & soundness bounds -/
 
-/-- Headline biconditional specialized to the concrete lane-0 withdrawal fixture
-(`withdrawal.bin`, proof SHA-256 `f4725dc30cf8...`), with `CommonCaller` fully discharged
+/-- Headline biconditional specialized to the concrete V2-PIN-3 lane-0 withdrawal fixture
+(`withdrawal.bin`, proof SHA-256 `5406a3145195...`), with `CommonCaller` fully discharged
 and ZERO `solana_hash` axioms. -/
 theorem fixture_verify_iff_model_recorded_pure {Q : ℕ}
     {s : SolanaDigest} {z : Exchange.Trace}

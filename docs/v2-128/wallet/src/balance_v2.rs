@@ -1,12 +1,13 @@
 //! Worker-only width-24 balance calculation over the complete finalized V2 Pool history.
 //!
-//! Authenticates all 8 `ASPF24L1` lane accounts (`928` B), all `ASNF24V1` deterministic B1
+//! Authenticates all 8 `ASPF24L1` v3 lane accounts (`928` B), all `ASNF24V1` deterministic B1
 //! nullifier markers (`48` B, checking exact `create_with_seed` address against `master`),
-//! scans every finalized `AS2D` and `[ASC8, ASQ2]` transaction since `AS2I` creation,
+//! scans every finalized `AS2D` v2 and `[ASC8, ASQ2]` transaction since `AS2I` creation,
+//! reconstructs Pool-derived deposit salts from `(lane_id, leaf_index)`,
 //! decrypts self-deposits, symmetric change envelopes, and X-Wing recipient envelopes,
 //! skips and records malformed/mismatched payloads without aborting (Defect D2),
 //! verifies all 8 lane roots and leaf counts match the snapshot (failing closed on any
-//! missing/pruned/reordered history), and runs Faerie Gold duplicate-nullifier dedup.
+//! missing/pruned/reordered history), and retains Q6 A duplicate-nullifier dedup.
 
 use crate::balance_summary_v2::summarize_balance_24_with_skipped;
 use crate::envelope_v2::{
@@ -14,8 +15,8 @@ use crate::envelope_v2::{
 };
 use crate::local_payment_v2::{deployment24, forest24, hex, root_and_path_24, unhex_fixed};
 use crate::note_format_v2::{
-    compute_note_commitment_24, derive_note_nullifier_24, note_matches_spending_key_24,
-    DIGEST24_BYTES,
+    compute_note_commitment_24, derive_deposit_salt_24, derive_note_nullifier_24,
+    note_matches_spending_key_24, DIGEST24_BYTES,
 };
 use crate::received_v2::ReceivedNoteEntry24;
 use aspis_pool::pair_forest_w24::{
@@ -204,24 +205,30 @@ pub fn flow_balance(
                 let dep = decode_pair_forest_deposit_w24_instruction(&data).map_err(err)?;
                 let enc_payload = &data[POOL_V24_DEPOSIT_HEADER_BYTES
                     ..POOL_V24_DEPOSIT_HEADER_BYTES + usize::from(dep.encrypted_note_payload_len)];
-                let cm =
-                    compute_note_commitment_24(&dep.owner_key, dep.amount, d.asset_id, &dep.salt);
-                lane = usize::from(pair_forest_output_lane_24(&cm).map_err(err)?);
-                let expected_lane = pool_v1_pair_forest_lane_address(&d.pool, &master, lane as u8)
-                    .map_err(err)?
-                    .0;
+                lane = usize::from(dep.lane_id);
+                let leaf_index = counts[lane];
+                if dep.expected_leaf_index != leaf_index {
+                    return Err(err("deposit expected_leaf_index mismatch"));
+                }
+                let expected_lane =
+                    pool_v1_pair_forest_lane_address(&d.pool, &master, dep.lane_id)
+                        .map_err(err)?
+                        .0;
                 if account(1)? != expected_lane.to_string() {
                     return Err(err("deposit lane mismatch"));
                 }
+                let dep_salt = derive_deposit_salt_24(dep.lane_id, leaf_index).map_err(err)?;
+                let cm =
+                    compute_note_commitment_24(&dep.owner_key, dep.amount, d.asset_id, &dep_salt);
                 let cm_bytes = encode_digest24_canonical(&cm);
                 if !enc_payload.is_empty() {
-                    payloads.push((cm_bytes, counts[lane] * 2, enc_payload.to_vec()));
+                    payloads.push((cm_bytes, leaf_index * 2, enc_payload.to_vec()));
                 }
                 if let Ok(op) = crate::note_format_v2::NoteOpening24::from_digests(
                     &dep.owner_key,
                     dep.amount,
                     d.asset_id,
-                    &dep.salt,
+                    &dep_salt,
                 ) {
                     public_deposit_opening = Some((cm_bytes, op));
                 }

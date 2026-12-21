@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reproducible Python overlay assembling the Aspis V2 browser wallet and local
-V2 relayer/setup service on top of a reconstructed V2-PIN-2 + AspisV2Prover tree.
+V2 relayer/setup service on top of a reconstructed V2-PIN-4 + AspisV2Prover tree.
 
 Leaves ALL V1 wallet files (`demo-solflare-browser/`, `crates/aspis-wallet/`,
 `crates/aspis-pool-wallet-v1/`, `crates/aspis-pq-notes/`) and ALL verifier SBF
@@ -22,7 +22,6 @@ pub fn prove_f5w24_with_nonce_store<F>(
     public: &PairForestTerminalStatement24,
     trace: &Trace24,
     variant: Variant,
-    raw_hash: HashFn,
     mut reserve: F,
 ) -> Result<(Vec<u8>, [usize; 4], u8), Error>
 where
@@ -32,8 +31,8 @@ where
         return Err(Error::Semantic);
     }
     let pub_bytes = public.encode_public_bytes().map_err(|_| Error::Semantic)?;
-    let stmt_hash = raw_hash(&[&pub_bytes]);
-    let hash = LegacyHashFn(raw_hash);
+    let hash = Host;
+    let stmt_hash = hash.digest(&[&pub_bytes]);
     let shared1024 = SharedLoPoints::new(STREAM_BLOCK)?;
     let shared256 = SharedLoPoints::new(SUBTREE_LEAVES)?;
     for attempt in 0..MAX_ATTEMPTS {
@@ -42,7 +41,7 @@ where
         if !reserve(&stmt_hash, &seed) {
             return Err(Error::Entropy);
         }
-        match prove_f5w24_attempt(public, trace, &shared1024, &shared256, hash, raw_hash, &seed) {
+        match prove_f5w24_attempt(public, trace, &shared1024, &shared256, hash, &seed) {
             Ok((proof, ranks)) => return Ok((proof, ranks, attempt)),
             Err(Error::Rejected) => continue,
             Err(e) => return Err(e),

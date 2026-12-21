@@ -216,7 +216,7 @@ private theorem copy_residual_24_refines
   · simp only [vres, vq16, vunm, vq14, vq15, vq13, vq12, vcn, vq9, vq11, vpn, vq5, vq7,
       vpd, vcd, vd0, vd1, vd2, vd3]
 
-/-! ## Section 2: `pattern_values_windowed_24` refinement -/
+/-! ## Section 2: `recipient_salt_offsets_from_powers` and `pattern_values_and_offsets_24` refinement (V2-PIN-3) -/
 
 def patSpec (p : ℕ) : ℕ × ℕ :=
   match p with
@@ -232,36 +232,125 @@ def patSpec (p : ℕ) : ℕ × ℕ :=
   | 9 => (2, 1)
   | 10 => (6, 1)
   | 11 => (10, 1)
-  | _ => (12, 1)
+  | 12 => (12, 1)
+  | 13 => (14, 4)
+  | 14 => (18, 6)
+  | _ => (9, 1)
 
 def patEval (zf : ℕ → F) (lam : F) (p : ℕ) : F :=
   lam * ∑ k ∈ Finset.range (patSpec p).2, zf ((patSpec p).1 + k) * lam ^ k
 
+def offHeadEval (lam : F) : F :=
+  lam * ∑ k ∈ Finset.range 4, algebraMap M F (V2Model.recipientSaltOffset24 ⟨k % 10, by omega⟩) * lam ^ k
+
+def offTailEval (lam : F) : F :=
+  lam * ∑ k ∈ Finset.range 6, algebraMap M F (V2Model.recipientSaltOffset24 ⟨(4 + k) % 10, by omega⟩) * lam ^ k
+
 private theorem pattern_eval_eq (a : Payment.Opening) (zf : ℕ → F)
     (hz : ∀ (k : ℕ) (hk : k < 24), zf k = a 0 (baseCol ⟨k, by omega⟩))
-    (i : Link) (e : Endpoint) (p : ℕ) (hp : patSpec p = (e.start, e.width))
+    (i : Link3) (e : Endpoint) (p : ℕ) (hp : patSpec p = (e.start, e.width))
     (hb : e.start + e.width ≤ 24) (lam : F) :
-    (Payment.pattern (fun c _ => a 0 (baseCol c)) i e).eval lam =
-      Payment.tag i + patEval zf lam p := by
-  unfold Payment.pattern patEval
+    (Payment.Pin3.pattern (fun c _ => a 0 (baseCol c)) i e).eval lam =
+      Payment.Pin3.tag i + patEval zf lam p +
+      lam * ∑ k ∈ Finset.range e.width, Payment.Pin3.offset i e k * lam ^ k := by
+  unfold Payment.Pin3.pattern patEval
   have heval_sum : ∀ (t : Finset ℕ) (f : ℕ → Polynomial F),
       (∑ k ∈ t, f k).eval lam = ∑ k ∈ t, (f k).eval lam := fun t f =>
     by simpa only [Polynomial.coe_evalRingHom] using map_sum (Polynomial.evalRingHom lam) f t
   rw [hp, Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X, heval_sum]
-  congr 1; congr 1
-  apply Finset.sum_congr rfl; intro k hk
-  have hlt : e.start + k < 24 := by
-    have := Finset.mem_range.mp hk; omega
-  rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
-  congr 1
-  unfold Payment.cell
-  rw [hz (e.start + k) hlt]
-  simp only [Nat.mod_eq_of_lt (by omega : e.start + k < 27)]
+  have hsum_split :
+      (∑ k ∈ Finset.range e.width,
+        (Polynomial.C (Payment.cell (fun c _ => a 0 (baseCol c)) e.r (e.start + k) + Payment.Pin3.offset i e k) *
+          Polynomial.X ^ k).eval lam) =
+      (∑ k ∈ Finset.range e.width, zf (e.start + k) * lam ^ k) +
+      (∑ k ∈ Finset.range e.width, Payment.Pin3.offset i e k * lam ^ k) := by
+    rw [← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl; intro k hk
+    have hlt : e.start + k < 24 := by have := Finset.mem_range.mp hk; omega
+    rw [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X]
+    unfold Payment.cell
+    rw [hz (e.start + k) hlt]
+    simp only [Nat.mod_eq_of_lt (by omega : e.start + k < 27)]
+    ring
+  rw [hsum_split]; ring
+
+private theorem salt_offset_match (k : Fin 10) :
+    ∃ m, aspis_statement.poseidon24.RECIPIENT_SALT_OFFSET_24.val[k.val]? = some m ∧
+      CanonM31 m ∧ absM31 m = V2Model.recipientSaltOffset24 k := by
+  fin_cases k
+  · exact ⟨2077941481#u32, by simp [aspis_statement.poseidon24.RECIPIENT_SALT_OFFSET_24], by unfold CanonM31 p; decide, by unfold absM31 V2Model.recipientSaltOffset24; decide⟩
+  · exact ⟨1005082356#u32, by simp [aspis_statement.poseidon24.RECIPIENT_SALT_OFFSET_24], by unfold CanonM31 p; decide, by unfold absM31 V2Model.recipientSaltOffset24; decide⟩
+  · exact ⟨734589257#u32, by simp [aspis_statement.poseidon24.RECIPIENT_SALT_OFFSET_24], by unfold CanonM31 p; decide, by unfold absM31 V2Model.recipientSaltOffset24; decide⟩
+  · exact ⟨1592074048#u32, by simp [aspis_statement.poseidon24.RECIPIENT_SALT_OFFSET_24], by unfold CanonM31 p; decide, by unfold absM31 V2Model.recipientSaltOffset24; decide⟩
+  · exact ⟨74581386#u32, by simp [aspis_statement.poseidon24.RECIPIENT_SALT_OFFSET_24], by unfold CanonM31 p; decide, by unfold absM31 V2Model.recipientSaltOffset24; decide⟩
+  · exact ⟨900724382#u32, by simp [aspis_statement.poseidon24.RECIPIENT_SALT_OFFSET_24], by unfold CanonM31 p; decide, by unfold absM31 V2Model.recipientSaltOffset24; decide⟩
+  · exact ⟨1661902918#u32, by simp [aspis_statement.poseidon24.RECIPIENT_SALT_OFFSET_24], by unfold CanonM31 p; decide, by unfold absM31 V2Model.recipientSaltOffset24; decide⟩
+  · exact ⟨821263164#u32, by simp [aspis_statement.poseidon24.RECIPIENT_SALT_OFFSET_24], by unfold CanonM31 p; decide, by unfold absM31 V2Model.recipientSaltOffset24; decide⟩
+  · exact ⟨163435780#u32, by simp [aspis_statement.poseidon24.RECIPIENT_SALT_OFFSET_24], by unfold CanonM31 p; decide, by unfold absM31 V2Model.recipientSaltOffset24; decide⟩
+  · exact ⟨1376008410#u32, by simp [aspis_statement.poseidon24.RECIPIENT_SALT_OFFSET_24], by unfold CanonM31 p; decide, by unfold absM31 V2Model.recipientSaltOffset24; decide⟩
+
+private theorem recipient_salt_offsets_refines (pw : Array Quintic 10#usize) (lam : F)
+    (hpw : ∀ k < 10, ∃ q, pw.val[k]? = some q ∧ CanonF q ∧ absF q = lam ^ (k + 1)) :
+    ∃ oh ot, recipient_salt_offsets_from_powers pw = Result.ok (oh, ot) ∧
+      CanonF oh ∧ absF oh = offHeadEval lam ∧
+      CanonF ot ∧ absF ot = offTailEval lam := by
+  have hS := usize_size_ge
+  have rpw (k : Usize) (hk : k.val < 10) :
+      ∃ q, Array.index_usize pw k = Result.ok q ∧ CanonF q ∧ absF q = lam ^ (k.val + 1) := by
+    obtain ⟨q, hq, cq, vq⟩ := hpw k.val hk
+    exact ⟨q, array_index_of_getElem? pw k hq, cq, vq⟩
+  have roff (k : Usize) (hk : k.val < 10) :
+      ∃ m, Array.index_usize aspis_statement.poseidon24.RECIPIENT_SALT_OFFSET_24 k =
+        Result.ok m ∧ CanonM31 m ∧ absM31 m = V2Model.recipientSaltOffset24 ⟨k.val, hk⟩ := by
+    obtain ⟨m, hm, cm, vm⟩ := salt_offset_match ⟨k.val, hk⟩
+    exact ⟨m, array_index_of_getElem? _ _ hm, cm, vm⟩
+  obtain ⟨dh0, edh0, hdh0⟩ := scalar_dot_init
+  obtain ⟨p0, ep0, cp0, vp0⟩ := rpw 0#usize (by decide)
+  obtain ⟨p1, ep1, cp1, vp1⟩ := rpw 1#usize (by decide)
+  obtain ⟨p2, ep2, cp2, vp2⟩ := rpw 2#usize (by decide)
+  obtain ⟨p3, ep3, cp3, vp3⟩ := rpw 3#usize (by decide)
+  obtain ⟨p4, ep4, cp4, vp4⟩ := rpw 4#usize (by decide)
+  obtain ⟨p5, ep5, cp5, vp5⟩ := rpw 5#usize (by decide)
+  obtain ⟨m0, em0, cm0, vm0⟩ := roff 0#usize (by decide)
+  obtain ⟨m1, em1, cm1, vm1⟩ := roff 1#usize (by decide)
+  obtain ⟨m2, em2, cm2, vm2⟩ := roff 2#usize (by decide)
+  obtain ⟨m3, em3, cm3, vm3⟩ := roff 3#usize (by decide)
+  obtain ⟨m4, em4, cm4, vm4⟩ := roff 4#usize (by decide)
+  obtain ⟨m5, em5, cm5, vm5⟩ := roff 5#usize (by decide)
+  obtain ⟨m6, em6, cm6, vm6⟩ := roff 6#usize (by decide)
+  obtain ⟨m7, em7, cm7, vm7⟩ := roff 7#usize (by decide)
+  obtain ⟨m8, em8, cm8, vm8⟩ := roff 8#usize (by decide)
+  obtain ⟨m9, em9, cm9, vm9⟩ := roff 9#usize (by decide)
+  obtain ⟨dh1, edh1, hdh1⟩ := scalar_dot_push hdh0 (by omega) cp0 cm0
+  obtain ⟨dh2, edh2, hdh2⟩ := scalar_dot_push hdh1 (by omega) cp1 cm1
+  obtain ⟨dh3, edh3, hdh3⟩ := scalar_dot_push hdh2 (by omega) cp2 cm2
+  obtain ⟨dh4, edh4, hdh4⟩ := scalar_dot_push hdh3 (by omega) cp3 cm3
+  obtain ⟨dt1, edt1, hdt1⟩ := scalar_dot_push hdh0 (by omega) cp0 cm4
+  obtain ⟨dt2, edt2, hdt2⟩ := scalar_dot_push hdt1 (by omega) cp1 cm5
+  obtain ⟨dt3, edt3, hdt3⟩ := scalar_dot_push hdt2 (by omega) cp2 cm6
+  obtain ⟨dt4, edt4, hdt4⟩ := scalar_dot_push hdt3 (by omega) cp3 cm7
+  obtain ⟨dt5, edt5, hdt5⟩ := scalar_dot_push hdt4 (by omega) cp4 cm8
+  obtain ⟨dt6, edt6, hdt6⟩ := scalar_dot_push hdt5 (by omega) cp5 cm9
+  obtain ⟨oh, eoh, coh, voh⟩ := scalar_dot_finish hdh4
+  obtain ⟨ot, eot, cot, vot⟩ := scalar_dot_finish hdt6
+  refine ⟨oh, ot, ?_, coh, ?_, cot, ?_⟩
+  · unfold recipient_salt_offsets_from_powers
+    simp only [edh0, ep0, ep1, ep2, ep3, ep4, ep5,
+      em0, em1, em2, em3, em4, em5, em6, em7, em8, em9,
+      edh1, edh2, edh3, edh4, edt1, edt2, edt3, edt4, edt5, edt6, eoh, eot, bind_ok]
+  · rw [voh, vp0, vp1, vp2, vp3, vm0, vm1, vm2, vm3]
+    unfold offHeadEval
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, UScalar.ofNatCore_val_eq]
+    ring
+  · rw [vot, vp0, vp1, vp2, vp3, vp4, vp5, vm4, vm5, vm6, vm7, vm8, vm9]
+    unfold offTailEval
+    simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, UScalar.ofNatCore_val_eq]
+    ring
 
 private theorem pattern_powers_loop_refines (p_lam : Multiplier) (hp : built p_lam)
     (powers : Array Quintic 10#usize) (i : Usize) (hi1 : 1 ≤ i.val) (hi10 : i.val ≤ 10)
     (hpre : ∀ k < i.val, ∃ q, powers.val[k]? = some q ∧ CanonF q ∧ absF q = absF p_lam.value ^ (k + 1)) :
-    ∃ out, pattern_values_windowed_24_loop p_lam powers i = Result.ok out ∧
+    ∃ out, pattern_values_and_offsets_24_loop p_lam powers i = Result.ok out ∧
       ∀ k < 10, ∃ q, out.val[k]? = some q ∧ CanonF q ∧ absF q = absF p_lam.value ^ (k + 1) := by
   have hS := usize_size_ge
   induction hd : 10 - i.val generalizing powers i with
@@ -269,8 +358,8 @@ private theorem pattern_powers_loop_refines (p_lam : Multiplier) (hp : built p_l
     have h10 : i.val = 10 := by omega
     have hstop : ¬ (i < 10#usize) := by change ¬ (i.val < 10); omega
     refine ⟨powers, ?_, fun k hk => hpre k (by omega)⟩
-    unfold pattern_values_windowed_24_loop; rw [loop]
-    simp [pattern_values_windowed_24_loop.body, hstop]
+    unfold pattern_values_and_offsets_24_loop; rw [loop]
+    simp [pattern_values_and_offsets_24_loop.body, hstop]
   | succ rem ih =>
     have hilt : i.val < 10 := by omega
     have hcond : i < 10#usize := hilt
@@ -291,28 +380,33 @@ private theorem pattern_powers_loop_refines (p_lam : Multiplier) (hp : built p_l
       · rw [ga_ne k hke]; exact hpre k (by omega)
     obtain ⟨out, eout, hout⟩ := ih a (Usize.wrapping_add i 1#usize) (by omega) (by omega) hpre1 (by omega)
     refine ⟨out, ?_, hout⟩
-    have hbody : pattern_values_windowed_24_loop.body p_lam powers i =
+    have hbody : pattern_values_and_offsets_24_loop.body p_lam powers i =
         Result.ok (ControlFlow.cont (a, Usize.wrapping_add i 1#usize)) := by
-      simp only [pattern_values_windowed_24_loop.body, hcond, ↓reduceIte, bind_lift,
+      simp only [pattern_values_and_offsets_24_loop.body, hcond, ↓reduceIte, bind_lift,
         array_index_of_getElem? powers (Usize.wrapping_sub i 1#usize) (by rw [him1]; exact hprev),
         eq1, ea, bind_ok]
-    unfold pattern_values_windowed_24_loop; rw [loop]; simp only [hbody, bind_ok]; exact eout
+    unfold pattern_values_and_offsets_24_loop; rw [loop]; simp only [hbody, bind_ok]; exact eout
 
-theorem pattern_values_windowed_24_refines (z : Array Quintic 24#usize) (zf : ℕ → F)
+theorem pattern_values_and_offsets_24_refines (z : Array Quintic 24#usize) (zf : ℕ → F)
     (hz : ∀ k < 24, ∃ q, z.val[k]? = some q ∧ CanonF q ∧ absF q = zf k)
     (lam : Quintic) (clam : CanonF lam) :
-    ∃ out, pattern_values_windowed_24 z lam = Result.ok out ∧
-      ∀ p < 13, ∃ q, out.val[p]? = some q ∧ CanonF q ∧ absF q = patEval zf (absF lam) p := by
+    ∃ out oh ot, pattern_values_and_offsets_24 z lam = Result.ok (out, oh, ot) ∧
+      (∀ p < 16, ∃ q, out.val[p]? = some q ∧ CanonF q ∧ absF q = patEval zf (absF lam) p) ∧
+      CanonF oh ∧ absF oh = offHeadEval (absF lam) ∧
+      CanonF ot ∧ absF ot = offTailEval (absF lam) := by
   obtain ⟨p_lam, ep_lam, vp_lam, hp_lam⟩ := build_multiplier lam clam
   obtain ⟨p0, ep0, gp0_eq, gp0_ne⟩ := array_update_ok (Array.repeat 10#usize Quintic.ZERO) 0#usize lam (by decide)
   obtain ⟨pw, epw, hpw⟩ := pattern_powers_loop_refines p_lam hp_lam p0 1#usize (by decide) (by decide)
     (fun k hk => by
       have hk0 : k = 0 := by simp only [UScalar.ofNatCore_val_eq] at hk; omega
       subst hk0; exact ⟨lam, gp0_eq, clam, by rw [vp_lam, pow_one]⟩)
+  have hpw' : ∀ k < 10, ∃ q, pw.val[k]? = some q ∧ CanonF q ∧ absF q = absF lam ^ (k + 1) := fun k hk => by
+    obtain ⟨q, hq, cq, vq⟩ := hpw k hk; exact ⟨q, hq, cq, by rw [vq, vp_lam]⟩
+  obtain ⟨oh, ot, eroff, coh, voh, cot, vot⟩ := recipient_salt_offsets_refines pw (absF lam) hpw'
   have rpw (k : Usize) (hk : k.val < 10) :
       ∃ q, Array.index_usize pw k = Result.ok q ∧ CanonF q ∧ absF q = absF lam ^ (k.val + 1) := by
-    obtain ⟨q, hq, cq, vq⟩ := hpw k.val hk
-    exact ⟨q, array_index_of_getElem? pw k hq, cq, by rw [vq, vp_lam]⟩
+    obtain ⟨q, hq, cq, vq⟩ := hpw' k.val hk
+    exact ⟨q, array_index_of_getElem? pw k hq, cq, vq⟩
   have rz (k : Usize) (hk : k.val < 24) :
       ∃ q, Array.index_usize z k = Result.ok q ∧ CanonF q ∧ absF q = zf k.val := by
     obtain ⟨q, hq, cq, vq⟩ := hz k.val hk
@@ -325,6 +419,8 @@ theorem pattern_values_windowed_24_refines (z : Array Quintic 24#usize) (zf : �
   obtain ⟨lz2, elz2, clz2, vlz2⟩ := prepared_mul p_lam z2 hp_lam cz2
   obtain ⟨z6, ez6, cz6, vz6⟩ := rz 6#usize (by decide)
   obtain ⟨lz6, elz6, clz6, vlz6⟩ := prepared_mul p_lam z6 hp_lam cz6
+  obtain ⟨z9, ez9, cz9, vz9⟩ := rz 9#usize (by decide)
+  obtain ⟨lz9, elz9, clz9, vlz9⟩ := prepared_mul p_lam z9 hp_lam cz9
   obtain ⟨z10, ez10, cz10, vz10⟩ := rz 10#usize (by decide)
   obtain ⟨lz10, elz10, clz10, vlz10⟩ := prepared_mul p_lam z10 hp_lam cz10
   obtain ⟨z12, ez12, cz12, vz12⟩ := rz 12#usize (by decide)
@@ -339,8 +435,8 @@ theorem pattern_values_windowed_24_refines (z : Array Quintic 24#usize) (zf : �
   obtain ⟨pw3, epw3, cpw3, vpw3⟩ := rpw 3#usize (by decide)
   obtain ⟨z5, ez5, cz5, vz5⟩ := rz 5#usize (by decide)
   obtain ⟨d3, ed3, hd3⟩ := dense_step hd2 (by decide) cpw3 cz5
-  obtain ⟨q12, eq12, cq12, vq12⟩ := dense_done hd3
-  obtain ⟨w2_4, ew2_4, cw2_4, vw2_4⟩ := f_add lz2 q12 clz2 cq12
+  obtain ⟨q13, eq13, cq13, vq13⟩ := dense_done hd3
+  obtain ⟨w2_4, ew2_4, cw2_4, vw2_4⟩ := f_add lz2 q13 clz2 cq13
   obtain ⟨pw4, epw4, cpw4, vpw4⟩ := rpw 4#usize (by decide)
   obtain ⟨d4, ed4, hd4⟩ := dense_step hd (by decide) cpw4 cz6
   obtain ⟨pw5, epw5, cpw5, vpw5⟩ := rpw 5#usize (by decide)
@@ -350,7 +446,6 @@ theorem pattern_values_windowed_24_refines (z : Array Quintic 24#usize) (zf : �
   obtain ⟨z8, ez8, cz8, vz8⟩ := rz 8#usize (by decide)
   obtain ⟨d6, ed6, hd6⟩ := dense_step hd5 (by decide) cpw6 cz8
   obtain ⟨pw7, epw7, cpw7, vpw7⟩ := rpw 7#usize (by decide)
-  obtain ⟨z9, ez9, cz9, vz9⟩ := rz 9#usize (by decide)
   obtain ⟨d7, ed7, hd7⟩ := dense_step hd6 (by decide) cpw7 cz9
   obtain ⟨w2_tail, ew2_tail, cw2_tail, vw2_tail⟩ := dense_done hd7
   obtain ⟨pw8, epw8, cpw8, vpw8⟩ := rpw 8#usize (by decide)
@@ -375,21 +470,21 @@ theorem pattern_values_windowed_24_refines (z : Array Quintic 24#usize) (zf : �
   obtain ⟨d10, ed10, hd10⟩ := dense_step hd9 (by decide) cpw3 cz13
   obtain ⟨q30, eq30, cq30, vq30⟩ := dense_done hd10
   obtain ⟨w10_4, ew10_4, cw10_4, vw10_4⟩ := f_add lz10 q30 clz10 cq30
-  obtain ⟨z14, ez14, cz14, vz14⟩ := rz 14#usize (by decide)
-  obtain ⟨d11, ed11, hd11⟩ := dense_step hd (by decide) cpw4 cz14
-  obtain ⟨z15, ez15, cz15, vz15⟩ := rz 15#usize (by decide)
-  obtain ⟨d12, ed12, hd12⟩ := dense_step hd11 (by decide) cpw5 cz15
-  obtain ⟨z16, ez16, cz16, vz16⟩ := rz 16#usize (by decide)
-  obtain ⟨d13, ed13, hd13⟩ := dense_step hd12 (by decide) cpw6 cz16
-  obtain ⟨z17, ez17, cz17, vz17⟩ := rz 17#usize (by decide)
-  obtain ⟨d14, ed14, hd14⟩ := dense_step hd13 (by decide) cpw7 cz17
-  obtain ⟨z18, ez18, cz18, vz18⟩ := rz 18#usize (by decide)
-  obtain ⟨d15, ed15, hd15⟩ := dense_step hd14 (by decide) cpw8 cz18
-  obtain ⟨z19, ez19, cz19, vz19⟩ := rz 19#usize (by decide)
-  obtain ⟨d16, ed16, hd16⟩ := dense_step hd15 (by decide) cpw9 cz19
-  obtain ⟨q37, eq37, cq37, vq37⟩ := dense_done hd16
-  obtain ⟨w10, ew10, cw10, vw10⟩ := f_add w10_4 q37 cw10_4 cq37
   obtain ⟨pw0, epw0, cpw0, vpw0⟩ := rpw 0#usize (by decide)
+  obtain ⟨z14, ez14, cz14, vz14⟩ := rz 14#usize (by decide)
+  obtain ⟨d11, ed11, hd11⟩ := dense_step hd (by decide) cpw0 cz14
+  obtain ⟨z15, ez15, cz15, vz15⟩ := rz 15#usize (by decide)
+  obtain ⟨d12, ed12, hd12⟩ := dense_step hd11 (by decide) cpw1 cz15
+  obtain ⟨z16, ez16, cz16, vz16⟩ := rz 16#usize (by decide)
+  obtain ⟨d13, ed13, hd13⟩ := dense_step hd12 (by decide) cpw2 cz16
+  obtain ⟨z17, ez17, cz17, vz17⟩ := rz 17#usize (by decide)
+  obtain ⟨d14, ed14, hd14⟩ := dense_step hd13 (by decide) cpw3 cz17
+  obtain ⟨w14_4, ew14_4, cw14_4, vw14_4⟩ := dense_done hd14
+  obtain ⟨z18, ez18, cz18, vz18⟩ := rz 18#usize (by decide)
+  obtain ⟨d15, ed15, hd15⟩ := dense_step hd (by decide) cpw0 cz18
+  obtain ⟨z19, ez19, cz19, vz19⟩ := rz 19#usize (by decide)
+  obtain ⟨d16, ed16, hd16⟩ := dense_step hd15 (by decide) cpw1 cz19
+  obtain ⟨w18_2, ew18_2, cw18_2, vw18_2⟩ := dense_done hd16
   obtain ⟨z20, ez20, cz20, vz20⟩ := rz 20#usize (by decide)
   obtain ⟨d17, ed17, hd17⟩ := dense_step hd (by decide) cpw0 cz20
   obtain ⟨z21, ez21, cz21, vz21⟩ := rz 21#usize (by decide)
@@ -399,30 +494,40 @@ theorem pattern_values_windowed_24_refines (z : Array Quintic 24#usize) (zf : �
   obtain ⟨z23, ez23, cz23, vz23⟩ := rz 23#usize (by decide)
   obtain ⟨d20, ed20, hd20⟩ := dense_step hd19 (by decide) cpw3 cz23
   obtain ⟨tail4, etail4, ctail4, vtail4⟩ := dense_done hd20
+  obtain ⟨d21, ed21, hd21⟩ := dense_step hd (by decide) cpw3 cw14_4
+  obtain ⟨d22, ed22, hd22⟩ := dense_step hd21 (by decide) cpw7 cw18_2
+  obtain ⟨q42, eq42, cq42, vq42⟩ := dense_done hd22
+  obtain ⟨w10, ew10, cw10, vw10⟩ := f_add w10_4 q42 cw10_4 cq42
+  obtain ⟨q43, eq43, cq43, vq43⟩ := f_mul pw1 tail4 cpw1 ctail4
+  obtain ⟨w18_6, ew18_6, cw18_6, vw18_6⟩ := f_add w18_2 q43 cw18_2 cq43
   obtain ⟨lam20, elam20, clam20, vlam20⟩ := f_square pw9 cpw9
-  obtain ⟨d21, ed21, hd21⟩ := dense_step hd (by decide) cpw9 cw10
-  obtain ⟨d22, ed22, hd22⟩ := dense_step hd21 (by decide) clam20 ctail4
-  obtain ⟨q43, eq43, cq43, vq43⟩ := dense_done hd22
-  obtain ⟨full24, efull24, cfull24, vfull24⟩ := f_add w0 q43 cw0 cq43
-  refine ⟨Array.make 13#usize [full24, w0, w1, w2, w10, w10_4, w0_6, lz0, lz1, lz2, lz6, lz10, lz12], ?_, ?_⟩
-  · unfold pattern_values_windowed_24
-    simp only [ep_lam, ep0, epw, ez0, elz0, ez1, elz1, ez2, elz2, ez6, elz6, ez10, elz10,
-      ez12, elz12, ed, epw1, ez3, ed1, epw2, ez4, ed2, epw3, ez5, ed3, eq12, ew2_4,
-      epw4, ed4, epw5, ez7, ed5, epw6, ez8, ed6, epw7, ez9, ed7, ew2_tail, epw8, et9,
+  obtain ⟨d23, ed23, hd23⟩ := dense_step hd (by decide) cpw9 cw10
+  obtain ⟨d24, ed24, hd24⟩ := dense_step hd23 (by decide) clam20 ctail4
+  obtain ⟨q44, eq44, cq44, vq44⟩ := dense_done hd24
+  obtain ⟨full24, efull24, cfull24, vfull24⟩ := f_add w0 q44 cw0 cq44
+  refine ⟨Array.make 16#usize [full24, w0, w1, w2, w10, w10_4, w0_6, lz0, lz1, lz2, lz6, lz10, lz12, w14_4, w18_6, lz9],
+    oh, ot, ?_, ?_, coh, voh, cot, vot⟩
+  · unfold pattern_values_and_offsets_24
+    simp only [ep_lam, ep0, epw, eroff, ez0, elz0, ez1, elz1, ez2, elz2, ez6, elz6, ez9, elz9,
+      ez10, elz10, ez12, elz12, ed, epw1, ez3, ed1, epw2, ez4, ed2, epw3, ez5, ed3, eq13, ew2_4,
+      epw4, ed4, epw5, ez7, ed5, epw6, ez8, ed6, epw7, ed7, ew2_tail, epw8, et9,
       epw9, ez11, et10, eq23, ew2_pre, ew2, eq24, ew1, eq25, eq26, eq27, ew0_6, eq28, ew0,
       bind_ok]
-    simp only [ed8, ed9, ez13, ed10, eq30, ew10_4, ez14, ed11, ez15, ed12, ez16, ed13,
-      ez17, ed14, ez18, ed15, ez19, ed16, eq37, ew10, epw0, ez20, ed17, ez21, ed18,
-      ez22, ed19, ez23, ed20, etail4, elam20, ed21, ed22, eq43, efull24, bind_ok]
+    simp only [ed8, ed9, ez13, ed10, eq30, ew10_4, epw0, ez14, ed11, ez15, ed12, ez16, ed13,
+      ez17, ed14, ew14_4, ez18, ed15, ez19, ed16, ew18_2, ez20, ed17, ez21, ed18,
+      ez22, ed19, ez23, ed20, etail4, ed21, ed22, eq42, ew10, eq43, ew18_6, elam20, ed23, ed24,
+      eq44, efull24, bind_ok]
+    rfl
   · simp only [UScalar.ofNatCore_val_eq] at vz0 vz1 vz2 vz3 vz4 vz5 vz6 vz7 vz8 vz9 vz10 vz11 vz12 vz13 vz14 vz15 vz16 vz17 vz18 vz19 vz20 vz21 vz22 vz23 vpw0 vpw1 vpw2 vpw3 vpw4 vpw5 vpw6 vpw7 vpw8 vpw9
     have hlz0 : absF lz0 = absF lam * zf 0 := by rw [vlz0, vp_lam, vz0]; ring
     have hlz1 : absF lz1 = absF lam * zf 1 := by rw [vlz1, vp_lam, vz1]; ring
     have hlz2 : absF lz2 = absF lam * zf 2 := by rw [vlz2, vp_lam, vz2]; ring
     have hlz6 : absF lz6 = absF lam * zf 6 := by rw [vlz6, vp_lam, vz6]; ring
+    have hlz9 : absF lz9 = absF lam * zf 9 := by rw [vlz9, vp_lam, vz9]; ring
     have hlz10 : absF lz10 = absF lam * zf 10 := by rw [vlz10, vp_lam, vz10]; ring
     have hlz12 : absF lz12 = absF lam * zf 12 := by rw [vlz12, vp_lam, vz12]; ring
     have hw2_4 : absF w2_4 = absF lam * (zf 2 + zf 3 * absF lam + zf 4 * absF lam ^ 2 + zf 5 * absF lam ^ 3) := by
-      rw [vw2_4, hlz2, vq12, vpw1, vpw2, vpw3, vz3, vz4, vz5]; ring
+      rw [vw2_4, hlz2, vq13, vpw1, vpw2, vpw3, vz3, vz4, vz5]; ring
     have hw2_t : absF w2_tail = absF lam ^ 5 * (zf 6 + zf 7 * absF lam + zf 8 * absF lam ^ 2 + zf 9 * absF lam ^ 3) := by
       rw [vw2_tail, vpw4, vpw5, vpw6, vpw7, vz6, vz7, vz8, vz9]; ring
     have hw2_p : absF w2_pre = absF lam * (zf 2 + zf 3 * absF lam + zf 4 * absF lam ^ 2 + zf 5 * absF lam ^ 3 +
@@ -446,19 +551,26 @@ theorem pattern_values_windowed_24_refines (z : Array Quintic 24#usize) (zf : �
       rw [vw0, hw0_6_e, vq28, vpw1, hw2_t]; ring
     have hw10_4_e : absF w10_4 = absF lam * (zf 10 + zf 11 * absF lam + zf 12 * absF lam ^ 2 + zf 13 * absF lam ^ 3) := by
       rw [vw10_4, hlz10, vq30, vpw1, vpw2, vpw3, vz11, vz12, vz13]; ring
+    have hw14_4_e : absF w14_4 = absF lam * (zf 14 + zf 15 * absF lam + zf 16 * absF lam ^ 2 + zf 17 * absF lam ^ 3) := by
+      rw [vw14_4, vpw0, vpw1, vpw2, vpw3, vz14, vz15, vz16, vz17]; ring
+    have hw18_2_e : absF w18_2 = absF lam * (zf 18 + zf 19 * absF lam) := by
+      rw [vw18_2, vpw0, vpw1, vz18, vz19]; ring
+    have ht4_e : absF tail4 = absF lam * (zf 20 + zf 21 * absF lam + zf 22 * absF lam ^ 2 + zf 23 * absF lam ^ 3) := by
+      rw [vtail4, vpw0, vpw1, vpw2, vpw3, vz20, vz21, vz22, vz23]; ring
     have hw10_e : absF w10 = absF lam * (zf 10 + zf 11 * absF lam + zf 12 * absF lam ^ 2 + zf 13 * absF lam ^ 3 +
         zf 14 * absF lam ^ 4 + zf 15 * absF lam ^ 5 + zf 16 * absF lam ^ 6 + zf 17 * absF lam ^ 7 +
         zf 18 * absF lam ^ 8 + zf 19 * absF lam ^ 9) := by
-      rw [vw10, hw10_4_e, vq37, vpw4, vpw5, vpw6, vpw7, vpw8, vpw9, vz14, vz15, vz16, vz17, vz18, vz19]; ring
-    have ht4_e : absF tail4 = absF lam * (zf 20 + zf 21 * absF lam + zf 22 * absF lam ^ 2 + zf 23 * absF lam ^ 3) := by
-      rw [vtail4, vpw0, vpw1, vpw2, vpw3, vz20, vz21, vz22, vz23]; ring
+      rw [vw10, hw10_4_e, vq42, vpw3, hw14_4_e, vpw7, hw18_2_e]; ring
+    have hw18_6_e : absF w18_6 = absF lam * (zf 18 + zf 19 * absF lam + zf 20 * absF lam ^ 2 +
+        zf 21 * absF lam ^ 3 + zf 22 * absF lam ^ 4 + zf 23 * absF lam ^ 5) := by
+      rw [vw18_6, hw18_2_e, vq43, vpw1, ht4_e]; ring
     have hfull_e : absF full24 = absF lam * (zf 0 + zf 1 * absF lam + zf 2 * absF lam ^ 2 + zf 3 * absF lam ^ 3 +
         zf 4 * absF lam ^ 4 + zf 5 * absF lam ^ 5 + zf 6 * absF lam ^ 6 + zf 7 * absF lam ^ 7 +
         zf 8 * absF lam ^ 8 + zf 9 * absF lam ^ 9 + zf 10 * absF lam ^ 10 + zf 11 * absF lam ^ 11 +
         zf 12 * absF lam ^ 12 + zf 13 * absF lam ^ 13 + zf 14 * absF lam ^ 14 + zf 15 * absF lam ^ 15 +
         zf 16 * absF lam ^ 16 + zf 17 * absF lam ^ 17 + zf 18 * absF lam ^ 18 + zf 19 * absF lam ^ 19 +
         zf 20 * absF lam ^ 20 + zf 21 * absF lam ^ 21 + zf 22 * absF lam ^ 22 + zf 23 * absF lam ^ 23) := by
-      rw [vfull24, hw0_e, vq43, vpw9, hw10_e, vlam20, vpw9, ht4_e]; ring
+      rw [vfull24, hw0_e, vq44, vpw9, hw10_e, vlam20, vpw9, ht4_e]; ring
     intro p hp
     interval_cases p
     · exact ⟨full24, rfl, cfull24, by
@@ -482,20 +594,21 @@ theorem pattern_values_windowed_24_refines (z : Array Quintic 24#usize) (zf : �
     · exact ⟨w0_6, rfl, cw0_6, by
         rw [hw0_6_e]; unfold patEval patSpec
         simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty]; ring⟩
-    · exact ⟨lz0, rfl, clz0, by
-        rw [hlz0]; unfold patEval patSpec; simp⟩
-    · exact ⟨lz1, rfl, clz1, by
-        rw [hlz1]; unfold patEval patSpec; simp⟩
-    · exact ⟨lz2, rfl, clz2, by
-        rw [hlz2]; unfold patEval patSpec; simp⟩
-    · exact ⟨lz6, rfl, clz6, by
-        rw [hlz6]; unfold patEval patSpec; simp⟩
-    · exact ⟨lz10, rfl, clz10, by
-        rw [hlz10]; unfold patEval patSpec; simp⟩
-    · exact ⟨lz12, rfl, clz12, by
-        rw [hlz12]; unfold patEval patSpec; simp⟩
+    · exact ⟨lz0, rfl, clz0, by rw [hlz0]; unfold patEval patSpec; simp⟩
+    · exact ⟨lz1, rfl, clz1, by rw [hlz1]; unfold patEval patSpec; simp⟩
+    · exact ⟨lz2, rfl, clz2, by rw [hlz2]; unfold patEval patSpec; simp⟩
+    · exact ⟨lz6, rfl, clz6, by rw [hlz6]; unfold patEval patSpec; simp⟩
+    · exact ⟨lz10, rfl, clz10, by rw [hlz10]; unfold patEval patSpec; simp⟩
+    · exact ⟨lz12, rfl, clz12, by rw [hlz12]; unfold patEval patSpec; simp⟩
+    · exact ⟨w14_4, rfl, cw14_4, by
+        rw [hw14_4_e]; unfold patEval patSpec
+        simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty]; ring⟩
+    · exact ⟨w18_6, rfl, cw18_6, by
+        rw [hw18_6_e]; unfold patEval patSpec
+        simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty]; ring⟩
+    · exact ⟨lz9, rfl, clz9, by rw [hlz9]; unfold patEval patSpec; simp⟩
 
-/-! ## Section 3: Static copy-table correspondence with `P6.Parameters.edges` -/
+/-! ## Section 3: Static copy-table correspondence with `Payment.Pin3.edges` -/
 
 private def glOff (g : ℕ) : ℕ := (GL_OFFSETS.val[g]?.getD 0#usize).val
 private def glLoc (c : ℕ) : ℕ := (GL_LOCALS.val[c]?.getD 0#u8).val
@@ -507,30 +620,30 @@ private def tagBlk (t : ℕ) : ℕ := (TAG_BLOCKS.val[t]?.getD 0#u8).val
 private def tagVal (t : ℕ) : ℕ := (TAG_VALS.val[t]?.getD 0#u32).val
 
 private def checkLink (i : ℕ) : Bool :=
-  match COPY_LINKS_24.val[i]?, Payment.edges[i]? with
+  match COPY_LINKS_24.val[i]?, Payment.Pin3.edges[i]? with
   | some lk, some ed =>
     lk.tag.val == 1140850688 + i &&
     lk.wk.val == ed.kind && lk.wk.val < 5 &&
     lk.wl.val == ed.level && lk.wl.val < 64 &&
     lk.p_row.val == ed.src.r && lk.p_row.val < 1024 &&
     lk.p_slot.val == ed.src.slot && lk.p_slot.val < 2 &&
-    lk.p_pat.val < 13 && patSpec lk.p_pat.val == (ed.src.start, ed.src.width) &&
+    lk.p_pat.val < 16 && patSpec lk.p_pat.val == (ed.src.start, ed.src.width) &&
     ed.src.start + ed.src.width ≤ 24 &&
     lk.p_gl.val < 15 &&
     glOff lk.p_slot.val ≤ lk.p_gl.val && lk.p_gl.val < glOff (lk.p_slot.val + 1) &&
     glLoc lk.p_gl.val == lk.p_row.val % 16 &&
-    lk.p_gpl.val < 23 &&
+    lk.p_gpl.val < 28 &&
     gplOff lk.p_slot.val ≤ lk.p_gpl.val && lk.p_gpl.val < gplOff (lk.p_slot.val + 1) &&
     gplLoc lk.p_gpl.val == lk.p_row.val % 16 &&
     gplPat lk.p_gpl.val == lk.p_pat.val &&
     lk.c_row.val == ed.dst.r && lk.c_row.val < 1024 &&
     lk.c_slot.val == ed.dst.slot && lk.c_slot.val < 2 &&
-    lk.c_pat.val < 13 && patSpec lk.c_pat.val == (ed.dst.start, ed.dst.width) &&
+    lk.c_pat.val < 16 && patSpec lk.c_pat.val == (ed.dst.start, ed.dst.width) &&
     ed.dst.start + ed.dst.width ≤ 24 &&
-    15 ≤ lk.c_gl.val && lk.c_gl.val < 30 &&
+    15 ≤ lk.c_gl.val && lk.c_gl.val < 32 &&
     glOff (2 + lk.c_slot.val) ≤ lk.c_gl.val && lk.c_gl.val < glOff (2 + lk.c_slot.val + 1) &&
     glLoc lk.c_gl.val == lk.c_row.val % 16 &&
-    23 ≤ lk.c_gpl.val && lk.c_gpl.val < 43 &&
+    28 ≤ lk.c_gpl.val && lk.c_gpl.val < 51 &&
     gplOff (2 + lk.c_slot.val) ≤ lk.c_gpl.val && lk.c_gpl.val < gplOff (2 + lk.c_slot.val + 1) &&
     gplLoc lk.c_gpl.val == lk.c_row.val % 16 &&
     gplPat lk.c_gpl.val == lk.c_pat.val
@@ -539,96 +652,96 @@ private def checkLink (i : ℕ) : Bool :=
 private def checkTagGroup (c : ℕ) : Bool :=
   let t0 := tagOff c
   let t1 := tagOff (c + 1)
-  t0 ≤ t1 && t1 ≤ 266 && t1 - t0 ≤ 51 &&
+  t0 ≤ t1 && t1 ≤ 278 && t1 - t0 ≤ 52 &&
   let got := (List.range (t1 - t0)).map (fun d => (tagBlk (t0 + d), tagVal (t0 + d)))
   let exp :=
     if c < 15 then
-      (List.range 133).filterMap (fun i =>
+      (List.range 139).filterMap (fun i =>
         match COPY_LINKS_24.val[i]? with
         | some lk => if lk.p_gl.val == c then some (lk.p_row.val / 16, lk.tag.val) else none
         | none => none)
     else
-      (List.range 133).filterMap (fun i =>
+      (List.range 139).filterMap (fun i =>
         match COPY_LINKS_24.val[i]? with
         | some lk => if lk.c_gl.val == c then some (lk.c_row.val / 16, lk.tag.val) else none
         | none => none)
   got == exp
 
 private theorem tables_basic_ok :
-    N_GL = 30#usize ∧ N_SCRATCH = 73#usize ∧ COPY_LINKS_24_COUNT = 133#usize ∧
-    COPY_PATTERNS_24_COUNT = 13#usize ∧
-    glOff 0 = 0 ∧ glOff 1 = 9 ∧ glOff 2 = 15 ∧ glOff 3 = 26 ∧ glOff 4 = 30 ∧
-    gplOff 0 = 0 ∧ gplOff 1 = 17 ∧ gplOff 2 = 23 ∧ gplOff 3 = 38 ∧ gplOff 4 = 43 ∧
-    (List.range 30).all (fun c => glLoc c < 16) = true ∧
-    (List.range 43).all (fun pc => gplLoc pc < 16 && gplPat pc < 13) = true ∧
-    (List.range 266).all (fun t => tagBlk t < 64 && 1140850688 ≤ tagVal t && tagVal t < 1140850821) = true := by
+    N_GL = 32#usize ∧ N_SCRATCH = 83#usize ∧ COPY_LINKS_24_COUNT = 139#usize ∧
+    COPY_PATTERNS_24_COUNT = 16#usize ∧
+    glOff 0 = 0 ∧ glOff 1 = 9 ∧ glOff 2 = 15 ∧ glOff 3 = 27 ∧ glOff 4 = 32 ∧
+    gplOff 0 = 0 ∧ gplOff 1 = 19 ∧ gplOff 2 = 28 ∧ gplOff 3 = 45 ∧ gplOff 4 = 51 ∧
+    (List.range 32).all (fun c => glLoc c < 16) = true ∧
+    (List.range 51).all (fun pc => gplLoc pc < 16 && gplPat pc < 16) = true ∧
+    (List.range 278).all (fun t => tagBlk t < 64 && 1140850688 ≤ tagVal t && tagVal t < 1140850827) = true := by
   unfold N_GL N_SCRATCH COPY_LINKS_24_COUNT COPY_PATTERNS_24_COUNT
     glOff gplOff glLoc gplLoc gplPat tagBlk tagVal
     GL_OFFSETS GPL_OFFSETS GL_LOCALS GPL_LOCALS GPL_PATS TAG_BLOCKS TAG_VALS
   decide
 
-private theorem links_all_ok : (List.range 133).all checkLink = true := by
+private theorem links_all_ok : (List.range 139).all checkLink = true := by
   unfold checkLink glOff glLoc gplOff gplLoc gplPat patSpec
-    COPY_LINKS_24 Payment.edges GL_OFFSETS GL_LOCALS GPL_OFFSETS GPL_LOCALS GPL_PATS
+    COPY_LINKS_24 Payment.Pin3.edges Payment.edges GL_OFFSETS GL_LOCALS GPL_OFFSETS GPL_LOCALS GPL_PATS
   decide
 
-private theorem tags_all_ok : (List.range 30).all checkTagGroup = true := by
+private theorem tags_all_ok : (List.range 32).all checkTagGroup = true := by
   unfold checkTagGroup tagOff tagBlk tagVal
     TAG_OFFSETS TAG_BLOCKS TAG_VALS COPY_LINKS_24
   decide
 
-private def linkAt (i : Fin 133) : CopyLink24 :=
+private def linkAt (i : Fin 139) : CopyLink24 :=
   COPY_LINKS_24.val[i.val]'(by rw [COPY_LINKS_24.property]; exact i.isLt)
 
-private theorem link_ok (i : Fin 133) : checkLink i.val = true := by
+private theorem link_ok (i : Fin 139) : checkLink i.val = true := by
   have h := List.all_eq_true.mp links_all_ok i.val (List.mem_range.mpr i.isLt)
   exact h
 
-private structure LinkProps (i : Fin 133) : Prop where
+private structure LinkProps (i : Fin 139) : Prop where
   tag : (linkAt i).tag.val = 1140850688 + i.val
-  wk : (linkAt i).wk.val = (Payment.edge i).kind
+  wk : (linkAt i).wk.val = (Payment.Pin3.edge i).kind
   wk_lt : (linkAt i).wk.val < 5
-  wl : (linkAt i).wl.val = (Payment.edge i).level
+  wl : (linkAt i).wl.val = (Payment.Pin3.edge i).level
   wl_lt : (linkAt i).wl.val < 64
-  p_row : (linkAt i).p_row.val = (Payment.edge i).src.r
+  p_row : (linkAt i).p_row.val = (Payment.Pin3.edge i).src.r
   p_row_lt : (linkAt i).p_row.val < 1024
-  p_slot : (linkAt i).p_slot.val = (Payment.edge i).src.slot
+  p_slot : (linkAt i).p_slot.val = (Payment.Pin3.edge i).src.slot
   p_slot_lt : (linkAt i).p_slot.val < 2
-  p_pat_lt : (linkAt i).p_pat.val < 13
-  p_pat_spec : patSpec (linkAt i).p_pat.val = ((Payment.edge i).src.start, (Payment.edge i).src.width)
-  p_end_le : (Payment.edge i).src.start + (Payment.edge i).src.width ≤ 24
+  p_pat_lt : (linkAt i).p_pat.val < 16
+  p_pat_spec : patSpec (linkAt i).p_pat.val = ((Payment.Pin3.edge i).src.start, (Payment.Pin3.edge i).src.width)
+  p_end_le : (Payment.Pin3.edge i).src.start + (Payment.Pin3.edge i).src.width ≤ 24
   p_gl_lt : (linkAt i).p_gl.val < 15
   p_gl_lo : glOff (linkAt i).p_slot.val ≤ (linkAt i).p_gl.val
   p_gl_hi : (linkAt i).p_gl.val < glOff ((linkAt i).p_slot.val + 1)
   p_gl_loc : glLoc (linkAt i).p_gl.val = (linkAt i).p_row.val % 16
-  p_gpl_lt : (linkAt i).p_gpl.val < 23
+  p_gpl_lt : (linkAt i).p_gpl.val < 28
   p_gpl_lo : gplOff (linkAt i).p_slot.val ≤ (linkAt i).p_gpl.val
   p_gpl_hi : (linkAt i).p_gpl.val < gplOff ((linkAt i).p_slot.val + 1)
   p_gpl_loc : gplLoc (linkAt i).p_gpl.val = (linkAt i).p_row.val % 16
   p_gpl_pat : gplPat (linkAt i).p_gpl.val = (linkAt i).p_pat.val
-  c_row : (linkAt i).c_row.val = (Payment.edge i).dst.r
+  c_row : (linkAt i).c_row.val = (Payment.Pin3.edge i).dst.r
   c_row_lt : (linkAt i).c_row.val < 1024
-  c_slot : (linkAt i).c_slot.val = (Payment.edge i).dst.slot
+  c_slot : (linkAt i).c_slot.val = (Payment.Pin3.edge i).dst.slot
   c_slot_lt : (linkAt i).c_slot.val < 2
-  c_pat_lt : (linkAt i).c_pat.val < 13
-  c_pat_spec : patSpec (linkAt i).c_pat.val = ((Payment.edge i).dst.start, (Payment.edge i).dst.width)
-  c_end_le : (Payment.edge i).dst.start + (Payment.edge i).dst.width ≤ 24
+  c_pat_lt : (linkAt i).c_pat.val < 16
+  c_pat_spec : patSpec (linkAt i).c_pat.val = ((Payment.Pin3.edge i).dst.start, (Payment.Pin3.edge i).dst.width)
+  c_end_le : (Payment.Pin3.edge i).dst.start + (Payment.Pin3.edge i).dst.width ≤ 24
   c_gl_ge : 15 ≤ (linkAt i).c_gl.val
-  c_gl_lt : (linkAt i).c_gl.val < 30
+  c_gl_lt : (linkAt i).c_gl.val < 32
   c_gl_lo : glOff (2 + (linkAt i).c_slot.val) ≤ (linkAt i).c_gl.val
   c_gl_hi : (linkAt i).c_gl.val < glOff (2 + (linkAt i).c_slot.val + 1)
   c_gl_loc : glLoc (linkAt i).c_gl.val = (linkAt i).c_row.val % 16
-  c_gpl_ge : 23 ≤ (linkAt i).c_gpl.val
-  c_gpl_lt : (linkAt i).c_gpl.val < 43
+  c_gpl_ge : 28 ≤ (linkAt i).c_gpl.val
+  c_gpl_lt : (linkAt i).c_gpl.val < 51
   c_gpl_lo : gplOff (2 + (linkAt i).c_slot.val) ≤ (linkAt i).c_gpl.val
   c_gpl_hi : (linkAt i).c_gpl.val < gplOff (2 + (linkAt i).c_slot.val + 1)
   c_gpl_loc : gplLoc (linkAt i).c_gpl.val = (linkAt i).c_row.val % 16
   c_gpl_pat : gplPat (linkAt i).c_gpl.val = (linkAt i).c_pat.val
 
-private theorem link_props (i : Fin 133) : LinkProps i := by
+private theorem link_props (i : Fin 139) : LinkProps i := by
   have hc := link_ok i
   have hl1 : i.val < COPY_LINKS_24.val.length := by rw [COPY_LINKS_24.property]; exact i.isLt
-  have hl2 : i.val < Payment.edges.length := by rw [Payment.length_edges]; exact i.isLt
+  have hl2 : i.val < Payment.Pin3.edges.length := by rw [Payment.Pin3.length_edges]; exact i.isLt
   unfold checkLink at hc
   rw [List.getElem?_eq_getElem hl1, List.getElem?_eq_getElem hl2] at hc
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hc
@@ -751,45 +864,45 @@ private theorem add_quintic_to_raw (dst : Array U64 5#usize) (q : Quintic)
 
 private def scratchVal (s : Payment.Statement) (x : Fin 10 → F) (idx : ℕ) (k : ℕ) : F :=
   if k < 15 then
-    ∑ i : Fin 133, if i.val < idx ∧ Payment.enabled s i = true ∧ (linkAt i).p_gl.val = k then
+    ∑ i : Fin 139, if i.val < idx ∧ Payment.Pin3.enabled s i = true ∧ (linkAt i).p_gl.val = k then
       Payment.blockSelector x ((linkAt i).p_row.val / 16) else 0
-  else if k < 30 then
-    ∑ i : Fin 133, if i.val < idx ∧ Payment.enabled s i = true ∧ (linkAt i).c_gl.val = k then
+  else if k < 32 then
+    ∑ i : Fin 139, if i.val < idx ∧ Payment.Pin3.enabled s i = true ∧ (linkAt i).c_gl.val = k then
       Payment.blockSelector x ((linkAt i).c_row.val / 16) else 0
-  else if k < 53 then
-    ∑ i : Fin 133, if i.val < idx ∧ 30 + (linkAt i).p_gpl.val = k then
+  else if k < 60 then
+    ∑ i : Fin 139, if i.val < idx ∧ 32 + (linkAt i).p_gpl.val = k then
       Payment.blockSelector x ((linkAt i).p_row.val / 16) else 0
   else
-    ∑ i : Fin 133, if i.val < idx ∧ 30 + (linkAt i).c_gpl.val = k then
+    ∑ i : Fin 139, if i.val < idx ∧ 32 + (linkAt i).c_gpl.val = k then
       Payment.blockSelector x ((linkAt i).c_row.val / 16) else 0
 
 private def ScratchRawOK (v : alloc.vec.Vec (Array U64 5#usize)) (s : Payment.Statement)
     (x : Fin 10 → F) (idx : ℕ) : Prop :=
-  v.val.length = 73 ∧
-  ∀ k < 73, ∃ a, v.val[k]? = some a ∧ RawSumOK a (idx * 2147483647) (scratchVal s x idx k)
+  v.val.length = 83 ∧
+  ∀ k < 83, ∃ a, v.val[k]? = some a ∧ RawSumOK a (idx * 2147483647) (scratchVal s x idx k)
 
 private theorem loop0_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : SelectorsOK sel x)
     (append_index : U64) (variant : Variant24) (s : Payment.Statement)
     (hidx : append_index.val = s.appendIndex)
     (hvar : match variant with | .PrivateTransfer => s.transfer = true | .Withdrawal => s.transfer = false)
-    (sr : alloc.vec.Vec (Array U64 5#usize)) (idx : Usize) (hi : idx.val ≤ 133)
+    (sr : alloc.vec.Vec (Array U64 5#usize)) (idx : Usize) (hi : idx.val ≤ 139)
     (hsr : ScratchRawOK sr s x idx.val) :
     ∃ sr', evaluate_pair_with_selectors_24_loop0 sel append_index variant sr idx = Result.ok (sel, sr') ∧
-      ScratchRawOK sr' s x 133 := by
+      ScratchRawOK sr' s x 139 := by
   have hS := usize_size_ge
   obtain ⟨hNgl, hNscr, hCnt, _⟩ := tables_basic_ok
-  induction hd : 133 - idx.val generalizing sr idx with
+  induction hd : 139 - idx.val generalizing sr idx with
   | zero =>
-    have h133 : idx.val = 133 := by omega
+    have h169 : idx.val = 139 := by omega
     have hstop : ¬ (idx < COPY_LINKS_24_COUNT) := by
-      rw [hCnt]; change ¬ (idx.val < 133); omega
-    refine ⟨sr, ?_, by rw [h133] at hsr; exact hsr⟩
+      rw [hCnt]; change ¬ (idx.val < 139); omega
+    refine ⟨sr, ?_, by rw [h169] at hsr; exact hsr⟩
     unfold evaluate_pair_with_selectors_24_loop0; rw [loop]
     simp [evaluate_pair_with_selectors_24_loop0.body, hstop]
   | succ rem ih =>
-    have hilt : idx.val < 133 := by omega
+    have hilt : idx.val < 139 := by omega
     have hcond : idx < COPY_LINKS_24_COUNT := by rw [hCnt]; exact hilt
-    let fi : Fin 133 := ⟨idx.val, hilt⟩
+    let fi : Fin 139 := ⟨idx.val, hilt⟩
     let lk := linkAt fi
     have hlk_get : COPY_LINKS_24.val[idx.val]? = some lk := by
       have hl : idx.val < COPY_LINKS_24.val.length := by rw [COPY_LINKS_24.property]; exact hilt
@@ -801,13 +914,13 @@ private theorem loop0_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : Sel
     have hc_row_lt : lk.c_row.val < 1024 := hp.c_row_lt
     have hp_gl_lt : lk.p_gl.val < 15 := hp.p_gl_lt
     have hc_gl_ge : 15 ≤ lk.c_gl.val := hp.c_gl_ge
-    have hc_gl_lt : lk.c_gl.val < 30 := hp.c_gl_lt
-    have hp_gpl_lt : lk.p_gpl.val < 23 := hp.p_gpl_lt
-    have hc_gpl_ge : 23 ≤ lk.c_gpl.val := hp.c_gpl_ge
-    have hc_gpl_lt : lk.c_gpl.val < 43 := hp.c_gpl_lt
-    have hact_eq : link_weight_24 lk.wk lk.wl append_index variant = Result.ok (Payment.enabled s fi) := by
+    have hc_gl_lt : lk.c_gl.val < 32 := hp.c_gl_lt
+    have hp_gpl_lt : lk.p_gpl.val < 28 := hp.p_gpl_lt
+    have hc_gpl_ge : 28 ≤ lk.c_gpl.val := hp.c_gpl_ge
+    have hc_gpl_lt : lk.c_gpl.val < 51 := hp.c_gpl_lt
+    have hact_eq : link_weight_24 lk.wk lk.wl append_index variant = Result.ok (Payment.Pin3.enabled s fi) := by
       rw [link_weight_24_refines lk.wk lk.wl append_index variant s hidx hvar hp.wk_lt hp.wl_lt]
-      congr 1; unfold Payment.enabled; dsimp only [lk]; rw [← hp.wk, ← hp.wl]
+      congr 1; unfold Payment.Pin3.enabled; dsimp only [lk]; rw [← hp.wk, ← hp.wl]
       rfl
     have hp_blk_v : (core.convert.num.FromUsizeU16.from (U16.wrapping_shr lk.p_row 4#u32)).val = lk.p_row.val / 16 := by
       rw [from_usize_u16_val, u16_shr4_val]
@@ -824,7 +937,7 @@ private theorem loop0_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : Sel
     have hcgl_v : (core.convert.num.FromUsizeU8.from lk.c_gl).val = lk.c_gl.val := from_usize_u8_val lk.c_gl
     have hgl_ne : lk.p_gl.val ≠ lk.c_gl.val := by omega
     have hcond_step : ∃ sr1,
-        (if Payment.enabled s fi then do
+        (if Payment.Pin3.enabled s fi then do
             let i4 ← lift (core.convert.num.FromUsizeU8.from lk.p_gl)
             let (dst, back) ← alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Array U64 5#usize)) sr i4
             let i5 ← Array.index_usize qP 0#usize; let i6 ← lift (UScalar.cast .U64 i5)
@@ -852,13 +965,13 @@ private theorem loop0_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : Sel
             let i44 ← Array.index_usize dst10 4#usize; let i45 ← lift (U64.wrapping_add i44 i43); let a ← Array.update dst10 4#usize i45
             Result.ok (back1 a)
           else Result.ok sr) = Result.ok sr1 ∧
-        sr1.val.length = 73 ∧
-        (∀ k < 73, ∃ a, sr1.val[k]? = some a ∧
-          if k < 30 then RawSumOK a ((idx.val + 1) * 2147483647) (scratchVal s x (idx.val + 1) k)
+        sr1.val.length = 83 ∧
+        (∀ k < 83, ∃ a, sr1.val[k]? = some a ∧
+          if k < 32 then RawSumOK a ((idx.val + 1) * 2147483647) (scratchVal s x (idx.val + 1) k)
           else RawSumOK a (idx.val * 2147483647) (scratchVal s x idx.val k)) := by
-      have hsplit_gl (k : ℕ) (hk : k < 30) :
+      have hsplit_gl (k : ℕ) (hk : k < 32) :
           scratchVal s x (idx.val + 1) k = scratchVal s x idx.val k +
-            if Payment.enabled s fi = true then
+            if Payment.Pin3.enabled s fi = true then
               (if k < 15 ∧ lk.p_gl.val = k then Payment.blockSelector x (lk.p_row.val / 16)
                else if 15 ≤ k ∧ lk.c_gl.val = k then Payment.blockSelector x (lk.c_row.val / 16) else 0)
             else 0 := by
@@ -866,34 +979,34 @@ private theorem loop0_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : Sel
         by_cases hk15 : k < 15
         · simp only [hk15, ↓reduceIte, show ¬ (15 ≤ k) by omega, false_and]
           rw [← Finset.sum_erase_add _ _ (Finset.mem_univ fi)]
-          have hrest : (∑ i ∈ Finset.univ.erase fi, if i.val < idx.val + 1 ∧ Payment.enabled s i = true ∧ (linkAt i).p_gl.val = k then Payment.blockSelector x ((linkAt i).p_row.val / 16) else 0) =
-              ∑ i : Fin 133, if i.val < idx.val ∧ Payment.enabled s i = true ∧ (linkAt i).p_gl.val = k then Payment.blockSelector x ((linkAt i).p_row.val / 16) else 0 := by
+          have hrest : (∑ i ∈ Finset.univ.erase fi, if i.val < idx.val + 1 ∧ Payment.Pin3.enabled s i = true ∧ (linkAt i).p_gl.val = k then Payment.blockSelector x ((linkAt i).p_row.val / 16) else 0) =
+              ∑ i : Fin 139, if i.val < idx.val ∧ Payment.Pin3.enabled s i = true ∧ (linkAt i).p_gl.val = k then Payment.blockSelector x ((linkAt i).p_row.val / 16) else 0 := by
             rw [← Finset.sum_erase_add _ _ (Finset.mem_univ fi)]
             simp only [fi, lt_irrefl, false_and, ↓reduceIte, add_zero]
             apply Finset.sum_congr rfl; intro i hi'
             have hne : i.val ≠ idx.val := fun h => (Finset.mem_erase.mp hi').1 (Fin.ext h)
             by_cases hc : i.val < idx.val <;> simp [hc, show i.val < idx.val + 1 ↔ i.val < idx.val by omega]
           rw [hrest]; congr 1
-          cases he : Payment.enabled s fi <;> by_cases hkl : lk.p_gl.val = k <;> simp [fi, lk, he, hkl]
+          cases he : Payment.Pin3.enabled s fi <;> by_cases hkl : lk.p_gl.val = k <;> simp [fi, lk, he, hkl]
         · simp only [hk15, hk, ↓reduceIte, false_and, show 15 ≤ k by omega, true_and]
           rw [← Finset.sum_erase_add _ _ (Finset.mem_univ fi)]
-          have hrest : (∑ i ∈ Finset.univ.erase fi, if i.val < idx.val + 1 ∧ Payment.enabled s i = true ∧ (linkAt i).c_gl.val = k then Payment.blockSelector x ((linkAt i).c_row.val / 16) else 0) =
-              ∑ i : Fin 133, if i.val < idx.val ∧ Payment.enabled s i = true ∧ (linkAt i).c_gl.val = k then Payment.blockSelector x ((linkAt i).c_row.val / 16) else 0 := by
+          have hrest : (∑ i ∈ Finset.univ.erase fi, if i.val < idx.val + 1 ∧ Payment.Pin3.enabled s i = true ∧ (linkAt i).c_gl.val = k then Payment.blockSelector x ((linkAt i).c_row.val / 16) else 0) =
+              ∑ i : Fin 139, if i.val < idx.val ∧ Payment.Pin3.enabled s i = true ∧ (linkAt i).c_gl.val = k then Payment.blockSelector x ((linkAt i).c_row.val / 16) else 0 := by
             rw [← Finset.sum_erase_add _ _ (Finset.mem_univ fi)]
             simp only [fi, lt_irrefl, false_and, ↓reduceIte, add_zero]
             apply Finset.sum_congr rfl; intro i hi'
             have hne : i.val ≠ idx.val := fun h => (Finset.mem_erase.mp hi').1 (Fin.ext h)
             by_cases hc : i.val < idx.val <;> simp [hc, show i.val < idx.val + 1 ↔ i.val < idx.val by omega]
           rw [hrest]; congr 1
-          cases he : Payment.enabled s fi <;> by_cases hkl : lk.c_gl.val = k <;> simp [fi, lk, he, hkl]
-      cases he : Payment.enabled s fi
+          cases he : Payment.Pin3.enabled s fi <;> by_cases hkl : lk.c_gl.val = k <;> simp [fi, lk, he, hkl]
+      cases he : Payment.Pin3.enabled s fi
       · refine ⟨sr, by simp [he], hsr.1, fun k hk => ?_⟩
         obtain ⟨a, ha, hra⟩ := hsr.2 k hk
         refine ⟨a, ha, ?_⟩
-        by_cases hk30 : k < 30
-        · simp only [hk30, ↓reduceIte, hsplit_gl k hk30, he, Bool.false_eq_true, ↓reduceIte, add_zero]
+        by_cases hk32 : k < 32
+        · simp only [hk32, ↓reduceIte, hsplit_gl k hk32, he, Bool.false_eq_true, ↓reduceIte, add_zero]
           exact ⟨fun j hj => le_trans (hra.1 j hj) (Nat.mul_le_mul_right _ (by omega)), hra.2⟩
-        · simp only [hk30, ↓reduceIte]; exact hra
+        · simp only [hk32, ↓reduceIte]; exact hra
       · obtain ⟨dP, hdP, hrP⟩ := hsr.2 lk.p_gl.val (by omega)
         obtain ⟨backP, ebackP, lenP, eqP, neP⟩ := vec_index_mut_of_getElem? sr (core.convert.num.FromUsizeU8.from lk.p_gl) (by rw [hpgl_v]; exact hdP)
         obtain ⟨dP', edP', hrP'⟩ := add_quintic_to_raw dP qP hrP cqP (by omega)
@@ -908,114 +1021,114 @@ private theorem loop0_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : Sel
           rw [edP']
           simp only [show backP dP' = sr2 from rfl, ebackC, bind_ok, Aeneas.Std.uncurry]
           rw [edC']
-        · by_cases hk30 : k < 30
-          · simp only [hk30, ↓reduceIte]
+        · by_cases hk32 : k < 32
+          · simp only [hk32, ↓reduceIte]
             by_cases hkc : k = lk.c_gl.val
             · subst hkc
               refine ⟨dC', by rw [← hcgl_v]; exact eqC dC', ?_⟩
-              rw [hsplit_gl lk.c_gl.val hk30, he]; simp only [show ¬ (lk.c_gl.val < 15) by omega, show 15 ≤ lk.c_gl.val by omega, ↓reduceIte, true_and, false_and]
+              rw [hsplit_gl lk.c_gl.val hk32, he]; simp only [show ¬ (lk.c_gl.val < 15) by omega, show 15 ≤ lk.c_gl.val by omega, ↓reduceIte, true_and, false_and]
               rw [show (idx.val + 1) * 2147483647 = idx.val * 2147483647 + 2147483647 by ring]
               simpa only [vqC] using hrC'
             · rw [neC dC' k (by omega)]
               by_cases hkp : k = lk.p_gl.val
               · subst hkp
                 refine ⟨dP', by rw [← hpgl_v]; exact eqP dP', ?_⟩
-                rw [hsplit_gl lk.p_gl.val hk30, he]; simp only [show lk.p_gl.val < 15 by omega, ↓reduceIte, true_and]
+                rw [hsplit_gl lk.p_gl.val hk32, he]; simp only [show lk.p_gl.val < 15 by omega, ↓reduceIte, true_and]
                 rw [show (idx.val + 1) * 2147483647 = idx.val * 2147483647 + 2147483647 by ring]
                 simpa only [vqP] using hrP'
               · rw [neP dP' k (by omega)]
                 obtain ⟨a, ha, hra⟩ := hsr.2 k hk
                 refine ⟨a, ha, ?_⟩
-                rw [hsplit_gl k hk30, he]
+                rw [hsplit_gl k hk32, he]
                 simp only [show lk.p_gl.val ≠ k from Ne.symm hkp, show lk.c_gl.val ≠ k from Ne.symm hkc,
                   and_false, ↓reduceIte, add_zero]
                 exact ⟨fun j hj => le_trans (hra.1 j hj) (Nat.mul_le_mul_right _ (by omega)), hra.2⟩
-          · simp only [hk30, ↓reduceIte]
+          · simp only [hk32, ↓reduceIte]
             rw [neC dC' k (by omega), neP dP' k (by omega)]
             exact hsr.2 k hk
     obtain ⟨sr1, esr1, hsr1_len, hsr1_v⟩ := hcond_step
     -- Unconditional update of 30 + p_gpl (30..52) and 30 + c_gpl (53..72)
-    have hpgpl_v : (Usize.wrapping_add N_GL (core.convert.num.FromUsizeU8.from lk.p_gpl)).val = 30 + lk.p_gpl.val := by
+    have hpgpl_v : (Usize.wrapping_add N_GL (core.convert.num.FromUsizeU8.from lk.p_gpl)).val = 32 + lk.p_gpl.val := by
       rw [hNgl, usize_add_val_lt (by rw [from_usize_u8_val]; simp only [UScalar.ofNatCore_val_eq]; omega),
         from_usize_u8_val]; rfl
-    have hcgpl_v : (Usize.wrapping_add N_GL (core.convert.num.FromUsizeU8.from lk.c_gpl)).val = 30 + lk.c_gpl.val := by
+    have hcgpl_v : (Usize.wrapping_add N_GL (core.convert.num.FromUsizeU8.from lk.c_gpl)).val = 32 + lk.c_gpl.val := by
       rw [hNgl, usize_add_val_lt (by rw [from_usize_u8_val]; simp only [UScalar.ofNatCore_val_eq]; omega),
         from_usize_u8_val]; rfl
-    obtain ⟨dP, hdP, hrP⟩ := hsr1_v (30 + lk.p_gpl.val) (by omega)
-    simp only [show ¬ (30 + lk.p_gpl.val < 30) by omega, ↓reduceIte] at hrP
+    obtain ⟨dP, hdP, hrP⟩ := hsr1_v (32 + lk.p_gpl.val) (by omega)
+    simp only [show ¬ (32 + lk.p_gpl.val < 32) by omega, ↓reduceIte] at hrP
     obtain ⟨backP, ebackP, lenP, eqP, neP⟩ := vec_index_mut_of_getElem? sr1
       (Usize.wrapping_add N_GL (core.convert.num.FromUsizeU8.from lk.p_gpl)) (by rw [hpgpl_v]; exact hdP)
     obtain ⟨dP', edP', hrP'⟩ := add_quintic_to_raw dP qP hrP cqP (by omega)
     let sr2 := backP dP'
-    obtain ⟨dC, hdC, hrC⟩ := hsr1_v (30 + lk.c_gpl.val) (by omega)
-    simp only [show ¬ (30 + lk.c_gpl.val < 30) by omega, ↓reduceIte] at hrC
-    have hdC2 : sr2.val[30 + lk.c_gpl.val]? = some dC := by
-      rw [show sr2 = backP dP' from rfl, neP dP' (30 + lk.c_gpl.val) (by omega)]; exact hdC
+    obtain ⟨dC, hdC, hrC⟩ := hsr1_v (32 + lk.c_gpl.val) (by omega)
+    simp only [show ¬ (32 + lk.c_gpl.val < 32) by omega, ↓reduceIte] at hrC
+    have hdC2 : sr2.val[32 + lk.c_gpl.val]? = some dC := by
+      rw [show sr2 = backP dP' from rfl, neP dP' (32 + lk.c_gpl.val) (by omega)]; exact hdC
     obtain ⟨backC, ebackC, lenC, eqC, neC⟩ := vec_index_mut_of_getElem? sr2
       (Usize.wrapping_add N_GL (core.convert.num.FromUsizeU8.from lk.c_gpl)) (by rw [hcgpl_v]; exact hdC2)
     obtain ⟨dC', edC', hrC'⟩ := add_quintic_to_raw dC qC hrC cqC (by omega)
     let sr_next := backC dC'
     have hidx1 : (Usize.wrapping_add idx 1#usize).val = idx.val + 1 := by
       rw [usize_add_val_lt (by simp only [UScalar.ofNatCore_val_eq]; omega)]; rfl
-    have hsplit_gpl (k : ℕ) (hk1 : 30 ≤ k) (hk2 : k < 73) :
+    have hsplit_gpl (k : ℕ) (hk1 : 32 ≤ k) (hk2 : k < 83) :
         scratchVal s x (idx.val + 1) k = scratchVal s x idx.val k +
-          (if k < 53 ∧ 30 + lk.p_gpl.val = k then Payment.blockSelector x (lk.p_row.val / 16)
-           else if 53 ≤ k ∧ 30 + lk.c_gpl.val = k then Payment.blockSelector x (lk.c_row.val / 16) else 0) := by
+          (if k < 60 ∧ 32 + lk.p_gpl.val = k then Payment.blockSelector x (lk.p_row.val / 16)
+           else if 60 ≤ k ∧ 32 + lk.c_gpl.val = k then Payment.blockSelector x (lk.c_row.val / 16) else 0) := by
       unfold scratchVal
       have h15 : ¬ (k < 15) := by omega
-      have h30 : ¬ (k < 30) := by omega
-      by_cases hk53 : k < 53
-      · simp only [h15, h30, hk53, ↓reduceIte, show ¬ (53 ≤ k) by omega, false_and, true_and]
+      have h32 : ¬ (k < 32) := by omega
+      by_cases hk60 : k < 60
+      · simp only [h15, h32, hk60, ↓reduceIte, show ¬ (60 ≤ k) by omega, false_and, true_and]
         rw [← Finset.sum_erase_add _ _ (Finset.mem_univ fi)]
-        have hrest : (∑ i ∈ Finset.univ.erase fi, if i.val < idx.val + 1 ∧ 30 + (linkAt i).p_gpl.val = k then Payment.blockSelector x ((linkAt i).p_row.val / 16) else 0) =
-            ∑ i : Fin 133, if i.val < idx.val ∧ 30 + (linkAt i).p_gpl.val = k then Payment.blockSelector x ((linkAt i).p_row.val / 16) else 0 := by
+        have hrest : (∑ i ∈ Finset.univ.erase fi, if i.val < idx.val + 1 ∧ 32 + (linkAt i).p_gpl.val = k then Payment.blockSelector x ((linkAt i).p_row.val / 16) else 0) =
+            ∑ i : Fin 139, if i.val < idx.val ∧ 32 + (linkAt i).p_gpl.val = k then Payment.blockSelector x ((linkAt i).p_row.val / 16) else 0 := by
           rw [← Finset.sum_erase_add _ _ (Finset.mem_univ fi)]
           simp only [fi, lt_irrefl, false_and, ↓reduceIte, add_zero]
           apply Finset.sum_congr rfl; intro i hi'
           have hne : i.val ≠ idx.val := fun h => (Finset.mem_erase.mp hi').1 (Fin.ext h)
           by_cases hc : i.val < idx.val <;> simp [hc, show i.val < idx.val + 1 ↔ i.val < idx.val by omega]
         rw [hrest]; congr 1
-        by_cases hkl : 30 + lk.p_gpl.val = k <;> simp [fi, lk, hkl]
-      · simp only [h15, h30, hk53, ↓reduceIte, show 53 ≤ k by omega, true_and, false_and]
+        by_cases hkl : 32 + lk.p_gpl.val = k <;> simp [fi, lk, hkl]
+      · simp only [h15, h32, hk60, ↓reduceIte, show 60 ≤ k by omega, true_and, false_and]
         rw [← Finset.sum_erase_add _ _ (Finset.mem_univ fi)]
-        have hrest : (∑ i ∈ Finset.univ.erase fi, if i.val < idx.val + 1 ∧ 30 + (linkAt i).c_gpl.val = k then Payment.blockSelector x ((linkAt i).c_row.val / 16) else 0) =
-            ∑ i : Fin 133, if i.val < idx.val ∧ 30 + (linkAt i).c_gpl.val = k then Payment.blockSelector x ((linkAt i).c_row.val / 16) else 0 := by
+        have hrest : (∑ i ∈ Finset.univ.erase fi, if i.val < idx.val + 1 ∧ 32 + (linkAt i).c_gpl.val = k then Payment.blockSelector x ((linkAt i).c_row.val / 16) else 0) =
+            ∑ i : Fin 139, if i.val < idx.val ∧ 32 + (linkAt i).c_gpl.val = k then Payment.blockSelector x ((linkAt i).c_row.val / 16) else 0 := by
           rw [← Finset.sum_erase_add _ _ (Finset.mem_univ fi)]
           simp only [fi, lt_irrefl, false_and, ↓reduceIte, add_zero]
           apply Finset.sum_congr rfl; intro i hi'
           have hne : i.val ≠ idx.val := fun h => (Finset.mem_erase.mp hi').1 (Fin.ext h)
           by_cases hc : i.val < idx.val <;> simp [hc, show i.val < idx.val + 1 ↔ i.val < idx.val by omega]
         rw [hrest]; congr 1
-        by_cases hkl : 30 + lk.c_gpl.val = k <;> simp [fi, lk, hkl]
+        by_cases hkl : 32 + lk.c_gpl.val = k <;> simp [fi, lk, hkl]
     have hsr_next : ScratchRawOK sr_next s x (Usize.wrapping_add idx 1#usize).val := by
       rw [hidx1]
       refine ⟨by rw [show sr_next = backC dC' from rfl, lenC, lenP, hsr1_len], fun k hk => ?_⟩
-      by_cases hk30 : k < 30
+      by_cases hk32 : k < 32
       · rw [show sr_next = backC dC' from rfl, neC dC' k (by omega), neP dP' k (by omega)]
         obtain ⟨a, ha, hra⟩ := hsr1_v k hk
-        simp only [hk30, ↓reduceIte] at hra
+        simp only [hk32, ↓reduceIte] at hra
         exact ⟨a, ha, hra⟩
-      · by_cases hkc : k = 30 + lk.c_gpl.val
+      · by_cases hkc : k = 32 + lk.c_gpl.val
         · subst hkc
           refine ⟨dC', by rw [show sr_next = backC dC' from rfl, ← hcgpl_v]; exact eqC dC', ?_⟩
-          rw [hsplit_gpl (30 + lk.c_gpl.val) (by omega) hk]
-          simp only [show ¬ (30 + lk.c_gpl.val < 53) by omega, show 53 ≤ 30 + lk.c_gpl.val by omega, ↓reduceIte, true_and, false_and]
+          rw [hsplit_gpl (32 + lk.c_gpl.val) (by omega) hk]
+          simp only [show ¬ (32 + lk.c_gpl.val < 60) by omega, show 60 ≤ 32 + lk.c_gpl.val by omega, ↓reduceIte, true_and, false_and]
           rw [show (idx.val + 1) * 2147483647 = idx.val * 2147483647 + 2147483647 by ring]
           simpa only [vqC] using hrC'
         · rw [show sr_next = backC dC' from rfl, neC dC' k (by omega)]
-          by_cases hkp : k = 30 + lk.p_gpl.val
+          by_cases hkp : k = 32 + lk.p_gpl.val
           · subst hkp
             refine ⟨dP', by rw [← hpgpl_v]; exact eqP dP', ?_⟩
-            rw [hsplit_gpl (30 + lk.p_gpl.val) (by omega) hk]
-            simp only [show 30 + lk.p_gpl.val < 53 by omega, ↓reduceIte, true_and]
+            rw [hsplit_gpl (32 + lk.p_gpl.val) (by omega) hk]
+            simp only [show 32 + lk.p_gpl.val < 60 by omega, ↓reduceIte, true_and]
             rw [show (idx.val + 1) * 2147483647 = idx.val * 2147483647 + 2147483647 by ring]
             simpa only [vqP] using hrP'
           · rw [neP dP' k (by omega)]
             obtain ⟨a, ha, hra⟩ := hsr1_v k hk
-            simp only [hk30, ↓reduceIte] at hra
+            simp only [hk32, ↓reduceIte] at hra
             refine ⟨a, ha, ?_⟩
             rw [hsplit_gpl k (by omega) hk]
-            simp only [show 30 + lk.p_gpl.val ≠ k from Ne.symm hkp, show 30 + lk.c_gpl.val ≠ k from Ne.symm hkc,
+            simp only [show 32 + lk.p_gpl.val ≠ k from Ne.symm hkp, show 32 + lk.c_gpl.val ≠ k from Ne.symm hkc,
               and_false, ↓reduceIte, add_zero]
             exact ⟨fun j hj => le_trans (hra.1 j hj) (by omega), hra.2⟩
     obtain ⟨sr', esr', hsr'⟩ := ih sr_next (Usize.wrapping_add idx 1#usize) (by omega) hsr_next (by omega)
@@ -1032,25 +1145,25 @@ private theorem loop0_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : Sel
     unfold evaluate_pair_with_selectors_24_loop0; rw [loop]; simp only [hbody, bind_ok]; exact esr'
 
 private def ScratchOK (v : alloc.vec.Vec Quintic) (s : Payment.Statement) (x : Fin 10 → F) (n : ℕ) : Prop :=
-  v.val.length = 73 ∧
-  ∀ k < n, ∃ q, v.val[k]? = some q ∧ CanonF q ∧ absF q = scratchVal s x 133 k
+  v.val.length = 83 ∧
+  ∀ k < n, ∃ q, v.val[k]? = some q ∧ CanonF q ∧ absF q = scratchVal s x 139 k
 
 private theorem loop1_refines (sr : alloc.vec.Vec (Array U64 5#usize)) (s : Payment.Statement)
-    (x : Fin 10 → F) (hsr : ScratchRawOK sr s x 133)
-    (sc : alloc.vec.Vec Quintic) (k : Usize) (hk : k.val ≤ 73) (hsc : ScratchOK sc s x k.val) :
+    (x : Fin 10 → F) (hsr : ScratchRawOK sr s x 139)
+    (sc : alloc.vec.Vec Quintic) (k : Usize) (hk : k.val ≤ 83) (hsc : ScratchOK sc s x k.val) :
     ∃ sc', evaluate_pair_with_selectors_24_loop1 sr sc k = Result.ok sc' ∧
-      ScratchOK sc' s x 73 := by
+      ScratchOK sc' s x 83 := by
   have hS := usize_size_ge
   obtain ⟨_, hNscr, _⟩ := tables_basic_ok
-  induction hd : 73 - k.val generalizing sc k with
+  induction hd : 83 - k.val generalizing sc k with
   | zero =>
-    have h73 : k.val = 73 := by omega
-    have hstop : ¬ (k < N_SCRATCH) := by rw [hNscr]; change ¬ (k.val < 73); omega
-    refine ⟨sc, ?_, by rw [h73] at hsc; exact hsc⟩
+    have h83 : k.val = 83 := by omega
+    have hstop : ¬ (k < N_SCRATCH) := by rw [hNscr]; change ¬ (k.val < 83); omega
+    refine ⟨sc, ?_, by rw [h83] at hsc; exact hsc⟩
     unfold evaluate_pair_with_selectors_24_loop1; rw [loop]
     simp [evaluate_pair_with_selectors_24_loop1.body, hstop]
   | succ rem ih =>
-    have hklt : k.val < 73 := by omega
+    have hklt : k.val < 83 := by omega
     have hcond : k < N_SCRATCH := by rw [hNscr]; exact hklt
     obtain ⟨r, hr, hrr⟩ := hsr.2 k.val hklt
     have er_r := vec_index_of_getElem? sr k hr
@@ -1065,7 +1178,7 @@ private theorem loop1_refines (sr : alloc.vec.Vec (Array U64 5#usize)) (s : Paym
     obtain ⟨back, eback, hlen, heq, hne⟩ := vec_index_mut_of_getElem? sc k (List.getElem?_eq_getElem hsc_lt)
     let q : Quintic := Array.make 5#usize [i1, i3, i5, i7, i9]
     have cq : CanonF q := ⟨ci1, ci3, ci5, ci7, ci9⟩
-    have vq : absF q = scratchVal s x 133 k.val := by
+    have vq : absF q = scratchVal s x 139 k.val := by
       change eval5 (absM31 i1) (absM31 i3) (absM31 i5) (absM31 i7) (absM31 i9) = _
       rw [vi1, vi3, vi5, vi7, vi9]; exact hrr.2
     have hk1 : (Usize.wrapping_add k 1#usize).val = k.val + 1 := by
@@ -1094,19 +1207,19 @@ private theorem loop1_refines (sr : alloc.vec.Vec (Array U64 5#usize)) (s : Paym
 
 private theorem tag_inner_loop_refines (high : Array Quintic 64#usize) (x : Fin 10 → F)
     (hhigh : ∀ b : Fin 64, ∃ q, high.val[b.val]? = some q ∧ CanonF q ∧ absF q = Payment.blockSelector x b.val)
-    (t0 t1 : Usize) (ht0 : t0.val ≤ t1.val) (ht1 : t1.val ≤ 266) (hspan : t1.val - t0.val ≤ 51)
+    (t0 t1 : Usize) (ht0 : t0.val ≤ t1.val) (ht1 : t1.val ≤ 278) (hspan : t1.val - t0.val ≤ 52)
     (sh0 sh1 sh2 sh3 sh4 sd0 sd1 sd2 sd3 sd4 : U64) (cnt : ℕ) (t : Usize)
     (ht_lo : t0.val ≤ t.val) (ht_hi : t.val ≤ t1.val) (hcnt : cnt = t.val - t0.val)
     (hsh_b : ∀ k < 5, (limb (five sh0 sh1 sh2 sh3 sh4) k).val ≤ cnt * 2147483647)
-    (hsd_b : ∀ k < 5, (limb (five sd0 sd1 sd2 sd3 sd4) k).val ≤ cnt * (2147483647 * 133))
+    (hsd_b : ∀ k < 5, (limb (five sd0 sd1 sd2 sd3 sd4) k).val ≤ cnt * (2147483647 * 139))
     (vh : F) (vd : F)
     (hsh_v : evalU64x5 (five sh0 sh1 sh2 sh3 sh4) = vh)
     (hsd_v : evalU64x5 (five sd0 sd1 sd2 sd3 sd4) = vd) :
     ∃ sh0' sh1' sh2' sh3' sh4' sd0' sd1' sd2' sd3' sd4',
       evaluate_pair_with_selectors_24_loop2_loop0_loop0 high t1 sh0 sh1 sh2 sh3 sh4 sd0 sd1 sd2 sd3 sd4 t =
         Result.ok (sh0', sh1', sh2', sh3', sh4', sd0', sd1', sd2', sd3', sd4') ∧
-      (∀ k < 5, (limb (five sh0' sh1' sh2' sh3' sh4') k).val ≤ 51 * 2147483647) ∧
-      (∀ k < 5, (limb (five sd0' sd1' sd2' sd3' sd4') k).val ≤ 51 * (2147483647 * 133)) ∧
+      (∀ k < 5, (limb (five sh0' sh1' sh2' sh3' sh4') k).val ≤ 52 * 2147483647) ∧
+      (∀ k < 5, (limb (five sd0' sd1' sd2' sd3' sd4') k).val ≤ 52 * (2147483647 * 139)) ∧
       evalU64x5 (five sh0' sh1' sh2' sh3' sh4') =
         vh + ∑ j ∈ Finset.Ico t.val t1.val, Payment.blockSelector x (tagBlk j) ∧
       evalU64x5 (five sd0' sd1' sd2' sd3' sd4') =
@@ -1126,13 +1239,13 @@ private theorem tag_inner_loop_refines (high : Array Quintic 64#usize) (x : Fin 
     simp [evaluate_pair_with_selectors_24_loop2_loop0_loop0.body, hstop]
   | succ rem ih =>
     have htlt : t.val < t1.val := by omega
-    have ht266 : t.val < 266 := by omega
+    have ht278 : t.val < 278 := by omega
     have hcond : t < t1 := htlt
-    have htb_t := List.all_eq_true.mp htb_all t.val (List.mem_range.mpr ht266)
+    have htb_t := List.all_eq_true.mp htb_all t.val (List.mem_range.mpr ht278)
     simp only [Bool.and_eq_true, decide_eq_true_eq] at htb_t
     obtain ⟨⟨hblk64, htv_lo⟩, htv_hi⟩ := htb_t
-    have htb_len : t.val < TAG_BLOCKS.val.length := by rw [TAG_BLOCKS.property]; exact ht266
-    have htv_len : t.val < TAG_VALS.val.length := by rw [TAG_VALS.property]; exact ht266
+    have htb_len : t.val < TAG_BLOCKS.val.length := by rw [TAG_BLOCKS.property]; exact ht278
+    have htv_len : t.val < TAG_VALS.val.length := by rw [TAG_VALS.property]; exact ht278
     let blkU := TAG_BLOCKS.val[t.val]
     let tvU := TAG_VALS.val[t.val]
     have hblkU_v : blkU.val = tagBlk t.val := by
@@ -1166,7 +1279,7 @@ private theorem tag_inner_loop_refines (high : Array Quintic 64#usize) (x : Fin 
     let sh2' := U64.wrapping_add sh2 h2; let sd2' := U64.wrapping_add sd2 (U64.wrapping_mul h2 d64)
     let sh3' := U64.wrapping_add sh3 h3; let sd3' := U64.wrapping_add sd3 (U64.wrapping_mul h3 d64)
     let sh4' := U64.wrapping_add sh4 h4; let sd4' := U64.wrapping_add sd4 (U64.wrapping_mul h4 d64)
-    have hcnt51 : cnt < 51 := by omega
+    have hcnt52 : cnt < 52 := by omega
     have hadd_u32 (a : U64) (b : U32) (h : a.val + b.val < 18446744073709551616) :
         (U64.wrapping_add a (UScalar.cast .U64 b)).val = a.val + b.val := by
       rw [u64_add_no_wrap (h := by rw [u32_to_u64_val]; exact h), u32_to_u64_val]
@@ -1189,10 +1302,10 @@ private theorem tag_inner_loop_refines (high : Array Quintic 64#usize) (x : Fin 
     have hsd_step (k : ℕ) (hk : k < 5) :
         (limb (five sd0' sd1' sd2' sd3' sd4') k).val =
           (limb (five sd0 sd1 sd2 sd3 sd4) k).val + (limb q k).val * (tagVal t.val - 1140850688) ∧
-        (limb (five sd0' sd1' sd2' sd3' sd4') k).val ≤ (cnt + 1) * (2147483647 * 133) := by
+        (limb (five sd0' sd1' sd2' sd3' sd4') k).val ≤ (cnt + 1) * (2147483647 * 139) := by
       have hql := q_lt k hk; change (limb q k).val < 2147483647 at hql
       have hb := hsd_b k hk
-      have hmul : (limb q k).val * (tagVal t.val - 1140850688) ≤ 2147483647 * 133 :=
+      have hmul : (limb q k).val * (tagVal t.val - 1140850688) ≤ 2147483647 * 139 :=
         Nat.mul_le_mul (by omega) (by omega)
       interval_cases k <;>
         (simp only [five, limb, Array.make_val, List.getElem?_cons_zero, List.getElem?_cons_succ,
@@ -1243,8 +1356,8 @@ private theorem tag_inner_loop_refines (high : Array Quintic 64#usize) (x : Fin 
 
 private theorem tag_combine_refines (sh0 sh1 sh2 sh3 sh4 sd0 sd1 sd2 sd3 sd4 : U64)
     (vh vd : F)
-    (hsh_b : ∀ k < 5, (limb (five sh0 sh1 sh2 sh3 sh4) k).val ≤ 51 * 2147483647)
-    (hsd_b : ∀ k < 5, (limb (five sd0 sd1 sd2 sd3 sd4) k).val ≤ 51 * (2147483647 * 133))
+    (hsh_b : ∀ k < 5, (limb (five sh0 sh1 sh2 sh3 sh4) k).val ≤ 52 * 2147483647)
+    (hsd_b : ∀ k < 5, (limb (five sd0 sd1 sd2 sd3 sd4) k).val ≤ 52 * (2147483647 * 139))
     (hsh_v : evalU64x5 (five sh0 sh1 sh2 sh3 sh4) = vh)
     (hsd_v : evalU64x5 (five sd0 sd1 sd2 sd3 sd4) = vd) :
     ∃ q,
@@ -1262,7 +1375,7 @@ private theorem tag_combine_refines (sh0 sh1 sh2 sh3 sh4 sd0 sd1 sd2 sd3 sd4 : U
           let i24 ← red_u64 (U64.wrapping_add (U64.wrapping_mul i21 evaluate_pair_with_selectors_24.TAG_BASE) sd4)
           cont (Array.make 5#usize [i8, i12, i16, i20, i24])) = cont q) ∧
       CanonF q ∧ absF q = vh * (1140850688 : F) + vd := by
-  have one (sh sd : U64) (hb_sh : sh.val ≤ 51 * 2147483647) (hb_sd : sd.val ≤ 51 * (2147483647 * 133)) :
+  have one (sh sd : U64) (hb_sh : sh.val ≤ 52 * 2147483647) (hb_sd : sd.val ≤ 52 * (2147483647 * 139)) :
       ∃ z, (∀ {β : Type} (cont : U32 → Result β),
         (do
           let i5 ← fold_m31 sh
@@ -1310,16 +1423,16 @@ private theorem tag_combine_refines (sh0 sh1 sh2 sh3 sh4 sd0 sd1 sd2 sd3 sd4 : U
     rw [hmul]; exact congrArg (vh * 1140850688 + ·) hsd_v
 
 private theorem loop2_loop0_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : SelectorsOK sel x)
-    (sc : alloc.vec.Vec Quintic) (s : Payment.Statement) (hsc : ScratchOK sc s x 73)
-    (c c_end : Usize) (hc : c.val ≤ c_end.val) (hc_end : c_end.val ≤ 30)
+    (sc : alloc.vec.Vec Quintic) (s : Payment.Statement) (hsc : ScratchOK sc s x 83)
+    (c c_end : Usize) (hc : c.val ≤ c_end.val) (hc_end : c_end.val ≤ 32)
     (wt_dot tag_dot : DenseDot) (nw nt : ℕ) (vw vt : F)
     (hwt : DenseVal wt_dot nw vw) (htag : DenseVal tag_dot nt vt)
-    (hroom_w : nw + (c_end.val - c.val) ≤ 30) (hroom_t : nt + (c_end.val - c.val) ≤ 30) :
+    (hroom_w : nw + (c_end.val - c.val) ≤ 32) (hroom_t : nt + (c_end.val - c.val) ≤ 32) :
     ∃ wt' tag',
       evaluate_pair_with_selectors_24_loop2_loop0 sel sc wt_dot tag_dot c c_end =
         Result.ok (sel, wt', tag') ∧
       DenseVal wt' (nw + (c_end.val - c.val))
-        (vw + ∑ j ∈ Finset.Ico c.val c_end.val, Payment.localSelector x (glLoc j) * scratchVal s x 133 j) ∧
+        (vw + ∑ j ∈ Finset.Ico c.val c_end.val, Payment.localSelector x (glLoc j) * scratchVal s x 139 j) ∧
       DenseVal tag' (nt + (c_end.val - c.val))
         (vt + ∑ j ∈ Finset.Ico c.val c_end.val, Payment.localSelector x (glLoc j) *
           ∑ t ∈ Finset.Ico (tagOff j) (tagOff (j + 1)), Payment.blockSelector x (tagBlk t) * (tagVal t : F)) := by
@@ -1336,12 +1449,12 @@ private theorem loop2_loop0_refines (sel : Selectors24) (x : Fin 10 → F) (hsel
     simp [evaluate_pair_with_selectors_24_loop2_loop0.body, hstop]
   | succ rem ih =>
     have hclt : c.val < c_end.val := by omega
-    have hc30 : c.val < 30 := by omega
+    have hc32 : c.val < 32 := by omega
     have hcond : c < c_end := hclt
-    have hgll_len : c.val < GL_LOCALS.val.length := by rw [GL_LOCALS.property]; exact hc30
+    have hgll_len : c.val < GL_LOCALS.val.length := by rw [GL_LOCALS.property]; exact hc32
     let locU := GL_LOCALS.val[c.val]
     have hlocU_v : locU.val = glLoc c.val := by unfold glLoc; rw [List.getElem?_eq_getElem hgll_len]; rfl
-    have hloc16 : glLoc c.val < 16 := of_decide_eq_true (List.all_eq_true.mp hgll_all c.val (List.mem_range.mpr hc30))
+    have hloc16 : glLoc c.val < 16 := of_decide_eq_true (List.all_eq_true.mp hgll_all c.val (List.mem_range.mpr hc32))
     have er_loc : Array.index_usize GL_LOCALS c = Result.ok locU :=
       array_index_of_getElem? GL_LOCALS c (List.getElem?_eq_getElem hgll_len)
     have hloc_us : (core.convert.num.FromUsizeU8.from locU).val = glLoc c.val := by
@@ -1371,10 +1484,10 @@ private theorem loop2_loop0_refines (sel : Selectors24) (x : Fin 10 → F) (hsel
     let t1 := core.convert.num.FromUsizeU16.from to1U
     have ht0_v : t0.val = tagOff c.val := by rw [show t0 = _ from rfl, from_usize_u16_val, hto0_v]
     have ht1_v : t1.val = tagOff (c.val + 1) := by rw [show t1 = _ from rfl, from_usize_u16_val, hto1_v]
-    have htg := List.all_eq_true.mp tags_all_ok c.val (List.mem_range.mpr hc30)
+    have htg := List.all_eq_true.mp tags_all_ok c.val (List.mem_range.mpr hc32)
     unfold checkTagGroup at htg
     simp only [Bool.and_eq_true, decide_eq_true_eq] at htg
-    obtain ⟨⟨⟨ht_le, ht_266⟩, ht_51⟩, _⟩ := htg
+    obtain ⟨⟨⟨ht_le, ht_278⟩, ht_52⟩, _⟩ := htg
     obtain ⟨sh0, sh1, sh2, sh3, sh4, sd0, sd1, sd2, sd3, sd4, einner, hsh_b, hsd_b, hsh_v, hsd_v⟩ :=
       tag_inner_loop_refines sel.high x hsel.1 t0 t1 (by omega) (by omega) (by omega)
         0#u64 0#u64 0#u64 0#u64 0#u64 0#u64 0#u64 0#u64 0#u64 0#u64 0 t0
@@ -1390,9 +1503,9 @@ private theorem loop2_loop0_refines (sel : Selectors24) (x : Fin 10 → F) (hsel
         Payment.blockSelector x (tagBlk t) * (tagVal t : F) := by
       rw [vtq, Finset.sum_mul, ← Finset.sum_add_distrib]
       apply Finset.sum_congr rfl; intro t ht
-      have ht266 : t < 266 := by have := (Finset.mem_Ico.mp ht).2; omega
+      have ht278 : t < 278 := by have := (Finset.mem_Ico.mp ht).2; omega
       have htv_lo : 1140850688 ≤ tagVal t := by
-        have h := List.all_eq_true.mp tables_basic_ok.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 t (List.mem_range.mpr ht266)
+        have h := List.all_eq_true.mp tables_basic_ok.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 t (List.mem_range.mpr ht278)
         simp only [Bool.and_eq_true, decide_eq_true_eq] at h; exact h.1.2
       rw [← mul_add, ← Nat.cast_ofNat (n := 1140850688), ← Nat.cast_add, Nat.add_sub_of_le htv_lo]
     obtain ⟨tag1, etag1, htag1⟩ := dense_step htag (by change (nt + 1) * 137438953408 < 18446744073709551616; omega) clowQ ctq
@@ -1418,31 +1531,31 @@ private theorem loop2_loop0_refines (sel : Selectors24) (x : Fin 10 → F) (hsel
       · omega
       · rw [Finset.sum_eq_sum_Ico_succ_bot hclt]; ring
 
-private def PatSelOK (pat_sel : Array (Array U64 5#usize) 13#usize) (mask : U16)
+private def PatSelOK (pat_sel : Array (Array U64 5#usize) 16#usize) (mask : U16)
     (cnt : ℕ) (vals : ℕ → F) : Prop :=
-  ∀ p < 13, ∃ a, pat_sel.val[p]? = some a ∧
+  ∀ p < 16, ∃ a, pat_sel.val[p]? = some a ∧
     RawSumOK a (cnt * Refine.cap) (vals p) ∧
     (mask.val.testBit p = false → vals p = 0)
 
-private theorem u16_shl_one_val (k : U32) (hk : k.val < 13) :
+private theorem u16_shl_one_val (k : U32) (hk : k.val < 16) :
     (U16.wrapping_shl 1#u16 k).val = 2 ^ k.val := by
   change ((1#u16).bv <<< (k.val % 16)).toNat = 2 ^ k.val
-  have h13 : 2 ^ k.val < 2 ^ 13 := Nat.pow_lt_pow_right (by decide) hk
+  have h16 : 2 ^ k.val < 2 ^ 16 := Nat.pow_lt_pow_right (by decide) hk
   rw [Nat.mod_eq_of_lt (by omega), BitVec.toNat_shiftLeft, UScalar.bv_toNat, UScalar.ofNatCore_val_eq,
     Nat.shiftLeft_eq, one_mul, Nat.mod_eq_of_lt (by change 2 ^ k.val < 65536; omega)]
 
 private theorem loop2_loop1_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : SelectorsOK sel x)
-    (sc : alloc.vec.Vec Quintic) (s : Payment.Statement) (hsc : ScratchOK sc s x 73)
+    (sc : alloc.vec.Vec Quintic) (s : Payment.Statement) (hsc : ScratchOK sc s x 83)
     (pc0 pc pc_end : Usize) (hpc_lo : pc0.val ≤ pc.val) (hpc_hi : pc.val ≤ pc_end.val)
-    (hpc_end : pc_end.val ≤ 43) (hspan : pc_end.val - pc0.val ≤ 17)
-    (pat_sel : Array (Array U64 5#usize) 13#usize) (mask : U16) (vals : ℕ → F)
+    (hpc_end : pc_end.val ≤ 51) (hspan : pc_end.val - pc0.val ≤ 19)
+    (pat_sel : Array (Array U64 5#usize) 16#usize) (mask : U16) (vals : ℕ → F)
     (hpat : PatSelOK pat_sel mask (pc.val - pc0.val) vals) :
     ∃ pat_sel' mask',
       evaluate_pair_with_selectors_24_loop2_loop1 sel sc pat_sel mask pc pc_end =
         Result.ok (sel, pat_sel', mask') ∧
       PatSelOK pat_sel' mask' (pc_end.val - pc0.val) (fun p =>
         vals p + ∑ j ∈ Finset.Ico pc.val pc_end.val,
-          if gplPat j = p then scratchVal s x 133 (30 + j) * Payment.localSelector x (gplLoc j) else 0) := by
+          if gplPat j = p then scratchVal s x 139 (32 + j) * Payment.localSelector x (gplLoc j) else 0) := by
   have hS := usize_size_ge
   have hNgl := tables_basic_ok.1
   have hgpl_all := tables_basic_ok.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
@@ -1456,17 +1569,17 @@ private theorem loop2_loop1_refines (sel : Selectors24) (x : Fin 10 → F) (hsel
     · simpa only [heq, Finset.Ico_self, Finset.sum_empty, add_zero] using hpat
   | succ rem ih =>
     have hpclt : pc.val < pc_end.val := by omega
-    have hpc43 : pc.val < 43 := by omega
+    have hpc51 : pc.val < 51 := by omega
     have hcond : pc < pc_end := hpclt
-    have hgpl_pc := List.all_eq_true.mp hgpl_all pc.val (List.mem_range.mpr hpc43)
+    have hgpl_pc := List.all_eq_true.mp hgpl_all pc.val (List.mem_range.mpr hpc51)
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hgpl_pc
-    obtain ⟨hloc16, hpat13⟩ := hgpl_pc
-    have h30pc : (Usize.wrapping_add N_GL pc).val = 30 + pc.val := by
+    obtain ⟨hloc16, hpat16⟩ := hgpl_pc
+    have h32pc : (Usize.wrapping_add N_GL pc).val = 32 + pc.val := by
       rw [hNgl, usize_add_val_lt (by simp only [UScalar.ofNatCore_val_eq]; omega)]; rfl
-    obtain ⟨hsQ, hhsQ, chsQ, vhsQ⟩ := hsc.2 (30 + pc.val) (by omega)
-    have er_hs := vec_index_of_getElem? sc (Usize.wrapping_add N_GL pc) (by rw [h30pc]; exact hhsQ)
-    have hloc_len : pc.val < GPL_LOCALS.val.length := by rw [GPL_LOCALS.property]; exact hpc43
-    have hpat_len : pc.val < GPL_PATS.val.length := by rw [GPL_PATS.property]; exact hpc43
+    obtain ⟨hsQ, hhsQ, chsQ, vhsQ⟩ := hsc.2 (32 + pc.val) (by omega)
+    have er_hs := vec_index_of_getElem? sc (Usize.wrapping_add N_GL pc) (by rw [h32pc]; exact hhsQ)
+    have hloc_len : pc.val < GPL_LOCALS.val.length := by rw [GPL_LOCALS.property]; exact hpc51
+    have hpat_len : pc.val < GPL_PATS.val.length := by rw [GPL_PATS.property]; exact hpc51
     let locU := GPL_LOCALS.val[pc.val]
     let patU := GPL_PATS.val[pc.val]
     have hlocU_v : locU.val = gplLoc pc.val := by unfold gplLoc; rw [List.getElem?_eq_getElem hloc_len]; rfl
@@ -1483,7 +1596,7 @@ private theorem loop2_loop1_refines (sel : Selectors24) (x : Fin 10 → F) (hsel
     have er_low : Array.index_usize sel.low (core.convert.num.FromUsizeU8.from locU) = Result.ok lowQ :=
       array_index_of_getElem? sel.low _ (by rw [hloc_us]; exact hlowQ)
     obtain ⟨r, er_r, b0, b1, b2, b3, b4, hb0, hb1, hb2, hb3, hb4, hrv⟩ := raw_product hsQ lowQ chsQ clowQ
-    obtain ⟨cur, hcur, hcur_raw, _⟩ := hpat (gplPat pc.val) hpat13
+    obtain ⟨cur, hcur, hcur_raw, _⟩ := hpat (gplPat pc.val) hpat16
     have hcur_idx : Array.index_usize pat_sel p_idx = Result.ok cur :=
       array_index_of_getElem? pat_sel p_idx (by rw [hpidx_v]; exact hcur)
     -- Update all 5 limbs of pat_sel[p_idx]
@@ -1549,7 +1662,7 @@ private theorem loop2_loop1_refines (sel : Selectors24) (x : Fin 10 → F) (hsel
     have hpidx32 : (UScalar.cast .U32 p_idx).val = gplPat pc.val := by
       rw [UScalar.cast_val_mod_pow_of_inBounds_eq .U32 p_idx (by change p_idx.val < 4294967296; omega), hpidx_v]
     have hmask_bit (p : ℕ) : mask1.val.testBit p = (mask.val.testBit p || decide (p = gplPat pc.val)) := by
-      have hshl := u16_shl_one_val (UScalar.cast .U32 p_idx) (by rw [hpidx32]; exact hpat13)
+      have hshl := u16_shl_one_val (UScalar.cast .U32 p_idx) (by rw [hpidx32]; exact hpat16)
       rw [hpidx32] at hshl
       change ((mask.bv ||| (U16.wrapping_shl 1#u16 (UScalar.cast .U32 p_idx)).bv).toNat).testBit p = _
       rw [BitVec.toNat_or, UScalar.bv_toNat, UScalar.bv_toNat, hshl, Nat.testBit_or, Nat.testBit_two_pow]
@@ -1577,15 +1690,15 @@ private theorem loop2_loop1_refines (sel : Selectors24) (x : Fin 10 → F) (hsel
     refine ⟨pat_sel', mask', ?_, ?_⟩
     · have hbody : evaluate_pair_with_selectors_24_loop2_loop1.body sel sc pc_end pat_sel mask pc =
           Result.ok (ControlFlow.cont (pat_sel1, mask1, Usize.wrapping_add pc 1#usize)) := by
-        have himut (arr : Array (Array U64 5#usize) 13#usize) (v : Array U64 5#usize)
+        have himut (arr : Array (Array U64 5#usize) 16#usize) (v : Array U64 5#usize)
             (h : arr.val[p_idx.val]? = some v) :
             Array.index_mut_usize arr p_idx = Result.ok (v, Aeneas.Std.Array.set arr p_idx) := by
           simp [Array.index_mut_usize, Array.index_usize, h]
-        have hupd_eq (arr : Array (Array U64 5#usize) 13#usize) (v : Array U64 5#usize) :
+        have hupd_eq (arr : Array (Array U64 5#usize) 16#usize) (v : Array U64 5#usize) :
             (Aeneas.Std.Array.set arr p_idx v).val[p_idx.val]? = some v := by
           have hlt' : p_idx.val < arr.val.length := by rw [arr.property]; simp only [UScalar.ofNatCore_val_eq]; omega
           simp [Aeneas.Std.Array.set, List.getElem?_set_self hlt']
-        have hset_set (arr : Array (Array U64 5#usize) 13#usize) (u v : Array U64 5#usize) :
+        have hset_set (arr : Array (Array U64 5#usize) 16#usize) (u v : Array U64 5#usize) :
             Aeneas.Std.Array.set (Aeneas.Std.Array.set arr p_idx u) p_idx v = Aeneas.Std.Array.set arr p_idx v := by
           apply Aeneas.Std.Array.ext; simp [Aeneas.Std.Array.set]
         unfold evaluate_pair_with_selectors_24_loop2_loop1.body
@@ -1619,31 +1732,31 @@ private theorem loop2_loop1_refines (sel : Selectors24) (x : Fin 10 → F) (hsel
       simp only [vals1, vhsQ, vlowQ, hpc1]
 
 private theorem loop2_loop2_refines
-    (pat1 pat2 : Array Quintic 13#usize) (pf1 pf2 : ℕ → F)
-    (hpat1 : ∀ p < 13, ∃ q, pat1.val[p]? = some q ∧ CanonF q ∧ absF q = pf1 p)
-    (hpat2 : ∀ p < 13, ∃ q, pat2.val[p]? = some q ∧ CanonF q ∧ absF q = pf2 p)
-    (pat_sel : Array (Array U64 5#usize) 13#usize) (mask : U16) (cnt : ℕ) (hcnt : cnt ≤ 17)
+    (pat1 pat2 : Array Quintic 16#usize) (pf1 pf2 : ℕ → F)
+    (hpat1 : ∀ p < 16, ∃ q, pat1.val[p]? = some q ∧ CanonF q ∧ absF q = pf1 p)
+    (hpat2 : ∀ p < 16, ∃ q, pat2.val[p]? = some q ∧ CanonF q ∧ absF q = pf2 p)
+    (pat_sel : Array (Array U64 5#usize) 16#usize) (mask : U16) (cnt : ℕ) (hcnt : cnt ≤ 19)
     (vals : ℕ → F) (hps : PatSelOK pat_sel mask cnt vals)
     (d1 d2 : DenseDot) (n1 n2 : ℕ) (v1 v2 : F)
     (hd1 : DenseVal d1 n1 v1) (hd2 : DenseVal d2 n2 v2)
-    (p_idx : Usize) (hp_le : p_idx.val ≤ 13) (hn1 : n1 + (13 - p_idx.val) ≤ 13) (hn2 : n2 + (13 - p_idx.val) ≤ 13) :
+    (p_idx : Usize) (hp_le : p_idx.val ≤ 16) (hn1 : n1 + (16 - p_idx.val) ≤ 16) (hn2 : n2 + (16 - p_idx.val) ≤ 16) :
     ∃ d1' d2' n1' n2',
       evaluate_pair_with_selectors_24_loop2_loop2 pat1 pat2 pat_sel mask d1 d2 p_idx = Result.ok (d1', d2') ∧
-      DenseVal d1' n1' (v1 + ∑ p ∈ Finset.Ico p_idx.val 13, vals p * pf1 p) ∧
-      DenseVal d2' n2' (v2 + ∑ p ∈ Finset.Ico p_idx.val 13, vals p * pf2 p) := by
+      DenseVal d1' n1' (v1 + ∑ p ∈ Finset.Ico p_idx.val 16, vals p * pf1 p) ∧
+      DenseVal d2' n2' (v2 + ∑ p ∈ Finset.Ico p_idx.val 16, vals p * pf2 p) := by
   have hS := usize_size_ge
   have hPcnt := tables_basic_ok.2.2.2.1
-  induction hd : 13 - p_idx.val generalizing d1 d2 n1 n2 v1 v2 p_idx with
+  induction hd : 16 - p_idx.val generalizing d1 d2 n1 n2 v1 v2 p_idx with
   | zero =>
-    have h13 : p_idx.val = 13 := by omega
-    have hstop : ¬ (p_idx < COPY_PATTERNS_24_COUNT) := by rw [hPcnt]; change ¬ (p_idx.val < 13); omega
+    have h16 : p_idx.val = 16 := by omega
+    have hstop : ¬ (p_idx < COPY_PATTERNS_24_COUNT) := by rw [hPcnt]; change ¬ (p_idx.val < 16); omega
     refine ⟨d1, d2, n1, n2, ?_,
-      by rw [h13, Finset.Ico_self, Finset.sum_empty, add_zero]; exact hd1,
-      by rw [h13, Finset.Ico_self, Finset.sum_empty, add_zero]; exact hd2⟩
+      by rw [h16, Finset.Ico_self, Finset.sum_empty, add_zero]; exact hd1,
+      by rw [h16, Finset.Ico_self, Finset.sum_empty, add_zero]; exact hd2⟩
     unfold evaluate_pair_with_selectors_24_loop2_loop2; rw [loop]
     simp [evaluate_pair_with_selectors_24_loop2_loop2.body, hstop]
   | succ rem ih =>
-    have hplt : p_idx.val < 13 := by omega
+    have hplt : p_idx.val < 16 := by omega
     have hcond : p_idx < COPY_PATTERNS_24_COUNT := by rw [hPcnt]; exact hplt
     have hp32 : (UScalar.cast .U32 p_idx).val = p_idx.val :=
       UScalar.cast_val_mod_pow_of_inBounds_eq .U32 p_idx (by change p_idx.val < 4294967296; omega)
@@ -1730,13 +1843,13 @@ private def groupSide (g : ℕ) : Edge → Endpoint :=
 private def groupSlot (g : ℕ) : ℕ := g % 2
 
 private theorem group_weight_eq (s : Payment.Statement) (x : Fin 10 → F) (g : ℕ) (hg : g < 4) :
-    (∑ c ∈ Finset.Ico (glOff g) (glOff (g + 1)), Payment.localSelector x (glLoc c) * scratchVal s x 133 c) =
-    ∑ i ∈ Finset.univ.filter (fun i : Link => (groupSide g (Payment.edge i)).slot = groupSlot g),
-      if Payment.enabled s i then Payment.selector x (groupSide g (Payment.edge i)).r else 0 := by
+    (∑ c ∈ Finset.Ico (glOff g) (glOff (g + 1)), Payment.localSelector x (glLoc c) * scratchVal s x 139 c) =
+    ∑ i ∈ Finset.univ.filter (fun i : Link3 => (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g),
+      if Payment.Pin3.enabled s i then Payment.selector x (groupSide g (Payment.Pin3.edge i)).r else 0 := by
   obtain ⟨_, _, _, _, hgo0, hgo1, hgo2, hgo3, hgo4, _⟩ := tables_basic_ok
-  have hgl_part : ∀ i : Link,
+  have hgl_part : ∀ i : Link3,
       (if g < 2 then (linkAt i).p_gl.val else (linkAt i).c_gl.val) ∈ Finset.Ico (glOff g) (glOff (g + 1)) ↔
-      (groupSide g (Payment.edge i)).slot = groupSlot g := by
+      (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g := by
     intro i; have hp := link_props i
     have hps := hp.p_slot; have hps_lt := hp.p_slot_lt
     have hp_lo := hp.p_gl_lo; have hp_hi := hp.p_gl_hi
@@ -1761,9 +1874,9 @@ private theorem group_weight_eq (s : Payment.Statement) (x : Fin 10 → F) (g : 
       · simp only [h0, hgo2, hgo3] at hc_lo hc_hi; simp only [show ¬ ((3:ℕ) < 2) by decide, ↓reduceIte]; rw [← hcs, h0]; omega
       · simp only [h1, hgo3, hgo4] at hc_lo hc_hi; simp only [show ¬ ((3:ℕ) < 2) by decide, ↓reduceIte]; rw [← hcs, h1]; omega
   -- Swap sums over c and i
-  have hswap : (∑ c ∈ Finset.Ico (glOff g) (glOff (g + 1)), Payment.localSelector x (glLoc c) * scratchVal s x 133 c) =
-      ∑ i : Link, ∑ c ∈ Finset.Ico (glOff g) (glOff (g + 1)),
-        if Payment.enabled s i = true ∧ (if g < 2 then (linkAt i).p_gl.val else (linkAt i).c_gl.val) = c then
+  have hswap : (∑ c ∈ Finset.Ico (glOff g) (glOff (g + 1)), Payment.localSelector x (glLoc c) * scratchVal s x 139 c) =
+      ∑ i : Link3, ∑ c ∈ Finset.Ico (glOff g) (glOff (g + 1)),
+        if Payment.Pin3.enabled s i = true ∧ (if g < 2 then (linkAt i).p_gl.val else (linkAt i).c_gl.val) = c then
           Payment.localSelector x (glLoc c) * Payment.blockSelector x ((if g < 2 then (linkAt i).p_row.val else (linkAt i).c_row.val) / 16)
         else 0 := by
     rw [Finset.sum_comm]
@@ -1774,19 +1887,19 @@ private theorem group_weight_eq (s : Payment.Statement) (x : Fin 10 → F) (g : 
     · have hc15 : c < 15 := by interval_cases g <;> simp only [hgo0, hgo1, hgo2] at hc_b <;> omega
       simp only [hc15, hg2, ↓reduceIte, Finset.mul_sum]
       apply Finset.sum_congr rfl; intro i _
-      have h133 : i.val < 133 := i.isLt
-      simp only [h133, true_and, mul_ite, mul_zero]
+      have h169 : i.val < 139 := i.isLt
+      simp only [h169, true_and, mul_ite, mul_zero]
     · have hc15 : ¬ (c < 15) := by interval_cases g <;> simp only [hgo2, hgo3, hgo4] at hc_b <;> omega
-      have hc30 : c < 30 := by interval_cases g <;> simp only [hgo2, hgo3, hgo4] at hc_b <;> omega
-      simp only [hc15, hc30, hg2, ↓reduceIte, Finset.mul_sum]
+      have hc32 : c < 32 := by interval_cases g <;> simp only [hgo2, hgo3, hgo4] at hc_b <;> omega
+      simp only [hc15, hc32, hg2, ↓reduceIte, Finset.mul_sum]
       apply Finset.sum_congr rfl; intro i _
-      have h133 : i.val < 133 := i.isLt
-      simp only [h133, true_and, mul_ite, mul_zero]
+      have h169 : i.val < 139 := i.isLt
+      simp only [h169, true_and, mul_ite, mul_zero]
   rw [hswap]
-  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Link => (groupSide g (Payment.edge i)).slot = groupSlot g)]
-  have hzero : (∑ i ∈ Finset.univ.filter (fun i : Link => ¬ (groupSide g (Payment.edge i)).slot = groupSlot g),
+  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Link3 => (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g)]
+  have hzero : (∑ i ∈ Finset.univ.filter (fun i : Link3 => ¬ (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g),
       ∑ c ∈ Finset.Ico (glOff g) (glOff (g + 1)),
-        if Payment.enabled s i = true ∧ (if g < 2 then (linkAt i).p_gl.val else (linkAt i).c_gl.val) = c then
+        if Payment.Pin3.enabled s i = true ∧ (if g < 2 then (linkAt i).p_gl.val else (linkAt i).c_gl.val) = c then
           Payment.localSelector x (glLoc c) * Payment.blockSelector x ((if g < 2 then (linkAt i).p_row.val else (linkAt i).c_row.val) / 16)
         else 0) = 0 := by
     apply Finset.sum_eq_zero; intro i hi
@@ -1800,7 +1913,7 @@ private theorem group_weight_eq (s : Payment.Statement) (x : Fin 10 → F) (g : 
   have hmem := (hgl_part i).mpr (Finset.mem_filter.mp hi).2
   have hp := link_props i
   rw [Finset.sum_eq_single (if g < 2 then (linkAt i).p_gl.val else (linkAt i).c_gl.val)]
-  · cases he : Payment.enabled s i
+  · cases he : Payment.Pin3.enabled s i
     · simp
     · simp only [↓reduceIte, true_and]
       unfold groupSide
@@ -1825,12 +1938,12 @@ private theorem list_sum_filterMap_range (n : ℕ) (f : ℕ → Option (ℕ × �
 private theorem group_tag_eq (x : Fin 10 → F) (g : ℕ) (hg : g < 4) :
     (∑ c ∈ Finset.Ico (glOff g) (glOff (g + 1)), Payment.localSelector x (glLoc c) *
       ∑ t ∈ Finset.Ico (tagOff c) (tagOff (c + 1)), Payment.blockSelector x (tagBlk t) * (tagVal t : F)) =
-    ∑ i ∈ Finset.univ.filter (fun i : Link => (groupSide g (Payment.edge i)).slot = groupSlot g),
-      Payment.selector x (groupSide g (Payment.edge i)).r * Payment.tag i := by
+    ∑ i ∈ Finset.univ.filter (fun i : Link3 => (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g),
+      Payment.selector x (groupSide g (Payment.Pin3.edge i)).r * Payment.Pin3.tag i := by
   obtain ⟨_, _, _, _, hgo0, hgo1, hgo2, hgo3, hgo4, _⟩ := tables_basic_ok
-  have hinner (c : ℕ) (hc : c < 30) :
+  have hinner (c : ℕ) (hc : c < 32) :
       (∑ t ∈ Finset.Ico (tagOff c) (tagOff (c + 1)), Payment.blockSelector x (tagBlk t) * (tagVal t : F)) =
-      ∑ i : Link, if (if c < 15 then (linkAt i).p_gl.val else (linkAt i).c_gl.val) = c then
+      ∑ i : Link3, if (if c < 15 then (linkAt i).p_gl.val else (linkAt i).c_gl.val) = c then
         Payment.blockSelector x ((if c < 15 then (linkAt i).p_row.val else (linkAt i).c_row.val) / 16) *
           ((linkAt i).tag.val : F) else 0 := by
     have htg := List.all_eq_true.mp tags_all_ok c (List.mem_range.mpr hc)
@@ -1848,23 +1961,23 @@ private theorem group_tag_eq (x : Fin 10 → F) (g : ℕ) (hg : g < 4) :
       rw [hlist_sum]; rfl
     rw [hlhs, hlist]
     split_ifs with hc15
-    · rw [list_sum_filterMap_range 133]
+    · rw [list_sum_filterMap_range 139]
       apply Finset.sum_congr rfl; intro i _
       have hl : i.val < COPY_LINKS_24.val.length := by rw [COPY_LINKS_24.property]; exact i.isLt
       simp only [List.getElem?_eq_getElem hl]
       by_cases he : (linkAt i).p_gl.val = c
       · unfold linkAt at he; simp only [linkAt, he, beq_self_eq_true, ↓reduceIte, w]
       · unfold linkAt at he; simp only [linkAt, beq_eq_false_iff_ne.mpr he, Bool.false_eq_true, ↓reduceIte, he]
-    · rw [list_sum_filterMap_range 133]
+    · rw [list_sum_filterMap_range 139]
       apply Finset.sum_congr rfl; intro i _
       have hl : i.val < COPY_LINKS_24.val.length := by rw [COPY_LINKS_24.property]; exact i.isLt
       simp only [List.getElem?_eq_getElem hl]
       by_cases he : (linkAt i).c_gl.val = c
       · unfold linkAt at he; simp only [linkAt, he, beq_self_eq_true, ↓reduceIte, w]
       · unfold linkAt at he; simp only [linkAt, beq_eq_false_iff_ne.mpr he, Bool.false_eq_true, ↓reduceIte, he]
-  have hgl_part : ∀ i : Link,
+  have hgl_part : ∀ i : Link3,
       (if g < 2 then (linkAt i).p_gl.val else (linkAt i).c_gl.val) ∈ Finset.Ico (glOff g) (glOff (g + 1)) ↔
-      (groupSide g (Payment.edge i)).slot = groupSlot g := by
+      (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g := by
     intro i; have hp := link_props i
     have hps := hp.p_slot; have hps_lt := hp.p_slot_lt
     have hp_lo := hp.p_gl_lo; have hp_hi := hp.p_gl_hi
@@ -1890,7 +2003,7 @@ private theorem group_tag_eq (x : Fin 10 → F) (g : ℕ) (hg : g < 4) :
       · simp only [h1, hgo3, hgo4] at hc_lo hc_hi; simp only [show ¬ ((3:ℕ) < 2) by decide, ↓reduceIte]; rw [← hcs, h1]; omega
   have hswap : (∑ c ∈ Finset.Ico (glOff g) (glOff (g + 1)), Payment.localSelector x (glLoc c) *
       ∑ t ∈ Finset.Ico (tagOff c) (tagOff (c + 1)), Payment.blockSelector x (tagBlk t) * (tagVal t : F)) =
-      ∑ i : Link, ∑ c ∈ Finset.Ico (glOff g) (glOff (g + 1)),
+      ∑ i : Link3, ∑ c ∈ Finset.Ico (glOff g) (glOff (g + 1)),
         if (if g < 2 then (linkAt i).p_gl.val else (linkAt i).c_gl.val) = c then
           Payment.localSelector x (glLoc c) *
             Payment.blockSelector x ((if g < 2 then (linkAt i).p_row.val else (linkAt i).c_row.val) / 16) *
@@ -1898,8 +2011,8 @@ private theorem group_tag_eq (x : Fin 10 → F) (g : ℕ) (hg : g < 4) :
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl; intro c hc
     have hc_b := Finset.mem_Ico.mp hc
-    have hc30 : c < 30 := by interval_cases g <;> simp only [hgo0, hgo1, hgo2, hgo3, hgo4] at hc_b <;> omega
-    rw [hinner c hc30, Finset.mul_sum]
+    have hc32 : c < 32 := by interval_cases g <;> simp only [hgo0, hgo1, hgo2, hgo3, hgo4] at hc_b <;> omega
+    rw [hinner c hc32, Finset.mul_sum]
     apply Finset.sum_congr rfl; intro i _
     by_cases hg2 : g < 2
     · have hc15 : c < 15 := by interval_cases g <;> simp only [hgo0, hgo1, hgo2] at hc_b <;> omega
@@ -1907,8 +2020,8 @@ private theorem group_tag_eq (x : Fin 10 → F) (g : ℕ) (hg : g < 4) :
     · have hc15 : ¬ (c < 15) := by interval_cases g <;> simp only [hgo2, hgo3, hgo4] at hc_b <;> omega
       simp only [hc15, hg2, ↓reduceIte, mul_ite, mul_zero, mul_assoc]
   rw [hswap]
-  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Link => (groupSide g (Payment.edge i)).slot = groupSlot g)]
-  have hzero : (∑ i ∈ Finset.univ.filter (fun i : Link => ¬ (groupSide g (Payment.edge i)).slot = groupSlot g),
+  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Link3 => (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g)]
+  have hzero : (∑ i ∈ Finset.univ.filter (fun i : Link3 => ¬ (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g),
       ∑ c ∈ Finset.Ico (glOff g) (glOff (g + 1)),
         if (if g < 2 then (linkAt i).p_gl.val else (linkAt i).c_gl.val) = c then
           Payment.localSelector x (glLoc c) *
@@ -1924,8 +2037,8 @@ private theorem group_tag_eq (x : Fin 10 → F) (g : ℕ) (hg : g < 4) :
   apply Finset.sum_congr rfl; intro i hi
   have hmem := (hgl_part i).mpr (Finset.mem_filter.mp hi).2
   have hp := link_props i
-  have htag_eq : ((linkAt i).tag.val : F) = Payment.tag i := by
-    unfold Payment.tag; rw [hp.tag, map_natCast]
+  have htag_eq : ((linkAt i).tag.val : F) = Payment.Pin3.tag i := by
+    unfold Payment.Pin3.tag; rw [hp.tag, map_natCast]
   rw [Finset.sum_eq_single (if g < 2 then (linkAt i).p_gl.val else (linkAt i).c_gl.val)]
   · simp only [↓reduceIte, htag_eq]
     unfold groupSide
@@ -1939,36 +2052,36 @@ private theorem group_tag_eq (x : Fin 10 → F) (g : ℕ) (hg : g < 4) :
 
 private theorem group_pat_eq (s : Payment.Statement) (x : Fin 10 → F) (zf : ℕ → F) (lam : F)
     (g : ℕ) (hg : g < 4) :
-    (∑ p ∈ Finset.Ico 0 13,
+    (∑ p ∈ Finset.Ico 0 16,
       (∑ pc ∈ Finset.Ico (gplOff g) (gplOff (g + 1)),
-        if gplPat pc = p then scratchVal s x 133 (30 + pc) * Payment.localSelector x (gplLoc pc) else 0) *
+        if gplPat pc = p then scratchVal s x 139 (32 + pc) * Payment.localSelector x (gplLoc pc) else 0) *
       patEval zf lam p) =
-    ∑ i ∈ Finset.univ.filter (fun i : Link => (groupSide g (Payment.edge i)).slot = groupSlot g),
-      Payment.selector x (groupSide g (Payment.edge i)).r *
+    ∑ i ∈ Finset.univ.filter (fun i : Link3 => (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g),
+      Payment.selector x (groupSide g (Payment.Pin3.edge i)).r *
         patEval zf lam (if g < 2 then (linkAt i).p_pat.val else (linkAt i).c_pat.val) := by
   obtain ⟨_, _, _, _, _, _, _, _, _, hgpo0, hgpo1, hgpo2, hgpo3, hgpo4, _, hgpl_all, _⟩ := tables_basic_ok
   -- Collapse sum over p ∈ [0, 13)
-  have hcol : (∑ p ∈ Finset.Ico 0 13,
+  have hcol : (∑ p ∈ Finset.Ico 0 16,
       (∑ pc ∈ Finset.Ico (gplOff g) (gplOff (g + 1)),
-        if gplPat pc = p then scratchVal s x 133 (30 + pc) * Payment.localSelector x (gplLoc pc) else 0) *
+        if gplPat pc = p then scratchVal s x 139 (32 + pc) * Payment.localSelector x (gplLoc pc) else 0) *
       patEval zf lam p) =
       ∑ pc ∈ Finset.Ico (gplOff g) (gplOff (g + 1)),
-        scratchVal s x 133 (30 + pc) * Payment.localSelector x (gplLoc pc) * patEval zf lam (gplPat pc) := by
+        scratchVal s x 139 (32 + pc) * Payment.localSelector x (gplLoc pc) * patEval zf lam (gplPat pc) := by
     simp only [Finset.sum_mul, ite_mul, zero_mul]
     rw [Finset.sum_comm]
     apply Finset.sum_congr rfl; intro pc hpc
-    have hpc43 : pc < 43 := by have := (Finset.mem_Ico.mp hpc).2; interval_cases g <;> simp only [hgpo0, hgpo1, hgpo2, hgpo3, hgpo4] at this <;> omega
-    have hp13 : gplPat pc < 13 := by
-      have h := List.all_eq_true.mp hgpl_all pc (List.mem_range.mpr hpc43)
+    have hpc51 : pc < 51 := by have := (Finset.mem_Ico.mp hpc).2; interval_cases g <;> simp only [hgpo0, hgpo1, hgpo2, hgpo3, hgpo4] at this <;> omega
+    have hp16 : gplPat pc < 16 := by
+      have h := List.all_eq_true.mp hgpl_all pc (List.mem_range.mpr hpc51)
       simp only [Bool.and_eq_true, decide_eq_true_eq] at h; exact h.2
     rw [Finset.sum_eq_single (gplPat pc)]
     · simp
     · intro p _ hne; simp [Ne.symm hne]
-    · intro h; exact absurd (Finset.mem_Ico.mpr ⟨Nat.zero_le _, hp13⟩) h
+    · intro h; exact absurd (Finset.mem_Ico.mpr ⟨Nat.zero_le _, hp16⟩) h
   rw [hcol]
-  have hgpl_part : ∀ i : Link,
+  have hgpl_part : ∀ i : Link3,
       (if g < 2 then (linkAt i).p_gpl.val else (linkAt i).c_gpl.val) ∈ Finset.Ico (gplOff g) (gplOff (g + 1)) ↔
-      (groupSide g (Payment.edge i)).slot = groupSlot g := by
+      (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g := by
     intro i; have hp := link_props i
     have hps := hp.p_slot; have hps_lt := hp.p_slot_lt
     have hp_lo := hp.p_gpl_lo; have hp_hi := hp.p_gpl_hi
@@ -1993,8 +2106,8 @@ private theorem group_pat_eq (s : Payment.Statement) (x : Fin 10 → F) (zf : �
       · simp only [h0, hgpo2, hgpo3] at hc_lo hc_hi; simp only [show ¬ ((3:ℕ) < 2) by decide, ↓reduceIte]; rw [← hcs, h0]; omega
       · simp only [h1, hgpo3, hgpo4] at hc_lo hc_hi; simp only [show ¬ ((3:ℕ) < 2) by decide, ↓reduceIte]; rw [← hcs, h1]; omega
   have hswap : (∑ pc ∈ Finset.Ico (gplOff g) (gplOff (g + 1)),
-      scratchVal s x 133 (30 + pc) * Payment.localSelector x (gplLoc pc) * patEval zf lam (gplPat pc)) =
-      ∑ i : Link, ∑ pc ∈ Finset.Ico (gplOff g) (gplOff (g + 1)),
+      scratchVal s x 139 (32 + pc) * Payment.localSelector x (gplLoc pc) * patEval zf lam (gplPat pc)) =
+      ∑ i : Link3, ∑ pc ∈ Finset.Ico (gplOff g) (gplOff (g + 1)),
         if (if g < 2 then (linkAt i).p_gpl.val else (linkAt i).c_gpl.val) = pc then
           Payment.blockSelector x ((if g < 2 then (linkAt i).p_row.val else (linkAt i).c_row.val) / 16) *
             Payment.localSelector x (gplLoc pc) * patEval zf lam (gplPat pc) else 0 := by
@@ -2002,24 +2115,24 @@ private theorem group_pat_eq (s : Payment.Statement) (x : Fin 10 → F) (zf : �
     apply Finset.sum_congr rfl; intro pc hpc
     have hpc_b := Finset.mem_Ico.mp hpc
     unfold scratchVal
-    have h15 : ¬ (30 + pc < 15) := by omega
-    have h30 : ¬ (30 + pc < 30) := by omega
+    have h15 : ¬ (32 + pc < 15) := by omega
+    have h32 : ¬ (32 + pc < 32) := by omega
     by_cases hg2 : g < 2
-    · have h53 : 30 + pc < 53 := by interval_cases g <;> simp only [hgpo0, hgpo1, hgpo2] at hpc_b <;> omega
-      simp only [h15, h30, h53, hg2, ↓reduceIte, Finset.sum_mul]
+    · have h60 : 32 + pc < 60 := by interval_cases g <;> simp only [hgpo0, hgpo1, hgpo2] at hpc_b <;> omega
+      simp only [h15, h32, h60, hg2, ↓reduceIte, Finset.sum_mul]
       apply Finset.sum_congr rfl; intro i _
-      have h133 : i.val < 133 := i.isLt
-      have heq : (30 + (linkAt i).p_gpl.val = 30 + pc) ↔ ((linkAt i).p_gpl.val = pc) := by omega
-      simp only [h133, true_and, heq, ite_mul, zero_mul]
-    · have h53 : ¬ (30 + pc < 53) := by interval_cases g <;> simp only [hgpo2, hgpo3, hgpo4] at hpc_b <;> omega
-      simp only [h15, h30, h53, hg2, ↓reduceIte, Finset.sum_mul]
+      have h169 : i.val < 139 := i.isLt
+      have heq : (32 + (linkAt i).p_gpl.val = 32 + pc) ↔ ((linkAt i).p_gpl.val = pc) := by omega
+      simp only [h169, true_and, heq, ite_mul, zero_mul]
+    · have h60 : ¬ (32 + pc < 60) := by interval_cases g <;> simp only [hgpo2, hgpo3, hgpo4] at hpc_b <;> omega
+      simp only [h15, h32, h60, hg2, ↓reduceIte, Finset.sum_mul]
       apply Finset.sum_congr rfl; intro i _
-      have h133 : i.val < 133 := i.isLt
-      have heq : (30 + (linkAt i).c_gpl.val = 30 + pc) ↔ ((linkAt i).c_gpl.val = pc) := by omega
-      simp only [h133, true_and, heq, ite_mul, zero_mul]
+      have h169 : i.val < 139 := i.isLt
+      have heq : (32 + (linkAt i).c_gpl.val = 32 + pc) ↔ ((linkAt i).c_gpl.val = pc) := by omega
+      simp only [h169, true_and, heq, ite_mul, zero_mul]
   rw [hswap]
-  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Link => (groupSide g (Payment.edge i)).slot = groupSlot g)]
-  have hzero : (∑ i ∈ Finset.univ.filter (fun i : Link => ¬ (groupSide g (Payment.edge i)).slot = groupSlot g),
+  rw [← Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Link3 => (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g)]
+  have hzero : (∑ i ∈ Finset.univ.filter (fun i : Link3 => ¬ (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g),
       ∑ pc ∈ Finset.Ico (gplOff g) (gplOff (g + 1)),
         if (if g < 2 then (linkAt i).p_gpl.val else (linkAt i).c_gpl.val) = pc then
           Payment.blockSelector x ((if g < 2 then (linkAt i).p_row.val else (linkAt i).c_row.val) / 16) *
@@ -2045,31 +2158,159 @@ private theorem group_pat_eq (s : Payment.Statement) (x : Fin 10 → F) (zf : �
   · intro pc _ hne; simp only [Ne.symm hne, ↓reduceIte]
   · intro h; exact absurd hmem h
 
-private def GroupAccOK (s : Payment.Statement) (x : Fin 10 → F) (a : Payment.Opening)
+private def GroupAccOK (s : Payment.Statement) (x : Fin 10 → F) (zf : ℕ → F)
     (lam1 lam2 : F) (weights values1 values2 : Array Quintic 4#usize) (n : ℕ) : Prop :=
   ∀ g < n,
-    let keys := Finset.univ.filter (fun i : Link => (groupSide g (Payment.edge i)).slot = groupSlot g)
+    let keys := Finset.univ.filter (fun i : Link3 => (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g)
     (∃ q, weights.val[g]? = some q ∧ CanonF q ∧
-      absF q = ∑ i ∈ keys, if Payment.enabled s i then Payment.selector x (groupSide g (Payment.edge i)).r else 0) ∧
+      absF q = ∑ i ∈ keys, if Payment.Pin3.enabled s i then Payment.selector x (groupSide g (Payment.Pin3.edge i)).r else 0) ∧
     (∃ q, values1.val[g]? = some q ∧ CanonF q ∧
-      absF q = ∑ i ∈ keys, Payment.selector x (groupSide g (Payment.edge i)).r *
-        (Payment.pattern (fun c _ => a 0 (baseCol c)) i (groupSide g (Payment.edge i))).eval lam1) ∧
+      absF q = ∑ i ∈ keys, Payment.selector x (groupSide g (Payment.Pin3.edge i)).r *
+        (Payment.Pin3.tag i + patEval zf lam1 (if g < 2 then (linkAt i).p_pat.val else (linkAt i).c_pat.val))) ∧
     (∃ q, values2.val[g]? = some q ∧ CanonF q ∧
-      absF q = ∑ i ∈ keys, Payment.selector x (groupSide g (Payment.edge i)).r *
-        (Payment.pattern (fun c _ => a 0 (baseCol c)) i (groupSide g (Payment.edge i))).eval lam2)
+      absF q = ∑ i ∈ keys, Payment.selector x (groupSide g (Payment.Pin3.edge i)).r *
+        (Payment.Pin3.tag i + patEval zf lam2 (if g < 2 then (linkAt i).p_pat.val else (linkAt i).c_pat.val)))
+
+private theorem group_pattern_eq (x : Fin 10 → F) (a : Payment.Opening) (zf : ℕ → F)
+    (hz : ∀ (k : ℕ) (hk : k < 24), zf k = a 0 (baseCol ⟨k, by omega⟩))
+    (lam : F) (g : ℕ) (hg : g < 4) :
+    let keys := Finset.univ.filter (fun i : Link3 => (groupSide g (Payment.Pin3.edge i)).slot = groupSlot g)
+    (∑ i ∈ keys, Payment.selector x (groupSide g (Payment.Pin3.edge i)).r *
+      (Payment.Pin3.pattern (fun c _ => a 0 (baseCol c)) i (groupSide g (Payment.Pin3.edge i))).eval lam) =
+    (∑ i ∈ keys, Payment.selector x (groupSide g (Payment.Pin3.edge i)).r *
+      (Payment.Pin3.tag i + patEval zf lam (if g < 2 then (linkAt i).p_pat.val else (linkAt i).c_pat.val))) +
+    (if g = 0 then Payment.selector x 492 * offHeadEval lam
+     else if g = 1 then Payment.selector x 508 * offTailEval lam
+     else 0) := by
+  intro keys
+  have hterm : ∀ i ∈ keys,
+      Payment.selector x (groupSide g (Payment.Pin3.edge i)).r *
+        (Payment.Pin3.pattern (fun c _ => a 0 (baseCol c)) i (groupSide g (Payment.Pin3.edge i))).eval lam =
+      Payment.selector x (groupSide g (Payment.Pin3.edge i)).r *
+        (Payment.Pin3.tag i + patEval zf lam (if g < 2 then (linkAt i).p_pat.val else (linkAt i).c_pat.val)) +
+      Payment.selector x (groupSide g (Payment.Pin3.edge i)).r *
+        (lam * ∑ k ∈ Finset.range (groupSide g (Payment.Pin3.edge i)).width,
+          Payment.Pin3.offset i (groupSide g (Payment.Pin3.edge i)) k * lam ^ k) := by
+    intro i _
+    have hp := link_props i
+    rw [← mul_add]; congr 1
+    by_cases hg2 : g < 2
+    · simp only [groupSide, hg2, ↓reduceIte]
+      exact pattern_eval_eq a zf hz i (Payment.Pin3.edge i).src (linkAt i).p_pat.val
+        hp.p_pat_spec hp.p_end_le lam
+    · simp only [groupSide, hg2, ↓reduceIte]
+      exact pattern_eval_eq a zf hz i (Payment.Pin3.edge i).dst (linkAt i).c_pat.val
+        hp.c_pat_spec hp.c_end_le lam
+  rw [Finset.sum_congr rfl hterm, Finset.sum_add_distrib]
+  congr 1
+  have he135 : Payment.Pin3.edge ⟨135, by decide⟩ = ⟨1, 0, ⟨492, 0, 10, 4⟩, ⟨444, 0, 10, 4⟩⟩ := by
+    simp only [Payment.Pin3.edge, Payment.Pin3.edges,
+      List.getElem_append_right (by rw [Payment.length_edges]; decide : Payment.edges.length ≤ 135),
+      Payment.length_edges]; rfl
+  have he136 : Payment.Pin3.edge ⟨136, by decide⟩ = ⟨1, 0, ⟨508, 1, 0, 6⟩, ⟨460, 0, 0, 6⟩⟩ := by
+    simp only [Payment.Pin3.edge, Payment.Pin3.edges,
+      List.getElem_append_right (by rw [Payment.length_edges]; decide : Payment.edges.length ≤ 136),
+      Payment.length_edges]; rfl
+  dsimp only [keys]
+  clear hterm keys
+  interval_cases g
+  · simp only [↓reduceIte]
+    have hmem135 : (⟨135, by decide⟩ : Link3) ∈
+        Finset.univ.filter (fun i : Link3 => (groupSide 0 (Payment.Pin3.edge i)).slot = groupSlot 0) := by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, groupSide, groupSlot, he135,
+        show (0 : ℕ) < 2 by decide, ↓reduceIte]
+    rw [Finset.sum_eq_single (⟨135, by decide⟩ : Link3)]
+    · simp only [groupSide, show (0 : ℕ) < 2 by decide, ↓reduceIte, he135, Payment.Pin3.offset,
+        offHeadEval, and_self]
+    · intro i hi hne
+      have hne135 : i.val ≠ 135 := fun h => hne (Fin.ext h)
+      have hoff0 : ∀ k, Payment.Pin3.offset i (groupSide 0 (Payment.Pin3.edge i)) k = 0 := by
+        intro k; unfold Payment.Pin3.offset
+        by_cases h136 : i.val = 136
+        · have hi' : i = ⟨136, by decide⟩ := Fin.ext h136
+          subst hi'
+          have hmem : (⟨136, by decide⟩ : Link3) ∉
+              Finset.univ.filter (fun i : Link3 => (groupSide 0 (Payment.Pin3.edge i)).slot = groupSlot 0) := by
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and, groupSide, groupSlot, he136,
+              show (0 : ℕ) < 2 by decide, ↓reduceIte]
+            decide
+          exact absurd hi hmem
+        · simp [hne135, h136]
+      simp [hoff0]
+    · intro h; exact absurd hmem135 h
+  · simp only [show (1 : ℕ) ≠ 0 by decide, ↓reduceIte]
+    have hmem136 : (⟨136, by decide⟩ : Link3) ∈
+        Finset.univ.filter (fun i : Link3 => (groupSide 1 (Payment.Pin3.edge i)).slot = groupSlot 1) := by
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, groupSide, groupSlot, he136,
+        show (1 : ℕ) < 2 by decide, ↓reduceIte]
+    rw [Finset.sum_eq_single (⟨136, by decide⟩ : Link3)]
+    · simp only [groupSide, show (1 : ℕ) < 2 by decide, ↓reduceIte, he136, Payment.Pin3.offset, offTailEval,
+        show (136 : ℕ) ≠ 135 by decide, false_and, and_self]
+    · intro i hi hne
+      have hne136 : i.val ≠ 136 := fun h => hne (Fin.ext h)
+      have hoff0 : ∀ k, Payment.Pin3.offset i (groupSide 1 (Payment.Pin3.edge i)) k = 0 := by
+        intro k; unfold Payment.Pin3.offset
+        by_cases h135 : i.val = 135
+        · have hi' : i = ⟨135, by decide⟩ := Fin.ext h135
+          subst hi'
+          have hmem : (⟨135, by decide⟩ : Link3) ∉
+              Finset.univ.filter (fun i : Link3 => (groupSide 1 (Payment.Pin3.edge i)).slot = groupSlot 1) := by
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and, groupSide, groupSlot, he135,
+              show (1 : ℕ) < 2 by decide, ↓reduceIte]
+            decide
+          exact absurd hi hmem
+        · simp [h135, hne136]
+      simp [hoff0]
+    · intro h; exact absurd hmem136 h
+  · simp only [show (2 : ℕ) ≠ 0 by decide, show (2 : ℕ) ≠ 1 by decide, ↓reduceIte]
+    apply Finset.sum_eq_zero; intro i _
+    have hoff0 : ∀ k, Payment.Pin3.offset i (groupSide 2 (Payment.Pin3.edge i)) k = 0 := by
+      intro k
+      by_cases h135 : i.val = 135
+      · have hi : i = ⟨135, by decide⟩ := Fin.ext h135
+        subst hi
+        have hs : groupSide 2 (Payment.Pin3.edge ⟨135, by decide⟩) = ⟨444, 0, 10, 4⟩ := by
+          rw [he135]; rfl
+        rw [hs]; simp [Payment.Pin3.offset]
+      · by_cases h136 : i.val = 136
+        · have hi : i = ⟨136, by decide⟩ := Fin.ext h136
+          subst hi
+          have hs : groupSide 2 (Payment.Pin3.edge ⟨136, by decide⟩) = ⟨460, 0, 0, 6⟩ := by
+            rw [he136]; rfl
+          rw [hs]; simp [Payment.Pin3.offset]
+        · unfold Payment.Pin3.offset; simp [h135, h136]
+    simp [hoff0]
+  · simp only [show (3 : ℕ) ≠ 0 by decide, show (3 : ℕ) ≠ 1 by decide, ↓reduceIte]
+    apply Finset.sum_eq_zero; intro i _
+    have hoff0 : ∀ k, Payment.Pin3.offset i (groupSide 3 (Payment.Pin3.edge i)) k = 0 := by
+      intro k
+      by_cases h135 : i.val = 135
+      · have hi : i = ⟨135, by decide⟩ := Fin.ext h135
+        subst hi
+        have hs : groupSide 3 (Payment.Pin3.edge ⟨135, by decide⟩) = ⟨444, 0, 10, 4⟩ := by
+          rw [he135]; rfl
+        rw [hs]; simp [Payment.Pin3.offset]
+      · by_cases h136 : i.val = 136
+        · have hi : i = ⟨136, by decide⟩ := Fin.ext h136
+          subst hi
+          have hs : groupSide 3 (Payment.Pin3.edge ⟨136, by decide⟩) = ⟨460, 0, 0, 6⟩ := by
+            rw [he136]; rfl
+          rw [hs]; simp [Payment.Pin3.offset]
+        · unfold Payment.Pin3.offset; simp [h135, h136]
+    simp [hoff0]
 
 private theorem loop2_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : SelectorsOK sel x)
-    (sc : alloc.vec.Vec Quintic) (s : Payment.Statement) (hsc : ScratchOK sc s x 73)
-    (a : Payment.Opening) (zf : ℕ → F) (hz : ∀ (k : ℕ) (hk : k < 24), zf k = a 0 (baseCol ⟨k, by omega⟩))
-    (lam1 lam2 : F) (pat1 pat2 : Array Quintic 13#usize)
-    (hpat1 : ∀ p < 13, ∃ q, pat1.val[p]? = some q ∧ CanonF q ∧ absF q = patEval zf lam1 p)
-    (hpat2 : ∀ p < 13, ∃ q, pat2.val[p]? = some q ∧ CanonF q ∧ absF q = patEval zf lam2 p)
+    (sc : alloc.vec.Vec Quintic) (s : Payment.Statement) (hsc : ScratchOK sc s x 83)
+    (zf : ℕ → F)
+    (lam1 lam2 : F) (pat1 pat2 : Array Quintic 16#usize)
+    (hpat1 : ∀ p < 16, ∃ q, pat1.val[p]? = some q ∧ CanonF q ∧ absF q = patEval zf lam1 p)
+    (hpat2 : ∀ p < 16, ∃ q, pat2.val[p]? = some q ∧ CanonF q ∧ absF q = patEval zf lam2 p)
     (weights values1 values2 : Array Quintic 4#usize) (g : Usize) (hg : g.val ≤ 4)
-    (hacc : GroupAccOK s x a lam1 lam2 weights values1 values2 g.val) :
+    (hacc : GroupAccOK s x zf lam1 lam2 weights values1 values2 g.val) :
     ∃ w' v1' v2',
       evaluate_pair_with_selectors_24_loop2 sel sc pat1 pat2 weights values1 values2 g =
         Result.ok (sel, w', v1', v2') ∧
-      GroupAccOK s x a lam1 lam2 w' v1' v2' 4 := by
+      GroupAccOK s x zf lam1 lam2 w' v1' v2' 4 := by
   have hS := usize_size_ge
   obtain ⟨_, _, _, _, hgo0, hgo1, hgo2, hgo3, hgo4, hgpo0, hgpo1, hgpo2, hgpo3, hgpo4, _⟩ := tables_basic_ok
   induction hd : 4 - g.val generalizing weights values1 values2 g with
@@ -2097,7 +2338,7 @@ private theorem loop2_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : Sel
       array_index_of_getElem? GL_OFFSETS g (List.getElem?_eq_getElem hglo_len0)
     have er_c1 : Array.index_usize GL_OFFSETS (Usize.wrapping_add g 1#usize) = Result.ok c1 :=
       array_index_of_getElem? GL_OFFSETS _ (by rw [hg1]; exact List.getElem?_eq_getElem hglo_len1)
-    have hc_le : c0.val ≤ c1.val ∧ c1.val ≤ 30 := by
+    have hc_le : c0.val ≤ c1.val ∧ c1.val ≤ 32 := by
       rw [hc0_v, hc1_v]; have : g.val = 0 ∨ g.val = 1 ∨ g.val = 2 ∨ g.val = 3 := by omega
       rcases this with h | h | h | h <;> simp [h, hgo0, hgo1, hgo2, hgo3, hgo4]
     obtain ⟨wt1, tag1, eloop0, hwt1, htag1⟩ := loop2_loop0_refines sel x hsel sc s hsc c0 c1
@@ -2117,10 +2358,10 @@ private theorem loop2_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : Sel
       array_index_of_getElem? GPL_OFFSETS g (List.getElem?_eq_getElem hgplo_len0)
     have er_pc1 : Array.index_usize GPL_OFFSETS (Usize.wrapping_add g 1#usize) = Result.ok pc1 :=
       array_index_of_getElem? GPL_OFFSETS _ (by rw [hg1]; exact List.getElem?_eq_getElem hgplo_len1)
-    have hpc_le : pc0.val ≤ pc1.val ∧ pc1.val ≤ 43 ∧ pc1.val - pc0.val ≤ 17 := by
+    have hpc_le : pc0.val ≤ pc1.val ∧ pc1.val ≤ 51 ∧ pc1.val - pc0.val ≤ 19 := by
       rw [hpc0_v, hpc1_v]; have : g.val = 0 ∨ g.val = 1 ∨ g.val = 2 ∨ g.val = 3 := by omega
       rcases this with h | h | h | h <;> simp [h, hgpo0, hgpo1, hgpo2, hgpo3, hgpo4]
-    let initPS : Array (Array U64 5#usize) 13#usize := Array.repeat 13#usize (Array.repeat 5#usize 0#u64)
+    let initPS : Array (Array U64 5#usize) 16#usize := Array.repeat 16#usize (Array.repeat 5#usize 0#u64)
     have hinitPS : PatSelOK initPS 0#u16 (pc0.val - pc0.val) (fun _ => 0) := by
       rw [Nat.sub_self]
       intro p hp
@@ -2140,26 +2381,17 @@ private theorem loop2_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : Sel
     have hval_eq (lam : F) :
         (∑ c ∈ Finset.Ico (glOff g.val) (glOff (g.val + 1)), Payment.localSelector x (glLoc c) *
           ∑ t ∈ Finset.Ico (tagOff c) (tagOff (c + 1)), Payment.blockSelector x (tagBlk t) * (tagVal t : F)) +
-        (∑ p ∈ Finset.Ico 0 13,
+        (∑ p ∈ Finset.Ico 0 16,
           (∑ pc ∈ Finset.Ico (gplOff g.val) (gplOff (g.val + 1)),
-            if gplPat pc = p then scratchVal s x 133 (30 + pc) * Payment.localSelector x (gplLoc pc) else 0) *
+            if gplPat pc = p then scratchVal s x 139 (32 + pc) * Payment.localSelector x (gplLoc pc) else 0) *
           patEval zf lam p) =
-        ∑ i ∈ Finset.univ.filter (fun i : Link => (groupSide g.val (Payment.edge i)).slot = groupSlot g.val),
-          Payment.selector x (groupSide g.val (Payment.edge i)).r *
-            (Payment.pattern (fun c _ => a 0 (baseCol c)) i (groupSide g.val (Payment.edge i))).eval lam := by
+        ∑ i ∈ Finset.univ.filter (fun i : Link3 => (groupSide g.val (Payment.Pin3.edge i)).slot = groupSlot g.val),
+          Payment.selector x (groupSide g.val (Payment.Pin3.edge i)).r *
+            (Payment.Pin3.tag i + patEval zf lam (if g.val < 2 then (linkAt i).p_pat.val else (linkAt i).c_pat.val)) := by
       rw [group_tag_eq x g.val hglt, group_pat_eq s x zf lam g.val hglt, ← Finset.sum_add_distrib]
       apply Finset.sum_congr rfl; intro i _
-      have hp := link_props i
-      rw [← mul_add]; congr 1
-      symm
-      by_cases hg2 : g.val < 2
-      · simp only [groupSide, hg2, ↓reduceIte]
-        exact pattern_eval_eq a zf hz i (Payment.edge i).src (linkAt i).p_pat.val
-          hp.p_pat_spec hp.p_end_le lam
-      · simp only [groupSide, hg2, ↓reduceIte]
-        exact pattern_eval_eq a zf hz i (Payment.edge i).dst (linkAt i).c_pat.val
-          hp.c_pat_spec hp.c_end_le lam
-    have hacc1 : GroupAccOK s x a lam1 lam2 weights1 values1_1 values2_1 (Usize.wrapping_add g 1#usize).val := by
+      ring
+    have hacc1 : GroupAccOK s x zf lam1 lam2 weights1 values1_1 values2_1 (Usize.wrapping_add g 1#usize).val := by
       rw [hg1]; intro j hj
       by_cases hje : j = g.val
       · subst hje
@@ -2178,15 +2410,25 @@ private theorem loop2_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : Sel
       unfold evaluate_pair_with_selectors_24_loop2.body
       simp only [hcond, ↓reduceIte, ewt0, er_c0, bind_lift, er_c1, eloop0, ewq, eweights1,
         etagAcc, er_pc0, er_pc1,
-        show Array.repeat 13#usize (Array.repeat 5#usize 0#u64) = initPS from rfl,
+        show Array.repeat 16#usize (Array.repeat 5#usize 0#u64) = initPS from rfl,
         eloop1, eloop2, eq1, eq2, evalues1_1, eq3, eq4, evalues2_1,
         bind_ok, Aeneas.Std.uncurry]
     unfold evaluate_pair_with_selectors_24_loop2; rw [loop]; simp only [hbody, bind_ok]; exact erun
 
-/-! ## Section 7: Top-level `evaluate_pair_with_selectors_24` forward refinement -/
+/-! ## Section 7: Top-level `evaluate_pair_with_selectors_24` forward refinement (V2-PIN-3) -/
 
 def VariantMatches (variant : Variant24) (s : Payment.Statement) : Prop :=
   match variant with | .PrivateTransfer => s.transfer = true | .Withdrawal => s.transfer = false
+
+private theorem head_producer_row_val : RECIPIENT_SALT_HEAD_PRODUCER_ROW = Result.ok 492#usize := by
+  unfold RECIPIENT_SALT_HEAD_PRODUCER_ROW
+  rw [usize_mul_result 30#usize 16#usize 480#usize (by decide), bind_ok]
+  exact usize_add_result 480#usize 12#usize 492#usize (by decide)
+
+private theorem tail_producer_row_val : RECIPIENT_SALT_TAIL_PRODUCER_ROW = Result.ok 508#usize := by
+  unfold RECIPIENT_SALT_TAIL_PRODUCER_ROW
+  rw [usize_mul_result 31#usize 16#usize 496#usize (by decide), bind_ok]
+  exact usize_add_result 496#usize 12#usize 508#usize (by decide)
 
 theorem evaluate_pair_with_selectors_24_refines
     (openings : Array Quintic 24#usize) (h1_z h2_z : Quintic)
@@ -2206,9 +2448,9 @@ theorem evaluate_pair_with_selectors_24_refines
     (hvar : VariantMatches variant s)
     (copy : CopyPairTerminal24)
     (hrun : evaluate_pair_with_selectors_24 openings h1_z h2_z sel lam1 chi1 lam2 chi2 append_index variant = Result.ok copy) :
-    CanonF copy.active ∧ absF copy.active = Payment.activeAt x ∧
-    CanonF copy.residual1 ∧ absF copy.residual1 = Payment.helperAt s x a z.1 (a 0 27) ∧
-    CanonF copy.residual2 ∧ absF copy.residual2 = Payment.helperAt s x a z.2 (a 0 28) := by
+    CanonF copy.active ∧ absF copy.active = Payment.Pin3.activeAt x ∧
+    CanonF copy.residual1 ∧ absF copy.residual1 = Payment.Pin3.helperAt s x a z.1 (a 0 27) ∧
+    CanonF copy.residual2 ∧ absF copy.residual2 = Payment.Pin3.helperAt s x a z.2 (a 0 28) := by
   have hNscr := tables_basic_ok.2.1
   let zf : ℕ → F := fun k => if hk : k < 24 then a 0 (baseCol ⟨k, by omega⟩) else 0
   have hzf : ∀ (k : ℕ) (hk : k < 24), zf k = a 0 (baseCol ⟨k, by omega⟩) := fun k hk => by simp [zf, hk]
@@ -2231,44 +2473,89 @@ theorem evaluate_pair_with_selectors_24_refines
     rw [hNscr] at hsc0_len
     exact ⟨hsc0_len, fun k hk => by simp only [UScalar.ofNatCore_val_eq] at hk; omega⟩
   obtain ⟨sc1, esc1, hsc1⟩ := loop1_refines sr1 s x hsr1 sc0 0#usize (by decide) hsc0_ok
-  obtain ⟨pat1, epat1, hpat1⟩ := pattern_values_windowed_24_refines openings zf hopen' lam1 clam1
-  obtain ⟨pat2, epat2, hpat2⟩ := pattern_values_windowed_24_refines openings zf hopen' lam2 clam2
-  obtain ⟨w1, v1, v2, eloop2, hacc⟩ := loop2_refines sel x hsel sc1 s hsc1 a zf hzf
+  obtain ⟨pat1, oh1, ot1, epat1, hpat1, coh1, voh1, cot1, vot1⟩ :=
+    pattern_values_and_offsets_24_refines openings zf hopen' lam1 clam1
+  obtain ⟨pat2, oh2, ot2, epat2, hpat2, coh2, voh2, cot2, vot2⟩ :=
+    pattern_values_and_offsets_24_refines openings zf hopen' lam2 clam2
+  obtain ⟨w1, v1, v2, eloop2, hacc⟩ := loop2_refines sel x hsel sc1 s hsc1 zf
     (absF lam1) (absF lam2) pat1 pat2 hpat1 hpat2
     (Array.repeat 4#usize Quintic.ZERO) (Array.repeat 4#usize Quintic.ZERO) (Array.repeat 4#usize Quintic.ZERO)
     0#usize (by decide) (fun g hg => by simp only [UScalar.ofNatCore_val_eq] at hg; omega)
-  obtain ⟨act, eact, cact, vact⟩ := selectors_active_refines hsel
+  obtain ⟨s492, es492, cs492, vs492⟩ := selectors_row_refines hsel 492#usize (by decide)
+  obtain ⟨s508, es508, cs508, vs508⟩ := selectors_row_refines hsel 508#usize (by decide)
   obtain ⟨⟨pw0, hpw0, cpw0, vpw0⟩, ⟨pv1_0, hpv1_0, cpv1_0, vpv1_0⟩, ⟨pv2_0, hpv2_0, cpv2_0, vpv2_0⟩⟩ := hacc 0 (by decide)
   obtain ⟨⟨pw1, hpw1, cpw1, vpw1⟩, ⟨pv1_1, hpv1_1, cpv1_1, vpv1_1⟩, ⟨pv2_1, hpv2_1, cpv2_1, vpv2_1⟩⟩ := hacc 1 (by decide)
   obtain ⟨⟨cw0, hcw0, ccw0, vcw0⟩, ⟨cv1_0, hcv1_0, ccv1_0, vcv1_0⟩, ⟨cv2_0, hcv2_0, ccv2_0, vcv2_0⟩⟩ := hacc 2 (by decide)
   obtain ⟨⟨cw1, hcw1, ccw1, vcw1⟩, ⟨cv1_1, hcv1_1, ccv1_1, vcv1_1⟩, ⟨cv2_1, hcv2_1, ccv2_1, vcv2_1⟩⟩ := hacc 3 (by decide)
-  obtain ⟨q8, eq8, cq8, vq8⟩ := copy_residual_24_refines pv1_0 pv1_1 pw0 pw1 cv1_0 cv1_1 cw0 cw1 h1_z chi1
-    cpv1_0 cpv1_1 cpw0 cpw1 ccv1_0 ccv1_1 ccw0 ccw1 ch1 cchi1
-  obtain ⟨res1, eres1, cres1, vres1⟩ := f_mul act q8 cact cq8
-  obtain ⟨q13, eq13, cq13, vq13⟩ := copy_residual_24_refines pv2_0 pv2_1 pw0 pw1 cv2_0 cv2_1 cw0 cw1 h2_z chi2
-    cpv2_0 cpv2_1 cpw0 cpw1 ccv2_0 ccv2_1 ccw0 ccw1 ch2 cchi2
-  obtain ⟨res2, eres2, cres2, vres2⟩ := f_mul act q13 cact cq13
+  obtain ⟨o1h, eo1h, co1h, vo1h⟩ := f_mul s492 oh1 cs492 coh1
+  obtain ⟨pv1_0', epv1_0', cpv1_0', vpv1_0'⟩ := f_add pv1_0 o1h cpv1_0 co1h
+  obtain ⟨v1_2, ev1_2, gv12_eq, gv12_ne⟩ := array_update_ok v1 0#usize pv1_0' (by decide)
+  obtain ⟨o1t, eo1t, co1t, vo1t⟩ := f_mul s508 ot1 cs508 cot1
+  obtain ⟨pv1_1', epv1_1', cpv1_1', vpv1_1'⟩ := f_add pv1_1 o1t cpv1_1 co1t
+  obtain ⟨v1_3, ev1_3, gv13_eq, gv13_ne⟩ := array_update_ok v1_2 1#usize pv1_1' (by decide)
+  obtain ⟨o2h, eo2h, co2h, vo2h⟩ := f_mul s492 oh2 cs492 coh2
+  obtain ⟨pv2_0', epv2_0', cpv2_0', vpv2_0'⟩ := f_add pv2_0 o2h cpv2_0 co2h
+  obtain ⟨v2_2, ev2_2, gv22_eq, gv22_ne⟩ := array_update_ok v2 0#usize pv2_0' (by decide)
+  obtain ⟨o2t, eo2t, co2t, vo2t⟩ := f_mul s508 ot2 cs508 cot2
+  obtain ⟨pv2_1', epv2_1', cpv2_1', vpv2_1'⟩ := f_add pv2_1 o2t cpv2_1 co2t
+  obtain ⟨v2_3, ev2_3, gv23_eq, gv23_ne⟩ := array_update_ok v2_2 1#usize pv2_1' (by decide)
+  obtain ⟨act, eact, cact, vact⟩ := selectors_active_refines hsel
+  obtain ⟨q20, eq20, cq20, vq20⟩ := copy_residual_24_refines pv1_0' pv1_1' pw0 pw1 cv1_0 cv1_1 cw0 cw1 h1_z chi1
+    cpv1_0' cpv1_1' cpw0 cpw1 ccv1_0 ccv1_1 ccw0 ccw1 ch1 cchi1
+  obtain ⟨res1, eres1, cres1, vres1⟩ := f_mul act q20 cact cq20
+  obtain ⟨q25, eq25, cq25, vq25⟩ := copy_residual_24_refines pv2_0' pv2_1' pw0 pw1 cv2_0 cv2_1 cw0 cw1 h2_z chi2
+    cpv2_0' cpv2_1' cpw0 cpw1 ccv2_0 ccv2_1 ccw0 ccw1 ch2 cchi2
+  obtain ⟨res2, eres2, cres2, vres2⟩ := f_mul act q25 cact cq25
+  have hv12_1 : v1_2.val[1]? = some pv1_1 := by rw [gv12_ne 1 (by decide)]; exact hpv1_1
+  have hv13_0 : v1_3.val[0]? = some pv1_0' := by rw [gv13_ne 0 (by decide)]; exact gv12_eq
+  have hv13_2 : v1_3.val[2]? = some cv1_0 := by rw [gv13_ne 2 (by decide), gv12_ne 2 (by decide)]; exact hcv1_0
+  have hv13_3 : v1_3.val[3]? = some cv1_1 := by rw [gv13_ne 3 (by decide), gv12_ne 3 (by decide)]; exact hcv1_1
+  have hv22_1 : v2_2.val[1]? = some pv2_1 := by rw [gv22_ne 1 (by decide)]; exact hpv2_1
+  have hv23_0 : v2_3.val[0]? = some pv2_0' := by rw [gv23_ne 0 (by decide)]; exact gv22_eq
+  have hv23_2 : v2_3.val[2]? = some cv2_0 := by rw [gv23_ne 2 (by decide), gv22_ne 2 (by decide)]; exact hcv2_0
+  have hv23_3 : v2_3.val[3]? = some cv2_1 := by rw [gv23_ne 3 (by decide), gv22_ne 3 (by decide)]; exact hcv2_1
   unfold evaluate_pair_with_selectors_24 at hrun
   simp only [esr0, esr1, esc0, esc1, bind_ok, Aeneas.Std.uncurry] at hrun
   obtain ⟨u, _, hrest⟩ := bind_result hrun
-  simp only [epat1, epat2, eloop2, eact,
-    array_index_of_getElem? v1 0#usize hpv1_0, array_index_of_getElem? v1 1#usize hpv1_1,
+  simp only [epat1, epat2, eloop2, head_producer_row_val, es492, tail_producer_row_val, es508,
+    array_index_of_getElem? v1 0#usize hpv1_0, eo1h, epv1_0', ev1_2,
+    array_index_of_getElem? v1_2 1#usize hv12_1, eo1t, epv1_1', ev1_3,
+    array_index_of_getElem? v2 0#usize hpv2_0, eo2h, epv2_0', ev2_2,
+    array_index_of_getElem? v2_2 1#usize hv22_1, eo2t, epv2_1', ev2_3,
+    eact,
+    array_index_of_getElem? v1_3 0#usize hv13_0, array_index_of_getElem? v1_3 1#usize gv13_eq,
     array_index_of_getElem? w1 0#usize hpw0, array_index_of_getElem? w1 1#usize hpw1,
-    array_index_of_getElem? v1 2#usize hcv1_0, array_index_of_getElem? v1 3#usize hcv1_1,
+    array_index_of_getElem? v1_3 2#usize hv13_2, array_index_of_getElem? v1_3 3#usize hv13_3,
     array_index_of_getElem? w1 2#usize hcw0, array_index_of_getElem? w1 3#usize hcw1,
-    eq8, eres1,
-    array_index_of_getElem? v2 0#usize hpv2_0, array_index_of_getElem? v2 1#usize hpv2_1,
-    array_index_of_getElem? v2 2#usize hcv2_0, array_index_of_getElem? v2 3#usize hcv2_1,
-    eq13, eres2, bind_ok, Aeneas.Std.uncurry] at hrest
+    eq20, eres1,
+    array_index_of_getElem? v2_3 0#usize hv23_0, array_index_of_getElem? v2_3 1#usize gv23_eq,
+    array_index_of_getElem? v2_3 2#usize hv23_2, array_index_of_getElem? v2_3 3#usize hv23_3,
+    eq25, eres2, bind_ok, Aeneas.Std.uncurry] at hrest
   rw [Result.ok.injEq] at hrest
   subst hrest
+  have hg0_1 := group_pattern_eq x a zf hzf (absF lam1) 0 (by decide)
+  have hg1_1 := group_pattern_eq x a zf hzf (absF lam1) 1 (by decide)
+  have hg2_1 := group_pattern_eq x a zf hzf (absF lam1) 2 (by decide)
+  have hg3_1 := group_pattern_eq x a zf hzf (absF lam1) 3 (by decide)
+  have hg0_2 := group_pattern_eq x a zf hzf (absF lam2) 0 (by decide)
+  have hg1_2 := group_pattern_eq x a zf hzf (absF lam2) 1 (by decide)
+  have hg2_2 := group_pattern_eq x a zf hzf (absF lam2) 2 (by decide)
+  have hg3_2 := group_pattern_eq x a zf hzf (absF lam2) 3 (by decide)
+  simp only [↓reduceIte, show (1:ℕ) ≠ 0 by decide, show (2:ℕ) ≠ 0 by decide, show (2:ℕ) ≠ 1 by decide,
+    show (3:ℕ) ≠ 0 by decide, show (3:ℕ) ≠ 1 by decide, add_zero] at hg0_1 hg1_1 hg2_1 hg3_1 hg0_2 hg1_2 hg2_2 hg3_2
   refine ⟨cact, vact, cres1, ?_, cres2, ?_⟩
-  · rw [vres1, vact, vq8, vchi1, vh1, vpv1_0, vpv1_1, vpw0, vpw1, vcv1_0, vcv1_1, vcw0, vcw1, vlam1]
-    unfold Payment.helperAt Payment.atSlot groupSide groupSlot; simp
-  · rw [vres2, vact, vq13, vchi2, vh2, vpv2_0, vpv2_1, vpw0, vpw1, vcv2_0, vcv2_1, vcw0, vcw1, vlam2]
-    unfold Payment.helperAt Payment.atSlot groupSide groupSlot; simp
+  · rw [vres1, vact, vq20, vchi1, vh1, vpv1_0', vo1h, vs492, voh1, vpv1_0,
+      vpv1_1', vo1t, vs508, vot1, vpv1_1, vpw0, vpw1, vcv1_0, vcv1_1, vcw0, vcw1]
+    simp only [UScalar.ofNatCore_val_eq]
+    rw [← hg0_1, ← hg1_1, ← hg2_1, ← hg3_1, vlam1]
+    unfold Payment.Pin3.helperAt Payment.Pin3.atSlot groupSide groupSlot; simp
+  · rw [vres2, vact, vq25, vchi2, vh2, vpv2_0', vo2h, vs492, voh2, vpv2_0,
+      vpv2_1', vo2t, vs508, vot2, vpv2_1, vpw0, vpw1, vcv2_0, vcv2_1, vcw0, vcw1]
+    simp only [UScalar.ofNatCore_val_eq]
+    rw [← hg0_2, ← hg1_2, ← hg2_2, ← hg3_2, vlam2]
+    unfold Payment.Pin3.helperAt Payment.Pin3.atSlot groupSide groupSlot; simp
 
-#print axioms pattern_values_windowed_24_refines
+#print axioms pattern_values_and_offsets_24_refines
 #print axioms evaluate_pair_with_selectors_24_refines
 
 end

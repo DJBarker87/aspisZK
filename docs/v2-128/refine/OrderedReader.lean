@@ -36,25 +36,28 @@ def Requests (pub : PairForestTerminalStatement24) (o : Option CanonicalPublicSl
   callsOf (Observed.verify_unobserved_with_slices pub o b s) H
 
 structure Reader (H : Bytes → Block) (ks : List Bytes) (x data : Bytes) (r : Values)
-    (l : List (Fin ks.reverse.length)) (log : Recorded (Refine.history H ks) basisF l)
+    (l : List (Fin (pin3Ks ks).reverse.length))
+    (log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l)
     (stops : Stops) (z : Digest) : Prop where
   bound : l.length ≤ 91
-  parsed : parseProof (Refine.history H ks) (script log) x r.claims stops data = some z
-  valid : StopsValid basisF (Refine.history H ks) (script log) stops
-  scan : ScanTest (Refine.history H ks) (absorbed (Refine.history H ks) (script log) 34)
+  parsed : parseProof (Refine.history (pin3H H) (pin3Ks ks)) (script log)
+    (Pin3Wire.swapMagic x) r.claims stops data = some z
+  valid : StopsValid basisF (Refine.history (pin3H H) (pin3Ks ks)) (script log) stops
+  scan : ScanTest (Refine.history (pin3H H) (pin3Ks ks))
+    (absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) 34)
     stops.scan r.p.queries
 
 theorem emitted_reads (h : SHA H) (packing : Packing (v2 basisF) (Game D m))
     {data : Bytes} (inputs : PublicMatch pub o data)
-    (trace : TraceConditions (Refine.history H (Requests pub o b s H))
-      (Requests pub o b s H).reverse.length)
+    (trace : TraceConditions (Refine.history (pin3H H) (pin3Ks (Requests pub o b s H)))
+      (pin3Ks (Requests pub o b s H)).reverse.length)
     (ok : verify_unobserved_with_slices sha pub o b s = Result.ok (.Ok ())) :
     ∃ ps r, let ks := ps.map keyBytes
       Executes (Code.aspis_r1_cost_probe.f5w24_one_tx.verify_unobserved_with_slices
         pub o b s) ps (.ok (.Ok ())) ∧
       ks = Requests pub o b s H ∧ Source H pub o b s ks r ∧
       ∃ l log stops z, Reader H ks (bytes b.val) data r l log stops z ∧
-        ∀ i, (Online.readCoins basisF D packing (Refine.history H ks) log i).isSome := by
+        ∀ i, (Online.readCoins basisF D packing (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome := by
   obtain ⟨ps,v,ev,eq,src,l,log,stops,z,short,parse,valid,scan⟩ := source_log h inputs ok
   change ps.map keyBytes = Requests pub o b s H at eq
   rw [← eq] at trace

@@ -38,7 +38,7 @@ def Parsed (H : Bytes → Block) (pub : PairForestTerminalStatement24) (x claims
     ∀ fields : Test → ℕ → Digest × Digest × List (Fin ks.reverse.length),
     ∃ j : Script ks.reverse.length, Positions stops j ∧
       (∀ t i, ((j t i).prev,(j t i).root,(j t i).path) = fields t i) ∧
-      parseProof (history H ks) j x claims stops (bytes v.val) = some z
+      Pin3Wire.pin3ParseProof (history H ks) j x claims stops (bytes v.val) = some z
 
 theorem full_parse {H pub x claims ks} (start : EncodedFirst pub x ks)
     (read : ReadsProof H x claims ks) : Parsed H pub x claims ks := by

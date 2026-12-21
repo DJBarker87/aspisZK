@@ -2,7 +2,7 @@
 """Adversarial regression suite for the repaired Aspis V2 browser wallet & relayer_v2.
 
 Runs exclusively against local LiteSVM 0.16.0 JSON-RPC (sigverify=true, 1,299,999 CU)
-with pinned V2-PIN-2 Pool (af42551c) and Verifier (86bd5702) ELFs and throwaway keys.
+with pinned V2-PIN-5 Pool (48502802) and Verifier (72256713) ELFs and throwaway keys.
 Reproduces every exploit from docs/v2-128/REFEREE-WALLET.md and asserts every defect
 D1 through D9 is fixed with zero regressions.
 """
@@ -16,8 +16,8 @@ from solders.message import MessageV0
 from solders.system_program import transfer, TransferParams
 from solders.transaction import VersionedTransaction
 
-PIN_POOL_SHA256 = "af42551c000e2e5a50204fdf8f72d8885a114831614e84a727cbb0968486f640"
-PIN_VERIFIER_SHA256 = "86bd5702ea04b279a387f6b3d7100f87548ba4b929427533b96f6989da1e1e9d"
+PIN_POOL_SHA256 = "48502802b3051d76cdd08fbdfe09f8b60b3e3608550210ca6843060d634d7765"
+PIN_VERIFIER_SHA256 = "722567136051d4bf63a3b7e9cb0c4b372953b36a008c7553b29c7050df8f3a19"
 
 POOL_ID = "5PjDJaGfSPJj4tFzMRCiuuAasKg5n8dJKXKenhuwZexx"
 REGISTRY_ID = "5bV6jUfhDHCQVA1WfKBUnXUsboJgoKgkzkKcxr3joew5"
@@ -368,13 +368,12 @@ def main():
     }, indent=2))
     relayer_proc = start_relayer(relayer_bin, rcfg, RELAYER_PORT, GATE_DIR / "relayer.log")
 
-    # Start SPL relayer_v2
+    # Start SPL relayer_v2 (cosign disabled by default under W6) + standalone cosigner_v2
     spl_rcfg = GATE_DIR / "relayer-spl.json"
     spl_rcfg.write_text(json.dumps({
         "listen": f"127.0.0.1:{SPL_RELAYER_PORT}",
         "rpc_url": RPC_URL,
         "funding_key_path": str(priv_dir / "funding.key"),
-        "deposit_sponsor_key_path": str(priv_dir / "payer.key"),
         "pool": POOL_ID,
         "mint": spl_demo["mint"],
         "unit": spl_demo["unit"],
@@ -385,6 +384,20 @@ def main():
         "fee_table": [[77, 37, 37]],
     }, indent=2))
     start_relayer(relayer_bin, spl_rcfg, SPL_RELAYER_PORT, GATE_DIR / "relayer-spl.log")
+
+    cosigner_bin = str(BIN_DIR / "cosigner_v2")
+    SPL_COSIGN_PORT = SPL_RELAYER_PORT + 20
+    spl_ccfg = GATE_DIR / "cosigner-spl.json"
+    spl_ccfg.write_text(json.dumps({
+        "listen": f"127.0.0.1:{SPL_COSIGN_PORT}",
+        "rpc_url": RPC_URL,
+        "deposit_sponsor_key_path": str(priv_dir / "payer.key"),
+        "pool": POOL_ID,
+        "mint": spl_demo["mint"],
+        "asset_id": 77,
+        "unit": spl_demo["unit"],
+    }, indent=2))
+    start_relayer(cosigner_bin, spl_ccfg, SPL_COSIGN_PORT, GATE_DIR / "cosigner-spl.log")
 
     pstate = ProxyState()
     start_mitm_proxy(PROXY_PORT, RELAYER_PORT, pstate)
@@ -669,26 +682,22 @@ def main():
     fresh2_before_tamper = rpc("getBalance", [fresh2, {"commitment": "finalized"}])["value"]
     tamper_results = {}
 
-    # 4a: alter destination_token_account -> hits Stage 3 on-chain rejection; Stage 4 MUST close & sweep!
+    # 4a: alter destination_token_account -> W3 host verify_unobserved rejects at HTTP 400 with 0 lamports lost!
     fund_before_4a = rpc("getBalance", [funding_pk, {"commitment": "finalized"}])["value"]
     b_dest = bytearray(fresh_wd_body)
     b_dest[289:321] = attacker_pk_bytes
     sc, sb = post_relayer_direct(RELAYER_PORT, "/submit/async", bytes(b_dest))
-    assert sc == 200, f"4a expected 200, got {sc} {sb}"
-    jst = wait_relayer_job(RELAYER_PORT, json.loads(sb)["id"])
     fund_after_4a = rpc("getBalance", [funding_pk, {"commitment": "finalized"}])["value"]
     lost_4a = fund_before_4a - fund_after_4a
-    assert jst.get("outcome") != "settled" and jst.get("closed_on_failure") is True and lost_4a < 300_000, \
-        f"D4 Stage-4 close/sweep failed on 4a: lost={lost_4a} jst={jst}"
+    assert sc == 400 and b"host proof verification failed" in sb and lost_4a == 0, \
+        f"W3/D4 preflight failed on 4a: sc={sc} sb={sb} lost={lost_4a}"
     tamper_results["4a_alter_recipient_dest"] = {
-        "rejected_on_chain": True,
-        "outcome": jst.get("outcome"),
-        "closed_on_failure": jst.get("closed_on_failure"),
-        "swept_lamports": jst.get("swept_lamports"),
-        "net_lamports_delta_fees_only": lost_4a,
+        "rejected_preflight_400": True,
+        "response": json.loads(sb),
+        "relayer_lamports_lost": lost_4a,
     }
 
-    # 4b: malicious relayer altering fee=100 & payout=attacker -> rejected on chain
+    # 4b: malicious relayer altering fee=100 & payout=attacker -> W3 preflight rejects at HTTP 400, 0 lamports lost
     MAL_PORT = RELAYER_PORT + 10
     mcfg = GATE_DIR / "mal-relayer.json"
     mcfg.write_text(json.dumps({
@@ -699,20 +708,22 @@ def main():
         "payout_account": str(keys["attacker"].pubkey()), "fee_table": [[1, 100, 100]],
     }, indent=2))
     start_relayer(relayer_bin, mcfg, MAL_PORT, GATE_DIR / "mal-relayer.log")
+    fund_before_4b = rpc("getBalance", [funding_pk, {"commitment": "finalized"}])["value"]
     b_fee = bytearray(fresh_wd_body)
     b_fee[365:369] = struct.pack("<I", 100)
     b_fee[369:401] = attacker_pk_bytes
     sc, sb = post_relayer_direct(MAL_PORT, "/submit/async", bytes(b_fee))
-    assert sc == 200
-    jst = wait_relayer_job(MAL_PORT, json.loads(sb)["id"])
-    assert jst.get("outcome") != "settled" and jst.get("closed_on_failure") is True
+    fund_after_4b = rpc("getBalance", [funding_pk, {"commitment": "finalized"}])["value"]
+    lost_4b = fund_before_4b - fund_after_4b
+    assert sc == 400 and b"host proof verification failed" in sb and lost_4b == 0, \
+        f"W3/D4 preflight failed on 4b: sc={sc} sb={sb} lost={lost_4b}"
     tamper_results["4b_alter_fee_and_payout"] = {
-        "rejected_on_chain": True, "outcome": jst.get("outcome"),
-        "closed_on_failure": jst.get("closed_on_failure"),
-        "swept_lamports": jst.get("swept_lamports"),
+        "rejected_preflight_400": True,
+        "response": json.loads(sb),
+        "relayer_lamports_lost": lost_4b,
     }
 
-    # 4c: malicious relayer altering payout only -> rejected on chain
+    # 4c: malicious relayer altering payout only -> W3 preflight rejects at HTTP 400, 0 lamports lost
     MAL2_PORT = RELAYER_PORT + 11
     m2cfg = GATE_DIR / "mal2-relayer.json"
     m2cfg.write_text(json.dumps({
@@ -723,16 +734,18 @@ def main():
         "payout_account": str(keys["attacker"].pubkey()), "fee_table": [[1, 37, 37]],
     }, indent=2))
     start_relayer(relayer_bin, m2cfg, MAL2_PORT, GATE_DIR / "mal2-relayer.log")
+    fund_before_4c = rpc("getBalance", [funding_pk, {"commitment": "finalized"}])["value"]
     b_pay = bytearray(fresh_wd_body)
     b_pay[369:401] = attacker_pk_bytes
     sc, sb = post_relayer_direct(MAL2_PORT, "/submit/async", bytes(b_pay))
-    assert sc == 200
-    jst = wait_relayer_job(MAL2_PORT, json.loads(sb)["id"])
-    assert jst.get("outcome") != "settled" and jst.get("closed_on_failure") is True
+    fund_after_4c = rpc("getBalance", [funding_pk, {"commitment": "finalized"}])["value"]
+    lost_4c = fund_before_4c - fund_after_4c
+    assert sc == 400 and b"host proof verification failed" in sb and lost_4c == 0, \
+        f"W3/D4 preflight failed on 4c: sc={sc} sb={sb} lost={lost_4c}"
     tamper_results["4c_alter_payout_only"] = {
-        "rejected_on_chain": True, "outcome": jst.get("outcome"),
-        "closed_on_failure": jst.get("closed_on_failure"),
-        "swept_lamports": jst.get("swept_lamports"),
+        "rejected_preflight_400": True,
+        "response": json.loads(sb),
+        "relayer_lamports_lost": lost_4c,
     }
 
     # 4d: flip 1 byte in ASC8 carrier -> honest relayer_v2 rejects at HTTP 400 with 0 lamports lost!
@@ -765,19 +778,16 @@ def main():
     # passes preflight, then advance target_lane DURING Stage 2 upload -> Stage 3 rejects on chain,
     # Stage 4 closes & sweeps all staging rent, and outcome MUST be classified "reprove"!
     target_lane = fresh_wd_body[8 + 104]
-    def advance_lane(lane_idx, salt_seed_base):
+    def advance_lane(lane_idx, _salt_seed_base=0):
         cur0 = struct.unpack_from("<Q", base64.b64decode(rpc("getAccountInfo", [sol_demo["lanes"][lane_idx], {"encoding": "base64", "commitment": "finalized"}])["value"]["data"][0]), 80)[0]
-        for attempt_i in range(64):
-            salt_le = b"".join(struct.pack("<I", ((salt_seed_base + attempt_i) * 17 + j + 1) & 0x3fffffff) for j in range(10)).hex()
-            subprocess.run([
-                setup_bin, "inject-deposit", "--rpc", RPC_URL, "--key-dir", str(sol_run / "private"),
-                "--pool", POOL_ID, "--asset-id", "1",
-                "--owner-hex", w3_owner, "--salt-hex", salt_le, "--amount", "1",
-            ], check=True, stdout=subprocess.DEVNULL)
-            cur1 = struct.unpack_from("<Q", base64.b64decode(rpc("getAccountInfo", [sol_demo["lanes"][lane_idx], {"encoding": "base64", "commitment": "finalized"}])["value"]["data"][0]), 80)[0]
-            if cur1 > cur0:
-                return cur1
-        raise RuntimeError("failed to advance target_lane")
+        subprocess.run([
+            setup_bin, "inject-deposit", "--rpc", RPC_URL, "--key-dir", str(sol_run / "private"),
+            "--pool", POOL_ID, "--asset-id", "1",
+            "--owner-hex", w3_owner, "--lane", str(lane_idx), "--amount", "1",
+        ], check=True, stdout=subprocess.DEVNULL)
+        cur1 = struct.unpack_from("<Q", base64.b64decode(rpc("getAccountInfo", [sol_demo["lanes"][lane_idx], {"encoding": "base64", "commitment": "finalized"}])["value"]["data"][0]), 80)[0]
+        assert cur1 > cur0, f"failed to advance target_lane {lane_idx}: {cur0} -> {cur1}"
+        return cur1
 
     RACE_PORT = RELAYER_PORT + 12
     race_cfg = GATE_DIR / "race-relayer.json"
@@ -824,43 +834,55 @@ def main():
     }
     print("ADV-3h (D4 stale lane preflight + race) OK:", results["adv_3h_d4_stale_lane"], flush=True)
 
-    # ==================== ADV-5b: FAERIE GOLD POST-SPEND (AlreadySpentOnChain) ====================
-    # Read Main's spent deposit salt from the PUBLIC finalized on-chain AS2D deposit transaction
-    # (NOT from OPFS, because OPFS ledger.jsonl is now encrypted under D6!).
+    # ==================== ADV-5b: FAERIE GOLD V2-PIN-5 POST-SPEND DEPOSIT PROTECTION ====================
+    # Under V2-PIN-5 (Pool 48502802), the Pool derives deposit salts from (lane_id, next_leaf_index), so an
+    # attacker cannot inject a caller-chosen spent salt. Verify:
+    # 1. Legacy AS2D v1 carrying a caller-supplied salt is rejected on-chain.
+    # 2. A valid AS2D v2 deposit to Main's owner key in the same lane receives a fresh
+    #    Pool-derived salt (distinct nullifier) and credits Main normally without shadowing.
     shield_txs = rpc("getSignaturesForAddress", [sol_demo["pool_account"], {"commitment": "finalized", "limit": 200}])
-    spent_salt_hex = None
-    for row in reversed(shield_txs):
-        tx = rpc("getTransaction", [row["signature"], {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 1}])
-        m = tx["transaction"]["message"]
-        akeys = m["accountKeys"]
-        for ix in m["instructions"]:
-            if akeys[ix["programIdIndex"]] != POOL_ID: continue
-            raw = un58(ix["data"])
-            if raw[:4] == b"AS2D" and raw[8:48].hex() == w1_owner and struct.unpack_from("<I", raw, 88)[0] == 1000:
-                spent_salt_hex = raw[48:88].hex()
-                break
-        if spent_salt_hex:
-            break
-    assert spent_salt_hex and len(spent_salt_hex) == 80
-    bal_before_fg_spent = tabA.eval("window.hiddenBalance.totals")
+    lane0_pk_adv = sol_demo["lanes"][0]
+    lane0_seq_adv = struct.unpack_from("<Q", base64.b64decode(rpc("getAccountInfo", [lane0_pk_adv, {"encoding": "base64", "commitment": "finalized"}])["value"]["data"][0]), 80)[0]
+    lane0_page_adv = str(Pubkey.find_program_address([b"root-page", bytes(Pubkey.from_string(lane0_pk_adv)), struct.pack("<Q", lane0_seq_adv // 128)], Pubkey.from_string(POOL_ID))[0])
+    cu_lim_adv = Instruction(Pubkey.from_string(COMPUTE_BUDGET_ID), bytes([2]) + struct.pack("<I", 1_299_999), [])
+    v1_dup = bytearray(96)
+    v1_dup[0:4] = b"AS2D"; v1_dup[4] = 1; v1_dup[6] = 24
+    v1_dup[8:48] = bytes.fromhex(w1_owner)
+    v1_dup[48:88] = bytes.fromhex("01000000" * 10)
+    struct.pack_into("<I", v1_dup, 88, 500)
+    bh_fg = Hash.from_string(rpc("getLatestBlockhash", [{"commitment": "confirmed"}])["value"]["blockhash"])
+    v1_dup_tx = VersionedTransaction(MessageV0.try_compile(keys["payer"].pubkey(), [cu_lim_adv, Instruction(Pubkey.from_string(POOL_ID), bytes(v1_dup), [
+        AccountMeta(Pubkey.from_string(sol_demo["pool_account"]), False, False),
+        AccountMeta(Pubkey.from_string(lane0_pk_adv), False, True),
+        AccountMeta(Pubkey.from_string(lane0_page_adv), False, True),
+        AccountMeta(keys["payer"].pubkey(), True, True),
+        AccountMeta(Pubkey.from_string(sol_demo["vault"]), False, True),
+        AccountMeta(Pubkey.from_string("11111111111111111111111111111111"), False, False),
+    ])], [], bh_fg), [keys["payer"]])
+    v1_dup_rejected = False
+    try:
+        rpc("sendTransaction", [base64.b64encode(bytes(v1_dup_tx)).decode(), {"encoding": "base64", "skipPreflight": False}])
+    except RuntimeError:
+        v1_dup_rejected = True
+    assert v1_dup_rejected, "V2-PIN-5 Pool accepted caller-chosen salt in legacy AS2D v1!"
+
+    bal_before_fg_spent = int(tabA.eval("window.hiddenBalance.totals[0].value"))
     subprocess.run([
         setup_bin, "inject-deposit", "--rpc", RPC_URL, "--key-dir", str(sol_run / "private"),
         "--pool", POOL_ID, "--asset-id", "1",
-        "--owner-hex", w1_owner, "--salt-hex", spent_salt_hex, "--amount", "500",
+        "--owner-hex", w1_owner, "--lane", "0", "--amount", "500",
     ], check=True)
     tabA.eval("window.demoResult=null; document.querySelector('#scan').click()")
-    tabA.wait_for("window.demoResult", 90, "main scan after post-spend dup salt")
-    bal_after_fg_spent = tabA.eval("window.hiddenBalance.totals")
+    tabA.wait_for("window.demoResult", 90, "main scan after fresh derived deposit")
+    bal_after_fg_spent = int(tabA.eval("window.hiddenBalance.totals[0].value"))
     fg_spent_warnings = tabA.eval("window.hiddenBalance.warnings")
-    fg_spent_shadowed = [n for n in tabA.eval("window.hiddenBalance.notes") if n["status"] == "shadowed" and n["value"] == 500]
-    results["adv_5b_faerie_gold_already_spent"] = {
-        "balance_unchanged": bal_before_fg_spent == bal_after_fg_spent,
-        "shadowed_500_count": len(fg_spent_shadowed),
-        "warning_banner_visible": not tabA.eval("document.querySelector('#dupnf-warning').hidden"),
+    results["adv_5b_faerie_gold_pin3_post_spend"] = {
+        "legacy_as2d_v1_rejected": v1_dup_rejected,
+        "balance_delta_fresh_derived_salt": bal_after_fg_spent - bal_before_fg_spent,
         "warnings_count": len(fg_spent_warnings),
     }
-    assert results["adv_5b_faerie_gold_already_spent"]["balance_unchanged"] and len(fg_spent_shadowed) == 1
-    print("ADV-5b OK:", results["adv_5b_faerie_gold_already_spent"], flush=True)
+    assert results["adv_5b_faerie_gold_pin3_post_spend"]["balance_delta_fresh_derived_salt"] == 500 and len(fg_spent_warnings) == 0
+    print("ADV-5b OK:", results["adv_5b_faerie_gold_pin3_post_spend"], flush=True)
 
     # ==================== ADV-1b: TWO INDEPENDENT DEVICES RACING SAME NOTE ====================
     c2, tabD2, _ = launch_chrome(chrome_bin, GATE_DIR / "prof2", cdp_base + 1, GATE_DIR / "chrome2.log")
@@ -971,15 +993,17 @@ def main():
     raw_drain = bytes([0x80]) + bytes(drain_msg)
     att_sig = bytes(attacker_kp.sign_message(raw_drain)).hex()
 
-    # Exact referee exploit against BOTH SOL relayer AND SPL relayer (with valid attacker user_signature!)
+    # Exact referee exploit against SOL relayer (404 under W6), SPL relayer (404 under W6),
+    # and standalone SPL cosigner_v2 (400 under D1).
     sc_sol_drain, sb_sol_drain = post_relayer_direct(RELAYER_PORT, "/cosign-deposit", json.dumps({"message": raw_drain.hex(), "user_signature": att_sig}).encode(), "application/json")
-    sc_spl_drain, sb_spl_drain = post_relayer_direct(SPL_RELAYER_PORT, "/cosign-deposit", json.dumps({"message": raw_drain.hex(), "user_signature": att_sig}).encode(), "application/json")
-    assert sc_sol_drain == 400 and sc_spl_drain == 400, f"D1 drain NOT rejected: sol={sc_sol_drain} {sb_sol_drain} spl={sc_spl_drain} {sb_spl_drain}"
+    sc_spl_rel_drain, sb_spl_rel_drain = post_relayer_direct(SPL_RELAYER_PORT, "/cosign-deposit", json.dumps({"message": raw_drain.hex(), "user_signature": att_sig}).encode(), "application/json")
+    sc_spl_drain, sb_spl_drain = post_relayer_direct(SPL_COSIGN_PORT, "/cosign-deposit", json.dumps({"message": raw_drain.hex(), "user_signature": att_sig}).encode(), "application/json")
+    assert sc_sol_drain == 404 and sc_spl_rel_drain == 404 and sc_spl_drain == 400, \
+        f"D1/W6 drain NOT rejected: sol={sc_sol_drain} spl_rel={sc_spl_rel_drain} cosign={sc_spl_drain} {sb_spl_drain}"
 
-    # Positive + negative SPL cosign tests with a real SPL AS2D instruction (testing D1 + D8 priority fee!)
-    # Grab a finalized SPL AS2D from setup_v2 to reuse its valid commitment/lane, then build a user SPL deposit!
+    # Positive + negative SPL cosign tests with a real AS2D v2 instruction (64-byte header + 152-byte ASNE v2 payload)
     spl_sigs = rpc("getSignaturesForAddress", [spl_demo["pool_account"], {"commitment": "finalized", "limit": 50}])
-    spl_as2d_sample, spl_lane_pk, spl_page0_pk = None, None, None
+    spl_as2d_54, spl_lane_pk, spl_page0_pk = None, None, None
     for row in spl_sigs:
         tx = rpc("getTransaction", [row["signature"], {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 1}])
         m = tx["transaction"]["message"]
@@ -988,12 +1012,21 @@ def main():
             if akeys[ix["programIdIndex"]] != POOL_ID: continue
             raw = un58(ix["data"])
             if raw[:4] == b"AS2D":
-                spl_as2d_sample = raw
+                spl_as2d_54 = raw[:54]
                 spl_lane_pk = akeys[ix["accounts"][1]]
                 spl_page0_pk = akeys[ix["accounts"][2]]
                 break
-        if spl_as2d_sample: break
-    assert spl_as2d_sample and spl_lane_pk and spl_page0_pk
+        if spl_as2d_54: break
+    assert spl_as2d_54 and spl_lane_pk and spl_page0_pk
+    spl_live_seq = struct.unpack_from("<Q", base64.b64decode(rpc("getAccountInfo", [spl_lane_pk, {"encoding": "base64", "commitment": "confirmed"}])["value"]["data"][0]), 80)[0]
+    def make_asne_change(tag=1):
+        p = bytearray([tag] * 152)
+        p[0:4] = b"ASNE"; p[4] = 2; p[5] = 2
+        p[6:8] = struct.pack(">H", 0); p[8:10] = struct.pack(">H", 1)
+        p[10:12] = struct.pack(">H", 3); p[12:14] = struct.pack(">H", 112); p[14] = 0
+        return bytes(p)
+    spl_as2d_sample = bytes(spl_as2d_54) + struct.pack("<HQ", 152, spl_live_seq) + make_asne_change(1)
+    spl_as2d_stale = bytes(spl_as2d_54) + struct.pack("<HQ", 152, spl_live_seq - 1) + make_asne_change(2)
 
     user_kp = keys["user"]
     user_pk = user_kp.pubkey()
@@ -1015,25 +1048,35 @@ def main():
             AccountMeta(Pubkey.from_string("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"), False, False),
         ],
     )
+    spl_dep_stale_ix = Instruction(
+        program_id=Pubkey.from_string(POOL_ID),
+        data=spl_as2d_stale,
+        accounts=spl_dep_ix.accounts,
+    )
+
+    # V2-PIN-4 negative: stale expected_leaf_index -> HTTP 400!
+    stale_spl_msg = bytes([0x80]) + bytes(MessageV0.try_compile(sponsor_pk, [cu_lim_ix, spl_dep_stale_ix], [], bh_spl))
+    sc_stale_spl, _ = post_relayer_direct(SPL_COSIGN_PORT, "/cosign-deposit", json.dumps({"message": stale_spl_msg.hex(), "user_signature": bytes(user_kp.sign_message(stale_spl_msg)).hex()}).encode(), "application/json")
+    assert sc_stale_spl == 400, f"V2-PIN-4 stale expected_leaf_index not rejected by cosigner: {sc_stale_spl}"
 
     # D1 negative: valid SPL AS2D + sneaky SystemProgram transfer from sponsor -> MUST be rejected (HTTP 400)!
     sneaky_msg = bytes([0x80]) + bytes(MessageV0.try_compile(sponsor_pk, [cu_lim_ix, spl_dep_ix, ix_transfer], [], bh_spl))
-    sc_sneaky, _ = post_relayer_direct(SPL_RELAYER_PORT, "/cosign-deposit", json.dumps({"message": sneaky_msg.hex(), "user_signature": bytes(user_kp.sign_message(sneaky_msg)).hex()}).encode(), "application/json")
+    sc_sneaky, _ = post_relayer_direct(SPL_COSIGN_PORT, "/cosign-deposit", json.dumps({"message": sneaky_msg.hex(), "user_signature": bytes(user_kp.sign_message(sneaky_msg)).hex()}).encode(), "application/json")
     assert sc_sneaky == 400, f"D1 sneaky transfer not rejected: {sc_sneaky}"
 
     # D1/D8 negative: valid SPL AS2D + excessive priority fee (>100,000 lamports) -> MUST be rejected (HTTP 400)!
     hi_fee_msg = bytes([0x80]) + bytes(MessageV0.try_compile(sponsor_pk, [cu_lim_ix, cu_price_hi_ix, spl_dep_ix], [], bh_spl))
-    sc_hifee, _ = post_relayer_direct(SPL_RELAYER_PORT, "/cosign-deposit", json.dumps({"message": hi_fee_msg.hex(), "user_signature": bytes(user_kp.sign_message(hi_fee_msg)).hex()}).encode(), "application/json")
+    sc_hifee, _ = post_relayer_direct(SPL_COSIGN_PORT, "/cosign-deposit", json.dumps({"message": hi_fee_msg.hex(), "user_signature": bytes(user_kp.sign_message(hi_fee_msg)).hex()}).encode(), "application/json")
     assert sc_hifee == 400, f"D8 high priority fee not rejected: {sc_hifee}"
 
     # D1 negative: valid SPL AS2D with missing user_signature -> MUST be rejected (HTTP 400)!
     ok_prio_msg = bytes([0x80]) + bytes(MessageV0.try_compile(sponsor_pk, [cu_lim_ix, cu_price_ok_ix, spl_dep_ix], [], bh_spl))
-    sc_nosig, _ = post_relayer_direct(SPL_RELAYER_PORT, "/cosign-deposit", json.dumps({"message": ok_prio_msg.hex()}).encode(), "application/json")
+    sc_nosig, _ = post_relayer_direct(SPL_COSIGN_PORT, "/cosign-deposit", json.dumps({"message": ok_prio_msg.hex()}).encode(), "application/json")
     assert sc_nosig == 400, f"D1 missing user_signature not rejected: {sc_nosig}"
 
-    # D1 + D8 positive: valid SPL AS2D with bounded priority fee (50,000 micro-lamports/CU) + valid user_signature -> HTTP 200 & finalizes on LiteSVM!
+    # D1 + D8 positive: valid SPL AS2D v2 with bounded priority fee (50,000 micro-lamports/CU) + valid user_signature -> HTTP 200 & finalizes on LiteSVM!
     u_sig_ok = bytes(user_kp.sign_message(ok_prio_msg))
-    sc_ok, sb_ok = post_relayer_direct(SPL_RELAYER_PORT, "/cosign-deposit", json.dumps({"message": ok_prio_msg.hex(), "user_signature": u_sig_ok.hex()}).encode(), "application/json")
+    sc_ok, sb_ok = post_relayer_direct(SPL_COSIGN_PORT, "/cosign-deposit", json.dumps({"message": ok_prio_msg.hex(), "user_signature": u_sig_ok.hex()}).encode(), "application/json")
     assert sc_ok == 200, f"D1+D8 valid SPL priority-fee cosign rejected: {sc_ok} {sb_ok}"
     sp_sig_ok = bytes.fromhex(json.loads(sb_ok)["signature"])
     wire_ok = bytes([2]) + sp_sig_ok + u_sig_ok + ok_prio_msg
@@ -1045,7 +1088,9 @@ def main():
     assert attacker_after == attacker_before, "attacker gained lamports!"
     results["adv_7c_d1_d8_cosign_validation"] = {
         "sol_drain_http_status": sc_sol_drain,
+        "spl_relayer_drain_http_status": sc_spl_rel_drain,
         "spl_drain_http_status": sc_spl_drain,
+        "spl_stale_expected_leaf_index_status": sc_stale_spl,
         "spl_sneaky_extra_transfer_status": sc_sneaky,
         "spl_excess_priority_fee_status": sc_hifee,
         "spl_missing_user_sig_status": sc_nosig,
@@ -1056,7 +1101,7 @@ def main():
     }
     print("ADV-7c (D1 + D8) OK:", results["adv_7c_d1_d8_cosign_validation"], flush=True)
 
-    # ==================== ADV-7b (D2): MALFORMED 152-BYTE AS2D PAYLOAD SKIPPED & RECORDED ====================
+    # ==================== ADV-7b (D2): MALFORMED 152-BYTE AS2D v2 PAYLOAD SKIPPED & RECORDED ====================
     sample_as2d, sample_lane, sample_page0 = None, None, None
     for row in shield_txs:
         tx = rpc("getTransaction", [row["signature"], {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 1}])
@@ -1065,20 +1110,21 @@ def main():
         for ix in m["instructions"]:
             if akeys[ix["programIdIndex"]] != POOL_ID: continue
             raw = un58(ix["data"])
-            if raw[:4] == b"AS2D" and struct.unpack_from("<I", raw, 88)[0] == 1:
+            if raw[:4] == b"AS2D" and struct.unpack_from("<I", raw, 48)[0] == 1:
                 sample_as2d = raw
                 sample_lane = akeys[ix["accounts"][1]]
                 sample_page0 = akeys[ix["accounts"][2]]
                 break
         if sample_as2d: break
     assert sample_as2d and sample_lane and sample_page0
+    sample_lane_seq = struct.unpack_from("<Q", base64.b64decode(rpc("getAccountInfo", [sample_lane, {"encoding": "base64", "commitment": "finalized"}])["value"]["data"][0]), 80)[0]
 
     bal_main_before_poison = tabA.eval("window.hiddenBalance.totals")
     poison_payload = bytearray(152)
     poison_payload[0:4] = b"BAD!"
     poison_payload[4] = 2
     poison_payload[5] = 2
-    poison_ix_data = sample_as2d[:92] + struct.pack("<HH", 152, 0) + bytes(poison_payload)
+    poison_ix_data = sample_as2d[:54] + struct.pack("<HQ", 152, sample_lane_seq) + bytes(poison_payload)
     bh2 = Hash.from_string(rpc("getLatestBlockhash", [{"commitment": "confirmed"}])["value"]["blockhash"])
     dep_ix = Instruction(
         program_id=Pubkey.from_string(POOL_ID),

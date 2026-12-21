@@ -70,56 +70,67 @@ theorem searchZero_complete {α : Type} {f : α → Digest24} {xs : List α} {a 
   rw [searchZero, List.find?_isSome]
   exact ⟨a, ha, decide_eq_true hz⟩
 
-/-- Finite collision/zero-preimage transcript across the three V2 width-24 Poseidon2 domains
-(`ownerKey24`, `noteCommitment24`, `nodeCompress24`). -/
+/-- Finite collision/zero-preimage transcript across the four Option B3 (`V2-PIN-5`) width-24
+Poseidon2 domains (`ownerKey24`, `noteCommitment24`, internal `nodeCompress24` with tweak
+`0x41531005`, and level-0 `pairLeafCompress24` with tweak `0x41531006` and explicit
+`secondOccupied` bit in lane `22`). -/
 structure Queries24 (NoteIn : Type) where
   owners : List Digest24
   notes : List NoteIn
   nodes : List (Digest24 × Digest24)
+  pairLeaves : List (Digest24 × Digest24 × Bool)
 
-/-- Found a collision in `ownerKey`, `noteCommit`, or `nodeCompress`, or a zero-preimage of
-`nodeCompress` (matching `PROOF128.md` §"Poseidon2 assumptions and generic bounds"). -/
+/-- Found a collision in `ownerKey`, `noteCommit`, `nodeCompress` (`0x41531005`), or
+`pairLeafCompress` (`0x41531006`), or a zero-preimage of `pairLeafCompress` (matching
+`PROOF128.md` §"Poseidon2 assumptions and generic bounds" and `SENTINEL.md` §2.2 Option B3). -/
 def found24 {NoteIn : Type} [DecidableEq NoteIn]
     (ownerKey : Digest24 → Digest24)
     (noteCommit : NoteIn → Digest24)
     (nodeCompress : Digest24 × Digest24 → Digest24)
+    (pairLeafCompress : Digest24 × Digest24 × Bool → Digest24)
     (q : Queries24 NoteIn) : Prop :=
   (search ownerKey q.owners).isSome ∨
   (search noteCommit q.notes).isSome ∨
   (search nodeCompress q.nodes).isSome ∨
-  (searchZero nodeCompress q.nodes).isSome
+  (search pairLeafCompress q.pairLeaves).isSome ∨
+  (searchZero pairLeafCompress q.pairLeaves).isSome
 
 /-- Permutation charge of a `Queries24` transcript:
 1 permutation per owner key (`10` words), 2 per note commitment (`22` words at rate `14`),
-and 1 per node compression (`20` words). -/
+1 per internal node compression (`20` words, tweak `0x41531005`), and 1 per level-0 pair-leaf
+compression (`20` words plus `secondOccupied` in lane `22`, tweak `0x41531006`). -/
 def charge24 {NoteIn : Type} (q : Queries24 NoteIn) : Nat :=
-  q.owners.length + 2 * q.notes.length + q.nodes.length
+  q.owners.length + 2 * q.notes.length + q.nodes.length + q.pairLeaves.length
 
 /-- Transcript succeeds within permutation allowance `allowance`. -/
 def wins24 {NoteIn : Type} [DecidableEq NoteIn]
     (ownerKey : Digest24 → Digest24)
     (noteCommit : NoteIn → Digest24)
     (nodeCompress : Digest24 × Digest24 → Digest24)
+    (pairLeafCompress : Digest24 × Digest24 × Bool → Digest24)
     (allowance : Nat) (q : Queries24 NoteIn) : Prop :=
-  charge24 q ≤ allowance ∧ found24 ownerKey noteCommit nodeCompress q
+  charge24 q ≤ allowance ∧ found24 ownerKey noteCommit nodeCompress pairLeafCompress q
 
 theorem empty24 {NoteIn : Type} [DecidableEq NoteIn]
     (ownerKey : Digest24 → Digest24)
     (noteCommit : NoteIn → Digest24)
     (nodeCompress : Digest24 × Digest24 → Digest24)
+    (pairLeafCompress : Digest24 × Digest24 × Bool → Digest24)
     (allowance : Nat) :
-    ¬ wins24 ownerKey noteCommit nodeCompress allowance ⟨[], [], []⟩ := by
-  rintro ⟨_, h | h | h | h⟩ <;> simp [search, searchZero, receipts] at h
+    ¬ wins24 ownerKey noteCommit nodeCompress pairLeafCompress allowance ⟨[], [], [], []⟩ := by
+  rintro ⟨_, h | h | h | h | h⟩ <;> simp [search, searchZero, receipts] at h
 
-/-- Width-24 Poseidon2 generic collision and zero-preimage upper bound `P(t, 0)` from
-`docs/v2-128/PROOF128.md`: `(9 * C(t, 2) + 7 * t) * p^14 / (p^24 - t)` for `t < p^10`, else `1`.
-Covers Note CR `(2C+t)b24`, Owner CR `(C+t)b24`, Node CR / zero-preimage `(4C+4t)b24`, and
-Nullifier CR `(2C+t)b24` simultaneously. -/
+/-- Width-24 Poseidon2 generic collision and zero-preimage upper bound `P(t, 0)` for Option B3
+(`docs/v2-128/PROOF128.md` and `docs/v2-128/SENTINEL.md` §2.2):
+`(13 * C(t, 2) + 11 * t) * p^14 / (p^24 - t)` for `t < p^10`, else `1`.
+Covers Note CR `(2C+t)b24`, Owner CR `(C+t)b24`, internal Node CR (`0x41531005`, `(4C+4t)b24`),
+level-0 `pairLeafCompress` (`0x41531006`) CR and zero-preimage (`(4C+4t)b24`), and Nullifier CR
+`(2C+t)b24` simultaneously by union bound. -/
 noncomputable def epsP2Coll24 (t : Nat) : ℚ :=
   if t < P24 ^ 10 then
     let C : ℚ := (t.choose 2 : ℚ)
     let b24 : ℚ := (P24 : ℚ) ^ 14 / ((P24 : ℚ) ^ 24 - (t : ℚ))
-    min 1 ((9 * C + 7 * (t : ℚ)) * b24)
+    min 1 ((13 * C + 11 * (t : ℚ)) * b24)
   else 1
 
 theorem epsP2Coll24_nonneg (t : Nat) : 0 ≤ epsP2Coll24 t := by
@@ -139,15 +150,16 @@ theorem epsP2Coll24_zero : epsP2Coll24 0 = 0 := by
   have h : 0 < P24 ^ 10 := by unfold P24; positivity
   simp [h]
 
-/-- Per-strategy Poseidon2-24 collision and node-zero-preimage assumption (`PROOF128.md` §"Combined
-campaign bound", `h = 0`). -/
+/-- Per-strategy Option B3 Poseidon2-24 collision and pair-leaf zero-preimage assumption
+(`PROOF128.md` §"Combined campaign bound", `h = 0`, and `SENTINEL.md` §2.2). -/
 def CollisionBound24 {Ω NoteIn : Type} [DecidableEq NoteIn]
     (prob : (Ω → Prop) → ℚ)
     (ownerKey : Digest24 → Digest24)
     (noteCommit : NoteIn → Digest24)
     (nodeCompress : Digest24 × Digest24 → Digest24)
+    (pairLeafCompress : Digest24 × Digest24 × Bool → Digest24)
     (external allowance : Nat) (strategy : Ω → Queries24 NoteIn) : Prop :=
-  prob (fun ω => wins24 ownerKey noteCommit nodeCompress allowance (strategy ω)) ≤
+  prob (fun ω => wins24 ownerKey noteCommit nodeCompress pairLeafCompress allowance (strategy ω)) ≤
     epsP2Coll24 (external + allowance)
 
 #print axioms sound

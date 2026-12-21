@@ -71,7 +71,7 @@ bash /unused/path/aspis-opening/source/review_opening.sh
 
 Use a dedicated Linux host for compilation and proof generation. The review script uses release builds, two Cargo jobs and a systemd scope with MemoryHigh=6G, MemoryMax=8G and MemorySwapMax=0. With an existing compact-fixture cache, the two native checks reuse those proofs. Without it, time is spent generating the proofs after compilation.
 
-For the signed harness, use a new sibling of the prepared simulator workspace, retaining the existing simulator keys and cached fixtures. Copy the overlay scripts into that sibling and apply `opening_frames.py`, `opening_opt.py` and `opening_sparse.py` to the opening source, in that order. The recorded workspace was `<build-workspace>/cu-opening-20261213`; its sibling `cu-profile-20261213` held the diagnostic source. Neither replaced the prepared tree.
+For the signed harness, use a new sibling of the prepared simulator workspace, retaining the existing simulator keys and cached fixtures. Copy the overlay scripts into that sibling and apply `opening_frames.py`, `opening_opt.py` and `opening_sparse.py` to the opening source, in that order. The recorded workspace was `/home/BUILD_USER/project-offloads/v2-smoke.Z4CgcQve/cu-opening-20261213`; its sibling `cu-profile-20261213` held the diagnostic source. Neither replaced the prepared tree.
 
 Run each command below in its own scope with the same 6G/8G/zero-swap limits. Compilation is the expected heavy step in the first two commands; the last two reuse a fixture and run LiteSVM.
 

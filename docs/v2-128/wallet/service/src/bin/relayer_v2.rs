@@ -1,29 +1,27 @@
-//! Hardened local HTTP relayer for Aspis V2 width-24 payments (`ASQ2` + 65,372-byte proofs)
-//! and sponsored legacy SPL deposits (`AS2D`).
+//! Hardened HTTP relayer for Aspis V2 width-24 payments (`ASQ2` + 65,372-byte proofs).
 //!
 //! Endpoints:
 //! - `GET /fees` -> `{"payout_account": ..., "fee_table": [[asset_id, transfer_fee, withdrawal_fee]], ...}`
-//! - `POST /submit/async` -> validates framing, Pool/domain/carrier/`delivery_digest`, preflights
-//!   on-chain B1 nullifier marker, live output lane sequence, checkpoint root, and admission caps
-//!   before funding; returns `400`/`409`/`429`/`503` on refusal or `200 {"id": "..."}` on admission.
+//! - `POST /submit/async` (and `/submit`) -> validates framing, Pool/domain/carrier/`delivery_digest`,
+//!   preflights on-chain B1 nullifier marker, live output lane sequence, checkpoint root, vault bump
+//!   hints (`W3`), withdrawal destination & vault funds (`W3`), host STARK verification via
+//!   `f5w24_one_tx::verify_unobserved` (`W3`), in-flight `(nullifier, output_lane)` deduplication (`W3`),
+//!   and admission caps before funding; returns `400`/`409`/`429`/`503` on refusal or `200 {"id": "..."}`.
 //! - `GET /status/{id}` -> returns persisted JSON progress/outcome (`404` JSON if unknown).
-//! - `POST /cosign-deposit` -> SPL pools only; fully decodes Solana v0 message, enforces zero ALTs,
-//!   exact 2-signer header (sponsor writable fee payer at 0, user readonly signer at 1), only
-//!   optional bounded `ComputeBudget` + exactly one `AS2D` instruction on `cfg.pool` with exact
-//!   reconstructed SPL account list, verifies on-chain source token balance, verifies user signature,
-//!   simulates the signed transaction, and applies hourly rate/spend caps before returning the
-//!   sponsor signature.
+//! - `POST /cosign-deposit` -> DISABLED by default (`404`, `W6`); run the standalone `cosigner_v2`
+//!   binary in a separate OS process. Legacy single-process testing may opt in explicitly via
+//!   `"allow_colocated_cosign": true` in config.
 //!
-//! Stages `afterstate (848 B) || proof (65,372 B) = 66,220 B` via `aspis_upload` in 3,600-byte
-//! SIMD-0385 v1 chunks, creates the 1,768-byte verifier checkpoint account, executes the single
-//! atomic `[ASC8, ASQ2]` transaction under `1,299,999` CU, checks the `888`-byte `ASR24V01`
-//! return data, and ALWAYS closes temporary accounts and sweeps remaining lamports back to
-//! `funding` on both success and every failure path.
+//! Crash safety (`W2`): persists `{base_pk}.base` as a `0o600` fsynced JSON record containing
+//! `base_seed`, `seed_str`, `proof_pk`, `vcheck_pk`, `upload`, `verifier`, and `job_id` before
+//! Stage 1 funding. On startup, sweeps every orphaned `.base` record in `recovery_dir` (closing
+//! `proof_pk` and `vcheck_pk` and sweeping remaining lamports back to `funding_pk`), deleting the
+//! record only after both staging accounts are closed and `base_pk` holds `<= 5000` lamports.
 
-use aspis_core::field::M31;
+use aspis_core::Digest32;
 use aspis_pool::pair_forest_w24::{
-    decode_pair_forest_deposit_w24_instruction, pool_v1_pair_forest_nullifier_marker_24_address,
-    NULLIFIER_MARKER_24_BYTES, NULLIFIER_MARKER_24_MAGIC, W24_BUMP_HINTS_BYTES,
+    pool_v1_pair_forest_nullifier_marker_24_address, NULLIFIER_MARKER_24_BYTES,
+    NULLIFIER_MARKER_24_MAGIC, W24_BUMP_HINTS_BYTES,
 };
 use aspis_pool::{
     pool_v1_native_vault_address, pool_v1_pair_forest_checkpoint_address,
@@ -32,10 +30,12 @@ use aspis_pool::{
     pool_v1_vault_token_account_address, LEGACY_SPL_TOKEN_PROGRAM_ID, NATIVE_SOL_ASSET_MINT,
 };
 use aspis_r1_cost_probe::f5w24_format::PROOF_BYTES;
+use aspis_r1_cost_probe::f5w24_one_tx::verify_unobserved;
 use aspis_statement::pool_v1::f5w24_types::{
     pair_forest_output_lane_24, PairForestCheckpoint24, PairForestLaneState24,
-    PairForestTerminalRequest24, PairForestTerminalResult24, PairVerifiedAfterstate24,
-    PaymentPublic24, ROOT_PAGE_24_CAPACITY, TERMINAL_REQUEST_24_BYTES, TREE_STATE_24_BYTES,
+    PairForestTerminalRequest24, PairForestTerminalResult24, PairForestTerminalStatement24,
+    PairLatePublicStatement24, PairLiveSnapshot24, PairVerifiedAfterstate24, PaymentPublic24,
+    ROOT_PAGE_24_CAPACITY, TERMINAL_REQUEST_24_BYTES, TREE_STATE_24_BYTES,
 };
 use aspis_statement::pool_v1::{
     POOL_V1_DELIVERY_CARRIER_KIND_OFFSET, POOL_V1_DELIVERY_CARRIER_MAGIC,
@@ -43,9 +43,9 @@ use aspis_statement::pool_v1::{
     POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET, POOL_V2_DELIVERY_CARRIER_VERSION,
     POOL_V2_DELIVERY_RANGE_START,
 };
-use aspis_statement::poseidon24::{encode_digest24_canonical, note_commitment_24};
+use aspis_statement::poseidon24::encode_digest24_canonical;
 use base64::{engine::general_purpose::STANDARD, Engine};
-use ed25519_dalek::{Signature as Ed25519Signature, Signer, SigningKey, VerifyingKey};
+use ed25519_dalek::{Signer, SigningKey};
 use serde_json::{json, Value};
 use sha2::{Digest as _, Sha256};
 use solana_program::{
@@ -54,63 +54,48 @@ use solana_program::{
     sysvar,
 };
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::BTreeMap,
     fs,
-    io::{Read, Write},
     net::{TcpListener, TcpStream},
-    os::unix::fs::OpenOptionsExt,
     path::{Path, PathBuf},
-    process::{Command, Stdio},
     str::FromStr,
-    sync::{Arc, Mutex},
+    sync::{
+        atomic::{AtomicUsize, Ordering},
+        Arc, Mutex,
+    },
     thread,
     time::{Duration, Instant},
+};
+use v2_wallet_service::{
+    durable_write, ensure_private_dir, handle_cosign_deposit, hex_decode_fixed, hex_encode,
+    load_key, p, pk_of, read_http_request, respond, rpc_call, validate_envelope_header,
+    CosignConfig, CosignLimiter, CHANGE_ENVELOPE_24_BYTES, COMPUTE_BUDGET,
+    RECIPIENT_ENVELOPE_24_BYTES, STRICT_CU_LIMIT,
 };
 
 const V2_RELAY_MAGIC: &[u8; 8] = b"AS2REL01";
 const UPLOAD_WRITE_CHUNK: usize = 3600;
-const COMPUTE_BUDGET: &str = "ComputeBudget111111111111111111111111111111";
-const STRICT_CU_LIMIT: u32 = 1_299_999;
-
-/// Canonical V2 `ASC8` carrier constants (matching `docs/v2-128/wallet/src/envelope_v2.rs`).
 const ASC8_V2_HEADER_BYTES: usize = POOL_V2_DELIVERY_RANGE_START; // 208
 const ASC8_V2_SCHEME_W24_XWING: u8 = 0x03;
-const RECIPIENT_ENVELOPE_24_BYTES: usize = 1248;
-const CHANGE_ENVELOPE_24_BYTES: usize = 152;
 const ASC8_V2_TRANSFER_CARRIER_24_BYTES: usize =
     ASC8_V2_HEADER_BYTES + RECIPIENT_ENVELOPE_24_BYTES + CHANGE_ENVELOPE_24_BYTES; // 1608
 const ASC8_V2_WITHDRAWAL_CARRIER_24_BYTES: usize =
     ASC8_V2_HEADER_BYTES + CHANGE_ENVELOPE_24_BYTES; // 360
-const NOTE_ENVELOPE_24_MAGIC: [u8; 4] = *b"ASNE";
-const NOTE_ENVELOPE_24_VERSION: u8 = 2;
-const ENVELOPE_KIND_RECIPIENT_24: u8 = 0x01;
-const ENVELOPE_KIND_CHANGE_24: u8 = 0x02;
-const XWING_HPKE_KEM_ID: u16 = 0x647a;
-const SYMMETRIC_KEM_ID_NONE: u16 = 0x0000;
-const HKDF_SHA256_KDF_ID: u16 = 0x0001;
-const CHACHA20_POLY1305_AEAD_ID: u16 = 0x0003;
-const NOTE_AEAD_CIPHERTEXT_24_BYTES: u16 = 112;
 
-/// Maximum priority fee (in lamports) a sponsored SPL deposit may ask the sponsor to pay.
-const MAX_SPONSOR_PRIORITY_LAMPORTS: u64 = 100_000;
-
-/// Pool V2-PIN-2 error codes (`programs/aspis-pool/src/error.rs`).
+/// Pool V2-PIN-4 error codes (`programs/aspis-pool/src/error.rs`, unchanged from V2-PIN-3).
 const ERR_STATE_HISTORY_MISMATCH: &str = "Custom(1095966723)"; // 0x4153_2003
 const ERR_NULLIFIER_ALREADY_CONSUMED: &str = "Custom(1095966758)"; // 0x4153_2026
 
 const DEFAULT_DOMAIN: [u8; 32] = [0x55; 32];
 const DEFAULT_PROFILE: [u8; 32] = [
-    0x7e, 0xb0, 0xf1, 0x0d, 0x80, 0xaf, 0xab, 0x5b, 0xac, 0x95, 0x68, 0x00, 0xb9, 0x38, 0x83, 0x10,
-    0xd1, 0x38, 0xce, 0x5e, 0xc0, 0x2c, 0x0d, 0xf8, 0xe2, 0x08, 0xee, 0xb7, 0x5e, 0xc5, 0x86, 0x6e,
+    0xdb, 0x47, 0xc8, 0xa2, 0x3d, 0x29, 0x1b, 0x4f, 0x0e, 0x32, 0x1a, 0xf8, 0x2f, 0xe5, 0x66, 0xee,
+    0xe7, 0x98, 0x68, 0xe5, 0x79, 0x13, 0x55, 0xe6, 0x53, 0x78, 0x79, 0x52, 0x97, 0x05, 0x19, 0xef,
 ];
 const DEFAULT_RELEASE: [u8; 32] = [
-    0xab, 0xec, 0x85, 0x1c, 0xce, 0x3f, 0xc5, 0xe1, 0x57, 0x4e, 0xda, 0xf2, 0xe7, 0x24, 0x82, 0x13,
-    0xcc, 0x45, 0x3d, 0x30, 0x59, 0x20, 0x17, 0x23, 0x4e, 0x7d, 0x5c, 0xcb, 0x4e, 0x87, 0xf2, 0x19,
+    0x84, 0x7c, 0x81, 0xe2, 0xb6, 0xaa, 0xc3, 0xb1, 0x4f, 0x50, 0x58, 0xb7, 0xb9, 0x77, 0xf4, 0x44,
+    0x43, 0x14, 0x62, 0xa4, 0xc2, 0xae, 0x07, 0xc5, 0x87, 0x62, 0xe8, 0x53, 0x76, 0xf1, 0x3b, 0x14,
 ];
 
-fn p(s: &str) -> Pubkey {
-    Pubkey::from_str(s).expect("pubkey")
-}
 fn ro(k: Pubkey) -> AccountMeta {
     AccountMeta::new_readonly(k, false)
 }
@@ -124,57 +109,17 @@ fn signer(k: Pubkey, w: bool) -> AccountMeta {
         AccountMeta::new_readonly(k, true)
     }
 }
-fn pk_of(k: &SigningKey) -> Pubkey {
-    Pubkey::new_from_array(k.verifying_key().to_bytes())
-}
-fn hex_encode(b: &[u8]) -> String {
-    b.iter().map(|x| format!("{x:02x}")).collect()
-}
-fn hex_decode(s: &str) -> Result<Vec<u8>, String> {
-    if s.len() % 2 != 0 {
-        return Err("odd hex length".into());
-    }
-    let mut out = Vec::with_capacity(s.len() / 2);
-    for pair in s.as_bytes().chunks_exact(2) {
-        let b = u8::from_str_radix(std::str::from_utf8(pair).map_err(|_| "bad utf8")?, 16)
-            .map_err(|_| "bad hex")?;
-        out.push(b);
-    }
-    Ok(out)
-}
-fn hex_decode_fixed<const N: usize>(s: &str) -> Result<[u8; N], String> {
-    hex_decode(s)?
-        .try_into()
-        .map_err(|_| format!("expected {N} bytes"))
-}
-fn load_key(path: &Path) -> SigningKey {
-    let raw = fs::read(path).expect("read key");
-    let seed: [u8; 32] = if raw.len() == 32 {
-        raw.try_into().unwrap()
-    } else {
-        let arr: Vec<u8> = serde_json::from_slice(&raw).unwrap();
-        arr[..32].try_into().unwrap()
-    };
-    SigningKey::from_bytes(&seed)
-}
 
-fn durable_write(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    if let Some(parent) = path.parent() {
-        fs::create_dir_all(parent).map_err(|e| format!("mkdir: {e}"))?;
+#[derive(Clone, Copy)]
+struct Sha256Digest32;
+impl Digest32 for Sha256Digest32 {
+    fn digest(&self, parts: &[&[u8]]) -> [u8; 32] {
+        let mut h = Sha256::new();
+        for part in parts {
+            h.update(part);
+        }
+        h.finalize().into()
     }
-    let tmp = path.with_extension("tmp");
-    let mut f = fs::OpenOptions::new()
-        .create(true)
-        .truncate(true)
-        .write(true)
-        .mode(0o600)
-        .open(&tmp)
-        .map_err(|e| format!("open tmp: {e}"))?;
-    f.write_all(bytes).map_err(|e| format!("write: {e}"))?;
-    f.sync_all().map_err(|e| format!("sync: {e}"))?;
-    drop(f);
-    fs::rename(&tmp, path).map_err(|e| format!("rename: {e}"))?;
-    Ok(())
 }
 
 fn cu_budget_ixs(limit: u32) -> Vec<Instruction> {
@@ -195,44 +140,6 @@ fn cu_budget_ixs(limit: u32) -> Vec<Instruction> {
             data: lim,
         },
     ]
-}
-
-fn rpc_call(endpoint: &str, method: &str, params: Value) -> Result<Value, String> {
-    let body = json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).to_string();
-    let mut child = Command::new("curl")
-        .args([
-            "-sS",
-            "--max-time",
-            "45",
-            "-H",
-            "Content-Type: application/json",
-            "--data-binary",
-            "@-",
-            endpoint,
-        ])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| format!("curl: {e}"))?;
-    child
-        .stdin
-        .as_mut()
-        .unwrap()
-        .write_all(body.as_bytes())
-        .map_err(|e| format!("{e}"))?;
-    let out = child.wait_with_output().map_err(|e| format!("{e}"))?;
-    if !out.status.success() {
-        return Err(format!(
-            "curl failed: {}",
-            String::from_utf8_lossy(&out.stderr)
-        ));
-    }
-    let v: Value = serde_json::from_slice(&out.stdout).map_err(|e| format!("json: {e}"))?;
-    if !v["error"].is_null() {
-        return Err(format!("RPC {method}: {}", v["error"]));
-    }
-    Ok(v["result"].clone())
 }
 
 fn get_blockhash(endpoint: &str) -> Result<[u8; 32], String> {
@@ -310,362 +217,7 @@ fn send_v1_tx(
 }
 
 // ============================================================================
-// Strict Solana v0 Message Decoder & Sponsored SPL Deposit Validator (Defect D1)
-// ============================================================================
-
-#[derive(Debug, Clone)]
-struct DecodedCompiledIx {
-    program_id: Pubkey,
-    accounts: Vec<(Pubkey, bool /*is_signer*/, bool /*is_writable*/)>,
-    data: Vec<u8>,
-}
-
-#[derive(Debug, Clone)]
-struct DecodedV0Message {
-    num_required_signatures: u8,
-    num_readonly_signed_accounts: u8,
-    #[allow(dead_code)]
-    num_readonly_unsigned_accounts: u8,
-    keys: Vec<Pubkey>,
-    #[allow(dead_code)]
-    recent_blockhash: [u8; 32],
-    instructions: Vec<DecodedCompiledIx>,
-}
-
-fn read_short_u16(bytes: &[u8], pos: &mut usize) -> Result<usize, String> {
-    let mut val: u32 = 0;
-    for i in 0..3 {
-        let b = *bytes.get(*pos).ok_or("truncated short_u16")?;
-        *pos += 1;
-        val |= u32::from(b & 0x7f) << (7 * i);
-        if b < 0x80 {
-            if i > 0 && b == 0 {
-                return Err("non-canonical short_u16".into());
-            }
-            if val > u32::from(u16::MAX) {
-                return Err("short_u16 overflow".into());
-            }
-            return Ok(val as usize);
-        }
-    }
-    Err("overlong short_u16".into())
-}
-
-/// Strictly decode a Solana v0 message (`0x80` prefix, zero address lookup tables,
-/// canonical short_u16 lengths, unique static account keys, zero trailing bytes).
-fn decode_v0_message(raw: &[u8]) -> Result<DecodedV0Message, String> {
-    let mut pos = 0usize;
-    let take_u8 = |p: &mut usize| -> Result<u8, String> {
-        let b = *raw.get(*p).ok_or("v0 message truncated")?;
-        *p += 1;
-        Ok(b)
-    };
-    let take_slice = |p: &mut usize, n: usize| -> Result<&[u8], String> {
-        let end = p.checked_add(n).ok_or("v0 length overflow")?;
-        let s = raw.get(*p..end).ok_or("v0 message truncated")?;
-        *p = end;
-        Ok(s)
-    };
-
-    if take_u8(&mut pos)? != 0x80 {
-        return Err("expected Solana v0 message prefix 0x80".into());
-    }
-    let num_required_signatures = take_u8(&mut pos)?;
-    let num_readonly_signed_accounts = take_u8(&mut pos)?;
-    let num_readonly_unsigned_accounts = take_u8(&mut pos)?;
-    let key_count = read_short_u16(raw, &mut pos)?;
-    if num_required_signatures == 0
-        || num_readonly_signed_accounts >= num_required_signatures
-        || usize::from(num_required_signatures) + usize::from(num_readonly_unsigned_accounts)
-            > key_count
-    {
-        return Err("invalid v0 message header".into());
-    }
-
-    let mut keys = Vec::with_capacity(key_count);
-    let mut seen = BTreeSet::new();
-    for _ in 0..key_count {
-        let kbytes: [u8; 32] = take_slice(&mut pos, 32)?.try_into().unwrap();
-        let pk = Pubkey::new_from_array(kbytes);
-        if !seen.insert(pk) {
-            return Err("duplicate static account key in v0 message".into());
-        }
-        keys.push(pk);
-    }
-    let recent_blockhash: [u8; 32] = take_slice(&mut pos, 32)?.try_into().unwrap();
-
-    let key_meta = |idx: usize| -> Result<(Pubkey, bool, bool), String> {
-        let pk = *keys.get(idx).ok_or("account index out of bounds")?;
-        let signers = usize::from(num_required_signatures);
-        let ro_signed = usize::from(num_readonly_signed_accounts);
-        let ro_unsigned = usize::from(num_readonly_unsigned_accounts);
-        let is_signer = idx < signers;
-        let is_writable = if is_signer {
-            idx < signers - ro_signed
-        } else {
-            idx < key_count - ro_unsigned
-        };
-        Ok((pk, is_signer, is_writable))
-    };
-
-    let ix_count = read_short_u16(raw, &mut pos)?;
-    let mut instructions = Vec::with_capacity(ix_count);
-    for _ in 0..ix_count {
-        let prog_idx = usize::from(take_u8(&mut pos)?);
-        let (program_id, _, _) = key_meta(prog_idx)?;
-        let acct_len = read_short_u16(raw, &mut pos)?;
-        let acct_indices = take_slice(&mut pos, acct_len)?;
-        let mut accounts = Vec::with_capacity(acct_len);
-        for &idx in acct_indices {
-            accounts.push(key_meta(usize::from(idx))?);
-        }
-        let data_len = read_short_u16(raw, &mut pos)?;
-        let data = take_slice(&mut pos, data_len)?.to_vec();
-        instructions.push(DecodedCompiledIx {
-            program_id,
-            accounts,
-            data,
-        });
-    }
-
-    let alt_count = read_short_u16(raw, &mut pos)?;
-    if alt_count != 0 {
-        return Err("address lookup tables are forbidden in sponsored deposits".into());
-    }
-    if pos != raw.len() {
-        return Err("trailing bytes in v0 message".into());
-    }
-
-    Ok(DecodedV0Message {
-        num_required_signatures,
-        num_readonly_signed_accounts,
-        num_readonly_unsigned_accounts,
-        keys,
-        recent_blockhash,
-        instructions,
-    })
-}
-
-#[derive(Debug, Clone)]
-struct CosignPolicy {
-    sponsor_pk: Pubkey,
-    pool: Pubkey,
-    mint: Pubkey,
-    asset_id: u32,
-    max_priority_lamports: u64,
-}
-
-#[derive(Debug, Clone)]
-struct CosignStructural {
-    msg: DecodedV0Message,
-    pool_ix_idx: usize,
-    lane_id: u8,
-    lane_pk: Pubkey,
-    amount: u32,
-    user_authority: Pubkey,
-    priority_lamports: u64,
-}
-
-#[derive(Debug, Clone)]
-struct ValidatedCosignDeposit {
-    lane_id: u8,
-    amount: u32,
-    source_token_account: Pubkey,
-    user_authority: Pubkey,
-    is_genesis_or_rollover: bool,
-    priority_lamports: u64,
-}
-
-/// Phase 1 (pure, pre-RPC): decode Solana v0 message, enforce SPL-only policy, exact
-/// 2-signer header (sponsor writable at 0, user readonly at 1), allowed programs
-/// `{ComputeBudget, cfg.pool}` only, bounded priority fee, and valid `AS2D` instruction data.
-fn validate_cosign_structural(raw: &[u8], policy: &CosignPolicy) -> Result<CosignStructural, String> {
-    if policy.mint == NATIVE_SOL_ASSET_MINT {
-        return Err("sponsored deposit is only supported for SPL pools".into());
-    }
-    let msg = decode_v0_message(raw)?;
-    if msg.num_required_signatures != 2 || msg.num_readonly_signed_accounts != 1 {
-        return Err(
-            "sponsored deposit requires exactly 2 signers (1 writable sponsor, 1 readonly user)"
-                .into(),
-        );
-    }
-    if msg.keys[0] != policy.sponsor_pk {
-        return Err("fee payer (key[0]) must be the configured deposit sponsor".into());
-    }
-    let user_authority = msg.keys[1];
-    if user_authority == policy.sponsor_pk {
-        return Err("user authority cannot alias deposit sponsor".into());
-    }
-
-    let cb_id = p(COMPUTE_BUDGET);
-    let mut seen_cu_limit: Option<u32> = None;
-    let mut seen_cu_price: Option<u64> = None;
-    let mut pool_ix_idx: Option<usize> = None;
-
-    for (idx, ix) in msg.instructions.iter().enumerate() {
-        if ix.program_id == cb_id {
-            if !ix.accounts.is_empty() {
-                return Err("ComputeBudget instruction must have zero accounts".into());
-            }
-            match ix.data.first().copied() {
-                Some(2) if ix.data.len() == 5 => {
-                    if seen_cu_limit.is_some() {
-                        return Err("duplicate SetComputeUnitLimit instruction".into());
-                    }
-                    let units = u32::from_le_bytes(ix.data[1..5].try_into().unwrap());
-                    if units == 0 || units > STRICT_CU_LIMIT {
-                        return Err("ComputeUnitLimit out of bounds".into());
-                    }
-                    seen_cu_limit = Some(units);
-                }
-                Some(3) if ix.data.len() == 9 => {
-                    if seen_cu_price.is_some() {
-                        return Err("duplicate SetComputeUnitPrice instruction".into());
-                    }
-                    let micro_lamports = u64::from_le_bytes(ix.data[1..9].try_into().unwrap());
-                    seen_cu_price = Some(micro_lamports);
-                }
-                _ => {
-                    return Err("disallowed ComputeBudget instruction in sponsored deposit".into());
-                }
-            }
-        } else if ix.program_id == policy.pool {
-            if pool_ix_idx.is_some() {
-                return Err("multiple Pool instructions in sponsored deposit".into());
-            }
-            pool_ix_idx = Some(idx);
-        } else {
-            return Err(format!(
-                "disallowed program {} in sponsored deposit",
-                ix.program_id
-            ));
-        }
-    }
-
-    let pool_ix_idx = pool_ix_idx.ok_or("missing Pool AS2D instruction")?;
-    let cu_limit = seen_cu_limit.unwrap_or(200_000);
-    let cu_price = seen_cu_price.unwrap_or(0);
-    let priority_lamports_u128 =
-        (u128::from(cu_price) * u128::from(cu_limit)).div_ceil(1_000_000);
-    if priority_lamports_u128 > u128::from(policy.max_priority_lamports) {
-        return Err("sponsored deposit priority fee exceeds sponsor limit".into());
-    }
-    let priority_lamports = priority_lamports_u128 as u64;
-
-    let pool_ix = &msg.instructions[pool_ix_idx];
-    let dep = decode_pair_forest_deposit_w24_instruction(&pool_ix.data)
-        .map_err(|e| format!("invalid AS2D instruction data: {e:?}"))?;
-    let cm = note_commitment_24(&dep.owner_key, dep.amount, M31(policy.asset_id), &dep.salt);
-    let lane_id = pair_forest_output_lane_24(&cm).map_err(|_| "deposit lane derivation failed")?;
-    let master = pool_v1_pair_forest_master_address(&policy.pool, &policy.mint).0;
-    let lane_pk = pool_v1_pair_forest_lane_address(&policy.pool, &master, lane_id)
-        .map_err(|_| "lane PDA derivation failed")?
-        .0;
-
-    Ok(CosignStructural {
-        msg,
-        pool_ix_idx,
-        lane_id,
-        lane_pk,
-        amount: dep.amount,
-        user_authority,
-        priority_lamports,
-    })
-}
-
-/// Phase 2 (pure, given live lane sequence): reconstruct the EXACT expected `AS2D` SPL
-/// account list (matching V1 `crates/aspis-pool-wallet-v1/src/transaction_builder.rs:850-880`,
-/// `crates/aspis-wallet/src/deposit.rs:88-109`, and `programs/aspis-pool/src/pair_forest_w24.rs:2791-2960`),
-/// require exact account/signer/writable equality, unique accounts, and zero unreferenced keys.
-fn validate_cosign_against_lane(
-    st: &CosignStructural,
-    policy: &CosignPolicy,
-    live_lane_seq: u64,
-) -> Result<ValidatedCosignDeposit, String> {
-    let master = pool_v1_pair_forest_master_address(&policy.pool, &policy.mint).0;
-    let vault_pk = pool_v1_vault_token_account_address(&policy.pool, &master).0;
-    let cur_page_num = live_lane_seq / (ROOT_PAGE_24_CAPACITY as u64);
-    let next_page_num = (live_lane_seq + 1) / (ROOT_PAGE_24_CAPACITY as u64);
-    let is_genesis = live_lane_seq == 0;
-    let is_rollover = next_page_num != cur_page_num;
-    let cur_page_pk = pool_v1_root_page_address(&policy.pool, &st.lane_pk, cur_page_num).0;
-    let next_page_pk = pool_v1_root_page_address(&policy.pool, &st.lane_pk, next_page_num).0;
-
-    let pool_ix = &st.msg.instructions[st.pool_ix_idx];
-    let src_idx = if is_rollover { 5 } else { 4 };
-    let source_token_account = pool_ix
-        .accounts
-        .get(src_idx)
-        .ok_or("missing source_token_account in AS2D")?
-        .0;
-    if source_token_account == policy.sponsor_pk
-        || source_token_account == vault_pk
-        || source_token_account == master
-        || source_token_account == st.lane_pk
-        || source_token_account == st.user_authority
-    {
-        return Err("invalid source_token_account alias in AS2D".into());
-    }
-
-    let mut expected: Vec<(Pubkey, bool, bool)> = vec![
-        (master, false, false),
-        (st.lane_pk, false, true),
-    ];
-    if is_rollover {
-        expected.push((cur_page_pk, false, false));
-        expected.push((next_page_pk, false, true));
-    } else {
-        expected.push((cur_page_pk, false, true));
-    }
-    expected.extend([
-        (policy.mint, false, false),
-        (source_token_account, false, true),
-        (st.user_authority, true, false),
-        (vault_pk, false, true),
-        (LEGACY_SPL_TOKEN_PROGRAM_ID, false, false),
-    ]);
-    if is_genesis || is_rollover {
-        expected.push((policy.sponsor_pk, true, true));
-        expected.push((Pubkey::default(), false, false));
-    }
-
-    // Require unique accounts in pool_ix (V1 require_unique_accounts).
-    let mut ix_unique = BTreeSet::new();
-    for (pk, _, _) in &expected {
-        if !ix_unique.insert(*pk) {
-            return Err("duplicate account in reconstructed AS2D layout".into());
-        }
-    }
-    if pool_ix.accounts != expected {
-        return Err("AS2D account list, order, or privileges do not match canonical SPL layout".into());
-    }
-
-    // Reject any extra unreferenced accounts in the v0 message static_account_keys.
-    let mut allowed_keys = BTreeSet::new();
-    allowed_keys.insert(policy.sponsor_pk);
-    for ix in &st.msg.instructions {
-        allowed_keys.insert(ix.program_id);
-        for (pk, _, _) in &ix.accounts {
-            allowed_keys.insert(*pk);
-        }
-    }
-    if st.msg.keys.iter().any(|k| !allowed_keys.contains(k)) {
-        return Err("unreferenced extra account key in sponsored deposit message".into());
-    }
-
-    Ok(ValidatedCosignDeposit {
-        lane_id: st.lane_id,
-        amount: st.amount,
-        source_token_account,
-        user_authority: st.user_authority,
-        is_genesis_or_rollover: is_genesis || is_rollover,
-        priority_lamports: st.priority_lamports,
-    })
-}
-
-// ============================================================================
-// Relayer Config, Admission Limits, and Durable Progress Board (Defects D4/D5)
+// Relayer Config, Admission Limits, In-Flight Deduplication, Progress Board
 // ============================================================================
 
 #[derive(Clone)]
@@ -674,6 +226,7 @@ struct Config {
     rpc_url: String,
     funding: SigningKey,
     deposit_sponsor: Option<SigningKey>,
+    allow_colocated_cosign: bool,
     pool: Pubkey,
     mint: Pubkey,
     registry: Pubkey,
@@ -691,48 +244,51 @@ struct Config {
     max_in_flight: usize,
     submit_per_hour: u32,
     spend_lamports_per_hour: u64,
-    cosign_per_hour: u32,
-    cosign_spend_lamports_per_hour: u64,
     test_upload_delay_ms: u64,
 }
 
 struct LimitWindow {
     start: Instant,
     submits: u32,
-    cosigns: u32,
     start_funding_total: Option<u64>,
-    start_sponsor_total: Option<u64>,
 }
 
 struct Flight {
     id: String,
+    nullifier: [u8; 40],
+    output_lane: u8,
     accounts: Option<[Pubkey; 3]>,
 }
 
 struct Limiter {
     max_in_flight: usize,
+    preflight_cap: usize,
     submit_per_hour: u32,
     spend_lamports_per_hour: u64,
-    cosign_per_hour: u32,
-    cosign_spend_lamports_per_hour: u64,
+    preflight_in_flight: AtomicUsize,
     window: Mutex<LimitWindow>,
     flights: Mutex<Vec<Flight>>,
+}
+
+struct PreflightGuard<'a>(&'a Limiter);
+impl Drop for PreflightGuard<'_> {
+    fn drop(&mut self) {
+        self.0.preflight_in_flight.fetch_sub(1, Ordering::AcqRel);
+    }
 }
 
 impl Limiter {
     fn new(cfg: &Config) -> Self {
         Self {
             max_in_flight: cfg.max_in_flight,
+            preflight_cap: cfg.max_in_flight.saturating_mul(2).clamp(2, 16),
             submit_per_hour: cfg.submit_per_hour,
             spend_lamports_per_hour: cfg.spend_lamports_per_hour,
-            cosign_per_hour: cfg.cosign_per_hour,
-            cosign_spend_lamports_per_hour: cfg.cosign_spend_lamports_per_hour,
+            preflight_in_flight: AtomicUsize::new(0),
             window: Mutex::new(LimitWindow {
                 start: Instant::now(),
                 submits: 0,
-                cosigns: 0,
                 start_funding_total: None,
-                start_sponsor_total: None,
             }),
             flights: Mutex::new(Vec::new()),
         }
@@ -743,29 +299,74 @@ impl Limiter {
             *w = LimitWindow {
                 start: Instant::now(),
                 submits: 0,
-                cosigns: 0,
                 start_funding_total: None,
-                start_sponsor_total: None,
             };
         }
     }
 
+    /// Cheap pre-preflight gate (`R4`): reject exhausted hourly quotas, saturated flight
+    /// slots, and excess concurrent preflights BEFORE running submission parsing, RPC
+    /// queries, or host STARK verification (`verify_unobserved`).
+    fn enter_preflight(&self) -> Result<PreflightGuard<'_>, (u16, &'static str)> {
+        {
+            let flights = self.flights.lock().map_err(|_| (503, "busy"))?;
+            let mut w = self.window.lock().map_err(|_| (503, "busy"))?;
+            Self::reset_if_expired(&mut w);
+            if w.submits >= self.submit_per_hour {
+                return Err((429, "rate limit"));
+            }
+            if flights.len() >= self.max_in_flight {
+                return Err((503, "busy"));
+            }
+        }
+        loop {
+            let cur = self.preflight_in_flight.load(Ordering::Acquire);
+            if cur >= self.preflight_cap {
+                return Err((503, "busy"));
+            }
+            if self
+                .preflight_in_flight
+                .compare_exchange(cur, cur + 1, Ordering::AcqRel, Ordering::Acquire)
+                .is_ok()
+            {
+                return Ok(PreflightGuard(self));
+            }
+        }
+    }
+
+    /// Check in-flight deduplication (`W3`), rate/spend limits, and funding balance atomically.
     fn admit_submit(
         &self,
         rpc_url: &str,
         funding_pk: Pubkey,
         id: &str,
+        nullifier: [u8; 40],
+        output_lane: u8,
         need: u64,
-    ) -> Result<(), (u16, &'static str)> {
-        let mut flights = self.flights.lock().map_err(|_| (503, "busy"))?;
-        let mut w = self.window.lock().map_err(|_| (503, "busy"))?;
+    ) -> Result<(), (u16, Option<&'static str>, &'static str)> {
+        let mut flights = self.flights.lock().map_err(|_| (503, None, "busy"))?;
+        let mut w = self.window.lock().map_err(|_| (503, None, "busy"))?;
         Self::reset_if_expired(&mut w);
+
+        // W3: Reject duplicate in-flight nullifiers and conflicting output-lane submissions.
+        if flights.iter().any(|f| f.nullifier == nullifier) {
+            return Err((409, Some("already_spent"), "duplicate in-flight nullifier"));
+        }
+        if flights.iter().any(|f| f.output_lane == output_lane) {
+            return Err((
+                409,
+                Some("reprove"),
+                "output lane already has an in-flight payment",
+            ));
+        }
+
         if w.submits >= self.submit_per_hour {
-            return Err((429, "rate limit"));
+            return Err((429, None, "rate limit"));
         }
         if flights.len() >= self.max_in_flight {
-            return Err((503, "busy"));
+            return Err((503, None, "busy"));
         }
+
         // Snapshot funding + in-flight accounts in one getMultipleAccounts (V1 bin/relayer.rs:807-832).
         let mut keys = vec![funding_pk.to_string()];
         for f in flights.iter() {
@@ -778,11 +379,11 @@ impl Limiter {
             "getMultipleAccounts",
             json!([keys, {"commitment": "confirmed", "encoding": "base64"}]),
         )
-        .map_err(|_| (503, "balance unavailable"))?;
+        .map_err(|_| (503, None, "balance unavailable"))?;
         let vals = snap["value"]
             .as_array()
             .filter(|a| a.len() == keys.len())
-            .ok_or((503, "balance unavailable"))?;
+            .ok_or((503, None, "balance unavailable"))?;
         let lamports = |i: usize| -> u64 {
             if vals[i].is_null() {
                 0
@@ -806,16 +407,45 @@ impl Limiter {
         let total = funding_bal.saturating_add(held);
         let start = *w.start_funding_total.get_or_insert(total);
         if start.saturating_sub(total) >= self.spend_lamports_per_hour {
-            return Err((429, "spend limit"));
+            return Err((429, None, "spend limit"));
         }
         if funding_bal < outstanding.saturating_add(need) {
-            return Err((503, "insufficient funding balance"));
+            return Err((503, None, "insufficient funding balance"));
         }
         flights.push(Flight {
             id: id.to_string(),
+            nullifier,
+            output_lane,
             accounts: None,
         });
         w.submits += 1;
+        Ok(())
+    }
+
+    #[cfg(test)]
+    fn check_dedup_for_test(
+        &self,
+        id: &str,
+        nullifier: [u8; 40],
+        output_lane: u8,
+    ) -> Result<(), (u16, Option<&'static str>, &'static str)> {
+        let mut flights = self.flights.lock().unwrap();
+        if flights.iter().any(|f| f.nullifier == nullifier) {
+            return Err((409, Some("already_spent"), "duplicate in-flight nullifier"));
+        }
+        if flights.iter().any(|f| f.output_lane == output_lane) {
+            return Err((
+                409,
+                Some("reprove"),
+                "output lane already has an in-flight payment",
+            ));
+        }
+        flights.push(Flight {
+            id: id.to_string(),
+            nullifier,
+            output_lane,
+            accounts: None,
+        });
         Ok(())
     }
 
@@ -831,36 +461,6 @@ impl Limiter {
         if let Ok(mut flights) = self.flights.lock() {
             flights.retain(|f| f.id != id);
         }
-    }
-
-    fn admit_cosign(
-        &self,
-        rpc_url: &str,
-        sponsor_pk: Pubkey,
-        max_tx_cost: u64,
-    ) -> Result<(), (u16, &'static str)> {
-        let mut w = self.window.lock().map_err(|_| (503, "busy"))?;
-        Self::reset_if_expired(&mut w);
-        if w.cosigns >= self.cosign_per_hour {
-            return Err((429, "cosign rate limit"));
-        }
-        let bal = rpc_call(
-            rpc_url,
-            "getBalance",
-            json!([sponsor_pk.to_string(), {"commitment": "confirmed"}]),
-        )
-        .ok()
-        .and_then(|v| v["value"].as_u64())
-        .ok_or((503, "sponsor balance unavailable"))?;
-        let start = *w.start_sponsor_total.get_or_insert(bal);
-        if start.saturating_sub(bal) >= self.cosign_spend_lamports_per_hour {
-            return Err((429, "sponsor spend limit"));
-        }
-        if bal < max_tx_cost {
-            return Err((503, "insufficient sponsor balance"));
-        }
-        w.cosigns += 1;
-        Ok(())
     }
 }
 
@@ -934,6 +534,22 @@ impl Progress {
     }
 }
 
+fn finalized_verify_cu(txs: &[Value]) -> Option<Option<u64>> {
+    txs.iter().find_map(|t| {
+        if t.get("stage").and_then(Value::as_str) == Some("verify")
+            && t.get("state").and_then(Value::as_str) == Some("finalized")
+        {
+            Some(t.get("cu").and_then(Value::as_u64))
+        } else {
+            None
+        }
+    })
+}
+
+fn has_finalized_verify(txs: &[Value]) -> bool {
+    finalized_verify_cu(txs).is_some()
+}
+
 struct BoardStore {
     map: Mutex<BTreeMap<String, Progress>>,
     status_dir: PathBuf,
@@ -942,7 +558,8 @@ struct BoardStore {
 impl BoardStore {
     fn load(recovery_dir: &Path) -> Self {
         let status_dir = recovery_dir.join("status");
-        let _ = fs::create_dir_all(&status_dir);
+        // R6: Enforce owner-only 0o700 permissions on recovery_dir/status.
+        let _ = ensure_private_dir(&status_dir);
         let mut map = BTreeMap::new();
         if let Ok(entries) = fs::read_dir(&status_dir) {
             for ent in entries.flatten() {
@@ -956,10 +573,20 @@ impl BoardStore {
                 if let Ok(raw) = fs::read(&p) {
                     if let Ok(v) = serde_json::from_slice::<Value>(&raw) {
                         if let Some(mut prog) = Progress::from_json(&v) {
-                            // Any job that was still in flight before a restart has unknown outcome.
                             if prog.outcome.is_none() {
-                                prog.outcome = Some("unknown".into());
-                                prog.error = Some("relayer restarted while job in flight".into());
+                                // R3: If Stage-3 verify already finalised before crash, classify as settled.
+                                if let Some(cu_opt) = finalized_verify_cu(&prog.txs) {
+                                    prog.outcome = Some("settled".into());
+                                    if prog.verify_cu.is_none() {
+                                        prog.verify_cu = cu_opt;
+                                    }
+                                    prog.closed_on_failure = false;
+                                    prog.error = None;
+                                } else {
+                                    prog.outcome = Some("unknown".into());
+                                    prog.error =
+                                        Some("relayer restarted while job in flight".into());
+                                }
                             }
                             map.insert(stem.to_string(), prog);
                         }
@@ -1006,7 +633,87 @@ impl BoardStore {
 type Board = Arc<BoardStore>;
 
 // ============================================================================
-// Submission Parsing, Carrier Integrity & On-Chain Preflight (Defect D4)
+// Recovery Record (Defect W2)
+// ============================================================================
+
+#[derive(Debug, Clone, PartialEq, Eq)]
+struct RecoveryRecord {
+    base_pk: Pubkey,
+    base_seed: [u8; 32],
+    seed_str: String,
+    proof_pk: Pubkey,
+    vcheck_pk: Pubkey,
+    upload: Pubkey,
+    verifier: Pubkey,
+    job_id: Option<String>,
+}
+
+impl RecoveryRecord {
+    fn encode_json(&self) -> Vec<u8> {
+        json!({
+            "version": 1,
+            "base_pk": self.base_pk.to_string(),
+            "base_seed": hex_encode(&self.base_seed),
+            "seed_str": self.seed_str,
+            "proof_pk": self.proof_pk.to_string(),
+            "vcheck_pk": self.vcheck_pk.to_string(),
+            "upload": self.upload.to_string(),
+            "verifier": self.verifier.to_string(),
+            "job_id": self.job_id,
+        })
+        .to_string()
+        .into_bytes()
+    }
+
+    fn decode_json(raw: &[u8]) -> Result<Self, String> {
+        let v: Value = serde_json::from_slice(raw).map_err(|e| format!("bad recovery json: {e}"))?;
+        if v.get("version").and_then(Value::as_u64) != Some(1) {
+            return Err("unsupported recovery record version".into());
+        }
+        let base_seed: [u8; 32] =
+            hex_decode_fixed(v["base_seed"].as_str().ok_or("missing base_seed")?)?;
+        let base_kp = SigningKey::from_bytes(&base_seed);
+        let derived_base_pk = pk_of(&base_kp);
+        let base_pk = Pubkey::from_str(v["base_pk"].as_str().ok_or("missing base_pk")?)
+            .map_err(|e| format!("bad base_pk: {e}"))?;
+        if base_pk != derived_base_pk {
+            return Err("recovery base_pk does not match base_seed".into());
+        }
+        let seed_str = v["seed_str"]
+            .as_str()
+            .ok_or("missing seed_str")?
+            .to_string();
+        let upload = Pubkey::from_str(v["upload"].as_str().ok_or("missing upload")?)
+            .map_err(|e| format!("bad upload: {e}"))?;
+        let verifier = Pubkey::from_str(v["verifier"].as_str().ok_or("missing verifier")?)
+            .map_err(|e| format!("bad verifier: {e}"))?;
+        let proof_pk = Pubkey::from_str(v["proof_pk"].as_str().ok_or("missing proof_pk")?)
+            .map_err(|e| format!("bad proof_pk: {e}"))?;
+        let vcheck_pk = Pubkey::from_str(v["vcheck_pk"].as_str().ok_or("missing vcheck_pk")?)
+            .map_err(|e| format!("bad vcheck_pk: {e}"))?;
+        let exp_proof = Pubkey::create_with_seed(&base_pk, &seed_str, &upload)
+            .map_err(|e| format!("proof_pk derive: {e}"))?;
+        let exp_vcheck = Pubkey::create_with_seed(&base_pk, &seed_str, &verifier)
+            .map_err(|e| format!("vcheck_pk derive: {e}"))?;
+        if proof_pk != exp_proof || vcheck_pk != exp_vcheck {
+            return Err("recovery derived staging addresses mismatch".into());
+        }
+        let job_id = v.get("job_id").and_then(Value::as_str).map(String::from);
+        Ok(Self {
+            base_pk,
+            base_seed,
+            seed_str,
+            proof_pk,
+            vcheck_pk,
+            upload,
+            verifier,
+            job_id,
+        })
+    }
+}
+
+// ============================================================================
+// Submission Parsing, Carrier Integrity & On-Chain Preflight (D4 / W3)
 // ============================================================================
 
 struct ParsedSubmission {
@@ -1017,6 +724,7 @@ struct ParsedSubmission {
     proof: Vec<u8>,
     hints: [u8; W24_BUMP_HINTS_BYTES],
     carrier: Vec<u8>,
+    nullifier_bytes: [u8; 40],
 }
 
 struct SubmissionPolicy {
@@ -1048,36 +756,6 @@ impl SubmissionPolicy {
             payout_account: cfg.payout_account,
         }
     }
-}
-
-fn validate_envelope_header(env: &[u8], is_recipient: bool) -> Result<(), String> {
-    let (expected_len, kind, kem_id) = if is_recipient {
-        (
-            RECIPIENT_ENVELOPE_24_BYTES,
-            ENVELOPE_KIND_RECIPIENT_24,
-            XWING_HPKE_KEM_ID,
-        )
-    } else {
-        (
-            CHANGE_ENVELOPE_24_BYTES,
-            ENVELOPE_KIND_CHANGE_24,
-            SYMMETRIC_KEM_ID_NONE,
-        )
-    };
-    if env.len() != expected_len
-        || env[0..4] != NOTE_ENVELOPE_24_MAGIC
-        || env[4] != NOTE_ENVELOPE_24_VERSION
-        || env[5] != kind
-        || u16::from_be_bytes([env[6], env[7]]) != kem_id
-        || u16::from_be_bytes([env[8], env[9]]) != HKDF_SHA256_KDF_ID
-        || u16::from_be_bytes([env[10], env[11]]) != CHACHA20_POLY1305_AEAD_ID
-        || u16::from_be_bytes([env[12], env[13]]) != NOTE_AEAD_CIPHERTEXT_24_BYTES
-        || env[14] != 0
-        || (is_recipient && env[15] != 0)
-    {
-        return Err("invalid inner ASNE v2 envelope header".into());
-    }
-    Ok(())
 }
 
 fn validate_carrier_v2(
@@ -1121,8 +799,8 @@ fn validate_carrier_v2(
     Ok(())
 }
 
-/// Strictly decode and validate an `AS2REL01` submission against relayer policy BEFORE
-/// any RPC call or funding (ports V1 `PublicationRequest::decode`, Defect D4).
+/// Strictly decode and validate an `AS2REL01` submission against relayer policy before
+/// any RPC call or funding (ports V1 `PublicationRequest::decode`, Defect D4 / W3).
 fn parse_and_validate_submission(
     body: &[u8],
     pol: &SubmissionPolicy,
@@ -1137,22 +815,25 @@ fn parse_and_validate_submission(
         return Err("invalid V2 submission framing".into());
     }
     let mut off = 8;
-    let request_bytes: [u8; TERMINAL_REQUEST_24_BYTES] =
-        body[off..off + TERMINAL_REQUEST_24_BYTES].try_into().unwrap();
+    let request_bytes: [u8; TERMINAL_REQUEST_24_BYTES] = body
+        [off..off + TERMINAL_REQUEST_24_BYTES]
+        .try_into()
+        .unwrap();
     off += TERMINAL_REQUEST_24_BYTES;
-    let request = PairForestTerminalRequest24::decode(&request_bytes)
-        .map_err(|_| "bad request24")?;
+    let request =
+        PairForestTerminalRequest24::decode(&request_bytes).map_err(|_| "bad request24")?;
     let afterstate_bytes = body[off..off + TREE_STATE_24_BYTES].to_vec();
     off += TREE_STATE_24_BYTES;
-    let afterstate = PairVerifiedAfterstate24::decode(&afterstate_bytes)
-        .map_err(|_| "bad afterstate24")?;
+    let afterstate =
+        PairVerifiedAfterstate24::decode(&afterstate_bytes).map_err(|_| "bad afterstate24")?;
     if afterstate.next_pair_index == 0 {
         return Err("invalid afterstate next_pair_index 0".into());
     }
     let proof = body[off..off + PROOF_BYTES].to_vec();
     off += PROOF_BYTES;
-    let hints: [u8; W24_BUMP_HINTS_BYTES] =
-        body[off..off + W24_BUMP_HINTS_BYTES].try_into().unwrap();
+    let hints: [u8; W24_BUMP_HINTS_BYTES] = body[off..off + W24_BUMP_HINTS_BYTES]
+        .try_into()
+        .unwrap();
     off += W24_BUMP_HINTS_BYTES;
     let carrier_len = u16::from_le_bytes(body[off..off + 2].try_into().unwrap()) as usize;
     off += 2;
@@ -1161,42 +842,50 @@ fn parse_and_validate_submission(
     }
     let carrier = body[off..off + carrier_len].to_vec();
 
-    // Check pool program, verifier profile/release, and derived output lane.
     if request.pool != pol.pool.to_bytes() {
         return Err("request pool program mismatch".into());
     }
     if request.verifier_profile != pol.profile || request.verifier_release != pol.release {
         return Err("verifier profile or release mismatch".into());
     }
-    let derived_lane = pair_forest_output_lane_24(&request.payment.nullifier())
-        .map_err(|_| "invalid nullifier")?;
+    let nf = request.payment.nullifier();
+    let derived_lane = pair_forest_output_lane_24(&nf).map_err(|_| "invalid nullifier")?;
     if request.output_lane != derived_lane {
         return Err("request output_lane mismatch".into());
     }
+    let nullifier_bytes = encode_digest24_canonical(&nf);
 
-    let (withdrawal, expected_fee, actual_fee, actual_payout, actual_asset, p_pool, p_dom, d_digest) =
-        match request.payment {
-            PaymentPublic24::PrivateTransfer(t) => (
-                false,
-                pol.transfer_fee,
-                t.fee_amount,
-                t.fee_payout_token_account,
-                t.asset_id.0,
-                t.pool,
-                t.deployment_domain,
-                t.delivery_digest,
-            ),
-            PaymentPublic24::Withdrawal(w) => (
-                true,
-                pol.withdrawal_fee,
-                w.fee_amount,
-                w.fee_payout_token_account,
-                w.asset_id.0,
-                w.pool,
-                w.deployment_domain,
-                w.delivery_digest,
-            ),
-        };
+    let (
+        withdrawal,
+        expected_fee,
+        actual_fee,
+        actual_payout,
+        actual_asset,
+        p_pool,
+        p_dom,
+        d_digest,
+    ) = match request.payment {
+        PaymentPublic24::PrivateTransfer(t) => (
+            false,
+            pol.transfer_fee,
+            t.fee_amount,
+            t.fee_payout_token_account,
+            t.asset_id.0,
+            t.pool,
+            t.deployment_domain,
+            t.delivery_digest,
+        ),
+        PaymentPublic24::Withdrawal(w) => (
+            true,
+            pol.withdrawal_fee,
+            w.fee_amount,
+            w.fee_payout_token_account,
+            w.asset_id.0,
+            w.pool,
+            w.deployment_domain,
+            w.delivery_digest,
+        ),
+    };
     if p_pool != pol.master.to_bytes() || p_dom != pol.domain {
         return Err("payment master pool or deployment domain mismatch".into());
     }
@@ -1214,7 +903,6 @@ fn parse_and_validate_submission(
     if pol.is_native && hints[2] != 0 {
         return Err("non-zero vault_auth_bump on native SOL pool".into());
     }
-    // Canonical ASC8 v2 carrier + delivery_digest check before funding anything.
     validate_carrier_v2(&carrier, withdrawal, &d_digest)?;
 
     Ok(ParsedSubmission {
@@ -1225,6 +913,7 @@ fn parse_and_validate_submission(
         proof,
         hints,
         carrier,
+        nullifier_bytes,
     })
 }
 
@@ -1247,11 +936,135 @@ struct PreflightContext {
     vcheck_rent: u64,
 }
 
-/// Pre-funding on-chain validation (Defect D4): verifies that the B1 nullifier marker does not
-/// already exist, the live output lane matches `afterstate.next_pair_index - 1`, the checkpoint
-/// matches `anchor_root`, and bump hints match live PDAs. Returns `409 Conflict` on replay or
-/// stale lane with ZERO transactions sent and ZERO lamports spent.
-fn preflight_submission(cfg: &Config, sub: &ParsedSubmission) -> Result<PreflightContext, PreflightError> {
+/// Pure helper validating withdrawal destination and vault bump hints (`W3`).
+#[allow(clippy::too_many_arguments)]
+fn check_vault_hints_and_dest_aliases(
+    is_native: bool,
+    withdrawal: bool,
+    fee: u32,
+    hints: [u8; W24_BUMP_HINTS_BYTES],
+    expected_vault_auth_bump: u8,
+    expected_vault_bump: u8,
+    dest_pk: Option<Pubkey>,
+    forbidden: &[Pubkey],
+) -> Result<(), String> {
+    if withdrawal || fee > 0 {
+        if is_native {
+            if hints[2] != 0 || hints[3] != expected_vault_bump {
+                return Err("native vault bump hint does not match canonical PDA".into());
+            }
+        } else if hints[2] != expected_vault_auth_bump || hints[3] != expected_vault_bump {
+            return Err("SPL vault bump hints do not match canonical PDAs".into());
+        }
+    }
+    if let Some(dest) = dest_pk {
+        if dest == Pubkey::default() {
+            return Err("withdrawal destination cannot be zero pubkey".into());
+        }
+        if forbidden.contains(&dest) {
+            return Err("withdrawal destination aliases a pool, vault, PDA, or payout account".into());
+        }
+    }
+    Ok(())
+}
+
+/// Pure helper checking on-chain withdrawal destination account layout and vault balance (`W3`,
+/// matching `programs/aspis-pool/src/vault.rs:505-601, 997-1042`).
+fn check_custody_accounts_state(
+    is_native: bool,
+    expected_mint: Pubkey,
+    unit: u64,
+    withdrawal_amount: Option<u32>,
+    fee_amount: u32,
+    dest_val: Option<&Value>,
+    vault_val: &Value,
+    rent_min_0: u64,
+) -> Result<(), String> {
+    let wd_units = withdrawal_amount.unwrap_or(0);
+    let total_raw = u64::from(wd_units)
+        .checked_add(u64::from(fee_amount))
+        .and_then(|u| u.checked_mul(unit))
+        .ok_or("custody amount overflow")?;
+    if is_native {
+        if vault_val.is_null() {
+            return Err("native vault account missing".into());
+        }
+        let vault_lamports = vault_val["lamports"].as_u64().unwrap_or(0);
+        if vault_lamports < total_raw.saturating_add(rent_min_0) {
+            return Err("insufficient native vault funds".into());
+        }
+        if let Some(d_amt) = withdrawal_amount {
+            let wd_raw = u64::from(d_amt)
+                .checked_mul(unit)
+                .ok_or("withdrawal amount overflow")?;
+            let dv = dest_val.ok_or("missing native destination state")?;
+            let existing = if dv.is_null() {
+                0u64
+            } else {
+                let owner_ok = dv["owner"].as_str() == Some(&Pubkey::default().to_string());
+                let exec = dv["executable"].as_bool().unwrap_or(false);
+                let data_len = dv["data"][0]
+                    .as_str()
+                    .and_then(|s| STANDARD.decode(s).ok())
+                    .map(|b| b.len())
+                    .unwrap_or(usize::MAX);
+                if !owner_ok || exec || data_len != 0 {
+                    return Err("native withdrawal destination is not a plain system account".into());
+                }
+                dv["lamports"].as_u64().unwrap_or(0)
+            };
+            if existing.saturating_add(wd_raw) < rent_min_0 {
+                return Err("native withdrawal destination would remain below rent-exempt minimum".into());
+            }
+        }
+    } else {
+        if vault_val.is_null()
+            || vault_val["owner"].as_str() != Some(&LEGACY_SPL_TOKEN_PROGRAM_ID.to_string())
+        {
+            return Err("SPL vault token account missing or wrong owner".into());
+        }
+        let v_raw = vault_val["data"][0]
+            .as_str()
+            .and_then(|s| STANDARD.decode(s).ok())
+            .filter(|b| b.len() == 165)
+            .ok_or("SPL vault token account layout invalid")?;
+        let v_amount = u64::from_le_bytes(v_raw[64..72].try_into().unwrap());
+        if v_amount < total_raw {
+            return Err("insufficient SPL vault token balance".into());
+        }
+        if withdrawal_amount.is_some() {
+            let dv = dest_val.ok_or("missing SPL destination state")?;
+            if dv.is_null()
+                || dv["owner"].as_str() != Some(&LEGACY_SPL_TOKEN_PROGRAM_ID.to_string())
+            {
+                return Err("SPL withdrawal destination missing or wrong owner".into());
+            }
+            let d_raw = dv["data"][0]
+                .as_str()
+                .and_then(|s| STANDARD.decode(s).ok())
+                .filter(|b| b.len() == 165)
+                .ok_or("SPL withdrawal destination layout invalid")?;
+            let d_mint = &d_raw[0..32];
+            let d_state = d_raw[108];
+            let d_is_native = u32::from_le_bytes(d_raw[109..113].try_into().unwrap());
+            if d_mint != expected_mint.as_ref() || d_state != 1 || d_is_native != 0 {
+                return Err("SPL withdrawal destination mint, state, or native flag invalid".into());
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Pre-funding on-chain validation and host proof verification (`D4` + `W3`):
+/// verifies B1 marker absent, live lane matches `afterstate.next_pair_index - 1`,
+/// checkpoint matches `anchor_root`, canonical page and vault bump hints match PDAs,
+/// withdrawal destination and vault funds satisfy Pool custody checks, and
+/// `f5w24_one_tx::verify_unobserved` accepts the proof against the live snapshot.
+fn preflight_submission(
+    cfg: &Config,
+    sub: &ParsedSubmission,
+) -> Result<PreflightContext, PreflightError> {
+    let is_native = cfg.mint == NATIVE_SOL_ASSET_MINT;
     let master = pool_v1_pair_forest_master_address(&cfg.pool, &cfg.mint).0;
     let ckpt_pk =
         pool_v1_pair_forest_checkpoint_address(&cfg.pool, &master, sub.request.checkpoint_sequence)
@@ -1259,21 +1072,59 @@ fn preflight_submission(cfg: &Config, sub: &ParsedSubmission) -> Result<Prefligh
     let lane_pk = pool_v1_pair_forest_lane_address(&cfg.pool, &master, sub.request.output_lane)
         .map_err(|e| PreflightError::BadState(format!("lane pda: {e:?}")))?
         .0;
-    let nf_bytes = encode_digest24_canonical(&sub.request.payment.nullifier());
     let (marker_pk, _) =
-        pool_v1_pair_forest_nullifier_marker_24_address(&cfg.pool, &master, &nf_bytes)
+        pool_v1_pair_forest_nullifier_marker_24_address(&cfg.pool, &master, &sub.nullifier_bytes)
             .map_err(|e| PreflightError::BadState(format!("marker pda: {e:?}")))?;
 
-    // Batch-read marker, lane, and checkpoint in one RPC call at the same slot.
+    let (withdrawal_amount, fee_amount, dest_pk) = match sub.request.payment {
+        PaymentPublic24::PrivateTransfer(t) => (None, t.fee_amount, None),
+        PaymentPublic24::Withdrawal(w) => (
+            Some(w.amount),
+            w.fee_amount,
+            Some(Pubkey::new_from_array(w.destination_token_account)),
+        ),
+    };
+    let withdrawal = withdrawal_amount.is_some();
+
+    let (vault_pk, vault_auth_pk, vault_auth_bump, vault_bump) = if is_native {
+        let (vpk, vb) = pool_v1_native_vault_address(&cfg.pool, &master);
+        (vpk, Pubkey::default(), 0u8, vb)
+    } else {
+        let (apk, ab) = pool_v1_vault_authority_address(&cfg.pool, &master);
+        let (vpk, vb) = pool_v1_vault_token_account_address(&cfg.pool, &master);
+        (vpk, apk, ab, vb)
+    };
+
+    // Build batch RPC account list: [marker, lane, ckpt, (vault), (dest)].
+    let mut query_keys = vec![
+        marker_pk.to_string(),
+        lane_pk.to_string(),
+        ckpt_pk.to_string(),
+    ];
+    let vault_idx = if withdrawal || fee_amount > 0 {
+        let i = query_keys.len();
+        query_keys.push(vault_pk.to_string());
+        Some(i)
+    } else {
+        None
+    };
+    let dest_idx = if let Some(d) = dest_pk {
+        let i = query_keys.len();
+        query_keys.push(d.to_string());
+        Some(i)
+    } else {
+        None
+    };
+
     let multi = rpc_call(
         &cfg.rpc_url,
         "getMultipleAccounts",
-        json!([[marker_pk.to_string(), lane_pk.to_string(), ckpt_pk.to_string()], {"encoding":"base64","commitment":"confirmed"}]),
+        json!([query_keys, {"encoding":"base64","commitment":"confirmed"}]),
     )
     .map_err(PreflightError::BadState)?;
     let vals = multi["value"]
         .as_array()
-        .filter(|a| a.len() == 3)
+        .filter(|a| a.len() == query_keys.len())
         .ok_or_else(|| PreflightError::BadState("getMultipleAccounts bad response".into()))?;
 
     // 1. Nullifier marker must NOT already be consumed on chain.
@@ -1295,7 +1146,9 @@ fn preflight_submission(cfg: &Config, sub: &ParsedSubmission) -> Result<Prefligh
 
     // 2. Live output lane sequence must match `afterstate.next_pair_index - 1`.
     if vals[1].is_null() || vals[1]["owner"].as_str() != Some(&cfg.pool.to_string()) {
-        return Err(PreflightError::BadState("output lane account missing".into()));
+        return Err(PreflightError::BadState(
+            "output lane account missing".into(),
+        ));
     }
     let lane_raw = vals[1]["data"][0]
         .as_str()
@@ -1320,7 +1173,9 @@ fn preflight_submission(cfg: &Config, sub: &ParsedSubmission) -> Result<Prefligh
 
     // 3. Checkpoint account must exist and match `anchor_root`.
     if vals[2].is_null() || vals[2]["owner"].as_str() != Some(&cfg.pool.to_string()) {
-        return Err(PreflightError::StaleLane("checkpoint account missing".into()));
+        return Err(PreflightError::StaleLane(
+            "checkpoint account missing".into(),
+        ));
     }
     let ckpt_raw = vals[2]["data"][0]
         .as_str()
@@ -1333,7 +1188,9 @@ fn preflight_submission(cfg: &Config, sub: &ParsedSubmission) -> Result<Prefligh
         PaymentPublic24::Withdrawal(w) => w.anchor_root,
     };
     if ckpt.sequence != sub.request.checkpoint_sequence || ckpt.global_root != anchor_root {
-        return Err(PreflightError::StaleLane("checkpoint root or sequence mismatch".into()));
+        return Err(PreflightError::StaleLane(
+            "checkpoint root or sequence mismatch".into(),
+        ));
     }
 
     // 4. Root history pages and bump hints must match live lane sequence.
@@ -1346,8 +1203,87 @@ fn preflight_submission(cfg: &Config, sub: &ParsedSubmission) -> Result<Prefligh
     let is_rollover = next_page_num != cur_page_num;
     let expected_next_bump = if is_rollover { next_page_bump } else { 0 };
     if sub.hints[0] != cur_page_bump || sub.hints[1] != expected_next_bump {
-        return Err(PreflightError::StaleLane("page bump hints do not match live lane".into()));
+        return Err(PreflightError::StaleLane(
+            "page bump hints do not match live lane".into(),
+        ));
     }
+
+    // 5. W3: Validate canonical vault bump hints and reject forbidden withdrawal destinations.
+    let mut forbidden = vec![
+        master,
+        ckpt_pk,
+        lane_pk,
+        cur_page_pk,
+        next_page_pk,
+        marker_pk,
+        vault_pk,
+        cfg.pool,
+        cfg.registry,
+        cfg.verifier,
+        cfg.upload,
+    ];
+    if !is_native {
+        forbidden.push(vault_auth_pk);
+    }
+    if fee_amount > 0 {
+        forbidden.push(cfg.payout_account);
+    }
+    check_vault_hints_and_dest_aliases(
+        is_native,
+        withdrawal,
+        fee_amount,
+        sub.hints,
+        vault_auth_bump,
+        vault_bump,
+        dest_pk,
+        &forbidden,
+    )
+    .map_err(PreflightError::BadState)?;
+
+    // 6. W3: Validate withdrawal destination account layout/rent and vault balance before funding.
+    if let Some(vi) = vault_idx {
+        let rent_min_0 = if is_native {
+            rpc_call(&cfg.rpc_url, "getMinimumBalanceForRentExemption", json!([0]))
+                .map_err(PreflightError::BadState)?
+                .as_u64()
+                .ok_or_else(|| PreflightError::BadState("rent_min(0)".into()))?
+        } else {
+            0
+        };
+        let dv = dest_idx.map(|di| &vals[di]);
+        check_custody_accounts_state(
+            is_native,
+            cfg.mint,
+            cfg.unit,
+            withdrawal_amount,
+            fee_amount,
+            dv,
+            &vals[vi],
+            rent_min_0,
+        )
+        .map_err(PreflightError::BadState)?;
+    }
+
+    // 7. W3: Host-verify the STARK proof against the live snapshot BEFORE spending a single lamport.
+    let live_snapshot = PairLiveSnapshot24 {
+        pool: master.to_bytes(),
+        deployment_domain: cfg.domain,
+        sequence: lane_state.tree.next_leaf_index,
+        next_pair_index: lane_state.tree.next_leaf_index,
+        current_root: lane_state.tree.root,
+        frontier: lane_state.tree.frontier,
+    };
+    let stmt = PairForestTerminalStatement24 {
+        payment: sub.request.payment,
+        transition: PairLatePublicStatement24 {
+            live_snapshot,
+            candidate_afterstate: sub.afterstate,
+            output_lane: sub.request.output_lane,
+            checkpoint_sequence: sub.request.checkpoint_sequence,
+        },
+    };
+    verify_unobserved(&stmt, &sub.proof, Sha256Digest32)
+        .map_err(|e| PreflightError::BadState(format!("host proof verification failed: {e:?}")))?;
 
     let blob_len = TREE_STATE_24_BYTES + PROOF_BYTES;
     let proof_rent = rpc_call(
@@ -1391,7 +1327,7 @@ fn preflight_submission(cfg: &Config, sub: &ParsedSubmission) -> Result<Prefligh
 }
 
 // ============================================================================
-// Staging Upload, Atomic Settlement, and Guaranteed Stage-4 Cleanup (Defect D4)
+// Staging Upload, Atomic Settlement, Stage-4 Cleanup & Startup Sweep (D4 / W2)
 // ============================================================================
 
 fn upload_write_ix(
@@ -1445,40 +1381,48 @@ fn verifier_close_checkpoint_ix(
 }
 
 /// Guaranteed Stage-4 account closure and lamport sweep back to `funding_pk`.
-/// Runs on BOTH success AND every failure path after Stage 1 funding so zero staging rent
-/// lamports are ever orphaned (Defect D4).
+/// Deletes `base_recovery_file` only once both staging accounts are confirmed closed
+/// and `base_pk` holds `<= 5000` lamports (`D4` + `W2`).
 fn cleanup_staging(
     cfg: &Config,
     base_kp: &SigningKey,
     seed_str: &str,
     proof_pk: Pubkey,
     vcheck_pk: Pubkey,
+    upload_prog: Pubkey,
+    verifier_prog: Pubkey,
     base_recovery_file: &Path,
-) -> (Option<String>, u64) {
+) -> (Option<String>, u64, bool) {
     let base_pk = pk_of(base_kp);
     let funding_pk = pk_of(&cfg.funding);
     let mut close_ixs = Vec::new();
-    if let Ok(multi) = rpc_call(
+    let multi = match rpc_call(
         &cfg.rpc_url,
         "getMultipleAccounts",
         json!([[proof_pk.to_string(), vcheck_pk.to_string()], {"encoding":"base64","commitment":"confirmed"}]),
     ) {
-        if let Some(vals) = multi["value"].as_array() {
-            if vals.len() == 2 {
-                if !vals[0].is_null() && vals[0]["owner"].as_str() == Some(&cfg.upload.to_string())
-                {
-                    close_ixs.push(upload_close_ix(cfg.upload, proof_pk, base_pk, seed_str));
-                }
-                if !vals[1].is_null()
-                    && vals[1]["owner"].as_str() == Some(&cfg.verifier.to_string())
-                {
-                    close_ixs.push(verifier_close_checkpoint_ix(
-                        cfg.verifier,
-                        vcheck_pk,
-                        base_pk,
-                        seed_str,
-                    ));
-                }
+        Ok(m) => m,
+        Err(_) => {
+            // R2: Fail fast on RPC outage so startup/background sweep does not stall on 3 serial timeouts.
+            return (None, 0, false);
+        }
+    };
+    if let Some(vals) = multi["value"].as_array() {
+        if vals.len() == 2 {
+            if !vals[0].is_null()
+                && vals[0]["owner"].as_str() == Some(&upload_prog.to_string())
+            {
+                close_ixs.push(upload_close_ix(upload_prog, proof_pk, base_pk, seed_str));
+            }
+            if !vals[1].is_null()
+                && vals[1]["owner"].as_str() == Some(&verifier_prog.to_string())
+            {
+                close_ixs.push(verifier_close_checkpoint_ix(
+                    verifier_prog,
+                    vcheck_pk,
+                    base_pk,
+                    seed_str,
+                ));
             }
         }
     }
@@ -1498,25 +1442,192 @@ fn cleanup_staging(
         if rem > 5000 {
             let amount = rem - 5000;
             #[allow(deprecated)]
-            let sweep_ix = solana_program::system_instruction::transfer(&base_pk, &funding_pk, amount);
+            let sweep_ix =
+                solana_program::system_instruction::transfer(&base_pk, &funding_pk, amount);
             if send_v1_tx(&cfg.rpc_url, &[sweep_ix], &[base_kp], false).is_ok() {
                 swept = amount;
             }
         }
     }
-    // Remove persisted base key only once staging accounts are closed and base balance is drained.
-    let remaining = rpc_call(
+    // Verify BOTH staging accounts are absent/closed AND base_pk is drained before removing recovery record.
+    let mut staging_closed = false;
+    let mut base_drained = false;
+    if let Ok(check) = rpc_call(
         &cfg.rpc_url,
-        "getBalance",
-        json!([base_pk.to_string(), {"commitment":"confirmed"}]),
-    )
-    .ok()
-    .and_then(|v| v["value"].as_u64())
-    .unwrap_or(u64::MAX);
-    if remaining <= 5000 {
+        "getMultipleAccounts",
+        json!([[proof_pk.to_string(), vcheck_pk.to_string(), base_pk.to_string()], {"encoding":"base64","commitment":"confirmed"}]),
+    ) {
+        if let Some(vals) = check["value"].as_array() {
+            if vals.len() == 3 {
+                let proof_open = !vals[0].is_null()
+                    && vals[0]["owner"].as_str() == Some(&upload_prog.to_string());
+                let vcheck_open = !vals[1].is_null()
+                    && vals[1]["owner"].as_str() == Some(&verifier_prog.to_string());
+                let base_bal = if vals[2].is_null() {
+                    0
+                } else {
+                    vals[2]["lamports"].as_u64().unwrap_or(u64::MAX)
+                };
+                staging_closed = !proof_open && !vcheck_open;
+                base_drained = base_bal <= 5000;
+            }
+        }
+    }
+    let fully_cleaned = staging_closed && base_drained;
+    if fully_cleaned {
         let _ = fs::remove_file(base_recovery_file);
     }
-    (close_sig, swept)
+    (close_sig, swept, fully_cleaned)
+}
+
+/// Update a recovered job's persisted status without clobbering a Stage-3 finalised settlement (`R3`).
+fn apply_sweep_status(p: &mut Progress, close_sig: Option<&str>, swept: u64, cleaned: bool) {
+    let already_settled = p.outcome.as_deref() == Some("settled") || has_finalized_verify(&p.txs);
+    if already_settled {
+        p.outcome = Some("settled".into());
+        if p.verify_cu.is_none() {
+            p.verify_cu = finalized_verify_cu(&p.txs).flatten();
+        }
+        p.error = None;
+        p.closed_on_failure = false;
+    } else if close_sig.is_some() || swept > 0 || cleaned {
+        p.closed_on_failure = true;
+    }
+    if swept > 0 {
+        p.swept_lamports = Some(swept);
+    }
+}
+
+/// Startup & background orphan sweep (`W2`/`R2`/`R3`): iterates every `*.base` recovery record in
+/// `cfg.recovery_dir`, closes any open `proof_pk` / `vcheck_pk` staging accounts, and sweeps
+/// residual lamports back to `funding_pk`. Returns the number of retained `.base` files that still
+/// need a retry (excluding records belonging to actively in-flight jobs if any).
+fn sweep_orphan_staging(cfg: &Config, board: &Board, limiter: &Limiter) -> usize {
+    let entries = match fs::read_dir(&cfg.recovery_dir) {
+        Ok(e) => e,
+        Err(e) => {
+            eprintln!("relayer_v2 orphan sweep: read_dir failed: {e}");
+            return 0;
+        }
+    };
+    let funding_pk = pk_of(&cfg.funding);
+    let mut retained = 0usize;
+    for ent in entries.flatten() {
+        let path = ent.path();
+        if path.extension().and_then(|s| s.to_str()) != Some("base") {
+            continue;
+        }
+        let raw = match fs::read(&path) {
+            Ok(b) => b,
+            Err(e) => {
+                if e.kind() != std::io::ErrorKind::NotFound {
+                    eprintln!("relayer_v2 orphan sweep: failed to read {:?}: {e}", path);
+                    retained += 1;
+                }
+                continue;
+            }
+        };
+        if raw.len() == 32 {
+            // Legacy raw 32-byte base_seed file lacking seed_str: sweep base_pk if possible and warn.
+            let seed: [u8; 32] = raw.try_into().unwrap();
+            let base_kp = SigningKey::from_bytes(&seed);
+            let base_pk = pk_of(&base_kp);
+            eprintln!(
+                "relayer_v2 orphan sweep: legacy 32-byte recovery record for {base_pk} lacks seed_str"
+            );
+            if let Ok(bal_v) = rpc_call(
+                &cfg.rpc_url,
+                "getBalance",
+                json!([base_pk.to_string(), {"commitment":"confirmed"}]),
+            ) {
+                let rem = bal_v["value"].as_u64().unwrap_or(0);
+                if rem > 5000 {
+                    #[allow(deprecated)]
+                    let sweep_ix = solana_program::system_instruction::transfer(
+                        &base_pk,
+                        &funding_pk,
+                        rem - 5000,
+                    );
+                    let _ = send_v1_tx(&cfg.rpc_url, &[sweep_ix], &[&base_kp], false);
+                }
+            }
+            retained += 1;
+            continue;
+        }
+        let rec = match RecoveryRecord::decode_json(&raw) {
+            Ok(r) => r,
+            Err(e) => {
+                eprintln!(
+                    "relayer_v2 orphan sweep: invalid recovery record {:?}: {e}",
+                    path
+                );
+                retained += 1;
+                continue;
+            }
+        };
+        // Never race a currently active in-flight job owned by this process.
+        if let Some(ref jid) = rec.job_id {
+            if limiter
+                .flights
+                .lock()
+                .map(|fs| fs.iter().any(|f| f.id == *jid))
+                .unwrap_or(true)
+            {
+                continue;
+            }
+        }
+        let base_kp = SigningKey::from_bytes(&rec.base_seed);
+        let (close_sig, swept, cleaned) = cleanup_staging(
+            cfg,
+            &base_kp,
+            &rec.seed_str,
+            rec.proof_pk,
+            rec.vcheck_pk,
+            rec.upload,
+            rec.verifier,
+            &path,
+        );
+        eprintln!(
+            "relayer_v2 orphan sweep: base={} close_sig={:?} swept={} cleaned={}",
+            rec.base_pk, close_sig, swept, cleaned
+        );
+        if !cleaned {
+            retained += 1;
+        }
+        if let Some(ref jid) = rec.job_id {
+            board.update(jid, |p| {
+                apply_sweep_status(p, close_sig.as_deref(), swept, cleaned);
+            });
+        }
+    }
+    retained
+}
+
+/// Periodic background orphan reconciliation loop (`R2`, matching V1 `reconcile_loop`).
+/// Retries retained `.base` files on bounded exponential backoff (1 s .. 30 s) so staging
+/// rent left stranded by an RPC outage at boot is recovered automatically once RPC returns.
+fn orphan_sweep_loop(
+    cfg: Config,
+    board: Board,
+    limiter: Arc<Limiter>,
+    retained_orphans: Arc<AtomicUsize>,
+) {
+    let mut backoff = Duration::from_secs(1);
+    let max_backoff = Duration::from_secs(30);
+    loop {
+        thread::sleep(backoff);
+        let prev = retained_orphans.load(Ordering::Acquire);
+        let now = sweep_orphan_staging(&cfg, &board, &limiter);
+        retained_orphans.store(now, Ordering::Release);
+        if now == 0 {
+            backoff = Duration::from_secs(2);
+        } else if now < prev {
+            backoff = Duration::from_secs(1);
+        } else {
+            eprintln!("relayer_v2 orphan sweep: {now} retained .base record(s) awaiting retry");
+            backoff = (backoff * 2).min(max_backoff);
+        }
+    }
 }
 
 /// Classify a Stage-3 failure accurately using both the RPC error string and live on-chain
@@ -1533,8 +1644,6 @@ fn classify_stage3_failure(
     if err.contains("NullifierAlreadyConsumed") || err.contains(ERR_NULLIFIER_ALREADY_CONSUMED) {
         return "already_spent";
     }
-    // Inspect live chain state directly: LiteSVM verifier CPI rejects stale lane snapshots with
-    // `InvalidAccountData`, which cannot be distinguished from other errors by string alone.
     if let Ok(multi) = rpc_call(
         &cfg.rpc_url,
         "getMultipleAccounts",
@@ -1580,7 +1689,8 @@ fn process_payment(
 
     let funding_pk = pk_of(&cfg.funding);
     let is_native = cfg.mint == NATIVE_SOL_ASSET_MINT;
-    let reg_pk = aspis_pool::registry::pool_v1_verifier_registry_v2_address(&cfg.registry, &pf.master).0;
+    let reg_pk =
+        aspis_pool::registry::pool_v1_verifier_registry_v2_address(&cfg.registry, &pf.master).0;
     let entry_pk = aspis_pool::registry::pool_v1_verifier_entry_v2_address(
         &cfg.registry,
         &pf.master,
@@ -1599,12 +1709,23 @@ fn process_payment(
     let proof_pk = Pubkey::create_with_seed(&base_pk, &seed_str, &cfg.upload).unwrap();
     let vcheck_pk = Pubkey::create_with_seed(&base_pk, &seed_str, &cfg.verifier).unwrap();
 
-    // Durably persist throwaway base seed BEFORE Stage 1 funding (crash recovery).
+    // W2: Durably persist complete recovery record (including seed_str, proof_pk, vcheck_pk,
+    // upload, verifier, job_id) with mode 0o600 + file/dir fsync BEFORE Stage 1 funding.
+    let rec = RecoveryRecord {
+        base_pk,
+        base_seed,
+        seed_str: seed_str.clone(),
+        proof_pk,
+        vcheck_pk,
+        upload: cfg.upload,
+        verifier: cfg.verifier,
+        job_id: Some(id.clone()),
+    };
     let base_recovery_file = cfg.recovery_dir.join(format!("{base_pk}.base"));
-    if let Err(e) = durable_write(&base_recovery_file, &base_seed) {
+    if let Err(e) = durable_write(&base_recovery_file, &rec.encode_json()) {
         board.update(&id, |p| {
             p.outcome = Some("unknown".into());
-            p.error = Some(format!("base key retention failed: {e}"));
+            p.error = Some(format!("base recovery retention failed: {e}"));
         });
         limiter.release_flight(&id);
         return;
@@ -1750,21 +1871,43 @@ fn process_payment(
             ));
         }
         let ret_sha = hex_encode(&Sha256::digest(&ret_data));
-        note_tx("verify", &verify_sig, "finalized", Some(verify_cu));
+        // R3: Persist settled outcome immediately after Stage-3 finalisation before entering Stage 4.
+        board.update(&id, |p| {
+            p.txs.push(json!({
+                "stage": "verify",
+                "sig": verify_sig,
+                "state": "finalized",
+                "cu": verify_cu,
+            }));
+            p.outcome = Some("settled".into());
+            p.verify_cu = Some(verify_cu);
+            p.return_data_sha256 = Some(ret_sha.clone());
+            p.closed_on_failure = false;
+            p.error = None;
+        });
         Ok((verify_cu, ret_sha))
     })();
 
-    // Stage 4: ALWAYS close proof_acct & vcheck and sweep base_pk back to funding on EVERY path!
-    let (close_sig, swept) = if funded {
+    // Stage 4: ALWAYS close proof_acct & vcheck and sweep base_pk back to funding on EVERY path.
+    let (close_sig, swept, _cleaned) = if funded {
         set_plan("close", 1);
-        let res = cleanup_staging(&cfg, &base_kp, &seed_str, proof_pk, vcheck_pk, &base_recovery_file);
+        let res = cleanup_staging(
+            &cfg,
+            &base_kp,
+            &seed_str,
+            proof_pk,
+            vcheck_pk,
+            cfg.upload,
+            cfg.verifier,
+            &base_recovery_file,
+        );
         if let Some(ref sig) = res.0 {
             note_tx("close", sig, "confirmed", None);
         }
         res
     } else {
         let _ = fs::remove_file(&base_recovery_file);
-        (None, 0)
+        (None, 0, true)
     };
 
     match stage1_to_3 {
@@ -1794,307 +1937,34 @@ fn process_payment(
 // HTTP Server
 // ============================================================================
 
-fn respond(stream: &mut TcpStream, status: u16, ctype: &str, body: &[u8]) {
-    let reason = match status {
-        200 => "OK",
-        400 => "Bad Request",
-        404 => "Not Found",
-        409 => "Conflict",
-        429 => "Too Many Requests",
-        503 => "Service Unavailable",
-        _ => "Error",
-    };
-    let head = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n",
-        body.len()
-    );
-    let _ = stream.write_all(head.as_bytes());
-    let _ = stream.write_all(body);
-}
-
-fn handle_cosign_deposit(
-    stream: &mut TcpStream,
-    cfg: &Config,
-    limiter: &Limiter,
-    body: &[u8],
+fn handle_client(
+    mut stream: TcpStream,
+    cfg: Config,
+    board: Board,
+    limiter: Arc<Limiter>,
+    retained_orphans: Arc<AtomicUsize>,
+    cosign_state: Option<(CosignConfig, Arc<CosignLimiter>)>,
 ) {
-    let Some(sp) = &cfg.deposit_sponsor else {
-        respond(stream, 404, "application/json", br#"{"error":"deposit sponsor not configured"}"#);
+    let Some((method, path, body)) = read_http_request(&mut stream, 75_000) else {
         return;
     };
-    let req_v: Value = match serde_json::from_slice(body) {
-        Ok(v) => v,
-        Err(_) => {
-            respond(stream, 400, "application/json", br#"{"error":"bad json"}"#);
-            return;
-        }
-    };
-    let Some(msg_hex) = req_v.get("message").and_then(Value::as_str) else {
-        respond(stream, 400, "application/json", br#"{"error":"missing message"}"#);
-        return;
-    };
-    if msg_hex.len() > 8192 {
-        respond(stream, 400, "application/json", br#"{"error":"message too large"}"#);
-        return;
-    }
-    let raw = match hex_decode(msg_hex) {
-        Ok(b) => b,
-        Err(_) => {
-            respond(stream, 400, "application/json", br#"{"error":"bad message hex"}"#);
-            return;
-        }
-    };
 
-    let sp_pk = pk_of(sp);
-    let policy = CosignPolicy {
-        sponsor_pk: sp_pk,
-        pool: cfg.pool,
-        mint: cfg.mint,
-        asset_id: cfg.asset_id,
-        max_priority_lamports: MAX_SPONSOR_PRIORITY_LAMPORTS,
-    };
-
-    // Step 1: Full Solana v0 message decode + instruction/program/AS2D structural check.
-    let st = match validate_cosign_structural(&raw, &policy) {
-        Ok(s) => s,
-        Err(why) => {
-            let body = json!({"error": why}).to_string();
-            respond(stream, 400, "application/json", body.as_bytes());
-            return;
-        }
-    };
-
-    // Step 2: Read live lane and source token account from chain to verify exact SPL account
-    // layout (genesis/same-page/rollover) and sufficient depositor token balance.
-    let multi = match rpc_call(
-        &cfg.rpc_url,
-        "getMultipleAccounts",
-        json!([[st.lane_pk.to_string()], {"encoding":"base64","commitment":"confirmed"}]),
-    ) {
-        Ok(v) => v,
-        Err(e) => {
-            let body = json!({"error": format!("lane rpc failed: {e}")}).to_string();
-            respond(stream, 503, "application/json", body.as_bytes());
-            return;
-        }
-    };
-    let lane_val = &multi["value"][0];
-    if lane_val.is_null() || lane_val["owner"].as_str() != Some(&cfg.pool.to_string()) {
-        respond(stream, 400, "application/json", br#"{"error":"deposit lane missing"}"#);
-        return;
-    }
-    let lane_raw = match lane_val["data"][0]
-        .as_str()
-        .and_then(|s| STANDARD.decode(s).ok())
-    {
-        Some(b) => b,
-        None => {
-            respond(stream, 400, "application/json", br#"{"error":"lane data missing"}"#);
-            return;
-        }
-    };
-    let lane_state = match PairForestLaneState24::decode(&lane_raw) {
-        Ok(l) => l,
-        Err(_) => {
-            respond(stream, 400, "application/json", br#"{"error":"lane decode failed"}"#);
-            return;
-        }
-    };
-
-    let validated = match validate_cosign_against_lane(&st, &policy, lane_state.tree.next_leaf_index)
-    {
-        Ok(v) => v,
-        Err(why) => {
-            let body = json!({"error": why}).to_string();
-            respond(stream, 400, "application/json", body.as_bytes());
-            return;
-        }
-    };
-
-    // Step 3: Verify on-chain source SPL token account ownership, mint, initialized state, and balance.
-    let src_acct = match rpc_call(
-        &cfg.rpc_url,
-        "getAccountInfo",
-        json!([validated.source_token_account.to_string(), {"encoding":"base64","commitment":"confirmed"}]),
-    ) {
-        Ok(v) => v,
-        Err(_) => {
-            respond(stream, 503, "application/json", br#"{"error":"source token rpc failed"}"#);
-            return;
-        }
-    };
-    let src_val = &src_acct["value"];
-    if src_val.is_null()
-        || src_val["owner"].as_str() != Some(&LEGACY_SPL_TOKEN_PROGRAM_ID.to_string())
-    {
-        respond(stream, 400, "application/json", br#"{"error":"invalid source SPL token account"}"#);
-        return;
-    }
-    let src_raw = match src_val["data"][0]
-        .as_str()
-        .and_then(|s| STANDARD.decode(s).ok())
-    {
-        Some(b) if b.len() == 165 => b,
-        _ => {
-            respond(stream, 400, "application/json", br#"{"error":"source token account layout invalid"}"#);
-            return;
-        }
-    };
-    let token_mint = &src_raw[0..32];
-    let token_owner = &src_raw[32..64];
-    let token_amount = u64::from_le_bytes(src_raw[64..72].try_into().unwrap());
-    let token_state = src_raw[108];
-    let required_raw = u64::from(validated.amount).saturating_mul(cfg.unit);
-    if token_mint != cfg.mint.as_ref()
-        || token_owner != validated.user_authority.as_ref()
-        || token_state != 1
-        || token_amount < required_raw
-    {
-        respond(
-            stream,
-            400,
-            "application/json",
-            br#"{"error":"source token account mint, owner, state, or balance mismatch"}"#,
-        );
-        return;
-    }
-
-    // Step 4: Require and verify the depositor's Ed25519 signature over the exact v0 message.
-    let Some(user_sig_hex) = req_v.get("user_signature").and_then(Value::as_str) else {
-        respond(stream, 400, "application/json", br#"{"error":"missing user_signature"}"#);
-        return;
-    };
-    let user_sig_bytes: [u8; 64] = match hex_decode_fixed(user_sig_hex) {
-        Ok(b) => b,
-        Err(_) => {
-            respond(stream, 400, "application/json", br#"{"error":"bad user_signature hex"}"#);
-            return;
-        }
-    };
-    let user_vk = match VerifyingKey::from_bytes(&validated.user_authority.to_bytes()) {
-        Ok(vk) => vk,
-        Err(_) => {
-            respond(stream, 400, "application/json", br#"{"error":"invalid user pubkey"}"#);
-            return;
-        }
-    };
-    let user_ed_sig = Ed25519Signature::from_bytes(&user_sig_bytes);
-    if user_vk.verify_strict(&raw, &user_ed_sig).is_err() {
-        respond(stream, 400, "application/json", br#"{"error":"invalid user_signature"}"#);
-        return;
-    }
-
-    // Step 5: Enforce sponsor hourly rate limit and spend cap.
-    let est_rent = if validated.is_genesis_or_rollover {
-        rpc_call(&cfg.rpc_url, "getMinimumBalanceForRentExemption", json!([5184]))
-            .ok()
-            .and_then(|v| v.as_u64())
-            .unwrap_or(50_000_000)
-    } else {
-        0
-    };
-    let max_tx_cost = 10_000u64
-        .saturating_add(validated.priority_lamports)
-        .saturating_add(est_rent);
-    if let Err((code, why)) = limiter.admit_cosign(&cfg.rpc_url, sp_pk, max_tx_cost) {
-        let body = json!({"error": why}).to_string();
-        respond(stream, code, "application/json", body.as_bytes());
-        return;
-    }
-
-    // Step 6: Produce sponsor signature and simulate the complete 2-signer transaction BEFORE
-    // returning the signature so failing deposits never receive sponsor signatures.
-    let sp_sig = sp.sign(&raw).to_bytes();
-    let mut wire = Vec::with_capacity(1 + 64 + 64 + raw.len());
-    wire.push(2u8);
-    wire.extend_from_slice(&sp_sig);
-    wire.extend_from_slice(&user_sig_bytes);
-    wire.extend_from_slice(&raw);
-    let sim = match rpc_call(
-        &cfg.rpc_url,
-        "simulateTransaction",
-        json!([STANDARD.encode(&wire), {"encoding":"base64","sigVerify":true,"commitment":"confirmed"}]),
-    ) {
-        Ok(v) => v,
-        Err(e) => {
-            let body = json!({"error": format!("cosign simulation rpc failed: {e}")}).to_string();
-            respond(stream, 503, "application/json", body.as_bytes());
-            return;
-        }
-    };
-    if !sim["value"]["err"].is_null() {
-        let body = json!({"error": "deposit simulation rejected", "sim_err": sim["value"]["err"]})
-            .to_string();
-        respond(stream, 400, "application/json", body.as_bytes());
-        return;
-    }
-
-    let resp = json!({
-        "signature": hex_encode(&sp_sig),
-        "pubkey": sp_pk.to_string(),
-        "lane": validated.lane_id,
-    })
-    .to_string();
-    respond(stream, 200, "application/json", resp.as_bytes());
-}
-
-fn handle_client(mut stream: TcpStream, cfg: Config, board: Board, limiter: Arc<Limiter>) {
-    let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
-    let mut buf = Vec::new();
-    let mut chunk = [0u8; 4096];
-    let mut header_end = None;
-    let mut content_len = 0usize;
-    while header_end.is_none() {
-        let Ok(n) = stream.read(&mut chunk) else {
-            return;
-        };
-        if n == 0 {
-            return;
-        }
-        buf.extend_from_slice(&chunk[..n]);
-        if let Some(pos) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
-            header_end = Some(pos + 4);
-            let hdr_str = String::from_utf8_lossy(&buf[..pos]);
-            for line in hdr_str.lines() {
-                if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
-                    content_len = v.trim().parse().unwrap_or(0);
-                }
-            }
-            if content_len > 75_000 {
-                respond(&mut stream, 400, "text/plain", b"body too large");
-                return;
-            }
-        }
-        if buf.len() > 80_000 {
-            return;
-        }
-    }
-    let body_start = header_end.unwrap();
-    while buf.len() < body_start + content_len {
-        let Ok(n) = stream.read(&mut chunk) else {
-            return;
-        };
-        if n == 0 {
-            break;
-        }
-        buf.extend_from_slice(&chunk[..n]);
-    }
-    let first_line = String::from_utf8_lossy(&buf[..body_start])
-        .lines()
-        .next()
-        .unwrap_or("")
+    if method == "GET" && path == "/health" {
+        let resp = json!({
+            "status": "ok",
+            "retained_orphans": retained_orphans.load(Ordering::Acquire),
+        })
         .to_string();
-    let mut parts = first_line.split_whitespace();
-    let method = parts.next().unwrap_or("");
-    let path = parts.next().unwrap_or("");
-    let body = &buf[body_start..buf.len().min(body_start + content_len)];
+        respond(&mut stream, 200, "application/json", resp.as_bytes());
+        return;
+    }
 
     if method == "GET" && path == "/fees" {
         let mut resp = json!({
             "payout_account": cfg.payout_account.to_string(),
             "fee_table": [[cfg.asset_id, cfg.transfer_fee, cfg.withdrawal_fee]],
         });
-        if cfg.mint != NATIVE_SOL_ASSET_MINT {
+        if cfg.allow_colocated_cosign && cfg.mint != NATIVE_SOL_ASSET_MINT {
             if let Some(sp) = &cfg.deposit_sponsor {
                 resp["deposit_sponsor"] = json!(pk_of(sp).to_string());
             }
@@ -2105,7 +1975,16 @@ fn handle_client(mut stream: TcpStream, cfg: Config, board: Board, limiter: Arc<
     }
 
     if method == "POST" && path == "/cosign-deposit" {
-        handle_cosign_deposit(&mut stream, &cfg, &limiter, body);
+        if let Some((ccfg, clim)) = &cosign_state {
+            handle_cosign_deposit(&mut stream, ccfg, clim, &body);
+        } else {
+            respond(
+                &mut stream,
+                404,
+                "application/json",
+                br#"{"error":"cosign-deposit disabled; run standalone cosigner_v2"}"#,
+            );
+        }
         return;
     }
 
@@ -2126,8 +2005,19 @@ fn handle_client(mut stream: TcpStream, cfg: Config, board: Board, limiter: Arc<
     }
 
     if method == "POST" && (path == "/submit/async" || path == "/submit") {
+        // R4: Enforce rate limit, in-flight limit, and bounded preflight concurrency BEFORE
+        // parsing, RPC queries, or host STARK verification (`verify_unobserved`).
+        let _pf_guard = match limiter.enter_preflight() {
+            Ok(g) => g,
+            Err((code, why)) => {
+                let body = json!({"error": why}).to_string();
+                respond(&mut stream, code, "application/json", body.as_bytes());
+                return;
+            }
+        };
+
         let pol = SubmissionPolicy::from_config(&cfg);
-        let sub = match parse_and_validate_submission(body, &pol) {
+        let sub = match parse_and_validate_submission(&body, &pol) {
             Ok(s) => s,
             Err(e) => {
                 let body = json!({"error": e}).to_string();
@@ -2136,7 +2026,7 @@ fn handle_client(mut stream: TcpStream, cfg: Config, board: Board, limiter: Arc<
             }
         };
 
-        // Pre-funding on-chain check: replay / stale lane / bad checkpoint rejected with 0 lamports spent!
+        // Pre-funding on-chain check + host proof verification (`D4` + `W3`): 0 lamports spent on refusal.
         let pf = match preflight_submission(&cfg, &sub) {
             Ok(p) => p,
             Err(PreflightError::AlreadySpent(e)) => {
@@ -2160,10 +2050,19 @@ fn handle_client(mut stream: TcpStream, cfg: Config, board: Board, limiter: Arc<
         getrandom::fill(&mut id_bytes).unwrap();
         let id = hex_encode(&id_bytes);
 
-        if let Err((code, why)) =
-            limiter.admit_submit(&cfg.rpc_url, pk_of(&cfg.funding), &id, pf.need_lamports)
-        {
-            let body = json!({"error": why}).to_string();
+        if let Err((code, outcome_opt, why)) = limiter.admit_submit(
+            &cfg.rpc_url,
+            pk_of(&cfg.funding),
+            &id,
+            sub.nullifier_bytes,
+            sub.request.output_lane,
+            pf.need_lamports,
+        ) {
+            let body = if let Some(outcome) = outcome_opt {
+                json!({"outcome": outcome, "error": why}).to_string()
+            } else {
+                json!({"error": why}).to_string()
+            };
             respond(&mut stream, code, "application/json", body.as_bytes());
             return;
         }
@@ -2179,7 +2078,12 @@ fn handle_client(mut stream: TcpStream, cfg: Config, board: Board, limiter: Arc<
         return;
     }
 
-    respond(&mut stream, 404, "application/json", br#"{"error":"not found"}"#);
+    respond(
+        &mut stream,
+        404,
+        "application/json",
+        br#"{"error":"not found"}"#,
+    );
 }
 
 fn main() {
@@ -2230,7 +2134,8 @@ fn main() {
                         .unwrap_or("relayer")
                 ))
         });
-    fs::create_dir_all(&recovery_dir).expect("create recovery dir");
+    // R6: Create and enforce owner-only 0o700 permissions on recovery_dir.
+    ensure_private_dir(&recovery_dir).expect("create private recovery dir (0o700)");
     let lim_v = v.get("limits");
     let lim_u64 = |k: &str, default: u64| -> u64 {
         lim_v
@@ -2242,15 +2147,28 @@ fn main() {
         .ok()
         .and_then(|s| s.parse().ok())
         .unwrap_or(0);
+    let allow_colocated_cosign = v
+        .get("allow_colocated_cosign")
+        .and_then(Value::as_bool)
+        .unwrap_or(false);
+    let deposit_sponsor_key_path = if allow_colocated_cosign {
+        v.get("deposit_sponsor_key_path")
+            .and_then(Value::as_str)
+            .map(PathBuf::from)
+    } else {
+        if v.get("deposit_sponsor_key_path").is_some() {
+            eprintln!("relayer_v2: ignoring deposit_sponsor_key_path because allow_colocated_cosign is false (run cosigner_v2 separately)");
+        }
+        None
+    };
+    let deposit_sponsor = deposit_sponsor_key_path.as_deref().map(load_key);
 
     let cfg = Config {
         listen: v["listen"].as_str().unwrap().to_string(),
         rpc_url: v["rpc_url"].as_str().unwrap().to_string(),
         funding: load_key(Path::new(v["funding_key_path"].as_str().unwrap())),
-        deposit_sponsor: v
-            .get("deposit_sponsor_key_path")
-            .and_then(Value::as_str)
-            .map(|s| load_key(Path::new(s))),
+        deposit_sponsor,
+        allow_colocated_cosign,
         pool: p(v["pool"].as_str().unwrap()),
         mint,
         registry: p(v["registry_program"].as_str().unwrap()),
@@ -2268,31 +2186,84 @@ fn main() {
         max_in_flight: lim_u64("max_in_flight", 4).clamp(1, 16) as usize,
         submit_per_hour: lim_u64("submit_per_hour", 500) as u32,
         spend_lamports_per_hour: lim_u64("spend_lamports_per_hour", 10_000_000_000),
-        cosign_per_hour: lim_u64("cosign_per_hour", 200) as u32,
-        cosign_spend_lamports_per_hour: lim_u64("cosign_spend_lamports_per_hour", 500_000_000),
         test_upload_delay_ms,
     };
 
+    let cosign_state = cfg.deposit_sponsor.clone().map(|sp| {
+        let sp_pk = pk_of(&sp);
+        let state_path = v
+            .get("cosign_state_path")
+            .and_then(Value::as_str)
+            .map(PathBuf::from)
+            .unwrap_or_else(|| {
+                let kp = deposit_sponsor_key_path
+                    .as_deref()
+                    .unwrap_or_else(|| Path::new("."));
+                CosignLimiter::default_state_path(kp, &sp_pk)
+            });
+        (
+            CosignConfig {
+                rpc_url: cfg.rpc_url.clone(),
+                sponsor: sp,
+                pool: cfg.pool,
+                mint: cfg.mint,
+                asset_id: cfg.asset_id,
+                unit: cfg.unit,
+            },
+            Arc::new(
+                CosignLimiter::new_persistent(
+                    lim_u64("cosign_per_hour", 200) as u32,
+                    lim_u64("cosign_spend_lamports_per_hour", 500_000_000),
+                    state_path,
+                )
+                .expect("init persistent cosign limiter"),
+            ),
+        )
+    });
+
     let board: Board = Arc::new(BoardStore::load(&recovery_dir));
     let limiter = Arc::new(Limiter::new(&cfg));
+    // W2/R2: Close and sweep any orphaned staging accounts persisted before a crash/SIGKILL,
+    // then retry any retained .base records in the background after RPC outages.
+    let initial_orphans = sweep_orphan_staging(&cfg, &board, &limiter);
+    let retained_orphans = Arc::new(AtomicUsize::new(initial_orphans));
+    {
+        let cfg_bg = cfg.clone();
+        let board_bg = board.clone();
+        let lim_bg = limiter.clone();
+        let ret_bg = retained_orphans.clone();
+        thread::spawn(move || orphan_sweep_loop(cfg_bg, board_bg, lim_bg, ret_bg));
+    }
+
     let listener = TcpListener::bind(&cfg.listen).expect("bind");
     println!("relayer_v2 listening on {}", cfg.listen);
     for stream in listener.incoming().flatten() {
         let c = cfg.clone();
         let b = board.clone();
         let l = limiter.clone();
-        thread::spawn(move || handle_client(stream, c, b, l));
+        let r = retained_orphans.clone();
+        let cs = cosign_state.clone();
+        thread::spawn(move || handle_client(stream, c, b, l, r, cs));
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use aspis_core::field::M31;
     use aspis_pool::pair_forest_w24::encode_pair_forest_deposit_w24_instruction_with_payload;
     use aspis_statement::pool_v1::f5w24_types::{PrivateTransferPublic24, WithdrawalPublic24};
+    use aspis_statement::poseidon24::derive_deposit_salt_24;
     use solana_program::{
         hash::Hash,
         message::{v0, VersionedMessage},
+    };
+    use v2_wallet_service::{
+        validate_cosign_against_lane, validate_cosign_structural, CosignPolicy,
+        ENVELOPE_KIND_CHANGE_24, ENVELOPE_KIND_RECIPIENT_24, HKDF_SHA256_KDF_ID,
+        MAX_SPONSOR_PRIORITY_LAMPORTS, NOTE_AEAD_CIPHERTEXT_24_BYTES, NOTE_ENVELOPE_24_MAGIC,
+        NOTE_ENVELOPE_24_VERSION, SYMMETRIC_KEM_ID_NONE, XWING_HPKE_KEM_ID,
+        CHACHA20_POLY1305_AEAD_ID,
     };
 
     fn test_policy() -> CosignPolicy {
@@ -2305,25 +2276,40 @@ mod tests {
         }
     }
 
-    fn build_valid_spl_deposit_msg(
+    fn valid_asne_change_payload(tag: u8) -> Vec<u8> {
+        let mut p = vec![tag; CHANGE_ENVELOPE_24_BYTES];
+        p[0..4].copy_from_slice(&NOTE_ENVELOPE_24_MAGIC);
+        p[4] = NOTE_ENVELOPE_24_VERSION;
+        p[5] = ENVELOPE_KIND_CHANGE_24;
+        p[6..8].copy_from_slice(&SYMMETRIC_KEM_ID_NONE.to_be_bytes());
+        p[8..10].copy_from_slice(&HKDF_SHA256_KDF_ID.to_be_bytes());
+        p[10..12].copy_from_slice(&CHACHA20_POLY1305_AEAD_ID.to_be_bytes());
+        p[12..14].copy_from_slice(&NOTE_AEAD_CIPHERTEXT_24_BYTES.to_be_bytes());
+        p[14] = 0;
+        p
+    }
+
+    fn build_valid_spl_deposit_msg_custom(
         pol: &CosignPolicy,
         user: Pubkey,
         src_tok: Pubkey,
+        lane_id: u8,
+        expected_leaf_index: u64,
         live_seq: u64,
+        cu_limit_opt: Option<u32>,
         cu_price_micro: Option<u64>,
+        payload: &[u8],
     ) -> Vec<u8> {
         let owner_key = [M31(3); 10];
-        let salt = [M31(5); 10];
         let amount = 500u32;
         let ix_data = encode_pair_forest_deposit_w24_instruction_with_payload(
             &owner_key,
-            &salt,
             amount,
-            &[0u8; 152],
+            lane_id,
+            expected_leaf_index,
+            payload,
         )
         .unwrap();
-        let cm = note_commitment_24(&owner_key, amount, M31(pol.asset_id), &salt);
-        let lane_id = pair_forest_output_lane_24(&cm).unwrap();
         let master = pool_v1_pair_forest_master_address(&pol.pool, &pol.mint).0;
         let lane_pk = pool_v1_pair_forest_lane_address(&pol.pool, &master, lane_id)
             .unwrap()
@@ -2359,13 +2345,16 @@ mod tests {
             accounts: accs,
             data: ix_data,
         };
-        let mut cu_lim = vec![2u8];
-        cu_lim.extend_from_slice(&STRICT_CU_LIMIT.to_le_bytes());
-        let mut ixs = vec![Instruction {
-            program_id: p(COMPUTE_BUDGET),
-            accounts: vec![],
-            data: cu_lim,
-        }];
+        let mut ixs = Vec::new();
+        if let Some(lim) = cu_limit_opt {
+            let mut cu_lim = vec![2u8];
+            cu_lim.extend_from_slice(&lim.to_le_bytes());
+            ixs.push(Instruction {
+                program_id: p(COMPUTE_BUDGET),
+                accounts: vec![],
+                data: cu_lim,
+            });
+        }
         if let Some(micro) = cu_price_micro {
             let mut price = vec![3u8];
             price.extend_from_slice(&micro.to_le_bytes());
@@ -2383,19 +2372,26 @@ mod tests {
         m.serialize()
     }
 
-    /// Regression test for Defect D1 & D8: valid SPL deposits (normal, genesis, rollover, and
-    /// bounded priority fee) pass, while ADV-7c sponsor drain, native SOL, excessive priority fee,
-    /// wrong account layout, extra instruction, and wrong signer flags are all rejected.
     #[test]
     fn d1_d8_cosign_validator_rejects_drain_and_accepts_valid_spl() {
         let pol = test_policy();
         let user = Pubkey::new_from_array([0x33; 32]);
         let src_tok = Pubkey::new_from_array([0x44; 32]);
         let attacker = Pubkey::new_from_array([0x99; 32]);
+        let payload = valid_asne_change_payload(1);
 
-        // Valid normal (seq=5), genesis (seq=0), rollover (seq=127), and bounded priority fee (50,000 micro-lamports/CU ~ 65,000 lamports <= 100,000).
         for (seq, price) in [(0u64, None), (5, None), (127, None), (5, Some(50_000))] {
-            let raw = build_valid_spl_deposit_msg(&pol, user, src_tok, seq, price);
+            let raw = build_valid_spl_deposit_msg_custom(
+                &pol,
+                user,
+                src_tok,
+                0,
+                seq,
+                seq,
+                Some(STRICT_CU_LIMIT),
+                price,
+                &payload,
+            );
             let st = validate_cosign_structural(&raw, &pol).expect("structural ok");
             let val = validate_cosign_against_lane(&st, &pol, seq).expect("lane ok");
             assert_eq!(val.amount, 500);
@@ -2404,7 +2400,97 @@ mod tests {
             assert_eq!(val.is_genesis_or_rollover, seq == 0 || seq == 127);
         }
 
-        // Exact ADV-7c exploit: SystemProgram::transfer(sponsor -> attacker, 10 SOL) + spl_noop(POOL_ID || "AS2D")!
+        // V2-PIN-4 (Pool f1eb3289): stale expected_leaf_index rejected by validate_cosign_against_lane.
+        let stale_raw = build_valid_spl_deposit_msg_custom(
+            &pol,
+            user,
+            src_tok,
+            0,
+            4,
+            5,
+            Some(STRICT_CU_LIMIT),
+            None,
+            &payload,
+        );
+        let st_stale = validate_cosign_structural(&stale_raw, &pol).expect("structural ok");
+        assert!(validate_cosign_against_lane(&st_stale, &pol, 5).is_err());
+
+        // V2-PIN-5 Option B3 (Pool 48502802): zero-lane-9 deposit commitment is ACCEPTED unconditionally.
+        let mut zero_st = st_stale.clone();
+        zero_st.owner_key = [
+            M31(2), M31(11), M31(22), M31(33), M31(44),
+            M31(55), M31(66), M31(77), M31(88), M31(99),
+        ];
+        zero_st.amount = 89_520_956;
+        zero_st.lane_id = 0;
+        zero_st.expected_leaf_index = 0;
+        let _ = derive_deposit_salt_24(0, 0);
+        let zero_raw = build_valid_spl_deposit_msg_custom(
+            &pol,
+            user,
+            src_tok,
+            0,
+            0,
+            0,
+            Some(STRICT_CU_LIMIT),
+            None,
+            &payload,
+        );
+        let mut zero_st_valid = validate_cosign_structural(&zero_raw, &pol).expect("structural ok");
+        zero_st_valid.owner_key = zero_st.owner_key;
+        zero_st_valid.amount = 89_520_956;
+        assert!(validate_cosign_against_lane(&zero_st_valid, &pol, 0).is_ok());
+
+        // V2-PIN-4 (Pool f1eb3289): legacy AS2D v1 (96-byte, version=1) and lane_id=8 rejected.
+        let mut v1_ix_data = vec![0u8; 96 + payload.len()];
+        v1_ix_data[0..4].copy_from_slice(b"AS2D");
+        v1_ix_data[4] = 1;
+        v1_ix_data[6] = 24;
+        v1_ix_data[88..92].copy_from_slice(&500u32.to_le_bytes());
+        v1_ix_data[92..94].copy_from_slice(&(payload.len() as u16).to_le_bytes());
+        v1_ix_data[96..].copy_from_slice(&payload);
+        let master = pool_v1_pair_forest_master_address(&pol.pool, &pol.mint).0;
+        let lane_pk = pool_v1_pair_forest_lane_address(&pol.pool, &master, 0).unwrap().0;
+        let page0 = pool_v1_root_page_address(&pol.pool, &lane_pk, 0).0;
+        let vault_pk = pool_v1_vault_token_account_address(&pol.pool, &master).0;
+        let v1_msg = VersionedMessage::V0(
+            v0::Message::try_compile(
+                &pol.sponsor_pk,
+                &[
+                    Instruction {
+                        program_id: p(COMPUTE_BUDGET),
+                        accounts: vec![],
+                        data: {
+                            let mut d = vec![2u8];
+                            d.extend_from_slice(&STRICT_CU_LIMIT.to_le_bytes());
+                            d
+                        },
+                    },
+                    Instruction {
+                        program_id: pol.pool,
+                        accounts: vec![
+                            ro(master),
+                            rw(lane_pk),
+                            rw(page0),
+                            ro(pol.mint),
+                            rw(src_tok),
+                            signer(user, false),
+                            rw(vault_pk),
+                            ro(LEGACY_SPL_TOKEN_PROGRAM_ID),
+                        ],
+                        data: v1_ix_data,
+                    },
+                ],
+                &[],
+                Hash::new_from_array([7u8; 32]),
+            )
+            .unwrap(),
+        )
+        .serialize();
+        assert!(validate_cosign_structural(&v1_msg, &pol).is_err());
+        assert!(encode_pair_forest_deposit_w24_instruction_with_payload(&[M31(3); 10], 500, 8, 0, &payload).is_err());
+
+        // Exact ADV-7c exploit
         #[allow(deprecated)]
         let drain_ix =
             solana_program::system_instruction::transfer(&pol.sponsor_pk, &attacker, 10_000_000_000);
@@ -2426,31 +2512,412 @@ mod tests {
             .unwrap(),
         )
         .serialize();
-        assert!(
-            validate_cosign_structural(&drain_msg, &pol).is_err(),
-            "ADV-7c sponsor drain MUST be rejected"
-        );
+        assert!(validate_cosign_structural(&drain_msg, &pol).is_err());
 
-        // Excess priority fee (> 100,000 lamports) rejected.
-        let high_fee_raw = build_valid_spl_deposit_msg(&pol, user, src_tok, 5, Some(500_000));
+        // Excess priority fee (> 100,000 lamports)
+        let high_fee_raw = build_valid_spl_deposit_msg_custom(
+            &pol,
+            user,
+            src_tok,
+            0,
+            5,
+            5,
+            Some(STRICT_CU_LIMIT),
+            Some(500_000),
+            &payload,
+        );
         assert!(validate_cosign_structural(&high_fee_raw, &pol).is_err());
 
-        // Native SOL policy rejected.
+        // Native SOL policy rejected
         let mut native_pol = pol.clone();
         native_pol.mint = NATIVE_SOL_ASSET_MINT;
-        let raw_normal = build_valid_spl_deposit_msg(&pol, user, src_tok, 5, None);
+        let raw_normal = build_valid_spl_deposit_msg_custom(
+            &pol,
+            user,
+            src_tok,
+            0,
+            5,
+            5,
+            Some(STRICT_CU_LIMIT),
+            None,
+            &payload,
+        );
         assert!(validate_cosign_structural(&raw_normal, &native_pol).is_err());
 
-        // Wrong lane sequence (genesis message submitted against non-genesis seq=5) rejected because
-        // sponsor rent-payer slot is forbidden on non-genesis/non-rollover deposits!
-        let genesis_raw = build_valid_spl_deposit_msg(&pol, user, src_tok, 0, None);
+        // Wrong lane sequence
+        let genesis_raw = build_valid_spl_deposit_msg_custom(
+            &pol,
+            user,
+            src_tok,
+            0,
+            0,
+            0,
+            Some(STRICT_CU_LIMIT),
+            None,
+            &payload,
+        );
         let st_gen = validate_cosign_structural(&genesis_raw, &pol).unwrap();
         assert!(validate_cosign_against_lane(&st_gen, &pol, 5).is_err());
     }
 
-    /// Regression test for Defect D4: `parse_and_validate_submission` rejects wrong pool,
-    /// wrong domain, tampered ASC8 carrier / delivery_digest, and F4 non-zero zero-fee hints
-    /// before any RPC call or funding.
+    #[test]
+    fn w1_explicit_cu_limit_and_atomic_reserve_then_commit() {
+        let pol = test_policy();
+        let user = Pubkey::new_from_array([0x33; 32]);
+        let src_tok = Pubkey::new_from_array([0x44; 32]);
+        let tiny_ata = Pubkey::new_from_array([0x45; 32]);
+        let payload = valid_asne_change_payload(2);
+
+        // Omitting SetComputeUnitLimit (A12) MUST be rejected even with no or bounded price.
+        let no_lim_500k = build_valid_spl_deposit_msg_custom(
+            &pol,
+            user,
+            src_tok,
+            0,
+            5,
+            5,
+            None,
+            Some(500_000),
+            &payload,
+        );
+        assert!(validate_cosign_structural(&no_lim_500k, &pol).is_err());
+        let no_lim_none =
+            build_valid_spl_deposit_msg_custom(&pol, user, src_tok, 0, 5, 5, None, None, &payload);
+        assert!(validate_cosign_structural(&no_lim_none, &pol).is_err());
+
+        // Reserve-then-commit prevents burst TOCTOU (A18): cap = 200,000, each tx = 110,000.
+        let lim = CosignLimiter::new(50, 200_000);
+        let r1 = lim
+            .reserve_for_test(10_000_000, src_tok, 10_000, 1_000, 110_000)
+            .expect("first reservation admitted");
+        // Second concurrent request sees the unlanded reservation and is refused with 429.
+        let err = lim.reserve_for_test(10_000_000, src_tok, 10_000, 1_000, 110_000);
+        assert_eq!(err.err(), Some((429, "sponsor spend limit")));
+        // Dropping r1 without commit rolls back the reservation.
+        drop(r1);
+        let r2 = lim
+            .reserve_for_test(10_000_000, src_tok, 10_000, 1_000, 110_000)
+            .expect("rolled-back budget available again");
+        r2.commit("sig1".into());
+        // After commit, even with unchanged on-chain balance, 2nd request is blocked!
+        let err2 = lim.reserve_for_test(10_000_000, src_tok, 10_000, 1_000, 110_000);
+        assert_eq!(err2.err(), Some((429, "sponsor spend limit")));
+
+        // Per-source-ATA reservation blocks double-cosigning a 1-unit ATA even under a huge cap.
+        let big_lim = CosignLimiter::new(50, 10_000_000);
+        let rt = big_lim
+            .reserve_for_test(10_000_000, tiny_ata, 1_000, 1_000, 110_000)
+            .expect("first tiny_ata deposit admitted");
+        rt.commit("sigt".into());
+        let err_tiny = big_lim.reserve_for_test(10_000_000, tiny_ata, 1_000, 1_000, 110_000);
+        assert_eq!(
+            err_tiny.err(),
+            Some((429, "pending sponsored deposit consumes source token balance"))
+        );
+    }
+
+    #[test]
+    fn w4_rejects_writable_program_id_and_malformed_payloads() {
+        let pol = test_policy();
+        let user = Pubkey::new_from_array([0x33; 32]);
+        let src_tok = Pubkey::new_from_array([0x44; 32]);
+        let good_payload = valid_asne_change_payload(7);
+
+        // A17: 0-byte, 512-byte 0xFF garbage, and 152-byte BAD! poison payloads MUST be rejected.
+        for bad in [
+            vec![],
+            vec![0xff; 512],
+            {
+                let mut b = valid_asne_change_payload(7);
+                b[0..4].copy_from_slice(b"BAD!");
+                b
+            },
+            {
+                let mut b = valid_asne_change_payload(7);
+                b[5] = ENVELOPE_KIND_RECIPIENT_24;
+                b
+            },
+        ] {
+            let raw = build_valid_spl_deposit_msg_custom(
+                &pol,
+                user,
+                src_tok,
+                0,
+                5,
+                5,
+                Some(STRICT_CU_LIMIT),
+                None,
+                &bad,
+            );
+            assert!(validate_cosign_structural(&raw, &pol).is_err());
+        }
+
+        // A11: Build raw v0 message marking pool_id and ComputeBudget writable (num_ro_u = 3).
+        let master = pool_v1_pair_forest_master_address(&pol.pool, &pol.mint).0;
+        let owner_key = [M31(3); 10];
+        let lane_id = 0u8;
+        let lane_pk = pool_v1_pair_forest_lane_address(&pol.pool, &master, lane_id)
+            .unwrap()
+            .0;
+        let page0 = pool_v1_root_page_address(&pol.pool, &lane_pk, 0).0;
+        let vault_pk = pool_v1_vault_token_account_address(&pol.pool, &master).0;
+        let cb_pk = p(COMPUTE_BUDGET);
+        let keys = [
+            pol.sponsor_pk,
+            user,
+            lane_pk,
+            page0,
+            src_tok,
+            vault_pk,
+            pol.pool, // index 6 -> writable!
+            cb_pk,    // index 7 -> writable!
+            master,
+            pol.mint,
+            LEGACY_SPL_TOKEN_PROGRAM_ID,
+        ];
+        let ix_data = encode_pair_forest_deposit_w24_instruction_with_payload(
+            &owner_key,
+            500,
+            lane_id,
+            5,
+            &good_payload,
+        )
+        .unwrap();
+        let mut msg = Vec::new();
+        msg.extend_from_slice(&[0x80, 2, 1, 3, keys.len() as u8]);
+        for k in &keys {
+            msg.extend_from_slice(k.as_ref());
+        }
+        msg.extend_from_slice(&[9u8; 32]); // blockhash
+        msg.push(2); // 2 instructions
+        // ix 0: ComputeBudget::SetComputeUnitLimit
+        msg.extend_from_slice(&[7, 0, 5, 2]);
+        msg.extend_from_slice(&STRICT_CU_LIMIT.to_le_bytes());
+        // ix 1: Pool AS2D
+        msg.extend_from_slice(&[6, 8, 8, 2, 3, 9, 4, 1, 5, 10]);
+        msg.push(0x80 | ((ix_data.len() & 0x7f) as u8));
+        msg.push((ix_data.len() >> 7) as u8);
+        msg.extend_from_slice(&ix_data);
+        msg.push(0); // 0 ALTs
+        assert!(validate_cosign_structural(&msg, &pol).is_err());
+    }
+
+    #[test]
+    fn w2_recovery_record_roundtrip_and_tamper_rejection() {
+        let base_seed = [0x42u8; 32];
+        let base_pk = pk_of(&SigningKey::from_bytes(&base_seed));
+        let seed_str = "0102030405060708090a0b0c0d0e0f10".to_string();
+        let upload = Pubkey::new_from_array([0x11; 32]);
+        let verifier = Pubkey::new_from_array([0x22; 32]);
+        let proof_pk = Pubkey::create_with_seed(&base_pk, &seed_str, &upload).unwrap();
+        let vcheck_pk = Pubkey::create_with_seed(&base_pk, &seed_str, &verifier).unwrap();
+        let rec = RecoveryRecord {
+            base_pk,
+            base_seed,
+            seed_str: seed_str.clone(),
+            proof_pk,
+            vcheck_pk,
+            upload,
+            verifier,
+            job_id: Some("abcdef0123456789".into()),
+        };
+        let encoded = rec.encode_json();
+        assert!(encoded.len() > 32);
+        let decoded = RecoveryRecord::decode_json(&encoded).expect("roundtrip");
+        assert_eq!(decoded, rec);
+        assert_eq!(decoded.seed_str, seed_str);
+
+        // Tampered proof_pk rejected.
+        let mut bad: Value = serde_json::from_slice(&encoded).unwrap();
+        bad["proof_pk"] = json!(Pubkey::new_from_array([0x99; 32]).to_string());
+        assert!(RecoveryRecord::decode_json(bad.to_string().as_bytes()).is_err());
+    }
+
+    #[test]
+    fn w3_vault_hints_dest_checks_and_inflight_dedup() {
+        let vault_pk = Pubkey::new_from_array([0x11; 32]);
+        let payout_pk = Pubkey::new_from_array([0x22; 32]);
+        let dest_pk = Pubkey::new_from_array([0x33; 32]);
+        let forbidden = [vault_pk, payout_pk];
+
+        // Valid native hints
+        check_vault_hints_and_dest_aliases(
+            true,
+            true,
+            37,
+            [255, 0, 0, 250],
+            0,
+            250,
+            Some(dest_pk),
+            &forbidden,
+        )
+        .expect("valid native");
+        // Flipped vault_bump rejected
+        assert!(check_vault_hints_and_dest_aliases(
+            true,
+            true,
+            37,
+            [255, 0, 0, 251],
+            0,
+            250,
+            Some(dest_pk),
+            &forbidden
+        )
+        .is_err());
+        // Vault alias destination rejected
+        assert!(check_vault_hints_and_dest_aliases(
+            true,
+            true,
+            37,
+            [255, 0, 0, 250],
+            0,
+            250,
+            Some(vault_pk),
+            &forbidden
+        )
+        .is_err());
+        // Payout alias destination rejected
+        assert!(check_vault_hints_and_dest_aliases(
+            true,
+            true,
+            37,
+            [255, 0, 0, 250],
+            0,
+            250,
+            Some(payout_pk),
+            &forbidden
+        )
+        .is_err());
+
+        // Non-plain native SOL dest rejected; below-rent empty dest rejected; valid dest accepted.
+        let vault_ok = json!({"lamports": 10_000_000_000u64});
+        let bad_owner = json!({"lamports": 1_000_000u64, "owner": vault_pk.to_string(), "executable": false, "data": ["", "base64"]});
+        assert!(check_custody_accounts_state(
+            true,
+            NATIVE_SOL_ASSET_MINT,
+            1_000_000,
+            Some(1),
+            37,
+            Some(&bad_owner),
+            &vault_ok,
+            890_880
+        )
+        .is_err());
+        let empty_dest = json!(null);
+        assert!(check_custody_accounts_state(
+            true,
+            NATIVE_SOL_ASSET_MINT,
+            1_000,
+            Some(1),
+            0,
+            Some(&empty_dest),
+            &vault_ok,
+            890_880
+        )
+        .is_err());
+        assert!(check_custody_accounts_state(
+            true,
+            NATIVE_SOL_ASSET_MINT,
+            1_000_000,
+            Some(1),
+            37,
+            Some(&empty_dest),
+            &vault_ok,
+            890_880
+        )
+        .is_ok());
+
+        // SPL wrong-mint / is_native / insufficient vault rejected.
+        let mint = Pubkey::new_from_array([0x55; 32]);
+        let wrong_mint = Pubkey::new_from_array([0x66; 32]);
+        let mk_tok = |m: Pubkey, amt: u64, state: u8, is_nat: u32| {
+            let mut d = vec![0u8; 165];
+            d[0..32].copy_from_slice(m.as_ref());
+            d[64..72].copy_from_slice(&amt.to_le_bytes());
+            d[108] = state;
+            d[109..113].copy_from_slice(&is_nat.to_le_bytes());
+            json!({"owner": LEGACY_SPL_TOKEN_PROGRAM_ID.to_string(), "data": [STANDARD.encode(&d), "base64"]})
+        };
+        let v_spl = mk_tok(mint, 1_000_000, 1, 0);
+        assert!(check_custody_accounts_state(
+            false,
+            mint,
+            1_000,
+            Some(10),
+            37,
+            Some(&mk_tok(wrong_mint, 0, 1, 0)),
+            &v_spl,
+            0
+        )
+        .is_err());
+        assert!(check_custody_accounts_state(
+            false,
+            mint,
+            1_000,
+            Some(10),
+            37,
+            Some(&mk_tok(mint, 0, 1, 1)),
+            &v_spl,
+            0
+        )
+        .is_err());
+        assert!(check_custody_accounts_state(
+            false,
+            mint,
+            1_000,
+            Some(10),
+            37,
+            Some(&mk_tok(mint, 0, 1, 0)),
+            &v_spl,
+            0
+        )
+        .is_ok());
+
+        // In-flight deduplication on nullifier and output_lane.
+        let cfg = Config {
+            listen: "127.0.0.1:0".into(),
+            rpc_url: "http://127.0.0.1:1".into(),
+            funding: SigningKey::from_bytes(&[1u8; 32]),
+            deposit_sponsor: None,
+            allow_colocated_cosign: false,
+            pool: Pubkey::new_from_array([1; 32]),
+            mint: NATIVE_SOL_ASSET_MINT,
+            registry: Pubkey::new_from_array([2; 32]),
+            verifier: Pubkey::new_from_array([3; 32]),
+            upload: Pubkey::new_from_array([4; 32]),
+            payout_account: payout_pk,
+            asset_id: 1,
+            transfer_fee: 37,
+            withdrawal_fee: 37,
+            domain: DEFAULT_DOMAIN,
+            profile: DEFAULT_PROFILE,
+            release: DEFAULT_RELEASE,
+            unit: 1_000_000,
+            recovery_dir: PathBuf::from("/tmp"),
+            max_in_flight: 4,
+            submit_per_hour: 500,
+            spend_lamports_per_hour: 10_000_000_000,
+            test_upload_delay_ms: 0,
+        };
+        let lim = Limiter::new(&cfg);
+        assert!(lim.check_dedup_for_test("j1", [1u8; 40], 2).is_ok());
+        assert_eq!(
+            lim.check_dedup_for_test("j2", [1u8; 40], 3).err(),
+            Some((409, Some("already_spent"), "duplicate in-flight nullifier"))
+        );
+        assert_eq!(
+            lim.check_dedup_for_test("j3", [2u8; 40], 2).err(),
+            Some((
+                409,
+                Some("reprove"),
+                "output lane already has an in-flight payment"
+            ))
+        );
+        assert!(lim.check_dedup_for_test("j4", [3u8; 40], 3).is_ok());
+        lim.release_flight("j1");
+        assert!(lim.check_dedup_for_test("j5", [1u8; 40], 2).is_ok());
+    }
+
     #[test]
     fn d4_submission_validator_rejects_bad_pool_carrier_and_hints() {
         let pool = Pubkey::new_from_array([0x41; 32]);
@@ -2469,7 +2936,6 @@ mod tests {
             payout_account: payout,
         };
 
-        // Build a valid withdrawal carrier (360 bytes) and matching delivery_digest.
         let mut carrier = vec![0u8; ASC8_V2_WITHDRAWAL_CARRIER_24_BYTES];
         carrier[0..4].copy_from_slice(&POOL_V1_DELIVERY_CARRIER_MAGIC);
         carrier[4] = POOL_V2_DELIVERY_CARRIER_VERSION;
@@ -2535,17 +3001,14 @@ mod tests {
         let body = make_body(&good_req, &carrier, [255, 0, 0, 254]);
         parse_and_validate_submission(&body, &pol).expect("valid withdrawal submission");
 
-        // Flipped byte in ASC8 carrier -> delivery_digest mismatch -> rejected before funding.
         let mut bad_car = carrier.clone();
         bad_car[ASC8_V2_HEADER_BYTES + 20] ^= 1;
         assert!(parse_and_validate_submission(&make_body(&good_req, &bad_car, [255, 0, 0, 254]), &pol).is_err());
 
-        // Wrong pool program -> rejected before funding.
         let mut bad_pool_req = good_req.clone();
         bad_pool_req.pool = [0x99; 32];
         assert!(parse_and_validate_submission(&make_body(&bad_pool_req, &carrier, [255, 0, 0, 254]), &pol).is_err());
 
-        // Zero-fee transfer with non-zero vault hint -> rejected before funding (F4 parity).
         let mut pol0 = SubmissionPolicy {
             transfer_fee: 0,
             withdrawal_fee: 0,
@@ -2557,7 +3020,8 @@ mod tests {
         tcar[4] = POOL_V2_DELIVERY_CARRIER_VERSION;
         tcar[POOL_V1_DELIVERY_CARRIER_KIND_OFFSET] = 1;
         tcar[POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET] = ASC8_V2_SCHEME_W24_XWING;
-        let r_env = &mut tcar[ASC8_V2_HEADER_BYTES..ASC8_V2_HEADER_BYTES + RECIPIENT_ENVELOPE_24_BYTES];
+        let r_env =
+            &mut tcar[ASC8_V2_HEADER_BYTES..ASC8_V2_HEADER_BYTES + RECIPIENT_ENVELOPE_24_BYTES];
         r_env[0..4].copy_from_slice(&NOTE_ENVELOPE_24_MAGIC);
         r_env[4] = NOTE_ENVELOPE_24_VERSION;
         r_env[5] = ENVELOPE_KIND_RECIPIENT_24;
@@ -2565,7 +3029,8 @@ mod tests {
         r_env[8..10].copy_from_slice(&HKDF_SHA256_KDF_ID.to_be_bytes());
         r_env[10..12].copy_from_slice(&CHACHA20_POLY1305_AEAD_ID.to_be_bytes());
         r_env[12..14].copy_from_slice(&NOTE_AEAD_CIPHERTEXT_24_BYTES.to_be_bytes());
-        tcar[ASC8_V2_HEADER_BYTES + RECIPIENT_ENVELOPE_24_BYTES..].copy_from_slice(&carrier[ASC8_V2_HEADER_BYTES..]);
+        tcar[ASC8_V2_HEADER_BYTES + RECIPIENT_ENVELOPE_24_BYTES..]
+            .copy_from_slice(&carrier[ASC8_V2_HEADER_BYTES..]);
         let mut th = Sha256::new();
         th.update(POOL_V1_DELIVERY_DIGEST_DOMAIN);
         th.update(&tcar[ASC8_V2_HEADER_BYTES..]);
@@ -2593,5 +3058,416 @@ mod tests {
         assert!(parse_and_validate_submission(&make_body(&treq, &tcar, [255, 0, 0, 1]), &pol0).is_err());
         parse_and_validate_submission(&make_body(&treq, &tcar, [255, 0, 0, 0]), &pol0)
             .expect("valid zero-fee transfer submission");
+    }
+
+    fn unique_temp_dir(label: &str) -> PathBuf {
+        let mut nonce = [0u8; 8];
+        getrandom::fill(&mut nonce).unwrap();
+        let d = std::env::temp_dir().join(format!(
+            "aspis-v2-{label}-{}-{}",
+            std::process::id(),
+            hex_encode(&nonce)
+        ));
+        fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    #[test]
+    fn r1_persistent_cosign_limiter_survives_restart_and_corrupt_state() {
+        let tmp = unique_temp_dir("r1");
+        let state_path = tmp.join("cosign-state").join("sponsor.json");
+        let ata = Pubkey::new_from_array([0x44; 32]);
+        let tiny_ata = Pubkey::new_from_array([0x45; 32]);
+
+        // First process reserves and commits 110,000 under cap 200,000.
+        let lim1 = CosignLimiter::new_persistent(50, 200_000, state_path.clone()).unwrap();
+        let r1 = lim1
+            .reserve_for_test(10_000_000, ata, 100_000, 1_000, 110_000)
+            .expect("first reservation ok");
+        r1.commit("sig_r1_1".into()).expect("commit ok");
+        drop(lim1);
+
+        // R6: state directory is 0o700 and state file is 0o600.
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let dm = fs::metadata(state_path.parent().unwrap())
+                .unwrap()
+                .permissions()
+                .mode()
+                & 0o777;
+            let fm = fs::metadata(&state_path).unwrap().permissions().mode() & 0o777;
+            assert_eq!(dm, 0o700, "cosign-state dir must be 0o700");
+            assert_eq!(fm, 0o600, "cosign-state file must be 0o600");
+        }
+
+        // Second process (restart) reloads state and MUST block a second 110,000 request.
+        let lim2 = CosignLimiter::new_persistent(50, 200_000, state_path.clone()).unwrap();
+        assert_eq!(
+            lim2.reserve_for_test(10_000_000, ata, 100_000, 1_000, 110_000)
+                .err(),
+            Some((429, "sponsor spend limit"))
+        );
+
+        // Tiny ATA reservation also persists across restart even under a huge cap.
+        let tiny_path = tmp.join("cosign-state").join("tiny.json");
+        let t1 = CosignLimiter::new_persistent(50, 10_000_000, tiny_path.clone()).unwrap();
+        let rt = t1
+            .reserve_for_test(10_000_000, tiny_ata, 1_000, 1_000, 110_000)
+            .expect("tiny first ok");
+        rt.commit("sig_tiny_1".into()).expect("tiny commit ok");
+        drop(t1);
+        let t2 = CosignLimiter::new_persistent(50, 10_000_000, tiny_path.clone()).unwrap();
+        assert_eq!(
+            t2.reserve_for_test(10_000_000, tiny_ata, 1_000, 1_000, 110_000)
+                .err(),
+            Some((429, "pending sponsored deposit consumes source token balance"))
+        );
+
+        // Uncommitted reservation rollback persists cleanly across restart.
+        let rb_path = tmp.join("cosign-state").join("rb.json");
+        let rb1 = CosignLimiter::new_persistent(50, 200_000, rb_path.clone()).unwrap();
+        let r_uncommitted = rb1
+            .reserve_for_test(10_000_000, ata, 100_000, 1_000, 110_000)
+            .expect("uncommitted reserve ok");
+        drop(r_uncommitted);
+        drop(rb1);
+        let rb2 = CosignLimiter::new_persistent(50, 200_000, rb_path).unwrap();
+        let r_after = rb2
+            .reserve_for_test(10_000_000, ata, 100_000, 1_000, 110_000)
+            .expect("rolled-back budget available after restart");
+        r_after.commit("sig_rb".into()).unwrap();
+
+        // Corrupt state file fails closed.
+        let bad_path = tmp.join("cosign-state").join("bad.json");
+        fs::write(&bad_path, b"{corrupt").unwrap();
+        assert!(CosignLimiter::new_persistent(50, 200_000, bad_path).is_err());
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn r1_persistent_cosign_limiter_blocks_concurrent_replicas() {
+        let tmp = unique_temp_dir("r1-conc");
+        let state_path = tmp.join("cosign-state").join("shared.json");
+        let ata = Pubkey::new_from_array([0x46; 32]);
+        let n = 6usize;
+        let barrier = Arc::new(std::sync::Barrier::new(n));
+        let mut handles = Vec::new();
+        for i in 0..n {
+            let sp = state_path.clone();
+            let b = barrier.clone();
+            handles.push(thread::spawn(move || {
+                let lim = CosignLimiter::new_persistent(50, 200_000, sp).unwrap();
+                b.wait();
+                let code = match lim.reserve_for_test(10_000_000, ata, 100_000, 1_000, 110_000) {
+                    Ok(res) => {
+                        res.commit(format!("sig_{i}")).unwrap();
+                        200u16
+                    }
+                    Err((code, _)) => code,
+                };
+                code
+            }));
+        }
+        let mut codes: Vec<u16> = handles.into_iter().map(|h| h.join().unwrap()).collect();
+        codes.sort();
+        assert_eq!(codes, vec![200, 429, 429, 429, 429, 429]);
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn r2_orphan_sweep_retains_uncleaned_record_on_rpc_failure() {
+        let tmp = unique_temp_dir("r2");
+        let base_seed = [0x42u8; 32];
+        let base_pk = pk_of(&SigningKey::from_bytes(&base_seed));
+        let seed_str = "0102030405060708090a0b0c0d0e0f10".to_string();
+        let upload = Pubkey::new_from_array([0x11; 32]);
+        let verifier = Pubkey::new_from_array([0x22; 32]);
+        let rec = RecoveryRecord {
+            base_pk,
+            base_seed,
+            seed_str: seed_str.clone(),
+            proof_pk: Pubkey::create_with_seed(&base_pk, &seed_str, &upload).unwrap(),
+            vcheck_pk: Pubkey::create_with_seed(&base_pk, &seed_str, &verifier).unwrap(),
+            upload,
+            verifier,
+            job_id: Some("r2job".into()),
+        };
+        let rec_file = tmp.join(format!("{base_pk}.base"));
+        durable_write(&rec_file, &rec.encode_json()).unwrap();
+        let cfg = Config {
+            listen: "127.0.0.1:0".into(),
+            rpc_url: "http://127.0.0.1:1".into(),
+            funding: SigningKey::from_bytes(&[1u8; 32]),
+            deposit_sponsor: None,
+            allow_colocated_cosign: false,
+            pool: Pubkey::new_from_array([1; 32]),
+            mint: NATIVE_SOL_ASSET_MINT,
+            registry: Pubkey::new_from_array([2; 32]),
+            verifier,
+            upload,
+            payout_account: Pubkey::new_from_array([5; 32]),
+            asset_id: 1,
+            transfer_fee: 37,
+            withdrawal_fee: 37,
+            domain: DEFAULT_DOMAIN,
+            profile: DEFAULT_PROFILE,
+            release: DEFAULT_RELEASE,
+            unit: 1_000_000,
+            recovery_dir: tmp.clone(),
+            max_in_flight: 4,
+            submit_per_hour: 500,
+            spend_lamports_per_hour: 10_000_000_000,
+            test_upload_delay_ms: 0,
+        };
+        let board: Board = Arc::new(BoardStore::load(&tmp));
+        let lim = Limiter::new(&cfg);
+        let retained = sweep_orphan_staging(&cfg, &board, &lim);
+        assert_eq!(retained, 1);
+        assert!(rec_file.exists());
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn r3_post_finalization_crash_classified_settled() {
+        let tmp = unique_temp_dir("r3");
+        let status_dir = tmp.join("status");
+        ensure_private_dir(&status_dir).unwrap();
+
+        // Simulate SIGKILL right after Stage-3 verify finalised (before outcome written).
+        let settled_crash = json!({
+            "plan": [{"stage": "fund", "n": 1}, {"stage": "upload", "n": 19}, {"stage": "verify", "n": 1}],
+            "txs": [{"stage": "verify", "sig": "abc", "state": "finalized", "cu": 1249338}],
+            "outcome": null,
+            "verify_cu": null,
+            "return_data_sha256": null,
+            "error": null,
+            "closed_on_failure": false,
+            "swept_lamports": null
+        });
+        durable_write(
+            &status_dir.join("settled_job.json"),
+            settled_crash.to_string().as_bytes(),
+        )
+        .unwrap();
+
+        // Simulate SIGKILL mid-Stage-2 (no finalised verify tx).
+        let upload_crash = json!({
+            "plan": [{"stage": "fund", "n": 1}, {"stage": "upload", "n": 19}],
+            "txs": [{"stage": "fund", "sig": "def", "state": "confirmed", "cu": null}],
+            "outcome": null,
+            "verify_cu": null,
+            "return_data_sha256": null,
+            "error": null,
+            "closed_on_failure": false,
+            "swept_lamports": null
+        });
+        durable_write(
+            &status_dir.join("upload_job.json"),
+            upload_crash.to_string().as_bytes(),
+        )
+        .unwrap();
+
+        let board = BoardStore::load(&tmp);
+        let mut s = board.get("settled_job").unwrap();
+        assert_eq!(s.outcome.as_deref(), Some("settled"));
+        assert_eq!(s.verify_cu, Some(1_249_338));
+        assert!(!s.closed_on_failure);
+        assert!(s.error.is_none());
+        // Orphan sweep MUST preserve settled status and closed_on_failure = false.
+        apply_sweep_status(&mut s, Some("close_sig"), 476_868_240, true);
+        assert_eq!(s.outcome.as_deref(), Some("settled"));
+        assert!(!s.closed_on_failure);
+        assert_eq!(s.swept_lamports, Some(476_868_240));
+
+        let mut u = board.get("upload_job").unwrap();
+        assert_eq!(u.outcome.as_deref(), Some("unknown"));
+        apply_sweep_status(&mut u, Some("close_sig"), 478_168_200, true);
+        assert_eq!(u.outcome.as_deref(), Some("unknown"));
+        assert!(u.closed_on_failure);
+        assert_eq!(u.swept_lamports, Some(478_168_200));
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn r4_rate_limit_before_preflight_and_concurrency_cap() {
+        let cfg = Config {
+            listen: "127.0.0.1:0".into(),
+            rpc_url: "http://127.0.0.1:1".into(),
+            funding: SigningKey::from_bytes(&[1u8; 32]),
+            deposit_sponsor: None,
+            allow_colocated_cosign: false,
+            pool: Pubkey::new_from_array([1; 32]),
+            mint: NATIVE_SOL_ASSET_MINT,
+            registry: Pubkey::new_from_array([2; 32]),
+            verifier: Pubkey::new_from_array([3; 32]),
+            upload: Pubkey::new_from_array([4; 32]),
+            payout_account: Pubkey::new_from_array([5; 32]),
+            asset_id: 1,
+            transfer_fee: 37,
+            withdrawal_fee: 37,
+            domain: DEFAULT_DOMAIN,
+            profile: DEFAULT_PROFILE,
+            release: DEFAULT_RELEASE,
+            unit: 1_000_000,
+            recovery_dir: PathBuf::from("/tmp"),
+            max_in_flight: 1,
+            submit_per_hour: 1,
+            spend_lamports_per_hour: 10_000_000_000,
+            test_upload_delay_ms: 0,
+        };
+        let lim = Limiter::new(&cfg);
+        // Preflight cap is max(2, max_in_flight * 2) = 2.
+        let g1 = lim.enter_preflight().expect("first preflight admitted");
+        let g2 = lim.enter_preflight().expect("second preflight admitted");
+        assert_eq!(lim.enter_preflight().err(), Some((503, "busy")));
+        drop(g1);
+        drop(g2);
+        let _g3 = lim.enter_preflight().expect("slot freed after drop");
+        drop(_g3);
+
+        // Once submit_per_hour is exhausted, enter_preflight rejects immediately with 429.
+        lim.window.lock().unwrap().submits = 1;
+        assert_eq!(lim.enter_preflight().err(), Some((429, "rate limit")));
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn r6_recovery_dir_and_status_dir_enforced_0700() {
+        use std::os::unix::fs::{DirBuilderExt, PermissionsExt};
+        let tmp = unique_temp_dir("r6");
+        let rec = tmp.join("recovery");
+        let st = rec.join("status");
+        fs::DirBuilder::new()
+            .recursive(true)
+            .mode(0o775)
+            .create(&st)
+            .unwrap();
+        fs::set_permissions(&rec, fs::Permissions::from_mode(0o775)).unwrap();
+        fs::set_permissions(&st, fs::Permissions::from_mode(0o775)).unwrap();
+
+        ensure_private_dir(&rec).unwrap();
+        let _board = BoardStore::load(&rec);
+
+        let rec_mode = fs::metadata(&rec).unwrap().permissions().mode() & 0o777;
+        let st_mode = fs::metadata(&st).unwrap().permissions().mode() & 0o777;
+        assert_eq!(rec_mode, 0o700, "recovery_dir must be 0o700");
+        assert_eq!(st_mode, 0o700, "recovery_dir/status must be 0o700");
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn f2_lane_leaf_reservation_blocks_concurrent_race_and_releases_on_drop_expiry_or_done() {
+        use v2_wallet_service::{unix_time_ms, PENDING_SOURCE_TTL};
+        let tmp = unique_temp_dir("f2");
+        let state_path = tmp.join("cosign-state").join("f2.json");
+        let ata1 = Pubkey::new_from_array([0x51; 32]);
+        let ata2 = Pubkey::new_from_array([0x52; 32]);
+        let ata3 = Pubkey::new_from_array([0x53; 32]);
+        let t0 = unix_time_ms();
+        let ttl_ms = PENDING_SOURCE_TTL.as_millis() as u64;
+        let empty = std::collections::BTreeSet::new();
+
+        // 1. Distinct ATAs competing for same (lane=0, leaf=1): first gets Ok, second gets 409.
+        let lim1 = CosignLimiter::new_persistent(50, 50_000_000, state_path.clone()).unwrap();
+        let r1 = lim1
+            .reserve_with_lane_at_ms_for_test(10_000_000, ata1, 0, 1, 100_000, 1_000, 110_000, t0, &empty)
+            .expect("first lane-leaf reservation admitted");
+        assert_eq!(
+            lim1.reserve_with_lane_at_ms_for_test(10_000_000, ata2, 0, 1, 100_000, 1_000, 110_000, t0, &empty)
+                .err(),
+            Some((409, "lane leaf index already has a pending sponsored deposit; retry"))
+        );
+        // Different lane (lane=1, leaf=1) and different leaf (lane=0, leaf=2) succeed concurrently.
+        let r_other_lane = lim1
+            .reserve_with_lane_at_ms_for_test(10_000_000, ata2, 1, 1, 100_000, 1_000, 110_000, t0, &empty)
+            .expect("distinct lane admitted");
+        let r_other_leaf = lim1
+            .reserve_with_lane_at_ms_for_test(10_000_000, ata3, 0, 2, 100_000, 1_000, 110_000, t0, &empty)
+            .expect("distinct leaf admitted");
+        // Drop rolls back uncommitted slot immediately.
+        drop(r_other_leaf);
+        let r_reclaim = lim1
+            .reserve_with_lane_at_ms_for_test(10_000_000, ata3, 0, 2, 100_000, 1_000, 110_000, t0, &empty)
+            .expect("rolled-back slot re-reservable");
+        r1.commit("sig_lane0_leaf1".into()).unwrap();
+        r_other_lane.commit("sig_lane1_leaf1".into()).unwrap();
+        r_reclaim.commit("sig_lane0_leaf2".into()).unwrap();
+        drop(lim1);
+
+        // 2. Restart persists (lane=0, leaf=1) reservation and blocks before expiry.
+        let lim2 = CosignLimiter::new_persistent(50, 50_000_000, state_path.clone()).unwrap();
+        assert_eq!(
+            lim2.reserve_with_lane_at_ms_for_test(10_000_000, ata2, 0, 1, 100_000, 1_000, 110_000, t0 + ttl_ms - 1, &empty)
+                .err(),
+            Some((409, "lane leaf index already has a pending sponsored deposit; retry"))
+        );
+        // 3. Finalised/failed signature releases the slot immediately before TTL.
+        let mut done = std::collections::BTreeSet::new();
+        done.insert("sig_lane0_leaf1".to_string());
+        let r_after_done = lim2
+            .reserve_with_lane_at_ms_for_test(10_000_000, ata2, 0, 1, 100_000, 1_000, 110_000, t0 + 1000, &done)
+            .expect("done sig releases lane leaf");
+        r_after_done.commit("sig_lane0_leaf1_retry".into()).unwrap();
+
+        // 4. Expiry past PENDING_SOURCE_TTL releases the slot.
+        let r_after_ttl = lim2
+            .reserve_with_lane_at_ms_for_test(10_000_000, ata3, 0, 1, 100_000, 1_000, 110_000, t0 + 1000 + ttl_ms, &empty)
+            .expect("expired slot released");
+        r_after_ttl.commit("sig_lane0_leaf1_ttl".into()).unwrap();
+        drop(lim2);
+
+        // 5. Concurrent barrier across 6 distinct ATAs racing for (lane=3, leaf=7): exactly [200, 409 x 5].
+        let conc_path = tmp.join("cosign-state").join("f2-conc.json");
+        let n = 6usize;
+        let barrier = Arc::new(std::sync::Barrier::new(n));
+        let mut handles = Vec::new();
+        for i in 0..n {
+            let sp = conc_path.clone();
+            let b = barrier.clone();
+            handles.push(thread::spawn(move || {
+                let lim = CosignLimiter::new_persistent(50, 50_000_000, sp).unwrap();
+                let ata = Pubkey::new_from_array([0x60 + i as u8; 32]);
+                let empty_local = std::collections::BTreeSet::new();
+                b.wait();
+                let code = match lim.reserve_with_lane_at_ms_for_test(10_000_000, ata, 3, 7, 100_000, 1_000, 110_000, unix_time_ms(), &empty_local) {
+                    Ok(res) => {
+                        res.commit(format!("sig_f2_{i}")).unwrap();
+                        200u16
+                    }
+                    Err((code, _)) => code,
+                };
+                code
+            }));
+        }
+        let mut codes: Vec<u16> = handles.into_iter().map(|h| h.join().unwrap()).collect();
+        codes.sort();
+        assert_eq!(codes, vec![200, 409, 409, 409, 409, 409]);
+
+        // 6. Backward compatibility: pre-F2 v1 JSON lacking pending_lane_leaves still loads cleanly.
+        let legacy_path = tmp.join("cosign-state").join("legacy.json");
+        fs::write(
+            &legacy_path,
+            json!({
+                "version": 1,
+                "window_start_ms": t0,
+                "cosigns": 1,
+                "start_sponsor_total": 10_000_000u64,
+                "committed_lamports": 110_000u64,
+                "pending_sources": {}
+            })
+            .to_string(),
+        )
+        .unwrap();
+        let lim_legacy = CosignLimiter::new_persistent(50, 50_000_000, legacy_path).unwrap();
+        let r_leg = lim_legacy
+            .reserve_with_lane_at_ms_for_test(10_000_000, ata1, 0, 0, 100_000, 1_000, 110_000, t0, &empty)
+            .expect("legacy state loads cleanly");
+        r_leg.commit("sig_leg".into()).unwrap();
+
+        let _ = fs::remove_dir_all(&tmp);
     }
 }

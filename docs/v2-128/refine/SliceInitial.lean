@@ -8,8 +8,8 @@ noncomputable section
 
 open aspis_statement.pool_v1.f5w24_types
 
-theorem domain_lengths : Slice.len r1_wire.DOMAIN = 42#usize ∧ Slice.len DOMAIN_TAG = 23#usize ∧
-    r1_wire.DOMAIN.val.length = 42 ∧ DOMAIN_TAG.val.length = 23 := by
+theorem domain_lengths : Slice.len r1_wire.DOMAIN = 42#usize ∧ Slice.len DOMAIN_TAG = 26#usize ∧
+    r1_wire.DOMAIN.val.length = 42 ∧ DOMAIN_TAG.val.length = 26 := by
   rw [r1_wire.DOMAIN,DOMAIN_TAG]
   exact ⟨UScalar.val_eq_imp _ _ rfl,UScalar.val_eq_imp _ _ rfl,rfl,rfl⟩
 
@@ -19,7 +19,7 @@ theorem state_supplied {H : Bytes → Block} (h : SHA H) (pub : PairForestTermin
     (len : b.val.length = 8024) (wire : bytes b.val = slice x 16 8024)
     {a ks c} (sizes : SliceSizes c)
     (run : Returns H (Observed.read_state_f5_with_slices pub (some c) b s) (.Ok a) ks) :
-    ks.head? = some (header ++ supplied pub c ++ slice x 16 32) := by
+    ks.head? = some (Pin3Wire.pin3Header ++ supplied pub c ++ slice x 16 32) := by
   unfold Observed.read_state_f5_with_slices at run
   obtain ⟨_,_,run⟩ := (returns_local h).mp run
   split at run
@@ -32,16 +32,16 @@ theorem state_supplied {H : Bytes → Block} (h : SHA H) (pub : PairForestTermin
     usize_wrapping_add_eq 0#usize 42#usize 42#usize rfl] at run
   obtain ⟨⟨_,_⟩,a,run⟩ := (returns_local h).mp run
   obtain ⟨_,b₁,run⟩ := (returns_local h).mp run
-  simp only [returns_ok,usize_wrapping_add_eq 42#usize 23#usize 65#usize rfl] at run
+  simp only [returns_ok,usize_wrapping_add_eq 42#usize 26#usize 68#usize rfl] at run
   obtain ⟨⟨_,_⟩,d,run⟩ := (returns_local h).mp run
   obtain ⟨_,e,run⟩ := (returns_local h).mp run
   simp only [returns_ok] at run
   obtain ⟨_,f,run⟩ := (returns_local h).mp run
-  simp only [returns_ok,usize_wrapping_add_eq 65#usize 1#usize 66#usize rfl,usize_wrapping_add_eq 66#usize 4#usize 70#usize rfl] at run
+  simp only [returns_ok,usize_wrapping_add_eq 68#usize 1#usize 69#usize rfl,usize_wrapping_add_eq 69#usize 4#usize 73#usize rfl] at run
   obtain ⟨⟨_,_⟩,g,run⟩ := (returns_local h).mp run
   simp only [returns_ok] at run
   obtain ⟨_,i,run⟩ := (returns_local h).mp run
-  simp only [returns_ok,usize_wrapping_add_eq 70#usize 8#usize 78#usize rfl] at run
+  simp only [returns_ok,usize_wrapping_add_eq 73#usize 8#usize 81#usize rfl] at run
   obtain ⟨⟨_,_⟩,k,run⟩ := (returns_local h).mp run
   simp only [returns_ok] at run
   obtain ⟨_,l,run⟩ := (returns_local h).mp run
@@ -59,7 +59,7 @@ theorem state_supplied {H : Bytes → Block} (h : SHA H) (pub : PairForestTermin
   have h₁ := wrote_prefix (p := []) (by simp) a b₁ (by simp [dl]) (by decide)
   have h₂ := wrote_prefix h₁ d e (by simp [tl]) (by decide)
   have h₃ := wrote_byte h₂ f (by decide)
-  have h₄ := wrote_prefix (i := 66#usize) h₃ g i (by simp) (by decide)
+  have h₄ := wrote_prefix (i := 69#usize) h₃ g i (by simp) (by decide)
   have h₅ := wrote_prefix h₄ k l (by simp) (by decide)
   have h₆ := wrote_byte (p := []) (by simp) m (by decide)
   have h₇ := wrote_prefix (i := 1#usize) h₆ n o (by simp) (by decide)

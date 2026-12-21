@@ -147,17 +147,66 @@ private theorem first_eq_stop {H : Bytes → Block} {d : Block} {ku c : U8} {pt 
   · exact hf.2.2.2.1 (hmiss c.val hlt)
   · exact hgood (hf.2.2.1 s.val (Nat.zero_le _) hgt)
 
+private theorem pin3H_suffix_p (H : Bytes → Block) (d : Block) (b : UInt8) :
+    pin3H H (suffix d b) = H (suffix d b) := by
+  have hlen : (suffix d b).length = 33 := by simp [suffix, octets]
+  exact pin3H_of_len_ne (by omega) (by omega)
+
+private theorem pin3H_affineKey_p (H : Bytes → Block) (d : Block) (i : ℕ) (j : UInt8) :
+    pin3H H (affineKey d i j) = H (affineKey d i j) := by
+  have hlen : (affineKey d i j).length = 35 := by simp [affineKey, octets]
+  exact pin3H_of_len_ne (by omega) (by omega)
+
+private theorem pin3H_parameter (H : Bytes → Block) (d : Block) (ku : U8) (j : ℕ) :
+    parameter (pin3H H) d ku j = parameter H d ku j := by
+  unfold parameter
+  have hlen : (attemptKey d ku j).length = 35 := by simp [attemptKey, octets]
+  rw [pin3H_of_len_ne (by omega) (by omega)]
+
+private theorem pin3H_stateKey (H : Bytes → Block) (d : Block) (a b c : U8) :
+    pin3H H (stateKey d a b c) = H (stateKey d a b c) := by
+  have hlen : (stateKey d a b c).length = 36 := by simp [stateKey, octets]
+  exact pin3H_of_len_ne (by omega) (by omega)
+
+private theorem pin3H_seedKey (H : Bytes → Block) (st : Block) :
+    pin3H H (seedKey st) = H (seedKey st) := by
+  have hr : reseed.length ≠ 2110 ∧ reseed.length ≠ 2107 := by decide
+  have hlen : (seedKey st).length = reseed.length + 32 := by simp [seedKey, octets]
+  exact pin3H_of_len_ne (by omega) (by omega)
+
+private theorem pin3H_afterBlocks (H : Bytes → Block) (n : ℕ) (d : Block) :
+    afterBlocks (pin3H H) n d = afterBlocks H n d := by
+  induction n generalizing d with
+  | zero => rfl
+  | succ k ih =>
+    simp only [afterBlocks, pin3H_suffix_p]
+    exact ih _
+
+private theorem pin3H_probeBlock (H : Bytes → Block) (p : ℕ) (d : Block) (j : ℕ) :
+    probeBlock (pin3H H) p d j = probeBlock H p d j := by
+  unfold probeBlock
+  split_ifs
+  · rw [pin3H_afterBlocks, pin3H_suffix_p]
+  · rfl
+
+private theorem pin3H_absorbKey (H : Bytes → Block) (st : State) (r : U8) (v : Slice U8)
+    (h1 : 38 + v.val.length ≠ 2142) (h2 : 38 + v.val.length ≠ 2139) :
+    pin3H H (absorbKey st r v) = H (absorbKey st r v) := by
+  have hlen : (absorbKey st r v).length = 38 + v.val.length := by
+    simp [absorbKey, frame, octets, bytes, le32]; omega
+  exact pin3H_of_len_ne (by omega) (by omega)
+
 /-- Reverse refinement for `sample_ood_f_simul` + `TranscriptF5.new`:
 under `parseProof ... = some z`, `StopsValid`, and OOD distinctness, `sample_ood_f_simul`
 returns `some (triple u v w, seed)` with `value (H (seedKey seed)) = st30`. -/
 theorem sample_ood_f_simul_rev {Q : ℕ} {D : Geometry M F G} {H : Bytes → Block} (h : SHA H)
-    {t : Exchange.Trace} (ht : TraceSound H t)
+    {t : Exchange.Trace} (ht : TraceSound (pin3H H) t)
     {l : List (Fin Q)} {log : Run.Recorded t bF l}
     {success : ∀ i, (Online.readCoins bF D (v2Packing D) t log i).isSome}
     {leaves : Leaves Bytes}
     {x claims data : Bytes} {stops : Stops} {z : RO.Digest}
     (hOrd : OrderedStates t Q) (hUniq : Uncontested bF t Q)
-    (ok : parseProof t (script log) x claims stops data = some z)
+    (ok : parseProof t (script log) (Pin3Wire.swapMagic x) claims stops data = some z)
     (hValid : StopsValid bF t (script log) stops)
     (hDist : let r := Online.attempt bF D (v2Packing D) t log success leaves
              let pts := points D m r.w
@@ -165,7 +214,8 @@ theorem sample_ood_f_simul_rev {Q : ℕ} {D : Geometry M F G} {H : Bytes → Blo
     (st27_blk : Block) (r27 : Slice U8) (s : SolanaDigest)
     (hr27 : bytes r27.val = rowRecord x 27#u8)
     (hab27 : absorbed t (script log) 27 = value (H (rowKey st27_blk x 27#u8)))
-    (st30 : RO.Digest) (hstep27 : step t (script log) x claims stops (value st27_blk) 27 = some st30) :
+    (st30 : RO.Digest)
+    (hstep27 : step t (script log) (Pin3Wire.swapMagic x) claims stops (value st27_blk) 27 = some st30) :
     let r := Online.attempt bF D (v2Packing D) t log success leaves
     ∃ u v w seed,
       sample_ood_f_simul sha st27_blk r27 s = Result.ok (some (triple u v w, seed)) ∧
@@ -184,9 +234,11 @@ theorem sample_ood_f_simul_rev {Q : ℕ} {D : Geometry M F G} {H : Bytes → Blo
   obtain ⟨hmiss0, hgood0⟩ := ood_attempt_from_stops ht hValid hab27' 0 0#u8 rfl
   obtain ⟨hmiss1, hgood1⟩ := ood_attempt_from_stops ht hValid hab27' 1 1#u8 rfl
   obtain ⟨hmiss2, hgood2⟩ := ood_attempt_from_stops ht hValid hab27' 2 2#u8 rfl
+  simp only [pin3H_parameter] at hmiss0 hgood0 hmiss1 hgood1 hmiss2 hgood2
   have hc0 := ood_coord_traceSound (D := D) (success := success) (leaves := leaves) ht hOrd hUniq ok hValid hab27' 0 0#u8 rfl
   have hc1 := ood_coord_traceSound (D := D) (success := success) (leaves := leaves) ht hOrd hUniq ok hValid hab27' 1 1#u8 rfl
   have hc2 := ood_coord_traceSound (D := D) (success := success) (leaves := leaves) ht hOrd hUniq ok hValid hab27' 2 2#u8 rfl
+  simp only [pin3H_parameter] at hc0 hc1 hc2
   have hpts_eq : points D m r.w =
       (((v2Packing D .ood).symm (r.w .ood) (0 : Fin 3)).val,
        ((v2Packing D .ood).symm (r.w .ood) (1 : Fin 3)).val,
@@ -221,12 +273,22 @@ theorem sample_ood_f_simul_rev {Q : ℕ} {D : Geometry M F G} {H : Bytes → Blo
     unfold Sequential.step at hstep27
     simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at hstep27
     obtain ⟨fr, hfr, _, _, d27_dig, hd27_lk, hsq⟩ := hstep27
-    obtain ⟨_, _, hfr_eq⟩ := frameBytes_eq_rowFrame (r := 27) (by decide) hfr
+    obtain ⟨hv27, _, hfr_eq⟩ := frameBytes_eq_rowFrame (r := 27) (by decide) hfr
+    change validRecord 27#u8 (rowRecord (Pin3Wire.swapMagic x) 27#u8) at hv27
+    change fr = rowFrame 27#u8 (rowRecord (Pin3Wire.swapMagic x) 27#u8) at hfr_eq
+    have hrr27 : rowRecord (Pin3Wire.swapMagic x) 27#u8 = rowRecord x 27#u8 := by
+      unfold rowRecord
+      exact Pin3Wire.swapMagic_slice_ge7 x _ _ (by decide)
+    rw [hrr27] at hv27 hfr_eq
     have hfr_eq' : fr = rowFrame 27#u8 (rowRecord x 27#u8) := hfr_eq
     have hin_eq : octets (value st27_blk) ++ fr = row27 st27_blk r27 := by
       rw [hfr_eq', hrow27_eq]; rfl
     rw [hin_eq] at hd27_lk
-    have hd27_eq : d27_dig = value d27 := ht.lookup hd27_lk
+    have hlen_r27 : (row27 st27_blk r27).length = 2439 := by
+      have h1 : (rowRecord x 27#u8).length = 2405 := hv27.1
+      rw [hrow27_eq, rowKey, rowFrame, List.length_append, List.length_append, octets, h1]; rfl
+    have hd27_eq : d27_dig = value d27 :=
+      (ht.lookup hd27_lk).trans (congrArg value (pin3H_of_len_ne (by omega) (by omega)))
     subst hd27_eq
     unfold squeezeRow at hsq
     simp only [show ¬(27 : ℕ) = 34 by decide, ↓reduceIte,
@@ -239,9 +301,11 @@ theorem sample_ood_f_simul_rev {Q : ℕ} {D : Geometry M F G} {H : Bytes → Blo
       rfl
     unfold advance at hseed_lk
     rw [hsk_eq] at hseed_lk
-    have hseed_eq : seed_dig = value (H (stateKey d27 ca cb cc)) := ht.lookup hseed_lk
+    have hseed_eq : seed_dig = value (H (stateKey d27 ca cb cc)) :=
+      (ht.lookup hseed_lk).trans (congrArg value (pin3H_stateKey H d27 ca cb cc))
     subst hseed_eq
-    have hst30' : st30 = value (H (seedKey (H (stateKey d27 ca cb cc)))) := ht.lookup hres_lk
+    have hst30' : st30 = value (H (seedKey (H (stateKey d27 ca cb cc)))) :=
+      (ht.lookup hres_lk).trans (congrArg value (pin3H_seedKey H _))
     exact hst30'.symm
   exact ⟨u, v, w, H (stateKey d27 ca cb cc), hrun, hst30_eq, hu_on, hv_on, hw_on⟩
 
@@ -485,17 +549,18 @@ theorem blocks_loop_exact (H : Bytes → Block) (h : SHA H) (s : SolanaDigest)
 `TraceSound`, `TranscriptF5.queries` succeeds with `.Ok q`, advances the state to the exact
 post-row-34 digest `st35`, and yields the exact scan-ordered query list `OnlineV2.ordOf`. -/
 theorem queries_rev {Q : ℕ} {D : Geometry M F G} {H : Bytes → Block} (h : SHA H)
-    {t : Exchange.Trace} (ht : TraceSound H t)
+    {t : Exchange.Trace} (ht : TraceSound (pin3H H) t)
     {l : List (Fin Q)} {log : Run.Recorded t bF l}
     {success : ∀ i, (Online.readCoins bF D (v2Packing D) t log i).isSome}
     {leaves : Leaves Bytes}
     {x claims data : Bytes} {stops : Stops} {z : RO.Digest}
     (hOrd : OrderedStates t Q) (hUniq : Uncontested bF t Q)
-    (ok : parseProof t (script log) x claims stops data = some z)
+    (ok : parseProof t (script log) (Pin3Wire.swapMagic x) claims stops data = some z)
     (hMin : StopsMinimal bF t (script log) stops)
     (t4 : State) (fin : Slice U8)
     (hfin_len : fin.val.length = 2560) (hfin_bytes : bytes fin.val = slice x 10392 2560)
-    (st35 : RO.Digest) (hstep34 : step t (script log) x claims stops (value t4.state) 34 = some st35) :
+    (st35 : RO.Digest)
+    (hstep34 : step t (script log) (Pin3Wire.swapMagic x) claims stops (value t4.state) 34 = some st35) :
     let r := Online.attempt bF D (v2Packing D) t log success leaves
     let ord := OnlineV2.ordOf t log (r.w .queries)
     ∃ q st35_blk,
@@ -505,13 +570,14 @@ theorem queries_rev {Q : ℕ} {D : Geometry M F G} {H : Bytes → Block} (h : SH
       ∀ j : Fin 21, (at21 q j).val = (Exchange.line (indexOrd D m r.w ord j)).val := by
   intro r ord
   have hlen34 : fin.val.length < 2 ^ 32 := by omega
-  have hfr34 : frameBytes x claims 34 = some (frame 34#u8 fin) := by
+  have hfr34 : frameBytes (Pin3Wire.swapMagic x) claims 34 = some (frame 34#u8 fin) := by
     have hok34 := parseProof_frame_ok ok (r := 34) (by decide) rfl
     unfold frameBytes
     simp only [show shape 34 = some ([], 2560) from rfl, Option.bind_eq_bind, Option.bind_some]
     rw [ite_eq_left hok34]
     unfold frame
-    simp only [Sequential.pieces, hfin_bytes, hfin_len]
+    simp only [Sequential.pieces, Pin3Wire.swapMagic_slice_ge7 x 10392 2560 (by decide),
+      hfin_bytes, hfin_len]
     rfl
   have hstep' := hstep34
   unfold Sequential.step at hstep'
@@ -522,15 +588,20 @@ theorem queries_rev {Q : ℕ} {D : Geometry M F G} {H : Bytes → Block} (h : SH
   have hin34 : input t (script log (stageOf 34).1 (stageOf 34).2).pos =
       absorbKey t4 34#u8 fin := guarded hguard_in
   set d34 := H (absorbKey t4 34#u8 fin)
-  have hd34_eq : d34_dig = value d34 := ht.lookup hd34_lk
+  have hpin34 : pin3H H (absorbKey t4 34#u8 fin) = d34 :=
+    pin3H_absorbKey H t4 34#u8 fin (by omega) (by omega)
+  have hd34_eq : d34_dig = value d34 :=
+    (ht.lookup hd34_lk).trans (congrArg value hpin34)
   subst hd34_eq
   have hab34 : absorbed t (script log) 34 = value d34 := by
     unfold absorbed absorbPos
-    rw [ht.output_eq hOrd.1, hin34]
+    rw [ht.output_eq hOrd.1, hin34, hpin34]
   unfold squeezeRow at hsq34
   simp only [↓reduceIte] at hsq34
   obtain ⟨hst35_eq, hblk_lk⟩ := scanBlocks_traceSound ht (stops.scan.val + 1) d34 st35 hsq34
+  simp only [pin3H_afterBlocks, pin3H_suffix_p] at hst35_eq hblk_lk
   have htrunc := truncated_eq_probeBlock ht hsq34
+  simp only [pin3H_probeBlock] at htrunc
   let a0 := Array.repeat 21#usize 0#u32
   have ok0 : Good a0 0#usize := by simp [Good, seen]
   obtain ⟨u, v, p, eb, g, le, pos, hbef, hat, rset, rord⟩ :=
@@ -621,7 +692,8 @@ theorem queries_rev {Q : ℕ} {D : Geometry M F G} {H : Bytes → Block} (h : SH
     intro j hj
     have hle : j.val ≤ stops.scan.val := by omega
     rw [scan_slots hOrd hUniq ok j hle, hab34, scanWord,
-      scanState_traceSound ht (stops.scan.val + 1) d34 st35 hsq34 j.val (by omega)]
+      scanState_traceSound ht (stops.scan.val + 1) d34 st35 hsq34 j.val (by omega),
+      pin3H_afterBlocks]
     exact hblk_lk j.val hj
   have rord' : scanList 64 (fun i : Fin 64 => (outputs H (stops.scan.val + 1) d34)[i.val]?) [] =
       some (seen u 21#usize) := by
@@ -809,7 +881,7 @@ structure PreparedRevSpec {Q : ℕ} (D : Geometry M F G) (H : Bytes → Block)
   claim_canon : CanonG p.claim
   claim_val : let r := Online.attempt bF D (v2Packing D) t log success leaves
     absG p.claim = firstClaim D (packet D t r)
-  state_cont : (List.range' 49 7).foldlM (step t (script log) x claims stops) (value p.state) = some z
+  state_cont : (List.range' 49 7).foldlM (step t (script log) (Pin3Wire.swapMagic x) claims stops) (value p.state) = some z
 
 private theorem try_from_copy_32 (s : Slice U8) (hlen : s.val.length = 32) :
     ∃ a : Block,
@@ -848,7 +920,7 @@ model run satisfying `StopsMinimal`, `InputBytesMatch`, `StatementValid`, `State
 theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layout M F G Bytes}
     (hEmb : D.e = algebraMap F G)
     (H : Bytes → Block) (h : SHA H)
-    {t : Exchange.Trace} (ht : TraceSound H t)
+    {t : Exchange.Trace} (ht : TraceSound (pin3H H) t)
     {l : List (Fin Q)} {log : Run.Recorded t bF l}
     {success : ∀ i, (Online.readCoins bF D (v2Packing D) t log i).isSome}
     {leaves : Leaves Bytes}
@@ -859,13 +931,13 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
     (hValid : StatementValid pub) (hStmt : StatementMatch pub pay.toStatement)
     (hRes120 : Reservation 120#usize) (hDrop : DropScratchRawOk) (hChunks : SliceAsChunks)
     (hOrd : OrderedStates t Q) (hUniq : Uncontested bF t Q)
-    (ok : parseProof t (script log) (bytes b.val) claims stops (publicBytes pay env) = some z)
+    (ok : parseProof t (script log) (Pin3Wire.swapMagic (bytes b.val)) claims stops (publicBytes pay env) = some z)
     (hMin : StopsMinimal bF t (script log) stops)
     (s : SolanaDigest)
     (hSem : let r := Online.attempt bF D (v2Packing D) t log success leaves
             let c := Sequential.claim D layout t r
             IOP.Chain (fun i => (c.messages.semantic i).val) (r.w .masked) c.messages.total
-              (terminal D (Payment.completeAir pay.toStatement D) m r.w c.messages.answers))
+              (terminal D (Payment.Pin3.completeAir pay.toStatement D) m r.w c.messages.answers))
     (hDist : let r := Online.attempt bF D (v2Packing D) t log success leaves
              let pts := points D m r.w
              pts.1 ≠ pts.2.1 ∧ pts.1 ≠ pts.2.2 ∧ pts.2.1 ≠ pts.2.2) :
@@ -901,7 +973,8 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
   rw [List.foldlM_append] at hfold_rest
   simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at hfold_rest
   obtain ⟨st49, hfold30, hcont49⟩ := hfold_rest
-  change ([30, 31, 32, 33, 34, 35] : List ℕ).foldlM (step t (script log) x claims stops) st30 = some st49 at hfold30
+  change ([30, 31, 32, 33, 34, 35] : List ℕ).foldlM
+    (step t (script log) (Pin3Wire.swapMagic x) claims stops) st30 = some st49 at hfold30
   simp only [List.foldlM_cons, List.foldlM_nil, Option.bind_eq_bind, Option.bind_eq_some_iff,
     Option.pure_def, Option.some.injEq] at hfold30
   obtain ⟨st31, hstep30, st32, hstep31, st33, hstep32, st34, hstep33, st35, hstep34, st49', hstep35, rfl⟩ := hfold30
@@ -939,7 +1012,7 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
   have hs2_ok : wordsOK (bytes s2.val) 40 := by
     rw [hs2_bytes]
     have h := (parseProof_frame_ok ok (r := 31) (by decide) rfl).2.2 (by decide)
-    simpa [Sequential.pieces] using h
+    simpa [Sequential.pieces, x, Pin3Wire.swapMagic_slice_ge7 (bytes b.val) 9840 40 (by decide)] using h
   have hs2_pair : validPair (bytes s2.val) := by
     refine ⟨hs2_ok.1, ?_, ?_⟩
     · have h1 := checked_window (bytes s2.val) 40 0 20 hs2_ok (by decide)
@@ -967,16 +1040,19 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
       reseed_call H h seed s
     let t0 : State := ⟨H (seedKey seed), s⟩
     -- Stage 1b.5: row 30 (`sample_affine_g`)
-    have hfr30 : frameBytes x claims 30 = some (frame 30#u8 ood_bytes) := by
+    have hfr30 : frameBytes (Pin3Wire.swapMagic x) claims 30 = some (frame 30#u8 ood_bytes) := by
       have hok30 := parseProof_frame_ok ok (r := 30) (by decide) rfl
       unfold frameBytes
       simp only [show shape 30 = some ([], 1800) from rfl, Option.bind_eq_bind, Option.bind_some]
       rw [ite_eq_left hok30]
-      unfold frame; simp only [Sequential.pieces, hood_bytes, hood_len]; rfl
+      unfold frame
+      simp only [Sequential.pieces, Pin3Wire.swapMagic_slice_ge7 x 8040 1800 (by decide), hood_bytes, hood_len]; rfl
     obtain ⟨g1, eg1, hpref30⟩ := V2.Refine.affine H h t0 ood_bytes (by omega)
     set d30 := H (absorbKey t0 30#u8 ood_bytes)
     obtain ⟨hst31_eq, hab30⟩ := step_ordinary_frame ht hOrd.1 30 (by decide) (by decide)
       t0 30#u8 ood_bytes st31 hfr30 (by rw [← hseed_st30] at hstep30; exact hstep30)
+    rw [pin3H_absorbKey H t0 30#u8 ood_bytes (by omega) (by omega), pin3H_suffix_p] at hst31_eq
+    rw [pin3H_absorbKey H t0 30#u8 ood_bytes (by omega) (by omega)] at hab30
     have hab30' : absorbed t (script log) 30 = value d30 := hab30
     -- Connect `g1` to `r.w .affineBatch` via `probe_affine_traceSound`.
     have hg1_canon : ∀ a ∈ g1.val, CanonG a := by
@@ -1003,6 +1079,7 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
       obtain ⟨y1, hy1, r1⟩ := hstream k1
       have p0 := probe_affine_traceSound ht hOrd hUniq ok k0 hab30'
       have p1 := probe_affine_traceSound ht hOrd hUniq ok k1 hab30'
+      rw [pin3H_affineKey_p] at p0 p1
       have ey0 : y0 = value (H (affineKey d30 (k0.val / 2 + 1) (k0.val % 2).toUInt8)) :=
         Option.some.inj (hy0.symm.trans p0)
       have ey1 : y1 = value (H (affineKey d30 (k1.val / 2 + 1) (k1.val % 2).toUInt8)) :=
@@ -1024,12 +1101,13 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
       rw [haff, hr0, hr1, vgv, weight, ite_eq_right (by omega), pairedCoin]
     -- Stage 1b.6: row 31 (`scalar_f` → `kappa`)
     let t1 : State := { t0 with state := H (suffix d30 2) }
-    have hfr31 : frameBytes x claims 31 = some (frame 31#u8 s2) := by
+    have hfr31 : frameBytes (Pin3Wire.swapMagic x) claims 31 = some (frame 31#u8 s2) := by
       have hok31 := parseProof_frame_ok ok (r := 31) (by decide) rfl
       unfold frameBytes
       simp only [show shape 31 = some ([], 40) from rfl, Option.bind_eq_bind, Option.bind_some]
       rw [ite_eq_left hok31]
-      unfold frame; simp only [Sequential.pieces, hs2_bytes, hs2_len]; rfl
+      unfold frame
+      simp only [Sequential.pieces, Pin3Wire.swapMagic_slice_ge7 x 9840 40 (by decide), hs2_bytes, hs2_len]; rfl
     obtain ⟨kap, hret31, ckap, vkap⟩ := V2.Refine.scalar_log H h t1 31#u8 s2 (by omega)
     have ekap : TranscriptF5.scalar_f sha t1 31#u8 s2 false =
         Result.ok (kap, { t1 with state := H (suffix (H (absorbKey t1 31#u8 s2)) 2) }) := by
@@ -1039,26 +1117,32 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
     set d31 := H (absorbKey t1 31#u8 s2)
     obtain ⟨hst32_eq, hab31⟩ := step_ordinary_frame ht hOrd.1 31 (by decide) (by decide)
       t1 31#u8 s2 st32 hfr31 (by rw [hst31_eq] at hstep31; exact hstep31)
+    rw [pin3H_absorbKey H t1 31#u8 s2 (by omega) (by omega), pin3H_suffix_p] at hst32_eq
+    rw [pin3H_absorbKey H t1 31#u8 s2 (by omega) (by omega)] at hab31
     have hkap_val : absF kap = r.w .kappa := by
       have exec := Online.execution bF D (v2Packing D) t log success leaves
       obtain ⟨y, hy, ry⟩ := exec.groups .kappa (by decide) (by decide) (0 : Fin 1)
       have hp := probe_ordinary_traceSound ht hOrd hUniq ok
         (⟨by decide, by decide, by decide, by decide, by decide⟩ : Single .kappa) (0 : Fin 1) (0 : Fin 1) rfl hab31
+      rw [pin3H_suffix_p] at hp
       have ey : y = value (H (suffix d31 1)) := Option.some.inj (hy.symm.trans hp)
       rw [ey] at ry
       exact vkap.trans (by rw [ordinaryCoin, ← reduce_basis]; exact ry)
     -- Stage 1b.7: row 32 (`scalar_g` → `alpha0`)
     let t2 : State := { t1 with state := H (suffix d31 2) }
-    have hfr32 : frameBytes x claims 32 = some (frame 32#u8 round0) := by
+    have hfr32 : frameBytes (Pin3Wire.swapMagic x) claims 32 = some (frame 32#u8 round0) := by
       have hok32 := parseProof_frame_ok ok (r := 32) (by decide) rfl
       unfold frameBytes
       simp only [show shape 32 = some ([], 240) from rfl, Option.bind_eq_bind, Option.bind_some]
       rw [ite_eq_left hok32]
-      unfold frame; simp only [Sequential.pieces, hround0_bytes, hround0_len]; rfl
+      unfold frame
+      simp only [Sequential.pieces, Pin3Wire.swapMagic_slice_ge7 x 9880 240 (by decide), hround0_bytes, hround0_len]; rfl
     obtain ⟨alpha0, ealpha0, calpha0, valpha0⟩ := V2.Refine.fold_pair H h t2 32#u8 round0 (by omega)
     set d32 := H (absorbKey t2 32#u8 round0)
     obtain ⟨hst33_eq, hab32⟩ := step_ordinary_frame ht hOrd.1 32 (by decide) (by decide)
       t2 32#u8 round0 st33 hfr32 (by rw [hst32_eq] at hstep32; exact hstep32)
+    rw [pin3H_absorbKey H t2 32#u8 round0 (by omega) (by omega), pin3H_suffix_p] at hst33_eq
+    rw [pin3H_absorbKey H t2 32#u8 round0 (by omega) (by omega)] at hab32
     have halpha0_val : absG alpha0 = r.w .fold₀ := by
       have exec := Online.execution bF D (v2Packing D) t log success leaves
       have hstream := exec.groups .fold₀ (by decide) (by decide)
@@ -1066,6 +1150,7 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
       obtain ⟨y1, hy1, r1⟩ := hstream (1 : Fin 2)
       have p0 := probe_fold_traceSound ht hOrd hUniq ok (Or.inl rfl) rfl (0 : Fin 2) (by decide) (0 : Fin 1) rfl hab32
       have p1 := probe_fold_traceSound ht hOrd hUniq ok (Or.inl rfl) rfl (1 : Fin 2) (by decide) (0 : Fin 1) rfl hab32
+      rw [pin3H_drawKey] at p0 p1
       have ey0 : y0 = value (H (drawKey d32 0)) := Option.some.inj (hy0.symm.trans p0)
       have ey1 : y1 = value (H (drawKey d32 1)) := Option.some.inj (hy1.symm.trans p1)
       rw [ey0] at r0; rw [ey1] at r1
@@ -1078,16 +1163,19 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
       rw [hpk, ← r0, ← r1, valpha0, pairedCoin, reduce_basis, reduce_basis]
     -- Stage 1b.8: row 33 (`scalar_g` → `alpha1`)
     let t3 : State := { t2 with state := H (suffix d32 2) }
-    have hfr33 : frameBytes x claims 33 = some (frame 33#u8 folded_and_r1) := by
+    have hfr33 : frameBytes (Pin3Wire.swapMagic x) claims 33 = some (frame 33#u8 folded_and_r1) := by
       have hok33 := parseProof_frame_ok ok (r := 33) (by decide) rfl
       unfold frameBytes
       simp only [show shape 33 = some ([], 272) from rfl, Option.bind_eq_bind, Option.bind_some]
       rw [ite_eq_left (by exact hok33)]
-      unfold frame; simp only [Sequential.pieces, hf1_bytes, hf1_len]; rfl
+      unfold frame
+      simp only [Sequential.pieces, Pin3Wire.swapMagic_slice_ge7 x 10120 272 (by decide), hf1_bytes, hf1_len]; rfl
     obtain ⟨alpha1, ealpha1, calpha1, valpha1⟩ := V2.Refine.fold_pair H h t3 33#u8 folded_and_r1 (by omega)
     set d33 := H (absorbKey t3 33#u8 folded_and_r1)
     obtain ⟨hst34_eq, hab33⟩ := step_ordinary_frame ht hOrd.1 33 (by decide) (by decide)
       t3 33#u8 folded_and_r1 st34 hfr33 (by rw [hst33_eq] at hstep33; exact hstep33)
+    rw [pin3H_absorbKey H t3 33#u8 folded_and_r1 (by omega) (by omega), pin3H_suffix_p] at hst34_eq
+    rw [pin3H_absorbKey H t3 33#u8 folded_and_r1 (by omega) (by omega)] at hab33
     have halpha1_val : absG alpha1 = r.w .fold₁ := by
       have exec := Online.execution bF D (v2Packing D) t log success leaves
       have hstream := exec.groups .fold₁ (by decide) (by decide)
@@ -1095,6 +1183,7 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
       obtain ⟨y1, hy1, r1⟩ := hstream (1 : Fin 2)
       have p0 := probe_fold_traceSound ht hOrd hUniq ok (Or.inr rfl) rfl (0 : Fin 2) (by decide) (0 : Fin 1) rfl hab33
       have p1 := probe_fold_traceSound ht hOrd hUniq ok (Or.inr rfl) rfl (1 : Fin 2) (by decide) (0 : Fin 1) rfl hab33
+      rw [pin3H_drawKey] at p0 p1
       have ey0 : y0 = value (H (drawKey d33 0)) := Option.some.inj (hy0.symm.trans p0)
       have ey1 : y1 = value (H (drawKey d33 1)) := Option.some.inj (hy1.symm.trans p1)
       rw [ey0] at r0; rw [ey1] at r1
@@ -1113,7 +1202,7 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
     -- Stage 1b.10: row 35 (`scalar_f` → `rho`)
     let t5 : State := { t4 with state := st35_blk }
     let s4 : Slice U8 := Array.to_slice (Std.Array.empty U8)
-    have hfr35 : frameBytes x claims 35 = some (frame 35#u8 s4) := by
+    have hfr35 : frameBytes (Pin3Wire.swapMagic x) claims 35 = some (frame 35#u8 s4) := by
       have hok35 := parseProof_frame_ok ok (r := 35) (by decide) rfl
       unfold frameBytes
       simp only [show shape 35 = some ([], 0) from rfl, Option.bind_eq_bind, Option.bind_some]
@@ -1131,11 +1220,14 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
     set d35 := H (absorbKey t5 35#u8 s4)
     obtain ⟨hst49_eq, hab35⟩ := step_ordinary_frame ht hOrd.1 35 (by decide) (by decide)
       t5 35#u8 s4 st49' hfr35 (by rw [← hst35_eq] at hstep35; exact hstep35)
+    rw [pin3H_absorbKey H t5 35#u8 s4 (by simp [s4]) (by simp [s4]), pin3H_suffix_p] at hst49_eq
+    rw [pin3H_absorbKey H t5 35#u8 s4 (by simp [s4]) (by simp [s4])] at hab35
     have hrho_val : absF rhoVal = r.w .residual := by
       have exec := Online.execution bF D (v2Packing D) t log success leaves
       obtain ⟨y, hy, ry⟩ := exec.groups .residual (by decide) (by decide) (0 : Fin 1)
       have hp := probe_ordinary_traceSound ht hOrd hUniq ok
         (⟨by decide, by decide, by decide, by decide, by decide⟩ : Single .residual) (0 : Fin 1) (0 : Fin 1) rfl hab35
+      rw [pin3H_suffix_p] at hp
       have ey : y = value (H (suffix d35 1)) := Option.some.inj (hy.symm.trans hp)
       rw [ey] at ry
       exact vrho.trans (by rw [ordinaryCoin, ← reduce_basis]; exact ry)
@@ -1156,17 +1248,20 @@ theorem from_proof_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layo
       rw [vclaim, firstClaim_eq_commuted hEmb (packet D t r), hv_inact, hkap_val,
         hdata27_bytes, hood_bytes]
       have hb27 : (packet D t r).body .ood 0 = slice x 5640 2400 := by
-        have h1 := boundBody t (script log) x claims stops (publicBytes pay env) z ok 27
+        have h1 := boundBody t (script log) (Pin3Wire.swapMagic x) claims stops (publicBytes pay env) z ok 27
           [3] 2400 (by decide) rfl (by decide)
+        rw [Pin3Wire.pieces_swapMagic] at h1
         change bodies t (script log) .ood 0 = Sequential.pieces x claims 27 2400 at h1
         rw [show (packet D t r).body .ood 0 = bodies t (script log) .ood 0 from rfl, h1]
         rfl
-      have hb30 : (packet D t r).body .affineBatch 0 = slice x 8040 1800 :=
-        boundBody t (script log) x claims stops (publicBytes pay env) z ok 30 [] 1800
+      have hb30 : (packet D t r).body .affineBatch 0 = slice x 8040 1800 := by
+        have h1 := boundBody t (script log) (Pin3Wire.swapMagic x) claims stops (publicBytes pay env) z ok 30 [] 1800
           (by decide) rfl (by decide)
-      have hb31 : (packet D t r).body .kappa 0 = slice x 9840 40 :=
-        boundBody t (script log) x claims stops (publicBytes pay env) z ok 31 [] 40
+        rw [Pin3Wire.pieces_swapMagic] at h1; exact h1
+      have hb31 : (packet D t r).body .kappa 0 = slice x 9840 40 := by
+        have h1 := boundBody t (script log) (Pin3Wire.swapMagic x) claims stops (publicBytes pay env) z ok 31 [] 40
           (by decide) rfl (by decide)
+        rw [Pin3Wire.pieces_swapMagic] at h1; exact h1
       rw [hb27, hb30, hb31]
       simp only [UScalar.ofNatCore_val_eq, x]
       rfl

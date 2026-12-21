@@ -1,4 +1,5 @@
 import QueryWeightRefine
+import model.Bridge.Terminal
 
 namespace V2.Refine.OnlineProof
 open V2.Sound V2.Sound.RO V2.Sound.RO.Exchange
@@ -642,16 +643,16 @@ theorem point_weights_new_refines (hres60 : Reservation 60#usize)
 
 /-! ### 4. `inactive_groups_f` and `accum_inactive_and_mask_f` refinement -/
 
-/-- The 14 inactive-group membership table for `(u, v) ∈ Fin 4 × Fin 4` (where `j = 16*t + 4*v + u`). -/
+/-- The 14 inactive-group membership table for `(u, v) ∈ Fin 4 × Fin 4` (where `j = 16*t + 4*v + u`, V2-PIN-3). -/
 def inactGroupHas (g : ℕ) (u v : Fin 4) : Bool :=
   match v.val, u.val with
   | 0, 0 => g == 0 || g == 1 || g == 3 || g == 4 || g == 5 || g == 6 || g == 7 || g == 11 || g == 13
-  | 1, 2 => g == 1 || g == 3 || g == 4 || g == 5 || g == 6 || g == 7 || g == 10 || g == 13
+  | 1, 2 => g == 1 || g == 3 || g == 4 || g == 5 || g == 6 || g == 7
   | 1, 3 => g == 1 || g == 2 || g == 4 || g == 5 || g == 6 || g == 7 || g == 9
   | 2, 0 => g == 0 || g == 4 || g == 5 || g == 6 || g == 7 || g == 8 || g == 12
   | 3, 1 => g == 4 || g == 5 || g == 6 || g == 7 || g == 9
   | 3, 2 => g == 1 || g == 2 || g == 3 || g == 4 || g == 7 || g == 8 || g == 9 || g == 10 || g == 11 || g == 13
-  | 3, 3 => g == 0 || g == 1 || g == 2 || g == 6 || g == 7 || g == 8 || g == 9 || g == 10 || g == 11 || g == 12 || g == 13
+  | 3, 3 => g == 0 || g == 1 || g == 2 || g == 6 || g == 7 || g == 8 || g == 9 || g == 10 || g == 12 || g == 13
   | _, _ => g == 4 || g == 5 || g == 6 || g == 7
 
 def s2GroupNat (t : ℕ) : ℕ :=
@@ -663,10 +664,10 @@ theorem s2_inactive_groups_lt : ∀ t : Fin 64, s2GroupNat t.val < 14 := by
 
 theorem s2_inactive_groups_exact :
     ∀ (t : Fin 64) (u v : Fin 4),
-      V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) =
+      Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) =
         inactGroupHas (s2GroupNat t.val) u v := by
   unfold s2GroupNat f5w24_weights.S2_INACTIVE_GROUPS inactGroupHas
-    V2.ZK.Concrete.inactive V2.ZK.Concrete.active V2.ZK.Concrete.row
+    Payment.Pin3.inactive V2.ZK.Concrete.inactive V2.ZK.Concrete.active V2.ZK.Concrete.row
   decide
 
 theorem inactive_groups_f_loop_refines (eq : Array Quintic 64#usize)
@@ -1098,12 +1099,12 @@ theorem accum_mask_loop_refines (point : Samples10) (eq : Array Quintic 64#usize
     exact eout
 
 theorem inactive_group_sum (eqv : ℕ → F) (u v : Fin 4) :
-    (∑ t : Fin 64, if V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) then eqv t.val else 0) =
+    (∑ t : Fin 64, if Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) then eqv t.val else 0) =
     ∑ g : Fin 14, if inactGroupHas g.val u v then
       (∑ t : Fin 64, if s2GroupNat t.val = g.val then eqv t.val else 0)
     else 0 := by
   have h1 : ∀ t : Fin 64,
-      (if V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) then eqv t.val else 0) =
+      (if Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) then eqv t.val else 0) =
       ∑ g : Fin 14, if inactGroupHas g.val u v then
         (if s2GroupNat t.val = g.val then eqv t.val else 0)
       else 0 := by
@@ -1134,7 +1135,7 @@ theorem accum_inactive_and_mask_f_refines (mat0 : Mat4) (point : Samples10)
     ∃ out, f5w24_weights.accum_inactive_and_mask_f mat0 point eq k4 = Result.ok out ∧
       ∀ u v : Fin 4, ∃ q, Mat4Get out u.val v.val q ∧ CanonF q ∧
         absF q = ∑ t : Fin 64, eqv t.val *
-          ((if V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
+          ((if Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) then (1 : F) else 0) +
            absF k4 * V2.ZK.Concrete.weights pts 3 (16 * t.val + 4 * v.val + u.val)) := by
   intro x eqv pts
   obtain ⟨groups, egr, hgr⟩ := inactive_groups_f_refines eq heq
@@ -1152,57 +1153,72 @@ theorem accum_inactive_and_mask_f_refines (mat0 : Mat4) (point : Samples10)
   obtain ⟨g11, hg11, cg11, vg11⟩ := hgr 11 (by decide)
   obtain ⟨g12, hg12, cg12, vg12⟩ := hgr 12 (by decide)
   obtain ⟨g13, hg13, cg13, vg13⟩ := hgr 13 (by decide)
-  -- Group sums in exact order of `accum_inactive_and_mask_f`.
-  obtain ⟨q2, eq2, cq2, vq2⟩ := f_add g4 g5 cg4 cg5
-  obtain ⟨q4, eq4, cq4, vq4⟩ := f_add q2 g6 cq2 cg6
-  obtain ⟨g4567, eg4567, cg4567, vg4567⟩ := f_add q4 g7 cq4 cg7
-  obtain ⟨q8, eq8, cq8, vq8⟩ := f_add g0 g1 cg0 cg1
-  obtain ⟨q10, eq10, cq10, vq10⟩ := f_add q8 g3 cq8 cg3
-  obtain ⟨q11, eq11, cq11, vq11⟩ := f_add q10 g4567 cq10 cg4567
-  obtain ⟨q13, eq13, cq13, vq13⟩ := f_add q11 g11 cq11 cg11
-  obtain ⟨s00, es00, cs00, vs00⟩ := f_add q13 g13 cq13 cg13
-  obtain ⟨q15, eq15, cq15, vq15⟩ := f_add g1 g3 cg1 cg3
-  obtain ⟨q16, eq16, cq16, vq16⟩ := f_add q15 g4567 cq15 cg4567
-  obtain ⟨q18, eq18, cq18, vq18⟩ := f_add q16 g10 cq16 cg10
-  obtain ⟨s12, es12, cs12, vs12⟩ := f_add q18 g13 cq18 cg13
-  obtain ⟨q20, eq20, cq20, vq20⟩ := f_add g1 g2 cg1 cg2
-  obtain ⟨q21, eq21, cq21, vq21⟩ := f_add q20 g4567 cq20 cg4567
-  obtain ⟨s13, es13, cs13, vs13⟩ := f_add q21 g9 cq21 cg9
-  obtain ⟨q23, eq23, cq23, vq23⟩ := f_add g0 g4567 cg0 cg4567
-  obtain ⟨q25, eq25, cq25, vq25⟩ := f_add q23 g8 cq23 cg8
-  obtain ⟨s20, es20, cs20, vs20⟩ := f_add q25 g12 cq25 cg12
-  obtain ⟨s31, es31, cs31, vs31⟩ := f_add g4567 g9 cg4567 cg9
-  obtain ⟨q28, eq28, cq28, vq28⟩ := f_add q20 g7 cq20 cg7
-  obtain ⟨q29, eq29, cq29, vq29⟩ := f_add q28 g8 cq28 cg8
-  obtain ⟨q30, eq30, cq30, vq30⟩ := f_add q29 g9 cq29 cg9
-  obtain ⟨q31, eq31, cq31, vq31⟩ := f_add q30 g10 cq30 cg10
-  obtain ⟨q32, eq32, cq32, vq32⟩ := f_add q31 g11 cq31 cg11
-  obtain ⟨g_common, egc, cgc, vgc⟩ := f_add q32 g13 cq32 cg13
-  obtain ⟨q33, eq33, cq33, vq33⟩ := f_add g_common g3 cgc cg3
-  obtain ⟨s32, es32, cs32, vs32⟩ := f_add q33 g4 cq33 cg4
-  obtain ⟨q34, eq34, cq34, vq34⟩ := f_add g_common g0 cgc cg0
-  obtain ⟨q35, eq35, cq35, vq35⟩ := f_add q34 g6 cq34 cg6
-  obtain ⟨s33, es33, cs33, vs33⟩ := f_add q35 g12 cq35 cg12
+  -- Group sums in exact order of PIN-3 `accum_inactive_and_mask_f`.
+  obtain ⟨q2, eq2, cq2, vq2⟩ := f_add g0 g1 cg0 cg1
+  obtain ⟨q4, eq4, cq4, vq4⟩ := f_add q2 g3 cq2 cg3
+  obtain ⟨q6, eq6, cq6, vq6⟩ := f_add q4 g4 cq4 cg4
+  obtain ⟨q8, eq8, cq8, vq8⟩ := f_add q6 g5 cq6 cg5
+  obtain ⟨q10, eq10, cq10, vq10⟩ := f_add q8 g6 cq8 cg6
+  obtain ⟨q12, eq12, cq12, vq12⟩ := f_add q10 g7 cq10 cg7
+  obtain ⟨q14, eq14, cq14, vq14⟩ := f_add q12 g11 cq12 cg11
+  obtain ⟨s0, es0, cs0, vs0⟩ := f_add q14 g13 cq14 cg13
+  obtain ⟨q16, eq16, cq16, vq16⟩ := f_add g4 g5 cg4 cg5
+  obtain ⟨q17, eq17, cq17, vq17⟩ := f_add q16 g6 cq16 cg6
+  obtain ⟨s1, es1, cs1, vs1⟩ := f_add q17 g7 cq17 cg7
+  obtain ⟨q18, eq18, cq18, vq18⟩ := f_add g1 g3 cg1 cg3
+  obtain ⟨q19, eq19, cq19, vq19⟩ := f_add q18 g4 cq18 cg4
+  obtain ⟨q20, eq20, cq20, vq20⟩ := f_add q19 g5 cq19 cg5
+  obtain ⟨q21, eq21, cq21, vq21⟩ := f_add q20 g6 cq20 cg6
+  obtain ⟨s2, es2, cs2, vs2⟩ := f_add q21 g7 cq21 cg7
+  obtain ⟨q23, eq23, cq23, vq23⟩ := f_add g1 g2 cg1 cg2
+  obtain ⟨q24, eq24, cq24, vq24⟩ := f_add q23 g4 cq23 cg4
+  obtain ⟨q25, eq25, cq25, vq25⟩ := f_add q24 g5 cq24 cg5
+  obtain ⟨q26, eq26, cq26, vq26⟩ := f_add q25 g6 cq25 cg6
+  obtain ⟨q27, eq27, cq27, vq27⟩ := f_add q26 g7 cq26 cg7
+  obtain ⟨s3, es3, cs3, vs3⟩ := f_add q27 g9 cq27 cg9
+  obtain ⟨q29, eq29, cq29, vq29⟩ := f_add g0 g4 cg0 cg4
+  obtain ⟨q30, eq30, cq30, vq30⟩ := f_add q29 g5 cq29 cg5
+  obtain ⟨q31, eq31, cq31, vq31⟩ := f_add q30 g6 cq30 cg6
+  obtain ⟨q32, eq32, cq32, vq32⟩ := f_add q31 g7 cq31 cg7
+  obtain ⟨q34, eq34, cq34, vq34⟩ := f_add q32 g8 cq32 cg8
+  obtain ⟨s4, es4, cs4, vs4⟩ := f_add q34 g12 cq34 cg12
+  obtain ⟨s5, es5, cs5, vs5⟩ := f_add s1 g9 cs1 cg9
+  obtain ⟨q40, eq40, cq40, vq40⟩ := f_add q23 g3 cq23 cg3
+  obtain ⟨q41, eq41, cq41, vq41⟩ := f_add q40 g4 cq40 cg4
+  obtain ⟨q42, eq42, cq42, vq42⟩ := f_add q41 g7 cq41 cg7
+  obtain ⟨q43, eq43, cq43, vq43⟩ := f_add q42 g8 cq42 cg8
+  obtain ⟨q44, eq44, cq44, vq44⟩ := f_add q43 g9 cq43 cg9
+  obtain ⟨q46, eq46, cq46, vq46⟩ := f_add q44 g10 cq44 cg10
+  obtain ⟨q47, eq47, cq47, vq47⟩ := f_add q46 g11 cq46 cg11
+  obtain ⟨s6, es6, cs6, vs6⟩ := f_add q47 g13 cq47 cg13
+  obtain ⟨q49, eq49, cq49, vq49⟩ := f_add q2 g2 cq2 cg2
+  obtain ⟨q50, eq50, cq50, vq50⟩ := f_add q49 g6 cq49 cg6
+  obtain ⟨q51, eq51, cq51, vq51⟩ := f_add q50 g7 cq50 cg7
+  obtain ⟨q52, eq52, cq52, vq52⟩ := f_add q51 g8 cq51 cg8
+  obtain ⟨q53, eq53, cq53, vq53⟩ := f_add q52 g9 cq52 cg9
+  obtain ⟨q54, eq54, cq54, vq54⟩ := f_add q53 g10 cq53 cg10
+  obtain ⟨q55, eq55, cq55, vq55⟩ := f_add q54 g12 cq54 cg12
+  obtain ⟨s7, es7, cs7, vs7⟩ := f_add q55 g13 cq55 cg13
   -- Write the 16 entries into `mat0`.
-  obtain ⟨_, b0, r0, im0, up0, g_00, p0⟩ := mat4_set_ok mat0 0#usize 0#usize s00 (by decide) (by decide)
-  obtain ⟨_, b1, r1, im1, up1, g_10, p1⟩ := mat4_set_ok (b0 r0) 1#usize 0#usize g4567 (by decide) (by decide)
-  obtain ⟨_, b2, r2, im2, up2, g_20, p2⟩ := mat4_set_ok (b1 r1) 2#usize 0#usize g4567 (by decide) (by decide)
-  obtain ⟨_, b3, r3, im3, up3, g_30, p3⟩ := mat4_set_ok (b2 r2) 3#usize 0#usize g4567 (by decide) (by decide)
-  obtain ⟨_, b4, r4, im4, up4, g_01, p4⟩ := mat4_set_ok (b3 r3) 0#usize 1#usize g4567 (by decide) (by decide)
-  obtain ⟨_, b5, r5, im5, up5, g_11, p5⟩ := mat4_set_ok (b4 r4) 1#usize 1#usize g4567 (by decide) (by decide)
-  obtain ⟨_, b6, r6, im6, up6, g_21, p6⟩ := mat4_set_ok (b5 r5) 2#usize 1#usize s12 (by decide) (by decide)
-  obtain ⟨_, b7, r7, im7, up7, g_31, p7⟩ := mat4_set_ok (b6 r6) 3#usize 1#usize s13 (by decide) (by decide)
-  obtain ⟨_, b8, r8, im8, up8, g_02, p8⟩ := mat4_set_ok (b7 r7) 0#usize 2#usize s20 (by decide) (by decide)
-  obtain ⟨_, b9, r9, im9, up9, g_12, p9⟩ := mat4_set_ok (b8 r8) 1#usize 2#usize g4567 (by decide) (by decide)
-  obtain ⟨_, b10, r10, im10, up10, g_22, p10⟩ := mat4_set_ok (b9 r9) 2#usize 2#usize g4567 (by decide) (by decide)
-  obtain ⟨_, b11, r11, im11, up11, g_32, p11⟩ := mat4_set_ok (b10 r10) 3#usize 2#usize g4567 (by decide) (by decide)
-  obtain ⟨_, b12, r12, im12, up12, g_03, p12⟩ := mat4_set_ok (b11 r11) 0#usize 3#usize g4567 (by decide) (by decide)
-  obtain ⟨_, b13, r13, im13, up13, g_13, p13⟩ := mat4_set_ok (b12 r12) 1#usize 3#usize s31 (by decide) (by decide)
-  obtain ⟨_, b14, r14, im14, up14, g_23, p14⟩ := mat4_set_ok (b13 r13) 2#usize 3#usize s32 (by decide) (by decide)
-  obtain ⟨_, b15, r15, im15, up15, g_33, p15⟩ := mat4_set_ok (b14 r14) 3#usize 3#usize s33 (by decide) (by decide)
+  obtain ⟨_, b0, r0, im0, up0, g_00, p0⟩ := mat4_set_ok mat0 0#usize 0#usize s0 (by decide) (by decide)
+  obtain ⟨_, b1, r1, im1, up1, g_10, p1⟩ := mat4_set_ok (b0 r0) 1#usize 0#usize s1 (by decide) (by decide)
+  obtain ⟨_, b2, r2, im2, up2, g_20, p2⟩ := mat4_set_ok (b1 r1) 2#usize 0#usize s1 (by decide) (by decide)
+  obtain ⟨_, b3, r3, im3, up3, g_30, p3⟩ := mat4_set_ok (b2 r2) 3#usize 0#usize s1 (by decide) (by decide)
+  obtain ⟨_, b4, r4, im4, up4, g_01, p4⟩ := mat4_set_ok (b3 r3) 0#usize 1#usize s1 (by decide) (by decide)
+  obtain ⟨_, b5, r5, im5, up5, g_11, p5⟩ := mat4_set_ok (b4 r4) 1#usize 1#usize s1 (by decide) (by decide)
+  obtain ⟨_, b6, r6, im6, up6, g_21, p6⟩ := mat4_set_ok (b5 r5) 2#usize 1#usize s2 (by decide) (by decide)
+  obtain ⟨_, b7, r7, im7, up7, g_31, p7⟩ := mat4_set_ok (b6 r6) 3#usize 1#usize s3 (by decide) (by decide)
+  obtain ⟨_, b8, r8, im8, up8, g_02, p8⟩ := mat4_set_ok (b7 r7) 0#usize 2#usize s4 (by decide) (by decide)
+  obtain ⟨_, b9, r9, im9, up9, g_12, p9⟩ := mat4_set_ok (b8 r8) 1#usize 2#usize s1 (by decide) (by decide)
+  obtain ⟨_, b10, r10, im10, up10, g_22, p10⟩ := mat4_set_ok (b9 r9) 2#usize 2#usize s1 (by decide) (by decide)
+  obtain ⟨_, b11, r11, im11, up11, g_32, p11⟩ := mat4_set_ok (b10 r10) 3#usize 2#usize s1 (by decide) (by decide)
+  obtain ⟨_, b12, r12, im12, up12, g_03, p12⟩ := mat4_set_ok (b11 r11) 0#usize 3#usize s1 (by decide) (by decide)
+  obtain ⟨_, b13, r13, im13, up13, g_13, p13⟩ := mat4_set_ok (b12 r12) 1#usize 3#usize s5 (by decide) (by decide)
+  obtain ⟨_, b14, r14, im14, up14, g_23, p14⟩ := mat4_set_ok (b13 r13) 2#usize 3#usize s6 (by decide) (by decide)
+  obtain ⟨_, b15, r15, im15, up15, g_33, p15⟩ := mat4_set_ok (b14 r14) 3#usize 3#usize s7 (by decide) (by decide)
   let m16 := b15 r15
   let baseV : Fin 4 → Fin 4 → F := fun u v =>
-    ∑ t : Fin 64, if V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) then eqv t.val else 0
+    ∑ t : Fin 64, if Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) then eqv t.val else 0
   let grpSum : ℕ → F := fun g => ∑ t : Fin 64, if s2GroupNat t.val = g then eqv t.val else 0
   have hsum14 : ∀ u v : Fin 4, baseV u v =
       (if inactGroupHas 0 u v then grpSum 0 else 0) +
@@ -1235,70 +1251,70 @@ theorem accum_inactive_and_mask_f_refines (mat0 : Mat4) (point : Samples10)
         (u1 ≠ u0.val ∨ v1 ≠ v0.val) → Mat4Get mB u1 v1 q → Mat4Get mA u1 v1 q :=
       fun hp hne h => (hp _ _ _ hne).mpr h
     fin_cases v <;> fin_cases u
-    · refine ⟨s00, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) <| hstep p6 (by decide) <| hstep p5 (by decide) <| hstep p4 (by decide) <| hstep p3 (by decide) <| hstep p2 (by decide) <| hstep p1 (by decide) g_00, cs00, ?_⟩
+    · refine ⟨s0, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) <| hstep p6 (by decide) <| hstep p5 (by decide) <| hstep p4 (by decide) <| hstep p3 (by decide) <| hstep p2 (by decide) <| hstep p1 (by decide) g_00, cs0, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vs00, vq13, vq11, vq10, vq8, vg4567, vq4, vq2, vg0, vg1, vg3, vg4, vg5, vg6, vg7, vg11, vg13]; simp only [grpSum]; ring
-    · refine ⟨g4567, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) <| hstep p6 (by decide) <| hstep p5 (by decide) <| hstep p4 (by decide) <| hstep p3 (by decide) <| hstep p2 (by decide) g_10, cg4567, ?_⟩
+      rw [vs0, vq14, vq12, vq10, vq8, vq6, vq4, vq2, vg0, vg1, vg3, vg4, vg5, vg6, vg7, vg11, vg13]; simp only [grpSum]; ring
+    · refine ⟨s1, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) <| hstep p6 (by decide) <| hstep p5 (by decide) <| hstep p4 (by decide) <| hstep p3 (by decide) <| hstep p2 (by decide) g_10, cs1, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vg4567, vq4, vq2, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
-    · refine ⟨g4567, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) <| hstep p6 (by decide) <| hstep p5 (by decide) <| hstep p4 (by decide) <| hstep p3 (by decide) g_20, cg4567, ?_⟩
+      rw [vs1, vq17, vq16, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
+    · refine ⟨s1, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) <| hstep p6 (by decide) <| hstep p5 (by decide) <| hstep p4 (by decide) <| hstep p3 (by decide) g_20, cs1, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vg4567, vq4, vq2, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
-    · refine ⟨g4567, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) <| hstep p6 (by decide) <| hstep p5 (by decide) <| hstep p4 (by decide) g_30, cg4567, ?_⟩
+      rw [vs1, vq17, vq16, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
+    · refine ⟨s1, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) <| hstep p6 (by decide) <| hstep p5 (by decide) <| hstep p4 (by decide) g_30, cs1, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vg4567, vq4, vq2, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
-    · refine ⟨g4567, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) <| hstep p6 (by decide) <| hstep p5 (by decide) g_01, cg4567, ?_⟩
+      rw [vs1, vq17, vq16, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
+    · refine ⟨s1, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) <| hstep p6 (by decide) <| hstep p5 (by decide) g_01, cs1, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vg4567, vq4, vq2, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
-    · refine ⟨g4567, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) <| hstep p6 (by decide) g_11, cg4567, ?_⟩
+      rw [vs1, vq17, vq16, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
+    · refine ⟨s1, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) <| hstep p6 (by decide) g_11, cs1, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vg4567, vq4, vq2, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
-    · refine ⟨s12, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) g_21, cs12, ?_⟩
+      rw [vs1, vq17, vq16, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
+    · refine ⟨s2, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) <| hstep p7 (by decide) g_21, cs2, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vs12, vq18, vq16, vq15, vg4567, vq4, vq2, vg1, vg3, vg4, vg5, vg6, vg7, vg10, vg13]; simp only [grpSum]; ring
-    · refine ⟨s13, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) g_31, cs13, ?_⟩
+      rw [vs2, vq21, vq20, vq19, vq18, vg1, vg3, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
+    · refine ⟨s3, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) <| hstep p8 (by decide) g_31, cs3, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vs13, vq21, vq20, vg4567, vq4, vq2, vg1, vg2, vg4, vg5, vg6, vg7, vg9]; simp only [grpSum]; ring
-    · refine ⟨s20, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) g_02, cs20, ?_⟩
+      rw [vs3, vq27, vq26, vq25, vq24, vq23, vg1, vg2, vg4, vg5, vg6, vg7, vg9]; simp only [grpSum]; ring
+    · refine ⟨s4, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) <| hstep p9 (by decide) g_02, cs4, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vs20, vq25, vq23, vg4567, vq4, vq2, vg0, vg4, vg5, vg6, vg7, vg8, vg12]; simp only [grpSum]; ring
-    · refine ⟨g4567, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) g_12, cg4567, ?_⟩
+      rw [vs4, vq34, vq32, vq31, vq30, vq29, vg0, vg4, vg5, vg6, vg7, vg8, vg12]; simp only [grpSum]; ring
+    · refine ⟨s1, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) <| hstep p10 (by decide) g_12, cs1, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vg4567, vq4, vq2, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
-    · refine ⟨g4567, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) g_22, cg4567, ?_⟩
+      rw [vs1, vq17, vq16, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
+    · refine ⟨s1, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) <| hstep p11 (by decide) g_22, cs1, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vg4567, vq4, vq2, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
-    · refine ⟨g4567, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) g_32, cg4567, ?_⟩
+      rw [vs1, vq17, vq16, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
+    · refine ⟨s1, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) <| hstep p12 (by decide) g_32, cs1, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vg4567, vq4, vq2, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
-    · refine ⟨g4567, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) g_03, cg4567, ?_⟩
+      rw [vs1, vq17, vq16, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
+    · refine ⟨s1, hstep p15 (by decide) <| hstep p14 (by decide) <| hstep p13 (by decide) g_03, cs1, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vg4567, vq4, vq2, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
-    · refine ⟨s31, hstep p15 (by decide) <| hstep p14 (by decide) g_13, cs31, ?_⟩
+      rw [vs1, vq17, vq16, vg4, vg5, vg6, vg7]; simp only [grpSum]; ring
+    · refine ⟨s5, hstep p15 (by decide) <| hstep p14 (by decide) g_13, cs5, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vs31, vg4567, vq4, vq2, vg4, vg5, vg6, vg7, vg9]; simp only [grpSum]; ring
-    · refine ⟨s32, hstep p15 (by decide) g_23, cs32, ?_⟩
+      rw [vs5, vs1, vq17, vq16, vg4, vg5, vg6, vg7, vg9]; simp only [grpSum]; ring
+    · refine ⟨s6, hstep p15 (by decide) g_23, cs6, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vs32, vq33, vgc, vq32, vq31, vq30, vq29, vq28, vq20, vg1, vg2, vg3, vg4, vg7, vg8, vg9, vg10, vg11, vg13]; simp only [grpSum]; ring
-    · refine ⟨s33, g_33, cs33, ?_⟩
+      rw [vs6, vq47, vq46, vq44, vq43, vq42, vq41, vq40, vq23, vg1, vg2, vg3, vg4, vg7, vg8, vg9, vg10, vg11, vg13]; simp only [grpSum]; ring
+    · refine ⟨s7, g_33, cs7, ?_⟩
       simp only [inactGroupHas, Fin.val_zero, Fin.val_succ, ↓reduceIte, beq_iff_eq, Bool.or_eq_true,
         Nat.reduceEqDiff, or_false, or_true, add_zero, zero_add]
-      rw [vs33, vq35, vq34, vgc, vq32, vq31, vq30, vq29, vq28, vq20, vg0, vg1, vg2, vg6, vg7, vg8, vg9, vg10, vg11, vg12, vg13]; simp only [grpSum]; ring
+      rw [vs7, vq55, vq54, vq53, vq52, vq51, vq50, vq49, vq2, vg0, vg1, vg2, vg6, vg7, vg8, vg9, vg10, vg12, vg13]; simp only [grpSum]; ring
   obtain ⟨out, eout, hout⟩ := accum_mask_loop_refines point eq k4 hp heq ck4 baseV 10 0#usize m16 rfl hm16
   refine ⟨out, ?_, fun u v => ?_⟩
   · unfold f5w24_weights.accum_inactive_and_mask_f
@@ -1310,9 +1326,10 @@ theorem accum_inactive_and_mask_f_refines (mat0 : Mat4) (point : Samples10)
       array_index_of_getElem? groups 9#usize hg9, array_index_of_getElem? groups 10#usize hg10,
       array_index_of_getElem? groups 11#usize hg11, array_index_of_getElem? groups 12#usize hg12,
       array_index_of_getElem? groups 13#usize hg13,
-      eq2, eq4, eg4567, eq8, eq10, eq11, eq13, es00, eq15, eq16, eq18, es12,
-      eq20, eq21, es13, eq23, eq25, es20, es31, eq28, eq29, eq30, eq31, eq32, egc,
-      eq33, es32, eq34, eq35, es33, bind_ok]
+      eq2, eq4, eq6, eq8, eq10, eq12, eq14, es0, eq16, eq17, es1, eq18, eq19, eq20, eq21, es2,
+      eq23, eq24, eq25, eq26, eq27, es3, eq29, eq30, eq31, eq32, eq34, es4, es5,
+      eq40, eq41, eq42, eq43, eq44, eq46, eq47, es6, eq49, eq50, eq51, eq52, eq53, eq54, eq55, es7,
+      bind_ok]
     simp only [im0, up0, im1, up1, im2, up2, im3, up3, im4, up4, im5, up5,
       im6, up6, im7, up7, im8, up8, im9, up9, im10, up10, im11, up11, im12, up12, im13, up13,
       im14, up14, im15, up15, uncurry_pair, bind_ok]
@@ -1328,7 +1345,7 @@ theorem accum_inactive_and_mask_f_refines (mat0 : Mat4) (point : Samples10)
       simp only [maskTerm, dif_pos i.isLt]
       split_ifs <;> ring
     rw [hmask, Finset.mul_sum]
-    change (∑ t : Fin 64, if V2.ZK.Concrete.inactive (16 * t.val + 4 * v.val + u.val) then eqv t.val else 0) +
+    change (∑ t : Fin 64, if Payment.Pin3.inactive (16 * t.val + 4 * v.val + u.val) then eqv t.val else 0) +
       (∑ t : Fin 64, absF k4 * (eqv t.val * V2.ZK.Concrete.weights pts 3 (16 * t.val + 4 * v.val + u.val))) = _
     rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl

@@ -100,9 +100,9 @@ theorem branch_ok_only {α β : Type} (r : core.result.Result α verifier.Error)
       let cf ← core.result.Result.Insts.CoreOpsTry.branch r
       match cf with
       | .Continue v => k v
-      | .Break residual =>
+      | .Break rErr =>
         let r' ← core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
-          QueryGeometryF5 (core.convert.FromSame verifier.Error) residual
+          QueryGeometryF5 (core.convert.FromSame verifier.Error) rErr
         Result.ok (ControlFlow.done r')) = Result.ok res)
     (notErr : ∀ e, res ≠ ControlFlow.done (core.result.Result.Err e)) :
     ∃ v, r = .Ok v ∧ k v = Result.ok res := by

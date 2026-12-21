@@ -667,35 +667,35 @@ private theorem copy_residual_total (pv pw cv cw : Array Quintic 2#usize) (h chi
   exact ⟨res, rfl⟩
 
 private theorem copy_tables_bounds :
-    N_GL = 30#usize ∧ N_SCRATCH = 73#usize ∧ COPY_LINKS_24_COUNT = 133#usize ∧
-    COPY_PATTERNS_24_COUNT = 13#usize ∧
-    (∀ i : Fin 133,
+    N_GL = 32#usize ∧ N_SCRATCH = 83#usize ∧ COPY_LINKS_24_COUNT = 139#usize ∧
+    COPY_PATTERNS_24_COUNT = 16#usize ∧
+    (∀ i : Fin 139,
       let lk := COPY_LINKS_24.val[i.val]'(by simp only [COPY_LINKS_24.property, UScalar.ofNatCore_val_eq]; exact i.isLt)
       (U16.wrapping_shr lk.p_row 4#u32).val < 64 ∧
       (U16.wrapping_shr lk.c_row 4#u32).val < 64 ∧
-      lk.p_gl.val < 73 ∧ lk.c_gl.val < 73 ∧
-      30 + lk.p_gpl.val < 73 ∧ 30 + lk.c_gpl.val < 73) ∧
+      lk.p_gl.val < 83 ∧ lk.c_gl.val < 83 ∧
+      32 + lk.p_gpl.val < 83 ∧ 32 + lk.c_gpl.val < 83) ∧
     (∀ g : Fin 4,
       let c0 := (GL_OFFSETS.val[g.val]'(by simp only [GL_OFFSETS.property, UScalar.ofNatCore_val_eq]; omega)).val
       let c1 := (GL_OFFSETS.val[g.val + 1]'(by simp only [GL_OFFSETS.property, UScalar.ofNatCore_val_eq]; omega)).val
       let p0 := (GPL_OFFSETS.val[g.val]'(by simp only [GPL_OFFSETS.property, UScalar.ofNatCore_val_eq]; omega)).val
       let p1 := (GPL_OFFSETS.val[g.val + 1]'(by simp only [GPL_OFFSETS.property, UScalar.ofNatCore_val_eq]; omega)).val
-      c0 ≤ c1 ∧ c1 ≤ 30 ∧ p0 ≤ p1 ∧ p1 ≤ 43) ∧
-    (∀ c : Fin 30,
+      c0 ≤ c1 ∧ c1 ≤ 32 ∧ p0 ≤ p1 ∧ p1 ≤ 51) ∧
+    (∀ c : Fin 32,
       (GL_LOCALS.val[c.val]'(by simp only [GL_LOCALS.property, UScalar.ofNatCore_val_eq]; exact c.isLt)).val < 16 ∧
       (TAG_OFFSETS.val[c.val]'(by simp only [TAG_OFFSETS.property, UScalar.ofNatCore_val_eq]; omega)).val ≤
         (TAG_OFFSETS.val[c.val + 1]'(by simp only [TAG_OFFSETS.property, UScalar.ofNatCore_val_eq]; omega)).val ∧
-      (TAG_OFFSETS.val[c.val + 1]'(by simp only [TAG_OFFSETS.property, UScalar.ofNatCore_val_eq]; omega)).val ≤ 266) ∧
-    (∀ t : Fin 266, (TAG_BLOCKS.val[t.val]'(by simp only [TAG_BLOCKS.property, UScalar.ofNatCore_val_eq]; exact t.isLt)).val < 64) ∧
-    (∀ pc : Fin 43,
+      (TAG_OFFSETS.val[c.val + 1]'(by simp only [TAG_OFFSETS.property, UScalar.ofNatCore_val_eq]; omega)).val ≤ 278) ∧
+    (∀ t : Fin 278, (TAG_BLOCKS.val[t.val]'(by simp only [TAG_BLOCKS.property, UScalar.ofNatCore_val_eq]; exact t.isLt)).val < 64) ∧
+    (∀ pc : Fin 51,
       (GPL_LOCALS.val[pc.val]'(by simp only [GPL_LOCALS.property, UScalar.ofNatCore_val_eq]; exact pc.isLt)).val < 16 ∧
-      (GPL_PATS.val[pc.val]'(by simp only [GPL_PATS.property, UScalar.ofNatCore_val_eq]; exact pc.isLt)).val < 13) := by
+      (GPL_PATS.val[pc.val]'(by simp only [GPL_PATS.property, UScalar.ofNatCore_val_eq]; exact pc.isLt)).val < 16) := by
   unfold N_GL N_SCRATCH COPY_LINKS_24_COUNT COPY_PATTERNS_24_COUNT
     COPY_LINKS_24 GL_OFFSETS GPL_OFFSETS GL_LOCALS TAG_OFFSETS TAG_BLOCKS GPL_LOCALS GPL_PATS
   decide
 
 private theorem add_quintic_to_raw_total (sr : alloc.vec.Vec (Array U64 5#usize))
-    (hsr : sr.val.length = 73) (idx : Usize) (hidx : idx.val < 73) (q : Quintic) :
+    (hsr : sr.val.length = 83) (idx : Usize) (hidx : idx.val < 83) (q : Quintic) :
     ∃ sr', (do
       let (dst, back) ← alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Array U64 5#usize)) sr idx
       let i0 ← Array.index_usize q 0#usize
@@ -723,7 +723,7 @@ private theorem add_quintic_to_raw_total (sr : alloc.vec.Vec (Array U64 5#usize)
       let i18 ← Array.index_usize d4 4#usize
       let i19 ← lift (Std.U64.wrapping_add i18 i17)
       let d5 ← Array.update d4 4#usize i19
-      Result.ok (back d5)) = Result.ok sr' ∧ sr'.val.length = 73 := by
+      Result.ok (back d5)) = Result.ok sr' ∧ sr'.val.length = 83 := by
   obtain ⟨dst, back, hmut, hlen⟩ := vec_idx_mut_ok sr idx (by omega)
   obtain ⟨q0, hq0, _⟩ := array_idx_ok q 0#usize (by decide)
   obtain ⟨q1, hq1, _⟩ := array_idx_ok q 1#usize (by decide)
@@ -750,9 +750,9 @@ private theorem add_quintic_to_raw_total (sr : alloc.vec.Vec (Array U64 5#usize)
     bind_lift, bind_ok, Aeneas.Std.uncurry]
 
 private theorem add_quintic_to_raw_cont {β : Type} (sr : alloc.vec.Vec (Array U64 5#usize))
-    (hsr : sr.val.length = 73) (idx : Usize) (hidx : idx.val < 73) (q : Quintic)
+    (hsr : sr.val.length = 83) (idx : Usize) (hidx : idx.val < 83) (q : Quintic)
     (k : alloc.vec.Vec (Array U64 5#usize) → Result β) :
-    ∃ sr', sr'.val.length = 73 ∧ (do
+    ∃ sr', sr'.val.length = 83 ∧ (do
       let (dst, back) ← alloc.vec.Vec.index_mut (core.slice.index.SliceIndexUsizeSlice (Array U64 5#usize)) sr idx
       let i0 ← Array.index_usize q 0#usize
       let i1 ← lift (UScalar.cast .U64 i0)
@@ -821,21 +821,21 @@ private theorem from_usize_u16_val_rev (x : U16) : (core.convert.num.FromUsizeU1
 
 private theorem copy_loop0_total (sel : Selectors24) (append_index : U64) (variant : Variant24) :
     ∀ (rem : ℕ) (idx : Usize) (sr : alloc.vec.Vec (Array U64 5#usize)),
-      idx.val + rem = 133 → sr.val.length = 73 →
+      idx.val + rem = 139 → sr.val.length = 83 →
       ∃ sr', evaluate_pair_with_selectors_24_loop0 sel append_index variant sr idx =
-          Result.ok (sel, sr') ∧ sr'.val.length = 73 := by
+          Result.ok (sel, sr') ∧ sr'.val.length = 83 := by
   intro rem
   induction rem with
   | zero =>
     intro idx sr hsum hlen
     have hstop : ¬ idx < COPY_LINKS_24_COUNT := by
-      rw [copy_tables_bounds.2.2.1]; change ¬ idx.val < 133; omega
+      rw [copy_tables_bounds.2.2.1]; change ¬ idx.val < 139; omega
     refine ⟨sr, ?_, hlen⟩
     unfold evaluate_pair_with_selectors_24_loop0; rw [loop]
     simp only [evaluate_pair_with_selectors_24_loop0.body, hstop, ↓reduceIte, bind_ok]
   | succ k ih =>
     intro idx sr hsum hlen
-    have hilt : idx.val < 133 := by omega
+    have hilt : idx.val < 139 := by omega
     have hcond : idx < COPY_LINKS_24_COUNT := by rw [copy_tables_bounds.2.2.1]; exact hilt
     have hlk_at : COPY_LINKS_24.val[idx.val]? = some (COPY_LINKS_24.val[idx.val]'(by rw [COPY_LINKS_24.property]; exact hilt)) :=
       List.getElem?_eq_getElem (by rw [COPY_LINKS_24.property]; exact hilt)
@@ -847,7 +847,7 @@ private theorem copy_loop0_total (sel : Selectors24) (append_index : U64) (varia
       (by rw [from_usize_u16_val_rev]; exact hp_row)
     obtain ⟨q1, hq1, _⟩ := array_idx_ok sel.high (core.convert.num.FromUsizeU16.from (U16.wrapping_shr lk.c_row 4#u32))
       (by rw [from_usize_u16_val_rev]; exact hc_row)
-    have hS : 134 < UScalar.size .Usize := UScalar.hSize 134#usize
+    have hS : 140 < UScalar.size .Usize := UScalar.hSize 140#usize
     have hidx1 : (Usize.wrapping_add idx 1#usize).val = idx.val + 1 := by
       rw [Usize.wrapping_add_val_eq, UScalar.ofNatCore_val_eq, Nat.mod_eq_of_lt (by omega)]
     have hstep1 : ∃ sr1,
@@ -888,7 +888,7 @@ private theorem copy_loop0_total (sel : Selectors24) (append_index : U64) (varia
           let i44 ← Array.index_usize dst10 4#usize; let i45 ← lift (Std.U64.wrapping_add i44 i43)
           let a ← Array.update dst10 4#usize i45
           Result.ok (back1 a)
-        else Result.ok sr) = Result.ok sr1 ∧ sr1.val.length = 73 := by
+        else Result.ok sr) = Result.ok sr1 ∧ sr1.val.length = 83 := by
       cases act
       · exact ⟨sr, rfl, hlen⟩
       · simp only [↓reduceIte]
@@ -917,16 +917,16 @@ private theorem copy_loop0_total (sel : Selectors24) (append_index : U64) (varia
           (core.convert.num.FromUsizeU8.from lk.c_gl) (by rw [from_usize_u8_val_rev]; exact hc_gl) q1
         exact ⟨sr3, eq1.trans esr3, hlen3⟩
     obtain ⟨sr1, esr1, hlen1⟩ := hstep1
-    have hp_gpl_v : (Usize.wrapping_add N_GL (core.convert.num.FromUsizeU8.from lk.p_gpl)).val < 73 := by
-      have h30 : N_GL.val = 30 := by rw [copy_tables_bounds.1]; rfl
-      have hltS : 30 + lk.p_gpl.val < UScalar.size .Usize :=
-        Nat.lt_trans hp_gpl (Nat.lt_trans (by decide : 73 < 134) hS)
-      rw [Usize.wrapping_add_val_eq, h30, from_usize_u8_val_rev, Nat.mod_eq_of_lt hltS]; exact hp_gpl
-    have hc_gpl_v : (Usize.wrapping_add N_GL (core.convert.num.FromUsizeU8.from lk.c_gpl)).val < 73 := by
-      have h30 : N_GL.val = 30 := by rw [copy_tables_bounds.1]; rfl
-      have hltS : 30 + lk.c_gpl.val < UScalar.size .Usize :=
-        Nat.lt_trans hc_gpl (Nat.lt_trans (by decide : 73 < 134) hS)
-      rw [Usize.wrapping_add_val_eq, h30, from_usize_u8_val_rev, Nat.mod_eq_of_lt hltS]; exact hc_gpl
+    have hp_gpl_v : (Usize.wrapping_add N_GL (core.convert.num.FromUsizeU8.from lk.p_gpl)).val < 83 := by
+      have h32 : N_GL.val = 32 := by rw [copy_tables_bounds.1]; rfl
+      have hltS : 32 + lk.p_gpl.val < UScalar.size .Usize :=
+        Nat.lt_trans hp_gpl (Nat.lt_trans (by decide : 83 < 140) hS)
+      rw [Usize.wrapping_add_val_eq, h32, from_usize_u8_val_rev, Nat.mod_eq_of_lt hltS]; exact hp_gpl
+    have hc_gpl_v : (Usize.wrapping_add N_GL (core.convert.num.FromUsizeU8.from lk.c_gpl)).val < 83 := by
+      have h32 : N_GL.val = 32 := by rw [copy_tables_bounds.1]; rfl
+      have hltS : 32 + lk.c_gpl.val < UScalar.size .Usize :=
+        Nat.lt_trans hc_gpl (Nat.lt_trans (by decide : 83 < 140) hS)
+      rw [Usize.wrapping_add_val_eq, h32, from_usize_u8_val_rev, Nat.mod_eq_of_lt hltS]; exact hc_gpl
     obtain ⟨sr2, hlen2, eq2⟩ := add_quintic_to_raw_cont sr1 hlen1
       (Usize.wrapping_add N_GL (core.convert.num.FromUsizeU8.from lk.p_gpl)) hp_gpl_v q
       (fun sr2 => do
@@ -966,21 +966,21 @@ private theorem copy_loop0_total (sel : Selectors24) (append_index : U64) (varia
     unfold evaluate_pair_with_selectors_24_loop0; rw [loop]; simp only [hbody, bind_ok]
     exact esr'
 
-private theorem copy_loop1_total (sr : alloc.vec.Vec (Array U64 5#usize)) (hsr : sr.val.length = 73) :
+private theorem copy_loop1_total (sr : alloc.vec.Vec (Array U64 5#usize)) (hsr : sr.val.length = 83) :
     ∀ (rem : ℕ) (k : Usize) (sc : alloc.vec.Vec Quintic),
-      k.val + rem = 73 → sc.val.length = 73 →
-      ∃ sc', evaluate_pair_with_selectors_24_loop1 sr sc k = Result.ok sc' ∧ sc'.val.length = 73 := by
+      k.val + rem = 83 → sc.val.length = 83 →
+      ∃ sc', evaluate_pair_with_selectors_24_loop1 sr sc k = Result.ok sc' ∧ sc'.val.length = 83 := by
   intro rem
   induction rem with
   | zero =>
     intro k sc hsum hlen
-    have hstop : ¬ k < N_SCRATCH := by rw [copy_tables_bounds.2.1]; change ¬ k.val < 73; omega
+    have hstop : ¬ k < N_SCRATCH := by rw [copy_tables_bounds.2.1]; change ¬ k.val < 83; omega
     refine ⟨sc, ?_, hlen⟩
     unfold evaluate_pair_with_selectors_24_loop1; rw [loop]
     simp only [evaluate_pair_with_selectors_24_loop1.body, hstop, ↓reduceIte, bind_ok]
   | succ rem' ih =>
     intro k sc hsum hlen
-    have hklt : k.val < 73 := by omega
+    have hklt : k.val < 83 := by omega
     have hcond : k < N_SCRATCH := by rw [copy_tables_bounds.2.1]; exact hklt
     obtain ⟨r, hr⟩ := vec_idx_ok sr k (by omega)
     obtain ⟨r0, hr0, _⟩ := array_idx_ok r 0#usize (by decide)
@@ -994,7 +994,7 @@ private theorem copy_loop1_total (sr : alloc.vec.Vec (Array U64 5#usize)) (hsr :
     obtain ⟨u3, hu3⟩ := red1_total r3
     obtain ⟨u4, hu4⟩ := red1_total r4
     obtain ⟨_, back, hmut, hblen⟩ := vec_idx_mut_ok sc k (by omega)
-    have hS : 74 < UScalar.size .Usize := UScalar.hSize 74#usize
+    have hS : 84 < UScalar.size .Usize := UScalar.hSize 84#usize
     have hk1 : (Usize.wrapping_add k 1#usize).val = k.val + 1 := by
       rw [Usize.wrapping_add_val_eq, UScalar.ofNatCore_val_eq, Nat.mod_eq_of_lt (by omega)]
     set sc1 := back (Array.make 5#usize [u0, u1, u2, u3, u4])
@@ -1008,7 +1008,7 @@ private theorem copy_loop1_total (sr : alloc.vec.Vec (Array U64 5#usize)) (hsr :
     unfold evaluate_pair_with_selectors_24_loop1; rw [loop]; simp only [hbody, bind_ok]
     exact esc'
 
-private theorem copy_loop2_loop0_loop0_total (a : Array Quintic 64#usize) (t1 : Usize) (ht1 : t1.val ≤ 266) :
+private theorem copy_loop2_loop0_loop0_total (a : Array Quintic 64#usize) (t1 : Usize) (ht1 : t1.val ≤ 278) :
     ∀ (rem : ℕ) (t : Usize) (sh0 sh1 sh2 sh3 sh4 sd0 sd1 sd2 sd3 sd4 : U64),
       t.val + rem = t1.val →
       ∃ out, evaluate_pair_with_selectors_24_loop2_loop0_loop0 a t1 sh0 sh1 sh2 sh3 sh4 sd0 sd1 sd2 sd3 sd4 t =
@@ -1024,21 +1024,21 @@ private theorem copy_loop2_loop0_loop0_total (a : Array Quintic 64#usize) (t1 : 
   | succ rem' ih =>
     intro t sh0 sh1 sh2 sh3 sh4 sd0 sd1 sd2 sd3 sd4 hsum
     have htlt : t.val < t1.val := by omega
-    have ht266 : t.val < 266 := by omega
+    have ht278 : t.val < 278 := by omega
     have hcond : t < t1 := htlt
-    have htb_at : TAG_BLOCKS.val[t.val]? = some (TAG_BLOCKS.val[t.val]'(by rw [TAG_BLOCKS.property]; exact ht266)) :=
-      List.getElem?_eq_getElem (by rw [TAG_BLOCKS.property]; exact ht266)
-    have htb : Array.index_usize TAG_BLOCKS t = Result.ok (TAG_BLOCKS.val[t.val]'(by rw [TAG_BLOCKS.property]; exact ht266)) :=
+    have htb_at : TAG_BLOCKS.val[t.val]? = some (TAG_BLOCKS.val[t.val]'(by rw [TAG_BLOCKS.property]; exact ht278)) :=
+      List.getElem?_eq_getElem (by rw [TAG_BLOCKS.property]; exact ht278)
+    have htb : Array.index_usize TAG_BLOCKS t = Result.ok (TAG_BLOCKS.val[t.val]'(by rw [TAG_BLOCKS.property]; exact ht278)) :=
       array_index_of_getElem? TAG_BLOCKS t htb_at
-    have hblk := copy_tables_bounds.2.2.2.2.2.2.2.1 ⟨t.val, ht266⟩
+    have hblk := copy_tables_bounds.2.2.2.2.2.2.2.1 ⟨t.val, ht278⟩
     obtain ⟨q, hq, _⟩ := array_idx_ok a (core.convert.num.FromUsizeU8.from _) (by rw [from_usize_u8_val_rev]; exact hblk)
-    obtain ⟨tv, htv, _⟩ := array_idx_ok TAG_VALS t ht266
+    obtain ⟨tv, htv, _⟩ := array_idx_ok TAG_VALS t ht278
     obtain ⟨q0, hq0, _⟩ := array_idx_ok q 0#usize (by decide)
     obtain ⟨q1, hq1, _⟩ := array_idx_ok q 1#usize (by decide)
     obtain ⟨q2, hq2, _⟩ := array_idx_ok q 2#usize (by decide)
     obtain ⟨q3, hq3, _⟩ := array_idx_ok q 3#usize (by decide)
     obtain ⟨q4, hq4, _⟩ := array_idx_ok q 4#usize (by decide)
-    have hS : 267 < UScalar.size .Usize := UScalar.hSize 267#usize
+    have hS : 279 < UScalar.size .Usize := UScalar.hSize 279#usize
     have ht2 : (Usize.wrapping_add t 1#usize).val = t.val + 1 := by
       rw [Usize.wrapping_add_val_eq, UScalar.ofNatCore_val_eq, Nat.mod_eq_of_lt (by omega)]
     have hbody : ∃ sh0' sh1' sh2' sh3' sh4' sd0' sd1' sd2' sd3' sd4',
@@ -1054,7 +1054,7 @@ private theorem copy_loop2_loop0_loop0_total (a : Array Quintic 64#usize) (t1 : 
     exact hout
 
 private theorem copy_loop2_loop0_total (sel : Selectors24) (sc : alloc.vec.Vec Quintic)
-    (hsc : sc.val.length = 73) (c_end : Usize) (hc_end : c_end.val ≤ 30) :
+    (hsc : sc.val.length = 83) (c_end : Usize) (hc_end : c_end.val ≤ 32) :
     ∀ (rem : ℕ) (c : Usize) (wd td : DenseDot),
       c.val + rem = c_end.val →
       ∃ wd' td', evaluate_pair_with_selectors_24_loop2_loop0 sel sc wd td c c_end =
@@ -1070,16 +1070,16 @@ private theorem copy_loop2_loop0_total (sel : Selectors24) (sc : alloc.vec.Vec Q
   | succ rem' ih =>
     intro c wd td hsum
     have hclt : c.val < c_end.val := by omega
-    have hc30 : c.val < 30 := by omega
+    have hc32 : c.val < 32 := by omega
     have hcond : c < c_end := hclt
-    obtain ⟨hloc, hto_le, hto_hi⟩ := copy_tables_bounds.2.2.2.2.2.2.1 ⟨c.val, hc30⟩
-    have hgl_at : GL_LOCALS.val[c.val]? = some (GL_LOCALS.val[c.val]'(by rw [GL_LOCALS.property]; exact hc30)) :=
-      List.getElem?_eq_getElem (by rw [GL_LOCALS.property]; exact hc30)
+    obtain ⟨hloc, hto_le, hto_hi⟩ := copy_tables_bounds.2.2.2.2.2.2.1 ⟨c.val, hc32⟩
+    have hgl_at : GL_LOCALS.val[c.val]? = some (GL_LOCALS.val[c.val]'(by rw [GL_LOCALS.property]; exact hc32)) :=
+      List.getElem?_eq_getElem (by rw [GL_LOCALS.property]; exact hc32)
     have hgl := array_index_of_getElem? GL_LOCALS c hgl_at
     obtain ⟨low, hlow, _⟩ := array_idx_ok sel.low (core.convert.num.FromUsizeU8.from _) (by rw [from_usize_u8_val_rev]; exact hloc)
     obtain ⟨hs, hhs⟩ := vec_idx_ok sc c (by omega)
     obtain ⟨wd1, hwd1⟩ := dense_push_total wd low hs
-    have hS : 32 < UScalar.size .Usize := UScalar.hSize 32#usize
+    have hS : 34 < UScalar.size .Usize := UScalar.hSize 34#usize
     have hc1 : (Usize.wrapping_add c 1#usize).val = c.val + 1 := by
       rw [Usize.wrapping_add_val_eq, UScalar.ofNatCore_val_eq, Nat.mod_eq_of_lt (by omega)]
     have hto0_at : TAG_OFFSETS.val[c.val]? = some (TAG_OFFSETS.val[c.val]'(by simp only [TAG_OFFSETS.property, UScalar.ofNatCore_val_eq]; omega)) :=
@@ -1092,7 +1092,7 @@ private theorem copy_loop2_loop0_total (sel : Selectors24) (sc : alloc.vec.Vec Q
     set t0u := core.convert.num.FromUsizeU16.from (TAG_OFFSETS.val[c.val]'(by simp only [TAG_OFFSETS.property, UScalar.ofNatCore_val_eq]; omega))
     set t1u := core.convert.num.FromUsizeU16.from (TAG_OFFSETS.val[c.val + 1]'(by simp only [TAG_OFFSETS.property, UScalar.ofNatCore_val_eq]; omega))
     have ht0v : t0u.val ≤ t1u.val := by rw [from_usize_u16_val_rev, from_usize_u16_val_rev]; exact hto_le
-    have ht1v : t1u.val ≤ 266 := by rw [from_usize_u16_val_rev]; exact hto_hi
+    have ht1v : t1u.val ≤ 278 := by rw [from_usize_u16_val_rev]; exact hto_hi
     obtain ⟨⟨sh0, sh1, sh2, sh3, sh4, sd0, sd1, sd2, sd3, sd4⟩, hinner⟩ :=
       copy_loop2_loop0_loop0_total sel.high t1u ht1v (t1u.val - t0u.val) t0u 0#u64 0#u64 0#u64 0#u64 0#u64 0#u64 0#u64 0#u64 0#u64 0#u64 (by omega)
     obtain ⟨f0, hf0⟩ := fold_m31_total sh0; obtain ⟨u0, hu0⟩ := red_u64_total (U64.wrapping_add (U64.wrapping_mul f0 evaluate_pair_with_selectors_24.TAG_BASE) sd0)
@@ -1113,8 +1113,8 @@ private theorem copy_loop2_loop0_total (sel : Selectors24) (sc : alloc.vec.Vec Q
     exact hout
 
 private theorem copy_loop2_loop1_total (sel : Selectors24) (sc : alloc.vec.Vec Quintic)
-    (hsc : sc.val.length = 73) (pc_end : Usize) (hpc_end : pc_end.val ≤ 43) :
-    ∀ (rem : ℕ) (pc : Usize) (ps : Array (Array U64 5#usize) 13#usize) (pm : U16),
+    (hsc : sc.val.length = 83) (pc_end : Usize) (hpc_end : pc_end.val ≤ 51) :
+    ∀ (rem : ℕ) (pc : Usize) (ps : Array (Array U64 5#usize) 16#usize) (pm : U16),
       pc.val + rem = pc_end.val →
       ∃ ps' pm', evaluate_pair_with_selectors_24_loop2_loop1 sel sc ps pm pc pc_end =
         Result.ok (sel, ps', pm') := by
@@ -1129,23 +1129,23 @@ private theorem copy_loop2_loop1_total (sel : Selectors24) (sc : alloc.vec.Vec Q
   | succ rem' ih =>
     intro pc ps pm hsum
     have hpclt : pc.val < pc_end.val := by omega
-    have hpc43 : pc.val < 43 := by omega
+    have hpc51 : pc.val < 51 := by omega
     have hcond : pc < pc_end := hpclt
-    obtain ⟨hloc, hpat⟩ := copy_tables_bounds.2.2.2.2.2.2.2.2 ⟨pc.val, hpc43⟩
-    have hS : 74 < UScalar.size .Usize := UScalar.hSize 74#usize
-    have hsc_i : (Usize.wrapping_add N_GL pc).val < 73 := by
+    obtain ⟨hloc, hpat⟩ := copy_tables_bounds.2.2.2.2.2.2.2.2 ⟨pc.val, hpc51⟩
+    have hS : 84 < UScalar.size .Usize := UScalar.hSize 84#usize
+    have hsc_i : (Usize.wrapping_add N_GL pc).val < 83 := by
       rw [copy_tables_bounds.1, Usize.wrapping_add_val_eq, UScalar.ofNatCore_val_eq,
         Nat.mod_eq_of_lt (by omega)]; omega
     obtain ⟨hs, hhs⟩ := vec_idx_ok sc (Usize.wrapping_add N_GL pc) (by omega)
-    have hgl_at : GPL_LOCALS.val[pc.val]? = some (GPL_LOCALS.val[pc.val]'(by rw [GPL_LOCALS.property]; exact hpc43)) :=
-      List.getElem?_eq_getElem (by rw [GPL_LOCALS.property]; exact hpc43)
+    have hgl_at : GPL_LOCALS.val[pc.val]? = some (GPL_LOCALS.val[pc.val]'(by rw [GPL_LOCALS.property]; exact hpc51)) :=
+      List.getElem?_eq_getElem (by rw [GPL_LOCALS.property]; exact hpc51)
     have hgl := array_index_of_getElem? GPL_LOCALS pc hgl_at
     obtain ⟨low, hlow, _⟩ := array_idx_ok sel.low (core.convert.num.FromUsizeU8.from _) (by rw [from_usize_u8_val_rev]; exact hloc)
-    have hgp_at : GPL_PATS.val[pc.val]? = some (GPL_PATS.val[pc.val]'(by rw [GPL_PATS.property]; exact hpc43)) :=
-      List.getElem?_eq_getElem (by rw [GPL_PATS.property]; exact hpc43)
+    have hgp_at : GPL_PATS.val[pc.val]? = some (GPL_PATS.val[pc.val]'(by rw [GPL_PATS.property]; exact hpc51)) :=
+      List.getElem?_eq_getElem (by rw [GPL_PATS.property]; exact hpc51)
     have hgp := array_index_of_getElem? GPL_PATS pc hgp_at
-    set pidx := core.convert.num.FromUsizeU8.from (GPL_PATS.val[pc.val]'(by rw [GPL_PATS.property]; exact hpc43))
-    have hpidx : pidx.val < 13 := by rw [from_usize_u8_val_rev]; exact hpat
+    set pidx := core.convert.num.FromUsizeU8.from (GPL_PATS.val[pc.val]'(by rw [GPL_PATS.property]; exact hpc51))
+    have hpidx : pidx.val < 16 := by rw [from_usize_u8_val_rev]; exact hpat
     obtain ⟨r, hr⟩ := mul_raw_total hs low
     obtain ⟨r0, hr0, _⟩ := array_idx_ok r 0#usize (by decide)
     obtain ⟨r1, hr1, _⟩ := array_idx_ok r 1#usize (by decide)
@@ -1192,10 +1192,10 @@ private theorem copy_loop2_loop1_total (sel : Selectors24) (sc : alloc.vec.Vec Q
     unfold evaluate_pair_with_selectors_24_loop2_loop1; rw [loop]; simp only [hbody, bind_ok]
     exact hout
 
-private theorem copy_loop2_loop2_total (pat1 pat2 : Array Quintic 13#usize)
-    (ps : Array (Array U64 5#usize) 13#usize) (pm : U16) :
+private theorem copy_loop2_loop2_total (pat1 pat2 : Array Quintic 16#usize)
+    (ps : Array (Array U64 5#usize) 16#usize) (pm : U16) :
     ∀ (rem : ℕ) (p_idx : Usize) (d1 d2 : DenseDot),
-      p_idx.val + rem = 13 →
+      p_idx.val + rem = 16 →
       ∃ d1' d2', evaluate_pair_with_selectors_24_loop2_loop2 pat1 pat2 ps pm d1 d2 p_idx =
         Result.ok (d1', d2') := by
   intro rem
@@ -1203,15 +1203,15 @@ private theorem copy_loop2_loop2_total (pat1 pat2 : Array Quintic 13#usize)
   | zero =>
     intro p_idx d1 d2 hsum
     have hstop : ¬ p_idx < COPY_PATTERNS_24_COUNT := by
-      rw [copy_tables_bounds.2.2.2.1]; change ¬ p_idx.val < 13; omega
+      rw [copy_tables_bounds.2.2.2.1]; change ¬ p_idx.val < 16; omega
     refine ⟨d1, d2, ?_⟩
     unfold evaluate_pair_with_selectors_24_loop2_loop2; rw [loop]
     simp only [evaluate_pair_with_selectors_24_loop2_loop2.body, hstop, ↓reduceIte, bind_ok]
   | succ rem' ih =>
     intro p_idx d1 d2 hsum
-    have hplt : p_idx.val < 13 := by omega
+    have hplt : p_idx.val < 16 := by omega
     have hcond : p_idx < COPY_PATTERNS_24_COUNT := by rw [copy_tables_bounds.2.2.2.1]; exact hplt
-    have hS : 14 < UScalar.size .Usize := UScalar.hSize 14#usize
+    have hS : 17 < UScalar.size .Usize := UScalar.hSize 17#usize
     have hp1 : (Usize.wrapping_add p_idx 1#usize).val = p_idx.val + 1 := by
       rw [Usize.wrapping_add_val_eq, UScalar.ofNatCore_val_eq, Nat.mod_eq_of_lt (by omega)]
     have hbranch : ∃ d11 d21,
@@ -1252,8 +1252,8 @@ private theorem copy_loop2_loop2_total (pat1 pat2 : Array Quintic 13#usize)
     unfold evaluate_pair_with_selectors_24_loop2_loop2; rw [loop]; simp only [hbody, bind_ok]
     exact hout
 
-private theorem copy_loop2_total (sel : Selectors24) (sc : alloc.vec.Vec Quintic) (hsc : sc.val.length = 73)
-    (pat1 pat2 : Array Quintic 13#usize) :
+private theorem copy_loop2_total (sel : Selectors24) (sc : alloc.vec.Vec Quintic) (hsc : sc.val.length = 83)
+    (pat1 pat2 : Array Quintic 16#usize) :
     ∀ (rem : ℕ) (g : Usize) (w v1 v2 : Array Quintic 4#usize),
       g.val + rem = 4 →
       ∃ w' v1' v2', evaluate_pair_with_selectors_24_loop2 sel sc pat1 pat2 w v1 v2 g =
@@ -1295,8 +1295,8 @@ private theorem copy_loop2_total (sel : Selectors24) (sc : alloc.vec.Vec Quintic
     have huw := array_update_eq w g qw hglt
     obtain ⟨qtag, hqtag⟩ := dense_finish_total td1
     obtain ⟨ps1, pm1, hl1⟩ := copy_loop2_loop1_total sel sc hsc p1 hp_hi (p1.val - p0.val) p0
-      (Array.repeat 13#usize (Array.repeat 5#usize 0#u64)) 0#u16 (by omega)
-    obtain ⟨d1', d2', hl2⟩ := copy_loop2_loop2_total pat1 pat2 ps1 pm1 13 0#usize
+      (Array.repeat 16#usize (Array.repeat 5#usize 0#u64)) 0#u16 (by omega)
+    obtain ⟨d1', d2', hl2⟩ := copy_loop2_loop2_total pat1 pat2 ps1 pm1 16 0#usize
       { sums := Array.repeat 5#usize 0#u64 } { sums := Array.repeat 5#usize 0#u64 } (by decide)
     obtain ⟨q1, hq1⟩ := dense_finish_total d1'
     obtain ⟨q2, hq2⟩ := quintic_add_total qtag q1
@@ -1334,10 +1334,10 @@ theorem evaluate_pair_with_selectors_24_total
     (hvar : VariantMatches variant s) :
     ∃ copy, evaluate_pair_with_selectors_24 openings h1_z h2_z sel lam1 chi1 lam2 chi2 append_index variant =
         Result.ok copy ∧
-      CanonF copy.active ∧ absF copy.active = Payment.activeAt x ∧
-      CanonF copy.residual1 ∧ absF copy.residual1 = Payment.helperAt s x a z.1 (a 0 27) ∧
-      CanonF copy.residual2 ∧ absF copy.residual2 = Payment.helperAt s x a z.2 (a 0 28) := by
-  have hNscr : N_SCRATCH = 73#usize := copy_tables_bounds.2.1
+      CanonF copy.active ∧ absF copy.active = Payment.Pin3.activeAt x ∧
+      CanonF copy.residual1 ∧ absF copy.residual1 = Payment.Pin3.helperAt s x a z.1 (a 0 27) ∧
+      CanonF copy.residual2 ∧ absF copy.residual2 = Payment.Pin3.helperAt s x a z.2 (a 0 28) := by
+  have hNscr : N_SCRATCH = 83#usize := copy_tables_bounds.2.1
   let zf : ℕ → F := fun k => if hk : k < 24 then a 0 (baseCol ⟨k, by omega⟩) else 0
   have hzf : ∀ (k : ℕ) (hk : k < 24), zf k = a 0 (baseCol ⟨k, by omega⟩) := fun k hk => by simp [zf, hk]
   have hopen' : ∀ k < 24, ∃ q, openings.val[k]? = some q ∧ CanonF q ∧ absF q = zf k := fun k hk => by
@@ -1346,41 +1346,74 @@ theorem evaluate_pair_with_selectors_24_total
     (core.clone.CloneArray 5#usize core.clone.CloneU64) (Array.repeat 5#usize 0#u64) N_SCRATCH
     (clone_array5_u64_ok_rev _)
   rw [hNscr] at hsr0_len
-  obtain ⟨sr1, esr1, hsr1_len⟩ := copy_loop0_total sel append_index variant 133 0#usize sr0 (by decide) hsr0_len
+  obtain ⟨sr1, esr1, hsr1_len⟩ := copy_loop0_total sel append_index variant 139 0#usize sr0 (by decide) hsr0_len
   obtain ⟨sc0, esc0, _, hsc0_len⟩ := from_elem_ok_rev
     Quintic.Insts.CoreCloneClone Quintic.ZERO N_SCRATCH rfl
   rw [hNscr] at hsc0_len
-  obtain ⟨sc1, esc1, hsc1_len⟩ := copy_loop1_total sr1 hsr1_len 73 0#usize sc0 (by decide) hsc0_len
-  obtain ⟨pat1, epat1, _⟩ := pattern_values_windowed_24_refines openings zf hopen' lam1 clam1
-  obtain ⟨pat2, epat2, _⟩ := pattern_values_windowed_24_refines openings zf hopen' lam2 clam2
+  obtain ⟨sc1, esc1, hsc1_len⟩ := copy_loop1_total sr1 hsr1_len 83 0#usize sc0 (by decide) hsc0_len
+  obtain ⟨pat1, oh1, ot1, epat1, _⟩ := pattern_values_and_offsets_24_refines openings zf hopen' lam1 clam1
+  obtain ⟨pat2, oh2, ot2, epat2, _⟩ := pattern_values_and_offsets_24_refines openings zf hopen' lam2 clam2
   obtain ⟨w1, v1, v2, eloop2⟩ := copy_loop2_total sel sc1 hsc1_len pat1 pat2 4 0#usize
     (Array.repeat 4#usize Quintic.ZERO) (Array.repeat 4#usize Quintic.ZERO) (Array.repeat 4#usize Quintic.ZERO) (by decide)
-  obtain ⟨act, eact, _, _⟩ := selectors_active_refines hsel
+  have hhead_row : RECIPIENT_SALT_HEAD_PRODUCER_ROW = Result.ok 492#usize := by
+    unfold RECIPIENT_SALT_HEAD_PRODUCER_ROW
+    rw [usize_mul_result 30#usize 16#usize 480#usize (by decide), bind_ok]
+    exact usize_add_result 480#usize 12#usize 492#usize (by decide)
+  have htail_row : RECIPIENT_SALT_TAIL_PRODUCER_ROW = Result.ok 508#usize := by
+    unfold RECIPIENT_SALT_TAIL_PRODUCER_ROW
+    rw [usize_mul_result 31#usize 16#usize 496#usize (by decide), bind_ok]
+    exact usize_add_result 496#usize 12#usize 508#usize (by decide)
+  obtain ⟨s492, es492, _, _⟩ := selectors_row_refines hsel 492#usize (by decide)
+  obtain ⟨s508, es508, _, _⟩ := selectors_row_refines hsel 508#usize (by decide)
   obtain ⟨pv1_0, hpv1_0, _⟩ := array_idx_ok v1 0#usize (by decide)
-  obtain ⟨pv1_1, hpv1_1, _⟩ := array_idx_ok v1 1#usize (by decide)
+  obtain ⟨o1h, eo1h⟩ := quintic_mul_total s492 oh1
+  obtain ⟨pv1_0', epv1_0'⟩ := quintic_add_total pv1_0 o1h
+  have ev1_2 := array_update_eq v1 0#usize pv1_0' (by decide)
+  set v1_2 := Aeneas.Std.Array.set v1 0#usize pv1_0'
+  obtain ⟨pv1_1, hpv1_1, _⟩ := array_idx_ok v1_2 1#usize (by decide)
+  obtain ⟨o1t, eo1t⟩ := quintic_mul_total s508 ot1
+  obtain ⟨pv1_1', epv1_1'⟩ := quintic_add_total pv1_1 o1t
+  have ev1_3 := array_update_eq v1_2 1#usize pv1_1' (by decide)
+  set v1_3 := Aeneas.Std.Array.set v1_2 1#usize pv1_1'
+  obtain ⟨pv2_0, hpv2_0, _⟩ := array_idx_ok v2 0#usize (by decide)
+  obtain ⟨o2h, eo2h⟩ := quintic_mul_total s492 oh2
+  obtain ⟨pv2_0', epv2_0'⟩ := quintic_add_total pv2_0 o2h
+  have ev2_2 := array_update_eq v2 0#usize pv2_0' (by decide)
+  set v2_2 := Aeneas.Std.Array.set v2 0#usize pv2_0'
+  obtain ⟨pv2_1, hpv2_1, _⟩ := array_idx_ok v2_2 1#usize (by decide)
+  obtain ⟨o2t, eo2t⟩ := quintic_mul_total s508 ot2
+  obtain ⟨pv2_1', epv2_1'⟩ := quintic_add_total pv2_1 o2t
+  have ev2_3 := array_update_eq v2_2 1#usize pv2_1' (by decide)
+  set v2_3 := Aeneas.Std.Array.set v2_2 1#usize pv2_1'
+  obtain ⟨act, eact, _, _⟩ := selectors_active_refines hsel
+  obtain ⟨rv1_0, hrv1_0, _⟩ := array_idx_ok v1_3 0#usize (by decide)
+  obtain ⟨rv1_1, hrv1_1, _⟩ := array_idx_ok v1_3 1#usize (by decide)
   obtain ⟨pw0, hpw0, _⟩ := array_idx_ok w1 0#usize (by decide)
   obtain ⟨pw1, hpw1, _⟩ := array_idx_ok w1 1#usize (by decide)
-  obtain ⟨cv1_0, hcv1_0, _⟩ := array_idx_ok v1 2#usize (by decide)
-  obtain ⟨cv1_1, hcv1_1, _⟩ := array_idx_ok v1 3#usize (by decide)
+  obtain ⟨cv1_0, hcv1_0, _⟩ := array_idx_ok v1_3 2#usize (by decide)
+  obtain ⟨cv1_1, hcv1_1, _⟩ := array_idx_ok v1_3 3#usize (by decide)
   obtain ⟨cw0, hcw0, _⟩ := array_idx_ok w1 2#usize (by decide)
   obtain ⟨cw1, hcw1, _⟩ := array_idx_ok w1 3#usize (by decide)
-  obtain ⟨q8, eq8⟩ := copy_residual_total (Array.make 2#usize [pv1_0, pv1_1]) (Array.make 2#usize [pw0, pw1])
+  obtain ⟨q8, eq8⟩ := copy_residual_total (Array.make 2#usize [rv1_0, rv1_1]) (Array.make 2#usize [pw0, pw1])
     (Array.make 2#usize [cv1_0, cv1_1]) (Array.make 2#usize [cw0, cw1]) h1_z chi1
   obtain ⟨res1, eres1⟩ := quintic_mul_total act q8
-  obtain ⟨pv2_0, hpv2_0, _⟩ := array_idx_ok v2 0#usize (by decide)
-  obtain ⟨pv2_1, hpv2_1, _⟩ := array_idx_ok v2 1#usize (by decide)
-  obtain ⟨cv2_0, hcv2_0, _⟩ := array_idx_ok v2 2#usize (by decide)
-  obtain ⟨cv2_1, hcv2_1, _⟩ := array_idx_ok v2 3#usize (by decide)
-  obtain ⟨q13, eq13⟩ := copy_residual_total (Array.make 2#usize [pv2_0, pv2_1]) (Array.make 2#usize [pw0, pw1])
+  obtain ⟨rv2_0, hrv2_0, _⟩ := array_idx_ok v2_3 0#usize (by decide)
+  obtain ⟨rv2_1, hrv2_1, _⟩ := array_idx_ok v2_3 1#usize (by decide)
+  obtain ⟨cv2_0, hcv2_0, _⟩ := array_idx_ok v2_3 2#usize (by decide)
+  obtain ⟨cv2_1, hcv2_1, _⟩ := array_idx_ok v2_3 3#usize (by decide)
+  obtain ⟨q13, eq13⟩ := copy_residual_total (Array.make 2#usize [rv2_0, rv2_1]) (Array.make 2#usize [pw0, pw1])
     (Array.make 2#usize [cv2_0, cv2_1]) (Array.make 2#usize [cw0, cw1]) h2_z chi2
   obtain ⟨res2, eres2⟩ := quintic_mul_total act q13
   let copy : CopyPairTerminal24 := { active := act, residual1 := res1, residual2 := res2 }
   have hrun : evaluate_pair_with_selectors_24 openings h1_z h2_z sel lam1 chi1 lam2 chi2 append_index variant =
       Result.ok copy := by
     unfold evaluate_pair_with_selectors_24
-    simp only [esr0, esr1, esc0, esc1, hDrop sr1, epat1, epat2, eloop2, eact,
-      hpv1_0, hpv1_1, hpw0, hpw1, hcv1_0, hcv1_1, hcw0, hcw1, eq8, eres1,
-      hpv2_0, hpv2_1, hcv2_0, hcv2_1, eq13, eres2, bind_ok, Aeneas.Std.uncurry]
+    simp only [esr0, esr1, esc0, esc1, hDrop sr1, epat1, epat2, eloop2,
+      hhead_row, es492, htail_row, es508,
+      hpv1_0, eo1h, epv1_0', ev1_2, hpv1_1, eo1t, epv1_1', ev1_3,
+      hpv2_0, eo2h, epv2_0', ev2_2, hpv2_1, eo2t, epv2_1', ev2_3,
+      eact, hrv1_0, hrv1_1, hpw0, hpw1, hcv1_0, hcv1_1, hcw0, hcw1, eq8, eres1,
+      hrv2_0, hrv2_1, hcv2_0, hcv2_1, eq13, eres2, bind_ok, Aeneas.Std.uncurry]
     rfl
   exact ⟨copy, hrun, evaluate_pair_with_selectors_24_refines openings h1_z h2_z sel lam1 chi1 lam2 chi2
     append_index variant s x a z hopen ch1 vh1 ch2 vh2 hsel clam1 vlam1 cchi1 vchi1 clam2 vlam2
@@ -1485,8 +1518,8 @@ theorem terminal_f5w24_total (pub : PairForestTerminalStatement24) (pay : Paymen
     ∃ val, terminal_f5w24 pub claims alpha wide = Result.ok (.Ok val) ∧
       CanonF val ∧
       absF val = (∏ i : Fin 10, ((1 - y i) * (1 - x i) + y i * x i)) *
-          (Polynomial.ofFn 33 (Payment.atPoint pay.toStatement z x a)).eval theta +
-        (mu + mu ^ 2 * (1 - Payment.activeAt x)) * (a 0 27 + mu ^ 2 * a 0 28) := by
+          (Polynomial.ofFn 33 (Payment.Pin3.atPoint pay.toStatement z x a)).eval theta +
+        (mu + mu ^ 2 * (1 - Payment.Pin3.activeAt x)) * (a 0 27 + mu ^ 2 * a 0 28) := by
   obtain ⟨hv_pay, ap, ad, eap, ead, hv_tr⟩ := hValid
   have htfu : ∀ {N : Usize} (s : Slice Quintic), s.val.length = N.val →
       ∃ arr : Array Quintic N,
@@ -1622,15 +1655,43 @@ private def u8Of (r : ℕ) (hr : r < 256) : U8 :=
 
 @[simp] private theorem u8Of_val (r : ℕ) (hr : r < 256) : (u8Of r hr).val = r := rfl
 
-/-- Deterministic semantic-prefix state chain computed by `H` from `header ++ pubBytes ++ root0`
+/-- Deterministic semantic-prefix state chain computed by `H` from `pin3Header ++ pubBytes ++ root0`
 through rows `0..26`. -/
 def semState (H : Bytes → Block) (x pubBytes : Bytes) : ℕ → Block
-  | 0 => H (header ++ pubBytes ++ slice x 16 32)
+  | 0 => H (Pin3Wire.pin3Header ++ pubBytes ++ slice x 16 32)
   | r + 1 =>
     if hr : r < 27 then
       let d := H (rowKey (semState H x pubBytes r) x (u8Of r (by omega)))
       H (suffix d 2)
     else semState H x pubBytes r
+
+private theorem rowRecord_swapMagic (x : Bytes) (r : ℕ) (hr : r ≤ 27) :
+    rowRecord (Pin3Wire.swapMagic x) (u8Of r (by omega)) = rowRecord x (u8Of r (by omega)) := by
+  have hoff : 7 ≤ recordOffset r := by
+    have : ∀ n : Fin 28, 7 ≤ recordOffset n.val := by decide
+    exact this ⟨r, by omega⟩
+  unfold rowRecord
+  exact Pin3Wire.swapMagic_slice_ge7 x _ _ hoff
+
+private theorem pin3H_suffix (H : Bytes → Block) (d : Block) (b : UInt8) :
+    pin3H H (suffix d b) = H (suffix d b) := by
+  have hlen : (suffix d b).length = 33 := by simp [suffix, octets]
+  exact pin3H_of_len_ne (by omega) (by omega)
+
+private theorem pin3H_rowKey (H : Bytes → Block) (st : Block) (x : Bytes) (r : ℕ) (hr : r ≤ 27)
+    (hlen : (rowRecord x (u8Of r (by omega))).length = 5 + (tagged (u8Of r (by omega))).2.val) :
+    pin3H H (rowKey st x (u8Of r (by omega))) = H (rowKey st x (u8Of r (by omega))) := by
+  have hlen_key : (rowKey st x (u8Of r (by omega))).length = 39 + (tagged (u8Of r (by omega))).2.val := by
+    simp only [rowKey, rowFrame, List.length_append, octets, List.length_ofFn, List.length_cons,
+      List.length_nil, hlen]
+    omega
+  have hne : 39 + (tagged (u8Of r (by omega))).2.val ≠ 2142 ∧
+      39 + (tagged (u8Of r (by omega))).2.val ≠ 2139 := by
+    have : ∀ n : Fin 28,
+        39 + (tagged (u8Of n.val (Nat.lt_trans n.isLt (by decide)))).2.val ≠ 2142 ∧
+        39 + (tagged (u8Of n.val (Nat.lt_trans n.isLt (by decide)))).2.val ≠ 2139 := by decide
+    exact this ⟨r, by omega⟩
+  exact pin3H_of_len_ne (by omega) (by omega)
 
 private theorem shape_eq_tagged_all : ∀ n : Fin 28,
     shape n.val = some ([byte (tagged (u8Of n.val (Nat.lt_trans n.isLt (by decide)))).1],
@@ -1683,13 +1744,13 @@ theorem frameBytes_eq_rowFrame {x claims : Bytes} {r : ℕ} (hr : r ≤ 27) {f :
       rfl
   · rw [ite_eq_right hcond] at hf; cases hf
 
-/-- Under `TraceSound H t`, `parseProof`'s first 27 steps (`List.range 27`) deterministically
+/-- Under `TraceSound (pin3H H) t`, `parseProof`'s first 27 steps (`List.range 27`) deterministically
 track `semState H x pubBytes` and match `absorbed t (script log) r` for every `r ≤ 27`. -/
 theorem parseProof_semState {Q : ℕ} {H : Bytes → Block} {t : Exchange.Trace}
-    (ht : TraceSound H t) (ord : OrderedStates t Q)
+    (ht : TraceSound (pin3H H) t) (ord : OrderedStates t Q)
     {l : List (Fin Q)} {log : Run.Recorded t bF l}
     {x claims pubBytes : Bytes} {stops : Stops} {z : RO.Digest}
-    (ok : parseProof t (script log) x claims stops pubBytes = some z) :
+    (ok : parseProof t (script log) (Pin3Wire.swapMagic x) claims stops pubBytes = some z) :
     (∀ r : ℕ, (hr : r < 27) →
       let ru : U8 := u8Of r (by omega)
       validRecord ru (rowRecord x ru) ∧
@@ -1698,21 +1759,31 @@ theorem parseProof_semState {Q : ℕ} {H : Bytes → Block} {t : Exchange.Trace}
     (validRecord 27#u8 (rowRecord x 27#u8) ∧
       wordsOK ((rowRecord x 27#u8).drop 5) 2400 ∧
       absorbed t (script log) 27 = value (H (rowKey (semState H x pubBytes 27) x 27#u8)) ∧
-      ∃ st28, Sequential.step t (script log) x claims stops (value (semState H x pubBytes 27)) 27 = some st28 ∧
+      ∃ st28, Sequential.step t (script log) (Pin3Wire.swapMagic x) claims stops
+          (value (semState H x pubBytes 27)) 27 = some st28 ∧
         (List.range' 30 6 ++ List.range' 49 7).foldlM
-          (Sequential.step t (script log) x claims stops) st28 = some z) := by
+          (Sequential.step t (script log) (Pin3Wire.swapMagic x) claims stops) st28 = some z) := by
+  have hhdr := parseProof_header ok
+  have hlen_x : x.length = 65372 := by
+    have := hhdr.2.1; rwa [Pin3Wire.swapMagic_length] at this
+  have hroot_len : (slice x 16 32).length = 32 := slice_length_le x 16 32 (by omega)
   have hparse := ok
   unfold parseProof at hparse
   simp only [Option.bind_eq_bind, Option.bind_eq_some_iff] at hparse
   obtain ⟨_, _, _, _, init, hinit, hfold⟩ := hparse
-  have hinit_eq : init = value (semState H x pubBytes 0) := ht.lookup hinit
+  have hinit_eq : init = value (semState H x pubBytes 0) := by
+    have h1 := ht.lookup hinit
+    rw [Pin3Wire.swapMagic_slice_ge7 x 16 32 (by decide)] at h1
+    simp only [pin3H, Function.comp_apply,
+      Pin3Wire.swapHeader_pin2Initial pubBytes (slice x 16 32) hhdr.1 hroot_len] at h1
+    exact h1
   subst hinit_eq
   have hrows_split : rows = List.range 27 ++ (27 :: (List.range' 30 6 ++ List.range' 49 7)) := by decide
   rw [hrows_split, List.foldlM_append] at hfold
   simp only [Option.bind_eq_bind, Option.bind_eq_some_iff, List.foldlM_cons] at hfold
   obtain ⟨d27_in, hfold27, st28, hstep27, hrest⟩ := hfold
   have hprefix : ∀ (n : ℕ) (hn : n ≤ 27),
-      (List.range n).foldlM (Sequential.step t (script log) x claims stops)
+      (List.range n).foldlM (Sequential.step t (script log) (Pin3Wire.swapMagic x) claims stops)
         (value (semState H x pubBytes 0)) = some (value (semState H x pubBytes n)) ∧
       ∀ r : ℕ, (hr : r < n) →
         let ru : U8 := u8Of r (by omega)
@@ -1735,17 +1806,21 @@ theorem parseProof_semState {Q : ℕ} {H : Bytes → Block} {t : Exchange.Trace}
       obtain ⟨fk, hfk_fr, hink, _, huk⟩ :=
         step_ordinary_traceSound ht (by omega : k ≠ 27) (by omega : k ≠ 34) hstepk
       obtain ⟨hv, hw, hfeq⟩ := frameBytes_eq_rowFrame (by omega : k ≤ 27) hfk_fr
+      rw [rowRecord_swapMagic x k (by omega)] at hv hw hfeq
       have hkey : octets (value (semState H x pubBytes k)) ++ fk =
           rowKey (semState H x pubBytes k) x (u8Of k (by omega)) := by
         rw [hfeq, rowKey]
+      have hpin_rk : pin3H H (rowKey (semState H x pubBytes k) x (u8Of k (by omega))) =
+          H (rowKey (semState H x pubBytes k) x (u8Of k (by omega))) :=
+        pin3H_rowKey H _ x k (by omega) hv.1
       have huk_eq : uk = value (semState H x pubBytes (k + 1)) := by
-        rw [huk, hkey]
+        rw [huk, hkey, pin3H_suffix, hpin_rk]
         conv_rhs => unfold semState
         rw [dite_eq_left (by omega : k < 27)]
       have hab_k : absorbed t (script log) k =
           value (H (rowKey (semState H x pubBytes k) x (u8Of k (by omega)))) := by
         unfold absorbed absorbPos
-        rw [ht.output_eq ord.size, hink, hkey]
+        rw [ht.output_eq ord.size, hink, hkey, hpin_rk]
       refine ⟨?_, fun r hr => ?_⟩
       · rw [List.range_succ, List.foldlM_append, hfk]
         simp only [Option.bind_eq_bind, Option.bind_some, List.foldlM_cons, List.foldlM_nil,
@@ -1758,25 +1833,28 @@ theorem parseProof_semState {Q : ℕ} {H : Bytes → Block} {t : Exchange.Trace}
   obtain ⟨h27_fold, h0_26⟩ := hprefix 27 le_rfl
   rw [h27_fold, Option.some.injEq] at hfold27
   subst d27_in
-  obtain ⟨f27, _, hf27, hin27, _, _⟩ := absorbedBefore t (script log) x claims stops hstep27
+  obtain ⟨f27, _, hf27, hin27, _, _⟩ :=
+    absorbedBefore t (script log) (Pin3Wire.swapMagic x) claims stops hstep27
   obtain ⟨hv27, hw27, hf27_eq⟩ := frameBytes_eq_rowFrame (by decide : 27 ≤ 27) hf27
+  rw [rowRecord_swapMagic x 27 (by decide)] at hv27 hw27 hf27_eq
   have hkey27 : octets (value (semState H x pubBytes 27)) ++ f27 =
       rowKey (semState H x pubBytes 27) x 27#u8 := by
     rw [hf27_eq, rowKey]; rfl
   have hab27 : absorbed t (script log) 27 = value (H (rowKey (semState H x pubBytes 27) x 27#u8)) := by
     unfold absorbed absorbPos
     rw [ht.output_eq ord.size, hin27, hkey27]
+    exact congrArg value (pin3H_rowKey H _ x 27 (by decide) hv27.1)
   exact ⟨h0_26, hv27, hw27 (by decide), hab27, st28, hstep27, hrest⟩
 
-/-- Total reverse evaluation of `read_rows`: under `parseProof` + `TraceSound H t`, `read_rows`
+/-- Total reverse evaluation of `read_rows`: under `parseProof` + `TraceSound (pin3H H) t`, `read_rows`
 returns `Result.ok (.Ok (5619#usize, semState H x pubBytes 27, sum), wide, alpha)` with exact
 canonical coin arrays matching `Online.attempt`'s `.copy`, `.theta`, `.equality`, `.mu`, `.eta`,
 and `.masked` coins, and exact running-sum value `IOP.Sequential.running ... 10`. -/
 theorem read_rows_total {Q : ℕ} (H : Bytes → Block) (h : SHA H)
-    {t : Exchange.Trace} (ht : TraceSound H t)
+    {t : Exchange.Trace} (ht : TraceSound (pin3H H) t)
     {l : List (Fin Q)} {log : Run.Recorded t bF l}
     {x claims pubBytes : Bytes} {stops : Stops} {z : RO.Digest}
-    (ok : parseProof t (script log) x claims stops pubBytes = some z)
+    (ok : parseProof t (script log) (Pin3Wire.swapMagic x) claims stops pubBytes = some z)
     (ord : OrderedStates t Q)
     (semSlice : Slice U8) (len : semSlice.val.length = 8024) (wire : bytes semSlice.val = slice x 16 8024)
     (s : SolanaDigest) :
@@ -2060,15 +2138,14 @@ theorem init_state_none_key {H : Bytes → Block} (h : SHA H) (s : SolanaDigest)
   have hvlen : v.val.length = 2037 := by
     have h1 : (bytes v.val).length = 2037 := by rw [← hdata]; exact hlen
     simpa [bytes] using h1
-  have hkey : keyBytes s3 = header ++ data ++ slice x 16 32 := by
+  have hkey : keyBytes s3 = Pin3Wire.pin3Header ++ data ++ slice x 16 32 := by
     change keyBytes (publicParts v root) = _
     rw [public_key v root hvlen, hdata, hroot]
   rw [digest_call h s s3, hkey]
   rfl
 
 /-- Helper: computes the initial SHA-256 digest state in `read_state_f5_with_slices` for
-`slices = some cps`, matching `semState H x (supplied pub cps) 0` (exact match to
-`AspisV2/Funs.lean` lines 38680–38775). -/
+`slices = some cps`, matching `semState H x (supplied pub cps) 0`. -/
 theorem init_state_some_cont {β : Type} {H : Bytes → Block} (h : SHA H) (pub : PairForestTerminalStatement24)
     (cps : CanonicalPublicSlices) (sizes : SliceSizes cps)
     (semSlice : Slice U8) (s : SolanaDigest) (x : Bytes)
@@ -2087,7 +2164,7 @@ theorem init_state_some_cont {β : Type} {H : Bytes → Block} (h : SHA H) (pub 
       let i9 := Slice.len cps.afterstate_bytes
       let i10 ← lift (Std.Usize.wrapping_add i8 i9)
       let total_len ← lift (UScalar.cast .U32 i10)
-      let hdr := Array.repeat 80#usize 0#u8
+      let hdr := Array.repeat 96#usize 0#u8
       let i11 := Slice.len r1_wire.DOMAIN
       let i12 ← lift (Std.Usize.wrapping_add 0#usize i11)
       let (s0, back0) ← core.array.Array.index_mut (core.ops.index.IndexMutSlice
@@ -2146,18 +2223,18 @@ theorem init_state_some_cont {β : Type} {H : Bytes → Block} (h : SHA H) (pub 
   obtain ⟨ld, lt, dl, tl⟩ := domain_lengths
   have htot := total_length sizes
   unfold total at htot
-  obtain ⟨u0, back0, eu0, ec0, rhdr1⟩ := write_prefix (Array.repeat 80#usize 0#u8) 0#usize 42#usize
+  obtain ⟨u0, back0, eu0, ec0, rhdr1⟩ := write_prefix (Array.repeat 96#usize 0#u8) 0#usize 42#usize
     r1_wire.DOMAIN [] (by simp) (by simp [dl]) (by decide)
-  obtain ⟨u1, back1, eu1, ec1, rhdr2⟩ := write_prefix (back0 r1_wire.DOMAIN) 42#usize 65#usize
+  obtain ⟨u1, back1, eu1, ec1, rhdr2⟩ := write_prefix (back0 r1_wire.DOMAIN) 42#usize 68#usize
     DOMAIN_TAG ([] ++ r1_wire.DOMAIN.val) rhdr1 (by simp [tl]) (by decide)
-  obtain ⟨hdr3, ehdr3, rhdr3_set⟩ := set_byte (back1 DOMAIN_TAG) 65#usize 0#u8 (by decide)
-  have rhdr3 : hdr3.val.take 66 = ([] ++ r1_wire.DOMAIN.val ++ DOMAIN_TAG.val) ++ [0#u8] :=
+  obtain ⟨hdr3, ehdr3, rhdr3_set⟩ := set_byte (back1 DOMAIN_TAG) 68#usize 0#u8 (by decide)
+  have rhdr3 : hdr3.val.take 69 = ([] ++ r1_wire.DOMAIN.val ++ DOMAIN_TAG.val) ++ [0#u8] :=
     wrote_byte rhdr2 ehdr3 (by decide)
   let sl2037 := Array.to_slice (core.num.U32.to_le_bytes 2037#u32)
-  obtain ⟨u2, back2, eu2, ec2, rhdr4⟩ := write_prefix hdr3 66#usize 70#usize sl2037
+  obtain ⟨u2, back2, eu2, ec2, rhdr4⟩ := write_prefix hdr3 69#usize 73#usize sl2037
     (([] ++ r1_wire.DOMAIN.val ++ DOMAIN_TAG.val) ++ [0#u8]) rhdr3 (by simp [sl2037]) (by decide)
   let slMagic := Array.to_slice (Array.make 8#usize [65#u8, 83#u8, 70#u8, 50#u8, 52#u8, 86#u8, 48#u8, 49#u8])
-  obtain ⟨u3, back3, eu3, ec3, rhdr5⟩ := write_prefix (back2 sl2037) 70#usize 78#usize slMagic
+  obtain ⟨u3, back3, eu3, ec3, rhdr5⟩ := write_prefix (back2 sl2037) 73#usize 81#usize slMagic
     ((([] ++ r1_wire.DOMAIN.val ++ DOMAIN_TAG.val) ++ [0#u8]) ++ sl2037.val) rhdr4
     (by simp [slMagic]) (by decide)
   obtain ⟨meta1, emeta1, _⟩ := set_byte (Array.repeat 17#usize 0#u8) 0#usize pub.transition.output_lane (by decide)
@@ -2170,8 +2247,8 @@ theorem init_state_some_cont {β : Type} {H : Bytes → Block} (h : SHA H) (pub 
   obtain ⟨u5, back5, eu5, ec5, rmeta3⟩ := write_prefix (back4 slCk) 9#usize 17#usize slSeq
     (([] ++ [pub.transition.output_lane]) ++ slCk.val) rmeta2 (by simp [slSeq]) (by decide)
   have ehdr_sl_ex : ∃ s16, core.array.Array.index (core.ops.index.IndexSlice
-      (core.slice.index.SliceIndexRangeToUsizeSlice U8)) (back3 slMagic) { «end» := 78#usize } =
-      Result.ok s16 ∧ s16.val = (back3 slMagic).val.take 78 := by
+      (core.slice.index.SliceIndexRangeToUsizeSlice U8)) (back3 slMagic) { «end» := 81#usize } =
+      Result.ok s16 ∧ s16.val = (back3 slMagic).val.take 81 := by
     simp [core.array.Array.index, core.ops.index.IndexSlice, core.slice.index.Slice.index,
       core.slice.index.SliceIndexRangeToUsizeSlice.index, Array.to_slice, Slice.length, List.slice]
   obtain ⟨s16, es16, hs16⟩ := ehdr_sl_ex
@@ -2180,11 +2257,11 @@ theorem init_state_some_cont {β : Type} {H : Bytes → Block} (h : SHA H) (pub 
     have hle : (back5 slSeq).val.length ≤ 17 := by rw [(back5 slSeq).property]; decide
     rw [List.take_of_length_le hle] at h
     simpa [List.nil_append, List.append_assoc] using h
-  have rhdr5' : (back3 slMagic).val.take 78 =
+  have rhdr5' : (back3 slMagic).val.take 81 =
       ((([] ++ r1_wire.DOMAIN.val ++ DOMAIN_TAG.val) ++ [0#u8]) ++ sl2037.val) ++ slMagic.val := rhdr5
   have hkey : keyBytes (Array.to_slice (Array.make 6#usize
       [s16, cps.pay_bytes, Array.to_slice (back5 slSeq), cps.live_tree_bytes, cps.afterstate_bytes, root])) =
-      header ++ supplied pub cps ++ slice x 16 32 := by
+      Pin3Wire.pin3Header ++ supplied pub cps ++ slice x 16 32 := by
     have hwb : bytes (core.num.U32.to_le_bytes 2037#u32).val = le32 2037 := word_bytes 2037#u32
     simp only [keyBytes, Array.val_to_slice, Array.make_val, List.flatMap_cons, List.flatMap_nil,
       List.append_nil, hs16, root_prefix semSlice root x wire len hroot_idx]
@@ -2196,10 +2273,10 @@ theorem init_state_some_cont {β : Type} {H : Bytes → Block} (h : SHA H) (pub 
   dsimp only [sl2037, slMagic, slCk, slSeq] at ec2 eu3 ec3 eu4 ec4 eu5 ec5 es16 hkey
   simp only [Aeneas.Std.lift, bind_ok, Aeneas.Std.uncurry, htot, ld, lt,
     usize_wrapping_add_eq 0#usize 42#usize 42#usize rfl,
-    usize_wrapping_add_eq 42#usize 23#usize 65#usize rfl,
-    usize_wrapping_add_eq 65#usize 1#usize 66#usize rfl,
-    usize_wrapping_add_eq 66#usize 4#usize 70#usize rfl,
-    usize_wrapping_add_eq 70#usize 8#usize 78#usize rfl,
+    usize_wrapping_add_eq 42#usize 26#usize 68#usize rfl,
+    usize_wrapping_add_eq 68#usize 1#usize 69#usize rfl,
+    usize_wrapping_add_eq 69#usize 4#usize 73#usize rfl,
+    usize_wrapping_add_eq 73#usize 8#usize 81#usize rfl,
     eu0, ec0, eu1, ec1, ehdr3, eu2, ec2, eu3, ec3, emeta1, eu4, ec4, eu5, ec5, es16]
   have hdig : sha.digest s (Array.to_slice (Array.make 6#usize
       [s16, cps.pay_bytes, Array.to_slice (back5 (Array.to_slice (core.num.U64.to_le_bytes pub.transition.live_snapshot.sequence))),
@@ -2212,7 +2289,7 @@ theorem init_state_some_cont {β : Type} {H : Bytes → Block} (h : SHA H) (pub 
 matching `semState H x (publicBytes pay env) 27`, `r.w .masked`, and decoded row 27. -/
 theorem read_state_f5_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : Layout M F G Bytes}
     (H : Bytes → Block) (h : SHA H)
-    {t : Exchange.Trace} (ht : TraceSound H t)
+    {t : Exchange.Trace} (ht : TraceSound (pin3H H) t)
     {l : List (Fin Q)} {log : Run.Recorded t bF l}
     {success : ∀ i, (Online.readCoins bF D (v2Packing D) t log i).isSome}
     {leaves : Leaves Bytes}
@@ -2223,13 +2300,13 @@ theorem read_state_f5_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : L
     (hValid : StatementValid pub) (hStmt : StatementMatch pub pay.toStatement)
     (hRes120 : Reservation 120#usize) (hDrop : DropScratchRawOk) (hChunks : SliceAsChunks)
     (ord : OrderedStates t Q) (uniq : Uncontested bF t Q)
-    (ok : parseProof t (script log) x claims stops (publicBytes pay env) = some z)
+    (ok : parseProof t (script log) (Pin3Wire.swapMagic x) claims stops (publicBytes pay env) = some z)
     (semSlice : Slice U8) (len : semSlice.val.length = 8024) (wire : bytes semSlice.val = slice x 16 8024)
     (s : SolanaDigest)
     (hSem : let r := Online.attempt bF D (v2Packing D) t log success leaves
             let c := Sequential.claim D layout t r
             IOP.Chain (fun i => (c.messages.semantic i).val) (r.w .masked) c.messages.total
-              (terminal D (Payment.completeAir pay.toStatement D) m r.w c.messages.answers)) :
+              (terminal D (Payment.Pin3.completeAir pay.toStatement D) m r.w c.messages.answers)) :
     let r := Online.attempt bF D (v2Packing D) t log success leaves
     ∃ (alpha : Samples10) (vals : alloc.vec.Vec Quintic),
       read_state_f5_with_slices sha pub o semSlice s =
@@ -2254,6 +2331,7 @@ theorem read_state_f5_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : L
     obtain ⟨u, hu, ru⟩ := exec.semanticWords j
     have hs : Single .masked := ⟨by decide, by decide, by decide, by decide, by decide⟩
     have hp := probe_ordinary_traceSound ht ord uniq ok hs j (0 : Fin 1) rfl hab
+    rw [pin3H_suffix] at hp
     have eu := Option.some.inj (hu.symm.trans hp)
     subst eu
     refine ⟨q, by simpa using hq, cq, vq.trans ru⟩
@@ -2266,6 +2344,7 @@ theorem read_state_f5_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : L
     obtain ⟨u, hu, ru⟩ := exec.groups .equality (by decide) (by decide) j
     have hs : Single .equality := ⟨by decide, by decide, by decide, by decide, by decide⟩
     have hp := probe_ordinary_traceSound ht ord uniq ok hs j (0 : Fin 1) rfl hab
+    rw [pin3H_suffix] at hp
     have eu := Option.some.inj (hu.symm.trans hp)
     subst eu
     have hidx : wideSlot (5 + j.val) = j.val := by
@@ -2279,6 +2358,7 @@ theorem read_state_f5_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : L
     obtain ⟨u, hu, ru⟩ := exec.groups .mu (by decide) (by decide) (0 : Fin 1)
     have hs : Single .mu := ⟨by decide, by decide, by decide, by decide, by decide⟩
     have hp := probe_ordinary_traceSound ht ord uniq ok hs (0 : Fin 1) (0 : Fin 1) rfl hab
+    rw [pin3H_suffix] at hp
     have eu := Option.some.inj (hu.symm.trans hp)
     subst eu
     exact ⟨q, by simpa [wideSlot] using hq, cq, vq.trans ru⟩
@@ -2289,6 +2369,7 @@ theorem read_state_f5_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : L
     obtain ⟨u, hu, ru⟩ := exec.groups .eta (by decide) (by decide) (0 : Fin 1)
     have hs : Single .eta := ⟨by decide, by decide, by decide, by decide, by decide⟩
     have hp := probe_ordinary_traceSound ht ord uniq ok hs (0 : Fin 1) (0 : Fin 1) rfl hab
+    rw [pin3H_suffix] at hp
     have eu := Option.some.inj (hu.symm.trans hp)
     subst eu
     exact ⟨q, by simpa [wideSlot] using hq, cq, vq.trans ru⟩
@@ -2299,6 +2380,7 @@ theorem read_state_f5_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : L
     obtain ⟨u, hu, ru⟩ := exec.groups .theta (by decide) (by decide) (0 : Fin 1)
     have hs : Single .theta := ⟨by decide, by decide, by decide, by decide, by decide⟩
     have hp := probe_ordinary_traceSound ht ord uniq ok hs (0 : Fin 1) (0 : Fin 1) rfl hab
+    rw [pin3H_suffix] at hp
     have eu := Option.some.inj (hu.symm.trans hp)
     subst eu
     exact ⟨q, by simpa [wideSlot] using hq, cq, vq.trans ru⟩
@@ -2311,6 +2393,7 @@ theorem read_state_f5_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : L
     obtain ⟨u, hu, ru⟩ := exec.groups .copy (by decide) (by decide) k
     have hs : Single .copy := ⟨by decide, by decide, by decide, by decide, by decide⟩
     have hp := probe_ordinary_traceSound ht ord uniq ok hs k (0 : Fin 1) rfl hab
+    rw [pin3H_suffix] at hp
     have eu := Option.some.inj (hu.symm.trans hp)
     subst eu
     have hidx : wideSlot k.val = 13 + k.val := by unfold wideSlot; rw [ite_eq_left (by omega)]
@@ -2333,9 +2416,10 @@ theorem read_state_f5_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : L
     change (slice x (recordOffset 27) (5 + (tagged 27#u8).2.val)).drop 5 = slice x (recordOffset 27 + 5) 2400
     rw [ht2400, slice_drop_eq x (recordOffset 27) (5 + 2400) 5]
   have hb27 : (packet D t r).body .ood 0 = slice x (recordOffset 27 + 5) 2400 := by
-    have h := boundBody t (script log) x claims stops (publicBytes pay env) z ok 27 [3] 2400
+    have h := boundBody t (script log) (Pin3Wire.swapMagic x) claims stops (publicBytes pay env) z ok 27 [3] 2400
       (by decide) rfl (by decide)
     change bodies t (script log) .ood 0 = _
+    rw [Pin3Wire.pieces_swapMagic] at h
     simpa [stageOf, Sequential.pieces] using h
   have hvals_at : ∀ (k : Fin 4) (col : Fin 30),
       ∃ q, vals.val[30 * k.val + col.val]? = some q ∧ CanonF q ∧
@@ -2418,7 +2502,7 @@ theorem read_state_f5_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : L
         (r.w .masked) c.messages.total 10 := by
     have hbody_sem (j : Fin 10) : (packet D t r).body .masked j.val =
         Sequential.pieces x claims (17 + j.val) 540 := by
-      have h := boundBody t (script log) x claims stops (publicBytes pay env) z ok (17 + j.val)
+      have h := boundBody t (script log) (Pin3Wire.swapMagic x) claims stops (publicBytes pay env) z ok (17 + j.val)
         [2] 540 (by simp [rows]; left; omega)
         (by
           have : ∀ k : Fin 10, shape (17 + k.val) = some ([2], 540) := by decide
@@ -2429,13 +2513,13 @@ theorem read_state_f5_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : L
       have hst : stageOf (17 + j.val) = (.masked, j.val) := by
         have : ∀ k : Fin 10, stageOf (17 + k.val) = (.masked, k.val) := by decide
         exact this j
-      rw [hst] at h
+      rw [hst, Pin3Wire.pieces_swapMagic] at h
       exact h
     have hbody_tot : c.messages.total = readF (Sequential.pieces x claims 16 20) 0 := by
-      have h := boundBody t (script log) x claims stops (publicBytes pay env) z ok 16 [2] 20
+      have h := boundBody t (script log) (Pin3Wire.swapMagic x) claims stops (publicBytes pay env) z ok 16 [2] 20
         (by decide) rfl (by decide)
       have hst16 : stageOf 16 = (.eta, 0) := rfl
-      rw [hst16] at h
+      rw [hst16, Pin3Wire.pieces_swapMagic] at h
       change readF (bodies t (script log) .eta 0) 0 = _
       rw [h]
     have halpha_eq : (fun j : Fin 10 => absF (alpha.val[j.val]?.getD Quintic.ZERO)) = r.w .masked := by
@@ -2447,14 +2531,13 @@ theorem read_state_f5_with_slices_rev {Q : ℕ} {D : Geometry M F G} {layout : L
       (funext fun j => congrArg sem (hbody_sem j).symm)
   have hchain_eq : IOP.Sequential.running (fun j : Fin 10 => sem ((packet D t r).body .masked j.val))
       (r.w .masked) c.messages.total 10 =
-      terminal D (Payment.completeAir pay.toStatement D) m r.w c.messages.answers := by
+      terminal D (Payment.Pin3.completeAir pay.toStatement D) m r.w c.messages.answers := by
     have hbd := (IOP.Sequential.boundaries
       (fun j : Fin 10 => sem ((packet D t r).body .masked j.val)) (r.w .masked) c.messages.total).last
     exact hbd.symm.trans hSem.last
-  have hqadd_eq : absF qadd = terminal D (Payment.completeAir pay.toStatement D) m r.w c.messages.answers := by
+  have hqadd_eq : absF qadd = terminal D (Payment.Pin3.completeAir pay.toStatement D) m r.w c.messages.answers := by
     rw [vadd, vmul, vmask, veta, vval5]
-    unfold terminal Payment.completeAir
-    rfl
+    simp only [terminal, Payment.Pin3.completeAir, Payment.Pin3.terminalAt]
   have hsum_eq : sum = qadd := absF_injective csum cadd (hsum_eq_running.trans (hchain_eq.trans hqadd_eq.symm))
   have hne_false : core.cmp.PartialEq.ne.trait_default Quintic.Insts.CoreCmpPartialEqQuintic sum qadd =
       Result.ok false := by rw [hsum_eq]; exact quintic_ne_false qadd

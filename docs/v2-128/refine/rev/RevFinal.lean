@@ -262,12 +262,31 @@ private theorem absorbed_of_input {Q : ℕ} {H : Bytes → Block} {t : Exchange.
   unfold absorbed
   rw [ht.output_eq hsz, hin]
 
+private theorem pin3H_suffix_f (H : Bytes → Block) (d : Block) (b : UInt8) :
+    pin3H H (suffix d b) = H (suffix d b) := by
+  have hlen : (suffix d b).length = 33 := by simp [suffix, octets]
+  exact pin3H_of_len_ne (by omega) (by omega)
+
+private theorem pin3H_roundKey (H : Bytes → Block) (st : State) (i : ℕ) (part : Bytes)
+    (hlen : part.length = 80) :
+    pin3H H (roundKey st i part) = H (roundKey st i part) := by
+  have hlen_k : (roundKey st i part).length = 118 := by
+    simp only [roundKey, List.length_append, octets, List.length_ofFn, List.length_cons,
+      List.length_nil, hlen]; decide
+  exact pin3H_of_len_ne (by omega) (by omega)
+
+private theorem certPart_swapMagic (x : Bytes) (i : ℕ) :
+    certPart (Pin3Wire.swapMagic x) i = certPart x i := by
+  unfold certPart
+  rw [Pin3Wire.swapMagic_slice_ge7 x 64472 480 (by decide)]
+
 private theorem foldlM_range_step {Q : ℕ} {H : Bytes → Block} {t : Exchange.Trace}
-    (ht : TraceSound H t) (hsz : t.length = Q)
+    (ht : TraceSound (pin3H H) t) (hsz : t.length = Q)
     {b : Script Q} {x claims : Bytes} {stops : Stops}
     (n i : ℕ) (hi : i + n = 6) (st : State) (z : RO.Digest) (v0 : G)
     (hcert : ∀ j < 6, WellFormed (certPart x j))
-    (hfold : (List.range' (50 + i) n).foldlM (step t b x claims stops) (value st.state) = some z) :
+    (hfold : (List.range' (50 + i) n).foldlM (step t b (Pin3Wire.swapMagic x) claims stops)
+      (value st.state) = some z) :
     let m' := readFinal H (slice x 64472 480) n i st v0
     m'.result.isSome ∧
     m'.coins.length = n ∧
@@ -286,16 +305,23 @@ private theorem foldlM_range_step {Q : ℕ} {H : Bytes → Block} {t : Exchange.
     obtain ⟨f, hf, hin, _, hnext⟩ := step_ordinary_traceSound ht (by omega : 50 + i ≠ 27)
       (by omega : 50 + i ≠ 34) hstep
     have hwf : WellFormed (certPart x i) := hcert i hilt
-    have hfr := certificate_frame x claims i hilt hwf
+    have hwf_sw : WellFormed (certPart (Pin3Wire.swapMagic x) i) := by
+      rwa [certPart_swapMagic]
+    have hfr := certificate_frame (Pin3Wire.swapMagic x) claims i hilt hwf_sw
+    rw [certPart_swapMagic] at hfr
     rw [hfr, Option.some.injEq] at hf
     subst hf
     let d0 := H (roundKey st i (certPart x i))
     have hkey : octets (value st.state) ++ ([0, (210 + i).toUInt8] ++ le32 80 ++ certPart x i) =
         roundKey st i (certPart x i) := rfl
-    have hnext' : next = value (H (suffix d0 2)) :=
-      hnext.trans (congrArg (fun k => value (H (suffix (H k) 2))) hkey)
-    have hab0 : absorbed t b (50 + i) = value d0 :=
-      absorbed_of_input ht hsz (hin.trans hkey)
+    have hpin_rk : pin3H H (roundKey st i (certPart x i)) = d0 :=
+      pin3H_roundKey H st i (certPart x i) (by
+        have h1 := hwf.1.1; have h2 := hwf.2.1
+        simp only [List.length_take, List.length_drop] at h1 h2; omega)
+    have hnext' : next = value (H (suffix d0 2)) := by
+      rw [hnext, hkey, hpin_rk, pin3H_suffix_f]
+    have hab0 : absorbed t b (50 + i) = value d0 := by
+      rw [absorbed_of_input ht hsz (hin.trans hkey), hpin_rk]
     subst hnext'
     have h50 : 50 + i + 1 = 50 + (i + 1) := by omega
     rw [h50] at hrest
@@ -327,14 +353,14 @@ private theorem residualOrd_eval_eq' (D : Geometry M F G) (w : Coins D m)
 
 private theorem lastWeightOrd_eval_split (D : Geometry M F G) (pay : Payment.Public)
     (w : Coins D m) (ord : Fin 21 ≃ ↥(w .queries : Sample).val) :
-    (Payment.completeAir pay.toStatement D).finalEval
-        (lastWeightOrd D (Payment.completeAir pay.toStatement D) m w ord) (lastPoint D m w) =
-      Cube.evaluate 6 (folded D (Payment.completeAir pay.toStatement D) m w) (lastPoint D m w) +
+    (Payment.Pin3.completeAir pay.toStatement D).finalEval
+        (lastWeightOrd D (Payment.Pin3.completeAir pay.toStatement D) m w ord) (lastPoint D m w) =
+      Cube.evaluate 6 (folded D (Payment.Pin3.completeAir pay.toStatement D) m w) (lastPoint D m w) +
       D.e (w .finalBatch) *
-        Cube.evaluate 6 (queryOrd D (Payment.completeAir pay.toStatement D) m w ord) (lastPoint D m w) := by
+        Cube.evaluate 6 (queryOrd D (Payment.Pin3.completeAir pay.toStatement D) m w ord) (lastPoint D m w) := by
   change Cube.evaluate 6
-      (folded D (Payment.completeAir pay.toStatement D) m w +
-        D.e (w .finalBatch) • queryOrd D (Payment.completeAir pay.toStatement D) m w ord)
+      (folded D (Payment.Pin3.completeAir pay.toStatement D) m w +
+        D.e (w .finalBatch) • queryOrd D (Payment.Pin3.completeAir pay.toStatement D) m w ord)
       (lastPoint D m w) = _
   rw [cube_evaluate_add 6, cube_evaluate_smul 6]
 
@@ -345,13 +371,13 @@ theorem final_sumcheck_checks_f5_rev_core {Q : ℕ} {D : Geometry M F G}
     {layout : Layout M F G Bytes}
     (hEmb : D.e = algebraMap F G) (hBasis : QueryBasisMatch D) (hCircle : CircleBasisMatch D)
     (H : Bytes → Block) (h : SHA H)
-    {t : Exchange.Trace} (ht : TraceSound H t)
+    {t : Exchange.Trace} (ht : TraceSound (pin3H H) t)
     {l : List (Fin Q)} {log : Run.Recorded t bF l}
     {success : ∀ i, (Online.readCoins bF D (v2Packing D) t log i).isSome}
     {leaves : Leaves Bytes} {pay : Payment.Public} {env : Envelope}
     {b : Slice U8} {claims : Bytes} {stops : Stops} {z : RO.Digest}
     (hOrd : OrderedStates t Q) (hUniq : Uncontested bF t Q)
-    (ok : parseProof t (script log) (bytes b.val) claims stops (publicBytes pay env) = some z)
+    (ok : parseProof t (script log) (Pin3Wire.swapMagic (bytes b.val)) claims stops (publicBytes pay env) = some z)
     (hRes64 : Reservation 64#usize) (hRes60 : Reservation 60#usize)
     (hSlice : SliceContents) (hMap : ArrayMapWiden) (hMapF : ArrayMapFactor)
     {p : PreparedF5W24} {g1 : BatchValues}
@@ -372,7 +398,7 @@ theorem final_sumcheck_checks_f5_rev_core {Q : ℕ} {D : Geometry M F G}
       T.certificate = c.messages.certificate)
     (hFinalCheck : let r := Online.attempt bF D (v2Packing D) t log success leaves
       let ord := OnlineV2.ordOf t log (r.w .queries)
-      let A := Payment.completeAir pay.toStatement D
+      let A := Payment.Pin3.completeAir pay.toStatement D
       Chain (fun i => (T.certificate i).val)
         (lastPoint D m r.w)
         (lastClaimOrd D m T r.w ord)
@@ -385,7 +411,7 @@ theorem final_sumcheck_checks_f5_rev_core {Q : ℕ} {D : Geometry M F G}
   let c := Sequential.claim D layout t r
   let ord := OnlineV2.ordOf t log (r.w .queries)
   let lines : Fin 21 → Line₁ := indexOrd D m r.w ord
-  let A := Payment.completeAir pay.toStatement D
+  let A := Payment.Pin3.completeAir pay.toStatement D
   dsimp only at hFinalEq hClaims0 hClaims1 hCert hFinalCheck
   have hsz : t.length = Q := hOrd.1
   have hwire : wireChecks x := parseProof_implies_wireChecks ok
@@ -405,10 +431,10 @@ theorem final_sumcheck_checks_f5_rev_core {Q : ℕ} {D : Geometry M F G}
   let st0 : State := { state := p.state, hash := s }
   obtain ⟨f49, hf49, hin49, _, hst49⟩ := step_ordinary_traceSound ht (by decide : 49 ≠ 27)
     (by decide : 49 ≠ 34) hstep49
-  have hfr49 : frameBytes x claims 49 = some (frame ROW_CLAIMS (Array.to_slice data)) := by
+  have hfr49 : frameBytes (Pin3Wire.swapMagic x) claims 49 = some (frame ROW_CLAIMS (Array.to_slice data)) := by
     have hlen_d : (Array.to_slice data).val.length = 80 := by simp
     have hok49 := parseProof_frame_ok ok (r := 49) (tag := ([] : Bytes)) (n := 80) (by decide) rfl
-    have h49_pieces : Sequential.pieces x claims 49 80 = claims := by simp [Sequential.pieces]
+    have h49_pieces : Sequential.pieces (Pin3Wire.swapMagic x) claims 49 80 = claims := by simp [Sequential.pieces]
     unfold frameBytes
     simp only [show shape 49 = some (([] : Bytes), 80) from rfl, Option.bind_eq_bind, Option.bind_some]
     rw [ite_eq_left hok49, h49_pieces]
@@ -420,10 +446,17 @@ theorem final_sumcheck_checks_f5_rev_core {Q : ℕ} {D : Geometry M F G}
   let d49 := H (absorbKey st0 ROW_CLAIMS (Array.to_slice data))
   have hkey49 : octets (value p.state) ++ frame ROW_CLAIMS (Array.to_slice data) =
       absorbKey st0 ROW_CLAIMS (Array.to_slice data) := rfl
-  have hst49' : st49_dig = value (H (suffix d49 2)) := by simpa [hkey49, d49] using hst49
+  have hpin49 : pin3H H (absorbKey st0 ROW_CLAIMS (Array.to_slice data)) = d49 := by
+    have hlen49 : (absorbKey st0 ROW_CLAIMS (Array.to_slice data)).length = 118 := by
+      simp only [absorbKey, frame, octets, bytes, le32, List.length_append, List.length_ofFn,
+        List.length_cons, List.length_nil, List.length_map, Array.val_to_slice, data.property]
+      decide
+    exact pin3H_of_len_ne (by omega) (by omega)
+  have hst49' : st49_dig = value (H (suffix d49 2)) := by
+    rw [hst49, hkey49, hpin49, pin3H_suffix_f]
   have hab49 : absorbed t (script log) 49 = value d49 := by
     unfold absorbed absorbPos
-    rw [ht.output_eq hsz, hin49, hkey49]
+    rw [ht.output_eq hsz, hin49, hkey49, hpin49]
   subst hst49'
   -- Run `TranscriptF5.scalar_f` at `ROW_CLAIMS`
   obtain ⟨coin, ⟨ecoin_obs, _⟩, ccoin, vcoin⟩ :=
@@ -435,6 +468,7 @@ theorem final_sumcheck_checks_f5_rev_core {Q : ℕ} {D : Geometry M F G}
     have hp := probe_ordinary_traceSound ht hOrd hUniq ok
       (⟨by decide, by decide, by decide, by decide, by decide⟩ : Single .finalBatch)
       (0 : Fin 1) (0 : Fin 1) rfl hab49
+    rw [pin3H_suffix_f] at hp
     have ey : y = value (H (suffix d49 1)) := Option.some.inj (hy.symm.trans hp)
     rw [ey] at ry
     exact vcoin.trans (by rw [ordinaryCoin, ← reduce_basis]; exact ry)
@@ -451,7 +485,8 @@ theorem final_sumcheck_checks_f5_rev_core {Q : ℕ} {D : Geometry M F G}
     have hmem : 50 + j ∈ rows := by interval_cases j <;> decide
     have hsh : shape (50 + j) = some ([], 80) := by interval_cases j <;> decide
     have hok_j := (parseProof_frame_ok ok hmem hsh).2.2 (by omega)
-    have hp_j : Sequential.pieces x claims (50 + j) 80 = certPart x j := by
+    have hp_j : Sequential.pieces (Pin3Wire.swapMagic x) claims (50 + j) 80 = certPart x j := by
+      rw [Pin3Wire.pieces_swapMagic]
       rw [Sequential.pieces, ite_eq_right (by omega)]
       all_goals try omega
       have he : (50 + j) - 50 = j := by omega
@@ -487,6 +522,7 @@ theorem final_sumcheck_checks_f5_rev_core {Q : ℕ} {D : Geometry M F G}
       have hab' : absorbed t (script log) (ordinaryRow .finalRounds j.val) = value dj := by
         simpa [ordinaryRow] using habj
       have hp := probe_ordinary_traceSound ht hOrd hUniq ok hs j (0 : Fin 1) rfl hab'
+      rw [pin3H_suffix_f] at hp
       have eu := Option.some.inj (hu.symm.trans hp)
       subst eu
       have hmap_j : (qs.val.map absF)[j.val]? = some (atCoin qs j) := by
@@ -507,14 +543,14 @@ theorem final_sumcheck_checks_f5_rev_core {Q : ℕ} {D : Geometry M F G}
         finalPolys (bytes cert.val) := by
       funext j
       rw [finalPolys, hRel.cert_bytes]
-      exact congrArg quad (final_body ok j)
+      exact congrArg quad ((final_body ok j).trans (certPart_swapMagic x j.val))
     have hcur_model : absG current =
         A.finalEval T.final (lastPoint D m r.w) *
           A.finalEval (lastWeightOrd D A m r.w ord) (lastPoint D m r.w) := by
       rw [hcur_eq, runningG, ← hpolys, ← hlastPt, vb0_eq]
       have hstart : startLast D (packet D t r) = lastClaimOrd D m T r.w ord := by
         have hcb : (packet D t r).body .finalBatch 0 = claims :=
-          claimBytes t (script log) x claims stops (publicBytes pay env) z ok
+          claimBytes t (script log) (Pin3Wire.swapMagic x) claims stops (publicBytes pay env) z ok
         rw [startLast, hcb, hClaims0, hClaims1]
         rfl
       have hb := IOP.Sequential.boundaries (n := 5)
@@ -563,8 +599,8 @@ theorem final_sumcheck_checks_f5_rev_core {Q : ℕ} {D : Geometry M F G}
     obtain ⟨f, ef⟩ := final_message_at_g_total msg hmsg_ok table htab_c
     obtain ⟨cf, vf⟩ := final_message_at_g_refines msg hmsg_ok table (atCoin qs) htab_val ef
     have hbody34 : (packet D t r).body .queries 0 = bytes msg.val := by
-      have hb34 := boundBody t (script log) x claims stops (publicBytes pay env) z ok 34
-        [] 2560 (by decide) rfl (by decide)
+      have hb34 := (boundBody t (script log) (Pin3Wire.swapMagic x) claims stops (publicBytes pay env) z ok 34
+        [] 2560 (by decide) rfl (by decide)).trans (Pin3Wire.swapMagic_slice_ge7 x 10392 2560 (by decide))
       change bodies t (script log) .queries 0 = slice x 10392 2560 at hb34
       rw [show (packet D t r).body .queries 0 = bodies t (script log) .queries 0 from rfl, hb34,
         hRel.msg_bytes]
@@ -656,7 +692,7 @@ theorem final_sumcheck_checks_f5_rev_core {Q : ℕ} {D : Geometry M F G}
             Payment.basisWeight D.last (D.nodes.z (lines i).1) := by
         funext tail
         simp only [queryOrd, residualOrd_eval_eq', Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-          A, Payment.completeAir]
+          A, Payment.Pin3.completeAir, Payment.Pin3.air]
         apply Finset.sum_congr rfl; intro i _
         rw [mul_comm]
       rw [hq_vec, cube_evaluate_sum, vq, map_sum]
@@ -700,13 +736,13 @@ theorem final_sumcheck_checks_f5_rev_core {Q : ℕ} {D : Geometry M F G}
 concrete V2 model; `QueryBasisMatch`, `CircleBasisMatch`, `D.e = algebraMap F G` discharged
 internally via `v2Geometry_queryBasisMatch` and `v2Geometry_circleBasisMatch`). -/
 theorem final_sumcheck_checks_f5_rev_v2 {Q : ℕ} (H : Bytes → Block) (h : SHA H)
-    {t : Exchange.Trace} (ht : TraceSound H t)
+    {t : Exchange.Trace} (ht : TraceSound (pin3H H) t)
     {l : List (Fin Q)} {log : Run.Recorded t bF l}
     {success : ∀ i, (Online.readCoins bF v2Geometry (v2Packing v2Geometry) t log i).isSome}
     {leaves : Leaves Bytes} {pay : Payment.Public} {env : Envelope}
     {b : Slice U8} {claims : Bytes} {stops : Stops} {z : RO.Digest}
     (hOrd : OrderedStates t Q) (hUniq : Uncontested bF t Q)
-    (ok : parseProof t (script log) (bytes b.val) claims stops (publicBytes pay env) = some z)
+    (ok : parseProof t (script log) (Pin3Wire.swapMagic (bytes b.val)) claims stops (publicBytes pay env) = some z)
     (hRes64 : Reservation 64#usize) (hRes60 : Reservation 60#usize)
     (hSlice : SliceContents) (hMap : ArrayMapWiden) (hMapF : ArrayMapFactor)
     {p : PreparedF5W24} {g1 : BatchValues}
@@ -727,7 +763,7 @@ theorem final_sumcheck_checks_f5_rev_v2 {Q : ℕ} (H : Bytes → Block) (h : SHA
     (hFinalCheck : let r := Online.attempt bF v2Geometry (v2Packing v2Geometry) t log success leaves
       let c := Sequential.claim v2Geometry v2Layout t r
       let ord := OnlineV2.ordOf t log (r.w .queries)
-      let A := Payment.completeAir pay.toStatement v2Geometry
+      let A := Payment.Pin3.completeAir pay.toStatement v2Geometry
       let T := fillScaled v2Layout c.messages leaves
       Chain (fun j => (T.certificate j).val)
         (lastPoint v2Geometry m r.w)
@@ -746,13 +782,13 @@ theorem final_sumcheck_checks_f5_rev_general {Q : ℕ} {D : Geometry M F G}
     {layout : Layout M F G Bytes}
     (hEmb : D.e = algebraMap F G) (hBasis : QueryBasisMatch D) (hCircle : CircleBasisMatch D)
     (H : Bytes → Block) (h : SHA H)
-    {t : Exchange.Trace} (ht : TraceSound H t)
+    {t : Exchange.Trace} (ht : TraceSound (pin3H H) t)
     {l : List (Fin Q)} {log : Run.Recorded t bF l}
     {success : ∀ i, (Online.readCoins bF D (v2Packing D) t log i).isSome}
     {leaves : Leaves Bytes} {pay : Payment.Public} {env : Envelope}
     {b : Slice U8} {claims : Bytes} {stops : Stops} {z : RO.Digest}
     (hOrd : OrderedStates t Q) (hUniq : Uncontested bF t Q)
-    (ok : parseProof t (script log) (bytes b.val) claims stops (publicBytes pay env) = some z)
+    (ok : parseProof t (script log) (Pin3Wire.swapMagic (bytes b.val)) claims stops (publicBytes pay env) = some z)
     (hRes64 : Reservation 64#usize) (hRes60 : Reservation 60#usize)
     (hSlice : SliceContents) (hMap : ArrayMapWiden) (hMapF : ArrayMapFactor)
     {p : PreparedF5W24} {g1 : BatchValues}
@@ -772,7 +808,7 @@ theorem final_sumcheck_checks_f5_rev_general {Q : ℕ} {D : Geometry M F G}
     (hFinalCheck : let r := Online.attempt bF D (v2Packing D) t log success leaves
       let c := Sequential.claim D layout t r
       let ord := OnlineV2.ordOf t log (r.w .queries)
-      let A := Payment.completeAir pay.toStatement D
+      let A := Payment.Pin3.completeAir pay.toStatement D
       Chain (fun j => (c.messages.certificate j).val)
         (lastPoint D m r.w)
         (lastClaimOrd D m c.messages r.w ord)

@@ -4,6 +4,7 @@ import {filterSpendableNotes,heldAfterSpend,pickReceivedNote,pickSpendableNote,w
 import {createRpcBridge} from './rpc_bridge.js';
 import {base58} from './ordinary.js';
 import {pollRelayerStatus,DEFAULT_POLL_TIMEOUT_MS} from './relayer-poll.js';
+import {reconcilePendingDeposit,clearPendingDepositRecords,shouldClearDepositOnError} from './deposit-reconcile.js';
 
 let approve;
 const amountOk=n=>Number.isSafeInteger(n)&&n>=1&&n<2**30;
@@ -64,15 +65,8 @@ export async function handleFlow(data){
     const pick=()=>pickSpendableNote(secretBridge.load(skey+'-balance-private')||[],held(),identity.owner);
     const spendHeld=(spent,change)=>setHeld(heldAfterSpend(held(),spent,change));
 
-    const reconcileDeposit=()=>{
-     const sig=bridge.load(key+'-deposit-submitted');if(!sig)return;
-     const st=bridge.balanceRpc('getSignatureStatuses',[[sig],{searchTransactionHistory:true}]).value[0];
-     const notes=secretBridge.load(skey+'-notes');
-     if(!st)throw Error('previous shield not yet confirmed; wait and retry');
-     if(st.err===null&&st.confirmationStatus!=='finalized')throw Error('previous shield not yet finalized; wait and retry');
-     if(st.err===null&&notes&&secretBridge.load(skey+'-held')&&!held().some(n=>nid(n)===nid(notes.input)))setHeld([...held(),notes.input]);
-     bridge.store(key+'-deposit-submitted',null);secretBridge.store(skey+'-notes',null);
-    };
+    const clearPendingDeposit=()=>clearPendingDepositRecords({bridge,secretBridge,key,skey});
+    const reconcileDeposit=()=>reconcilePendingDeposit({bridge,secretBridge,key,skey,held,setHeld,nid});
 
     const refresh=async()=>{
      ui({t:'stage',id:'balance',state:'active'});
@@ -91,32 +85,34 @@ export async function handleFlow(data){
      const v={...data.config,connected:data.connected,view:identity.view,view_public:identity.view_public,change_key:identity.change_key,xwing_seed:identity.xwing_seed,xwing_public:identity.xwing_public};
      if(data.step==='deposit'){
       reconcileDeposit();
-      let notes=secretBridge.load(skey+'-notes');
       if(!amountOk(data.amount))throw Error('invalid deposit amount');
-      if(notes&&notes.input?.value!==data.amount)notes=null;
-      if(!notes){notes=JSON.parse(flow_notes((data.recipient||v.recipient_identity||identity).owner,data.amount,data.amount,0,identity.key,identity.owner,assetId));secretBridge.store(skey+'-notes',notes);}
-      Object.assign(v,notes);
+      Object.assign(v,{amount:data.amount,input:{owner:identity.owner,value:data.amount,asset:assetId}});
+      if(data.lane_id!==undefined)v.lane_id=data.lane_id;
       if(data.fees?.deposit_sponsor)v.deposit_sponsor=data.fees.deposit_sponsor;
       const built=JSON.parse(flow_deposit(JSON.stringify(v)));
+      const depNotes={input:built.note};
+      secretBridge.store(skey+'-notes',depNotes);
       let sig;
       if(built.fee_payer&&built.fee_payer!==data.connected){
        const signed=await signature({...bridge.directSponsored(built.message,built.fee_payer),kind:'deposit',value:built.value,source:built.source,commitment:built.commitment});
        const coRes=await fetch(data.relayer+'/cosign-deposit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:signed.message,user_signature:signed.user_signature})});
-       if(!coRes.ok)throw Error(`deposit sponsor refused (${coRes.status})`);
+       if(!coRes.ok){secretBridge.store(skey+'-notes',null);throw Error(`deposit sponsor refused (${coRes.status})`);}
        const co=await coRes.json();
        const txSig=base58(Uint8Array.from(co.signature.match(/../g),h=>parseInt(h,16)));
+       bridge.store(key+'-deposit-pending',{sig:txSig,blockhash:built.blockhash??null,lastValidBlockHeight:built.last_valid_block_height??null});
        bridge.store(key+'-deposit-submitted',txSig);
-       try{sig=bridge.submitSponsored(signed,co.signature,built.fee_payer,built.message);}catch(error){if(/simulation rejected/.test(String(error)))bridge.store(key+'-deposit-submitted',null);throw error;}
+       try{sig=bridge.submitSponsored(signed,co.signature,built.fee_payer,built.message);}catch(error){if(shouldClearDepositOnError(error))clearPendingDeposit();throw error;}
       }else{
        const signed=await signature({...bridge.direct(built.message),kind:'deposit',value:built.value,source:built.source,commitment:built.commitment});
+       bridge.store(key+'-deposit-pending',{sig:signed.signature,blockhash:built.blockhash??null,lastValidBlockHeight:built.last_valid_block_height??null});
        bridge.store(key+'-deposit-submitted',signed.signature);
-       try{sig=bridge.submitDirect(signed,built.message);}catch(error){if(/simulation rejected/.test(String(error)))bridge.store(key+'-deposit-submitted',null);throw error;}
+       try{sig=bridge.submitDirect(signed,built.message);}catch(error){if(shouldClearDepositOnError(error))clearPendingDeposit();throw error;}
       }
-      if(!held().some(n=>nid(n)===nid(notes.input)))setHeld([...held(),notes.input]);
-      bridge.store(key+'-deposit-submitted',null);secretBridge.store(skey+'-notes',null);
+      if(!held().some(n=>nid(n)===nid(depNotes.input)))setHeld([...held(),depNotes.input]);
+      clearPendingDeposit();
       let deposit_cu=null;
       try{const tx=bridge.balanceRpc('getTransaction',[sig,{encoding:'json',commitment:'finalized',maxSupportedTransactionVersion:1}]);deposit_cu=tx?.meta?.computeUnitsConsumed??null;}catch{}
-      outcome={signature:sig,commitment:built.commitment,value:built.value,format:'v0',compute_units:deposit_cu};
+      outcome={signature:sig,commitment:built.commitment,value:built.value,lane:built.lane,index:built.index,format:'v0',compute_units:deposit_cu};
      }else if(data.step==='scan'){
       await refresh();
       const note=pickReceivedNote(balance.private,identity.owner);
@@ -127,7 +123,7 @@ export async function handleFlow(data){
       if(data.step==='payment'){
        const own=pick();if(!own)throw Error('no private balance to send');
        if(!amountOk(data.amount)||data.amount+fee.amount>own.value)throw Error(`Max ${Math.max(0,own.value-fee.amount)}`);
-       const fresh=JSON.parse(flow_notes((data.recipient||v.recipient_identity||identity).owner,own.value,data.amount,fee.amount,identity.key,identity.owner,assetId));
+       const fresh=JSON.parse(flow_notes((data.recipient||v.recipient_identity||identity).owner,own.value,data.amount,fee.amount,identity.key,own.salt,assetId));
        Object.assign(v,{input:{...own,key:identity.key},recipient:fresh.recipient,change:fresh.change});
        const rcp=data.recipient||v.recipient_identity||identity;
        v.recipient_view=rcp.view_public;v.recipient_xwing=rcp.xwing_public;v.recipient_address=rcp.address;
@@ -162,8 +158,9 @@ export async function handleFlow(data){
        }
        if(!amountOk(data.amount)||data.amount+fee.amount>note.value)throw Error(`Max ${Math.max(0,note.value-fee.amount)}`);
        const changeValue=note.value-data.amount-fee.amount;
-       // Keyed per input note (commit a323335c43d): retry reuses change; two equal withdrawals from two notes never share a salt.
-       const change=withdrawChangeFor(secretBridge,skey,note,changeValue,()=>JSON.parse(flow_change(changeValue,identity.key,identity.owner,assetId)));
+       // Faerie Gold V2-PIN-4 (Option D1): change_salt is derived via Block 29 squeeze (DOMAIN_CHANGE_SALT) from derive_nullifier_state_24(nk, note.salt);
+       // keyed per input note (commit a323335c43d) so retries reuse the same change note.
+       const change=withdrawChangeFor(secretBridge,skey,note,changeValue,()=>JSON.parse(flow_change(changeValue,identity.key,note.salt,assetId)));
        Object.assign(v,{input:{...note,key:identity.key},recipient:note,change,withdrawal:true,amount:data.amount});
       }else throw Error('unknown step');
 

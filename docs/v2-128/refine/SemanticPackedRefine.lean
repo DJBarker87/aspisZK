@@ -2556,7 +2556,8 @@ theorem add_value_lanes_24_refines (fee : U32) (s : Payment.Statement)
 def occLane (s : Payment.Statement) (x : Fin 10 → F) (zf : Payment.State) (lane : ℕ) : F :=
   if lane < 24 then
     Payment.selector x 1017 * Payment.occupancy s 1017 zf lane +
-    Payment.selector x 1018 * Payment.occupancy s 1018 zf lane
+    Payment.selector x 1018 * Payment.occupancy s 1018 zf lane +
+    Payment.selector x 1019 * Payment.Pin3.sentinel zf lane
   else 0
 
 theorem add_occupancy_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ → F)
@@ -2681,23 +2682,47 @@ theorem add_occupancy_lanes_24_refines (packed : Array Quintic 24#usize) (f : �
     (by rw [hs13_len]; decide)
     (by intro j hj; rw [hs13_len] at hj; have hj0 : j = 0 := by omega
         subst hj0; exact ⟨q13, rfl, cq13, rfl⟩)
-  refine ⟨pk3, ?_, ?_⟩
+  have h1019 : (Usize.wrapping_add (Usize.wrapping_mul 16#usize VALUE_AUX_BLOCK) 11#usize).val = 1019 := by
+    unfold VALUE_AUX_BLOCK
+    rw [usize_add_val_lt (by rw [usize_mul_val_lt (by simp only [UScalar.ofNatCore_val_eq]; omega)]; simp only [UScalar.ofNatCore_val_eq]; omega),
+      usize_mul_val_lt (by simp only [UScalar.ofNatCore_val_eq]; omega)]; decide
+  obtain ⟨sent, esent, csent, vsent⟩ :=
+    selectors_row_refines hsel (Usize.wrapping_add (Usize.wrapping_mul 16#usize VALUE_AUX_BLOCK) 11#usize)
+      (by rw [h1019]; decide)
+  rw [h1019] at vsent
+  obtain ⟨q14, eq14, cq14, vq14⟩ := f_mul occ inv cocc cinv
+  obtain ⟨q15, eq15, cq15, vq15⟩ := f_sub q14 Quintic.ONE cq14 canon_quintic_one
+  obtain ⟨z2, hz2, cz2, vz2⟩ := hz 2 (by decide)
+  obtain ⟨z3, hz3, cz3, vz3⟩ := hz 3 (by decide)
+  obtain ⟨q18, eq18, cq18, vq18⟩ := f_mul z2 z3 cz2 cz3
+  obtain ⟨q19, eq19, cq19, vq19⟩ := f_sub q18 Quintic.ONE cq18 canon_quintic_one
+  let s14 : Slice Quintic := Array.to_slice (Array.make 2#usize [q15, q19])
+  have hs14_len : s14.val.length = 2 := rfl
+  obtain ⟨pk4, epk4, hpk4⟩ := add_preweighted_shared_refines pk3 _ hpk3 14#usize
+    s14 (fun j => if j = 0 then absF q15 else absF q19) sent csent
+    (by rw [hs14_len]; decide) (by
+      intro j hj; rw [hs14_len] at hj
+      rcases (show j = 0 ∨ j = 1 by omega) with rfl | rfl
+      · exact ⟨q15, rfl, cq15, by simp⟩
+      · exact ⟨q19, rfl, cq19, by simp⟩)
+  refine ⟨pk4, ?_, ?_⟩
   · unfold add_occupancy_lanes_24
     cases hvv : variant <;> simp only [hvv] at eexp <;>
       simp only [bind_lift, einp, eoutp, eexp,
         array_index_of_getElem? z 0#usize hocc, array_index_of_getElem? z 1#usize hinv,
         eboth, esel, eempty, eq, eq1, array_index_of_getElem? z 11#usize hz11, eq3, eq4, eq5,
         epk1, eempArr, epk2, array_index_of_getElem? z 12#usize hz12, eq7, eq8, eq9, eq10, eq11,
-        eq12, eq13, epk3, s0, s13, bind_ok]
+        eq12, eq13, epk3, esent, eq14, eq15, array_index_of_getElem? z 2#usize hz2,
+        array_index_of_getElem? z 3#usize hz3, eq18, eq19, epk4, s0, s13, s14, bind_ok]
   · intro g
-    obtain ⟨q', hq', cq', vq'⟩ := hpk3 g
+    obtain ⟨q', hq', cq', vq'⟩ := hpk4 g
     refine ⟨q', hq', cq', ?_⟩
     rw [vq']; apply pack_congr; intro s' _
-    rw [hs0_len, hemp_len, hs13_len]
+    rw [hs0_len, hemp_len, hs13_len, hs14_len]
     simp only [UScalar.ofNatCore_val_eq, Nat.reduceAdd, zero_add, vq1, vsel, vboth, vq, absF_one, vocc,
       vq5, vq4, vq3, vz11, vinv, vempty, vq13, vq9, vq8, vq7, vz12, vq12, vq11, vq10, vexp,
-      vinp, voutp]
-    unfold occLane Payment.occupancy
+      vinp, voutp, vsent, vq15, vq14, vq19, vq18, vz2, vz3]
+    unfold occLane Payment.occupancy Payment.Pin3.sentinel
     by_cases h0 : 4 * g.val + s' = 0
     · rw [h0]; norm_num; ring
     · by_cases h1 : 4 * g.val + s' = 1
@@ -2706,19 +2731,28 @@ theorem add_occupancy_lanes_24_refines (packed : Array Quintic 24#usize) (f : �
         · have hno0 : ¬ (4 * g.val + s' < 2) := by omega
           have hge2 : 2 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 13 := ⟨by omega, h13⟩
           have hno13 : ¬ (13 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 14) := by omega
+          have hno14 : ¬ (14 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 16) := by omega
+          have hne14 : 4 * g.val + s' ≠ 14 := by omega
+          have hne15 : 4 * g.val + s' ≠ 15 := by omega
           have hlt24 : 4 * g.val + s' < 24 := by omega
           have hi : 1 + (4 * g.val + s' - 2) = 4 * g.val + s' - 1 := by omega
-          simp only [hno0, hge2, hno13, hlt24, h0, h1, h13, and_false, and_self, ↓reduceIte, hi]
+          simp only [hno0, hge2, hno13, hno14, hne14, hne15, hlt24, h0, h1, h13, and_false,
+            and_self, ↓reduceIte, hi]
           ring
         · by_cases he13 : 4 * g.val + s' = 13
           · rw [he13]; norm_num
-          · have hno0 : ¬ (4 * g.val + s' < 2) := by omega
-            have hno2 : ¬ (2 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 13) := by omega
-            have hno3 : ¬ (13 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 14) := by omega
-            simp only [hno0, hno2, hno3, and_false, ↓reduceIte]
-            by_cases h24 : 4 * g.val + s' < 24
-            · simp only [h24, h0, h1, h13, he13, ↓reduceIte]; ring
-            · simp only [h24, ↓reduceIte]; ring
+          · by_cases he14 : 4 * g.val + s' = 14
+            · rw [he14]; norm_num
+            · by_cases he15 : 4 * g.val + s' = 15
+              · rw [he15]; norm_num
+              · have hno0 : ¬ (4 * g.val + s' < 2) := by omega
+                have hno2 : ¬ (2 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 13) := by omega
+                have hno3 : ¬ (13 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 14) := by omega
+                have hno4 : ¬ (14 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 16) := by omega
+                simp only [hno0, hno2, hno3, hno4, and_false, ↓reduceIte]
+                by_cases h24 : 4 * g.val + s' < 24
+                · simp only [h24, h0, h1, h13, he13, he14, he15, ↓reduceIte]; ring
+                · simp only [h24, ↓reduceIte]; ring
 
 /-! ### 7. `add_public_digest_lanes_24` -/
 
@@ -3466,7 +3500,7 @@ private theorem payment_lane_decomp (s : Payment.Statement) (x : Fin 10 → F)
     (zf yf xf : Payment.State) (lane : ℕ) (hl : lane < 96) :
     schedLane s x zf lane + pathLane x zf yf lane + valueLane s x zf yf xf lane +
       occLane s x zf lane + digestLane s x zf lane + scalarLane s x zf lane =
-    ∑ r : Fin 1024, Payment.selector x r.val * Payment.payment s r.val zf yf xf lane := by
+    ∑ r : Fin 1024, Payment.selector x r.val * Payment.Pin3.payment s r.val zf yf xf lane := by
   have hpt (r0 : ℕ) (hr0 : r0 < 1024) (v0 : F) :
       Payment.selector x r0 * v0 =
       ∑ r : Fin 1024, if r.val = r0 then Payment.selector x r.val * v0 else 0 := by
@@ -3479,16 +3513,34 @@ private theorem payment_lane_decomp (s : Payment.Statement) (x : Fin 10 → F)
   · simp only [h24, ↓reduceIte, show ¬ (24 ≤ lane ∧ lane < 48) by omega,
       show ¬ (48 ≤ lane ∧ lane < 84) by omega, show ¬ (84 ≤ lane ∧ lane < 94) by omega,
       show ¬ (94 ≤ lane ∧ lane < 96) by omega, ↓reduceDIte, add_zero]
-    rw [hpt 1017 (by decide), hpt 1018 (by decide), ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    rw [hpt 1017 (by decide), hpt 1018 (by decide), hpt 1019 (by decide),
+      ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl; intro r _
-    unfold Payment.payment
+    unfold Payment.Pin3.payment Payment.payment
     simp only [h24, ↓reduceIte]
-    by_cases h1017 : r.val = 1017
-    · simp [h1017, show 1017 % 16 ≠ 0 by decide, show (1017 : ℕ) ≠ 1018 by decide]
-    · by_cases h1018 : r.val = 1018
-      · simp [h1018, show 1018 % 16 ≠ 0 by decide, show (1018 : ℕ) ≠ 1017 by decide]
-      · by_cases h0 : r.val % 16 = 0 <;> simp [h1017, h1018, h0]
-  · by_cases h48 : lane < 48
+    by_cases h1019 : r.val = 1019
+    · simp [h1019, show 1019 % 16 ≠ 0 by decide]
+    · by_cases h1017 : r.val = 1017
+      · simp [h1017, h1019, show 1017 % 16 ≠ 0 by decide, show (1017 : ℕ) ≠ 1018 by decide]
+      · by_cases h1018 : r.val = 1018
+        · simp [h1018, h1019, show 1018 % 16 ≠ 0 by decide, show (1018 : ℕ) ≠ 1017 by decide]
+        · by_cases h0 : r.val % 16 = 0 <;> simp [h1017, h1018, h1019, h0]
+  · have hpin3_ge24 : ∀ r : Fin 1024,
+        Payment.Pin3.payment s r.val zf yf xf lane = Payment.payment s r.val zf yf xf lane := by
+      intro r
+      unfold Payment.Pin3.payment
+      by_cases h1019 : r.val = 1019
+      · rw [ite_eq_left h1019, h1019]
+        have hsent0 : Payment.Pin3.sentinel zf lane = 0 := by
+          unfold Payment.Pin3.sentinel
+          simp [show lane ≠ 14 by omega, show lane ≠ 15 by omega]
+        rw [hsent0]
+        unfold Payment.payment Payment.digests Payment.scalar
+        simp only [h24, ↓reduceIte]
+        split_ifs <;> first | rfl | omega
+      · rw [ite_eq_right h1019]
+    simp_rw [hpin3_ge24]
+    by_cases h48 : lane < 48
     · have h24' : 24 ≤ lane ∧ lane < 48 := ⟨by omega, h48⟩
       simp only [h24, h24', true_and, ↓reduceIte, show ¬ (48 ≤ lane ∧ lane < 84) by omega,
         show ¬ (84 ≤ lane ∧ lane < 94) by omega, show ¬ (94 ≤ lane ∧ lane < 96) by omega,
@@ -3544,7 +3596,7 @@ theorem semantic_packed_24_refines
     ∃ out, semantic_packed_24 stmt openings sel = Result.ok out ∧
       ∀ g : Fin 24, ∃ q, out.val[g.val]? = some q ∧ CanonF q ∧
         absF q = ∑ r : Fin 1024, Payment.selector x r.val *
-          Payment.pack (Payment.payment s r.val zf yf xf) g.val := by
+          Payment.pack (Payment.Pin3.payment s r.val zf yf xf) g.val := by
   -- Extract variant, fee, asset_id uniformly across both variants.
   have hvar_ex : ∃ (variant : Variant24) (fee : U32) (asset : aspis_core.field.M31),
       (match stmt.payment with
@@ -3706,7 +3758,7 @@ theorem semantic_packed_24_refines
         ((((0 + schedLane s x zf lane) + pathLane x zf yf lane) + valueLane s x zf yf xf lane) +
           occLane s x zf lane) + digestLane s x zf lane +
           if 94 ≤ lane ∧ lane < 94 + sArr.val.length then scalarLane s x zf (94 + (lane - 94)) else 0) g.val =
-        Payment.pack (fun lane => ∑ r : Fin 1024, Payment.selector x r.val * Payment.payment s r.val zf yf xf lane) g.val := by
+        Payment.pack (fun lane => ∑ r : Fin 1024, Payment.selector x r.val * Payment.Pin3.payment s r.val zf yf xf lane) g.val := by
       apply pack_congr; intro s' hs'
       have hlt96 : 4 * g.val + s' < 96 := by omega
       have hsc : (if 94 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 94 + sArr.val.length then
@@ -3721,7 +3773,7 @@ theorem semantic_packed_24_refines
     simp only [UScalar.ofNatCore_val_eq]
     rw [hpack_lane, pack_sum]
     apply Finset.sum_congr rfl; intro r _
-    exact pack_smul (Payment.selector x r.val) (Payment.payment s r.val zf yf xf) g.val
+    exact pack_smul (Payment.selector x r.val) (Payment.Pin3.payment s r.val zf yf xf) g.val
 
 #print axioms add_preweighted_refines
 #print axioms add_preweighted_shared_refines

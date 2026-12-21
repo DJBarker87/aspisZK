@@ -6,8 +6,8 @@ import StdSemantics
 # Interface and Oracle Reconciliation Bridge (`iff.InterfaceBridge`)
 
 Reconciles the caller, encoding, operational, and oracle interfaces separating
-`fwd8` (`REFINE8.md`) and `rev` (`REVERSE.md`) on the pinned `V2-PIN-1` verifier
-(`AspisV2/Funs.lean`, SHA-256 `d43f8547...`, rewritten ELF `86bd5702`):
+`fwd8` (`REFINE8.md`) and `rev` (`REVERSE.md`) on the pinned `V2-PIN-3` verifier
+(`AspisV2/Funs.lean`, SHA-256 `fe9969cc...`, verifier ELF `682fb573`):
 
 1. **`StatementValid pub` from `terminal_f5w24`**: proves that any successful
    call `terminal_f5w24 pub claims alpha wide = Result.ok (.Ok val)` implies
@@ -694,40 +694,68 @@ theorem recordedHandler_byteRun_iff_completion {Q : ℕ} (u : Exchange.User) (y 
 
 /-! ### 5. Unified trace-hygiene predicate `CleanTrace` -/
 
-/-- Common trace-hygiene conditions on an oracle log `z` of length `Q` sufficient
-for both forward and reverse verifier refinement. -/
+/-- Common trace-hygiene conditions on a PIN-3 oracle log `z` of length `Q` sufficient
+for both forward and reverse verifier refinement (stating model-side ordering,
+uncontestedness, and leaf injectivity on the header-relabelled trace `Pin3Wire.mapTrace z`). -/
 structure CleanTrace (Q : ℕ) (z : Exchange.Trace) : Prop where
   consistent : TraceConsistent z
-  ordered : OrderedStates z Q
-  uncontested : Uncontested basisF z Q
-  leafInjective : LeafInjective z
+  ordered : OrderedStates (Pin3Wire.mapTrace z) Q
+  uncontested : Uncontested basisF (Pin3Wire.mapTrace z) Q
+  leafInjective : LeafInjective (Pin3Wire.mapTrace z)
 
-/-- Any clean `Exchange.Lift` of `byteRun` satisfies `CleanTrace Q z`. -/
+theorem CleanTrace.consistent_mapTrace {Q : ℕ} {z : Exchange.Trace} (h : CleanTrace Q z) :
+    TraceConsistent (Pin3Wire.mapTrace z) := by
+  intro k d₁ d₂ h₁ h₂
+  obtain ⟨⟨k₁, d₁'⟩, hm₁, he₁⟩ := List.mem_map.mp h₁
+  obtain ⟨⟨k₂, d₂'⟩, hm₂, he₂⟩ := List.mem_map.mp h₂
+  have hk₁ : Pin3Wire.swapHeader k₁ = k := (Prod.mk.inj he₁).1
+  have hd₁ : d₁' = d₁ := (Prod.mk.inj he₁).2
+  have hk₂ : Pin3Wire.swapHeader k₂ = k := (Prod.mk.inj he₂).1
+  have hd₂ : d₂' = d₂ := (Prod.mk.inj he₂).2
+  subst hd₁; subst hd₂
+  have hk : k₁ = k₂ := Pin3Wire.swapHeader_injective (hk₁.trans hk₂.symm)
+  subst hk
+  exact h.consistent hm₁ hm₂
+
+/-- Any clean `Exchange.Lift` of `Pin3Wire.mapTrace z` satisfies `CleanTrace Q z`. -/
 theorem cleanTrace_of_clean_lift {Q : ℕ} {u : Exchange.User} {z : Exchange.Trace}
     {logL : Log Bytes (RO.Raw (v2 v2EquivFDec))}
-    (v : Exchange.Lift v2EquivFDec u Q z logL)
+    (v : Exchange.Lift v2EquivFDec u Q (Pin3Wire.mapTrace z) logL)
     (okL : Clean (fun _ _ _ => False) logL) :
     CleanTrace Q z where
-  consistent := lift_consistent v
+  consistent := fun {k d₁ d₂} h₁ h₂ =>
+    lift_consistent v
+      (List.mem_map.mpr ⟨(k, d₁), h₁, rfl⟩)
+      (List.mem_map.mpr ⟨(k, d₂), h₂, rfl⟩)
   ordered := orderedStates_of_clean_lift v okL
   uncontested := by
     rw [basisF_eq_v2EquivFDec]
     exact uncontested_of_clean_lift v
   leafInjective := leafInjective_of_clean_lift v okL
 
-/-- Any `Refine.history H ks` satisfying `TraceConditions` and `LeafInjective`
-satisfies `CleanTrace ks.reverse.length (Refine.history H ks)`. -/
+/-- Any `Refine.history H ks` whose relabelled PIN-3 history satisfies `TraceConditions`
+and `LeafInjective` satisfies `CleanTrace ks.reverse.length (Refine.history H ks)`. -/
 theorem cleanTrace_of_traceConditions (H : Bytes → Block) (ks : List Bytes)
-    (hTrace : TraceConditions (Refine.history H ks) ks.reverse.length)
-    (hLeaf : LeafInjective (Refine.history H ks)) :
+    (hTrace : TraceConditions (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (hLeaf : LeafInjective (Refine.history (pin3H H) (pin3Ks ks))) :
     CleanTrace ks.reverse.length (Refine.history H ks) where
   consistent := by
     intro k d₁ d₂ h₁ h₂
     have ht := history_traceSound H ks
     exact (ht k d₁ h₁).trans (ht k d₂ h₂).symm
-  ordered := ordered_history hTrace
-  uncontested := hTrace.unique
-  leafInjective := hLeaf
+  ordered := by
+    rw [mapTrace_history]
+    have hlen : (pin3Ks ks).reverse.length = ks.reverse.length := by simp [pin3Ks]
+    rw [← hlen]
+    exact ordered_history hTrace
+  uncontested := by
+    rw [mapTrace_history]
+    have hlen : (pin3Ks ks).reverse.length = ks.reverse.length := by simp [pin3Ks]
+    rw [← hlen]
+    exact hTrace.unique
+  leafInjective := by
+    rw [mapTrace_history]
+    exact hLeaf
 
 #print axioms statementValid_of_terminal
 #print axioms encode_digest24_canonical_total

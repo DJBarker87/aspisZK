@@ -6,7 +6,12 @@ import model.NoDuplicateNotes
 /-!
 # Unified Hypothesis Classification, Free-Cell & PIN-3 Privacy Bounds, and Derived PIN-3 Ledger
 
-Provides the cleanly separated hypothesis bundles for `V2Model.secure`:
+For the running theorem `V2Model.secure` we use `Bridge.Setting` and
+`Bridge.extracted_pin3_valid` from `model.Bridge.Ledger`. The work,
+privacy and cryptographic assumptions below apply unchanged.
+
+The following list describes `V2Model.secure_conditional` and the
+conditional source and translation variants.
 1. `Setting`: benign campaign dimensions, adaptive attacker `Plan`, public schedule `d`,
    general same-nullifier redirect predicate, honest witnesses on `v2Geometry`, pool deposit
    rules (`AS2D` v2 valid positions `lane < 8 ∧ pairIdx < 2^20`, derived deposit salts,
@@ -398,12 +403,9 @@ theorem extractedWitnessOfTape_valid {I V : Type} {h m n Q k : ℕ}
       exact (congrArg (fun D => Valid (Payment.relation (b.family j).data.toStatement D) (w x j).2.1.val)
         (geom x j)).mp hval
 
-/-- **ONE Explicit Named Open Obligation (`Pin2ToPin3RelationBridge`)**:
-Because `campaign/Batch.lean`'s `batchOK` extracts witnesses for the PIN-2 133-link AIR
-(`Payment.relation`), upgrading extracted spend witnesses to the PIN-3 139-link Faerie Gold
-AIR (`Pin3AirRelation` from `FAERIE-V2.md` §§2–3) and mapping them to `SpendEntry` values
-satisfying `ProfileSpendRelation (pin3Profile modelPoseidon24Ops spec)` is isolated here as
-ONE explicit open obligation (not disguised inside `Setting`). -/
+/-- Legacy premise for campaigns using the 133-link acceptance predicate.
+We retain it for the conditional variants. For PIN-3 submissions we derive
+the corresponding result in `Bridge.extracted_pin3_valid`. -/
 structure Pin2ToPin3RelationBridge {I V : Type} {h m n Q k : ℕ}
     (schedule : Schedule h m)
     (build : Public h m → Plan I V n Q k)

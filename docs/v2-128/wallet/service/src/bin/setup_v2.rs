@@ -16,11 +16,12 @@ use aspis_pool::{
     LEGACY_SPL_TOKEN_PROGRAM_ID, NATIVE_SOL_ASSET_MINT, NATIVE_SOL_TOKEN_PROGRAM_ID,
 };
 use aspis_statement::pool_v1::f5w24_types::{
-    pair_forest_output_lane_24, PairForestLaneState24, ROOT_PAGE_24_CAPACITY,
+    PairForestLaneState24, ROOT_PAGE_24_CAPACITY,
 };
 use aspis_statement::pool_v1::*;
 use aspis_statement::poseidon24::{
-    decode_digest24_canonical, derive_owner_key_24, note_commitment_24, Digest24,
+    decode_digest24_canonical, derive_deposit_salt_24, derive_owner_key_24, note_commitment_24,
+    Digest24,
 };
 use base64::{engine::general_purpose::STANDARD, Engine};
 use ed25519_dalek::{Signer, SigningKey};
@@ -48,12 +49,12 @@ const DOMAIN: [u8; 32] = [0x55; 32];
 const POLICY_BINDING: [u8; 32] = [7; 32];
 const MIN_DELAY_SLOTS: u64 = 10;
 const PROFILE: [u8; 32] = [
-    0x7e, 0xb0, 0xf1, 0x0d, 0x80, 0xaf, 0xab, 0x5b, 0xac, 0x95, 0x68, 0x00, 0xb9, 0x38, 0x83, 0x10,
-    0xd1, 0x38, 0xce, 0x5e, 0xc0, 0x2c, 0x0d, 0xf8, 0xe2, 0x08, 0xee, 0xb7, 0x5e, 0xc5, 0x86, 0x6e,
+    0xdb, 0x47, 0xc8, 0xa2, 0x3d, 0x29, 0x1b, 0x4f, 0x0e, 0x32, 0x1a, 0xf8, 0x2f, 0xe5, 0x66, 0xee,
+    0xe7, 0x98, 0x68, 0xe5, 0x79, 0x13, 0x55, 0xe6, 0x53, 0x78, 0x79, 0x52, 0x97, 0x05, 0x19, 0xef,
 ];
 const RELEASE: [u8; 32] = [
-    0xab, 0xec, 0x85, 0x1c, 0xce, 0x3f, 0xc5, 0xe1, 0x57, 0x4e, 0xda, 0xf2, 0xe7, 0x24, 0x82, 0x13,
-    0xcc, 0x45, 0x3d, 0x30, 0x59, 0x20, 0x17, 0x23, 0x4e, 0x7d, 0x5c, 0xcb, 0x4e, 0x87, 0xf2, 0x19,
+    0x84, 0x7c, 0x81, 0xe2, 0xb6, 0xaa, 0xc3, 0xb1, 0x4f, 0x50, 0x58, 0xb7, 0xb9, 0x77, 0xf4, 0x44,
+    0x43, 0x14, 0x62, 0xa4, 0xc2, 0xae, 0x07, 0xc5, 0x87, 0x62, 0xe8, 0x53, 0x76, 0xf1, 0x3b, 0x14,
 ];
 
 fn p(s: &str) -> Pubkey {
@@ -242,11 +243,12 @@ impl Rng {
         self.0
     }
     fn digest24(&mut self) -> Digest24 {
-        let mut d: Digest24 = core::array::from_fn(|_| M31(((self.u64() >> 33) as u32) % P));
-        if d[9] == M31::ZERO {
-            d[9] = M31::ONE;
-        }
-        d
+        core::array::from_fn(|_| loop {
+            let w = (self.u64() >> 33) as u32;
+            if w < P {
+                break M31(w);
+            }
+        })
     }
 }
 
@@ -297,21 +299,27 @@ fn main() -> Result<(), String> {
         let is_native = mint == NATIVE_SOL_ASSET_MINT;
         let asset_id: u32 = arg_val(&args, "--asset-id").and_then(|s| s.parse().ok()).unwrap_or(if is_native { 1 } else { 77 });
         let owner_bytes: [u8; 40] = hex_decode(&arg_val(&args, "--owner-hex").ok_or("--owner-hex")?).try_into().map_err(|_| "owner len")?;
-        let salt_bytes: [u8; 40] = hex_decode(&arg_val(&args, "--salt-hex").ok_or("--salt-hex")?).try_into().map_err(|_| "salt len")?;
         let amount: u32 = arg_val(&args, "--amount").ok_or("--amount")?.parse().map_err(|_| "amount")?;
+        let lane_id: u8 = arg_val(&args, "--lane").and_then(|s| s.parse().ok()).unwrap_or(0);
+        if lane_id >= 8 {
+            return Err("lane must be in 0..8".into());
+        }
         let owner = decode_digest24_canonical(&owner_bytes).map_err(|_| "owner canonical")?;
-        let salt = decode_digest24_canonical(&salt_bytes).map_err(|_| "salt canonical")?;
-        let cm = note_commitment_24(&owner, amount, M31(asset_id), &salt);
-        let lane_id = pair_forest_output_lane_24(&cm).map_err(|_| "lane")?;
         let master = pool_v1_pair_forest_master_address(&pool, &mint).0;
         let lane_pk = pool_v1_pair_forest_lane_address(&pool, &master, lane_id).unwrap().0;
         let lane_raw = get_account_opt(&endpoint, lane_pk, pool)?.ok_or("lane missing")?;
         let lane_state = PairForestLaneState24::decode(&lane_raw).map_err(|_| "lane decode")?;
+        let expected_leaf_index: u64 = match arg_val(&args, "--expected-leaf-index") {
+            Some(s) => s.parse().map_err(|_| "expected-leaf-index")?,
+            None => lane_state.tree.next_leaf_index,
+        };
+        let salt = derive_deposit_salt_24(lane_id, expected_leaf_index);
+        let _cm = note_commitment_24(&owner, amount, M31(asset_id), &salt);
         let cur_page_num = lane_state.tree.next_leaf_index / (ROOT_PAGE_24_CAPACITY as u64);
         let next_page_num = (lane_state.tree.next_leaf_index + 1) / (ROOT_PAGE_24_CAPACITY as u64);
         let cur_page = pool_v1_root_page_address(&pool, &lane_pk, cur_page_num).0;
         let next_page = pool_v1_root_page_address(&pool, &lane_pk, next_page_num).0;
-        let data = encode_pair_forest_deposit_w24_instruction(&owner, &salt, amount).map_err(|e| format!("{e:?}"))?;
+        let data = encode_pair_forest_deposit_w24_instruction(&owner, amount, lane_id, expected_leaf_index).map_err(|e| format!("{e:?}"))?;
         let mut accs = vec![ro(master), rw(lane_pk)];
         if next_page_num != cur_page_num {
             accs.push(ro(cur_page));
@@ -503,17 +511,11 @@ fn main() -> Result<(), String> {
         if lane_state.tree.next_leaf_index > 0 {
             continue;
         }
+        let _salt = derive_deposit_salt_24(target_lane, 0);
         let nk = rng.digest24();
         let owner = derive_owner_key_24(&nk);
-        let salt = loop {
-            let cand = rng.digest24();
-            let cm = note_commitment_24(&owner, 1, M31(asset_id), &cand);
-            if pair_forest_output_lane_24(&cm).unwrap() == target_lane {
-                break cand;
-            }
-        };
         let page0 = pool_v1_root_page_address(&pool, &lane_pk, 0).0;
-        let data = encode_pair_forest_deposit_w24_instruction(&owner, &salt, 1).map_err(|e| format!("{e:?}"))?;
+        let data = encode_pair_forest_deposit_w24_instruction(&owner, 1, target_lane, 0).map_err(|e| format!("{e:?}"))?;
         let (accs, signers_vec): (Vec<AccountMeta>, Vec<&SigningKey>) = if is_spl {
             let da = dep_auth_kp.as_ref().unwrap();
             (

@@ -196,13 +196,17 @@ theorem adaptive_failure_bound (pay : Payment.Public) (hRes : ExactReservations)
     (u : Exchange.User) (bch : BCH25_Theorem_4_6 G) (Q : ℕ) :
     prob (V2.Sound.event fun y => AdaptiveFailure pay Q (byteRun u Q [] y)) ≤
       Q * (factor * readLimit) + J Q := by
-  refine le_trans (prob_mono ?_) (Exchange.reduction v2EquivFDec u v2Geometry
+  refine le_trans (prob_mono ?_) (Exchange.reduction v2EquivFDec (Pin3Wire.swapUser u) v2Geometry
     (inRounds v2EquivFDec v2Geometry v2PackingDec) (orderedBook8 pay) bch Q)
   intro y hy
   unfold V2.Sound.event at hy ⊢
   rw [Finset.mem_filter] at hy ⊢
   obtain ⟨mem,hval,pub,o,b,s,env,inputs,stmt,ok,no⟩ := hy
   refine ⟨mem,?_⟩
+  change uncovered v2EquivFDec (Pin3Wire.swapUser u) v2Geometry
+    (inRounds v2EquivFDec v2Geometry v2PackingDec) (orderedBook8 pay) Q
+    (byteRun (Pin3Wire.swapUser u) Q [] y)
+  rw [← show Pin3Wire.mapTrace [] = [] from rfl, ← Pin3Wire.mapTrace_byteRun]
   by_contra good
   obtain ⟨_,cl,lines,_,_,geo,ext⟩ := adaptive_extracts pay env inputs stmt hRes hval u y ok good
   exact no ⟨cl,lines,geo,ext⟩

@@ -19,7 +19,7 @@ variable {H : Bytes → B} {z : Exchange.Trace} {pub : Bytes} {a b c : B} {ks ls
 theorem prepare {proof : Slice U8} {s p g}
     (valid : wireChecks (bytes proof.val))
     (phases : Fwd8Param.V2.Refine.PrepPhases H H proof s p g ks)
-    (first : ks.head? = some (header ++ pub ++ slice (bytes proof.val) 16 32))
+    (first : ks.head? = some (Pin3Wire.pin3Header ++ pub ++ slice (bytes proof.val) 16 32))
     (sub : TraceContains z (value ∘ H) ks) :
     All z pub ks ∧ Known z pub p.state := by
   have len := valid.1.1
@@ -112,7 +112,8 @@ theorem rounds (cert : Bytes) (n i : ℕ) (t : State) (v : V2.Sound.G)
         apply single
         intro z pub h
         apply successor h
-        all_goals simp only [List.length_append,List.length_cons,List.length_nil,le32]; omega
+        all_goals simp only [List.length_append,List.length_cons,List.length_nil,le32,
+          Pin3Wire.pin3Header_length,Pin3Wire.header_length]; omega
       refine three flow known sub ?_
       let key := roundKey t i (slice cert (80*i) 80)
       exact ih (i+1) {t with state := H (suffix (H key) 2)}
@@ -133,7 +134,8 @@ theorem finalPart {p msg claim rhs geo cert s w}
     intro z pub h
     unfold x absorbKey
     apply successor h
-    all_goals simp [Refine.frame,le32,bytes_length,data.property]
+    all_goals simp [Refine.frame,le32,bytes_length,data.property,
+      Pin3Wire.pin3Header_length,Pin3Wire.header_length]
   refine three flow known sub ?_
   exact rounds (H := H) (bytes cert.val) 6 0 {st with state := H (suffix (H x) 2)}
     (absG claim + absG rhs * algebraMap V2.Sound.F V2.Sound.G (absF coin))

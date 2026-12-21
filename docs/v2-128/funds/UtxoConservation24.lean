@@ -5,13 +5,19 @@ import funds.BoundedCollision
 import funds.MerkleForest24
 
 /-!
-# V2 Width-24 UTXO Conservation, No Unearned Payout, and No Double Spend
+# V2 Width-24 UTXO Conservation, No Unearned Payout, and No Double Spend (Option B3 / V2-PIN-5)
 
 Ported from V1 `proofs/end-to-end/E2EUtxoConservation.lean` (branch `e2e-sound`, commit
-`0cc6729ce69`) and adapted to Aspis V2 width-24 Poseidon2 (`Digest24 = Fin 10 → ZMod p`,
-`p = 2^31 - 1`), V2's empty leaf `zeroDigest` (`PAIR_EMPTY_ROOTS_24[0] = [0; 10]`, see
-`docs/v2-128/PROOF128.md` §"From an extracted witness to a historical note"), and V2's
-4-event Poseidon2-24 break predicate (Node CR, Note CR, Owner CR, Node zero-preimage).
+`0cc6729ce69`) and updated to Aspis V2-PIN-5 (Option B3, `Digest24 = Fin 10 → ZMod p`,
+`p = 2^31 - 1`):
+- Level-0 pair leaves use domain-separated `pairLeafCompress` (tweak `0x41531006`,
+  explicit `secondOccupied` bit in lane `22`); internal Merkle nodes (levels `1..23`)
+  retain `nodeCompress` (tweak `0x41531005`, lane `22` zero).
+- `PairLeaf24.occupancyValid` is `True := trivial`: Option B3 hashes the explicit boolean
+  `secondOccupied` into lane `22` under tweak `0x41531006`, with no limb-9 sentinel or zero
+  restriction on `secondCommitment`.
+- Empty-slot and unoccupied-second resistance use witnessed-child `PairLeafCR24` and
+  `PairLeafZeroPreimage24` instead of `NoEmptyCommitment`.
 
 Proves:
 1. `spent_note_mem_createdNotes_24`: every spent input note was created by a strictly earlier
@@ -34,17 +40,69 @@ open V2.Funds.MerkleForest24
 /-- All-zero 10-limb width-24 digest (`PAIR_EMPTY_ROOTS_24[0]`). -/
 def zeroDigest24 : Digest24 := fun _ => 0
 
+/-- Internal Merkle node domain tweak (`MERKLE_NODE_COMPRESSION_V3_TWEAK`). -/
+def merkleNodeTweak24 : M24 := 0x41531005
+
+/-- Option B3 level-0 pair-leaf domain tweak (`PAIR_LEAF_COMPRESSION_TWEAK`). -/
+def pairLeafTweak24 : M24 := 0x41531006
+
 theorem two_pow_30_lt_P24 : 2 ^ 30 < P24 := by
   unfold P24
   omega
 
 /-- V2 width-24 Poseidon2 hash primitives matching `crates/aspis-statement/src/poseidon24.rs`
-and `docs/v2-128/PROOF128.md` §"Poseidon2 assumptions and generic bounds". -/
+under Option B3 (`V2-PIN-5`): internal nodes use `nodeCompress` (`0x41531005`, lane `22` zero),
+and level-0 pair leaves use `pairLeafCompress` (`0x41531006`, lane `22 = secondOccupied`). -/
 structure HashOps24 where
   ownerKey : Digest24 → Digest24
   nullifierHash : Digest24 → Digest24 → Digest24
   noteCommitment : Digest24 → M24 → M24 → Digest24 → Digest24
   nodeCompress : Digest24 → Digest24 → Digest24
+  pairLeafCompress : Digest24 → Digest24 → Bool → Digest24
+
+/-- Named alias matching `V2-PIN-5` / `fgred.Ledger.pairLeafCompress24`. -/
+def pairLeafCompress24 (ops : HashOps24) (first second : Digest24) (secondOccupied : Bool) : Digest24 :=
+  ops.pairLeafCompress first second secondOccupied
+
+/-- Option B3 24-level Merkle fold: level `0` uses `ops.pairLeafCompress _ _ secondOccupied`
+(tweak `0x41531006`, lane `22 = secondOccupied`), and levels `1..d-1` use `ops.nodeCompress`
+(tweak `0x41531005`, lane `22 = 0`). Matches `V2Model.B3.fold` in `b3model/Spend.lean`. -/
+def pairLeafFold24 (ops : HashOps24) (secondOccupied : Bool) (leaf : Digest24) :
+    (d : Nat) → (Fin d → Bool × Digest24) → Digest24
+  | 0, _ => leaf
+  | d + 1, path =>
+      let prev := pairLeafFold24 ops secondOccupied leaf d (fun i => path i.castSucc)
+      let step := path ⟨d, Nat.lt_succ_self d⟩
+      merkleStep
+        (if d = 0 then (fun a b => pairLeafCompress24 ops a b secondOccupied) else ops.nodeCompress)
+        prev step.1 step.2
+
+theorem pairLeafFold24_succ_eq_merklePathFold (ops : HashOps24) (secondOccupied : Bool)
+    (leaf : Digest24) (d : Nat) (path : Fin (d + 1) → Bool × Digest24) :
+    pairLeafFold24 ops secondOccupied leaf (d + 1) path =
+      merklePathFold ops.nodeCompress
+        (merkleStep (fun a b => pairLeafCompress24 ops a b secondOccupied)
+          leaf (path 0).1 (path 0).2)
+        d (fun i => path ⟨i.val + 1, by omega⟩) := by
+  induction d with
+  | zero =>
+    rfl
+  | succ d ih =>
+    unfold pairLeafFold24 merklePathFold
+    have hPre := ih (fun i => path i.castSucc)
+    change merkleStep ops.nodeCompress
+        (pairLeafFold24 ops secondOccupied leaf (d + 1) (fun i => path i.castSucc))
+        (path ⟨d + 1, Nat.lt_succ_self (d + 1)⟩).1
+        (path ⟨d + 1, Nat.lt_succ_self (d + 1)⟩).2 =
+      merkleStep ops.nodeCompress
+        (merklePathFold ops.nodeCompress
+          (merkleStep (fun a b => pairLeafCompress24 ops a b secondOccupied)
+            leaf (path 0).1 (path 0).2)
+          d (fun i => path ⟨i.val + 1, by omega⟩))
+        (path ⟨d + 1, Nat.lt_succ_self (d + 1)⟩).1
+        (path ⟨d + 1, Nat.lt_succ_self (d + 1)⟩).2
+    rw [hPre]
+    rfl
 
 /-- V2 payment variant (`PrivateTransfer` or `Withdrawal`). -/
 inductive PaymentKind24 where
@@ -68,16 +126,17 @@ structure PublicPayment24 where
     | .privateTransfer => recipientCommitment.isSome ∧ withdrawnAmount.val = 0
     | .withdrawal => recipientCommitment = none ∧ 0 < withdrawnAmount.val
 
-/-- Pair leaf `(first, second)` with occupancy sentinel (matching `f5w24_copy.rs` and row 1017). -/
+/-- Pair leaf `(first, second)` with Option B3 explicit occupancy bit (`V2-PIN-5`,
+`f5w24_copy.rs`, `f5w24_terminal.rs`, and row `1017`). -/
 structure PairLeaf24 where
   firstCommitment : Digest24
   secondCommitment : Digest24
   secondOccupied : Bool
-  /-- Occupancy constraint: `secondOccupied = false → secondCommitment = 0`;
-  `secondOccupied = true → secondCommitment 9 ≠ 0` (last limb has an inverse in `M`). -/
-  occupancyValid :
-    (secondOccupied = false → secondCommitment = zeroDigest24) ∧
-    (secondOccupied = true → secondCommitment ⟨9, by decide⟩ ≠ 0)
+  /-- Option B3 occupancy constraint (`V2-PIN-5`, `f5w24_terminal.rs`, and `b3model/Spend.lean`):
+  the explicit boolean `secondOccupied` is hashed into lane `22` under tweak `0x41531006`;
+  row `1017` enforces `secondOccupied ∈ {0, 1}` and `selectedSecond = 1 → secondOccupied = 1`
+  with no limb-9 sentinel or zero restriction on `secondCommitment`. -/
+  occupancyValid : True := trivial
 
 def PairLeaf24.selectedCommitment (pair : PairLeaf24) (bit : Bool) : Digest24 :=
   if bit then pair.secondCommitment else pair.firstCommitment
@@ -128,13 +187,16 @@ structure SpendRelation24 (ops : HashOps24) (pub : PublicPayment24) (w : SpendWi
     if (w.path 0).1 then w.pair.firstCommitment else w.pair.secondCommitment
   /-- Occupancy check: selecting slot 1 requires `w.pair.secondOccupied = true`. -/
   slotSpendable : (w.path 0).1 = true → w.pair.secondOccupied = true
-  /-- 24-level Merkle path from input commitment reaches `pub.anchorRoot`. -/
-  anchorEq : merklePathFold ops.nodeCompress (inputCommitment24 ops pub w) 24 w.path = pub.anchorRoot
+  /-- 24-level Merkle path from input commitment reaches `pub.anchorRoot`:
+  level `0` folds with `pairLeafCompress24` (tweak `0x41531006`, lane `22 = w.pair.secondOccupied`),
+  and levels `1..23` fold with `ops.nodeCompress` (tweak `0x41531005`, lane `22 = 0`). -/
+  anchorEq : pairLeafFold24 ops w.pair.secondOccupied (inputCommitment24 ops pub w) 24 w.path = pub.anchorRoot
 
 theorem pair_step_eq (ops : HashOps24) {pub : PublicPayment24} {w : SpendWitness24}
     (hR : SpendRelation24 ops pub w) :
-    merkleStep ops.nodeCompress (inputCommitment24 ops pub w) (w.path 0).1 (w.path 0).2 =
-      ops.nodeCompress w.pair.firstCommitment w.pair.secondCommitment := by
+    merkleStep (fun a b => pairLeafCompress24 ops a b w.pair.secondOccupied)
+      (inputCommitment24 ops pub w) (w.path 0).1 (w.path 0).2 =
+      pairLeafCompress24 ops w.pair.firstCommitment w.pair.secondCommitment w.pair.secondOccupied := by
   have hSel := hR.pairSelectedEq
   have hSib := hR.pairSiblingEq
   cases hBit : (w.path 0).1 with
@@ -154,8 +216,8 @@ def pubFeeAmount24 (pub : PublicPayment24) : Nat := pub.feeAmount.val
 
 def terminalPairLeaf24 (ops : HashOps24) (pub : PublicPayment24) : Option Digest24 :=
   match pub.kind, pub.recipientCommitment with
-  | .privateTransfer, some r => some (ops.nodeCompress r pub.changeCommitment)
-  | .withdrawal, _ => some (ops.nodeCompress pub.changeCommitment zeroDigest24)
+  | .privateTransfer, some r => some (pairLeafCompress24 ops r pub.changeCommitment true)
+  | .withdrawal, _ => some (pairLeafCompress24 ops pub.changeCommitment zeroDigest24 false)
   | _, _ => none
 
 /-! ## Committed Single-Master V2 Ledger Events -/
@@ -171,7 +233,7 @@ inductive LedgerEvent24 where
 
 def LedgerEvent24.pairLeaf (ops : HashOps24) : LedgerEvent24 → Option Digest24
   | .deposit _ owner amount assetId salt =>
-      some (ops.nodeCompress (ops.noteCommitment owner (amount.val : M24) assetId salt) zeroDigest24)
+      some (pairLeafCompress24 ops (ops.noteCommitment owner (amount.val : M24) assetId salt) zeroDigest24 false)
   | .checkpoint _ => none
   | .terminal _ pub => terminalPairLeaf24 ops pub
 
@@ -283,14 +345,63 @@ structure LedgerHypotheses24 (ops : HashOps24) (events : List LedgerEvent24)
 
 def eventLeafPairs24 (ops : HashOps24) (events : List LedgerEvent24) : List (Digest24 × Digest24) :=
   events.flatMap fun
-    | .deposit _ owner amount assetId salt =>
-        [(ops.noteCommitment owner (amount.val : M24) assetId salt, zeroDigest24)]
     | .checkpoint laneLeaves => forestCompressPairs ops.nodeCompress zeroDigest24 laneLeaves
+    | _ => []
+
+/-- Witnessed pair-leaf preimage `(first, second, secondOccupied)` for level-0
+`pairLeafCompress24` (tweak `0x41531006`, lane `22 = secondOccupied`). -/
+structure PairLeafPreimage24 where
+  first : Digest24
+  second : Digest24
+  secondOccupied : Bool
+  deriving DecidableEq
+
+/-- A digest is a note commitment under `ops` when it admits a note opening `(owner, value, asset, salt)`. -/
+def IsNoteCommitment24 (ops : HashOps24) (cm : Digest24) : Prop :=
+  ∃ owner value asset salt, ops.noteCommitment owner value asset salt = cm
+
+/-- Witnessed-child pair-leaf collision predicate (`V2-PIN-5`, matching `V2Model.FG.PairLeafCR`). -/
+def PairLeafCR24 (ops : HashOps24) (S : List PairLeafPreimage24) : Prop :=
+  ∀ p₁ ∈ S, ∀ p₂ ∈ S, p₁ ≠ p₂ →
+    pairLeafCompress24 ops p₁.first p₁.second p₁.secondOccupied =
+      pairLeafCompress24 ops p₂.first p₂.second p₂.secondOccupied →
+    ¬ ((IsNoteCommitment24 ops p₁.first ∨ IsNoteCommitment24 ops p₁.second) ∧
+       (IsNoteCommitment24 ops p₂.first ∨ IsNoteCommitment24 ops p₂.second))
+
+/-- Witnessed-child pair-leaf zero-preimage predicate (`V2-PIN-5`, matching `V2Model.FG.PairLeafZeroPreimage`). -/
+def PairLeafZeroPreimage24 (ops : HashOps24) (S : List (PairLeafPreimage24 × Bool)) : Prop :=
+  ∀ p ∈ S,
+    ¬ (pairLeafCompress24 ops p.1.first p.1.second p.1.secondOccupied = zeroDigest24 ∧
+       IsNoteCommitment24 ops (if p.2 then p.1.second else p.1.first))
+
+def seqPairLeafInputs24 (ops : HashOps24) (events : List LedgerEvent24)
+    (extW : Nat → Option SpendWitness24) : List PairLeafPreimage24 :=
+  (events.flatMap fun
+    | .deposit _ owner amount assetId salt =>
+        [⟨ops.noteCommitment owner (amount.val : M24) assetId salt, zeroDigest24, false⟩]
     | .terminal _ pub =>
         match pub.kind, pub.recipientCommitment with
-        | .privateTransfer, some r => [(r, pub.changeCommitment)]
-        | .withdrawal, _ => [(pub.changeCommitment, zeroDigest24)]
+        | .privateTransfer, some r => [⟨r, pub.changeCommitment, true⟩]
+        | .withdrawal, _ => [⟨pub.changeCommitment, zeroDigest24, false⟩]
         | _, _ => []
+    | _ => []) ++
+  ((List.range events.length).flatMap fun i =>
+    match (events[i]? : Option LedgerEvent24) with
+    | some (.terminal _ _) =>
+        match extW i with
+        | some w => [⟨w.pair.firstCommitment, w.pair.secondCommitment, w.pair.secondOccupied⟩]
+        | none => []
+    | _ => [])
+
+def seqSpentPairLeaves24 (events : List LedgerEvent24)
+    (extW : Nat → Option SpendWitness24) : List (PairLeafPreimage24 × Bool) :=
+  (List.range events.length).flatMap fun i =>
+    match (events[i]? : Option LedgerEvent24) with
+    | some (.terminal _ _) =>
+        match extW i with
+        | some w => [(⟨w.pair.firstCommitment, w.pair.secondCommitment, w.pair.secondOccupied⟩, (w.path 0).1)]
+        | none => []
+    | _ => []
 
 def seqCompressInputs24 (ops : HashOps24) (events : List LedgerEvent24)
     (extW : Nat → Option SpendWitness24) : List (Digest24 × Digest24) :=
@@ -300,8 +411,8 @@ def seqCompressInputs24 (ops : HashOps24) (events : List LedgerEvent24)
     | some (.terminal _ pub) =>
         match extW i with
         | some w =>
-            (w.pair.firstCommitment, w.pair.secondCommitment) ::
-              pathCompressPairs ops.nodeCompress (inputCommitment24 ops pub w) 24 w.path
+            let leaf := pairLeafCompress24 ops w.pair.firstCommitment w.pair.secondCommitment w.pair.secondOccupied
+            pathCompressPairs ops.nodeCompress leaf 23 (fun j => w.path ⟨j.val + 1, by omega⟩)
         | none => []
     | _ => []
 
@@ -331,9 +442,7 @@ def seqSpendSks24 (events : List LedgerEvent24)
         | none => []
     | _ => []
 
-/-- Sequence-local Poseidon2-24 collision or node-compression zero-preimage break event,
-matching `PROOF128.md` §"From an extracted witness to a historical note" (where V2 empty
-leaf is `zeroDigest24`, so an unallocated slot yields a node-compression zero-preimage). -/
+/-- Sequence-local internal Merkle-node (`0x41531005`) collision event (levels `1..23`). -/
 def SeqNodeCompressCollision24 (ops : HashOps24) (events : List LedgerEvent24)
     (extW : Nat → Option SpendWitness24) : Prop :=
   HasLocalCollision ops.nodeCompress (seqCompressInputs24 ops events extW)
@@ -348,31 +457,85 @@ def SeqOwnerKeyCollision24 (ops : HashOps24) (events : List LedgerEvent24)
   ∃ s1 ∈ seqSpendSks24 events extW, ∃ s2 ∈ seqSpendSks24 events extW,
     s1 ≠ s2 ∧ ops.ownerKey s1 = ops.ownerKey s2
 
-def SeqNodeZeroPreimage24 (ops : HashOps24) (events : List LedgerEvent24)
+/-- Sequence-local witnessed-child pair-leaf (`0x41531006`) collision event (`¬ PairLeafCR24`). -/
+def SeqPairLeafCollision24 (ops : HashOps24) (events : List LedgerEvent24)
     (extW : Nat → Option SpendWitness24) : Prop :=
-  ∃ p ∈ seqCompressInputs24 ops events extW, ops.nodeCompress p.1 p.2 = zeroDigest24
+  ¬ PairLeafCR24 ops (seqPairLeafInputs24 ops events extW)
 
+/-- Sequence-local witnessed-child pair-leaf (`0x41531006`) zero-preimage event
+(`¬ PairLeafZeroPreimage24`), replacing `NoEmptyCommitment` under Option B3. -/
+def SeqPairLeafZeroPreimage24 (ops : HashOps24) (events : List LedgerEvent24)
+    (extW : Nat → Option SpendWitness24) : Prop :=
+  ¬ PairLeafZeroPreimage24 ops (seqSpentPairLeaves24 events extW)
+
+/-- Option B3 (`V2-PIN-5`) Poseidon2-24 break event: internal node CR (`0x41531005`),
+note-commitment CR, owner-key CR, witnessed-child pair-leaf CR (`0x41531006`), or
+witnessed-child pair-leaf zero-preimage (`0x41531006`). -/
 def SeqPoseidon2Break24 (ops : HashOps24) (events : List LedgerEvent24)
     (extW : Nat → Option SpendWitness24) : Prop :=
   SeqNodeCompressCollision24 ops events extW ∨
   SeqNoteCommitmentCollision24 ops events extW ∨
   SeqOwnerKeyCollision24 ops events extW ∨
-  SeqNodeZeroPreimage24 ops events extW
+  SeqPairLeafCollision24 ops events extW ∨
+  SeqPairLeafZeroPreimage24 ops events extW
 
-/-- Transcript bundle for `BoundedCollision.found24`. -/
+/-- Option B3 transcript bundle for `BoundedCollision.found24` (internal nodes `0x41531005`,
+notes, owners, and level-0 pair leaves `0x41531006`). -/
 def ledgerQueries24 (ops : HashOps24) (events : List LedgerEvent24)
     (extW : Nat → Option SpendWitness24) : Queries24 NotePreimage24 :=
   { owners := seqSpendSks24 events extW
     notes := seqNotePreimages24 ops events extW
-    nodes := seqCompressInputs24 ops events extW }
+    nodes := seqCompressInputs24 ops events extW
+    pairLeaves := (seqPairLeafInputs24 ops events extW).map
+      fun p => (p.first, p.second, p.secondOccupied) }
+
+/-- Option B3 search event combining `BoundedCollision.found24` domains with witnessed-child
+`pairLeafCompress24` CR and zero-preimage over `seqSpentPairLeaves24`. -/
+def found24B3 (ops : HashOps24) (events : List LedgerEvent24)
+    (extW : Nat → Option SpendWitness24) : Prop :=
+  (search ops.ownerKey (seqSpendSks24 events extW)).isSome ∨
+  (search (NotePreimage24.commit ops) (seqNotePreimages24 ops events extW)).isSome ∨
+  (search (fun p => ops.nodeCompress p.1 p.2) (seqCompressInputs24 ops events extW)).isSome ∨
+  (search (fun p => pairLeafCompress24 ops p.first p.second p.secondOccupied)
+    (seqPairLeafInputs24 ops events extW)).isSome ∨
+  (searchZero (fun p => pairLeafCompress24 ops p.1.first p.1.second p.1.secondOccupied)
+    (seqSpentPairLeaves24 events extW)).isSome
+
+private theorem mem_seqPairLeafInputs24_of_mem_seqSpentPairLeaves24 (ops : HashOps24)
+    {events : List LedgerEvent24} {extW : Nat → Option SpendWitness24}
+    {p : PairLeafPreimage24 × Bool} (hp : p ∈ seqSpentPairLeaves24 events extW) :
+    p.1 ∈ seqPairLeafInputs24 ops events extW := by
+  unfold seqSpentPairLeaves24 at hp
+  obtain ⟨i, hiRange, hiMem⟩ := List.mem_flatMap.mp hp
+  unfold seqPairLeafInputs24
+  apply List.mem_append_right
+  refine List.mem_flatMap.mpr ⟨i, hiRange, ?_⟩
+  cases hEv : (events[i]? : Option LedgerEvent24) with
+  | none => rw [hEv] at hiMem; cases hiMem
+  | some e =>
+    cases e with
+    | deposit _ _ _ _ _ => rw [hEv] at hiMem; cases hiMem
+    | checkpoint _ => rw [hEv] at hiMem; cases hiMem
+    | terminal _ _ =>
+      rw [hEv] at hiMem
+      cases hW : extW i with
+      | none => rw [hW] at hiMem; cases hiMem
+      | some w =>
+        rw [hW] at hiMem
+        have hpEq : p = (⟨w.pair.firstCommitment, w.pair.secondCommitment, w.pair.secondOccupied⟩,
+            (w.path 0).1) := List.mem_singleton.mp hiMem
+        rw [hpEq]
+        exact List.mem_cons_self
 
 theorem seqPoseidon2Break24_imp_found24 (ops : HashOps24) (events : List LedgerEvent24)
     (extW : Nat → Option SpendWitness24)
     (h : SeqPoseidon2Break24 ops events extW) :
-    found24 ops.ownerKey (NotePreimage24.commit ops) (fun p => ops.nodeCompress p.1 p.2)
+    found24 ops.ownerKey (NotePreimage24.commit ops)
+      (fun p => ops.nodeCompress p.1 p.2)
+      (fun p => pairLeafCompress24 ops p.1 p.2.1 p.2.2)
       (ledgerQueries24 ops events extW) := by
   rcases h with ⟨p1, hp1, p2, hp2, hne, heq⟩ | ⟨p1, hp1, p2, hp2, hne, heq⟩ |
-    ⟨s1, hs1, s2, hs2, hne, heq⟩ | ⟨p, hp, hz⟩
+    ⟨s1, hs1, s2, hs2, hne, heq⟩ | hPL | hPZ
   · right; right; left
     have hNePair : p1 ≠ p2 := by
       intro hEq
@@ -383,7 +546,56 @@ theorem seqPoseidon2Break24_imp_found24 (ops : HashOps24) (events : List LedgerE
     exact BoundedCollision.complete hp1 hp2 hne heq
   · left
     exact BoundedCollision.complete hs1 hs2 hne heq
-  · right; right; right
+  · right; right; right; left
+    unfold SeqPairLeafCollision24 PairLeafCR24 at hPL
+    push Not at hPL
+    obtain ⟨p1, hp1, p2, hp2, hne, heq, _⟩ := hPL
+    have hm1 : (p1.first, p1.second, p1.secondOccupied) ∈ (ledgerQueries24 ops events extW).pairLeaves :=
+      List.mem_map.mpr ⟨p1, hp1, rfl⟩
+    have hm2 : (p2.first, p2.second, p2.secondOccupied) ∈ (ledgerQueries24 ops events extW).pairLeaves :=
+      List.mem_map.mpr ⟨p2, hp2, rfl⟩
+    have hne' : (p1.first, p1.second, p1.secondOccupied) ≠ (p2.first, p2.second, p2.secondOccupied) := by
+      intro hEq
+      apply hne
+      cases p1; cases p2
+      simp only [Prod.mk.injEq] at hEq
+      rcases hEq with ⟨rfl, rfl, rfl⟩
+      rfl
+    exact BoundedCollision.complete hm1 hm2 hne' heq
+  · right; right; right; right
+    unfold SeqPairLeafZeroPreimage24 PairLeafZeroPreimage24 at hPZ
+    push Not at hPZ
+    obtain ⟨p, hp, hz, _⟩ := hPZ
+    have hpIn := mem_seqPairLeafInputs24_of_mem_seqSpentPairLeaves24 ops hp
+    have hm : (p.1.first, p.1.second, p.1.secondOccupied) ∈ (ledgerQueries24 ops events extW).pairLeaves :=
+      List.mem_map.mpr ⟨p.1, hpIn, rfl⟩
+    exact BoundedCollision.searchZero_complete hm hz
+
+theorem seqPoseidon2Break24_imp_found24B3 (ops : HashOps24) (events : List LedgerEvent24)
+    (extW : Nat → Option SpendWitness24)
+    (h : SeqPoseidon2Break24 ops events extW) :
+    found24B3 ops events extW := by
+  rcases h with ⟨p1, hp1, p2, hp2, hne, heq⟩ | ⟨p1, hp1, p2, hp2, hne, heq⟩ |
+    ⟨s1, hs1, s2, hs2, hne, heq⟩ | hPL | hPZ
+  · right; right; left
+    have hNePair : p1 ≠ p2 := by
+      intro hEq
+      cases hEq
+      exact hne.elim (fun h => h rfl) (fun h => h rfl)
+    exact BoundedCollision.complete hp1 hp2 hNePair heq
+  · right; left
+    exact BoundedCollision.complete hp1 hp2 hne heq
+  · left
+    exact BoundedCollision.complete hs1 hs2 hne heq
+  · right; right; right; left
+    unfold SeqPairLeafCollision24 PairLeafCR24 at hPL
+    push Not at hPL
+    obtain ⟨p1, hp1, p2, hp2, hne, heq, _⟩ := hPL
+    exact BoundedCollision.complete hp1 hp2 hne heq
+  · right; right; right; right
+    unfold SeqPairLeafZeroPreimage24 PairLeafZeroPreimage24 at hPZ
+    push Not at hPZ
+    obtain ⟨p, hp, hz, _⟩ := hPZ
     exact BoundedCollision.searchZero_complete hp hz
 
 /-! ## Core Combinatorial Conservation Proof -/
@@ -399,13 +611,25 @@ private theorem mem_eventLeafPairs24_of_checkpoint (ops : HashOps24) {events : L
   rw [hEq]
   exact hp
 
-private theorem mem_seqCompressInputs24_of_terminal_pair (ops : HashOps24)
+private theorem mem_seqPairLeafInputs24_of_terminal (ops : HashOps24)
     {events : List LedgerEvent24} {extW : Nat → Option SpendWitness24}
     {i : Nat} {hi : i < events.length} {laneId : Fin 8} {pub : PublicPayment24}
     {w : SpendWitness24} (hEv : events[i]'hi = .terminal laneId pub) (hW : extW i = some w) :
-    (w.pair.firstCommitment, w.pair.secondCommitment) ∈ seqCompressInputs24 ops events extW := by
-  unfold seqCompressInputs24
+    ⟨w.pair.firstCommitment, w.pair.secondCommitment, w.pair.secondOccupied⟩ ∈
+      seqPairLeafInputs24 ops events extW := by
+  unfold seqPairLeafInputs24
   apply List.mem_append_right
+  refine List.mem_flatMap.mpr ⟨i, List.mem_range.mpr hi, ?_⟩
+  rw [List.getElem?_eq_getElem hi, hEv, hW]
+  exact List.mem_cons_self
+
+private theorem mem_seqSpentPairLeaves24_of_terminal
+    {events : List LedgerEvent24} {extW : Nat → Option SpendWitness24}
+    {i : Nat} {hi : i < events.length} {laneId : Fin 8} {pub : PublicPayment24}
+    {w : SpendWitness24} (hEv : events[i]'hi = .terminal laneId pub) (hW : extW i = some w) :
+    (⟨w.pair.firstCommitment, w.pair.secondCommitment, w.pair.secondOccupied⟩, (w.path 0).1) ∈
+      seqSpentPairLeaves24 events extW := by
+  unfold seqSpentPairLeaves24
   refine List.mem_flatMap.mpr ⟨i, List.mem_range.mpr hi, ?_⟩
   rw [List.getElem?_eq_getElem hi, hEv, hW]
   exact List.mem_cons_self
@@ -414,14 +638,127 @@ private theorem mem_seqCompressInputs24_of_terminal_path (ops : HashOps24)
     {events : List LedgerEvent24} {extW : Nat → Option SpendWitness24}
     {i : Nat} {hi : i < events.length} {laneId : Fin 8} {pub : PublicPayment24}
     {w : SpendWitness24} (hEv : events[i]'hi = .terminal laneId pub) (hW : extW i = some w) :
-    ∀ p ∈ pathCompressPairs ops.nodeCompress (inputCommitment24 ops pub w) 24 w.path,
+    let leaf := pairLeafCompress24 ops w.pair.firstCommitment w.pair.secondCommitment w.pair.secondOccupied
+    ∀ p ∈ pathCompressPairs ops.nodeCompress leaf 23 (fun j => w.path ⟨j.val + 1, by omega⟩),
       p ∈ seqCompressInputs24 ops events extW := by
-  intro p hp
+  intro leaf p hp
   unfold seqCompressInputs24
   apply List.mem_append_right
   refine List.mem_flatMap.mpr ⟨i, List.mem_range.mpr hi, ?_⟩
   rw [List.getElem?_eq_getElem hi, hEv, hW]
-  exact List.mem_cons_of_mem _ hp
+  exact hp
+
+private theorem pathCompressPairs23_prefix_le {D : Type} {compress : D → D → D}
+    (leaf : D) (path : Fin 23 → Bool × D) :
+    ∀ k (hk : k ≤ 23),
+      ∀ p ∈ pathCompressPairs compress leaf k (fun i => path ⟨i.val, by omega⟩),
+        p ∈ pathCompressPairs compress leaf 23 path := by
+  have hStep : ∀ k (hk : k < 23) (p : D × D),
+      p ∈ pathCompressPairs compress leaf k (fun i => path ⟨i.val, by omega⟩) →
+      p ∈ pathCompressPairs compress leaf (k + 1) (fun i => path ⟨i.val, by omega⟩) := by
+    intro k _ p hp
+    exact List.mem_cons_of_mem _ hp
+  intro k hk
+  induction k with
+  | zero => intro _ hp; cases hp
+  | succ k ih =>
+    intro p hp
+    have hLift : ∀ m (hm : m ≤ 23) (hkm : k + 1 ≤ m),
+        p ∈ pathCompressPairs compress leaf m (fun i => path ⟨i.val, by omega⟩) := by
+      intro m hm hkm
+      induction m with
+      | zero => omega
+      | succ m ihm =>
+        by_cases hEq : k + 1 = m + 1
+        · cases hEq; exact hp
+        · exact hStep m (by omega) p (ihm (by omega) (by omega))
+    simpa using hLift 23 (Nat.le_refl 23) hk
+
+/-- Peel levels `23..1` (internal nodes using `ops.nodeCompress`) from a pair leaf up to the
+8-lane forest root, yielding either a historical leaf match `(lane, idx)` or a local
+`ops.nodeCompress` collision in `S`. -/
+theorem pairLeaf_in_forest_or_local_collision {D : Type} {compress : D → D → D}
+    {emptyLeaf : D} {S : List (D × D)}
+    (laneLeaves : Fin 8 → List D) (pairLeaf : D) (path : Fin 23 → Bool × D)
+    (hForestSub : ∀ p ∈ forestCompressPairs compress emptyLeaf laneLeaves, p ∈ S)
+    (hPathSub : ∀ p ∈ pathCompressPairs compress pairLeaf 23 path, p ∈ S)
+    (hRoot : merklePathFold compress pairLeaf 23 path = forestGlobalRoot compress emptyLeaf laneLeaves) :
+    (∃ (lane : Fin 8) (idx : Nat), idx < 2 ^ 20 ∧
+      pairLeaf = (laneLeaves lane).getD idx emptyLeaf) ∨
+    HasLocalCollision compress S := by
+  let r : Fin 8 → D := fun l => subtreeAt compress emptyLeaf 20 0 (laneLeaves l)
+  let n0 := compress (r 0) (r 1)
+  let n1 := compress (r 2) (r 3)
+  let n2 := compress (r 4) (r 5)
+  let n3 := compress (r 6) (r 7)
+  let m0 := compress n0 n1
+  let m1 := compress n2 n3
+  let p22 : Fin 22 → Bool × D := fun i => path ⟨i.val, by omega⟩
+  let p21 : Fin 21 → Bool × D := fun i => path ⟨i.val, by omega⟩
+  let p20 : Fin 20 → Bool × D := fun i => path ⟨i.val, by omega⟩
+  let laneRoot := merklePathFold compress pairLeaf 20 p20
+  have hStep22 : (if (path ⟨22, by decide⟩).1 then ((path ⟨22, by decide⟩).2, merklePathFold compress pairLeaf 22 p22)
+      else (merklePathFold compress pairLeaf 22 p22, (path ⟨22, by decide⟩).2)) ∈ S :=
+    hPathSub _ List.mem_cons_self
+  have hStep21 : (if (path ⟨21, by decide⟩).1 then ((path ⟨21, by decide⟩).2, merklePathFold compress pairLeaf 21 p21)
+      else (merklePathFold compress pairLeaf 21 p21, (path ⟨21, by decide⟩).2)) ∈ S :=
+    hPathSub _ (pathCompressPairs23_prefix_le pairLeaf path 22 (by decide) _ List.mem_cons_self)
+  have hStep20 : (if (path ⟨20, by decide⟩).1 then ((path ⟨20, by decide⟩).2, laneRoot)
+      else (laneRoot, (path ⟨20, by decide⟩).2)) ∈ S :=
+    hPathSub _ (pathCompressPairs23_prefix_le pairLeaf path 21 (by decide) _ List.mem_cons_self)
+  have hS0 : (m0, m1) ∈ S := hForestSub _ (by unfold forestCompressPairs; apply List.mem_append_left; simp [m0, m1, n0, n1, n2, n3, r])
+  have hS1 : (n0, n1) ∈ S := hForestSub _ (by unfold forestCompressPairs; apply List.mem_append_left; simp [n0, n1, r])
+  have hS2 : (n2, n3) ∈ S := hForestSub _ (by unfold forestCompressPairs; apply List.mem_append_left; simp [n2, n3, r])
+  have hS3 : (r 0, r 1) ∈ S := hForestSub _ (by unfold forestCompressPairs; apply List.mem_append_left; simp [r])
+  have hS4 : (r 2, r 3) ∈ S := hForestSub _ (by unfold forestCompressPairs; apply List.mem_append_left; simp [r])
+  have hS5 : (r 4, r 5) ∈ S := hForestSub _ (by unfold forestCompressPairs; apply List.mem_append_left; simp [r])
+  have hS6 : (r 6, r 7) ∈ S := hForestSub _ (by unfold forestCompressPairs; apply List.mem_append_left; simp [r])
+  have hSuper : (∃ lane : Fin 8, laneRoot = r lane) ∨ HasLocalCollision compress S := by
+    have hRoot23 : merkleStep compress (merklePathFold compress pairLeaf 22 p22)
+        (path ⟨22, by decide⟩).1 (path ⟨22, by decide⟩).2 = compress m0 m1 := hRoot
+    rcases merkleStep_peel_local _ _ _ _ _ hStep22 hS0 hRoot23 with
+      (⟨_, hL2⟩ | ⟨_, hR2⟩) | hC
+    · rcases merkleStep_peel_local _ _ _ _ _ hStep21 hS1 hL2 with
+        (⟨_, hL1⟩ | ⟨_, hR1⟩) | hC
+      · rcases merkleStep_peel_local _ _ _ _ _ hStep20 hS3 hL1 with
+          (⟨_, h0⟩ | ⟨_, h1⟩) | hC
+        · exact Or.inl ⟨0, h0⟩
+        · exact Or.inl ⟨1, h1⟩
+        · exact Or.inr hC
+      · rcases merkleStep_peel_local _ _ _ _ _ hStep20 hS4 hR1 with
+          (⟨_, h2⟩ | ⟨_, h3⟩) | hC
+        · exact Or.inl ⟨2, h2⟩
+        · exact Or.inl ⟨3, h3⟩
+        · exact Or.inr hC
+      · exact Or.inr hC
+    · rcases merkleStep_peel_local _ _ _ _ _ hStep21 hS2 hR2 with
+        (⟨_, hL1⟩ | ⟨_, hR1⟩) | hC
+      · rcases merkleStep_peel_local _ _ _ _ _ hStep20 hS5 hL1 with
+          (⟨_, h4⟩ | ⟨_, h5⟩) | hC
+        · exact Or.inl ⟨4, h4⟩
+        · exact Or.inl ⟨5, h5⟩
+        · exact Or.inr hC
+      · rcases merkleStep_peel_local _ _ _ _ _ hStep20 hS6 hR1 with
+          (⟨_, h6⟩ | ⟨_, h7⟩) | hC
+        · exact Or.inl ⟨6, h6⟩
+        · exact Or.inl ⟨7, h7⟩
+        · exact Or.inr hC
+      · exact Or.inr hC
+    · exact Or.inr hC
+  rcases hSuper with ⟨lane, hLane⟩ | hColl
+  · have hTreeSub : ∀ p ∈ subtreeCompressPairs compress emptyLeaf 20 0 (laneLeaves lane), p ∈ S := by
+      intro p hp
+      apply hForestSub
+      unfold forestCompressPairs
+      apply List.mem_append_right
+      exact List.mem_flatMap.mpr ⟨lane, List.mem_finRange lane, hp⟩
+    have hPathSub20 : ∀ p ∈ pathCompressPairs compress pairLeaf 20 p20, p ∈ S :=
+      fun p hp => hPathSub p (pathCompressPairs23_prefix_le pairLeaf path 20 (by decide) p hp)
+    rcases merklePath_in_subtree_or_local_collision 20 0 (laneLeaves lane) pairLeaf p20
+        hTreeSub hPathSub20 hLane with ⟨idx, _, hlt, hPairEq⟩ | hColl
+    · exact Or.inl ⟨lane, idx, by simpa using hlt, hPairEq⟩
+    · exact Or.inr hColl
+  · exact Or.inr hColl
 
 private theorem mem_seqNotePreimages24_deposit (ops : HashOps24)
     {events : List LedgerEvent24} {extW : Nat → Option SpendWitness24}
@@ -475,15 +812,10 @@ private theorem mem_seqSpendSks24_terminal
   rw [List.getElem?_eq_getElem hi, hEv, hW]
   exact List.mem_cons_self
 
-private theorem not_spendable_of_zero_second24 {pair : PairLeaf24}
-    (hSec : pair.secondCommitment = zeroDigest24)
-    (hOcc : pair.secondOccupied = true) : False := by
-  have hNe : pair.secondCommitment ⟨9, by decide⟩ ≠ 0 := pair.occupancyValid.2 hOcc
-  rw [hSec] at hNe
-  exact hNe rfl
-
 /-- **Key Step 1**: Under `LedgerHypotheses24` and `¬ SeqPoseidon2Break24`, every spent note
-`(inputCommitment24 ops pub w, w.inputValue.val)` belongs to `createdNotes24 ops events extW`. -/
+`(inputCommitment24 ops pub w, w.inputValue.val)` belongs to `createdNotes24 ops events extW`.
+Option B3 replaces the limb-9 sentinel exclusion with witnessed-child `PairLeafCR24` and
+`PairLeafZeroPreimage24`. -/
 theorem spent_note_mem_createdNotes_24 (ops : HashOps24)
     {events : List LedgerEvent24} {extW : Nat → Option SpendWitness24}
     (hHyp : LedgerHypotheses24 ops events extW)
@@ -493,7 +825,10 @@ theorem spent_note_mem_createdNotes_24 (ops : HashOps24)
     (inputCommitment24 ops pub w, w.inputValue.val) ∈ createdNotes24 ops events extW := by
   have hNoComp : ¬ SeqNodeCompressCollision24 ops events extW := fun h => hNoBreak (Or.inl h)
   have hNoNote : ¬ SeqNoteCommitmentCollision24 ops events extW := fun h => hNoBreak (Or.inr (Or.inl h))
-  have hNoZero : ¬ SeqNodeZeroPreimage24 ops events extW := fun h => hNoBreak (Or.inr (Or.inr (Or.inr h)))
+  have hPairCR : PairLeafCR24 ops (seqPairLeafInputs24 ops events extW) :=
+    Classical.not_not.mp fun h => hNoBreak (Or.inr (Or.inr (Or.inr (Or.inl h))))
+  have hPairZP : PairLeafZeroPreimage24 ops (seqSpentPairLeaves24 events extW) :=
+    Classical.not_not.mp fun h => hNoBreak (Or.inr (Or.inr (Or.inr (Or.inr h))))
   obtain ⟨w', hW', hR'⟩ := hHyp.hSpendValid i hi laneId pub hEv
   have hwEq : w = w' := Option.some.inj (hW.symm.trans hW')
   subst hwEq
@@ -502,15 +837,30 @@ theorem spent_note_mem_createdNotes_24 (ops : HashOps24)
       p ∈ seqCompressInputs24 ops events extW :=
     fun p hp => List.mem_append_left _ (mem_eventLeafPairs24_of_checkpoint ops hCk p hp)
   have hPathSub := mem_seqCompressInputs24_of_terminal_path ops hEv hW
-  have hPairMem := mem_seqCompressInputs24_of_terminal_pair ops hEv hW
+  have hPairMem := mem_seqPairLeafInputs24_of_terminal ops hEv hW
+  have hSpentPairMem := mem_seqSpentPairLeaves24_of_terminal hEv hW
   have hInpPreMem := mem_seqNotePreimages24_input ops hEv hW
-  have hRoot : merklePathFold ops.nodeCompress (inputCommitment24 ops pub w) 24 w.path =
-      forestGlobalRoot ops.nodeCompress zeroDigest24 laneLeaves :=
-    hR'.anchorEq.trans hAnchor
-  rcases merklePath_in_forest_or_local_collision laneLeaves (inputCommitment24 ops pub w) w.path
+  let pairPre : PairLeafPreimage24 := ⟨w.pair.firstCommitment, w.pair.secondCommitment, w.pair.secondOccupied⟩
+  let leafHash : Digest24 := pairLeafCompress24 ops pairPre.first pairPre.second pairPre.secondOccupied
+  have hInpIsCm : IsNoteCommitment24 ops (inputCommitment24 ops pub w) :=
+    ⟨ops.ownerKey w.sk, (w.inputValue.val : M24), pub.assetId, w.salt, rfl⟩
+  have hSelIsCm : IsNoteCommitment24 ops (if (w.path 0).1 then pairPre.second else pairPre.first) := by
+    have hSel := hR'.pairSelectedEq
+    cases hBit : (w.path 0).1 <;> simp only [PairLeaf24.selectedCommitment, hBit, Bool.false_eq_true, ↓reduceIte] at hSel ⊢
+    · change IsNoteCommitment24 ops w.pair.firstCommitment; exact hSel ▸ hInpIsCm
+    · change IsNoteCommitment24 ops w.pair.secondCommitment; exact hSel ▸ hInpIsCm
+  have hPairHasCm : IsNoteCommitment24 ops pairPre.first ∨ IsNoteCommitment24 ops pairPre.second := by
+    cases hBit : (w.path 0).1 with
+    | false => exact Or.inl (by simpa [hBit] using hSelIsCm)
+    | true => exact Or.inr (by simpa [hBit] using hSelIsCm)
+  have hRoot : merklePathFold ops.nodeCompress leafHash 23 (fun j => w.path ⟨j.val + 1, by omega⟩) =
+      forestGlobalRoot ops.nodeCompress zeroDigest24 laneLeaves := by
+    have hFold := hR'.anchorEq.trans hAnchor
+    rw [pairLeafFold24_succ_eq_merklePathFold, pair_step_eq ops hR'] at hFold
+    exact hFold
+  rcases pairLeaf_in_forest_or_local_collision laneLeaves leafHash (fun j => w.path ⟨j.val + 1, by omega⟩)
       hForestSub hPathSub hRoot with ⟨lane, idx, _, hStepEq⟩ | hColl
-  · rw [pair_step_eq ops hR'] at hStepEq
-    by_cases hIdx : idx < (laneLeaves lane).length
+  · by_cases hIdx : idx < (laneLeaves lane).length
     · have hLeafEq : (laneLeaves lane).getD idx zeroDigest24 = (laneLeaves lane)[idx]'hIdx := by
         simp [List.getD, List.getElem?_eq_getElem hIdx]
       rw [hLeafEq] at hStepEq
@@ -523,31 +873,31 @@ theorem spent_note_mem_createdNotes_24 (ops : HashOps24)
         rw [hE] at hEvLeaf
         simp only [LedgerEvent24.pairLeaf, Option.some.injEq] at hEvLeaf
         rw [← hEvLeaf] at hStepEq
-        have hDepPairMem : (ops.noteCommitment dOwner (dAmt.val : M24) dAsset dSalt, zeroDigest24) ∈
-            seqCompressInputs24 ops events extW := by
+        let depPre : PairLeafPreimage24 :=
+          ⟨ops.noteCommitment dOwner (dAmt.val : M24) dAsset dSalt, zeroDigest24, false⟩
+        have hDepPairMem : depPre ∈ seqPairLeafInputs24 ops events extW := by
+          unfold seqPairLeafInputs24
           apply List.mem_append_left
-          unfold eventLeafPairs24
           refine List.mem_flatMap.mpr ⟨events[eIdx]'heLen, List.getElem_mem heLen, ?_⟩
           rw [hE]; exact List.mem_cons_self
-        have hPairEq : w.pair.firstCommitment = ops.noteCommitment dOwner (dAmt.val : M24) dAsset dSalt ∧
-            w.pair.secondCommitment = zeroDigest24 := by
+        have hDepHasCm : IsNoteCommitment24 ops depPre.first ∨ IsNoteCommitment24 ops depPre.second :=
+          Or.inl ⟨dOwner, (dAmt.val : M24), dAsset, dSalt, rfl⟩
+        have hPairEq : pairPre = depPre := by
           by_contra hNe
-          apply hNoComp
-          refine ⟨(w.pair.firstCommitment, w.pair.secondCommitment), hPairMem,
-                  (ops.noteCommitment dOwner (dAmt.val : M24) dAsset dSalt, zeroDigest24), hDepPairMem,
-                  ?_, hStepEq⟩
-          by_cases h1 : w.pair.firstCommitment = ops.noteCommitment dOwner (dAmt.val : M24) dAsset dSalt
-          · exact Or.inr (fun h2 => hNe ⟨h1, h2⟩)
-          · exact Or.inl h1
+          exact hPairCR pairPre hPairMem depPre hDepPairMem hNe hStepEq ⟨hPairHasCm, hDepHasCm⟩
+        have hOccF : w.pair.secondOccupied = false := congrArg PairLeafPreimage24.secondOccupied hPairEq
+        have hFirstEq : w.pair.firstCommitment = ops.noteCommitment dOwner (dAmt.val : M24) dAsset dSalt :=
+          congrArg PairLeafPreimage24.first hPairEq
         cases hBit : (w.path 0).1 with
         | true =>
-          exact (not_spendable_of_zero_second24 hPairEq.2 (hR'.slotSpendable hBit)).elim
+          have hT : w.pair.secondOccupied = true := hR'.slotSpendable hBit
+          rw [hOccF] at hT; cases hT
         | false =>
           have hCommEq : inputCommitment24 ops pub w =
               ops.noteCommitment dOwner (dAmt.val : M24) dAsset dSalt := by
             have hc0 := hR'.pairSelectedEq
             rw [hBit] at hc0
-            simpa [PairLeaf24.selectedCommitment, hPairEq.1] using hc0.symm
+            simpa [PairLeaf24.selectedCommitment, hFirstEq] using hc0.symm
           have hDepPreMem := mem_seqNotePreimages24_deposit ops (extW := extW) hE
           have hValEq : w.inputValue.val = dAmt.val := by
             by_contra hNe
@@ -575,25 +925,27 @@ theorem spent_note_mem_createdNotes_24 (ops : HashOps24)
           rw [htKind, hr] at hEvLeaf
           simp only [Option.some.injEq] at hEvLeaf
           rw [← hEvLeaf] at hStepEq
-          have hTermPairMem : (r, tPub.changeCommitment) ∈ seqCompressInputs24 ops events extW := by
+          let termPre : PairLeafPreimage24 := ⟨r, tPub.changeCommitment, true⟩
+          have hTermPairMem : termPre ∈ seqPairLeafInputs24 ops events extW := by
+            unfold seqPairLeafInputs24
             apply List.mem_append_left
-            unfold eventLeafPairs24
             refine List.mem_flatMap.mpr ⟨events[eIdx]'heLen, List.getElem_mem heLen, ?_⟩
-            rw [hE]; simp [htKind, hr]
-          have hPairEq : w.pair.firstCommitment = r ∧ w.pair.secondCommitment = tPub.changeCommitment := by
+            rw [hE]; simp [htKind, hr, termPre]
+          have hChgEq : tPub.changeCommitment = changeCommitment24 ops tPub tw := htR.changeEq
+          have hTermHasCm : IsNoteCommitment24 ops termPre.first ∨ IsNoteCommitment24 ops termPre.second :=
+            Or.inr ⟨tw.changeOwner, (tw.changeValue.val : M24), tPub.assetId, tw.changeSalt, hChgEq.symm⟩
+          have hPairEq : pairPre = termPre := by
             by_contra hNe
-            apply hNoComp
-            refine ⟨(w.pair.firstCommitment, w.pair.secondCommitment), hPairMem,
-                    (r, tPub.changeCommitment), hTermPairMem, ?_, hStepEq⟩
-            by_cases h1 : w.pair.firstCommitment = r
-            · exact Or.inr (fun h2 => hNe ⟨h1, h2⟩)
-            · exact Or.inl h1
+            exact hPairCR pairPre hPairMem termPre hTermPairMem hNe hStepEq ⟨hPairHasCm, hTermHasCm⟩
+          have hFirstEq : w.pair.firstCommitment = r := congrArg PairLeafPreimage24.first hPairEq
+          have hSecondEq : w.pair.secondCommitment = tPub.changeCommitment :=
+            congrArg PairLeafPreimage24.second hPairEq
           cases hBit : (w.path 0).1 with
           | false =>
             have hCommEq : inputCommitment24 ops pub w = r := by
               have hc0 := hR'.pairSelectedEq
               rw [hBit] at hc0
-              simpa [PairLeaf24.selectedCommitment, hPairEq.1] using hc0.symm
+              simpa [PairLeaf24.selectedCommitment, hFirstEq] using hc0.symm
             have hRecEq : r = recipientCommitment24 ops tPub tw := by
               have hv := htR.variantEq
               rw [htKind, hr] at hv
@@ -619,8 +971,7 @@ theorem spent_note_mem_createdNotes_24 (ops : HashOps24)
             have hCommEq : inputCommitment24 ops pub w = tPub.changeCommitment := by
               have hc0 := hR'.pairSelectedEq
               rw [hBit] at hc0
-              simpa [PairLeaf24.selectedCommitment, hPairEq.2] using hc0.symm
-            have hChgEq : tPub.changeCommitment = changeCommitment24 ops tPub tw := htR.changeEq
+              simpa [PairLeaf24.selectedCommitment, hSecondEq] using hc0.symm
             have hChgPreMem := mem_seqNotePreimages24_change ops hE htW
             have hValEq : w.inputValue.val = tw.changeValue.val := by
               by_contra hNe
@@ -642,29 +993,30 @@ theorem spent_note_mem_createdNotes_24 (ops : HashOps24)
           rw [htKind] at hEvLeaf
           simp only [Option.some.injEq] at hEvLeaf
           rw [← hEvLeaf] at hStepEq
-          have hTermPairMem : (tPub.changeCommitment, zeroDigest24) ∈ seqCompressInputs24 ops events extW := by
+          let termPre : PairLeafPreimage24 := ⟨tPub.changeCommitment, zeroDigest24, false⟩
+          have hTermPairMem : termPre ∈ seqPairLeafInputs24 ops events extW := by
+            unfold seqPairLeafInputs24
             apply List.mem_append_left
-            unfold eventLeafPairs24
             refine List.mem_flatMap.mpr ⟨events[eIdx]'heLen, List.getElem_mem heLen, ?_⟩
-            rw [hE]; simp [htKind]
-          have hPairEq : w.pair.firstCommitment = tPub.changeCommitment ∧
-              w.pair.secondCommitment = zeroDigest24 := by
+            rw [hE]; simp [htKind, termPre]
+          have hChgEq : tPub.changeCommitment = changeCommitment24 ops tPub tw := htR.changeEq
+          have hTermHasCm : IsNoteCommitment24 ops termPre.first ∨ IsNoteCommitment24 ops termPre.second :=
+            Or.inl ⟨tw.changeOwner, (tw.changeValue.val : M24), tPub.assetId, tw.changeSalt, hChgEq.symm⟩
+          have hPairEq : pairPre = termPre := by
             by_contra hNe
-            apply hNoComp
-            refine ⟨(w.pair.firstCommitment, w.pair.secondCommitment), hPairMem,
-                    (tPub.changeCommitment, zeroDigest24), hTermPairMem, ?_, hStepEq⟩
-            by_cases h1 : w.pair.firstCommitment = tPub.changeCommitment
-            · exact Or.inr (fun h2 => hNe ⟨h1, h2⟩)
-            · exact Or.inl h1
+            exact hPairCR pairPre hPairMem termPre hTermPairMem hNe hStepEq ⟨hPairHasCm, hTermHasCm⟩
+          have hOccF : w.pair.secondOccupied = false := congrArg PairLeafPreimage24.secondOccupied hPairEq
+          have hFirstEq : w.pair.firstCommitment = tPub.changeCommitment :=
+            congrArg PairLeafPreimage24.first hPairEq
           cases hBit : (w.path 0).1 with
           | true =>
-            exact (not_spendable_of_zero_second24 hPairEq.2 (hR'.slotSpendable hBit)).elim
+            have hT : w.pair.secondOccupied = true := hR'.slotSpendable hBit
+            rw [hOccF] at hT; cases hT
           | false =>
             have hCommEq : inputCommitment24 ops pub w = tPub.changeCommitment := by
               have hc0 := hR'.pairSelectedEq
               rw [hBit] at hc0
-              simpa [PairLeaf24.selectedCommitment, hPairEq.1] using hc0.symm
-            have hChgEq : tPub.changeCommitment = changeCommitment24 ops tPub tw := htR.changeEq
+              simpa [PairLeaf24.selectedCommitment, hFirstEq] using hc0.symm
             have hChgPreMem := mem_seqNotePreimages24_change ops hE htW
             have hValEq : w.inputValue.val = tw.changeValue.val := by
               by_contra hNe
@@ -682,13 +1034,13 @@ theorem spent_note_mem_createdNotes_24 (ops : HashOps24)
             refine List.mem_flatMap.mpr ⟨eIdx, List.mem_range.mpr heLen, ?_⟩
             rw [List.getElem?_eq_getElem heLen, hE, htW]
             simp [htKind]
-    · -- Unallocated empty slot in V2: `(laneLeaves lane).getD idx zeroDigest24 = zeroDigest24`,
-      -- giving a node-compression zero-preimage (`PROOF128.md` §"From an extracted witness to a historical note").
+    · -- Unallocated empty slot under Option B3: witnessed-child `pairLeafCompress24`
+      -- zero-preimage (`PairLeafZeroPreimage24`).
       have hGe : (laneLeaves lane).length ≤ idx := Nat.le_of_not_lt hIdx
       have hLeafEq : (laneLeaves lane).getD idx zeroDigest24 = zeroDigest24 := by
         simp [List.getD, List.getElem?_eq_none hGe]
       rw [hLeafEq] at hStepEq
-      exact (hNoZero ⟨(w.pair.firstCommitment, w.pair.secondCommitment), hPairMem, hStepEq⟩).elim
+      exact (hPairZP (pairPre, (w.path 0).1) hSpentPairMem ⟨hStepEq, hSelIsCm⟩).elim
   · exact (hNoComp hColl).elim
 
 /-! ## Key Step 2: Spent Notes Are Pairwise Distinct (`Nodup`) -/
@@ -1037,8 +1389,11 @@ theorem no_unearned_payout_24 (ops : HashOps24)
   have hEq := utxo_conservation_exact_24 ops hHyp hNoBreak
   omega
 
+#print axioms pairLeafFold24_succ_eq_merklePathFold
 #print axioms pair_step_eq
+#print axioms pairLeaf_in_forest_or_local_collision
 #print axioms seqPoseidon2Break24_imp_found24
+#print axioms seqPoseidon2Break24_imp_found24B3
 #print axioms spent_note_mem_createdNotes_24
 #print axioms spentNotes_nodup_24
 #print axioms spentNotes_le_createdNotes_24

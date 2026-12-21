@@ -375,8 +375,9 @@ private theorem source_log_with_queries_iff {H : Bytes → Block} (h : SHA H)
           final_msg.val.length < 2 ^ 32 ∧
           Returns H (Observed.TranscriptF5_queries st34 34#u8 final_msg) (.Ok r.p.queries, t5) l34 ∧
           l34.length = width34 stops ∧
-          absorbed (Refine.history H ks) (script log) 34 = value (H (absorbKey st34 34#u8 final_msg)) ∧
-          (∀ k ∈ l34, k ∈ ks) := by
+          absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) 34 =
+            value (H (absorbKey st34 34#u8 final_msg)) ∧
+          (∀ k ∈ l34, k ∈ ks ∧ Pin3Wire.swapHeader k = k) := by
   obtain ⟨ps, ev, eq⟩ := (verifier_execution H h pub o b s _ (.ok (.Ok ()))).mpr ⟨ok, by simp, rfl⟩
   have valid := verifier_format pub o b s ok
   have len := valid.1.1
@@ -531,14 +532,39 @@ private theorem source_log_with_queries_iff {H : Bytes → Block} (h : SHA H)
     (by simp [ks, order, order_p, post, List.append_assoc]) j
     (by rw [List.length_cons, size_t]; exact slots)
   rw [← np] at f_pos r50
-  have first_h : ks.head? = some (header ++ data ++ slice (bytes b.val) 16 32) := by
+  have first_h : ks.head? = some (Pin3Wire.pin3Header ++ data ++ slice (bytes b.val) 16 32) := by
     simp [ks, order, List.head?_append, head]
   have parsed := parse_rows H (bytes b.val) r.claims ks stops j init last p.state z valid head'
     start rows₁ rows₂ (finish stops j f_pos r50) data sz (Option.some.inj (head'.symm.trans first_h))
-  obtain ⟨l, log, short, same, okParse⟩ := recorded_parse (e := basisF) parsed
-  obtain ⟨validStops, scanTest⟩ := stops_at evStops (order.trans (List.append_assoc ..)) save same
+  rw [Pin3Wire.pin3ParseProof_eq_parseProof, mapTrace_history] at parsed
+  have hlenEq : ks.reverse.length = (pin3Ks ks).reverse.length := by simp [pin3Ks]
+  let j' : Script (pin3Ks ks).reverse.length := castScript hlenEq j
+  have parsed' : parseProof (Refine.history (pin3H H) (pin3Ks ks)) j'
+      (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z := by
+    rw [castScript_parseProof]; exact parsed
+  obtain ⟨l, log, short, same, okParse⟩ := recorded_parse (e := basisF) parsed'
+  let sk : Script (pin3Ks ks).reverse.length := script log
+  let k0 : Script ks.reverse.length := castScript hlenEq.symm sk
+  have same0 : ∀ q ∈ (.copy, 0) :: rows.map stageOf,
+      input (Refine.history H ks) (k0 q.1 q.2).pos =
+      input (Refine.history H ks) (j q.1 q.2).pos := by
+    intro q hq
+    have hq' : input (Refine.history (pin3H H) (pin3Ks ks)) (sk q.1 q.2).pos =
+        input (Refine.history (pin3H H) (pin3Ks ks)) (j' q.1 q.2).pos := same q hq
+    rw [← mapTrace_history, ← castScript_input hlenEq.symm _ sk,
+        castScript_input hlenEq _ j] at hq'
+    exact input_eq_of_mapTrace hq'
+  obtain ⟨validStops0, scanTest0⟩ := stops_at evStops (order.trans (List.append_assoc ..)) save same0
+  have validStops : StopsValid basisF (Refine.history (pin3H H) (pin3Ks ks)) sk stops := by
+    rw [← mapTrace_history, ← castScript_stopsValid hlenEq.symm]
+    exact stopsValid_mapTrace validStops0
+  have scanTest : ScanTest (Refine.history (pin3H H) (pin3Ks ks))
+      (absorbed (Refine.history (pin3H H) (pin3Ks ks)) sk 34) stops.scan p.queries := by
+    rw [← mapTrace_history, ← castScript_absorbed hlenEq.symm, absorbed_mapTrace]
+    exact scanTest_mapTrace scanTest0
   have ab := absorbed_at order np nm arr pb save same (r := r)
-  have hab34 : absorbed (Refine.history H ks) (script log) 34 = value (H (absorbKey t₄ 34#u8 final_msg)) := by
+  have hab34 : absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log) 34 =
+      value (H (absorbKey t₄ 34#u8 final_msg)) := by
     have hreq34 : RequestAt ks (82 + width27 stops + 71) (absorbKey t₄ 34#u8 final_msg) := by
       have hks_exp : ks = ((init :: tagged) ++ (l27 ++ seedCalls) ++ l30 ++ l31 ++ l32 ++ l33) ++
           l34 ++ (l35 ++ (mid ++ post)) := by
@@ -551,17 +577,70 @@ private theorem source_log_with_queries_iff {H : Bytes → Block} (h : SHA H)
           rw [List.length_append, List.length_append, List.length_append, List.length_append,
             List.length_append, u27.1, List.length_cons, size_t, a_seg.1, d_seg.1, f_seg.1, c_seg.1])
     obtain ⟨_, _, _, _, _, p34, _, _⟩ := slots
-    have hs34 : input (Refine.history H ks) (script log (stageOf 34).1 (stageOf 34).2).pos =
-        input (Refine.history H ks) (j (stageOf 34).1 (stageOf 34).2).pos :=
-      same (stageOf 34) (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨34, by decide, rfl⟩))
-    exact request_value hreq34 p34 hs34
-  have hsub34 : ∀ k ∈ l34, k ∈ ks := by
+    have hs34 := same0 (stageOf 34) (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨34, by decide, rfl⟩))
+    have hout34 : output (Refine.history (pin3H H) (pin3Ks ks)) (sk (stageOf 34).1 (stageOf 34).2).pos =
+        output (Refine.history H ks) (k0 (stageOf 34).1 (stageOf 34).2).pos := by
+      rw [← mapTrace_history, ← castScript_output hlenEq.symm _ sk]
+      exact Pin3Wire.mapTrace_output (Refine.history H ks) (k0 (stageOf 34).1 (stageOf 34).2).pos
+    exact hout34.trans (request_value hreq34 p34 hs34)
+  have hsub34 : ∀ k ∈ l34, k ∈ ks ∧ Pin3Wire.swapHeader k = k := by
+    obtain ⟨_, _, p34, ev34, _, _, _⟩ := query_schedule_ordered H h t₄ final_msg hlen_fm
+    obtain ⟨_, hl34_eq⟩ := r34.same ev34
+    have hlen_qc : ∀ n (d' : Block) k, k ∈ queryCalls H n d' → k.length = 33 := by
+      intro n; induction n with
+      | zero => intro _ _ hk; simp [queryCalls] at hk
+      | succ n ih =>
+        intro d' k hk
+        simp only [queryCalls, List.mem_cons] at hk
+        rcases hk with rfl | rfl | hk
+        · simp [suffix, octets]
+        · simp [suffix, octets]
+        · exact ih _ _ hk
     intro k hk
-    change k ∈ ps.map keyBytes
-    rw [order, order_p]
-    simp [hk]
+    refine ⟨?_, ?_⟩
+    · change k ∈ ps.map keyBytes
+      rw [order, order_p]
+      simp [hk]
+    · rw [hl34_eq, List.mem_cons] at hk
+      rcases hk with rfl | hk
+      · apply Pin3Wire.swapHeader_of_len_ne
+        · simp [absorbKey, frame, octets, le32, bytes_length, lt_fm]
+        · simp [absorbKey, frame, octets, le32, bytes_length, lt_fm]
+      · have h33 := hlen_qc _ _ k hk
+        exact Pin3Wire.swapHeader_of_len_ne (by omega) (by omega)
   exact ⟨ps, r, ev, eq, src, l, log, stops, z, ⟨short, okParse, validStops, scanTest⟩, ab,
     t₄, final_msg, t₅, l34, hlen_fm, r34, u34.1, hab34, hsub34⟩
+
+private theorem openingsAt_swapMagic_iff (x : Bytes) (k : Fin 21) :
+    openingsAt (Pin3Wire.swapMagic x) k = openingsAt x k := by
+  unfold openingsAt
+  dsimp only
+  rw [Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega)]
+
+private theorem area_swapMagic_iff {x : Bytes} {off cap : ℕ} (ho : 7 ≤ off) {xs : Bytes}
+    (h : area x off cap xs) : area (Pin3Wire.swapMagic x) off cap xs := by
+  unfold area at h ⊢
+  rwa [Pin3Wire.swapMagic_slice_ge7 x off (32 * cap) ho]
+
+private theorem payload_word_swapMagic_iff (x : Bytes) (off : ℕ) (ho : 7 ≤ off) :
+    Payload.word (Pin3Wire.swapMagic x) off = Payload.word x off := by
+  unfold Payload.word
+  have hg (n : ℕ) (hn : 7 ≤ n) : (Pin3Wire.swapMagic x)[n]? = x[n]? := by
+    have := congrArg List.head? (Pin3Wire.swapMagic_drop_ge7 x n hn)
+    simpa [List.head?_drop] using this
+  rw [hg off (by omega), hg (off + 1) (by omega), hg (off + 2) (by omega), hg (off + 3) (by omega)]
+
+private theorem hints_swapMagic_iff {x : Bytes} {lines : Fin 21 → Line₁}
+    (h : hints x lines) : hints (Pin3Wire.swapMagic x) lines := by
+  intro k f
+  have hk := h k f
+  unfold hint at hk ⊢
+  rwa [payload_word_swapMagic_iff x _ (by omega)]
 
 private theorem supertrace_leaves_and_nodes_aligned {Q : ℕ} {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
@@ -570,8 +649,8 @@ private theorem supertrace_leaves_and_nodes_aligned {Q : ℕ} {H : Bytes → Blo
     {l_t : List (Fin Q)} {log_t : Recorded t v2EquivFDec l_t}
     (h : SHA H) (src : Source H pub o b s ks r)
     (ord : OrderedStates t Q) (uniq : Uncontested v2EquivFDec t Q)
-    (hLeaf : LeafInjective t) (hsub : TraceContains t (value ∘ H) ks)
-    (ok_t : parseProof t (script log_t) (bytes b.val) r.claims stops data = some z)
+    (hLeaf : LeafInjective t) (hsub : TraceContains t (value ∘ pin3H H) (pin3Ks ks))
+    (ok_t : parseProof t (script log_t) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
     (scan_t : ScanTest t (absorbed t (script log_t) 34) stops.scan r.p.queries)
     (success : ∀ i, (Online.readCoins v2EquivFDec v2Geometry v2PackingDec t log_t i).isSome) :
     ∃ leaves : Leaves Bytes,
@@ -582,7 +661,7 @@ private theorem supertrace_leaves_and_nodes_aligned {Q : ℕ} {H : Bytes → Blo
             r.lines (perm j)) ∧
         Run.Nodes v2Geometry t
           (Online.attempt v2EquivFDec v2Geometry v2PackingDec t log_t success leaves)
-          (bytes b.val) perm c₁ c₂ wv := by
+          (Pin3Wire.swapMagic (bytes b.val)) perm c₁ c₂ wv := by
   obtain ⟨pre, mid, order, _, _, trees⟩ := src.phases
   have len := src.wire.1.1
   rw [bytes_length] at len
@@ -591,10 +670,13 @@ private theorem supertrace_leaves_and_nodes_aligned {Q : ℕ} {H : Bytes → Blo
     exact_openings h s b (by omega) r.p r.root r.lines src.sample.1 trees (pre ++ mid)
   rw [← order] at merges₀
   obtain ⟨h0, h1, h2, m0, m1, mf, s0, s1, sf⟩ := merges₀
-  have hsub' : ∀ p ∈ Refine.history H ks, p ∈ t := history_subtrace_of_contains hsub
+  have m0' := merge_mapTrace m0; rw [mapTrace_history] at m0'
+  have m1' := merge_mapTrace m1; rw [mapTrace_history] at m1'
+  have mf' := merge_mapTrace mf; rw [mapTrace_history] at mf'
+  have hsub' : ∀ p ∈ Refine.history (pin3H H) (pin3Ks ks), p ∈ t := history_subtrace_of_contains hsub
   have merges_t : OpeningMerges t b r.p r.root r.lines sorted :=
-    ⟨h0, h1, h2, merge_of_subtrace hsub' m0, merge_of_subtrace hsub' m1,
-      merge_of_subtrace hsub' mf, s0, s1, sf⟩
+    ⟨h0, h1, h2, merge_of_subtrace hsub' m0', merge_of_subtrace hsub' m1',
+      merge_of_subtrace hsub' mf', s0, s1, sf⟩
   have halign : ∀ leaves : Leaves Bytes,
       let a := Online.attempt v2EquivFDec v2Geometry v2PackingDec t log_t success leaves
       ∃ perm : Rows, ∀ j, IOP.index v2Geometry m a.w j = r.lines (perm j) := by
@@ -619,21 +701,41 @@ private theorem supertrace_leaves_and_nodes_aligned {Q : ℕ} {H : Bytes → Blo
   obtain ⟨perm0, align0⟩ := halign ⟨fun _ => [], fun _ => [], fun _ => []⟩
   obtain ⟨leaves, consistent⟩ := leaves_from_consistent
     (lines_injective v2Geometry _ r.lines perm0 align0)
-    (folded_leaves_consistent (merge_of_subtrace hsub' mf) hLeaf)
+    (folded_leaves_consistent (merge_of_subtrace hsub' mf') hLeaf)
   obtain ⟨perm, align⟩ := halign leaves
   have roots := wire_roots h src
   have geo := (source_geometry src).2
-  obtain ⟨c₁, c₂, wv, hnodes⟩ :=
+  have hrec := recorded_roots log_t ok_t
+  have hrec' : octets (script log_t .copy 0).root = slice (bytes b.val) 16 32 ∧
+      octets (script log_t .theta 0).root = slice (bytes b.val) 73 32 ∧
+      octets (script log_t .fold₁ 0).root = slice (bytes b.val) 10120 32 := by
+    refine ⟨?_, ?_, ?_⟩
+    · have := hrec.1; rwa [Pin3Wire.swapMagic_slice_ge7 _ 16 32 (by decide)] at this
+    · have := hrec.2.1; rwa [Pin3Wire.swapMagic_slice_ge7 _ 73 32 (by decide)] at this
+    · have := hrec.2.2; rwa [Pin3Wire.swapMagic_slice_ge7 _ 10120 32 (by decide)] at this
+  obtain ⟨c₁, c₂, wv, hnd⟩ :=
     node_match (att := Online.attempt v2EquivFDec v2Geometry v2PackingDec t log_t success leaves)
-      merges_t (recorded_roots log_t ok_t) roots.first roots.second roots.folded perm
+      merges_t hrec' roots.first roots.second roots.folded perm
       ⟨align, consistent⟩ geo
+  have hnodes : Run.Nodes v2Geometry t
+      (Online.attempt v2EquivFDec v2Geometry v2PackingDec t log_t success leaves)
+      (Pin3Wire.swapMagic (bytes b.val)) perm c₁ c₂ wv := by
+    refine ⟨fun j => (openingsAt_swapMagic_iff _ _).trans (hnd.bytes j), ?_, ?_, ?_, hrec, ?_,
+      hints_swapMagic_iff hnd.geometry⟩
+    · simpa only [openingsAt_swapMagic_iff] using hnd.first
+    · simpa only [openingsAt_swapMagic_iff] using hnd.second
+    · simpa only [openingsAt_swapMagic_iff] using hnd.fold
+    · exact ⟨area_swapMagic_iff (by decide) hnd.slots.1,
+             area_swapMagic_iff (by decide) hnd.slots.2.1,
+             area_swapMagic_iff (by decide) hnd.slots.2.2⟩
   exact ⟨leaves, consistent, perm, c₁, c₂, wv, align, hnodes⟩
 
 private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
     {b : Slice U8} {s : SolanaDigest} {ks : List Bytes} {r : Values}
     {data : Bytes} {stops : Stops} {z : Digest} {t : Exchange.Trace}
-    {l₀ : List (Fin ks.reverse.length)} {log₀ : Recorded (Refine.history H ks) basisF l₀}
+    {l₀ : List (Fin (pin3Ks ks).reverse.length)}
+    {log₀ : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l₀}
     {l_t : List (Fin Q)} {log_t : Recorded t v2EquivFDec l_t}
     {success : ∀ i, (Online.readCoins v2EquivFDec v2Geometry v2PackingDec t log_t i).isSome}
     {leaves : Leaves Bytes}
@@ -643,10 +745,12 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
     (hChunks : SliceAsChunks)
     (src : Source H pub o b s ks r)
     (ord : OrderedStates t Q) (uniq : Uncontested v2EquivFDec t Q)
-    (hc : TraceConsistent t) (hsub : TraceContains t (value ∘ H) ks)
-    (ok₀ : parseProof (Refine.history H ks) (script log₀) (bytes b.val) r.claims stops data = some z)
-    (ok_t : parseProof t (script log_t) (bytes b.val) r.claims stops data = some z)
-    (hab_eq : ∀ row ∈ rows, absorbed t (script log_t) row = absorbed (Refine.history H ks) (script log₀) row) :
+    (hc : TraceConsistent t) (hsub : TraceContains t (value ∘ pin3H H) (pin3Ks ks))
+    (ok₀ : parseProof (Refine.history (pin3H H) (pin3Ks ks)) (script log₀)
+      (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
+    (ok_t : parseProof t (script log_t) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
+    (hab_eq : ∀ row ∈ rows,
+      absorbed t (script log_t) row = absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log₀) row) :
     let att := Online.attempt v2EquivFDec v2Geometry v2PackingDec t log_t success leaves
     let a := packet v2Geometry t att
     StatementValid pub ∧
@@ -654,7 +758,7 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
       absF q = (att.w .masked : Fin 10 → F) j) ∧
     IOP.Sequential.running (fun j : Fin 10 => sem (a.body .masked j.val))
       (a.w .masked) (scaledMessages v2Geometry v2ScaledLayout a).total 10 =
-      terminal v2Geometry (Payment.completeAir pay.toStatement v2Geometry) m a.w
+      terminal v2Geometry (Payment.Pin3.completeAir pay.toStatement v2Geometry) m a.w
         (scaledMessages v2Geometry v2ScaledLayout a).answers := by
   let att := Online.attempt v2EquivFDec v2Geometry v2PackingDec t log_t success leaves
   let a := packet v2Geometry t att
@@ -674,7 +778,7 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
   obtain ⟨u_sem, eu_sem, sz_sem, eq_sem⟩ := region b 16#usize 8040#usize 8024 (by decide) (by simp; omega)
   unfold sectionAt at esem
   rw [esem, Result.ok.injEq] at eu_sem; subst u_sem
-  have hinit_match : init = header ++ data ++ slice (bytes b.val) 16 32 := by
+  have hinit_match : init = Pin3Wire.pin3Header ++ data ++ slice (bytes b.val) 16 32 := by
     have h1 : pre.head? = some init := by rw [hpre_eq, hks_st]; rfl
     exact Option.some.inj (h1.symm.trans hhead)
   obtain ⟨hpos_end, chain, hvals_rows⟩ := read_rows_samples h sem_sl sz_sem eq_sem s (H init)
@@ -691,7 +795,7 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
   have hrow_coin : ∀ (row : ℕ) (hrow : row < 27),
       ∃ kr, (callsOf (Observed.read_rows sem_sl s (H init)
           (Array.repeat 17#usize Quintic.ZERO) (Array.repeat 10#usize Quintic.ZERO)) H)[3 * row]? = some kr ∧
-        absorbed (Refine.history H ks) (script log₀) row = value (H kr) ∧
+        absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log₀) row = value (H kr) ∧
         absorbed t (script log_t) row = value (H kr) := by
     intro row hrow
     obtain ⟨kr, hkr, habr⟩ := hab₀ row hrow
@@ -710,7 +814,7 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
     have ey := Option.some.inj (hy.symm.trans hp)
     subst ey
     refine ⟨q, by simpa [Nat.add_sub_cancel_left] using hq, cq, ?_⟩
-    rw [vq, ordinaryCoin, ← hred_eq, ry]
+    rw [vq, ← pin3H_ordinaryCoin H (H kr1), ordinaryCoin, ← hred_eq, ry]
   have hwide_eq : ∀ j : Fin 10, ∃ q, wide.val[j.val]? = some q ∧ CanonF q ∧
       absF q = (att.w .equality : Fin 10 → F) j := by
     intro j
@@ -726,7 +830,7 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
     have hp := probe_ordinary_supertrace ord uniq hc hsub ok₀ ok_t (i := .equality) hs j (0 : Fin 1) rfl habj₀ habj_t
     have ey := Option.some.inj (hy.symm.trans hp)
     subst ey
-    exact ⟨q, hq, cq, by rw [vq, ordinaryCoin, ← hred_eq, ry]; rfl⟩
+    exact ⟨q, hq, cq, by rw [vq, ← pin3H_ordinaryCoin H (H kr1), ordinaryCoin, ← hred_eq, ry]; rfl⟩
   have hwide_mu : ∃ q, wide.val[10]? = some q ∧ CanonF q ∧ absF q = att.w .mu := by
     obtain ⟨kr1, hkr1, hw1, _⟩ := hvals_rows 15 (by decide)
     obtain ⟨q, hq, cq, vq⟩ := hw1 (by decide)
@@ -737,7 +841,7 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
     have hp := probe_ordinary_supertrace ord uniq hc hsub ok₀ ok_t (i := .mu) hs (0 : Fin 1) (0 : Fin 1) rfl habj₀ habj_t
     have ey := Option.some.inj (hy.symm.trans hp)
     subst ey
-    exact ⟨q, by simpa [wideSlot] using hq, cq, by rw [vq, ordinaryCoin, ← hred_eq, ry]; rfl⟩
+    exact ⟨q, by simpa [wideSlot] using hq, cq, by rw [vq, ← pin3H_ordinaryCoin H (H kr1), ordinaryCoin, ← hred_eq, ry]; rfl⟩
   have hwide_eta : ∃ q, wide.val[11]? = some q ∧ CanonF q ∧ absF q = att.w .eta := by
     obtain ⟨kr1, hkr1, hw1, _⟩ := hvals_rows 16 (by decide)
     obtain ⟨q, hq, cq, vq⟩ := hw1 (by decide)
@@ -748,7 +852,7 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
     have hp := probe_ordinary_supertrace ord uniq hc hsub ok₀ ok_t (i := .eta) hs (0 : Fin 1) (0 : Fin 1) rfl habj₀ habj_t
     have ey := Option.some.inj (hy.symm.trans hp)
     subst ey
-    exact ⟨q, by simpa [wideSlot] using hq, cq, by rw [vq, ordinaryCoin, ← hred_eq, ry]; rfl⟩
+    exact ⟨q, by simpa [wideSlot] using hq, cq, by rw [vq, ← pin3H_ordinaryCoin H (H kr1), ordinaryCoin, ← hred_eq, ry]; rfl⟩
   have hwide_theta : ∃ q, wide.val[12]? = some q ∧ CanonF q ∧ absF q = att.w .theta := by
     obtain ⟨kr1, hkr1, hw1, _⟩ := hvals_rows 4 (by decide)
     obtain ⟨q, hq, cq, vq⟩ := hw1 (by decide)
@@ -759,7 +863,7 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
     have hp := probe_ordinary_supertrace ord uniq hc hsub ok₀ ok_t (i := .theta) hs (0 : Fin 1) (0 : Fin 1) rfl habj₀ habj_t
     have ey := Option.some.inj (hy.symm.trans hp)
     subst ey
-    exact ⟨q, by simpa [wideSlot] using hq, cq, by rw [vq, ordinaryCoin, ← hred_eq, ry]; rfl⟩
+    exact ⟨q, by simpa [wideSlot] using hq, cq, by rw [vq, ← pin3H_ordinaryCoin H (H kr1), ordinaryCoin, ← hred_eq, ry]; rfl⟩
   have hwide_copy : ∀ k : Fin 4, ∃ q, wide.val[13 + k.val]? = some q ∧ CanonF q ∧
       absF q = ((v2PackingDec .copy).symm (att.w .copy) k) := by
     intro k
@@ -774,7 +878,7 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
     have hp := probe_ordinary_supertrace ord uniq hc hsub ok₀ ok_t (i := .copy) hs k (0 : Fin 1) rfl habj₀ habj_t
     have ey := Option.some.inj (hy.symm.trans hp)
     subst ey
-    exact ⟨q, hq, cq, by rw [vq, ordinaryCoin, ← hred_eq, ry]; rfl⟩
+    exact ⟨q, hq, cq, by rw [vq, ← pin3H_ordinaryCoin H (H kr1), ordinaryCoin, ← hred_eq, ry]; rfl⟩
   have htail_bytes : bytes tail.val = rowRecord (bytes b.val) 27#u8 := by
     have hle : pos.val ≤ sem_sl.val.length := by omega
     have ht := htail_st
@@ -786,8 +890,8 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
   obtain ⟨hdata27, hdec120, _⟩ := last_record (bytes b.val) r.claims last tail data27 vals
     htail_bytes hparse_st hdec_st
   have hb27 : a.body .ood 0 = pieces (bytes b.val) r.claims 27 2400 :=
-    boundBody t (script log_t) (bytes b.val) r.claims stops data z ok_t 27 [3] 2400
-      (by decide) rfl (by decide)
+    (boundBody t (script log_t) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok_t 27 [3] 2400
+      (by decide) rfl (by decide)).trans (Pin3Wire.pieces_swapMagic _ _ _ _)
   have hvals_len : vals.val.length = 120 := hdec120.1
   have hvals_at : ∀ (k : Fin 4) (c : Fin 30),
       ∃ q, vals.val[30 * k.val + c.val]? = some q ∧ CanonF q ∧
@@ -875,8 +979,8 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
   obtain ⟨qa, eqa, _, vqa⟩ := f_add mask qmul cmask cqm
   rw [hadd_st, Result.ok.injEq] at eqa; subst eqa
   have hbody16 : a.body .eta 0 = pieces (bytes b.val) r.claims 16 20 :=
-    boundBody t (script log_t) (bytes b.val) r.claims stops data z ok_t 16 [2] 20
-      (by decide) rfl (by decide)
+    (boundBody t (script log_t) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok_t 16 [2] 20
+      (by decide) rfl (by decide)).trans (Pin3Wire.pieces_swapMagic _ _ _ _)
   have hbody_m : ∀ j : Fin 10, a.body .masked j.val = pieces (bytes b.val) r.claims (17 + j.val) 540 := by
     intro j
     have hmem : 17 + j.val ∈ rows := by simp [rows]; omega
@@ -884,9 +988,9 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
       have := j.isLt; interval_cases h : j.val <;> decide
     have hst_j : stageOf (17 + j.val) = (.masked, j.val) := by
       unfold stageOf; rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]; simp
-    have hbb := boundBody t (script log_t) (bytes b.val) r.claims stops data z ok_t (17 + j.val)
+    have hbb := boundBody t (script log_t) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok_t (17 + j.val)
       [2] 540 hmem hshape (by rw [hst_j]; exact j.isLt)
-    rw [hst_j] at hbb; exact hbb
+    rw [hst_j, Pin3Wire.pieces_swapMagic] at hbb; exact hbb
   have halpha_get : (fun j : Fin 10 => absF (r.p.point_alpha.val[j.val]?.getD Quintic.ZERO)) = a.w .masked := by
     funext j; obtain ⟨q, hq, _, vq⟩ := halpha j; rw [hq, Option.getD_some, vq]; rfl
   have hraw_eq : (fun j : Fin 10 => sem (a.body .masked j.val)) =
@@ -897,10 +1001,10 @@ private theorem supertrace_semantic_running_iff {Q : ℕ} {H : Bytes → Block}
   refine ⟨hValid, halpha, ?_⟩
   change IOP.Sequential.running (fun j : Fin 10 => sem (a.body .masked j.val))
       (a.w .masked) (scaledMessages v2Geometry v2ScaledLayout a).total 10 =
-      terminal v2Geometry (Payment.completeAir pay.toStatement v2Geometry) m a.w
+      terminal v2Geometry (Payment.Pin3.completeAir pay.toStatement v2Geometry) m a.w
         (scaledMessages v2Geometry v2ScaledLayout a).answers
   rw [hraw_eq, htot_eq, ← halpha_get, ← vsum, heq_st, vqa, vmask, vqm, veta, vterm]
-  simp only [terminal, Payment.completeAir, Payment.terminalAt]; rfl
+  simp only [terminal, Payment.Pin3.completeAir, Payment.Pin3.terminalAt]; rfl
 
 private theorem supertrace_fold_inputs_iff {Q : ℕ} {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
@@ -910,7 +1014,7 @@ private theorem supertrace_fold_inputs_iff {Q : ℕ} {H : Bytes → Block}
     {success : ∀ i, (Online.readCoins v2EquivFDec v2Geometry v2PackingDec t log_t i).isSome}
     {leaves : Leaves Bytes}
     (h : SHA H) (src : Source H pub o b s ks r)
-    (ok_t : parseProof t (script log_t) (bytes b.val) r.claims stops data = some z)
+    (ok_t : parseProof t (script log_t) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
     (coins : SupertraceCoins H b s ks r t log_t success leaves) :
     FoldInputs v2Geometry (packet v2Geometry t
       (Online.attempt v2EquivFDec v2Geometry v2PackingDec t log_t success leaves)) r := by
@@ -922,14 +1026,16 @@ private theorem supertrace_fold_inputs_iff {Q : ℕ} {H : Bytes → Block}
   have hval := prepared_claim_value h src.wire src.coins.1 src.coins.2.2.2
     (fun j : Fin 29 => (a.w .affineBatch : Coeff G) j) coins.affine prep
   have hb27 : a.body .ood 0 = pieces (bytes b.val) [] 27 2400 := by
-    have h1 := boundBody t (script log_t) (bytes b.val) r.claims stops data z ok_t 27
-      [3] 2400 (by decide) rfl (by decide)
+    have h1 := (boundBody t (script log_t) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok_t 27
+      [3] 2400 (by decide) rfl (by decide)).trans (Pin3Wire.pieces_swapMagic _ _ _ _)
     change bodies t (script log_t) .ood 0 = pieces (bytes b.val) r.claims 27 2400 at h1
     rw [show a.body .ood 0 = bodies t (script log_t) .ood 0 from rfl, h1]; rfl
   have hb30 : a.body .affineBatch 0 = slice (bytes b.val) 8040 1800 :=
-    boundBody t (script log_t) (bytes b.val) r.claims stops data z ok_t 30 [] 1800 (by decide) rfl (by decide)
+    (boundBody t (script log_t) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok_t 30 [] 1800
+      (by decide) rfl (by decide)).trans (Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide))
   have hb31 : a.body .kappa 0 = slice (bytes b.val) 9840 40 :=
-    boundBody t (script log_t) (bytes b.val) r.claims stops data z ok_t 31 [] 40 (by decide) rfl (by decide)
+    (boundBody t (script log_t) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok_t 31 [] 40
+      (by decide) rfl (by decide)).trans (Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide))
   have hkap : a.w .kappa = absF r.p.kappa := coins.kappa
   rw [hb27, hb30, hb31, hkap, hval]
 
@@ -942,7 +1048,7 @@ private theorem supertrace_final_message_iff {Q : ℕ} {H : Bytes → Block}
     {leaves : Leaves Bytes} {pre mid : List Bytes} {v : LastValues}
     (hSlice : SliceContents) (hres64 : Reservation 64#usize) (pay : Payment.Public)
     (src : Source H pub o b s ks r)
-    (ok_t : parseProof t (script log_t) (bytes b.val) r.claims stops data = some z)
+    (ok_t : parseProof t (script log_t) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
     (coins : SupertraceCoins H b s ks r t log_t success leaves)
     (order : ks = pre ++ mid ++ callsOf (Observed.merged_merkle_f5 b r.p r.root s) H)
     (fin : FinalEvidence H r.p r.msg r.claim r.rhs r.geo r.cert s r.w mid)
@@ -953,7 +1059,7 @@ private theorem supertrace_final_message_iff {Q : ℕ} {H : Bytes → Block}
     CanonG v.f ∧
     a.w .finalBatch = absF v.coin ∧
     lastPoint v2Geometry m a.w = (fun j => algebraMap F G (atCoin v.qs j)) ∧
-    (Payment.completeAir pay.toStatement v2Geometry).finalEval
+    (Payment.Pin3.completeAir pay.toStatement v2Geometry).finalEval
       (scaledMessages v2Geometry v2ScaledLayout a).final (lastPoint v2Geometry m a.w) = absG v.f := by
   let att := Online.attempt v2EquivFDec v2Geometry v2PackingDec t log_t success leaves
   let a := packet v2Geometry t att
@@ -996,7 +1102,8 @@ private theorem supertrace_final_message_iff {Q : ℕ} {H : Bytes → Block}
     simpa [slice, List.drop_take, List.drop_drop, List.take_take] using h2
   obtain ⟨cf, hfeval⟩ := final_message_at_g_refines r.msg hmsg_ok _ (atCoin v.qs) htab_val hf_run
   have hbody34 : a.body .queries 0 = bytes r.msg.val := by
-    have hb34 := boundBody t (script log_t) (bytes b.val) r.claims stops data z ok_t 34 [] 2560 (by decide) rfl (by decide)
+    have hb34 := (boundBody t (script log_t) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok_t 34 [] 2560
+      (by decide) rfl (by decide)).trans (Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide))
     change bodies t (script log_t) .queries 0 = slice (bytes b.val) 10392 2560 at hb34
     rw [show a.body .queries 0 = bodies t (script log_t) .queries 0 from rfl, hb34, hmsg_bytes]
   refine ⟨cf, hbatch, hrounds, ?_⟩
@@ -1024,7 +1131,7 @@ private theorem supertrace_folded_weight_iff {Q : ℕ} {H : Bytes → Block}
     let a := packet v2Geometry t
       (Online.attempt v2EquivFDec v2Geometry v2PackingDec t log_t success leaves)
     CanonG v.a ∧
-    Cube.evaluate 6 (folded v2Geometry (Payment.completeAir pay.toStatement v2Geometry) m a.w)
+    Cube.evaluate 6 (folded v2Geometry (Payment.Pin3.completeAir pay.toStatement v2Geometry) m a.w)
       (lastPoint v2Geometry m a.w) = absG v.a := by
   let att := Online.attempt v2EquivFDec v2Geometry v2PackingDec t log_t success leaves
   have hprod : ProductCheck r.p r.msg r.geo r.w v.qs v.coin v.current v.f v.a v.q := by
@@ -1086,7 +1193,7 @@ private theorem supertrace_folded_weight_iff {Q : ℕ} {H : Bytes → Block}
       src.coins.1 hr_match htab_eq hdig_eq hwf_new hpts_new'
   rw [hat, Result.ok.injEq] at eout; subst out
   refine ⟨cout, ?_⟩
-  show Cube.evaluate 6 (IOP.folded v2Geometry (Payment.completeAir pay.toStatement v2Geometry) m att.w)
+  show Cube.evaluate 6 (IOP.folded v2Geometry (Payment.Pin3.completeAir pay.toStatement v2Geometry) m att.w)
     (lastPoint v2Geometry m att.w) = absG v.a
   rw [cube_evaluate_folded_eq Fwd8.v2Geometry_e_eq Fwd8.v2Geometry_circleBasisMatch pay att.w, vout,
     coins.fold₀, coins.fold₁, coins.kappa]
@@ -1098,14 +1205,16 @@ private theorem scaled_packet_second_claim_iff {Q : ℕ} {H : Bytes → Block}
     {stops : Stops} {data : Bytes} {z : Digest} {t : Exchange.Trace}
     {att : Attempt v2Geometry Q}
     (src : Source H pub o b s ks r)
-    (ok : parseProof t att.script (bytes b.val) r.claims stops data = some z)
+    (ok : parseProof t att.script (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
     (agree : FoldInputs v2Geometry (packet v2Geometry t att) r) :
     readG r.claims 0 = secondOut v2Geometry m
       (scaledMessages v2Geometry v2ScaledLayout (packet v2Geometry t att)) att.w := by
   have f : bodies t att.script .fold₀ 0 = slice (bytes b.val) 9880 240 :=
-    boundBody _ _ _ _ _ _ _ ok 32 [] 240 (by decide) rfl (by decide)
+    (boundBody _ _ _ _ _ _ _ ok 32 [] 240 (by decide) rfl (by decide)).trans
+      (Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide))
   have g : bodies t att.script .fold₁ 0 = slice (bytes b.val) 10120 272 :=
-    boundBody _ _ _ _ _ _ _ ok 33 [] 272 (by decide) rfl (by decide)
+    (boundBody _ _ _ _ _ _ _ ok 33 [] 272 (by decide) rfl (by decide)).trans
+      (Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide))
   rw [src.claims₀, src.folds]
   let a := packet v2Geometry t att
   change _ = (secondPoly v2Geometry a).val.eval (show G from a.w .fold₁)
@@ -1181,7 +1290,7 @@ private theorem transport_ordered_bundle_rev {Q : ℕ} {D : Geometry M F G} {t :
     {success : ∀ i, (Online.readCoins e₂ D p₂ t log i).isSome}
     {leaves : Leaves Bytes} {pay : Payment.Public} {env : Envelope}
     {x claims : Bytes} {stops : Stops} {lines : Fin 21 → Line₁} {L : ScaledLayout M F G Bytes}
-    (hacc : orderedScaledOnlineAccepted D e₂ p₂ L t log success leaves pay env x claims stops lines)
+    (hacc : Fwd8.Pin3.orderedScaledOnlineAccepted D e₂ p₂ L t log success leaves pay env x claims stops lines)
     (hmin : StopsMinimal e₂ t (script log) stops)
     (hnodes : let att := Online.attempt e₂ D p₂ t log success leaves
       let ord := scanOrderOrDefault (probe e₂ t (script log .queries 0).pos .queries (0 : Fin 1)) (att.w .queries)
@@ -1193,7 +1302,7 @@ private theorem transport_ordered_bundle_rev {Q : ℕ} {D : Geometry M F G} {t :
       (success' : ∀ i, (Online.readCoins e₁ D p₁ t log' i).isSome),
       let att' := Online.attempt e₁ D p₁ t log' success' leaves
       let ord' := scanOrderOrDefault (probe e₁ t (script log' .queries 0).pos .queries (0 : Fin 1)) (att'.w .queries)
-      orderedScaledOnlineAccepted D e₁ p₁ L t log' success' leaves pay env x claims stops lines ∧
+      Fwd8.Pin3.orderedScaledOnlineAccepted D e₁ p₁ L t log' success' leaves pay env x claims stops lines ∧
       StopsMinimal e₁ t (script log') stops ∧
       (∃ c₁ c₂ v, NodesOrd D t att' ord' x c₁ c₂ v) ∧
       (∀ k : Fin 21, (ord' k).val = lines k) := by
@@ -1206,7 +1315,7 @@ private theorem wireAcceptance_of_ordered_bundle {Q : ℕ} {t : Exchange.Trace} 
     {success : ∀ i, (Online.readCoins bF v2Geometry pack₀ t log i).isSome}
     {leaves : Leaves Bytes} {pay : Payment.Public} {env : Envelope}
     {x claims : Bytes} {stops : Stops} {lines : Fin 21 → Line₁}
-    (hacc : orderedScaledOnlineAccepted v2Geometry bF pack₀ v2ScaledLayout t log success leaves pay env x claims stops lines)
+    (hacc : Fwd8.Pin3.orderedScaledOnlineAccepted v2Geometry bF pack₀ v2ScaledLayout t log success leaves pay env x claims stops lines)
     (hmin : StopsMinimal bF t (script log) stops)
     (hnodes : let att := Online.attempt bF v2Geometry pack₀ t log success leaves
       let ord := OnlineV2.ordOf t log (att.w .queries)
@@ -1227,7 +1336,7 @@ private theorem wireAcceptance_of_ordered_bundle {Q : ℕ} {t : Exchange.Trace} 
   · change readG claims 1 = queryClaimOrd v2Geometry m
       (fillScaled v2Layout (Sequential.claim v2Geometry v2Layout t att).messages att.leaves) att.w ord
     rw [hmsg, ← orderedQueryClaim_eq_queryClaimOrd, hlines_fn]; exact hcl1
-  · change AcceptOrd v2Geometry (Payment.completeAir pay.toStatement v2Geometry) m
+  · change AcceptOrd v2Geometry (Payment.Pin3.completeAir pay.toStatement v2Geometry) m
       (fillScaled v2Layout (Sequential.claim v2Geometry v2Layout t att).messages att.leaves) att.w ord
     rw [hmsg]
     exact orderedAccept_to_acceptOrd hlines_fn hordAcc
@@ -1251,15 +1360,16 @@ private theorem forward_exports_ordered_bundle {Q : ℕ} {H : Bytes → Block}
       Executes (Explicit.verify_unobserved_with_slices pub o b s) ps (.ok (.Ok ())) ∧
       LogsWith H (Explicit.verify_unobserved_with_slices pub o b s) ps (.ok (.Ok ())) ∧
       ks = Requests pub o b s H ∧ Source H pub o b s ks r ∧
-      ∃ (l : List (Fin Q)) (log : Run.Recorded t v2EquivFDec l)
-        (success : ∀ i, (Online.readCoins v2EquivFDec v2Geometry v2PackingDec t log i).isSome)
+      ∃ (l : List (Fin Q)) (log : Run.Recorded (Pin3Wire.mapTrace t) v2EquivFDec l)
+        (success : ∀ i, (Online.readCoins v2EquivFDec v2Geometry v2PackingDec (Pin3Wire.mapTrace t) log i).isSome)
         (leaves : Leaves Bytes) (stops : Stops),
-        let att := Online.attempt v2EquivFDec v2Geometry v2PackingDec t log success leaves
-        let ord := scanOrderOrDefault (probe v2EquivFDec t (script log .queries 0).pos .queries (0 : Fin 1)) (att.w .queries)
-        orderedScaledOnlineAccepted v2Geometry v2EquivFDec v2PackingDec v2ScaledLayout
-          t log success leaves pay env (bytes b.val) r.claims stops r.lines ∧
-        StopsMinimal v2EquivFDec t (script log) stops ∧
-        (∃ c₁ c₂ wv, NodesOrd v2Geometry t att ord (bytes b.val) c₁ c₂ wv) ∧
+        let t' := Pin3Wire.mapTrace t
+        let att := Online.attempt v2EquivFDec v2Geometry v2PackingDec t' log success leaves
+        let ord := scanOrderOrDefault (probe v2EquivFDec t' (script log .queries 0).pos .queries (0 : Fin 1)) (att.w .queries)
+        Fwd8.Pin3.orderedScaledOnlineAccepted v2Geometry v2EquivFDec v2PackingDec v2ScaledLayout
+          t' log success leaves pay env (Pin3Wire.swapMagic (bytes b.val)) r.claims stops r.lines ∧
+        StopsMinimal v2EquivFDec t' (script log) stops ∧
+        (∃ c₁ c₂ wv, NodesOrd v2Geometry t' att ord (Pin3Wire.swapMagic (bytes b.val)) c₁ c₂ wv) ∧
         (∀ k : Fin 21, (ord k).val = r.lines k) := by
   obtain ⟨ps, r, ev, eq, src, l₀, log₀, stops, z, rd, ab,
     st34, final_msg, t5, l34, hlen_fm, r34, hlen34, hab34₀, hsub34⟩ :=
@@ -1267,46 +1377,55 @@ private theorem forward_exports_ordered_bundle {Q : ℕ} {H : Bytes → Block}
   have eq' : ps.map keyBytes = Requests pub o b s H := eq
   rw [← eq'] at hsub
   let ks := ps.map keyBytes
-  have hlen_t : t.length = Q := hClean.ordered.1
-  have hc : TraceConsistent t := hClean.consistent
-  have ord : OrderedStates t Q := hClean.ordered
-  have uniq : Uncontested v2EquivFDec t Q := by
+  let t' := Pin3Wire.mapTrace t
+  have hsub' : TraceContains t' (value ∘ pin3H H) (pin3Ks ks) := traceContains_mapTrace hsub
+  have hlen_t : t'.length = Q := hClean.ordered.1
+  have hc : TraceConsistent t' := hClean.consistent_mapTrace
+  have ord : OrderedStates t' Q := hClean.ordered
+  have uniq : Uncontested v2EquivFDec t' Q := by
     rw [← basisF_eq_v2EquivFDec]; exact hClean.uncontested
-  have hLeaf : LeafInjective t := hClean.leafInjective
+  have hLeaf : LeafInjective t' := hClean.leafInjective
   obtain ⟨l_t, log_t, _, hparse_t, hvalid_t, hscan_t, hsame⟩ :=
-    supertrace_lift_reader hlen_t hc hsub rd
-  have hab_eq : ∀ row ∈ rows, absorbed t (script log_t) row = absorbed (Refine.history H ks) (script log₀) row :=
+    supertrace_lift_reader hlen_t hc hsub' rd
+  have hab_eq : ∀ row ∈ rows,
+      absorbed t' (script log_t) row = absorbed (Refine.history (pin3H H) (pin3Ks ks)) (script log₀) row :=
     fun row hrow => (hsame (stageOf row) (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨row, hrow, rfl⟩))).2
   have success := reservations_read ord uniq hparse_t hvalid_t v2Geometry v2PackingDec
   obtain ⟨leaves, consistent, perm, c₁, c₂, wv, halign, hnodes_perm⟩ :=
-    supertrace_leaves_and_nodes_aligned h src ord uniq hLeaf hsub hparse_t hscan_t success
-  let att := Online.attempt v2EquivFDec v2Geometry v2PackingDec t log_t success leaves
-  let a := packet v2Geometry t att
-  have coins := supertrace_coins ord uniq hc hsub rd.parsed hparse_t hvalid_t hab_eq ab success leaves
-  have hab34_t : absorbed t (script log_t) 34 = value (H (absorbKey st34 34#u8 final_msg)) :=
+    supertrace_leaves_and_nodes_aligned h src ord uniq hLeaf hsub' hparse_t hscan_t success
+  let att := Online.attempt v2EquivFDec v2Geometry v2PackingDec t' log_t success leaves
+  let a := packet v2Geometry t' att
+  have coins := supertrace_coins ord uniq hc hsub' rd.parsed hparse_t hvalid_t hab_eq ab success leaves
+  have hab34_t : absorbed t' (script log_t) 34 = value (H (absorbKey st34 34#u8 final_msg)) :=
     (hab_eq 34 (by decide)).trans hab34₀
-  have hcalls34 : ∀ k ∈ l34, (k, value (H k)) ∈ t := fun k hk => hsub k (hsub34 k hk)
+  have hcalls34 : ∀ k ∈ l34, (k, value (H k)) ∈ t' := by
+    intro k hk
+    obtain ⟨hmem_ks, hfix⟩ := hsub34 k hk
+    have hmem_t : (k, value (H k)) ∈ t := hsub k hmem_ks
+    have hmap := List.mem_map_of_mem (f := fun p : Bytes × Digest => (Pin3Wire.swapHeader p.1, p.2)) hmem_t
+    rwa [hfix] at hmap
   -- Export 1: `StopsMinimal`
-  have hStopsMin : StopsMinimal v2EquivFDec t (script log_t) stops :=
+  have hStopsMin : StopsMinimal v2EquivFDec t' (script log_t) stops :=
     forward_exports_stopsMinimal h hc hvalid_t st34 final_msg hlen_fm r.p.queries t5 l34
       r34 hlen34 hab34_t hcalls34
   -- Export 2: exact scan-order query tuple & `NodesOrd`
-  have htrace_scan : traceScanTuple v2EquivFDec t (script log_t .queries 0).pos = some r.lines :=
+  have htrace_scan : traceScanTuple v2EquivFDec t' (script log_t .queries 0).pos = some r.lines :=
     traceScanTuple_eq_lines h src.sample.1 ord uniq hc hparse_t st34 final_msg hlen_fm t5 l34 r34
-      hlen34 hab34_t hcalls34
+      hlen34 hab34_t (fun k hk =>
+        List.mem_map.mpr ⟨(k, value (H k)), hsub k (hsub34 k hk).1, rfl⟩)
   have hq_exec := queries_exec_scan_iff log_t success leaves
   have hOrd_eq : ∀ k : Fin 21,
-      (scanOrderOrDefault (probe v2EquivFDec t (script log_t .queries 0).pos .queries (0 : Fin 1))
+      (scanOrderOrDefault (probe v2EquivFDec t' (script log_t .queries 0).pos .queries (0 : Fin 1))
         (att.w .queries) k).val = r.lines k :=
     scanOrderOrDefault_eq_of_traceScanTuple hq_exec htrace_scan
-  have hNodesOrd : NodesOrd v2Geometry t att
-      (scanOrderOrDefault (probe v2EquivFDec t (script log_t .queries 0).pos .queries (0 : Fin 1))
-        (att.w .queries)) (bytes b.val) c₁ c₂ wv :=
+  have hNodesOrd : NodesOrd v2Geometry t' att
+      (scanOrderOrDefault (probe v2EquivFDec t' (script log_t .queries 0).pos .queries (0 : Fin 1))
+        (att.w .queries)) (Pin3Wire.swapMagic (bytes b.val)) c₁ c₂ wv :=
     forward_exports_nodesOrd hnodes_perm halign hq_exec htrace_scan
   -- Export 3 & 4: `StatementValid`, `InputBytesMatch`, and semantic running endpoint
   obtain ⟨hValid, hmasked, hpay⟩ :=
     supertrace_semantic_running_iff (success := success) (leaves := leaves) h inputs pay hStmt
-      hStd.sliceAsChunks src ord uniq hc hsub rd.parsed hparse_t hab_eq
+      hStd.sliceAsChunks src ord uniq hc hsub' rd.parsed hparse_t hab_eq
   have hInputBytes : InputBytesMatch pub o (publicBytes pay env) :=
     (inputBytesMatch_iff_publicMatch_of_valid hValid o (publicBytes pay env)).mpr inputs
   -- Fold inputs and claim 0 (`secondOut`)
@@ -1379,8 +1498,8 @@ private theorem forward_exports_ordered_bundle {Q : ℕ} {H : Bytes → Block}
     obtain ⟨ca, hfoldEval⟩ :=
       supertrace_folded_weight_iff hRes.2 hRes.1 hStd.sliceContents hStd.arrayMapFactor pay src
         coins hmasked order fin lrun cqs
-    have hwtEval : (Payment.completeAir pay.toStatement v2Geometry).finalEval
-        (orderedLastWeight v2Geometry (Payment.completeAir pay.toStatement v2Geometry) m a.w r.lines)
+    have hwtEval : (Payment.Pin3.completeAir pay.toStatement v2Geometry).finalEval
+        (orderedLastWeight v2Geometry (Payment.Pin3.completeAir pay.toStatement v2Geometry) m a.w r.lines)
         (lastPoint v2Geometry m a.w) =
         absG v'.a + algebraMap F G (absF v'.q * absF v'.coin) := by
       rw [orderedLastWeight_eval_split, hfoldEval, hqEval, hbatch, Fwd8.v2Geometry_e_eq, map_mul, mul_comm]
@@ -1388,10 +1507,10 @@ private theorem forward_exports_ordered_bundle {Q : ℕ} {H : Bytes → Block}
   have hsame_cl : a.body .finalBatch 0 = r.claims := claimBytes _ _ _ _ _ _ _ hparse_t
   have hcert_eq := scaled_ordered_certificate_iff a r.lines
     (by rw [hsame_cl]; exact hclaim0) (by rw [hsame_cl]; exact hclaim1)
-  have hacc_fwd8 : orderedScaledOnlineAccepted v2Geometry v2EquivFDec v2PackingDec v2ScaledLayout
-      t log_t success leaves pay env (bytes b.val) r.claims stops r.lines := by
+  have hacc_fwd8 : Fwd8.Pin3.orderedScaledOnlineAccepted v2Geometry v2EquivFDec v2PackingDec v2ScaledLayout
+      t' log_t success leaves pay env (Pin3Wire.swapMagic (bytes b.val)) r.claims stops r.lines := by
     refine ⟨by rw [hparse_t]; simp, htrace_scan, ⟨perm, c₁, c₂, wv, hnodes_perm⟩, hclaim0, hclaim1, ?_⟩
-    change OrderedAccept v2Geometry (Payment.completeAir pay.toStatement v2Geometry) m
+    change OrderedAccept v2Geometry (Payment.Pin3.completeAir pay.toStatement v2Geometry) m
       (scaledMessages v2Geometry v2ScaledLayout a) a.w r.lines
     refine ⟨?_, coins.outside, fourth four_ne _ _, fourth four_ne _ _, hline, ?_⟩
     · rw [← hpay]; exact scaled_ordered_semantic_iff a
@@ -1407,7 +1526,7 @@ private theorem forward_exports_ordered_bundle {Q : ℕ} {H : Bytes → Block}
 verifier's calls `Requests pub o b s H`, acceptance of `verify_unobserved_with_slices sha pub o b s`
 exports `StatementValid pub`, `InputBytesMatch pub o (publicBytes pay env)`, `Executes` & `LogsWith`,
 and the complete `Rev.WireAcceptance` witness (including `OnlineV2.accepted`, `StopsMinimal`, and
-`NodesOrd`). -/
+`NodesOrd`) on `Pin3Wire.mapTrace t` and `Pin3Wire.swapMagic (bytes b.val)`. -/
 theorem forward_exports_wireAcceptance {Q : ℕ} {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
     {b : Slice U8} {s : SolanaDigest}
@@ -1427,10 +1546,10 @@ theorem forward_exports_wireAcceptance {Q : ℕ} {H : Bytes → Block}
       Executes (Explicit.verify_unobserved_with_slices pub o b s) ps (.ok (.Ok ())) ∧
       LogsWith H (Explicit.verify_unobserved_with_slices pub o b s) ps (.ok (.Ok ())) ∧
       ks = Requests pub o b s H ∧ Source H pub o b s ks r ∧
-      ∃ (l : List (Fin Q)) (log : Run.Recorded t bF l)
-        (success : ∀ i, (Online.readCoins bF v2Geometry pack₀ t log i).isSome)
+      ∃ (l : List (Fin Q)) (log : Run.Recorded (Pin3Wire.mapTrace t) bF l)
+        (success : ∀ i, (Online.readCoins bF v2Geometry pack₀ (Pin3Wire.mapTrace t) log i).isSome)
         (leaves : Leaves Bytes) (stops : Stops),
-        WireAcceptance log success leaves pay env (bytes b.val) r.claims stops := by
+        WireAcceptance log success leaves pay env (Pin3Wire.swapMagic (bytes b.val)) r.claims stops := by
   obtain ⟨hValid, hInputBytes, ps, r, ev_explicit, lg_explicit, eq, src,
     l_t, log_t, success, leaves, stops, hacc_fwd8, hStopsMin, hNodesOrd, hOrd_eq⟩ :=
     forward_exports_ordered_bundle h pay env inputs hStmt hRes hStd hClean hsub ok
@@ -1461,10 +1580,10 @@ theorem forward_exports_wireAcceptance_library4 {Q : ℕ} {H : Bytes → Block}
       Executes (Explicit.verify_unobserved_with_slices pub o b s) ps (.ok (.Ok ())) ∧
       LogsWith H (Explicit.verify_unobserved_with_slices pub o b s) ps (.ok (.Ok ())) ∧
       ks = Requests pub o b s H ∧ Source H pub o b s ks r ∧
-      ∃ (l : List (Fin Q)) (log : Run.Recorded t bF l)
-        (success : ∀ i, (Online.readCoins bF v2Geometry pack₀ t log i).isSome)
+      ∃ (l : List (Fin Q)) (log : Run.Recorded (Pin3Wire.mapTrace t) bF l)
+        (success : ∀ i, (Online.readCoins bF v2Geometry pack₀ (Pin3Wire.mapTrace t) log i).isSome)
         (leaves : Leaves Bytes) (stops : Stops),
-        WireAcceptance log success leaves pay env (bytes b.val) r.claims stops :=
+        WireAcceptance log success leaves pay env (Pin3Wire.swapMagic (bytes b.val)) r.claims stops :=
   forward_exports_wireAcceptance h pay env inputs hStmt ⟨alloc.equality, alloc.weights⟩
     stdBoundary_library4 hClean hsub ok
 

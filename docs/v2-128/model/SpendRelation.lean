@@ -95,6 +95,14 @@ def modelPoseidon24Ops : HashOps24 where
       else if i = 23 then (0x41531005 : M)
       else 0
     fun i => blockState init (fun _ => 0) 11 i.val
+  pairLeafCompress := fun first second secondOccupied =>
+    let init : StateM := fun i =>
+      if hi : i < 10 then first ⟨i, hi⟩
+      else if hi2 : i < 20 then second ⟨i - 10, by omega⟩
+      else if i = 22 then (if secondOccupied then 1 else 0)
+      else if i = 23 then (0x41531006 : M)
+      else 0
+    fun i => blockState init (fun _ => 0) 11 i.val
 
 theorem modelPoseidon24Ops_ownerKey_eq (sk : Digest24) :
     modelPoseidon24Ops.ownerKey sk = V2.Redirect2.owner sk := rfl

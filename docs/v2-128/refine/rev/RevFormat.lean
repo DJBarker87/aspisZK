@@ -4,8 +4,8 @@ import rev.SoundTransport
 # Reverse refinement: Stage 0 (`wireChecks`), explicit premises, and slot-order analysis
 
 This module defines the explicit, named premises used by the reverse-direction completeness
-theorems for the pinned Aspis V2 verifier (`AspisV2/Funs.lean`, SHA-256 `d43f8547...`,
-rewritten ELF `86bd5702`):
+theorems for the pinned V2-PIN-3 verifier (`AspisV2/Funs.lean`, SHA-256 `fe9969cc...`,
+verifier ELF `682fb573`):
 
 1. `TraceSound H t`: every `(key, digest)` pair in the model's hash history `t` agrees with `H`.
 2. `VerifierAllocations`: explicit fallible allocation success at the exact three `Vec::try_reserve_exact`
@@ -81,6 +81,25 @@ theorem history_traceSound (H : Bytes → Block) (ks : List Bytes) :
   have h1 : k' = k := (Prod.mk.inj heq).1
   have h2 : value (H k') = d := (Prod.mk.inj heq).2
   rw [← h2, h1]
+
+theorem traceSound_mapTrace {H : Bytes → Block} {t : Exchange.Trace}
+    (ht : TraceSound H t) : TraceSound (pin3H H) (Pin3Wire.mapTrace t) := by
+  intro k d hmem
+  obtain ⟨⟨k₀, d₀⟩, hm, heq⟩ := List.mem_map.mp hmem
+  have hk : Pin3Wire.swapHeader k₀ = k := (Prod.mk.inj heq).1
+  have hd : d₀ = d := (Prod.mk.inj heq).2
+  subst hd; subst hk
+  simp only [pin3H, Function.comp_apply, Pin3Wire.swapHeader_involutive]
+  exact ht k₀ d₀ hm
+
+theorem traceSound_of_pin3H_mapTrace {H : Bytes → Block} {t : Exchange.Trace}
+    (ht : TraceSound (pin3H H) t) : TraceSound H (Pin3Wire.mapTrace t) := by
+  intro k d hmem
+  obtain ⟨⟨k₀, d₀⟩, hm, heq⟩ := List.mem_map.mp hmem
+  have hk : Pin3Wire.swapHeader k₀ = k := (Prod.mk.inj heq).1
+  have hd : d₀ = d := (Prod.mk.inj heq).2
+  subst hd; subst hk
+  exact ht k₀ d₀ hm
 
 /-- Public-input byte encoding agreement in the reverse direction (matching `HostBytes.InputBytes`):
 when `o = none`, `encode_public_bytes pub` succeeds with `data`; when `o = some c`, `c` has
@@ -332,30 +351,31 @@ theorem parseProof_header {Q : ℕ} {t : Exchange.Trace} {b : Script Q}
   by_contra h
   simp [guard, h] at hguard
 
-/-- Stage 0 reverse theorem: `parseProof ... = some z` unconditionally implies `wireChecks x`
-(both `parse_shape_f5` and `canonical_scan_f5` succeed). -/
+/-- Stage 0 reverse theorem: `parseProof t b (Pin3Wire.swapMagic x) ... = some z` unconditionally
+implies `wireChecks x` (both `parse_shape_f5` and `canonical_scan_f5` succeed on PIN-3 proof `x`). -/
 theorem parseProof_implies_wireChecks {Q : ℕ} {t : Exchange.Trace} {b : Script Q}
     {x claims pubBytes : Bytes} {stops : Stops} {z : RO.Digest}
-    (ok : parseProof t b x claims stops pubBytes = some z) :
+    (ok : parseProof t b (Pin3Wire.swapMagic x) claims stops pubBytes = some z) :
     wireChecks x := by
-  have hfmt : format x := (parseProof_header ok).2
+  have hfmt : Pin3Wire.pin3Format x :=
+    (Pin3Wire.pin3Format_iff_format_swapMagic x).mpr (parseProof_header ok).2
   have h30 : wordsOK (slice x 8040 1800) 1800 := by
     have h := (parseProof_frame_ok ok (r := 30) (by decide) rfl).2.2 (by decide)
-    simpa [Sequential.pieces] using h
+    simpa [Sequential.pieces, Pin3Wire.swapMagic_slice_ge7 x 8040 1800 (by decide)] using h
   have h31 : wordsOK (slice x 9840 40) 40 := by
     have h := (parseProof_frame_ok ok (r := 31) (by decide) rfl).2.2 (by decide)
-    simpa [Sequential.pieces] using h
+    simpa [Sequential.pieces, Pin3Wire.swapMagic_slice_ge7 x 9840 40 (by decide)] using h
   have h32 : wordsOK (slice x 9880 240) 240 := by
     have h := (parseProof_frame_ok ok (r := 32) (by decide) rfl).2.2 (by decide)
-    simpa [Sequential.pieces] using h
+    simpa [Sequential.pieces, Pin3Wire.swapMagic_slice_ge7 x 9880 240 (by decide)] using h
   have h33 : wordsOK (slice x 10152 240) 240 := by
     have h := (parseProof_frame_ok ok (r := 33) (by decide) rfl).2.2 (by decide)
     have hdrop : (slice x 10120 272).drop 32 = slice x 10152 240 := by
       simpa using slice_drop_eq x 10120 272 32
-    simpa [Sequential.pieces, hdrop] using h
+    simpa [Sequential.pieces, Pin3Wire.swapMagic_slice_ge7 x 10120 272 (by decide), hdrop] using h
   have h34 : wordsOK (slice x 10392 2560) 2560 := by
     have h := (parseProof_frame_ok ok (r := 34) (by decide) rfl).2.2 (by decide)
-    simpa [Sequential.pieces] using h
+    simpa [Sequential.pieces, Pin3Wire.swapMagic_slice_ge7 x 10392 2560 (by decide)] using h
   have h8040 : wordsOK (slice x 8040 2080) 2080 := by
     have h1 := wordsOK_append h30 h31 (by decide)
     rw [slice_append_adjacent] at h1

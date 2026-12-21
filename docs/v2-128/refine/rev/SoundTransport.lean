@@ -1,4 +1,7 @@
 import rev.QueryOrderModel
+import model.Bridge.Tables
+import model.Bridge.Extract
+import Pin3Wire
 
 /-!
 # Soundness transport to computable scan order and wire-scaled `v2Geometry`
@@ -155,7 +158,7 @@ theorem constraintsOrd (safe : IOP.Safe D m' w p) (acc : AcceptOrd D A m' T w or
     exact zero x
   · simpa only [Fin.cons_succ] using hmu i.succ
 
-structure TablesOrd (bits : Bits ≃ IOP.Row) (layout : (Fin 27 → IOP.Row → E) → Links E) : Prop where
+structure TablesOrd (bits : Bits ≃ IOP.Row) (layout : (Fin 27 → IOP.Row → E) → Links3 E) : Prop where
   final : FinalTestsOrd D A m' T w ord p
   parity : ∀ v, listed D T v → DirectionTest (msg D m' w p .affineBatch) (γ D m' w) (parityVec D v)
   values : ∀ v, listed D T v → InCode D v →
@@ -168,7 +171,7 @@ structure TablesOrd (bits : Bits ≃ IOP.Row) (layout : (Fin 27 → IOP.Row → 
     IOP.Recorded (msg D m' w p .fold₁ : Fold Line₂ K).discrepancy (secondError D A m' T w v)
   endpoint : ∀ v, listed D T v → InCode D v → EndpointLaw D A m' w v
   semantic : ∀ v, listed D T v → InCode D v → SemanticTests D A m' T w p bits v
-  copy : CopyTests D A m' T w p layout
+  copy : CopyTests3 D A m' T w p layout
 
 attribute [local irreducible] modelFailure rowEvent in
 attribute [-instance] Fintype.decidablePiFintype in
@@ -211,12 +214,12 @@ theorem soundOrd {bits layout} (C : Codes D) (P : Prover D m')
     exact ep
   have hsem : SemanticTests D A m' (IOP.run D m' P w) w (register D m' C P p) bits v := by
     obtain ⟨a, b, c, d, e, f⟩ := tables.semantic v hv hc; exact ⟨a, b, c, d, e, f⟩
-  have hcopy : CopyTests D A m' (IOP.run D m' P w) w (register D m' C P p) layout := by
+  have hcopy : CopyTests3 D A m' (IOP.run D m' P w) w (register D m' C P p) layout := by
     obtain ⟨a, b, c, d⟩ := tables.copy; exact ⟨a, b, c, d⟩
   have rows := constraintsOrd D A m' (IOP.run D m' P w) w ord (register D m' C P p) safe acc hsem correct
   exact ⟨v, hv, hc, ag, b, base_descent D (IOP.run D m' P w) C hv, pin,
     fun u hu pu => uniquePin D A m' (IOP.run D m' P w) w (register D m' C P p) hopen safe hu hv pu pin,
-    correct, rows, copy_links D A m' (IOP.run D m' P w) w (register D m' C P p) hcopy safe hv hc rows⟩
+    correct, rows, copy_links3 D A m' (IOP.run D m' P w) w (register D m' C P p) hcopy safe hv hc rows⟩
 
 end CoreOrd
 
@@ -288,24 +291,28 @@ def accepted {Q : ℕ} (t : Exchange.Trace) {l : List (Fin Q)}
   (∃ perm c₁ c₂ v, Nodes D₀ t r x perm c₁ c₂ v) ∧
   readG claims 0 = secondOut D₀ m c.messages r.w ∧
   readG claims 1 = queryClaimOrd D₀ m (fillScaled v2Layout c.messages leaves) r.w ord ∧
-  AcceptOrd D₀ (Payment.completeAir p.toStatement D₀) m
+  AcceptOrd D₀ (Payment.Pin3.completeAir p.toStatement D₀) m
     (fillScaled v2Layout c.messages leaves) r.w ord
 
-/-- Concrete Aspis V2 online wire-failure event for `OnlineV2.accepted`. Extraction operates
-on the wire-scaled committed table `fillScaled v2Layout c.messages (allLeaves ...)` with
-the unchanged `v2Codes` extractor. -/
+/-- Concrete Aspis V2-PIN-3 online wire-failure event for `OnlineV2.accepted`, evaluated on
+raw `V2-PIN-3` wire traces (`Pin3Wire.pin3Header`) and proofs (`ASPIS5FG`) via the involutive
+bijections `Pin3Wire.mapTrace` and `Pin3Wire.swapMagic`. Extraction operates on the
+wire-scaled committed table `fillScaled v2Layout c.messages (allLeaves ...)` with the
+unchanged `v2Codes` extractor, producing `Payment.Pin3.relation` and `V2Model.Pin3AirRelation`. -/
 def wireFailure (p : Payment.Public) (env : Envelope) (scan : Scan) (Q : ℕ)
     (z : Exchange.Trace) : Prop :=
   Payment.validate p = some p.toStatement ∧
-  ∃ (l : List (Fin Q)) (log : Run.Recorded z bF l)
-    (success : ∀ i, (Online.readCoins bF D₀ pack₀ z log i).isSome)
+  let z' := Pin3Wire.mapTrace z
+  ∃ (l : List (Fin Q)) (log : Run.Recorded z' bF l)
+    (success : ∀ i, (Online.readCoins bF D₀ pack₀ z' log i).isSome)
     (leaves : Leaves Bytes) (x claims : Bytes) (stops : Stops),
-    accepted z log success leaves p env x claims stops ∧
-    let a := Online.attempt bF D₀ pack₀ z log success leaves
-    let c := Sequential.claim D₀ v2Layout z a
-    ¬ ∃ y, extract D₀ m (fillScaled v2Layout c.messages (allLeaves D₀ v2Layout z c))
-        a.w scan Payment.perm (Payment.relation p.toStatement D₀) = some y ∧
-      Valid (Payment.relation p.toStatement D₀) y
+    accepted z' log success leaves p env (Pin3Wire.swapMagic x) claims stops ∧
+    let a := Online.attempt bF D₀ pack₀ z' log success leaves
+    let c := Sequential.claim D₀ v2Layout z' a
+    ¬ ∃ y, extract D₀ m (fillScaled v2Layout c.messages (allLeaves D₀ v2Layout z' c))
+        a.w scan Payment.perm (Payment.Pin3.relation p.toStatement D₀) = some y ∧
+      Valid (Payment.Pin3.relation p.toStatement D₀) y ∧
+      V2Model.Pin3AirRelation p.toStatement D₀ y
 
 end OnlineV2
 
@@ -318,11 +325,11 @@ private def residualTestsOrd (T : Messages M F G) (w : Coins D₀ m)
 
 private def pairTestOrd (s : Statement) (T : Messages M F G) (w : Coins D₀ m)
     (ord : Fin 21 ≃ ↥(w .queries : Sample).val) : Polys G 1 1 :=
-  fun _ => ⟨lastErrorOrd D₀ (completeAir s D₀) m T w ord, Cube.linear _ _⟩
+  fun _ => ⟨lastErrorOrd D₀ (Pin3.completeAir s D₀) m T w ord, Cube.linear _ _⟩
 
 private def quadraticsOrd (s : Statement) (T : Messages M F G) (w : Coins D₀ m)
     (ord : Fin 21 ≃ ↥(w .queries : Sample).val) : Sequence F G 6 1 2 := fun i r _ =>
-  let u := Cube.steps 5 T.final (lastWeightOrd D₀ (completeAir s D₀) m w ord) (v2Geometry.e ∘ r) i
+  let u := Cube.steps 5 T.final (lastWeightOrd D₀ (Pin3.completeAir s D₀) m w ord) (v2Geometry.e ∘ r) i
   ⟨(T.certificate i).val - u.val,
     natDegree_sub_le _ _ |>.trans (max_le (T.certificate i).property u.property)⟩
 
@@ -331,12 +338,12 @@ private theorem finalTestsOrd_of (s : Statement) (T : Messages M F G) (w : Coins
     (h₁ : msg D₀ m w p .residual = residualTestsOrd T w ord)
     (h₂ : msg D₀ m w p .finalBatch = pairTestOrd s T w ord)
     (h₃ : msg D₀ m w p .finalRounds = quadraticsOrd s T w ord) :
-    FinalTestsOrd D₀ (completeAir s D₀) m T w ord p := by
+    FinalTestsOrd D₀ (Pin3.completeAir s D₀) m T w ord p := by
   refine ⟨fun v i => (basisDot _ _ _).symm, ?_, ?_, ?_⟩
   · rw [h₁]; exact ⟨⟨0, rfl⟩, ⟨1, rfl⟩⟩
   · rw [h₂]; exact ⟨0, rfl⟩
   · rw [h₃]
-    refine ⟨_, Cube.chain 5 T.final (lastWeightOrd D₀ (completeAir s D₀) m w ord) (lastPoint D₀ m w),
+    refine ⟨_, Cube.chain 5 T.final (lastWeightOrd D₀ (Pin3.completeAir s D₀) m w ord) (lastPoint D₀ m w),
       fun i => ⟨0, ?_⟩⟩
     apply congrArg (fun u : Short G 2 => (T.certificate i).val - u.val)
     apply Cube.causal
@@ -355,11 +362,11 @@ private def ordAt (path : List (Exchange.Cell X₀)) (q : Sample) : Fin 21 ≃ �
 private def actualTruthScaled (s : Statement) (a : Packet D₀) : Truth D₀ := fun _ i j _ =>
   let T := messagesScaled a
   let v := (candidates D₀ v2Codes T).choose j
-  partialPoly (individual s (data D₀ v) (a.w .copy) (a.w .theta) (a.w .equality)
+  partialPoly (Pin3.individual s (data D₀ v) (a.w .copy) (a.w .theta) (a.w .equality)
     (a.w .mu) (a.w .eta)) i (prefixAt i (a.w .masked))
 
 private def fullScaled (s : Statement) (a : Packet D₀) : Strategy S₀ :=
-  fixedStrategy D₀ s v2Codes (messagesScaled a) booleanRows (actualTruthScaled s a)
+  Pin3.fixedStrategy D₀ s v2Codes (messagesScaled a) booleanRows (actualTruthScaled s a)
 
 private def guideV2 (s : Statement) (a : Packet D₀)
     (ord : Fin 21 ≃ ↥(a.w .queries : Sample).val) : ∀ i, (S₀ i).message
@@ -397,6 +404,12 @@ private theorem cut_scaleMessages (i : Test) (z : Messages M F G) :
   · simp [h]
   · simp [h]; funext c k; simp
 
+private theorem cutFixed3_rev (s : Statement) (C₀ : Codes D₀) (z : Messages M F G) (i : Test)
+    (hm : i ≠ .masked) (hf : i ≠ .finalRounds) (f g : Truth D₀) (q : History S₀ i) :
+    Pin3.fixedStrategy D₀ s C₀ z booleanRows f i q =
+      Pin3.fixedStrategy D₀ s C₀ (Sequential.cut i z) booleanRows g i q := by
+  cases i <;> first | contradiction | rfl
+
 private theorem blockGuideScaled (s : Statement) {a b : Packet D₀} (i : Test)
     (hm : i ≠ .masked) (hf : i ≠ .finalRounds)
     (hres : i ≠ .residual) (hfb : i ≠ .finalBatch)
@@ -406,12 +419,12 @@ private theorem blockGuideScaled (s : Statement) {a b : Packet D₀} (i : Test)
     cases i <;> first | contradiction | rfl
   rw [hx, play, play, sameHistory h]
   unfold fullScaled
-  rw [cutFixed s v2Codes (messagesScaled a) i hm hf _ (actualTruthScaled s b)]
+  rw [cutFixed3_rev s v2Codes (messagesScaled a) i hm hf _ (actualTruthScaled s b)]
   have hcut : Sequential.cut i (messagesScaled a) = Sequential.cut i (messagesScaled b) := by
     unfold messagesScaled
     rw [cut_scaleMessages, cut_scaleMessages, cutEq v2Layout h]
   rw [hcut]
-  exact (cutFixed s v2Codes (messagesScaled b) i hm hf _ _ _).symm
+  exact (cutFixed3_rev s v2Codes (messagesScaled b) i hm hf _ _ _).symm
 
 private theorem maskedGuideScaled (s : Statement) {a b : Packet D₀} (i : Fin 10)
     (h : Agrees D₀ a .masked i.val b) (ord : Fin 21 ≃ ↥(a.w .queries : Sample).val) :
@@ -491,7 +504,8 @@ private theorem pairTest_agree_scaled (s : Statement) {a b : Packet D₀}
   have hkap : a.w .kappa = b.w .kappa := h.past .kappa (by decide)
   have hsecOut : secondOut D₀ m (messagesScaled a) a.w = secondOut D₀ m (messagesScaled b) b.w := by
     unfold secondOut; rw [hsec, hf1]
-  have hfold : IOP.folded D₀ (completeAir s D₀) m a.w = IOP.folded D₀ (completeAir s D₀) m b.w := by
+  have hfold : IOP.folded D₀ (Payment.Pin3.completeAir s D₀) m a.w =
+      IOP.folded D₀ (Payment.Pin3.completeAir s D₀) m b.w := by
     unfold IOP.folded weights points; rw [hmask, hood, hkap, hf0, hf1]
   have hqc : queryClaimOrd D₀ m (messagesScaled a) a.w ordA =
       queryClaimOrd D₀ m (messagesScaled b) b.w ordB := by
@@ -500,8 +514,8 @@ private theorem pairTest_agree_scaled (s : Statement) {a b : Packet D₀}
     rw [hV, hf1, hrho']
     exact congrArg (fun fn => (Polynomial.ofFn 21 fn).eval (rho D₀ m b.w))
       (funext fun j => by rw [hord j])
-  have hq : queryOrd D₀ (completeAir s D₀) m a.w ordA =
-      queryOrd D₀ (completeAir s D₀) m b.w ordB := by
+  have hq : queryOrd D₀ (Payment.Pin3.completeAir s D₀) m a.w ordA =
+      queryOrd D₀ (Payment.Pin3.completeAir s D₀) m b.w ordB := by
     funext i
     unfold queryOrd residualOrd indexOrd
     have hrho' : rho D₀ m a.w = rho D₀ m b.w := by unfold rho; rw [hrho]
@@ -522,8 +536,8 @@ private theorem endGuideScaled (s : Statement) {a b : Packet D₀} (i : Fin 6)
     (guideV2 s a ordA .finalRounds : Sequence F G 6 1 2) i 0 =
     quadraticsOrd s (messagesScaled b) b.w ordB i (prefixAt i (b.w .finalRounds)) := by
   have eq := prefixEq i _ _ (h.last rfl)
-  have hlw : lastWeightOrd D₀ (completeAir s D₀) m a.w ordA =
-      lastWeightOrd D₀ (completeAir s D₀) m b.w ordB := by
+  have hlw : lastWeightOrd D₀ (Payment.Pin3.completeAir s D₀) m a.w ordA =
+      lastWeightOrd D₀ (Payment.Pin3.completeAir s D₀) m b.w ordB := by
     have h1 : a.w .masked = b.w .masked := h.past .masked (by decide)
     have h2 : a.w .ood = b.w .ood := h.past .ood (by decide)
     have h3 : a.w .kappa = b.w .kappa := h.past .kappa (by decide)
@@ -531,10 +545,11 @@ private theorem endGuideScaled (s : Statement) {a b : Packet D₀} (i : Fin 6)
     have h5 : a.w .fold₁ = b.w .fold₁ := h.past .fold₁ (by decide)
     have h7 : a.w .residual = b.w .residual := h.past .residual (by decide)
     have h8 : a.w .finalBatch = b.w .finalBatch := h.past .finalBatch (by decide)
-    have hfold : IOP.folded D₀ (completeAir s D₀) m a.w = IOP.folded D₀ (completeAir s D₀) m b.w := by
+    have hfold : IOP.folded D₀ (Payment.Pin3.completeAir s D₀) m a.w =
+        IOP.folded D₀ (Payment.Pin3.completeAir s D₀) m b.w := by
       unfold IOP.folded weights points; rw [h1, h2, h3, h4, h5]
-    have hq : queryOrd D₀ (completeAir s D₀) m a.w ordA =
-        queryOrd D₀ (completeAir s D₀) m b.w ordB := by
+    have hq : queryOrd D₀ (Payment.Pin3.completeAir s D₀) m a.w ordA =
+        queryOrd D₀ (Payment.Pin3.completeAir s D₀) m b.w ordB := by
       funext r
       unfold queryOrd residualOrd indexOrd
       have hrho' : rho D₀ m a.w = rho D₀ m b.w := by unfold rho; rw [h7]
@@ -556,12 +571,13 @@ private theorem truthChainScaled (s : Statement) (a : Packet D₀) (v : Tuple F)
     (h : listed D₀ (messagesScaled a) v) :
     ∃ j, Chain (fun i => (actualTruthScaled s a (before S₀ .masked a.w) i j
       (prefixAt i (a.w .masked))).val) (a.w .masked)
-      (trueTotal D₀ (completeAir s D₀) m a.w booleanRows v)
-      (terminal D₀ (completeAir s D₀) m a.w (trueAnswers D₀ (completeAir s D₀) m a.w v)) := by
+      (trueTotal D₀ (Payment.Pin3.completeAir s D₀) m a.w booleanRows v)
+      (terminal D₀ (Payment.Pin3.completeAir s D₀) m a.w
+        (trueAnswers D₀ (Payment.Pin3.completeAir s D₀) m a.w v)) := by
   obtain ⟨j, rfl⟩ := (candidates D₀ v2Codes (messagesScaled a)).choose_spec v h
   refine ⟨j, ?_⟩
-  rw [answersAt, ← booleanTotal]
-  exact partialChain (individual s (data D₀ ((candidates D₀ v2Codes (messagesScaled a)).choose j))
+  rw [Payment.Pin3.answersAt, ← Payment.Pin3.booleanTotal]
+  exact partialChain (Payment.Pin3.individual s (data D₀ ((candidates D₀ v2Codes (messagesScaled a)).choose j))
     (a.w .copy) (a.w .theta) (a.w .equality) (a.w .mu) (a.w .eta)) (a.w .masked)
 
 private theorem alignedOrd (s : Statement) (a : Packet D₀)
@@ -574,15 +590,15 @@ private theorem alignedOrd (s : Statement) (a : Packet D₀)
     (last : ∀ j, (msg D₀ m a.w p .finalRounds : Sequence F G 6 1 2) j
       (prefixAt j (a.w .finalRounds)) =
       quadraticsOrd s (messagesScaled a) a.w ord j (prefixAt j (a.w .finalRounds))) :
-    TablesOrd D₀ (completeAir s D₀) m (messagesScaled a) a.w ord p booleanRows (links s) := by
-  have t := Payment.tables D₀ s v2Codes (messagesScaled a) booleanRows
+    TablesOrd D₀ (Payment.Pin3.completeAir s D₀) m (messagesScaled a) a.w ord p booleanRows (Payment.Pin3.links s) := by
+  have t := Payment.Pin3.tables D₀ s v2Codes (messagesScaled a) booleanRows
     (actualTruthScaled s a) a.w (fun v h _ => truthChainScaled s a v h)
-  have hfin : FinalTestsOrd D₀ (completeAir s D₀) m (messagesScaled a) a.w ord p := by
+  have hfin : FinalTestsOrd D₀ (Payment.Pin3.completeAir s D₀) m (messagesScaled a) a.w ord p := by
     refine ⟨fun v i => (basisDot _ _ _).symm, ?_, ?_, ?_⟩
     · rw [hres]; exact ⟨⟨0, rfl⟩, ⟨1, rfl⟩⟩
     · rw [hfb]; exact ⟨0, rfl⟩
     · refine ⟨_, Cube.chain 5 (messagesScaled a).final
-        (lastWeightOrd D₀ (completeAir s D₀) m a.w ord) (lastPoint D₀ m a.w), fun i => ⟨0, ?_⟩⟩
+        (lastWeightOrd D₀ (Payment.Pin3.completeAir s D₀) m a.w ord) (lastPoint D₀ m a.w), fun i => ⟨0, ?_⟩⟩
       rw [last i]
       apply congrArg (fun u : Short G 2 => ((messagesScaled a).certificate i).val - u.val)
       apply Cube.causal
@@ -659,13 +675,14 @@ private theorem wireFailure_contradiction {Q : ℕ} (p : Payment.Public) (s : St
     (hread : Read bF D₀ inPack₀ (byteRun u Q [] y) (Sequential.claim D₀ v2Layout (byteRun u Q [] y) r))
     (hord : Sequential.ordered (byteRun u Q [] y) r.script)
     (hop : opened D₀ v2Layout (byteRun u Q [] y) (Sequential.claim D₀ v2Layout (byteRun u Q [] y) r))
-    (hacc : AcceptOrd D₀ (completeAir s D₀) m
+    (hacc : AcceptOrd D₀ (Payment.Pin3.completeAir s D₀) m
       (fillScaled v2Layout (Sequential.claim D₀ v2Layout (byteRun u Q [] y) r).messages r.leaves) r.w ord)
     (hmiss : ¬ ∃ sol, extract D₀ m
         (fillScaled v2Layout (Sequential.claim D₀ v2Layout (byteRun u Q [] y) r).messages
           (allLeaves D₀ v2Layout (byteRun u Q [] y) (Sequential.claim D₀ v2Layout (byteRun u Q [] y) r)))
-        r.w v2Scan Payment.perm (Payment.relation s D₀) = some sol ∧
-      Valid (Payment.relation s D₀) sol) : False := by
+        r.w v2Scan Payment.perm (Payment.Pin3.relation s D₀) = some sol ∧
+      Valid (Payment.Pin3.relation s D₀) sol ∧
+      V2Model.Pin3AirRelation s D₀ sol) : False := by
   subst hs
   let c := Sequential.claim D₀ v2Layout (byteRun u Q [] y) r
   have hw := wiring D₀ inPack₀ c v p.toStatement hread
@@ -673,9 +690,9 @@ private theorem wireFailure_contradiction {Q : ℕ} (p : Payment.Public) (s : St
   have hcomp : RO.complete v2Layout (submission D₀ c v p.toStatement).roots =
       allLeaves D₀ v2Layout (byteRun u Q [] y) c :=
     completeBytes D₀ v2Layout p c v (unmarked ok) hp
-  have haccAll : AcceptOrd D₀ (completeAir p.toStatement D₀) m
+  have haccAll : AcceptOrd D₀ (Payment.Pin3.completeAir p.toStatement D₀) m
       (fillScaled v2Layout c.messages (RO.complete v2Layout (submission D₀ c v p.toStatement).roots)) r.w ord :=
-    replaceScaled ok (completeAir p.toStatement D₀) r.w ord c.messages
+    replaceScaled ok (Payment.Pin3.completeAir p.toStatement D₀) r.w ord c.messages
       (submission D₀ c v p.toStatement).roots r.leaves hp hacc
   have hT_eq : messagesScaled (whole v2Layout D₀ c v) =
       fillScaled v2Layout c.messages (RO.complete v2Layout (submission D₀ c v p.toStatement).roots) :=
@@ -709,8 +726,9 @@ private theorem wireFailure_contradiction {Q : ℕ} (p : Payment.Public) (s : St
       rintro q₁ _ rfl; rfl
     exact (hconv _ (r.w .queries) hq_eq).trans (congrArg (fun e : Fin 21 ≃ _ => (e j).val) hstream_eq)
   let joined := combine D₀ (readerV2 p.toStatement) (Strict.calls D₀ c v)
-  have htables : TablesOrd D₀ (completeAir p.toStatement D₀) m (messagesScaled (whole v2Layout D₀ c v))
-      r.w ord joined booleanRows (links p.toStatement) := by
+  have htables : TablesOrd D₀ (Payment.Pin3.completeAir p.toStatement D₀) m
+      (messagesScaled (whole v2Layout D₀ c v)) r.w ord joined booleanRows
+      (Payment.Pin3.links p.toStatement) := by
     apply alignedOrd p.toStatement (whole v2Layout D₀ c v) ord joined
     · intro i hm hf hres hfb
       have h := blockGuideScaled p.toStatement i hm hf hres hfb
@@ -739,14 +757,14 @@ private theorem wireFailure_contradiction {Q : ℕ} (p : Payment.Public) (s : St
     (register D₀ m v2Codes (constant D₀ (fillScaled v2Layout c.messages
       (RO.complete v2Layout (submission D₀ c v p.toStatement).roots))) joined) ok hrest
   rw [hT_eq] at htables
-  obtain ⟨vsol, hvsol⟩ := soundOrd D₀ (completeAir p.toStatement D₀) m
+  obtain ⟨vsol, hvsol⟩ := soundOrd D₀ (Payment.Pin3.completeAir p.toStatement D₀) m
     (fillScaled v2Layout c.messages (RO.complete v2Layout (submission D₀ c v p.toStatement).roots))
     r.w ord joined v2Codes (constant D₀ _) (playback D₀ _ _).symm htables haccAll hgood
-  obtain ⟨sol, hsol_ex, hsol_val, _⟩ := extract_solution D₀ (completeAir p.toStatement D₀) m _ r.w
-    v2Scan Payment.perm (Payment.relation p.toStatement D₀) v2Codes
-    (Payment.layout p.toStatement D₀ (completeAir p.toStatement D₀)) hvsol
+  obtain ⟨sol, hsol_ex, hsol_val, _⟩ := extract_solution D₀ (Payment.Pin3.completeAir p.toStatement D₀) m _ r.w
+    v2Scan Payment.perm (Payment.Pin3.relation p.toStatement D₀) v2Codes
+    (Payment.Pin3.layout p.toStatement D₀ (Payment.Pin3.completeAir p.toStatement D₀)) hvsol
   rw [hcomp] at hsol_ex
-  exact hmiss ⟨sol, hsol_ex, hsol_val⟩
+  exact hmiss ⟨sol, hsol_ex, hsol_val, Payment.Pin3.extractTrace hsol_val⟩
 
 /-- Full adaptive byte-oracle soundness bound transported to the concrete V2 scan-ordered,
 wire-scaled online model `OnlineV2.wireFailure` at `(basisF, v2Geometry, OnlineProof.v2Packing
@@ -761,25 +779,31 @@ theorem v2_online_byteOracle_scanOrder
     RO.factor - 1 < 1 / (2 : ℚ) ^ 95 ∧ RO.factor * readLimit < R := by
   let s := p.toStatement
   refine ⟨?_, factor_small, factor_read⟩
-  apply le_trans _ (Exchange.reduction bF u D₀ inPack₀ (bookV2 s) bch Q)
+  apply le_trans _ (Exchange.reduction bF (Pin3Wire.swapUser u) D₀ inPack₀ (bookV2 s) bch Q)
   apply prob_mono
   intro y hy
   rw [occurs] at hy ⊢
   rintro ⟨l, ⟨v⟩, ok⟩
+  have htr : Pin3Wire.mapTrace (byteRun u Q [] y) = byteRun (Pin3Wire.swapUser u) Q [] y := by
+    rw [Pin3Wire.mapTrace_byteRun]; rfl
+  unfold OnlineV2.wireFailure at hy
+  rw [htr] at hy
   obtain ⟨_, lst, log, success, leaves, x, claims, stops, ⟨hparse, hnodes, _, _, hacc⟩, hmiss⟩ := hy
   obtain ⟨z, hz⟩ := Option.ne_none_iff_exists'.mp hparse
-  let r := Online.attempt bF D₀ pack₀ (byteRun u Q [] y) log success leaves
-  obtain ⟨hread, hord⟩ := Online.checked bF D₀ pack₀ v2Layout (byteRun u Q [] y) log success leaves
-    x claims (publicBytes p env) stops z hz
+  let r := Online.attempt bF D₀ pack₀ (byteRun (Pin3Wire.swapUser u) Q [] y) log success leaves
+  obtain ⟨hread, hord⟩ := Online.checked bF D₀ pack₀ v2Layout (byteRun (Pin3Wire.swapUser u) Q [] y) log success leaves
+    (Pin3Wire.swapMagic x) claims (publicBytes p env) stops z hz
   obtain ⟨perm, c₁, c₂, fv, nodes⟩ := hnodes
-  have hop : opened D₀ v2Layout (byteRun u Q [] y) (Sequential.claim D₀ v2Layout (byteRun u Q [] y) r) :=
-    Run.openings D₀ v2Layout (byteRun u Q [] y) r v2Paths nodes
-  have hq_probe : Partial.scan 64 (Partial.unpack (probe bF (byteRun u Q [] y)
+  have hop : opened D₀ v2Layout (byteRun (Pin3Wire.swapUser u) Q [] y)
+      (Sequential.claim D₀ v2Layout (byteRun (Pin3Wire.swapUser u) Q [] y) r) :=
+    Run.openings D₀ v2Layout (byteRun (Pin3Wire.swapUser u) Q [] y) r v2Paths nodes
+  have hq_probe : Partial.scan 64 (Partial.unpack (probe bF (byteRun (Pin3Wire.swapUser u) Q [] y)
       (r.script .queries 0).pos .queries (0 : Fin 1))) ∅ = some (r.w .queries : Sample).val := by
-    have hq := (Online.execution bF D₀ pack₀ (byteRun u Q [] y) log success leaves).groups
+    have hq := (Online.execution bF D₀ pack₀ (byteRun (Pin3Wire.swapUser u) Q [] y) log success leaves).groups
       .queries (by decide) (by decide)
     exact hq.trans (congrArg (fun q : Sample => some q.val) (inPack₀_queries_symm (r.w .queries)))
-  exact wireFailure_contradiction p s rfl u y l v ok r (OnlineV2.ordOf (byteRun u Q [] y) log (r.w .queries))
+  exact wireFailure_contradiction p s rfl (Pin3Wire.swapUser u) y l v ok r
+    (OnlineV2.ordOf (byteRun (Pin3Wire.swapUser u) Q [] y) log (r.w .queries))
     rfl hq_probe hread hord hop hacc hmiss
 
 /-- Concrete numeric instantiation of `v2_online_byteOracle_scanOrder` at `Q = 2^96` (`< 2^(-37)`). -/

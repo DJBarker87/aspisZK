@@ -634,8 +634,10 @@ of `lastWeight` under `D.e = algebraMap F G`, `QueryBasisMatch D`, and `QueryOrd
 theorem source_query_weight {D : Geometry M F G} {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
     {b : Slice U8} {s : SolanaDigest} {ks : List Bytes} {r : Values}
-    {l : List (Fin ks.reverse.length)} {log : Recorded (Refine.history H ks) basisF l}
-    {success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome}
+    {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
+    {success : ∀ i, (Online.readCoins basisF D (v2Packing D)
+      (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome}
     {leaves : Leaves Bytes} {pre mid : List Bytes} {v : LastValues}
     (hEmb : D.e = algebraMap F G)
     (hres : Reservation 64#usize) (hMap : ArrayMapWiden)
@@ -648,13 +650,15 @@ theorem source_query_weight {D : Geometry M F G} {H : Bytes → Block}
     (cqs : ∀ i < 6, ∃ q, v.qs.val[i]? = some q ∧ CanonF q) :
     CanonF v.q ∧
     (QueryBasisMatch D →
-     QueryOrderAligned D (packet D (Refine.history H ks)
-       (Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves)) r →
-     let a := packet D (Refine.history H ks)
-       (Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves)
-     Cube.evaluate 6 (IOP.query D (Payment.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) =
+     QueryOrderAligned D (packet D (Refine.history (pin3H H) (pin3Ks ks))
+       (Online.attempt basisF D (v2Packing D)
+         (Refine.history (pin3H H) (pin3Ks ks)) log success leaves)) r →
+     let a := packet D (Refine.history (pin3H H) (pin3Ks ks))
+       (Online.attempt basisF D (v2Packing D)
+         (Refine.history (pin3H H) (pin3Ks ks)) log success leaves)
+     Cube.evaluate 6 (IOP.query D (Payment.Pin3.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) =
        algebraMap F G (absF v.q)) := by
-  let t := Refine.history H ks
+  let t := Refine.history (pin3H H) (pin3Ks ks)
   let att := Online.attempt basisF D (v2Packing D) t log success leaves
   let a := packet D t att
   have hprod : ProductCheck r.p r.msg r.geo r.w v.qs v.coin v.current v.f v.a v.q := by
@@ -674,15 +678,15 @@ theorem source_query_weight {D : Geometry M F G} {H : Bytes → Block}
     funext k
     change D.e ((att.w .finalRounds : Fin 6 → F) k) = _
     rw [hEmb, coins.finalRounds pre mid order fin v lrun k]
-  have hq_vec : IOP.query D (Payment.completeAir pay.toStatement D) m a.w =
+  have hq_vec : IOP.query D (Payment.Pin3.completeAir pay.toStatement D) m a.w =
       ∑ i : Fin 21, ((rho D m a.w) ^ i.val) •
         Payment.basisWeight D.last (D.nodes.z (r.lines i).1) := by
     funext tail
     simp only [IOP.query, residual_eval_eq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-      Payment.completeAir]
+      Payment.Pin3.completeAir]
     apply Finset.sum_congr rfl; intro i _
     rw [hord i, mul_comm]
-  change Cube.evaluate 6 (IOP.query D (Payment.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) =
+  change Cube.evaluate 6 (IOP.query D (Payment.Pin3.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) =
       algebraMap F G (absF v.q)
   rw [hq_vec, cube_evaluate_sum, vq', map_sum]
   apply Finset.sum_congr rfl; intro i _
@@ -701,14 +705,14 @@ theorem source_query_weight {D : Geometry M F G} {H : Bytes → Block}
   ring
 
 theorem lastWeight_eval_split (D : Geometry M F G) (pay : Payment.Public) (w : Coins D m) :
-    (Payment.completeAir pay.toStatement D).finalEval
-        (lastWeight D (Payment.completeAir pay.toStatement D) m w) (lastPoint D m w) =
-      Cube.evaluate 6 (folded D (Payment.completeAir pay.toStatement D) m w) (lastPoint D m w) +
+    (Payment.Pin3.completeAir pay.toStatement D).finalEval
+        (lastWeight D (Payment.Pin3.completeAir pay.toStatement D) m w) (lastPoint D m w) =
+      Cube.evaluate 6 (folded D (Payment.Pin3.completeAir pay.toStatement D) m w) (lastPoint D m w) +
       D.e (w .finalBatch) *
-        Cube.evaluate 6 (IOP.query D (Payment.completeAir pay.toStatement D) m w) (lastPoint D m w) := by
+        Cube.evaluate 6 (IOP.query D (Payment.Pin3.completeAir pay.toStatement D) m w) (lastPoint D m w) := by
   change Cube.evaluate 6
-      (folded D (Payment.completeAir pay.toStatement D) m w +
-        D.e (w .finalBatch) • IOP.query D (Payment.completeAir pay.toStatement D) m w)
+      (folded D (Payment.Pin3.completeAir pay.toStatement D) m w +
+        D.e (w .finalBatch) • IOP.query D (Payment.Pin3.completeAir pay.toStatement D) m w)
       (lastPoint D m w) = _
   rw [cube_evaluate_add 6, cube_evaluate_smul 6]
 

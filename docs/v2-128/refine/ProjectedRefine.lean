@@ -376,13 +376,16 @@ theorem projected_f5_refines (x : Bytes) (lines : Fin 21 → Line₁)
 theorem source_rho_powers {D : Geometry M F G} {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
     {b : Slice U8} {s : SolanaDigest} {ks : List Bytes} {r : Values}
-    {l : List (Fin ks.reverse.length)} {log : Recorded (Refine.history H ks) basisF l}
-    {success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome}
+    {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
+    {success : ∀ i, (Online.readCoins basisF D (v2Packing D)
+      (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome}
     {leaves : Leaves Bytes}
     (hEmb : D.e = algebraMap F G)
     (src : Source H pub o b s ks r)
     (coins : SourceCoins D H b s ks r log success leaves) :
-    let a := Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves
+    let a := Online.attempt basisF D (v2Packing D)
+      (Refine.history (pin3H H) (pin3Ks ks)) log success leaves
     ∀ j < 21, ∃ wj, r.w.val[j]? = some wj ∧ CanonF wj ∧
       absF wj = (absF r.p.rho) ^ j ∧
       algebraMap F G (absF wj) = (rho D m a.w) ^ j := by

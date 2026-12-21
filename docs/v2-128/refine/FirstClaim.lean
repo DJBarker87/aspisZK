@@ -436,15 +436,19 @@ theorem source_fold_inputs {D : Geometry M F G} (hEmb : D.e = algebraMap F G)
     {H : Bytes → Block} (h : SHA H) {pub : PairForestTerminalStatement24}
     {o : Option CanonicalPublicSlices} {b : Slice U8} {s : SolanaDigest}
     {ks : List Bytes} {r : Values} {data : Bytes} {stops : Stops} {z : Digest}
-    {l : List (Fin ks.reverse.length)} {log : Recorded (Refine.history H ks) basisF l}
+    {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
     (src : Source H pub o b s ks r)
-    (ok : parseProof (Refine.history H ks) (script log) (bytes b.val) r.claims stops data = some z)
-    (success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome)
+    (ok : parseProof (Refine.history (pin3H H) (pin3Ks ks)) (script log)
+      (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
+    (success : ∀ i, (Online.readCoins basisF D (v2Packing D)
+      (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome)
     (leaves : Leaves Bytes)
     (coins : SourceCoins D H b s ks r log success leaves) :
-    FoldInputs D (packet D (Refine.history H ks)
-      (Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves)) r := by
-  let t := Refine.history H ks
+    FoldInputs D (packet D (Refine.history (pin3H H) (pin3Ks ks))
+      (Online.attempt basisF D (v2Packing D)
+        (Refine.history (pin3H H) (pin3Ks ks)) log success leaves)) r := by
+  let t := Refine.history (pin3H H) (pin3Ks ks)
   let att := Online.attempt basisF D (v2Packing D) t log success leaves
   let a := packet D t att
   refine ⟨?_, coins.fold₀, coins.fold₁⟩
@@ -453,17 +457,17 @@ theorem source_fold_inputs {D : Geometry M F G} (hEmb : D.e = algebraMap F G)
   have hval := prepared_claim_value h src.wire src.coins.1 src.coins.2.2.2
     (fun j : Fin 29 => (a.w .affineBatch : Coeff G) j) coins.affine prep
   have hb27 : a.body .ood 0 = pieces (bytes b.val) [] 27 2400 := by
-    have h1 := boundBody t (script log) (bytes b.val) r.claims stops data z ok 27
+    have h1 := boundBody t (script log) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok 27
       [3] 2400 (by decide) rfl (by decide)
-    change bodies t (script log) .ood 0 = pieces (bytes b.val) r.claims 27 2400 at h1
-    rw [show a.body .ood 0 = bodies t (script log) .ood 0 from rfl, h1]
+    change bodies t (script log) .ood 0 = pieces (Pin3Wire.swapMagic (bytes b.val)) r.claims 27 2400 at h1
+    rw [show a.body .ood 0 = bodies t (script log) .ood 0 from rfl, h1, Pin3Wire.pieces_swapMagic]
     rfl
   have hb30 : a.body .affineBatch 0 = slice (bytes b.val) 8040 1800 :=
-    boundBody t (script log) (bytes b.val) r.claims stops data z ok 30
-      [] 1800 (by decide) rfl (by decide)
+    (boundBody t (script log) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok 30
+      [] 1800 (by decide) rfl (by decide)).trans (Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide))
   have hb31 : a.body .kappa 0 = slice (bytes b.val) 9840 40 :=
-    boundBody t (script log) (bytes b.val) r.claims stops data z ok 31
-      [] 40 (by decide) rfl (by decide)
+    (boundBody t (script log) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok 31
+      [] 40 (by decide) rfl (by decide)).trans (Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide))
   have hkap : a.w .kappa = absF r.p.kappa := coins.kappa
   rw [hb27, hb30, hb31, hkap, hval]
 

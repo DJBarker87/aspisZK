@@ -171,48 +171,67 @@ theorem prepare_absorbed {H : Bytes → Block} (h : SHA H) {b s p g ks}
               List.length_cons, size, u27.1, a.1, d.1, f.1, c.1, u34.1])
 
 theorem absorbed_at {H : Bytes → Block} {ks pre mid : List Bytes} {b : Slice U8} {s : SolanaDigest}
-    {r : Values} {stops : Stops} {l : List (Fin ks.reverse.length)}
-    {log : Recorded (Refine.history H ks) basisF l} {j : Script ks.reverse.length}
+    {r : Values} {stops : Stops} {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l} {j : Script ks.reverse.length}
     (order : ks = pre ++ mid ++ callsOf (Observed.merged_merkle_f5 b r.p r.root s) H)
     (np : pre.length = preparedSize stops) (nm : mid.length = 21)
     (hpair_r : r.p.alpha.val = [r.u, r.v])
     (pb : PrepBlocks H pre stops r.p r.g) (pos : Positions stops j)
     (same : ∀ p ∈ (.copy,0)::rows.map stageOf,
-      input (Refine.history H ks) (script log p.1 p.2).pos =
-      input (Refine.history H ks) (j p.1 p.2).pos) :
+      input (Refine.history (pin3H H) (pin3Ks ks)) (script log p.1 p.2).pos =
+      input (Refine.history (pin3H H) (pin3Ks ks))
+        (castScript (by simp [pin3Ks] : ks.reverse.length = (pin3Ks ks).reverse.length) j p.1 p.2).pos) :
     AbsorbedMatch H ks log b s r := by
+  have hlenEq : ks.reverse.length = (pin3Ks ks).reverse.length := by simp [pin3Ks]
+  let sk : Script (pin3Ks ks).reverse.length := script log
+  let k0 : Script ks.reverse.length := castScript hlenEq.symm sk
+  have same0 : ∀ p ∈ (.copy,0)::rows.map stageOf,
+      input (Refine.history H ks) (k0 p.1 p.2).pos =
+      input (Refine.history H ks) (j p.1 p.2).pos := by
+    intro q hq
+    have hq' : input (Refine.history (pin3H H) (pin3Ks ks)) (sk q.1 q.2).pos =
+        input (Refine.history (pin3H H) (pin3Ks ks)) (castScript hlenEq j q.1 q.2).pos := same q hq
+    rw [← mapTrace_history, ← castScript_input hlenEq.symm _ sk,
+        castScript_input hlenEq _ j] at hq'
+    exact input_eq_of_mapTrace hq'
+  have habEq : ∀ row,
+      output (Refine.history (pin3H H) (pin3Ks ks)) (sk (stageOf row).1 (stageOf row).2).pos =
+      output (Refine.history H ks) (k0 (stageOf row).1 (stageOf row).2).pos := by
+    intro row
+    rw [← mapTrace_history, ← castScript_output hlenEq.symm _ sk]
+    exact Pin3Wire.mapTrace_output (Refine.history H ks) (k0 (stageOf row).1 (stageOf row).2).pos
   let post := mid ++ callsOf (Observed.merged_merkle_f5 b r.p r.root s) H
   have hks : ks = pre ++ post := by rw [order, List.append_assoc]
   have sameRow (row : ℕ) (hmem : row ∈ rows) :
-      input (Refine.history H ks) (script log (stageOf row).1 (stageOf row).2).pos =
+      input (Refine.history H ks) (k0 (stageOf row).1 (stageOf row).2).pos =
       input (Refine.history H ks) (j (stageOf row).1 (stageOf row).2).pos :=
-    same (stageOf row) (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨row, hmem, rfl⟩))
+    same0 (stageOf row) (List.mem_cons_of_mem _ (List.mem_map.mpr ⟨row, hmem, rfl⟩))
   obtain ⟨_, _, slots, p49, p50⟩ := pos
   obtain ⟨p27, p30, p31, p32, p33, _, p35, _⟩ := slots
   constructor
   · obtain ⟨last, tail, u, v, w, ca, cb, cc, hreq, fa, fb, fc, diff, hpz⟩ := pb.ood post
     rw [← hks] at hreq
     refine ⟨last, tail, H (row27 last tail), u, v, w, ca, cb, cc, rfl, fa, fb, fc, diff, hpz, ?_⟩
-    exact request_value hreq p27 (sameRow 27 (by decide))
+    exact (habEq 27).trans (request_value hreq p27 (sameRow 27 (by decide)))
   · obtain ⟨k30, hreq, hpref⟩ := pb.affine post
     rw [← hks] at hreq
-    exact ⟨H k30, hpref, request_value hreq p30 (sameRow 30 (by decide))⟩
+    exact ⟨H k30, hpref, (habEq 30).trans (request_value hreq p30 (sameRow 30 (by decide)))⟩
   · obtain ⟨k31, hreq, hkap⟩ := pb.kappa post
     rw [← hks] at hreq
-    exact ⟨H k31, hkap, request_value hreq p31 (sameRow 31 (by decide))⟩
+    exact ⟨H k31, hkap, (habEq 31).trans (request_value hreq p31 (sameRow 31 (by decide)))⟩
   · obtain ⟨k32, u, v, hpair, hreq, hu⟩ := pb.fold₀ post
     rw [hpair_r, List.cons.injEq, List.cons.injEq] at hpair
     have hu' : u = r.u := hpair.1.symm
     rw [← hks] at hreq
-    exact ⟨H k32, hu' ▸ hu, request_value hreq p32 (sameRow 32 (by decide))⟩
+    exact ⟨H k32, hu' ▸ hu, (habEq 32).trans (request_value hreq p32 (sameRow 32 (by decide)))⟩
   · obtain ⟨k33, u, v, hpair, hreq, hv⟩ := pb.fold₁ post
     rw [hpair_r, List.cons.injEq, List.cons.injEq] at hpair
     have hv' : v = r.v := hpair.2.1.symm
     rw [← hks] at hreq
-    exact ⟨H k33, hv' ▸ hv, request_value hreq p33 (sameRow 33 (by decide))⟩
+    exact ⟨H k33, hv' ▸ hv, (habEq 33).trans (request_value hreq p33 (sameRow 33 (by decide)))⟩
   · obtain ⟨k35, hreq, hrho⟩ := pb.residual post
     rw [← hks] at hreq
-    exact ⟨H k35, hrho, request_value hreq p35 (sameRow 35 (by decide))⟩
+    exact ⟨H k35, hrho, (habEq 35).trans (request_value hreq p35 (sameRow 35 (by decide)))⟩
   · intro pre' mid' order' fin' v lrun
     obtain ⟨_, _, _, _, _, _, _, _, _, _, _, nm', good', _⟩ := fin'
     have hpre_len : pre'.length = preparedSize stops := by
@@ -238,8 +257,8 @@ theorem absorbed_at {H : Bytes → Block} {ks pre mid : List Bytes} {b : Slice U
       have hs49 := sameRow 49 (by decide)
       rw [hstage49] at hs49
       have hab := request_value h49_req p49 hs49
-      change output (Refine.history H ks) (script log (stageOf 49).1 (stageOf 49).2).pos = value d49
-      rw [hstage49]
+      change output (Refine.history (pin3H H) (pin3Ks ks)) (script log (stageOf 49).1 (stageOf 49).2).pos = value d49
+      rw [habEq 49, hstage49]
       exact hab
     · intro idx
       have good0 : ∀ k < 6, WellFormed (slice (bytes r.cert.val) (80 * (0 + k)) 80) := by
@@ -265,9 +284,9 @@ theorem absorbed_at {H : Bytes → Block} {ks pre mid : List Bytes} {b : Slice U
       rw [hstage] at hsj
       have hab := request_value hreqj (p50 idx.val idx.isLt) hsj
       refine ⟨H kj, hat, ?_⟩
-      change output (Refine.history H ks) (script log (stageOf (50 + idx.val)).1 (stageOf (50 + idx.val)).2).pos =
-        value (H kj)
-      rw [hstage]
+      change output (Refine.history (pin3H H) (pin3Ks ks))
+        (script log (stageOf (50 + idx.val)).1 (stageOf (50 + idx.val)).2).pos = value (H kj)
+      rw [habEq (50 + idx.val), hstage]
       exact hab
 
 theorem source_log_absorbed {H : Bytes → Block} (h : SHA H)
@@ -316,12 +335,36 @@ theorem source_log_absorbed {H : Bytes → Block} (h : SHA H)
   have rows₂ := seg r.claims ks (init :: tagged) (mid ++ post) (by simp [ks,order,heq,post]) j
     (by rw [List.length_cons,nt]; exact slots)
   rw [← np] at f r50
-  have first : ks.head? = some (header ++ data ++ slice (bytes b.val) 16 32) := by
+  have first : ks.head? = some (Pin3Wire.pin3Header ++ data ++ slice (bytes b.val) 16 32) := by
     simp [ks, order, List.head?_append, head]
   have parsed := parse_rows H (bytes b.val) r.claims ks stops j init last p.state z valid head'
     start rows₁ rows₂ (finish stops j f r50) data sz (Option.some.inj (head'.symm.trans first))
-  obtain ⟨l,log,short,same,okParse⟩ := recorded_parse (e := basisF) parsed
-  obtain ⟨validStops, scanTest⟩ := stops_at evStops (order.trans (List.append_assoc ..)) save same
+  rw [Pin3Wire.pin3ParseProof_eq_parseProof, mapTrace_history] at parsed
+  have hlenEq : ks.reverse.length = (pin3Ks ks).reverse.length := by simp [pin3Ks]
+  let j' : Script (pin3Ks ks).reverse.length := castScript hlenEq j
+  have parsed' : parseProof (Refine.history (pin3H H) (pin3Ks ks)) j'
+      (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z := by
+    rw [castScript_parseProof]; exact parsed
+  obtain ⟨l,log,short,same,okParse⟩ := recorded_parse (e := basisF) parsed'
+  let sk : Script (pin3Ks ks).reverse.length := script log
+  let k0 : Script ks.reverse.length := castScript hlenEq.symm sk
+  have same0 : ∀ q ∈ (.copy,0)::rows.map stageOf,
+      input (Refine.history H ks) (k0 q.1 q.2).pos =
+      input (Refine.history H ks) (j q.1 q.2).pos := by
+    intro q hq
+    have hq' : input (Refine.history (pin3H H) (pin3Ks ks)) (sk q.1 q.2).pos =
+        input (Refine.history (pin3H H) (pin3Ks ks)) (j' q.1 q.2).pos := same q hq
+    rw [← mapTrace_history, ← castScript_input hlenEq.symm _ sk,
+        castScript_input hlenEq _ j] at hq'
+    exact input_eq_of_mapTrace hq'
+  obtain ⟨validStops0, scanTest0⟩ := stops_at evStops (order.trans (List.append_assoc ..)) save same0
+  have validStops : StopsValid basisF (Refine.history (pin3H H) (pin3Ks ks)) sk stops := by
+    rw [← mapTrace_history, ← castScript_stopsValid hlenEq.symm]
+    exact stopsValid_mapTrace validStops0
+  have scanTest : ScanTest (Refine.history (pin3H H) (pin3Ks ks))
+      (absorbed (Refine.history (pin3H H) (pin3Ks ks)) sk 34) stops.scan p.queries := by
+    rw [← mapTrace_history, ← castScript_absorbed hlenEq.symm, absorbed_mapTrace]
+    exact scanTest_mapTrace scanTest0
   have ab := absorbed_at order np nm arr pb save same (r := r)
   exact ⟨ps, r, ev, eq, src, l, log, stops, z, ⟨short, okParse, validStops, scanTest⟩, ab⟩
 
@@ -329,15 +372,16 @@ theorem emitted_reads_coins {D : Geometry M F G} {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
     {b : Slice U8} {s : SolanaDigest} {data : Bytes}
     (h : SHA H) (inputs : PublicMatch pub o data)
-    (trace : TraceConditions (Refine.history H (Requests pub o b s H))
-      (Requests pub o b s H).reverse.length)
+    (trace : TraceConditions (Refine.history (pin3H H) (pin3Ks (Requests pub o b s H)))
+      (pin3Ks (Requests pub o b s H)).reverse.length)
     (ok : verify_unobserved_with_slices sha pub o b s = Result.ok (.Ok ())) :
     ∃ ps r, let ks := ps.map keyBytes
       Executes (Code.aspis_r1_cost_probe.f5w24_one_tx.verify_unobserved_with_slices
         pub o b s) ps (.ok (.Ok ())) ∧
       ks = Requests pub o b s H ∧ Source H pub o b s ks r ∧
       ∃ l log stops z, Reader H ks (bytes b.val) data r l log stops z ∧
-        ∃ success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome,
+        ∃ success : ∀ i, (Online.readCoins basisF D (v2Packing D)
+            (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome,
           ∀ leaves, SourceCoins D H b s ks r log success leaves := by
   obtain ⟨ps, r, ev, eq, src, l, log, stops, z, reader, ab⟩ := source_log_absorbed h inputs ok
   change ps.map keyBytes = Requests pub o b s H at eq

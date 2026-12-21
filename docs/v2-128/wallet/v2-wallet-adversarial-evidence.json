@@ -1,7 +1,7 @@
 {
   "adv_1a_two_tabs_race": {
     "tabA_ok": true,
-    "tabA_cu": 1247167,
+    "tabA_cu": 1244578,
     "tabB_error": "Error: Error: another tab holds the device ledger lock ",
     "tabB_refused_by_web_lock": true,
     "d9_receipt_sigs_rendered": 44
@@ -17,7 +17,7 @@
     "nonces_after_retry": 4,
     "reopen_rejects_flushed_nonce": true,
     "retry_distinct_nonce": true,
-    "retry_settled_cu": 1248733,
+    "retry_settled_cu": 1244322,
     "dest_lamports": 200000000
   },
   "adv_2b_nonce_flush_failure_closed": {
@@ -47,23 +47,25 @@
   },
   "adv_4_malicious_relayer_tamper": {
     "4a_alter_recipient_dest": {
-      "rejected_on_chain": true,
-      "outcome": "unknown",
-      "closed_on_failure": true,
-      "swept_lamports": 478093200,
-      "net_lamports_delta_fees_only": 120000
+      "rejected_preflight_400": true,
+      "response": {
+        "error": "host proof verification failed: Semantic"
+      },
+      "relayer_lamports_lost": 0
     },
     "4b_alter_fee_and_payout": {
-      "rejected_on_chain": true,
-      "outcome": "unknown",
-      "closed_on_failure": true,
-      "swept_lamports": 478093200
+      "rejected_preflight_400": true,
+      "response": {
+        "error": "host proof verification failed: Semantic"
+      },
+      "relayer_lamports_lost": 0
     },
     "4c_alter_payout_only": {
-      "rejected_on_chain": true,
-      "outcome": "unknown",
-      "closed_on_failure": true,
-      "swept_lamports": 478093200
+      "rejected_preflight_400": true,
+      "response": {
+        "error": "host proof verification failed: Semantic"
+      },
+      "relayer_lamports_lost": 0
     },
     "4d_alter_asc8_carrier": {
       "rejected_preflight_400": true,
@@ -75,7 +77,7 @@
     "state_unchanged": true
   },
   "adv_3h_d4_stale_lane": {
-    "target_lane": 7,
+    "target_lane": 5,
     "preflight_http_status": 409,
     "preflight_outcome": "reprove",
     "preflight_lamports_lost": 0,
@@ -84,15 +86,14 @@
     "inflight_race_swept_lamports": 478093200,
     "inflight_race_net_fees_only_lamports": 120000
   },
-  "adv_5b_faerie_gold_already_spent": {
-    "balance_unchanged": true,
-    "shadowed_500_count": 1,
-    "warning_banner_visible": true,
-    "warnings_count": 1
+  "adv_5b_faerie_gold_pin3_post_spend": {
+    "legacy_as2d_v1_rejected": true,
+    "balance_delta_fresh_derived_salt": 500,
+    "warnings_count": 0
   },
   "adv_1b_two_devices_double_spend_race": {
     "dev1_settled": true,
-    "dev1_cu": 1246871,
+    "dev1_cu": 1245952,
     "dev2_rejected_status": 409,
     "dev2_response": {
       "error": "nullifier marker already exists on chain",
@@ -113,8 +114,10 @@
     }
   },
   "adv_7c_d1_d8_cosign_validation": {
-    "sol_drain_http_status": 400,
+    "sol_drain_http_status": 404,
+    "spl_relayer_drain_http_status": 404,
     "spl_drain_http_status": 400,
+    "spl_stale_expected_leaf_index_status": 400,
     "spl_sneaky_extra_transfer_status": 400,
     "spl_excess_priority_fee_status": 400,
     "spl_missing_user_sig_status": 400,

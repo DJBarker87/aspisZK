@@ -13,18 +13,22 @@ local notation "bF" => V2.Refine.OnlineProof.basisF
 local notation "D₀" => v2Geometry
 local notation "pack₀" => V2.Refine.OnlineProof.v2Packing v2Geometry
 
-/-- Extraction failure with exactly the acceptance predicate of the reverse theorem. -/
+/-- Extraction failure with exactly the V2-PIN-3 acceptance predicate of `TopIff.ModelAccepted`
+(evaluated on raw `V2-PIN-3` wire traces `t` and proofs `x` via `Pin3Wire.mapTrace` and
+`Pin3Wire.swapMagic`). -/
 def wireMiss (p : Payment.Public) (env : Envelope) (Q : ℕ) (t : Exchange.Trace) : Prop :=
   Payment.validate p = some p.toStatement ∧
-  ∃ (l : List (Fin Q)) (log : Run.Recorded t bF l)
-    (success : ∀ i, (Online.readCoins bF D₀ pack₀ t log i).isSome)
+  let t' := Pin3Wire.mapTrace t
+  ∃ (l : List (Fin Q)) (log : Run.Recorded t' bF l)
+    (success : ∀ i, (Online.readCoins bF D₀ pack₀ t' log i).isSome)
     (leaves : Leaves Bytes) (x claims : Bytes) (stops : Stops),
-    WireAcceptance log success leaves p env x claims stops ∧
-    let a := Online.attempt bF D₀ pack₀ t log success leaves
-    let c := Sequential.claim D₀ v2Layout t a
-    ¬ ∃ y, extract D₀ m (fillScaled v2Layout c.messages (allLeaves D₀ v2Layout t c))
-        a.w v2Scan Payment.perm (Payment.relation p.toStatement D₀) = some y ∧
-      Valid (Payment.relation p.toStatement D₀) y
+    WireAcceptance log success leaves p env (Pin3Wire.swapMagic x) claims stops ∧
+    let a := Online.attempt bF D₀ pack₀ t' log success leaves
+    let c := Sequential.claim D₀ v2Layout t' a
+    ¬ ∃ y, extract D₀ m (fillScaled v2Layout c.messages (allLeaves D₀ v2Layout t' c))
+        a.w v2Scan Payment.perm (Payment.Pin3.relation p.toStatement D₀) = some y ∧
+      Valid (Payment.Pin3.relation p.toStatement D₀) y ∧
+      V2Model.Pin3AirRelation p.toStatement D₀ y
 
 /-- Dropping the two wire restrictions preserves the witness to an extraction failure. -/
 theorem wireMiss_included (p : Payment.Public) (env : Envelope) (Q : ℕ) (t : Exchange.Trace) :

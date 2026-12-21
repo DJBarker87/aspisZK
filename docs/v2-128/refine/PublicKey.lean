@@ -9,7 +9,7 @@ noncomputable section
 open alloc.vec aspis_statement.pool_v1.f5w24_types
 
 theorem domain_header :
-    bytes r1_wire.DOMAIN.val ++ bytes DOMAIN_TAG.val ++ [0] ++ le32 2037 = header := by
+    bytes r1_wire.DOMAIN.val ++ bytes DOMAIN_TAG.val ++ [0] ++ le32 2037 = Pin3Wire.pin3Header := by
   rw [r1_wire.DOMAIN,DOMAIN_TAG]
   rfl
 
@@ -20,7 +20,7 @@ def publicParts (v : Vec U8) (root : Slice U8) : Parts :=
     Vec.deref v,root])
 
 theorem public_key (v : Vec U8) (root : Slice U8) (len : v.val.length = 2037) :
-    keyBytes (publicParts v root) = header ++ bytes v.val ++ bytes root.val := by
+    keyBytes (publicParts v root) = Pin3Wire.pin3Header ++ bytes v.val ++ bytes root.val := by
   have eq : (UScalar.cast .U32 (Vec.len v)).val = 2037 := by
     have e : (Vec.len v).val = 2037 := by simpa using len
     rw [UScalar.cast_val_mod_pow_of_inBounds_eq _ _ (by rw [e]; decide),e]

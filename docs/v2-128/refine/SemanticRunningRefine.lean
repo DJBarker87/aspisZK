@@ -819,37 +819,41 @@ def TerminalSpec (pub : PairForestTerminalStatement24) (pay : Payment.Public)
   CanonF val ∧
   absF val =
     (∏ i : Fin 10, ((1 - y i) * (1 - x i) + y i * x i)) *
-      (Polynomial.ofFn 33 (Payment.atPoint pay.toStatement z x a)).eval theta +
-    (mu + mu ^ 2 * (1 - Payment.activeAt x)) * (a 0 27 + mu ^ 2 * a 0 28)
+      (Polynomial.ofFn 33 (Payment.Pin3.atPoint pay.toStatement z x a)).eval theta +
+    (mu + mu ^ 2 * (1 - Payment.Pin3.activeAt x)) * (a 0 27 + mu ^ 2 * a 0 28)
 
 /-- Discharges the semantic sumcheck running-value equation (`RemainingArithmetic.payment`)
 given only `TerminalSpec` on the emitted `terminal_f5w24` call. -/
 theorem source_semantic_running {D : Geometry M F G} {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
     {b : Slice U8} {s : SolanaDigest} {ks : List Bytes} {r : Values}
-    {data : Bytes} {stops : Stops} {z : Digest} {l : List (Fin ks.reverse.length)}
-    {log : Recorded (Refine.history H ks) basisF l}
-    {success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome}
+    {data : Bytes} {stops : Stops} {z : Digest} {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
+    {success : ∀ i, (Online.readCoins basisF D (v2Packing D)
+      (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome}
     {leaves : Leaves Bytes}
     (h : SHA H) (inputs : PublicMatch pub o data)
     (hChunks : SliceAsChunks)
     (layout : Layout M F G Bytes) (pay : Payment.Public)
     (src : Source H pub o b s ks r)
-    (ord : OrderedStates (Refine.history H ks) ks.reverse.length)
-    (uniq : Uncontested basisF (Refine.history H ks) ks.reverse.length)
-    (ok : parseProof (Refine.history H ks) (script log) (bytes b.val) r.claims stops data = some z)
+    (ord : OrderedStates (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (uniq : Uncontested basisF (Refine.history (pin3H H) (pin3Ks ks)) (pin3Ks ks).reverse.length)
+    (ok : parseProof (Refine.history (pin3H H) (pin3Ks ks)) (script log)
+      (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
     (hTerm : ∀ claims wide val,
-      let a := packet D (Refine.history H ks)
-        (Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves)
+      let a := packet D (Refine.history (pin3H H) (pin3Ks ks))
+        (Online.attempt basisF D (v2Packing D)
+          (Refine.history (pin3H H) (pin3Ks ks)) log success leaves)
       TerminalSpec pub pay claims r.p.point_alpha wide val
         (a.w .copy) (a.w .theta) (a.w .equality) (a.w .mu) (a.w .masked)
         (fun i => (messages D layout a).answers (Fin.castLE (by decide : 4 ≤ 7) i))) :
-    let a := packet D (Refine.history H ks)
-      (Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves)
+    let a := packet D (Refine.history (pin3H H) (pin3Ks ks))
+      (Online.attempt basisF D (v2Packing D)
+        (Refine.history (pin3H H) (pin3Ks ks)) log success leaves)
     IOP.Sequential.running (fun j : Fin 10 => sem (a.body .masked j.val))
       (a.w .masked) (messages D layout a).total 10 =
-      terminal D (Payment.completeAir pay.toStatement D) m a.w (messages D layout a).answers := by
-  let t := Refine.history H ks
+      terminal D (Payment.Pin3.completeAir pay.toStatement D) m a.w (messages D layout a).answers := by
+  let t := Refine.history (pin3H H) (pin3Ks ks)
   let att := Online.attempt basisF D (v2Packing D) t log success leaves
   let a := packet D t att
   have exec := Online.execution basisF D (v2Packing D) t log success leaves
@@ -866,7 +870,7 @@ theorem source_semantic_running {D : Geometry M F G} {H : Bytes → Block}
   unfold sectionAt at esem
   rw [esem, Result.ok.injEq] at eu_sem
   subst u_sem
-  have hinit_match : init = header ++ data ++ slice (bytes b.val) 16 32 := by
+  have hinit_match : init = Pin3Wire.pin3Header ++ data ++ slice (bytes b.val) 16 32 := by
     have h1 : pre.head? = some init := by rw [hpre_eq, hks_st]; rfl
     exact Option.some.inj (h1.symm.trans hhead)
   obtain ⟨hpos_end, chain, hvals_rows⟩ := read_rows_samples h sem_sl sz_sem eq_sem s (H init)
@@ -903,10 +907,10 @@ theorem source_semantic_running {D : Geometry M F G} {H : Bytes → Block}
     obtain ⟨y, hy, ry⟩ := exec.groups .equality (by decide) (by decide) j
     have hs : Single .equality := ⟨by decide, by decide, by decide, by decide, by decide⟩
     have hp := probe_ordinary_eq ord uniq ok (i := .equality) hs j (0 : Fin 1) rfl habj
-    have ey : y = value (H (suffix (H kr1) 1)) := Option.some.inj (hy.symm.trans hp)
+    have ey : y = value (pin3H H (suffix (H kr1) 1)) := Option.some.inj (hy.symm.trans hp)
     subst ey
     refine ⟨q, hq, cq, ?_⟩
-    rw [vq, ordinaryCoin, ← reduce_basis, ry]; rfl
+    rw [vq, ← pin3H_ordinaryCoin H (H kr1), ordinaryCoin, ← reduce_basis, ry]; rfl
   have hwide_mu : ∃ q, wide.val[10]? = some q ∧ CanonF q ∧ absF q = att.w .mu := by
     obtain ⟨kr1, hkr1, hw1, _⟩ := hvals_rows 15 (by decide)
     obtain ⟨q, hq, cq, vq⟩ := hw1 (by decide)
@@ -915,9 +919,9 @@ theorem source_semantic_running {D : Geometry M F G} {H : Bytes → Block}
     obtain ⟨y, hy, ry⟩ := exec.groups .mu (by decide) (by decide) (0 : Fin 1)
     have hs : Single .mu := ⟨by decide, by decide, by decide, by decide, by decide⟩
     have hp := probe_ordinary_eq ord uniq ok (i := .mu) hs (0 : Fin 1) (0 : Fin 1) rfl habj
-    have ey : y = value (H (suffix (H kr1) 1)) := Option.some.inj (hy.symm.trans hp)
+    have ey : y = value (pin3H H (suffix (H kr1) 1)) := Option.some.inj (hy.symm.trans hp)
     subst ey
-    exact ⟨q, by simpa [wideSlot] using hq, cq, by rw [vq, ordinaryCoin, ← reduce_basis, ry]; rfl⟩
+    exact ⟨q, by simpa [wideSlot] using hq, cq, by rw [vq, ← pin3H_ordinaryCoin H (H kr1), ordinaryCoin, ← reduce_basis, ry]; rfl⟩
   have hwide_eta : ∃ q, wide.val[11]? = some q ∧ CanonF q ∧ absF q = att.w .eta := by
     obtain ⟨kr1, hkr1, hw1, _⟩ := hvals_rows 16 (by decide)
     obtain ⟨q, hq, cq, vq⟩ := hw1 (by decide)
@@ -926,9 +930,9 @@ theorem source_semantic_running {D : Geometry M F G} {H : Bytes → Block}
     obtain ⟨y, hy, ry⟩ := exec.groups .eta (by decide) (by decide) (0 : Fin 1)
     have hs : Single .eta := ⟨by decide, by decide, by decide, by decide, by decide⟩
     have hp := probe_ordinary_eq ord uniq ok (i := .eta) hs (0 : Fin 1) (0 : Fin 1) rfl habj
-    have ey : y = value (H (suffix (H kr1) 1)) := Option.some.inj (hy.symm.trans hp)
+    have ey : y = value (pin3H H (suffix (H kr1) 1)) := Option.some.inj (hy.symm.trans hp)
     subst ey
-    exact ⟨q, by simpa [wideSlot] using hq, cq, by rw [vq, ordinaryCoin, ← reduce_basis, ry]; rfl⟩
+    exact ⟨q, by simpa [wideSlot] using hq, cq, by rw [vq, ← pin3H_ordinaryCoin H (H kr1), ordinaryCoin, ← reduce_basis, ry]; rfl⟩
   have hwide_theta : ∃ q, wide.val[12]? = some q ∧ CanonF q ∧ absF q = att.w .theta := by
     obtain ⟨kr1, hkr1, hw1, _⟩ := hvals_rows 4 (by decide)
     obtain ⟨q, hq, cq, vq⟩ := hw1 (by decide)
@@ -937,9 +941,9 @@ theorem source_semantic_running {D : Geometry M F G} {H : Bytes → Block}
     obtain ⟨y, hy, ry⟩ := exec.groups .theta (by decide) (by decide) (0 : Fin 1)
     have hs : Single .theta := ⟨by decide, by decide, by decide, by decide, by decide⟩
     have hp := probe_ordinary_eq ord uniq ok (i := .theta) hs (0 : Fin 1) (0 : Fin 1) rfl habj
-    have ey : y = value (H (suffix (H kr1) 1)) := Option.some.inj (hy.symm.trans hp)
+    have ey : y = value (pin3H H (suffix (H kr1) 1)) := Option.some.inj (hy.symm.trans hp)
     subst ey
-    exact ⟨q, by simpa [wideSlot] using hq, cq, by rw [vq, ordinaryCoin, ← reduce_basis, ry]; rfl⟩
+    exact ⟨q, by simpa [wideSlot] using hq, cq, by rw [vq, ← pin3H_ordinaryCoin H (H kr1), ordinaryCoin, ← reduce_basis, ry]; rfl⟩
   have hwide_copy : ∀ k : Fin 4, ∃ q, wide.val[13 + k.val]? = some q ∧ CanonF q ∧
       absF q = ((v2Packing D .copy).symm (att.w .copy) k) := by
     intro k
@@ -953,9 +957,9 @@ theorem source_semantic_running {D : Geometry M F G} {H : Bytes → Block}
     obtain ⟨y, hy, ry⟩ := exec.groups .copy (by decide) (by decide) k
     have hs : Single .copy := ⟨by decide, by decide, by decide, by decide, by decide⟩
     have hp := probe_ordinary_eq ord uniq ok (i := .copy) hs k (0 : Fin 1) rfl habj
-    have ey : y = value (H (suffix (H kr1) 1)) := Option.some.inj (hy.symm.trans hp)
+    have ey : y = value (pin3H H (suffix (H kr1) 1)) := Option.some.inj (hy.symm.trans hp)
     subst ey
-    exact ⟨q, hq, cq, by rw [vq, ordinaryCoin, ← reduce_basis, ry]; rfl⟩
+    exact ⟨q, hq, cq, by rw [vq, ← pin3H_ordinaryCoin H (H kr1), ordinaryCoin, ← reduce_basis, ry]; rfl⟩
   -- Connect `vals` (length 120) to `(messages D layout a).answers` for `i < 4, c < 30`.
   have htail_bytes : bytes tail.val = rowRecord (bytes b.val) 27#u8 := by
     have hle : pos.val ≤ sem_sl.val.length := by omega
@@ -969,8 +973,8 @@ theorem source_semantic_running {D : Geometry M F G} {H : Bytes → Block}
   obtain ⟨hdata27, hdec120, _⟩ := last_record (bytes b.val) r.claims last tail data27 vals
     htail_bytes hparse_st hdec_st
   have hb27 : a.body .ood 0 = pieces (bytes b.val) r.claims 27 2400 :=
-    boundBody t (script log) (bytes b.val) r.claims stops data z ok 27 [3] 2400
-      (by decide) rfl (by decide)
+    (boundBody t (script log) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok 27 [3] 2400
+      (by decide) rfl (by decide)).trans (Pin3Wire.pieces_swapMagic _ _ _ _)
   have hvals_len : vals.val.length = 120 := hdec120.1
   have hvals_at : ∀ (k : Fin 4) (c : Fin 30),
       ∃ q, vals.val[30 * k.val + c.val]? = some q ∧ CanonF q ∧
@@ -1067,8 +1071,8 @@ theorem source_semantic_running {D : Geometry M F G} {H : Bytes → Block}
   rw [hadd_st, Result.ok.injEq] at eqa
   subst eqa
   have hbody16 : a.body .eta 0 = pieces (bytes b.val) r.claims 16 20 :=
-    boundBody t (script log) (bytes b.val) r.claims stops data z ok 16 [2] 20
-      (by decide) rfl (by decide)
+    (boundBody t (script log) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok 16 [2] 20
+      (by decide) rfl (by decide)).trans (Pin3Wire.pieces_swapMagic _ _ _ _)
   have hbody_m : ∀ j : Fin 10, a.body .masked j.val = pieces (bytes b.val) r.claims (17 + j.val) 540 := by
     intro j
     have hmem : 17 + j.val ∈ rows := by simp [rows]; omega
@@ -1078,9 +1082,9 @@ theorem source_semantic_running {D : Geometry M F G} {H : Bytes → Block}
       unfold stageOf
       rw [ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
       simp
-    have hbb := boundBody t (script log) (bytes b.val) r.claims stops data z ok (17 + j.val)
+    have hbb := boundBody t (script log) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok (17 + j.val)
       [2] 540 hmem hshape (by rw [hst_j]; exact j.isLt)
-    rw [hst_j] at hbb
+    rw [hst_j, Pin3Wire.pieces_swapMagic] at hbb
     exact hbb
   have halpha_get : (fun j : Fin 10 => absF (r.p.point_alpha.val[j.val]?.getD Quintic.ZERO)) = a.w .masked := by
     funext j; obtain ⟨q, hq, _, vq⟩ := halpha j; rw [hq, Option.getD_some, vq]; rfl
@@ -1091,9 +1095,9 @@ theorem source_semantic_running {D : Geometry M F G} {H : Bytes → Block}
     simp only [messages, hbody16]
   change IOP.Sequential.running (fun j : Fin 10 => sem (a.body .masked j.val))
       (a.w .masked) (messages D layout a).total 10 =
-      terminal D (Payment.completeAir pay.toStatement D) m a.w (messages D layout a).answers
+      terminal D (Payment.Pin3.completeAir pay.toStatement D) m a.w (messages D layout a).answers
   rw [hraw_eq, htot_eq, ← halpha_get, ← vsum, heq_st, vqa, vmask, vqm, veta, vterm]
-  simp only [terminal, Payment.completeAir, Payment.terminalAt]
+  simp only [terminal, Payment.Pin3.completeAir, Payment.Pin3.terminalAt]
   rfl
 
 #print axioms wide_round_f5_refines

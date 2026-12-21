@@ -1,5 +1,11 @@
 # Composed Model-Level Security of Aspis V2
 
+In [BRIDGE.md](BRIDGE.md) I derive spending witnesses for the 139-link verifier. In [PRIV3.md](PRIV3.md) I use the same relation for the prover and prove the campaign privacy bound with 8,246 free cells. The current `V2Model.secure` uses `V2Model.Live.Setting` and requires no relation bridge premise. I retained the earlier running theorems as `secure_bridge_pin2` and `secure_conditional`. In [MODEL4](MODEL4.md) I use the PIN-3 wire constants and remove the relation bridge premise from the source and translated variants. I state the remaining implementation and non-vacuity obligations there.
+
+## The earlier conditional model
+
+The statements, figures and replay counts below refer to the conditional version, then called `V2Model.secure`.
+
 Aspis V2 is an experimental Circle STARK private payment protocol over the Mersenne prime field `M31` (`p = 2^31 - 1`), using width-24 Poseidon2 (`R_F = 8`, `R_P = 22`, rate `r = 14`, capacity `c = 10`) for note commitments, nullifiers, and Merkle compression, and SHA-256 for Merkle tree commitments and Fiat-Shamir transcript challenges. In `docs/v2-128/model/V2Model.lean`, we prove composed model-level security theorems for one unrestricted adaptive attacker interacting in a campaign of `n` honest payments, `k` submitted proofs, and `Q` shared SHA-256 random-oracle queries over one joint probability space (`runningCampaign` in `V2Model.secure`, `sourceCampaign` in `V2Model.secure_source` and `V2Model.secure_translated`, and the accepted PIN-2 specialisation `V2Model.secure_pin2` on `realCampaign`). Every theorem uses zero `sorry` and zero `native_decide`; `V2Model.secure`, `V2Model.secure_source`, and `V2Model.secure_pin2` depend only on the three standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), while `V2Model.secure_translated` additionally carries the three Aeneas `IntoIter` host axioms (`prover_host`).
 
 ## 1. The Composed Theorems
@@ -79,7 +85,7 @@ For PIN-3 privacy, `docs/v2-128/lean436/Pin3/` (`docs/v2-128/PIN3-RANK.md`) prov
 * `pin3PrivacyBound_exact_96`: exact symbolic rational identity at `n = k = p = 2^20, Q = 2^96`, matching `V2.ZK.Pin3.exactCampaign` in `docs/v2-128/lean436/Pin3/generated/Pin3/Campaign.lean` digit-for-digit;
 * `pin3PrivacyBound_96_enclosure` and `pin3PrivacyBound_96_zero_enclosure`: kernel-checked enclosures `620900 / 10^45 < pin3PrivacyBound < 620901 / 10^45 < 2^-130` (`130.242762` bits), and `pin3PrivacyBound_64_lt_dy160` (`< 2^-160` at `Q = 2^64`).
 
-As recorded in `docs/v2-128/PIN3-RANK.md`, lifting the distributional `Close` theorem itself from the `8,250`-cell PIN-2 prover (`rolling 8250`) to an `8,246`-cell PIN-3 prover (`rolling 8246`) remains open until the PIN-3 AIR `Payment.relation` and prover are instantiated in Lean.
+The [PIN-3 campaign proof](PRIV3.md) now establishes this distance bound directly for the running counter on 8,246 cells.
 
 ## 5. Classified Hypothesis List
 
@@ -110,7 +116,7 @@ In `docs/v2-128/model/Pin3Witness.lean` and `docs/v2-128/model/NonVacuity.lean`,
 Target not yet established for overall compiled on-chain security above 128 bits. Four obligations remain outside the proved model-level theorems:
 
 1. **128-bit primitive ceiling**: SHA-256 birthday collisions saturate `min 1 modelBound = 1` at `Q = 2^128` (`V2Model.modelBound_128_gt_one`), and Plonky3 0.6.1 width-24 Poseidon2 (`R_F = 8`, `R_P = 22`) targets 128-bit classical security rather than a security level strictly above 128 bits.
-2. **PIN-2 to PIN-3 AIR bridge (`Pin2ToPin3RelationBridge` and `rolling 8246` prover)**: `V2Model.secure` isolates the upgrade from `campaign/Batch.lean`'s PIN-2 133-link `Payment.relation` to the PIN-3 139-link `Pin3AirRelation` as one explicit named obligation (`Pin2ToPin3RelationBridge`). Likewise, `docs/v2-128/lean436/Pin3/` certifies the four PIN-3 masking minors (`8,246` free cells, `130.242762` bits), and `V2Model.pin3PrivacyBound_96_enclosure` matches that exact enclosure, but instantiating `Priv/P14/Measure.lean` and `multirho/RunningPrivacy.lean` on an `8,246`-cell PIN-3 prover remains open until the PIN-3 AIR is implemented.
+2. **Public information about payments.** The [relation bridge](BRIDGE.md) and [running prover](PRIV3.md) cover the PIN-3 model. The simulation compares proofs for the same public payments. Secrecy of related output salts and the interpretation of a fixed input schedule for successive payments require separate arguments.
 3. **PIN-3 Rust, SBF, and Aeneas correspondence**: implementing the PIN-3 AIR and pool changes in Rust, establishing a new pin, proving Aeneas verifier/prover/pool correspondence for PIN-3, and running signed LiteSVM positive and negative tests remain separate engineering and verification phases.
 4. **Independent referee audit**: the repaired modules and new headlines under `docs/v2-128/model/` are registered in `docs/v2-128/replay/HEADLINES.tsv` with status `PENDING-REFEREE` (while `V2Model.secure_pin2` retains `ACCEPT-WITH-SCOPE` from `REFEREE-MODEL.md`).
 

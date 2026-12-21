@@ -1,0 +1,80 @@
+
+open V2.Redirect V2.Redirect2
+
+theorem ownerChecked : modelPoseidon24Ops.ownerKey honest.sk = dig out0 :=
+  headEq (checked
+    (s := fun i => if i = 14 then 0x41530001 else if i = 15 then 10 else 0)
+    (a := fun i => if h : i < 10 then honest.sk ⟨i,h⟩ else 0)
+    (by decide +kernel) (by decide +kernel) cert0)
+
+theorem nullState : StateMatches (nullifierFinalState honest.sk honest.salt) out26 :=
+  nextBlock (a := second (joinInput honest.sk honest.salt))
+    (checked (s := initial25) (a := first (joinInput honest.sk honest.salt))
+      (by decide +kernel) (by decide +kernel) cert25)
+    (by decide +kernel) cert26
+
+theorem saltChecked : honest.changeSalt = FG.d1 false honest.sk honest.salt := by
+  have eq := nextBlock (a := fun i => if i = 0 then FG.domain false else 0)
+    nullState (by decide +kernel) cert29
+  funext i
+  exact Eq.trans (b := (out29.getD (if i.val < 4 then 10+i.val else i.val-4) 0 : M))
+    (by fin_cases i <;> rfl) (eq _ (by split <;> omega)).symm
+
+theorem inputChecked : inputCommitmentB3 modelPoseidon24Ops pub honest = dig out2 := by
+  unfold inputCommitmentB3
+  rw [ownerChecked]
+  exact headEq (nextBlock (a := lastNote honest.inputValue.val pub.assetId honest.salt)
+    (checked (s := initNote) (a := firstNote (dig out0) honest.salt)
+      (by decide +kernel) (by decide +kernel) cert1)
+    (by decide +kernel) cert2)
+
+theorem changeChecked : changeCommitmentB3 modelPoseidon24Ops pub honest = dig out31 :=
+  headEq (nextBlock (a := lastNote honest.changeValue.val pub.assetId honest.changeSalt)
+    (checked (s := initNote) (a := firstNote honest.changeOwner honest.changeSalt)
+      (by decide +kernel) (by decide +kernel) cert30)
+    (by decide +kernel) cert31)
+
+-- RECIPIENT
+theorem recipientSaltChecked : honest.recipientSalt = FG.d1 true honest.sk honest.salt := by
+  have eq := nextBlock (a := fun i => if i = 0 then FG.domain true else 0)
+    nullState (by decide +kernel) cert32
+  funext i
+  exact Eq.trans (b := (out32.getD (if i.val < 4 then 10+i.val else i.val-4) 0 : M))
+    (by fin_cases i <;> rfl) (eq _ (by split <;> omega)).symm
+
+theorem recipientChecked : recipientCommitmentB3 modelPoseidon24Ops pub honest = dig out28 :=
+  headEq (nextBlock (a := lastNote honest.outputValue.val pub.assetId honest.recipientSalt)
+    (checked (s := initNote) (a := firstNote honest.recipientOwner honest.recipientSalt)
+      (by decide +kernel) (by decide +kernel) cert27)
+    (by decide +kernel) cert28)
+-- END RECIPIENT
+
+def path (n : ℕ) : Fin n → Bool × Digest24 := fun i => honest.path ⟨i.val % 24, by omega⟩
+
+theorem prefix0 :
+    B3.fold honest.pair.secondOccupied (dig out2) 0 (path 0) = dig out2 := rfl
+
+-- PATH
+
+theorem spend : Spend pub honest := by
+  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, saltChecked, ?_⟩
+  · rw [modelPoseidon24Ops_nullifier_eq_state, headEq nullState]
+    decide +kernel
+  · decide +kernel
+  · rw [changeChecked]
+    decide +kernel
+  · -- VARIANT
+  · rw [inputChecked]
+    decide +kernel
+  · decide +kernel
+  · decide +kernel
+  · rw [inputChecked]
+    have he : path 24 = honest.path := by
+      funext i
+      unfold path
+      exact congrArg honest.path (Fin.ext (Nat.mod_eq_of_lt i.isLt))
+    rw [← he, prefix24]
+    decide +kernel
+  · -- SALT
+
+#print axioms spend

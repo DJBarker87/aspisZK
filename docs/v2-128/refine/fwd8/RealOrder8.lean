@@ -81,11 +81,11 @@ theorem scanTupleOf_of_prefix (y : Fin 64 → Line₁)
     List.getElem_ofFn]
   rfl
 
-/-- The referee's 21 scan-order query indices of `SPL-withdrawal-fee37`. -/
+/-- The 21 scan-order query indices of the frozen V2-PIN-3 withdrawal (`5406a314...`, `ASPIS5FG`). -/
 def realList : List ℕ :=
-  [108758, 1910237, 357376, 593939, 170299, 1091331, 1378071, 501321,
-   1134684, 295698, 1704393, 1512755, 1206481, 1865755, 771177, 768814,
-   1337545, 759485, 2065597, 1336305, 999014]
+  [7080, 1098866, 1226631, 430541, 2036442, 273151, 127977, 447342,
+   184636, 117845, 790500, 1900144, 1705607, 698339, 2015053, 1446866,
+   294081, 1806971, 472707, 980208, 637750]
 
 theorem realList_length : realList.length = 21 := rfl
 
@@ -116,12 +116,12 @@ theorem realIndex_injective : Function.Injective realIndex := by
 theorem realOrd_injective : Function.Injective realOrd :=
   V2.Sound.RO.Exchange.line.symm.injective.comp realIndex_injective
 
-/-- The referee's order is not increasing in the line index: draw 1 (`1910237`) precedes
-draw 2 (`357376`). -/
+/-- The V2-PIN-3 withdrawal scan order is not increasing in the line index: draw 2
+(`1226631`) precedes draw 3 (`430541`). -/
 theorem realOrd_not_sorted :
     ¬ StrictMono fun i : Fin 21 => (V2.Sound.RO.Exchange.line (realOrd i)).val := by
   intro hmono
-  have h := hmono (show (1 : Fin 21) < 2 by decide)
+  have h := hmono (show (2 : Fin 21) < 3 by decide)
   simp only [realOrd, Equiv.apply_symm_apply, realIndex] at h
   norm_num [realList] at h
 

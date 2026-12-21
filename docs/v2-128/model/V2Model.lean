@@ -1,26 +1,31 @@
 import model.Hypotheses
+import model.Bridge.Ledger
 import Helper
-
+import priv3.Secure
 /-!
-# Composed Model-Level Security Theorems for Aspis V2 (`V2Model.secure`)
+# Composed Model-Level Security Theorems for Aspis V2 (`V2Model.secure_bridge_pin2`)
 
 Establishes composed model-level security theorems for Aspis V2 across a campaign of `n`
 honest payments, `k` submitted proofs, and `Q` shared random-oracle queries against ONE
 unrestricted adaptive attacker on ONE joint probability space:
 
-* `V2Model.secure` on `runningCampaign` (composing refereed `multirho/RunningPrivacy.lean`
+* `V2Model.secure_bridge_pin2` on `runningCampaign` (composing refereed `multirho/RunningPrivacy.lean`
   with 32-byte per-payment master seeds, `CSPRNGUniform`, lazy 8-attempt stopping,
   `rolling 8250` running counter, and `ProverRefine2.rustActOf`, standard axioms only);
-* `V2Model.secure_source` on `sourceCampaign` (composing refereed `multirho/Aborts.lean`
+* `V2Model.secure_source_pin2` on `sourceCampaign` (composing refereed `multirho/Aborts.lean`
   `sourcePrivacy` under `RefinesUntilFailure`, permitting arbitrary continuation after
   `.failedSeed`, standard axioms only);
-* `V2Model.secure_translated` on `sourceCampaign` (composing refereed `multirho/Helper.lean`
+* `V2Model.secure_translated_pin2` on `sourceCampaign` (composing refereed `multirho/Helper.lean`
   `translatedEq` / `ownerSourcePrivacy` with Aeneas-translated
   `AspisV2Prover...build_copy_helper_f5w24`, `prover_host` axiom profile);
 * `V2Model.secure_pin2` on `realCampaign` (the accepted PIN-2 specialisation establishing
   (a), (b), and (c) without `FaerieSaltCR`, preserved verbatim).
 
-In `V2Model.secure`, `V2Model.secure_source`, and `V2Model.secure_translated`:
+The running theorem uses the 139-link verifier for submissions and
+PIN-3 witnesses for replays. The source and translation variants retain
+their conditional PIN-2 statements. See BRIDGE.md for the distinction.
+
+In `V2Model.secure_conditional`, `V2Model.secure_source_pin2`, and `V2Model.secure_translated_pin2`:
 * **(a) Knowledge soundness / no unearned acceptance**: except with probability
   `min 1 (overhead n Q)`, every accepted submission `i : Fin k` has a valid spend witness
   recovered by honest replay or the `Cost3`-metered byte extractor `runBatch`
@@ -613,15 +618,15 @@ private theorem secure_of_close {I V : Type} {h m n Q k U : ℕ}
     unfold modelBound
     linarith
 
-/-! ## 5. Main Composed Model-Level Security Theorems (`secure`, `secure_source`, `secure_translated`) -/
+/-! ## 5. Main Composed Model-Level Security Theorems (`secure`, `secure_source_pin2`, `secure_translated_pin2`) -/
 
-/-- **Headline Theorem (`V2Model.secure`)**: ONE composed model-level security theorem for
+/-- **Legacy conditional theorem (`V2Model.secure_conditional`)**: ONE composed model-level security theorem for
 Aspis V2 on the `multirho` running-counter seeded probability space `runningCampaign`
 (32-byte per-payment master seeds, `CSPRNGUniform`, lazy 8-attempt stopping, `rolling 8250`
 counter, `ProverRefine2.rustActOf`), with conjunct (d) **derived** from extracted witnesses
 via `Pin2ToPin3RelationBridge`, `WorkAccounting` separated from `Setting`, and standard
 axioms only. -/
-theorem secure {I V : Type} {h m n Q k U : ℕ}
+theorem secure_conditional {I V : Type} {h m n Q k U : ℕ}
     {schedule : Schedule h m}
     {build : Public h m → Plan I V n Q k}
     {spec : FaerieSaltSpec}
@@ -665,11 +670,11 @@ theorem secure {I V : Type} {h m n Q k U : ℕ}
       Q 0 0 (by omega) (M.rustMasked x))
     C
 
-/-- **Conditional Implementation Security (`V2Model.secure_source`)**: composes refereed
+/-- **Conditional Implementation Security (`V2Model.secure_source_pin2`)**: composes refereed
 `V2.MultiRho.sourcePrivacy` (allowing arbitrary continuation after `.failedSeed` under
 `RefinesUntilFailure`) into the full five-conjunct composed model-level security theorem
 on `sourceCampaign`, with standard axioms only. -/
-theorem secure_source {I V : Type} {h m n Q k U : ℕ}
+theorem secure_source_pin2 {I V : Type} {h m n Q k U : ℕ}
     {schedule : Schedule h m}
     {build : Public h m → Plan I V n Q k}
     {spec : FaerieSaltSpec}
@@ -707,12 +712,12 @@ theorem secure_source {I V : Type} {h m n Q k U : ℕ}
       Q 0 0 (by omega) (M.rustMasked x))
     C
 
-/-- **Translated Copy-Helper Composed Security (`V2Model.secure_translated`)**: composes
+/-- **Translated Copy-Helper Composed Security (`V2Model.secure_translated_pin2`)**: composes
 refereed `V2.MultiRho.translatedEq` / `V2.MultiRho.ownerSourcePrivacy` (replacing abstract
 `rustActOf` by the Aeneas-translated Rust helper `AspisV2Prover...build_copy_helper_f5w24`)
 into the full five-conjunct composed model-level security theorem on `sourceCampaign`
 (`prover_host` axiom profile). -/
-theorem secure_translated {I V : Type} {h m n Q k U : ℕ}
+theorem secure_translated_pin2 {I V : Type} {h m n Q k U : ℕ}
     {schedule : Schedule h m}
     {build : Public h m → Plan I V n Q k}
     {spec : FaerieSaltSpec}
@@ -761,7 +766,7 @@ theorem secure_translated {I V : Type} {h m n Q k U : ℕ}
         badRedirectEvent schedule build S.redirectTarget p ∨
         badDupNoteEvent S B p) ≤
       min 1 (modelBound n Q k U h m)) :=
-  secure_source S B W keyLaw
+  secure_source_pin2 S B W keyLaw
     { keysUniform := hkeys
       srcLaw := srcLaw
       srcEntropy := srcEntropy
@@ -854,8 +859,440 @@ theorem secure_pin2 {I V : Type} {h m n Q k U : ℕ}
 #print axioms general_diverted_hit
 #print axioms no_unearned_acceptance_of_explained
 #print axioms derived_pin3_of_not_badDupNote
-#print axioms secure
-#print axioms secure_source
-#print axioms secure_translated
+#print axioms secure_conditional
+#print axioms secure_source_pin2
+#print axioms secure_translated_pin2
 #print axioms secure_pin2
+
+/- PIN-3 uses the same privacy coupling and joint probability space.
+We specialise the reductions to the new acceptance predicate. -/
+namespace Bridge
+
+theorem simulate_of_close {I V : Type} {n Q : ℕ}
+    (family : I → PublicPayment) (client : Client I V n Q) (k : ℕ)
+    (realDist : PMF (CampaignOut I V))
+    (hpriv : Close realDist (Wire.interact v2EquivF_comp family (record client [] []) start)
+      (Joint.campaignBound n Q 0 0))
+    (P : View I → Prop) :
+    mass (realDist.map projectView) P ≤
+      mass (simWorldLaw v2EquivF_comp n Q)
+        (fun sw => P (seen family client sw) ∧ V2.Campaign.Pin3.batchOK family client k sw) +
+      overhead n Q := by
+  have priv := Close.map hpriv projectView
+  have disj : DisjointDom (traceStore []) start := fun _ h => by
+    unfold traceStore at h; simp [List.lookup] at h
+  have tx0 : TxOnly family start [] [] := fun _ h => by unfold start at h; simp at h
+  have cp := Close_interact_coupled v2EquivF_comp family client [] start [] [] [] disj tx0
+  rw [combineStore_empty_start] at cp
+  let μ := simWorldLaw v2EquivF_comp n Q
+  have eq : coupledInteract v2EquivF_comp family client [] start [] [] [] =
+      μ.map (fun sw => (sim family client sw).toSimState) := by
+    rw [coupledInteract_eq_simTape_exec]
+    unfold μ simWorldLaw
+    rw [PMF.map_bind]
+    apply congrArg (PMF.bind _)
+    funext ω
+    rw [PMF.map_comp]; rfl
+  have h1 : mass (realDist.map projectView) P ≤ mass μ (fun sw => P (seen family client sw)) +
+      (Joint.campaignBound n Q 0 0 + 1124 * (n : ℝ) * ((Q : ℝ) + 1124 * (n : ℝ)) / (radix : ℝ)) := by
+    have h := priv.trans cp (PMF.pure ∘ fun v => decide (P v))
+    rw [eq, PMF.map_comp] at h
+    rw [add_comm]
+    apply sub_le_iff_le_add.mp
+    change |mass (realDist.map projectView) P -
+      mass (μ.map ((fun st => (st.tr_ask, st.qs)) ∘ fun sw => (sim family client sw).toSimState)) P| ≤ _ at h
+    unfold V2.Campaign.mass at h
+    rw [PMF.map_comp, PMF.map_comp] at h
+    unfold V2.Campaign.mass
+    rw [PMF.map_comp]
+    simpa only [List.length_nil, Nat.cast_zero, zero_add, Function.comp_def, V2.Campaign.seen] using!
+      (abs_sub_le_iff.mp h).1
+  have tx := prob_txDigestHit_le v2EquivF_comp family client
+  rw [eq, PMF.map_comp] at tx
+  have h2 := splitMass μ (fun sw => P (seen family client sw))
+    (fun sw => P (seen family client sw) ∧ V2.Campaign.Pin3.batchOK family client k sw)
+    (fun sw => TxDigestHit (sim family client sw).toSimState ∨ V2.Campaign.Pin3.missing family client sw)
+    (fun sw hp => or_iff_not_imp_right.mpr fun hn =>
+      ⟨hp, V2.Campaign.Pin3.allBatches family client k sw (fun h => hn (.inl h)) (fun h => hn (.inr h))⟩)
+  have h3 := (splitMass μ _ (fun sw => TxDigestHit (sim family client sw).toSimState)
+      (V2.Campaign.Pin3.missing family client) (fun _ h => h)).trans (add_le_add tx (V2.Campaign.Pin3.missingMass family client))
+  unfold overhead
+  refine h1.trans ((add_le_add_left (h2.trans (add_le_add_right h3 _)) _).trans_eq ?_)
+  unfold μ V2.Campaign.mass
+  ring
+
+theorem general_diverted_hit {I V : Type} {n Q k : ℕ}
+    (family : I → PublicPayment) (client : Client I V n Q)
+    (submit : View I → Fin k → Offer) (tgt : I → Offer → Prop)
+    (hsame : ∀ j a, tgt j a → a.pay.nullifier = (family j).data.nullifier)
+    (sw : Tape n Q)
+    (hdiv : V2.Campaign.Pin3.diverted family client submit tgt sw) :
+    hit family client submit sw := by
+  obtain ⟨ok, i, acc, fr, j, hj, htgt⟩ := hdiv
+  let v := seen family client sw
+  let z := (sim family client sw).tr_pure_final
+  have batch := ok 1 (by have := i.isLt; omega) (fun _ => submit v i) (fun _ => ⟨fr, acc⟩)
+  obtain ⟨_, y, got, valid, _⟩ := batch.1 0
+  have eq : (runBatch z (submit v)).val i = some y := by
+    rw [runBatch, V2.Cost.CostM.bind_val, V2.Cost.CostM.tabM_val] at got ⊢
+    exact got
+  refine ⟨j, hj, i, V2.Redirect.opening y, congrArg (Option.map V2.Redirect.opening) eq,
+    (opened valid.1).trans (hsame j (submit v i) htgt)⟩
+
+/-! ## 3. Bad Events on the Single Joint Probability Space -/
+
+def badSoundEvent {I V : Type} {h m n Q k : ℕ}
+    (d : Schedule h m) (build : Public h m → Plan I V n Q k)
+    (w : ∀ x, HonestData (build (publish d x)).family) :
+    Keys h × CampaignOut I V → Prop :=
+  fun p =>
+    let b := build (publish d p.1)
+    ¬ V2.Campaign.Pin3.explained b.family b.client b.submit (w p.1) (projectView p.2)
+
+def badRedirectEvent {I V : Type} {h m n Q k : ℕ}
+    (d : Schedule h m) (build : Public h m → Plan I V n Q k)
+    (tgt : Keys h → I → Offer → Prop) :
+    Keys h × CampaignOut I V → Prop :=
+  fun p =>
+    let b := build (publish d p.1)
+    V2.Campaign.Pin3.redirect (Q := Q) b.family b.submit (tgt p.1) (projectView p.2)
+
+def derivedPin3Safe {I V : Type} {h m n Q k : ℕ}
+    {schedule : Schedule h m} {build : Public h m → Plan I V n Q k}
+    (S : Setting schedule build)
+    (x : Keys h) (v : View I) : Prop :=
+  let b := build (publish schedule x)
+  ∃ sw : Tape n Q,
+    sw ∈ (simWorldLaw v2EquivF_comp n Q).support ∧
+    seen b.family b.client sw = v ∧
+    V2.Campaign.Pin3.batchOK b.family b.client k sw ∧
+    LedgerValid (pin3Profile modelPoseidon24Ops v2FaerieSaltSpec) (derivedLedgerOfTape S x sw) ∧
+    NoEmptyCommitment modelPoseidon24Ops (derivedLedgerOfTape S x sw) ∧
+    ¬ dupNoteHit modelPoseidon24Ops (derivedLedgerOfTape S x sw) (S.dupClaim v)
+
+def badDupNoteEvent {I V : Type} {h m n Q k : ℕ}
+    {schedule : Schedule h m} {build : Public h m → Plan I V n Q k}
+    (S : Setting schedule build) :
+    Keys h × CampaignOut I V → Prop :=
+  fun p => ¬ derivedPin3Safe S p.1 (projectView p.2)
+
+theorem no_unearned_acceptance_of_explained {I V : Type} {h m n Q k : ℕ}
+    (d : Schedule h m) (build : Public h m → Plan I V n Q k)
+    (w : ∀ x, HonestData (build (publish d x)).family)
+    (p : Keys h × CampaignOut I V)
+    (hok : ¬ badSoundEvent d build w p) (i : Fin k)
+    (hacc : V2.Campaign.Pin3.accepts Q (projectView p.2).1 ((build (publish d p.1)).submit (projectView p.2) i)) :
+    ∃ y, Pin3AirRelation ((build (publish d p.1)).submit (projectView p.2) i).pay.toStatement
+      v2Geometry y :=
+  V2.Campaign.Pin3.explained_valid _ _ _ (w p.1) (projectView p.2) (Classical.not_not.mp hok) i hacc
+
+theorem derived_pin3_of_not_badDupNote {I V : Type} {h m n Q k : ℕ}
+    {schedule : Schedule h m} {build : Public h m → Plan I V n Q k}
+    (S : Setting schedule build)
+    (p : Keys h × CampaignOut I V)
+    (hok : ¬ badDupNoteEvent S p) :
+    ∃ sw : Tape n Q,
+      sw ∈ (simWorldLaw v2EquivF_comp n Q).support ∧
+      seen (build (publish schedule p.1)).family (build (publish schedule p.1)).client sw =
+        projectView p.2 ∧
+      V2.Campaign.Pin3.batchOK (build (publish schedule p.1)).family (build (publish schedule p.1)).client k sw ∧
+      LedgerValid (pin3Profile modelPoseidon24Ops v2FaerieSaltSpec) (derivedLedgerOfTape S p.1 sw) ∧
+      NoEmptyCommitment modelPoseidon24Ops (derivedLedgerOfTape S p.1 sw) ∧
+      ¬ dupNoteHit modelPoseidon24Ops (derivedLedgerOfTape S p.1 sw)
+        (S.dupClaim (projectView p.2)) :=
+  Classical.not_not.mp hok
+
+/-! ## 4. Shared Core Proof for Any Privacy-Close Campaign Distribution -/
+
+private theorem secure_of_close {I V : Type} {h m n Q k U : ℕ}
+    {schedule : Schedule h m}
+    {build : Public h m → Plan I V n Q k}
+    {ownerMeter : Meter h m k (Tape n Q)}
+    {nfMeter : WorkMeter (Keys h × Tape n Q) NullifierPair}
+    {saltMeter : WorkMeter (Keys h × Tape n Q) SaltCollisionPair}
+    (S : Setting schedule build)
+    (W : WorkAccounting schedule build (derivedLedgerOfTape S) S.dupClaim
+      ownerMeter nfMeter saltMeter U)
+    (keyLaw : PMF (Keys h))
+    (hkeys : WalletKeysIndependentUniform keyLaw)
+    (dist : Keys h → PMF (CampaignOut I V))
+    (hpriv : ∀ x,
+      Close (dist x)
+        (Wire.interact v2EquivF_comp (build (publish schedule x)).family
+          (record (build (publish schedule x)).client [] []) start)
+        (Joint.campaignBound n Q 0 0))
+    (C : CryptoAssumptions v2FaerieSaltSpec ownerMeter nfMeter saltMeter) :
+    let μ_real := jointCampaign keyLaw dist
+    let μ_sim := simCampaign keyLaw schedule build
+    let t := work n Q k U
+    -- (a) Knowledge soundness / no unearned acceptance
+    (mass μ_real (badSoundEvent schedule build S.honestData) ≤ min 1 (overhead n Q)) ∧
+    -- (b) No redirect of any honest proof (general same-nullifier predicate, remainder = 0)
+    (mass μ_real (badRedirectEvent schedule build S.redirectTarget) ≤
+      min 1 (overhead n Q + (ownerBound t h m : ℝ) + (crBound t : ℝ))) ∧
+    -- (c) Campaign privacy (full observable output) + PIN-3 8,246-cell numerical comparison
+    (Close μ_real μ_sim (privacyBoundOfFree 8250 pin2RetryGeom n Q 0 0) ∧
+      pin3PrivacyBound n Q 0 0 ≤ privacyBoundOfFree 8250 pin2RetryGeom n Q 0 0) ∧
+    -- (d) PIN-3 empty-slot exclusion and duplicate-note bound
+    (mass μ_real (badDupNoteEvent S) ≤
+      min 1 (overhead n Q + (crBound t : ℝ) + (saltCRBound t : ℝ))) ∧
+    -- (e) Joint upper bound
+    (mass μ_real (fun p =>
+        badSoundEvent schedule build S.honestData p ∨
+        badRedirectEvent schedule build S.redirectTarget p ∨
+        badDupNoteEvent S p) ≤
+      min 1 (modelBound n Q k U h m)) := by
+  intro μ_real μ_sim t
+  let μ := simWorldLaw v2EquivF_comp n Q
+  let P : Keys h → Plan I V n Q k := fun x => build (publish schedule x)
+  have hlinks : covers schedule build :=
+    covers_of_openings schedule build S.honestData S.honestLink
+  -- Reduction probability bounds from the three named cryptographic assumptions:
+  have hOwner :
+      avg (fun x => mass μ (fun sw => guessed x (algorithm build (publish schedule x) sw))) ≤
+        (ownerBound t h m : ℝ) :=
+    C.ownerNfPre schedule μ (algorithm build) t
+      (chargedAll schedule build ownerMeter U W.ownerAccounted)
+  have hNf :
+      avg (fun x => mass μ (fun sw =>
+        ∃ pr, nfReduction schedule build S.dupClaim (x, sw) = some pr ∧ pr.valid)) ≤
+        (crBound t : ℝ) := by
+    rw [← mass_simTapeJoint_eq_avg hkeys]
+    exact C.nullifierCR (simTapeJoint keyLaw n Q)
+      (nfReduction schedule build S.dupClaim) t (W.nfAccounted keyLaw)
+  have hSalt :
+      avg (fun x => mass μ (fun sw =>
+        ∃ pr, saltReduction schedule build (derivedLedgerOfTape S) S.dupClaim (x, sw) = some pr ∧
+          pr.valid v2FaerieSaltSpec)) ≤
+        (saltCRBound t : ℝ) := by
+    rw [← mass_simTapeJoint_eq_avg hkeys]
+    exact C.faerieSaltCR (simTapeJoint keyLaw n Q)
+      (saltReduction schedule build (derivedLedgerOfTape S) S.dupClaim) t (W.saltAccounted keyLaw)
+  -- Per-key deterministic reductions on `V2.Campaign.Pin3.batchOK` simulator tapes in `μ.support`:
+  have hRedirStep : ∀ x sw,
+      V2.Campaign.Pin3.redirect (Q := Q) (P x).family (P x).submit (S.redirectTarget x)
+        (seen (P x).family (P x).client sw) →
+      V2.Campaign.Pin3.batchOK (P x).family (P x).client k sw →
+      guessed x (algorithm build (publish schedule x) sw) ∨
+      (∃ pr, nfReduction schedule build S.dupClaim (x, sw) = some pr ∧ pr.valid) := by
+    intro x sw hred hok
+    have hhit := general_diverted_hit (P x).family (P x).client (P x).submit (S.redirectTarget x)
+      (S.redirectTarget_same_nullifier x) sw ⟨hok, hred⟩
+    rcases hit_game schedule build hlinks x sw hhit with hg | hcl
+    · exact Or.inl hg
+    · exact Or.inr (nfReduction_of_clash schedule build S.dupClaim x sw hcl)
+  have hDupStep : ∀ x sw, sw ∈ μ.support →
+      ¬ derivedPin3Safe S x (seen (P x).family (P x).client sw) →
+      V2.Campaign.Pin3.batchOK (P x).family (P x).client k sw →
+      (∃ pr, nfReduction schedule build S.dupClaim (x, sw) = some pr ∧ pr.valid) ∨
+      (∃ pr, saltReduction schedule build (derivedLedgerOfTape S) S.dupClaim (x, sw) = some pr ∧
+        pr.valid v2FaerieSaltSpec) := by
+    intro x sw hsup hunsafe hok
+    have hL := derivedLedgerOfTape_pin3_valid S x sw hok
+    have hnoemp := pin3_no_empty_commitment modelPoseidon24Ops v2FaerieSaltSpec _ hL
+    have hhit : dupNoteHit modelPoseidon24Ops (derivedLedgerOfTape S x sw)
+        (S.dupClaim (seen (P x).family (P x).client sw)) := by
+      by_contra hno
+      exact hunsafe ⟨sw, hsup, rfl, hok, hL, hnoemp, hno⟩
+    exact dupHit_gives_reduction v2FaerieSaltSpec schedule build (derivedLedgerOfTape S) S.dupClaim x sw hL hhit
+  -- Assemble all five conjuncts:
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · -- (a) Knowledge soundness / no unearned acceptance
+    dsimp only [μ_real]
+    rw [mass_jointCampaign_of_iff keyLaw dist
+        (badSoundEvent schedule build S.honestData)
+        (fun x v => ¬ V2.Campaign.Pin3.explained (P x).family (P x).client (P x).submit (S.honestData x) v)
+        (fun _ => Iff.rfl)]
+    rw [jointMass_eq_avg hkeys]
+    refine le_min
+      ((avg_mono (fun x => yes_le_one _)).trans_eq (avg_const 1)) ?_
+    refine (avg_mono fun x => ?_).trans_eq (avg_const (overhead n Q))
+    refine (simulate_of_close (P x).family (P x).client k (dist x) (hpriv x) _).trans ?_
+    have hsub : mass μ (fun sw =>
+        ¬ V2.Campaign.Pin3.explained (P x).family (P x).client (P x).submit (S.honestData x)
+          (seen (P x).family (P x).client sw) ∧
+        V2.Campaign.Pin3.batchOK (P x).family (P x).client k sw) ≤ mass μ (fun _ => False) :=
+      onSupport μ _ _ fun sw hsup ⟨hns, hok⟩ =>
+        hns ⟨V2.Campaign.Pin3.replayValid (P x).family (P x).submit (S.honestData x) (S.honestGeom x) (S.honestExtra x) _,
+          sw, hsup, rfl, hok⟩
+    have h0 : mass μ (fun _ => False) = 0 := by
+      unfold V2.Campaign.mass yes; simp
+    linarith
+  · -- (b) No redirect of any honest proof
+    dsimp only [μ_real]
+    rw [mass_jointCampaign_of_iff keyLaw dist
+        (badRedirectEvent schedule build S.redirectTarget)
+        (fun x v => V2.Campaign.Pin3.redirect (Q := Q) (P x).family (P x).submit (S.redirectTarget x) v)
+        (fun _ => Iff.rfl)]
+    rw [jointMass_eq_avg hkeys]
+    refine le_min ((avg_mono (fun x => yes_le_one _)).trans_eq (avg_const 1)) ?_
+    have hper : ∀ x,
+        mass ((dist x).map projectView)
+          (fun v => V2.Campaign.Pin3.redirect (Q := Q) (P x).family (P x).submit (S.redirectTarget x) v) ≤
+        mass μ (fun sw => guessed x (algorithm build (publish schedule x) sw)) +
+        mass μ (fun sw => ∃ pr, nfReduction schedule build S.dupClaim (x, sw) = some pr ∧ pr.valid) +
+        overhead n Q := by
+      intro x
+      refine (simulate_of_close (P x).family (P x).client k (dist x) (hpriv x) _).trans ?_
+      refine add_le_add ?_ le_rfl
+      exact splitMass μ _ _ _ fun sw h => hRedirStep x sw h.1 h.2
+    have havg := (avg_mono hper).trans_eq (by rw [avg_add, avg_add, avg_const])
+    linarith
+  · -- (c) Campaign privacy on the full observable output + PIN-3 certified privacy bound
+    refine ⟨?_, pin3PrivacyBound_le_pin2 n Q 0 0⟩
+    rw [privacyBoundOfFree_pin2_eq]
+    unfold μ_real μ_sim jointCampaign simCampaign
+    refine PrivateDraws.constant keyLaw _ _ fun x => ?_
+    exact Close.map (hpriv x) (fun out => (x, out))
+  · -- (d) PIN-3 empty-slot exclusion and duplicate-note bound
+    dsimp only [μ_real]
+    rw [mass_jointCampaign_of_iff keyLaw dist
+        (badDupNoteEvent S)
+        (fun x v => ¬ derivedPin3Safe S x v)
+        (fun _ => Iff.rfl)]
+    rw [jointMass_eq_avg hkeys]
+    refine le_min ((avg_mono (fun x => yes_le_one _)).trans_eq (avg_const 1)) ?_
+    have hper : ∀ x,
+        mass ((dist x).map projectView)
+          (fun v => ¬ derivedPin3Safe S x v) ≤
+        mass μ (fun sw => ∃ pr, nfReduction schedule build S.dupClaim (x, sw) = some pr ∧ pr.valid) +
+        mass μ (fun sw =>
+          ∃ pr, saltReduction schedule build (derivedLedgerOfTape S) S.dupClaim (x, sw) = some pr ∧
+            pr.valid v2FaerieSaltSpec) +
+        overhead n Q := by
+      intro x
+      refine (simulate_of_close (P x).family (P x).client k (dist x) (hpriv x) _).trans ?_
+      refine add_le_add ?_ le_rfl
+      have hsub :
+          mass μ (fun sw => ¬ derivedPin3Safe S x (seen (P x).family (P x).client sw) ∧
+            V2.Campaign.Pin3.batchOK (P x).family (P x).client k sw) ≤
+          mass μ (fun sw =>
+            (∃ pr, nfReduction schedule build S.dupClaim (x, sw) = some pr ∧ pr.valid) ∨
+            (∃ pr, saltReduction schedule build (derivedLedgerOfTape S) S.dupClaim (x, sw) = some pr ∧
+              pr.valid v2FaerieSaltSpec)) :=
+        onSupport μ _ _ fun sw hsup ⟨hunsafe, hok⟩ => hDupStep x sw hsup hunsafe hok
+      exact hsub.trans (splitMass μ _ _ _ fun _ h => h)
+    have havg := (avg_mono hper).trans_eq (by rw [avg_add, avg_add, avg_const])
+    linarith
+  · -- (e) Combined union event bounded by ONE unified bound `modelBound`
+    dsimp only [μ_real]
+    rw [mass_jointCampaign_of_iff keyLaw dist
+        (fun p =>
+          badSoundEvent schedule build S.honestData p ∨
+          badRedirectEvent schedule build S.redirectTarget p ∨
+          badDupNoteEvent S p)
+        (fun x v =>
+          ¬ V2.Campaign.Pin3.explained (P x).family (P x).client (P x).submit (S.honestData x) v ∨
+          V2.Campaign.Pin3.redirect (Q := Q) (P x).family (P x).submit (S.redirectTarget x) v ∨
+          ¬ derivedPin3Safe S x v)
+        (fun _ => Iff.rfl)]
+    rw [jointMass_eq_avg hkeys]
+    refine le_min ((avg_mono (fun x => yes_le_one _)).trans_eq (avg_const 1)) ?_
+    have hper : ∀ x,
+        mass ((dist x).map projectView)
+          (fun v =>
+            ¬ V2.Campaign.Pin3.explained (P x).family (P x).client (P x).submit (S.honestData x) v ∨
+            V2.Campaign.Pin3.redirect (Q := Q) (P x).family (P x).submit (S.redirectTarget x) v ∨
+            ¬ derivedPin3Safe S x v) ≤
+        mass μ (fun sw => guessed x (algorithm build (publish schedule x) sw)) +
+        mass μ (fun sw => ∃ pr, nfReduction schedule build S.dupClaim (x, sw) = some pr ∧ pr.valid) +
+        mass μ (fun sw =>
+          ∃ pr, saltReduction schedule build (derivedLedgerOfTape S) S.dupClaim (x, sw) = some pr ∧
+            pr.valid v2FaerieSaltSpec) +
+        overhead n Q := by
+      intro x
+      refine (simulate_of_close (P x).family (P x).client k (dist x) (hpriv x) _).trans ?_
+      refine add_le_add ?_ le_rfl
+      have hsub :
+          mass μ (fun sw =>
+            (¬ V2.Campaign.Pin3.explained (P x).family (P x).client (P x).submit (S.honestData x)
+                (seen (P x).family (P x).client sw) ∨
+              V2.Campaign.Pin3.redirect (Q := Q) (P x).family (P x).submit (S.redirectTarget x)
+                (seen (P x).family (P x).client sw) ∨
+              ¬ derivedPin3Safe S x (seen (P x).family (P x).client sw)) ∧
+            V2.Campaign.Pin3.batchOK (P x).family (P x).client k sw) ≤
+          mass μ (fun sw =>
+            (guessed x (algorithm build (publish schedule x) sw) ∨
+              (∃ pr, nfReduction schedule build S.dupClaim (x, sw) = some pr ∧ pr.valid)) ∨
+            (∃ pr, saltReduction schedule build (derivedLedgerOfTape S) S.dupClaim (x, sw) = some pr ∧
+              pr.valid v2FaerieSaltSpec)) := by
+        refine onSupport μ _ _ fun sw hsup ⟨hbad, hok⟩ => ?_
+        have hexp : V2.Campaign.Pin3.explained (P x).family (P x).client (P x).submit (S.honestData x)
+            (seen (P x).family (P x).client sw) :=
+          ⟨V2.Campaign.Pin3.replayValid (P x).family (P x).submit (S.honestData x) (S.honestGeom x) (S.honestExtra x) _,
+            sw, hsup, rfl, hok⟩
+        rcases hbad with hns | hred | hdup
+        · exact absurd hexp hns
+        · exact Or.inl (hRedirStep x sw hred hok)
+        · rcases hDupStep x sw hsup hdup hok with hnf | hs
+          · exact Or.inl (Or.inr hnf)
+          · exact Or.inr hs
+      refine hsub.trans ?_
+      have h1 := splitMass μ _
+        (fun sw => guessed x (algorithm build (publish schedule x) sw) ∨
+          (∃ pr, nfReduction schedule build S.dupClaim (x, sw) = some pr ∧ pr.valid))
+        (fun sw =>
+          ∃ pr, saltReduction schedule build (derivedLedgerOfTape S) S.dupClaim (x, sw) = some pr ∧
+            pr.valid v2FaerieSaltSpec)
+        (fun _ h => h)
+      have h2 := splitMass μ
+        (fun sw => guessed x (algorithm build (publish schedule x) sw) ∨
+          (∃ pr, nfReduction schedule build S.dupClaim (x, sw) = some pr ∧ pr.valid))
+        (fun sw => guessed x (algorithm build (publish schedule x) sw))
+        (fun sw => ∃ pr, nfReduction schedule build S.dupClaim (x, sw) = some pr ∧ pr.valid)
+        (fun _ h => h)
+      linarith
+    have havg := (avg_mono hper).trans_eq (by rw [avg_add, avg_add, avg_add, avg_const])
+    unfold modelBound
+    linarith
+
+#print axioms no_unearned_acceptance_of_explained
+#print axioms derived_pin3_of_not_badDupNote
+end Bridge
+
+/-- Running campaign with PIN-3 submissions, honest PIN-3 replay and
+the concrete capacity-based salt schedule. -/
+theorem secure_bridge_pin2 {I V : Type} {h m n Q k U : ℕ}
+    {schedule : Schedule h m}
+    {build : Public h m → Plan I V n Q k}
+    {ownerMeter : Meter h m k (Tape n Q)}
+    {nfMeter : WorkMeter (Keys h × Tape n Q) NullifierPair}
+    {saltMeter : WorkMeter (Keys h × Tape n Q) SaltCollisionPair}
+    (S : Bridge.Setting schedule build)
+    (W : WorkAccounting schedule build (Bridge.derivedLedgerOfTape S) S.dupClaim
+      ownerMeter nfMeter saltMeter U)
+    (keyLaw : PMF (Keys h))
+    (M : RunningModellingPremises schedule build S.honestData keyLaw)
+    (C : CryptoAssumptions v2FaerieSaltSpec ownerMeter nfMeter saltMeter) :
+    let μ_run := runningCampaign keyLaw schedule build S.honestData M.seedLaw
+    let μ_sim := simCampaign keyLaw schedule build
+    let t := work n Q k U
+    -- (a) Knowledge soundness / no unearned acceptance
+    (mass μ_run (Bridge.badSoundEvent schedule build S.honestData) ≤ min 1 (overhead n Q)) ∧
+    -- (b) No redirect of any honest proof (general same-nullifier predicate, remainder = 0)
+    (mass μ_run (Bridge.badRedirectEvent schedule build S.redirectTarget) ≤
+      min 1 (overhead n Q + (ownerBound t h m : ℝ) + (crBound t : ℝ))) ∧
+    -- (c) multirho running-counter campaign privacy + PIN-3 8,246-cell numerical comparison
+    (Close μ_run μ_sim (privacyBoundOfFree 8250 pin2RetryGeom n Q 0 0) ∧
+      pin3PrivacyBound n Q 0 0 ≤ privacyBoundOfFree 8250 pin2RetryGeom n Q 0 0) ∧
+    -- (d) PIN-3 empty-slot exclusion and duplicate-note bound
+    (mass μ_run (Bridge.badDupNoteEvent S) ≤
+      min 1 (overhead n Q + (crBound t : ℝ) + (saltCRBound t : ℝ))) ∧
+    -- (e) Joint upper bound
+    (mass μ_run (fun p =>
+        Bridge.badSoundEvent schedule build S.honestData p ∨
+        Bridge.badRedirectEvent schedule build S.redirectTarget p ∨
+        Bridge.badDupNoteEvent S p) ≤
+      min 1 (modelBound n Q k U h m)) :=
+  Bridge.secure_of_close S W keyLaw M.keysUniform
+    (fun x => V2.MultiRho.runWith V2.MultiRho.traceOrder v2EquivF_comp
+      (build (publish schedule x)).family (S.honestData x)
+      (record (build (publish schedule x)).client [] []) (M.seedLaw x))
+    (fun x => V2.MultiRho.runningPrivacy v2EquivF_comp
+      (build (publish schedule x)).family (S.honestData x)
+      (record (build (publish schedule x)).client [] []) (M.seedLaw x) (M.seedEntropy x)
+      Q 0 0 (by omega) (M.rustMasked x))
+    C
+
+#print axioms secure_bridge_pin2
 end V2Model

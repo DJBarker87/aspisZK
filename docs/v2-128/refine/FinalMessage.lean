@@ -712,11 +712,14 @@ theorem source_final_message {D : Geometry M F G} (hEmb : D.e = algebraMap F G)
     {H : Bytes → Block} {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
     {b : Slice U8} {s : SolanaDigest} {ks : List Bytes} {r : Values}
     {data : Bytes} {stops : Stops} {z : Digest}
-    {l : List (Fin ks.reverse.length)} {log : Recorded (Refine.history H ks) basisF l}
+    {l : List (Fin (pin3Ks ks).reverse.length)}
+    {log : Recorded (Refine.history (pin3H H) (pin3Ks ks)) basisF l}
     (layout : Layout M F G Bytes) (pay : Payment.Public)
     (src : Source H pub o b s ks r)
-    (ok : parseProof (Refine.history H ks) (script log) (bytes b.val) r.claims stops data = some z)
-    (success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome)
+    (ok : parseProof (Refine.history (pin3H H) (pin3Ks ks)) (script log)
+      (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
+    (success : ∀ i, (Online.readCoins basisF D (v2Packing D)
+      (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome)
     (leaves : Leaves Bytes)
     (coins : SourceCoins D H b s ks r log success leaves)
     {pre mid : List Bytes}
@@ -724,14 +727,15 @@ theorem source_final_message {D : Geometry M F G} (hEmb : D.e = algebraMap F G)
     (fin : FinalEvidence H r.p r.msg r.claim r.rhs r.geo r.cert s r.w mid)
     {v : LastValues} (lrun : LastRun H r s mid v)
     (cqs : ∀ i < 6, ∃ q, v.qs.val[i]? = some q ∧ CanonF q) :
-    let a := packet D (Refine.history H ks)
-      (Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves)
+    let a := packet D (Refine.history (pin3H H) (pin3Ks ks))
+      (Online.attempt basisF D (v2Packing D)
+        (Refine.history (pin3H H) (pin3Ks ks)) log success leaves)
     CanonG v.f ∧
     D.e (a.w .finalBatch) = algebraMap F G (absF v.coin) ∧
     lastPoint D m a.w = (fun j => algebraMap F G (atCoin v.qs j)) ∧
-    (Payment.completeAir pay.toStatement D).finalEval (messages D layout a).final (lastPoint D m a.w) =
+    (Payment.Pin3.completeAir pay.toStatement D).finalEval (messages D layout a).final (lastPoint D m a.w) =
       absG v.f := by
-  let t := Refine.history H ks
+  let t := Refine.history (pin3H H) (pin3Ks ks)
   let att := Online.attempt basisF D (v2Packing D) t log success leaves
   let a := packet D t att
   have hbatch : D.e (a.w .finalBatch) = algebraMap F G (absF v.coin) := by
@@ -782,10 +786,11 @@ theorem source_final_message {D : Geometry M F G} (hEmb : D.e = algebraMap F G)
     simpa [slice, List.drop_take, List.drop_drop, List.take_take] using h2
   obtain ⟨cf, hfeval⟩ := final_message_at_g_refines r.msg hmsg_ok _ (atCoin v.qs) htab_val hf_run
   have hbody34 : a.body .queries 0 = bytes r.msg.val := by
-    have hb34 := boundBody t (script log) (bytes b.val) r.claims stops data z ok 34
+    have hb34 := boundBody t (script log) (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data z ok 34
       [] 2560 (by decide) rfl (by decide)
-    change bodies t (script log) .queries 0 = slice (bytes b.val) 10392 2560 at hb34
-    rw [show a.body .queries 0 = bodies t (script log) .queries 0 from rfl, hb34, hmsg_bytes]
+    change bodies t (script log) .queries 0 = slice (Pin3Wire.swapMagic (bytes b.val)) 10392 2560 at hb34
+    rw [show a.body .queries 0 = bodies t (script log) .queries 0 from rfl, hb34,
+      Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide), hmsg_bytes]
   refine ⟨cf, hbatch, hrounds, ?_⟩
   change Cube.evaluate 6 (Payload.decode (a.body .queries 0)) (lastPoint D m a.w) = absG v.f
   rw [hbody34, hrounds, hfeval]

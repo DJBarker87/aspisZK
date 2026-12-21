@@ -68,8 +68,24 @@ private theorem single_complete {H : Bytes → Block} (h : SHA H) (s : SolanaDig
   rw [loop]
   simp only [merged_tree_f5_loop.body,keys_done,bind_ok,bind_lift,next,i2,i3,ev,e,Aeneas.Std.uncurry]
 
+private theorem openingsAt_swapMagic_m (x : Bytes) (k : Fin 21) :
+    openingsAt (Pin3Wire.swapMagic x) k = openingsAt x k := by
+  unfold openingsAt
+  dsimp only
+  rw [Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega)]
+
+private theorem area_swapMagic_m {x : Bytes} {off cap : ℕ} (ho : 7 ≤ off) {xs : Bytes}
+    (h : area (Pin3Wire.swapMagic x) off cap xs) : area x off cap xs := by
+  unfold area at h ⊢
+  rwa [Pin3Wire.swapMagic_slice_ge7 x off (32 * cap) ho] at h
+
 theorem merged_merkle_rev {Q : ℕ} {D : Geometry M F G} {H : Bytes → Block} (h : SHA H)
-    {t : Exchange.Trace} (ht : TraceSound H t) {l : List (Fin Q)} {log : Run.Recorded t bF l}
+    {t : Exchange.Trace} (ht : TraceSound (pin3H H) t) {l : List (Fin Q)} {log : Run.Recorded t bF l}
     {success : ∀ i, (Online.readCoins bF D (v2Packing D) t log i).isSome}
     {leaves : Leaves Bytes} {b : Slice U8} {claims : Bytes} {stops : Stops} {z : RO.Digest}
     {p : PreparedF5W24} {g : BatchValues} {root : Block}
@@ -78,7 +94,7 @@ theorem merged_merkle_rev {Q : ℕ} {D : Geometry M F G} {H : Bytes → Block} (
     (fold : bytes root.val = slice (bytes b.val) 10120 32)
     {a c v : Layers}
     (nodes : let r := Online.attempt bF D (v2Packing D) t log success leaves
-      NodesOrd D t r (OnlineV2.ordOf t log (r.w .queries)) (bytes b.val) a c v)
+      NodesOrd D t r (OnlineV2.ordOf t log (r.w .queries)) (Pin3Wire.swapMagic (bytes b.val)) a c v)
     (s : SolanaDigest) : merged_merkle_f5 sha b p root s = Result.ok (.Ok ()) := by
   let r := Online.attempt bF D (v2Packing D) t log success leaves
   let ord := OnlineV2.ordOf t log (r.w .queries)
@@ -111,30 +127,50 @@ theorem merged_merkle_rev {Q : ℕ} {D : Geometry M F G} {H : Bytes → Block} (
     rw [loc,same]; exact prep.queries_ord _
   have folded (i) : w i = foldedLoc D r (order' i) := by
     rw [foldedLoc,same]; unfold w u; rw [prep.queries_ord,folded_index]
-  change NodesOrd D t r ord (bytes b.val) a c v at nodes
+  change NodesOrd D t r ord (Pin3Wire.swapMagic (bytes b.val)) a c v at nodes
+  have ht' : TraceSound H (Pin3Wire.mapTrace t) := traceSound_of_pin3H_mapTrace ht
   have first : Merge t (loc D r) (fun j => (openingsAt (bytes b.val) (slot j)).1)
-      (r.script .copy 0).root a := nodes.first
-  have ma : Merge t u (leafA true b ∘ perm) (r.script .copy 0).root a :=
-    reindex (d := fun j => (openingsAt (bytes b.val) (slot j)).1) order' full (fun i => congrArg (fun j => (openingsAt (bytes b.val) j).1) (eq i).symm) first
-  have mc : Merge t u (leafB b ∘ perm) (r.script .theta 0).root c :=
-    reindex (d := fun j => (openingsAt (bytes b.val) (slot j)).2.1) order' full (fun i => congrArg (fun j => (openingsAt (bytes b.val) j).2.1) (eq i).symm) nodes.second
-  have mv : Merge t w (leafA false b ∘ perm) (r.script .fold₁ 0).root v :=
-    reindex (d := fun j => (openingsAt (bytes b.val) (slot j)).2.2) order' folded (fun i => congrArg (fun j => (openingsAt (bytes b.val) j).2.2) (eq i).symm) nodes.fold
+      (r.script .copy 0).root a := by
+    simpa only [openingsAt_swapMagic_m] using nodes.first
+  have second : Merge t (loc D r) (fun j => (openingsAt (bytes b.val) (slot j)).2.1)
+      (r.script .theta 0).root c := by
+    simpa only [openingsAt_swapMagic_m] using nodes.second
+  have third : Merge t (foldedLoc D r) (fun j => (openingsAt (bytes b.val) (slot j)).2.2)
+      (r.script .fold₁ 0).root v := by
+    simpa only [openingsAt_swapMagic_m] using nodes.fold
+  have ma : Merge (Pin3Wire.mapTrace t) u (leafA true b ∘ perm) (r.script .copy 0).root a :=
+    merge_mapTrace (reindex (d := fun j => (openingsAt (bytes b.val) (slot j)).1) order' full
+      (fun i => congrArg (fun j => (openingsAt (bytes b.val) j).1) (eq i).symm) first)
+  have mc : Merge (Pin3Wire.mapTrace t) u (leafB b ∘ perm) (r.script .theta 0).root c :=
+    merge_mapTrace (reindex (d := fun j => (openingsAt (bytes b.val) (slot j)).2.1) order' full
+      (fun i => congrArg (fun j => (openingsAt (bytes b.val) j).2.1) (eq i).symm) second)
+  have mv : Merge (Pin3Wire.mapTrace t) w (leafA false b ∘ perm) (r.script .fold₁ 0).root v :=
+    merge_mapTrace (reindex (d := fun j => (openingsAt (bytes b.val) (slot j)).2.2) order' folded
+      (fun i => congrArg (fun j => (openingsAt (bytes b.val) j).2.2) (eq i).symm) third)
   obtain ⟨r0,r1,roots,e0,e1⟩ := prep.roots
   have root0 : rootAt p 0 = r0 := by rw [rootAt,roots]; rfl
   have root1 : rootAt p 1 = r1 := by rw [rootAt,roots]; rfl
   obtain ⟨sa,ea,la,ba⟩ := region b 32440#usize 43544#usize 11104 (by simp) (by simp; omega)
   obtain ⟨sc,ec,lc,bc⟩ := region b 43544#usize 54648#usize 11104 (by simp) (by simp; omega)
   obtain ⟨sv,ev,lv,bv⟩ := region b 54648#usize 64472#usize 9824 (by simp) (by simpa using len)
-  have da := tree_data ht ma (nodes.roots.1.trans e0.symm) ba (reindex_area order' full nodes.slots.1)
-  have dc := tree_data ht mc (nodes.roots.2.1.trans e1.symm) bc (reindex_area order' full nodes.slots.2.1)
-  have dv := tree_data ht mv (nodes.roots.2.2.trans fold.symm) bv (reindex_area order' folded nodes.slots.2.2)
+  have hr0 : octets (r.script .copy 0).root = slice (bytes b.val) 16 32 := by
+    have := nodes.roots.1; rwa [Pin3Wire.swapMagic_slice_ge7 _ 16 32 (by decide)] at this
+  have hr1 : octets (r.script .theta 0).root = slice (bytes b.val) 73 32 := by
+    have := nodes.roots.2.1; rwa [Pin3Wire.swapMagic_slice_ge7 _ 73 32 (by decide)] at this
+  have hr2 : octets (r.script .fold₁ 0).root = slice (bytes b.val) 10120 32 := by
+    have := nodes.roots.2.2; rwa [Pin3Wire.swapMagic_slice_ge7 _ 10120 32 (by decide)] at this
+  have da := tree_data ht' ma (hr0.trans e0.symm) ba
+    (reindex_area order' full (area_swapMagic_m (by decide) nodes.slots.1))
+  have dc := tree_data ht' mc (hr1.trans e1.symm) bc
+    (reindex_area order' full (area_swapMagic_m (by decide) nodes.slots.2.1))
+  have dv := tree_data ht' mv (hr2.trans fold.symm) bv
+    (reindex_area order' folded (area_swapMagic_m (by decide) nodes.slots.2.2))
   have pair := pair_complete h s len (x := x) (p := perm)
     ⟨fun j => (unpack j).1.2,fun j => (unpack j).1.1,small,mono,
-      fun j => ht _ _ (ma.leaves j).2,fun _ j => ht _ _ (mc.leaves j).2⟩ da dc la lc ea ec
+      fun j => ht' _ _ (ma.leaves j).2,fun _ j => ht' _ _ (mc.leaves j).2⟩ da dc la lc ea ec
   have single := single_complete h s len (x := y) (p := perm)
     ⟨fun j => (unpack j).2.2,fun j => (unpack j).2.1,mv.range,
-      fun _ _ le => Nat.div_le_div_right (mono le),fun j => ht _ _ (mv.leaves j).2,by simp⟩ dv lv ev
+      fun _ _ le => Nat.div_le_div_right (mono le),fun j => ht' _ _ (mv.leaves j).2,by simp⟩ dv lv ev
   unfold openRange at ey
   simp only [merged_merkle_f5,ex,bind_ok,root_at p 0#usize (by simp),root_at p 1#usize (by simp),
     UScalar.ofNatCore_val_eq,QUERIES,ey,root0,root1,pair,single,core.result.Result.Insts.CoreOpsTry.branch]

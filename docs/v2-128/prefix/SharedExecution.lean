@@ -59,32 +59,43 @@ theorem seen_consistent (sw : Tape n Q) : TraceConsistent (seen family client sw
       exact List.mem_of_mem_drop mid
     exact cons (lift hd) (lift he)
 
+theorem seen_consistent_pin3 (sw : Tape n Q) :
+    TraceConsistent (Pin3Wire.mapTrace (seen family client sw).1) := by
+  have hc : TraceConsistent (seen family client sw).1 := seen_consistent family client sw
+  intro k d₁ d₂ h₁ h₂
+  have hm₁ := List.mem_map_of_mem (f := fun p : Bytes × Digest => (Pin3Wire.swapHeader p.1, p.2)) h₁
+  have hm₂ := List.mem_map_of_mem (f := fun p : Bytes × Digest => (Pin3Wire.swapHeader p.1, p.2)) h₂
+  change (Pin3Wire.swapHeader k, d₁) ∈ Pin3Wire.mapTrace (Pin3Wire.mapTrace (seen family client sw).1) at hm₁
+  change (Pin3Wire.swapHeader k, d₂) ∈ Pin3Wire.mapTrace (Pin3Wire.mapTrace (seen family client sw).1) at hm₂
+  rw [Pin3Wire.mapTrace_involutive] at hm₁ hm₂
+  exact hc hm₁ hm₂
+
 def newInput (v : View I) (c : Call) :=
   ∀ i ∈ v.2, publicBytes c.pay c.env ≠ publicBytes (family i).data (family i).envelope
 
 def executions (k : ℕ) (sw : Tape n Q) :=
   ∀ j ≤ k, ∀ cs : Fin j → Call,
-    (∀ i, scheduled (seen family client sw).1 (cs i) ∧
+    (∀ i, scheduled (Pin3Wire.mapTrace (seen family client sw).1) (cs i) ∧
       newInput family (seen family client sw) (cs i)) →
     ∃ b : Fin j → Offer, (∀ i, sameInput (cs i) (b i)) ∧
-      recovered T (sim family client sw).tr_pure_final b
+      Pin3.recovered T (sim family client sw).tr_pure_final b
 
 theorem on_shared_tape (res : ExactReservations) (sw : Tape n Q)
     (avoid : ¬ TxDigestHit (sim family client sw).toSimState)
-    (complete : ¬ missing family client sw) : executions family client k sw := by
+    (complete : ¬ Pin3.missing family client sw) : executions family client k sw := by
   intro j _ cs runs
-  have clean : covered (simUser E family client sw.1) T (sim family client sw).tr_pure_final := by
+  have clean : Pin3.covered (simUser E family client sw.1) T (sim family client sw).tr_pure_final := by
     rw [show (sim family client sw).tr_pure_final =
         byteRun (simUser E family client sw.1) T [] sw.2 from
       execSim_tr_pure_eq_byteRun E family client sw.1 sw.2]
     exact Classical.byContradiction complete
   have ready : ∀ i, selected family (seen family client sw) (cs i) := by
     intro i
-    have ok := returned_of_scheduled (seen_consistent family client sw) (runs i).1
+    have ok := returned_of_scheduled (seen_consistent_pin3 family client sw) (runs i).1
     exact ⟨ok,Links.linked ok,(runs i).2⟩
   choose b same acc using fun i =>
     transferCall family client res sw avoid clean (cs i) (ready i)
-  exact ⟨b, same, recoverBatch clean b acc⟩
+  exact ⟨b, same, Pin3.recoverBatch clean b acc⟩
 
 #print axioms seen_consistent
 #print axioms on_shared_tape

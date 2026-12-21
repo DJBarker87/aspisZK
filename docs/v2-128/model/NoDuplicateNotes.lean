@@ -346,7 +346,7 @@ def dupSaltTransferEntry (ops : HashOps24) (skA saltA skV dupSalt : Digest24) : 
     { firstCommitment := inCm
       secondCommitment := zeroDigest24
       secondOccupied := false
-      occupancyValid := ⟨fun _ => rfl, fun h => by cases h⟩ }
+      occupancyValid := trivial }
   let path : Fin 24 → Bool × Digest24 := fun _ => (false, zeroDigest24)
   let wit : SpendWitness24 :=
     { sk := skA
@@ -365,7 +365,7 @@ def dupSaltTransferEntry (ops : HashOps24) (skA saltA skV dupSalt : Digest24) : 
   let pub : PublicPayment24 :=
     { kind := .privateTransfer
       assetId := asset
-      anchorRoot := merklePathFold ops.nodeCompress inCm 24 path
+      anchorRoot := pairLeafFold24 ops false inCm 24 path
       nullifier := ops.nullifierHash skA saltA
       recipientCommitment := some recCm
       changeCommitment := chgCm

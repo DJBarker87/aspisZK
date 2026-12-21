@@ -354,6 +354,32 @@ private theorem try_from_copy_32_rel (s : Slice U8) (hlen : s.val.length = 32) :
   unfold core.array.TryFromArrayCopySlice.try_from
   rw [dite_eq_left hl]
 
+private theorem openingsAt_swapMagic_rev (x : Bytes) (k : Fin 21) :
+    openingsAt (Pin3Wire.swapMagic x) k = openingsAt x k := by
+  unfold openingsAt
+  dsimp only
+  rw [Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega),
+      Pin3Wire.swapMagic_slice_ge7 x _ _ (by omega)]
+
+private theorem payload_word_swapMagic_rev (x : Bytes) (off : ℕ) (ho : 7 ≤ off) :
+    Payload.word (Pin3Wire.swapMagic x) off = Payload.word x off := by
+  unfold Payload.word
+  have hg (n : ℕ) (hn : 7 ≤ n) : (Pin3Wire.swapMagic x)[n]? = x[n]? := by
+    have := congrArg List.head? (Pin3Wire.swapMagic_drop_ge7 x n hn)
+    simpa [List.head?_drop] using this
+  rw [hg off (by omega), hg (off + 1) (by omega), hg (off + 2) (by omega), hg (off + 3) (by omega)]
+
+private theorem hints_swapMagic_rev {x : Bytes} {lines : Fin 21 → Line₁}
+    (h : hints (Pin3Wire.swapMagic x) lines) : hints x lines := by
+  intro k f
+  have hk := h k f
+  unfold hint at hk ⊢
+  rwa [payload_word_swapMagic_rev x _ (by omega)] at hk
+
 /-- Core Stage 2 reverse theorem, unified over any model table `T` whose `U`, `Vchan`, `V`,
 `first`, `second` match the unscaled wire formulas (covers both `(v2Geometry, v2Layout, fillScaled)`
 and general `(D, layout, c.messages)` under `GeometryLineMatch`). -/
@@ -362,12 +388,12 @@ theorem relations_rev_core {Q : ℕ} {D : Geometry M F G} {layout : Layout M F G
     (H : Bytes → Block) {t : Exchange.Trace} {l : List (Fin Q)} {log : Run.Recorded t bF l}
     {success : ∀ i, (Online.readCoins bF D (v2Packing D) t log i).isSome}
     {leaves : Leaves Bytes} {b : Slice U8} {claims pubBytes : Bytes} {stops : Stops} {z : RO.Digest}
-    (ok : parseProof t (script log) (bytes b.val) claims stops pubBytes = some z)
+    (ok : parseProof t (script log) (Pin3Wire.swapMagic (bytes b.val)) claims stops pubBytes = some z)
     {p : PreparedF5W24} {g1 : BatchValues}
     (hPrep : PreparedRevSpec D H t log success leaves (bytes b.val) claims stops z p g1)
     {c₁ c₂ v : Layers}
     (hNodes : let r := Online.attempt bF D (v2Packing D) t log success leaves
-      NodesOrd D t r (OnlineV2.ordOf t log (r.w .queries)) (bytes b.val) c₁ c₂ v)
+      NodesOrd D t r (OnlineV2.ordOf t log (r.w .queries)) (Pin3Wire.swapMagic (bytes b.val)) c₁ c₂ v)
     (T : Messages M F G)
     (hInv0 : let r := Online.attempt bF D (v2Packing D) t log success leaves
       let c := Sequential.claim D layout t r
@@ -397,7 +423,8 @@ theorem relations_rev_core {Q : ℕ} {D : Geometry M F G} {layout : Layout M F G
   have hlenX : x.length = 65372 := hwire.1.1
   -- 1. Geometry hints + `checked_geometry_f5`
   obtain ⟨hintsSlice, ehints, _⟩ := padding_tail b 64952#usize (by simp [hlenB])
-  obtain ⟨geo, egeo, hgv⟩ := checked_geometry_f5_rev hlenB hPrep.queries_ord hNodes.geometry ehints
+  obtain ⟨geo, egeo, hgv⟩ := checked_geometry_f5_rev hlenB hPrep.queries_ord
+    (hints_swapMagic_rev hNodes.geometry) ehints
   -- 2. `powers_f 21 p.rho`
   obtain ⟨w, ew, hw_spec⟩ := powers_f_refines (N := 21#usize) (by decide) p.rho hPrep.rho_canon
   have hw_c : ∀ i < 21, ∃ wi, w.val[i]? = some wi ∧ CanonF wi := fun i hi => by
@@ -471,7 +498,9 @@ theorem relations_rev_core {Q : ℕ} {D : Geometry M F G} {layout : Layout M F G
   let lhs2 : Decic := joinHalf lo hi 4
   have clhs2 : CanonG lhs2 := ⟨clo4, chi4⟩
   -- Prove `absG lhs1 = absG lhs2` (using `hCheck`) and `absG rhs = queryClaimOrd`!
-  have hleavesA : LeavesAt x lines (packet D t r).leaves := hNodes.bytes
+  have hleavesA : LeavesAt x lines (packet D t r).leaves := fun k => by
+    have hk := hNodes.bytes k
+    rwa [openingsAt_swapMagic_rev] at hk
   have hBword : ∀ (i : Fin 21) (ln : Lane),
       algebraMap F G (openingWord (bytes openings.val) i ln 0) +
       ∑ j : Fin 29, absG (g1.val[j.val + 1]?.getD Decic.ZERO) *
@@ -649,10 +678,12 @@ theorem relations_rev_core {Q : ℕ} {D : Geometry M F G} {layout : Layout M F G
     let α1 : G := r.w .fold₁
     have hv0 : absG d0 = α0 := vd0
     have hv1 : absG d1 = α1 := vd1
-    have hbody32 : (packet D t r).body .fold₀ 0 = slice x 9880 240 :=
-      boundBody t (script log) x claims stops pubBytes z ok 32 [] 240 (by decide) rfl (by decide)
-    have hbody33 : (packet D t r).body .fold₁ 0 = slice x 10120 272 :=
-      boundBody t (script log) x claims stops pubBytes z ok 33 [] 272 (by decide) rfl (by decide)
+    have hbody32 : (packet D t r).body .fold₀ 0 = slice x 9880 240 := by
+      have h := boundBody t (script log) (Pin3Wire.swapMagic x) claims stops pubBytes z ok 32 [] 240 (by decide) rfl (by decide)
+      rwa [Pin3Wire.pieces_swapMagic] at h
+    have hbody33 : (packet D t r).body .fold₁ 0 = slice x 10120 272 := by
+      have h := boundBody t (script log) (Pin3Wire.swapMagic x) claims stops pubBytes z ok 33 [] 272 (by decide) rfl (by decide)
+      rwa [Pin3Wire.pieces_swapMagic] at h
     have hfc : c.messages.first = foldRound (slice x 9880 240) (firstClaim D (packet D t r)) := by
       change foldRound ((packet D t r).body .fold₀ 0) (firstClaim D (packet D t r)) = _
       rw [hbody32]
@@ -694,12 +725,12 @@ theorem relations_rev_v2 {Q : ℕ} (H : Bytes → Block) {t : Exchange.Trace} {l
     {log : Run.Recorded t bF l}
     {success : ∀ i, (Online.readCoins bF v2Geometry (v2Packing v2Geometry) t log i).isSome}
     {leaves : Leaves Bytes} {b : Slice U8} {claims pubBytes : Bytes} {stops : Stops} {z : RO.Digest}
-    (ok : parseProof t (script log) (bytes b.val) claims stops pubBytes = some z)
+    (ok : parseProof t (script log) (Pin3Wire.swapMagic (bytes b.val)) claims stops pubBytes = some z)
     {p : PreparedF5W24} {g1 : BatchValues}
     (hPrep : PreparedRevSpec v2Geometry H t log success leaves (bytes b.val) claims stops z p g1)
     {c₁ c₂ v : Layers}
     (hNodes : let r := Online.attempt bF v2Geometry (v2Packing v2Geometry) t log success leaves
-      NodesOrd v2Geometry t r (OnlineV2.ordOf t log (r.w .queries)) (bytes b.val) c₁ c₂ v)
+      NodesOrd v2Geometry t r (OnlineV2.ordOf t log (r.w .queries)) (Pin3Wire.swapMagic (bytes b.val)) c₁ c₂ v)
     (hCheck : let r := Online.attempt bF v2Geometry (v2Packing v2Geometry) t log success leaves
       let c := Sequential.claim v2Geometry v2Layout t r
       let ord := OnlineV2.ordOf t log (r.w .queries)
@@ -729,12 +760,12 @@ theorem relations_rev_general {Q : ℕ} {D : Geometry M F G} {layout : Layout M 
     (H : Bytes → Block) {t : Exchange.Trace} {l : List (Fin Q)} {log : Run.Recorded t bF l}
     {success : ∀ i, (Online.readCoins bF D (v2Packing D) t log i).isSome}
     {leaves : Leaves Bytes} {b : Slice U8} {claims pubBytes : Bytes} {stops : Stops} {z : RO.Digest}
-    (ok : parseProof t (script log) (bytes b.val) claims stops pubBytes = some z)
+    (ok : parseProof t (script log) (Pin3Wire.swapMagic (bytes b.val)) claims stops pubBytes = some z)
     {p : PreparedF5W24} {g1 : BatchValues}
     (hPrep : PreparedRevSpec D H t log success leaves (bytes b.val) claims stops z p g1)
     {c₁ c₂ v : Layers}
     (hNodes : let r := Online.attempt bF D (v2Packing D) t log success leaves
-      NodesOrd D t r (OnlineV2.ordOf t log (r.w .queries)) (bytes b.val) c₁ c₂ v)
+      NodesOrd D t r (OnlineV2.ordOf t log (r.w .queries)) (Pin3Wire.swapMagic (bytes b.val)) c₁ c₂ v)
     (hCheck : let r := Online.attempt bF D (v2Packing D) t log success leaves
       let c := Sequential.claim D layout t r
       let ord := OnlineV2.ordOf t log (r.w .queries)

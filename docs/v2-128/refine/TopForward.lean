@@ -86,16 +86,16 @@ theorem product_endpoint_canon {D : Geometry M F G} {layout : Layout M F G Bytes
     {ks : List Bytes} {r : Values} {stops : Stops} {data : Bytes} {z : Digest} {mid : List Bytes}
     {t : Trace} {Q : ℕ} {att : Attempt D Q}
     (src : Source H pub o b s ks r)
-    (ok : parseProof t att.script (bytes b.val) r.claims stops data = some z)
+    (ok : parseProof t att.script (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
     (finalC : FinalEvidenceCanon H r.p r.msg r.claim r.rhs r.geo r.cert s r.w mid)
     (evals : ∀ v, LastRun H r s mid v → (∀ i < 6, ∃ q, v.qs.val[i]? = some q ∧ CanonF q) →
       FinalInputs D layout pay (packet D t att) v) :
     let a := packet D t att
     IOP.Sequential.running (fun j : Fin 6 => quad (a.body .finalRounds j.val))
       (lastPoint D m a.w) (startLast D a) 6 =
-      (Payment.completeAir pay.toStatement D).finalEval (messages D layout a).final (lastPoint D m a.w) *
-      (Payment.completeAir pay.toStatement D).finalEval
-        (lastWeight D (Payment.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) := by
+      (Payment.Pin3.completeAir pay.toStatement D).finalEval (messages D layout a).final (lastPoint D m a.w) *
+      (Payment.Pin3.completeAir pay.toStatement D).finalEval
+        (lastWeight D (Payment.Pin3.completeAir pay.toStatement D) m a.w) (lastPoint D m a.w) := by
   intro a
   obtain ⟨buf, coin, current, qs, f, u, q, enc, draw, cc, log, _, _, arr, cqs, test, eq, _⟩ := finalC
   have ev := evals ⟨qs, coin, current, f, u, q⟩ ⟨buf, enc, draw, cc, log, arr, test, eq⟩ cqs
@@ -113,30 +113,23 @@ theorem product_endpoint_canon {D : Geometry M F G} {layout : Layout M F G Bytes
       finalPolys (bytes r.cert.val) := by
     funext i
     rw [finalPolys, ce]
-    exact congrArg quad (final_body ok i)
+    have hcert : certPart (Pin3Wire.swapMagic (bytes b.val)) i.val = certPart (bytes b.val) i.val := by
+      unfold certPart
+      rw [Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide)]
+    exact congrArg quad ((final_body ok i).trans hcert)
   have start : startLast D a = absG r.claim + absG r.rhs * algebraMap F G (absF coin) := by
     have same : a.body .finalBatch 0 = r.claims := claimBytes _ _ _ _ _ _ _ ok
     rw [startLast, same, src.claims₀, src.claims₁, ev.batch, mul_comm (absG r.rhs)]
   rw [ev.message, ev.weight, polys, start, ev.rounds]
   exact eq.symm.trans prod
 
-/-- Top-level forward acceptance refinement theorem for the pinned V2 verifier
-(`AspisV2/Funs.lean`, SHA-256 `d43f8547...`, ELF `86bd5702`).
+/-- Top-level forward acceptance refinement theorem for the pinned V2-PIN-3 verifier
+(`AspisV2/Funs.lean`, SHA-256 `fe9969cc...`, ELF `682fb573`).
 
 If `verify_unobserved_with_slices sha pub o b s = Result.ok (.Ok ())`, then the verifier
-executes with an ordered SHA-256 oracle history `ps` and the strict sequential model verifier
-`Online.accepted` (with concrete coin packing `v2Packing D`) accepts the exact same proof bytes
-and ordered oracle history.
-
-Hypotheses are partitioned into:
-- Boundaries and model instantiations (`h`, `hGeoD`, `hBasis`, `hCircle`, `hLay`, `inputs`, `hStmt`,
-  `alloc`, `hSlice`, `hMap`, `hMapF`, `hChunks`, `trace`, `hLeaf`);
-- Model-vs-verifier query-order specification alignment (`hQueryOrder`, isolating
-  `Sound/Decision.lean`'s noncomputable `enumSet` ordering versus the verifier's scan order).
-
-All pure-function arithmetic obligations of the pinned verifier — including the entire
-`terminal_f5w24` evaluation (`Selectors24`, `evaluate_poseidon24_quad_f`, `semantic_packed_24`,
-and `evaluate_pair_with_selectors_24`) — are now discharged internally with zero `sorry`. -/
+executes with an ordered SHA-256 oracle history `ps` and the strict sequential PIN-3 model
+verifier `Pin3OnlineAccepted` (with concrete coin packing `v2Packing D` and
+`Payment.Pin3.completeAir`) accepts the relabelled proof bytes and ordered oracle history. -/
 theorem emitted_accepts_v2 {D : Geometry M F G} {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
     {b : Slice U8} {s : SolanaDigest}
@@ -154,19 +147,21 @@ theorem emitted_accepts_v2 {D : Geometry M F G} {H : Bytes → Block}
     (hMap : ArrayMapWiden)
     (hMapF : ArrayMapFactor)
     (hChunks : SliceAsChunks)
-    (trace : TraceConditions (Refine.history H (Requests pub o b s H))
-      (Requests pub o b s H).reverse.length)
-    (hLeaf : LeafInjective (Refine.history H (Requests pub o b s H)))
+    (trace : TraceConditions (Refine.history (pin3H H) (pin3Ks (Requests pub o b s H)))
+      (pin3Ks (Requests pub o b s H)).reverse.length)
+    (hLeaf : LeafInjective (Refine.history (pin3H H) (pin3Ks (Requests pub o b s H))))
     (hQueryOrder : ∀ ks r, ks = Requests pub o b s H → Source H pub o b s ks r →
       ∀ l log stops z, Reader H ks (bytes b.val) (publicBytes pay env) r l log stops z →
-      ∀ (success : ∀ i, (Online.readCoins basisF D (v2Packing D) (Refine.history H ks) log i).isSome)
+      ∀ (success : ∀ i, (Online.readCoins basisF D (v2Packing D)
+          (Refine.history (pin3H H) (pin3Ks ks)) log i).isSome)
         (leaves : Leaves Bytes),
         LeavesAt (bytes b.val) r.lines leaves →
-        QueryOrderAligned D (packet D (Refine.history H ks)
-          (Online.attempt basisF D (v2Packing D) (Refine.history H ks) log success leaves)) r)
+        QueryOrderAligned D (packet D (Refine.history (pin3H H) (pin3Ks ks))
+          (Online.attempt basisF D (v2Packing D)
+            (Refine.history (pin3H H) (pin3Ks ks)) log success leaves)) r)
     (ok : verify_unobserved_with_slices sha pub o b s = Result.ok (.Ok ())) :
     ∃ ps r, let ks := ps.map keyBytes
-      let t := Refine.history H ks
+      let t := Refine.history (pin3H H) (pin3Ks ks)
       Executes (Code.aspis_r1_cost_probe.f5w24_one_tx.verify_unobserved_with_slices
         pub o b s) ps (.ok (.Ok ())) ∧
       ks = Requests pub o b s H ∧ Source H pub o b s ks r ∧
@@ -176,14 +171,14 @@ theorem emitted_accepts_v2 {D : Geometry M F G} {H : Bytes → Block}
         let a := Online.attempt basisF D (v2Packing D) t log success leaves
         Read basisF D (inRounds basisF D (v2Packing D)) t (Sequential.claim D layout t a) ∧
         ordered t (script log) ∧
-        Online.accepted basisF D (v2Packing D) layout t log success leaves pay env
-          (bytes b.val) r.claims stops := by
+        Pin3OnlineAccepted basisF D (v2Packing D) layout t log success leaves pay env
+          (Pin3Wire.swapMagic (bytes b.val)) r.claims stops := by
   obtain ⟨ps, r, ev, eq, src, l, log, stops, z, reader, ab⟩ :=
     source_log_absorbed h inputs ok
   have eq' : ps.map keyBytes = Requests pub o b s H := eq
   rw [← eq'] at trace hLeaf
   let ks := ps.map keyBytes
-  let t := Refine.history H ks
+  let t := Refine.history (pin3H H) (pin3Ks ks)
   have parse := reader.parsed
   have ord := ordered_history trace
   have success := reservations_read ord trace.unique parse reader.valid D (v2Packing D)
@@ -281,8 +276,8 @@ theorem emitted_accepts_v2 {D : Geometry M F G} {H : Bytes → Block}
     obtain ⟨ca, hfoldEval⟩ :=
       source_folded_weight h hGeoD.e_eq hCircle inputs hres60 hres64 hSlice hMapF pay src
         ord trace.unique parse reader.valid ab coins order fin lrun cqs
-    have hwtEval : (Payment.completeAir pay.toStatement D).finalEval
-        (lastWeight D (Payment.completeAir pay.toStatement D) m (packet D t a).w)
+    have hwtEval : (Payment.Pin3.completeAir pay.toStatement D).finalEval
+        (lastWeight D (Payment.Pin3.completeAir pay.toStatement D) m (packet D t a).w)
         (lastPoint D m (packet D t a).w) =
         absG v.a + algebraMap F G (absF v.q * absF v.coin) := by
       rw [lastWeight_eval_split, hfoldEval, hqEval hBasis hordQ, hbatch, map_mul, mul_comm]

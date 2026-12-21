@@ -17,6 +17,7 @@ RPC = pathlib.Path(C['rpc_url_file']).read_text().strip()
 DEMO = json.loads((RUN / 'public/demo.json').read_text())
 RECEIPTS = pathlib.Path(C['receipts']); RECEIPTS.mkdir(mode=0o700, parents=True, exist_ok=True)
 RELAYER = C['relayer']
+COSIGNER = C.get('cosigner')
 HOSTS = set(C['public_hosts'])
 POOL, MASTER = DEMO['pool'], DEMO['pool_account']
 MINT = DEMO['mint']
@@ -36,7 +37,7 @@ def allow(route, ip):
         return True
 
 RPC_METHODS = {
-    'getAccountInfo', 'getMultipleAccounts', 'getBalance', 'getLatestBlockhash', 'getSlot',
+    'getAccountInfo', 'getMultipleAccounts', 'getBalance', 'getLatestBlockhash', 'getSlot', 'getBlockHeight', 'isBlockhashValid',
     'getSignatureStatuses', 'getTransaction', 'getFeeForMessage', 'getMinimumBalanceForRentExemption',
     'getProgramAccounts', 'getSignaturesForAddress', 'sendTransaction', 'simulateTransaction',
     'getGenesisHash', 'getHealth', 'getTokenAccountBalance',
@@ -132,18 +133,18 @@ def index_body(after, created):
 cp_lock = threading.Lock()
 LANES = DEMO['lanes']; MASTER_BYTES = bytes(Pubkey.from_string(MASTER))
 def lanes_state():
-    """Read ASM8 master (384 B) and eight ASPF24L1 lanes (928 B, next_leaf_index @80)."""
+    """Read ASM8 v4 master (384 B) and eight ASPF24L1 v3 lanes (928 B, next_leaf_index @80)."""
     v = rpc('getMultipleAccounts', [[MASTER] + LANES, dict(encoding='base64', commitment='finalized')])['value']
     if len(v) != 9 or any(a is None or a['owner'] != POOL for a in v):
         raise RuntimeError('pool accounts missing')
     m = base64.b64decode(v[0]['data'][0])
-    if len(m) != 384 or m[:4] != b'ASM8' or m[49] not in (0, 1):
+    if len(m) != 384 or m[:4] != b'ASM8' or m[4] != 4 or m[49] not in (0, 1):
         raise RuntimeError('master layout')
     seqs = []
     for i, a in enumerate(v[1:]):
         b = base64.b64decode(a['data'][0])
-        if len(b) != 928 or b[:8] != b'ASPF24L1' or b[9] != i or b[40:72] != MASTER_BYTES:
-            raise RuntimeError(f'lane {i} layout len={len(b)} magic={b[:8]!r}')
+        if len(b) != 928 or b[:8] != b'ASPF24L1' or b[8] != 3 or b[9] != i or b[40:72] != MASTER_BYTES:
+            raise RuntimeError(f'lane {i} layout len={len(b)} magic={b[:8]!r} ver={b[8] if len(b) > 8 else None}')
         seqs.append(struct.unpack_from('<Q', b, 80)[0])
     return struct.unpack_from('<Q', m, 40)[0], m[49] == 1, list(struct.unpack_from('<8Q', m, 320)), seqs
 
@@ -181,6 +182,14 @@ def payment_anchor():
 TYPES = {'.js': 'text/javascript', '.wasm': 'application/wasm', '.html': 'text/html; charset=utf-8', '.css': 'text/css',
          '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png'}
 
+class BodyTooLarge(ValueError):
+    pass
+
+
+class BadRequest(ValueError):
+    pass
+
+
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def log_message(self, *a): pass
@@ -192,13 +201,36 @@ class H(http.server.BaseHTTPRequestHandler):
         self.end_headers(); self.wfile.write(body)
     def j(self, v, code=200): self.send(code, json.dumps(v).encode())
     def body(self, cap):
-        n = int(self.headers.get('Content-Length', '0'))
-        if n > cap or self.headers.get('Transfer-Encoding'): raise ValueError('body')
+        if self.headers.get('Transfer-Encoding'):
+            raise BadRequest('transfer-encoding not supported')
+        raw_cl = self.headers.get('Content-Length', '0')
+        try:
+            n = int(raw_cl)
+        except ValueError:
+            raise BadRequest('invalid content-length')
+        if n < 0:
+            raise BadRequest('invalid content-length')
+        if n > cap:
+            raise BodyTooLarge('body too large')
         return self.rfile.read(n)
     def relay(self, path, body):
-        c = http.client.HTTPConnection(*RELAYER.split(':'), timeout=900)
+        target = COSIGNER if (COSIGNER and path == '/cosign-deposit') else RELAYER
+        c = http.client.HTTPConnection(*target.split(':'), timeout=900)
         c.request(self.command, path, body, {'Content-Length': str(len(body))})
         r = c.getresponse(); b = r.read(); c.close()
+        if self.command == 'GET' and path == '/fees' and r.status == 200 and COSIGNER:
+            try:
+                cc = http.client.HTTPConnection(*COSIGNER.split(':'), timeout=30)
+                cc.request('GET', '/fees', b'', {'Content-Length': '0'})
+                cr = cc.getresponse(); cb = cr.read(); cc.close()
+                if cr.status == 200:
+                    data = json.loads(b)
+                    cdata = json.loads(cb)
+                    if 'deposit_sponsor' in cdata:
+                        data['deposit_sponsor'] = cdata['deposit_sponsor']
+                    b = json.dumps(data).encode()
+            except Exception:
+                pass
         self.send(r.status, b, r.getheader('Content-Type', 'application/octet-stream'))
     def static(self, rel):
         p = (WEB / rel).resolve()
@@ -289,6 +321,12 @@ class H(http.server.BaseHTTPRequestHandler):
                     with os.fdopen(fd, 'wb') as f: f.write(body)
                 return self.j(dict(retained=True))
             self.send(404, b'not found', 'text/plain')
+        except BodyTooLarge:
+            try: self.send(413, b'payload too large', 'text/plain')
+            except Exception: pass
+        except BadRequest as e:
+            try: self.send(400, str(e).encode(), 'text/plain')
+            except Exception: pass
         except Exception as e:
             print('POST failed', type(e).__name__, e, flush=True)
             try: self.send(500, b'error', 'text/plain')

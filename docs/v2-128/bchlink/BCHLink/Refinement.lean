@@ -1,4 +1,5 @@
 import BCHLink.Proximity
+import fwd8.OrderedScaledPin3
 import fwd8.Withdrawal8
 import rev.WireBound
 
@@ -34,6 +35,31 @@ theorem v2_ordered_scaled_online_byteOracle_at_2_127_proved (p : Payment.Public)
     prob (V2.Sound.event fun y => orderedScaledOnlineWireFailure v2Geometry v2EquivFDec v2PackingDec
       v2ScaledLayout p env v2Scan (2 ^ 127) (Exchange.byteRun u (2 ^ 127) [] y)) < 2 / 5 :=
   v2_ordered_scaled_online_byteOracle_at_2_127 p env u v2_proximity
+
+namespace Pin3
+
+theorem v2_ordered_scaled_online_byteOracle_pin3_proved (p : Payment.Public)
+    (env : Run.Envelope) (u : Exchange.User) (Q : ℕ) :
+    prob (V2.Sound.event fun y => orderedScaledOnlineWireFailure p env v2Scan Q
+      (Exchange.byteRun u Q [] y)) ≤
+      Q * (factor * readLimit) + J Q ∧
+      factor - 1 < 1 / (2 : ℚ) ^ 95 ∧ factor * readLimit < R :=
+  v2_ordered_scaled_online_byteOracle_pin3 p env u v2_proximity Q
+
+theorem v2_ordered_scaled_online_byteOracle_pin3_at_2_96_proved (p : Payment.Public)
+    (env : Run.Envelope) (u : Exchange.User) :
+    prob (V2.Sound.event fun y => orderedScaledOnlineWireFailure p env v2Scan (2 ^ 96)
+      (Exchange.byteRun u (2 ^ 96) [] y)) <
+      1 / (2 : ℚ) ^ 37 :=
+  v2_ordered_scaled_online_byteOracle_pin3_at_2_96 p env u v2_proximity
+
+theorem v2_ordered_scaled_online_byteOracle_pin3_at_2_127_proved (p : Payment.Public)
+    (env : Run.Envelope) (u : Exchange.User) :
+    prob (V2.Sound.event fun y => orderedScaledOnlineWireFailure p env v2Scan (2 ^ 127)
+      (Exchange.byteRun u (2 ^ 127) [] y)) < 2 / 5 :=
+  v2_ordered_scaled_online_byteOracle_pin3_at_2_127 p env u v2_proximity
+
+end Pin3
 
 theorem forward_failure_bound_proved {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
@@ -79,6 +105,9 @@ theorem withdrawal_failure_bound_proved (pay : Payment.Public) (hRes : ExactRese
 #print axioms v2_ordered_scaled_online_byteOracle_proved
 #print axioms v2_ordered_scaled_online_byteOracle_at_2_96_proved
 #print axioms v2_ordered_scaled_online_byteOracle_at_2_127_proved
+#print axioms Pin3.v2_ordered_scaled_online_byteOracle_pin3_proved
+#print axioms Pin3.v2_ordered_scaled_online_byteOracle_pin3_at_2_96_proved
+#print axioms Pin3.v2_ordered_scaled_online_byteOracle_pin3_at_2_127_proved
 #print axioms forward_failure_bound_proved
 #print axioms forward_failure_bound_at_2_96_proved
 #print axioms adaptive_failure_bound_proved

@@ -310,7 +310,7 @@ theorem scaled_ordered_query_weight {H : Bytes → Block}
     (lrun : LastRun H r s mid v)
     (cqs : ∀ i < 6, ∃ q, v.qs.val[i]? = some q ∧ CanonF q) :
     CanonF v.q ∧
-    Cube.evaluate 6 (orderedQuery v2Geometry (Payment.completeAir pay.toStatement v2Geometry) m w r.lines)
+    Cube.evaluate 6 (orderedQuery v2Geometry (Payment.Pin3.completeAir pay.toStatement v2Geometry) m w r.lines)
       (lastPoint v2Geometry m w) = algebraMap F G (absF v.q) := by
   have hprod : ProductCheck r.p r.msg r.geo r.w v.qs v.coin v.current v.f v.a v.q := by
     obtain ⟨_, _, _, _, _, _, hp, _⟩ := lrun; exact hp
@@ -329,12 +329,12 @@ theorem scaled_ordered_query_weight {H : Bytes → Block}
     funext k
     change v2Geometry.e ((w .finalRounds : Fin 6 → F) k) = _
     rw [v2Geometry_e_eq, hrounds k]
-  have hq_vec : orderedQuery v2Geometry (Payment.completeAir pay.toStatement v2Geometry) m w r.lines =
+  have hq_vec : orderedQuery v2Geometry (Payment.Pin3.completeAir pay.toStatement v2Geometry) m w r.lines =
       ∑ i : Fin 21, ((rho v2Geometry m w) ^ i.val) •
         Payment.basisWeight v2Geometry.last (v2Geometry.nodes.z (r.lines i).1) := by
     funext tail
     simp only [orderedQuery, orderedResidual_eval_eq, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
-      Payment.completeAir]
+      Payment.Pin3.completeAir, Payment.Pin3.air, Payment.completeAir]
     apply Finset.sum_congr rfl; intro i _
     rw [mul_comm]
   rw [hq_vec, cube_evaluate_sum, vq', map_sum]
@@ -355,14 +355,14 @@ theorem scaled_ordered_query_weight {H : Bytes → Block}
 
 theorem orderedLastWeight_eval_split (D : Geometry M F G) (pay : Payment.Public) (w : Coins D m)
     (ord : Fin 21 → Line₁) :
-    (Payment.completeAir pay.toStatement D).finalEval
-        (orderedLastWeight D (Payment.completeAir pay.toStatement D) m w ord) (lastPoint D m w) =
-      Cube.evaluate 6 (folded D (Payment.completeAir pay.toStatement D) m w) (lastPoint D m w) +
+    (Payment.Pin3.completeAir pay.toStatement D).finalEval
+        (orderedLastWeight D (Payment.Pin3.completeAir pay.toStatement D) m w ord) (lastPoint D m w) =
+      Cube.evaluate 6 (folded D (Payment.Pin3.completeAir pay.toStatement D) m w) (lastPoint D m w) +
       D.e (w .finalBatch) *
-        Cube.evaluate 6 (orderedQuery D (Payment.completeAir pay.toStatement D) m w ord) (lastPoint D m w) := by
+        Cube.evaluate 6 (orderedQuery D (Payment.Pin3.completeAir pay.toStatement D) m w ord) (lastPoint D m w) := by
   change Cube.evaluate 6
-      (folded D (Payment.completeAir pay.toStatement D) m w +
-        D.e (w .finalBatch) • orderedQuery D (Payment.completeAir pay.toStatement D) m w ord)
+      (folded D (Payment.Pin3.completeAir pay.toStatement D) m w +
+        D.e (w .finalBatch) • orderedQuery D (Payment.Pin3.completeAir pay.toStatement D) m w ord)
       (lastPoint D m w) = _
   rw [cube_evaluate_add 6, cube_evaluate_smul 6]
 
@@ -373,25 +373,25 @@ theorem scaled_ordered_product_endpoint
     {ks : List Bytes} {r : Values} {stops : Stops} {data : Bytes} {z : Digest} {mid : List Bytes}
     {t : Exchange.Trace} {Q : ℕ} {att : Attempt v2Geometry Q}
     (src : Source H pub o b s ks r)
-    (ok : parseProof t att.script (bytes b.val) r.claims stops data = some z)
+    (ok : parseProof t att.script (Pin3Wire.swapMagic (bytes b.val)) r.claims stops data = some z)
     (finalC : FinalEvidenceCanon H r.p r.msg r.claim r.rhs r.geo r.cert s r.w mid)
     (evals : ∀ v, LastRun H r s mid v → (∀ i < 6, ∃ q, v.qs.val[i]? = some q ∧ CanonF q) →
       let a := packet v2Geometry t att
       (CanonG v.f ∧ CanonG v.a ∧ CanonF v.q) ∧
       a.w .finalBatch = absF v.coin ∧
       (lastPoint v2Geometry m a.w = fun k => algebraMap F G (atCoin v.qs k)) ∧
-      (Payment.completeAir pay.toStatement v2Geometry).finalEval
+      (Payment.Pin3.completeAir pay.toStatement v2Geometry).finalEval
         (scaledMessages v2Geometry v2ScaledLayout a).final (lastPoint v2Geometry m a.w) = absG v.f ∧
-      (Payment.completeAir pay.toStatement v2Geometry).finalEval
-        (orderedLastWeight v2Geometry (Payment.completeAir pay.toStatement v2Geometry) m a.w r.lines)
+      (Payment.Pin3.completeAir pay.toStatement v2Geometry).finalEval
+        (orderedLastWeight v2Geometry (Payment.Pin3.completeAir pay.toStatement v2Geometry) m a.w r.lines)
         (lastPoint v2Geometry m a.w) = absG v.a + algebraMap F G (absF v.q * absF v.coin)) :
     let a := packet v2Geometry t att
     IOP.Sequential.running (fun j : Fin 6 => quad (a.body .finalRounds j.val))
       (lastPoint v2Geometry m a.w) (startLast v2Geometry a) 6 =
-      (Payment.completeAir pay.toStatement v2Geometry).finalEval
+      (Payment.Pin3.completeAir pay.toStatement v2Geometry).finalEval
         (scaledMessages v2Geometry v2ScaledLayout a).final (lastPoint v2Geometry m a.w) *
-      (Payment.completeAir pay.toStatement v2Geometry).finalEval
-        (orderedLastWeight v2Geometry (Payment.completeAir pay.toStatement v2Geometry) m a.w r.lines)
+      (Payment.Pin3.completeAir pay.toStatement v2Geometry).finalEval
+        (orderedLastWeight v2Geometry (Payment.Pin3.completeAir pay.toStatement v2Geometry) m a.w r.lines)
         (lastPoint v2Geometry m a.w) := by
   intro a
   obtain ⟨buf, coin, current, qs, f, u, q, enc, draw, cc, log, _, _, arr, cqs, test, eq, _⟩ := finalC
@@ -410,7 +410,10 @@ theorem scaled_ordered_product_endpoint
   have polys : (fun j : Fin 6 => quad (a.body .finalRounds j.val)) = finalPolys (bytes r.cert.val) := by
     funext i
     rw [finalPolys, ce]
-    exact congrArg quad (final_body ok i)
+    have hcert : certPart (Pin3Wire.swapMagic (bytes b.val)) i.val = certPart (bytes b.val) i.val := by
+      unfold certPart
+      rw [Pin3Wire.swapMagic_slice_ge7 _ _ _ (by decide)]
+    exact congrArg quad ((final_body ok i).trans hcert)
   have start : startLast v2Geometry a = absG r.claim + absG r.rhs * algebraMap F G (absF coin) := by
     have same : a.body .finalBatch 0 = r.claims := claimBytes _ _ _ _ _ _ _ ok
     rw [startLast, same, src.claims₀, src.claims₁, hbatch, v2Geometry_e_eq, mul_comm (absG r.rhs)]

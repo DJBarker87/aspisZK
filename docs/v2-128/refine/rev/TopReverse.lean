@@ -42,14 +42,14 @@ wire model. The trace may include requests made by other users of the oracle. -/
 theorem verifier_ok_of_wire {Q : ℕ} {t : Exchange.Trace} {l : List (Fin Q)}
     {log : Run.Recorded t bF l}
     {success : ∀ i, (Online.readCoins bF v2Geometry pack₀ t log i).isSome}
-    (h : SHA H) (ht : TraceSound H t)
+    (h : SHA H) (ht : TraceSound (pin3H H) t)
     (inputs : InputBytesMatch pub o (publicBytes pay env))
     (valid : StatementValid pub) (stmt : StatementMatch pub pay.toStatement)
     (alloc : VerifierAllocations)
     (drop : DropScratchRawOk) (chunks : SliceAsChunks)
     (slices : SliceContents) (widen : ArrayMapWiden) (factor : ArrayMapFactor)
     (ord : OrderedStates t Q) (unique : Uncontested bF t Q)
-    (accept : WireAcceptance log success leaves pay env (bytes b.val) claims stops) :
+    (accept : WireAcceptance log success leaves pay env (Pin3Wire.swapMagic (bytes b.val)) claims stops) :
     verify_unobserved_with_slices sha pub o b s = Result.ok (.Ok ()) := by
   obtain ⟨⟨parsed,_,first,second,checks⟩,minimal,a,c,v,nodes⟩ := accept
   obtain ⟨z,ok⟩ := Option.ne_none_iff_exists'.mp parsed
@@ -74,17 +74,17 @@ theorem emitted_ok_v2
     (alloc : VerifierAllocations)
     (drop : DropScratchRawOk) (chunks : SliceAsChunks)
     (slices : SliceContents) (widen : ArrayMapWiden) (factor : ArrayMapFactor)
-    (trace : TraceConditions (Refine.history H (Requests pub o b s H))
-      (Requests pub o b s H).reverse.length)
-    {l : List (Fin (Requests pub o b s H).reverse.length)}
-    {log : Run.Recorded (Refine.history H (Requests pub o b s H)) bF l}
+    (trace : TraceConditions (Refine.history (pin3H H) (pin3Ks (Requests pub o b s H)))
+      (pin3Ks (Requests pub o b s H)).reverse.length)
+    {l : List (Fin (pin3Ks (Requests pub o b s H)).reverse.length)}
+    {log : Run.Recorded (Refine.history (pin3H H) (pin3Ks (Requests pub o b s H))) bF l}
     {success : ∀ i, (Online.readCoins bF v2Geometry pack₀
-      (Refine.history H (Requests pub o b s H)) log i).isSome}
-    (accept : WireAcceptance log success leaves pay env (bytes b.val) claims stops) :
+      (Refine.history (pin3H H) (pin3Ks (Requests pub o b s H))) log i).isSome}
+    (accept : WireAcceptance log success leaves pay env (Pin3Wire.swapMagic (bytes b.val)) claims stops) :
     verify_unobserved_with_slices sha pub o b s = Result.ok (.Ok ()) ∧
     ∃ ps, Executes (Code.aspis_r1_cost_probe.f5w24_one_tx.verify_unobserved_with_slices
       pub o b s) ps (.ok (.Ok ())) ∧ ps.map keyBytes = Requests pub o b s H := by
-  have ok := verifier_ok_of_wire (s := s) h (history_traceSound H _) inputs valid stmt alloc
+  have ok := verifier_ok_of_wire (s := s) h (history_traceSound (pin3H H) _) inputs valid stmt alloc
     drop chunks slices widen factor (ordered_history trace) trace.unique accept
   exact ⟨ok,(verifier_execution H h pub o b s _ _).mpr ⟨ok,by simp,rfl⟩⟩
 
