@@ -1,26 +1,26 @@
-import iff.Pin3Algebra
+import iff.Pin5Algebra
 import fwd8.Withdrawal8
 
 /-!
-# Accepting V2-PIN-3 Fixture Equivalence (`True ↔ True`), Genuine Rejections, and Non-Trivial `WithdrawalFailure` Inhabitation (`iff.AcceptingFixture`)
+# Accepting V2-PIN-5 Fixture Equivalence (`True ↔ True`), Genuine Rejections, and Non-Trivial `WithdrawalFailure` Inhabitation (`iff.AcceptingFixture`)
 
 Closes the referee's finding in `REFEREE-REFINE-PIN3.md` (Section 2, Item 1):
-1. **`fixture_true_iff_true`**: on the frozen V2-PIN-3 withdrawal (`5406a314`, `ASPIS5FG`,
-   `byte6 = 70`) and its recorded `1,287`-query oracle trace (`model4/queries.bin`), BOTH sides
+1. **`fixture_true_iff_true`**: on the frozen V2-PIN-5 withdrawal (`ae8c6915`, `ASPIS5F5`,
+   `byte6 = 70`) and its recorded `1,263`-query oracle trace (`b3replay/chain-fixtures/step3_withdrawal_C1_to_C2`), BOTH sides
    of `fixture_verify_iff_model_recorded_pure` hold (`True ↔ True`).
-2. **Genuine rejections on `ASPIS5FG` (`byte6 = 70`) proofs**:
-   - `fixture_reject_empty_trace`: `5406a314` (`byte6 = 70`) is rejected (`False ↔ False`) on
+2. **Genuine rejections on `ASPIS5F5` (`byte6 = 70`) proofs**:
+   - `fixture_reject_empty_trace`: `ae8c6915` (`byte6 = 70`) is rejected (`False ↔ False`) on
      the empty trace `[]` (`CleanTrace 0 []`).
    - `fixture_reject_mutated_c1_root`: flipping byte 16 (first byte of C1 root, preserving
-     `ASPIS5FG` and `byte6 = 70`) is rejected (`False ↔ False`) on the full `1,287`-query
-     `frozenTrace` (`CleanTrace 1287 frozenTrace`).
+     `ASPIS5F5` and `byte6 = 70`) is rejected (`False ↔ False`) on the full `1,263`-query
+     `frozenTrace` (`CleanTrace 1263 frozenTrace`).
 3. **Non-trivial inhabitation of `WithdrawalFailure`, `Rev.wireMiss`, and `VerifierWireFailure`**:
-   - `frozenTrace_no_extract`: proves `¬ ∃ cl, ExtractsAt fixturePay fixtureEnv 1287 frozenTrace proofBytes37 cl realOrd`
+   - `frozenTrace_no_extract`: proves `¬ ∃ cl, ExtractsAt fixturePay fixtureEnv 1263 frozenTrace proofBytes37 cl realOrd`
      (since `final_poly_ne_zero` forces every `i ∈ support` to have a checked folded leaf in
      `tM`, while `parent_mem_unique` + `leaf_digests_card_le_63` cap the number of distinct
      checked folded indices at `≤ 63`, giving `support.card ≤ 252 < 256`).
-   - `withdrawalFailure_on_frozenTrace` & `withdrawalFailure_inhabited`: `∃ z, WithdrawalFailure fixturePay 1287 z`.
-   - `wireMiss_on_frozenTrace` & `verifierWireFailure_inhabited`: `∃ z, VerifierWireFailure fixturePay fixtureEnv 1287 z`.
+   - `withdrawalFailure_on_frozenTrace` & `withdrawalFailure_inhabited`: `∃ z, WithdrawalFailure fixturePay 1263 z`.
+   - `wireMiss_on_frozenTrace` & `verifierWireFailure_inhabited`: `∃ z, VerifierWireFailure fixturePay fixtureEnv 1263 z`.
 -/
 
 namespace V2.Refine.Iff.Accepting
@@ -44,7 +44,7 @@ local notation "pack₀" => V2.Refine.OnlineProof.v2Packing v2Geometry
 local notation "tM" => Pin3Wire.mapTrace frozenTrace
 local notation "xM" => Pin3Wire.swapMagic proofBytes37
 
-/-! ### 1. Accepting `WireAcceptance`, `ModelAccepted`, and `True ↔ True` on `5406a314` -/
+/-! ### 1. Accepting `WireAcceptance`, `ModelAccepted`, and `True ↔ True` on `ae8c6915` -/
 
 theorem fixture_wireAcceptance :
     WireAcceptance txRecorded fixture_success fixtureLeaves fixturePay fixtureEnv
@@ -59,7 +59,7 @@ theorem fixture_wireAcceptance :
   · exact fixture_acceptOrd
 
 theorem fixture_modelAccepted_true :
-    ModelAccepted fixturePay fixtureEnv 1287 frozenTrace fixtureProofBytes :=
+    ModelAccepted fixturePay fixtureEnv 1263 frozenTrace fixtureProofBytes :=
   ⟨txChain, txRecorded, fixture_success, fixtureLeaves, frozenClaimsBytes, fixtureStops,
     fixture_wireAcceptance⟩
 
@@ -69,15 +69,15 @@ theorem fixture_verify_true (alloc : VerifierAllocations) (s : SolanaDigest) :
   (fixture_verify_iff_model_recorded_pure alloc fixture_cleanTrace).mpr fixture_modelAccepted_true
 
 /-- Genuine `True ↔ True` witness for the recorded-fixture biconditional on the frozen
-V2-PIN-3 withdrawal (`5406a314`, `ASPIS5FG`, `byte6 = 70`). -/
+V2-PIN-5 withdrawal (`ae8c6915`, `ASPIS5F5`, `byte6 = 70`). -/
 theorem fixture_true_iff_true (alloc : VerifierAllocations) (s : SolanaDigest) :
     verify_unobserved_with_slices (pureDispatch (recordedHandler frozenTrace))
       fixturePub (some fixtureSlices) fixtureProof s = Result.ok (.Ok ()) ∧
-    ModelAccepted fixturePay fixtureEnv 1287 frozenTrace fixtureProofBytes ∧
+    ModelAccepted fixturePay fixtureEnv 1263 frozenTrace fixtureProofBytes ∧
     (bytes fixtureProof.val)[6]? = some (70 : UInt8) :=
   ⟨fixture_verify_true alloc s, fixture_modelAccepted_true, fixtureProof_byte6_eq_70⟩
 
-/-! ### 2. Genuine rejections on `ASPIS5FG` (`byte6 = 70`) proofs -/
+/-! ### 2. Genuine rejections on `ASPIS5F5` (`byte6 = 70`) proofs -/
 
 theorem cleanTrace_nil : CleanTrace 0 [] where
   consistent := fun h => nomatch h
@@ -90,7 +90,7 @@ theorem cleanTrace_nil : CleanTrace 0 [] where
   uncontested := fun a => Fin.elim0 a
   leafInjective := fun h => nomatch h
 
-/-- Genuine rejection (`False ↔ False`) of the valid `ASPIS5FG` (`byte6 = 70`) proof on the
+/-- Genuine rejection (`False ↔ False`) of the valid `ASPIS5F5` (`byte6 = 70`) proof on the
 empty oracle trace `[]`. -/
 theorem fixture_reject_empty_trace (alloc : VerifierAllocations) (s : SolanaDigest) :
     verify_unobserved_with_slices (pureDispatch (recordedHandler []))
@@ -107,7 +107,7 @@ theorem fixture_reject_empty_trace (alloc : VerifierAllocations) (s : SolanaDige
     hno, fixtureProof_byte6_eq_70⟩
 
 /-- Single-byte mutation of `fixtureProof`: flips byte 16 (first byte of the C1 Merkle root),
-leaving the `16`-byte `ASPIS5FG` header (and `byte6 = 70`) completely intact. -/
+leaving the `16`-byte `ASPIS5F5` header (and `byte6 = 70`) completely intact. -/
 def mutatedProofBytes : Bytes :=
   fixtureProofBytes.set 16 ((fixtureProofBytes[16]?.getD 0) ^^^ 1)
 
@@ -135,7 +135,7 @@ theorem mutatedProof_byte6_eq_70 : (bytes mutatedProof.val)[6]? = some (70 : UIn
   rw [mutatedProof_bytes, List.getElem?_set_ne (by decide : 16 ≠ 6), ← fixtureProof_bytes]
   exact fixtureProof_byte6_eq_70
 
-theorem mutatedProof_magic_pin3 :
+theorem mutatedProof_magic_pin5 :
     (bytes mutatedProof.val).take 8 = Pin3Wire.pin3MagicBytes := by
   rw [mutatedProof_bytes]
   have htk : (fixtureProofBytes.set 16 ((fixtureProofBytes[16]?.getD 0) ^^^ 1)).take 8 =
@@ -146,7 +146,7 @@ theorem mutatedProof_magic_pin3 :
       have hi8 : i < 8 := by simp [fixtureProofBytes_length] at hi; exact hi
       simp [List.getElem_take, List.getElem_set_ne (by omega : 16 ≠ i)]
   rw [htk, ← fixtureProof_bytes]
-  exact fixtureProof_magic_pin3
+  exact fixtureProof_magic_pin5
 
 private theorem mem_of_lookup_eq_some' {α β : Type} [BEq α] [LawfulBEq α] {a : α} {b : β} :
     ∀ {l : List (α × β)}, l.lookup a = some b → (a, b) ∈ l
@@ -158,12 +158,12 @@ private theorem mem_of_lookup_eq_some' {α β : Type} [BEq α] [LawfulBEq α] {a
     · rw [hk] at h; simp only [Option.some.injEq] at h
       rw [beq_iff_eq.mp hk, h]; exact List.mem_cons_self
 
-private theorem tag0_unique (i : Fin 1287) (ht : specTag i.val = 0) : i.val = 0 := by
+private theorem tag0_unique (i : Fin 1263) (ht : specTag i.val = 0) : i.val = 0 := by
   have h := specOk_all i.val i.isLt
   unfold specOkAt at h; dsimp only at h; rw [ht] at h
   exact (of_decide_eq_true h).1
 
-private theorem mappedKey_len_2139_implies_tag0 (i : Fin 1287) (hlen : (mappedKey i).length = 2139) :
+private theorem mappedKey_len_2143_implies_tag0 (i : Fin 1263) (hlen : (mappedKey i).length = 2143) :
     specTag i.val = 0 := by
   have hlt : specTag i.val < 12 := by
     have h := specOk_all i.val i.isLt
@@ -227,7 +227,7 @@ private theorem slice_xM_root0' : slice xM 16 32 = octets (mkDigest withdrawalRo
 
 private theorem not_modelAccepted_of_byte16_ne (x : Bytes) (hxlen : x.length = 65372)
     (hx16 : x[16]? ≠ fixtureProofBytes[16]?) :
-    ¬ ModelAccepted fixturePay fixtureEnv 1287 frozenTrace x := by
+    ¬ ModelAccepted fixturePay fixtureEnv 1263 frozenTrace x := by
   rintro ⟨l, log, _, _, _, _, hwa⟩
   have hparse := hwa.1.1
   rw [fixture_publicBytes_eq] at hparse
@@ -242,9 +242,9 @@ private theorem not_modelAccepted_of_byte16_ne (x : Bytes) (hxlen : x.length = 6
       rw [Pin3Wire.swapMagic_length, hxlen]
     have hsl_len : (slice (Pin3Wire.swapMagic x) 16 32).length = 32 := by
       unfold slice; simp [hsw_len]
-    have hkey_len : (header ++ fixturePubBytes ++ slice (Pin3Wire.swapMagic x) 16 32).length = 2139 := by
+    have hkey_len : (header ++ fixturePubBytes ++ slice (Pin3Wire.swapMagic x) 16 32).length = 2143 := by
       rw [List.length_append, List.length_append, Pin3Wire.header_length, fixturePubBytes_length, hsl_len]
-    have htag : specTag i.val = 0 := mappedKey_len_2139_implies_tag0 i (by rw [hki, hkey_len])
+    have htag : specTag i.val = 0 := mappedKey_len_2143_implies_tag0 i (by rw [hki, hkey_len])
     have hi0 : i = ⟨0, by decide⟩ := Fin.ext (tag0_unique i htag)
     subst hi0
     have hroot_eq : slice (Pin3Wire.swapMagic x) 16 32 = octets (mkDigest withdrawalRoot0) := by
@@ -279,20 +279,20 @@ private theorem mutatedProof_byte16_ne :
     rw [UInt8.xor_comm v 1, UInt8.xor_assoc, UInt8.xor_self, UInt8.xor_zero]
   rw [h2] at h1; exact (by decide : (1 : UInt8) ≠ 0) h1
 
-/-- Genuine rejection (`False ↔ False`) of a 1-byte mutated `ASPIS5FG` (`byte6 = 70`) proof on
-the full `1,287`-query `frozenTrace` (`CleanTrace 1287 frozenTrace`). -/
+/-- Genuine rejection (`False ↔ False`) of a 1-byte mutated `ASPIS5F5` (`byte6 = 70`) proof on
+the full `1,263`-query `frozenTrace` (`CleanTrace 1263 frozenTrace`). -/
 theorem fixture_reject_mutated_c1_root (alloc : VerifierAllocations) (s : SolanaDigest) :
     verify_unobserved_with_slices (pureDispatch (recordedHandler frozenTrace))
       fixturePub (some fixtureSlices) mutatedProof s ≠ Result.ok (.Ok ()) ∧
-    ¬ ModelAccepted fixturePay fixtureEnv 1287 frozenTrace (bytes mutatedProof.val) ∧
+    ¬ ModelAccepted fixturePay fixtureEnv 1263 frozenTrace (bytes mutatedProof.val) ∧
     (bytes mutatedProof.val)[6]? = some (70 : UInt8) ∧
     (bytes mutatedProof.val).take 8 = Pin3Wire.pin3MagicBytes := by
   have hlen : (bytes mutatedProof.val).length = 65372 := by
     rw [mutatedProof_bytes, List.length_set, fixtureProofBytes_length]
-  have hno : ¬ ModelAccepted fixturePay fixtureEnv 1287 frozenTrace (bytes mutatedProof.val) :=
+  have hno : ¬ ModelAccepted fixturePay fixtureEnv 1263 frozenTrace (bytes mutatedProof.val) :=
     not_modelAccepted_of_byte16_ne (bytes mutatedProof.val) hlen mutatedProof_byte16_ne
   exact ⟨fun h => hno ((verify_iff_model_recorded_pure alloc fixture_commonCaller fixture_cleanTrace).mp h),
-    hno, mutatedProof_byte6_eq_70, mutatedProof_magic_pin3⟩
+    hno, mutatedProof_byte6_eq_70, mutatedProof_magic_pin5⟩
 
 /-! ### 3. Non-trivial inhabitation of `WithdrawalFailure` and `Rev.wireMiss` on `frozenTrace` -/
 
@@ -480,7 +480,7 @@ private theorem slice_xM_finalTable :
     (publicBytes fixturePay fixtureEnv) z hz 34 [] 2560 (by decide) rfl (by decide)
   exact hb.symm.trans fixture_bodies_queries
 
-private theorem final_ne_of_bound (b : Script 1287) {cl : Bytes} {stops : Stops}
+private theorem final_ne_of_bound (b : Script 1263) {cl : Bytes} {stops : Stops}
     (hb : parseProof tM b xM cl stops (publicBytes fixturePay fixtureEnv) ≠ none) :
     ∀ z : M, ((lastBasis G).poly (Payload.decode (Sequential.bodies tM b .queries 0) : Tail → G)).eval (toG z) ≠ 0 := by
   obtain ⟨z0, hz0⟩ := Option.ne_none_iff_exists'.mp hb
@@ -492,10 +492,10 @@ private theorem final_ne_of_bound (b : Script 1287) {cl : Bytes} {stops : Stops}
   rw [hbody, hpi, slice_xM_finalTable]
   exact final_poly_ne_zero
 
-/-- No valid witness can be extracted from `frozenTrace` (`1,287` queries, `≤ 63` leaves)
+/-- No valid witness can be extracted from `frozenTrace` (`1,263` queries, `≤ 63` leaves)
 for any `cl : Bytes`, because `final_poly_ne_zero` forces `support.card ≤ 252 < 256`. -/
 theorem frozenTrace_no_extract :
-    ¬ ∃ cl, ExtractsAt fixturePay fixtureEnv 1287 frozenTrace proofBytes37 cl realOrd := by
+    ¬ ∃ cl, ExtractsAt fixturePay fixtureEnv 1263 frozenTrace proofBytes37 cl realOrd := by
   rintro ⟨cl, l, log, success, leaves, stops, hacc, wit, hext, _, _⟩
   set a := Online.attempt v2EquivFDec v2Geometry v2PackingDec tM log success leaves
   set c := scaledClaim v2Geometry v2ScaledLayout tM a
@@ -517,21 +517,21 @@ private theorem fixture_verify_true_dispatch (alloc : VerifierAllocations) (s : 
   rw [verify_iff_model_recorded alloc fixture_commonCaller fixture_cleanTrace, fixtureProof_bytes]
   exact fixture_modelAccepted_true
 
-/-- `WithdrawalFailure` holds on the genuine accepting `1,287`-query `frozenTrace`. -/
+/-- `WithdrawalFailure` holds on the genuine accepting `1,263`-query `frozenTrace`. -/
 theorem withdrawalFailure_on_frozenTrace (alloc : VerifierAllocations) (s : SolanaDigest) :
-    WithdrawalFailure fixturePay 1287 frozenTrace :=
+    WithdrawalFailure fixturePay 1263 frozenTrace :=
   ⟨fixture_payment_validate, fixturePub, some fixtureSlices, s, fixtureEnv,
     fixture_publicMatch_slices, fixture_statementMatch,
     fixture_verify_true_dispatch alloc s, frozenTrace_no_extract⟩
 
 /-- `WithdrawalFailure` is non-trivially inhabited (discharging the referee's vacuity concern). -/
 theorem withdrawalFailure_inhabited (alloc : VerifierAllocations) (s : SolanaDigest) :
-    ∃ z, WithdrawalFailure fixturePay 1287 z :=
+    ∃ z, WithdrawalFailure fixturePay 1263 z :=
   ⟨frozenTrace, withdrawalFailure_on_frozenTrace alloc s⟩
 
 /-- No witness can be extracted under `ModelExtracts` on `frozenTrace` for `proofBytes37`. -/
 theorem frozenTrace_no_modelExtracts :
-    ¬ ModelExtracts fixturePay fixtureEnv 1287 frozenTrace proofBytes37 := by
+    ¬ ModelExtracts fixturePay fixtureEnv 1263 frozenTrace proofBytes37 := by
   rintro ⟨l, log, success, leaves, cl, stops, hwa, wit, hext, _, _⟩
   set a := Online.attempt bF v2Geometry pack₀ tM log success leaves
   set c := Sequential.claim v2Geometry v2Layout tM a
@@ -547,9 +547,9 @@ theorem frozenTrace_no_modelExtracts :
     Finset.card_le_card (takeGood_subset _ _)
   omega
 
-/-- `Rev.wireMiss` also holds on `frozenTrace` (`V2-PIN-3` wire-trace extraction miss). -/
+/-- `Rev.wireMiss` also holds on `frozenTrace` (`V2-PIN-5` wire-trace extraction miss). -/
 theorem wireMiss_on_frozenTrace :
-    Rev.wireMiss fixturePay fixtureEnv 1287 frozenTrace := by
+    Rev.wireMiss fixturePay fixtureEnv 1263 frozenTrace := by
   refine ⟨fixture_payment_validate, txChain, txRecorded, fixture_success, fixtureLeaves,
     proofBytes37, frozenClaimsBytes, fixtureStops, fixture_wireAcceptance, ?_⟩
   dsimp only
@@ -561,13 +561,13 @@ theorem wireMiss_on_frozenTrace :
 /-- `VerifierWireFailure` is non-trivially inhabited on `frozenTrace` (`pureDispatch`, zero
 `solana_hash` axioms). -/
 theorem verifierWireFailure_on_frozenTrace (alloc : VerifierAllocations) (s : SolanaDigest) :
-    VerifierWireFailure fixturePay fixtureEnv 1287 frozenTrace :=
+    VerifierWireFailure fixturePay fixtureEnv 1263 frozenTrace :=
   ⟨fixture_payment_validate, fixturePub, some fixtureSlices, fixtureProof, s,
     fixture_commonCaller, fixture_verify_true alloc s,
     by rw [fixtureProof_bytes]; exact frozenTrace_no_modelExtracts⟩
 
 theorem verifierWireFailure_inhabited (alloc : VerifierAllocations) (s : SolanaDigest) :
-    ∃ z, VerifierWireFailure fixturePay fixtureEnv 1287 z :=
+    ∃ z, VerifierWireFailure fixturePay fixtureEnv 1263 z :=
   ⟨frozenTrace, verifierWireFailure_on_frozenTrace alloc s⟩
 
 #print axioms fixture_wireAcceptance

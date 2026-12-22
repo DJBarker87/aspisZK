@@ -68,7 +68,7 @@ theorem extractedWitnessOfTape_valid {I V : Type} {h m n Q k : ℕ}
     · have hp : pred j = true := List.find?_some hj
       have hjeq : publicBytes a.pay a.env = publicBytes (b.family j).data (b.family j).envelope :=
         of_decide_eq_true hp
-      have hv := (Payment.validated a.pay _).mp hacc.1.1
+      have hv := (Payment.validated a.pay _).mp hacc.1
       have hnorm := normStmt_eq_of_publicBytes_eq (v₁ := a.env) (v₂ := (b.family j).envelope)
         hv.1 (b.family j).valid hjeq
       have her : Payment.relation a.pay.toStatement v2Geometry =
@@ -177,7 +177,7 @@ theorem extracted_pin3_valid {I V : Type} {h m n Q k : ℕ}
   let a := b.submit (seen b.family b.client sw) i
   obtain ⟨y,hy,air⟩ := extractedWitnessOfTape_valid schedule build S.honestData S.honestGeom
     S.honestExtra x sw i hok acc
-  exact ⟨y,hy,air,(entry_valid (a := a) acc.1.1 air).1⟩
+  exact ⟨y,hy,air,(entry_valid (a := a) acc.1 air).1⟩
 
 /-- All new entries come from byte extraction or an honest replay. -/
 theorem derivedLedgerOfTape_pin3_valid {I V : Type} {h m n Q k : ℕ}

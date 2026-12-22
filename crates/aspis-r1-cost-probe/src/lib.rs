@@ -1,3 +1,4 @@
+#![cfg_attr(all(target_arch = "wasm32", target_feature = "atomics"), feature(stdarch_wasm_atomic_wait))]
 //! UNPROVED R1 COST PROBE. P2 only; no production entrypoint.
 #![no_std]
 extern crate alloc;
@@ -55,3 +56,31 @@ pub(crate) mod differential_hook {
 }
 #[cfg(feature = "r1p-check")]
 pub mod publication_binding;
+
+pub mod point_verify;
+pub mod f5_format;
+pub mod f5_weights;
+pub mod f5_verify;
+pub mod f5_one_tx;
+pub mod f5w24_format;
+pub mod f5w24_weights;
+pub mod f5w24_verify;
+pub mod f5w24_one_tx;
+#[cfg(feature = "prover")]
+pub mod f5_rank;
+#[cfg(feature = "prover")]
+pub mod f5_prover;
+#[cfg(feature = "prover")]
+pub mod f5w24_rank;
+#[cfg(feature = "prover")]
+pub mod f5w24_prover;
+
+#[cfg(feature = "prover")]
+pub mod speed_kernels;
+
+#[cfg(all(feature = "deterministic-test-seed", target_arch = "wasm32"))]
+compile_error!("`deterministic-test-seed` is test-only and cannot be enabled on wasm32/browser builds");
+#[cfg(all(feature = "deterministic-test-seed", target_os = "solana"))]
+compile_error!("`deterministic-test-seed` is test-only and cannot be enabled on Solana SBF builds");
+#[cfg(all(feature = "deterministic-test-seed", not(feature = "prover")))]
+compile_error!("`deterministic-test-seed` is test-only and requires the native `prover` feature");

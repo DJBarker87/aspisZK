@@ -4,8 +4,8 @@ import iff.NonVacuity
 # Independent Referee Audit Probes for `docs/v2-128/refine/iff/*`
 
 Compiled against the clean empty-directory build of `refine/iff/*.lean` on the pinned
-`V2-PIN-1` / `V2-PIN-2` verifier (`AspisV2/Funs.lean`, SHA-256 `d43f8547...`, rewritten
-SBF v3 ELF `86bd5702...`) and the 9-definition `library4.py` `FunsExternal.lean` (`85c5228c...`).
+`V2-PIN-5` verifier (`AspisV2/Funs.lean`, SHA-256 `323ccaad...`,
+SBF ELF `72256713...`) and the 9-definition `library4.py` `FunsExternal.lean` (`85c5228c...`).
 
 Covers Referee Checks 1, 2, and 4 (Check 3 is in `BchDischargeProbe.lean`, Check 5 in
 the clean-room build receipts):
@@ -188,7 +188,7 @@ theorem probe_cleanTrace_empty : CleanTrace 0 [] where
   consistent := by intro k d₁ d₂ h₁; cases h₁
   ordered := {
     size := rfl
-    first := by intro x d h; simp [List.lookup] at h
+    first := by intro x d h; cases h
     separate := by intro x y d h; cases h
     earlier := by intro a; exact Fin.elim0 a
   }
@@ -207,7 +207,8 @@ theorem probe_cleanTrace_nonempty_unrelated (d : RO.Digest) :
     size := rfl
     first := by
       intro x d' h
-      simp only [List.lookup] at h
+      rw [show Pin3Wire.mapTrace [([0xaa], d)] = [([0xaa], d)] from rfl] at h
+      simp only [List.lookup_cons] at h
       split at h
       · rename_i hx
         have hx' : x = [0xaa] := beq_iff_eq.mp hx
@@ -218,8 +219,9 @@ theorem probe_cleanTrace_nonempty_unrelated (d : RO.Digest) :
       · cases h
     separate := by
       intro x y d' hx hy _ _
-      simp only [List.mem_singleton, Prod.mk.injEq] at hx hy
-      exact hx.1.trans hy.1.symm
+      cases hx with
+      | head => cases hy with | head => rfl | tail _ h => cases h
+      | tail _ h => cases h
     earlier := by
       intro a b x y d' hfa _ hsk _
       have ha : a = ⟨0, by decide⟩ := Subsingleton.elim _ _
@@ -241,8 +243,9 @@ theorem probe_cleanTrace_nonempty_unrelated (d : RO.Digest) :
     rw [this]
   leafInjective := by
     intro x y d' hx hy _ _
-    simp only [List.mem_singleton, Prod.mk.injEq] at hx hy
-    exact hx.1.trans hy.1.symm
+    cases hx with
+    | head => cases hy with | head => rfl | tail _ h => cases h
+    | tail _ h => cases h
 
 /-- For EVERY proof `b` of length ≠ 65,372 and EVERY clean trace `z` and caller meeting
 `CommonCaller`, BOTH sides of `verify_iff_model_recorded_pure` are `False`. -/
@@ -292,27 +295,28 @@ private def badPub : PairForestTerminalStatement24 :=
 
 private theorem badPub_not_statementValid : ¬ StatementValid badPub := by
   intro ⟨_, a, a1, ha, ha1, hvt⟩
-  have ha_eq : a = Array.repeat 32#usize 0x41#u8 := by
-    change Result.ok (Array.repeat 32#usize 0x41#u8) = Result.ok a at ha
+  have ha_eq : a = fixturePub.transition.live_snapshot.pool := by
+    change Result.ok fixturePub.transition.live_snapshot.pool = Result.ok a at ha
     rw [Result.ok.injEq] at ha
     exact ha.symm
   subst ha_eq
-  unfold aspis_statement.pool_v1.f5w24_terminal.validate_transition_24 badPub fixturePub at hvt
+  unfold aspis_statement.pool_v1.f5w24_terminal.validate_transition_24 badPub at hvt
   dsimp only at hvt
   have hne : core.array.equality.PartialEqArray.ne core.cmp.PartialEqU8
-      (Array.repeat 32#usize 0#u8) (Array.repeat 32#usize 0x41#u8) = Result.ok true := by
+      (Array.repeat 32#usize 0#u8) fixturePub.transition.live_snapshot.pool = Result.ok true := by
     have heq : core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8
-        (Array.repeat 32#usize 0#u8) (Array.repeat 32#usize 0x41#u8) = Result.ok false := by
+        (Array.repeat 32#usize 0#u8) fixturePub.transition.live_snapshot.pool = Result.ok false := by
       unfold core.array.equality.PartialEqArray.eq
-      have hlen : (Array.repeat 32#usize 0#u8).length = (Array.repeat 32#usize 0x41#u8).length := by simp
+      have hlen : (Array.repeat 32#usize 0#u8).length = fixturePub.transition.live_snapshot.pool.length := by decide
       rw [ite_eq_left hlen]
-      have hzip : List.zip (Array.repeat 32#usize 0#u8).val (Array.repeat 32#usize 0x41#u8).val =
-          (0#u8, 0x41#u8) :: List.zip (List.replicate 31 0#u8) (List.replicate 31 0x41#u8) := by
-        simp [Array.repeat_val, List.replicate_succ]
+      have hhead : ∃ rest, List.zip (Array.repeat 32#usize 0#u8).val fixturePub.transition.live_snapshot.pool.val =
+          (0#u8, 0x22#u8) :: rest :=
+        ⟨List.zip (List.replicate 31 0#u8) fixturePub.transition.live_snapshot.pool.val.tail, by decide⟩
+      rcases hhead with ⟨rest, hzip⟩
       rw [hzip, List.allM_cons]
-      have h0 : core.cmp.PartialEqU8.ne 0#u8 0x41#u8 = Result.ok true := by
+      have h0 : core.cmp.PartialEqU8.ne 0#u8 0x22#u8 = Result.ok true := by
         simp [core.cmp.impls.PartialEqU8.ne, liftFun2]
-      have hstep : (do let b ← core.cmp.PartialEqU8.ne 0#u8 0x41#u8; Result.ok (decide (¬ b = true))) =
+      have hstep : (do let b ← core.cmp.PartialEqU8.ne 0#u8 0x22#u8; Result.ok (decide (¬ b = true))) =
           Result.ok false := by
         rw [h0]; simp
       have hbind : ∀ {r : Result Bool} {k : Bool → Result Bool}, r = Result.ok false →
@@ -374,15 +378,17 @@ theorem probe_wireMiss_iff_exact (pay : Payment.Public) (env : Envelope) (Q : �
     (z : Exchange.Trace) :
     Rev.wireMiss pay env Q z ↔
       Payment.validate pay = some pay.toStatement ∧
-      ∃ (l : List (Fin Q)) (log : Run.Recorded z bF l)
-        (success : ∀ i, (Online.readCoins bF v2Geometry pack₀ z log i).isSome)
+      have z' := Pin3Wire.mapTrace z
+      ∃ (l : List (Fin Q)) (log : Run.Recorded z' bF l)
+        (success : ∀ i, (Online.readCoins bF v2Geometry pack₀ z' log i).isSome)
         (leaves : Leaves Bytes) (x claims : Bytes) (stops : Stops),
-        Rev.WireAcceptance log success leaves pay env x claims stops ∧
-        let a := Online.attempt bF v2Geometry pack₀ z log success leaves
-        let c := Sequential.claim v2Geometry v2Layout z a
-        ¬ ∃ wit, extract v2Geometry m (fillScaled v2Layout c.messages (allLeaves v2Geometry v2Layout z c))
-            a.w v2Scan Payment.perm (Payment.relation pay.toStatement v2Geometry) = some wit ∧
-          Valid (Payment.relation pay.toStatement v2Geometry) wit :=
+        Rev.WireAcceptance log success leaves pay env (Pin3Wire.swapMagic x) claims stops ∧
+        have a := Online.attempt bF v2Geometry pack₀ z' log success leaves
+        have c := Sequential.claim v2Geometry v2Layout z' a
+        ¬ ∃ wit, extract v2Geometry m (fillScaled v2Layout c.messages (allLeaves v2Geometry v2Layout z' c))
+            a.w v2Scan Payment.perm (Payment.Pin3.relation pay.toStatement v2Geometry) = some wit ∧
+          Valid (Payment.Pin3.relation pay.toStatement v2Geometry) wit ∧
+          V2Model.D1AirRelation pay.toStatement v2Geometry wit :=
   wireMiss_iff_exact pay env Q z
 
 /-- On any clean trace `z` under `VerifierAllocations`, `VerifierWireFailure` implies
@@ -408,50 +414,53 @@ theorem probe_modelExtracts_implies_fwd8_extractsAt {Q : ℕ}
     (hext : ModelExtracts pay env Q z x) :
     ∃ cl lines, ExtractsAt pay env Q z x cl lines := by
   obtain ⟨l, log, success, leaves, claims, stops, hwire, hwit⟩ := hext
-  let r := Online.attempt bF v2Geometry pack₀ z log success leaves
-  let ord := OnlineV2.ordOf z log (r.w .queries)
+  let z' := Pin3Wire.mapTrace z
+  let r := Online.attempt bF v2Geometry pack₀ z' log success leaves
+  let ord := OnlineV2.ordOf z' log (r.w .queries)
   have ⟨⟨hparse, hnodes, hcl0, hcl1, haccOrd⟩, _, _⟩ := hwire
   have hq : Partial.scan 64
-      (Partial.unpack (probe bF z (script log .queries 0).pos .queries (0 : Fin 1))) ∅ =
+      (Partial.unpack (probe bF z' (script log .queries 0).pos .queries (0 : Fin 1))) ∅ =
       some (r.w .queries : Sample).val :=
-    (Online.execution bF v2Geometry pack₀ z log success leaves).groups .queries (by decide) (by decide)
+    (Online.execution bF v2Geometry pack₀ z' log success leaves).groups .queries (by decide) (by decide)
   obtain ⟨L, hscanL, hndL, hsetL⟩ :=
     partial_scan_implies_scanList 64 _ [] (r.w .queries : Sample).val List.nodup_nil hq
   have hlenL : L.length = 21 := by
     rw [← List.toFinset_card_of_nodup hndL, hsetL]
     exact sample_card (r.w .queries)
   have hps : partialScanOrdered 64
-      (Partial.unpack (probe bF z (script log .queries 0).pos .queries (0 : Fin 1))) [] = some L := by
+      (Partial.unpack (probe bF z' (script log .queries 0).pos .queries (0 : Fin 1))) [] = some L := by
     rw [← scanList_eq_partialScanOrdered]; exact hscanL
-  have htuple : traceScanTuple bF z (script log .queries 0).pos = some (fun i => (ord i).val) := by
+  have htuple : traceScanTuple bF z' (script log .queries 0).pos = some (fun i => (ord i).val) := by
     unfold traceScanTuple
     rw [hps]
     simp only [hlenL, ↓reduceDIte]
     congr 1; funext i
     exact (scanOrderOrDefault_eq_list _ (r.w .queries) L hscanL hsetL i).symm
-  have hbase : orderedScaledOnlineAccepted v2Geometry bF pack₀ v2ScaledLayout
-      z log success leaves pay env x claims stops (fun i => (ord i).val) :=
+  have hbase : Pin3.orderedScaledOnlineAccepted v2Geometry bF pack₀ v2ScaledLayout
+      z' log success leaves pay env (Pin3Wire.swapMagic x) claims stops (fun i => (ord i).val) :=
     ⟨hparse, htuple, hnodes, hcl0, hcl1,
       ⟨haccOrd.semantic, haccOrd.distinct, haccOrd.first, haccOrd.second, haccOrd.check, haccOrd.final⟩⟩
   have htr : ∀ {e₁ e₂ : Fin orderF ≃ F} (he : e₁ = e₂)
       {p₁ : Packing (v2 e₁) (Game v2Geometry m)} {p₂ : Packing (v2 e₂) (Game v2Geometry m)}
       (hp : he ▸ p₁ = p₂)
-      {log₁ : Run.Recorded z e₁ l}
-      {succ₁ : ∀ i, (Online.readCoins e₁ v2Geometry p₁ z log₁ i).isSome}
-      (hacc₁ : orderedScaledOnlineAccepted v2Geometry e₁ p₁ v2ScaledLayout z log₁ succ₁ leaves pay env x claims stops (fun i => (ord i).val))
-      (hw : let a₁ := Online.attempt e₁ v2Geometry p₁ z log₁ succ₁ leaves
-            let c₁ := Sequential.claim v2Geometry v2Layout z a₁
-            ∃ wit, extract v2Geometry m (fillScaled v2Layout c₁.messages (allLeaves v2Geometry v2Layout z c₁))
-              a₁.w v2Scan Payment.perm (Payment.relation pay.toStatement v2Geometry) = some wit ∧
-              Valid (Payment.relation pay.toStatement v2Geometry) wit),
-      ∃ (log₂ : Run.Recorded z e₂ l)
-        (succ₂ : ∀ i, (Online.readCoins e₂ v2Geometry p₂ z log₂ i).isSome),
-        orderedScaledOnlineAccepted v2Geometry e₂ p₂ v2ScaledLayout z log₂ succ₂ leaves pay env x claims stops (fun i => (ord i).val) ∧
-        let a₂ := Online.attempt e₂ v2Geometry p₂ z log₂ succ₂ leaves
-        ∃ wit, extract v2Geometry m (scaledFill v2ScaledLayout (scaledClaim v2Geometry v2ScaledLayout z a₂).messages
-          (allLeaves v2Geometry v2ScaledLayout.pathsLayout z (scaledClaim v2Geometry v2ScaledLayout z a₂))) a₂.w v2Scan
-          Payment.perm (Payment.relation pay.toStatement v2Geometry) = some wit ∧
-          Valid (Payment.relation pay.toStatement v2Geometry) wit := by
+      {log₁ : Run.Recorded z' e₁ l}
+      {succ₁ : ∀ i, (Online.readCoins e₁ v2Geometry p₁ z' log₁ i).isSome}
+      (hacc₁ : Pin3.orderedScaledOnlineAccepted v2Geometry e₁ p₁ v2ScaledLayout z' log₁ succ₁ leaves pay env (Pin3Wire.swapMagic x) claims stops (fun i => (ord i).val))
+      (hw : let a₁ := Online.attempt e₁ v2Geometry p₁ z' log₁ succ₁ leaves
+            let c₁ := Sequential.claim v2Geometry v2Layout z' a₁
+            ∃ wit, extract v2Geometry m (fillScaled v2Layout c₁.messages (allLeaves v2Geometry v2Layout z' c₁))
+              a₁.w v2Scan Payment.perm (Payment.Pin3.relation pay.toStatement v2Geometry) = some wit ∧
+              Valid (Payment.Pin3.relation pay.toStatement v2Geometry) wit ∧
+              V2Model.D1AirRelation pay.toStatement v2Geometry wit),
+      ∃ (log₂ : Run.Recorded z' e₂ l)
+        (succ₂ : ∀ i, (Online.readCoins e₂ v2Geometry p₂ z' log₂ i).isSome),
+        Pin3.orderedScaledOnlineAccepted v2Geometry e₂ p₂ v2ScaledLayout z' log₂ succ₂ leaves pay env (Pin3Wire.swapMagic x) claims stops (fun i => (ord i).val) ∧
+        let a₂ := Online.attempt e₂ v2Geometry p₂ z' log₂ succ₂ leaves
+        ∃ wit, extract v2Geometry m (scaledFill v2ScaledLayout (scaledClaim v2Geometry v2ScaledLayout z' a₂).messages
+          (allLeaves v2Geometry v2ScaledLayout.pathsLayout z' (scaledClaim v2Geometry v2ScaledLayout z' a₂))) a₂.w v2Scan
+          Payment.perm (Payment.Pin3.relation pay.toStatement v2Geometry) = some wit ∧
+          Valid (Payment.Pin3.relation pay.toStatement v2Geometry) wit ∧
+          V2Model.D1AirRelation pay.toStatement v2Geometry wit := by
     intro e₁ e₂ he p₁ p₂ hp log₁ succ₁ hacc₁ hw
     subst he; subst hp
     exact ⟨log₁, succ₁, hacc₁, hw⟩
@@ -476,17 +485,17 @@ theorem probe_adaptiveIffFailure_from_publicMatch_bound (pay : Payment.Public)
     prob (V2.Sound.event fun y : Words Q =>
         AdaptiveIffFailureFromPublicMatch pay Q (byteRun u Q [] y)) ≤
       Q * (RO.factor * readLimit) + J Q := by
-  refine le_trans (prob_mono ?_) (Exchange.reduction v2EquivFDec u v2Geometry
+  refine le_trans (prob_mono ?_) (Exchange.reduction v2EquivFDec (Pin3Wire.swapUser u) v2Geometry
     (inRounds v2EquivFDec v2Geometry v2PackingDec) (orderedBook8 pay) bch Q)
   intro y hy
   rw [occurs] at hy ⊢
   obtain ⟨hval, pub, o, b, s, env, hpub, hstmt, okRec, noExt⟩ := hy
   rintro ⟨logL, ⟨v⟩, okBook⟩
-  have hClean : CleanTrace Q (byteRun u Q [] y) := cleanTrace_of_clean_lift v (RO.unmarked okBook)
+  have hClean : CleanTrace Q (byteRun u Q [] y) :=
+    cleanTrace_of_clean_lift v (RO.unmarked okBook)
   obtain ⟨_, _, l, log, success, leaves, claims, stops, hwire⟩ :=
     (verify_iff_model_from_publicMatch_pure alloc hpub hstmt hClean).mp okRec
-  -- Reuse the exact extraction step from `orderedScaledOnlineExtractable`
-  let z := byteRun u Q [] y
+  let z := Pin3Wire.mapTrace (byteRun u Q [] y)
   let r := Online.attempt bF v2Geometry pack₀ z log success leaves
   let ord := OnlineV2.ordOf z log (r.w .queries)
   have ⟨⟨hparse, hnodes, hcl0, hcl1, haccOrd⟩, _, _⟩ := hwire
@@ -508,8 +517,8 @@ theorem probe_adaptiveIffFailure_from_publicMatch_bound (pay : Payment.Public)
     simp only [hlenL, ↓reduceDIte]
     congr 1; funext i
     exact (scanOrderOrDefault_eq_list _ (r.w .queries) L hscanL hsetL i).symm
-  have hbase : orderedScaledOnlineAccepted v2Geometry bF pack₀ v2ScaledLayout
-      z log success leaves pay env (bytes b.val) claims stops (fun i => (ord i).val) :=
+  have hbase : Pin3.orderedScaledOnlineAccepted v2Geometry bF pack₀ v2ScaledLayout
+      z log success leaves pay env (Pin3Wire.swapMagic (bytes b.val)) claims stops (fun i => (ord i).val) :=
     ⟨hparse, htuple, hnodes, hcl0, hcl1,
       ⟨haccOrd.semantic, haccOrd.distinct, haccOrd.first, haccOrd.second, haccOrd.check, haccOrd.final⟩⟩
   have htr : ∀ {e₁ e₂ : Fin orderF ≃ F} (he : e₁ = e₂)
@@ -517,20 +526,33 @@ theorem probe_adaptiveIffFailure_from_publicMatch_bound (pay : Payment.Public)
       (hp : he ▸ p₁ = p₂)
       {log₁ : Run.Recorded z e₁ l}
       {succ₁ : ∀ i, (Online.readCoins e₁ v2Geometry p₁ z log₁ i).isSome}
-      (hacc₁ : orderedScaledOnlineAccepted v2Geometry e₁ p₁ v2ScaledLayout z log₁ succ₁ leaves pay env (bytes b.val) claims stops (fun i => (ord i).val))
-      (hnot : ¬ orderedScaledOnlineWireFailure v2Geometry e₂ p₂ v2ScaledLayout pay env v2Scan Q z),
+      (hacc₁ : Pin3.orderedScaledOnlineAccepted v2Geometry e₁ p₁ v2ScaledLayout z log₁ succ₁ leaves pay env (Pin3Wire.swapMagic (bytes b.val)) claims stops (fun i => (ord i).val))
+      {logL' : Log Bytes (RO.Raw (v2 e₂))}
+      (v' : Exchange.Lift e₂ (Pin3Wire.swapUser u) Q z logL')
+      (hpack_q : ∀ f : Fin 1 → Sample, (p₂ .queries f : Sample) = f 0)
+      (ok' : Clean (fault (Game v2Geometry m)
+        (grouped (v2 e₂) (Game v2Geometry m) (Run.inRounds e₂ v2Geometry p₂))
+        (Exchange.book v2Geometry v2Codes (scaledReadPrefix v2Geometry v2ScaledLayout
+          (grouped (v2 e₂) (Game v2Geometry m) (Run.inRounds e₂ v2Geometry p₂))
+          Exchange.Payload.decode
+          (Pin3.orderedScaledAux v2Geometry e₂ v2ScaledLayout pay.toStatement v2Codes
+            (Run.inRounds e₂ v2Geometry p₂))))) logL'),
       let a₁ := Online.attempt e₁ v2Geometry p₁ z log₁ succ₁ leaves
       let c₁ := Sequential.claim v2Geometry v2Layout z a₁
       ∃ wit, extract v2Geometry m (fillScaled v2Layout c₁.messages (allLeaves v2Geometry v2Layout z c₁))
-          a₁.w v2Scan Payment.perm (Payment.relation pay.toStatement v2Geometry) = some wit ∧
-        Valid (Payment.relation pay.toStatement v2Geometry) wit := by
-    intro e₁ e₂ he p₁ p₂ hp log₁ succ₁ hacc₁ hnot
+          a₁.w v2Scan Payment.perm (Payment.Pin3.relation pay.toStatement v2Geometry) = some wit ∧
+        Valid (Payment.Pin3.relation pay.toStatement v2Geometry) wit ∧
+        V2Model.D1AirRelation pay.toStatement v2Geometry wit := by
+    intro e₁ e₂ he p₁ p₂ hp log₁ succ₁ hacc₁ logL' v' hpack_q ok'
     subst he; subst hp
-    by_contra hnone
-    exact hnot ⟨hval, l, log₁, succ₁, leaves, bytes b.val, claims, stops, fun i => (ord i).val, hacc₁, hnone⟩
+    obtain ⟨hpa, hsc, hnd, _, _, hacc⟩ := hacc₁
+    exact orderedScaledRunExtractable_pin3 (env := env) (scan := v2Scan)
+      v2ScaledLayout_paths v2Codes hpack_q v' ok'
+      (Online.attempt e₁ v2Geometry p₁ z log₁ succ₁ leaves)
+      (Pin3Wire.swapMagic (bytes b.val)) claims stops (fun i => (ord i).val)
+      hpa (Online.execution e₁ v2Geometry p₁ z log₁ succ₁ leaves) hsc hnd hacc
   have hwit := htr basisF_eq_v2EquivFDec v2Packing_cast_eq_v2PackingDec hbase
-    (orderedScaledOnlineExtractable v2Geometry (env := env) (scan := v2Scan)
-      v2ScaledLayout_paths v2Codes v2PackingDec_queries v okBook)
+    v v2PackingDec_queries okBook
   exact noExt ⟨l, log, success, leaves, claims, stops, hwire, hwit⟩
 
 /-! ### Check 4: Non-vacuity cross-checks on the lane-0 withdrawal fixture -/
@@ -547,7 +569,7 @@ theorem probe_fixture_summary :
     CommonCaller fixturePub (some fixtureSlices) fixturePay fixtureEnv ∧
     fixturePubBytes.length = 2037 ∧
     fixtureProofBytes.length = 65372 ∧
-    (Exchange.line (fixtureOrd 0)).val > (Exchange.line (fixtureOrd 1)).val :=
+    (Exchange.line (fixtureOrd 1)).val > (Exchange.line (fixtureOrd 2)).val :=
   ⟨fixture_payment_validate, fixture_statementValid, fixture_statementMatch,
    fixture_publicBytes_eq, fixture_commonCaller, fixturePubBytes_length,
    fixtureProofBytes_length, fixture_order_not_sorted⟩

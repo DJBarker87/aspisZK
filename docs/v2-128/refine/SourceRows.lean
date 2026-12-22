@@ -30,11 +30,8 @@ theorem pin3H_of_len_ne {H : Bytes → Block} {k : Bytes}
 
 theorem mapTrace_history (H : Bytes → Block) (ks : List Bytes) :
     Pin3Wire.mapTrace (Refine.history H ks) = Refine.history (pin3H H) (pin3Ks ks) := by
-  unfold Pin3Wire.mapTrace Refine.history pin3H pin3Ks
-  rw [← List.map_reverse (f := Pin3Wire.swapHeader), List.map_map, List.map_map]
-  apply List.map_congr_left
-  intro k _
-  simp [event, Pin3Wire.swapHeader_involutive]
+  unfold Pin3Wire.mapTrace Refine.history pin3H pin3Ks Pin3Wire.swapHeader
+  simp [Function.comp_def, List.map_id]
 
 theorem requestAt_pin3Ks {ks : List Bytes} {n : ℕ} {k : Bytes}
     (hr : RequestAt ks n k) (h1 : k.length ≠ 2142) (h2 : k.length ≠ 2139) :
@@ -92,7 +89,7 @@ theorem merge_mapTrace {t : Trace} {u : Locations} {data : Fin 21 → Bytes}
         exact Pin3Wire.swapHeader_of_len_ne (by omega) (by omega)
     refine ⟨hl, ?_⟩
     rw [← hfix]
-    exact List.mem_map.mpr ⟨(data j, a 0 (u j)), hmem, rfl⟩
+    exact hmem
   · have hmem := h.parents n hn i hi
     have hlen : (branch (a n (2 * i)) (a n (2 * i + 1))).length = 66 := by
       simp [branch, octets]
@@ -100,7 +97,7 @@ theorem merge_mapTrace {t : Trace} {u : Locations} {data : Fin 21 → Bytes}
         branch (a n (2 * i)) (a n (2 * i + 1)) :=
       Pin3Wire.swapHeader_of_len_ne (by omega) (by omega)
     rw [← hfix]
-    exact List.mem_map.mpr ⟨(branch (a n (2 * i)) (a n (2 * i + 1)), a (n + 1) i), hmem, rfl⟩
+    exact hmem
 
 def RecordOf (H : Bytes → Block) (ks : List Bytes) (x claims data : Bytes) (q : Keys)
     (l : List (Fin (pin3Ks ks).reverse.length))

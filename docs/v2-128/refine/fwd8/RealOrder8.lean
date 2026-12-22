@@ -1,11 +1,12 @@
 import fwd8.Compose8
 
 /-!
-# The scan order of the pinned `SPL-withdrawal-fee37` proof (`fwd8.RealOrder8`)
+# The scan order of the pinned V2-PIN-5 withdrawal proof (`fwd8.RealOrder8`)
 
-`REFEREE-REFINE-3.md` (`probe_real_spl_withdrawal_21_queries`) recorded the 21 distinct query
-indices of the pinned `V2-PIN-1` proof `SPL-withdrawal-fee37` (SHA-256 prefix `9de68aead783`,
-65,372 bytes) in the order in which the verifier draws them.  The second index exceeds the third.
+Records the 21 distinct query indices of the pinned V2-PIN-5 withdrawal proof
+`b3replay/chain-fixtures/step3_withdrawal_C1_to_C2.proof.bin` (SHA-256 prefix `ae8c6915`,
+`ASPIS5F5`, 65,372 bytes) in the order in which the verifier draws them.  The second index
+(`980561`) exceeds the third (`913697`).
 
 I prove the following facts.
 
@@ -13,9 +14,9 @@ I prove the following facts.
    remaining `21 - acc.length` places, `collectOrdered` returns them in draw order.
 2. `scanTupleOf_of_prefix`: if the first 21 draws of a 64-draw sequence are distinct,
    `scanTupleOf` returns exactly those draws in draw order.
-3. `realOrd_injective`, `realOrd_not_sorted`: the referee's order, read as a tuple of `Line₁`
+3. `realOrd_injective`, `realOrd_not_sorted`: the recorded order, read as a tuple of `Line₁`
    through the index equivalence `line`, is injective and not increasing.
-4. `scanTupleOf_real`: every 64-draw sequence whose first 21 draws are the referee's indices has
+4. `scanTupleOf_real`: every 64-draw sequence whose first 21 draws are the recorded indices has
    scan tuple `realOrd`.
 The specialisation to the proof bytes is in Withdrawal8.
 -/
@@ -81,11 +82,12 @@ theorem scanTupleOf_of_prefix (y : Fin 64 → Line₁)
     List.getElem_ofFn]
   rfl
 
-/-- The 21 scan-order query indices of the frozen V2-PIN-3 withdrawal (`5406a314...`, `ASPIS5FG`). -/
+/-- The 21 scan-order query indices of the frozen V2-PIN-5 withdrawal
+(`step3_withdrawal_C1_to_C2.proof.bin`, `ae8c6915...`, `ASPIS5F5`). -/
 def realList : List ℕ :=
-  [7080, 1098866, 1226631, 430541, 2036442, 273151, 127977, 447342,
-   184636, 117845, 790500, 1900144, 1705607, 698339, 2015053, 1446866,
-   294081, 1806971, 472707, 980208, 637750]
+  [929484, 980561, 913697, 457702, 1631423, 1819055, 1651109, 1483997,
+   279186, 659419, 510946, 2013683, 2027475, 1788604, 6701, 718288,
+   36430, 1668242, 2050896, 830430, 672686]
 
 theorem realList_length : realList.length = 21 := rfl
 
@@ -116,12 +118,12 @@ theorem realIndex_injective : Function.Injective realIndex := by
 theorem realOrd_injective : Function.Injective realOrd :=
   V2.Sound.RO.Exchange.line.symm.injective.comp realIndex_injective
 
-/-- The V2-PIN-3 withdrawal scan order is not increasing in the line index: draw 2
-(`1226631`) precedes draw 3 (`430541`). -/
+/-- The V2-PIN-5 withdrawal scan order is not increasing in the line index: draw 1
+(`980561`) precedes draw 2 (`913697`). -/
 theorem realOrd_not_sorted :
     ¬ StrictMono fun i : Fin 21 => (V2.Sound.RO.Exchange.line (realOrd i)).val := by
   intro hmono
-  have h := hmono (show (2 : Fin 21) < 3 by decide)
+  have h := hmono (show (1 : Fin 21) < 2 by decide)
   simp only [realOrd, Equiv.apply_symm_apply, realIndex] at h
   norm_num [realList] at h
 

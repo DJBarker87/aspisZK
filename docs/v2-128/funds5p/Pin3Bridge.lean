@@ -366,7 +366,7 @@ theorem pin3_wire_constants :
 theorem pin3_accepts_rejects_pin2_magic {Q : Nat} {z : Exchange.Trace} {offer : V2.Campaign.Offer}
     (hOld : offer.proof.take 16 = "ASPIS5BG".toUTF8.data.toList ++ [2] ++ List.replicate 7 0) :
     ¬ V2.Campaign.Pin3.accepts Q z offer := by
-  rintro ⟨⟨_, l, rec, ok, leaves, hParsed, _, _, _, _, _⟩, _, _⟩
+  rintro ⟨_, l, rec, ok, leaves, hParsed, _, _, _, _, _⟩
   have hNoFmt : ¬ ((Exchange.Strict.Run.publicBytes offer.pay offer.env).length = 2037 ∧
       Exchange.Strict.Sequential.format offer.proof) := by
     intro hOk

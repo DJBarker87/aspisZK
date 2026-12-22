@@ -125,7 +125,7 @@ theorem ledgerValid (z : Sample h n r) (ok : (recovery g W).ok z.1 z.2) :
       obtain ⟨y,got,val⟩ := valid g W z.1 z.2 i ok acc
       rw [W.verifier] at acc
       simp only [entry,got,Option.getD_some]
-      exact (entry_valid acc.1.1 val).1
+      exact (entry_valid acc.1 val).1
   · have distinct : ((ledger g W p z).spends.map fun e => e.pub.nullifier).Nodup := by
       have same : (fun s => (entry g W z s).pub.nullifier) = serialOf g z.1 v := by
         funext s

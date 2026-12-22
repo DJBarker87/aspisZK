@@ -298,7 +298,7 @@ def accepted {Q : ℕ} (t : Exchange.Trace) {l : List (Fin Q)}
 raw `V2-PIN-3` wire traces (`Pin3Wire.pin3Header`) and proofs (`ASPIS5FG`) via the involutive
 bijections `Pin3Wire.mapTrace` and `Pin3Wire.swapMagic`. Extraction operates on the
 wire-scaled committed table `fillScaled v2Layout c.messages (allLeaves ...)` with the
-unchanged `v2Codes` extractor, producing `Payment.Pin3.relation` and `V2Model.Pin3AirRelation`. -/
+unchanged `v2Codes` extractor, producing `Payment.Pin3.relation` and `V2Model.D1AirRelation`. -/
 def wireFailure (p : Payment.Public) (env : Envelope) (scan : Scan) (Q : ℕ)
     (z : Exchange.Trace) : Prop :=
   Payment.validate p = some p.toStatement ∧
@@ -312,7 +312,7 @@ def wireFailure (p : Payment.Public) (env : Envelope) (scan : Scan) (Q : ℕ)
     ¬ ∃ y, extract D₀ m (fillScaled v2Layout c.messages (allLeaves D₀ v2Layout z' c))
         a.w scan Payment.perm (Payment.Pin3.relation p.toStatement D₀) = some y ∧
       Valid (Payment.Pin3.relation p.toStatement D₀) y ∧
-      V2Model.Pin3AirRelation p.toStatement D₀ y
+      V2Model.D1AirRelation p.toStatement D₀ y
 
 end OnlineV2
 
@@ -682,7 +682,7 @@ private theorem wireFailure_contradiction {Q : ℕ} (p : Payment.Public) (s : St
           (allLeaves D₀ v2Layout (byteRun u Q [] y) (Sequential.claim D₀ v2Layout (byteRun u Q [] y) r)))
         r.w v2Scan Payment.perm (Payment.Pin3.relation s D₀) = some sol ∧
       Valid (Payment.Pin3.relation s D₀) sol ∧
-      V2Model.Pin3AirRelation s D₀ sol) : False := by
+      V2Model.D1AirRelation s D₀ sol) : False := by
   subst hs
   let c := Sequential.claim D₀ v2Layout (byteRun u Q [] y) r
   have hw := wiring D₀ inPack₀ c v p.toStatement hread

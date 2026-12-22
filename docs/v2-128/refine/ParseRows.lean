@@ -9,28 +9,7 @@ noncomputable section
 end
 end V2.Refine
 
-namespace V2.Sound.RO.Exchange
-noncomputable section
--- P5/Grammar.lean and P9/Wire.lean, with the same definitions as the reader.
-def header : Bytes :=
-  "UNPROVED:R1:PRIVATE-SALTED:SEMANTIC:FEE:V2v2-f5h-a2t-gaff-b21-q21".toUTF8.data.toList ++
-    [0,245,7,0,0]
-
-namespace Strict.Sequential
-open scoped Classical
-variable {Q : ℕ} (t : Exchange.Trace) (b : Script Q) (x claims : Bytes) (stops : Stops)
-
-def rows := List.range 28 ++ List.range' 30 6 ++ List.range' 49 7
-
-def parseProof (pubBytes : Bytes) : Option Digest := do
-  guard (pubBytes.length = 2037 ∧ format x)
-  let key := header ++ pubBytes ++ slice x 16 32
-  guard (input t (b .copy 0).pos = key)
-  let init ← t.lookup key
-  rows.foldlM (step t b x claims stops) init
-end Strict.Sequential
-end
-end V2.Sound.RO.Exchange
+-- Uses V2.Sound.RO.Exchange.header, rows, and parseProof from P5/Grammar.lean and P9/Wire.lean.
 namespace V2.Refine
 open Aeneas Aeneas.Std AspisV2 V2.Sound V2.Sound.RO.Exchange
 open AspisV2.aspis_r1_cost_probe aspis_core.field.quintic aspis_core.field.decic
@@ -61,8 +40,10 @@ theorem parse_rows (H : Bytes → Block) (x claims : Bytes) (keys : List Bytes)
     rw [rows,show List.range 28 = List.range' 0 27 ++ [27] by decide,List.append_assoc
       (List.range' 0 27) [27]]
     rfl
+  unfold Pin3Wire.pin3Header at eq
   unfold history at *
-  simp only [Pin3Wire.pin3ParseProof,← eq,guard,size,valid.1,inp,look,and_self,↓reduceIte,
+  simp only [Pin3Wire.pin3ParseProof,parseProof,← eq,guard,size,
+    show format x from valid.1,inp,look,and_self,↓reduceIte,
     Option.bind_eq_bind,Option.bind_some,Option.pure_def,split,List.foldlM_append,early,middle,finish]
 
 #print axioms parse_rows

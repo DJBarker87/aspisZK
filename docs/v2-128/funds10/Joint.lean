@@ -59,8 +59,11 @@ theorem cross_crate_binding_24_eq
 /-- Downstream agreement for any `AcceptedW24` spend: under
 `JointExternalAgreement24`, the verifier and Pool compute identical `binding_24`
 digests, and Pool/verifier interpretations of `Pubkey.to_bytes`, `Pubkey.eq`,
-`Ref.deref` (on `Slice U8`), `from_utf8`, `set_return_data`, and
-`bpf_loader_upgradeable.id` coincide. -/
+`Ref.deref` (on `Slice U8`), `set_return_data`, and `bpf_loader_upgradeable.id`
+coincide. The remaining `JointExternalAgreement24` fields (`from_utf8`,
+`Pubkey.as_ref`, `Pubkey.new_from_array`, `hashv`, and `Hash.to_bytes`) remain
+available from `j`, with `hashv` and `Hash.to_bytes` used to derive `binding_24`
+equality. -/
 theorem acceptedW24_joint_binding {p : PK} {q : Query}
     (j : JointExternalAgreement24) (acc : AcceptedW24 p q) :
     AcceptedW24 p q ∧

@@ -64,7 +64,12 @@ optimized-terminal = [
     "aspis-statement/pool-v1-pair-forest-packed-range-audit",
     "aspis-statement/pool-v1-pair-forest-active-mask-basis-audit",
 ]
-prover = ["private-leaf-salts", "dep:aspis-prover", "dep:serde_json", "dep:sha2"]
+prover = ["private-leaf-salts", "dep:aspis-prover", "dep:serde_json", "dep:sha2", "dep:getrandom"]
+# Opt-in test-only deterministic seeding for native host fixture harnesses.
+# Never enabled by default, by `prover`, by `aspis`, or by program crates;
+# compile-time guarded off on `wasm32`, `solana`, and non-`prover` builds
+# (including verifier-only `program-build` targets).
+deterministic-test-seed = []
 # Records verifier intermediate values in a thread-local for the privacy harness's auxiliary-trace comparison.
 # Not enabled by `prover` or `r1p-check`: a release client keeps no such record, and the translated client
 # compiles the empty branch of `trace::value`.

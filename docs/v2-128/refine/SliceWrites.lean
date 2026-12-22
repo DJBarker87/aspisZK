@@ -32,11 +32,11 @@ theorem wrote_byte {n : Usize} {x u : Array U8 n} {i : Usize} {a : U8}
 
 theorem read_header {x : Array U8 96#usize} {u : Slice U8}
     (e : core.array.Array.index (core.ops.index.IndexSlice
-        (core.slice.index.SliceIndexRangeToUsizeSlice U8)) x {«end» := 81#usize} =
-      Result.ok u) : u.val = x.val.take 81 := by
+        (core.slice.index.SliceIndexRangeToUsizeSlice U8)) x {«end» := 82#usize} =
+      Result.ok u) : u.val = x.val.take 82 := by
   have ok : ∃ a, core.array.Array.index (core.ops.index.IndexSlice
-      (core.slice.index.SliceIndexRangeToUsizeSlice U8)) x {«end» := 81#usize} =
-        Result.ok a ∧ a.val = x.val.take 81 := by
+      (core.slice.index.SliceIndexRangeToUsizeSlice U8)) x {«end» := 82#usize} =
+        Result.ok a ∧ a.val = x.val.take 82 := by
     simp [core.array.Array.index,core.ops.index.IndexSlice,core.slice.index.Slice.index,
       core.slice.index.SliceIndexRangeToUsizeSlice.index,Array.to_slice,Slice.length,List.slice]
   obtain ⟨a,ea,r⟩ := ok

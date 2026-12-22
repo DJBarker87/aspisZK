@@ -53,9 +53,8 @@ theorem allBatches (k : ℕ) (sw : Tape n Q)
     rw [eq]; exact byteRun_consistent _ _ _
   intro j _ b hb
   refine recoverBatch clean b fun i => ?_
-  refine ⟨?_, (hb i).2.2⟩
   exact acceptedAt_transfer family e₀ v2Geometry v2Packing_comp v2ScaledLayout
-    (execSim_invariants e₀ family client sw.1 sw.2) cons htx sep (hb i).1 (hb i).2.1
+    (execSim_invariants e₀ family client sw.1 sw.2) cons htx sep (hb i).1 (hb i).2
 
 theorem missingMass :
     mass (simWorldLaw e₀ n Q) (missing family client) ≤ oracleCost T := by
@@ -107,7 +106,7 @@ theorem replayValid (w : HonestData family) (geom : ∀ i, (w i).1 = v2Geometry)
   intro j hj same
   apply no
   refine ⟨j, hj, ?_⟩
-  have hv := (Payment.validated (submit v i).pay _).mp accepted.1.1
+  have hv := (Payment.validated (submit v i).pay _).mp accepted.1
   have eq := normStmt_eq_of_publicBytes_eq (v₁ := (submit v i).env) (v₂ := (family j).envelope) hv.1 (family j).valid same
   have er : Payment.relation (submit v i).pay.toStatement v2Geometry =
       Payment.relation (family j).data.toStatement v2Geometry :=

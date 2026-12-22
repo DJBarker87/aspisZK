@@ -85,21 +85,12 @@ theorem history_traceSound (H : Bytes → Block) (ks : List Bytes) :
 theorem traceSound_mapTrace {H : Bytes → Block} {t : Exchange.Trace}
     (ht : TraceSound H t) : TraceSound (pin3H H) (Pin3Wire.mapTrace t) := by
   intro k d hmem
-  obtain ⟨⟨k₀, d₀⟩, hm, heq⟩ := List.mem_map.mp hmem
-  have hk : Pin3Wire.swapHeader k₀ = k := (Prod.mk.inj heq).1
-  have hd : d₀ = d := (Prod.mk.inj heq).2
-  subst hd; subst hk
-  simp only [pin3H, Function.comp_apply, Pin3Wire.swapHeader_involutive]
-  exact ht k₀ d₀ hm
+  exact ht k d hmem
 
 theorem traceSound_of_pin3H_mapTrace {H : Bytes → Block} {t : Exchange.Trace}
     (ht : TraceSound (pin3H H) t) : TraceSound H (Pin3Wire.mapTrace t) := by
   intro k d hmem
-  obtain ⟨⟨k₀, d₀⟩, hm, heq⟩ := List.mem_map.mp hmem
-  have hk : Pin3Wire.swapHeader k₀ = k := (Prod.mk.inj heq).1
-  have hd : d₀ = d := (Prod.mk.inj heq).2
-  subst hd; subst hk
-  exact ht k₀ d₀ hm
+  exact ht k d hmem
 
 /-- Public-input byte encoding agreement in the reverse direction (matching `HostBytes.InputBytes`):
 when `o = none`, `encode_public_bytes pub` succeeds with `data`; when `o = some c`, `c` has

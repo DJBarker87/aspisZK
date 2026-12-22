@@ -1,0 +1,29 @@
+import WrapRefine
+
+#print axioms V2.WrapRefine.fromProverPayment_toProverPayment
+#print axioms V2.WrapRefine.toProverPayment_fromProverPayment
+#print axioms V2.WrapRefine.fromVerifierPayment_toVerifierPayment
+#print axioms V2.WrapRefine.toVerifierPayment_fromVerifierPayment
+#print axioms V2.WrapRefine.wrap_digest24_canonical_ok_iff
+#print axioms V2.WrapRefine.wrap_array_eq_u8_ok_iff
+#print axioms V2.WrapRefine.wrap_validate_ok_iff_valid
+#print axioms V2.WrapRefine.prover_validate_ok_iff_valid
+#print axioms V2.WrapRefine.wrap_validate_eq_prover_validate
+#print axioms V2.WrapRefine.wrap_validate_accepts_zero_cm9_transfer
+#print axioms V2.WrapRefine.wrap_validate_accepts_zero_cm9_withdrawal
+#print axioms V2.WrapRefine.wrap_encode_ok_implies_valid
+#print axioms V2.WrapRefine.wrap_encode_err_of_invalid
+#print axioms V2.WrapRefine.note_opening_new_ok_spec
+#print axioms V2.WrapRefine.note_opening_from_digests_ok_spec
+#print axioms V2.WrapRefine.construct_deposit_note_24_at_ok_spec
+#print axioms V2.WrapRefine.construct_transfer_outputs_24_nonzero_ok_spec
+#print axioms V2.WrapRefine.construct_transfer_outputs_24_zero_change_ok_spec
+#print axioms V2.WrapRefine.construct_withdrawal_change_24_nonzero_ok_spec
+#print axioms V2.WrapRefine.construct_withdrawal_change_24_zero_change_ok_spec
+#print axioms V2.WrapRefine.sample_uniform_key_24_entropy_fail
+#print axioms V2.WrapRefine.wrap_transfer_builds_model_payment
+#print axioms V2.WrapRefine.wrap_withdrawal_builds_model_payment
+#print axioms V2.WrapRefine.wrapRetryDriver_non_s2
+#print axioms V2.WrapRefine.wrapRetryLoop_draw_none
+#print axioms V2.WrapRefine.wrapRetryLoop_reserve_false
+#print axioms V2.WrapRefine.wrapRetryLoop_fresh_seeds_nodup

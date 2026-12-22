@@ -13,29 +13,7 @@ open V2.Sound.IOP.Payment Mixing
 end
 end V2.Refine
 
-namespace V2.Sound.IOP.Payment
-noncomputable section
-def internalRound (c : F) (z : State) (u : F) : State :=
-  let y := fun i => if i = 0 then (u + c)^5 else z i
-  let s := ∑ j : Fin 24, y j.val
-  fun i => if i = 0 then s-2*y 0 else s+2^(i-1)*y i
-
-def fourRounds (c z : State) : State × State :=
-  let u := internalRound (c 0) z (z 0)
-  let v := internalRound (c 1) u (z 24)
-  let w := internalRound (c 2) v (z 25)
-  (internalRound (c 3) w (z 26),fun i => match i with
-    | 0 => z 24-u 0
-    | 1 => z 25-v 0
-    | 2 => z 26-w 0
-    | _ => 0)
-
-def twoRounds (c : State) (z : State) : State :=
-  let u := internalRound (c 0) z (z 0)
-  internalRound (c 1) u (u 0)
-
-end
-end V2.Sound.IOP.Payment
+-- Uses internalRound, fourRounds, twoRounds from P8/Poseidon.lean.
 
 namespace V2.Refine
 open Aeneas Aeneas.Std AspisV2 V2.Sound V2.Sound.RO.Exchange

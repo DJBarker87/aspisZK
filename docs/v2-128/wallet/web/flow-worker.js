@@ -1,4 +1,4 @@
-import init,{native_vault_address,spl_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,flow_identity,flow_notes,flow_change,flow_deposit,opfs_seal,opfs_open,BrowserPayment} from './pkg/v2_browser_wallet.js';
+import init,{native_vault_address,spl_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,flow_identity,flow_notes,flow_change,flow_deposit,opfs_seal,opfs_open,BrowserPayment,BrowserPaymentSession,c1_subtrees_range,c2_subtrees_range,folded_subtrees_range} from './pkg/v2_browser_wallet.js';
 import {scanBalance} from './balance.js';
 import {filterSpendableNotes,heldAfterSpend,pickReceivedNote,pickSpendableNote,withdrawChangeFor,settleWithdrawChange,storedWithdrawChanges} from './dupnf.js';
 import {createRpcBridge} from './rpc_bridge.js';
@@ -19,6 +19,113 @@ function decodeTokenAccount(b64){
  const owner=base58(raw.subarray(32,64));
  let amt=0n;for(let i=7;i>=0;i--)amt=(amt<<8n)|BigInt(raw[64+i]);
  return {mint,owner,amount:Number(amt)};
+}
+
+const CTRL_PHASE=0,CTRL_GEN=1,CTRL_NEXT=2,CTRL_TOTAL=3,CTRL_CHUNK=4,CTRL_DONE=5,CTRL_ERR=6,CTRL_JOB_LEN=7;
+const SALT_OFFSET=64,OUT_OFFSET=96,TOP_LEAVES_BYTES=8192*32,JOB_OFFSET=OUT_OFFSET+TOP_LEAVES_BYTES,SAB_BYTES=JOB_OFFSET+131072;
+let cachedWasmModule=null;
+function pickProverThreads(requested,forceSingle){
+ if(forceSingle)return 1;
+ if(typeof SharedArrayBuffer!=='function'||self.crossOriginIsolated!==true||typeof Worker!=='function')return 1;
+ const hw=Number(self.navigator?.hardwareConcurrency)||1;
+ const target=Number.isFinite(requested)&&requested>0?Math.trunc(requested):Math.min(8,hw);
+ return Math.max(1,Math.min(16,target));
+}
+async function getWasmModule(){
+ if(!cachedWasmModule){
+  cachedWasmModule=fetch('./pkg/v2_browser_wallet_bg.wasm').then(r=>{if(!r.ok)throw Error(`wasm fetch ${r.status}`);return r.arrayBuffer();}).then(b=>WebAssembly.compile(b));
+ }
+ return cachedWasmModule;
+}
+async function createSabPool(threads){
+ const mod=await getWasmModule();
+ const sab=new SharedArrayBuffer(SAB_BYTES);
+ const ctrl=new Int32Array(sab,0,16);
+ const subworkers=[];
+ const numHelpers=threads-1;
+ try{
+  for(let i=0;i<numHelpers;i++){
+   subworkers.push(new Worker('./prove-subworker.js',{type:'module'}));
+  }
+  await Promise.all(subworkers.map(w=>new Promise((resolve,reject)=>{
+   w.onmessage=e=>{if(e.data?.ready)resolve();else reject(Error(e.data?.error||'subworker init failed'));};
+   w.onerror=e=>reject(Error(e.message||'subworker error'));
+   w.postMessage({op:'init',module:mod,sab});
+  })));
+  return {sab,ctrl,subworkers,numHelpers};
+ }catch(err){
+  Atomics.store(ctrl,CTRL_PHASE,99);
+  Atomics.add(ctrl,CTRL_GEN,1);
+  Atomics.notify(ctrl,CTRL_GEN,numHelpers);
+  for(const w of subworkers){try{w.terminate();}catch{}}
+  throw err;
+ }
+}
+async function proveWithSabPool(session,pool){
+ const {sab,ctrl,subworkers,numHelpers}=pool;
+ const saltView=new Uint8Array(sab,SALT_OFFSET,32);
+ const outView=new Uint8Array(sab,OUT_OFFSET,TOP_LEAVES_BYTES);
+ const jobView=new Uint8Array(sab,JOB_OFFSET,131072);
+ try{
+  const runPhase=(phase,packed,salt,total,chunk)=>{
+   saltView.set(salt);
+   jobView.set(packed);
+   Atomics.store(ctrl,CTRL_ERR,0);
+   Atomics.store(ctrl,CTRL_DONE,0);
+   Atomics.store(ctrl,CTRL_NEXT,0);
+   Atomics.store(ctrl,CTRL_TOTAL,total);
+   Atomics.store(ctrl,CTRL_CHUNK,chunk);
+   Atomics.store(ctrl,CTRL_JOB_LEN,packed.length);
+   Atomics.store(ctrl,CTRL_PHASE,phase);
+   Atomics.add(ctrl,CTRL_GEN,1);
+   Atomics.notify(ctrl,CTRL_GEN,numHelpers);
+   try{
+    while(true){
+     const start=Atomics.add(ctrl,CTRL_NEXT,chunk);
+     if(start>=total)break;
+     const end=Math.min(start+chunk,total);
+     if(phase===1)outView.set(c1_subtrees_range(packed,salt,start,end),start*4*32);
+     else if(phase===2)outView.set(c2_subtrees_range(packed,salt,start,end),start*4*32);
+     else outView.set(folded_subtrees_range(packed,salt,start,end),start*32);
+    }
+   }catch(err){Atomics.store(ctrl,CTRL_ERR,1);throw err;}
+   finally{
+    let cur=Atomics.load(ctrl,CTRL_DONE);
+    while(cur<numHelpers){
+     Atomics.wait(ctrl,CTRL_DONE,cur);
+     cur=Atomics.load(ctrl,CTRL_DONE);
+    }
+   }
+   if(Atomics.load(ctrl,CTRL_ERR)!==0)throw Error(`subworker failed in phase ${phase}`);
+   return outView.slice();
+  };
+  let c1_ms=0,c2_ms=0,folded_ms=0;
+  for(let attempt=0;attempt<16;attempt++){
+   const c1Job=session.begin_attempt(attempt);
+   const c1Packed=c1Job.packed(),c1Salt=c1Job.salt();c1Job.free();
+   let t0=performance.now();
+   const c1Top=runPhase(1,c1Packed,c1Salt,2048,16);
+   c1_ms+=performance.now()-t0;
+   const c2Job=session.finish_c1(c1Top);
+   const c2Packed=c2Job.packed(),c2Salt=c2Job.salt();c2Job.free();
+   t0=performance.now();
+   const c2Top=runPhase(2,c2Packed,c2Salt,2048,32);
+   c2_ms+=performance.now()-t0;
+   let fJob;
+   try{fJob=session.finish_c2(c2Top);}catch(err){if(String(err).includes('Rejected'))continue;throw err;}
+   const q1Packed=fJob.packed(),fSalt=fJob.salt();fJob.free();
+   t0=performance.now();
+   const fTop=runPhase(3,q1Packed,fSalt,8192,64);
+   folded_ms+=performance.now()-t0;
+   try{session.finish_folded(fTop);return {c1_ms,c2_ms,folded_ms};}catch(err){if(String(err).includes('Rejected'))continue;throw err;}
+  }
+  throw Error('AttemptsExhausted');
+ }finally{
+  Atomics.store(ctrl,CTRL_PHASE,99);
+  Atomics.add(ctrl,CTRL_GEN,1);
+  Atomics.notify(ctrl,CTRL_GEN,numHelpers);
+  for(const w of subworkers){try{w.terminate();}catch{}}
+ }
 }
 
 function stripSpendingKey(obj){
@@ -158,7 +265,7 @@ export async function handleFlow(data){
        }
        if(!amountOk(data.amount)||data.amount+fee.amount>note.value)throw Error(`Max ${Math.max(0,note.value-fee.amount)}`);
        const changeValue=note.value-data.amount-fee.amount;
-       // Faerie Gold V2-PIN-4 (Option D1): change_salt is derived via Block 29 squeeze (DOMAIN_CHANGE_SALT) from derive_nullifier_state_24(nk, note.salt);
+       // Faerie Gold V2-PIN-5 (Option D1 + Option B3): change_salt is derived via Block 29 squeeze (DOMAIN_CHANGE_SALT) from derive_nullifier_state_24(nk, note.salt);
        // keyed per input note (commit a323335c43d) so retries reuse the same change note.
        const change=withdrawChangeFor(secretBridge,skey,note,changeValue,()=>JSON.parse(flow_change(changeValue,identity.key,note.salt,assetId)));
        Object.assign(v,{input:{...note,key:identity.key},recipient:note,change,withdrawal:true,amount:data.amount});
@@ -166,7 +273,22 @@ export async function handleFlow(data){
 
       postMessage({phase:'proving'});ui({t:'stage',id:'prove',state:'active'});
       const proofStart=performance.now();
-      payment=new BrowserPayment(JSON.stringify(v));
+      const targetThreads=pickProverThreads(data.threads,data.force_single);
+      let prover_mode='single-fallback',prover_threads=1,phase_ms=null;
+      const cfgJson=JSON.stringify(v);
+      if(targetThreads>1){
+       let pool=null;
+       try{pool=await createSabPool(targetThreads);}catch{pool=null;}
+       if(pool){
+        payment=new BrowserPaymentSession(cfgJson);
+        phase_ms=await proveWithSabPool(payment,pool);
+        prover_mode='sab-mt';prover_threads=targetThreads;
+       }else{
+        payment=new BrowserPayment(cfgJson);
+       }
+      }else{
+       payment=new BrowserPayment(cfgJson);
+      }
       const proof_seconds=(performance.now()-proofStart)/1000;
       const proof_bytes=payment.proof_len(),attempt=payment.attempt();
       ui({t:'stage',id:'prove',state:'done',seconds:proof_seconds});
@@ -194,15 +316,18 @@ export async function handleFlow(data){
       const settled=JSON.parse(payment.settle());
       // Defect D3: NEVER put change_salt or any secret opening/key into outcome, window globals, or receipts!
       // Expose only public settlement fields (including public change_commitment).
-      outcome={
-       settlement:settled.settlement,
-       proof_seconds,
-       proof_bytes,
-       attempt,
-       closed:settled.closed,
-       verify_cu:verifyTx?.cu??lastStatus?.verify_cu??null,
-       verify_sig:verifyTx?.sig??null,
-      };
+       outcome={
+        settlement:settled.settlement,
+        proof_seconds,
+        proof_bytes,
+        attempt,
+        prover_mode,
+        prover_threads,
+        phase_ms,
+        closed:settled.closed,
+        verify_cu:verifyTx?.cu??lastStatus?.verify_cu??null,
+        verify_sig:verifyTx?.sig??null,
+       };
       ui({t:'stage',id:'settle',state:'done'});
       if(data.step==='payment'||data.destination)spendHeld(stripSpendingKey(v.input),stripSpendingKey(v.change));
       if(v.withdrawal)settleWithdrawChange(secretBridge,skey,v.input);

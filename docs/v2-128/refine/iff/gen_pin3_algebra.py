@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Generate docs/v2-128/refine/iff/Pin3AlgebraData.lean with computable FNat/GNat
+"""Generate docs/v2-128/refine/iff/Pin5AlgebraData.lean with computable FNat/GNat
 arithmetic, precomputed literal coins (verified against bit-packed frozen digests),
 pointwise row-weight/dual formulas, explicit OOD inverses, z-nodes, degree-62
 Bézout (U, V) polynomials in M[X], and fast chunked `decide` certificates (<1s each)
-covering every algebraic check in `AcceptOrd` and `readG claims 0/1` on the frozen
-V2-PIN-3 withdrawal (`5406a314`).
+covering every algebraic check in `AcceptOrd` and `readG claims 0/1` on the pinned
+V2-PIN-5 withdrawal (`ae8c6915`, `step3_withdrawal_C1_to_C2`).
 """
 import re
 import struct
+import sys
 from hashlib import sha256
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 V2 = HERE.parents[1]
+sys.path.insert(0, str(V2 / 'b3replay'))
+import replay_data as rd
 
 P = (1 << 31) - 1
 INV2 = (P + 1) // 2
@@ -84,17 +87,12 @@ def fmt_f(t):
 def fmt_g(t):
     return f'({fmt_f(t[0])}, {fmt_f(t[1])})'
 
-bundle = (V2 / 'refine/rev/withdrawal.bin').read_bytes()
-pub, claims, proof = bundle[:2037], bundle[2037:2117], bundle[2117:]
-assert sha256(proof).hexdigest() == '5406a31451950239062bfde2be949c4356628421c6dbb541b08e20f745a5d628'
+_, wd = rd.load_both()
+pub, claims, proof = wd['pub_bytes'], wd['claims_bytes'], wd['proof_bytes']
+assert sha256(proof).hexdigest() == 'ae8c6915a176868e987d367896b2c9b6be63c7d7881f67198fb8e7470cb9705f'
 
-raw_q = (V2 / 'model4/queries.bin').read_bytes()
-ks, pos = [], 0
-while pos < len(raw_q):
-    n = int.from_bytes(raw_q[pos:pos+2], 'little')
-    ks.append(raw_q[pos+2:pos+2+n])
-    pos += 2 + n
-assert len(ks) == 1287
+ks = [q['key'] for q in wd['trans_qs']] + [q[0] for q in wd['merkle_qs']]
+assert len(ks) == 1263
 ds = [int.from_bytes(sha256(k).digest(), 'little') for k in ks]
 
 rp = {}
@@ -147,36 +145,39 @@ m_er = re.search(r'def emptyRoots\b[^[]*(\[\[.*?\]\])', const_txt, re.S)
 empty_roots = eval(m_er.group(1))
 assert len(empty_roots) == 21 and all(len(r) == 10 for r in empty_roots)
 
-st_anchor = [1188737977, 640975658, 590911107, 1729738859, 2010054925, 769252732, 1403231030, 293573392, 1586397670, 938817671]
-st_nullifier = [2068612944, 505673134, 1442374026, 2010532533, 693608785, 475082671, 69322343, 2016404648, 1605029935, 1363652594]
-st_change = [1636582291, 2029407534, 665401711, 982884652, 1280348569, 1306207552, 167688182, 189020189, 533783403, 1769567162]
-st_next_root = [1860012783, 717808831, 1661513428, 1611068054, 237581337, 1678462973, 1635598500, 1386437783, 789347419, 1614756681]
-st_front0 = [872537860, 393824850, 1851263627, 1184476242, 50649320, 1155887480, 1824773148, 102693941, 689530214, 1867819406]
-st_front2 = [154851181, 243945977, 2029773705, 1243645020, 766505728, 915297840, 1030131388, 542576955, 551972422, 416997391]
-st_after1 = [1222258324, 71282257, 900081419, 610551689, 1747175124, 397885312, 653585951, 85697806, 2141211200, 428540218]
+wd_pub = wd['pub']
+st_anchor = list(wd_pub['anchor'])
+st_nullifier = list(wd_pub['nullifier'])
+st_change = list(wd_pub['change'])
+st_next_root = list(wd_pub['next_root'])
+st_front0 = list(wd_pub['frontier'][0])
+st_after1 = list(wd_pub['after'][1])
+st_asset = int(wd_pub['asset'])
+st_amount = int(wd_pub['amount'])
+st_fee = int(wd_pub['fee'])
+st_append_idx = int(wd_pub['append_idx'])
+assert st_append_idx == 1
 
 def st_frontier(j, k):
     if j == 0: return st_front0[k]
-    if j == 2: return st_front2[k]
     return empty_roots[j][k]
 
 def st_after(j, k):
     if j == 1: return st_after1[k]
-    if j == 2: return st_front2[k]
     return empty_roots[j][k]
 
 def pay_node(b): return (4 <= b < 25) or (33 <= b < 57)
-def pay_fixed(b): return b in (3, 29, 32, 27, 28)
+def pay_fixed(b): return b in (3, 32, 27, 28)
 def pay_note(b): return b in (1, 30)
 def pay_chunk(b):
-    if pay_fixed(b): return 0
+    if pay_fixed(b) or b == 29: return 0
     if b == 26: return 6
     if b in (2, 31, 28): return 8
     if b == 0 or pay_node(b): return 10
     return 14
 
 def pay_row_active(r):
-    return (r in (1019, 1017, 1018, 1008, 1010, 1012, 1014, 44, 508)
+    return (r in (1017, 1008, 1010, 1012, 1014, 44, 508)
             or (r % 16 == 0 and r // 16 < 57)
             or (r // 16 < 57 and r % 16 == 12)
             or (57 <= r // 16 < 63 and r % 4 == 1)
@@ -186,21 +187,21 @@ def pay_val(r, i):
     z = lambda k: s_lists[0][k % 27]
     y = lambda k: s_lists[1][k % 27]
     x = lambda k: s_lists[2][k % 27]
-    if r == 1019:
-        if i == 14: return f_sub(f_mul(z(0), z(1)), F1)
-        if i == 15: return f_sub(f_mul(z(2), z(3)), F1)
-        return F0
     if i < 24:
-        if r in (1017, 1018):
+        if r == 1017:
             bit = z(0)
             if i == 0: return f_mul(bit, f_sub(bit, F1))
-            if i == 1: return f_sub(f_mul(z(11), z(1)), bit)
-            if i < 13: return f_mul(f_sub(F1, bit), z(i - 1))
-            if i == 13: return f_mul(z(12), f_sub(F1, bit)) if r == 1017 else bit
+            if i == 1: return f_mul(z(1), f_sub(F1, bit))
             return F0
         if r % 16 == 0:
             b = r // 16
             if pay_node(b):
+                if b == 4:
+                    if 10 <= i < 20 or i == 22: return F0
+                    return f_sub(z(i), f_of_m(0x41531006) if i == 23 else F0)
+                if b == 33:
+                    if 10 <= i < 20 or i == 22: return z(i)
+                    return f_sub(z(i), f_of_m(0x41531006) if i == 23 else F0)
                 return F0 if 10 <= i < 20 else f_sub(z(i), f_of_m(0x41531005) if i == 23 else F0)
             if pay_fixed(b) or pay_note(b) or b in (0, 25):
                 dom = f_of_m(0x41530001) if b == 0 else f_of_m(0x41530002) if b == 25 else f_of_m(0x41530003) if pay_note(b) else F0
@@ -210,7 +211,8 @@ def pay_val(r, i):
     if i < 48:
         k = i - 24
         if r // 16 < 57 and r % 16 == 12 and pay_chunk(r // 16) <= k:
-            return z(k)
+            dw = f_of_m(0x41530007) if (r // 16 == 29 and k == 0) else F0
+            return f_sub(z(k), dw)
         if 57 <= r // 16 < 63 and r % 4 == 1:
             if k == 0: return f_mul(z(0), f_sub(z(0), F1))
             if k <= 10: return f_mul(f_sub(F1, z(0)), f_sub(y(k - 1), z(k)))
@@ -237,7 +239,7 @@ def pay_val(r, i):
                     acc = f_add(acc, f_smul((1 << j) % P, v(j)))
                 return f_sub(z(2), acc)
             if k == 33: return f_sub(f_sub(z(0), z(1)), z(2))
-            if k == 34: return f_sub(f_sub(y(0), y(1)), f_of_m(37))
+            if k == 34: return f_sub(f_sub(y(0), y(1)), f_of_m(st_fee))
             if k < 30: return f_sub(f_mul(v(k), v(k)), v(k))
             return F0
         return F0
@@ -253,15 +255,15 @@ def pay_val(r, i):
             if b == 34: acc = f_add(acc, f_sub(z(k), f_of_m(st_after(1, k))))
             return acc
         if 34 <= b < 54:
-            if (5 >> lvl) & 1:
+            if (st_append_idx >> lvl) & 1:
                 if l == 12: return f_sub(z(k), f_of_m(st_frontier(lvl, k)))
             else:
                 if l == 0: return f_sub(z(10 + k), f_of_m(empty_roots[lvl][k]))
         return F0
     if i == 94:
-        return f_sub(z(7), f_of_m(77)) if r == 44 else F0
-    if r == 508: return f_sub(z(7), f_of_m(77))
-    if r == 1010: return f_sub(z(10), f_of_m(700))
+        return f_sub(z(7), f_of_m(st_asset)) if r == 44 else F0
+    if r == 508: return f_sub(z(7), f_of_m(st_asset))
+    if r == 1010: return f_sub(z(10), f_of_m(st_amount))
     return F0
 
 def pack_f(fn, g):
@@ -290,7 +292,7 @@ def row_perm(j):
 def pin3_inactive(j):
     r = row_perm(j)
     inact_v2 = not bool((active_masks[r // 16] >> (r % 16)) & 1)
-    return inact_v2 and (r not in (427, 444, 492, 1019))
+    return (inact_v2 or r in (1018, 1019)) and (r not in (427, 444, 464, 475, 492, 512, 523))
 
 def shifted_py(r):
     res = []
@@ -496,10 +498,10 @@ assert [sum(P1_chunks[c][k] for c in range(4)) % P for k in range(64)] == P1_64
 out_lines = []
 w = out_lines.append
 
-w('import iff.Pin3MerkleData')
+w('import iff.Pin5MerkleData')
 w('')
 w('/-!')
-w('# Computable FNat/GNat Arithmetic and Algebraic Certificates for `5406a314` (`iff.Pin3AlgebraData`)')
+w('# Computable FNat/GNat Arithmetic and Algebraic Certificates for `ae8c6915` (`iff.Pin5AlgebraData`)')
 w('')
 w('Auto-generated by `docs/v2-128/refine/iff/gen_pin3_algebra.py`.')
 w('Provides pure `ℕ`-tuple arithmetic (`FNat`, `GNat`), precomputed literal coins')
@@ -783,7 +785,7 @@ w('    prev.map (fun a => fMul a omx) ++ prev.map (fun a => fMul a x)')
 w('')
 w('def pin3InactiveNat (j : ℕ) : Bool :=')
 w('  let r := V2.ZK.Concrete.row j')
-w('  V2.ZK.Concrete.inactive j && !(r == 427 || r == 444 || r == 492 || r == 1019)')
+w('  (V2.ZK.Concrete.inactive j || r == 1018 || r == 1019) && !(r == 427 || r == 444 || r == 464 || r == 475 || r == 492 || r == 512 || r == 523)')
 w('')
 w('def packFNat (f : ℕ → FNat) (g : ℕ) : FNat :=')
 w('  let v0 := f (4 * g); let v1 := f (4 * g + 1)')
@@ -861,23 +863,21 @@ w('def stNullifierNat : List ℕ := ' + str(st_nullifier))
 w('def stChangeNat : List ℕ := ' + str(st_change))
 w('def stNextRootNat : List ℕ := ' + str(st_next_root))
 w('def stFront0Nat : List ℕ := ' + str(st_front0))
-w('def stFront2Nat : List ℕ := ' + str(st_front2))
 w('def stAfter1Nat : List ℕ := ' + str(st_after1))
 w('def stFrontierNat (j k : ℕ) : ℕ :=')
-w('  if j = 0 then stFront0Nat.getD k 0 else if j = 2 then stFront2Nat.getD k 0 else (Payment.emptyRoots.getD j []).getD k 0')
+w('  if j = 0 then stFront0Nat.getD k 0 else (Payment.emptyRoots.getD j []).getD k 0')
 w('def stAfterNat (j k : ℕ) : ℕ :=')
-w('  if j = 1 then stAfter1Nat.getD k 0 else if j = 2 then stFront2Nat.getD k 0 else (Payment.emptyRoots.getD j []).getD k 0')
-w('def recSaltOffNat : List ℕ := [0x7bdadee9, 0x3be856f4, 0x2bc8f149, 0x5ee51f40, 0x0472058a, 0x35aff69e, 0x630ea046, 0x30f37b3c, 0x09bdd504, 0x520438da]')
+w('  if j = 1 then stAfter1Nat.getD k 0 else (Payment.emptyRoots.getD j []).getD k 0')
 w('')
 w('def payNodeB (b : ℕ) : Bool := (4 ≤ b && b < 25) || (33 ≤ b && b < 57)')
-w('def payFixedB (b : ℕ) : Bool := b == 3 || b == 29 || b == 32 || b == 27 || b == 28')
+w('def payFixedB (b : ℕ) : Bool := b == 3 || b == 32 || b == 27 || b == 28')
 w('def payNoteB (b : ℕ) : Bool := b == 1 || b == 30')
 w('def payChunkN (b : ℕ) : ℕ :=')
-w('  if payFixedB b then 0 else if b == 26 then 6 else if b == 2 || b == 31 || b == 28 then 8')
+w('  if payFixedB b || b == 29 then 0 else if b == 26 then 6 else if b == 2 || b == 31 || b == 28 then 8')
 w('  else if b == 0 || payNodeB b then 10 else 14')
 w('')
 w('def payRowActive (r : ℕ) : Bool :=')
-w('  r == 1019 || r == 1017 || r == 1018 || r == 1008 || r == 1010 || r == 1012 || r == 1014 ||')
+w('  r == 1017 || r == 1008 || r == 1010 || r == 1012 || r == 1014 ||')
 w('  r == 44 || r == 508 || (r % 16 == 0 && r / 16 < 57) || (r / 16 < 57 && r % 16 == 12) ||')
 w('  (57 ≤ r / 16 && r / 16 < 63 && r % 4 == 1) || (r % 16 == 11 && (r / 16 == 56 || r / 16 == 26 || r / 16 == 31 || r / 16 == 53 || r / 16 == 34))')
 w('')
@@ -885,21 +885,20 @@ w('def payValNat (r i : ℕ) : FNat :=')
 w('  let z := fun k => s0List.getD (k % 27) fZero')
 w('  let y := fun k => s1List.getD (k % 27) fZero')
 w('  let x := fun k => s2List.getD (k % 27) fZero')
-w('  if r = 1019 then')
-w('    if i = 14 then fSub (fMul (z 0) (z 1)) fOne')
-w('    else if i = 15 then fSub (fMul (z 2) (z 3)) fOne else fZero')
-w('  else if i < 24 then')
-w('    if r = 1017 ∨ r = 1018 then')
+w('  if i < 24 then')
+w('    if r = 1017 then')
 w('      let bit := z 0')
 w('      if i = 0 then fMul bit (fSub bit fOne)')
-w('      else if i = 1 then fSub (fMul (z 11) (z 1)) bit')
-w('      else if i < 13 then fMul (fSub fOne bit) (z (i - 1))')
-w('      else if i = 13 then if r = 1017 then fMul (z 12) (fSub fOne bit) else bit')
+w('      else if i = 1 then fMul (z 1) (fSub fOne bit)')
 w('      else fZero')
 w('    else if r % 16 = 0 then')
 w('      let b := r / 16')
 w('      if payNodeB b then')
-w('        if 10 ≤ i ∧ i < 20 then fZero else fSub (z i) (if i = 23 then fOfM 0x41531005 else fZero)')
+w('        if b = 4 then')
+w('          if (10 ≤ i ∧ i < 20) ∨ i = 22 then fZero else fSub (z i) (if i = 23 then fOfM 0x41531006 else fZero)')
+w('        else if b = 33 then')
+w('          if (10 ≤ i ∧ i < 20) ∨ i = 22 then z i else fSub (z i) (if i = 23 then fOfM 0x41531006 else fZero)')
+w('        else if 10 ≤ i ∧ i < 20 then fZero else fSub (z i) (if i = 23 then fOfM 0x41531005 else fZero)')
 w('      else if payFixedB b || payNoteB b || b == 0 || b == 25 then')
 w('        let dom := if b = 0 then fOfM 0x41530001 else if b = 25 then fOfM 0x41530002 else if payNoteB b then fOfM 0x41530003 else fZero')
 w('        let len := if b = 0 then fOfM 10 else if b = 25 then fOfM 20 else if payNoteB b then fOfM 22 else fZero')
@@ -908,7 +907,9 @@ w('      else fZero')
 w('    else fZero')
 w('  else if i < 48 then')
 w('    let k := i - 24')
-w('    if r / 16 < 57 ∧ r % 16 = 12 ∧ payChunkN (r / 16) ≤ k then z k')
+w('    if r / 16 < 57 ∧ r % 16 = 12 ∧ payChunkN (r / 16) ≤ k then')
+w('      let dw := if r / 16 = 29 ∧ k = 0 then fOfM 0x41530007 else fZero')
+w('      fSub (z k) dw')
 w('    else if 57 ≤ r / 16 ∧ r / 16 < 63 ∧ r % 4 = 1 then')
 w('      if k = 0 then fMul (z 0) (fSub (z 0) fOne)')
 w('      else if k ≤ 10 then fMul (fSub fOne (z 0)) (fSub (y (k - 1)) (z k))')
@@ -926,7 +927,7 @@ w('    else if r = 1014 then')
 w('      let v := fun j => if j < 16 then z (3 + j) else y (j - 14)')
 w('      if k = 30 then fSub (z 2) ((List.range 30).foldl (fun acc j => fAdd acc (fSmulM ((2 ^ j) % pNat) (v j))) fZero)')
 w('      else if k = 33 then fSub (fSub (z 0) (z 1)) (z 2)')
-w('      else if k = 34 then fSub (fSub (y 0) (y 1)) (fOfM 37)')
+w('      else if k = 34 then fSub (fSub (y 0) (y 1)) (fOfM ' + str(st_fee) + ')')
 w('      else if k < 30 then fSub (fMul (v k) (v k)) (v k) else fZero')
 w('    else fZero')
 w('  else if i < 94 then')
@@ -939,14 +940,14 @@ w('      let t3 := if b = 53 then fSub (z k) (fOfM (stNextRootNat.getD k 0)) els
 w('      let t4 := if b = 34 then fSub (z k) (fOfM (stAfterNat 1 k)) else fZero')
 w('      fAdd (fAdd (fAdd (fAdd t0 t1) t2) t3) t4')
 w('    else if 34 ≤ b ∧ b < 54 then')
-w('      if (5 : ℕ).testBit lvl then')
+w('      if (1 : ℕ).testBit lvl then')
 w('        if l = 12 then fSub (z k) (fOfM (stFrontierNat lvl k)) else fZero')
 w('      else if l = 0 then fSub (z (10 + k)) (fOfM ((Payment.emptyRoots.getD lvl []).getD k 0)) else fZero')
 w('    else fZero')
 w('  else')
-w('    if i = 94 then if r = 44 then fSub (z 7) (fOfM 77) else fZero')
-w('    else if r = 508 then fSub (z 7) (fOfM 77)')
-w('    else if r = 1010 then fSub (z 10) (fOfM 700) else fZero')
+w('    if i = 94 then if r = 44 then fSub (z 7) (fOfM ' + str(st_asset) + ') else fZero')
+w('    else if r = 508 then fSub (z 7) (fOfM ' + str(st_asset) + ')')
+w('    else if r = 1010 then fSub (z 10) (fOfM ' + str(st_amount) + ') else fZero')
 w('')
 w('def payActiveRows : List ℕ := ' + str(active_rows))
 w('theorem payActiveRows_eq : payActiveRows = (List.range 1024).filter payRowActive := by decide')
@@ -962,31 +963,23 @@ w('')
 for c in range(4):
     w(f'theorem pay24_c{c} : let sp := payActiveRows.map (fun r => (r, selAtFNat wMaskedList r)); (List.range 6).all (fun k => decide (payLaneNat sp ({6*c} + k) = pay24Val.getD ({6*c} + k) fZero)) = true := by decide')
 w('')
-w('def pin3EdgesList : List Payment.Edge := Payment.edges ++')
-w('  [⟨0, 0, ⟨427, 0, 14, 4⟩, ⟨492, 0, 10, 4⟩⟩,')
-w('   ⟨0, 0, ⟨427, 1, 18, 6⟩, ⟨508, 0, 0, 6⟩⟩,')
-w('   ⟨1, 0, ⟨492, 0, 10, 4⟩, ⟨444, 0, 10, 4⟩⟩,')
-w('   ⟨1, 0, ⟨508, 1, 0, 6⟩, ⟨460, 0, 0, 6⟩⟩,')
-w('   ⟨0, 0, ⟨43, 1, 9, 1⟩, ⟨1019, 0, 0, 1⟩⟩,')
-w('   ⟨0, 0, ⟨540, 0, 9, 1⟩, ⟨1019, 1, 2, 1⟩⟩]')
+w('def pin3EdgesList : List Payment.Edge := Payment.Pin3.edges')
 w('')
 w('def edgeEnabledNat (e : Payment.Edge) : Bool :=')
 w('  match e.kind with')
 w('  | 0 => true')
 w('  | 1 => false')
 w('  | 2 => true')
-w('  | 3 => !((5 : ℕ).testBit e.level)')
-w('  | _ => (5 : ℕ).testBit e.level')
+w('  | 3 => !((1 : ℕ).testBit e.level)')
+w('  | _ => (1 : ℕ).testBit e.level')
 w('')
 w('def patternEvalNat (idx : ℕ) (ep : Payment.Endpoint) (z1 : FNat) : FNat :=')
 w('  let coeffs := fOfM (0x44000000 + idx) :: (List.range ep.width).map (fun k =>')
-w('    let off := if idx = 135 ∧ ep.r = 492 then recSaltOffNat.getD (k % 10) 0')
-w('      else if idx = 136 ∧ ep.r = 508 then recSaltOffNat.getD ((4 + k) % 10) 0 else 0')
-w('    fAdd (s0List.getD ((ep.start + k) % 27) fZero) (fOfM off))')
+w('    s0List.getD ((ep.start + k) % 27) fZero)')
 w('  evalPolyFNat coeffs z1')
 w('')
 w('def atSlotNat (side : Payment.Edge → Payment.Endpoint) (slotJ : ℕ) (z1 z2 : FNat) : FNat × FNat :=')
-w('  let pair := (List.range 139).foldl (fun (acc : FNat × FNat) idx =>')
+w('  let pair := (List.range 138).foldl (fun (acc : FNat × FNat) idx =>')
 w('    let e := pin3EdgesList.getD idx ⟨0, 0, ⟨0, 0, 0, 0⟩, ⟨0, 0, 0, 0⟩⟩')
 w('    let ep := side e')
 w('    if ep.slot = slotJ then')
@@ -1237,6 +1230,6 @@ w('')
 w('end')
 w('end V2.Refine.Iff.Accepting')
 
-out_path = HERE / 'Pin3AlgebraData.lean'
+out_path = HERE / 'Pin5AlgebraData.lean'
 out_path.write_text('\n'.join(out_lines) + '\n')
 print(f'Wrote {out_path} ({len(out_lines)} lines)')

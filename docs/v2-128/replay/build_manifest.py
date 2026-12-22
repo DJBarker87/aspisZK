@@ -55,101 +55,106 @@ EXTERNAL_ROOTS = {
 
 # Pinned Aeneas-emitted modules (generated from base commit
 # 43efee80665356da7e07ca4cbb9617f7f1f01cbc by Charon 0.1.315 + Aeneas 0d21a9ec).
-# AspisV2 targets frozen V2-PIN-3 (ELF 682fb573, Funs.lean fe9969cc);
-# AspisV2.FunsExternal applies library.py + library4.py (nine stdlib definitions)
-# on top of raw FunsExternal_Template.lean (55183fd4..., byte-identical to V2-PIN-1).
+# All three crates target V2-PIN-5 exclusively (Option B3, Faerie Gold D1):
+#   - AspisV2/Funs.lean       : 323ccaad (ELF 72256713)
+#   - AspisV2Prover/Funs.lean : 6dd16b61 (joint externals via port5b/joint_prover_externals_pin5.py)
+#   - AspisV2Pool/Funs.lean   : 5b6689ea (ELF 48502802; joint externals via compose/stage_funds10.py)
 EMITTED_SPECS = {
     "AspisV2.TypesExternal": {
         "rule": "emitted-verifier",
         "source_path": "emit:AspisV2/TypesExternal.lean",
         "sha256": "0319aaf1b8ec5368ebb24de525da05a86fb966e625acd8eb0d9086592c6c8910",
         "deps": ["Aeneas"],
-        "origin": "V2-PIN-3 pin3/verifier-lean.sha256 (ELF 682fb573; byte-identical to V2-PIN-1)",
+        "origin": "V2-PIN-5 pin5/pin5-lean.sha256 (ELF 72256713)",
     },
     "AspisV2.Types": {
         "rule": "emitted-verifier",
         "source_path": "emit:AspisV2/Types.lean",
-        "sha256": "644ae3cea5854460d16f257efa46707d8a07d43f576ae2b720790113762a8cae",
+        "sha256": "7db8c82121895934b7d630f577accd18ff6ee42b09f02d13e2b0e7b67c39fb61",
         "deps": ["Aeneas", "AspisV2.TypesExternal"],
-        "origin": "V2-PIN-3 pin3/verifier-lean.sha256 (ELF 682fb573)",
+        "origin": "V2-PIN-5 pin5/pin5-lean.sha256 (ELF 72256713)",
     },
     "AspisV2.FunsExternal": {
         "rule": "emitted-verifier-lib4",
         "source_path": "emit:AspisV2/FunsExternal.lean",
         "sha256": "85c5228cd0f162fb8d6776dfd987ba3da97436faf6a0a536e7dfa7dce01f2633",
         "deps": ["Aeneas", "AspisV2.Types"],
-        "origin": "V2-PIN-3 raw 55183fd4 + docs/v2-128/refine/library.py + library4.py",
+        "origin": "V2-PIN-5 raw 55183fd4 + docs/v2-128/refine/library.py + library4.py",
     },
     "AspisV2.Funs": {
         "rule": "emitted-verifier",
         "source_path": "emit:AspisV2/Funs.lean",
-        "sha256": "fe9969ccac470594c2c87d6e39ec4274f43cfd735b568d420e08c2841780ae6c",
+        "sha256": "323ccaadd349a76a41761117a8c6caf779d2ea331595fe5d1160915d8f02828d",
         "deps": ["Aeneas", "AspisV2.Types", "AspisV2.FunsExternal"],
-        "origin": "V2-PIN-3 pin3/verifier-lean.sha256 (ELF 682fb573)",
+        "origin": "V2-PIN-5 pin5/pin5-lean.sha256 (ELF 72256713)",
     },
     "AspisV2Prover.TypesExternal": {
         "rule": "emitted-prover-joint",
         "source_path": "emit:AspisV2Prover/TypesExternal.lean",
         "sha256": "be54bc8eba92930072de6c0902c89ea5d76412ff2d6e21973015b0291c8fefbb",
         "deps": ["Aeneas", "AspisV2.TypesExternal"],
-        "origin": "V2-PIN-1/V2-PIN-2 raw 21a65c6e + docs/v2-128/model/joint_prover_externals.py",
+        "origin": "V2-PIN-5 raw 42943cc4 + docs/v2-128/port5b/joint_prover_externals_pin5.py",
     },
     "AspisV2Prover.Types": {
         "rule": "emitted-prover",
         "source_path": "emit:AspisV2Prover/Types.lean",
-        "sha256": "5d4485fb0be7cf79fa03c22f2086780a725d177e40c75d181b06987638f49ff9",
+        "sha256": "00040b7f2cbe7e177edb67e1c04bb3f0179045e17b1316f69f7e999b8d465d38",
         "deps": ["Aeneas", "AspisV2Prover.TypesExternal"],
-        "origin": "V2-PIN-1/V2-PIN-2 extract/lean.sha256",
+        "origin": "V2-PIN-5 pin5/pin5-lean.sha256",
     },
     "AspisV2Prover.FunsExternal": {
         "rule": "emitted-prover-joint",
         "source_path": "emit:AspisV2Prover/FunsExternal.lean",
         "sha256": "4c6946127afad0d86990607cc45bed8a944e022df91fe159a5979da12cb69327",
         "deps": ["Aeneas", "AspisV2Prover.Types", "AspisV2.FunsExternal"],
-        "origin": "V2-PIN-1/V2-PIN-2 raw dd9cba18 + docs/v2-128/model/joint_prover_externals.py",
+        "origin": "V2-PIN-5 raw 1a966f92 + docs/v2-128/port5b/joint_prover_externals_pin5.py",
     },
     "AspisV2Prover.Funs": {
         "rule": "emitted-prover",
         "source_path": "emit:AspisV2Prover/Funs.lean",
-        "sha256": "4dced9af8d93dbef2d319e63aecf00a6b27412d048457dbc45b81e44cb43ff9d",
+        "sha256": "6dd16b61185fdb73cca750831a60d80c6e7f320bc8902b3c3356f377c46113d8",
         "deps": ["Aeneas", "AspisV2Prover.Types", "AspisV2Prover.FunsExternal"],
-        "origin": "V2-PIN-1/V2-PIN-2 extract/lean.sha256",
+        "origin": "V2-PIN-5 pin5/pin5-lean.sha256",
     },
     "AspisV2Pool.TypesExternal": {
         "rule": "emitted-pool-joint",
         "source_path": "emit:AspisV2Pool/TypesExternal.lean",
-        "sha256": "0a3d594fcc0bed26c8ee8af4d39f69580e88e21baf0ffde48152ccc9fa39de74",
-        "deps": ["Aeneas", "AspisV2.TypesExternal"],
-        "origin": "V2-PIN-2 raw 35a52c2f + docs/v2-128/funds4/joint_externals.py",
+        "sha256": "f509d69797c8f9b1f9a8e6d54c55d4d0fb3022ad4327fe7dda491270258f6e15",
+        "deps": ["Aeneas", "AspisV2.TypesExternal", "AspisV2Prover.TypesExternal"],
+        "origin": "V2-PIN-5 raw 35a52c2f + docs/v2-128/compose/stage_funds10.py",
     },
     "AspisV2Pool.Types": {
         "rule": "emitted-pool",
         "source_path": "emit:AspisV2Pool/Types.lean",
-        "sha256": "03cdf99dedf165ea67cdea6ab2f5c04bbad203b41bd0331f2f019c74005d2e78",
+        "sha256": "7521fd8491933a9d6297f8d4f1d8d402de67b0614a8e01ca44920d418dd44178",
         "deps": ["Aeneas", "AspisV2Pool.TypesExternal"],
-        "origin": "V2-PIN-2 pin2/pool-lean.sha256 (ELF af42551c)",
+        "origin": "V2-PIN-5 pin5/pin5-lean.sha256 (ELF 48502802)",
     },
     "AspisV2Pool.FunsExternal": {
         "rule": "emitted-pool-joint",
         "source_path": "emit:AspisV2Pool/FunsExternal.lean",
-        "sha256": "80604dc38c2c2437dcb51831964ea3394e5f3b820218e3c0b7c02013b9c69722",
+        "sha256": "61c3ee3346691f0ee5d44bada7e38050dd1b483110c5599f3ea88b36980ea535",
         "deps": ["Aeneas", "AspisV2Pool.Types"],
-        "origin": "V2-PIN-2 raw ec2903ec + docs/v2-128/funds4/joint_externals.py",
+        "origin": "V2-PIN-5 raw ec2903ec + docs/v2-128/compose/stage_funds10.py",
     },
     "AspisV2Pool.Funs": {
         "rule": "emitted-pool",
         "source_path": "emit:AspisV2Pool/Funs.lean",
-        "sha256": "19acebaa3332f0b5222d71c257a352b610c570575e0aec3c9068f543caf50d9b",
+        "sha256": "5b6689ead0d7c3e70e4094a5fadca643a78f9921d0e019051d190fc678056d08",
         "deps": ["Aeneas", "AspisV2Pool.Types", "AspisV2Pool.FunsExternal"],
-        "origin": "V2-PIN-2 pin2/pool-lean.sha256 (ELF af42551c)",
+        "origin": "V2-PIN-5 pin5/pin5-lean.sha256 (ELF 48502802)",
     },
 }
 
-# Elaboration-time binary fixtures read via IO.FS.readBinFile.
+# Superseded PIN-2/PIN-3 Funs.lean prefixes forbidden in V2-PIN-5 SELECTION-V2.tsv.
+FORBIDDEN_SUPERSEDED_HASHES = ("fe9969cc", "4dced9af", "19acebaa", "d43f8547", "ece31aa1", "24c8e54d", "d9243c1d")
+
+# Elaboration-time V2-PIN-5 binary fixtures read via IO.FS.readBinFile.
 FIXTURE_ASSETS = [
-    ("docs/v2-128/refine/fwd8/SPL-withdrawal-fee37.bin", "fwd8/SPL-withdrawal-fee37.bin"),
-    ("docs/v2-128/refine/rev/withdrawal.bin", "rev/withdrawal.bin"),
-    ("docs/v2-128/refine/rev/transfer.bin", "rev/transfer.bin"),
+    ("docs/v2-128/b3replay/chain-fixtures/step3_withdrawal_C1_to_C2.statement.bin", "b3replay/chain-fixtures/step3_withdrawal_C1_to_C2.statement.bin"),
+    ("docs/v2-128/b3replay/chain-fixtures/step3_withdrawal_C1_to_C2.proof.bin", "b3replay/chain-fixtures/step3_withdrawal_C1_to_C2.proof.bin"),
+    ("docs/v2-128/b3replay/chain-fixtures/step2_transfer_A_to_R_C1.statement.bin", "b3replay/chain-fixtures/step2_transfer_A_to_R_C1.statement.bin"),
+    ("docs/v2-128/b3replay/chain-fixtures/step2_transfer_A_to_R_C1.proof.bin", "b3replay/chain-fixtures/step2_transfer_A_to_R_C1.proof.bin"),
 ]
 
 
@@ -323,24 +328,18 @@ def generate_dynamic_sources() -> dict[str, tuple[str, str, bytes, str]]:
 
 
 def load_observe_specs() -> dict[str, dict[str, object]]:
-    """Load pinned Observe1..Observe48 specs generated by refine/histories.py.
-
-    Exact SHA-256 digests are pinned in docs/v2-128/refine/history-runs-pin3.tsv and
-    verified against histories.py output on BUILD_HOST from AspisV2/Funs.lean
-    (fe9969cc...).
-    """
+    """Load pinned Observe1..Observe48 specs generated from V2-PIN-5 Funs.lean (323ccaad)."""
     hashes: dict[str, str] = {}
-    with (V2_DIR / "refine/history-runs-pin3.tsv").open() as fh:
+    with (REPLAY_DIR / "observe-pin5.tsv").open() as fh:
         for row in csv.DictReader(fh, delimiter="\t"):
             t = row["target"]
             if re.fullmatch(r"Observe\d+\.lean", t):
                 hashes[t[:-5]] = row["source_sha256"]
-    assert len(hashes) == 48, f"Expected 48 Observe modules in history-runs-pin3.tsv, got {len(hashes)}"
+    assert len(hashes) == 48, f"Expected 48 Observe modules in observe-pin5.tsv, got {len(hashes)}"
     specs: dict[str, dict[str, object]] = {}
     for k in range(1, 49):
         mod = f"Observe{k}"
         deps = ["Erase"] if k == 1 else [f"Observe{k - 1}"]
-        # Matches docs/v2-128/refine/histories.py lines 92-94 (group is inserted before len(groups) is tested).
         if k == 4:
             deps.append("Branches")
         elif k == 10:
@@ -349,10 +348,10 @@ def load_observe_specs() -> dict[str, dict[str, object]]:
             deps.append("RowCase")
         specs[mod] = {
             "rule": "generated-refine-emit",
-            "source_path": f"gen:docs/v2-128/refine/histories.py:{mod}.lean",
+            "source_path": f"gen:docs/v2-128/port5b/stage.py:{mod}.lean",
             "sha256": hashes[mod],
             "deps": deps,
-            "origin": "generated from AspisV2/Funs.lean (fe9969cc) via refine/histories.py",
+            "origin": "generated from V2-PIN-5 AspisV2/Funs.lean (323ccaad) via port5b/stage.py",
         }
     return specs
 
@@ -628,102 +627,335 @@ def render_selection_tsv(rows: list[dict[str, str]]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="Verify SELECTION-V2.tsv matches recomputed closure")
-    ap.add_argument("--write", action="store_true", help="Write SELECTION-V2.tsv")
-    args = ap.parse_args()
-
-    mod_index, active_dups = build_release_root_index()
-    headlines = load_headlines()
-    validate_headlines(headlines, mod_index)
-    generated_sources = generate_dynamic_sources()
-    observe_specs = load_observe_specs()
-
-    root_mods = list(dict.fromkeys(r["module"] for r in headlines))
-    rows, deps_map, ext_imports = compute_closure(root_mods, mod_index, generated_sources, observe_specs)
-    hl_report = per_headline_closure_check(headlines, deps_map)
-
-    # Verify zero active-closure modules are affected by duplicate names in active roots.
-    closure_set = {r["module"] for r in rows}
-    dup_in_closure = sorted(m for m in active_dups if m in closure_set)
-
-    # Verify no single headline mixes two incompatible Aeneas emissions.
-    mixed_headlines = [m for m, info in hl_report.items() if not info["single_env_ok"]]
-    if mixed_headlines:
-        raise SystemExit(f"Headlines mixing multiple Aeneas emissions: {mixed_headlines}")
-
-    # Verify audit buckets match emitted closures.
-    for row in headlines:
-        em = set(hl_report[row["module"]]["emitted"])
-        if "AspisV2Prover" in em:
-            exp = "prover"
-        elif "AspisV2Pool" in em:
-            exp = "pool"
-        elif em == {"AspisV2"}:
-            exp = "verifier"
-        else:
-            exp = None
-        if exp is not None:
-            assert row["audit_bucket"] == exp, (
-                f"Audit bucket mismatch for {row['declaration']}: {row['audit_bucket']} != {exp}"
-            )
-
-    # Preserve the historical replay and check the distinct MODEL4 and MODEL5 profiles separately.
-    sys.path.insert(0, str(V2_DIR / "model4"))
-    import selection
-    model4 = selection.manifest(sys.modules[__name__], mod_index, generated_sources, observe_specs)
-    profile = REPLAY_DIR / "SELECTION-MODEL4.tsv"
-    if args.check:
-        if not profile.is_file() or profile.read_text() != model4:
-            print("FAIL: SELECTION-MODEL4.tsv is out of date", file=sys.stderr)
-            return 1
-        print("OK: SELECTION-MODEL4.tsv matches the PIN-3 model sources")
-    elif args.write:
-        profile.write_text(model4)
-
-    import importlib.util
-    m5_spec = importlib.util.spec_from_file_location("model5_selection", V2_DIR / "model5" / "selection.py")
-    assert m5_spec is not None and m5_spec.loader is not None
-    m5_mod = importlib.util.module_from_spec(m5_spec)
-    m5_spec.loader.exec_module(m5_mod)
-    model5 = m5_mod.manifest(sys.modules[__name__], mod_index, generated_sources, observe_specs)
-    profile5 = REPLAY_DIR / "SELECTION-MODEL5.tsv"
-    if args.check:
-        if not profile5.is_file() or profile5.read_text() != model5:
-            print("FAIL: SELECTION-MODEL5.tsv is out of date", file=sys.stderr)
-            return 1
-        print("OK: SELECTION-MODEL5.tsv matches the PIN-3 model5 sources")
-    elif args.write:
-        profile5.write_text(model5)
-    content = render_selection_tsv(rows)
-    out_path = REPLAY_DIR / "SELECTION-V2.tsv"
-
-    if args.check:
-        if not out_path.is_file() or out_path.read_text() != content:
-            print("FAIL: SELECTION-V2.tsv is out of date with HEADLINES.tsv / sources", file=sys.stderr)
-            return 1
-        print(f"OK: SELECTION-V2.tsv matches ({len(rows)} compiled modules, {len(headlines)} headlines)")
-    elif args.write:
-        out_path.write_text(content)
-        print(f"Wrote {out_path} ({len(rows)} compiled modules, {len(LIBRARY_PINS)} library pins, {len(FIXTURE_ASSETS)} fixtures)")
+def _classify_staged_module(mod: str, mod_index: dict[str, tuple[str, pathlib.Path]], staged_sha: str, observe_specs: dict[str, dict[str, object]]) -> tuple[str, str, str]:
+    """Return (rule, source_path, origin) for a module in the staged V2-PIN-5 tree."""
+    if mod in EMITTED_SPECS:
+        sp = EMITTED_SPECS[mod]
+        if staged_sha != sp["sha256"]:
+            raise SystemExit(f"PIN-5 emitted hash mismatch for {mod}: got {staged_sha}, expected {sp['sha256']}")
+        return str(sp["rule"]), str(sp["source_path"]), str(sp["origin"])
+    if mod in observe_specs:
+        sp = observe_specs[mod]
+        if staged_sha != sp["sha256"]:
+            raise SystemExit(f"PIN-5 Observe hash mismatch for {mod}: got {staged_sha}, expected {sp['sha256']}")
+        return str(sp["rule"]), str(sp["source_path"]), str(sp["origin"])
+    # Check direct unmodified repository files first (allows offline sha256 checking).
+    direct_candidates: list[tuple[str, pathlib.Path]] = []
+    if mod in mod_index:
+        direct_candidates.append(mod_index[mod])
+    rel = mod.replace(".", "/") + ".lean"
+    if "." in mod:
+        top = mod.split(".", 1)[0]
+        if top == "f10":
+            f10_p = V2_DIR / "funds10" / (mod.split(".", 1)[1] + ".lean")
+            if f10_p.is_file():
+                direct_candidates.append(("funds10", f10_p))
+        elif top == "funds":
+            direct_candidates.append(("funds", V2_DIR / rel))
+        elif top == "funds2":
+            direct_candidates.append(("funds2", V2_DIR / rel))
+        elif top == "funds5":
+            direct_candidates.append(("funds5", V2_DIR / rel))
+        elif top == "fgred":
+            direct_candidates.append(("fgred", V2_DIR / rel))
+        elif top == "d1sound":
+            direct_candidates.append(("d1sound", V2_DIR / rel))
+        elif top == "d1inst":
+            direct_candidates.append(("d1inst", V2_DIR / rel))
+        elif top == "d1route":
+            direct_candidates.append(("d1route", V2_DIR / rel))
+        elif top == "compose":
+            direct_candidates.append(("compose", V2_DIR / rel))
+        elif top == "compose4":
+            direct_candidates.append(("compose4", V2_DIR / rel))
+        elif top == "b3replay":
+            direct_candidates.append(("b3replay", V2_DIR / rel))
     else:
-        print(f"Computed closure: {len(rows)} compiled modules across {len(headlines)} headlines")
+        for rule, sub in (
+            ("prover-refine5", "prover-refine5"),
+            ("prover7", "prover7"),
+            ("prover8", "prover8"),
+            ("prover9", "prover9"),
+        ):
+            p = V2_DIR / sub / f"{mod}.lean"
+            if p.is_file():
+                direct_candidates.append((rule, p))
+    for rule, p in direct_candidates:
+        if p.is_file() and sha256_file(p) == staged_sha:
+            return rule, str(p.relative_to(REPO_ROOT)), "repo:docs/v2-128"
+    # Otherwise staged/generated by stage_pin5.py overlays.
+    top = mod.split(".", 1)[0] if "." in mod else ""
+    if top == "f10":
+        return "generated-funds10", f"gen:docs/v2-128/compose/stage_funds10.py:{rel}", "staged via compose/stage_funds10.py (V2-PIN-5 Pool 5b6689ea)"
+    if top == "compose":
+        return "generated-compose", f"gen:docs/v2-128/compose/interfaces.py:{rel}", "staged via compose/{interfaces,serial}.py"
+    if top == "compose4":
+        return "generated-compose4", f"gen:docs/v2-128/compose4/stage.py:{rel}", "staged via compose4/stage.py"
+    if top in ("d1sound", "d1inst", "d1route", "Priv3"):
+        return f"generated-{top.lower()}", f"gen:docs/v2-128/port5b/stage.py:{rel}", "staged via port5b/stage.py --with-prover5"
+    if mod in ("Checkpoints6",):
+        return "generated-prover-refine5", f"gen:docs/v2-128/port5b/checkpoints.py:{rel}", "generated from V2-PIN-5 AspisV2Prover/Funs.lean (6dd16b61)"
+    if mod.endswith("7"):
+        return "generated-prover7", f"gen:docs/v2-128/prover7:{rel}", "staged via prover7/{fixture,checkpoint}.py"
+    if mod.endswith("8"):
+        return "generated-prover8", f"gen:docs/v2-128/prover8:{rel}", "staged via prover8 generators"
+    if mod.endswith("9"):
+        return "generated-prover9", f"gen:docs/v2-128/prover9:{rel}", "staged via prover9 generators"
+    return "generated-port5b", f"gen:docs/v2-128/port5b/stage.py:{rel}", "staged via port5b/stage.py --with-prover5"
 
-    # Summary diagnostics.
+
+def compute_staged_closure(
+    src_dir: pathlib.Path,
+    headlines: list[dict[str, str]],
+    mod_index: dict[str, tuple[str, pathlib.Path]],
+    observe_specs: dict[str, dict[str, object]],
+) -> tuple[list[dict[str, str]], dict[str, list[str]], set[str]]:
+    """Compute exact topological closure from a staged V2-PIN-5 src/ tree."""
+    root_mods = list(dict.fromkeys(r["module"] for r in headlines))
+    visited: set[str] = set()
+    deps_map: dict[str, list[str]] = {}
+    meta_map: dict[str, dict[str, str]] = {}
+    ext_imports: set[str] = set()
+
+    stack = list(root_mods)
+    while stack:
+        mod = stack.pop()
+        if mod in visited:
+            continue
+        visited.add(mod)
+        p = src_dir / (mod.replace(".", "/") + ".lean")
+        if not p.is_file():
+            raise SystemExit(f"Unresolved module in staged V2-PIN-5 tree: {mod}")
+        raw_deps = parse_imports(p.read_text())
+        local_deps: list[str] = []
+        for d in raw_deps:
+            if d.split(".", 1)[0] in EXTERNAL_ROOTS:
+                ext_imports.add(d)
+            else:
+                local_deps.append(d)
+                if d not in visited:
+                    stack.append(d)
+        deps_map[mod] = local_deps
+        digest = sha256_file(p)
+        rule, src_label, origin = _classify_staged_module(mod, mod_index, digest, observe_specs)
+        flags = "-DautoImplicit=false" if mod.startswith("ArkLib.") else ""
+        meta_map[mod] = {
+            "module": mod,
+            "rule": rule,
+            "source_path": src_label,
+            "sha256": digest,
+            "flags": flags,
+            "origin": origin,
+        }
+
+    # Verify zero excluded directories leaked into closure.
+    for row in meta_map.values():
+        sp = row["source_path"]
+        if "/compose5/" in sp or "/prover10/" in sp:
+            raise SystemExit(f"Excluded directory leaked into closure: {sp}")
+
+    indeg: dict[str, int] = {m: 0 for m in visited}
+    rev: dict[str, list[str]] = defaultdict(list)
+    for m, ds in deps_map.items():
+        for d in set(ds):
+            rev[d].append(m)
+            indeg[m] += 1
+    heap = [m for m, deg in indeg.items() if deg == 0]
+    heapq.heapify(heap)
+    order: list[str] = []
+    while heap:
+        m = heapq.heappop(heap)
+        order.append(m)
+        for nxt in rev[m]:
+            indeg[nxt] -= 1
+            if indeg[nxt] == 0:
+                heapq.heappush(heap, nxt)
+    if len(order) != len(visited):
+        cycle_nodes = sorted(visited - set(order))
+        raise SystemExit(f"Cycle detected in staged V2-PIN-5 graph: {cycle_nodes[:10]}")
+
+    rows = []
+    for idx, m in enumerate(order, start=1):
+        row = dict(meta_map[m])
+        row["order"] = str(idx)
+        row["deps_count"] = str(len(set(deps_map[m])))
+        rows.append(row)
+    return rows, deps_map, ext_imports
+
+
+def verify_selection_offline(out_path: pathlib.Path, headlines: list[dict[str, str]], observe_specs: dict[str, dict[str, object]]) -> int:
+    """Offline check of committed V2-PIN-5 SELECTION-V2.tsv without raw emission dirs."""
+    if not out_path.is_file():
+        print(f"FAIL: missing {out_path}", file=sys.stderr)
+        return 1
+    sel_rows = list(csv.DictReader(out_path.open(), delimiter="\t"))
+    compiled: dict[str, dict[str, str]] = {}
+    lib_rows = []
+    fixture_rows = []
+    for r in sel_rows:
+        rule = r["rule"]
+        if rule in ("toolchain", "library"):
+            lib_rows.append(r)
+            continue
+        if rule == "fixture":
+            fixture_rows.append(r)
+            continue
+        mod = r["module"]
+        if mod in compiled:
+            print(f"FAIL: duplicate module in SELECTION-V2.tsv: {mod}", file=sys.stderr)
+            return 1
+        for bad in FORBIDDEN_SUPERSEDED_HASHES:
+            if r["sha256"].startswith(bad):
+                print(f"FAIL: superseded PIN-2/3/4 hash {bad} in SELECTION-V2.tsv for {mod}", file=sys.stderr)
+                return 1
+        if "/compose5/" in r["source_path"] or "/prover10/" in r["source_path"]:
+            print(f"FAIL: excluded dir in SELECTION-V2.tsv: {r['source_path']}", file=sys.stderr)
+            return 1
+        compiled[mod] = r
+
+    # Verify all 12 emitted V2-PIN-5 modules.
+    for mod, sp in EMITTED_SPECS.items():
+        if mod not in compiled:
+            print(f"FAIL: missing V2-PIN-5 emitted module {mod}", file=sys.stderr)
+            return 1
+        if compiled[mod]["sha256"] != sp["sha256"]:
+            print(f"FAIL: emitted hash mismatch for {mod}: {compiled[mod]['sha256']} != {sp['sha256']}", file=sys.stderr)
+            return 1
+
+    # Verify all 48 Observe modules match V2-PIN-5 observe-pin5.tsv.
+    for mod, sp in observe_specs.items():
+        if mod in compiled and compiled[mod]["sha256"] != sp["sha256"]:
+            print(f"FAIL: Observe hash mismatch for {mod}", file=sys.stderr)
+            return 1
+
+    # Verify every repo-backed file hash on disk.
+    repo_checked = 0
+    for mod, r in compiled.items():
+        sp = r["source_path"]
+        if sp.startswith(("emit:", "gen:")):
+            continue
+        p = REPO_ROOT / sp
+        if not p.is_file():
+            print(f"FAIL: missing repo source {sp} for {mod}", file=sys.stderr)
+            return 1
+        got = sha256_file(p)
+        if got != r["sha256"]:
+            print(f"FAIL: hash mismatch for {mod} ({sp}): {got} != {r['sha256']}", file=sys.stderr)
+            return 1
+        repo_checked += 1
+
+    # Verify every fixture file hash on disk.
+    expected_fx = {(src, st): sha256_file(REPO_ROOT / src) for src, st in FIXTURE_ASSETS}
+    if len(fixture_rows) != len(FIXTURE_ASSETS):
+        print(f"FAIL: fixture count mismatch: {len(fixture_rows)} != {len(FIXTURE_ASSETS)}", file=sys.stderr)
+        return 1
+    for fr in fixture_rows:
+        st = fr["module"].split("fixture:", 1)[1]
+        key = (fr["source_path"], st)
+        if key not in expected_fx or fr["sha256"] != expected_fx[key]:
+            print(f"FAIL: fixture mismatch for {fr['module']}", file=sys.stderr)
+            return 1
+
+    # Verify every headline module is present in SELECTION-V2.tsv and declaration exists in source.
+    seen_decls = set()
+    for i, r in enumerate(headlines, start=2):
+        decl = r["declaration"]
+        mod = r["module"]
+        if decl in seen_decls:
+            print(f"FAIL: duplicate headline declaration on line {i}: {decl}", file=sys.stderr)
+            return 1
+        seen_decls.add(decl)
+        if mod not in compiled:
+            print(f"FAIL: headline module missing from SELECTION-V2.tsv: {mod}", file=sys.stderr)
+            return 1
+        sp = REPO_ROOT / r["source_path"]
+        if not sp.is_file():
+            print(f"FAIL: missing headline source_path: {sp}", file=sys.stderr)
+            return 1
+        if sp.suffix == ".lean":
+            short = decl.rsplit(".", 1)[-1]
+            text = strip_lean_comments(sp.read_text())
+            if not re.search(rf"\b(?:theorem|def|lemma|abbrev|noncomputable\s+def|noncomputable\s+theorem|instance)\s+{re.escape(short)}\b", text):
+                print(f"FAIL: declaration {decl} not found in {sp}", file=sys.stderr)
+                return 1
+
+    # Verify topological order integers are contiguous 1..N.
+    orders = [int(r["order"]) for r in sel_rows if r["rule"] not in ("toolchain", "library", "fixture")]
+    if orders != list(range(1, len(compiled) + 1)):
+        print("FAIL: non-contiguous topological order in SELECTION-V2.tsv", file=sys.stderr)
+        return 1
+
     by_rule: dict[str, int] = defaultdict(int)
-    for r in rows:
+    for r in compiled.values():
         by_rule[r["rule"]] += 1
+    print(f"OK: SELECTION-V2.tsv matches V2-PIN-5 ({len(compiled)} compiled modules, {repo_checked} repo hashes checked, {len(headlines)} headlines, {len(lib_rows)} library pins, {len(fixture_rows)} fixtures)")
+    print("OK: V2-PIN-5 emitted targets: AspisV2.Funs=323ccaad, AspisV2Prover.Funs=6dd16b61, AspisV2Pool.Funs=5b6689ea")
+    print("OK: zero superseded PIN-2/3/4 hashes; excluded dirs compose5/, prover10/ absent")
+    print("NOTE: SELECTION-MODEL4.tsv and SELECTION-MODEL5.tsv are retired PIN-3 snapshots (not in V2-PIN-5 selection; pass --check-legacy to inspect)")
     print("Rule breakdown:")
     for rule, count in sorted(by_rule.items()):
-        print(f"  {rule:22s}: {count}")
-    print(f"External library imports referenced: {len(ext_imports)}")
-    print(f"Active-root duplicate filenames overall: {active_dups}")
-    print(f"Active-root duplicates reaching release closure (resolved to campaign): {dup_in_closure}")
-    print("Smallest headline closures:")
-    for m, info in sorted(hl_report.items(), key=lambda kv: (kv[1]["modules"], kv[0]))[:10]:
-        print(f"  {m:35s}: {info['modules']:4d} modules, emitted={info['emitted']}")
+        print(f"  {rule:24s}: {count}")
     return 0
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true", help="Verify SELECTION-V2.tsv matches V2-PIN-5 closure")
+    ap.add_argument("--write", action="store_true", help="Write SELECTION-V2.tsv from staged V2-PIN-5 tree")
+    ap.add_argument("--staged-src", type=pathlib.Path, default=None, help="Pre-staged V2-PIN-5 src/ directory")
+    ap.add_argument("--verifier-raw", type=pathlib.Path, default=None, help="Raw V2-PIN-5 AspisV2 emission dir")
+    ap.add_argument("--prover-raw", type=pathlib.Path, default=None, help="Raw V2-PIN-5 AspisV2Prover emission dir")
+    ap.add_argument("--pool-raw", type=pathlib.Path, default=None, help="Raw V2-PIN-5 AspisV2Pool emission dir")
+    ap.add_argument("--check-legacy", action="store_true", help="Also verify retired PIN-3 SELECTION-MODEL4/5 manifests")
+    args = ap.parse_args()
+
+    headlines = load_headlines()
+    observe_specs = load_observe_specs()
+    out_path = REPLAY_DIR / "SELECTION-V2.tsv"
+
+    if args.check_legacy:
+        mod_index, _ = build_release_root_index()
+        generated_sources = generate_dynamic_sources()
+        sys.path.insert(0, str(V2_DIR / "model4"))
+        import selection
+        model4 = selection.manifest(sys.modules[__name__], mod_index, generated_sources, observe_specs)
+        profile = REPLAY_DIR / "SELECTION-MODEL4.tsv"
+        print("LEGACY SELECTION-MODEL4.tsv match:", profile.is_file() and profile.read_text() == model4)
+
+    has_raw = args.verifier_raw and args.prover_raw and args.pool_raw
+    if args.staged_src or has_raw:
+        mod_index, _ = build_release_root_index()
+        if args.staged_src:
+            rows, deps_map, ext_imports = compute_staged_closure(args.staged_src.resolve(), headlines, mod_index, observe_specs)
+        else:
+            sys.path.insert(0, str(REPLAY_DIR))
+            import stage_pin5
+            with tempfile.TemporaryDirectory() as td:
+                info = stage_pin5.stage_all(pathlib.Path(td) / "work", args.verifier_raw, args.prover_raw, args.pool_raw)
+                rows, deps_map, ext_imports = compute_staged_closure(info["src"], headlines, mod_index, observe_specs)
+        content = render_selection_tsv(rows)
+        if args.write:
+            out_path.write_text(content)
+            print(f"Wrote {out_path} ({len(rows)} compiled modules, {len(LIBRARY_PINS)} library pins, {len(FIXTURE_ASSETS)} fixtures, {len(headlines)} headlines)")
+        elif args.check:
+            if not out_path.is_file() or out_path.read_text() != content:
+                print("FAIL: SELECTION-V2.tsv differs from recomputed V2-PIN-5 closure", file=sys.stderr)
+                return 1
+            print(f"OK: SELECTION-V2.tsv matches recomputed V2-PIN-5 closure ({len(rows)} compiled modules, {len(headlines)} headlines)")
+        else:
+            print(f"Computed V2-PIN-5 closure: {len(rows)} compiled modules across {len(headlines)} headlines")
+        by_rule: dict[str, int] = defaultdict(int)
+        for r in rows:
+            by_rule[r["rule"]] += 1
+        print("Rule breakdown:")
+        for rule, count in sorted(by_rule.items()):
+            print(f"  {rule:24s}: {count}")
+        print(f"External library imports referenced: {len(ext_imports)}")
+        return 0
+
+    if args.write:
+        raise SystemExit("--write requires --staged-src or all three of --verifier-raw, --prover-raw, --pool-raw")
+    return verify_selection_offline(out_path, headlines, observe_specs)
 
 
 if __name__ == "__main__":

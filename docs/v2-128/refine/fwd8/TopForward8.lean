@@ -1696,8 +1696,7 @@ theorem emitted_accepts_v8 {Q : ℕ} {H : Bytes → Block}
   -- Exact scan-order query tuple
   have htrace_scan : traceScanTuple v2EquivFDec t' (script log_t .queries 0).pos = some r.lines :=
     traceScanTuple_eq_lines h src.sample.1 ord uniq hc hparse_t st34 final_msg hlen_fm t5 l34 r34
-      hlen34 ((hab_eq 34 (by decide)).trans hab34₀) (fun k hk =>
-        List.mem_map.mpr ⟨(k, value (H k)), hsub k (hsub34 k hk), rfl⟩)
+      hlen34 ((hab_eq 34 (by decide)).trans hab34₀) (fun k hk => hsub k (hsub34 k hk))
   -- Read & ordered
   obtain ⟨hread, hord⟩ := Online.checked v2EquivFDec v2Geometry v2PackingDec v2ScaledLayout.pathsLayout
     t' log_t success leaves _ _ _ _ _ hparse_t

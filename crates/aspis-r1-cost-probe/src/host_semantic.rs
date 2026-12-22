@@ -311,7 +311,7 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
         d: &[QM31; 1024],
         g: &[QM31; 1024],
         h1_padding: &[QM31; 1024],
-        helper: impl FnOnce(QM31, QM31) -> Result<Vec<QM31>, Error>,
+        mut helper: impl FnMut(QM31, QM31) -> Result<Vec<QM31>, Error>,
         commitments: &mut impl Commitments,
         hash: H,
         variant: crate::transport::Variant,
@@ -342,6 +342,15 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
         if !h1_zero {
             return Err(Error::Public);
         }
+        let mut second = helper(transcript.wide[13].c1(),transcript.wide[14].c1())?;
+        if second.len()!=1024 {return Err(Error::Public);}
+        for i in 0..1024 {
+            if aspis_core::r0::opening::inactive(i).map_err(|_|Error::Public)? {
+                second[i]=g[i];
+            }
+        }
+        let g:&[QM31;1024]=second.as_slice().try_into().map_err(|_|Error::Public)?;
+        if state_only_copy_helper_sum(g)!=Some(QM31::ZERO) {return Err(Error::Public);}
         let c2_root = commitments.c2([h1, g])?;
         let theta = semantic_scalar(&mut bytes, &mut transcript, 2, &c2_root)?;
         // pv-rw-c: rows 3..13 unrolled (the former counted loop), in order.
@@ -359,14 +368,13 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
         let mu = semantic_scalar(&mut bytes, &mut transcript, 13, &[])?;
         let columns = semantic_columns(c1, h1, g, d);
         let dc = variant.coefficients(d);
-        let mut mask_sum = rows_mask_sum(&columns);
-        mask_sum = mask_sum.add(side_fold(&dc, 0).mul_m31(M31(512)));
-        mask_sum = mask_sum.add(side_fold(&dc, 1).mul_m31(M31(512)));
+        let gc = variant.coefficients(g);
+        let mask_sum = WideExact::new(cube_sum(&dc),cube_sum(&gc));
         let eta = semantic_scalar(
             &mut bytes,
             &mut transcript,
             14,
-            &WideExact::from_qm31(mask_sum).to_le_bytes(),
+            &mask_sum.to_le_bytes(),
         )?;
         let challenges = Challenges {
             lambda,
@@ -378,25 +386,24 @@ use aspis_statement::{multilinear_evaluate_qm31,state_only_copy_helper_sum,State
         };
         // linsum-20261201: the same oracle with its claims `point_claims(&columns, point)` supplied by the folded
         // prover (`prove_sumcheck_folded` is `prove_sumcheck` at this oracle).
+        let wide = *transcript.wide;
         let (alpha, _) = crate::host_sumcheck::prove_sumcheck_folded(
             &mut transcript,
             &mut bytes,
             mask_sum,
             &columns,
             |claims, point| {
-                let terminal = public.terminal_qm31(claims, point, &challenges).map_err(|_|Error::Public)?;
-                let mask = aspis_core::state_only_hiding::state_only_selected_mask_value(
-                    &core::array::from_fn(|i| claims[0][i]),
-                    &core::array::from_fn(|i| claims[0][16 + i]),
-                    claims[0][27],
-                    point,
-                );
-                Ok(mask.add(eta.mul(terminal)).add(extra(&dc,point[8],point[9])))
+                let terminal = public.terminal_v2(claims, point, &challenges, &wide).map_err(|_|Error::Public)?;
+                let mask = WideExact::new(mask_at(&dc,point),mask_at(&gc,point));
+                Ok(mask.add(wide[11].mul(terminal)))
             },
         )?;
         let claims = point_claims(&columns, &alpha)?;
         let state_before_z0 = transcript.state();
-        let extras = column_extras(&columns, variant, alpha[8], alpha[9]);
+        let extras = core::array::from_fn(|l| {
+            let rows:&[QM31;1024] = columns[l].as_slice().try_into().unwrap();
+            mask_at(&variant.coefficients(rows),&alpha)
+        });
         let before_z0 = wire::record(
             25,
             // pv-r3a: the slice form of `encode_values` (no array handed by value to an iterator interface).
@@ -864,7 +871,7 @@ mod pv_rw_c_original {
                     claims[0][27],
                     point,
                 );
-                Ok(mask.add(eta.mul(terminal)).add(extra(&dc,point[8],point[9])))
+                Ok(WideExact::from_qm31(mask.add(extra(&dc,point[8],point[9]))).add(wide[11].mul(terminal)))
             },
         )?;
         let claims = point_claims(&columns, &alpha)?;
@@ -1652,4 +1659,233 @@ pub(crate) fn build_with_material<H: Digest32>(
         variant,
     )
 }
+}
+
+fn cube_sum(c:&[QM31;1024]) -> QM31 {
+    let mut sum = QM31::ZERO;
+    for i in 0..10 {
+        sum = sum.add(c[(if i<8 {64} else {704})+32*i]);
+        for j in 0..28 { sum = sum.add(c[(if i<8 {64} else {704})+32*i+j+2*(j/14)]); }
+    }
+    sum.mul_m31(M31(512))
+}
+fn mask_at(c:&[QM31;1024], point:&[QM31;10]) -> QM31 {
+    let mut sum = QM31::ZERO;
+    for i in 0..10 {
+        let mut value = c[(if i<8 {64} else {704})+32*i+29];
+        for j in (0..27).rev() { value = value.mul(point[i]).add(c[(if i<8 {64} else {704})+32*i+j+2*(j/14)]); }
+        sum = sum.add(value);
+    }
+    sum
+}
+
+// BEGIN POINT EXPERIMENT
+pub fn point_with_material<H: Digest32>(
+    public: Public<'_>,
+    compiled: &PoolV1PairForestMergedC1CompilationV1,
+    noised_semantic_c1: &StateOnlyTraceFoundation,
+    mask_only: &[Vec<M31>; 10],
+    d: &[QM31; 1024],
+    g: &[QM31; 1024],
+    h1_padding: &[QM31; 1024],
+    commitments: &mut impl Commitments,
+    hash: H,
+    variant: crate::transport::Variant,
+) -> Result<PointSemantics<H>, Error> {
+    if noised_semantic_c1.c1.len() != 16
+        || compiled.semantic_c1.c1.len() != 16
+        || &compiled.public_statement != public.transition()
+    {
+        return Err(Error::Public);
+    }
+    let c1 = core::array::from_fn(|i| {
+        if i < 16 {
+            noised_semantic_c1.c1[i].clone()
+        } else {
+            mask_only[i - 16].clone()
+        }
+    });
+    build_point(
+        public,
+        &c1,
+        d,
+        g,
+        h1_padding,
+        |lambda, chi| {
+            // Changed: no pole rejection. The helper has total quotients and the forest copy constraint is muted
+            // where chi equals a slot value (see `copy_residual`), so a pole is not a rejected attempt. The test
+            // hook keeps the retry-loop tests meaningful: it forces a rejected attempt.
+            #[cfg(all(test, feature = "r1p-check"))]
+            if crate::prover::test_hooks::forced_pole() {
+                return Err(Error::ActivePole);
+            }
+            build_pool_v1_pair_forest_copy_helper_v1(
+                &compiled.trace,
+                public.transition().live_snapshot.next_pair_index,
+                lambda,
+                chi,
+            )
+            .map_err(|_| Error::Public)
+        },
+        commitments,
+        hash,
+        variant,
+    )
+}
+
+    fn build_point<H: Digest32>(
+        public: Public<'_>,
+        c1: &[Vec<M31>; 26],
+        d: &[QM31; 1024],
+        g: &[QM31; 1024],
+        h1_padding: &[QM31; 1024],
+        mut helper: impl FnMut(QM31, QM31) -> Result<Vec<QM31>, Error>,
+        commitments: &mut impl Commitments,
+        hash: H,
+        variant: crate::transport::Variant,
+    ) -> Result<PointSemantics<H>, Error> {
+        // Reject raw noncanonical constructors rather than normalize their
+        // commitment representation. D is supplied before any challenge.
+        if noncanonical_inputs(c1, d, g) {
+            return Err(Error::Public);
+        }
+        let first = first_columns(c1, d);
+        let c1_root = commitments.c1(first)?;
+        let mut transcript = SemanticTranscript::new_point(hash, &public.public_bytes().map_err(|_|Error::Public)?, &c1_root)?;
+        let mut bytes = c1_root.to_vec();
+        let lambda = semantic_scalar(&mut bytes, &mut transcript, 0, &[])?;
+        let chi = semantic_scalar(&mut bytes, &mut transcript, 1, &[])?;
+        let mut h1 = helper(lambda, chi)?;
+        aspis_prover::state_only_hiding::apply_pool_v1_pair_forest_h1_padding_mask_v1(
+            &mut h1,
+            h1_padding,
+        )
+        .map_err(|_| Error::Public)?;
+        let h1_slice: &[QM31] = &h1;
+        let h1: &[QM31; 1024] = h1_slice.try_into().map_err(|_| Error::Public)?;
+        let h1_zero = match state_only_copy_helper_sum(h1) {
+            Some(sum) => sum == QM31::ZERO,
+            None => false,
+        };
+        if !h1_zero {
+            return Err(Error::Public);
+        }
+        let mut second = helper(transcript.wide[13].c1(),transcript.wide[14].c1())?;
+        if second.len()!=1024 {return Err(Error::Public);}
+        for i in 0..1024 {
+            if aspis_core::r0::opening::inactive(i).map_err(|_|Error::Public)? {
+                second[i]=g[i];
+            }
+        }
+        let g:&[QM31;1024]=second.as_slice().try_into().map_err(|_|Error::Public)?;
+        if state_only_copy_helper_sum(g)!=Some(QM31::ZERO) {return Err(Error::Public);}
+        let c2_root = commitments.c2([h1, g])?;
+        let theta = semantic_scalar(&mut bytes, &mut transcript, 2, &c2_root)?;
+        // pv-rw-c: rows 3..13 unrolled (the former counted loop), in order.
+        let z3 = semantic_scalar(&mut bytes, &mut transcript, 3, &[])?;
+        let z4 = semantic_scalar(&mut bytes, &mut transcript, 4, &[])?;
+        let z5 = semantic_scalar(&mut bytes, &mut transcript, 5, &[])?;
+        let z6 = semantic_scalar(&mut bytes, &mut transcript, 6, &[])?;
+        let z7 = semantic_scalar(&mut bytes, &mut transcript, 7, &[])?;
+        let z8 = semantic_scalar(&mut bytes, &mut transcript, 8, &[])?;
+        let z9 = semantic_scalar(&mut bytes, &mut transcript, 9, &[])?;
+        let z10 = semantic_scalar(&mut bytes, &mut transcript, 10, &[])?;
+        let z11 = semantic_scalar(&mut bytes, &mut transcript, 11, &[])?;
+        let z12 = semantic_scalar(&mut bytes, &mut transcript, 12, &[])?;
+        let zc = [z3, z4, z5, z6, z7, z8, z9, z10, z11, z12];
+        let mu = semantic_scalar(&mut bytes, &mut transcript, 13, &[])?;
+        let columns = semantic_columns(c1, h1, g, d);
+        let dc = variant.coefficients(d);
+        let gc = variant.coefficients(g);
+        let mask_sum = WideExact::new(cube_sum(&dc),cube_sum(&gc));
+        let eta = semantic_scalar(
+            &mut bytes,
+            &mut transcript,
+            14,
+            &mask_sum.to_le_bytes(),
+        )?;
+        let _challenges = Challenges {
+            lambda,
+            chi,
+            theta,
+            zc,
+            mu,
+            eta,
+        };
+        // linsum-20261201: the same oracle with its claims `point_claims(&columns, point)` supplied by the folded
+        // prover (`prove_sumcheck_folded` is `prove_sumcheck` at this oracle).
+        let wide = *transcript.wide;
+
+        use crate::host_sumcheck::point;
+        use WideExact as E;
+        let lifted=columns.each_ref().map(|v|v.iter().copied().map(E::from_qm31).collect());
+        let mut proof=Vec::new();
+        let mut replay=transcript.clone();
+        let mask=|x:&[E;10]| {
+            let mut sum=E::ZERO;
+            for i in 0..10 {
+                let start=if i<8 {64+32*i} else {960+32*(i-8)};
+                let mut value=E::ZERO;
+                for j in (0..28).rev(){
+                    let k=start+j+2*(j/14);
+                    value=value.mul(x[i]).add(E::new(dc[k],gc[k]));
+                }
+                sum=sum.add(value);
+            }
+            sum
+        };
+        let (alpha,final_value)=point::prove(&mut transcript,&mut proof,mask_sum,&lifted,
+            &mut |claims,x| Ok(mask(x).add(wide[11].mul(public.terminal_point(claims,x,&wide).map_err(|_|Error::Public)?))))?;
+        let mut running=mask_sum;
+        let mut at=0;
+        for i in 0..10 {
+            let row=15+i as u8;
+            let size=wire::record(row,&[0u8;896])?.len();
+            let framed=&proof[at..at+size];
+            let p=wire::parse_record(row,framed)?;
+            let values=wire::decode_values::<28>(row,p)?;
+            assert_eq!(values.iter().fold(values[0],|a,b|a.add(*b)),running);
+            let x=replay.point_sample(row,framed)?;
+            assert_eq!(alpha[i],x);
+            assert_ne!(x.c1(),QM31::ZERO);
+            running=values.iter().enumerate().fold(E::ZERO,|a,(j,b)|a.add(b.mul(x.pow(j as u64))));
+            at+=size;
+        }
+        assert_eq!(at,proof.len());
+        assert_eq!(running,final_value);
+        assert_eq!(replay.state(),transcript.state());
+        let claims=point::claims(&lifted,&alpha);
+        let v=public.terminal_point(&claims,&alpha,&wide).map_err(|_|Error::Public)?;
+        assert_eq!(running,mask(&alpha).add(wide[11].mul(v)));
+        bytes.extend_from_slice(&proof);
+        let extras:[E;29]=core::array::from_fn(|l|{
+            let coefficients=variant.coefficients(columns[l].as_slice().try_into().unwrap());
+            let mut sum=E::ZERO;
+            for i in 0..10 {
+                let start=if i<8 {64+32*i} else {960+32*(i-8)};
+                for j in 0..28 {
+                    let k=start+j+2*(j/14);
+                    sum=sum.add(alpha[i].pow(j as u64).mul_qm31(coefficients[k]));
+                }
+            }
+            sum
+        });
+        assert_eq!(mask(&alpha),extras[28].add(E::V.mul(extras[27])));
+        let payload=wire::encode_values(claims.into_iter().flatten().chain(extras));
+
+        let record=wire::record(25,&payload)?;
+        let z0=transcript.challenge_reference_circle_point(25,&record)?;
+        bytes.extend_from_slice(&record);
+        let endpoint=endpoint_values(&columns,variant,Point{x:z0.x,y:z0.y});
+        let framed=wire::record(26,&wire::encode_value_slice(&endpoint))?;
+        let z1=transcript.challenge_reference_circle_point(26,&framed)?;
+        if z0==z1 {return Err(Error::EqualCirclePoints);}
+        bytes.extend_from_slice(&framed);
+        Ok(PointSemantics{bytes,z:[z0,z1],transcript,alpha})
+    }
+pub(crate) struct PointSemantics<H:Digest32>{
+    pub bytes:Vec<u8>,
+    pub z:[aspis_core::circle::SecureCirclePoint;2],
+    pub transcript:SemanticTranscript<H>,
+    pub alpha:[WideExact;10],
 }

@@ -19,7 +19,7 @@ theorem read_again {a b : Script Q} {x claims : Bytes} {s : Stops} {rs : List â„
   | nil => rfl
   | cons r rs ih =>
     have eq : step t a x claims s d r = step t b x claims s d r := by
-      simp only [step,same (stageOf r) (by simp)]
+      simp only [Sequential.step,same (stageOf r) (by simp)]
     rw [List.foldlM_cons,List.foldlM_cons,eq]
     exact congrArg (fun f => step t b x claims s d r >>= f)
       (funext fun _ => ih (fun p hp => same p (by simp [hp])))

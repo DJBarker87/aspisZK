@@ -79,7 +79,7 @@ theorem param_dispatch_iff (H : Bytes → Block) :
 
 /-! ### 2. Single model acceptance predicate and common caller predicate -/
 
-/-- The single unified model acceptance predicate for Aspis V2 (PIN-3): there exists a recorded
+/-- The single unified model acceptance predicate for Aspis V2 (PIN-5): there exists a recorded
 transcript `log`, coin extraction `success`, opening leaf assignment `leaves`, 80-byte
 claims block `claims`, and loop stopping counts `stops` satisfying `Rev.WireAcceptance`
 (i.e., `OnlineV2.accepted`, `StopsMinimal`, and `NodesOrd`) on `Pin3Wire.mapTrace z` and
@@ -306,7 +306,7 @@ theorem verify_iff_model_all_interfaces {Q : ℕ} {H : Bytes → Block} (h : SHA
 /-! ### 4. Exact soundness binding on the SAME model predicate (no strengthening) -/
 
 /-- Exact extraction predicate for a given `WireAcceptance` witness (identical to `Rev.wireMiss`
-at the PIN-3 AIR `Payment.Pin3.relation` and `V2Model.Pin3AirRelation`). -/
+at the PIN-5 AIR `Payment.Pin3.relation` and `V2Model.D1AirRelation`). -/
 def ModelExtracts (pay : Payment.Public) (env : Envelope) (Q : ℕ)
     (z : Exchange.Trace) (x : Bytes) : Prop :=
   ∃ (l : List (Fin Q)) (log : Run.Recorded (Pin3Wire.mapTrace z) bF l)
@@ -319,9 +319,9 @@ def ModelExtracts (pay : Payment.Public) (env : Envelope) (Q : ℕ)
     ∃ wit, extract v2Geometry m (fillScaled v2Layout c.messages (allLeaves v2Geometry v2Layout z' c))
         a.w v2Scan Payment.perm (Payment.Pin3.relation pay.toStatement v2Geometry) = some wit ∧
       Valid (Payment.Pin3.relation pay.toStatement v2Geometry) wit ∧
-      V2Model.Pin3AirRelation pay.toStatement v2Geometry wit
+      V2Model.D1AirRelation pay.toStatement v2Geometry wit
 
-/-- `Rev.wireMiss` is literally the non-extractability of a V2-PIN-3 `WireAcceptance` witness
+/-- `Rev.wireMiss` is literally the non-extractability of a V2-PIN-5 `WireAcceptance` witness
 on `Pin3Wire.mapTrace z` and `Pin3Wire.swapMagic x` (exact definitional match with
 `ModelAccepted` and `ModelExtracts`). -/
 theorem wireMiss_iff_exact (pay : Payment.Public) (env : Envelope) (Q : ℕ) (z : Exchange.Trace) :
@@ -337,7 +337,7 @@ theorem wireMiss_iff_exact (pay : Payment.Public) (env : Envelope) (Q : ℕ) (z 
         ¬ ∃ wit, extract v2Geometry m (fillScaled v2Layout c.messages (allLeaves v2Geometry v2Layout z' c))
             a.w v2Scan Payment.perm (Payment.Pin3.relation pay.toStatement v2Geometry) = some wit ∧
           Valid (Payment.Pin3.relation pay.toStatement v2Geometry) wit ∧
-          V2Model.Pin3AirRelation pay.toStatement v2Geometry wit :=
+          V2Model.D1AirRelation pay.toStatement v2Geometry wit :=
   Iff.rfl
 
 /-- Verifier-side soundness failure event for fixed `(pay, env)` over arbitrary `(pub, o, b, s)`
@@ -354,7 +354,7 @@ def VerifierWireFailure (pay : Payment.Public) (env : Envelope) (Q : ℕ)
 
 /-- On any clean trace `z`, `VerifierWireFailure` directly implies `Rev.wireMiss`
 via `verify_iff_model_recorded_pure` (confirming `Rev.wireMiss` matches `ModelAccepted`
-and `ModelExtracts` on `V2-PIN-3` wire traces). -/
+and `ModelExtracts` on `V2-PIN-5` wire traces). -/
 theorem verifierWireFailure_implies_wireMiss_on_clean {Q : ℕ}
     {pay : Payment.Public} {env : Envelope} {z : Exchange.Trace}
     (alloc : VerifierAllocations) (hClean : CleanTrace Q z)
@@ -424,7 +424,7 @@ private theorem wireAcceptance_implies_fwd8_extract {Q : ℕ} {z : Exchange.Trac
           (allLeaves v2Geometry v2Layout z' (Sequential.claim v2Geometry v2Layout z' r)))
         r.w v2Scan Payment.perm (Payment.Pin3.relation pay.toStatement v2Geometry) = some wit ∧
       Valid (Payment.Pin3.relation pay.toStatement v2Geometry) wit ∧
-      V2Model.Pin3AirRelation pay.toStatement v2Geometry wit := by
+      V2Model.D1AirRelation pay.toStatement v2Geometry wit := by
     have htr : ∀ {e₁ e₂ : Fin orderF ≃ F} (he : e₁ = e₂)
         {p₁ : Packing (v2 e₁) (Game v2Geometry m)} {p₂ : Packing (v2 e₂) (Game v2Geometry m)}
         (hp : he ▸ p₁ = p₂)
@@ -446,7 +446,7 @@ private theorem wireAcceptance_implies_fwd8_extract {Q : ℕ} {z : Exchange.Trac
         ∃ wit, extract v2Geometry m (fillScaled v2Layout c₁.messages (allLeaves v2Geometry v2Layout z' c₁))
             a₁.w v2Scan Payment.perm (Payment.Pin3.relation pay.toStatement v2Geometry) = some wit ∧
           Valid (Payment.Pin3.relation pay.toStatement v2Geometry) wit ∧
-          V2Model.Pin3AirRelation pay.toStatement v2Geometry wit := by
+          V2Model.D1AirRelation pay.toStatement v2Geometry wit := by
       intro e₁ e₂ he p₁ p₂ hp log₁ succ₁ hacc₁ logL' v' hpack_q ok'
       subst he; subst hp
       obtain ⟨hpa, hsc, hnd, _, _, hacc⟩ := hacc₁

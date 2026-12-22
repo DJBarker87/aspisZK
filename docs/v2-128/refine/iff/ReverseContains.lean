@@ -608,12 +608,7 @@ private theorem scanState_traceSound_rev {H : Bytes → Block} {t : Exchange.Tra
 private theorem mem_trace_of_mapTrace_swap {H : Bytes → Block} {t : Exchange.Trace} {k : Bytes}
     (hmem : (Pin3Wire.swapHeader k, value (pin3H H (Pin3Wire.swapHeader k))) ∈ Pin3Wire.mapTrace t) :
     (k, value (H k)) ∈ t := by
-  have h1 : (Pin3Wire.swapHeader (Pin3Wire.swapHeader k), value (pin3H H (Pin3Wire.swapHeader k))) ∈
-      Pin3Wire.mapTrace (Pin3Wire.mapTrace t) :=
-    List.mem_map_of_mem (f := fun p : Bytes × Digest => (Pin3Wire.swapHeader p.1, p.2)) hmem
-  rw [Pin3Wire.mapTrace_involutive, Pin3Wire.swapHeader_involutive,
-      pin3H, Function.comp_apply, Pin3Wire.swapHeader_involutive] at h1
-  exact h1
+  exact hmem
 
 private theorem fold_step_of_mapTrace {Q : ℕ} {t : Exchange.Trace} {b : Script Q} {x claims : Bytes}
     {stops : Stops} {rs : List ℕ} {st : Digest} {out : Option Digest}

@@ -884,7 +884,7 @@ theorem framed_shape_valid {y : Bytes} {r : ℕ} (hf : framed y r) :
     row y = r ∧ y.length ≠ 66 ∧ y.length ≠ 194 ∧ y.length ≠ 546 ∧
     y.length ≠ header.length + 2037 + 32 := by
   obtain ⟨tag, n, hsh, hlen, hpre⟩ := hf
-  have hhdr : header.length = 70 := by decide
+  have hhdr : header.length = 74 := by decide
   have hr_and_len : r ≤ 55 ∧ y.length ≠ 66 ∧ y.length ≠ 194 ∧ y.length ≠ 546 ∧
       y.length ≠ header.length + 2037 + 32 := by
     rw [hhdr]
@@ -914,7 +914,7 @@ theorem framed_shape_valid {y : Bytes} {r : ℕ} (hf : framed y r) :
   exact ⟨hrow, hr_and_len.2⟩
 
 theorem consumer_ref_digest0 {y : Bytes} (hc : ConsumerP y) : digest y 0 ∈ refs (parse y) := by
-  have hhdr : header.length = 70 := by decide
+  have hhdr : header.length = 74 := by decide
   rcases hc with ⟨r, hf⟩ | h2 | ⟨hlo, hhi, h1⟩
   · obtain ⟨hrow, h66, h194, h546, hhdr_ne⟩ := framed_shape_valid hf
     have hnot_br : y ≠ branch (digest y 2) (digest y 34) := fun h => by

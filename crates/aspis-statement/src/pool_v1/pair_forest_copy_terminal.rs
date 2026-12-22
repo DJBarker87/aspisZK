@@ -1873,3 +1873,101 @@ mod differential_selectors_expand_sizes {
         );
     }
 }
+
+#[cfg(feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit")]
+#[inline(never)]
+fn prepare_both(
+    scratch: &[QM31],
+    selectors: &Selectors,
+) -> ([QM31; 4], [QM31; 4], [QM31;26]) {
+    let mut values = [QM31::ZERO; 4];
+    let mut weights = [QM31::ZERO; 4];
+    #[cfg(not(feature = "pool-v1-pair-forest-copy-finish-dot-basis-audit"))]
+    {
+        let mut coordinate = 0usize;
+        while coordinate < COPY_GROUP_LOCAL_COORDINATE_GROUPS.len() {
+            let group = usize::from(COPY_GROUP_LOCAL_COORDINATE_GROUPS[coordinate]);
+            let low = selectors.low[usize::from(COPY_GROUP_LOCAL_COORDINATE_LOCALS[coordinate])];
+            let tag_value = copy_tag_coordinate_value(scratch, coordinate, selectors);
+            values[group] = values[group].add(tag_value.mul(low));
+            weights[group] = weights[group]
+                .add(scratch[COPY_SELECTOR_TENSOR_WEIGHT_OFFSET + coordinate].mul(low));
+            coordinate += 1;
+        }
+    }
+    #[cfg(feature = "pool-v1-pair-forest-copy-finish-dot-basis-audit")]
+    {
+        let mut group = 0usize;
+        while group < values.len() {
+            let end = COPY_GROUP_LOCAL_GROUP_OFFSETS[group + 1];
+            let mut coordinate = COPY_GROUP_LOCAL_GROUP_OFFSETS[group];
+            while coordinate < end {
+                let count = core::cmp::min(4, end - coordinate);
+                let tag_values: [QM31; 4] = core::array::from_fn(|index| {
+                    if index < count {
+                        copy_tag_coordinate_value(scratch, coordinate + index, selectors)
+                    } else {
+                        QM31::ZERO
+                    }
+                });
+                let weight_values: [QM31; 4] = core::array::from_fn(|index| {
+                    if index < count {
+                        scratch[COPY_SELECTOR_TENSOR_WEIGHT_OFFSET + coordinate + index]
+                    } else {
+                        QM31::ZERO
+                    }
+                });
+                let lows: [QM31; 4] = core::array::from_fn(|index| {
+                    if index < count {
+                        selectors.low
+                            [usize::from(COPY_GROUP_LOCAL_COORDINATE_LOCALS[coordinate + index])]
+                    } else {
+                        QM31::ZERO
+                    }
+                });
+                values[group] =
+                    values[group].add(qm31_sum_products_up_to4(tag_values, lows, count));
+                weights[group] =
+                    weights[group].add(qm31_sum_products_up_to4(weight_values, lows, count));
+                coordinate += count;
+            }
+            group += 1;
+        }
+    }
+    let mut pattern_selectors = [QM31::ZERO; 26];
+    let mut coordinate = 0;
+    while coordinate < COPY_PATTERN_LOCAL_COORDINATE_GROUPS.len() {
+        let output = usize::from(COPY_PATTERN_LOCAL_OUTPUT_COORDINATES[coordinate]);
+        let low = selectors.low[usize::from(COPY_PATTERN_LOCAL_COORDINATE_LOCALS[coordinate])];
+        pattern_selectors[output] = pattern_selectors[output]
+            .add(scratch[COPY_SELECTOR_TENSOR_PATTERN_OFFSET + coordinate].mul(low));
+        coordinate += 1;
+    }
+    (values,weights,pattern_selectors)
+}
+#[cfg(feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit")]
+#[inline(never)]
+pub(crate) fn evaluate_both(
+    openings:&[QM31;POSEIDON2_WIDTH], helpers:[QM31;2], selectors:&Selectors,
+    lambdas:[QM31;2], chis:[QM31;2], append_index:u64, variant:PoolV1PairForestCompiledVariantV1
+)->([QM31;2],QM31) {
+    let mut scratch=vec![QM31::ZERO; COPY_SELECTOR_TENSOR_SCRATCH];
+    for link in constants::COPY_LINKS.iter() {
+        let weight=link_weight(*link,append_index,variant);
+        accumulate_endpoint_selector_tensor_basis(&mut scratch,0,link.producer,link.tag,weight,selectors);
+        accumulate_endpoint_selector_tensor_basis(&mut scratch,2,link.consumer,link.tag,weight,selectors);
+    }
+    let (tags,weights,coeff)=prepare_both(&scratch,selectors);
+    let active=selectors.active();
+    let mut result=[QM31::ZERO;2];
+    for i in 0..2 {
+        let patterns=pattern_values(openings,lambdas[i]);
+        let values=finish_pattern_basis_values(tags,coeff,&patterns);
+        let row=CopyRowExtension {
+            producer_values:[values[0],values[1]],consumer_values:[values[2],values[3]],
+            producer_weights:[weights[0],weights[1]],consumer_weights:[weights[2],weights[3]],
+        };
+        result[i]=active.mul(copy_residual(row,helpers[i],chis[i]));
+    }
+    (result,active)
+}

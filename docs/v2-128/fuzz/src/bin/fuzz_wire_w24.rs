@@ -2,7 +2,7 @@
 //! format and the verifier's 41-frame sequential reader (`docs/v2-128/lean/P9/Wire.lean`).
 //!
 //! Covers:
-//!   - `parse_shape_f5` (exact 65,372-byte length, magic `ASPIS5BG`, variant tag 2, 7 zero bytes)
+//!   - `parse_shape_f5` (exact 65,372-byte length, magic `ASPIS5F5`, variant tag 2, 7 zero bytes)
 //!   - `canonical_scan_f5` (OOD, inactive, round0, round1, final_message, 21 opening leaves)
 //!   - `row_shape_f5` and `parse_record_f5` across rows `0..=27` and out-of-range rows
 //!   - `decode_f_slice` and `wide_round_f5`

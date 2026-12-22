@@ -1,40 +1,40 @@
 #!/usr/bin/env python3
-"""Generate docs/v2-128/refine/iff/Pin3TraceData.lean and Pin3Trace.lean from the
-frozen V2-PIN-3 withdrawal bundle (refine/rev/withdrawal.bin) and query log
-(model4/queries.bin).
+"""Generate docs/v2-128/refine/iff/Pin5TraceData.lean from the pinned V2-PIN-5
+withdrawal fixture (b3replay/chain-fixtures/step3_withdrawal_C1_to_C2, 1,263 queries).
 
 Uses 2-level <=16-arm bit-packed Nat dispatch tables so LCNF codegen stays
 linear (< 5 s) and kernel verification compiles in < 10 s at < 5 GiB RSS.
 """
+import sys
 from hashlib import sha256
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 V2 = HERE.parents[1]
+sys.path.insert(0, str(V2 / 'b3replay'))
+import replay_data as rd
 
-bundle = (V2 / 'refine/rev/withdrawal.bin').read_bytes()
-pub, claims, proof = bundle[:2037], bundle[2037:2117], bundle[2117:]
-assert sha256(proof).hexdigest() == '5406a31451950239062bfde2be949c4356628421c6dbb541b08e20f745a5d628'
+_, wd = rd.load_both()
+pub, claims, proof = wd['pub_bytes'], wd['claims_bytes'], wd['proof_bytes']
+assert sha256(proof).hexdigest() == 'ae8c6915a176868e987d367896b2c9b6be63c7d7881f67198fb8e7470cb9705f'
 
-raw_q = (V2 / 'model4/queries.bin').read_bytes()
-assert sha256(raw_q).hexdigest() == '100ebb659c3a45e09ebdbceb1d5dfa076bcc9e5c3ed13fb5e1b02ea4630709cf'
-
-ks = []
-pos = 0
-while pos < len(raw_q):
-    n = int.from_bytes(raw_q[pos:pos+2], 'little')
-    ks.append(raw_q[pos+2:pos+2+n])
-    pos += 2 + n
-assert len(ks) == 1287
+ks = [q['key'] for q in wd['trans_qs']] + [q[0] for q in wd['merkle_qs']]
+NQ = len(ks)
+assert NQ == 1263
+N_SIB0, N_SIB1, N_SIB2 = 330, 330, 290
+SIB1_BASE = NQ + N_SIB0
+SIB2_BASE = SIB1_BASE + N_SIB1
+N_PARENTS = 1010
+N_PC = 2 * N_PARENTS
 
 ds = [int.from_bytes(sha256(k).digest(), 'little') for k in ks]
 d2i = {d: i for i, d in enumerate(ds)}
-assert len(d2i) == 1287
+assert len(d2i) == NQ
 
 claims_nat = int.from_bytes(claims, 'little')
-sib0 = [int.from_bytes(proof[32440+32*k:32440+32*(k+1)], 'little') for k in range(338)]
-sib1 = [int.from_bytes(proof[43544+32*k:43544+32*(k+1)], 'little') for k in range(338)]
-sib2 = [int.from_bytes(proof[54648+32*k:54648+32*(k+1)], 'little') for k in range(298)]
+sib0 = [int.from_bytes(proof[32440+32*k:32440+32*(k+1)], 'little') for k in range(N_SIB0)]
+sib1 = [int.from_bytes(proof[43544+32*k:43544+32*(k+1)], 'little') for k in range(N_SIB1)]
+sib2 = [int.from_bytes(proof[54648+32*k:54648+32*(k+1)], 'little') for k in range(N_SIB2)]
 sib0_map = {v: k for k, v in enumerate(sib0)}
 sib1_map = {v: k for k, v in enumerate(sib1)}
 sib2_map = {v: k for k, v in enumerate(sib2)}
@@ -51,9 +51,9 @@ for slot in range(21):
 
 def resolve_ref(val):
     if val in d2i: return d2i[val]
-    if val in sib0_map: return 1287 + sib0_map[val]
-    if val in sib1_map: return 1625 + sib1_map[val]
-    if val in sib2_map: return 1963 + sib2_map[val]
+    if val in sib0_map: return NQ + sib0_map[val]
+    if val in sib1_map: return SIB1_BASE + sib1_map[val]
+    if val in sib2_map: return SIB2_BASE + sib2_map[val]
     raise ValueError(f'Unresolved node ref: {hex(val)}')
 
 def enc_spec(tag, a=0, b=0, c=0):
@@ -105,21 +105,21 @@ for i, k in enumerate(ks):
         else:
             raise ValueError(f'Unknown key at {i}, len {len(k)}')
 
-assert len(spec_words) == 1287 and len(parent_entries) == 1034 and len(set(spec_words[:190])) == 190
+assert len(spec_words) == NQ and len(parent_entries) == N_PARENTS and len(set(spec_words[:190])) == 190
 
-dig_unrank = sorted(range(1287), key=lambda i: ds[i])
-dig_rank = [0] * 1287
+dig_unrank = sorted(range(NQ), key=lambda i: ds[i])
+dig_rank = [0] * NQ
 for r, i in enumerate(dig_unrank): dig_rank[i] = r
 
 pchild_vals = []
 for (_, Lv, Rv) in parent_entries:
     pchild_vals.append(Lv); pchild_vals.append(Rv)
-assert len(set(pchild_vals)) == 2068
-pc_unrank = sorted(range(2068), key=lambda i: pchild_vals[i])
-pc_rank = [0] * 2068
+assert len(set(pchild_vals)) == N_PC
+pc_unrank = sorted(range(N_PC), key=lambda i: pchild_vals[i])
+pc_rank = [0] * N_PC
 for r, i in enumerate(pc_unrank): pc_rank[i] = r
 
-parent_ord = [1034] * 1287
+parent_ord = [N_PARENTS] * NQ
 for ord_idx, (t_idx, _, _) in enumerate(parent_entries): parent_ord[t_idx] = ord_idx
 
 tx_unrank = sorted(range(190), key=lambda i: spec_words[i])
@@ -238,18 +238,18 @@ def emit_dispatch(thm_name, pred, n, nchunks, prefix):
     | _ + {nchunks} => omega
   exact check_chunks (N := {n}) {pred} hc i hi"""
 
-# ---------------- Part 1: Pin3TraceData.lean ----------------
+# ---------------- Part 1: Pin5TraceData.lean ----------------
 dlines = []
-dlines.append("""import iff.NonVacuity
+dlines.append(f"""import iff.NonVacuity
 
 /-!
-# Bit-Packed Tables and Decidable Certificates for Frozen `V2-PIN-3` Trace (`iff.Pin3TraceData`)
+# Bit-Packed Tables and Decidable Certificates for Pinned `V2-PIN-5` Trace (`iff.Pin5TraceData`)
 
-Contains the bit-packed `Nat` tables for the `1,287`-query SHA-256 oracle log
-(`model4/queries.bin`) and all chunked `decide` certificates (sorted rank/unrank
-injectivity for `1,287` digests and `2,068` parent children, `190` transcript
+Contains the bit-packed `Nat` tables for the `{NQ}`-query SHA-256 oracle log
+(`step3_withdrawal_C1_to_C2`) and all chunked `decide` certificates (sorted rank/unrank
+injectivity for `{NQ}` digests and `{N_PC}` parent children, `190` transcript
 specs, `104` squeeze routes, and `63` leaf slots). Kept separate from
-`iff.Pin3Trace` so proof edits recompile in a few seconds.
+`iff.Pin5Trace` so proof edits recompile in a few seconds.
 -/
 
 open Finset
@@ -264,7 +264,7 @@ namespace V2.Refine.Iff.Accepting
 open V2.Sound V2.Sound.RO V2.Sound.RO.Exchange V2.Sound.RO.Exchange.Strict.Sequential
 open V2.Refine.Fwd8
 
-def frozenClaimsNat : ℕ := """ + hex(claims_nat) + """
+def frozenClaimsNat : ℕ := {hex(claims_nat)}
 def frozenClaimsBytes : Bytes := encoded 80 (wordAt frozenClaimsNat)
 theorem frozenClaimsBytes_length : frozenClaimsBytes.length = 80 := encoded_length 80 _
 theorem frozenClaimsBytes_wordsOK : wordsOK frozenClaimsBytes 80 := encoded_wordsOK (by decide) _
@@ -286,7 +286,7 @@ dlines.append(emit_packed_table_2lvl('leaf0Idx', leaf_slot_idx[0], 12, 32, 16))
 dlines.append(emit_packed_table_2lvl('leaf1Idx', leaf_slot_idx[1], 12, 32, 16))
 dlines.append(emit_packed_table_2lvl('leaf2Idx', leaf_slot_idx[2], 12, 32, 16))
 
-dlines.append("""
+dlines.append(f"""
 def frozenDigest (i : ℕ) : Digest := mkDigest (frozenDigestNat i)
 def specTag (i : ℕ) : ℕ := frozenSpecWord i % 16
 def specA (i : ℕ) : ℕ := (frozenSpecWord i >>> 4) % 4096
@@ -294,10 +294,10 @@ def specB (i : ℕ) : ℕ := (frozenSpecWord i >>> 16) % 4096
 def specC (i : ℕ) : ℕ := (frozenSpecWord i >>> 28) % 256
 
 def nodeRefNat (ref : ℕ) : ℕ :=
-  if ref < 1287 then frozenDigestNat ref
-  else if ref < 1625 then sibAt0 (ref - 1287)
-  else if ref < 1963 then sibAt1 (ref - 1625)
-  else sibAt2 (ref - 1963)
+  if ref < {NQ} then frozenDigestNat ref
+  else if ref < {SIB1_BASE} then sibAt0 (ref - {NQ})
+  else if ref < {SIB2_BASE} then sibAt1 (ref - {SIB1_BASE})
+  else sibAt2 (ref - {SIB2_BASE})
 
 def nodeRefDigest (ref : ℕ) : Digest := mkDigest (nodeRefNat ref)
 
@@ -307,18 +307,18 @@ def parentChildNat (c : ℕ) : ℕ :=
 
 def digOkAt (i : ℕ) : Bool :=
   let r := digRank i
-  decide (r < 1287 ∧ digUnrank r = i ∧ frozenDigestNat i < 2 ^ 256)
+  decide (r < {NQ} ∧ digUnrank r = i ∧ frozenDigestNat i < 2 ^ 256)
 
 def digMonoAt (r : ℕ) : Bool :=
-  if r + 1 < 1287 then decide (frozenDigestNat (digUnrank r) < frozenDigestNat (digUnrank (r + 1)))
+  if r + 1 < {NQ} then decide (frozenDigestNat (digUnrank r) < frozenDigestNat (digUnrank (r + 1)))
   else true
 
 def pcOkAt (c : ℕ) : Bool :=
   let r := pcRank c
-  decide (r < 2068 ∧ pcUnrank r = c ∧ parentChildNat c < 2 ^ 256)
+  decide (r < {N_PC} ∧ pcUnrank r = c ∧ parentChildNat c < 2 ^ 256)
 
 def pcMonoAt (r : ℕ) : Bool :=
-  if r + 1 < 2068 then decide (parentChildNat (pcUnrank r) < parentChildNat (pcUnrank (r + 1)))
+  if r + 1 < {N_PC} then decide (parentChildNat (pcUnrank r) < parentChildNat (pcUnrank (r + 1)))
   else true
 
 def specOkAt (i : ℕ) : Bool :=
@@ -335,9 +335,10 @@ def specOkAt (i : ℕ) : Bool :=
   | 8 => decide (190 ≤ i ∧ a < 21 ∧ leaf0Idx a = i)
   | 9 => decide (190 ≤ i ∧ a < 21 ∧ leaf1Idx a = i)
   | 10 => decide (190 ≤ i ∧ a < 21 ∧ leaf2Idx a = i)
-  | 11 => decide (190 ≤ i ∧ parentOrd i < 1034 ∧ parentIdx (parentOrd i) = i)
-  | _ => false
+  | 11 => decide (190 ≤ i ∧ parentOrd i < {N_PARENTS} ∧ parentIdx (parentOrd i) = i)
+  | _ => false""")
 
+dlines.append("""
 def backSpec (start : ℕ) : ℕ → ℕ → Option ℕ
   | 0, idx =>
     if specTag idx = 1 ∧ specB idx = start then
@@ -401,24 +402,26 @@ theorem strictMono_of_step {N : ℕ} (f : ℕ → ℕ)
     · exact Nat.lt_trans (ih (by omega) (by omega)) (hstep b hb)
 """)
 
-for c in range(11):
-    dlines.append(f"private theorem digOk_c{c} : (List.range 128).all (fun j => let i := {128*c} + j; if i < 1287 then digOkAt i else true) = true := by decide")
-for c in range(11):
-    dlines.append(f"private theorem digMono_c{c} : (List.range 128).all (fun j => let r := {128*c} + j; if r < 1287 then digMonoAt r else true) = true := by decide")
-for c in range(11):
-    dlines.append(f"private theorem specOk_c{c} : (List.range 128).all (fun j => let i := {128*c} + j; if i < 1287 then specOkAt i else true) = true := by decide")
-for c in range(17):
-    dlines.append(f"private theorem pcOk_c{c} : (List.range 128).all (fun j => let idx := {128*c} + j; if idx < 2068 then pcOkAt idx else true) = true := by decide")
-for c in range(17):
-    dlines.append(f"private theorem pcMono_c{c} : (List.range 128).all (fun j => let r := {128*c} + j; if r < 2068 then pcMonoAt r else true) = true := by decide")
+nq_chunks = (NQ + 127) // 128
+pc_chunks = (N_PC + 127) // 128
+for c in range(nq_chunks):
+    dlines.append(f"private theorem digOk_c{c} : (List.range 128).all (fun j => let i := {128*c} + j; if i < {NQ} then digOkAt i else true) = true := by decide")
+for c in range(nq_chunks):
+    dlines.append(f"private theorem digMono_c{c} : (List.range 128).all (fun j => let r := {128*c} + j; if r < {NQ} then digMonoAt r else true) = true := by decide")
+for c in range(nq_chunks):
+    dlines.append(f"private theorem specOk_c{c} : (List.range 128).all (fun j => let i := {128*c} + j; if i < {NQ} then specOkAt i else true) = true := by decide")
+for c in range(pc_chunks):
+    dlines.append(f"private theorem pcOk_c{c} : (List.range 128).all (fun j => let idx := {128*c} + j; if idx < {N_PC} then pcOkAt idx else true) = true := by decide")
+for c in range(pc_chunks):
+    dlines.append(f"private theorem pcMono_c{c} : (List.range 128).all (fun j => let r := {128*c} + j; if r < {N_PC} then pcMonoAt r else true) = true := by decide")
 
-dlines.append(emit_dispatch('digOk_all', 'digOkAt', 1287, 11, 'digOk'))
-dlines.append(emit_dispatch('digMono_all_bool', 'digMonoAt', 1287, 11, 'digMono'))
-dlines.append(emit_dispatch('specOk_all', 'specOkAt', 1287, 11, 'specOk'))
-dlines.append(emit_dispatch('pcOk_all', 'pcOkAt', 2068, 17, 'pcOk'))
-dlines.append(emit_dispatch('pcMono_all_bool', 'pcMonoAt', 2068, 17, 'pcMono'))
+dlines.append(emit_dispatch('digOk_all', 'digOkAt', NQ, nq_chunks, 'digOk'))
+dlines.append(emit_dispatch('digMono_all_bool', 'digMonoAt', NQ, nq_chunks, 'digMono'))
+dlines.append(emit_dispatch('specOk_all', 'specOkAt', NQ, nq_chunks, 'specOk'))
+dlines.append(emit_dispatch('pcOk_all', 'pcOkAt', N_PC, pc_chunks, 'pcOk'))
+dlines.append(emit_dispatch('pcMono_all_bool', 'pcMonoAt', N_PC, pc_chunks, 'pcMono'))
 
-dlines.append("""
+dlines.append(f"""
 theorem txRank_ok :
     (List.range 190).all (fun i => let r := txRank i; decide (r < 190 ∧ txUnrank r = i)) = true := by decide
 
@@ -468,12 +471,12 @@ theorem slotBounds_ok :
         | none => false
       else true) = true := by decide
 
-theorem leaf_spec_count : ((List.range 1287).filter isLeafSpec).length = 63 := by decide
+theorem leaf_spec_count : ((List.range {NQ}).filter isLeafSpec).length = 63 := by decide
 
 end V2.Refine.Iff.Accepting
 end
 """)
 
-data_path = HERE / 'Pin3TraceData.lean'
+data_path = HERE / 'Pin5TraceData.lean'
 data_path.write_text('\n'.join(dlines) + '\n')
 print(f"Wrote {data_path} ({data_path.stat().st_size} bytes)")

@@ -24,6 +24,7 @@ upgrade authority is verified against policy.
 
 Safety:
   - Refuses mainnet genesis unconditionally.
+  - Refuses non-loopback RPC URLs unless --allow-devnet is explicitly passed.
   - Refuses devnet genesis unless --allow-devnet is passed.
   - No program ids, keypair paths, RPC URLs, or host details are hardcoded.
 """
@@ -38,6 +39,7 @@ import struct
 import subprocess
 import tempfile
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -189,6 +191,11 @@ def main() -> None:
         if len(parts) < 2 or parts[1] != "4.4.2":
             raise SystemExit(f"Expected solana-cli 4.4.2, got: {ver_out}")
 
+    parsed_rpc = urllib.parse.urlparse(args.rpc_url)
+    if (parsed_rpc.hostname not in ("127.0.0.1", "localhost", "::1")) and not args.allow_devnet:
+        raise SystemExit(
+            f"REFUSING non-loopback RPC host {parsed_rpc.hostname!r}: local-validator-only by default (pass --allow-devnet for devnet)."
+        )
     genesis = rpc_call(args.rpc_url, "getGenesisHash")
     if genesis == MAINNET_GENESIS:
         raise SystemExit("REFUSING deployment on mainnet!")

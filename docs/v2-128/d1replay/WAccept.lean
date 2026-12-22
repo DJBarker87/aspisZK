@@ -15,7 +15,7 @@ set_option autoImplicit false
 set_option maxRecDepth 4096
 
 theorem wAccepts : V2.Campaign.Pin3.accepts 2535 tr (offers ⟨1, by decide⟩) := by
-  refine ⟨⟨withdrawal_validate, wLog, wRecorded, wSuccess, wLeaves, ?_⟩, withdrawal_change_sentinel, fun h => absurd h (by decide)⟩
+  refine ⟨withdrawal_validate, wLog, wRecorded, wSuccess, wLeaves, ?_⟩
   have hpp : parseProof tr (Run.script wRecorded) (offers ⟨1, by decide⟩).proof
       (offers ⟨1, by decide⟩).claims (offers ⟨1, by decide⟩).counters
       (publicBytes (offers ⟨1, by decide⟩).pay (offers ⟨1, by decide⟩).env) ≠ none := by

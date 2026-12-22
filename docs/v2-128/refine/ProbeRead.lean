@@ -1,24 +1,6 @@
 import ScriptProducer
 
-noncomputable section
-open scoped Classical
-namespace V2.Sound.RO.Exchange
-variable {Q : ℕ} (e : Fin orderF ≃ F) (t : Trace)
-def issue (x : Bytes) (i : Fin Q) (r : Reservoir e Q) (y : Digest) :=
-  entry t i = some (x,y) ∧ (beforeRead t i).lookup x = none ∧
-  assignment e t i = some r
-
-def squeeze (x : Bytes) (r : Reservoir e Q) : Option Digest :=
-  if h : ∃ y, ∃ i, issue e t x i r y then some h.choose else none
-
-namespace Strict.Run
-variable (pos : Fin Q)
-def probe (i : Test) (k : Fin (streamCount i)) (j : Fin (width i)) :=
-  if h : ∃ b y, squeeze e t b (pos,⟨i,k,j⟩) = some y then
-    squeeze e t h.choose (pos,⟨i,k,j⟩) else none
-end Strict.Run
-end V2.Sound.RO.Exchange
-end
+-- Uses V2.Sound.RO.Exchange.{issue,squeeze} and Strict.Run.probe from P10/Read.lean.
 namespace V2.Refine
 open V2.Sound V2.Sound.RO V2.Sound.RO.Exchange
 open V2.Sound.RO.Exchange.Strict V2.Sound.RO.Exchange.Strict.Sequential
@@ -66,7 +48,7 @@ theorem squeeze_iff {x : Bytes} {y : Digest} :
       exact congrArg some (unique_issue hj hi).2.2
   next h => exact iff_of_false (by simp) (fun hit => h ⟨y,hit⟩)
 
-theorem probe_iff {pos : Fin Q} {i : Test} {k : Fin (streamCount i)} {j : Fin (width i)}
+theorem probe_iff {pos : Fin Q} {i : Test} {k : Fin (v2 e i).count} {j : Fin (width i)}
     {y : Digest} :
     probe e t pos i k j = some y ↔ ∃ x a, issue e t x a (pos,⟨i,k,j⟩) y := by
   unfold probe

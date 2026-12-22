@@ -1,18 +1,16 @@
 #!/usr/bin/env bash
-# Replay the Aspis V2-PIN-2 Lean 4.36.0-rc2 proof closure from an empty object
+# Replay the Aspis V2-PIN-5 Lean 4.36.0-rc2 proof closure from an empty object
 # directory and run the headline #print axioms audit against ALLOWLIST.tsv.
 #
 # Usage:
-#   verify-v2.sh <work_dir> [--prefix N] [--headline <module>] [--skip-audit] [--check-only] [--stage-only]
+#   verify-v2.sh <work_dir> [-j N] [--pre-staged] [--skip-audit] [--check-only] [--stage-only]
 #
 # Required environment variables:
 #   LEAN_BIN_DIR              directory containing pinned lean 4.36.0-rc2 (b35cb10c)
 #   AENEAS_LEAN               pinned Aeneas backends/lean build (0d21a9ec, Mathlib 9d581dff)
-#
-# Required when the selected target set includes the corresponding emitted crate:
-#   ASPIS_V2_EMIT_DIR         directory containing AspisV2/{Types,Funs}{,External,_Template}.lean
-#   ASPIS_V2_PROVER_EMIT_DIR  directory containing AspisV2Prover/{Types,Funs}{,External,_Template}.lean
-#   ASPIS_V2_POOL_EMIT_DIR    directory containing AspisV2Pool/{Types,Funs}{,External,_Template}.lean
+#   ASPIS_V2_EMIT_DIR         raw V2-PIN-5 AspisV2 emission dir (Funs.lean 323ccaad)
+#   ASPIS_V2_PROVER_EMIT_DIR  raw V2-PIN-5 AspisV2Prover emission dir (Funs.lean 6dd16b61)
+#   ASPIS_V2_POOL_EMIT_DIR    raw V2-PIN-5 AspisV2Pool emission dir (Funs.lean 5b6689ea)
 #
 # Optional environment variables:
 #   MEMORY_HIGH               systemd scope MemoryHigh (default: 6G)
@@ -25,25 +23,24 @@ export LC_ALL=C
 
 REPLAY_DIR=$(cd "$(dirname "$0")" && pwd)
 V2_DIR=$(cd "$REPLAY_DIR/.." && pwd)
-REPO_ROOT=$(cd "$V2_DIR/../.." && pwd)
 
-WORK=${1:?usage: verify-v2.sh <work_dir> [--prefix N] [--headline <module>] [--skip-audit] [--check-only]}
+WORK=${1:?usage: verify-v2.sh <work_dir> [-j N] [--skip-audit] [--check-only] [--stage-only]}
 shift
 
-PREFIX_N=""
-HEADLINE_MOD=""
+JOBS=1
+PRE_STAGED=0
 SKIP_AUDIT=0
 CHECK_ONLY=0
 STAGE_ONLY=0
 while (($#)); do
   case "$1" in
-    --prefix)
-      PREFIX_N=${2:?--prefix requires an integer}
+    -j)
+      JOBS=${2:? -j requires an integer}
       shift 2
       ;;
-    --headline)
-      HEADLINE_MOD=${2:?--headline requires a module name}
-      shift 2
+    --pre-staged)
+      PRE_STAGED=1
+      shift
       ;;
     --skip-audit)
       SKIP_AUDIT=1
@@ -64,12 +61,7 @@ while (($#)); do
   esac
 done
 
-if [[ -n "$PREFIX_N" && -n "$HEADLINE_MOD" ]]; then
-  echo "Specify at most one of --prefix and --headline" >&2
-  exit 2
-fi
-
-# 1. Verify committed manifest integrity against repository sources.
+# 1. Verify committed V2-PIN-5 manifest offline first.
 python3 -B "$REPLAY_DIR/build_manifest.py" --check
 if ((CHECK_ONLY)); then
   exit 0
@@ -78,6 +70,10 @@ fi
 # 2. Verify pinned Lean 4.36.0-rc2 toolchain and Aeneas/Mathlib library builds.
 : "${LEAN_BIN_DIR:?set LEAN_BIN_DIR to pinned Lean 4.36.0-rc2 bin directory}"
 : "${AENEAS_LEAN:?set AENEAS_LEAN to pinned Aeneas backends/lean directory}"
+: "${ASPIS_V2_EMIT_DIR:?set ASPIS_V2_EMIT_DIR to raw V2-PIN-5 AspisV2 emission dir}"
+: "${ASPIS_V2_PROVER_EMIT_DIR:?set ASPIS_V2_PROVER_EMIT_DIR to raw V2-PIN-5 AspisV2Prover emission dir}"
+: "${ASPIS_V2_POOL_EMIT_DIR:?set ASPIS_V2_POOL_EMIT_DIR to raw V2-PIN-5 AspisV2Pool emission dir}"
+
 LEAN_BIN="$LEAN_BIN_DIR/lean"
 test -x "$LEAN_BIN" || { echo "Missing lean executable: $LEAN_BIN" >&2; exit 2; }
 
@@ -91,11 +87,11 @@ grep -Fq "b35cb10cf2ced51a2fd1880cfdbf75c71ab7a35a" <<<"$LEAN_VER" || { echo "Wr
 
 AENEAS_REV=$(git -C "$AENEAS_LEAN" rev-parse HEAD)
 [[ "$AENEAS_REV" == "0d21a9ec7bbbb110110cacc14464a47fd71c8705" ]] || {
-  echo "Wrong Aeneas revision: $AENEAS_REV" >&2; exit 2;
+  echo "Wrong Aeneas revision: $AENEAS_REV" >&2; exit 2
 }
 AENEAS_OLEAN_SHA=$(sha256sum "$AENEAS_LEAN/.lake/build/lib/lean/Aeneas.olean" | cut -d' ' -f1)
 [[ "$AENEAS_OLEAN_SHA" == "1847435c5582d59ef9c0b26977f454e2902e610ed359e6a5bce2361e2c6dd608" ]] || {
-  echo "Wrong Aeneas.olean SHA-256: $AENEAS_OLEAN_SHA" >&2; exit 2;
+  echo "Wrong Aeneas.olean SHA-256: $AENEAS_OLEAN_SHA" >&2; exit 2
 }
 
 # Check all pinned Mathlib / Lake package revisions recorded in SELECTION-V2.tsv.
@@ -115,16 +111,40 @@ for r in csv.DictReader(sel.open(), delimiter="\t"):
         raise SystemExit(f"Missing prebuilt .olean directory for {r['module']}: {pkg}/.lake/build/lib/lean")
 PY
 
-# 3. Require an empty object directory in <work_dir>.
-mkdir -p "$WORK"
-WORK=$(cd "$WORK" && pwd)
-mkdir -p "$WORK/src" "$WORK/lib" "$WORK/logs" "$WORK/audit"
-if find "$WORK/lib" -mindepth 1 -print -quit | grep -q .; then
-  echo "Object directory must be empty: $WORK/lib" >&2
-  exit 2
+# 3. Require a fresh empty object directory (never reuse another workspace's lib/).
+if ((PRE_STAGED)); then
+  test -d "$WORK/src" || { echo "Missing pre-staged $WORK/src" >&2; exit 2; }
+  if [[ -e "$WORK/lib" ]] && find "$WORK/lib" -mindepth 1 -print -quit | grep -q .; then
+    echo "Object directory must be empty: $WORK/lib" >&2
+    exit 2
+  fi
+  WORK=$(cd "$WORK" && pwd)
+else
+  if [[ -e "$WORK" ]] && find "$WORK" -mindepth 1 -print -quit | grep -q .; then
+    echo "Work directory must be empty: $WORK" >&2
+    exit 2
+  fi
+  mkdir -p "$WORK"
+  WORK=$(cd "$WORK" && pwd)
+
+  # 4. Stage unified V2-PIN-5 source tree via port5b/stage.py --with-prover5 + overlays.
+  python3 -B "$REPLAY_DIR/stage_pin5.py" \
+    --verifier-raw "$ASPIS_V2_EMIT_DIR" \
+    --prover-raw "$ASPIS_V2_PROVER_EMIT_DIR" \
+    --pool-raw "$ASPIS_V2_POOL_EMIT_DIR" \
+    "$WORK"
 fi
 
-# Build the single unified LEAN_PATH reusing only pinned Aeneas/Mathlib builds.
+# Verify staged tree matches SELECTION-V2.tsv byte-for-byte.
+python3 -B "$REPLAY_DIR/build_manifest.py" --check --staged-src "$WORK/src"
+
+mkdir -p "$WORK/lib" "$WORK/logs" "$WORK/audit"
+if ((STAGE_ONLY)); then
+  echo "Stage-only V2-PIN-5 check passed in $WORK/src"
+  exit 0
+fi
+
+# Build unified LEAN_PATH reusing ONLY pinned Aeneas/Mathlib .olean directories.
 LP="$WORK/lib:$AENEAS_LEAN/.lake/build/lib/lean"
 for pkg in "$AENEAS_LEAN"/.lake/packages/*; do
   if [[ -d "$pkg/.lake/build/lib/lean" ]]; then
@@ -132,283 +152,162 @@ for pkg in "$AENEAS_LEAN"/.lake/packages/*; do
   fi
 done
 
-# 4. Select targets (full closure, --prefix N, or --headline <module>) and stage
-#    all required .lean sources and elaboration-time binary fixtures into $WORK/src.
-python3 -B - \
-  "$REPO_ROOT" "$REPLAY_DIR" "$WORK" \
-  "$PREFIX_N" "$HEADLINE_MOD" \
-  "${ASPIS_V2_EMIT_DIR:-}" "${ASPIS_V2_PROVER_EMIT_DIR:-}" "${ASPIS_V2_POOL_EMIT_DIR:-}" <<'PY'
-import csv, hashlib, pathlib, re, shutil, subprocess, sys, tempfile
-
-repo = pathlib.Path(sys.argv[1])
-replay = pathlib.Path(sys.argv[2])
-work = pathlib.Path(sys.argv[3])
-prefix_n = sys.argv[4]
-headline_mod = sys.argv[5]
-emit_dirs = {
-    "AspisV2": pathlib.Path(sys.argv[6]) if sys.argv[6] else None,
-    "AspisV2Prover": pathlib.Path(sys.argv[7]) if sys.argv[7] else None,
-    "AspisV2Pool": pathlib.Path(sys.argv[8]) if sys.argv[8] else None,
-}
-
-v2 = replay.parent
-src_root = work / "src"
-
-def sha256_file(p: pathlib.Path) -> str:
-    return hashlib.sha256(p.read_bytes()).hexdigest()
-
-sel_rows = []
-fixtures = []
-with (replay / "SELECTION-V2.tsv").open() as fh:
-    for r in csv.DictReader(fh, delimiter="\t"):
-        if r["rule"] in ("toolchain", "library"):
-            continue
-        if r["rule"] == "fixture":
-            fixtures.append(r)
-            continue
-        sel_rows.append(r)
-
-by_mod = {r["module"]: r for r in sel_rows}
-
-if prefix_n:
-    n = int(prefix_n)
-    if n < 1 or n > len(sel_rows):
-        raise SystemExit(f"--prefix {n} out of range 1..{len(sel_rows)}")
-    plan = sel_rows[:n]
-elif headline_mod:
-    if headline_mod not in by_mod:
-        raise SystemExit(f"--headline module not in SELECTION-V2.tsv: {headline_mod}")
-    # Recompute exact dependencies via build_manifest helpers to slice cleanly.
-    sys.path.insert(0, str(replay))
-    import build_manifest as bm
-    mod_index, _ = bm.build_release_root_index()
-    gen_src = bm.generate_dynamic_sources()
-    obs_specs = bm.load_observe_specs()
-    _, deps_map, _ = bm.compute_closure([headline_mod], mod_index, gen_src, obs_specs)
-    want = set(deps_map.keys())
-    plan = [r for r in sel_rows if r["module"] in want]
-else:
-    plan = sel_rows
-
-plan_mods = {r["module"] for r in plan}
-
-# Stage needed emitted Aeneas crates first (and verify pinned hashes).
-def find_emit_file(base: pathlib.Path, crate: str, stem: str) -> pathlib.Path:
-    candidates = [
-        base / crate / f"{stem}.lean",
-        base / f"{stem}.lean",
-        base / "src" / crate / f"{stem}.lean",
-        base / "raw" / crate / f"{stem}.lean",
-    ]
-    if stem.endswith("External"):
-        candidates.extend([
-            base / crate / f"{stem}_Template.lean",
-            base / f"{stem}_Template.lean",
-            base / "raw" / crate / f"{stem}_Template.lean",
-        ])
-    for c in candidates:
-        if c.is_file():
-            return c
-    raise SystemExit(f"Could not locate {crate}/{stem}.lean under {base}")
-
-for crate in ("AspisV2", "AspisV2Prover", "AspisV2Pool"):
-    needed = [r for r in plan if r["module"].startswith(crate + ".")]
-    if not needed:
-        continue
-    ed = emit_dirs[crate]
-    if ed is None or not ed.is_dir():
-        env_var = {"AspisV2": "ASPIS_V2_EMIT_DIR", "AspisV2Prover": "ASPIS_V2_PROVER_EMIT_DIR", "AspisV2Pool": "ASPIS_V2_POOL_EMIT_DIR"}[crate]
-        raise SystemExit(f"Selected targets require {crate}; set {env_var}")
-    dest_dir = src_root / crate
-    dest_dir.mkdir(parents=True, exist_ok=True)
-    if crate == "AspisV2Pool":
-        raw_pool_dir = find_emit_file(ed, crate, "Types").parent
-        subprocess.run(
-            [sys.executable, "-B", str(v2 / "funds4/joint_externals.py"), str(raw_pool_dir), str(dest_dir)],
-            check=True,
-        )
-        for r in needed:
-            stem = r["module"].split(".", 1)[1]
-            dest = dest_dir / f"{stem}.lean"
-            if sha256_file(dest) != r["sha256"]:
-                raise SystemExit(f"SHA-256 mismatch for {r['module']}: {sha256_file(dest)} != {r['sha256']}")
-        continue
-    if crate == "AspisV2Prover":
-        raw_prover_dir = find_emit_file(ed, crate, "Types").parent
-        subprocess.run(
-            [sys.executable, "-B", str(v2 / "model/joint_prover_externals.py"), str(raw_prover_dir), str(dest_dir)],
-            check=True,
-        )
-        for r in needed:
-            stem = r["module"].split(".", 1)[1]
-            dest = dest_dir / f"{stem}.lean"
-            if sha256_file(dest) != r["sha256"]:
-                raise SystemExit(f"SHA-256 mismatch for {r['module']}: {sha256_file(dest)} != {r['sha256']}")
-        continue
-    for r in needed:
-        stem = r["module"].split(".", 1)[1]
-        dest = dest_dir / f"{stem}.lean"
-        fsrc = find_emit_file(ed, crate, stem)
-        shutil.copyfile(fsrc, dest)
-        if crate == "AspisV2" and stem == "FunsExternal":
-            h = sha256_file(dest)
-            if h == "55183fd49641edf1f4a36ee6ec2d7c0548d9fb0b4ceffaf8b793ae3399c96181":
-                subprocess.run([sys.executable, "-B", str(v2 / "refine/library.py"), str(src_root)], check=True)
-                subprocess.run([sys.executable, "-B", str(v2 / "refine/library4.py"), str(src_root)], check=True)
-            elif h == "ba86a34a4948ed7fda35c96a69ba1240c9ac4a52692f5894ad236b4a70b7e29e":
-                subprocess.run([sys.executable, "-B", str(v2 / "refine/library4.py"), str(src_root)], check=True)
-        if sha256_file(dest) != r["sha256"]:
-            raise SystemExit(f"SHA-256 mismatch for {r['module']}: {sha256_file(dest)} != {r['sha256']}")
-
-# Stage generated sources if needed.
-if {"Transfer", "Transfer3"}.intersection(plan_mods):
-    subprocess.run([sys.executable, "-B", str(v2 / "campaign/transfer.py"), "--pin3"], cwd=src_root, check=True)
-
-if "Cells" in plan_mods:
-    powers_text = (v2 / "lean436/Sound/Powers.lean").read_text()
-    start = powers_text.index("  have h0 := start x")
-    cells = powers_text[start : powers_text.index("  exact separate", start)].strip() + "\n"
-    def cell(i: int) -> str:
-        row = next(r for r in cells.splitlines() if f"have h{i} :=" in r)
-        return row[row.index("⟨") : row.index("⟩") + 1]
-    (src_root / "Cells.lean").write_text(
-        f"import Sound.Powers\n"
-        f"namespace V2.Refine\n"
-        f"open V2.Sound V2.Sound.Certificate\n\n"
-        f"theorem rootPowers {{K : Type}} [Field K] [CharP K p] (x : K) (hx : x^5 = x+6) :\n"
-        f"    x^(2^31 : ℕ) = val x {cell(31)} ∧\n"
-        f"    x^(2^32 : ℕ) = val x {cell(32)} ∧\n"
-        f"    x^(2^62 : ℕ) = val x {cell(62)} := by\n"
-        f"  {cells}\n"
-        f"  exact ⟨h31,h32,h62⟩\n\n"
-        f"#print axioms rootPowers\n"
-        f"end V2.Refine\n"
-    )
-
-if any(r["source_path"].startswith("gen:docs/v2-128/refine/online_sources.py:") for r in plan):
-    subprocess.run([sys.executable, "-B", str(v2 / "refine/online_sources.py"), str(src_root)], check=True)
-
-if any(r["rule"] == "generated-refine-emit" for r in plan):
-    subprocess.run([sys.executable, "-B", str(v2 / "refine/histories.py"), str(src_root)], check=True)
-
-if "Reference" in plan_mods:
-    (src_root / "Reference.lean").write_bytes(
-        subprocess.check_output([sys.executable, "-B", str(v2 / "redirect/reference.py")])
-    )
-
-if "Coupling" in plan_mods:
-    (src_root / "Coupling.lean").write_bytes(
-        subprocess.check_output([sys.executable, "-B", str(v2 / "redirect/coupling.py")])
-    )
-
-if "Witness" in plan_mods:
-    (src_root / "Witness.lean").write_bytes(
-        subprocess.check_output([sys.executable, "-B", str(v2 / "redirect2/witness.py")])
-    )
-
-if any(m.startswith("Priv3.") for m in plan_mods):
-    subprocess.run([sys.executable, "-B", str(v2 / "priv3/generate.py"), str(src_root)], check=True)
-
-# Stage all repository .lean files in plan and verify every SHA-256.
-for r in plan:
-    rel = pathlib.Path(r["module"].replace(".", "/") + ".lean")
-    dest = src_root / rel
-    if not r["source_path"].startswith(("emit:", "gen:")):
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(repo / r["source_path"], dest)
-    if not dest.is_file():
-        raise SystemExit(f"Missing staged file: {dest}")
-    got = sha256_file(dest)
-    if got != r["sha256"]:
-        raise SystemExit(f"SHA-256 mismatch for {r['module']}: {got} != {r['sha256']}")
-
-# Stage elaboration-time binary fixtures whenever needed.
-for fx in fixtures:
-    stage_rel = fx["module"].split("fixture:", 1)[1]
-    dest = src_root / stage_rel
-    dest.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(repo / fx["source_path"], dest)
-    if sha256_file(dest) != fx["sha256"]:
-        raise SystemExit(f"Fixture SHA-256 mismatch: {stage_rel}")
-
-# Emit staged plan TSV for the bash build loop.
-with (work / "plan.tsv").open("w", newline="") as fh:
-    w = csv.writer(fh, delimiter="\t", lineterminator="\n")
-    w.writerow(["order", "module", "rule", "sha256", "flags"])
-    for r in plan:
-        w.writerow([r["order"], r["module"], r["rule"], r["sha256"], r["flags"]])
-
-print(f"Staged {len(plan)} modules into {src_root} (all SHA-256 digests verified)")
-PY
-
-if ((STAGE_ONLY)); then
-  echo "Stage-only check passed: $(($(wc -l < "$WORK/plan.tsv") - 1)) modules staged and verified in $WORK/src"
-  exit 0
-fi
-
-# 5. Compile every module in dependency order inside its own capped systemd scope.
+# 5. Compile every module in SELECTION-V2.tsv using a dependency-respecting DAG
+#    pool of $JOBS workers; every Lean process runs in its own capped scope.
 START_NS=$(date +%s%N)
-RUNS_TSV="$WORK/runs.tsv"
-printf 'order\tmodule\texit\twall_s\tpeak_rss_KiB\tswaps\tsource_sha256\n' > "$RUNS_TSV"
+set +e
+python3 -B - \
+  "$REPLAY_DIR" "$WORK" "$LEAN_BIN" "$LP" "$JOBS" "$MEM_HIGH" "$MEM_MAX" <<'PY'
+import concurrent.futures as cf
+import csv
+import os
+import pathlib
+import re
+import subprocess
+import sys
+import threading
+import time
+from collections import defaultdict
 
-TOTAL=$(($(wc -l < "$WORK/plan.tsv") - 1))
-DONE=0
-FAILED=0
-MAX_RSS=0
-TOTAL_SWAPS=0
+replay = pathlib.Path(sys.argv[1])
+work = pathlib.Path(sys.argv[2])
+lean_bin = sys.argv[3]
+lean_path = sys.argv[4]
+jobs = int(sys.argv[5])
+mem_high = sys.argv[6]
+mem_max = sys.argv[7]
 
-while IFS=$'\t' read -r ord mod rule sha flags; do
-  [[ "$ord" == "order" ]] && continue
-  rel="${mod//./\/}"
-  mkdir -p "$WORK/lib/$(dirname "$rel")"
-  time_file="$WORK/logs/$mod.time"
-  log_file="$WORK/logs/$mod.log"
-  extra_flags=()
-  if [[ -n "$flags" ]]; then
-    read -r -a extra_flags <<<"$flags"
-  fi
-  rc=0
-  "${SCOPE[@]}" /usr/bin/time -q -o "$time_file" -f '%x\t%e\t%M\t%W' \
-    env LEAN_PATH="$LP" "$LEAN_BIN" -j1 -M7000 -DElab.async=false \
-    "${extra_flags[@]}" -R "$WORK/src" \
-    -o "$WORK/lib/$rel.olean" "$WORK/src/$rel.lean" \
-    >"$log_file" 2>&1 || rc=$?
-  IFS=$'\t' read -r ec wall rss swaps < <(tail -n 1 "$time_file")
-  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$ord" "$mod" "$rc" "$wall" "$rss" "$swaps" "$sha" >> "$RUNS_TSV"
-  printf '[%d/%d] %s exit=%s wall=%ss rss=%sKiB swaps=%s\n' "$((DONE + 1))" "$TOTAL" "$mod" "$rc" "$wall" "$rss" "$swaps"
-  (( rss > MAX_RSS )) && MAX_RSS=$rss
-  TOTAL_SWAPS=$((TOTAL_SWAPS + swaps))
-  if ((rc != 0)); then
-    FAILED=$((FAILED + 1))
-    echo "FAIL $mod (exit=$rc)" >&2
-    tail -n 60 "$log_file" >&2
-    break
-  fi
-  if ((swaps != 0)); then
-    FAILED=$((FAILED + 1))
-    echo "FAIL $mod (nonzero swaps=$swaps)" >&2
-    break
-  fi
-  if grep -Eq "sorryAx|uses 'sorry'|: error:" "$log_file"; then
-    FAILED=$((FAILED + 1))
-    echo "FAIL $mod (sorry or error in log)" >&2
-    tail -n 60 "$log_file" >&2
-    break
-  fi
-  DONE=$((DONE + 1))
-done < "$WORK/plan.tsv"
+sys.path.insert(0, str(replay))
+import build_manifest as bm
 
-# 6. Run the #print axioms audit over all built headlines against ALLOWLIST.tsv.
+sel_rows = [
+    r for r in csv.DictReader((replay / "SELECTION-V2.tsv").open(), delimiter="\t")
+    if r["rule"] not in ("toolchain", "library", "fixture")
+]
+by_mod = {r["module"]: r for r in sel_rows}
+all_mods = set(by_mod.keys())
+
+# Compute exact in-closure dependency edges from staged sources.
+indeg: dict[str, int] = {}
+rev: dict[str, list[str]] = defaultdict(list)
+for r in sel_rows:
+    m = r["module"]
+    p = work / "src" / (m.replace(".", "/") + ".lean")
+    ds = sorted({d for d in bm.parse_imports(p.read_text()) if d in all_mods})
+    indeg[m] = len(ds)
+    for d in ds:
+        rev[d].append(m)
+
+total = len(sel_rows)
+ready = [r["module"] for r in sel_rows if indeg[r["module"]] == 0]
+runs_path = work / "runs.tsv"
+runs_fh = runs_path.open("w", newline="")
+runs_fh.write("order\tmodule\texit\twall_s\tpeak_rss_KiB\tswaps\tsource_sha256\n")
+runs_fh.flush()
+
+lock = threading.Lock()
+done = 0
+failed = 0
+failed_mods: list[str] = []
+max_rss = 0
+total_swaps = 0
+last_progress = time.monotonic()
+
+def compile_one(mod: str):
+    r = by_mod[mod]
+    rel = mod.replace(".", "/")
+    olean = work / "lib" / f"{rel}.olean"
+    olean.parent.mkdir(parents=True, exist_ok=True)
+    src = work / "src" / f"{rel}.lean"
+    log_file = work / "logs" / f"{mod}.log"
+    time_file = work / "logs" / f"{mod}.time"
+    extra = r["flags"].split() if r["flags"] else []
+    cmd = [
+        "systemd-run", "--user", "--scope", "-q",
+        "-p", f"MemoryHigh={mem_high}",
+        "-p", f"MemoryMax={mem_max}",
+        "-p", "MemorySwapMax=0",
+        "/usr/bin/time", "-q", "-o", str(time_file), "-f", "%x\t%e\t%M\t%W",
+        "env", f"LEAN_PATH={lean_path}", lean_bin,
+        "-j1", "-M7000", "-DElab.async=false",
+        *extra, "-R", str(work / "src"),
+        "-o", str(olean), str(src),
+    ]
+    with log_file.open("w") as lf:
+        res = subprocess.run(cmd, stdout=lf, stderr=subprocess.STDOUT)
+    ec, wall, rss, swaps = res.returncode, "0", 0, 0
+    if time_file.is_file():
+        parts = time_file.read_text().strip().splitlines()[-1].split("\t")
+        if len(parts) == 4:
+            ec, wall, rss, swaps = int(parts[0]), parts[1], int(parts[2]), int(parts[3])
+    bad_log = False
+    if res.returncode == 0 and log_file.is_file():
+        txt = log_file.read_text(errors="replace")
+        if re.search(r"sorryAx|uses 'sorry'|: error:", txt):
+            bad_log = True
+    return r["order"], mod, res.returncode, wall, rss, swaps, r["sha256"], bad_log
+
+pending = set(all_mods)
+inflight: dict[cf.Future, str] = {}
+with cf.ThreadPoolExecutor(max_workers=jobs) as pool:
+    while (ready or inflight) and failed == 0:
+        while ready and len(inflight) < jobs:
+            m = ready.pop(0)
+            fut = pool.submit(compile_one, m)
+            inflight[fut] = m
+        if not inflight:
+            break
+        done_futs, _ = cf.wait(inflight.keys(), return_when=cf.FIRST_COMPLETED)
+        for fut in done_futs:
+            m = inflight.pop(fut)
+            ord_s, mod, rc, wall, rss, swaps, sha, bad_log = fut.result()
+            pending.discard(mod)
+            if rss > max_rss:
+                max_rss = rss
+            total_swaps += swaps
+            runs_fh.write(f"{ord_s}\t{mod}\t{rc}\t{wall}\t{rss}\t{swaps}\t{sha}\n")
+            runs_fh.flush()
+            if rc != 0 or swaps != 0 or bad_log:
+                failed += 1
+                failed_mods.append(mod)
+                reason = "sorry/error" if bad_log else (f"swaps={swaps}" if swaps else f"exit={rc}")
+                print(f"FAIL {mod} ({reason}) wall={wall}s rss={rss}KiB", file=sys.stderr, flush=True)
+                lf = work / "logs" / f"{mod}.log"
+                if lf.is_file():
+                    tail = "\n".join(lf.read_text(errors="replace").splitlines()[-40:])
+                    print(tail, file=sys.stderr, flush=True)
+                continue
+            done += 1
+            if done % 50 == 0 or done == total or wall and float(wall) >= 30.0:
+                print(f"[{done}/{total}] {mod} exit=0 wall={wall}s rss={rss}KiB swaps=0", flush=True)
+            for nxt in rev[mod]:
+                indeg[nxt] -= 1
+                if indeg[nxt] == 0:
+                    ready.append(nxt)
+runs_fh.close()
+blocked = len(pending)
+(work / "compile_counts.txt").write_text(f"{total} {done} {failed} {blocked} {max_rss} {total_swaps}\n")
+if failed:
+    raise SystemExit(1)
+print(f"Compiled {done}/{total} modules (max_rss_KiB={max_rss}, swaps={total_swaps})", flush=True)
+PY
+COMPILE_RC=$?
+set -e
+
+read -r TOTAL DONE FAILED BLOCKED MAX_RSS TOTAL_SWAPS < "$WORK/compile_counts.txt"
+
+# 6. Run #print axioms audit over all built headlines against ALLOWLIST.tsv.
 AXIOMS_TSV="$WORK/axioms.tsv"
 printf 'group\tmodule\tdeclaration\taudit_bucket\taxiom_profile\tstatus\taxioms\n' > "$AXIOMS_TSV"
 AXIOMS_OK=yes
 HEADLINES_TOTAL=0
 HEADLINES_OK=0
 
-if ((FAILED == 0 && SKIP_AUDIT == 0)); then
+if ((COMPILE_RC == 0 && SKIP_AUDIT == 0)); then
   audit_rc=0
   python3 -B - \
-    "$REPLAY_DIR" "$WORK" "$LEAN_BIN" "$LP" "$MEM_HIGH" "$MEM_MAX" <<'PY' || audit_rc=$?
+    "$REPLAY_DIR" "$WORK" "$LEAN_BIN" "$LP" "$MEM_HIGH" "$MEM_MAX" "$JOBS" <<'PY' || audit_rc=$?
+import concurrent.futures as cf
 import csv, os, pathlib, re, subprocess, sys
 from collections import defaultdict
 
@@ -418,14 +317,10 @@ lean_bin = sys.argv[3]
 lean_path = sys.argv[4]
 mem_high = sys.argv[5]
 mem_max = sys.argv[6]
+jobs = int(sys.argv[7])
 
-built = {r["module"] for r in csv.DictReader((work / "plan.tsv").open(), delimiter="\t")}
-headlines = [
-    r for r in csv.DictReader((replay / "HEADLINES.tsv").open(), delimiter="\t")
-    if r["module"] in built
-]
+headlines = list(csv.DictReader((replay / "HEADLINES.tsv").open(), delimiter="\t"))
 
-# Build cumulative allow-lists per axiom_profile.
 raw_allow: dict[str, set[str]] = defaultdict(set)
 for r in csv.DictReader((replay / "ALLOWLIST.tsv").open(), delimiter="\t"):
     raw_allow[r["profile"]].add(r["axiom"])
@@ -435,66 +330,74 @@ allow_map = {
     "verifier_pure": raw_allow["standard"] | raw_allow["verifier_pure"],
     "verifier_host": raw_allow["standard"] | raw_allow["verifier_pure"] | raw_allow["verifier_host"],
     "verifier_adapter_host": (
-        raw_allow["standard"]
-        | raw_allow["verifier_pure"]
-        | raw_allow["verifier_host"]
-        | raw_allow["verifier_adapter_host"]
+        raw_allow["standard"] | raw_allow["verifier_pure"]
+        | raw_allow["verifier_host"] | raw_allow["verifier_adapter_host"]
     ),
     "prover_host": raw_allow["standard"] | raw_allow["prover_host"],
     "pool_host": raw_allow["standard"] | raw_allow["pool_host"],
+    "joint_prover_verifier": (
+        raw_allow["standard"] | raw_allow["verifier_pure"]
+        | raw_allow["verifier_host"] | raw_allow["prover_host"]
+    ),
     "joint_pool_verifier_pure": raw_allow["standard"] | raw_allow["verifier_pure"] | raw_allow["pool_host"],
     "joint_pool_verifier_host": (
-        raw_allow["standard"]
-        | raw_allow["verifier_pure"]
-        | raw_allow["verifier_host"]
-        | raw_allow["pool_host"]
+        raw_allow["standard"] | raw_allow["verifier_pure"]
+        | raw_allow["verifier_host"] | raw_allow["pool_host"]
     ),
     "joint_pool_verifier_adapter": (
-        raw_allow["standard"]
-        | raw_allow["verifier_pure"]
-        | raw_allow["verifier_host"]
-        | raw_allow["verifier_adapter_host"]
-        | raw_allow["pool_host"]
+        raw_allow["standard"] | raw_allow["verifier_pure"]
+        | raw_allow["verifier_host"] | raw_allow["verifier_adapter_host"] | raw_allow["pool_host"]
+    ),
+    "joint_all": (
+        raw_allow["standard"] | raw_allow["verifier_pure"]
+        | raw_allow["verifier_host"] | raw_allow["verifier_adapter_host"]
+        | raw_allow["prover_host"] | raw_allow["pool_host"]
     ),
 }
 forbidden = {"sorryAx", "Lean.ofReduceBool", "Lean.trustCompiler"}
 
-buckets: dict[str, list[dict[str, str]]] = defaultdict(list)
+by_mod: dict[str, list[dict[str, str]]] = defaultdict(list)
 for r in headlines:
-    buckets[r["audit_bucket"]].append(r)
+    by_mod[r["module"]].append(r)
 
 audit_dir = work / "audit"
 env = dict(os.environ, LEAN_PATH=lean_path, LC_ALL="C")
 
-all_rows = []
-failures = []
-for bucket in sorted(buckets):
-    items = buckets[bucket]
-    mods = list(dict.fromkeys(r["module"] for r in items))
-    lines = [f"import {m}" for m in mods]
-    lines.append("")
+def audit_one(mod: str):
+    items = by_mod[mod]
+    lines = [f"import {mod}", ""]
     for r in items:
         lines.append(f"#print axioms {r['declaration']}")
-    audit_file = audit_dir / f"audit_{bucket}.lean"
+    audit_file = audit_dir / f"{mod}.lean"
     audit_file.write_text("\n".join(lines) + "\n")
-    out_file = audit_dir / f"audit_{bucket}.out"
-    time_file = audit_dir / f"audit_{bucket}.time"
+    out_file = audit_dir / f"{mod}.out"
+    time_file = audit_dir / f"{mod}.time"
     cmd = [
         "systemd-run", "--user", "--scope", "-q",
-        f"-p", f"MemoryHigh={mem_high}",
-        f"-p", f"MemoryMax={mem_max}",
+        "-p", f"MemoryHigh={mem_high}",
+        "-p", f"MemoryMax={mem_max}",
         "-p", "MemorySwapMax=0",
         "/usr/bin/time", "-q", "-o", str(time_file), "-f", "%x\t%e\t%M\t%W",
         lean_bin, "-j1", "-M7000", "-DElab.async=false", str(audit_file),
     ]
     with out_file.open("w") as fh:
         res = subprocess.run(cmd, stdout=fh, stderr=subprocess.STDOUT, env=env)
-    text = out_file.read_text()
-    if res.returncode != 0:
-        raise SystemExit(f"Audit bucket {bucket} failed (exit={res.returncode}):\n{text[-2000:]}")
+    return mod, res.returncode, out_file.read_text(errors="replace")
+
+all_rows = []
+failures = []
+with cf.ThreadPoolExecutor(max_workers=jobs) as pool:
+    results = dict((m, (rc, txt)) for m, rc, txt in pool.map(audit_one, sorted(by_mod)))
+
+for mod in sorted(by_mod):
+    items = by_mod[mod]
+    rc, text = results[mod]
+    if rc != 0:
+        print(f"Audit module {mod} exited {rc}:\n{text[-2000:]}", file=sys.stderr)
+        failures.append(f"MOD_EXIT_{mod}={rc}")
     reported: dict[str, set[str]] = {}
-    for name, ax_str in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text):
-        reported[name] = {a.strip() for a in ax_str.split(",") if a.strip()}
+    for name, ax_str in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", text, re.S):
+        reported[name] = {a.strip() for a in re.sub(r"\s+", " ", ax_str).split(",") if a.strip()}
     for name in re.findall(r"'([^']+)' does not depend on any axioms", text):
         reported[name] = set()
 
@@ -523,7 +426,7 @@ with (work / "axioms.tsv").open("a", newline="") as fh:
 passed = sum(1 for _, st, _ in all_rows if st == "PASS")
 (work / "audit/counts.txt").write_text(f"{passed} {len(all_rows)}\n")
 if failures:
-    for msg in failures:
+    for msg in failures[:40]:
         print(msg, file=sys.stderr)
     raise SystemExit(1)
 print(f"Axiom audit passed: {passed}/{len(all_rows)} headlines across {len(buckets)} bucket(s)")
@@ -540,13 +443,12 @@ fi
 
 END_NS=$(date +%s%N)
 ELAPSED_S=$(awk -v s="$START_NS" -v e="$END_NS" 'BEGIN { printf "%.1f", (e - s) / 1000000000.0 }')
-REMAINING=$((TOTAL - DONE - FAILED))
 STATUS="done"
-if ((FAILED != 0)) || [[ "$AXIOMS_OK" == "no" ]]; then
+if ((COMPILE_RC != 0)) || [[ "$AXIOMS_OK" == "no" ]]; then
   STATUS="failed"
 fi
 
-SUMMARY_LINE="total: $TOTAL | done: $DONE | failed: $FAILED | blocked: 0 | remaining: $REMAINING | headlines: $HEADLINES_OK/$HEADLINES_TOTAL | axioms_ok: $AXIOMS_OK | elapsed_s: $ELAPSED_S | max_rss_KiB: $MAX_RSS | swaps: $TOTAL_SWAPS"
+SUMMARY_LINE="total: $TOTAL | done: $DONE | failed: $FAILED | blocked: $BLOCKED | headlines: $HEADLINES_OK/$HEADLINES_TOTAL | axioms_ok: $AXIOMS_OK | elapsed_s: $ELAPSED_S | max_rss_KiB: $MAX_RSS | swaps: $TOTAL_SWAPS | jobs: $JOBS"
 
 cat > "$WORK/SUMMARY.txt" <<EOF
 updated_utc: $(date -u +%Y-%m-%dT%H:%M:%SZ)
@@ -555,6 +457,7 @@ elapsed_s: $ELAPSED_S
 max_rss_KiB: $MAX_RSS
 swaps: $TOTAL_SWAPS
 axioms_ok: $AXIOMS_OK
+jobs: $JOBS
 $SUMMARY_LINE
 EOF
 

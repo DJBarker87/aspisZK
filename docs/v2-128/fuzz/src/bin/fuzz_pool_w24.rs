@@ -1,14 +1,15 @@
-//! Mutation and structure-aware fuzzer for Aspis V2 Pool instruction-data
-//! parsing (`AS2I`, `AS2D`, `AS2C`, `ASQ2`) and top-level `process_instruction`
-//! dispatch with adversarial account vectors.
+//! Mutation and structure-aware fuzzer for Aspis V2-PIN-5R Pool instruction-data
+//! parsing (`AS2I`, `AS2D` v2 derived-salt, `AS2C`, `ASQ2`) and top-level
+//! `process_instruction` dispatch with adversarial account vectors.
 //!
 //! Covers:
 //!   - `decode_pair_forest_initialize_w24_instruction` (+ encode round-trip)
-//!   - `decode_pair_forest_deposit_w24_instruction` (+ payload lengths 0..=512, 513+)
+//!   - `decode_pair_forest_deposit_w24_instruction` (`AS2D` v2: 64-byte header,
+//!     `lane_id < 8`, `expected_leaf_index < 2^20`, payload lengths 0..=512, 513+)
 //!   - `decode_pair_forest_checkpoint_w24_instruction`
 //!   - `PairForestTerminalRequest24::decode` + `ASQ2` length/hint/F4 validation
-//!   - `PaymentStatement24::decode` (`ASP24PT1` / `ASP24WD1`)
-//!   - `PairForestLaneState24::decode` and `PairForestCheckpointState24::decode`
+//!   - `PaymentPublic24::decode` (`ASP24PT1` / `ASP24WD1`, incl. zero change value)
+//!   - `PairForestLaneState24::decode` (v3) and `PairForestCheckpoint24::decode` (v3, `ASPF24C3`)
 //!   - `aspis_pool::processor::process_instruction` across all magics and account layouts
 
 use aspis_core::field::{M31, P};
@@ -17,14 +18,16 @@ use aspis_pool::pair_forest_w24::{
     decode_pair_forest_initialize_w24_instruction, encode_pair_forest_checkpoint_w24_instruction,
     encode_pair_forest_deposit_w24_instruction_with_payload,
     encode_pair_forest_initialize_w24_instruction, POOL_V24_CHECKPOINT_INSTRUCTION_BYTES,
-    POOL_V24_CHECKPOINT_MAGIC, POOL_V24_DEPOSIT_HEADER_BYTES, POOL_V24_DEPOSIT_MAGIC,
-    POOL_V24_INITIALIZE_MAGIC, W24_BUMP_HINTS_BYTES,
+    POOL_V24_CHECKPOINT_MAGIC, POOL_V24_DEPOSIT_HEADER_BYTES,
+    POOL_V24_DEPOSIT_INSTRUCTION_VERSION, POOL_V24_DEPOSIT_MAGIC, POOL_V24_INITIALIZE_MAGIC,
+    W24_BUMP_HINTS_BYTES,
 };
 use aspis_pool::processor::process_instruction;
 use aspis_pool::state::PoolInitializationV1;
 use aspis_statement::pool_v1::f5w24_types::{
-    PairForestCheckpoint24, PairForestLaneState24, PairForestTerminalRequest24,
-    PaymentPublic24, PrivateTransferPublic24, WithdrawalPublic24, PAYMENT_STATEMENT_24_BYTES,
+    PairForestCheckpoint24, PairForestLaneState24, PairForestTerminalRequest24, PaymentPublic24,
+    PrivateTransferPublic24, WithdrawalPublic24, CHECKPOINT_ACCOUNT_24_VERSION,
+    LANE_ACCOUNT_24_VERSION, PAIR_CAPACITY_24, PAYMENT_STATEMENT_24_BYTES,
     TERMINAL_REQUEST_24_BYTES,
 };
 use aspis_statement::pool_v1::{
@@ -141,15 +144,55 @@ fn sample_asq2_withdrawal(fee_amount: u32, hints: [u8; 4]) -> Vec<u8> {
 
 fn build_seed_corpus() -> Vec<Vec<u8>> {
     let owner = sample_digest(10);
-    let salt = sample_digest(50);
     let mut seeds = Vec::new();
     // Valid AS2I (SPL and native SOL)
     seeds.push(sample_init_bytes());
     seeds.push(sample_init_sol_bytes());
-    // Valid AS2D with 0, 32, and 512 byte payloads
-    seeds.push(encode_pair_forest_deposit_w24_instruction_with_payload(&owner, &salt, 1, &[]).unwrap());
-    seeds.push(encode_pair_forest_deposit_w24_instruction_with_payload(&owner, &salt, 1_000_000, &[0xab; 32]).unwrap());
-    seeds.push(encode_pair_forest_deposit_w24_instruction_with_payload(&owner, &salt, VALUE_LIMIT - 1, &[0xcd; MAX_PAYLOAD]).unwrap());
+    // Valid AS2D v2 with 0, 32, and 512 byte payloads across lanes and leaf indices
+    seeds.push(
+        encode_pair_forest_deposit_w24_instruction_with_payload(&owner, 1, 0, 0, &[]).unwrap(),
+    );
+    seeds.push(
+        encode_pair_forest_deposit_w24_instruction_with_payload(
+            &owner,
+            1_000_000,
+            3,
+            42,
+            &[0xab; 32],
+        )
+        .unwrap(),
+    );
+    seeds.push(
+        encode_pair_forest_deposit_w24_instruction_with_payload(
+            &owner,
+            VALUE_LIMIT - 1,
+            7,
+            PAIR_CAPACITY_24 - 1,
+            &[0xcd; MAX_PAYLOAD],
+        )
+        .unwrap(),
+    );
+    // Zero-commitment owner key probe (B3 allows cm[9] == 0 and zero limbs)
+    let zero_owner = [M31::ZERO; 10];
+    seeds.push(
+        encode_pair_forest_deposit_w24_instruction_with_payload(&zero_owner, 10, 1, 0, &[])
+            .unwrap(),
+    );
+    // Legacy AS2D v1 96-byte header shape (must be rejected)
+    let mut legacy_v1 = vec![0u8; 96];
+    legacy_v1[0..4].copy_from_slice(&POOL_V24_DEPOSIT_MAGIC);
+    legacy_v1[4] = 1;
+    legacy_v1[6] = 24;
+    seeds.push(legacy_v1);
+    // Out-of-range lane_id == 8 and expected_leaf_index == PAIR_CAPACITY_24
+    let mut bad_lane =
+        encode_pair_forest_deposit_w24_instruction_with_payload(&owner, 100, 0, 0, &[]).unwrap();
+    bad_lane[52] = 8;
+    seeds.push(bad_lane);
+    let mut bad_idx =
+        encode_pair_forest_deposit_w24_instruction_with_payload(&owner, 100, 0, 0, &[]).unwrap();
+    bad_idx[56..64].copy_from_slice(&PAIR_CAPACITY_24.to_le_bytes());
+    seeds.push(bad_idx);
     // Valid AS2C
     seeds.push(encode_pair_forest_checkpoint_w24_instruction().to_vec());
     // Valid ASQ2 transfer/withdrawal fee 0 & 37
@@ -166,9 +209,16 @@ fn build_seed_corpus() -> Vec<Vec<u8>> {
     // Empty & short
     seeds.push(Vec::new());
     seeds.push(b"AS2".to_vec());
-    // Bad AS2D payload length 513
-    let mut bad_dep = encode_pair_forest_deposit_w24_instruction_with_payload(&owner, &salt, 100, &[0u8; MAX_PAYLOAD]).unwrap();
-    bad_dep[92..94].copy_from_slice(&513u16.to_le_bytes());
+    // Bad AS2D v2 payload length 513
+    let mut bad_dep = encode_pair_forest_deposit_w24_instruction_with_payload(
+        &owner,
+        100,
+        2,
+        0,
+        &[0u8; MAX_PAYLOAD],
+    )
+    .unwrap();
+    bad_dep[54..56].copy_from_slice(&513u16.to_le_bytes());
     bad_dep.push(0);
     seeds.push(bad_dep);
     seeds
@@ -189,27 +239,38 @@ fn check_codecs(bytes: &[u8], cov: &mut Coverage) {
         }
     }
 
-    // 2. AS2D
+    // 2. AS2D v2 (64-byte header, derived salt, explicit lane and expected leaf index)
     match decode_pair_forest_deposit_w24_instruction(bytes) {
         Ok(req) => {
             cov.mark(2);
             assert!(bytes.len() >= POOL_V24_DEPOSIT_HEADER_BYTES);
+            assert_eq!(bytes[4], POOL_V24_DEPOSIT_INSTRUCTION_VERSION);
+            assert_eq!(bytes[5], 0);
+            assert_eq!(bytes[6], 24);
+            assert_eq!(bytes[7], 0);
+            assert_eq!(bytes[53], 0);
             let plen = usize::from(req.encrypted_note_payload_len);
             assert!(plen <= MAX_PAYLOAD, "accepted AS2D payload > 512");
             assert_eq!(bytes.len(), POOL_V24_DEPOSIT_HEADER_BYTES + plen);
-            assert!(req.amount > 0 && req.amount < VALUE_LIMIT, "accepted invalid AS2D amount");
+            assert!(
+                req.amount > 0 && req.amount < VALUE_LIMIT,
+                "accepted invalid AS2D amount"
+            );
             assert!(digest24_canonical(&req.owner_key));
-            assert!(digest24_canonical(&req.salt));
-            assert_eq!(bytes[94], 0);
-            assert_eq!(bytes[95], 0);
+            assert!(usize::from(req.lane_id) < 8, "accepted AS2D lane_id >= 8");
+            assert!(
+                req.expected_leaf_index < PAIR_CAPACITY_24,
+                "accepted AS2D expected_leaf_index >= capacity"
+            );
             let re = encode_pair_forest_deposit_w24_instruction_with_payload(
                 &req.owner_key,
-                &req.salt,
                 req.amount,
+                req.lane_id,
+                req.expected_leaf_index,
                 &bytes[POOL_V24_DEPOSIT_HEADER_BYTES..],
             )
-            .expect("accepted AS2D failed re-encode");
-            assert_eq!(re.as_slice(), bytes, "AS2D round-trip mismatch");
+            .expect("accepted AS2D v2 failed re-encode");
+            assert_eq!(re.as_slice(), bytes, "AS2D v2 round-trip mismatch");
         }
         Err(_) => {
             cov.mark(3);
@@ -252,11 +313,15 @@ fn check_codecs(bytes: &[u8], cov: &mut Coverage) {
         cov.mark(10);
     }
 
-    // 5. Account decoders (lane & checkpoint)
-    if PairForestLaneState24::decode(bytes).is_ok() {
+    // 5. Account decoders (lane v3 & checkpoint v3)
+    if let Ok(lane) = PairForestLaneState24::decode(bytes) {
+        assert_eq!(bytes[8], LANE_ACCOUNT_24_VERSION);
+        assert_eq!(&lane.encode()[..], bytes);
         cov.mark(11);
     }
-    if PairForestCheckpoint24::decode(bytes).is_ok() {
+    if let Ok(ckpt) = PairForestCheckpoint24::decode(bytes) {
+        assert_eq!(bytes[8], CHECKPOINT_ACCOUNT_24_VERSION);
+        assert_eq!(&ckpt.encode()[..], bytes);
         cov.mark(12);
     }
 }
@@ -329,7 +394,7 @@ fn dispatch_with_accounts(program_id: &Pubkey, data: &[u8], rng: &mut Rng, cov: 
 }
 
 fn main() {
-    let cfg = FuzzConfig::from_args(10_000_000, 1800, 0xA52D_2424_0003_0003);
+    let cfg = FuzzConfig::from_args(10_000_000, 1800, 0xA52D_5B60_0003_0003);
     let mut rng = Rng::from_seed(cfg.seed);
     let mut cov = Coverage::new(38);
     let program_id = Pubkey::new_from_array([0x42; 32]);

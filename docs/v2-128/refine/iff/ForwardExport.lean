@@ -1400,10 +1400,7 @@ private theorem forward_exports_ordered_bundle {Q : ℕ} {H : Bytes → Block}
     (hab_eq 34 (by decide)).trans hab34₀
   have hcalls34 : ∀ k ∈ l34, (k, value (H k)) ∈ t' := by
     intro k hk
-    obtain ⟨hmem_ks, hfix⟩ := hsub34 k hk
-    have hmem_t : (k, value (H k)) ∈ t := hsub k hmem_ks
-    have hmap := List.mem_map_of_mem (f := fun p : Bytes × Digest => (Pin3Wire.swapHeader p.1, p.2)) hmem_t
-    rwa [hfix] at hmap
+    exact hsub k (hsub34 k hk).1
   -- Export 1: `StopsMinimal`
   have hStopsMin : StopsMinimal v2EquivFDec t' (script log_t) stops :=
     forward_exports_stopsMinimal h hc hvalid_t st34 final_msg hlen_fm r.p.queries t5 l34
@@ -1411,8 +1408,7 @@ private theorem forward_exports_ordered_bundle {Q : ℕ} {H : Bytes → Block}
   -- Export 2: exact scan-order query tuple & `NodesOrd`
   have htrace_scan : traceScanTuple v2EquivFDec t' (script log_t .queries 0).pos = some r.lines :=
     traceScanTuple_eq_lines h src.sample.1 ord uniq hc hparse_t st34 final_msg hlen_fm t5 l34 r34
-      hlen34 hab34_t (fun k hk =>
-        List.mem_map.mpr ⟨(k, value (H k)), hsub k (hsub34 k hk).1, rfl⟩)
+      hlen34 hab34_t (fun k hk => hsub k (hsub34 k hk).1)
   have hq_exec := queries_exec_scan_iff log_t success leaves
   have hOrd_eq : ∀ k : Fin 21,
       (scanOrderOrDefault (probe v2EquivFDec t' (script log_t .queries 0).pos .queries (0 : Fin 1))

@@ -1335,6 +1335,64 @@ fn dispatch_pool_instruction_v1(
         }
         #[cfg(not(feature = "pair-forest-account-evidence"))]
         unreachable!()
+    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS2I"[..] {
+        #[cfg(feature = "pair-forest-account-evidence")]
+        {
+            let rent = Rent::get()?;
+            crate::pair_forest_w24::process_pair_forest_initialize_w24(
+                program_id,
+                accounts,
+                instruction_data,
+                &rent,
+                &mut runtime,
+            )
+        }
+        #[cfg(not(feature = "pair-forest-account-evidence"))]
+        unreachable!()
+    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS2D"[..] {
+        #[cfg(feature = "pair-forest-account-evidence")]
+        {
+            let rent = Rent::get()?;
+            crate::pair_forest_w24::process_pair_forest_deposit_w24(
+                program_id,
+                accounts,
+                instruction_data,
+                &rent,
+                &mut runtime,
+            )
+        }
+        #[cfg(not(feature = "pair-forest-account-evidence"))]
+        unreachable!()
+    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS2C"[..] {
+        #[cfg(feature = "pair-forest-account-evidence")]
+        {
+            let rent = Rent::get()?;
+            crate::pair_forest_w24::process_pair_forest_checkpoint_w24(
+                program_id,
+                accounts,
+                instruction_data,
+                &rent,
+                &mut runtime,
+            )
+        }
+        #[cfg(not(feature = "pair-forest-account-evidence"))]
+        unreachable!()
+    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"ASQ2"[..] {
+        #[cfg(feature = "pair-forest-account-evidence")]
+        {
+            let slot = Clock::get()?.slot;
+            let rent = Rent::get()?;
+            crate::pair_forest_w24::process_pair_forest_terminal_w24(
+                program_id,
+                accounts,
+                instruction_data,
+                slot,
+                &rent,
+                &mut runtime,
+            )
+        }
+        #[cfg(not(feature = "pair-forest-account-evidence"))]
+        unreachable!()
     } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"ASQ8"[..] {
         #[cfg(feature = "pair-forest-account-evidence")]
         {

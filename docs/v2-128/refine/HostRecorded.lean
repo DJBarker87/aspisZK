@@ -11,6 +11,14 @@ variable {Q : ℕ} {e : Fin orderF ≃ F} {t : Trace} {l : List (Fin Q)}
 open Aeneas Aeneas.Std AspisV2 AspisV2.aspis_r1_cost_probe
 open f5w24_one_tx f5w24_verify f5w24_format aspis_statement.pool_v1.f5w24_types
 
+private theorem orderF_eq_p5' : orderF = p ^ 5 := by
+  have h : (orderF : ℚ) = ((p ^ 5 : ℕ) : ℚ) := by
+    rw [f_size]; push_cast; unfold base p; norm_num
+  exact_mod_cast h
+
+def sampleBasisOrderF : Fin orderF ≃ F :=
+  (finCongr orderF_eq_p5').trans sampleBasis
+
 theorem host_recorded {H : Bytes → Block} (h : SHA H) (pub : PairForestTerminalStatement24)
     (o : Option CanonicalPublicSlices) (b : Slice U8) (s : SolanaDigest)
     (sizes : ∀ c, o = some c → SliceSizes c)
@@ -23,7 +31,7 @@ theorem host_recorded {H : Bytes → Block} (h : SHA H) (pub : PairForestTermina
       PreparedCoins p g ∧ Sampled H ks b p.queries lines ∧
       Relations b p g msg claim rhs geo cert w root ∧
       CanonG p.claim ∧ CanonG claim ∧ CanonG rhs ∧
-      ∃ l : List (Fin ks.reverse.length), ∃ recd : Recorded (history H ks) sampleBasis l,
+      ∃ l : List (Fin ks.reverse.length), ∃ recd : Recorded (history H ks) sampleBasisOrderF l,
         l.length ≤ 91 ∧
         parseProof (history H ks) (script recd) (bytes b.val) (encPair claim ++ encPair rhs)
           stops data = some z := by
@@ -31,7 +39,7 @@ theorem host_recorded {H : Bytes → Block} (h : SHA H) (pub : PairForestTermina
     ev,merges,publicBytes,len,coins,sampled,rel,cp,cc,cr,read⟩ :=
       host_openings h pub o b s sizes ok
   obtain ⟨a,_,_,run⟩ := read (fun _ _ => (0,0,[]))
-  obtain ⟨l,recd,sz,_,parsed⟩ := recorded_parse (e := sampleBasis) run
+  obtain ⟨l,recd,sz,_,parsed⟩ := recorded_parse (e := sampleBasisOrderF) run
   exact ⟨ps,p,g,msg,claim,rhs,geo,cert,w,root,lines,data,stops,z,perm,
     ev,merges,publicBytes,len,coins,sampled,rel,cp,cc,cr,l,recd,sz,parsed⟩
 

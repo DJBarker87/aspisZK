@@ -16,7 +16,7 @@ pub(super) fn is_close_checkpoint(data: &[u8]) -> bool {
 pub(super) fn admitted(data: &[u8]) -> bool {
     data == &[3u8, 10][..]
         || data == &[3u8, 11][..]
-        || (data.len() >= 4 && data[0] == b'A' && data[1] == b'S' && data[2] == b'Q' && data[3] == b'8')
+        || (data.len() >= 4 && data[0] == b'A' && data[1] == b'S' && data[2] == b'Q' && (data[3] == b'8' || data[3] == b'2'))
         || is_close_checkpoint(data)
 }
 

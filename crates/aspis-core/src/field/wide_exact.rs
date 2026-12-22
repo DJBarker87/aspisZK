@@ -110,21 +110,154 @@ impl WideExact {
     /// `(a+b*v)(c+d*v) = (ac+u*bd) + (ad+bc)*v`.
     #[inline(always)]
     pub fn mul(self, rhs: Self) -> Self {
-        #[cfg(feature = "r0-op-count")]
-        let _count = crate::r0_op_count::enter(crate::r0_op_count::Op::EMul);
-        #[cfg(all(feature = "r0-e4-reference", not(target_os = "solana")))]
-        if crate::r0::equality_trace::is_reference() {
-            return self.mul_re3(rhs);
-        }
-        let ac = self.c0.mul(rhs.c0);
-        let bd = self.c1.mul(rhs.c1);
-        let cross = self.c0.add(self.c1).mul(rhs.c0.add(rhs.c1));
+        const P: u64 = 2147483647;
+        const PP: u64 = P * P;
+        let fold = |x: u64| (x & P) + (x >> 31);
+        let red = |x: u64| {let y = fold(x); M31((if y >= P {y-P} else {y}) as u32)};
+        let x0 = self.c0.c0.a.0 as u64;
+        let y0 = rhs.c0.c0.a.0 as u64;
+        let x1 = self.c0.c0.b.0 as u64;
+        let y1 = rhs.c0.c0.b.0 as u64;
+        let x2 = self.c1.c0.a.0 as u64;
+        let y2 = rhs.c1.c0.a.0 as u64;
+        let x3 = self.c1.c0.b.0 as u64;
+        let y3 = rhs.c1.c0.b.0 as u64;
+        let x4 = self.c0.c1.a.0 as u64;
+        let y4 = rhs.c0.c1.a.0 as u64;
+        let x5 = self.c0.c1.b.0 as u64;
+        let y5 = rhs.c0.c1.b.0 as u64;
+        let x6 = self.c1.c1.a.0 as u64;
+        let y6 = rhs.c1.c1.a.0 as u64;
+        let x7 = self.c1.c1.b.0 as u64;
+        let y7 = rhs.c1.c1.b.0 as u64;
+        let l0 = fold(1*PP+x0*y0-x1*y1);
+        let l1 = fold(x0*y1+x1*y0);
+        let h0 = fold(2*PP+x2*y6+x4*y4-x3*y7-x5*y5) + fold(1*PP+x6*y2-x7*y3);
+        let h1 = fold(x2*y7+x4*y5+x3*y6+x5*y4) + fold(x6*y3+x7*y2);
+        let z0 = red(l0 + 2*h0 + 10*P - h1);
+        let z1 = red(l1 + h0 + 2*h1);
+        let l0 = fold(2*PP+x0*y2+x2*y0-x1*y3-x3*y1);
+        let l1 = fold(x0*y3+x2*y1+x1*y2+x3*y0);
+        let h0 = fold(2*PP+x4*y6+x6*y4-x5*y7-x7*y5);
+        let h1 = fold(x4*y7+x6*y5+x5*y6+x7*y4);
+        let z2 = red(l0 + 2*h0 + 10*P - h1);
+        let z3 = red(l1 + h0 + 2*h1);
+        let l0 = fold(2*PP+x0*y4+x2*y2-x1*y5-x3*y3) + fold(1*PP+x4*y0-x5*y1);
+        let l1 = fold(x0*y5+x2*y3+x1*y4+x3*y2) + fold(x4*y1+x5*y0);
+        let h0 = fold(1*PP+x6*y6-x7*y7);
+        let h1 = fold(x6*y7+x7*y6);
+        let z4 = red(l0 + 2*h0 + 10*P - h1);
+        let z5 = red(l1 + h0 + 2*h1);
+        let l0 = fold(2*PP+x0*y6+x2*y4-x1*y7-x3*y5) + fold(2*PP+x4*y2+x6*y0-x5*y3-x7*y1);
+        let l1 = fold(x0*y7+x2*y5+x1*y6+x3*y4) + fold(x4*y3+x6*y1+x5*y2+x7*y0);
+        let h0 = 0;
+        let h1 = 0;
+        let z6 = red(l0 + 2*h0 + 10*P - h1);
+        let z7 = red(l1 + h0 + 2*h1);
         Self {
-            c0: ac.add(mul_u(bd)),
-            c1: cross.sub(ac).sub(bd),
+            c0: QM31 {c0: CM31 {a:z0,b:z1}, c1: CM31 {a:z4,b:z5}},
+            c1: QM31 {c0: CM31 {a:z2,b:z3}, c1: CM31 {a:z6,b:z7}},
         }
     }
-
+    #[inline(always)]
+    pub fn opening2_reference_mul(self, rhs: Self) -> Self {
+        const P: u64 = 2147483647;
+        const PP: u64 = P * P;
+        let fold = |x: u64| (x & P) + (x >> 31);
+        let red = |x: u64| {let y = fold(fold(x)); M31((if y >= P {y-P} else {y}) as u32)};
+        let x0 = self.c0.c0.a.0 as u64;
+        let y0 = rhs.c0.c0.a.0 as u64;
+        let x1 = self.c0.c0.b.0 as u64;
+        let y1 = rhs.c0.c0.b.0 as u64;
+        let x2 = self.c1.c0.a.0 as u64;
+        let y2 = rhs.c1.c0.a.0 as u64;
+        let x3 = self.c1.c0.b.0 as u64;
+        let y3 = rhs.c1.c0.b.0 as u64;
+        let x4 = self.c0.c1.a.0 as u64;
+        let y4 = rhs.c0.c1.a.0 as u64;
+        let x5 = self.c0.c1.b.0 as u64;
+        let y5 = rhs.c0.c1.b.0 as u64;
+        let x6 = self.c1.c1.a.0 as u64;
+        let y6 = rhs.c1.c1.a.0 as u64;
+        let x7 = self.c1.c1.b.0 as u64;
+        let y7 = rhs.c1.c1.b.0 as u64;
+        let l0 = fold(1*PP+x0*y0-x1*y1);
+        let l1 = fold(x0*y1+x1*y0);
+        let h0 = fold(2*PP+x2*y6+x4*y4-x3*y7-x5*y5) + fold(1*PP+x6*y2-x7*y3);
+        let h1 = fold(x2*y7+x4*y5+x3*y6+x5*y4) + fold(x6*y3+x7*y2);
+        let z0 = red(l0 + 2*h0 + 10*P - h1);
+        let z1 = red(l1 + h0 + 2*h1);
+        let l0 = fold(2*PP+x0*y2+x2*y0-x1*y3-x3*y1);
+        let l1 = fold(x0*y3+x2*y1+x1*y2+x3*y0);
+        let h0 = fold(2*PP+x4*y6+x6*y4-x5*y7-x7*y5);
+        let h1 = fold(x4*y7+x6*y5+x5*y6+x7*y4);
+        let z2 = red(l0 + 2*h0 + 10*P - h1);
+        let z3 = red(l1 + h0 + 2*h1);
+        let l0 = fold(2*PP+x0*y4+x2*y2-x1*y5-x3*y3) + fold(1*PP+x4*y0-x5*y1);
+        let l1 = fold(x0*y5+x2*y3+x1*y4+x3*y2) + fold(x4*y1+x5*y0);
+        let h0 = fold(1*PP+x6*y6-x7*y7);
+        let h1 = fold(x6*y7+x7*y6);
+        let z4 = red(l0 + 2*h0 + 10*P - h1);
+        let z5 = red(l1 + h0 + 2*h1);
+        let l0 = fold(2*PP+x0*y6+x2*y4-x1*y7-x3*y5) + fold(2*PP+x4*y2+x6*y0-x5*y3-x7*y1);
+        let l1 = fold(x0*y7+x2*y5+x1*y6+x3*y4) + fold(x4*y3+x6*y1+x5*y2+x7*y0);
+        let h0 = 0;
+        let h1 = 0;
+        let z6 = red(l0 + 2*h0 + 10*P - h1);
+        let z7 = red(l1 + h0 + 2*h1);
+        Self {
+            c0: QM31 {c0: CM31 {a:z0,b:z1}, c1: CM31 {a:z4,b:z5}},
+            c1: QM31 {c0: CM31 {a:z2,b:z3}, c1: CM31 {a:z6,b:z7}},
+        }
+    }
+    #[inline(always)]
+    pub fn opening2_product_folds(self, rhs: Self) -> [u64;8] {
+        const P: u64 = 2147483647;
+        const PP: u64 = P * P;
+        let fold = |x: u64| (x & P) + (x >> 31);
+        let red = fold;
+        let x0 = self.c0.c0.a.0 as u64;
+        let y0 = rhs.c0.c0.a.0 as u64;
+        let x1 = self.c0.c0.b.0 as u64;
+        let y1 = rhs.c0.c0.b.0 as u64;
+        let x2 = self.c1.c0.a.0 as u64;
+        let y2 = rhs.c1.c0.a.0 as u64;
+        let x3 = self.c1.c0.b.0 as u64;
+        let y3 = rhs.c1.c0.b.0 as u64;
+        let x4 = self.c0.c1.a.0 as u64;
+        let y4 = rhs.c0.c1.a.0 as u64;
+        let x5 = self.c0.c1.b.0 as u64;
+        let y5 = rhs.c0.c1.b.0 as u64;
+        let x6 = self.c1.c1.a.0 as u64;
+        let y6 = rhs.c1.c1.a.0 as u64;
+        let x7 = self.c1.c1.b.0 as u64;
+        let y7 = rhs.c1.c1.b.0 as u64;
+        let l0 = fold(1*PP+x0*y0-x1*y1);
+        let l1 = fold(x0*y1+x1*y0);
+        let h0 = fold(2*PP+x2*y6+x4*y4-x3*y7-x5*y5) + fold(1*PP+x6*y2-x7*y3);
+        let h1 = fold(x2*y7+x4*y5+x3*y6+x5*y4) + fold(x6*y3+x7*y2);
+        let z0 = red(l0 + 2*h0 + 10*P - h1);
+        let z1 = red(l1 + h0 + 2*h1);
+        let l0 = fold(2*PP+x0*y2+x2*y0-x1*y3-x3*y1);
+        let l1 = fold(x0*y3+x2*y1+x1*y2+x3*y0);
+        let h0 = fold(2*PP+x4*y6+x6*y4-x5*y7-x7*y5);
+        let h1 = fold(x4*y7+x6*y5+x5*y6+x7*y4);
+        let z2 = red(l0 + 2*h0 + 10*P - h1);
+        let z3 = red(l1 + h0 + 2*h1);
+        let l0 = fold(2*PP+x0*y4+x2*y2-x1*y5-x3*y3) + fold(1*PP+x4*y0-x5*y1);
+        let l1 = fold(x0*y5+x2*y3+x1*y4+x3*y2) + fold(x4*y1+x5*y0);
+        let h0 = fold(1*PP+x6*y6-x7*y7);
+        let h1 = fold(x6*y7+x7*y6);
+        let z4 = red(l0 + 2*h0 + 10*P - h1);
+        let z5 = red(l1 + h0 + 2*h1);
+        let l0 = fold(2*PP+x0*y6+x2*y4-x1*y7-x3*y5) + fold(2*PP+x4*y2+x6*y0-x5*y3-x7*y1);
+        let l1 = fold(x0*y7+x2*y5+x1*y6+x3*y4) + fold(x4*y3+x6*y1+x5*y2+x7*y0);
+        let h0 = 0;
+        let h1 = 0;
+        let z6 = red(l0 + 2*h0 + 10*P - h1);
+        let z7 = red(l1 + h0 + 2*h1);
+        [z0,z1,z4,z5,z2,z3,z6,z7]
+    }
     /// Frozen schoolbook outer layer for the native R-E3 equality gate.
     #[cfg(all(feature = "r0-e4-reference", not(target_os = "solana")))]
     pub fn mul_re3(self, rhs: Self) -> Self {
@@ -136,15 +269,7 @@ impl WideExact {
 
     /// `(a+b*v)^2 = (a^2+u*b^2) + (2ab)*v`.
     #[inline(always)]
-    pub fn square(self) -> Self {
-        #[cfg(feature = "r0-op-count")]
-        let _count = crate::r0_op_count::enter(crate::r0_op_count::Op::ESquare);
-        let cross = self.c0.mul(self.c1);
-        Self {
-            c0: self.c0.square().add(mul_u(self.c1.square())),
-            c1: cross.add(cross),
-        }
-    }
+    pub fn square(self) -> Self { self.mul(self) }
 
     /// `(a+b*v)^-1 = (a-b*v)/(a^2-u*b^2)`. Returns `None` at zero.
     /// Since u is a nonsquare in QM31, the norm is nonzero for nonzero self.

@@ -45,7 +45,7 @@ theorem packed_group (s : State24) (v : Vector24) (hs : Represents24 s v)
   · unfold j i at eu
     simp only [external_linear_packed_24_f.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic.call_mut,
       eu,eq,bind_ok,bind_lift]
-  · simp only [rq,va,vb,vc,vd,pack,Fin.sum_univ_four,UScalar.ofNatCore_val_eq]
+  · simp only [rq,va,vb,vc,vd,IOP.Payment.pack,Fin.sum_univ_four,UScalar.ofNatCore_val_eq]
     simp
 
 #print axioms packed_group

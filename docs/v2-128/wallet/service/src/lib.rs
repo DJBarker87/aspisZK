@@ -177,7 +177,7 @@ pub fn durable_write(path: &Path, bytes: &[u8]) -> Result<(), String> {
 }
 
 #[cfg(unix)]
-mod file_lock {
+pub mod file_lock {
     use std::fs::{self, File};
     use std::io;
     use std::os::unix::fs::OpenOptionsExt;

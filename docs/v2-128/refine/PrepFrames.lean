@@ -16,7 +16,7 @@ theorem frame30 (b data : Slice U8) (valid : wireChecks (bytes b.val))
   have es : s = data := by rw [← Result.ok.injEq,← e]; exact read
   subst s
   intro claims
-  refine ordinary_frame _ claims 30#u8 data 1800 (by decide) rfl (by simpa [pieces] using eq.symm) ?_ (by decide)
+  refine ordinary_frame _ claims 30#u8 data 1800 (by decide) rfl (by simpa [Sequential.pieces] using eq.symm) ?_ (by decide)
   rw [eq]
   simpa [slice,List.drop_take,List.drop_drop,List.take_take] using
     checked_window _ _ 0 1800 valid.2.1 (by decide)
@@ -30,7 +30,7 @@ theorem frame31 (b data : Slice U8) (valid : wireChecks (bytes b.val))
   have es : s = data := by rw [← Result.ok.injEq,← e]; exact read
   subst s
   intro claims
-  refine ordinary_frame _ claims 31#u8 data 40 (by decide) rfl (by simpa [pieces] using eq.symm) ?_ (by decide)
+  refine ordinary_frame _ claims 31#u8 data 40 (by decide) rfl (by simpa [Sequential.pieces] using eq.symm) ?_ (by decide)
   rw [eq]
   simpa [slice,List.drop_take,List.drop_drop,List.take_take] using
     checked_window _ _ 450 40 valid.2.1 (by decide)
@@ -44,7 +44,7 @@ theorem frame32 (b data : Slice U8) (valid : wireChecks (bytes b.val))
   have es : s = data := by rw [← Result.ok.injEq,← e]; exact read
   subst s
   intro claims
-  refine ordinary_frame _ claims 32#u8 data 240 (by decide) rfl (by simpa [pieces] using eq.symm) ?_ (by decide)
+  refine ordinary_frame _ claims 32#u8 data 240 (by decide) rfl (by simpa [Sequential.pieces] using eq.symm) ?_ (by decide)
   rw [eq]
   simpa [slice,List.drop_take,List.drop_drop,List.take_take] using
     checked_window _ _ 460 240 valid.2.1 (by decide)

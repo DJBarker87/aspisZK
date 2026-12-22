@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""End-to-end local validator test for Aspis V2-PIN-2 deployment, authority
+"""End-to-end local validator test for Aspis V2-PIN-5R deployment, authority
 auditing, single-transaction lifecycle, and full SOL recovery.
 
 Uses fresh throwaway keypairs only, talks strictly to a loopback RPC URL, and
@@ -433,6 +433,7 @@ def main() -> None:
         "payer": auth_pk,
         "native": True,
         "asset_id": 1,
+        "lane_id": 0,
         "note_seed": 0x12345678,
         "amount": 1000,
         "encrypted_payload_hex": enc_payload_hex,
@@ -447,28 +448,26 @@ def main() -> None:
         "name": f"sol_page0_lane_{dep_lane}", "kind": "pda", "address": dep_out["page0_address"],
         "rent_lamports": int(page0_info["lamports"]), "recoverable": False, "status": "open",
     })
-    log(f"AS2D deposit 1 (32B payload) OK: lane={dep_lane} CU={dep_cu}")
+    log(f"AS2D v2 deposit 1 (32B payload) OK: lane={dep_lane} CU={dep_cu}")
 
-    # Populate all remaining lanes (0..7) so page0 exists on every lane before AS2C/ASQ2
-    # (matching V2-PIN-2 genesis setup; ASQ2 requires an existing Pool-owned page0).
-    extra_seed = 0x20000001
+    # Populate all remaining lanes (1..7) directly via AS2D v2 explicit lane_id
+    # so page0 exists on every lane before AS2C/ASQ2.
     extra_dep_count = 0
-    while any(c == 0 for c in lane_counts) and extra_dep_count < 64:
+    for cl in range(8):
+        if lane_counts[cl] > 0:
+            continue
         cand = call_helper(args.helper_bin, {
             "action": "build_deposit_w24",
             "pool_program": pool_pk,
             "payer": auth_pk,
             "native": True,
             "asset_id": 1,
-            "note_seed": extra_seed,
+            "lane_id": cl,
+            "note_seed": 0x20000001 + cl,
             "amount": 100,
             "encrypted_payload_hex": "",
             "lane_leaf_counts": lane_counts,
         })
-        extra_seed += 1
-        cl = int(cand["lane_id"])
-        if lane_counts[cl] > 0:
-            continue
         _, ed_cu, _, _ = send_ixs(args.rpc_url, args.helper_bin, [auth_kp], [cand["instruction"]], cu_limit=900_000)
         lane_counts[cl] += 1
         lane_cms[cl].append(cand["note"]["commitment_hex"])
@@ -479,7 +478,7 @@ def main() -> None:
         })
         extra_dep_count += 1
     assert all(c == 1 for c in lane_counts), f"failed to populate all 8 lanes: {lane_counts}"
-    log(f"Populated all 8 lanes with 1 AS2D deposit each (extra={extra_dep_count})")
+    log(f"Populated all 8 lanes with 1 AS2D v2 deposit each (extra={extra_dep_count})")
 
     ckpt_out = call_helper(args.helper_bin, {
         "action": "build_checkpoint_w24",
@@ -496,25 +495,13 @@ def main() -> None:
     })
     log(f"AS2C checkpoint 0 OK: CU={ckpt_cu}")
 
-    # 5. Prove fresh V2-PIN-2 SOL withdrawal fee 37, upload, negative tests, settle in one TxV1
+    # 5. Prove fresh V2-PIN-5R SOL withdrawal fee 37, upload, negative tests, settle in one TxV1
     proof_rent = get_rent_min(args.rpc_url, UPLOAD_HEADER_PLUS_PROOF_STAGING_BYTES)
     vcheck_rent = get_rent_min(args.rpc_url, VCHECK_BYTES)
     ckpt_raw = get_account_bytes(args.rpc_url, ckpt_out["checkpoint"])
     assert ckpt_raw is not None
-    # Derive output lane via a pre-probe or use prove_payment directly (it checks live lane!)
-    # We read all 8 lane accounts so helper gets whichever output lane nullifier maps to.
-    # For single-note demo, compute output lane by checking prove_payment with dummy then real lane:
     all_lanes_raw = [get_account_bytes(args.rpc_url, l["address"]).hex() for l in sol_info["lanes"]]
-    # Find output lane by probing once with lane 0; simpler: helper computes output_lane from nullifier!
-    # Pass output_lane_data_hex map? Actually let's check which lane has the nullifier after helper call:
-    # We'll try lanes 0..7? No, better to pass lane_data_hex[0] and read from matching lane!
-    # Wait: v2_ops_helper only uses live_lane_raw of the actual output_lane, and all 8 lanes are empty right now
-    # (deposits don't touch output lanes? Wait: deposit DOES touch dep_lane!).
-    # So pass dep_lane data if output_lane matches dep_lane — just try dep_lane first, and if wrong, pass lane 0.
-    # Wait: let's pass an empty lane; if nullifier hashes to dep_lane, prove_payment's on-chain tx would fail root check.
-    # Instead, quickly probe using python? Better: pass dep_lane first OR pick note_seed whose lane != dep_lane.
-    # We can check lane 0..7 right after reading prove_payment's output_lane!
-    probe = call_helper(args.helper_bin, {
+    prove_out = call_helper(args.helper_bin, {
         "action": "prove_payment",
         "pool_program": pool_pk,
         "verifier_program": verifier_pk,
@@ -538,41 +525,11 @@ def main() -> None:
         "checkpoint_data_hex": ckpt_raw.hex(),
         "all_lanes_at_ckpt_commitments": lane_cms,
         "note": dep_out["note"],
-        "output_lane_data_hex": all_lanes_raw[0],
+        "all_lanes_data_hex": all_lanes_raw,
     })
-    out_lane = int(probe["output_lane"])
-    if out_lane != 0:
-        log(f"Re-proving with actual output lane {out_lane}")
-        prove_out = call_helper(args.helper_bin, {
-            "action": "prove_payment",
-            "pool_program": pool_pk,
-            "verifier_program": verifier_pk,
-            "registry_program": registry_pk,
-            "upload_program": upload_pk,
-            "payer": auth_pk,
-            "native": True,
-            "withdrawal": True,
-            "fee": 37,
-            "amount": 250,
-            "asset_id": 1,
-            "domain_hex": DOMAIN_HEX,
-            "destination": dest_pk,
-            "wrong_destination": wrong_dest_pk,
-            "fee_payout": payout_pk,
-            "output_seed": 0x9999,
-            "stage_tag": "ops1",
-            "proof_rent": proof_rent,
-            "vcheck_rent": vcheck_rent,
-            "proof_cache_dir": str(cache_dir),
-            "checkpoint_data_hex": ckpt_raw.hex(),
-            "all_lanes_at_ckpt_commitments": lane_cms,
-            "note": dep_out["note"],
-            "output_lane_data_hex": all_lanes_raw[out_lane],
-        })
-    else:
-        prove_out = probe
+    out_lane = int(prove_out["output_lane"])
     log(
-        f"Proved V2-PIN-2 SOL-withdrawal-fee37: proof={prove_out['proof_bytes']}B "
+        f"Proved V2-PIN-5R SOL-withdrawal-fee37: proof={prove_out['proof_bytes']}B "
         f"staged={prove_out['staged_bytes']}B prove_ms={prove_out['prove_ms']} "
         f"output_lane={out_lane} marker={prove_out['marker_address']}"
     )
@@ -644,14 +601,25 @@ def main() -> None:
     # 6. Deliberately open an abandoned deploy buffer (to verify buffer recovery!)
     buf_bytes = args.upload_so.read_bytes()
     buf_rent = get_rent_min(args.rpc_url, LOADER_V3_BUFFER_HEADER + len(buf_bytes))
-    run_cmd([
+    wb_cmd = [
         solana_bin, "-u", args.rpc_url, "program", "write-buffer",
         str(args.upload_so),
         "--buffer", str(abandoned_buf_kp),
         "--keypair", str(auth_kp),
         "--buffer-authority", str(auth_kp),
         "--max-len", str(len(buf_bytes)),
-    ])
+    ]
+    for wb_attempt in range(1, 5):
+        wb_proc = run_cmd(wb_cmd, check=False)
+        if wb_proc.returncode == 0:
+            break
+        if wb_attempt == 4:
+            raise RuntimeError(
+                f"command failed ({wb_proc.returncode}): {' '.join(wb_cmd)}\n"
+                f"stdout:\n{wb_proc.stdout}\nstderr:\n{wb_proc.stderr}"
+            )
+        log(f"Retrying abandoned write-buffer (attempt {wb_attempt}/4): {wb_proc.stderr.strip()}")
+        time.sleep(2)
     ledger["buffers"].append({
         "name": "abandoned_test_buffer",
         "address": abandoned_buf_pk,

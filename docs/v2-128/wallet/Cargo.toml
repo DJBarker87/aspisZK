@@ -9,6 +9,10 @@ publish = false
 [lib]
 crate-type = ["cdylib", "rlib"]
 
+[features]
+default = []
+bench-seed = []
+
 [dependencies]
 aspis-core = { path = "../crates/aspis-core", features = ["r0"] }
 aspis-pool = { path = "../programs/aspis-pool", default-features = false, features = ["no-entrypoint", "v7-pair-forest-one-tx-candidate", "r1-split-checkpoint"] }

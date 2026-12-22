@@ -694,11 +694,11 @@ theorem bounded_append_carry_refines (idx : U64) (s : Payment.Statement)
 /-! ### 3. `add_schedule_lanes_24` -/
 
 def schedLane (s : Payment.Statement) (x : Fin 10 → F) (z : Payment.State) (lane : ℕ) : F :=
-  (if lane < 24 then ∑ r : Fin 1024, if r.val % 16 = 0 then
-    Payment.selector x r.val * Payment.initial s (r.val / 16) z lane else 0 else 0) +
+  (if lane < 24 then ∑ r : Fin 1024, if r.val ≠ 1017 ∧ r.val % 16 = 0 then
+    Payment.selector x r.val * Payment.initialD1 s (r.val / 16) z lane else 0 else 0) +
   (if 24 ≤ lane ∧ lane < 48 then ∑ r : Fin 1024, if r.val / 16 < 57 ∧ r.val % 16 = 12 ∧
     Payment.chunk s (r.val / 16) ≤ lane - 24 then
-    Payment.selector x r.val * z (lane - 24) else 0 else 0)
+    Payment.selector x r.val * (z (lane - 24) - algebraMap M F (Payment.domainWord s (r.val / 16) (lane - 24))) else 0 else 0)
 
 private theorem sum_r_mod16_eq (x : Fin 10 → F) (l0 : Fin 16) (g : Fin 64 → F) :
     (∑ r : Fin 1024, if r.val % 16 = l0.val then
@@ -750,33 +750,50 @@ private theorem pack_base4_range_ok (z : Array Quintic 24#usize) (zf : Payment.S
     (get_k 3#usize (by decide) (by simpa using h3)) c0 c1 c2 c3
   exact ⟨s, q, es, eq, cq, by rw [vq, v0, v1, v2, v3]⟩
 
+set_option maxHeartbeats 800000 in
 private theorem schedule_lane_low (s : Payment.Statement) (x : Fin 10 → F) (zf : Payment.State)
     (lane : ℕ) (hl : lane < 24) :
     let H : Fin 64 → F := fun b => Payment.blockSelector x b.val
     let nodesV : F := (∑ j : Fin 64, if 4 ≤ j.val ∧ j.val < 25 then H j else 0) +
       (∑ j : Fin 64, if 33 ≤ j.val ∧ j.val < 57 then H j else 0)
     let tFirstV : F := if s.transfer then H 27 else 0
-    let fixedV : F := if s.transfer then H 3 + H 29 + H 32 else H 3 + H 27 + H 28 + H 29 + H 32
+    let fixedV : F := if s.transfer then H 3 else H 3 + H 27 + H 28 + H 32
     let fullInitV : F := Payment.localSelector x 0 * (H 0 + H 1 + H 25 + H 30 + tFirstV + fixedV)
     let nodeInitV : F := Payment.localSelector x 0 * nodesV
+    let inLeafV : F := Payment.localSelector x 0 * H 4
+    let outLeafV : F := Payment.localSelector x 0 * H 33
+    let pairLeafV : F := inLeafV + outLeafV
+    let rightV : F := if s.transfer then fullInitV else fullInitV + outLeafV
+    let outLeafOccV : F := if s.transfer then outLeafV else 0
     let noteFirstV : F := H 1 + H 30 + tFirstV
     let domV : F := Payment.localSelector x 0 *
       (H 0 * (0x41530001 : F) + noteFirstV * (0x41530003 : F) + H 25 * (0x41530002 : F))
     let lenV : F := Payment.localSelector x 0 *
       (H 0 * 10 + noteFirstV * 22 + H 25 * 20)
-    let tweakV : F := nodeInitV * (0x41531005 : F)
+    let lane22AdjV : F := inLeafV * zf 22 + outLeafOccV
+    let lane23TweakV : F := nodeInitV * (0x41531005 : F) + pairLeafV
     schedLane s x zf lane =
       if lane < 10 then (fullInitV + nodeInitV) * zf lane
-      else if lane < 14 then fullInitV * zf lane
-      else if lane = 14 then fullInitV * zf 14 - domV
-      else if lane = 15 then fullInitV * zf 15 - lenV
-      else if lane < 20 then fullInitV * zf lane
-      else if lane < 23 then (fullInitV + nodeInitV) * zf lane
-      else (fullInitV + nodeInitV) * zf 23 - tweakV := by
-  intro H nodesV tFirstV fixedV fullInitV nodeInitV noteFirstV domV lenV tweakV
+      else if lane < 14 then rightV * zf lane
+      else if lane = 14 then rightV * zf 14 - domV
+      else if lane = 15 then rightV * zf 15 - lenV
+      else if lane < 20 then rightV * zf lane
+      else if lane < 22 then (fullInitV + nodeInitV) * zf lane
+      else if lane = 22 then (fullInitV + nodeInitV) * zf 22 - lane22AdjV
+      else (fullInitV + nodeInitV) * zf 23 - lane23TweakV := by
+  intro H nodesV tFirstV fixedV fullInitV nodeInitV inLeafV outLeafV pairLeafV rightV outLeafOccV
+    noteFirstV domV lenV lane22AdjV lane23TweakV
   unfold schedLane
   rw [ite_eq_left hl, ite_eq_right (by omega), add_zero]
-  have hmod0 := sum_r_mod16_eq x 0 (fun b => Payment.initial s b.val zf lane)
+  have hr_eq : (∑ r : Fin 1024, if r.val ≠ 1017 ∧ r.val % 16 = 0 then
+        Payment.selector x r.val * Payment.initialD1 s (r.val / 16) zf lane else 0) =
+      (∑ r : Fin 1024, if r.val % 16 = 0 then
+        Payment.selector x r.val * Payment.initialD1 s (r.val / 16) zf lane else 0) := by
+    apply Finset.sum_congr rfl; intro r _
+    have : (r.val ≠ 1017 ∧ r.val % 16 = 0) ↔ r.val % 16 = 0 := by omega
+    simp [this]
+  rw [hr_eq]
+  have hmod0 := sum_r_mod16_eq x 0 (fun b => Payment.initialD1 s b.val zf lane)
   simp only [Fin.val_zero] at hmod0
   rw [hmod0]
   have hpt (k : Fin 64) : H k = ∑ b : Fin 64, if b.val = k.val then H b else 0 := by
@@ -791,36 +808,30 @@ private theorem schedule_lane_low (s : Payment.Statement) (x : Fin 10 → F) (zf
     by_cases h1 : 4 ≤ b.val ∧ b.val < 25 <;> by_cases h2 : 33 ≤ b.val ∧ b.val < 57 <;>
       simp [h1, h2] <;> omega
   have hfull : (H 0 + H 1 + H 25 + H 30 + tFirstV + fixedV) =
-      ∑ b : Fin 64, if Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25 then H b else 0 := by
+      ∑ b : Fin 64, if Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25 then H b else 0 := by
     dsimp only [tFirstV, fixedV]
     cases ht : s.transfer
     · simp only [Bool.false_eq_true, ↓reduceIte, add_zero]
-      rw [hpt 0, hpt 1, hpt 25, hpt 30, hpt 3, hpt 27, hpt 28, hpt 29, hpt 32]
+      rw [hpt 0, hpt 1, hpt 25, hpt 30, hpt 3, hpt 27, hpt 28, hpt 32]
       simp only [← Finset.sum_add_distrib]
       apply Finset.sum_congr rfl; intro b _
-      have hb64 := b.isLt
-      unfold Payment.fixed Payment.note; simp only [ht, Bool.false_eq_true, false_and, true_and]
-      have hset : (b.val = 3 ∨ b.val = 29 ∨ b.val = 32 ∨ b.val = 27 ∨ b.val = 28) ∨
-          (b.val = 1 ∨ b.val = 30) ∨ b.val = 0 ∨ b.val = 25 ↔
-          b.val = 0 ∨ b.val = 1 ∨ b.val = 3 ∨ b.val = 25 ∨ b.val = 27 ∨ b.val = 28 ∨
-          b.val = 29 ∨ b.val = 30 ∨ b.val = 32 := by omega
+      unfold Payment.fixedD1 Payment.note; simp only [ht, Bool.false_eq_true, false_and, true_and]
       by_cases hm : b.val = 0 ∨ b.val = 1 ∨ b.val = 3 ∨ b.val = 25 ∨ b.val = 27 ∨ b.val = 28 ∨
-          b.val = 29 ∨ b.val = 30 ∨ b.val = 32
-      · rcases hm with h | h | h | h | h | h | h | h | h <;> simp [h]
-      · push_neg at hm
-        obtain ⟨h0, h1, h3, h25, h27, h28, h29, h30, h32⟩ := hm
-        simp [h0, h1, h3, h25, h27, h28, h29, h30, h32]
-    · simp only [↓reduceIte]
-      rw [hpt 0, hpt 1, hpt 25, hpt 30, hpt 27, hpt 3, hpt 29, hpt 32]
-      simp only [← Finset.sum_add_distrib]
-      apply Finset.sum_congr rfl; intro b _
-      unfold Payment.fixed Payment.note; simp only [ht, Bool.true_eq_false, false_and, true_and]
-      by_cases hm : b.val = 0 ∨ b.val = 1 ∨ b.val = 3 ∨ b.val = 25 ∨ b.val = 27 ∨
-          b.val = 29 ∨ b.val = 30 ∨ b.val = 32
+          b.val = 30 ∨ b.val = 32
       · rcases hm with h | h | h | h | h | h | h | h <;> simp [h]
       · push_neg at hm
-        obtain ⟨h0, h1, h3, h25, h27, h29, h30, h32⟩ := hm
-        simp [h0, h1, h3, h25, h27, h29, h30, h32]
+        obtain ⟨h0, h1, h3, h25, h27, h28, h30, h32⟩ := hm
+        simp [h0, h1, h3, h25, h27, h28, h30, h32]
+    · simp only [↓reduceIte]
+      rw [hpt 0, hpt 1, hpt 25, hpt 30, hpt 27, hpt 3]
+      simp only [← Finset.sum_add_distrib]
+      apply Finset.sum_congr rfl; intro b _
+      unfold Payment.fixedD1 Payment.note; simp only [ht, Bool.true_eq_false, false_and, true_and]
+      by_cases hm : b.val = 0 ∨ b.val = 1 ∨ b.val = 3 ∨ b.val = 25 ∨ b.val = 27 ∨ b.val = 30
+      · rcases hm with h | h | h | h | h | h <;> simp [h]
+      · push_neg at hm
+        obtain ⟨h0, h1, h3, h25, h27, h30⟩ := hm
+        simp [h0, h1, h3, h25, h27, h30]
   have hnote : noteFirstV = ∑ b : Fin 64, if Payment.note s b.val then H b else 0 := by
     dsimp only [noteFirstV, tFirstV]
     cases ht : s.transfer
@@ -836,207 +847,471 @@ private theorem schedule_lane_low (s : Payment.Statement) (x : Fin 10 → F) (zf
       by_cases c1 : b.val = 1 <;> by_cases c30 : b.val = 30 <;> by_cases c27 : b.val = 27 <;>
         simp [c1, c30, c27] <;> omega
   have hdisj : ∀ b : Fin 64, ¬ (Payment.node b.val ∧
-      (Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25)) := by
-    intro b ⟨hn, hf⟩; unfold Payment.node at hn; unfold Payment.fixed Payment.note at hf; omega
+      (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25)) := by
+    intro b ⟨hn, hf⟩; unfold Payment.node at hn; unfold Payment.fixedD1 Payment.note at hf; omega
   have hsub : ∀ b : Fin 64, Payment.note s b.val → b.val ≠ 0 ∧ b.val ≠ 25 := by
     intro b hn; unfold Payment.note at hn; omega
-  dsimp only [fullInitV, nodeInitV, domV, lenV, tweakV]
-  rw [hnodes, hfull, hnote, hpt 0, hpt 25]
-  simp only [Fin.val_zero, show (25 : Fin 64).val = 25 from rfl]
-  split_ifs
+  have hn4 : Payment.node 4 := by unfold Payment.node; decide
+  have hn33 : Payment.node 33 := by unfold Payment.node; decide
+  dsimp only [rightV, outLeafOccV, pairLeafV, lane22AdjV, lane23TweakV, fullInitV, nodeInitV,
+    inLeafV, outLeafV, domV, lenV]
+  rw [hnodes, hfull, hnote, hpt 0, hpt 4, hpt 25, hpt 33]
+  simp only [Fin.val_zero, show (4 : Fin 64).val = 4 from rfl,
+    show (25 : Fin 64).val = 25 from rfl, show (33 : Fin 64).val = 33 from rfl]
+  by_cases h10 : lane < 10
   · -- lane < 10
+    rw [ite_eq_left h10]
     rw [← mul_add, ← Finset.sum_add_distrib, mul_assoc]
     congr 1; rw [Finset.sum_mul]
     apply Finset.sum_congr rfl; intro b _
-    unfold Payment.initial
+    unfold Payment.initialD1
     by_cases hn : Payment.node b.val
-    · have hf : ¬ (Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
-      simp only [hn, hf, show ¬ (10 ≤ lane ∧ lane < 20) by omega, show lane ≠ 23 by omega,
-        ↓reduceIte, sub_zero, zero_add, H]
-    · by_cases hf : Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+    · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+      simp only [hn, hf, show ¬ (10 ≤ lane ∧ lane < 20) by omega, show lane ≠ 22 by omega,
+        show lane ≠ 23 by omega, ↓reduceIte, sub_zero, zero_add, H]
+      split_ifs <;> rfl
+    · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
       · simp only [hn, hf, show lane ≠ 14 by omega, show lane ≠ 15 by omega,
           ↓reduceIte, sub_zero, add_zero, H]
       · simp only [hn, hf, ↓reduceIte, mul_zero, add_zero, zero_mul]
-  · -- 10 ≤ lane < 14
-    rw [mul_assoc]; congr 1; rw [Finset.sum_mul]
-    apply Finset.sum_congr rfl; intro b _
-    unfold Payment.initial
-    by_cases hn : Payment.node b.val
-    · have hf : ¬ (Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
-      simp only [hn, hf, show 10 ≤ lane ∧ lane < 20 by omega, and_self, and_false, false_and, ↓reduceIte, mul_zero, zero_mul]
-    · by_cases hf : Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
-      · simp only [hn, hf, show lane ≠ 14 by omega, show lane ≠ 15 by omega, ↓reduceIte, sub_zero, H]
-      · simp only [hn, hf, ↓reduceIte, mul_zero, zero_mul]
-  · -- lane = 14
-    rename_i h1 h2 h14; subst h14
-    rw [mul_assoc, ← mul_sub]
-    congr 1; rw [Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul,
-      ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl; intro b _
-    unfold Payment.initial
-    by_cases hn : Payment.node b.val
-    · have hf : ¬ (Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
-      have hfix : ¬ Payment.fixed s b.val := fun h => hf (Or.inl h)
-      have hnb : ¬ Payment.note s b.val := fun h => hf (Or.inr (Or.inl h))
-      have hb0 : b.val ≠ 0 := fun h => hf (Or.inr (Or.inr (Or.inl h)))
-      have hb25 : b.val ≠ 25 := fun h => hf (Or.inr (Or.inr (Or.inr h)))
-      simp only [hn, hfix, hnb, hb0, hb25, or_self, show (10:ℕ) ≤ 14 ∧ 14 < 20 by decide, and_self, ↓reduceIte,
-        mul_zero, zero_mul, add_zero, sub_zero]
-    · by_cases hf : Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
-      · by_cases hb0 : b.val = 0
-        · have hnb : ¬ Payment.note s b.val := fun h => (hsub b h).1 hb0
-          have hb25 : b.val ≠ 25 := by omega
-          simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_left hb0, ite_eq_right hnb, ite_eq_right hb25,
-            ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
-        · by_cases hb25 : b.val = 25
-          · have hnb : ¬ Payment.note s b.val := fun h => (hsub b h).2 hb25
-            simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right hb0, ite_eq_left hb25, ite_eq_right hnb,
-              ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
-          · by_cases hnb : Payment.note s b.val
-            · simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right hb0, ite_eq_right hb25, ite_eq_left hnb,
-                ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
-            · simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right hb0, ite_eq_right hb25, ite_eq_right hnb,
-                ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]
-      · have hfix : ¬ Payment.fixed s b.val := fun h => hf (Or.inl h)
-        have hnb : ¬ Payment.note s b.val := fun h => hf (Or.inr (Or.inl h))
-        have hb0 : b.val ≠ 0 := fun h => hf (Or.inr (Or.inr (Or.inl h)))
-        have hb25 : b.val ≠ 25 := fun h => hf (Or.inr (Or.inr (Or.inr h)))
-        simp only [hn, hfix, hnb, hb0, hb25, or_self, ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]
-  · -- lane = 15
-    rename_i h1 h2 h14 h15; subst h15
-    rw [mul_assoc, ← mul_sub]
-    congr 1; rw [Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul,
-      ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl; intro b _
-    unfold Payment.initial
-    by_cases hn : Payment.node b.val
-    · have hf : ¬ (Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
-      have hfix : ¬ Payment.fixed s b.val := fun h => hf (Or.inl h)
-      have hnb : ¬ Payment.note s b.val := fun h => hf (Or.inr (Or.inl h))
-      have hb0 : b.val ≠ 0 := fun h => hf (Or.inr (Or.inr (Or.inl h)))
-      have hb25 : b.val ≠ 25 := fun h => hf (Or.inr (Or.inr (Or.inr h)))
-      simp only [hn, hfix, hnb, hb0, hb25, or_self, show (10:ℕ) ≤ 15 ∧ 15 < 20 by decide, and_self, ↓reduceIte,
-        mul_zero, zero_mul, add_zero, sub_zero]
-    · by_cases hf : Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
-      · by_cases hb0 : b.val = 0
-        · have hnb : ¬ Payment.note s b.val := fun h => (hsub b h).1 hb0
-          have hb25 : b.val ≠ 25 := by omega
-          simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_left hb0, ite_eq_right hnb, ite_eq_right hb25,
-            show (15:ℕ) ≠ 14 by decide, ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
-        · by_cases hb25 : b.val = 25
-          · have hnb : ¬ Payment.note s b.val := fun h => (hsub b h).2 hb25
-            simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right hb0, ite_eq_left hb25, ite_eq_right hnb,
-              show (15:ℕ) ≠ 14 by decide, ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
-          · by_cases hnb : Payment.note s b.val
-            · simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right hb0, ite_eq_right hb25, ite_eq_left hnb,
-                show (15:ℕ) ≠ 14 by decide, ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
-            · simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right hb0, ite_eq_right hb25, ite_eq_right hnb,
-                show (15:ℕ) ≠ 14 by decide, ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]
-      · have hfix : ¬ Payment.fixed s b.val := fun h => hf (Or.inl h)
-        have hnb : ¬ Payment.note s b.val := fun h => hf (Or.inr (Or.inl h))
-        have hb0 : b.val ≠ 0 := fun h => hf (Or.inr (Or.inr (Or.inl h)))
-        have hb25 : b.val ≠ 25 := fun h => hf (Or.inr (Or.inr (Or.inr h)))
-        simp only [hn, hfix, hnb, hb0, hb25, or_self, ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]
-  · -- 16 ≤ lane < 20
-    rw [mul_assoc]; congr 1; rw [Finset.sum_mul]
-    apply Finset.sum_congr rfl; intro b _
-    unfold Payment.initial
-    by_cases hn : Payment.node b.val
-    · have hf : ¬ (Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
-      simp only [hn, hf, show 10 ≤ lane ∧ lane < 20 by omega, and_self, ↓reduceIte, mul_zero, zero_mul]
-    · by_cases hf : Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
-      · simp only [hn, hf, show lane ≠ 14 by omega, show lane ≠ 15 by omega, ↓reduceIte, sub_zero, H]
-      · simp only [hn, hf, ↓reduceIte, mul_zero, zero_mul]
-  · -- 20 ≤ lane < 23
-    rw [← mul_add, ← Finset.sum_add_distrib, mul_assoc]
-    congr 1; rw [Finset.sum_mul]
-    apply Finset.sum_congr rfl; intro b _
-    unfold Payment.initial
-    by_cases hn : Payment.node b.val
-    · have hf : ¬ (Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
-      simp only [hn, hf, show ¬ (10 ≤ lane ∧ lane < 20) by omega, show lane ≠ 23 by omega,
-        ↓reduceIte, sub_zero, zero_add, H]
-    · by_cases hf : Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
-      · simp only [hn, hf, show lane ≠ 14 by omega, show lane ≠ 15 by omega,
-          ↓reduceIte, sub_zero, add_zero, H]
-      · simp only [hn, hf, ↓reduceIte, mul_zero, add_zero, zero_mul]
-  · -- lane = 23
-    have h23 : lane = 23 := by omega
-    subst h23
-    rw [← mul_add, ← Finset.sum_add_distrib, mul_assoc, mul_assoc, ← mul_sub]
-    congr 1; rw [Finset.sum_mul, Finset.sum_mul, ← Finset.sum_sub_distrib]
-    apply Finset.sum_congr rfl; intro b _
-    unfold Payment.initial
-    by_cases hn : Payment.node b.val
-    · have hf : ¬ (Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
-      simp only [hn, hf, show ¬ ((10:ℕ) ≤ 23 ∧ 23 < 20) by decide, ↓reduceIte, zero_add, H]; ring
-    · by_cases hf : Payment.fixed s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
-      · simp only [hn, hf, show (23:ℕ) ≠ 14 by decide, show (23:ℕ) ≠ 15 by decide,
-          ↓reduceIte, sub_zero, add_zero, zero_mul, H]
-      · simp only [hn, hf, ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]
-
+  · rw [ite_eq_right h10]; by_cases h14 : lane < 14
+    · -- 10 ≤ lane < 14
+      rw [ite_eq_left h14]
+      cases ht : s.transfer
+      · simp only [Bool.false_eq_true, ↓reduceIte, ← mul_add, ← Finset.sum_add_distrib, mul_assoc]
+        congr 1; rw [Finset.sum_mul]
+        apply Finset.sum_congr rfl; intro b _
+        unfold Payment.initialD1
+        by_cases hn : Payment.node b.val
+        · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+          by_cases h33 : b.val = 33
+          · rw [h33] at hf
+            simp only [hn, hf, h33, hn33, show (33:ℕ) ≠ 4 by decide, show 10 ≤ lane ∧ lane < 20 by omega,
+              and_self, ht, Bool.false_eq_true, ↓reduceIte, zero_add, H]
+          · simp only [hn, hf, h33, show 10 ≤ lane ∧ lane < 20 by omega, and_self,
+              ↓reduceIte, add_zero, mul_zero, zero_mul]; split_ifs <;> simp
+        · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+          · have h33 : b.val ≠ 33 := fun h => hn (h ▸ hn33)
+            simp only [hn, hf, h33, show lane ≠ 14 by omega, show lane ≠ 15 by omega,
+              ↓reduceIte, sub_zero, add_zero, H]
+          · have h33 : b.val ≠ 33 := fun h => hn (h ▸ hn33)
+            simp only [hn, hf, h33, ↓reduceIte, add_zero, mul_zero, zero_mul]
+      · simp only [↓reduceIte, mul_assoc]
+        congr 1; rw [Finset.sum_mul]
+        apply Finset.sum_congr rfl; intro b _
+        unfold Payment.initialD1
+        by_cases hn : Payment.node b.val
+        · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+          simp only [hn, hf, show 10 ≤ lane ∧ lane < 20 by omega, ht, and_self, ↓reduceIte, mul_zero, zero_mul]; split_ifs <;> simp
+        · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+          · simp only [hn, hf, show lane ≠ 14 by omega, show lane ≠ 15 by omega, ↓reduceIte, sub_zero, H]
+          · simp only [hn, hf, ↓reduceIte, mul_zero, zero_mul]
+    · rw [ite_eq_right h14]; by_cases h14eq : lane = 14
+      · -- lane = 14
+        rw [ite_eq_left h14eq]
+        subst h14eq
+        cases ht : s.transfer
+        · simp only [Bool.false_eq_true, ↓reduceIte, ← mul_add, ← Finset.sum_add_distrib, mul_assoc, ← mul_sub]
+          congr 1; rw [Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul,
+            ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+          apply Finset.sum_congr rfl; intro b _
+          unfold Payment.initialD1
+          by_cases hn : Payment.node b.val
+          · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+            have hfix : ¬ Payment.fixedD1 s b.val := fun h => hf (Or.inl h)
+            have hnb : ¬ Payment.note s b.val := fun h => hf (Or.inr (Or.inl h))
+            have hb0 : b.val ≠ 0 := fun h => hf (Or.inr (Or.inr (Or.inl h)))
+            have hb25 : b.val ≠ 25 := fun h => hf (Or.inr (Or.inr (Or.inr h)))
+            by_cases h33 : b.val = 33
+            · rw [h33] at hfix hnb hb0 hb25; simp only [hn, hfix, hnb, hb0, hb25, h33, show (33:ℕ) ≠ 4 by decide, or_self,
+                show (10:ℕ) ≤ 14 ∧ 14 < 20 by decide, and_self, ht, Bool.false_eq_true,
+                ↓reduceIte, mul_zero, zero_mul, add_zero, zero_add, sub_zero, H, hn33]
+            · simp only [hn, hfix, hnb, hb0, hb25, h33, or_self,
+                show (10:ℕ) ≤ 14 ∧ 14 < 20 by decide, and_self, ↓reduceIte,
+                mul_zero, zero_mul, add_zero, sub_zero]; try (split_ifs <;> simp)
+          · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+            · have h33 : b.val ≠ 33 := fun h => hn (h ▸ hn33)
+              by_cases hb0 : b.val = 0
+              · have hnb : ¬ Payment.note s b.val := fun h => (hsub b h).1 hb0
+                have hb25 : b.val ≠ 25 := by omega
+                simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right h33, ite_eq_left hb0, ite_eq_right hnb, ite_eq_right hb25,
+                  ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
+              · by_cases hb25 : b.val = 25
+                · have hnb : ¬ Payment.note s b.val := fun h => (hsub b h).2 hb25
+                  simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right h33, ite_eq_right hb0, ite_eq_left hb25, ite_eq_right hnb,
+                    ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
+                · by_cases hnb : Payment.note s b.val
+                  · simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right h33, ite_eq_right hb0, ite_eq_right hb25, ite_eq_left hnb,
+                      ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
+                  · simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right h33, ite_eq_right hb0, ite_eq_right hb25, ite_eq_right hnb,
+                      ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]
+            · have h33 : b.val ≠ 33 := fun h => hn (h ▸ hn33)
+              have hfix : ¬ Payment.fixedD1 s b.val := fun h => hf (Or.inl h)
+              have hnb : ¬ Payment.note s b.val := fun h => hf (Or.inr (Or.inl h))
+              have hb0 : b.val ≠ 0 := fun h => hf (Or.inr (Or.inr (Or.inl h)))
+              have hb25 : b.val ≠ 25 := fun h => hf (Or.inr (Or.inr (Or.inr h)))
+              simp only [hn, h33, hfix, hnb, hb0, hb25, or_self, ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]; try (split_ifs <;> simp); try (split_ifs <;> simp)
+        · simp only [↓reduceIte, mul_assoc, ← mul_sub]
+          congr 1; rw [Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul,
+            ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+          apply Finset.sum_congr rfl; intro b _
+          unfold Payment.initialD1
+          by_cases hn : Payment.node b.val
+          · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+            have hfix : ¬ Payment.fixedD1 s b.val := fun h => hf (Or.inl h)
+            have hnb : ¬ Payment.note s b.val := fun h => hf (Or.inr (Or.inl h))
+            have hb0 : b.val ≠ 0 := fun h => hf (Or.inr (Or.inr (Or.inl h)))
+            have hb25 : b.val ≠ 25 := fun h => hf (Or.inr (Or.inr (Or.inr h)))
+            simp only [hn, hfix, hnb, hb0, hb25, or_self, ht, show (10:ℕ) ≤ 14 ∧ 14 < 20 by decide, and_self,
+              ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]; try (split_ifs <;> simp); try (split_ifs <;> simp)
+          · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+            · by_cases hb0 : b.val = 0
+              · have hnb : ¬ Payment.note s b.val := fun h => (hsub b h).1 hb0
+                have hb25 : b.val ≠ 25 := by omega
+                simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_left hb0, ite_eq_right hnb, ite_eq_right hb25,
+                  ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
+              · by_cases hb25 : b.val = 25
+                · have hnb : ¬ Payment.note s b.val := fun h => (hsub b h).2 hb25
+                  simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right hb0, ite_eq_left hb25, ite_eq_right hnb,
+                    ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
+                · by_cases hnb : Payment.note s b.val
+                  · simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right hb0, ite_eq_right hb25, ite_eq_left hnb,
+                      ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
+                  · simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right hb0, ite_eq_right hb25, ite_eq_right hnb,
+                      ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]
+            · have hfix : ¬ Payment.fixedD1 s b.val := fun h => hf (Or.inl h)
+              have hnb : ¬ Payment.note s b.val := fun h => hf (Or.inr (Or.inl h))
+              have hb0 : b.val ≠ 0 := fun h => hf (Or.inr (Or.inr (Or.inl h)))
+              have hb25 : b.val ≠ 25 := fun h => hf (Or.inr (Or.inr (Or.inr h)))
+              simp only [hn, hfix, hnb, hb0, hb25, or_self, ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]; try (split_ifs <;> simp); try (split_ifs <;> simp)
+      · rw [ite_eq_right h14eq]; by_cases h15eq : lane = 15
+        · -- lane = 15
+          rw [ite_eq_left h15eq]
+          subst h15eq
+          cases ht : s.transfer
+          · simp only [Bool.false_eq_true, ↓reduceIte, ← mul_add, ← Finset.sum_add_distrib, mul_assoc, ← mul_sub]
+            congr 1; rw [Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul,
+              ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+            apply Finset.sum_congr rfl; intro b _
+            unfold Payment.initialD1
+            by_cases hn : Payment.node b.val
+            · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+              have hfix : ¬ Payment.fixedD1 s b.val := fun h => hf (Or.inl h)
+              have hnb : ¬ Payment.note s b.val := fun h => hf (Or.inr (Or.inl h))
+              have hb0 : b.val ≠ 0 := fun h => hf (Or.inr (Or.inr (Or.inl h)))
+              have hb25 : b.val ≠ 25 := fun h => hf (Or.inr (Or.inr (Or.inr h)))
+              by_cases h33 : b.val = 33
+              · rw [h33] at hfix hnb hb0 hb25; simp only [hn, hfix, hnb, hb0, hb25, h33, show (33:ℕ) ≠ 4 by decide, or_self,
+                  show (10:ℕ) ≤ 15 ∧ 15 < 20 by decide, and_self, ht, Bool.false_eq_true,
+                  ↓reduceIte, mul_zero, zero_mul, add_zero, zero_add, sub_zero, H, hn33]
+              · simp only [hn, hfix, hnb, hb0, hb25, h33, or_self,
+                  show (10:ℕ) ≤ 15 ∧ 15 < 20 by decide, and_self, ↓reduceIte,
+                  mul_zero, zero_mul, add_zero, sub_zero]; try (split_ifs <;> simp)
+            · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+              · have h33 : b.val ≠ 33 := fun h => hn (h ▸ hn33)
+                by_cases hb0 : b.val = 0
+                · have hnb : ¬ Payment.note s b.val := fun h => (hsub b h).1 hb0
+                  have hb25 : b.val ≠ 25 := by omega
+                  simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right h33, ite_eq_left hb0, ite_eq_right hnb, ite_eq_right hb25,
+                    show (15:ℕ) ≠ 14 by decide, ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
+                · by_cases hb25 : b.val = 25
+                  · have hnb : ¬ Payment.note s b.val := fun h => (hsub b h).2 hb25
+                    simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right h33, ite_eq_right hb0, ite_eq_left hb25, ite_eq_right hnb,
+                      show (15:ℕ) ≠ 14 by decide, ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
+                  · by_cases hnb : Payment.note s b.val
+                    · simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right h33, ite_eq_right hb0, ite_eq_right hb25, ite_eq_left hnb,
+                        show (15:ℕ) ≠ 14 by decide, ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
+                    · simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right h33, ite_eq_right hb0, ite_eq_right hb25, ite_eq_right hnb,
+                        show (15:ℕ) ≠ 14 by decide, ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]
+              · have h33 : b.val ≠ 33 := fun h => hn (h ▸ hn33)
+                have hfix : ¬ Payment.fixedD1 s b.val := fun h => hf (Or.inl h)
+                have hnb : ¬ Payment.note s b.val := fun h => hf (Or.inr (Or.inl h))
+                have hb0 : b.val ≠ 0 := fun h => hf (Or.inr (Or.inr (Or.inl h)))
+                have hb25 : b.val ≠ 25 := fun h => hf (Or.inr (Or.inr (Or.inr h)))
+                simp only [hn, h33, hfix, hnb, hb0, hb25, or_self, ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]; try (split_ifs <;> simp); try (split_ifs <;> simp)
+          · simp only [↓reduceIte, mul_assoc, ← mul_sub]
+            congr 1; rw [Finset.sum_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul,
+              ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+            apply Finset.sum_congr rfl; intro b _
+            unfold Payment.initialD1
+            by_cases hn : Payment.node b.val
+            · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+              have hfix : ¬ Payment.fixedD1 s b.val := fun h => hf (Or.inl h)
+              have hnb : ¬ Payment.note s b.val := fun h => hf (Or.inr (Or.inl h))
+              have hb0 : b.val ≠ 0 := fun h => hf (Or.inr (Or.inr (Or.inl h)))
+              have hb25 : b.val ≠ 25 := fun h => hf (Or.inr (Or.inr (Or.inr h)))
+              simp only [hn, hfix, hnb, hb0, hb25, or_self, ht, show (10:ℕ) ≤ 15 ∧ 15 < 20 by decide, and_self,
+                ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]; try (split_ifs <;> simp); try (split_ifs <;> simp)
+            · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+              · by_cases hb0 : b.val = 0
+                · have hnb : ¬ Payment.note s b.val := fun h => (hsub b h).1 hb0
+                  have hb25 : b.val ≠ 25 := by omega
+                  simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_left hb0, ite_eq_right hnb, ite_eq_right hb25,
+                    show (15:ℕ) ≠ 14 by decide, ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
+                · by_cases hb25 : b.val = 25
+                  · have hnb : ¬ Payment.note s b.val := fun h => (hsub b h).2 hb25
+                    simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right hb0, ite_eq_left hb25, ite_eq_right hnb,
+                      show (15:ℕ) ≠ 14 by decide, ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
+                  · by_cases hnb : Payment.note s b.val
+                    · simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right hb0, ite_eq_right hb25, ite_eq_left hnb,
+                        show (15:ℕ) ≠ 14 by decide, ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]; ring
+                    · simp only [ite_eq_right hn, ite_eq_left hf, ite_eq_right hb0, ite_eq_right hb25, ite_eq_right hnb,
+                        show (15:ℕ) ≠ 14 by decide, ↓reduceIte, zero_mul, add_zero, zero_add, sub_zero, H]
+              · have hfix : ¬ Payment.fixedD1 s b.val := fun h => hf (Or.inl h)
+                have hnb : ¬ Payment.note s b.val := fun h => hf (Or.inr (Or.inl h))
+                have hb0 : b.val ≠ 0 := fun h => hf (Or.inr (Or.inr (Or.inl h)))
+                have hb25 : b.val ≠ 25 := fun h => hf (Or.inr (Or.inr (Or.inr h)))
+                simp only [hn, hfix, hnb, hb0, hb25, or_self, ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]; try (split_ifs <;> simp); try (split_ifs <;> simp)
+        · rw [ite_eq_right h15eq]; by_cases h20 : lane < 20
+          · -- 16 ≤ lane < 20
+            rw [ite_eq_left h20]
+            cases ht : s.transfer
+            · simp only [Bool.false_eq_true, ↓reduceIte, ← mul_add, ← Finset.sum_add_distrib, mul_assoc]
+              congr 1; rw [Finset.sum_mul]
+              apply Finset.sum_congr rfl; intro b _
+              unfold Payment.initialD1
+              by_cases hn : Payment.node b.val
+              · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+                by_cases h33 : b.val = 33
+                · rw [h33] at hf
+                  simp only [hn, hf, h33, hn33, show (33:ℕ) ≠ 4 by decide, show 10 ≤ lane ∧ lane < 20 by omega,
+                    and_self, ht, Bool.false_eq_true, ↓reduceIte, zero_add, H]
+                · simp only [hn, hf, h33, show 10 ≤ lane ∧ lane < 20 by omega, and_self,
+                    ↓reduceIte, add_zero, mul_zero, zero_mul]; split_ifs <;> simp
+              · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+                · have h33 : b.val ≠ 33 := fun h => hn (h ▸ hn33)
+                  simp only [hn, hf, h33, show lane ≠ 14 by omega, show lane ≠ 15 by omega,
+                    ↓reduceIte, sub_zero, add_zero, H]
+                · have h33 : b.val ≠ 33 := fun h => hn (h ▸ hn33)
+                  simp only [hn, hf, h33, ↓reduceIte, add_zero, mul_zero, zero_mul]
+            · simp only [↓reduceIte, mul_assoc]
+              congr 1; rw [Finset.sum_mul]
+              apply Finset.sum_congr rfl; intro b _
+              unfold Payment.initialD1
+              by_cases hn : Payment.node b.val
+              · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+                simp only [hn, hf, show 10 ≤ lane ∧ lane < 20 by omega, ht, and_self, ↓reduceIte, mul_zero, zero_mul]; split_ifs <;> simp
+              · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+                · simp only [hn, hf, show lane ≠ 14 by omega, show lane ≠ 15 by omega, ↓reduceIte, sub_zero, H]
+                · simp only [hn, hf, ↓reduceIte, mul_zero, zero_mul]
+          · rw [ite_eq_right h20]; by_cases h22 : lane < 22
+            · -- 20 ≤ lane < 22
+              rw [ite_eq_left h22]
+              rw [← mul_add, ← Finset.sum_add_distrib, mul_assoc]
+              congr 1; rw [Finset.sum_mul]
+              apply Finset.sum_congr rfl; intro b _
+              unfold Payment.initialD1
+              by_cases hn : Payment.node b.val
+              · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+                simp only [hn, hf, show ¬ (10 ≤ lane ∧ lane < 20) by omega, show lane ≠ 22 by omega,
+                  show lane ≠ 23 by omega, ↓reduceIte, sub_zero, zero_add, H]
+                split_ifs <;> rfl
+              · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+                · simp only [hn, hf, show lane ≠ 14 by omega, show lane ≠ 15 by omega,
+                    ↓reduceIte, sub_zero, add_zero, H]
+                · simp only [hn, hf, ↓reduceIte, mul_zero, add_zero, zero_mul]
+            · rw [ite_eq_right h22]; by_cases h22eq : lane = 22
+              · -- lane = 22
+                rw [ite_eq_left h22eq]
+                subst h22eq
+                cases ht : s.transfer
+                · simp only [Bool.false_eq_true, ↓reduceIte, add_zero, ← mul_add, ← Finset.sum_add_distrib,
+                    mul_assoc, ← mul_sub]
+                  congr 1; rw [Finset.sum_mul, Finset.sum_mul, ← Finset.sum_sub_distrib]
+                  apply Finset.sum_congr rfl; intro b _
+                  unfold Payment.initialD1
+                  by_cases hn : Payment.node b.val
+                  · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+                    by_cases h4 : b.val = 4
+                    · rw [h4] at hn hf; simp only [hn, hn4, hf, h4, show (4:ℕ) ≠ 33 by decide, show ¬ ((10:ℕ) ≤ 22 ∧ 22 < 20) by decide,
+                        ↓reduceIte, zero_add, H, mul_zero, sub_self]
+                    · by_cases h33 : b.val = 33
+                      · rw [h33] at hn hf; simp only [hn, hn33, hf, h33, show (33:ℕ) ≠ 4 by decide, show (22:ℕ) ≠ 23 by decide,
+                          show ¬ ((10:ℕ) ≤ 22 ∧ 22 < 20) by decide, ht, Bool.false_eq_true,
+                          ↓reduceIte, zero_add, zero_mul, sub_zero, H]
+                      · simp only [hn, hf, h4, h33, show (22:ℕ) ≠ 23 by decide,
+                          show ¬ ((10:ℕ) ≤ 22 ∧ 22 < 20) by decide, ↓reduceIte, zero_add, zero_mul, sub_zero, H]
+                  · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+                    · have h4 : b.val ≠ 4 := fun h => hn (h ▸ hn4)
+                      simp only [hn, hf, h4, show (22:ℕ) ≠ 14 by decide, show (22:ℕ) ≠ 15 by decide,
+                        ↓reduceIte, sub_zero, add_zero, zero_mul, H]
+                    · have h4 : b.val ≠ 4 := fun h => hn (h ▸ hn4)
+                      simp only [hn, hf, h4, ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]
+                · simp only [↓reduceIte, ← mul_add, ← Finset.sum_add_distrib, mul_assoc, ← mul_sub]
+                  congr 1; rw [Finset.sum_mul, Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+                  apply Finset.sum_congr rfl; intro b _
+                  unfold Payment.initialD1
+                  by_cases hn : Payment.node b.val
+                  · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+                    by_cases h4 : b.val = 4
+                    · rw [h4] at hn hf; simp only [hn, hn4, hf, h4, show (4:ℕ) ≠ 33 by decide, show ¬ ((10:ℕ) ≤ 22 ∧ 22 < 20) by decide,
+                        ↓reduceIte, zero_add, add_zero, H, mul_zero, sub_self]
+                    · by_cases h33 : b.val = 33
+                      · rw [h33] at hn hf; simp only [hn, hn33, hf, h33, show (33:ℕ) ≠ 4 by decide, show ¬ ((10:ℕ) ≤ 22 ∧ 22 < 20) by decide,
+                          ht, ↓reduceIte, zero_add, zero_mul, H]; ring
+                      · simp only [hn, hf, h4, h33, show (22:ℕ) ≠ 23 by decide,
+                          show ¬ ((10:ℕ) ≤ 22 ∧ 22 < 20) by decide, ↓reduceIte, zero_add, zero_mul, add_zero, sub_zero, H]
+                  · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+                    · have h4 : b.val ≠ 4 := fun h => hn (h ▸ hn4)
+                      have h33 : b.val ≠ 33 := fun h => hn (h ▸ hn33)
+                      simp only [hn, hf, h4, h33, show (22:ℕ) ≠ 14 by decide, show (22:ℕ) ≠ 15 by decide,
+                        ↓reduceIte, sub_zero, add_zero, zero_mul, H]
+                    · have h4 : b.val ≠ 4 := fun h => hn (h ▸ hn4)
+                      have h33 : b.val ≠ 33 := fun h => hn (h ▸ hn33)
+                      simp only [hn, hf, h4, h33, ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]
+              · rw [ite_eq_right h22eq]
+                -- lane = 23
+                have h23 : lane = 23 := by omega
+                subst h23
+                rw [← mul_add, ← mul_add, mul_assoc (localSelector x 0) _ (zf 23),
+                  mul_assoc (localSelector x 0) _ (1095962629 : F), ← mul_add, ← mul_sub]
+                congr 1
+                simp only [add_mul, Finset.sum_mul, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+                apply Finset.sum_congr rfl; intro b _
+                unfold Payment.initialD1
+                by_cases hn : Payment.node b.val
+                · have hf : ¬ (Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25) := fun h => hdisj b ⟨hn, h⟩
+                  by_cases h4 : b.val = 4
+                  · rw [h4] at hn hf
+                    simp only [hn, hn4, hf, h4, show (4:ℕ) ≠ 33 by decide,
+                      show ¬ ((10:ℕ) ≤ 23 ∧ 23 < 20) by decide,
+                      show (23:ℕ) ≠ 22 by decide, ↓reduceIte, zero_mul, zero_add, add_zero, H]
+                    norm_num
+                    ring
+                  · by_cases h33 : b.val = 33
+                    · rw [h33] at hn hf
+                      simp only [hn, hn33, hf, h33, show (33:ℕ) ≠ 4 by decide,
+                        show ¬ ((10:ℕ) ≤ 23 ∧ 23 < 20) by decide,
+                        show (23:ℕ) ≠ 22 by decide, ↓reduceIte, zero_mul, zero_add, add_zero, H]
+                      norm_num
+                      ring
+                    · simp only [hn, hf, h4, h33, show ¬ ((10:ℕ) ≤ 23 ∧ 23 < 20) by decide,
+                        show (23:ℕ) ≠ 22 by decide, ↓reduceIte, zero_mul, zero_add, add_zero, H]
+                      ring
+                · by_cases hf : Payment.fixedD1 s b.val ∨ Payment.note s b.val ∨ b.val = 0 ∨ b.val = 25
+                  · have h4 : b.val ≠ 4 := fun h => hn (h ▸ hn4)
+                    have h33 : b.val ≠ 33 := fun h => hn (h ▸ hn33)
+                    simp only [hn, hf, h4, h33, show (23:ℕ) ≠ 14 by decide, show (23:ℕ) ≠ 15 by decide,
+                      ↓reduceIte, sub_zero, add_zero, zero_mul, H]
+                  · have h4 : b.val ≠ 4 := fun h => hn (h ▸ hn4)
+                    have h33 : b.val ≠ 33 := fun h => hn (h ▸ hn33)
+                    simp only [hn, hf, h4, h33, ↓reduceIte, mul_zero, zero_mul, add_zero, sub_zero]
 private theorem schedule_lane_high (s : Payment.Statement) (x : Fin 10 → F) (zf : Payment.State)
     (lane : ℕ) (hl1 : 24 ≤ lane) (hl2 : lane < 48) :
     let H : Fin 64 → F := fun b => Payment.blockSelector x b.val
     let nodesV : F := (∑ j : Fin 64, if 4 ≤ j.val ∧ j.val < 25 then H j else 0) +
       (∑ j : Fin 64, if 33 ≤ j.val ∧ j.val < 57 then H j else 0)
-    let fixedV : F := if s.transfer then H 3 + H 29 + H 32 else H 3 + H 27 + H 28 + H 29 + H 32
+    let fixedV : F := if s.transfer then H 3 else H 3 + H 27 + H 28 + H 32
+    let recSaltBlkV : F := if s.transfer then H 32 else 0
+    let b0V : F := fixedV + H 29 + recSaltBlkV
     let c6V : F := H 26
     let c8V : F := H 2 + H 31 + (if s.transfer then H 28 else 0)
     let c10V : F := H 0 + nodesV
     let c14V : F := H 1 + H 25 + H 30 + (if s.transfer then H 27 else 0)
-    let b6V := fixedV + c6V
+    let b6V := b0V + c6V
     let b8V := b6V + c8V
     let b10V := b8V + c10V
     let b14V := b10V + c14V
-    let s0V := Payment.localSelector x 12 * fixedV
+    let s0V := Payment.localSelector x 12 * b0V
     let s1V := Payment.localSelector x 12 * b6V
     let s2V := Payment.localSelector x 12 * b8V
     let s3V := Payment.localSelector x 12 * b10V
     let s4V := Payment.localSelector x 12 * b14V
+    let low12SaltDomV : F := Payment.localSelector x 12 *
+      (H 29 * (0x41530007 : F) + recSaltBlkV * (0x41530008 : F))
     schedLane s x zf lane =
       (if lane - 24 < 6 then s0V
        else if lane - 24 < 8 then s1V
        else if lane - 24 < 10 then s2V
        else if lane - 24 < 14 then s3V
-       else s4V) * zf (lane - 24) := by
-  intro H nodesV fixedV c6V c8V c10V c14V b6V b8V b10V b14V s0V s1V s2V s3V s4V
+       else s4V) * zf (lane - 24) - (if lane = 24 then low12SaltDomV else 0) := by
+  intro H nodesV fixedV recSaltBlkV b0V c6V c8V c10V c14V b6V b8V b10V b14V
+    s0V s1V s2V s3V s4V low12SaltDomV
   unfold schedLane
   rw [ite_eq_right (by omega), zero_add, ite_eq_left ⟨hl1, hl2⟩]
   have hr : (∑ r : Fin 1024, if r.val / 16 < 57 ∧ r.val % 16 = 12 ∧ Payment.chunk s (r.val / 16) ≤ lane - 24 then
-      Payment.selector x r.val * zf (lane - 24) else 0) =
+      Payment.selector x r.val * (zf (lane - 24) - algebraMap M F (Payment.domainWord s (r.val / 16) (lane - 24))) else 0) =
       ∑ r : Fin 1024, if r.val % 16 = 12 then
-        Payment.selector x r.val * (if r.val / 16 < 57 ∧ Payment.chunk s (r.val / 16) ≤ lane - 24 then zf (lane - 24) else 0)
+        Payment.selector x r.val * (if r.val / 16 < 57 ∧ Payment.chunk s (r.val / 16) ≤ lane - 24 then
+          zf (lane - 24) - algebraMap M F (Payment.domainWord s (r.val / 16) (lane - 24)) else 0)
       else 0 := by
     apply Finset.sum_congr rfl; intro r _
     by_cases h12 : r.val % 16 = 12 <;> by_cases hc : r.val / 16 < 57 ∧ Payment.chunk s (r.val / 16) ≤ lane - 24 <;>
       simp [h12, hc]
-  have hmod12 := sum_r_mod16_eq x 12 (fun b => if b.val < 57 ∧ Payment.chunk s b.val ≤ lane - 24 then zf (lane - 24) else 0)
+  have hmod12 := sum_r_mod16_eq x 12 (fun b => if b.val < 57 ∧ Payment.chunk s b.val ≤ lane - 24 then
+    zf (lane - 24) - algebraMap M F (Payment.domainWord s b.val (lane - 24)) else 0)
   simp only [show (12 : Fin 16).val = 12 from rfl] at hmod12
   rw [hr, hmod12]
-  have hpull : (∑ b : Fin 64, H b * (if b.val < 57 ∧ Payment.chunk s b.val ≤ lane - 24 then zf (lane - 24) else 0)) =
-      (∑ b : Fin 64, if b.val < 57 ∧ Payment.chunk s b.val ≤ lane - 24 then H b else 0) * zf (lane - 24) := by
-    rw [Finset.sum_mul]; apply Finset.sum_congr rfl; intro b _
-    by_cases hc : b.val < 57 ∧ Payment.chunk s b.val ≤ lane - 24 <;> simp [hc]
-  rw [hpull, ← mul_assoc]
-  congr 1
+  have hsplit_dom : (∑ b : Fin 64, H b * (if b.val < 57 ∧ Payment.chunk s b.val ≤ lane - 24 then
+        zf (lane - 24) - algebraMap M F (Payment.domainWord s b.val (lane - 24)) else 0)) =
+      (∑ b : Fin 64, if b.val < 57 ∧ Payment.chunk s b.val ≤ lane - 24 then H b else 0) * zf (lane - 24) -
+      (∑ b : Fin 64, if b.val < 57 ∧ Payment.chunk s b.val ≤ lane - 24 then
+        H b * algebraMap M F (Payment.domainWord s b.val (lane - 24)) else 0) := by
+    rw [Finset.sum_mul, ← Finset.sum_sub_distrib]
+    apply Finset.sum_congr rfl; intro b _
+    by_cases hc : b.val < 57 ∧ Payment.chunk s b.val ≤ lane - 24 <;> simp [hc, mul_sub]
+  rw [hsplit_dom, mul_sub, ← mul_assoc]
   have hpt (k : Fin 64) : H k = ∑ b : Fin 64, if b.val = k.val then H b else 0 := by
     rw [Finset.sum_eq_single k]
     · simp
     · intro b _ hb; simp [show b.val ≠ k.val from fun h => hb (Fin.ext h)]
     · intro h; exact absurd (Finset.mem_univ k) h
+  have hdom_eq : Payment.localSelector x 12 *
+      (∑ b : Fin 64, if b.val < 57 ∧ Payment.chunk s b.val ≤ lane - 24 then
+        H b * algebraMap M F (Payment.domainWord s b.val (lane - 24)) else 0) =
+      if lane = 24 then low12SaltDomV else 0 := by
+    by_cases h24 : lane = 24
+    · subst h24
+      simp only [↓reduceIte, low12SaltDomV]
+      congr 1
+      have hdom_false : algebraMap M F (V2Model.FG.domain false) = (0x41530007 : F) := by
+        unfold V2Model.FG.domain; simp only [Bool.false_eq_true, ↓reduceIte]; norm_cast
+      have hdom_true : algebraMap M F (V2Model.FG.domain true) = (0x41530008 : F) := by
+        unfold V2Model.FG.domain; simp only [↓reduceIte]; norm_cast
+      have hch29 : Payment.chunk s 29 = 0 := by unfold Payment.chunk Payment.fixed; simp
+      have hch32_t : s.transfer = true → Payment.chunk s 32 = 0 := by
+        intro h; unfold Payment.chunk Payment.fixed; simp [h]
+      dsimp only [recSaltBlkV]
+      cases ht : s.transfer
+      · simp only [Bool.false_eq_true, ↓reduceIte, zero_mul, add_zero, hpt 29, Finset.sum_mul]
+        apply Finset.sum_congr rfl; intro b _
+        unfold Payment.domainWord
+        by_cases hb29 : b.val = 29
+        · simp [hb29, hch29]; left; exact hdom_false
+        · simp [hb29, ht]
+      · simp only [↓reduceIte, hpt 29, hpt 32, Finset.sum_mul, ← Finset.sum_add_distrib]
+        apply Finset.sum_congr rfl; intro b _
+        unfold Payment.domainWord
+        by_cases hb29 : b.val = 29
+        · simp [hb29, hch29]; left; exact hdom_false
+        · by_cases hb32 : b.val = 32
+          · simp [hb29, hb32, ht, hch32_t ht]; left; exact hdom_true
+          · simp [hb29, hb32, ht]
+    · simp only [ite_eq_right h24]
+      have hne0 : lane - 24 ≠ 0 := by omega
+      have hzero : (∑ b : Fin 64, if b.val < 57 ∧ Payment.chunk s b.val ≤ lane - 24 then
+          H b * algebraMap M F (Payment.domainWord s b.val (lane - 24)) else 0) = 0 := by
+        apply Finset.sum_eq_zero; intro b _
+        split_ifs
+        · unfold Payment.domainWord; simp [hne0]
+        · rfl
+      rw [hzero, mul_zero]
+  rw [hdom_eq]
+  congr 1; congr 1
   have hnodes : nodesV = ∑ b : Fin 64, if Payment.node b.val then H b else 0 := by
     dsimp only [nodesV]; rw [← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl; intro b _; unfold Payment.node
     by_cases h1 : 4 ≤ b.val ∧ b.val < 25 <;> by_cases h2 : 33 ≤ b.val ∧ b.val < 57 <;>
       simp [h1, h2] <;> omega
-  -- Compare the coefficient of each `b : Fin 64` for both `s.transfer = false` and `true`.
+  have hb0_eq : b0V = if s.transfer then H 3 + H 29 + H 32 else H 3 + H 27 + H 28 + H 29 + H 32 := by
+    dsimp only [b0V, fixedV, recSaltBlkV]
+    cases s.transfer <;> simp <;> ring
   have hsum_k (k : ℕ) (hk : k ∈ ([0, 6, 8, 10, 14] : List ℕ)) :
       (∑ b : Fin 64, if b.val < 57 ∧ Payment.chunk s b.val ≤ k then H b else 0) =
-      (if k = 0 then fixedV else if k = 6 then b6V else if k = 8 then b8V
+      (if k = 0 then b0V else if k = 6 then b6V else if k = 8 then b8V
        else if k = 10 then b10V else b14V) := by
-    dsimp only [b14V, b10V, b8V, b6V, fixedV, c6V, c8V, c10V, c14V]
-    rw [hnodes]
+    dsimp only [b14V, b10V, b8V, b6V, c6V, c8V, c10V, c14V]
+    rw [hb0_eq, hnodes]
     cases ht : s.transfer
     · simp only [Bool.false_eq_true, ↓reduceIte, add_zero]
       have hchunk_cases : ∀ b : Fin 64,
@@ -1270,6 +1545,7 @@ private theorem schedule_lane_high (s : Payment.Statement) (x : Fin 10 → F) (z
   · rw [heq_k 14 (fun b => by have := hchunk_step b; simp only [List.mem_cons, List.not_mem_nil, or_false] at this; omega),
       hsum_k 14 (by decide)]; rfl
 
+set_option maxHeartbeats 800000 in
 theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ → F)
     (hpack : PackedOK packed f) (s : Payment.Statement) (variant : Variant24)
     (hvar : match variant with | .PrivateTransfer => s.transfer = true | .Withdrawal => s.transfer = false)
@@ -1302,50 +1578,44 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
   obtain ⟨fc2, efc2, cfc2, vfc2⟩ := f_add fc1 h25 cfc1 ch25
   obtain ⟨h30, eh30, ch30, vh30⟩ := rh 30#usize (by decide)
   obtain ⟨fc, efc, cfc, vfc⟩ := f_add fc2 h30 cfc2 ch30
-  have hvar_split : ∃ tFirst fixed c8t c14t,
+  have hvar_split : ∃ tFirst fixed recSaltBlk c8t c14t,
       (match (generalizing := false) variant with
       | .PrivateTransfer => do
           let q6 ← Array.index_usize sel.high 27#usize
           let q7 ← Array.index_usize sel.high 3#usize
-          let q8 ← Array.index_usize sel.high 29#usize
-          let q9 ← Quintic.add q7 q8
-          let q10 ← Array.index_usize sel.high 32#usize
-          let q11 ← Quintic.add q9 q10
-          let q12 ← Array.index_usize sel.high 28#usize
-          Result.ok (q6, q11, q12, q6)
+          let q8 ← Array.index_usize sel.high 32#usize
+          let q9 ← Array.index_usize sel.high 28#usize
+          Result.ok (q6, q7, q8, q9, q6)
       | .Withdrawal => do
           let q6 ← Array.index_usize sel.high 3#usize
           let q7 ← Array.index_usize sel.high 27#usize
           let q8 ← Quintic.add q6 q7
           let q9 ← Array.index_usize sel.high 28#usize
           let q10 ← Quintic.add q8 q9
-          let q11 ← Array.index_usize sel.high 29#usize
+          let q11 ← Array.index_usize sel.high 32#usize
           let q12 ← Quintic.add q10 q11
-          let q13 ← Array.index_usize sel.high 32#usize
-          let q14 ← Quintic.add q12 q13
-          Result.ok (Quintic.ZERO, q14, Quintic.ZERO, Quintic.ZERO)) =
-        Result.ok (tFirst, fixed, c8t, c14t) ∧
-      CanonF tFirst ∧ CanonF fixed ∧ CanonF c8t ∧ CanonF c14t ∧
+          Result.ok (Quintic.ZERO, q12, Quintic.ZERO, Quintic.ZERO, Quintic.ZERO)) =
+        Result.ok (tFirst, fixed, recSaltBlk, c8t, c14t) ∧
+      CanonF tFirst ∧ CanonF fixed ∧ CanonF recSaltBlk ∧ CanonF c8t ∧ CanonF c14t ∧
       absF tFirst = (if s.transfer then Payment.blockSelector x 27 else 0) ∧
       absF fixed = (if s.transfer then
-        Payment.blockSelector x 3 + Payment.blockSelector x 29 + Payment.blockSelector x 32
-        else Payment.blockSelector x 3 + Payment.blockSelector x 27 + Payment.blockSelector x 28 +
-          Payment.blockSelector x 29 + Payment.blockSelector x 32) ∧
+        Payment.blockSelector x 3
+        else Payment.blockSelector x 3 + Payment.blockSelector x 27 +
+          Payment.blockSelector x 28 + Payment.blockSelector x 32) ∧
+      absF recSaltBlk = (if s.transfer then Payment.blockSelector x 32 else 0) ∧
       absF c8t = (if s.transfer then Payment.blockSelector x 28 else 0) ∧
       absF c14t = (if s.transfer then Payment.blockSelector x 27 else 0) := by
     cases variant
     · dsimp only at hvar
       obtain ⟨h27, eh27, ch27, vh27⟩ := rh 27#usize (by decide)
       obtain ⟨h3, eh3, ch3, vh3⟩ := rh 3#usize (by decide)
-      obtain ⟨h29, eh29, ch29, vh29⟩ := rh 29#usize (by decide)
-      obtain ⟨fa, efa, cfa, vfa⟩ := f_add h3 h29 ch3 ch29
       obtain ⟨h32, eh32, ch32, vh32⟩ := rh 32#usize (by decide)
-      obtain ⟨fb, efb, cfb, vfb⟩ := f_add fa h32 cfa ch32
       obtain ⟨h28, eh28, ch28, vh28⟩ := rh 28#usize (by decide)
-      refine ⟨h27, fb, h28, h27, ?_, ch27, cfb, ch28, ch27, ?_, ?_, ?_, ?_⟩
-      · simp only [eh27, eh3, eh29, efa, eh32, efb, eh28, bind_ok]
+      refine ⟨h27, h3, h32, h28, h27, ?_, ch27, ch3, ch32, ch28, ch27, ?_, ?_, ?_, ?_, ?_⟩
+      · simp only [eh27, eh3, eh32, eh28, bind_ok]
       · simp [hvar, vh27]
-      · simp [hvar, vfb, vfa, vh3, vh29, vh32]
+      · simp [hvar, vh3]
+      · simp [hvar, vh32]
       · simp [hvar, vh28]
       · simp [hvar, vh27]
     · dsimp only at hvar
@@ -1354,152 +1624,206 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
       obtain ⟨fa, efa, cfa, vfa⟩ := f_add h3 h27 ch3 ch27
       obtain ⟨h28, eh28, ch28, vh28⟩ := rh 28#usize (by decide)
       obtain ⟨fb, efb, cfb, vfb⟩ := f_add fa h28 cfa ch28
-      obtain ⟨h29, eh29, ch29, vh29⟩ := rh 29#usize (by decide)
-      obtain ⟨fc', efc', cfc', vfc'⟩ := f_add fb h29 cfb ch29
       obtain ⟨h32, eh32, ch32, vh32⟩ := rh 32#usize (by decide)
-      obtain ⟨fd, efd, cfd, vfd⟩ := f_add fc' h32 cfc' ch32
-      refine ⟨Quintic.ZERO, fd, Quintic.ZERO, Quintic.ZERO, ?_, canon_quintic_zero, cfd,
-        canon_quintic_zero, canon_quintic_zero, ?_, ?_, ?_, ?_⟩
-      · simp only [eh3, eh27, efa, eh28, efb, eh29, efc', eh32, efd, bind_ok]
+      obtain ⟨fd, efd, cfd, vfd⟩ := f_add fb h32 cfb ch32
+      refine ⟨Quintic.ZERO, fd, Quintic.ZERO, Quintic.ZERO, Quintic.ZERO, ?_,
+        canon_quintic_zero, cfd, canon_quintic_zero, canon_quintic_zero, canon_quintic_zero,
+        ?_, ?_, ?_, ?_, ?_⟩
+      · simp only [eh3, eh27, efa, eh28, efb, eh32, efd, bind_ok]
       · simp [hvar, absF_zero]
-      · simp [hvar, vfd, vfc', vfb, vfa, vh3, vh27, vh28, vh29, vh32]
+      · simp [hvar, vfd, vfb, vfa, vh3, vh27, vh28, vh32]
       · simp [hvar, absF_zero]
       · simp [hvar, absF_zero]
-  obtain ⟨tFirst, fixed, c8t, c14t, evar, ctFirst, cfixed, cc8t, cc14t, vtFirst, vfixed, vc8t, vc14t⟩ := hvar_split
+      · simp [hvar, absF_zero]
+  obtain ⟨tFirst, fixed, recSaltBlk, c8t, c14t, evar,
+    ctFirst, cfixed, crecSaltBlk, cc8t, cc14t,
+    vtFirst, vfixed, vrecSaltBlk, vc8t, vc14t⟩ := hvar_split
   obtain ⟨l0, el0, cl0, vl0⟩ := rl 0#usize (by decide)
+  obtain ⟨pLow0, epLow0, hpLow0_v, hpLow0_b⟩ := build_multiplier l0 cl0
   obtain ⟨q7, eq7, cq7, vq7⟩ := f_add fc tFirst cfc ctFirst
   obtain ⟨q8, eq8, cq8, vq8⟩ := f_add q7 fixed cq7 cfixed
-  obtain ⟨fullInit, efullInit, cfullInit, vfullInit⟩ := f_mul l0 q8 cl0 cq8
-  obtain ⟨nodeInit, enodeInit, cnodeInit, vnodeInit⟩ := f_mul l0 nodes cl0 cnodes
-  obtain ⟨pFull, epFull, hpFull_v, hpFull_b⟩ := build_multiplier fullInit cfullInit
+  obtain ⟨fullInit, efullInit, cfullInit, vfullInit⟩ := prepared_mul pLow0 q8 hpLow0_b cq8
+  obtain ⟨nodeInit, enodeInit, cnodeInit, vnodeInit⟩ := prepared_mul pLow0 nodes hpLow0_b cnodes
+  obtain ⟨h4, eh4, ch4, vh4⟩ := rh 4#usize (by decide)
+  obtain ⟨inLeaf, einLeaf, cinLeaf, vinLeaf⟩ := prepared_mul pLow0 h4 hpLow0_b ch4
+  obtain ⟨h33, eh33, ch33, vh33⟩ := rh 33#usize (by decide)
+  obtain ⟨outLeaf, eoutLeaf, coutLeaf, voutLeaf⟩ := prepared_mul pLow0 h33 hpLow0_b ch33
+  obtain ⟨pairLeaf, epairLeaf, cpairLeaf, vpairLeaf⟩ := f_add inLeaf outLeaf cinLeaf coutLeaf
+  have hright_split : ∃ pRight outLeafOcc,
+      (match (generalizing := false) variant with
+      | .PrivateTransfer => do
+          let p ← Prepared.new fullInit
+          Result.ok (p, outLeaf)
+      | .Withdrawal => do
+          let q11 ← Quintic.add fullInit outLeaf
+          let p ← Prepared.new q11
+          Result.ok (p, Quintic.ZERO)) = Result.ok (pRight, outLeafOcc) ∧
+      CanonF outLeafOcc ∧
+      (∀ q, CanonF q → ∃ r, Prepared.mul pRight q = Result.ok r ∧ CanonF r ∧
+        absF r = (if s.transfer then absF fullInit else absF fullInit + absF outLeaf) * absF q) ∧
+      absF outLeafOcc = (if s.transfer then absF outLeaf else 0) := by
+    cases variant
+    · dsimp only at hvar
+      obtain ⟨p, ep, hp_v, hp_b⟩ := build_multiplier fullInit cfullInit
+      refine ⟨p, outLeaf, by simp only [ep, bind_ok], coutLeaf, ?_, ?_⟩
+      · intro q cq
+        obtain ⟨r, er, cr, vr⟩ := prepared_mul p q hp_b cq
+        exact ⟨r, er, cr, by simp [hvar, vr, hp_v]; ring⟩
+      · simp [hvar]
+    · dsimp only at hvar
+      obtain ⟨q11, eq11, cq11, vq11⟩ := f_add fullInit outLeaf cfullInit coutLeaf
+      obtain ⟨p, ep, hp_v, hp_b⟩ := build_multiplier q11 cq11
+      refine ⟨p, Quintic.ZERO, by simp only [eq11, ep, bind_ok], canon_quintic_zero, ?_, ?_⟩
+      · intro q cq
+        obtain ⟨r, er, cr, vr⟩ := prepared_mul p q hp_b cq
+        exact ⟨r, er, cr, by simp [hvar, vr, hp_v, vq11]; ring⟩
+      · simp [hvar, absF_zero]
+  obtain ⟨pRight, outLeafOcc, eright, coutLeafOcc, hpRight_mul, voutLeafOcc⟩ := hright_split
   obtain ⟨fnSum, efnSum, cfnSum, vfnSum⟩ := f_add fullInit nodeInit cfullInit cnodeInit
   obtain ⟨pFullNode, epFullNode, hpFullNode_v, hpFullNode_b⟩ := build_multiplier fnSum cfnSum
-  obtain ⟨q10, eq10, cq10, vq10⟩ := f_add h1 h30 ch1 ch30
-  obtain ⟨noteFirst, enoteFirst, cnoteFirst, vnoteFirst⟩ := f_add q10 tFirst cq10 ctFirst
-  obtain ⟨q11, eq11, cq11, vq11⟩ := scale h0 aspis_statement.spend.DOMAIN_OWNER_KEY ch0
+  obtain ⟨q12, eq12, cq12, vq12⟩ := f_add h1 h30 ch1 ch30
+  obtain ⟨noteFirst, enoteFirst, cnoteFirst, vnoteFirst⟩ := f_add q12 tFirst cq12 ctFirst
+  obtain ⟨q13, eq13, cq13, vq13⟩ := scale h0 aspis_statement.spend.DOMAIN_OWNER_KEY ch0
     (by unfold CanonM31 aspis_statement.spend.DOMAIN_OWNER_KEY p; decide)
-  obtain ⟨q12, eq12, cq12, vq12⟩ := scale noteFirst aspis_statement.spend.DOMAIN_NOTE cnoteFirst
+  obtain ⟨q14, eq14, cq14, vq14⟩ := scale noteFirst aspis_statement.spend.DOMAIN_NOTE cnoteFirst
     (by unfold CanonM31 aspis_statement.spend.DOMAIN_NOTE p; decide)
-  obtain ⟨q13, eq13, cq13, vq13⟩ := f_add q11 q12 cq11 cq12
-  obtain ⟨q14, eq14, cq14, vq14⟩ := scale h25 aspis_statement.spend.DOMAIN_NULLIFIER ch25
+  obtain ⟨q15, eq15, cq15, vq15⟩ := f_add q13 q14 cq13 cq14
+  obtain ⟨q16, eq16, cq16, vq16⟩ := scale h25 aspis_statement.spend.DOMAIN_NULLIFIER ch25
     (by unfold CanonM31 aspis_statement.spend.DOMAIN_NULLIFIER p; decide)
-  obtain ⟨domQ, edomQ, cdomQ, vdomQ⟩ := f_add q13 q14 cq13 cq14
-  obtain ⟨q15, eq15, cq15, vq15⟩ := scale h0 10#u32 ch0 (by unfold CanonM31 p; decide)
-  obtain ⟨q16, eq16, cq16, vq16⟩ := scale noteFirst 22#u32 cnoteFirst (by unfold CanonM31 p; decide)
-  obtain ⟨q17, eq17, cq17, vq17⟩ := f_add q15 q16 cq15 cq16
-  obtain ⟨q18, eq18, cq18, vq18⟩ := scale h25 20#u32 ch25 (by unfold CanonM31 p; decide)
-  obtain ⟨lenQ, elenQ, clenQ, vlenQ⟩ := f_add q17 q18 cq17 cq18
-  obtain ⟨low0Dom, elow0Dom, clow0Dom, vlow0Dom⟩ := f_mul l0 domQ cl0 cdomQ
-  obtain ⟨low0Len, elow0Len, clow0Len, vlow0Len⟩ := f_mul l0 lenQ cl0 clenQ
-  obtain ⟨nodeTweak, enodeTweak, cnodeTweak, vnodeTweak⟩ := scale nodeInit
+  obtain ⟨domQ, edomQ, cdomQ, vdomQ⟩ := f_add q15 q16 cq15 cq16
+  obtain ⟨q17, eq17, cq17, vq17⟩ := scale h0 10#u32 ch0 (by unfold CanonM31 p; decide)
+  obtain ⟨q18, eq18, cq18, vq18⟩ := scale noteFirst 22#u32 cnoteFirst (by unfold CanonM31 p; decide)
+  obtain ⟨q19, eq19, cq19, vq19⟩ := f_add q17 q18 cq17 cq18
+  obtain ⟨q20, eq20, cq20, vq20⟩ := scale h25 20#u32 ch25 (by unfold CanonM31 p; decide)
+  obtain ⟨lenQ, elenQ, clenQ, vlenQ⟩ := f_add q19 q20 cq19 cq20
+  obtain ⟨low0Dom, elow0Dom, clow0Dom, vlow0Dom⟩ := prepared_mul pLow0 domQ hpLow0_b cdomQ
+  obtain ⟨low0Len, elow0Len, clow0Len, vlow0Len⟩ := prepared_mul pLow0 lenQ hpLow0_b clenQ
+  obtain ⟨z22, ez22, cz22, vz22⟩ := rz 22#usize (by decide)
+  obtain ⟨q22, eq22, cq22, vq22⟩ := f_mul inLeaf z22 cinLeaf cz22
+  obtain ⟨lane22Adj, elane22Adj, clane22Adj, vlane22Adj⟩ := f_add q22 outLeafOcc cq22 coutLeafOcc
+  obtain ⟨q23, eq23, cq23, vq23⟩ := scale nodeInit
     aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK cnodeInit
     (by unfold CanonM31 aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK p; decide)
+  obtain ⟨lane23Tweak, elane23Tweak, clane23Tweak, vlane23Tweak⟩ := f_add q23 pairLeaf cq23 cpairLeaf
   -- Groups 0..5
   obtain ⟨p0old, hp0old, cp0old, vp0old⟩ := hpack 0
-  obtain ⟨s1, q20, es1, eq20, cq20, vq20⟩ := pack_base4_range_ok z zf hz 0#usize 4#usize (by decide) (by decide)
-  obtain ⟨q21, eq21, cq21, vq21⟩ := prepared_mul pFullNode q20 hpFullNode_b cq20
-  obtain ⟨q22, eq22, cq22, vq22⟩ := f_add p0old q21 cp0old cq21
-  obtain ⟨pk1, epk1, gpk1_eq, gpk1_ne⟩ := array_update_ok packed 0#usize q22 (by decide)
+  obtain ⟨s1, q25, es1, eq25, cq25, vq25⟩ := pack_base4_range_ok z zf hz 0#usize 4#usize (by decide) (by decide)
+  obtain ⟨q26, eq26, cq26, vq26⟩ := prepared_mul pFullNode q25 hpFullNode_b cq25
+  obtain ⟨q27, eq27, cq27, vq27⟩ := f_add p0old q26 cp0old cq26
+  obtain ⟨pk1, epk1, gpk1_eq, gpk1_ne⟩ := array_update_ok packed 0#usize q27 (by decide)
   obtain ⟨p1old, hp1old, cp1old, vp1old⟩ := hpack 1
-  obtain ⟨s2, q24, es2, eq24, cq24, vq24⟩ := pack_base4_range_ok z zf hz 4#usize 8#usize (by decide) (by decide)
-  obtain ⟨q25, eq25, cq25, vq25⟩ := prepared_mul pFullNode q24 hpFullNode_b cq24
-  obtain ⟨q26, eq26, cq26, vq26⟩ := f_add p1old q25 cp1old cq25
-  obtain ⟨pk2, epk2, gpk2_eq, gpk2_ne⟩ := array_update_ok pk1 1#usize q26 (by decide)
+  obtain ⟨s2, q29, es2, eq29, cq29, vq29⟩ := pack_base4_range_ok z zf hz 4#usize 8#usize (by decide) (by decide)
+  obtain ⟨q30, eq30, cq30, vq30⟩ := prepared_mul pFullNode q29 hpFullNode_b cq29
+  obtain ⟨q31, eq31, cq31, vq31⟩ := f_add p1old q30 cp1old cq30
+  obtain ⟨pk2, epk2, gpk2_eq, gpk2_ne⟩ := array_update_ok pk1 1#usize q31 (by decide)
   obtain ⟨p2old, hp2old, cp2old, vp2old⟩ := hpack 2
   obtain ⟨z8, ez8, cz8, vz8⟩ := rz 8#usize (by decide)
   obtain ⟨z9, ez9, cz9, vz9⟩ := rz 9#usize (by decide)
-  obtain ⟨q30, eq30, cq30, vq30⟩ := pack_four_val z8 z9 Quintic.ZERO Quintic.ZERO cz8 cz9 canon_quintic_zero canon_quintic_zero
-  obtain ⟨q31, eq31, cq31, vq31⟩ := prepared_mul pFullNode q30 hpFullNode_b cq30
-  obtain ⟨q32, eq32, cq32, vq32⟩ := f_add p2old q31 cp2old cq31
+  obtain ⟨q35, eq35, cq35, vq35⟩ := pack_four_val z8 z9 Quintic.ZERO Quintic.ZERO cz8 cz9 canon_quintic_zero canon_quintic_zero
+  obtain ⟨q36, eq36, cq36, vq36⟩ := prepared_mul pFullNode q35 hpFullNode_b cq35
+  obtain ⟨q37, eq37, cq37, vq37⟩ := f_add p2old q36 cp2old cq36
   obtain ⟨z10, ez10, cz10, vz10⟩ := rz 10#usize (by decide)
   obtain ⟨z11, ez11, cz11, vz11⟩ := rz 11#usize (by decide)
-  obtain ⟨q35, eq35, cq35, vq35⟩ := pack_four_val Quintic.ZERO Quintic.ZERO z10 z11 canon_quintic_zero canon_quintic_zero cz10 cz11
-  obtain ⟨q36, eq36, cq36, vq36⟩ := prepared_mul pFull q35 hpFull_b cq35
-  obtain ⟨q37, eq37, cq37, vq37⟩ := f_add q32 q36 cq32 cq36
-  obtain ⟨pk3, epk3, gpk3_eq, gpk3_ne⟩ := array_update_ok pk2 2#usize q37 (by decide)
+  obtain ⟨q40, eq40, cq40, vq40⟩ := pack_four_val Quintic.ZERO Quintic.ZERO z10 z11 canon_quintic_zero canon_quintic_zero cz10 cz11
+  obtain ⟨q41, eq41, cq41, vq41⟩ := hpRight_mul q40 cq40
+  obtain ⟨q42, eq42, cq42, vq42⟩ := f_add q37 q41 cq37 cq41
+  obtain ⟨pk3, epk3, gpk3_eq, gpk3_ne⟩ := array_update_ok pk2 2#usize q42 (by decide)
   obtain ⟨p3old, hp3old, cp3old, vp3old⟩ := hpack 3
-  obtain ⟨s5, q39, es5, eq39, cq39, vq39⟩ := pack_base4_range_ok z zf hz 12#usize 16#usize (by decide) (by decide)
-  obtain ⟨q40, eq40, cq40, vq40⟩ := prepared_mul pFull q39 hpFull_b cq39
-  obtain ⟨q41, eq41, cq41, vq41⟩ := f_add p3old q40 cp3old cq40
-  obtain ⟨q42, eq42, cq42, vq42⟩ := pack_four_val Quintic.ZERO Quintic.ZERO low0Dom low0Len canon_quintic_zero canon_quintic_zero clow0Dom clow0Len
-  obtain ⟨q43, eq43, cq43, vq43⟩ := f_sub q41 q42 cq41 cq42
-  obtain ⟨pk4, epk4, gpk4_eq, gpk4_ne⟩ := array_update_ok pk3 3#usize q43 (by decide)
+  obtain ⟨s5, q44, es5, eq44, cq44, vq44⟩ := pack_base4_range_ok z zf hz 12#usize 16#usize (by decide) (by decide)
+  obtain ⟨q45, eq45, cq45, vq45⟩ := hpRight_mul q44 cq44
+  obtain ⟨q46, eq46, cq46, vq46⟩ := f_add p3old q45 cp3old cq45
+  obtain ⟨q47, eq47, cq47, vq47⟩ := pack_four_val Quintic.ZERO Quintic.ZERO low0Dom low0Len canon_quintic_zero canon_quintic_zero clow0Dom clow0Len
+  obtain ⟨q48, eq48, cq48, vq48⟩ := f_sub q46 q47 cq46 cq47
+  obtain ⟨pk4, epk4, gpk4_eq, gpk4_ne⟩ := array_update_ok pk3 3#usize q48 (by decide)
   obtain ⟨p4old, hp4old, cp4old, vp4old⟩ := hpack 4
-  obtain ⟨s7, q45, es7, eq45, cq45, vq45⟩ := pack_base4_range_ok z zf hz 16#usize 20#usize (by decide) (by decide)
-  obtain ⟨q46, eq46, cq46, vq46⟩ := prepared_mul pFull q45 hpFull_b cq45
-  obtain ⟨q47, eq47, cq47, vq47⟩ := f_add p4old q46 cp4old cq46
-  obtain ⟨pk5, epk5, gpk5_eq, gpk5_ne⟩ := array_update_ok pk4 4#usize q47 (by decide)
+  obtain ⟨s7, q50, es7, eq50, cq50, vq50⟩ := pack_base4_range_ok z zf hz 16#usize 20#usize (by decide) (by decide)
+  obtain ⟨q51, eq51, cq51, vq51⟩ := hpRight_mul q50 cq50
+  obtain ⟨q52, eq52, cq52, vq52⟩ := f_add p4old q51 cp4old cq51
+  obtain ⟨pk5, epk5, gpk5_eq, gpk5_ne⟩ := array_update_ok pk4 4#usize q52 (by decide)
   obtain ⟨p5old, hp5old, cp5old, vp5old⟩ := hpack 5
-  obtain ⟨s8, q49, es8, eq49, cq49, vq49⟩ := pack_base4_range_ok z zf hz 20#usize 24#usize (by decide) (by decide)
-  obtain ⟨q50, eq50, cq50, vq50⟩ := prepared_mul pFullNode q49 hpFullNode_b cq49
-  obtain ⟨q51, eq51, cq51, vq51⟩ := f_add p5old q50 cp5old cq50
-  obtain ⟨q52, eq52, cq52, vq52⟩ := pack_four_val Quintic.ZERO Quintic.ZERO Quintic.ZERO nodeTweak canon_quintic_zero canon_quintic_zero canon_quintic_zero cnodeTweak
-  obtain ⟨q53, eq53, cq53, vq53⟩ := f_sub q51 q52 cq51 cq52
-  obtain ⟨pk6, epk6, gpk6_eq, gpk6_ne⟩ := array_update_ok pk5 5#usize q53 (by decide)
+  obtain ⟨s8, q54, es8, eq54, cq54, vq54⟩ := pack_base4_range_ok z zf hz 20#usize 24#usize (by decide) (by decide)
+  obtain ⟨q55, eq55, cq55, vq55⟩ := prepared_mul pFullNode q54 hpFullNode_b cq54
+  obtain ⟨q56, eq56, cq56, vq56⟩ := f_add p5old q55 cp5old cq55
+  obtain ⟨q57, eq57, cq57, vq57⟩ := pack_four_val Quintic.ZERO Quintic.ZERO lane22Adj lane23Tweak canon_quintic_zero canon_quintic_zero clane22Adj clane23Tweak
+  obtain ⟨q58, eq58, cq58, vq58⟩ := f_sub q56 q57 cq56 cq57
+  obtain ⟨pk6, epk6, gpk6_eq, gpk6_ne⟩ := array_update_ok pk5 5#usize q58 (by decide)
   -- Chunk selectors & Groups 6..11
   obtain ⟨h26, eh26, ch26, vh26⟩ := rh 26#usize (by decide)
   obtain ⟨h2, eh2, ch2, vh2⟩ := rh 2#usize (by decide)
   obtain ⟨h31, eh31, ch31, vh31⟩ := rh 31#usize (by decide)
-  obtain ⟨q56, eq56, cq56, vq56⟩ := f_add h2 h31 ch2 ch31
-  obtain ⟨c8, ec8, cc8, vc8⟩ := f_add q56 c8t cq56 cc8t
+  obtain ⟨q61, eq61, cq61, vq61⟩ := f_add h2 h31 ch2 ch31
+  obtain ⟨c8, ec8, cc8, vc8⟩ := f_add q61 c8t cq61 cc8t
   obtain ⟨c10, ec10, cc10, vc10⟩ := f_add h0 nodes ch0 cnodes
-  obtain ⟨q57, eq57, cq57, vq57⟩ := f_add h1 h25 ch1 ch25
-  obtain ⟨q58, eq58, cq58, vq58⟩ := f_add q57 h30 cq57 ch30
-  obtain ⟨c14, ec14, cc14, vc14⟩ := f_add q58 c14t cq58 cc14t
-  obtain ⟨b6, eb6, cb6, vb6⟩ := f_add fixed h26 cfixed ch26
+  obtain ⟨q62, eq62, cq62, vq62⟩ := f_add h1 h25 ch1 ch25
+  obtain ⟨q63, eq63, cq63, vq63⟩ := f_add q62 h30 cq62 ch30
+  obtain ⟨c14, ec14, cc14, vc14⟩ := f_add q63 c14t cq63 cc14t
+  obtain ⟨h29, eh29, ch29, vh29⟩ := rh 29#usize (by decide)
+  obtain ⟨q65, eq65, cq65, vq65⟩ := f_add fixed h29 cfixed ch29
+  obtain ⟨b0, eb0, cb0, vb0⟩ := f_add q65 recSaltBlk cq65 crecSaltBlk
+  obtain ⟨b6, eb6, cb6, vb6⟩ := f_add b0 h26 cb0 ch26
   obtain ⟨b8, eb8, cb8, vb8⟩ := f_add b6 c8 cb6 cc8
   obtain ⟨b10, eb10, cb10, vb10⟩ := f_add b8 c10 cb8 cc10
   obtain ⟨b14, eb14, cb14, vb14⟩ := f_add b10 c14 cb10 cc14
   obtain ⟨l12, el12, cl12, vl12⟩ := rl 12#usize (by decide)
   obtain ⟨pl12, epl12, hpl12_v, hpl12_b⟩ := build_multiplier l12 cl12
-  obtain ⟨s0, es0, cs0, vs0⟩ := prepared_mul pl12 fixed hpl12_b cfixed
+  obtain ⟨s0, es0, cs0, vs0⟩ := prepared_mul pl12 b0 hpl12_b cb0
   obtain ⟨s11, es11, cs11, vs11⟩ := prepared_mul pl12 b6 hpl12_b cb6
   obtain ⟨s21, es21, cs21, vs21⟩ := prepared_mul pl12 b8 hpl12_b cb8
   obtain ⟨s31, es31, cs31, vs31⟩ := prepared_mul pl12 b10 hpl12_b cb10
-  obtain ⟨q60, eq60, cq60, vq60⟩ := prepared_mul pl12 b14 hpl12_b cb14
-  obtain ⟨s41, es41, hs41_v, hs41_b⟩ := build_multiplier q60 cq60
+  obtain ⟨q67, eq67, cq67, vq67⟩ := prepared_mul pl12 b14 hpl12_b cb14
+  obtain ⟨s41, es41, hs41_v, hs41_b⟩ := build_multiplier q67 cq67
+  obtain ⟨q68, eq68, cq68, vq68⟩ := scale h29 aspis_statement.poseidon24.DOMAIN_CHANGE_SALT ch29
+    (by unfold CanonM31 aspis_statement.poseidon24.DOMAIN_CHANGE_SALT p; decide)
+  obtain ⟨q69, eq69, cq69, vq69⟩ := scale recSaltBlk aspis_statement.poseidon24.DOMAIN_RECIPIENT_SALT crecSaltBlk
+    (by unfold CanonM31 aspis_statement.poseidon24.DOMAIN_RECIPIENT_SALT p; decide)
+  obtain ⟨saltDom, esaltDom, csaltDom, vsaltDom⟩ := f_add q68 q69 cq68 cq69
+  obtain ⟨low12SaltDom, elow12SaltDom, clow12SaltDom, vlow12SaltDom⟩ := prepared_mul pl12 saltDom hpl12_b csaltDom
   obtain ⟨p6old, hp6old, cp6old, vp6old⟩ := hpack 6
-  obtain ⟨q63, eq63, cq63, vq63⟩ := f_mul s0 q20 cs0 cq20
-  obtain ⟨q64, eq64, cq64, vq64⟩ := f_add p6old q63 cp6old cq63
-  obtain ⟨pk7, epk7, gpk7_eq, gpk7_ne⟩ := array_update_ok pk6 6#usize q64 (by decide)
+  have eq71_s1 : pack_base4 s1 = Result.ok q25 := eq25
+  obtain ⟨q72, eq72, cq72, vq72⟩ := f_mul s0 q25 cs0 cq25
+  obtain ⟨q73, eq73, cq73, vq73⟩ := f_add p6old q72 cp6old cq72
+  obtain ⟨q74, eq74, cq74, vq74⟩ := pack_four_val low12SaltDom Quintic.ZERO Quintic.ZERO Quintic.ZERO
+    clow12SaltDom canon_quintic_zero canon_quintic_zero canon_quintic_zero
+  obtain ⟨q75, eq75, cq75, vq75⟩ := f_sub q73 q74 cq73 cq74
+  obtain ⟨pk7, epk7, gpk7_eq, gpk7_ne⟩ := array_update_ok pk6 6#usize q75 (by decide)
   obtain ⟨p7old, hp7old, cp7old, vp7old⟩ := hpack 7
   obtain ⟨z4, ez4, cz4, vz4⟩ := rz 4#usize (by decide)
   obtain ⟨z5, ez5, cz5, vz5⟩ := rz 5#usize (by decide)
-  obtain ⟨q68, eq68, cq68, vq68⟩ := pack_four_val z4 z5 Quintic.ZERO Quintic.ZERO cz4 cz5 canon_quintic_zero canon_quintic_zero
-  obtain ⟨q69, eq69, cq69, vq69⟩ := f_mul s0 q68 cs0 cq68
-  obtain ⟨q70, eq70, cq70, vq70⟩ := f_add p7old q69 cp7old cq69
+  obtain ⟨q79, eq79, cq79, vq79⟩ := pack_four_val z4 z5 Quintic.ZERO Quintic.ZERO cz4 cz5 canon_quintic_zero canon_quintic_zero
+  obtain ⟨q80, eq80, cq80, vq80⟩ := f_mul s0 q79 cs0 cq79
+  obtain ⟨q81, eq81, cq81, vq81⟩ := f_add p7old q80 cp7old cq80
   obtain ⟨z6, ez6, cz6, vz6⟩ := rz 6#usize (by decide)
   obtain ⟨z7, ez7, cz7, vz7⟩ := rz 7#usize (by decide)
-  obtain ⟨q73, eq73, cq73, vq73⟩ := pack_four_val Quintic.ZERO Quintic.ZERO z6 z7 canon_quintic_zero canon_quintic_zero cz6 cz7
-  obtain ⟨q74, eq74, cq74, vq74⟩ := f_mul s11 q73 cs11 cq73
-  obtain ⟨q75, eq75, cq75, vq75⟩ := f_add q70 q74 cq70 cq74
-  obtain ⟨pk8, epk8, gpk8_eq, gpk8_ne⟩ := array_update_ok pk7 7#usize q75 (by decide)
+  obtain ⟨q84, eq84, cq84, vq84⟩ := pack_four_val Quintic.ZERO Quintic.ZERO z6 z7 canon_quintic_zero canon_quintic_zero cz6 cz7
+  obtain ⟨q85, eq85, cq85, vq85⟩ := f_mul s11 q84 cs11 cq84
+  obtain ⟨q86, eq86, cq86, vq86⟩ := f_add q81 q85 cq81 cq85
+  obtain ⟨pk8, epk8, gpk8_eq, gpk8_ne⟩ := array_update_ok pk7 7#usize q86 (by decide)
   obtain ⟨p8old, hp8old, cp8old, vp8old⟩ := hpack 8
-  obtain ⟨q78, eq78, cq78, vq78⟩ := f_mul s21 q30 cs21 cq30
-  obtain ⟨q79, eq79, cq79, vq79⟩ := f_add p8old q78 cp8old cq78
-  obtain ⟨q81, eq81, cq81, vq81⟩ := f_mul s31 q35 cs31 cq35
-  obtain ⟨q82, eq82, cq82, vq82⟩ := f_add q79 q81 cq79 cq81
-  obtain ⟨pk9, epk9, gpk9_eq, gpk9_ne⟩ := array_update_ok pk8 8#usize q82 (by decide)
+  obtain ⟨q89, eq89, cq89, vq89⟩ := f_mul s21 q35 cs21 cq35
+  obtain ⟨q90, eq90, cq90, vq90⟩ := f_add p8old q89 cp8old cq89
+  obtain ⟨q92, eq92, cq92, vq92⟩ := f_mul s31 q40 cs31 cq40
+  obtain ⟨q93, eq93, cq93, vq93⟩ := f_add q90 q92 cq90 cq92
+  obtain ⟨pk9, epk9, gpk9_eq, gpk9_ne⟩ := array_update_ok pk8 8#usize q93 (by decide)
   obtain ⟨p9old, hp9old, cp9old, vp9old⟩ := hpack 9
   obtain ⟨z12, ez12, cz12, vz12⟩ := rz 12#usize (by decide)
   obtain ⟨z13, ez13, cz13, vz13⟩ := rz 13#usize (by decide)
-  obtain ⟨q86, eq86, cq86, vq86⟩ := pack_four_val z12 z13 Quintic.ZERO Quintic.ZERO cz12 cz13 canon_quintic_zero canon_quintic_zero
-  obtain ⟨q87, eq87, cq87, vq87⟩ := f_mul s31 q86 cs31 cq86
-  obtain ⟨q88, eq88, cq88, vq88⟩ := f_add p9old q87 cp9old cq87
+  obtain ⟨q97, eq97, cq97, vq97⟩ := pack_four_val z12 z13 Quintic.ZERO Quintic.ZERO cz12 cz13 canon_quintic_zero canon_quintic_zero
+  obtain ⟨q98, eq98, cq98, vq98⟩ := f_mul s31 q97 cs31 cq97
+  obtain ⟨q99, eq99, cq99, vq99⟩ := f_add p9old q98 cp9old cq98
   obtain ⟨z14, ez14, cz14, vz14⟩ := rz 14#usize (by decide)
   obtain ⟨z15, ez15, cz15, vz15⟩ := rz 15#usize (by decide)
-  obtain ⟨q91, eq91, cq91, vq91⟩ := pack_four_val Quintic.ZERO Quintic.ZERO z14 z15 canon_quintic_zero canon_quintic_zero cz14 cz15
-  obtain ⟨q92, eq92, cq92, vq92⟩ := prepared_mul s41 q91 hs41_b cq91
-  obtain ⟨q93, eq93, cq93, vq93⟩ := f_add q88 q92 cq88 cq92
-  obtain ⟨pk10, epk10, gpk10_eq, gpk10_ne⟩ := array_update_ok pk9 9#usize q93 (by decide)
+  obtain ⟨q102, eq102, cq102, vq102⟩ := pack_four_val Quintic.ZERO Quintic.ZERO z14 z15 canon_quintic_zero canon_quintic_zero cz14 cz15
+  obtain ⟨q103, eq103, cq103, vq103⟩ := prepared_mul s41 q102 hs41_b cq102
+  obtain ⟨q104, eq104, cq104, vq104⟩ := f_add q99 q103 cq99 cq103
+  obtain ⟨pk10, epk10, gpk10_eq, gpk10_ne⟩ := array_update_ok pk9 9#usize q104 (by decide)
   obtain ⟨p10old, hp10old, cp10old, vp10old⟩ := hpack 10
-  obtain ⟨q96, eq96, cq96, vq96⟩ := prepared_mul s41 q45 hs41_b cq45
-  obtain ⟨q97, eq97, cq97, vq97⟩ := f_add p10old q96 cp10old cq96
-  obtain ⟨pk11, epk11, gpk11_eq, gpk11_ne⟩ := array_update_ok pk10 10#usize q97 (by decide)
+  obtain ⟨q107, eq107, cq107, vq107⟩ := prepared_mul s41 q50 hs41_b cq50
+  obtain ⟨q108, eq108, cq108, vq108⟩ := f_add p10old q107 cp10old cq107
+  obtain ⟨pk11, epk11, gpk11_eq, gpk11_ne⟩ := array_update_ok pk10 10#usize q108 (by decide)
   obtain ⟨p11old, hp11old, cp11old, vp11old⟩ := hpack 11
-  obtain ⟨q100, eq100, cq100, vq100⟩ := prepared_mul s41 q49 hs41_b cq49
-  obtain ⟨q101, eq101, cq101, vq101⟩ := f_add p11old q100 cp11old cq100
-  obtain ⟨pk12, epk12, gpk12_eq, gpk12_ne⟩ := array_update_ok pk11 11#usize q101 (by decide)
+  obtain ⟨q111, eq111, cq111, vq111⟩ := prepared_mul s41 q54 hs41_b cq54
+  obtain ⟨q112, eq112, cq112, vq112⟩ := f_add p11old q111 cp11old cq111
+  obtain ⟨pk12, epk12, gpk12_eq, gpk12_ne⟩ := array_update_ok pk11 11#usize q112 (by decide)
   -- Index reads along the chain pk0..pk11
   have hr0 : Array.index_usize packed 0#usize = Result.ok p0old := array_index_of_getElem? packed 0#usize hp0old
   have hr1 : Array.index_usize pk1 1#usize = Result.ok p1old := array_index_of_getElem? pk1 1#usize (by
@@ -1526,20 +1850,22 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
     simp only [UScalar.ofNatCore_val_eq]; rw [gpk11_ne 11 (by decide), gpk10_ne 11 (by decide), gpk9_ne 11 (by decide), gpk8_ne 11 (by decide), gpk7_ne 11 (by decide), gpk6_ne 11 (by decide), gpk5_ne 11 (by decide), gpk4_ne 11 (by decide), gpk3_ne 11 (by decide), gpk2_ne 11 (by decide), gpk1_ne 11 (by decide)]; exact hp11old)
   refine ⟨pk12, ?_, ?_⟩
   · unfold add_schedule_lanes_24
-    cases hvv : variant <;> simp only [hvv] at evar <;>
+    cases hvv : variant <;> simp only [hvv] at evar eright <;>
     · simp only [bind_lift, enodes, eh0, eh1, efc1, eh25, efc2, eh30, efc, evar, bind_ok,
         Aeneas.Std.uncurry]
-      simp only [bind_lift, el0, eq7, eq8, efullInit, enodeInit, epFull, efnSum, epFullNode,
-        eq10, enoteFirst, eq11, eq12, eq13, eq14, edomQ, eq15, eq16, eq17, eq18, elenQ,
-        elow0Dom, elow0Len, enodeTweak, hr0, es1, eq20, eq21, eq22, epk1, hr1, es2, eq24,
-        eq25, eq26, epk2, hr2, ez8, ez9, eq30, eq31, eq32, ez10, ez11, eq35, eq36, eq37, epk3,
-        hr3, es5, eq39, eq40, eq41, eq42, eq43, epk4, hr4, es7, eq45, eq46, eq47, epk5, hr5,
-        es8, eq49, eq50, eq51, eq52, eq53, epk6, bind_ok]
-      simp only [bind_lift, eh26, eh2, eh31, eq56, ec8, ec10, eq57, eq58, ec14, eb6, eb8, eb10,
-        eb14, el12, epl12, es0, es11, es21, es31, eq60, es41, hr6, eq63, eq64, epk7, hr7, ez4,
-        ez5, eq68, eq69, eq70, ez6, ez7, eq73, eq74, eq75, epk8, hr8, eq78, eq79,
-        eq81, eq82, epk9, hr9, ez12, ez13, eq86, eq87, eq88, ez14, ez15, eq91, eq92, eq93, epk10,
-        hr10, eq96, eq97, epk11, hr11, eq100, eq101, epk12, bind_ok]
+      simp only [bind_lift, el0, epLow0, eq7, eq8, efullInit, enodeInit, eh4, einLeaf, eh33,
+        eoutLeaf, epairLeaf, eright, efnSum, epFullNode, eq12, enoteFirst, eq13, eq14, eq15,
+        eq16, edomQ, eq17, eq18, eq19, eq20, elenQ, elow0Dom, elow0Len, ez22, eq22, elane22Adj,
+        eq23, elane23Tweak, hr0, es1, eq25, eq26, eq27, epk1, hr1, es2, eq29, eq30, eq31, epk2,
+        hr2, ez8, ez9, eq35, eq36, eq37, ez10, ez11, eq40, eq41, eq42, epk3, hr3, es5, eq44,
+        eq45, eq46, eq47, eq48, epk4, hr4, es7, eq50, eq51, eq52, epk5, hr5, es8, eq54, eq55,
+        eq56, eq57, eq58, epk6, bind_ok, Aeneas.Std.uncurry]
+      simp only [bind_lift, eh26, eh2, eh31, eq61, ec8, ec10, eq62, eq63, ec14, eh29, eq65, eb0,
+        eb6, eb8, eb10, eb14, el12, epl12, es0, es11, es21, es31, eq67, es41, eq68, eq69,
+        esaltDom, elow12SaltDom, hr6, eq71_s1, eq72, eq73, eq74, eq75, epk7, hr7, ez4, ez5, eq79,
+        eq80, eq81, ez6, ez7, eq84, eq85, eq86, epk8, hr8, eq89, eq90, eq92, eq93, epk9, hr9,
+        ez12, ez13, eq97, eq98, eq99, ez14, ez15, eq102, eq103, eq104, epk10, hr10, eq107,
+        eq108, epk11, hr11, eq111, eq112, epk12, bind_ok]
   · have hconst_owner : algebraMap M F (absM31 aspis_statement.spend.DOMAIN_OWNER_KEY) = (0x41530001 : F) := by
       unfold aspis_statement.spend.DOMAIN_OWNER_KEY absM31; simp only [UScalar.ofNatCore_val_eq, map_natCast]; norm_num
     have hconst_note : algebraMap M F (absM31 aspis_statement.spend.DOMAIN_NOTE) = (0x41530003 : F) := by
@@ -1548,87 +1874,121 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
       unfold aspis_statement.spend.DOMAIN_NULLIFIER absM31; simp only [UScalar.ofNatCore_val_eq, map_natCast]; norm_num
     have hconst_tweak : algebraMap M F (absM31 aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK) = (0x41531005 : F) := by
       unfold aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK absM31; simp only [UScalar.ofNatCore_val_eq, map_natCast]; norm_num
+    have hconst_chg : algebraMap M F (absM31 aspis_statement.poseidon24.DOMAIN_CHANGE_SALT) = (0x41530007 : F) := by
+      unfold aspis_statement.poseidon24.DOMAIN_CHANGE_SALT absM31; simp only [UScalar.ofNatCore_val_eq, map_natCast]; norm_num
+    have hconst_rec : algebraMap M F (absM31 aspis_statement.poseidon24.DOMAIN_RECIPIENT_SALT) = (0x41530008 : F) := by
+      unfold aspis_statement.poseidon24.DOMAIN_RECIPIENT_SALT absM31; simp only [UScalar.ofNatCore_val_eq, map_natCast]; norm_num
     have hconst_10 : algebraMap M F (absM31 10#u32) = (10 : F) := by
       unfold absM31; simp only [UScalar.ofNatCore_val_eq, map_natCast]; norm_num
     have hconst_20 : algebraMap M F (absM31 20#u32) = (20 : F) := by
       unfold absM31; simp only [UScalar.ofNatCore_val_eq, map_natCast]; norm_num
     have hconst_22 : algebraMap M F (absM31 22#u32) = (22 : F) := by
       unfold absM31; simp only [UScalar.ofNatCore_val_eq, map_natCast]; norm_num
-    -- Precompute symbolic equalities so each group goal closes via tiny `ring`
     let H : Fin 64 → F := fun b => Payment.blockSelector x b.val
     let nodesV : F := (∑ j : Fin 64, if 4 ≤ j.val ∧ j.val < 25 then H j else 0) +
       (∑ j : Fin 64, if 33 ≤ j.val ∧ j.val < 57 then H j else 0)
     let tFirstV : F := if s.transfer then H 27 else 0
-    let fixedV : F := if s.transfer then H 3 + H 29 + H 32 else H 3 + H 27 + H 28 + H 29 + H 32
+    let fixedV : F := if s.transfer then H 3 else H 3 + H 27 + H 28 + H 32
+    let recSaltBlkV : F := if s.transfer then H 32 else 0
+    let b0V : F := fixedV + H 29 + recSaltBlkV
     let fullInitV : F := Payment.localSelector x 0 * (H 0 + H 1 + H 25 + H 30 + tFirstV + fixedV)
     let nodeInitV : F := Payment.localSelector x 0 * nodesV
+    let inLeafV : F := Payment.localSelector x 0 * H 4
+    let outLeafV : F := Payment.localSelector x 0 * H 33
+    let pairLeafV : F := inLeafV + outLeafV
+    let rightV : F := if s.transfer then fullInitV else fullInitV + outLeafV
+    let outLeafOccV : F := if s.transfer then outLeafV else 0
     let noteFirstV : F := H 1 + H 30 + tFirstV
     let domV : F := Payment.localSelector x 0 *
       (H 0 * (0x41530001 : F) + noteFirstV * (0x41530003 : F) + H 25 * (0x41530002 : F))
     let lenV : F := Payment.localSelector x 0 *
       (H 0 * 10 + noteFirstV * 22 + H 25 * 20)
-    let tweakV : F := nodeInitV * (0x41531005 : F)
+    let lane22AdjV : F := inLeafV * zf 22 + outLeafOccV
+    let lane23TweakV : F := nodeInitV * (0x41531005 : F) + pairLeafV
     let c6V : F := H 26
     let c8V : F := H 2 + H 31 + (if s.transfer then H 28 else 0)
     let c10V : F := H 0 + nodesV
     let c14V : F := H 1 + H 25 + H 30 + (if s.transfer then H 27 else 0)
-    let b6V := fixedV + c6V
+    let b6V := b0V + c6V
     let b8V := b6V + c8V
     let b10V := b8V + c10V
     let b14V := b10V + c14V
-    let s0V := Payment.localSelector x 12 * fixedV
+    let s0V := Payment.localSelector x 12 * b0V
     let s1V := Payment.localSelector x 12 * b6V
     let s2V := Payment.localSelector x 12 * b8V
     let s3V := Payment.localSelector x 12 * b10V
     let s4V := Payment.localSelector x 12 * b14V
+    let low12SaltDomV : F := Payment.localSelector x 12 *
+      (H 29 * (0x41530007 : F) + recSaltBlkV * (0x41530008 : F))
     have hNodesE : absF nodes = nodesV := by simpa [nodesV, H, UScalar.ofNatCore_val_eq] using vnodes
     have hFullE : absF fullInit = fullInitV := by
-      rw [vfullInit, vl0, vq8, vq7, vfc, vfc2, vfc1, vh0, vh1, vh25, vh30, vtFirst, vfixed]
-      simp only [fullInitV, tFirstV, fixedV, H, UScalar.ofNatCore_val_eq]; rfl
+      rw [vfullInit, hpLow0_v, vl0, vq8, vq7, vfc, vfc2, vfc1, vh0, vh1, vh25, vh30, vtFirst, vfixed]
+      simp only [fullInitV, tFirstV, fixedV, H, UScalar.ofNatCore_val_eq, Fin.val_ofNat, Fin.val_zero, Nat.reduceMod]; norm_num; split_ifs <;> ring
     have hNodeE : absF nodeInit = nodeInitV := by
-      rw [vnodeInit, vl0, hNodesE]; simp only [nodeInitV, UScalar.ofNatCore_val_eq]
+      rw [vnodeInit, hpLow0_v, vl0, hNodesE]; simp only [nodeInitV, UScalar.ofNatCore_val_eq, Fin.val_ofNat, Fin.val_zero, Nat.reduceMod]; norm_num; ring
+    have hInLeafE : absF inLeaf = inLeafV := by
+      rw [vinLeaf, hpLow0_v, vl0, vh4]; simp only [inLeafV, H, UScalar.ofNatCore_val_eq, Fin.val_ofNat, Fin.val_zero, Nat.reduceMod]; norm_num; ring
+    have hOutLeafE : absF outLeaf = outLeafV := by
+      rw [voutLeaf, hpLow0_v, vl0, vh33]; simp only [outLeafV, H, UScalar.ofNatCore_val_eq, Fin.val_ofNat, Fin.val_zero, Nat.reduceMod]; norm_num; ring
+    have hPairLeafE : absF pairLeaf = pairLeafV := by
+      rw [vpairLeaf, hInLeafE, hOutLeafE]
+    have hOutLeafOccE : absF outLeafOcc = outLeafOccV := by
+      rw [voutLeafOcc, hOutLeafE]
     have hDomE : absF low0Dom = domV := by
-      rw [vlow0Dom, vl0, vdomQ, vq13, vq11, vq12, vq14, vnoteFirst, vq10, vh0, vh1, vh30, vh25,
-        vtFirst, hconst_owner, hconst_note, hconst_null]
-      simp only [domV, noteFirstV, tFirstV, H, UScalar.ofNatCore_val_eq]; rfl
+      rw [vlow0Dom, hpLow0_v, vl0, vdomQ, vq15, vq13, vq14, vq16, vnoteFirst, vq12, vh0, vh1, vh30,
+        vh25, vtFirst, hconst_owner, hconst_note, hconst_null]
+      simp only [domV, noteFirstV, tFirstV, H, UScalar.ofNatCore_val_eq, Fin.val_ofNat, Fin.val_zero, Nat.reduceMod]; norm_num; split_ifs <;> ring
     have hLenE : absF low0Len = lenV := by
-      rw [vlow0Len, vl0, vlenQ, vq17, vq15, vq16, vq18, vnoteFirst, vq10, vh0, vh1, vh30, vh25,
-        vtFirst, hconst_10, hconst_22, hconst_20]
-      simp only [lenV, noteFirstV, tFirstV, H, UScalar.ofNatCore_val_eq]; rfl
-    have hTweakE : absF nodeTweak = tweakV := by rw [vnodeTweak, hNodeE, hconst_tweak]
+      rw [vlow0Len, hpLow0_v, vl0, vlenQ, vq19, vq17, vq18, vq20, vnoteFirst, vq12, vh0, vh1, vh30,
+        vh25, vtFirst, hconst_10, hconst_22, hconst_20]
+      simp only [lenV, noteFirstV, tFirstV, H, UScalar.ofNatCore_val_eq, Fin.val_ofNat, Fin.val_zero, Nat.reduceMod]; norm_num; split_ifs <;> ring
+    have hLane22E : absF lane22Adj = lane22AdjV := by
+      rw [vlane22Adj, vq22, hInLeafE, vz22, hOutLeafOccE]; simp only [lane22AdjV, UScalar.ofNatCore_val_eq]
+    have hLane23E : absF lane23Tweak = lane23TweakV := by
+      rw [vlane23Tweak, vq23, hNodeE, hconst_tweak, hPairLeafE]
+    have hSaltDomE : absF low12SaltDom = low12SaltDomV := by
+      rw [vlow12SaltDom, hpl12_v, vl12, vsaltDom, vq68, vq69, vh29, vrecSaltBlk,
+        hconst_chg, hconst_rec]
+      simp only [low12SaltDomV, recSaltBlkV, H, UScalar.ofNatCore_val_eq, Fin.val_ofNat, Fin.val_zero, Nat.reduceMod]; norm_num; split_ifs <;> ring
     have hS0E : absF s0 = s0V := by
-      rw [vs0, hpl12_v, vl12, vfixed]; simp only [s0V, fixedV, H, UScalar.ofNatCore_val_eq]; norm_num; split_ifs <;> ring
+      rw [vs0, hpl12_v, vl12, vb0, vq65, vfixed, vh29, vrecSaltBlk]
+      simp only [s0V, b0V, fixedV, recSaltBlkV, H, UScalar.ofNatCore_val_eq]; norm_num; split_ifs <;> ring
     have hS1E : absF s11 = s1V := by
-      rw [vs11, hpl12_v, vl12, vb6, vfixed, vh26]
-      simp only [s1V, b6V, fixedV, c6V, H, UScalar.ofNatCore_val_eq]; norm_num; split_ifs <;> ring
+      rw [vs11, hpl12_v, vl12, vb6, vb0, vq65, vfixed, vh29, vrecSaltBlk, vh26]
+      simp only [s1V, b6V, b0V, fixedV, recSaltBlkV, c6V, H, UScalar.ofNatCore_val_eq]; norm_num; split_ifs <;> ring
     have hS2E : absF s21 = s2V := by
-      rw [vs21, hpl12_v, vl12, vb8, vb6, vfixed, vh26, vc8, vq56, vh2, vh31, vc8t]
-      simp only [s2V, b8V, b6V, fixedV, c6V, c8V, H, UScalar.ofNatCore_val_eq]; norm_num; split_ifs <;> ring
+      rw [vs21, hpl12_v, vl12, vb8, vb6, vb0, vq65, vfixed, vh29, vrecSaltBlk, vh26, vc8, vq61, vh2, vh31, vc8t]
+      simp only [s2V, b8V, b6V, b0V, fixedV, recSaltBlkV, c6V, c8V, H, UScalar.ofNatCore_val_eq]; norm_num; split_ifs <;> ring
     have hS3E : absF s31 = s3V := by
-      rw [vs31, hpl12_v, vl12, vb10, vb8, vb6, vfixed, vh26, vc8, vq56, vh2, vh31, vc8t, vc10,
+      rw [vs31, hpl12_v, vl12, vb10, vb8, vb6, vb0, vq65, vfixed, vh29, vrecSaltBlk, vh26, vc8, vq61, vh2, vh31, vc8t, vc10,
         vh0, hNodesE]
-      simp only [s3V, b10V, b8V, b6V, fixedV, c6V, c8V, c10V, H, UScalar.ofNatCore_val_eq]; norm_num; split_ifs <;> ring
-    have hS4E : absF q60 = s4V := by
-      rw [vq60, hpl12_v, vl12, vb14, vb10, vb8, vb6, vfixed, vh26, vc8, vq56, vh2, vh31, vc8t,
-        vc10, vh0, hNodesE, vc14, vq58, vq57, vh1, vh25, vh30, vc14t]
-      simp only [s4V, b14V, b10V, b8V, b6V, fixedV, c6V, c8V, c10V, c14V, H, UScalar.ofNatCore_val_eq]; norm_num; split_ifs <;> ring
-    simp only [UScalar.ofNatCore_val_eq] at vq20 vq24 vq39 vq45 vq49 vz4 vz5 vz6 vz7 vz8 vz9 vz10 vz11 vz12 vz13 vz14 vz15
+      simp only [s3V, b10V, b8V, b6V, b0V, fixedV, recSaltBlkV, c6V, c8V, c10V, H, UScalar.ofNatCore_val_eq]; norm_num; split_ifs <;> ring
+    have hS4E : absF q67 = s4V := by
+      rw [vq67, hpl12_v, vl12, vb14, vb10, vb8, vb6, vb0, vq65, vfixed, vh29, vrecSaltBlk, vh26, vc8, vq61, vh2, vh31, vc8t,
+        vc10, vh0, hNodesE, vc14, vq63, vq62, vh1, vh25, vh30, vc14t]
+      simp only [s4V, b14V, b10V, b8V, b6V, b0V, fixedV, recSaltBlkV, c6V, c8V, c10V, c14V, H, UScalar.ofNatCore_val_eq]; norm_num; split_ifs <;> ring
+    have hRightMul : ∀ (q : Quintic) (r : Quintic),
+        absF r = (if s.transfer then absF fullInit else absF fullInit + absF outLeaf) * absF q →
+        absF r = rightV * absF q := by
+      intro q r hr; rw [hr, hFullE, hOutLeafE]
+    simp only [UScalar.ofNatCore_val_eq] at vq25 vq29 vq44 vq50 vq54 vz4 vz5 vz6 vz7 vz8 vz9 vz10 vz11 vz12 vz13 vz14 vz15
     simp only [UScalar.ofNatCore_val_eq] at gpk1_ne gpk2_ne gpk3_ne gpk4_ne gpk5_ne gpk6_ne gpk7_ne gpk8_ne gpk9_ne gpk10_ne gpk11_ne gpk12_ne
     have hlow (lane : ℕ) (hl : lane < 24) : schedLane s x zf lane =
         if lane < 10 then (fullInitV + nodeInitV) * zf lane
-        else if lane < 14 then fullInitV * zf lane
-        else if lane = 14 then fullInitV * zf 14 - domV
-        else if lane = 15 then fullInitV * zf 15 - lenV
-        else if lane < 20 then fullInitV * zf lane
-        else if lane < 23 then (fullInitV + nodeInitV) * zf lane
-        else (fullInitV + nodeInitV) * zf 23 - tweakV :=
+        else if lane < 14 then rightV * zf lane
+        else if lane = 14 then rightV * zf 14 - domV
+        else if lane = 15 then rightV * zf 15 - lenV
+        else if lane < 20 then rightV * zf lane
+        else if lane < 22 then (fullInitV + nodeInitV) * zf lane
+        else if lane = 22 then (fullInitV + nodeInitV) * zf 22 - lane22AdjV
+        else (fullInitV + nodeInitV) * zf 23 - lane23TweakV :=
       schedule_lane_low s x zf lane hl
     have hhigh (lane : ℕ) (hl1 : 24 ≤ lane) (hl2 : lane < 48) : schedLane s x zf lane =
         (if lane - 24 < 6 then s0V
          else if lane - 24 < 8 then s1V
          else if lane - 24 < 10 then s2V
          else if lane - 24 < 14 then s3V
-         else s4V) * zf (lane - 24) :=
+         else s4V) * zf (lane - 24) - (if lane = 24 then low12SaltDomV else 0) :=
       schedule_lane_high s x zf lane hl1 hl2
     have hpack_g (k : Fin 24) (v : F) (h : Payment.pack (schedLane s x zf) k.val = v) :
         Payment.pack f k.val + v = Payment.pack (fun lane => f lane + schedLane s x zf lane) k.val := by
@@ -1637,34 +1997,34 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
     by_cases hlt12 : g.val < 12
     · interval_cases hg : g.val
       · -- g = 0
-        refine ⟨q22, ?_, cq22, ?_⟩
+        refine ⟨q27, ?_, cq27, ?_⟩
         · rw [gpk12_ne 0 (by decide), gpk11_ne 0 (by decide), gpk10_ne 0 (by decide),
             gpk9_ne 0 (by decide), gpk8_ne 0 (by decide), gpk7_ne 0 (by decide),
             gpk6_ne 0 (by decide), gpk5_ne 0 (by decide), gpk4_ne 0 (by decide),
             gpk3_ne 0 (by decide), gpk2_ne 0 (by decide)]; exact gpk1_eq
-        · rw [vq22, vp0old, vq21, hpFullNode_v, vfnSum, hFullE, hNodeE, vq20]
+        · rw [vq27, vp0old, vq26, hpFullNode_v, vfnSum, hFullE, hNodeE, vq25]
           refine hpack_g 0 _ ?_; rw [pack_val_four]
           simp only [show (0 : Fin 24).val = 0 from rfl, Nat.mul_zero, zero_add,
             hlow 0 (by decide), hlow 1 (by decide), hlow 2 (by decide), hlow 3 (by decide),
             UScalar.ofNatCore_val_eq]; norm_num; ring
       · -- g = 1
-        refine ⟨q26, ?_, cq26, ?_⟩
+        refine ⟨q31, ?_, cq31, ?_⟩
         · rw [gpk12_ne 1 (by decide), gpk11_ne 1 (by decide), gpk10_ne 1 (by decide),
             gpk9_ne 1 (by decide), gpk8_ne 1 (by decide), gpk7_ne 1 (by decide),
             gpk6_ne 1 (by decide), gpk5_ne 1 (by decide), gpk4_ne 1 (by decide),
             gpk3_ne 1 (by decide)]; exact gpk2_eq
-        · rw [vq26, vp1old, vq25, hpFullNode_v, vfnSum, hFullE, hNodeE, vq24]
+        · rw [vq31, vp1old, vq30, hpFullNode_v, vfnSum, hFullE, hNodeE, vq29]
           refine hpack_g 1 _ ?_; rw [pack_val_four]
           simp only [show (1 : Fin 24).val = 1 from rfl, Nat.mul_one,
             hlow 4 (by decide), hlow 5 (by decide), hlow 6 (by decide), hlow 7 (by decide),
             UScalar.ofNatCore_val_eq]; norm_num; ring
       · -- g = 2
-        refine ⟨q37, ?_, cq37, ?_⟩
+        refine ⟨q42, ?_, cq42, ?_⟩
         · rw [gpk12_ne 2 (by decide), gpk11_ne 2 (by decide), gpk10_ne 2 (by decide),
             gpk9_ne 2 (by decide), gpk8_ne 2 (by decide), gpk7_ne 2 (by decide),
             gpk6_ne 2 (by decide), gpk5_ne 2 (by decide), gpk4_ne 2 (by decide)]; exact gpk3_eq
-        · rw [vq37, vq32, vp2old, vq31, hpFullNode_v, vfnSum, vq36, hpFull_v, hFullE, hNodeE,
-            vq30, vq35, vz8, vz9, vz10, vz11, absF_zero, add_assoc]
+        · rw [vq42, vq37, vp2old, vq36, hpFullNode_v, vfnSum, hRightMul _ _ vq41, hFullE, hNodeE,
+            vq35, vq40, vz8, vz9, vz10, vz11, absF_zero, add_assoc]
           refine hpack_g 2 _ ?_; rw [pack_val_four]
           simp only [show (2 : Fin 24).val = 2 from rfl, show 4 * 2 = 8 by decide,
             show 8 + 1 = 9 by decide, show 8 + 2 = 10 by decide, show 8 + 3 = 11 by decide,
@@ -1673,11 +2033,11 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
             show ¬ (11 < 10) by decide, show (10:ℕ) < 14 by decide, show (11:ℕ) < 14 by decide,
             ↓reduceIte]; ring
       · -- g = 3
-        refine ⟨q43, ?_, cq43, ?_⟩
+        refine ⟨q48, ?_, cq48, ?_⟩
         · rw [gpk12_ne 3 (by decide), gpk11_ne 3 (by decide), gpk10_ne 3 (by decide),
             gpk9_ne 3 (by decide), gpk8_ne 3 (by decide), gpk7_ne 3 (by decide),
             gpk6_ne 3 (by decide), gpk5_ne 3 (by decide)]; exact gpk4_eq
-        · rw [vq43, vq41, vp3old, vq40, hpFull_v, hFullE, vq39, vq42, hDomE, hLenE,
+        · rw [vq48, vq46, vp3old, hRightMul _ _ vq45, vq44, vq47, hDomE, hLenE,
             absF_zero, add_sub_assoc]
           refine hpack_g 3 _ ?_; rw [pack_val_four]
           simp only [show (3 : Fin 24).val = 3 from rfl, show 4 * 3 = 12 by decide,
@@ -1688,11 +2048,11 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
             show (13:ℕ) < 14 by decide, show ¬ (14 < 14) by decide, show ¬ (15 < 14) by decide,
             show (15:ℕ) ≠ 14 by decide, ↓reduceIte]; ring
       · -- g = 4
-        refine ⟨q47, ?_, cq47, ?_⟩
+        refine ⟨q52, ?_, cq52, ?_⟩
         · rw [gpk12_ne 4 (by decide), gpk11_ne 4 (by decide), gpk10_ne 4 (by decide),
             gpk9_ne 4 (by decide), gpk8_ne 4 (by decide), gpk7_ne 4 (by decide),
             gpk6_ne 4 (by decide)]; exact gpk5_eq
-        · rw [vq47, vp4old, vq46, hpFull_v, hFullE, vq45]
+        · rw [vq52, vp4old, hRightMul _ _ vq51, vq50]
           refine hpack_g 4 _ ?_; rw [pack_val_four]
           simp only [show (4 : Fin 24).val = 4 from rfl, show 4 * 4 = 16 by decide,
             show 16 + 1 = 17 by decide, show 16 + 2 = 18 by decide, show 16 + 3 = 19 by decide,
@@ -1706,11 +2066,11 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
             show (16:ℕ) < 20 by decide, show (17:ℕ) < 20 by decide, show (18:ℕ) < 20 by decide,
             show (19:ℕ) < 20 by decide, ↓reduceIte]; ring
       · -- g = 5
-        refine ⟨q53, ?_, cq53, ?_⟩
+        refine ⟨q58, ?_, cq58, ?_⟩
         · rw [gpk12_ne 5 (by decide), gpk11_ne 5 (by decide), gpk10_ne 5 (by decide),
             gpk9_ne 5 (by decide), gpk8_ne 5 (by decide), gpk7_ne 5 (by decide)]; exact gpk6_eq
-        · rw [vq53, vq51, vp5old, vq50, hpFullNode_v, vfnSum, hFullE, hNodeE, vq49, vq52,
-            hTweakE, absF_zero, add_sub_assoc]
+        · rw [vq58, vq56, vp5old, vq55, hpFullNode_v, vfnSum, hFullE, hNodeE, vq54, vq57,
+            hLane22E, hLane23E, absF_zero, add_sub_assoc]
           refine hpack_g 5 _ ?_; rw [pack_val_four]
           simp only [show (5 : Fin 24).val = 5 from rfl, show 4 * 5 = 20 by decide,
             show 20 + 1 = 21 by decide, show 20 + 2 = 22 by decide, show 20 + 3 = 23 by decide,
@@ -1722,13 +2082,14 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
             show (23:ℕ) ≠ 14 by decide, show (20:ℕ) ≠ 15 by decide, show (21:ℕ) ≠ 15 by decide,
             show (22:ℕ) ≠ 15 by decide, show (23:ℕ) ≠ 15 by decide,
             show ¬ (20 < 20) by decide, show ¬ (21 < 20) by decide, show ¬ (22 < 20) by decide,
-            show ¬ (23 < 20) by decide, show (20:ℕ) < 23 by decide, show (21:ℕ) < 23 by decide,
-            show (22:ℕ) < 23 by decide, show ¬ (23 < 23) by decide, ↓reduceIte]; ring
+            show ¬ (23 < 20) by decide, show (20:ℕ) < 22 by decide, show (21:ℕ) < 22 by decide,
+            show ¬ (22 < 22) by decide, show ¬ (23 < 22) by decide,
+            show (23:ℕ) ≠ 22 by decide, ↓reduceIte]; ring
       · -- g = 6
-        refine ⟨q64, ?_, cq64, ?_⟩
+        refine ⟨q75, ?_, cq75, ?_⟩
         · rw [gpk12_ne 6 (by decide), gpk11_ne 6 (by decide), gpk10_ne 6 (by decide),
             gpk9_ne 6 (by decide), gpk8_ne 6 (by decide)]; exact gpk7_eq
-        · rw [vq64, vp6old, vq63, hS0E, vq20]
+        · rw [vq75, vq73, vp6old, vq72, hS0E, vq25, vq74, hSaltDomE, absF_zero, add_sub_assoc]
           refine hpack_g 6 _ ?_; rw [pack_val_four]
           simp only [show (6 : Fin 24).val = 6 from rfl, show 4 * 6 = 24 by decide,
             show 24 + 1 = 25 by decide, show 24 + 2 = 26 by decide, show 24 + 3 = 27 by decide,
@@ -1736,10 +2097,10 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
             hhigh 26 (by decide) (by decide), hhigh 27 (by decide) (by decide),
             UScalar.ofNatCore_val_eq]; norm_num; ring
       · -- g = 7
-        refine ⟨q75, ?_, cq75, ?_⟩
+        refine ⟨q86, ?_, cq86, ?_⟩
         · rw [gpk12_ne 7 (by decide), gpk11_ne 7 (by decide), gpk10_ne 7 (by decide),
             gpk9_ne 7 (by decide)]; exact gpk8_eq
-        · rw [vq75, vq70, vp7old, vq69, vq74, hS0E, hS1E, vq68, vq73, vz4, vz5, vz6, vz7,
+        · rw [vq86, vq81, vp7old, vq80, vq85, hS0E, hS1E, vq79, vq84, vz4, vz5, vz6, vz7,
             absF_zero, add_assoc]
           refine hpack_g 7 _ ?_; rw [pack_val_four]
           simp only [show (7 : Fin 24).val = 7 from rfl, show 4 * 7 = 28 by decide,
@@ -1747,9 +2108,9 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
             hhigh 28 (by decide) (by decide), hhigh 29 (by decide) (by decide),
             hhigh 30 (by decide) (by decide), hhigh 31 (by decide) (by decide)]; norm_num; ring
       · -- g = 8
-        refine ⟨q82, ?_, cq82, ?_⟩
+        refine ⟨q93, ?_, cq93, ?_⟩
         · rw [gpk12_ne 8 (by decide), gpk11_ne 8 (by decide), gpk10_ne 8 (by decide)]; exact gpk9_eq
-        · rw [vq82, vq79, vp8old, vq78, vq81, hS2E, hS3E, vq30, vq35, vz8, vz9, vz10, vz11,
+        · rw [vq93, vq90, vp8old, vq89, vq92, hS2E, hS3E, vq35, vq40, vz8, vz9, vz10, vz11,
             absF_zero, add_assoc]
           refine hpack_g 8 _ ?_; rw [pack_val_four]
           simp only [show (8 : Fin 24).val = 8 from rfl, show 4 * 8 = 32 by decide,
@@ -1757,9 +2118,9 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
             hhigh 32 (by decide) (by decide), hhigh 33 (by decide) (by decide),
             hhigh 34 (by decide) (by decide), hhigh 35 (by decide) (by decide)]; norm_num; ring
       · -- g = 9
-        refine ⟨q93, ?_, cq93, ?_⟩
+        refine ⟨q104, ?_, cq104, ?_⟩
         · rw [gpk12_ne 9 (by decide), gpk11_ne 9 (by decide)]; exact gpk10_eq
-        · rw [vq93, vq88, vp9old, vq87, vq92, hs41_v, hS4E, hS3E, vq86, vq91, vz12, vz13, vz14,
+        · rw [vq104, vq99, vp9old, vq98, vq103, hs41_v, hS4E, hS3E, vq97, vq102, vz12, vz13, vz14,
             vz15, absF_zero, add_assoc]
           refine hpack_g 9 _ ?_; rw [pack_val_four]
           simp only [show (9 : Fin 24).val = 9 from rfl, show 4 * 9 = 36 by decide,
@@ -1767,9 +2128,9 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
             hhigh 36 (by decide) (by decide), hhigh 37 (by decide) (by decide),
             hhigh 38 (by decide) (by decide), hhigh 39 (by decide) (by decide)]; norm_num; ring
       · -- g = 10
-        refine ⟨q97, ?_, cq97, ?_⟩
+        refine ⟨q108, ?_, cq108, ?_⟩
         · rw [gpk12_ne 10 (by decide)]; exact gpk11_eq
-        · rw [vq97, vp10old, vq96, hs41_v, hS4E, vq45]
+        · rw [vq108, vp10old, vq107, hs41_v, hS4E, vq50]
           refine hpack_g 10 _ ?_; rw [pack_val_four]
           simp only [show (10 : Fin 24).val = 10 from rfl, show 4 * 10 = 40 by decide,
             show 40 + 1 = 41 by decide, show 40 + 2 = 42 by decide, show 40 + 3 = 43 by decide,
@@ -1777,8 +2138,8 @@ theorem add_schedule_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ
             hhigh 42 (by decide) (by decide), hhigh 43 (by decide) (by decide),
             UScalar.ofNatCore_val_eq]; norm_num; ring
       · -- g = 11
-        refine ⟨q101, gpk12_eq, cq101, ?_⟩
-        · rw [vq101, vp11old, vq100, hs41_v, hS4E, vq49]
+        refine ⟨q112, gpk12_eq, cq112, ?_⟩
+        · rw [vq112, vp11old, vq111, hs41_v, hS4E, vq54]
           refine hpack_g 11 _ ?_; rw [pack_val_four]
           simp only [show (11 : Fin 24).val = 11 from rfl, show 4 * 11 = 44 by decide,
             show 44 + 1 = 45 by decide, show 44 + 2 = 46 by decide, show 44 + 3 = 47 by decide,
@@ -2551,18 +2912,16 @@ theorem add_value_lanes_24_refines (fee : U32) (s : Payment.Statement)
     · rw [ite_eq_right h48, ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_right (by omega)]
       ring
 
-/-! ### 6. `add_occupancy_lanes_24` -/
+/-! ### 6. `add_occupancy_lanes_24` (V2-PIN-5 Option B3: row `1017` only) -/
 
-def occLane (s : Payment.Statement) (x : Fin 10 → F) (zf : Payment.State) (lane : ℕ) : F :=
+def occLane (_s : Payment.Statement) (x : Fin 10 → F) (zf : Payment.State) (lane : ℕ) : F :=
   if lane < 24 then
-    Payment.selector x 1017 * Payment.occupancy s 1017 zf lane +
-    Payment.selector x 1018 * Payment.occupancy s 1018 zf lane +
-    Payment.selector x 1019 * Payment.Pin3.sentinel zf lane
+    Payment.selector x 1017 * Payment.occupancyB3 zf lane
   else 0
 
 theorem add_occupancy_lanes_24_refines (packed : Array Quintic 24#usize) (f : ℕ → F)
     (hpack : PackedOK packed f) (s : Payment.Statement) (variant : Variant24)
-    (hvar : match variant with | .PrivateTransfer => s.transfer = true | .Withdrawal => s.transfer = false)
+    (_hvar : match variant with | .PrivateTransfer => s.transfer = true | .Withdrawal => s.transfer = false)
     (z : Array Quintic 24#usize) (zf : Payment.State)
     (hz : ∀ k < 24, ∃ q, z.val[k]? = some q ∧ CanonF q ∧ absF q = zf k)
     (sel : Selectors24) (x : Fin 10 → F) (hsel : SelectorsOK sel x) :
@@ -2573,186 +2932,46 @@ theorem add_occupancy_lanes_24_refines (packed : Array Quintic 24#usize) (f : �
     unfold VALUE_AUX_BLOCK
     rw [usize_add_val_lt (by rw [usize_mul_val_lt (by simp only [UScalar.ofNatCore_val_eq]; omega)]; simp only [UScalar.ofNatCore_val_eq]; omega),
       usize_mul_val_lt (by simp only [UScalar.ofNatCore_val_eq]; omega)]; decide
-  have h1018 : (Usize.wrapping_add (Usize.wrapping_mul 16#usize VALUE_AUX_BLOCK) 10#usize).val = 1018 := by
-    unfold VALUE_AUX_BLOCK
-    rw [usize_add_val_lt (by rw [usize_mul_val_lt (by simp only [UScalar.ofNatCore_val_eq]; omega)]; simp only [UScalar.ofNatCore_val_eq]; omega),
-      usize_mul_val_lt (by simp only [UScalar.ofNatCore_val_eq]; omega)]; decide
   obtain ⟨inp, einp, cinp, vinp⟩ :=
     selectors_row_refines hsel (Usize.wrapping_add (Usize.wrapping_mul 16#usize VALUE_AUX_BLOCK) 9#usize)
       (by rw [h1017]; decide)
   rw [h1017] at vinp
-  obtain ⟨outp, eoutp, coutp, voutp⟩ :=
-    selectors_row_refines hsel (Usize.wrapping_add (Usize.wrapping_mul 16#usize VALUE_AUX_BLOCK) 10#usize)
-      (by rw [h1018]; decide)
-  rw [h1018] at voutp
-  have hexp : ∃ exp : aspis_core.field.M31,
-      (match (generalizing := false) variant with
-      | .PrivateTransfer => Result.ok aspis_core.field.M31.ONE
-      | .Withdrawal => Result.ok aspis_core.field.M31.ZERO) = Result.ok exp ∧
-      CanonM31 exp ∧ algebraMap M F (absM31 exp) = (if s.transfer then 1 else 0) := by
-    cases variant
-    · dsimp only at hvar
-      refine ⟨aspis_core.field.M31.ONE, rfl, by unfold CanonM31 aspis_core.field.M31.ONE p; decide, ?_⟩
-      unfold aspis_core.field.M31.ONE absM31; simp [hvar]
-    · dsimp only at hvar
-      refine ⟨aspis_core.field.M31.ZERO, rfl, by unfold CanonM31 aspis_core.field.M31.ZERO p; decide, ?_⟩
-      unfold aspis_core.field.M31.ZERO absM31; simp [hvar]
-  obtain ⟨exp, eexp, cexp, vexp⟩ := hexp
   obtain ⟨occ, hocc, cocc, vocc⟩ := hz 0 (by decide)
-  obtain ⟨inv, hinv, cinv, vinv⟩ := hz 1 (by decide)
-  obtain ⟨both, eboth, cboth, vboth⟩ := f_add inp outp cinp coutp
-  obtain ⟨selected, esel, csel, vsel⟩ := f_mul both occ cboth cocc
-  obtain ⟨empty, eempty, cempty, vempty⟩ := f_sub both selected cboth csel
   obtain ⟨q, eq, cq, vq⟩ := f_sub occ Quintic.ONE cocc canon_quintic_one
-  obtain ⟨q1, eq1, cq1, vq1⟩ := f_mul selected q csel cq
-  obtain ⟨z11, hz11, cz11, vz11⟩ := hz 11 (by decide)
-  obtain ⟨q3, eq3, cq3, vq3⟩ := f_mul z11 inv cz11 cinv
-  obtain ⟨q4, eq4, cq4, vq4⟩ := f_sub q3 occ cq3 cocc
-  obtain ⟨q5, eq5, cq5, vq5⟩ := f_mul both q4 cboth cq4
-  let s0 : Slice Quintic := Array.to_slice (Array.make 2#usize [q1, q5])
+  obtain ⟨q1, eq1, cq1, vq1⟩ := f_mul occ q cocc cq
+  obtain ⟨z1, hz1, cz1, vz1⟩ := hz 1 (by decide)
+  obtain ⟨q3, eq3, cq3, vq3⟩ := f_sub Quintic.ONE occ canon_quintic_one cocc
+  obtain ⟨q4, eq4, cq4, vq4⟩ := f_mul z1 q3 cz1 cq3
+  let s0 : Slice Quintic := Array.to_slice (Array.make 2#usize [q1, q4])
   have hs0_len : s0.val.length = 2 := rfl
-  obtain ⟨pk1, epk1, hpk1⟩ := add_preweighted_refines packed f hpack 0#usize
-    s0 (fun j => if j = 0 then absF q1 else absF q5)
+  obtain ⟨pk1, epk1, hpk1⟩ := add_preweighted_shared_refines packed f hpack 0#usize
+    s0 (fun j => if j = 0 then absF q1 else absF q4) inp cinp
     (by rw [hs0_len]; decide) (by
       intro j hj; rw [hs0_len] at hj
       rcases (show j = 0 ∨ j = 1 by omega) with rfl | rfl
       · exact ⟨q1, rfl, cq1, by simp⟩
-      · exact ⟨q5, rfl, cq5, by simp⟩)
-  have hemp_arr : ∃ arr : Array Quintic 11#usize,
-      core.array.from_fn 11#usize
-        add_occupancy_lanes_24.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic (inv, z) = Result.ok arr ∧
-      ∀ j < 11, ∃ q, arr.val[j]? = some q ∧ CanonF q ∧ absF q = zf (1 + j) := by
-    let post : ℕ → Quintic × (Quintic × Array Quintic 24#usize) → Prop := fun j p =>
-      p.2 = (inv, z) ∧ CanonF p.1 ∧ absF p.1 = zf (1 + j)
-    have hspec := core.array.from_fn.spec_stateless 11#usize
-      add_occupancy_lanes_24.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic (inv, z) (post := post)
-      (by
-        intro j hj
-        have hj11 : j.val < 11 := hj
-        change Aeneas.Std.WP.spec
-          (add_occupancy_lanes_24.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic.call_mut (inv, z) j)
-          (post j.val)
-        by_cases hj0 : j = 0#usize
-        · subst hj0
-          have hcall : add_occupancy_lanes_24.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic.call_mut (inv, z) 0#usize =
-              Result.ok (inv, (inv, z)) := by
-            unfold add_occupancy_lanes_24.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic.call_mut
-            simp only [↓reduceIte, bind_ok]; rfl
-          rw [hcall]
-          exact (Aeneas.Std.WP.spec_ok _).mpr ⟨rfl, cinv, by simpa using vinv⟩
-        · have h1j : (Usize.wrapping_add 1#usize j).val = 1 + j.val := by
-            rw [usize_add_val_lt (by simp only [UScalar.ofNatCore_val_eq]; omega)]; rfl
-          obtain ⟨qj, hqj, cqj, vqj⟩ := hz (1 + j.val) (by omega)
-          have hcall : add_occupancy_lanes_24.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic.call_mut (inv, z) j =
-              Result.ok (qj, (inv, z)) := by
-            unfold add_occupancy_lanes_24.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic.call_mut
-            simp only [hj0, ↓reduceIte, bind_lift,
-              array_index_of_getElem? z (Usize.wrapping_add 1#usize j) (by rw [h1j]; exact hqj),
-              bind_ok, Aeneas.Std.uncurry]; rfl
-          rw [hcall]
-          exact (Aeneas.Std.WP.spec_ok _).mpr ⟨rfl, cqj, vqj⟩)
-      (fun _ _ hp => hp.1)
-    rcases outcome (core.array.from_fn 11#usize
-      add_occupancy_lanes_24.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic (inv, z))
-      with hdiv | ⟨e, hfail⟩ | ⟨arr, hok⟩
-    · rw [hdiv, Aeneas.Std.WP.spec_div] at hspec; exact False.elim hspec
-    · rw [hfail, Aeneas.Std.WP.spec_fail] at hspec; exact False.elim hspec
-    · rw [hok, Aeneas.Std.WP.spec_ok] at hspec
-      refine ⟨arr, hok, fun j hj => ?_⟩
-      have hlt : j < arr.val.length := by rw [arr.property]; exact hj
-      exact ⟨arr.val[j], List.getElem?_eq_getElem hlt, (hspec j hlt).2⟩
-  obtain ⟨empArr, eempArr, hempArr⟩ := hemp_arr
-  have hemp_len : (Array.to_slice empArr).val.length = 11 := by simpa [Array.to_slice] using empArr.property
-  obtain ⟨pk2, epk2, hpk2⟩ := add_preweighted_shared_refines pk1 _ hpk1 2#usize
-    (Array.to_slice empArr) (fun j => zf (1 + j)) empty cempty
-    (by rw [hemp_len]; decide)
-    (by intro j hj; rw [hemp_len] at hj; simpa [Array.to_slice] using hempArr j hj)
-  obtain ⟨z12, hz12, cz12, vz12⟩ := hz 12 (by decide)
-  obtain ⟨q7, eq7, cq7, vq7⟩ := f_sub Quintic.ONE occ canon_quintic_one cocc
-  obtain ⟨q8, eq8, cq8, vq8⟩ := f_mul z12 q7 cz12 cq7
-  obtain ⟨q9, eq9, cq9, vq9⟩ := f_mul inp q8 cinp cq8
-  obtain ⟨q10, eq10, cq10, vq10⟩ := lift_m31_refines exp cexp
-  obtain ⟨q11, eq11, cq11, vq11⟩ := f_sub occ q10 cocc cq10
-  obtain ⟨q12, eq12, cq12, vq12⟩ := f_mul outp q11 coutp cq11
-  obtain ⟨q13, eq13, cq13, vq13⟩ := f_add q9 q12 cq9 cq12
-  let s13 : Slice Quintic := Array.to_slice (Array.make 1#usize [q13])
-  have hs13_len : s13.val.length = 1 := rfl
-  obtain ⟨pk3, epk3, hpk3⟩ := add_preweighted_refines pk2 _ hpk2 13#usize
-    s13 (fun _ => absF q13)
-    (by rw [hs13_len]; decide)
-    (by intro j hj; rw [hs13_len] at hj; have hj0 : j = 0 := by omega
-        subst hj0; exact ⟨q13, rfl, cq13, rfl⟩)
-  have h1019 : (Usize.wrapping_add (Usize.wrapping_mul 16#usize VALUE_AUX_BLOCK) 11#usize).val = 1019 := by
-    unfold VALUE_AUX_BLOCK
-    rw [usize_add_val_lt (by rw [usize_mul_val_lt (by simp only [UScalar.ofNatCore_val_eq]; omega)]; simp only [UScalar.ofNatCore_val_eq]; omega),
-      usize_mul_val_lt (by simp only [UScalar.ofNatCore_val_eq]; omega)]; decide
-  obtain ⟨sent, esent, csent, vsent⟩ :=
-    selectors_row_refines hsel (Usize.wrapping_add (Usize.wrapping_mul 16#usize VALUE_AUX_BLOCK) 11#usize)
-      (by rw [h1019]; decide)
-  rw [h1019] at vsent
-  obtain ⟨q14, eq14, cq14, vq14⟩ := f_mul occ inv cocc cinv
-  obtain ⟨q15, eq15, cq15, vq15⟩ := f_sub q14 Quintic.ONE cq14 canon_quintic_one
-  obtain ⟨z2, hz2, cz2, vz2⟩ := hz 2 (by decide)
-  obtain ⟨z3, hz3, cz3, vz3⟩ := hz 3 (by decide)
-  obtain ⟨q18, eq18, cq18, vq18⟩ := f_mul z2 z3 cz2 cz3
-  obtain ⟨q19, eq19, cq19, vq19⟩ := f_sub q18 Quintic.ONE cq18 canon_quintic_one
-  let s14 : Slice Quintic := Array.to_slice (Array.make 2#usize [q15, q19])
-  have hs14_len : s14.val.length = 2 := rfl
-  obtain ⟨pk4, epk4, hpk4⟩ := add_preweighted_shared_refines pk3 _ hpk3 14#usize
-    s14 (fun j => if j = 0 then absF q15 else absF q19) sent csent
-    (by rw [hs14_len]; decide) (by
-      intro j hj; rw [hs14_len] at hj
-      rcases (show j = 0 ∨ j = 1 by omega) with rfl | rfl
-      · exact ⟨q15, rfl, cq15, by simp⟩
-      · exact ⟨q19, rfl, cq19, by simp⟩)
-  refine ⟨pk4, ?_, ?_⟩
+      · exact ⟨q4, rfl, cq4, by simp⟩)
+  refine ⟨pk1, ?_, ?_⟩
   · unfold add_occupancy_lanes_24
-    cases hvv : variant <;> simp only [hvv] at eexp <;>
-      simp only [bind_lift, einp, eoutp, eexp,
-        array_index_of_getElem? z 0#usize hocc, array_index_of_getElem? z 1#usize hinv,
-        eboth, esel, eempty, eq, eq1, array_index_of_getElem? z 11#usize hz11, eq3, eq4, eq5,
-        epk1, eempArr, epk2, array_index_of_getElem? z 12#usize hz12, eq7, eq8, eq9, eq10, eq11,
-        eq12, eq13, epk3, esent, eq14, eq15, array_index_of_getElem? z 2#usize hz2,
-        array_index_of_getElem? z 3#usize hz3, eq18, eq19, epk4, s0, s13, s14, bind_ok]
+    simp only [bind_lift, einp, array_index_of_getElem? z 0#usize hocc, eq, eq1,
+      array_index_of_getElem? z 1#usize hz1, eq3, eq4, epk1, s0, bind_ok]
   · intro g
-    obtain ⟨q', hq', cq', vq'⟩ := hpk4 g
+    obtain ⟨q', hq', cq', vq'⟩ := hpk1 g
     refine ⟨q', hq', cq', ?_⟩
     rw [vq']; apply pack_congr; intro s' _
-    rw [hs0_len, hemp_len, hs13_len, hs14_len]
-    simp only [UScalar.ofNatCore_val_eq, Nat.reduceAdd, zero_add, vq1, vsel, vboth, vq, absF_one, vocc,
-      vq5, vq4, vq3, vz11, vinv, vempty, vq13, vq9, vq8, vq7, vz12, vq12, vq11, vq10, vexp,
-      vinp, voutp, vsent, vq15, vq14, vq19, vq18, vz2, vz3]
-    unfold occLane Payment.occupancy Payment.Pin3.sentinel
+    rw [hs0_len]
+    simp only [UScalar.ofNatCore_val_eq, Nat.reduceAdd, zero_add, vq1, vq, vq4, vq3,
+      absF_one, vocc, vz1, vinp]
+    unfold occLane Payment.occupancyB3
     by_cases h0 : 4 * g.val + s' = 0
-    · rw [h0]; norm_num; ring
+    · rw [h0]; norm_num
     · by_cases h1 : 4 * g.val + s' = 1
-      · rw [h1]; norm_num; ring
-      · by_cases h13 : 4 * g.val + s' < 13
-        · have hno0 : ¬ (4 * g.val + s' < 2) := by omega
-          have hge2 : 2 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 13 := ⟨by omega, h13⟩
-          have hno13 : ¬ (13 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 14) := by omega
-          have hno14 : ¬ (14 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 16) := by omega
-          have hne14 : 4 * g.val + s' ≠ 14 := by omega
-          have hne15 : 4 * g.val + s' ≠ 15 := by omega
-          have hlt24 : 4 * g.val + s' < 24 := by omega
-          have hi : 1 + (4 * g.val + s' - 2) = 4 * g.val + s' - 1 := by omega
-          simp only [hno0, hge2, hno13, hno14, hne14, hne15, hlt24, h0, h1, h13, and_false,
-            and_self, ↓reduceIte, hi]
-          ring
-        · by_cases he13 : 4 * g.val + s' = 13
-          · rw [he13]; norm_num
-          · by_cases he14 : 4 * g.val + s' = 14
-            · rw [he14]; norm_num
-            · by_cases he15 : 4 * g.val + s' = 15
-              · rw [he15]; norm_num
-              · have hno0 : ¬ (4 * g.val + s' < 2) := by omega
-                have hno2 : ¬ (2 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 13) := by omega
-                have hno3 : ¬ (13 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 14) := by omega
-                have hno4 : ¬ (14 ≤ 4 * g.val + s' ∧ 4 * g.val + s' < 16) := by omega
-                simp only [hno0, hno2, hno3, hno4, and_false, ↓reduceIte]
-                by_cases h24 : 4 * g.val + s' < 24
-                · simp only [h24, h0, h1, h13, he13, he14, he15, ↓reduceIte]; ring
-                · simp only [h24, ↓reduceIte]; ring
+      · rw [h1]; norm_num
+      · have hno : ¬ (4 * g.val + s' < 2) := by omega
+        simp only [hno, and_false, ↓reduceIte, h0, h1]
+        by_cases h24 : 4 * g.val + s' < 24
+        · simp only [h24, ↓reduceIte]; ring
+        · simp only [h24, ↓reduceIte]
 
 /-! ### 7. `add_public_digest_lanes_24` -/
 
@@ -3513,32 +3732,16 @@ private theorem payment_lane_decomp (s : Payment.Statement) (x : Fin 10 → F)
   · simp only [h24, ↓reduceIte, show ¬ (24 ≤ lane ∧ lane < 48) by omega,
       show ¬ (48 ≤ lane ∧ lane < 84) by omega, show ¬ (84 ≤ lane ∧ lane < 94) by omega,
       show ¬ (94 ≤ lane ∧ lane < 96) by omega, ↓reduceDIte, add_zero]
-    rw [hpt 1017 (by decide), hpt 1018 (by decide), hpt 1019 (by decide),
-      ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
+    rw [hpt 1017 (by decide), ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl; intro r _
-    unfold Payment.Pin3.payment Payment.payment
+    unfold Payment.Pin3.payment Payment.paymentD1
     simp only [h24, ↓reduceIte]
-    by_cases h1019 : r.val = 1019
-    · simp [h1019, show 1019 % 16 ≠ 0 by decide]
-    · by_cases h1017 : r.val = 1017
-      · simp [h1017, h1019, show 1017 % 16 ≠ 0 by decide, show (1017 : ℕ) ≠ 1018 by decide]
-      · by_cases h1018 : r.val = 1018
-        · simp [h1018, h1019, show 1018 % 16 ≠ 0 by decide, show (1018 : ℕ) ≠ 1017 by decide]
-        · by_cases h0 : r.val % 16 = 0 <;> simp [h1017, h1018, h1019, h0]
+    by_cases h1017 : r.val = 1017
+    · simp [h1017]
+    · by_cases h0 : r.val % 16 = 0 <;> simp [h1017, h0]
   · have hpin3_ge24 : ∀ r : Fin 1024,
-        Payment.Pin3.payment s r.val zf yf xf lane = Payment.payment s r.val zf yf xf lane := by
-      intro r
-      unfold Payment.Pin3.payment
-      by_cases h1019 : r.val = 1019
-      · rw [ite_eq_left h1019, h1019]
-        have hsent0 : Payment.Pin3.sentinel zf lane = 0 := by
-          unfold Payment.Pin3.sentinel
-          simp [show lane ≠ 14 by omega, show lane ≠ 15 by omega]
-        rw [hsent0]
-        unfold Payment.payment Payment.digests Payment.scalar
-        simp only [h24, ↓reduceIte]
-        split_ifs <;> first | rfl | omega
-      · rw [ite_eq_right h1019]
+        Payment.Pin3.payment s r.val zf yf xf lane = Payment.paymentD1 s r.val zf yf xf lane :=
+      fun _ => rfl
     simp_rw [hpin3_ge24]
     by_cases h48 : lane < 48
     · have h24' : 24 ≤ lane ∧ lane < 48 := ⟨by omega, h48⟩
@@ -3547,7 +3750,7 @@ private theorem payment_lane_decomp (s : Payment.Statement) (x : Fin 10 → F)
         ↓reduceDIte, add_zero, zero_add]
       rw [← Finset.sum_add_distrib]
       apply Finset.sum_congr rfl; intro r _
-      unfold Payment.payment
+      unfold Payment.paymentD1
       simp only [h24, h48, ↓reduceIte]
       by_cases hc : r.val / 16 < 57 ∧ r.val % 16 = 12 ∧ Payment.chunk s (r.val / 16) ≤ lane - 24
       · have hnp : ¬ (57 ≤ r.val / 16 ∧ r.val / 16 < 63 ∧ r.val % 4 = 1) := by omega
@@ -3561,7 +3764,7 @@ private theorem payment_lane_decomp (s : Payment.Statement) (x : Fin 10 → F)
         rw [hpt 1008 (by decide), hpt 1010 (by decide), hpt 1012 (by decide), hpt 1014 (by decide),
           ← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_add_distrib]
         apply Finset.sum_congr rfl; intro r _
-        unfold Payment.payment
+        unfold Payment.paymentD1
         simp only [h24, h48, h84, ↓reduceIte]
         by_cases h1008 : r.val = 1008
         · simp [h1008]
@@ -3576,14 +3779,14 @@ private theorem payment_lane_decomp (s : Payment.Statement) (x : Fin 10 → F)
             show ¬ (48 ≤ lane ∧ lane < 84) by omega, show ¬ (94 ≤ lane ∧ lane < 96) by omega,
             add_zero, zero_add]
           apply Finset.sum_congr rfl; intro r _
-          unfold Payment.payment
+          unfold Payment.paymentD1
           simp only [h24, h48, h84, h94, ↓reduceIte, ↓reduceDIte]
         · have h94' : 94 ≤ lane ∧ lane < 96 := ⟨by omega, hl⟩
           simp only [h24, h94', true_and, ↓reduceIte, show ¬ (24 ≤ lane ∧ lane < 48) by omega,
             show ¬ (48 ≤ lane ∧ lane < 84) by omega, show ¬ (84 ≤ lane ∧ lane < 94) by omega,
             ↓reduceDIte, add_zero, zero_add]
           apply Finset.sum_congr rfl; intro r _
-          unfold Payment.payment
+          unfold Payment.paymentD1
           simp only [h24, h48, h84, h94, ↓reduceIte, ↓reduceDIte]
 
 theorem semantic_packed_24_refines

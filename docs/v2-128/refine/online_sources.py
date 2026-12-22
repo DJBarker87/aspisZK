@@ -31,7 +31,11 @@ def module(name, imports, sources):
         if source == "SuppliedRequest":
             body = body[:body.index("theorem supplied_request")] + "#print axioms prepared_supplied\nend\nend V2.Refine\n"
         if source == "ParseRows":
-            body = body[body.index("namespace V2.Refine", body.index("end V2.Sound.RO.Exchange")):]
+            marker = "end V2.Sound.RO.Exchange"
+            if marker in body:
+                body = body[body.index("namespace V2.Refine", body.index(marker)):]
+            else:
+                body = body[body.rindex("namespace V2.Refine"):]
         else:
             body = body[body.index("namespace V2.Refine"):]
         body = re.sub(r"(?<![.\w])pieces\b", "Sequential.pieces", body)
@@ -42,5 +46,6 @@ def module(name, imports, sources):
 
 if __name__ == "__main__":
     dest = Path(sys.argv[1])
+    dest.mkdir(parents=True, exist_ok=True)
     for group in groups:
         (dest / (group[0] + ".lean")).write_text(module(*group))

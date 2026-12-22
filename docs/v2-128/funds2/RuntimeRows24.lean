@@ -8,9 +8,10 @@ Separates Solana runtime, SDK, Rust standard-library, and trusted-toolchain boun
 into two explicit groups:
 
 1. **`AdoptedV1Rows24`**: strictly rows the owner adopted for V1, as recorded in
-   `docs/end-to-end/SOUND-LEDGER.md` (branch `e2e-sound` / `main`: 10 Dec, 11 Dec,
-   13 Dec, 14 Dec, and 19 Dec 2026), retargeted to the pinned `V2-PIN-2` `AspisV2Pool`
-   types (`AspisV2Pool/Types.lean` `03cdf99d...`, `AspisV2Pool/Funs.lean` `19acebaa...`).
+   `origin/main:docs/end-to-end/SOUND-LEDGER.md` and `origin/main:docs/end-to-end/AUDIT-FINAL-2.md`
+   (4 / 10 / 12 Nov, 18 Nov, 19 Nov, 8 Dec, 9 Dec, 13 / 14 Dec, and 19 Dec 2026), retargeted to
+   the pinned `V2-PIN-2` `AspisV2Pool` types (`AspisV2Pool/Types.lean` `03cdf99d...`,
+   `AspisV2Pool/Funs.lean` `19acebaa...`).
 2. **`ProposedV2Rows24`**: any additional SDK/stdlib preservation row not listed as
    adopted in V1 `SOUND-LEDGER.md`. Every row in `ProposedV2Rows24` is explicitly marked
    **PROPOSED ONLY (NOT ADOPTED)** and carries proved satisfiability and refutability
@@ -87,7 +88,9 @@ theorem spliceBytes_getElem_within {old bytes : List U8} {off j : Nat}
 
 /-! ## 2. V1 Owner-Adopted SDK, Runtime, and Toolchain Rows (`SOUND-LEDGER.md`) -/
 
-/-- **ADOPTED BY OWNER (V1 `AspisContracts.SdkTypeModels.poolPubkeyEq`, `SOUND-LEDGER.md` §3.6 /
+/-- **ADOPTED BY OWNER (4 / 10 / 12 Nov 2026 class-level delegation, no separate per-text
+owner-decision record; V1 `AspisContracts.SdkTypeModels.poolPubkeyEq`,
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:2706,2855`, `AUDIT-FINAL-2.md:246`,
 `E2EAssembly.lean:105`)**: `Pubkey::eq` decides Lean equality on `solana_pubkey.Pubkey`. -/
 def PoolPubkeyEqRow : Prop :=
   ∀ a b : solana_pubkey.Pubkey,
@@ -95,7 +98,9 @@ def PoolPubkeyEqRow : Prop :=
       solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq a b = .ok r ∧
       (r = true ↔ a = b)
 
-/-- **ADOPTED BY OWNER (V1 `AspisContracts.SdkTypeModels.poolPubkeyBytes`, `E2EAssembly.lean:106`)**:
+/-- **ADOPTED BY OWNER 19 Nov 2026 per-text (V1 `AspisContracts.SdkTypeModels.poolPubkeyBytes` /
+`bytesRow` totality, `origin/main:docs/end-to-end/SOUND-LEDGER.md:2706,2855`,
+`AUDIT-FINAL-2.md:246`, `E2EAssembly.lean:106`)**:
 `Pubkey::to_bytes` and `Pubkey::new_from_array` form a lossless 32-byte bijection. -/
 def PoolPubkeyBytesRow : Prop :=
   (∀ k : solana_pubkey.Pubkey, ∃ bs : Array U8 32#usize,
@@ -105,7 +110,9 @@ def PoolPubkeyBytesRow : Prop :=
     solana_pubkey.Pubkey.new_from_array bs = .ok k ∧
     solana_pubkey.Pubkey.to_bytes k = .ok bs)
 
-/-- **ADOPTED BY OWNER (V1 `AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried`,
+/-- **ADOPTED BY OWNER (4 / 10 / 12 Nov 2026 class-level delegation, no separate per-text
+owner-decision record; V1 `AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried`,
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:2706,2855`, `AUDIT-FINAL-2.md:246`,
 `E2EAssembly.lean:133`)**: `AccountInfo::try_borrow_data` and `Ref::deref` return the slice
 carried by `cellBytes`, and `AccountInfo::data_len` returns its length. -/
 def PoolBorrowCarried24 (cellBytes : PoolCellBytes24) (refBytes : PoolRefBytes24) : Prop :=
@@ -119,7 +126,9 @@ def PoolBorrowCarried24 (cellBytes : PoolCellBytes24) (refBytes : PoolRefBytes24
     solana_account_info.AccountInfo.data_len a = .ok n →
     n.val = (cellBytes a.data).val.length)
 
-/-- **ADOPTED BY OWNER (V1 `PoolLamportsCarried`, `E2EAssembly.lean:134`)**:
+/-- **ADOPTED BY OWNER 9 Dec 2026 per-text (V1 `PoolLamportsCarried` / `hLamportsCarried`,
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:2706,2855`, `AUDIT-FINAL-2.md:246`,
+`E2EAssembly.lean:134`)**:
 `AccountInfo::lamports` returns the `U64` carried by `cellLamports`. -/
 def PoolLamportsCarried24 (cellLamports : PoolCellLamports24) : Prop :=
   ∀ (a : solana_account_info.AccountInfo) (l : U64),
@@ -127,21 +136,25 @@ def PoolLamportsCarried24 (cellLamports : PoolCellLamports24) : Prop :=
     l = cellLamports a.lamports
 
 /-- **ADOPTED BY OWNER 13 Dec 2026 (V1 `E2EAdopted20261213.DataIsEmptyLink`,
-`SOUND-LEDGER.md` line 200)**: `AccountInfo::data_is_empty` agrees with
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:53,200`)**: `AccountInfo::data_is_empty` agrees with
 `(cellBytes a.data).val.length = 0`. -/
 def DataIsEmptyLinkRow24 (cellBytes : PoolCellBytes24) : Prop :=
   ∀ (a : solana_account_info.AccountInfo) (b : Bool),
     solana_account_info.AccountInfo.data_is_empty a = .ok b →
     (b = true ↔ (cellBytes a.data).val.length = 0)
 
-/-- **ADOPTED BY OWNER (V1 `AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone`,
+/-- **ADOPTED BY OWNER (4 / 10 / 12 Nov 2026 class-level delegation, no separate per-text
+owner-decision record; V1 `AspisContracts.S2TrustedSdkBorrow.poolAccountInfoClone`,
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:2706,2855`, `AUDIT-FINAL-2.md:246`,
 `E2EAssembly.lean:107`)**: `AccountInfo::clone` returns an identical `AccountInfo`. -/
 def PoolAccountInfoCloneRow24 : Prop :=
   ∀ (a a' : solana_account_info.AccountInfo) (back),
     solana_account_info.AccountInfo.Insts.CoreCloneClone.clone a = .ok (a', back) →
     a' = a
 
-/-- **ADOPTED BY OWNER (V1 `AspisContracts.AccountWriteBoundary.poolWriteData` and `poolFrame12`,
+/-- **ADOPTED BY OWNER (4 / 10 / 12 Nov 2026 class-level delegations, no separate per-text
+owner-decision record; V1 `AspisContracts.AccountWriteBoundary.poolWriteData` and `poolFrame12`,
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:2706,2855`, `AUDIT-FINAL-2.md:246`,
 `E2EAssembly.lean:128-129`)**: a succeeding `account_write.write_account_data_v1 ai start stop bytes`
 overwrites exactly `[start, stop)` of `ai.key`'s data with `bytes.val`, preserving `ai.key`'s
 owner, lamports, data length, and every other account in physical state. -/
@@ -158,7 +171,9 @@ def WriteAccountDataEffect24
     spliceBytes (sPre ai.key).copied_data.val start.val bytes.val ∧
   (∀ k, k ≠ ai.key → sPost k = sPre k)
 
-/-- **ADOPTED BY OWNER (V1 `AspisContracts.AccountWriteBoundary.transferLamportsPoolFnV2`,
+/-- **ADOPTED BY OWNER (4 / 10 / 12 Nov 2026 class-level delegation, no separate per-text
+owner-decision record; V1 `AspisContracts.AccountWriteBoundary.transferLamportsPoolFnV2`,
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:2706,2855`, `AUDIT-FINAL-2.md:246`,
 `E2EAssembly.lean:130-131`)**: a succeeding `account_write.transfer_lamports_v1 src dst amt`
 transfers `amt` lamports from `src.key` to `dst.key` (requiring `src.key ≠ dst.key`,
 `amt ≤ src.lamports`, no overflow on `dst.lamports`), preserving all owners, all data bytes,
@@ -176,8 +191,10 @@ def TransferLamportsEffect24
   (sPost dst.key).copied_lamports.val = (sPre dst.key).copied_lamports.val + amt.val ∧
   (∀ k, k ≠ src.key → k ≠ dst.key → sPost k = sPre k)
 
-/-- **ADOPTED BY OWNER 13 Dec 2026 (V1 `E2EHarvestProposedRuntimeRows.PreprocessFeePayerOwnerRow`,
-`SOUND-LEDGER.md` line 782)**: Agave transaction preprocessing (`before → entry`) modifies
+/-- **ADOPTED BY OWNER (ledger discrepancy: 13 Dec 2026 at
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:34,206,782` versus 14 Dec 2026 at
+`SOUND-LEDGER.md:2711,2858` and `AUDIT-FINAL-2.md:250`;
+V1 `E2EHarvestProposedRuntimeRows.PreprocessFeePayerOwnerRow`)**: Agave transaction preprocessing (`before → entry`) modifies
 lamports only on accounts owned by `system_program::id()`, and leaves every account's owner
 and data unchanged. -/
 def PreprocessFeePayerOwnerRow24 (system : solana_pubkey.Pubkey)
@@ -187,7 +204,8 @@ def PreprocessFeePayerOwnerRow24 (system : solana_pubkey.Pubkey)
   (∀ k, (sEntry k).copied_lamports ≠ (sBefore k).copied_lamports →
     (sBefore k).copied_owner = system)
 
-/-- **ADOPTED BY OWNER 10–11 Dec 2026 (V1 `AtomPoolOwnerWrite`, `SOUND-LEDGER.md` line 612, 776)**:
+/-- **ADOPTED BY OWNER 8 Dec 2026 per-text (V1 `AtomPoolOwnerWrite`,
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:2710,2857`, `AUDIT-FINAL-2.md:249`)**:
 any non-Pool instruction (whether top-level or CPI targeting a program `prog ≠ pool`) cannot
 change the owner of a Pool-owned account, cannot modify the data bytes of a Pool-owned account,
 and cannot decrease the lamports of a Pool-owned account. (System credits to a Pool-owned account
@@ -199,7 +217,8 @@ def AtomPoolOwnerWriteRow24 (pool : solana_pubkey.Pubkey)
     (sPost k).copied_data = (sPre k).copied_data ∧
     (sPre k).copied_lamports.val ≤ (sPost k).copied_lamports.val
 
-/-- **ADOPTED BY OWNER (V1 `FailedTransactionRow43`, `SOUND-LEDGER.md` line 612, 776)**:
+/-- **ADOPTED BY OWNER 18 Nov 2026 per-text (V1 `FailedTransactionRow43`,
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:2710,2857`, `AUDIT-FINAL-2.md:249`)**:
 an uncommitted (failed/rolled-back) transaction leaves every non-System-owned account
 completely unchanged (`owner`, `data`, and `lamports`), and only deducts fees from a
 System-owned fee payer. -/
@@ -210,7 +229,8 @@ def FailedTransactionRollbackRow24 (system : solana_pubkey.Pubkey)
   (∀ k, (sPost k).copied_lamports ≠ (sPre k).copied_lamports →
     (sPre k).copied_owner = system)
 
-/-- **ADOPTED BY OWNER (V1 `ClusterRentMinAt`, `SOUND-LEDGER.md` line 612, 776)**:
+/-- **ADOPTED BY OWNER 9 Dec 2026 per-text (V1 `ClusterRentMinAt`,
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:2710,2857`, `AUDIT-FINAL-2.md:249`)**:
 the cluster `Rent` sysvar satisfies `minimum_balance 0 = .ok r0` and `is_exempt l sz = .ok true`
 implies `minimum_balance sz ≤ l`. -/
 def ClusterRentMinRow24 (rent : solana_rent.Rent) (rentMin0 : Nat) : Prop :=
@@ -222,8 +242,10 @@ def ClusterRentMinRow24 (rent : solana_rent.Rent) (rentMin0 : Nat) : Prop :=
     b = true →
     ∀ rsz, solana_rent.Rent.minimum_balance rent sz = .ok rsz → rsz.val ≤ l.val)
 
-/-- **ADOPTED BY OWNER 13–14 Dec 2026 (V1 `SignedCopyCpiReadbackRow32`, `SOUND-LEDGER.md`
-line 767)**: when `invoke_signed_copy_v1` returns `copy : AccountCopyV1` for account index `idx`,
+/-- **ADOPTED BY OWNER (ledger discrepancy: 13 Dec 2026 at
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:34,207,785` versus 14 Dec 2026 at
+`SOUND-LEDGER.md:2711,2858` and `AUDIT-FINAL-2.md:250`;
+V1 `SignedCopyCpiReadbackRow32`)**: when `invoke_signed_copy_v1` returns `copy : AccountCopyV1` for account index `idx`,
 `copy` equals the post-CPI physical state at `(accounts[idx]).key`. -/
 def SignedCopyCpiReadbackRow24
     (sPost : PhysicalAccountState24)
@@ -231,8 +253,9 @@ def SignedCopyCpiReadbackRow24
     (copy : account_write.AccountCopyV1) : Prop :=
   copy = sPost targetKey
 
-/-- **ADOPTED BY OWNER 19 Dec 2026 (V1 `E2EAdoptedRows20261219.SignedCopyOwnerAndAccountReadbackRow32`,
-`SOUND-LEDGER.md` §25)**: when `invoke_signed_copy_owner_and_account_v1` returns `(owner, copy)`
+/-- **ADOPTED BY OWNER 19 Dec 2026 per-text (V1
+`E2EAdoptedRows20261219.SignedCopyOwnerAndAccountReadbackRow32`,
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:2712,2859`, `AUDIT-FINAL-2.md:251`)**: when `invoke_signed_copy_owner_and_account_v1` returns `(owner, copy)`
 for `(ownerIdx, targetIdx)`, `owner` equals `(sPost ownerKey).copied_owner` and `copy` equals
 `sPost targetKey`. -/
 def SignedCopyOwnerAndAccountReadbackRow24
@@ -242,8 +265,9 @@ def SignedCopyOwnerAndAccountReadbackRow24
     (copy : account_write.AccountCopyV1) : Prop :=
   retOwner = (sPost ownerKey).copied_owner ∧ copy = sPost targetKey
 
-/-- **ADOPTED BY OWNER 19 Dec 2026 (V1 `E2EAdoptedRows20261219.StdBoxArrayFromVec8Preserve`,
-`SOUND-LEDGER.md` §25)**: narrow Rust stdlib value-preservation row for `Vec::into_boxed_slice`
+/-- **ADOPTED BY OWNER 19 Dec 2026 per-text (V1
+`E2EAdoptedRows20261219.StdBoxArrayFromVec8Preserve`,
+`origin/main:docs/end-to-end/SOUND-LEDGER.md:2708,2856`, `AUDIT-FINAL-2.md:247`)**: narrow Rust stdlib value-preservation row for `Vec::into_boxed_slice`
 followed by `<Box<[T; 8]> as TryFrom<Box<[T]>>>::try_from`. -/
 def StdBoxArrayFromVec8Preserve24 (T : Type) : Prop :=
   ∀ (v : alloc.vec.Vec T) (s : Slice T) (arr : Array T 8#usize),

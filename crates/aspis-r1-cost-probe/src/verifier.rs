@@ -43,18 +43,19 @@ fn echeck(b:&[u8],k:bool)->Result<(),Error> {
 impl<'a> View<'a> {
     /// Length of the retired eight-way stored proof for `v` (124,343 bytes for
     /// S2). A layout figure only: the adopted stored length is `PROOF_BYTES`.
-    pub fn eight_way_proof_bytes(v:Variant)->usize {HEADER+SEMANTIC_BYTES+29*32+32+7*32+if v.folds()==2 {32+7*32}else{0}+v.final_len()*32+22*(INITIAL_QUERY_BYTES+if v.folds()==2 {SECOND_QUERY_BYTES}else{0})}
+    pub fn eight_way_proof_bytes(v:Variant)->usize {HEADER+SEMANTIC_BYTES+29*32+32+7*32+if v.folds()==2 {32+7*32}else{0}+v.final_len()*32+17*(INITIAL_QUERY_BYTES+if v.folds()==2 {SECOND_QUERY_BYTES}else{0})}
 }
 
 pub struct Prepared {
     pub variant:Variant,pub roots:[[u8;32];2],pub gamma:E,pub kappa:E,pub alpha:[E;2],pub rho:K,
-    pub queries:[u32;22],pub semantic_alpha:[K;10],pub z:[SecureCirclePoint;2],pub claim:E,pub state:[u8;32],
+    pub queries:[u32;17],pub point_alpha:Option<Box<[E;10]>>,pub semantic_alpha:[K;10],pub z:[SecureCirclePoint;2],pub claim:E,pub state:[u8;32],
 }
-fn prepared_claim_sum(k:[E;7],parts:[E;7])->E {
-        let mut claim=E::ZERO;
-        for i in 0..7 {crate::trace::value(14,i,parts[i]);claim=claim.add(k[i].mul(parts[i]));}
-        crate::trace::value(14,7,claim);
-        claim
+fn horner_claim(kappa:E,parts:[E;7])->E {
+    for i in 0..7 {crate::trace::value(14,i,parts[i]);}
+    let mut claim=parts[6];
+    for i in (0..6).rev() {claim=claim.mul(kappa).add(parts[i]);}
+    crate::trace::value(14,7,claim);
+    claim
 }
 fn prepared_claim_dot<H:Digest32>(sem:&crate::r1_semantic::Verified<H>,y1:&[u8],g:&[E;29],point:usize)->Result<E,Error> {
     let mut dot=crate::fast_pairing::EbyKDot::new();
@@ -65,12 +66,12 @@ fn prepared_claim_dot<H:Digest32>(sem:&crate::r1_semantic::Verified<H>,y1:&[u8],
     Ok(dot.finish())
 }
 fn prepared_claim<H:Digest32>(sem:&crate::r1_semantic::Verified<H>,y1:&[u8],inactive:E,g:&[E;29],kappa:E)->Result<E,Error> {
-        let k=powers::<7>(kappa);
+
         let mut parts=[E::ZERO;7];parts[0]=inactive;
         for point in 0..6 {
             parts[point+1]=prepared_claim_dot(sem,y1,g,point)?;
         }
-        Ok(prepared_claim_sum(k,parts))
+        Ok(horner_claim(kappa,parts))
 }
 
 /// The second folding challenge: with two folds, row 30 over the folded root followed by the second round
@@ -98,7 +99,7 @@ impl Prepared {
         // Reuse this caller-owned scratch array in tx1; it is never serialized.
         *g=powers::<29>(gamma);
         let claim=prepared_claim(sem,v.y1,v.inactive,g,kappa)?;
-        Ok(Box::new(Self{variant:v.variant,roots:sem.roots,gamma,kappa,alpha,rho,queries,semantic_alpha:sem.alpha,z:sem.z,claim,state:t.state}))
+        Ok(Box::new(Self{variant:v.variant,roots:sem.roots,gamma,kappa,alpha,rho,queries,point_alpha:None,semantic_alpha:sem.alpha,z:sem.z,claim,state:t.state}))
     }
 }
 pub struct Accumulator { pub weights:Vec<K>,pub rhs:E,pub power:K,pub next:usize }
@@ -186,7 +187,7 @@ fn group_inverses(flat_inverse:&[M31],count:usize)->Vec<[M31;5]> {
 }
 
 impl QueryGeometry {
-    fn for_range(queries:&[u32;22],start:usize,end:usize)->Result<Self,Error> {
+    fn for_range(queries:&[u32;17],start:usize,end:usize)->Result<Self,Error> {
         if start>end||end>queries.len(){return Err(Error::Query);}
         let mut line_z_values=Vec::with_capacity(end-start);
         let mut flat=Vec::with_capacity((end-start)*5);
@@ -231,9 +232,9 @@ mod for_range_tests {
     fn for_range_inverses_equal_the_pinned_backward_pass() {
         let mut state=0x9e37_79b9_7f4a_7c15u64;
         for case in 0..200 {
-            let mut queries=[0u32;22];
+            let mut queries=[0u32;17];
             for q in queries.iter_mut() {state^=state<<13;state^=state>>7;state^=state<<17;*q=(state%(1<<18)) as u32;}
-            for (start,end) in [(0usize,22usize),(0,10),(10,22),(5,5)] {
+            for (start,end) in [(0usize,22usize),(0,10),(10,17),(5,5)] {
                 let g=match QueryGeometry::for_range(&queries,start,end) {Ok(g)=>g,Err(_)=>continue};
                 let mut flat=Vec::new();
                 for &query in &queries[start..end] {
@@ -391,7 +392,7 @@ pub fn finish_relation(v:&View<'_>,p:&Prepared,a:&Accumulator,obs:Observer)->Res
     mark(obs,Phase::Relation);
     let actual=finish_query_dot(v.final_message,&a.weights)?;
     crate::trace::value(17,0,actual);crate::trace::value(17,1,a.rhs);
-    if a.next!=22||actual!=a.rhs {return Err(Error::Query);}
+    if a.next!=17||actual!=a.rhs {return Err(Error::Query);}
     mark(obs,Phase::Final);Ok(())
 }
 
@@ -423,11 +424,11 @@ impl<'a> Reader<'a>{
 
 
 #[inline(always)]
-fn validate_checkpoint_queries(queries:&[u32;22])->Result<(),Error> {
+fn validate_checkpoint_queries(queries:&[u32;17])->Result<(),Error> {
     let mut i=0;
     while i<queries.len() {
         let q=queries[i];
-        if q>=1<<18||queries[..i].contains(&q){return Err(Error::Checkpoint);}
+        if q>=1<<24||queries[..i].contains(&q){return Err(Error::Checkpoint);}
         i+=1;
     }
     Ok(())
@@ -465,17 +466,12 @@ fn read_checkpoint_semantic_alpha(bytes:&[u8],at:usize)->Result<([K;10],usize),E
 
 #[inline(never)]
 pub fn resume<H:Digest32>(bytes:&[u8],proof:&[u8],public:&[u8],v:Variant,hash:H)->Result<(Box<Prepared>,Accumulator),Error> {
-    if bytes.len()!=checkpoint_size(v)||&bytes[..8]!=b"R1P2CKP2"||bytes[8]!=v.tag()||bytes[9]>22||bytes[10]!=1||bytes[11..16].iter().any(|&b|b!=0) {return Err(Error::Checkpoint);}
+    if bytes.len()!=checkpoint_size(v)||&bytes[..8]!=b"R1P2CKP2"||bytes[8]!=v.tag()||bytes[9]>17||bytes[10]!=1||bytes[11..16].iter().any(|&b|b!=0) {return Err(Error::Checkpoint);}
     let end=bytes.len()-32;
     if bytes[16..48]!=hash.digest(&[proof])||bytes[48..80]!=hash.digest(&[public])||bytes[end..]!=hash.digest(&[b"UNPROVED:R1:checkpoint",&bytes[..end]]) {return Err(Error::Checkpoint);}
     let mut r=Reader{bytes,at:80};let state=r.raw();let roots=[r.raw(),r.raw()];
     let gamma=r.e()?;let kappa=r.e()?;let alpha=[r.e()?,r.e()?];let rho=r.k()?;
     let queries=[
-        u32::from_le_bytes(r.raw()),
-        u32::from_le_bytes(r.raw()),
-        u32::from_le_bytes(r.raw()),
-        u32::from_le_bytes(r.raw()),
-        u32::from_le_bytes(r.raw()),
         u32::from_le_bytes(r.raw()),
         u32::from_le_bytes(r.raw()),
         u32::from_le_bytes(r.raw()),
@@ -502,7 +498,7 @@ pub fn resume<H:Digest32>(bytes:&[u8],proof:&[u8],public:&[u8],v:Variant,hash:H)
     let weights=aspis_core::r0::heap::filled(v.final_len(),K::ZERO).map_err(|_|Error::Allocation)?;
     let (weights,at)=read_checkpoint_weights(bytes,r.at,weights)?;
     if at!=end {return Err(Error::Checkpoint);}
-    Ok((Box::new(Prepared{variant:v,roots,gamma,kappa,alpha,rho,queries,semantic_alpha,z,claim,state}),Accumulator{weights,rhs,power,next:bytes[9] as usize}))
+    Ok((Box::new(Prepared{variant:v,roots,gamma,kappa,alpha,rho,queries,point_alpha:None,semantic_alpha,z,claim,state}),Accumulator{weights,rhs,power,next:bytes[9] as usize}))
 }
 
 #[cfg(test)]
@@ -523,12 +519,12 @@ mod query_geometry_tests {
         let mut k=||QM31{c0:CM31{a:scalar(),b:scalar()},c1:CM31{a:scalar(),b:scalar()}};
         E::new(k(),k())
     }
-    fn queries()->[u32;22] {core::array::from_fn(|i|((i*7919+12345)%262144) as u32)}
+    fn queries()->[u32;17] {core::array::from_fn(|i|((i*7919+12345)%262144) as u32)}
 
     #[test]
     fn batched_geometry_inverses_match_individual_inverses_for_ranges() {
         let queries=queries();
-        for (start,end) in [(0,0),(0,1),(0,7),(7,22),(0,22),(5,19)] {
+        for (start,end) in [(0,0),(0,1),(0,7),(7,17),(0,17),(5,19)] {
             let geometry=QueryGeometry::for_range(&queries,start,end).unwrap();
             assert_eq!(geometry.start,start);
             assert_eq!(geometry.inverses.len(),end-start);
@@ -546,10 +542,10 @@ mod query_geometry_tests {
     #[test]
     fn batched_circle_and_line_folds_match_independent_reference() {
         let queries=queries();
-        let geometry=QueryGeometry::for_range(&queries,0,22).unwrap();
+        let geometry=QueryGeometry::for_range(&queries,0,17).unwrap();
         let mut state=0x243f_6a88_85a3_08d3;
         let max=E::from_limbs([P-1;8]).unwrap();
-        for index in 0..22 {
+        for index in 0..17 {
             for case in 0..8 {
                 let alpha=match case%4 {0=>E::ZERO,1=>E::ONE,2=>max,_=>random_e(&mut state)};
                 let values=core::array::from_fn(|slot|match (case+slot)%4 {0=>E::ZERO,1=>E::ONE,2=>max,_=>random_e(&mut state)});
@@ -570,7 +566,7 @@ mod batched_weight_tests {
         let max=K{c0:aspis_core::field::CM31{a:hi,b:hi},c1:aspis_core::field::CM31{a:hi,b:hi}};
         for power in [K::ZERO,K::ONE,max] {
             let mut reference=alloc::vec![max;64];let mut pending=BatchedWeights::new(&reference).unwrap();
-            for _ in 0..22 {
+            for _ in 0..17 {
                 for j in 0..64 {
                     pending.push(j,power,hi);
                     reference[j]=reference[j].add(power.mul_m31(hi));
@@ -593,7 +589,7 @@ pub use candidate::{parse_shape,tx1,tx2,tx2_authenticated};
 pub const PROOF_BYTES:usize=crate::compact::PROOF_BYTES;
 /// The one stage-1 split of the adopted format (queries 0..10 in stage 1).
 pub const SPLIT:usize=crate::compact::SPLIT;
-const _:()=assert!(PROOF_BYTES==57_607&&SPLIT==10);
+const _:()=assert!(PROOF_BYTES==102039&&SPLIT==8);
 
 // AUDIT ONLY: the retired eight-way verifier, for differential evidence on
 // saved eight-way fixtures. Never in a prover or SBF build (lib.rs guards).
@@ -854,5 +850,58 @@ fn update_residue_row_pinned(row:&mut [u64;4],power:K,basis:M31,flush:bool) {
                 assert_eq!(new,old);
             }
         }
+    }
+}
+
+impl Prepared {
+    #[inline(never)]
+    pub fn from_point<H:Digest32>(public:Public<'_>,v:&View<'_>,hash:H,g:&mut [E;29])->Result<Box<Self>,Error>{
+        if v.semantic.len()!=SEMANTIC_BYTES {return Err(Error::Parse);}
+        let end=SEMANTIC_BYTES-5-29*32;
+        Self::from_point_split(public,&v.semantic[..end],&v.semantic[end..],v,hash,g)
+    }
+    #[inline(never)]
+    pub fn from_point_split<H:Digest32>(public:Public<'_>,sem_prefix:&[u8],r26:&[u8],v:&View<'_>,hash:H,g:&mut [E;29])->Result<Box<Self>,Error>{
+        use crate::r1_wire as wire;
+        use crate::sampler::{circle_sample,CircleRow};
+        let end=SEMANTIC_BYTES-5-29*32;
+        if sem_prefix.len()!=end || r26.len()!=5+29*32 {return Err(Error::Parse);}
+        let (point,values,mut state)=crate::point_verify::read_state(public,sem_prefix,hash).map_err(|_|Error::Semantic)?;
+        let end25=5+116*32;
+        let r25=&sem_prefix[end-end25..end];
+        let endpoint=wire::parse_record(26,r26).map_err(|_|Error::Semantic)?;
+        let mut sample=|row:u8,framed:&[u8],kind:CircleRow| {
+            let absorbed=hash.digest(&[&state,&[0,0xa0+row],framed]);
+            state=hash.digest(&[&absorbed,&[2]]);
+            circle_sample(&hash.digest(&[&absorbed,&[1]]),kind)
+        };
+        let z=[sample(25,r25,CircleRow::First),sample(26,r26,CircleRow::Second)];
+        if z[0]==z[1] {return Err(Error::Semantic);}
+        let roots=[sem_prefix[..32].try_into().unwrap(),sem_prefix[47..79].try_into().unwrap()];
+        let mut t=Transcript::new(hash,state,v.variant);
+        let gamma=t.scalar(27,v.y1,true);
+        let kappa=t.scalar(28,&v.inactive.to_le_bytes(),false);
+        let alpha0=t.scalar(29,v.round0,false);
+        let alpha=[alpha0,second_alpha(&mut t,v)];
+        let row:u8=if v.variant.folds()==2 {31} else {30};
+        let queries=t.queries(row,v.final_message)?;
+        let rho=t.scalar_k(row+1,&[]);
+        // Reuse this caller-owned scratch array in tx1; it is never serialized.
+        *g=powers::<29>(gamma);
+
+        let mut parts=[E::ZERO;7];
+        parts[0]=v.inactive;
+        for row in 0..4 {
+            let mut acc = values[29*row];
+            for j in 1..29 { acc = acc.add(g[j].mul(values[29*row+j])); }
+            parts[1+row] = acc;
+        }
+        for (i,bytes) in [endpoint,v.y1].into_iter().enumerate() {
+            let mut acc = E::from_qm31(field(bytes,0).c0());
+            for j in 1..29 { acc = acc.add(g[j].mul_qm31(field(bytes,j).c0())); }
+            parts[5+i] = acc;
+        }
+        let claim=horner_claim(kappa,parts);
+        Ok(Box::new(Self{variant:v.variant,roots,gamma,kappa,alpha,rho,queries,point_alpha:Some(Box::new(point)),semantic_alpha:point.map(|x|x.c0()),z,claim,state:t.state}))
     }
 }

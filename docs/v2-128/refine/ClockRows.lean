@@ -42,7 +42,7 @@ theorem clock_rows {x claims : Bytes} {s : Stops} {z : Digest} {rs : List ℕ}
     obtain ⟨⟨hr,a,b,prev,later⟩,order⟩ := order
     simp only [List.foldlM_cons,Option.bind_eq_bind,Option.bind_eq_some_iff] at run
     obtain ⟨next,one,rest⟩ := run
-    simp only [step,Option.bind_eq_bind,Option.bind_eq_some_iff] at one
+    simp only [Sequential.step,Option.bind_eq_bind,Option.bind_eq_some_iff] at one
     obtain ⟨f,fr,u,gu,v,hv,hs⟩ := one
     have read : input (history H ks) (j (stageOf r).1 (stageOf r).2).pos = octets d ++ f := by
       by_contra ne

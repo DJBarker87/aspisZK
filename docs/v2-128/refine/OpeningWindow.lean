@@ -38,7 +38,7 @@ theorem opening_window {H nodes folded xs ys r q z ks ts}
   · exact report_width single _ m
 
 def ProbeWindow (e : Fin orderF ≃ F) (H : Bytes → Block) (ks prior : List Bytes) :=
-  ∀ (pos : Fin ks.reverse.length) (i : Test) (k : Fin (streamCount i)) (j : Fin (width i)) (d : Digest),
+  ∀ (pos : Fin ks.reverse.length) (i : Test) (k : Fin (v2 e i).count) (j : Fin (width i)) (d : Digest),
     probe e (history H ks) pos i k j = some d ↔ FirstDraw e H prior pos.val ⟨i,k,j⟩ d
 
 theorem probe_window {H ks prior rest} (eq : ks = prior ++ rest)

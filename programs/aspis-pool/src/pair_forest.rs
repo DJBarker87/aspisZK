@@ -1070,27 +1070,43 @@ fn validate_lane_current_page(
 /// slots and the retained current root are checked by the deposit caller
 /// before this helper's result can be persisted.
 #[cfg(feature = "pair-forest-deposit-invariant-audit")]
-fn append_pair_leaf_from_program_invariant_v1(
-    source: &IncrementalMerkleTreeV1,
+fn reconstruct_pair_root_from_level_v1(
+    next_leaf_index: u64,
+    frontier: &[Digest; POOL_V1_PAIR_TREE_DEPTH],
+    empty: &[Digest; POOL_V1_PAIR_TREE_DEPTH + 1],
+    start_level: usize,
+) -> Digest {
+    let mut node = empty[start_level];
+    let mut level = start_level;
+    while level < POOL_V1_PAIR_TREE_DEPTH {
+        let left = frontier[level];
+        node = if (next_leaf_index >> (level as u32)) & 1 == 0 {
+            pool_v1_tree_parent(&node, &empty[level])
+        } else {
+            pool_v1_tree_parent(&left, &node)
+        };
+        level += 1;
+    }
+    node
+}
+
+#[cfg(feature = "pair-forest-deposit-invariant-audit")]
+fn append_pair_leaf_core_v1(
+    leaf_index: u64,
+    source_frontier: [Digest; POOL_V1_PAIR_TREE_DEPTH],
     pair_leaf: Digest,
+    empty: &[Digest; POOL_V1_PAIR_TREE_DEPTH + 1],
 ) -> Result<(IncrementalMerkleTreeV1, AppendOneV1), ProgramError> {
-    if source.next_leaf_index >= POOL_V1_PAIR_CAPACITY {
-        return Err(PoolV1ProgramError::TreeFull.into());
-    }
-    if pair_leaf.iter().any(|limb| limb.0 >= aspis_core::field::P) {
-        return Err(PoolV1ProgramError::NonCanonicalLeaf.into());
-    }
-    let leaf_index = source.next_leaf_index;
-    let mut frontier = source.frontier;
+    let mut frontier = source_frontier;
     let mut carry = pair_leaf;
     let mut carry_level = 0usize;
-    while carry_level < POOL_V1_PAIR_TREE_DEPTH && (leaf_index >> carry_level) & 1 == 1 {
-        carry = pool_v1_tree_parent(&frontier[carry_level], &carry);
-        frontier[carry_level] = POOL_V1_PAIR_EMPTY_ROOTS[carry_level];
+    while carry_level < POOL_V1_PAIR_TREE_DEPTH && (leaf_index >> (carry_level as u32)) & 1 == 1 {
+        let left = frontier[carry_level];
+        carry = pool_v1_tree_parent(&left, &carry);
+        frontier[carry_level] = empty[carry_level];
         carry_level += 1;
     }
-    let next_leaf_index = match leaf_index
-        .checked_add(1) {
+    let next_leaf_index = match leaf_index.checked_add(1) {
         Some(value) => value,
         None => return Err(PoolV1ProgramError::ArithmeticOverflow.into()),
     };
@@ -1098,15 +1114,7 @@ fn append_pair_leaf_from_program_invariant_v1(
         carry
     } else {
         frontier[carry_level] = carry;
-        let mut node = POOL_V1_PAIR_EMPTY_ROOTS[carry_level];
-        for level in carry_level..POOL_V1_PAIR_TREE_DEPTH {
-            node = if (next_leaf_index >> level) & 1 == 0 {
-                pool_v1_tree_parent(&node, &POOL_V1_PAIR_EMPTY_ROOTS[level])
-            } else {
-                pool_v1_tree_parent(&frontier[level], &node)
-            };
-        }
-        node
+        reconstruct_pair_root_from_level_v1(next_leaf_index, &frontier, empty, carry_level)
     };
     let next = IncrementalMerkleTreeV1 {
         next_leaf_index,
@@ -1120,6 +1128,29 @@ fn append_pair_leaf_from_program_invariant_v1(
         history: root_history_location(next_leaf_index),
     };
     Ok((next, receipt))
+}
+
+#[cfg(feature = "pair-forest-deposit-invariant-audit")]
+fn append_pair_leaf_from_program_invariant_v1(
+    source: &IncrementalMerkleTreeV1,
+    pair_leaf: Digest,
+) -> Result<(IncrementalMerkleTreeV1, AppendOneV1), ProgramError> {
+    if source.next_leaf_index >= POOL_V1_PAIR_CAPACITY {
+        return Err(PoolV1ProgramError::TreeFull.into());
+    }
+    let mut i = 0usize;
+    while i < pair_leaf.len() {
+        if pair_leaf[i].0 >= aspis_core::field::P {
+            return Err(PoolV1ProgramError::NonCanonicalLeaf.into());
+        }
+        i += 1;
+    }
+    append_pair_leaf_core_v1(
+        source.next_leaf_index,
+        source.frontier,
+        pair_leaf,
+        &POOL_V1_PAIR_EMPTY_ROOTS,
+    )
 }
 
 #[inline(never)]
@@ -2662,7 +2693,7 @@ fn sysvar_instruction_ranges_v1(data: &[u8], index: usize) -> Option<(usize, usi
 /// transition kind, a non-zero scheme_id at byte 12, length in `[320, 2700]`, and whose ciphertext
 /// range `carrier[208..]` hashes (with the domain tag) to `expected_digest`. Legacy v1 carriers
 /// (`carrier[4] == 1`) are rejected.
-fn check_delivery_carrier_bytes_v1(
+pub(crate) fn check_delivery_carrier_bytes_v1(
     sysvar_data: &[u8],
     program_id: &[u8; 32],
     withdrawal: bool,

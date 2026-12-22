@@ -149,6 +149,38 @@ def lanes_state():
     return struct.unpack_from('<Q', m, 40)[0], m[49] == 1, list(struct.unpack_from('<8Q', m, 320)), seqs
 
 def publish_checkpoint():
+    keeper_bin = C.get('keeper_binary')
+    if keeper_bin:
+        priv = RUN / 'private'
+        priv.mkdir(mode=0o700, parents=True, exist_ok=True)
+        cfg_path = priv / f'keeper-{MASTER[:8]}.json'
+        journal_path = priv / f'keeper-{MASTER[:8]}-journal.json'
+        cfg = {
+            'rpc_url': RPC,
+            'pool': POOL,
+            'mint': MINT,
+            'payer_key_path': str(priv / 'payer.key'),
+            'journal_path': str(journal_path),
+            'expected_genesis': DEMO['genesis_hash'],
+            'cu_limit': 1_299_999,
+            'cu_price_micro_lamports': 0,
+            'confirm_timeout_ms': 60_000,
+        }
+        fd = os.open(cfg_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, 'w') as f:
+            json.dump(cfg, f)
+        res = subprocess.run([keeper_bin, 'once', str(cfg_path)], check=True, capture_output=True, text=True, timeout=180)
+        data = json.loads(res.stdout.strip().splitlines()[-1])
+        if data['outcome'] == 'finalized':
+            return int(data['sequence'])
+        if data['outcome'] == 'no_progress':
+            nxt = int(data['next_sequence'])
+            if nxt == 0:
+                raise RuntimeError('keeper reported no_progress with next_sequence=0')
+            return nxt - 1
+        if data['outcome'] == 'superseded':
+            return lanes_state()[0] - 1
+        raise RuntimeError(f'keeper returned non-final outcome: {data}')
     cmd = [
         C['setup_binary'], 'checkpoint',
         '--rpc', RPC, '--key-dir', str(RUN / 'private'),
@@ -197,6 +229,10 @@ class H(http.server.BaseHTTPRequestHandler):
         self.send_response(code); self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(len(body)))
         self.send_header('Cache-Control', 'no-store'); self.send_header('X-Content-Type-Options', 'nosniff')
         self.send_header('Referrer-Policy', 'no-referrer'); self.send_header('X-Frame-Options', 'DENY')
+        if C.get('coop_coep', True):
+            self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
+            self.send_header('Cross-Origin-Embedder-Policy', 'require-corp')
+            self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
         for k, v in extra: self.send_header(k, v)
         self.end_headers(); self.wfile.write(body)
     def j(self, v, code=200): self.send(code, json.dumps(v).encode())

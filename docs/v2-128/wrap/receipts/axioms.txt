@@ -1,0 +1,81 @@
+'V2.WrapRefine.fromProverPayment_toProverPayment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.toProverPayment_fromProverPayment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.fromVerifierPayment_toVerifierPayment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.toVerifierPayment_fromVerifierPayment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.wrap_digest24_canonical_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.wrap_array_eq_u8_ok_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.wrap_validate_ok_iff_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.prover_validate_ok_iff_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.wrap_validate_eq_prover_validate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.wrap_validate_accepts_zero_cm9_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.wrap_validate_accepts_zero_cm9_withdrawal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.wrap_encode_ok_implies_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.wrap_encode_err_of_invalid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.note_opening_new_ok_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.note_opening_from_digests_ok_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.WrapRefine.construct_deposit_note_24_at_ok_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ AspisV2Wrap.aspis_statement.poseidon24.derive_deposit_salt_24,
+ AspisV2Wrap.aspis_statement.poseidon24.derive_owner_key_24,
+ AspisV2Wrap.aspis_statement.poseidon24.is_valid_deposit_position_24]
+'V2.WrapRefine.construct_transfer_outputs_24_nonzero_ok_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ getrandom.fill,
+ AspisV2Wrap.note_format_v2.hash_to_digest24,
+ getrandom.error.Error,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ AspisV2Wrap.aspis_statement.poseidon24.derive_output_salts_24,
+ AspisV2Wrap.aspis_statement.poseidon24.derive_owner_key_24,
+ zeroize.Zeroize.Blanket.zeroize]
+'V2.WrapRefine.construct_transfer_outputs_24_zero_change_ok_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ getrandom.fill,
+ AspisV2Wrap.note_format_v2.hash_to_digest24,
+ getrandom.error.Error,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ AspisV2Wrap.aspis_statement.poseidon24.derive_output_salts_24,
+ AspisV2Wrap.aspis_statement.poseidon24.derive_owner_key_24,
+ zeroize.Zeroize.Blanket.zeroize]
+'V2.WrapRefine.construct_withdrawal_change_24_nonzero_ok_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ getrandom.fill,
+ AspisV2Wrap.note_format_v2.hash_to_digest24,
+ getrandom.error.Error,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ AspisV2Wrap.aspis_statement.poseidon24.derive_output_salts_24,
+ AspisV2Wrap.aspis_statement.poseidon24.derive_owner_key_24,
+ zeroize.Zeroize.Blanket.zeroize]
+'V2.WrapRefine.construct_withdrawal_change_24_zero_change_ok_spec' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ getrandom.fill,
+ AspisV2Wrap.note_format_v2.hash_to_digest24,
+ getrandom.error.Error,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ AspisV2Wrap.aspis_statement.poseidon24.derive_output_salts_24,
+ AspisV2Wrap.aspis_statement.poseidon24.derive_owner_key_24,
+ zeroize.Zeroize.Blanket.zeroize]
+'V2.WrapRefine.sample_uniform_key_24_entropy_fail' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ getrandom.fill,
+ AspisV2Wrap.note_format_v2.hash_to_digest24,
+ getrandom.error.Error,
+ Array.Insts.ZeroizeZeroize.zeroize,
+ zeroize.Zeroize.Blanket.zeroize]
+'V2.WrapRefine.wrap_transfer_builds_model_payment' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ AspisV2Wrap.aspis_statement.poseidon24.note_commitment_24]
+'V2.WrapRefine.wrap_withdrawal_builds_model_payment' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ AspisV2Wrap.aspis_statement.poseidon24.note_commitment_24]
+'V2.WrapRefine.wrapRetryDriver_non_s2' depends on axioms: [propext]
+'V2.WrapRefine.wrapRetryLoop_draw_none' depends on axioms: [propext]
+'V2.WrapRefine.wrapRetryLoop_reserve_false' depends on axioms: [propext]
+'V2.WrapRefine.wrapRetryLoop_fresh_seeds_nodup' depends on axioms: [propext, Quot.sound]

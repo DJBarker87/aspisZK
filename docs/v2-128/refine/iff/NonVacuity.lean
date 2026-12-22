@@ -3,14 +3,12 @@ import rev.FixtureScan
 import fwd8.Fixture8
 
 /-!
-# Concrete Non-Vacuity on the Frozen `V2-PIN-3` Withdrawal (`5406a314`) and Transfer (`aae7ac78`) (`iff.NonVacuity`)
+# Concrete Non-Vacuity on the Pinned `V2-PIN-5` Withdrawal (`ae8c6915`) (`iff.NonVacuity`)
 
-Instantiates the unified verifier equivalence (`iff.TopIff`) on the frozen `V2-PIN-3`
-lane-0 withdrawal fixture `docs/v2-128/refine/rev/withdrawal.bin` (`67,489` bytes = `2,037`
-public + `80` claims + `65,372` proof; proof SHA-256 `5406a31451950239...`, magic `ASPIS5FG`,
-byte-identical to `model4/withdrawal.bin`, `1,287` SHA-256 queries) and the frozen `V2-PIN-3`
-lane-0 transfer fixture `docs/v2-128/refine/rev/transfer.bin` (`67,489` bytes; proof SHA-256
-`aae7ac78017b7e54...`, magic `ASPIS5FG`, `1,275` SHA-256 queries).
+Instantiates the unified verifier equivalence (`iff.TopIff`) on the pinned `V2-PIN-5`
+Option B3 withdrawal fixture `docs/v2-128/b3replay/chain-fixtures/step3_withdrawal_C1_to_C2`
+(`2,037`-byte statement + `65,372`-byte proof; proof SHA-256 `ae8c6915a176868e...`, magic
+`ASPIS5F5`, `output_lane = 3`, `1,263` SHA-256 queries).
 -/
 
 open Finset
@@ -30,24 +28,21 @@ open V2.Sound.RO.Exchange.Strict V2.Sound.RO.Exchange.Strict.Sequential
 open V2.Sound.RO.Exchange.Strict.Run V2.Sound.Geom V2.Sound.GeomDec
 open V2.Refine V2.Refine.OnlineProof V2.Refine.Rev V2.Refine.Fwd8 V2.Refine.Iff
 
-/-! ### 1. Elaboration-time loading of `docs/v2-128/refine/rev/withdrawal.bin` -/
+/-! ### 1. Elaboration-time loading of `step3_withdrawal_C1_to_C2` (`V2-PIN-5`) -/
 
 open Lean Elab Command in
 run_cmd do
   let dir := (System.FilePath.mk (← getFileName)).parent.getD "."
-  let file := dir / ".." / "rev" / "withdrawal.bin"
-  let splFile := dir / ".." / "fwd8" / "SPL-withdrawal-fee37.bin"
-  let bs ← IO.FS.readBinFile file
-  let splBs ← IO.FS.readBinFile splFile
-  unless bs.size == 67489 do throwError "Unexpected withdrawal.bin length: {bs.size}"
-  let pubList := (bs.extract 0 2037).data.toList.map UInt8.toNat
-  let proofBs := bs.extract 2117 67489
-  unless proofBs == splBs do
-    throwError "withdrawal.bin proof slice does not match fwd8/SPL-withdrawal-fee37.bin"
+  let cfDir := dir / ".." / ".." / "b3replay" / "chain-fixtures"
+  let stmtBs ← IO.FS.readBinFile (cfDir / "step3_withdrawal_C1_to_C2.statement.bin")
+  let proofBs ← IO.FS.readBinFile (cfDir / "step3_withdrawal_C1_to_C2.proof.bin")
+  unless stmtBs.size == 2037 do throwError "Unexpected statement length: {stmtBs.size}"
+  unless proofBs.size == 65372 do throwError "Unexpected proof length: {proofBs.size}"
+  let pubList := stmtBs.data.toList.map UInt8.toNat
   let headStr := String.ofList ((proofBs.extract 0 64952).data.toList.map fun x => Char.ofNat x.toNat)
   let tailList := (proofBs.extract 64952 65372).data.toList.map UInt8.toNat
   unless ((headStr.toList.map (fun c => c.toNat.toUInt8)) ++ tailList.map Nat.toUInt8 == proofBs.data.toList) do
-    throwError "withdrawal.bin full-head conversion failed"
+    throwError "withdrawal full-head conversion failed"
   let add (n : Name) (ty v : Expr) := liftCoreM <| addDecl <| Declaration.defnDecl
     (.mk (.mk n [] ty) v .abbrev .safe [n])
   add `V2.Refine.Iff.Fixture.withdrawalPubNat (toTypeExpr (List Nat)) (toExpr pubList)
@@ -85,9 +80,9 @@ theorem fixtureProof_take16 :
     (bytes fixtureProof.val).take 16 = Pin3Wire.pin3MagicBytes ++ [2] ++ List.replicate 7 0 :=
   Fwd8.withdrawal_take16
 
-theorem fixtureProof_magic_pin3 :
+theorem fixtureProof_magic_pin5 :
     (bytes fixtureProof.val).take 8 = Pin3Wire.pin3MagicBytes :=
-  Fwd8.withdrawal_magic_pin3
+  Fwd8.withdrawal_magic_pin5
 
 theorem fixtureProof_byte6_eq_70 : (bytes fixtureProof.val)[6]? = some (70 : UInt8) :=
   Fwd8.withdrawal_byte6_eq_70
@@ -110,36 +105,62 @@ theorem fixtureSlices_sizes : SliceSizes fixtureSlices := by
 /-! ### 2. Concrete public statement (`fixturePub`, `fixturePay`, `fixtureEnv`) -/
 
 private def natAnchorRoot : List ℕ :=
-  [1188737977, 640975658, 590911107, 1729738859, 2010054925,
-   769252732, 1403231030, 293573392, 1586397670, 938817671]
+  [1027395301, 2106232569, 381342529, 2099641068, 1782302842,
+   1516277414, 1753145845, 1613539342, 1139460019, 771131572]
 
 private def natNullifier : List ℕ :=
-  [2068612944, 505673134, 1442374026, 2010532533, 693608785,
-   475082671, 69322343, 2016404648, 1605029935, 1363652594]
+  [2109873211, 1770811761, 1621636347, 618674612, 1245085490,
+   409619220, 714386981, 404772555, 1217861253, 159915420]
 
 private def natChange : List ℕ :=
-  [1636582291, 2029407534, 665401711, 982884652, 1280348569,
-   1306207552, 167688182, 189020189, 533783403, 1769567162]
+  [755707217, 291165954, 1477653664, 2068787840, 1263323882,
+   551920462, 431640296, 598255273, 1520660683, 477582924]
 
 private def natCurrRoot : List ℕ :=
-  [31133524, 940395931, 640364489, 326562492, 1482795704,
-   1865459289, 480136577, 1055206060, 1037662978, 1467229018]
+  [622963631, 775427410, 992456175, 374976218, 1069138112,
+   2131584054, 1694519985, 1397165062, 410488444, 2101705448]
 
 private def natNextRoot : List ℕ :=
-  [1860012783, 717808831, 1661513428, 1611068054, 237581337,
-   1678462973, 1635598500, 1386437783, 789347419, 1614756681]
+  [2048250795, 1064706768, 2047781218, 1161595505, 955425317,
+   1042109923, 1856662764, 1353041500, 1759059505, 1385491019]
 
 private def natFront0 : List ℕ :=
-  [872537860, 393824850, 1851263627, 1184476242, 50649320,
-   1155887480, 1824773148, 102693941, 689530214, 1867819406]
-
-private def natFront2 : List ℕ :=
-  [154851181, 243945977, 2029773705, 1243645020, 766505728,
-   915297840, 1030131388, 542576955, 551972422, 416997391]
+  [1560631406, 158270347, 1555132246, 291039851, 150158669,
+   808684244, 1661957177, 345261433, 2071884646, 1419953599]
 
 private def natAfter1 : List ℕ :=
-  [1222258324, 71282257, 900081419, 610551689, 1747175124,
-   397885312, 653585951, 85697806, 2141211200, 428540218]
+  [1557184382, 209538364, 738916040, 1412990626, 1956255781,
+   1586649563, 357410029, 1945369230, 1271263905, 312287952]
+
+private def natPoolAddr : List ℕ :=
+  [0x22, 0x08, 0xc6, 0x37, 0x3d, 0xd3, 0x13, 0xb2,
+   0xf2, 0x76, 0xa5, 0x2d, 0x14, 0xfe, 0x93, 0x19,
+   0x37, 0x9d, 0xd3, 0x7c, 0x98, 0xaa, 0x3b, 0x58,
+   0xb6, 0x4d, 0xfc, 0x98, 0x2d, 0x1a, 0x52, 0x3f]
+
+private def natDomainAddr : List ℕ :=
+  [0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55,
+   0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55,
+   0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55,
+   0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55, 0x55]
+
+private def natPayoutAddr : List ℕ :=
+  [0x09, 0x09, 0x09, 0x09, 0x09, 0x09, 0x09, 0x09,
+   0x09, 0x09, 0x09, 0x09, 0x09, 0x09, 0x09, 0x09,
+   0x09, 0x09, 0x09, 0x09, 0x09, 0x09, 0x09, 0x09,
+   0x09, 0x09, 0x09, 0x09, 0x09, 0x09, 0x09, 0x09]
+
+private def natDestAddr : List ℕ :=
+  [0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06,
+   0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06,
+   0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06,
+   0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06, 0x06]
+
+private def natDeliveryAddr : List ℕ :=
+  [0xec, 0x67, 0x8a, 0xf4, 0xeb, 0x7c, 0xf1, 0x38,
+   0x94, 0x82, 0x37, 0xe0, 0x9a, 0x09, 0x36, 0x0a,
+   0x8f, 0x02, 0x6c, 0x51, 0x8e, 0x8a, 0x45, 0x76,
+   0x5e, 0xa0, 0x88, 0x95, 0x24, 0x81, 0x80, 0xdb]
 
 private def m31OfNat (n : ℕ) : aspis_core.field.M31 :=
   U32.ofNat (n % 2147483648) (by
@@ -154,270 +175,156 @@ private def emptyRowM31 (j : ℕ) : Array aspis_core.field.M31 10#usize :=
 
 private def frontRowM31 (j : ℕ) : Array aspis_core.field.M31 10#usize :=
   if j = 0 then m31Digest natFront0 rfl
-  else if j = 2 then m31Digest natFront2 rfl
   else emptyRowM31 j
 
 private def afterRowM31 (j : ℕ) : Array aspis_core.field.M31 10#usize :=
   if j = 1 then m31Digest natAfter1 rfl
-  else if j = 2 then m31Digest natFront2 rfl
   else emptyRowM31 j
 
-def fixturePub : PairForestTerminalStatement24 where
-  payment := .Withdrawal {
-    pool := Array.repeat 32#usize 0x41#u8
-    deployment_domain := Array.repeat 32#usize 0x55#u8
-    anchor_sequence := 1#u64
-    anchor_root := m31Digest natAnchorRoot rfl
-    nullifier := m31Digest natNullifier rfl
-    asset_id := 77#u32
-    amount := 700#u32
-    destination_token_account := Array.repeat 32#usize 0x88#u8
-    change_commitment := m31Digest natChange rfl
-    fee_amount := 37#u32
-    fee_payout_token_account := Array.repeat 32#usize 0x99#u8
-    delivery_digest := Array.repeat 32#usize 0xbb#u8
-  }
-  transition := {
-    live_snapshot := {
-      pool := Array.repeat 32#usize 0x41#u8
-      deployment_domain := Array.repeat 32#usize 0x55#u8
-      sequence := 5#u64
-      next_pair_index := 5#u64
-      current_root := m31Digest natCurrRoot rfl
-      frontier := Array.from (n := 20#usize) (List.ofFn fun j : Fin 20 => frontRowM31 j.val)
-        (by rw [List.length_ofFn]; rfl)
-    }
-    candidate_afterstate := {
-      next_pair_index := 6#u64
-      next_root := m31Digest natNextRoot rfl
-      next_frontier := Array.from (n := 20#usize) (List.ofFn fun j : Fin 20 => afterRowM31 j.val)
-        (by rw [List.length_ofFn]; rfl)
-    }
-    output_lane := 0#u8
-    checkpoint_sequence := 1#u64
-  }
-
-private def constAddr (v : Fin 256) : Payment.Address := fun _ => v
-
 private def digestOfNats (xs : List ℕ) : Payment.Digest :=
-  fun k => ((xs[k.val]?.getD 0 : ℕ) : M)
-
-private def frontNats (j : ℕ) : List ℕ :=
-  if j = 0 then natFront0
-  else if j = 2 then natFront2
-  else Payment.emptyRoots[j]?.getD []
-
-private def afterNats (j : ℕ) : List ℕ :=
-  if j = 1 then natAfter1
-  else if j = 2 then natFront2
-  else Payment.emptyRoots[j]?.getD []
-
-def fixturePay : Payment.Public where
-  transfer := false
-  asset := (77 : M)
-  fee := (37 : M)
-  amount := (700 : M)
-  anchor := digestOfNats natAnchorRoot
-  nullifier := digestOfNats natNullifier
-  recipient := fun _ => 0
-  change := digestOfNats natChange
-  nextRoot := digestOfNats natNextRoot
-  appendIndex := 5
-  frontier := fun j => digestOfNats (frontNats j)
-  after := fun j => digestOfNats (afterNats j)
-  pool := constAddr ⟨0x41, by decide⟩
-  domain := constAddr ⟨0x55, by decide⟩
-  payout := constAddr ⟨0x99, by decide⟩
-  destination := constAddr ⟨0x88, by decide⟩
-  livePool := constAddr ⟨0x41, by decide⟩
-  liveDomain := constAddr ⟨0x55, by decide⟩
-  sequenceNumber := 5
-  next := 6
-  current := digestOfNats natCurrRoot
-
-def fixtureEnv : Envelope where
-  anchorSequence := ⟨1, by decide⟩
-  delivery := constAddr ⟨0xbb, by decide⟩
-
-/-! ### 3. Discharging `Payment.validate`, `StatementValid`, `StatementMatch`, and `CommonCaller` -/
-
-private theorem constAddr_ne_zero {v : Fin 256} (hv : v.val ≠ 0) : constAddr v ≠ 0 := by
-  intro h
-  have h0 := congrFun h 0
-  exact hv (congrArg Fin.val h0)
-
-private theorem carry_fixture : Payment.carry fixturePay.toStatement = 1 := rfl
-
-theorem fixture_payment_validate : Payment.validate fixturePay = some fixturePay.toStatement := by
-  rw [Payment.validated]
-  refine ⟨⟨?_, ?_, ?_, ?_⟩, rfl⟩
-  · -- paymentValid
-    refine ⟨constAddr_ne_zero (by decide), constAddr_ne_zero (by decide), ?_, ?_, ?_⟩
-    · change ((37 : ℕ) : M).val < 2 ^ 30
-      rw [ZMod.val_natCast_of_lt (by unfold p; decide)]; decide
-    · constructor
-      · intro h; exfalso
-        have hv : ((37 : ℕ) : M).val = 0 := by change fixturePay.fee.val = 0; rw [h]; rfl
-        rw [ZMod.val_natCast_of_lt (by unfold p; decide)] at hv; exact absurd hv (by decide)
-      · intro h; exact absurd h (constAddr_ne_zero (by decide))
-    · intro _
-      refine ⟨?_, ?_, constAddr_ne_zero (by decide)⟩
-      · change 0 < ((700 : ℕ) : M).val
-        rw [ZMod.val_natCast_of_lt (by unfold p; decide)]; decide
-      · change ((700 : ℕ) : M).val < 2 ^ 30
-        rw [ZMod.val_natCast_of_lt (by unfold p; decide)]; decide
-  · -- transitionValid
-    refine ⟨rfl, rfl, rfl, by decide, rfl, ?_⟩
-    intro j hj hne
-    rw [carry_fixture] at hne ⊢
-    change digestOfNats (afterNats j) =
-      if j < 1 ∨ (5 : ℕ).testBit j = false then Payment.emptyAt j else digestOfNats (frontNats j)
-    unfold afterNats frontNats digestOfNats Payment.emptyAt
-    interval_cases j <;> simp_all [show (5 : ℕ).testBit 2 = true by decide]
-  · -- canonicalTree 5
-    refine ⟨by decide, (fun h => by cases h), ?_⟩
-    intro j hj hbit
-    change digestOfNats (frontNats j) = Payment.emptyAt j
-    unfold frontNats digestOfNats Payment.emptyAt
-    interval_cases j <;> simp_all [fixturePay, show (5 : ℕ).testBit 2 = true by decide]
-  · -- canonicalTree 6
-    refine ⟨by decide, (fun h => by cases h), ?_⟩
-    intro j hj hbit
-    change digestOfNats (afterNats j) = Payment.emptyAt j
-    unfold afterNats digestOfNats Payment.emptyAt
-    interval_cases j <;> simp_all [fixturePay, show (6 : ℕ).testBit 1 = true by decide,
-      show (6 : ℕ).testBit 2 = true by decide]
+  fun i => ((xs[i.val]?.getD 0 : ℕ) : M)
 
 private theorem all_eq_u8 (xs ys : List U8) (h : xs.length = ys.length) :
-    List.allM (fun (x, y) => do
-      let b ← core.cmp.PartialEqU8.ne x y
-      Result.ok (decide (¬ b = true))) (List.zip xs ys) =
-    Result.ok (decide (xs = ys)) := by
+    (List.zip xs ys).allM (fun p => do
+      let b ← core.cmp.PartialEqU8.ne p.1 p.2
+      Result.ok (decide (¬ b = true))) = Result.ok (decide (xs = ys)) := by
+  have hfn : (fun p : U8 × U8 => do
+      let b ← core.cmp.PartialEqU8.ne p.1 p.2
+      Result.ok (decide (¬ b = true))) = (fun p => Result.ok (decide (p.1 = p.2))) := by
+    funext p
+    have hne : core.cmp.PartialEqU8.ne p.1 p.2 = Result.ok (decide (p.1 ≠ p.2)) := by
+      simp [core.cmp.PartialEqU8, liftFun2, core.cmp.impls.PartialEqU8.ne]
+    rw [hne, bind_ok]
+    by_cases h1 : p.1 = p.2 <;> simp [h1]
+  rw [hfn]
   induction xs generalizing ys with
-  | nil => cases ys <;> simp_all; rfl
+  | nil =>
+    cases ys with
+    | nil => simp [Pure.pure]
+    | cons _ _ => simp at h
   | cons a xs ih =>
     cases ys with
     | nil => simp at h
     | cons b ys =>
-      have e := ih ys (by simpa using h)
-      by_cases eq : a = b
-      · subst b
-        simp [liftFun2] at e ⊢
-        exact e
-      · have ne : a.val ≠ b.val := fun v => eq (UScalar.val_eq_imp _ _ v)
-        simp [liftFun2, eq, ne]
-        rfl
+      simp only [List.length_cons, Nat.add_right_cancel_iff] at h
+      simp only [List.zip_cons_cons, List.allM_cons, bind_ok]
+      by_cases hab : a = b
+      · subst hab; simp [ih ys h]
+      · simp [hab, Pure.pure]
 
-private theorem partialEqArray_u8_repeat_eq (a b : U8) :
-    core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8
-      (Array.repeat 32#usize a) (Array.repeat 32#usize b) =
-    Result.ok (decide (a = b)) := by
-  have heq : core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8
-      (Array.repeat 32#usize a) (Array.repeat 32#usize b) =
-      Result.ok (decide ((Array.repeat 32#usize a).val = (Array.repeat 32#usize b).val)) := by
-    unfold core.array.equality.PartialEqArray.eq
-    have hl : (Array.repeat 32#usize a).val.length = (Array.repeat 32#usize b).val.length := by simp
-    rw [ite_eq_left (show (Array.repeat 32#usize a).length = (Array.repeat 32#usize b).length from hl)]
-    exact all_eq_u8 _ _ hl
-  rw [heq]; congr 1; simp only [Array.repeat_val, decide_eq_decide]
-  exact ⟨fun h => by have := congrArg List.head? h; simpa using this, fun h => by rw [h]⟩
+private theorem partialEqArray_u8_eq (a b : Array U8 32#usize) :
+    core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 a b =
+      Result.ok (decide (a.val = b.val)) := by
+  unfold core.array.equality.PartialEqArray.eq
+  have hlen : a.length = b.length := by change a.val.length = b.val.length; rw [a.property, b.property]
+  rw [ite_eq_left hlen]
+  exact all_eq_u8 a.val b.val (by rw [a.property, b.property])
+
+private theorem partialEqArray_u8_ne_zero (a : Array U8 32#usize) (i : ℕ) (hi : i < 32)
+    (hne : a.val[i]? ≠ some 0#u8) :
+    core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8 a (Array.repeat 32#usize 0#u8) =
+      Result.ok false := by
+  rw [partialEqArray_u8_eq]
+  congr 1
+  simp only [decide_eq_false_iff_not]
+  intro heq
+  apply hne
+  have := congrArg (fun l : List U8 => l[i]?) heq
+  simp only [Array.repeat_val, List.getElem?_replicate, show i < (32#usize).val from hi, ↓reduceIte] at this
+  exact this
 
 private theorem partialEqArray_refl_ne {T : Type} {n : Usize}
     (inst : core.cmp.PartialEq T T)
     (hrefl : ∀ x : T, inst.ne x x = Result.ok false) (a : Array T n) :
     core.array.equality.PartialEqArray.ne inst a a = Result.ok false := by
+  unfold core.array.equality.PartialEqArray.ne
   have heq : core.array.equality.PartialEqArray.eq inst a a = Result.ok true := by
     unfold core.array.equality.PartialEqArray.eq
     rw [ite_eq_left rfl]
-    have hloop : ∀ xs : List T,
-        List.allM (fun (x, y) => do
-            let b' ← inst.ne x y
-            Result.ok (decide (¬ b' = true)))
-          (List.zip xs xs) = Result.ok true := by
+    have hzip : ∀ xs : List T,
+        (List.zip xs xs).allM (fun p => do
+          let b ← inst.ne p.1 p.2
+          Result.ok (!b)) = Result.ok true := by
       intro xs; induction xs with
-      | nil => rfl
-      | cons x xs ih =>
-        simp only [List.zip_cons_cons, List.allM_cons]
-        have h1 : (do let b' ← inst.ne x x; Result.ok (decide (¬ b' = true))) = Result.ok true := by
-          rw [hrefl x]; simp
-        have hstep : ∀ (r : Result Bool), r = Result.ok true →
-            (do let b ← r; if b = true then List.allM (fun (x, y) => do
-                let b' ← inst.ne x y; Result.ok (decide (¬ b' = true))) (List.zip xs xs) else pure false) =
-              List.allM (fun (x, y) => do let b' ← inst.ne x y; Result.ok (decide (¬ b' = true))) (List.zip xs xs) := by
-          intro r hr; subst hr; simp [Bind.bind]
-        exact (hstep _ h1).trans ih
-    exact hloop a.val
-  unfold core.array.equality.PartialEqArray.ne
+      | nil => simp [Pure.pure]
+      | cons x xs ih => simp [List.zip_cons_cons, List.allM_cons, hrefl x, ih, Bind.bind]
+    exact hzip a.val
   rw [heq]; simp [Bind.bind]
 
 private theorem digest24_canonical_of_lt (d : Array aspis_core.field.M31 10#usize)
     (hlt : ∀ i : Fin 10, ∃ m, d.val[i.val]? = some m ∧ m.val < p) :
     aspis_statement.poseidon24.digest24_canonical d = Result.ok true := by
   unfold aspis_statement.poseidon24.digest24_canonical
-  have hloop : ∀ (k : ℕ) (i : Usize), i.val + k = 10 →
+    aspis_statement.poseidon24.digest24_canonical_loop
+  have hgo : ∀ (k : ℕ) (i : Usize), i.val + k = 10 →
       aspis_statement.poseidon24.digest24_canonical_loop d i = Result.ok true := by
     intro k; induction k with
     | zero =>
       intro i hi
       unfold aspis_statement.poseidon24.digest24_canonical_loop
-      rw [loop]; unfold aspis_statement.poseidon24.digest24_canonical_loop.body
-      have hge : ¬(i < aspis_statement.poseidon24.POSEIDON24_DIGEST_ELEMS) := by
-        unfold aspis_statement.poseidon24.POSEIDON24_DIGEST_ELEMS
-        show ¬(i.val < 10); omega
-      simp [hge]
+      rw [loop]
+      unfold aspis_statement.poseidon24.digest24_canonical_loop.body
+        aspis_statement.poseidon24.POSEIDON24_DIGEST_ELEMS
+      have hge : ¬(i.val < 10) := by omega
+      simp [hge, Pure.pure, Bind.bind]
     | succ k ih =>
       intro i hi
-      have hbody : aspis_statement.poseidon24.digest24_canonical_loop.body d i =
-          Result.ok (.cont (Std.Usize.wrapping_add i 1#usize)) := by
-        unfold aspis_statement.poseidon24.digest24_canonical_loop.body
-        have hlti : i < aspis_statement.poseidon24.POSEIDON24_DIGEST_ELEMS := by
-          unfold aspis_statement.poseidon24.POSEIDON24_DIGEST_ELEMS
-          show i.val < 10; omega
-        obtain ⟨m, hm, hmp⟩ := hlt ⟨i.val, by omega⟩
-        have hidx : Array.index_usize d i = Result.ok m := by
-          simp [Array.index_usize, hm]
-        have hnotge : ¬(m ≥ aspis_core.field.P) := by
-          unfold aspis_core.field.P p at *
-          show ¬(m.val ≥ 2147483647); omega
-        simp only [hlti, ↓reduceIte, hidx, bind_ok, hnotge, Aeneas.Std.lift]
+      obtain ⟨m, hm, hmlt⟩ := hlt ⟨i.val, by omega⟩
+      have hge_false : ¬(m ≥ aspis_core.field.P) := by
+        show ¬(aspis_core.field.P.val ≤ m.val); unfold aspis_core.field.P; change ¬(p ≤ m.val); omega
+      have hadd : (Std.Usize.wrapping_add i 1#usize).val + k = 10 := by
+        rw [Usize.wrapping_add_val_eq]
+        have h10 : 10 < UScalar.size .Usize := UScalar.hSize 10#usize
+        change (i.val + 1) % UScalar.size .Usize + k = 10
+        rw [Nat.mod_eq_of_lt (by omega)]; omega
       unfold aspis_statement.poseidon24.digest24_canonical_loop
-      rw [loop]; rw [hbody, bind_ok]
-      refine ih _ ?_
-      rw [Usize.wrapping_add_val_eq]
-      have h10 : 10 < UScalar.size .Usize := UScalar.hSize 10#usize
-      change (i.val + 1) % UScalar.size .Usize + k = 10
-      rw [Nat.mod_eq_of_lt (by omega)]; omega
-  exact hloop 10 0#usize rfl
+      rw [loop]
+      unfold aspis_statement.poseidon24.digest24_canonical_loop.body
+        aspis_statement.poseidon24.POSEIDON24_DIGEST_ELEMS
+      have hlt10 : i < 10#usize := by show i.val < 10; omega
+      have hidx : Array.index_usize d i = Result.ok m := by
+        unfold Array.index_usize; rw [show d[i]? = some m from hm]
+      rw [if_pos hlt10, hidx, bind_ok, if_neg hge_false]
+      simp only [Aeneas.Std.lift, bind_ok, bind_tc_ok]
+      have hstep := ih (Std.Usize.wrapping_add i 1#usize) hadd
+      unfold aspis_statement.poseidon24.digest24_canonical_loop
+        aspis_statement.poseidon24.digest24_canonical_loop.body
+        aspis_statement.poseidon24.POSEIDON24_DIGEST_ELEMS at hstep
+      simp only [Aeneas.Std.lift, bind_ok, bind_tc_ok] at hstep
+      exact hstep
+  exact hgo 10 0#usize rfl
 
 private theorem natDigest_lt_p (xs : List ℕ) (hlen : xs.length = 10)
     (hxs : ∀ i : Fin 10, xs[i.val]?.getD 0 < p) :
     ∀ i : Fin 10, ∃ m, (m31Digest xs hlen).val[i.val]? = some m ∧ m.val < p := by
   intro i
-  refine ⟨m31OfNat (xs[i.val]?.getD 0), ?_, ?_⟩
-  · simp only [m31Digest, Array.from_val, List.getElem?_map,
-      List.getElem?_eq_getElem (show i.val < xs.length by omega), Option.getD_some, Option.map_some]
-  · have hlt := hxs i
-    unfold m31OfNat p at *
-    change (xs[i.val]?.getD 0) % 2147483648 < 2147483647
-    rw [Nat.mod_eq_of_lt (by omega)]
+  have hlt := hxs i
+  have hlen' : i.val < xs.length := by omega
+  refine ⟨m31OfNat (xs[i.val]'hlen'), ?_, ?_⟩
+  · simp [m31Digest, Array.from_val, List.getElem?_map, List.getElem?_eq_getElem hlen']
+  · simp only [List.getElem?_eq_getElem hlen', Option.getD_some] at hlt
+    change (xs[i.val]'hlen' % 2147483648) < p
+    rw [Nat.mod_eq_of_lt (by unfold p at hlt; omega)]
     exact hlt
 
 private theorem m31Digest_match (xs : List ℕ) (hlen : xs.length = 10)
     (hxs : ∀ i : Fin 10, xs[i.val]?.getD 0 < p) :
     DigestM31Match (m31Digest xs hlen) (digestOfNats xs) := by
-  intro k
-  refine ⟨m31OfNat (xs[k.val]?.getD 0), ?_, ?_, ?_⟩
-  · simp only [m31Digest, Array.from_val, List.getElem?_map,
-      List.getElem?_eq_getElem (show k.val < xs.length by omega), Option.getD_some, Option.map_some]
-  · have hlt := hxs k
-    unfold CanonM31 m31OfNat p at *
-    change (xs[k.val]?.getD 0) % 2147483648 < 2147483647
-    rw [Nat.mod_eq_of_lt (by omega)]
-    exact hlt
-  · have hlt := hxs k
-    unfold absM31 m31OfNat digestOfNats p at *
-    change (((xs[k.val]?.getD 0) % 2147483648 : ℕ) : M) = ((xs[k.val]?.getD 0 : ℕ) : M)
-    rw [Nat.mod_eq_of_lt (by omega)]
+  intro i
+  obtain ⟨m, hm, hmlt⟩ := natDigest_lt_p xs hlen hxs i
+  refine ⟨m, hm, hmlt, ?_⟩
+  have hlen' : i.val < xs.length := by omega
+  have heq : m = m31OfNat (xs[i.val]'hlen') := by
+    simp [m31Digest, Array.from_val, List.getElem?_map, List.getElem?_eq_getElem hlen'] at hm
+    exact hm.symm
+  subst heq
+  unfold absM31 digestOfNats
+  congr 1
+  simp only [List.getElem?_eq_getElem hlen', Option.getD_some]
+  have hlt := hxs i
+  simp only [List.getElem?_eq_getElem hlen', Option.getD_some] at hlt
+  change (xs[i.val]'hlen' % 2147483648) = xs[i.val]'hlen'
+  rw [Nat.mod_eq_of_lt (by unfold p at hlt; omega)]
 
 private theorem emptyRowM31_eq_getElem (j : Fin 20) :
     aspis_statement.poseidon24.PAIR_EMPTY_ROOTS_24.val[j.val]? = some (emptyRowM31 j.val) := by
@@ -449,14 +356,14 @@ private theorem emptyRowM31_match (j : Fin 20) :
     unfold absM31 digestOfNats
     rw [he]
 
-private theorem bounded_append_carry_5 :
-    aspis_statement.pool_v1.f5w24_terminal.bounded_append_carry 5#u64 = Result.ok 1#usize := by
+private theorem bounded_append_carry_1 :
+    aspis_statement.pool_v1.f5w24_terminal.bounded_append_carry 1#u64 = Result.ok 1#usize := by
   unfold aspis_statement.pool_v1.f5w24_terminal.bounded_append_carry
     aspis_statement.pool_v1.f5w24_terminal.bounded_append_carry_loop
   rw [loop]; unfold aspis_statement.pool_v1.f5w24_terminal.bounded_append_carry_loop.body
   have h1 : (0#usize < 20#usize) := by decide
-  have h2 : (5#u64 &&& 1#u64) = 1#u64 := by decide
-  have h3 : Std.U64.wrapping_shr 5#u64 1#u32 = 2#u64 := by decide
+  have h2 : (1#u64 &&& 1#u64) = 1#u64 := by decide
+  have h3 : Std.U64.wrapping_shr 1#u64 1#u32 = 0#u64 := by decide
   have h4 : Std.Usize.wrapping_add 0#usize 1#usize = 1#usize := by
     apply UScalar.eq_of_val_eq
     rw [Usize.wrapping_add_val_eq]
@@ -466,198 +373,12 @@ private theorem bounded_append_carry_5 :
   simp only [h1, ↓reduceIte, Aeneas.Std.lift, h2, h3, h4, bind_ok]
   rw [loop]
   have h5 : (1#usize < 20#usize) := by decide
-  have h6 : (2#u64 &&& 1#u64) ≠ 1#u64 := by decide
+  have h6 : (0#u64 &&& 1#u64) ≠ 1#u64 := by decide
   simp [h5, h6]
 
-private theorem shr5_ge3 : ∀ n : Fin 20, 3 ≤ n.val →
-    (Std.U64.wrapping_shr 5#u64 (U32.ofNat n.val (by have := n.isLt; change n.val ≤ 4294967295; omega)) &&& 1#u64) = 0#u64 := by
+private theorem shr1_ge2 : ∀ n : Fin 20, 2 ≤ n.val →
+    (Std.U64.wrapping_shr 1#u64 (U32.ofNat n.val (by have := n.isLt; change n.val ≤ 4294967295; omega)) &&& 1#u64) = 0#u64 := by
   decide
-
-theorem fixture_statementValid : StatementValid fixturePub := by
-  have hanch : ∀ i : Fin 10, natAnchorRoot[i.val]?.getD 0 < p := by
-    unfold natAnchorRoot p; decide
-  have hnull : ∀ i : Fin 10, natNullifier[i.val]?.getD 0 < p := by
-    unfold natNullifier p; decide
-  have hchg : ∀ i : Fin 10, natChange[i.val]?.getD 0 < p := by
-    unfold natChange p; decide
-  refine ⟨?_, Array.repeat 32#usize 0x41#u8, Array.repeat 32#usize 0x55#u8, rfl, rfl, ?_⟩
-  · -- PaymentPublic24.validate
-    unfold aspis_statement.pool_v1.f5w24_types.PaymentPublic24.validate fixturePub
-    dsimp only
-    rw [partialEqArray_u8_repeat_eq 0x41#u8 0#u8, bind_ok]
-    simp only [show decide (0x41#u8 = 0#u8) = false by decide, Bool.false_eq_true, ↓reduceIte]
-    rw [partialEqArray_u8_repeat_eq 0x55#u8 0#u8, bind_ok]
-    simp only [show decide (0x55#u8 = 0#u8) = false by decide, Bool.false_eq_true, ↓reduceIte]
-    have hasset : ¬(77#u32 ≥ aspis_core.field.P) := by unfold aspis_core.field.P; decide
-    have hamt0 : ¬(700#u32 = 0#u32) := by decide
-    have hvl : aspis_statement.spend.VALUE_LIMIT = Result.ok 1073741824#u32 := by
-      unfold aspis_statement.spend.VALUE_LIMIT; rfl
-    have hamt_lt : ¬(700#u32 ≥ 1073741824#u32) := by decide
-    have hfee_lt : ¬(37#u32 ≥ 1073741824#u32) := by decide
-    simp only [hasset, hamt0, hvl, hamt_lt, ↓reduceIte, bind_ok]
-    rw [partialEqArray_u8_repeat_eq 0x88#u8 0#u8, bind_ok]
-    simp only [show decide (0x88#u8 = 0#u8) = false by decide, Bool.false_eq_true, ↓reduceIte]
-    rw [digest24_canonical_of_lt _ (natDigest_lt_p natAnchorRoot rfl hanch), bind_ok]
-    simp only [↓reduceIte]
-    rw [digest24_canonical_of_lt _ (natDigest_lt_p natNullifier rfl hnull), bind_ok]
-    simp only [↓reduceIte]
-    rw [digest24_canonical_of_lt _ (natDigest_lt_p natChange rfl hchg), bind_ok]
-    simp only [↓reduceIte]
-    have hchg9 : Array.index_usize (m31Digest natChange rfl) 9#usize = Result.ok (m31OfNat 1769567162) := by
-      simp [Array.index_usize, m31Digest, natChange]
-    have hchg9_ne : aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq (m31OfNat 1769567162)
-        aspis_core.field.M31.ZERO = Result.ok false := by
-      unfold aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq aspis_core.field.M31.ZERO m31OfNat
-      simp only [Result.ok.injEq, decide_eq_false_iff_not]
-      intro h
-      have hv := congrArg UScalar.val h
-      simp at hv
-    rw [hchg9, bind_ok, hchg9_ne, bind_ok]
-    simp only [Bool.false_eq_true, ↓reduceIte, hfee_lt]
-    rw [partialEqArray_u8_repeat_eq 0x99#u8 0#u8, bind_ok]
-    simp only [show decide (0x99#u8 = 0#u8) = false by decide,
-      show ((37#u32 = 0#u32) != false) = false by decide, Bool.false_eq_true, ↓reduceIte]
-  · -- validate_transition_24
-    unfold aspis_statement.pool_v1.f5w24_terminal.validate_transition_24 fixturePub
-    dsimp only
-    have hu8_ne : ∀ x : U8, core.cmp.PartialEqU8.ne x x = Result.ok false := fun x => by
-      simp [core.cmp.impls.PartialEqU8.ne]
-    rw [partialEqArray_refl_ne core.cmp.PartialEqU8 hu8_ne, bind_ok]
-    simp only [Bool.false_eq_true, ↓reduceIte]
-    rw [partialEqArray_refl_ne core.cmp.PartialEqU8 hu8_ne, bind_ok]
-    simp only [Bool.false_eq_true, ↓reduceIte]
-    have hcap : aspis_statement.pool_v1.f5w24_types.PAIR_CAPACITY_24 = Result.ok 1048576#u64 := by
-      unfold aspis_statement.pool_v1.f5w24_types.PAIR_CAPACITY_24 aspis_statement.pool_v1.f5w24_types.TREE_DEPTH_24
-      rfl
-    have hseq : (5#u64 != 5#u64) = false := by decide
-    have hltcap : ¬(5#u64 ≥ 1048576#u64) := by decide
-    have hchk : U64.checked_add 5#u64 1#u64 = some 6#u64 := rfl
-    have hoptne : core.cmp.PartialEq.ne.trait_default
-        (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU64)
-        (some 6#u64) (some 6#u64) = Result.ok false := by
-      change (do let b ← core.cmp.PartialEqU64.eq 6#u64 6#u64; Result.ok (!b)) = Result.ok false
-      simp [core.cmp.impls.PartialEqU64.eq, liftFun2]
-    simp only [hseq, Bool.false_eq_true, ↓reduceIte, hcap, hltcap, hchk, Aeneas.Std.lift, hoptne,
-      bind_ok, bounded_append_carry_5]
-    let fArr := Array.from (n := 20#usize) (List.ofFn fun j : Fin 20 => frontRowM31 j.val)
-      (by rw [List.length_ofFn]; rfl)
-    let aArr := Array.from (n := 20#usize) (List.ofFn fun j : Fin 20 => afterRowM31 j.val)
-      (by rw [List.length_ofFn]; rfl)
-    have hm31_refl : ∀ x : aspis_core.field.M31,
-        aspis_core.field.M31.Insts.CoreCmpPartialEqM31.ne x x = Result.ok false := by
-      intro x
-      change (do let b ← Result.ok (decide (x = x)); Result.ok (!b)) = Result.ok false
-      simp
-    have hloop : ∀ (k : ℕ) (lvl : Usize), lvl.val + k = 20 →
-        aspis_statement.pool_v1.f5w24_terminal.validate_transition_24_loop fArr aArr 5#u64 1#usize lvl =
-          Result.ok (.Ok ()) := by
-      intro k; induction k with
-      | zero =>
-        intro lvl hlvl
-        unfold aspis_statement.pool_v1.f5w24_terminal.validate_transition_24_loop
-        rw [loop]; unfold aspis_statement.pool_v1.f5w24_terminal.validate_transition_24_loop.body
-        have hge : ¬(lvl < 20#usize) := by show ¬(lvl.val < 20); omega
-        simp [hge]
-      | succ k ih =>
-        intro lvl hlvl
-        have hstep_lvl : (Std.Usize.wrapping_add lvl 1#usize).val + k = 20 := by
-          rw [Usize.wrapping_add_val_eq]
-          have h20 : 20 < UScalar.size .Usize := UScalar.hSize 20#usize
-          change (lvl.val + 1) % UScalar.size .Usize + k = 20
-          rw [Nat.mod_eq_of_lt (by omega)]; omega
-        have hbody : aspis_statement.pool_v1.f5w24_terminal.validate_transition_24_loop.body
-            fArr aArr 5#u64 1#usize lvl =
-            Result.ok (.cont (Std.Usize.wrapping_add lvl 1#usize)) := by
-          unfold aspis_statement.pool_v1.f5w24_terminal.validate_transition_24_loop.body
-          have hlt20 : lvl < 20#usize := by show lvl.val < 20; omega
-          simp only [hlt20, ↓reduceIte]
-          by_cases h1 : lvl = 1#usize
-          · subst h1
-            simp [Aeneas.Std.lift]
-          · have hne1 : (lvl != 1#usize) = true := bne_iff_ne.mpr h1
-            simp only [hne1, ↓reduceIte]
-            have ha_get : aArr.val[lvl.val]? = some (afterRowM31 lvl.val) := by
-              simp only [aArr, Array.from_val, List.getElem?_ofFn, show lvl.val < 20 by omega, ↓reduceDIte]
-            have hf_get : fArr.val[lvl.val]? = some (frontRowM31 lvl.val) := by
-              simp only [fArr, Array.from_val, List.getElem?_ofFn, show lvl.val < 20 by omega, ↓reduceDIte]
-            have he_get := emptyRowM31_eq_getElem ⟨lvl.val, by omega⟩
-            have ha_idx : Array.index_usize aArr lvl = Result.ok (afterRowM31 lvl.val) := by
-              simp [Array.index_usize, ha_get]
-            have hf_idx : Array.index_usize fArr lvl = Result.ok (frontRowM31 lvl.val) := by
-              simp [Array.index_usize, hf_get]
-            have he_idx : Array.index_usize aspis_statement.poseidon24.PAIR_EMPTY_ROOTS_24 lvl =
-                Result.ok (emptyRowM31 lvl.val) := by
-              simp [Array.index_usize, he_get]
-            by_cases h0 : lvl.val = 0
-            · have hlt1 : lvl < 1#usize := by show lvl.val < 1; omega
-              have ha0 : afterRowM31 lvl.val = emptyRowM31 lvl.val := by rw [h0]; rfl
-              simp [hlt1, he_idx, ha_idx, ha0, partialEqArray_refl_ne _ hm31_refl, Aeneas.Std.lift]
-            · have hnotlt1 : ¬(lvl < 1#usize) := by show ¬(lvl.val < 1); omega
-              have hcast : UScalar.cast .U32 lvl = U32.ofNat lvl.val (by change lvl.val ≤ 4294967295; omega) := by
-                apply UScalar.eq_of_val_eq
-                rw [UScalar.cast_val_mod_pow_of_inBounds_eq _ _ (by show lvl.val < 2 ^ 32; omega)]; rfl
-              simp only [hnotlt1, ↓reduceIte, Aeneas.Std.lift, hcast, bind_ok]
-              by_cases h2 : lvl.val = 2
-              · have hshr : (Std.U64.wrapping_shr 5#u64 (U32.ofNat lvl.val (by change lvl.val ≤ 4294967295; omega)) &&& 1#u64) ≠ 0#u64 := by
-                  have h2' : U32.ofNat lvl.val (by change lvl.val ≤ 4294967295; omega) = 2#u32 :=
-                    UScalar.eq_of_val_eq h2
-                  rw [h2']; decide
-                have ha2 : afterRowM31 lvl.val = frontRowM31 lvl.val := by rw [h2]; rfl
-                simp [hshr, hf_idx, ha_idx, ha2, partialEqArray_refl_ne _ hm31_refl]
-              · have hge3 : 3 ≤ lvl.val := by
-                  have : lvl.val ≠ 1 := fun h => h1 (UScalar.eq_of_val_eq h)
-                  omega
-                have hshr0 := shr5_ge3 ⟨lvl.val, by omega⟩ hge3
-                have hae : afterRowM31 lvl.val = emptyRowM31 lvl.val := by
-                  unfold afterRowM31; rw [ite_eq_right (by omega), ite_eq_right (by omega)]
-                simp [hshr0, he_idx, ha_idx, hae, partialEqArray_refl_ne _ hm31_refl]
-        unfold aspis_statement.pool_v1.f5w24_terminal.validate_transition_24_loop
-        rw [loop]; rw [hbody, bind_ok]
-        exact ih _ hstep_lvl
-    exact hloop 20 0#usize rfl
-
-theorem fixture_statementMatch : StatementMatch fixturePub fixturePay.toStatement where
-  payment_variant := by
-    have hanch : ∀ i : Fin 10, natAnchorRoot[i.val]?.getD 0 < p := by unfold natAnchorRoot p; decide
-    have hnull : ∀ i : Fin 10, natNullifier[i.val]?.getD 0 < p := by unfold natNullifier p; decide
-    have hchg : ∀ i : Fin 10, natChange[i.val]?.getD 0 < p := by unfold natChange p; decide
-    refine ⟨rfl, ?_, rfl, ?_, rfl, ?_, rfl,
-      m31Digest_match natAnchorRoot rfl hanch,
-      m31Digest_match natNullifier rfl hnull,
-      m31Digest_match natChange rfl hchg⟩
-    · unfold CanonM31 p; decide
-    · unfold CanonM31 p; decide
-    · unfold CanonM31 p; decide
-  append_index := rfl
-  next_root := m31Digest_match natNextRoot rfl (by unfold natNextRoot p; decide)
-  frontier := by
-    intro j
-    refine ⟨frontRowM31 j.val, ?_, ?_⟩
-    · simp only [fixturePub, Array.from_val, List.getElem?_ofFn, j.isLt, ↓reduceDIte]
-    · change DigestM31Match (frontRowM31 j.val) (digestOfNats (frontNats j.val))
-      unfold frontRowM31 frontNats
-      by_cases h0 : j.val = 0
-      · simp only [h0, ↓reduceIte]
-        exact m31Digest_match natFront0 rfl (by unfold natFront0 p; decide)
-      · by_cases h2 : j.val = 2
-        · simp only [h2, ↓reduceIte]
-          exact m31Digest_match natFront2 rfl (by unfold natFront2 p; decide)
-        · simp only [h0, h2, ↓reduceIte]
-          exact emptyRowM31_match j
-  after := by
-    intro j
-    refine ⟨afterRowM31 j.val, ?_, ?_⟩
-    · simp only [fixturePub, Array.from_val, List.getElem?_ofFn, j.isLt, ↓reduceDIte]
-    · change DigestM31Match (afterRowM31 j.val) (digestOfNats (afterNats j.val))
-      unfold afterRowM31 afterNats
-      by_cases h1 : j.val = 1
-      · simp only [h1, ↓reduceIte]
-        exact m31Digest_match natAfter1 rfl (by unfold natAfter1 p; decide)
-      · by_cases h2 : j.val = 2
-        · simp only [h2, ↓reduceIte]
-          exact m31Digest_match natFront2 rfl (by unfold natFront2 p; decide)
-        · simp only [h1, h2, ↓reduceIte]
-          exact emptyRowM31_match j
 
 private theorem encodeWords_digestOfNats (xs : List ℕ)
     (hxs : ∀ i : Fin 10, xs[i.val]?.getD 0 < p) :
@@ -731,122 +452,6 @@ private theorem list_split5 {α : Type} (xs : List α) (h : xs.length = 2037) :
   conv_lhs => rw [h1, h2, h3, h4, h5]
   simp only [List.append_assoc]
 
-private def fixturePayBytesComputed : Bytes :=
-  "ASP24WD1".toUTF8.data.toList ++
-  List.replicate 32 (0x41 : UInt8) ++
-  List.replicate 32 (0x55 : UInt8) ++
-  u64 1 ++ le32 77 ++
-  encodeList10 natAnchorRoot ++
-  encodeList10 natNullifier ++
-  (le32 700 ++ List.replicate 32 (0x88 : UInt8) ++ le32 0) ++
-  encodeList10 natChange ++
-  le32 37 ++
-  List.replicate 32 (0x99 : UInt8) ++
-  List.replicate 32 (0xbb : UInt8) ++
-  le32 0
-
-private theorem addr_constAddr (v : Fin 256) :
-    Run.addr (constAddr v) = List.replicate 32 v.val.toUInt8 := by
-  unfold Run.addr constAddr
-  apply List.ext_getElem (by simp)
-  intro i hi _; simp
-
-theorem fixture_publicBytes_eq : publicBytes fixturePay fixtureEnv = fixturePubBytes := by
-  have hanch : ∀ i : Fin 10, natAnchorRoot[i.val]?.getD 0 < p := by unfold natAnchorRoot p; decide
-  have hnull : ∀ i : Fin 10, natNullifier[i.val]?.getD 0 < p := by unfold natNullifier p; decide
-  have hchg : ∀ i : Fin 10, natChange[i.val]?.getD 0 < p := by unfold natChange p; decide
-  have hcurr : ∀ i : Fin 10, natCurrRoot[i.val]?.getD 0 < p := by unfold natCurrRoot p; decide
-  have hnext : ∀ i : Fin 10, natNextRoot[i.val]?.getD 0 < p := by unfold natNextRoot p; decide
-  have hempty_lt : ∀ j : Fin 20, ∀ k : Fin 10, (Payment.emptyRoots[j.val]?.getD [])[k.val]?.getD 0 < p := by
-    unfold Payment.emptyRoots p; decide
-  have hf0_lt : ∀ k : Fin 10, natFront0[k.val]?.getD 0 < p := by unfold natFront0 p; decide
-  have hf2_lt : ∀ k : Fin 10, natFront2[k.val]?.getD 0 < p := by unfold natFront2 p; decide
-  have ha1_lt : ∀ k : Fin 10, natAfter1[k.val]?.getD 0 < p := by unfold natAfter1 p; decide
-  have hf : ∀ j : Fin 20, ∀ k : Fin 10, (frontNats j.val)[k.val]?.getD 0 < p := by
-    intro j k; unfold frontNats
-    by_cases h0 : j.val = 0
-    · simp only [h0, ↓reduceIte]; exact hf0_lt k
-    · by_cases h2 : j.val = 2
-      · simp only [h2, ↓reduceIte]; exact hf2_lt k
-      · simp only [h0, h2, ↓reduceIte]; exact hempty_lt j k
-  have ha : ∀ j : Fin 20, ∀ k : Fin 10, (afterNats j.val)[k.val]?.getD 0 < p := by
-    intro j k; unfold afterNats
-    by_cases h1 : j.val = 1
-    · simp only [h1, ↓reduceIte]; exact ha1_lt k
-    · by_cases h2 : j.val = 2
-      · simp only [h2, ↓reduceIte]; exact hf2_lt k
-      · simp only [h1, h2, ↓reduceIte]; exact hempty_lt j k
-  have h77 : (77 : M).val = 77 := by
-    change ((77 : ℕ) : M).val = 77; exact ZMod.val_natCast_of_lt (by unfold p; decide)
-  have h700 : (700 : M).val = 700 := by
-    change ((700 : ℕ) : M).val = 700; exact ZMod.val_natCast_of_lt (by unfold p; decide)
-  have h37 : (37 : M).val = 37 := by
-    change ((37 : ℕ) : M).val = 37; exact ZMod.val_natCast_of_lt (by unfold p; decide)
-  have hnul0 : (digestOfNats natNullifier 0).val = 2068612944 := by
-    unfold digestOfNats natNullifier
-    exact ZMod.val_natCast_of_lt (by unfold p; decide)
-  have h_hdr : "ASF24V01".toUTF8.data.toList = fixturePubBytes.take 8 := by
-    unfold fixturePubBytes; decide
-  have h_pay : fixturePayBytesComputed = (fixturePubBytes.drop 8).take 316 := by
-    unfold fixturePayBytesComputed fixturePubBytes encodeList10
-      natAnchorRoot natNullifier natChange u64 le32
-    decide
-  have h_lane : [(2068612944 : ℕ).toUInt8 &&& 7] ++ u64 1 ++ u64 5 =
-      (fixturePubBytes.drop 324).take 17 := by
-    unfold fixturePubBytes u64 le32; decide
-  have h_live_head : u64 5 ++ encodeList10 natCurrRoot = (fixturePubBytes.drop 341).take 48 := by
-    unfold fixturePubBytes encodeList10 natCurrRoot u64 le32; decide
-  have h_live_front : ∀ j : Fin 20,
-      encodeList10 (frontNats j.val) = (((fixturePubBytes.drop 389).take 800).drop (40 * j.val)).take 40 := by
-    intro j
-    fin_cases j <;> (unfold fixturePubBytes encodeList10 frontNats natFront0 natFront2 Payment.emptyRoots le32; decide)
-  have h_live : u64 5 ++ encodeList10 natCurrRoot ++ encodeFrontier20 frontNats =
-      (fixturePubBytes.drop 341).take 848 := by
-    have hsp : (fixturePubBytes.drop 341).take 848 =
-        (fixturePubBytes.drop 341).take 48 ++ (fixturePubBytes.drop 389).take 800 := by
-      have := (List.take_append_drop 48 ((fixturePubBytes.drop 341).take 848)).symm
-      simpa [List.take_take, List.drop_take, List.drop_drop] using this
-    have hf_eq : (List.ofFn fun j : Fin 20 => encodeList10 (frontNats j.val)) =
-        (List.ofFn fun j : Fin 20 => (((fixturePubBytes.drop 389).take 800).drop (40 * j.val)).take 40) := by
-      congr 1; funext j; exact h_live_front j
-    rw [hsp, h_live_head, encodeFrontier20_eq_flatten,
-      list_split_40 ((fixturePubBytes.drop 389).take 800) (by simp [fixturePubBytes_length]), hf_eq]
-  have h_after_head : u64 6 ++ encodeList10 natNextRoot = (fixturePubBytes.drop 1189).take 48 := by
-    unfold fixturePubBytes encodeList10 natNextRoot u64 le32; decide
-  have h_after_front : ∀ j : Fin 20,
-      encodeList10 (afterNats j.val) = (((fixturePubBytes.drop 1237).take 800).drop (40 * j.val)).take 40 := by
-    intro j
-    fin_cases j <;> (unfold fixturePubBytes encodeList10 afterNats natAfter1 natFront2 Payment.emptyRoots le32; decide)
-  have h_after : u64 6 ++ encodeList10 natNextRoot ++ encodeFrontier20 afterNats =
-      (fixturePubBytes.drop 1189).take 848 := by
-    have hsp : (fixturePubBytes.drop 1189).take 848 =
-        (fixturePubBytes.drop 1189).take 48 ++ (fixturePubBytes.drop 1237).take 800 := by
-      have := (List.take_append_drop 48 ((fixturePubBytes.drop 1189).take 848)).symm
-      simpa [List.take_take, List.drop_take, List.drop_drop] using this
-    have ha_eq : (List.ofFn fun j : Fin 20 => encodeList10 (afterNats j.val)) =
-        (List.ofFn fun j : Fin 20 => (((fixturePubBytes.drop 1237).take 800).drop (40 * j.val)).take 40) := by
-      congr 1; funext j; exact h_after_front j
-    rw [hsp, h_after_head, encodeFrontier20_eq_flatten,
-      list_split_40 ((fixturePubBytes.drop 1237).take 800) (by simp [fixturePubBytes_length]), ha_eq]
-  unfold publicBytes Run.payment Run.state
-  dsimp only [fixturePay, fixtureEnv, Bool.false_eq_true, ↓reduceIte]
-  rw [addr_constAddr, addr_constAddr, addr_constAddr, addr_constAddr, addr_constAddr,
-    h77, h700, h37, hnul0,
-    encodeWords_digestOfNats natAnchorRoot hanch,
-    encodeWords_digestOfNats natNullifier hnull,
-    encodeWords_digestOfNats natChange hchg,
-    encodeWords_digestOfNats natCurrRoot hcurr,
-    encodeWords_digestOfNats natNextRoot hnext,
-    encodeWords_frontierNats frontNats hf,
-    encodeWords_frontierNats afterNats ha]
-  change "ASF24V01".toUTF8.data.toList ++ fixturePayBytesComputed ++
-    [(2068612944 : ℕ).toUInt8 &&& 7] ++ u64 1 ++ u64 5 ++
-    (u64 5 ++ encodeList10 natCurrRoot ++ encodeFrontier20 frontNats) ++
-    (u64 6 ++ encodeList10 natNextRoot ++ encodeFrontier20 afterNats) = fixturePubBytes
-  rw [list_split5 fixturePubBytes fixturePubBytes_length,
-    ← h_hdr, ← h_pay, ← h_lane, ← h_live, ← h_after]
-  simp only [List.append_assoc]
-
 private theorem fromLEBytes_cons_nat_iff (b : BitVec 8) (bs : List (BitVec 8)) :
     (BitVec.fromLEBytes (b :: bs)).toNat = b.toNat + 256 * (BitVec.fromLEBytes bs).toNat := by
   rw [BitVec.fromLEBytes, BitVec.or_comm, ← BitVec.setWidth_append_eq_shiftLeft_setWidth_or]
@@ -896,6 +501,447 @@ private theorem u64_to_le_bytes_small (x : U64) (hx : x.val < 256) :
     rw [e0, e1, e2, e3, e4, e5, e6, e7]; rfl
   · simp [hsplit] at hl
 
+private def addrOfNats (xs : List ℕ) : Payment.Address :=
+  fun i => ⟨(xs[i.val]?.getD 0) % 256, Nat.mod_lt _ (by decide)⟩
+
+private theorem addr_addrOfNats (xs : List ℕ) (hlen : xs.length = 32) :
+    Run.addr (addrOfNats xs) = xs.map Nat.toUInt8 := by
+  unfold Run.addr addrOfNats
+  apply List.ext_getElem (by rw [List.length_ofFn, List.length_map, hlen])
+  intro i hi _
+  have hi' : i < xs.length := by rw [hlen]; simpa [List.length_ofFn] using hi
+  simp only [List.getElem_ofFn, List.getElem_map, List.getElem?_eq_getElem hi', Option.getD_some]
+  apply UInt8.toNat_inj.mp
+  simp [Nat.toUInt8]
+
+private theorem addrOfNats_ne_zero (xs : List ℕ) (i : Fin 32) (h : xs[i.val]?.getD 0 % 256 ≠ 0) :
+    addrOfNats xs ≠ 0 := by
+  intro heq
+  have := congrArg Fin.val (congrFun heq i)
+  exact h this
+
+private def u8ArrOfNats (xs : List ℕ) (hlen : xs.length = 32) : Array U8 32#usize :=
+  Array.from (n := 32#usize) (xs.map fun n => u8OfByte n.toUInt8)
+    (by rw [List.length_map, hlen]; rfl)
+
+private theorem u8ArrOfNats_match (xs : List ℕ) (hlen : xs.length = 32) :
+    ∀ i : Fin 32, ∃ u, (u8ArrOfNats xs hlen).val[i.val]? = some u ∧
+      (byte u).toNat = (addrOfNats xs i).val := by
+  intro i
+  have hi : i.val < xs.length := by omega
+  refine ⟨u8OfByte (xs[i.val]'hi).toUInt8, ?_, ?_⟩
+  · simp [u8ArrOfNats, Array.from_val, List.getElem?_map, List.getElem?_eq_getElem hi]
+  · rw [byte_u8OfByte]
+    simp [addrOfNats, List.getElem?_eq_getElem hi, Nat.toUInt8]
+
+private theorem u8ArrOfNats_bytes_eq (xs : List ℕ) (hlen : xs.length = 32) :
+    bytes (u8ArrOfNats xs hlen).val = xs.map Nat.toUInt8 := by
+  unfold bytes u8ArrOfNats
+  rw [Array.from_val, List.map_map]
+  simp [Function.comp_def, byte_u8OfByte]
+
+
+def fixturePub : PairForestTerminalStatement24 where
+  payment := .Withdrawal {
+    pool := u8ArrOfNats natPoolAddr rfl
+    deployment_domain := u8ArrOfNats natDomainAddr rfl
+    anchor_sequence := 1#u64
+    anchor_root := m31Digest natAnchorRoot rfl
+    nullifier := m31Digest natNullifier rfl
+    asset_id := 77#u32
+    amount := 250#u32
+    destination_token_account := u8ArrOfNats natDestAddr rfl
+    change_commitment := m31Digest natChange rfl
+    fee_amount := 37#u32
+    fee_payout_token_account := u8ArrOfNats natPayoutAddr rfl
+    delivery_digest := u8ArrOfNats natDeliveryAddr rfl
+  }
+  transition := {
+    live_snapshot := {
+      pool := u8ArrOfNats natPoolAddr rfl
+      deployment_domain := u8ArrOfNats natDomainAddr rfl
+      sequence := 1#u64
+      next_pair_index := 1#u64
+      current_root := m31Digest natCurrRoot rfl
+      frontier := Array.from (n := 20#usize) (List.ofFn fun j : Fin 20 => frontRowM31 j.val)
+        (by rw [List.length_ofFn]; rfl)
+    }
+    candidate_afterstate := {
+      next_pair_index := 2#u64
+      next_root := m31Digest natNextRoot rfl
+      next_frontier := Array.from (n := 20#usize) (List.ofFn fun j : Fin 20 => afterRowM31 j.val)
+        (by rw [List.length_ofFn]; rfl)
+    }
+    output_lane := 3#u8
+    checkpoint_sequence := 1#u64
+  }
+
+private def frontNats (j : ℕ) : List ℕ :=
+  if j = 0 then natFront0
+  else Payment.emptyRoots[j]?.getD []
+
+private def afterNats (j : ℕ) : List ℕ :=
+  if j = 1 then natAfter1
+  else Payment.emptyRoots[j]?.getD []
+
+def fixturePay : Payment.Public where
+  transfer := false
+  asset := (77 : M)
+  fee := (37 : M)
+  amount := (250 : M)
+  anchor := digestOfNats natAnchorRoot
+  nullifier := digestOfNats natNullifier
+  recipient := fun _ => 0
+  change := digestOfNats natChange
+  nextRoot := digestOfNats natNextRoot
+  appendIndex := 1
+  frontier := fun j => digestOfNats (frontNats j)
+  after := fun j => digestOfNats (afterNats j)
+  pool := addrOfNats natPoolAddr
+  domain := addrOfNats natDomainAddr
+  payout := addrOfNats natPayoutAddr
+  destination := addrOfNats natDestAddr
+  livePool := addrOfNats natPoolAddr
+  liveDomain := addrOfNats natDomainAddr
+  sequenceNumber := 1
+  next := 2
+  current := digestOfNats natCurrRoot
+
+def fixtureEnv : Envelope where
+  anchorSequence := ⟨1, by decide⟩
+  delivery := addrOfNats natDeliveryAddr
+
+/-! ### 3. Discharging `Payment.validate`, `StatementValid`, `StatementMatch`, and `CommonCaller` -/
+
+private theorem carry_fixture : Payment.carry fixturePay.toStatement = 1 := rfl
+
+theorem fixture_payment_validate : Payment.validate fixturePay = some fixturePay.toStatement := by
+  have hasset : (77 : M).val < 2 ^ 31 - 1 := by
+    change ((77 : ℕ) : M).val < 2 ^ 31 - 1
+    rw [ZMod.val_natCast_of_lt (by unfold p; decide)]; decide
+  have hfee : (37 : M).val < 2 ^ 30 := by
+    change ((37 : ℕ) : M).val < 2 ^ 30
+    rw [ZMod.val_natCast_of_lt (by unfold p; decide)]; decide
+  have hfee_pos : (37 : M) ≠ 0 := by
+    intro h
+    have hv := congrArg ZMod.val h
+    rw [show (37 : M).val = 37 from ZMod.val_natCast_of_lt (by unfold p; decide)] at hv
+    simp at hv
+  have hamt_pos : (250 : M) ≠ 0 := by
+    intro h
+    have hv := congrArg ZMod.val h
+    rw [show (250 : M).val = 250 from ZMod.val_natCast_of_lt (by unfold p; decide)] at hv
+    simp at hv
+  have hamt_lt : (250 : M).val < 2 ^ 30 := by
+    change ((250 : ℕ) : M).val < 2 ^ 30
+    rw [ZMod.val_natCast_of_lt (by unfold p; decide)]; decide
+  have hpay : Payment.paymentValid fixturePay := by
+    refine ⟨addrOfNats_ne_zero natPoolAddr ⟨0, by decide⟩ (by unfold natPoolAddr; decide),
+      addrOfNats_ne_zero natDomainAddr ⟨0, by decide⟩ (by unfold natDomainAddr; decide),
+      hfee, ?_, ?_⟩
+    · exact ⟨fun h => absurd h hfee_pos, fun h => absurd h (addrOfNats_ne_zero natPayoutAddr ⟨0, by decide⟩ (by unfold natPayoutAddr; decide))⟩
+    · intro _
+      exact ⟨by
+          change 0 < (250 : M).val
+          have hv : (250 : M).val = 250 := ZMod.val_natCast_of_lt (by unfold p; decide)
+          rw [hv]; decide,
+        hamt_lt,
+        addrOfNats_ne_zero natDestAddr ⟨0, by decide⟩ (by unfold natDestAddr; decide)⟩
+  have htr : Payment.transitionValid fixturePay := by
+    refine ⟨rfl, rfl, rfl, by decide, rfl, ?_⟩
+    intro j hj hne
+    have hne1 : j ≠ 1 := hne
+    by_cases h0 : j = 0
+    · subst h0
+      simp only [fixturePay, carry_fixture, show 0 < 1 by decide, true_or, ↓reduceIte, afterNats]
+      rfl
+    · have hbit : (1 : ℕ).testBit j = false := by
+        rw [Nat.testBit_eq_decide_div_mod_eq]
+        have hge2 : 2 ≤ j := by omega
+        have hlt : 1 < 2 ^ j := calc 1 < 4 := by decide
+          _ = 2 ^ 2 := by decide
+          _ ≤ 2 ^ j := Nat.pow_le_pow_right (by decide) hge2
+        simp [Nat.div_eq_of_lt hlt]
+      simp only [fixturePay, carry_fixture, hbit, or_true, ↓reduceIte, afterNats, hne1]
+      rfl
+  have hc0 : Payment.canonicalTree fixturePay.appendIndex fixturePay.current fixturePay.frontier := by
+    refine ⟨by decide, fun h => by simp [fixturePay] at h, ?_⟩
+    intro j hj hbit
+    have hj0 : j ≠ 0 := by intro h; subst h; simp [fixturePay] at hbit
+    simp only [fixturePay, frontNats, hj0, ↓reduceIte]
+    rfl
+  have hc1 : Payment.canonicalTree fixturePay.next fixturePay.nextRoot fixturePay.after := by
+    refine ⟨by decide, fun h => by simp [fixturePay] at h, ?_⟩
+    intro j hj hbit
+    have hj1 : j ≠ 1 := by
+      intro h; subst h
+      change Nat.testBit 2 1 = false at hbit
+      exact absurd hbit (by decide)
+    simp only [fixturePay, afterNats, hj1, ↓reduceIte]
+    rfl
+  exact (Payment.validated fixturePay fixturePay.toStatement).mpr ⟨⟨hpay, htr, hc0, hc1⟩, rfl⟩
+
+theorem fixture_statementValid : StatementValid fixturePub := by
+  have hanch : ∀ i : Fin 10, natAnchorRoot[i.val]?.getD 0 < p := by unfold natAnchorRoot p; decide
+  have hnull : ∀ i : Fin 10, natNullifier[i.val]?.getD 0 < p := by unfold natNullifier p; decide
+  have hchg : ∀ i : Fin 10, natChange[i.val]?.getD 0 < p := by unfold natChange p; decide
+  refine ⟨?_, u8ArrOfNats natPoolAddr rfl, u8ArrOfNats natDomainAddr rfl, rfl, rfl, ?_⟩
+  · -- PaymentPublic24.validate (V2-PIN-5 Option B3: no cm[9] != 0 check)
+    unfold aspis_statement.pool_v1.f5w24_types.PaymentPublic24.validate fixturePub
+    dsimp only
+    rw [partialEqArray_u8_ne_zero _ 0 (by decide) (by unfold u8ArrOfNats natPoolAddr; decide), bind_ok]
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    rw [partialEqArray_u8_ne_zero _ 0 (by decide) (by unfold u8ArrOfNats natDomainAddr; decide), bind_ok]
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    have hasset : ¬(77#u32 ≥ aspis_core.field.P) := by unfold aspis_core.field.P; decide
+    have hamt0 : ¬(250#u32 = 0#u32) := by decide
+    have hvl : aspis_statement.spend.VALUE_LIMIT = Result.ok 1073741824#u32 := by
+      unfold aspis_statement.spend.VALUE_LIMIT; rfl
+    have hamt_lt : ¬(250#u32 ≥ 1073741824#u32) := by decide
+    have hfee_lt : ¬(37#u32 ≥ 1073741824#u32) := by decide
+    simp only [hasset, hamt0, hvl, hamt_lt, ↓reduceIte, bind_ok]
+    rw [partialEqArray_u8_ne_zero _ 0 (by decide) (by unfold u8ArrOfNats natDestAddr; decide), bind_ok]
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    rw [digest24_canonical_of_lt _ (natDigest_lt_p natAnchorRoot rfl hanch), bind_ok]
+    simp only [↓reduceIte]
+    rw [digest24_canonical_of_lt _ (natDigest_lt_p natNullifier rfl hnull), bind_ok]
+    simp only [↓reduceIte]
+    rw [digest24_canonical_of_lt _ (natDigest_lt_p natChange rfl hchg), bind_ok]
+    simp only [↓reduceIte, hfee_lt]
+    rw [partialEqArray_u8_ne_zero _ 0 (by decide) (by unfold u8ArrOfNats natPayoutAddr; decide), bind_ok]
+    simp only [show ((37#u32 = 0#u32) != false) = false by decide, Bool.false_eq_true, ↓reduceIte]
+  · -- validate_transition_24
+    unfold aspis_statement.pool_v1.f5w24_terminal.validate_transition_24 fixturePub
+    dsimp only
+    have hu8_ne : ∀ x : U8, core.cmp.PartialEqU8.ne x x = Result.ok false := fun x => by
+      simp [core.cmp.impls.PartialEqU8.ne]
+    rw [partialEqArray_refl_ne core.cmp.PartialEqU8 hu8_ne, bind_ok]
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    rw [partialEqArray_refl_ne core.cmp.PartialEqU8 hu8_ne, bind_ok]
+    simp only [Bool.false_eq_true, ↓reduceIte]
+    have hcap : aspis_statement.pool_v1.f5w24_types.PAIR_CAPACITY_24 = Result.ok 1048576#u64 := by
+      unfold aspis_statement.pool_v1.f5w24_types.PAIR_CAPACITY_24 aspis_statement.pool_v1.f5w24_types.TREE_DEPTH_24
+      rfl
+    have hseq : (1#u64 != 1#u64) = false := by decide
+    have hltcap : ¬(1#u64 ≥ 1048576#u64) := by decide
+    have hchk : U64.checked_add 1#u64 1#u64 = some 2#u64 := rfl
+    have hoptne : core.cmp.PartialEq.ne.trait_default
+        (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU64)
+        (some 2#u64) (some 2#u64) = Result.ok false := by
+      change (do let b ← core.cmp.PartialEqU64.eq 2#u64 2#u64; Result.ok (!b)) = Result.ok false
+      simp [core.cmp.impls.PartialEqU64.eq, liftFun2]
+    simp only [hseq, Bool.false_eq_true, ↓reduceIte, hcap, hltcap, hchk, Aeneas.Std.lift, hoptne,
+      bind_ok, bounded_append_carry_1]
+    let fArr := Array.from (n := 20#usize) (List.ofFn fun j : Fin 20 => frontRowM31 j.val)
+      (by rw [List.length_ofFn]; rfl)
+    let aArr := Array.from (n := 20#usize) (List.ofFn fun j : Fin 20 => afterRowM31 j.val)
+      (by rw [List.length_ofFn]; rfl)
+    have hm31_refl : ∀ x : aspis_core.field.M31,
+        aspis_core.field.M31.Insts.CoreCmpPartialEqM31.ne x x = Result.ok false := by
+      intro x
+      change (do let b ← Result.ok (decide (x = x)); Result.ok (!b)) = Result.ok false
+      simp
+    have hloop : ∀ (k : ℕ) (lvl : Usize), lvl.val + k = 20 →
+        aspis_statement.pool_v1.f5w24_terminal.validate_transition_24_loop fArr aArr 1#u64 1#usize lvl =
+          Result.ok (.Ok ()) := by
+      intro k; induction k with
+      | zero =>
+        intro lvl hlvl
+        unfold aspis_statement.pool_v1.f5w24_terminal.validate_transition_24_loop
+        rw [loop]; unfold aspis_statement.pool_v1.f5w24_terminal.validate_transition_24_loop.body
+        have hge : ¬(lvl < 20#usize) := by show ¬(lvl.val < 20); omega
+        simp [hge]
+      | succ k ih =>
+        intro lvl hlvl
+        have hstep_lvl : (Std.Usize.wrapping_add lvl 1#usize).val + k = 20 := by
+          rw [Usize.wrapping_add_val_eq]
+          have h20 : 20 < UScalar.size .Usize := UScalar.hSize 20#usize
+          change (lvl.val + 1) % UScalar.size .Usize + k = 20
+          rw [Nat.mod_eq_of_lt (by omega)]; omega
+        have hbody : aspis_statement.pool_v1.f5w24_terminal.validate_transition_24_loop.body
+            fArr aArr 1#u64 1#usize lvl =
+            Result.ok (.cont (Std.Usize.wrapping_add lvl 1#usize)) := by
+          unfold aspis_statement.pool_v1.f5w24_terminal.validate_transition_24_loop.body
+          have hlt20 : lvl < 20#usize := by show lvl.val < 20; omega
+          simp only [hlt20, ↓reduceIte]
+          by_cases h1 : lvl = 1#usize
+          · subst h1
+            simp [Aeneas.Std.lift]
+          · have hne1 : (lvl != 1#usize) = true := bne_iff_ne.mpr h1
+            simp only [hne1, ↓reduceIte]
+            have ha_get : aArr.val[lvl.val]? = some (afterRowM31 lvl.val) := by
+              simp only [aArr, Array.from_val, List.getElem?_ofFn, show lvl.val < 20 by omega, ↓reduceDIte]
+            have he_get := emptyRowM31_eq_getElem ⟨lvl.val, by omega⟩
+            have ha_idx : Array.index_usize aArr lvl = Result.ok (afterRowM31 lvl.val) := by
+              simp [Array.index_usize, ha_get]
+            have he_idx : Array.index_usize aspis_statement.poseidon24.PAIR_EMPTY_ROOTS_24 lvl =
+                Result.ok (emptyRowM31 lvl.val) := by
+              simp [Array.index_usize, he_get]
+            by_cases h0 : lvl.val = 0
+            · have hlt1 : lvl < 1#usize := by show lvl.val < 1; omega
+              have ha0 : afterRowM31 lvl.val = emptyRowM31 lvl.val := by rw [h0]; rfl
+              simp [hlt1, he_idx, ha_idx, ha0, partialEqArray_refl_ne _ hm31_refl, Aeneas.Std.lift]
+            · have hnotlt1 : ¬(lvl < 1#usize) := by show ¬(lvl.val < 1); omega
+              have hcast : UScalar.cast .U32 lvl = U32.ofNat lvl.val (by change lvl.val ≤ 4294967295; omega) := by
+                apply UScalar.eq_of_val_eq
+                rw [UScalar.cast_val_mod_pow_of_inBounds_eq _ _ (by show lvl.val < 2 ^ 32; omega)]; rfl
+              simp only [hnotlt1, ↓reduceIte, Aeneas.Std.lift, hcast, bind_ok]
+              have hge2 : 2 ≤ lvl.val := by
+                have : lvl.val ≠ 1 := fun h => h1 (UScalar.eq_of_val_eq h)
+                omega
+              have hshr0 := shr1_ge2 ⟨lvl.val, by omega⟩ hge2
+              have hae : afterRowM31 lvl.val = emptyRowM31 lvl.val := by
+                unfold afterRowM31; rw [ite_eq_right (by omega)]
+              simp [hshr0, he_idx, ha_idx, hae, partialEqArray_refl_ne _ hm31_refl]
+        unfold aspis_statement.pool_v1.f5w24_terminal.validate_transition_24_loop
+        rw [loop]; rw [hbody, bind_ok]
+        exact ih _ hstep_lvl
+    exact hloop 20 0#usize rfl
+
+theorem fixture_statementMatch : StatementMatch fixturePub fixturePay.toStatement where
+  payment_variant := by
+    have hanch : ∀ i : Fin 10, natAnchorRoot[i.val]?.getD 0 < p := by unfold natAnchorRoot p; decide
+    have hnull : ∀ i : Fin 10, natNullifier[i.val]?.getD 0 < p := by unfold natNullifier p; decide
+    have hchg : ∀ i : Fin 10, natChange[i.val]?.getD 0 < p := by unfold natChange p; decide
+    refine ⟨rfl, ?_, rfl, ?_, rfl, ?_, rfl,
+      m31Digest_match natAnchorRoot rfl hanch,
+      m31Digest_match natNullifier rfl hnull,
+      m31Digest_match natChange rfl hchg⟩
+    · unfold CanonM31 p; decide
+    · unfold CanonM31 p; decide
+    · unfold CanonM31 p; decide
+  append_index := rfl
+  next_root := m31Digest_match natNextRoot rfl (by unfold natNextRoot p; decide)
+  frontier := by
+    intro j
+    refine ⟨frontRowM31 j.val, ?_, ?_⟩
+    · simp only [fixturePub, Array.from_val, List.getElem?_ofFn, j.isLt, ↓reduceDIte]
+    · change DigestM31Match (frontRowM31 j.val) (digestOfNats (frontNats j.val))
+      unfold frontRowM31 frontNats
+      by_cases h0 : j.val = 0
+      · simp only [h0, ↓reduceIte]
+        exact m31Digest_match natFront0 rfl (by unfold natFront0 p; decide)
+      · simp only [h0, ↓reduceIte]
+        exact emptyRowM31_match j
+  after := by
+    intro j
+    refine ⟨afterRowM31 j.val, ?_, ?_⟩
+    · simp only [fixturePub, Array.from_val, List.getElem?_ofFn, j.isLt, ↓reduceDIte]
+    · change DigestM31Match (afterRowM31 j.val) (digestOfNats (afterNats j.val))
+      unfold afterRowM31 afterNats
+      by_cases h1 : j.val = 1
+      · simp only [h1, ↓reduceIte]
+        exact m31Digest_match natAfter1 rfl (by unfold natAfter1 p; decide)
+      · simp only [h1, ↓reduceIte]
+        exact emptyRowM31_match j
+
+private def fixturePayBytesComputed : Bytes :=
+  "ASP24WD1".toUTF8.data.toList ++
+  natPoolAddr.map Nat.toUInt8 ++
+  natDomainAddr.map Nat.toUInt8 ++
+  u64 1 ++ le32 77 ++
+  encodeList10 natAnchorRoot ++
+  encodeList10 natNullifier ++
+  (le32 250 ++ natDestAddr.map Nat.toUInt8 ++ le32 0) ++
+  encodeList10 natChange ++
+  le32 37 ++
+  natPayoutAddr.map Nat.toUInt8 ++
+  natDeliveryAddr.map Nat.toUInt8 ++
+  le32 0
+
+theorem fixture_publicBytes_eq : publicBytes fixturePay fixtureEnv = fixturePubBytes := by
+  have hanch : ∀ i : Fin 10, natAnchorRoot[i.val]?.getD 0 < p := by unfold natAnchorRoot p; decide
+  have hnull : ∀ i : Fin 10, natNullifier[i.val]?.getD 0 < p := by unfold natNullifier p; decide
+  have hchg : ∀ i : Fin 10, natChange[i.val]?.getD 0 < p := by unfold natChange p; decide
+  have hcurr : ∀ i : Fin 10, natCurrRoot[i.val]?.getD 0 < p := by unfold natCurrRoot p; decide
+  have hnext : ∀ i : Fin 10, natNextRoot[i.val]?.getD 0 < p := by unfold natNextRoot p; decide
+  have hempty_lt : ∀ j : Fin 20, ∀ k : Fin 10, (Payment.emptyRoots[j.val]?.getD [])[k.val]?.getD 0 < p := by
+    unfold Payment.emptyRoots p; decide
+  have hf0_lt : ∀ k : Fin 10, natFront0[k.val]?.getD 0 < p := by unfold natFront0 p; decide
+  have ha1_lt : ∀ k : Fin 10, natAfter1[k.val]?.getD 0 < p := by unfold natAfter1 p; decide
+  have hf : ∀ j : Fin 20, ∀ k : Fin 10, (frontNats j.val)[k.val]?.getD 0 < p := by
+    intro j k; unfold frontNats
+    by_cases h0 : j.val = 0
+    · simp only [h0, ↓reduceIte]; exact hf0_lt k
+    · simp only [h0, ↓reduceIte]; exact hempty_lt j k
+  have ha : ∀ j : Fin 20, ∀ k : Fin 10, (afterNats j.val)[k.val]?.getD 0 < p := by
+    intro j k; unfold afterNats
+    by_cases h1 : j.val = 1
+    · simp only [h1, ↓reduceIte]; exact ha1_lt k
+    · simp only [h1, ↓reduceIte]; exact hempty_lt j k
+  have hasset_v : (77 : M).val = 77 := by
+    change ((77 : ℕ) : M).val = 77; exact ZMod.val_natCast_of_lt (by unfold p; decide)
+  have hamt_v : (250 : M).val = 250 := by
+    change ((250 : ℕ) : M).val = 250; exact ZMod.val_natCast_of_lt (by unfold p; decide)
+  have hfee_v : (37 : M).val = 37 := by
+    change ((37 : ℕ) : M).val = 37; exact ZMod.val_natCast_of_lt (by unfold p; decide)
+  have hnul0 : (digestOfNats natNullifier 0).val = 2109873211 := by
+    unfold digestOfNats
+    change ((2109873211 : ℕ) : M).val = 2109873211
+    exact ZMod.val_natCast_of_lt (by unfold p; decide)
+  have h_hdr : "ASF24V01".toUTF8.data.toList = fixturePubBytes.take 8 := by
+    unfold fixturePubBytes; decide
+  have h_pay : fixturePayBytesComputed = (fixturePubBytes.drop 8).take 316 := by
+    unfold fixturePayBytesComputed fixturePubBytes encodeList10
+      natPoolAddr natDomainAddr natPayoutAddr natDestAddr natDeliveryAddr
+      natAnchorRoot natNullifier natChange le32 u64
+    decide
+  have h_lane : ([(2109873211 : ℕ).toUInt8 &&& 7] ++ u64 1 ++ u64 1) =
+      (fixturePubBytes.drop 324).take 17 := by
+    unfold fixturePubBytes u64 le32; decide
+  have h_live_head : u64 1 ++ encodeList10 natCurrRoot = (fixturePubBytes.drop 341).take 48 := by
+    unfold fixturePubBytes encodeList10 natCurrRoot u64 le32; decide
+  have hf_eq : ∀ j : Fin 20,
+      encodeList10 (frontNats j.val) = (((fixturePubBytes.drop 389).take 800).drop (40 * j.val)).take 40 := by
+    intro j
+    fin_cases j <;> (unfold fixturePubBytes encodeList10 frontNats natFront0 Payment.emptyRoots le32; decide)
+  have h_live : u64 1 ++ encodeList10 natCurrRoot ++ encodeFrontier20 frontNats =
+      (fixturePubBytes.drop 341).take 848 := by
+    have hsp : (fixturePubBytes.drop 341).take 848 =
+        (fixturePubBytes.drop 341).take 48 ++ (fixturePubBytes.drop 389).take 800 := by
+      have := (List.take_append_drop 48 ((fixturePubBytes.drop 341).take 848)).symm
+      rw [List.take_take, show min 48 848 = 48 by decide, List.drop_take, List.drop_drop,
+        show 341 + 48 = 389 by decide, show 848 - 48 = 800 by decide] at this
+      exact this
+    rw [hsp, h_live_head, encodeFrontier20_eq_flatten]
+    conv_rhs => rw [list_split_40 ((fixturePubBytes.drop 389).take 800) (by simp [fixturePubBytes_length])]
+    exact congrArg (List.append _) (congrArg List.flatten (congrArg List.ofFn (funext hf_eq)))
+  have h_after_head : u64 2 ++ encodeList10 natNextRoot = (fixturePubBytes.drop 1189).take 48 := by
+    unfold fixturePubBytes encodeList10 natNextRoot u64 le32; decide
+  have ha_eq : ∀ j : Fin 20,
+      encodeList10 (afterNats j.val) = (((fixturePubBytes.drop 1237).take 800).drop (40 * j.val)).take 40 := by
+    intro j
+    fin_cases j <;> (unfold fixturePubBytes encodeList10 afterNats natAfter1 Payment.emptyRoots le32; decide)
+  have h_after : u64 2 ++ encodeList10 natNextRoot ++ encodeFrontier20 afterNats =
+      (fixturePubBytes.drop 1189).take 848 := by
+    have hsp : (fixturePubBytes.drop 1189).take 848 =
+        (fixturePubBytes.drop 1189).take 48 ++ (fixturePubBytes.drop 1237).take 800 := by
+      have := (List.take_append_drop 48 ((fixturePubBytes.drop 1189).take 848)).symm
+      rw [List.take_take, show min 48 848 = 48 by decide, List.drop_take, List.drop_drop,
+        show 1189 + 48 = 1237 by decide, show 848 - 48 = 800 by decide] at this
+      exact this
+    rw [hsp, h_after_head, encodeFrontier20_eq_flatten]
+    conv_rhs => rw [list_split_40 ((fixturePubBytes.drop 1237).take 800) (by simp [fixturePubBytes_length])]
+    exact congrArg (List.append _) (congrArg List.flatten (congrArg List.ofFn (funext ha_eq)))
+  unfold publicBytes Run.payment Run.state fixturePay fixtureEnv
+  simp only [Bool.false_eq_true, ↓reduceIte,
+    addr_addrOfNats natPoolAddr rfl, addr_addrOfNats natDomainAddr rfl,
+    addr_addrOfNats natPayoutAddr rfl, addr_addrOfNats natDestAddr rfl,
+    addr_addrOfNats natDeliveryAddr rfl,
+    hasset_v, hamt_v, hfee_v, hnul0,
+    encodeWords_digestOfNats natAnchorRoot hanch,
+    encodeWords_digestOfNats natNullifier hnull,
+    encodeWords_digestOfNats natChange hchg,
+    encodeWords_digestOfNats natCurrRoot hcurr,
+    encodeWords_digestOfNats natNextRoot hnext,
+    encodeWords_frontierNats frontNats hf,
+    encodeWords_frontierNats afterNats ha]
+  change "ASF24V01".toUTF8.data.toList ++ fixturePayBytesComputed ++
+    ([(2109873211 : ℕ).toUInt8 &&& 7] ++ u64 1 ++ u64 1) ++
+    (u64 1 ++ encodeList10 natCurrRoot ++ encodeFrontier20 frontNats) ++
+    (u64 2 ++ encodeList10 natNextRoot ++ encodeFrontier20 afterNats) = fixturePubBytes
+  rw [h_hdr, h_pay, h_lane, h_live, h_after, ← list_split5 fixturePubBytes fixturePubBytes_length]
+
 theorem fixture_publicMatch_slices :
     PublicMatch fixturePub (some fixtureSlices) (publicBytes fixturePay fixtureEnv) := by
   refine ⟨fixtureSlices_sizes, ?_⟩
@@ -916,17 +962,15 @@ theorem fixture_publicMatch_slices :
     unfold bytes identifier byte fixturePubBytes; decide
   have hlane : bytes (laneBytes fixturePub) = (fixturePubBytes.drop 324).take 17 := by
     have h1 : laneBytes fixturePub =
-        [0#u8] ++ (core.num.U64.to_le_bytes 1#u64).val ++ (core.num.U64.to_le_bytes 5#u64).val := rfl
+        [3#u8] ++ (core.num.U64.to_le_bytes 1#u64).val ++ (core.num.U64.to_le_bytes 1#u64).val := rfl
     rw [h1]
     have hb1 : bytes (core.num.U64.to_le_bytes 1#u64).val = [1, 0, 0, 0, 0, 0, 0, 0] :=
       u64_to_le_bytes_small 1#u64 (by decide)
-    have hb5 : bytes (core.num.U64.to_le_bytes 5#u64).val = [5, 0, 0, 0, 0, 0, 0, 0] :=
-      u64_to_le_bytes_small 5#u64 (by decide)
     unfold bytes
     simp only [List.map_append]
-    change bytes [0#u8] ++ bytes (core.num.U64.to_le_bytes 1#u64).val ++
-      bytes (core.num.U64.to_le_bytes 5#u64).val = _
-    rw [hb1, hb5]
+    change bytes [3#u8] ++ bytes (core.num.U64.to_le_bytes 1#u64).val ++
+      bytes (core.num.U64.to_le_bytes 1#u64).val = _
+    rw [hb1]
     unfold bytes byte fixturePubBytes; decide
   unfold supplied
   rw [hid, hp, hlane, hl, ha, ← list_split5 fixturePubBytes fixturePubBytes_length]
@@ -940,22 +984,64 @@ theorem fixture_commonCaller :
     CommonCaller fixturePub (some fixtureSlices) fixturePay fixtureEnv :=
   ⟨fixture_inputBytesMatch_slices, fixture_statementValid, fixture_statementMatch⟩
 
-/-! ### 4. Unique scan order and concrete `StopsMinimal` scan boundary on `withdrawal.bin` -/
+/-! ### 4. Unique scan order and concrete `StopsMinimal` scan boundary on `step3_withdrawal_C1_to_C2` -/
+
+def fixtureScanBlocks (i : Fin 8) : Option Digest :=
+  match i.val with
+  | 0 => some 61667634107326714951413676228109723883013480820330476299930092516004078694092
+  | 1 => some 6012510250005288301127441453833449092354418777870893658351036011871090262674
+  | 2 => some 10650574648783655675347379575527061009910344602768580596094806660198864817742
+  | _ => none
+
+def fixtureScanRaw (i : Fin 8) : Option (Fin 8 → Fin (2 ^ 32)) :=
+  match i.val with
+  | 0 => some ![1364078284, 1473181265, 2123231521, 3594976230, 3629704383, 4208705967, 1255748005, 2287379677]
+  | 1 => some ![644104850, 3117027291, 3718761442, 2805905907, 3967741907, 1297828540, 16783917, 223016400]
+  | 2 => some ![1459654222, 1993962642, 3468643152, 1196207070, 44712878, 3995443073, 4107013446, 395051769]
+  | _ => none
+
+def fixtureResidues : List (Fin (2 ^ 21)) :=
+  [929484, 980561, 913697, 457702, 1631423, 1819055, 1651109,
+   1483997, 279186, 659419, 510946, 2013683, 2027475, 1788604,
+   6701, 718288, 36430, 1668242, 2050896, 830430, 672686]
+
+def fixtureIndices : List Line₁ := fixtureResidues.map Exchange.line.symm
+
+theorem fixtureScan_raw_blocks (i : Fin 8) :
+    fixtureScanBlocks i = (fixtureScanRaw i).map (finFunctionFinEquiv (m := 2 ^ 32) (n := 8)) := by
+  fin_cases i <;> rfl
+
+theorem fixtureScan_unpack_blocks (i : Fin 64) :
+    Partial.unpack fixtureScanBlocks i =
+      (fixtureScanRaw ⟨i.val / 8, by omega⟩).bind fun f =>
+        some (Exchange.line.symm ⟨(f ⟨i.val % 8, by omega⟩).val % 2 ^ 21, Nat.mod_lt _ (by decide)⟩) := by
+  unfold Partial.unpack
+  dsimp only
+  have h1 : (finProdFinEquiv (m := 8) (n := 8)).symm i = (⟨i.val / 8, by omega⟩, ⟨i.val % 8, by omega⟩) := by
+    apply Prod.ext <;> apply Fin.ext <;> simp [finProdFinEquiv]
+  rw [h1]
+  dsimp only
+  rw [fixtureScan_raw_blocks ⟨i.val / 8, by omega⟩]
+  cases fixtureScanRaw ⟨i.val / 8, by omega⟩ with
+  | none => rfl
+  | some f =>
+    simp only [Option.map_some, Option.bind_some, Equiv.symm_apply_apply]
+    rfl
 
 def fixtureResidue (j : Fin 21) : Fin (2 ^ 21) :=
-  Rev.Withdrawal.residues[j.val]'(by rw [Rev.Withdrawal.residues]; exact j.isLt)
+  fixtureResidues[j.val]'(by rw [fixtureResidues]; exact j.isLt)
 
 def fixtureOrd (j : Fin 21) : Line₁ :=
   Exchange.line.symm (fixtureResidue j)
 
-theorem fixture_order_eq_rev_indices (j : Fin 21) :
-    fixtureOrd j = Rev.Withdrawal.indices[j.val]'(by
-      rw [Rev.Withdrawal.indices, List.length_map, Rev.Withdrawal.residues]; exact j.isLt) := by
-  simp [fixtureOrd, fixtureResidue, Rev.Withdrawal.indices]
+theorem fixture_order_eq_indices (j : Fin 21) :
+    fixtureOrd j = fixtureIndices[j.val]'(by
+      rw [fixtureIndices, List.length_map, fixtureResidues]; exact j.isLt) := by
+  simp [fixtureOrd, fixtureResidue, fixtureIndices]
 
 theorem fixture_order_not_sorted :
-    (Exchange.line (fixtureOrd 2)).val > (Exchange.line (fixtureOrd 3)).val := by
-  simp [fixtureOrd, fixtureResidue, Rev.Withdrawal.residues]
+    (Exchange.line (fixtureOrd 1)).val > (Exchange.line (fixtureOrd 2)).val := by
+  simp [fixtureOrd, fixtureResidue, fixtureResidues]
 
 private theorem fixture_hint_first (j : Fin 21) :
     hint fixtureProofBytes j 0 = Payload.word fixtureProofHints (20 * j.val) :=
@@ -967,9 +1053,8 @@ def checkFixtureRow (j : Fin 21) : Bool :=
 theorem check_fixture_rows (j : Fin 21) : checkFixtureRow j = true := by
   fin_cases j <;> decide
 
-/-- The 420 hint bytes of frozen V2-PIN-3 `withdrawal.bin` (`5406a3145195...`) uniquely determine
-the 21 queried fibres `fixtureOrd`, matching `Rev.Withdrawal.indices`
-(`[7080, 1098866, ..., 637750]`). -/
+/-- The 420 hint bytes of frozen V2-PIN-5 `step3_withdrawal_C1_to_C2.proof.bin` (`ae8c6915a176...`)
+uniquely determine the 21 queried fibres `fixtureOrd` (`[929484, 980561]...`). -/
 theorem fixture_order_unique {lines : Fin 21 → Line₁}
     (geo : hints (bytes fixtureProof.val) lines) : lines = fixtureOrd := by
   rw [fixtureProof_bytes] at geo
@@ -979,25 +1064,35 @@ theorem fixture_order_unique {lines : Fin 21 → Line₁}
   rw [fixture_hint_first, fixtureOrd, Equiv.apply_symm_apply]
   exact beq_iff_eq.mp (check_fixture_rows j)
 
-/-- Concrete `StopsMinimal` scan boundary on `Rev.Withdrawal.blocks` (SHA-256 outputs at request
-indices 160, 162, 164): 7 distinct indices after 7 draws (< 21), 15 after 15 draws (< 21), and
-21 after 23 draws (`stops.scan = 2`), agreeing with `Rev.Withdrawal.withdrawal_scan`. -/
+/-- Concrete `StopsMinimal` scan boundary on `fixtureScanBlocks` (SHA-256 outputs at row-34
+scan blocks 0, 1, 2): 7 distinct indices after 7 draws (< 21), 15 after 15 draws (< 21), and
+21 after 21 draws (`stops.scan = 2`). -/
 theorem fixture_stopsMinimal_scan :
-    scanOrderProbe Rev.Withdrawal.blocks = some Rev.Withdrawal.indices ∧
-    (∃ S, Partial.scan 7 (fun i : Fin 7 => Partial.unpack Rev.Withdrawal.blocks ⟨i.val, by omega⟩) ∅ = some S ∧ S.card < 21) ∧
-    (∃ S, Partial.scan 15 (fun i : Fin 15 => Partial.unpack Rev.Withdrawal.blocks ⟨i.val, by omega⟩) ∅ = some S ∧ S.card < 21) ∧
-    (∃ S, Partial.scan 23 (fun i : Fin 23 => Partial.unpack Rev.Withdrawal.blocks ⟨i.val, by omega⟩) ∅ = some S ∧ S.card = 21) := by
+    scanOrderProbe fixtureScanBlocks = some fixtureIndices ∧
+    (∃ S, Partial.scan 7 (fun i : Fin 7 => Partial.unpack fixtureScanBlocks ⟨i.val, by omega⟩) ∅ = some S ∧ S.card < 21) ∧
+    (∃ S, Partial.scan 15 (fun i : Fin 15 => Partial.unpack fixtureScanBlocks ⟨i.val, by omega⟩) ∅ = some S ∧ S.card < 21) ∧
+    (∃ S, Partial.scan 21 (fun i : Fin 21 => Partial.unpack fixtureScanBlocks ⟨i.val, by omega⟩) ∅ = some S ∧ S.card = 21) := by
   have hread21 : ∀ i : Fin 21,
-      Partial.unpack Rev.Withdrawal.blocks ⟨i.val, by omega⟩ =
-        some (Exchange.line.symm (Rev.Withdrawal.residues[i.val]'(by rw [Rev.Withdrawal.residues]; exact i.isLt))) := by
+      Partial.unpack fixtureScanBlocks ⟨i.val, by omega⟩ =
+        some (Exchange.line.symm (fixtureResidues[i.val]'(by rw [fixtureResidues]; exact i.isLt))) := by
     intro i
-    rw [Rev.Withdrawal.unpack_blocks]
+    rw [fixtureScan_unpack_blocks]
     fin_cases i <;> rfl
+  have hscan_full : scanOrderProbe fixtureScanBlocks = some fixtureIndices := by
+    unfold scanOrderProbe
+    have h := scan_distinct_prefix (Partial.unpack fixtureScanBlocks) [] fixtureIndices
+      (by simp [fixtureIndices, fixtureResidues])
+      (by simp [fixtureIndices, fixtureResidues])
+      (by simpa [fixtureIndices] using (show fixtureResidues.Nodup by decide).map Exchange.line.symm.injective)
+      (fun i => by
+        simpa [fixtureIndices] using hread21 ⟨i.val, by
+          have := i.isLt; simp [fixtureIndices, fixtureResidues] at this; exact this⟩)
+    simpa using h
   have hscan_prefix : ∀ (n : ℕ) (hn : n ≤ 21) (rs : List (Fin (2 ^ 21)))
       (hlen : rs.length = n) (_hnd : rs.Nodup)
-      (_hmatch : ∀ i : Fin n, Partial.unpack Rev.Withdrawal.blocks ⟨i.val, by omega⟩ =
+      (_hmatch : ∀ i : Fin n, Partial.unpack fixtureScanBlocks ⟨i.val, by omega⟩ =
         some (Exchange.line.symm (rs[i.val]'(by rw [hlen]; exact i.isLt)))),
-      Partial.scan n (fun i : Fin n => Partial.unpack Rev.Withdrawal.blocks ⟨i.val, by omega⟩) ∅ =
+      Partial.scan n (fun i : Fin n => Partial.unpack fixtureScanBlocks ⟨i.val, by omega⟩) ∅ =
         some (rs.map Exchange.line.symm).toFinset ∧ (rs.map Exchange.line.symm).toFinset.card = n := by
     intro n hn rs hlen hnd hmatch
     have hgo : ∀ (k : ℕ) (stream : Fin k → Option Line₁) (acc : Finset Line₁) (xs : List Line₁)
@@ -1039,69 +1134,23 @@ theorem fixture_stopsMinimal_scan :
       (fun i => by simpa using hmatch i)
     rw [Finset.empty_union] at hscan
     exact ⟨hscan, by rw [List.toFinset_card_of_nodup (hnd.map Exchange.line.symm.injective), List.length_map, hlen]⟩
-  refine ⟨Rev.Withdrawal.withdrawal_scan, ?_, ?_, ?_⟩
-  · let rs7 := Rev.Withdrawal.residues.take 7
+  refine ⟨hscan_full, ?_, ?_, ?_⟩
+  · let rs7 := fixtureResidues.take 7
     have h7 := hscan_prefix 7 (by decide) rs7 rfl (by decide) (fun i => by
       simpa [rs7] using hread21 ⟨i.val, by omega⟩)
     exact ⟨_, h7.1, by omega⟩
-  · let rs15 := Rev.Withdrawal.residues.take 15
+  · let rs15 := fixtureResidues.take 15
     have h15 := hscan_prefix 15 (by decide) rs15 rfl (by decide) (fun i => by
       simpa [rs15] using hread21 ⟨i.val, by omega⟩)
     exact ⟨_, h15.1, by omega⟩
-  · have h21 : Partial.scan 21 (fun i : Fin 21 => Partial.unpack Rev.Withdrawal.blocks ⟨i.val, by omega⟩) ∅ =
-        some Rev.Withdrawal.indices.toFinset ∧ Rev.Withdrawal.indices.toFinset.card = 21 :=
-      hscan_prefix 21 le_rfl Rev.Withdrawal.residues rfl (by decide) hread21
-    have hstep_full : ∀ (n N : ℕ) (hle : n ≤ N) (f : Fin N → Option Line₁) (acc S : Finset Line₁),
-        Partial.scan n (fun i => f ⟨i.val, by omega⟩) acc = some S → S.card = 21 →
-        Partial.scan N f acc = some S := by
-      intro n; induction n with
-      | zero =>
-        intro N _ f acc S h0 hcard
-        simp only [Partial.scan, Option.some.injEq] at h0; subst h0
-        cases N with
-        | zero => simp [Partial.scan]
-        | succ N => rw [Partial.scan, ite_eq_left hcard]
-      | succ n ih =>
-        intro N hle f acc S hsn hcard
-        cases N with
-        | zero => omega
-        | succ N =>
-          rw [Partial.scan]
-          rw [Partial.scan] at hsn
-          by_cases hc : acc.card = 21
-          · rw [ite_eq_left hc] at hsn ⊢; exact hsn
-          · rw [ite_eq_right hc] at hsn ⊢
-            cases h0 : f 0 with
-            | none =>
-              have h0' : f ⟨(0 : Fin (n + 1)).val, by omega⟩ = none := h0
-              simp only [h0', Option.bind_eq_bind, Option.bind_none] at hsn
-              cases hsn
-            | some a =>
-              have h0' : f ⟨(0 : Fin (n + 1)).val, by omega⟩ = some a := h0
-              simp only [h0', Option.bind_eq_bind, Option.bind_some] at hsn ⊢
-              have hsn' : Partial.scan n (fun i => Fin.tail f ⟨i.val, by omega⟩) (insert a acc) = some S := by
-                have hfin : (fun i : Fin n => Fin.tail f ⟨i.val, by omega⟩) =
-                    Fin.tail (fun i : Fin (n + 1) => f ⟨i.val, by omega⟩) := rfl
-                rw [hfin]
-                have hins : @insert Line₁ (Finset Line₁) (@Finset.instInsert Line₁ fun a b => instDecidableEqProd a b) a acc =
-                    @insert Line₁ (Finset Line₁) (@Finset.instInsert Line₁ fun a b => Classical.propDecidable (a = b)) a acc := by
-                  ext x; simp
-                rw [hins]; exact hsn
-              have hres := ih N (by omega) (Fin.tail f) (insert a acc) S hsn' hcard
-              have hins : @insert Line₁ (Finset Line₁) (@Finset.instInsert Line₁ fun a b => Classical.propDecidable (a = b)) a acc =
-                  @insert Line₁ (Finset Line₁) (@Finset.instInsert Line₁ fun a b => instDecidableEqProd a b) a acc := by
-                ext x; simp
-              rw [hins]; exact hres
-    have h23 := hstep_full 21 23 (by decide)
-      (fun i : Fin 23 => Partial.unpack Rev.Withdrawal.blocks ⟨i.val, by omega⟩)
-      ∅ Rev.Withdrawal.indices.toFinset h21.1 h21.2
-    exact ⟨Rev.Withdrawal.indices.toFinset, h23, h21.2⟩
+  · have h21 := hscan_prefix 21 le_rfl fixtureResidues rfl (by decide) hread21
+    exact ⟨fixtureIndices.toFinset, h21.1, h21.2⟩
 
 /-! ### 5. Non-vacuous specialization of the headline equivalence & soundness bounds -/
 
-/-- Headline biconditional specialized to the concrete V2-PIN-3 lane-0 withdrawal fixture
-(`withdrawal.bin`, proof SHA-256 `5406a3145195...`), with `CommonCaller` fully discharged
-and ZERO `solana_hash` axioms. -/
+/-- Headline biconditional specialized to the concrete V2-PIN-5 withdrawal fixture
+(`step3_withdrawal_C1_to_C2`, proof SHA-256 `ae8c6915a176...`), with `CommonCaller` fully
+discharged and zero `solana_hash` axioms. -/
 theorem fixture_verify_iff_model_recorded_pure {Q : ℕ}
     {s : SolanaDigest} {z : Exchange.Trace}
     (alloc : VerifierAllocations) (hClean : CleanTrace Q z) :
@@ -1111,9 +1160,8 @@ theorem fixture_verify_iff_model_recorded_pure {Q : ℕ}
   rw [← fixtureProof_bytes]
   exact verify_iff_model_recorded_pure alloc fixture_commonCaller hClean
 
-/-- Soundness bound at `Q = 2^96` specialized to the concrete lane-0 withdrawal public payment
-and envelope (`Payment.validate fixturePay = some fixturePay.toStatement` discharged,
-ZERO `solana_hash` axioms). -/
+/-- Soundness bound at `Q = 2^96` specialized to the V2-PIN-5 withdrawal public payment
+and envelope. -/
 theorem fixture_soundness_bound_at_2_96 (alloc : VerifierAllocations)
     (u : Exchange.User) (bch : BCH25_Theorem_4_6 G) :
     prob (V2.Sound.event fun y : Words (2 ^ 96) =>
@@ -1121,8 +1169,8 @@ theorem fixture_soundness_bound_at_2_96 (alloc : VerifierAllocations)
       1 / (2 : ℚ) ^ 37 :=
   iff_soundness_bound_at_2_96 fixturePay fixtureEnv alloc u bch
 
-/-- Soundness bound at `Q = 2^127` specialized to the concrete lane-0 withdrawal public payment
-and envelope (ZERO `solana_hash` axioms). -/
+/-- Soundness bound at `Q = 2^127` specialized to the V2-PIN-5 withdrawal public payment
+and envelope. -/
 theorem fixture_soundness_bound_at_2_127 (alloc : VerifierAllocations)
     (u : Exchange.User) (bch : BCH25_Theorem_4_6 G) :
     prob (V2.Sound.event fun y : Words (2 ^ 127) =>
@@ -1138,7 +1186,7 @@ theorem fixture_soundness_bound_at_2_127 (alloc : VerifierAllocations)
 #print axioms fixture_inputBytesMatch_slices
 #print axioms fixture_commonCaller
 #print axioms fixture_order_unique
-#print axioms fixture_order_eq_rev_indices
+#print axioms fixture_order_eq_indices
 #print axioms fixture_order_not_sorted
 #print axioms fixture_stopsMinimal_scan
 #print axioms fixture_verify_iff_model_recorded_pure

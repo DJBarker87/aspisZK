@@ -28,6 +28,17 @@ impl OwnedAccount {
 
 // Copy only decoder-admitted lengths; malformed lengths retain their original
 // length and a deferred error. No adversarial account length drives allocation.
+#[cfg(feature = "one-tx")]
+fn snapshot_meta_only(account: &AccountInfo<'_>) -> OwnedAccount {
+    let length = match account.try_borrow_data() {
+        Ok(data) => Ok(data.len()),
+        Err(error) => Err(error),
+    };
+    OwnedAccount { key: *account.key, owner: *account.owner,
+        is_signer: account.is_signer, is_writable: account.is_writable,
+        executable: account.executable, length, bytes: Err(ProgramError::InvalidAccountData) }
+}
+
 fn snapshot(account: &AccountInfo<'_>, length1: usize, length2: usize) -> OwnedAccount {
     let (length, bytes) = match account.try_borrow_data() {
         Ok(data) => {
@@ -535,51 +546,59 @@ fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], cur
 /// Aspis new gate (replaces the pinned `stage2_owned` when `one-tx` is on); equality with the pinned function is owed.
 #[cfg(feature = "one-tx")]
 #[inline(never)]
-fn stage2_owned(program_id: &Pubkey, accounts: &[OwnedAccount], data: &[u8], current_slot: Result<u64, ProgramError>) -> Result<[u8; POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES], ProgramError> {
-    if accounts.len() != 7 || terminal_request_magic_differs(data)
+fn stage2_owned_borrowed(program_id: &Pubkey, accounts: &[OwnedAccount], proof_data: &[u8], data: &[u8], current_slot: Result<u64, ProgramError>) -> Result<[u8; POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES], ProgramError> {
+    if accounts.len() != 7 || terminal_request_magic_differs(data) {
+        return Err(ProgramError::InvalidInstructionData);
+    }
+    if data.len() != POOL_V1_PAIR_FOREST_TERMINAL_REQUEST_BYTES {
+        return Err(ProgramError::InvalidInstructionData);
+    }
+    let request = decode_pool_v1_pair_forest_terminal_request_v1(data)
+        .map_err(|_| ProgramError::InvalidInstructionData)?;
+    if request.verifier_profile != PROFILE_BINDING
+        || request.verifier_release != RELEASE_BINDING
+        || request.pool_program != pool_program_id()
     {
         return Err(ProgramError::InvalidInstructionData);
     }
-    let validated = validate_asq8(program_id, accounts, data, current_slot)?;
-    let proof_data = accounts[0].data()?;
-    let checkpoint_data = accounts[6].data()?;
+    let pool_program = Pubkey::new_from_array(request.pool_program);
+    let output_lane = pool_v1_pair_forest_output_lane_v1(request.public.nullifier())
+        .map_err(|_| ProgramError::InvalidInstructionData)?;
+    let authenticated = authenticate_asq8_accounts(
+        program_id,
+        accounts,
+        &pool_program,
+        output_lane,
+        current_slot?,
+    )?;
+    let scanned = scan_proof_buffer(proof_data)?;
+    // reconstruct_asq8_statement already runs validate_pool_v1_pair_forest_terminal_statement_v1.
+    let statement =
+        reconstruct_asq8_statement(&request, &authenticated, &scanned.candidate_afterstate)?;
     let proof_start = POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES;
-    let proof_end = match proof_start.checked_add(validated.proof_length)
+    let proof_end = match proof_start.checked_add(scanned.proof_length)
         { Some(v) => v, None => return Err(ProgramError::InvalidAccountData) };
-    if proof_data.len() != proof_end {
+    if proof_data.len() != proof_end
+        || scanned.proof_length != aspis_r1_cost_probe::f5_one_tx::format::PROOF_BYTES
+    {
         return Err(ProgramError::InvalidAccountData);
     }
-    // Aspis (build setting `one-tx`): one transaction. No checkpoint is
-    // resumed and the seventh account is not read. The statement reconstructed
-    // from the request and the authenticated accounts is validated here
-    // (stage 1 does this on the two-transaction path), and the whole
-    // Aspis-format proof, which carries the final-sumcheck certificate, is verified
-    // in this invocation. The candidate prefix is the one the statement was
-    // reconstructed from, so no separate prefix comparison is needed.
-    {
-        let _ = &checkpoint_data;
-        validate_pool_v1_pair_forest_terminal_statement_v1(&validated.statement)
-            .map_err(|_| ProgramError::InvalidAccountData)?;
-        if validated.proof_length != verifier::candidate::one_tx::format::PROOF_BYTES {
-            return Err(ProgramError::InvalidAccountData);
-        }
-        #[cfg(feature = "cu-profiling")]
-        verifier::candidate::one_tx::verify(
-            validated.statement.semantic_public(),
-            &proof_data[proof_start..proof_end],
-            super::super::SolanaDigest,
-            super::super::observer(),
-        )
-        .map_err(super::super::error)?;
-        #[cfg(not(feature = "cu-profiling"))]
-        verifier::candidate::one_tx::verify_unobserved(
-            validated.statement.semantic_public(),
-            &proof_data[proof_start..proof_end],
-            super::super::SolanaDigest,
-        )
-        .map_err(super::super::error)?;
-        return emit_result(&validated.statement);
-    }
+    #[cfg(feature = "cu-profiling")]
+    aspis_r1_cost_probe::f5_one_tx::verify(
+        statement.semantic_public(),
+        &proof_data[proof_start..proof_end],
+        super::super::SolanaDigest,
+        super::super::observer(),
+    )
+    .map_err(super::super::error)?;
+    #[cfg(not(feature = "cu-profiling"))]
+    aspis_r1_cost_probe::f5_one_tx::verify_unobserved(
+        statement.semantic_public(),
+        &proof_data[proof_start..proof_end],
+        super::super::SolanaDigest,
+    )
+    .map_err(super::super::error)?;
+    emit_result(&statement)
 }
 
 #[cfg(not(feature = "one-tx"))]
@@ -639,18 +658,27 @@ pub(super) fn stage2(program_id: &Pubkey, accounts: &[AccountInfo<'_>], data: &[
     #[cfg(feature="cu-profiling")]
     { msg!("r1:pool-adapter-stage2-begin"); solana_program::log::sol_log_compute_units(); }
     // Aspis: the one-transaction entry takes an Aspis-format proof buffer.
-    let proof_buffer_bytes = POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES + verifier::candidate::one_tx::format::PROOF_BYTES;
+    let proof_buffer_bytes = POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES + aspis_r1_cost_probe::f5_one_tx::format::PROOF_BYTES;
+    let proof_borrow = match accounts[0].try_borrow_data() { Ok(v) => v, Err(e) => return Err(e) };
+    if proof_borrow.len() != proof_buffer_bytes {
+        return Err(ProgramError::InvalidAccountData);
+    }
     let owned = [
-        snapshot(&accounts[0], proof_buffer_bytes, proof_buffer_bytes),
+        OwnedAccount {
+            key: *accounts[0].key, owner: *accounts[0].owner,
+            is_signer: accounts[0].is_signer, is_writable: accounts[0].is_writable,
+            executable: accounts[0].executable, length: Ok(proof_borrow.len()),
+            bytes: Err(ProgramError::InvalidAccountData),
+        },
         snapshot(&accounts[1], POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES, POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES),
         snapshot(&accounts[2], POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES, POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES),
         snapshot(&accounts[3], POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES, POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES),
         snapshot(&accounts[4], POOL_V1_VERIFIER_REGISTRY_BYTES, POOL_V1_VERIFIER_REGISTRY_V2_BYTES),
         snapshot(&accounts[5], POOL_V1_VERIFIER_ENTRY_BYTES, POOL_V1_VERIFIER_ENTRY_V2_BYTES),
-        snapshot(&accounts[6], CHECKPOINT_TAIL_BYTES, CHECKPOINT_TAIL_BYTES),
+        snapshot_meta_only(&accounts[6]),
     ];
-    let current_slot = match Clock::get() { Ok(clock) => Ok(clock.slot), Err(error) => Err(error) };
-    stage2_owned(program_id, &owned, data, current_slot)
+    let current_slot = read_slot();
+    stage2_owned_borrowed(program_id, &owned, &proof_borrow, data, current_slot)
 }
 
 // ---------------------------------------------------------------------------
@@ -1845,3 +1873,6 @@ mod shared_prep2_option_eq_tests {
         }
     }
 }
+
+#[inline(always)]
+fn read_slot() -> Result<u64, ProgramError> { match Clock::get() { Ok(clock) => Ok(clock.slot), Err(error) => Err(error) } }

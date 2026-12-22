@@ -68,9 +68,9 @@ use std::{
 };
 use v2_wallet_service::{
     durable_write, ensure_private_dir, handle_cosign_deposit, hex_decode_fixed, hex_encode,
-    load_key, p, pk_of, read_http_request, respond, rpc_call, validate_envelope_header,
-    CosignConfig, CosignLimiter, CHANGE_ENVELOPE_24_BYTES, COMPUTE_BUDGET,
-    RECIPIENT_ENVELOPE_24_BYTES, STRICT_CU_LIMIT,
+    load_key, p, pk_of, read_http_request, respond, rpc_call, unix_time_ms,
+    validate_envelope_header, CosignConfig, CosignLimiter, CHANGE_ENVELOPE_24_BYTES,
+    COMPUTE_BUDGET, RECIPIENT_ENVELOPE_24_BYTES, STRICT_CU_LIMIT,
 };
 
 const V2_RELAY_MAGIC: &[u8; 8] = b"AS2REL01";
@@ -247,8 +247,12 @@ struct Config {
     test_upload_delay_ms: u64,
 }
 
+const SUBMIT_WINDOW_HOUR_MS: u64 = 3_600_000;
+const SUBMIT_WINDOW_VERSION: u64 = 1;
+
+#[derive(Clone, Copy, Debug)]
 struct LimitWindow {
-    start: Instant,
+    window_start_ms: u64,
     submits: u32,
     start_funding_total: Option<u64>,
 }
@@ -267,6 +271,8 @@ struct Limiter {
     spend_lamports_per_hour: u64,
     preflight_in_flight: AtomicUsize,
     window: Mutex<LimitWindow>,
+    state_path: Option<PathBuf>,
+    lock_path: Option<PathBuf>,
     flights: Mutex<Vec<Flight>>,
 }
 
@@ -278,6 +284,7 @@ impl Drop for PreflightGuard<'_> {
 }
 
 impl Limiter {
+    #[cfg(test)]
     fn new(cfg: &Config) -> Self {
         Self {
             max_in_flight: cfg.max_in_flight,
@@ -286,22 +293,135 @@ impl Limiter {
             spend_lamports_per_hour: cfg.spend_lamports_per_hour,
             preflight_in_flight: AtomicUsize::new(0),
             window: Mutex::new(LimitWindow {
-                start: Instant::now(),
+                window_start_ms: unix_time_ms(),
                 submits: 0,
                 start_funding_total: None,
             }),
+            state_path: None,
+            lock_path: None,
             flights: Mutex::new(Vec::new()),
         }
     }
 
-    fn reset_if_expired(w: &mut LimitWindow) {
-        if w.start.elapsed() >= Duration::from_secs(3600) {
+    /// Persistent hourly submit/spend limiter (`0o600` JSON in `0o700` dir, `flock`-guarded).
+    /// Closes the remaining operational note in `WALLET-PIN3.md` §5 and `RELAYER.md` §5:
+    /// restarting `relayer_v2` no longer resets `submit_per_hour` or `spend_lamports_per_hour`.
+    /// Corrupt state files fail closed.
+    fn new_persistent(cfg: &Config, state_path: PathBuf) -> Result<Self, String> {
+        let parent = state_path.parent().unwrap_or_else(|| Path::new("."));
+        ensure_private_dir(parent)?;
+        let lock_path = state_path.with_extension("lock");
+        let limiter = Self {
+            max_in_flight: cfg.max_in_flight,
+            preflight_cap: cfg.max_in_flight.saturating_mul(2).clamp(2, 16),
+            submit_per_hour: cfg.submit_per_hour,
+            spend_lamports_per_hour: cfg.spend_lamports_per_hour,
+            preflight_in_flight: AtomicUsize::new(0),
+            window: Mutex::new(LimitWindow {
+                window_start_ms: unix_time_ms(),
+                submits: 0,
+                start_funding_total: None,
+            }),
+            state_path: Some(state_path),
+            lock_path: Some(lock_path),
+            flights: Mutex::new(Vec::new()),
+        };
+        let _flock = limiter.acquire_file_lock()?;
+        let loaded = limiter.load_window_locked(unix_time_ms())?;
+        *limiter.window.lock().map_err(|_| "window lock poisoned")? = loaded;
+        Ok(limiter)
+    }
+
+    #[cfg(unix)]
+    fn acquire_file_lock(
+        &self,
+    ) -> Result<Option<v2_wallet_service::file_lock::FileLockGuard>, String> {
+        match &self.lock_path {
+            Some(p) => Ok(Some(
+                v2_wallet_service::file_lock::FileLockGuard::lock_exclusive(p)?,
+            )),
+            None => Ok(None),
+        }
+    }
+
+    #[cfg(not(unix))]
+    fn acquire_file_lock(&self) -> Result<Option<()>, String> {
+        Ok(None)
+    }
+
+    fn reset_if_expired(w: &mut LimitWindow, now_ms: u64) {
+        if now_ms.saturating_sub(w.window_start_ms) >= SUBMIT_WINDOW_HOUR_MS {
             *w = LimitWindow {
-                start: Instant::now(),
+                window_start_ms: now_ms,
                 submits: 0,
                 start_funding_total: None,
             };
         }
+    }
+
+    fn load_window_locked(&self, now_ms: u64) -> Result<LimitWindow, String> {
+        let Some(path) = &self.state_path else {
+            return Err("submit window path missing".into());
+        };
+        let raw = match fs::read_to_string(path) {
+            Ok(s) => s,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                return Ok(LimitWindow {
+                    window_start_ms: now_ms,
+                    submits: 0,
+                    start_funding_total: None,
+                });
+            }
+            Err(e) => return Err(format!("read submit window {}: {e}", path.display())),
+        };
+        let v: Value = serde_json::from_str(&raw)
+            .map_err(|e| format!("corrupt submit window {}: {e}", path.display()))?;
+        if v.get("version").and_then(Value::as_u64) != Some(SUBMIT_WINDOW_VERSION) {
+            return Err("unsupported submit window version".into());
+        }
+        let window_start_ms = v
+            .get("window_start_ms")
+            .and_then(Value::as_u64)
+            .ok_or("missing window_start_ms")?;
+        let submits_u64 = v
+            .get("submits")
+            .and_then(Value::as_u64)
+            .ok_or("missing submits")?;
+        let submits = u32::try_from(submits_u64).map_err(|_| "submits overflow")?;
+        let start_funding_total = match v.get("start_funding_total") {
+            None | Some(Value::Null) => None,
+            Some(x) => Some(x.as_u64().ok_or("invalid start_funding_total")?),
+        };
+        let mut w = LimitWindow {
+            window_start_ms,
+            submits,
+            start_funding_total,
+        };
+        Self::reset_if_expired(&mut w, now_ms);
+        Ok(w)
+    }
+
+    fn save_window_locked(&self, w: &LimitWindow) -> Result<(), String> {
+        let Some(path) = &self.state_path else {
+            return Ok(());
+        };
+        let body = json!({
+            "version": SUBMIT_WINDOW_VERSION,
+            "window_start_ms": w.window_start_ms,
+            "submits": w.submits,
+            "start_funding_total": w.start_funding_total,
+        })
+        .to_string();
+        durable_write(path, body.as_bytes())
+    }
+
+    fn refresh_window_locked(&self, w: &mut LimitWindow, now_ms: u64) -> Result<(), String> {
+        if self.state_path.is_some() {
+            *w = self.load_window_locked(now_ms)?;
+        } else {
+            Self::reset_if_expired(w, now_ms);
+        }
+        Ok(())
     }
 
     /// Cheap pre-preflight gate (`R4`): reject exhausted hourly quotas, saturated flight
@@ -311,7 +431,11 @@ impl Limiter {
         {
             let flights = self.flights.lock().map_err(|_| (503, "busy"))?;
             let mut w = self.window.lock().map_err(|_| (503, "busy"))?;
-            Self::reset_if_expired(&mut w);
+            let _flock = self
+                .acquire_file_lock()
+                .map_err(|_| (503, "submit window lock unavailable"))?;
+            self.refresh_window_locked(&mut w, unix_time_ms())
+                .map_err(|_| (503, "submit window unavailable"))?;
             if w.submits >= self.submit_per_hour {
                 return Err((429, "rate limit"));
             }
@@ -346,7 +470,11 @@ impl Limiter {
     ) -> Result<(), (u16, Option<&'static str>, &'static str)> {
         let mut flights = self.flights.lock().map_err(|_| (503, None, "busy"))?;
         let mut w = self.window.lock().map_err(|_| (503, None, "busy"))?;
-        Self::reset_if_expired(&mut w);
+        let _flock = self
+            .acquire_file_lock()
+            .map_err(|_| (503, None, "submit window lock unavailable"))?;
+        self.refresh_window_locked(&mut w, unix_time_ms())
+            .map_err(|_| (503, None, "submit window unavailable"))?;
 
         // W3: Reject duplicate in-flight nullifiers and conflicting output-lane submissions.
         if flights.iter().any(|f| f.nullifier == nullifier) {
@@ -412,13 +540,17 @@ impl Limiter {
         if funding_bal < outstanding.saturating_add(need) {
             return Err((503, None, "insufficient funding balance"));
         }
+        let mut next = *w;
+        next.submits = next.submits.saturating_add(1);
+        self.save_window_locked(&next)
+            .map_err(|_| (503, None, "submit window persist failed"))?;
+        *w = next;
         flights.push(Flight {
             id: id.to_string(),
             nullifier,
             output_lane,
             accounts: None,
         });
-        w.submits += 1;
         Ok(())
     }
 
@@ -2222,7 +2354,14 @@ fn main() {
     });
 
     let board: Board = Arc::new(BoardStore::load(&recovery_dir));
-    let limiter = Arc::new(Limiter::new(&cfg));
+    let submit_state_path = v
+        .get("submit_state_path")
+        .and_then(Value::as_str)
+        .map(PathBuf::from)
+        .unwrap_or_else(|| recovery_dir.join("submit-window.json"));
+    let limiter = Arc::new(
+        Limiter::new_persistent(&cfg, submit_state_path).expect("init persistent submit limiter"),
+    );
     // W2/R2: Close and sweep any orphaned staging accounts persisted before a crash/SIGKILL,
     // then retry any retained .base records in the background after RPC outages.
     let initial_orphans = sweep_orphan_staging(&cfg, &board, &limiter);
@@ -3467,6 +3606,83 @@ mod tests {
             .reserve_with_lane_at_ms_for_test(10_000_000, ata1, 0, 0, 100_000, 1_000, 110_000, t0, &empty)
             .expect("legacy state loads cleanly");
         r_leg.commit("sig_leg".into()).unwrap();
+
+        let _ = fs::remove_dir_all(&tmp);
+    }
+
+    #[test]
+    fn relayer_submit_window_persists_across_restart_and_fails_closed_on_corrupt() {
+        let tmp = unique_temp_dir("submit-window");
+        let rec = tmp.join("recovery");
+        let state_path = rec.join("submit-window.json");
+        let cfg = Config {
+            listen: "127.0.0.1:0".into(),
+            rpc_url: "http://127.0.0.1:1".into(),
+            funding: SigningKey::from_bytes(&[9u8; 32]),
+            deposit_sponsor: None,
+            allow_colocated_cosign: false,
+            pool: Pubkey::new_from_array([1; 32]),
+            mint: NATIVE_SOL_ASSET_MINT,
+            registry: Pubkey::new_from_array([2; 32]),
+            verifier: Pubkey::new_from_array([3; 32]),
+            upload: Pubkey::new_from_array([4; 32]),
+            payout_account: Pubkey::new_from_array([5; 32]),
+            asset_id: 1,
+            transfer_fee: 37,
+            withdrawal_fee: 37,
+            domain: DEFAULT_DOMAIN,
+            profile: DEFAULT_PROFILE,
+            release: DEFAULT_RELEASE,
+            unit: 1_000_000,
+            recovery_dir: rec.clone(),
+            max_in_flight: 1,
+            submit_per_hour: 1,
+            spend_lamports_per_hour: 10_000_000_000,
+            test_upload_delay_ms: 0,
+        };
+
+        let lim1 = Limiter::new_persistent(&cfg, state_path.clone()).unwrap();
+        let now = unix_time_ms();
+        lim1.save_window_locked(&LimitWindow {
+            window_start_ms: now,
+            submits: 1,
+            start_funding_total: Some(500_000_000),
+        })
+        .unwrap();
+        drop(lim1);
+
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let dir_mode = fs::metadata(&rec).unwrap().permissions().mode() & 0o777;
+            let file_mode = fs::metadata(&state_path).unwrap().permissions().mode() & 0o777;
+            assert_eq!(dir_mode, 0o700);
+            assert_eq!(file_mode, 0o600);
+        }
+
+        // Restart reloads exhausted submit_per_hour=1 window and rejects immediately with 429.
+        let lim2 = Limiter::new_persistent(&cfg, state_path.clone()).unwrap();
+        assert_eq!(lim2.enter_preflight().err(), Some((429, "rate limit")));
+
+        // Expired window resets cleanly.
+        let reloaded = lim2
+            .load_window_locked(now + SUBMIT_WINDOW_HOUR_MS)
+            .unwrap();
+        assert_eq!(reloaded.submits, 0);
+        assert_eq!(reloaded.start_funding_total, None);
+        drop(lim2);
+
+        // Corrupt state fails closed at startup.
+        fs::write(&state_path, b"{not json").unwrap();
+        assert!(Limiter::new_persistent(&cfg, state_path.clone()).is_err());
+
+        // Unsupported version fails closed at startup.
+        fs::write(
+            &state_path,
+            json!({"version": 99, "window_start_ms": now, "submits": 0}).to_string(),
+        )
+        .unwrap();
+        assert!(Limiter::new_persistent(&cfg, state_path).is_err());
 
         let _ = fs::remove_dir_all(&tmp);
     }

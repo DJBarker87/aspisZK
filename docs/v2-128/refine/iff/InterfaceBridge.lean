@@ -706,16 +706,7 @@ structure CleanTrace (Q : ℕ) (z : Exchange.Trace) : Prop where
 theorem CleanTrace.consistent_mapTrace {Q : ℕ} {z : Exchange.Trace} (h : CleanTrace Q z) :
     TraceConsistent (Pin3Wire.mapTrace z) := by
   intro k d₁ d₂ h₁ h₂
-  obtain ⟨⟨k₁, d₁'⟩, hm₁, he₁⟩ := List.mem_map.mp h₁
-  obtain ⟨⟨k₂, d₂'⟩, hm₂, he₂⟩ := List.mem_map.mp h₂
-  have hk₁ : Pin3Wire.swapHeader k₁ = k := (Prod.mk.inj he₁).1
-  have hd₁ : d₁' = d₁ := (Prod.mk.inj he₁).2
-  have hk₂ : Pin3Wire.swapHeader k₂ = k := (Prod.mk.inj he₂).1
-  have hd₂ : d₂' = d₂ := (Prod.mk.inj he₂).2
-  subst hd₁; subst hd₂
-  have hk : k₁ = k₂ := Pin3Wire.swapHeader_injective (hk₁.trans hk₂.symm)
-  subst hk
-  exact h.consistent hm₁ hm₂
+  exact h.consistent h₁ h₂
 
 /-- Any clean `Exchange.Lift` of `Pin3Wire.mapTrace z` satisfies `CleanTrace Q z`. -/
 theorem cleanTrace_of_clean_lift {Q : ℕ} {u : Exchange.User} {z : Exchange.Trace}
@@ -724,9 +715,7 @@ theorem cleanTrace_of_clean_lift {Q : ℕ} {u : Exchange.User} {z : Exchange.Tra
     (okL : Clean (fun _ _ _ => False) logL) :
     CleanTrace Q z where
   consistent := fun {k d₁ d₂} h₁ h₂ =>
-    lift_consistent v
-      (List.mem_map.mpr ⟨(k, d₁), h₁, rfl⟩)
-      (List.mem_map.mpr ⟨(k, d₂), h₂, rfl⟩)
+    lift_consistent v h₁ h₂
   ordered := orderedStates_of_clean_lift v okL
   uncontested := by
     rw [basisF_eq_v2EquivFDec]

@@ -46,7 +46,7 @@ def generate_campaign(body, root):
          'open V2.Campaign.Pin3 (accepts recovered covered recoverBatch missing_le)\n' +
          part(sim,(7,30),(32,32)) + part(read('campaign/Campaign'),(26,27)) +
          sim[sim.index('variable {I V'):sim.index('def batchOK')] +
-         part(bridge,(31,152)) + 'end V2Model.Live\n')
+         part(bridge,(31,151)) + 'end V2Model.Live\n')
     body['Simulation'] = live(s).replace('unfold mass','unfold V2.Campaign.mass').replace(
         'rw [yes_map_bool_eq_chance', 'rw [show V2.ZKOLD.yes = V2.ZK.yes by rfl, yes_map_bool_eq_chance').replace('exact acceptedAt_transfer','exact V2.Campaign.Pin3.Live.acceptedAt_transfer')
     d = read('redirect2/Disclosure')

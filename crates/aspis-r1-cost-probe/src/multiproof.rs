@@ -15,7 +15,7 @@ use alloc::vec::Vec;
 use aspis_core::{r0::merkle, Digest32};
 
 /// Leaves in every committed tree (C1, C2 and the padded folded tree).
-pub const LEAF_BITS: u32 = 18;
+pub const LEAF_BITS: u32 = 24;
 /// New domain separator for binary parent nodes (leaves use 0x10, eight-way
 /// parents 0x18). UNPROVED: its disjointness is one of the obligations.
 pub const BINARY_NODE_TAG: u8 = 0x12;
@@ -301,7 +301,7 @@ pub fn verify_counting_direct<H: Digest32>(
 
 /// Aspis proof format: largest index set of one merged
 /// multiproof, all 22 queries of a tree.
-pub const MAX_MERGED: usize = 22;
+pub const MAX_MERGED: usize = 17;
 
 /// Strictly increasing, inside the leaf domain, at most `MAX_MERGED` entries.
 fn well_formed_merged(indices: &[u32]) -> bool {
@@ -383,7 +383,10 @@ pub fn verify_counting_merged<H: Digest32>(
     if short {
         return Counted::Short;
     }
-    Counted::Done { root_ok: n == 1 && idx[0] == 0 && val[0] == *root, used: at }
+    match merged_level(hash, idx, val, &mut other, n, slot, at) {
+        None => Counted::Short,
+        Some((nr, used)) => Counted::Done { root_ok: nr==1 && idx[0]==0 && other[0]==*root, used }
+    }
 }
 
 /// One level of the merged traversal, from `cur` into `nxt`: the new entry count and slot offset, or `None`
@@ -473,21 +476,45 @@ impl BinaryTree {
         }
         let mut levels = Vec::with_capacity(LEAF_BITS as usize + 1);
         levels.push(leaves);
-        for depth in 0..LEAF_BITS as usize {
-            let next = binary_parent_level(hash, &levels[depth]); // pv-aspis-r2s: the former `chunks_exact(2).map(..).collect()`, a counted loop at the end of this file
+
+        for depth in 0..8 {
+            let arity=[8, 8, 8, 8, 8, 8, 8, 8][depth];
+            let mut next=Vec::with_capacity(levels[depth].len()/arity);
+            let mut buf=[0u8;258];
+            buf[0]=0x52;
+            buf[1]=arity as u8;
+            for group in levels[depth].chunks_exact(arity) {
+                for (j,child) in group.iter().enumerate() {
+                    buf[2+j*32..34+j*32].copy_from_slice(child);
+                }
+                next.push(hash.digest(&[&buf[..2+arity*32]]));
+            }
             levels.push(next);
         }
         Some(Self { levels })
     }
-    pub fn root(&self) -> [u8; 32] {
-        self.levels[LEAF_BITS as usize][0]
+    pub fn root(&self)->[u8;32] {self.levels[8][0]}
+    pub fn node(&self,level:u32,index:u32)->[u8;32] {self.levels[level as usize][index as usize]}
+    pub fn multiproof(&self,indices:&[u32])->Option<Vec<u8>> {
+        let mut out=Vec::new();
+        let mut row=indices.to_vec();
+        for depth in 0..8 {
+            let arity=[8, 8, 8, 8, 8, 8, 8, 8][depth];
+            let mut next=Vec::new();
+            let mut i=0;
+            while i<row.len() {
+                let parent=row[i]/arity;
+                for child in parent*arity..parent*arity+arity {
+                    if row.get(i)==Some(&child) {i+=1;}
+                    else {out.extend_from_slice(&self.node(depth as u32,child));}
+                }
+                next.push(parent);
+            }
+            row=next;
+        }
+        Some(out)
     }
-    pub fn node(&self, level: u32, index: u32) -> [u8; 32] {
-        self.levels[level as usize][index as usize]
-    }
-    pub fn multiproof(&self, indices: &[u32]) -> Option<Vec<u8>> {
-        generate(Arity::Two, indices, |l, i| self.node(l, i))
-    }
+
 }
 
 /// Sort a batch of (index, leaf) pairs, merge equal indices whose leaves are

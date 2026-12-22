@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deployment-SOL and staging-account recovery script for Aspis V2 (V2-PIN-2).
+"""Deployment-SOL and staging-account recovery script for Aspis V2-PIN-5R.
 
 Ports V1 recovery paths (aspis-upload CLOSE 0x02, verifier close_checkpoint
 tag 7, deploy-buffer close, test SPL token account burn/close, throwaway SOL
@@ -31,6 +31,7 @@ import json
 import os
 import subprocess
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import Any
@@ -192,6 +193,11 @@ def main() -> None:
     keygen_bin = str(args.agave_bin / "solana-keygen")
     spl_bin = str(args.agave_bin / "spl-token")
 
+    parsed_rpc = urllib.parse.urlparse(args.rpc_url)
+    if (parsed_rpc.hostname not in ("127.0.0.1", "localhost", "::1")) and not args.allow_devnet:
+        raise SystemExit(
+            f"REFUSING non-loopback RPC host {parsed_rpc.hostname!r}: local-validator-only by default (pass --allow-devnet for devnet)."
+        )
     genesis = rpc_call(args.rpc_url, "getGenesisHash")
     if genesis == MAINNET_GENESIS:
         raise SystemExit("REFUSING recovery on mainnet!")

@@ -49,7 +49,7 @@ def orderedScaledOnlineWireFailure (p : Payment.Public) (env : Run.Envelope)
         (allLeaves v2Geometry v2ScaledLayout.pathsLayout t' c)) a.w scan
         Payment.perm (Payment.Pin3.relation p.toStatement v2Geometry) = some y ∧
       Valid (Payment.Pin3.relation p.toStatement v2Geometry) y ∧
-      V2Model.Pin3AirRelation p.toStatement v2Geometry y
+      V2Model.D1AirRelation p.toStatement v2Geometry y
 
 private theorem runExtractable_pin3 {Q : ℕ} {L : ScaledLayout M F G Bytes}
     {p : Payment.Public} {env : Run.Envelope}
@@ -75,7 +75,7 @@ private theorem runExtractable_pin3 {Q : ℕ} {L : ScaledLayout M F G Bytes}
       (allLeaves v2Geometry L.pathsLayout z (scaledClaim v2Geometry L z att))) att.w scan
       Payment.perm (Payment.Pin3.relation p.toStatement v2Geometry) = some y ∧
       Valid (Payment.Pin3.relation p.toStatement v2Geometry) y ∧
-      V2Model.Pin3AirRelation p.toStatement v2Geometry y := by
+      V2Model.D1AirRelation p.toStatement v2Geometry y := by
   obtain ⟨perm, c₁, c₂, wv, nodes⟩ := hnodes
   let pack' := Run.inRounds v2EquivFDec v2Geometry v2PackingDec
   let sample := grouped (v2 v2EquivFDec) (Game v2Geometry m) pack'

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Read all four Aspis V2 programs and the Registry V2 state at one slot.
 
-Ports V1 ``review/authorities.py`` for Aspis V2 (V2-PIN-2) with full runtime
+Ports V1 ``review/authorities.py`` for Aspis V2-PIN-5R with full runtime
 parameterisation: no program ids, RPC URLs, keypair paths, or host details are
 hardcoded.
 

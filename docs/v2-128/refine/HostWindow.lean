@@ -11,6 +11,14 @@ variable {Q : ℕ} {e : Fin orderF ≃ F} {t : Trace} {l : List (Fin Q)}
 open Aeneas Aeneas.Std AspisV2 AspisV2.aspis_r1_cost_probe
 open f5w24_one_tx f5w24_verify f5w24_format aspis_statement.pool_v1.f5w24_types
 
+private theorem orderF_eq_p5_w : orderF = p ^ 5 := by
+  have h : (orderF : ℚ) = ((p ^ 5 : ℕ) : ℚ) := by
+    rw [f_size]; push_cast; unfold base p; norm_num
+  exact_mod_cast h
+
+private def sampleBasisOF : Fin orderF ≃ F :=
+  (finCongr orderF_eq_p5_w).trans sampleBasis
+
 theorem host_window {H : Bytes → Block} (h : SHA H) (pub : PairForestTerminalStatement24)
     (o : Option CanonicalPublicSlices) (b : Slice U8) (s : SolanaDigest)
     (sizes : ∀ c, o = some c → SliceSizes c)
@@ -19,13 +27,13 @@ theorem host_window {H : Bytes → Block} (h : SHA H) (pub : PairForestTerminalS
       let ks := ps.map keyBytes
       Executes (Explicit.verify_unobserved_with_slices pub o b s) ps (.ok (.Ok ())) ∧
       prior <+: ks ∧ 186 ≤ prior.length ∧ prior.length ≤ 245 ∧
-      ProbeWindow sampleBasis H ks prior ∧
+      ProbeWindow sampleBasisOF H ks prior ∧
       OpeningMerges (history H ks) b p root lines perm ∧
       InputBytes pub o data ∧ data.length = 2037 ∧
       PreparedCoins p g ∧ Sampled H ks b p.queries lines ∧
       Relations b p g msg claim rhs geo cert w root ∧
       CanonG p.claim ∧ CanonG claim ∧ CanonG rhs ∧
-      ∃ l : List (Fin ks.reverse.length), ∃ recd : Recorded (history H ks) sampleBasis l,
+      ∃ l : List (Fin ks.reverse.length), ∃ recd : Recorded (history H ks) sampleBasisOF l,
         l.length ≤ 91 ∧
         parseProof (history H ks) (script recd) (bytes b.val) (encPair claim ++ encPair rhs)
           stops data = some z := by
@@ -35,7 +43,7 @@ theorem host_window {H : Bytes → Block} (h : SHA H) (pub : PairForestTerminalS
     accepted_exact_log H h pub o b s ok
   have len := (verifier_format pub o b s ok).1.1
   rw [bytes_length] at len
-  have window := probe_window (H := H) (e := sampleBasis) order
+  have window := probe_window (H := H) (e := sampleBasisOF) order
     (opening_window rep rep' b (by omega) perm)
   let ks := ps.map keyBytes
   have prefixEq : prior <+: ks := ⟨_,order.symm⟩
@@ -56,7 +64,7 @@ theorem host_window {H : Bytes → Block} (h : SHA H) (pub : PairForestTerminalS
       have size := supplied_length pub sz
       exact ⟨supplied pub c,stops,z,j,⟨sz,rfl⟩,size,parsed _ size head⟩
   obtain ⟨data,stops,z,j,inp,size,run⟩ := parseInput
-  obtain ⟨l,recd,sz,_,parsed⟩ := recorded_parse (e := sampleBasis) run
+  obtain ⟨l,recd,sz,_,parsed⟩ := recorded_parse (e := sampleBasisOF) run
   exact ⟨ps,p,g,msg,claim,rhs,geo,cert,w,root,lines,data,stops,z,prior,perm,
     ev,prefixEq,lo,hi,window,merges,inp,size,coins,sampled,rel,cp,cc,cr,l,recd,sz,parsed⟩
 

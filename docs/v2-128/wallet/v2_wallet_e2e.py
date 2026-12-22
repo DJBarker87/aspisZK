@@ -346,6 +346,9 @@ def main():
         }
         if cosigner_addr:
             scfg_obj["cosigner"] = cosigner_addr
+        keeper_bin = BIN_DIR / "keeper_v2"
+        if keeper_bin.exists():
+            scfg_obj["keeper_binary"] = str(keeper_bin)
         scfg.write_text(json.dumps(scfg_obj, indent=2))
         slog = open(GATE_DIR / f"server-{tag}.log", "w")
         sproc = subprocess.Popen([sys.executable, str(SERVER_PY), str(scfg)], stdout=slog, stderr=subprocess.STDOUT)

@@ -188,7 +188,7 @@ fn build_seed_corpus() -> (Vec<Vec<u8>>, [u8; 32], u64) {
 }
 
 fn main() {
-    let cfg = FuzzConfig::from_args(10_000_000, 1800, 0xA524_0001_0004_0004);
+    let cfg = FuzzConfig::from_args(10_000_000, 1800, 0xA524_5B60_0004_0004);
     let mut rng = Rng::from_seed(cfg.seed);
     let mut cov = Coverage::new(12);
     let (mut corpus, binding, live_seq) = build_seed_corpus();

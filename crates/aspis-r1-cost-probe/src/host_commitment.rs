@@ -41,7 +41,7 @@ impl EncodingDomain {
         channels.push(self.evaluate(&channel_coefficients(message, 1), 0)?);
         channels.push(self.evaluate(&channel_coefficients(message, 2), 0)?);
         channels.push(self.evaluate(&channel_coefficients(message, 3), 0)?);
-        let mut word = filled(WORD_LEN, T::ZERO)?;
+        let mut word = filled(4*self.xy.len(), T::ZERO)?;
         encode_fibres(&self.xy, &channels, &mut word);
         Ok(word)
     }
@@ -141,16 +141,30 @@ impl Commitment {
         saved
             .try_reserve_exact(lanes.len())
             .map_err(|_| Error::Allocation)?;
-        encode_lanes(domain, messages, variant, &lanes, &mut words, &mut saved)?;
-        let mut leaves = filled(FIBRE_COUNT, [0; 32])?;
-        let tag = match time {
-            CommitmentTime::C1 => merkle::C1_TAG,
-            CommitmentTime::C2 => merkle::C2_TAG,
-        };
-        match &private_salts {
-            Some(salts) => salted_leaves(hash, tag, &lanes, &words, salts, &mut leaves),
-            None => plain_leaves(hash, tag, &lanes, &words, &mut leaves),
+        let mut leaves=filled(FIBRE_COUNT,[0;32])?;
+        let tag=match time {CommitmentTime::C1=>merkle::C1_TAG,CommitmentTime::C2=>merkle::C2_TAG};
+        const BLOCK:usize=1<<18;
+        assert!(FIBRE_COUNT%BLOCK==0);
+        for start in (0..FIBRE_COUNT).step_by(BLOCK) {
+            let end=start+BLOCK;
+            let mut levels=Vec::with_capacity(9);
+            for (depth,level) in domain.levels.iter().enumerate(){
+                levels.push(level[start>>depth..end>>depth].to_vec());
+            }
+            let part=EncodingDomain{xy:domain.xy[start..end].to_vec(),levels};
+            saved.clear();
+            encode_lanes(&part,messages,variant,&lanes,&mut words,&mut saved)?;
+            for u in 0..BLOCK {
+                let (bytes,at)=leaf_bytes(&words,&lanes,u);
+                leaves[start+u]=match &private_salts {
+                    Some(salts)=>aspis_core::state_only_private_merkle::private_leaf_hash_with_digest(
+                        hash,tag,&bytes[..at],salts.get(start+u)),
+                    None=>merkle::leaf_with_digest(hash,tag,&bytes[..at]),
+                };
+            }
+            words.clear();
         }
+        for msg in &mut saved { *msg=variant.coefficients(msg); }
         Ok(Self {
             time,
             lanes,
@@ -175,7 +189,22 @@ impl Commitment {
 
 
     pub(crate) fn fill_opening(&self, u: FibreIndex, out: &mut FibreOpening) {
-        out.values = opening_values(self, 4 * u.get(), out.values, 0);
+        let point:Point<M31>=domain::fibre_point(u);
+        let mut basis=[M31::ONE;256];
+        let mut x=point.x.mul(point.x).double().sub(M31::ONE);
+        for bit in 0..8 {
+            let n=1usize<<bit;
+            for j in 0..n {basis[n+j]=basis[j].mul(x);}
+            x=x.mul(x).double().sub(M31::ONE);
+        }
+        for (i,&lane) in self.lanes.iter().enumerate() {
+            let mut channels=[E::ZERO;4];
+            for (j,&b) in basis.iter().enumerate(){
+                for k in 0..4 {channels[k]=channels[k].add(self.messages[i][4*j+k].mul_m31(b));}
+            }
+            let values=fold::phi_inverse(E::from_m31(point.x),E::from_m31(point.y),channels);
+            for k in 0..4 {out.values[k][lane]=values[k];}
+        }
         // No per-query path: authentication is the batch multiproof.
         out.paths[opening_path(self.time)] = [[[0; 32]; 7]; 6];
     }

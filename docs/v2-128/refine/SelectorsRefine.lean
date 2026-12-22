@@ -926,7 +926,7 @@ theorem poseidon_block_refines {sel : Selectors24} {x : Fin 10 → F} (hsel : Se
   intro j _
   simp
 
-/-! ### 4. `Selectors24.active` refinement (V2-PIN-3) -/
+/-! ### 4. `Selectors24.active` refinement (V2-PIN-5) -/
 
 private def activeClass (b : ℕ) : ℕ :=
   if b == 63 then 1
@@ -934,15 +934,17 @@ private def activeClass (b : ℕ) : ℕ :=
   else if b == 0 || b == 1 || b == 25 || b == 27 || b == 30 then 3
   else if b == 2 || (4 ≤ b && b ≤ 24) || b == 26 || b == 28 || b == 31 || (33 ≤ b && b ≤ 52) || b == 54 || b == 55 then 4
   else if 57 ≤ b && b ≤ 62 then 5
+  else if b == 29 || b == 32 then 6
   else 0
 
 private def activeLow (cls l : ℕ) : Bool :=
   match cls with
-  | 1 => l == 0 || l == 2 || l == 4 || l == 6 || l == 7 || l == 9 || l == 10 || l == 11
+  | 1 => l == 0 || l == 2 || l == 4 || l == 6 || l == 7 || l == 9
   | 2 => l == 0 || l == 12
   | 3 => l == 11 || l == 12
   | 4 => l == 0 || l == 11 || l == 12
   | 5 => l == 1 || l == 2 || l == 5 || l == 6 || l == 9 || l == 10 || l == 13 || l == 14
+  | 6 => l == 0 || l == 11
   | _ => false
 
 private theorem activeClass_eq_not_inactive (b : Fin 64) (l : Fin 16) :
@@ -957,11 +959,12 @@ private theorem activeClass_eq_not_inactive (b : Fin 64) (l : Fin 16) :
 private theorem activeLow_sum (L : Fin 16 → F) (cls : ℕ) :
     (∑ l : Fin 16, if activeLow cls l.val then L l else 0) =
     match cls with
-    | 1 => L 0 + L 2 + L 4 + L 6 + L 7 + L 9 + L 10 + L 11
+    | 1 => L 0 + L 2 + L 4 + L 6 + L 7 + L 9
     | 2 => L 0 + L 12
     | 3 => L 11 + L 12
     | 4 => L 0 + L 11 + L 12
     | 5 => L 1 + L 2 + L 5 + L 6 + L 9 + L 10 + L 13 + L 14
+    | 6 => L 0 + L 11
     | _ => 0 := by
   have hlow (p : Fin 16 → Bool) : (∑ l : Fin 16, if p l then L l else 0) =
       (if p 0 then L 0 else 0) + (if p 1 then L 1 else 0) + (if p 2 then L 2 else 0) +
@@ -972,8 +975,8 @@ private theorem activeLow_sum (L : Fin 16 → F) (cls : ℕ) :
       (if p 15 then L 15 else 0) := by
     simp [Fin.sum_univ_succ]; ring
   rw [hlow]
-  rcases cls with _ | _ | _ | _ | _ | _ | _ <;>
-    simp [activeLow] <;> ring
+  rcases cls with _ | _ | _ | _ | _ | _ | _ | _ <;>
+    simp [activeLow]
 
 private def grp4List : List ℕ :=
   [2, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24,
@@ -984,8 +987,9 @@ private theorem activeAt_eq_five_terms (x : Fin 10 → F) :
     Payment.Pin3.activeAt x =
       Payment.blockSelector x 63 *
         (Payment.localSelector x 0 + Payment.localSelector x 2 + Payment.localSelector x 4 +
-         Payment.localSelector x 6 + Payment.localSelector x 7 + Payment.localSelector x 9 +
-         Payment.localSelector x 10 + Payment.localSelector x 11) +
+         Payment.localSelector x 6 + Payment.localSelector x 7 + Payment.localSelector x 9) +
+      (Payment.blockSelector x 29 + Payment.blockSelector x 32) *
+        (Payment.localSelector x 0 + Payment.localSelector x 11) +
       (Payment.blockSelector x 53 + Payment.blockSelector x 56) *
         (Payment.localSelector x 0 + Payment.localSelector x 12) +
       (Payment.blockSelector x 0 + Payment.blockSelector x 1 + Payment.blockSelector x 25 +
@@ -1023,13 +1027,15 @@ private theorem activeAt_eq_five_terms (x : Fin 10 → F) :
     cases hin : Payment.Pin3.inactive (V2.ZK.Concrete.row (16 * b.val + l.val)) <;>
       simp [hin] at hact <;> simp [hact, hmul]
   rw [h1024]
-  let l1 := L 0 + L 2 + L 4 + L 6 + L 7 + L 9 + L 10 + L 11
+  let l1 := L 0 + L 2 + L 4 + L 6 + L 7 + L 9
   let l2 := L 0 + L 12
   let l3 := L 11 + L 12
   let l4 := L 0 + L 11 + L 12
   let l5 := L 1 + L 2 + L 5 + L 6 + L 9 + L 10 + L 13 + L 14
+  let l6 := L 0 + L 11
   have hsum_eq : (∑ b : Fin 64, H b * ∑ l : Fin 16, if activeLow (activeClass b.val) l.val then L l else 0) =
       (∑ b : Fin 64, if activeClass b.val = 1 then H b else 0) * l1 +
+      (∑ b : Fin 64, if activeClass b.val = 6 then H b else 0) * l6 +
       (∑ b : Fin 64, if activeClass b.val = 2 then H b else 0) * l2 +
       (∑ b : Fin 64, if activeClass b.val = 3 then H b else 0) * l3 +
       (∑ b : Fin 64, if activeClass b.val = 4 then H b else 0) * l4 +
@@ -1038,15 +1044,16 @@ private theorem activeAt_eq_five_terms (x : Fin 10 → F) :
     apply Finset.sum_congr rfl
     intro b _
     rw [activeLow_sum]
-    have hbd : activeClass b.val ≤ 5 := by
+    have hbd : activeClass b.val ≤ 6 := by
       unfold activeClass; split_ifs <;> omega
-    rcases h : activeClass b.val with _ | _ | _ | _ | _ | _ | k
-    · simp [l1, l2, l3, l4, l5]
-    · simp [l1, l2, l3, l4, l5]
-    · simp [l1, l2, l3, l4, l5]
-    · simp [l1, l2, l3, l4, l5]
-    · simp [l1, l2, l3, l4, l5]
-    · simp [l1, l2, l3, l4, l5]
+    rcases h : activeClass b.val with _ | _ | _ | _ | _ | _ | _ | k
+    · simp [l1, l2, l3, l4, l5, l6]
+    · simp [l1, l2, l3, l4, l5, l6]
+    · simp [l1, l2, l3, l4, l5, l6]
+    · simp [l1, l2, l3, l4, l5, l6]
+    · simp [l1, l2, l3, l4, l5, l6]
+    · simp [l1, l2, l3, l4, l5, l6]
+    · simp [l1, l2, l3, l4, l5, l6]
     · omega
   rw [hsum_eq]
   have hpt (k : Fin 64) : H k = ∑ b : Fin 64, if b.val = k.val then H b else 0 := by
@@ -1060,12 +1067,17 @@ private theorem activeAt_eq_five_terms (x : Fin 10 → F) :
       (b.val = 0 ∨ b.val = 1 ∨ b.val = 25 ∨ b.val = 27 ∨ b.val = 30) := by decide
   have hc4 : ∀ b : Fin 64, (activeClass b.val = 4) ↔ (b.val ∈ grp4List) := by decide
   have hc5 : ∀ b : Fin 64, (activeClass b.val = 5) ↔ (57 ≤ b.val ∧ b.val ≤ 62) := by decide
+  have hc6 : ∀ b : Fin 64, (activeClass b.val = 6) ↔ (b.val = 29 ∨ b.val = 32) := by decide
   have hs1 : (∑ b : Fin 64, if activeClass b.val = 1 then H b else 0) = H 63 := by
     rw [hpt 63]; apply Finset.sum_congr rfl; intro b _; simp [hc1 b]
+  have hs6 : (∑ b : Fin 64, if activeClass b.val = 6 then H b else 0) = H 29 + H 32 := by
+    rw [hpt 29, hpt 32, ← Finset.sum_add_distrib]
+    apply Finset.sum_congr rfl; intro b _; simp only [hc6 b]
+    by_cases h1 : b.val = 29 <;> by_cases h2 : b.val = 32 <;> simp [h1, h2]
   have hs2 : (∑ b : Fin 64, if activeClass b.val = 2 then H b else 0) = H 53 + H 56 := by
     rw [hpt 53, hpt 56, ← Finset.sum_add_distrib]
     apply Finset.sum_congr rfl; intro b _; simp only [hc2 b]
-    by_cases h1 : b.val = 53 <;> by_cases h2 : b.val = 56 <;> simp [h1, h2] <;> omega
+    by_cases h1 : b.val = 53 <;> by_cases h2 : b.val = 56 <;> simp [h1, h2]
   have hs3 : (∑ b : Fin 64, if activeClass b.val = 3 then H b else 0) =
       H 0 + H 1 + H 25 + H 27 + H 30 := by
     rw [hpt 0, hpt 1, hpt 25, hpt 27, hpt 30]
@@ -1073,7 +1085,7 @@ private theorem activeAt_eq_five_terms (x : Fin 10 → F) :
     apply Finset.sum_congr rfl; intro b _; simp only [hc3 b]
     by_cases h0 : b.val = 0 <;> by_cases h1 : b.val = 1 <;> by_cases h25 : b.val = 25 <;>
       by_cases h27 : b.val = 27 <;> by_cases h30 : b.val = 30 <;>
-      simp [h0, h1, h25, h27, h30] <;> omega
+      simp [h0, h1, h25, h27, h30]
   have hs4 : (∑ b : Fin 64, if activeClass b.val = 4 then H b else 0) =
       (grp4List.map (Payment.blockSelector x)).sum := by
     have hnd : grp4List.Nodup := by decide
@@ -1099,7 +1111,7 @@ private theorem activeAt_eq_five_terms (x : Fin 10 → F) :
     by_cases h57 : b.val = 57 <;> by_cases h58 : b.val = 58 <;> by_cases h59 : b.val = 59 <;>
       by_cases h60 : b.val = 60 <;> by_cases h61 : b.val = 61 <;> by_cases h62 : b.val = 62 <;>
       simp [h57, h58, h59, h60, h61, h62] <;> omega
-  rw [hs1, hs2, hs3, hs4, hs5]
+  rw [hs1, hs6, hs2, hs3, hs4, hs5]
   rfl
 
 theorem selectors_active_refines {sel : Selectors24} {x : Fin 10 → F} (hsel : SelectorsOK sel x) :
@@ -1129,15 +1141,18 @@ theorem selectors_active_refines {sel : Selectors24} {x : Fin 10 → F} (hsel : 
   obtain ⟨s3, es3, cs3, vs3⟩ := f_add s2 l6 cs2 cl6
   obtain ⟨s4, es4, cs4, vs4⟩ := f_add s3 l7 cs3 cl7
   obtain ⟨s5, es5, cs5, vs5⟩ := f_add s4 l9 cs4 cl9
-  obtain ⟨s6, es6, cs6, vs6⟩ := f_add s5 l10 cs5 cl10
-  obtain ⟨s7, es7, cs7, vs7⟩ := f_add s6 l11 cs6 cl11
-  obtain ⟨dot1, edot1, hdot1⟩ := dense_step hdot0 (by decide) ch63 cs7
+  obtain ⟨dot1, edot1, hdot1⟩ := dense_step hdot0 (by decide) ch63 cs5
+  obtain ⟨h29, eh29, ch29, vh29⟩ := rh 29#usize (by decide)
+  obtain ⟨h32, eh32, ch32, vh32⟩ := rh 32#usize (by decide)
+  obtain ⟨b29, eb29, cb29, vb29⟩ := f_add h29 h32 ch29 ch32
+  obtain ⟨ls29, els29, cls29, vls29⟩ := f_add l0 l11 cl0 cl11
+  obtain ⟨dot2, edot2, hdot2⟩ := dense_step hdot1 (by decide) cb29 cls29
   obtain ⟨h53, eh53, ch53, vh53⟩ := rh 53#usize (by decide)
   obtain ⟨h56, eh56, ch56, vh56⟩ := rh 56#usize (by decide)
   obtain ⟨b53, eb53, cb53, vb53⟩ := f_add h53 h56 ch53 ch56
   obtain ⟨l12, el12, cl12, vl12⟩ := rl 12#usize (by decide)
   obtain ⟨ls53, els53, cls53, vls53⟩ := f_add l0 l12 cl0 cl12
-  obtain ⟨dot2, edot2, hdot2⟩ := dense_step hdot1 (by decide) cb53 cls53
+  obtain ⟨dot3, edot3, hdot3⟩ := dense_step hdot2 (by decide) cb53 cls53
   obtain ⟨h0, eh0, ch0, vh0⟩ := rh 0#usize (by decide)
   obtain ⟨h1, eh1, ch1, vh1⟩ := rh 1#usize (by decide)
   obtain ⟨b0a, eb0a, cb0a, vb0a⟩ := f_add h0 h1 ch0 ch1
@@ -1148,7 +1163,7 @@ theorem selectors_active_refines {sel : Selectors24} {x : Fin 10 → F} (hsel : 
   obtain ⟨h30, eh30, ch30, vh30⟩ := rh 30#usize (by decide)
   obtain ⟨b0, eb0, cb0, vb0⟩ := f_add b0c h30 cb0c ch30
   obtain ⟨ls0, els0, cls0, vls0⟩ := f_add l11 l12 cl11 cl12
-  obtain ⟨dot3, edot3, hdot3⟩ := dense_step hdot2 (by decide) cb0 cls0
+  obtain ⟨dot4, edot4, hdot4⟩ := dense_step hdot3 (by decide) cb0 cls0
   -- Group 4: 47 blocks summed in exact order of `Selectors24.active`.
   obtain ⟨h2, eh2, ch2, vh2⟩ := rh 2#usize (by decide)
   obtain ⟨h4, eh4, ch4, vh4⟩ := rh 4#usize (by decide)
@@ -1243,9 +1258,8 @@ theorem selectors_active_refines {sel : Selectors24} {x : Fin 10 → F} (hsel : 
   obtain ⟨g45, eg45, cg45, vg45⟩ := f_add g44 h54 cg44 ch54
   obtain ⟨h55, eh55, ch55, vh55⟩ := rh 55#usize (by decide)
   obtain ⟨g46, eg46, cg46, vg46⟩ := f_add g45 h55 cg45 ch55
-  obtain ⟨lma, elma, clma, vlma⟩ := f_add l0 l11 cl0 cl11
-  obtain ⟨lm, elm, clm, vlm⟩ := f_add lma l12 clma cl12
-  obtain ⟨dot4, edot4, hdot4⟩ := dense_step hdot3 (by decide) cg46 clm
+  obtain ⟨lm, elm, clm, vlm⟩ := f_add ls29 l12 cls29 cl12
+  obtain ⟨dot5, edot5, hdot5⟩ := dense_step hdot4 (by decide) cg46 clm
   obtain ⟨h57, eh57, ch57, vh57⟩ := rh 57#usize (by decide)
   obtain ⟨h58, eh58, ch58, vh58⟩ := rh 58#usize (by decide)
   obtain ⟨p1, ep1, cp1, vp1⟩ := f_add h57 h58 ch57 ch58
@@ -1268,22 +1282,22 @@ theorem selectors_active_refines {sel : Selectors24} {x : Fin 10 → F} (hsel : 
   obtain ⟨lp5, elp5, clp5, vlp5⟩ := f_add lp4 l10 clp4 cl10
   obtain ⟨lp6, elp6, clp6, vlp6⟩ := f_add lp5 l13 clp5 cl13
   obtain ⟨lp7, elp7, clp7, vlp7⟩ := f_add lp6 l14 clp6 cl14
-  obtain ⟨dot5, edot5, hdot5⟩ := dense_step hdot4 (by decide) cp5 clp7
-  obtain ⟨out, eout, cout, vout⟩ := dense_done hdot5
+  obtain ⟨dot6, edot6, hdot6⟩ := dense_step hdot5 (by decide) cp5 clp7
+  obtain ⟨out, eout, cout, vout⟩ := dense_done hdot6
   refine ⟨out, ?_, cout, ?_⟩
   · simp only [Selectors24.active, edot0, eh63, el0, el2, es1, el4, es2, el6, es3, el7, es4,
-      el9, es5, el10, es6, el11, es7, edot1, eh53, eh56, eb53, el12, els53, edot2,
-      eh0, eh1, eb0a, eh25, eb0b, eh27, eb0c, eh30, eb0, els0, edot3,
+      el9, es5, edot1, eh29, eh32, eb29, el11, els29, edot2, eh53, eh56, eb53, el12, els53, edot3,
+      eh0, eh1, eb0a, eh25, eb0b, eh27, eb0c, eh30, eb0, els0, edot4,
       eh2, eh4, eg1, eh5, eg2, eh6, eg3, eh7, eg4, eh8, eg5, eh9, eg6, eh10, eg7, eh11, eg8,
       eh12, eg9, eh13, eg10, eh14, eg11, eh15, eg12, eh16, eg13, eh17, eg14, eh18, eg15, eh19, eg16,
       eh20, eg17, eh21, eg18, eh22, eg19, eh23, eg20, eh24, eg21, eh26, eg22, eh28, eg23, eh31, eg24,
       eh33, eg25, eh34, eg26, eh35, eg27, eh36, eg28, eh37, eg29, eh38, eg30, eh39, eg31, eh40, eg32,
       eh41, eg33, eh42, eg34, eh43, eg35, eh44, eg36, eh45, eg37, eh46, eg38, eh47, eg39, eh48, eg40,
       eh49, eg41, eh50, eg42, eh51, eg43, eh52, eg44, eh54, eg45, eh55, eg46,
-      elma, elm, edot4, eh57, eh58, ep1, eh59, ep2, eh60, ep3, eh61, ep4, eh62, ep5,
-      el1, elp1, el5, elp2, elp3, elp4, elp5, el13, elp6, el14, elp7, edot5, eout, bind_ok]
-  · rw [vout, activeAt_eq_five_terms, vh63, vs7, vs6, vs5, vs4, vs3, vs2, vs1, vl0, vl2, vl4, vl6,
-      vl7, vl9, vl10, vl11, vb53, vh53, vh56, vls53, vl0, vl12, vb0, vb0c, vb0b, vb0a, vh0, vh1,
+      elm, edot5, eh57, eh58, ep1, eh59, ep2, eh60, ep3, eh61, ep4, eh62, ep5,
+      el1, elp1, el5, elp2, elp3, elp4, el10, elp5, el13, elp6, el14, elp7, edot6, eout, bind_ok]
+  · rw [vout, activeAt_eq_five_terms, vh63, vs5, vs4, vs3, vs2, vs1, vl0, vl2, vl4, vl6,
+      vl7, vl9, vb29, vh29, vh32, vls29, vb53, vh53, vh56, vls53, vl0, vl12, vb0, vb0c, vb0b, vb0a, vh0, vh1,
       vh25, vh27, vh30, vls0, vl11, vl12,
       vg46, vg45, vg44, vg43, vg42, vg41, vg40, vg39, vg38, vg37, vg36, vg35, vg34, vg33, vg32,
       vg31, vg30, vg29, vg28, vg27, vg26, vg25, vg24, vg23, vg22, vg21, vg20, vg19, vg18, vg17,
@@ -1291,7 +1305,7 @@ theorem selectors_active_refines {sel : Selectors24} {x : Fin 10 → F} (hsel : 
       vh2, vh4, vh5, vh6, vh7, vh8, vh9, vh10, vh11, vh12, vh13, vh14, vh15, vh16, vh17, vh18,
       vh19, vh20, vh21, vh22, vh23, vh24, vh26, vh28, vh31, vh33, vh34, vh35, vh36, vh37, vh38,
       vh39, vh40, vh41, vh42, vh43, vh44, vh45, vh46, vh47, vh48, vh49, vh50, vh51, vh52, vh54, vh55,
-      vlm, vlma, vl0, vl11, vl12, vp5, vp4, vp3, vp2, vp1, vh57, vh58, vh59, vh60, vh61, vh62,
+      vlm, vls29, vl0, vl11, vl12, vp5, vp4, vp3, vp2, vp1, vh57, vh58, vh59, vh60, vh61, vh62,
       vlp7, vlp6, vlp5, vlp4, vlp3, vlp2, vlp1, vl1, vl2, vl5, vl6, vl9, vl10, vl13, vl14]
     simp only [grp4List, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero,
       UScalar.ofNatCore_val_eq]

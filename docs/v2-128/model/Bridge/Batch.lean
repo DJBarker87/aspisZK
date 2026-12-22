@@ -104,9 +104,7 @@ private theorem extractFromByteIndexV3M_eq_dense_of
 
 def accepts (Q : ℕ) (z : Exchange.Trace) (a : Offer) :=
   acceptedAt v2EquivF_comp v2Geometry v2Packing_comp v2ScaledLayout
-    a.pay a.env a.proof a.claims a.order a.counters Q z ∧
-  V2Model.NonEmptySentinel a.pay.change ∧
-  (a.pay.transfer = true → V2Model.NonEmptySentinel a.pay.recipient)
+    a.pay a.env a.proof a.claims a.order a.counters Q z
 
 local notation "E" => v2EquivF_comp
 local notation "D" => v2Geometry
@@ -137,7 +135,7 @@ theorem recoverBatch {j Q : ℕ} {u : User} {z : Exchange.Trace}
     recovered Q z b := by
   obtain ⟨g, ⟨v⟩, hg⟩ := clean
   have wholeBatch := ha
-  have ha := fun i => (wholeBatch i).1
+  unfold accepts at ha
   simp only [acceptedAt, forall_and] at ha
   obtain ⟨valid, hall⟩ := ha
   choose l rec ok leaves ac using hall

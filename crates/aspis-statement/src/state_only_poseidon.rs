@@ -159,7 +159,7 @@ fn external_linear_lazy_row(input: [[u32; 4]; 4], output: usize) -> QM31 {
 
 /// Addition-only Poseidon external layer with one reduction per output limb.
 #[inline(never)]
-fn external_linear_lazy(state: &mut [QM31; POSEIDON2_WIDTH]) {
+pub(crate) fn external_linear_lazy(state: &mut [QM31; POSEIDON2_WIDTH]) {
     let mut group = 0usize;
     while group < 4 {
         let start = 4 * group;
@@ -292,7 +292,7 @@ fn external_local_packed(input: [QM31; 4]) -> QM31 {
 /// functional.  It avoids materializing and reducing all sixteen final lanes
 /// and introduces no challenge-dependent dot products.
 #[inline(never)]
-fn external_linear_packed(state: [QM31; POSEIDON2_WIDTH]) -> [QM31; 4] {
+pub(crate) fn external_linear_packed(state: [QM31; POSEIDON2_WIDTH]) -> [QM31; 4] {
     let mut local_packed = [QM31::ZERO; 4];
     let mut group = 0usize;
     while group < 4 {
@@ -320,7 +320,7 @@ fn external_linear_packed(state: [QM31; POSEIDON2_WIDTH]) -> [QM31; 4] {
 }
 
 #[inline(never)]
-fn internal_linear_lazy(state: &mut [QM31; POSEIDON2_WIDTH]) {
+pub(crate) fn internal_linear_lazy(state: &mut [QM31; POSEIDON2_WIDTH]) {
     const SHIFTS: [u8; 15] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 13, 14, 15, 16];
     let old_zero = extension_limbs(state[0]);
     let mut part_sum = [0u64; 4];
@@ -448,7 +448,7 @@ fn interpolate_three_constant_limb(
 }
 
 #[inline(always)]
-fn interpolate_three_constant_columns(
+pub(crate) fn interpolate_three_constant_columns(
     weights: [QM31; 3],
     column0: [u32; POSEIDON2_WIDTH],
     column1: [u32; POSEIDON2_WIDTH],

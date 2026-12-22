@@ -13,8 +13,8 @@ local notation "bF" => V2.Refine.OnlineProof.basisF
 local notation "D₀" => v2Geometry
 local notation "pack₀" => V2.Refine.OnlineProof.v2Packing v2Geometry
 
-/-- Extraction failure with exactly the V2-PIN-3 acceptance predicate of `TopIff.ModelAccepted`
-(evaluated on raw `V2-PIN-3` wire traces `t` and proofs `x` via `Pin3Wire.mapTrace` and
+/-- Extraction failure with exactly the V2-PIN-5 acceptance predicate of `TopIff.ModelAccepted`
+(evaluated on raw `V2-PIN-5` wire traces `t` and proofs `x` via `Pin3Wire.mapTrace` and
 `Pin3Wire.swapMagic`). -/
 def wireMiss (p : Payment.Public) (env : Envelope) (Q : ℕ) (t : Exchange.Trace) : Prop :=
   Payment.validate p = some p.toStatement ∧
@@ -28,7 +28,7 @@ def wireMiss (p : Payment.Public) (env : Envelope) (Q : ℕ) (t : Exchange.Trace
     ¬ ∃ y, extract D₀ m (fillScaled v2Layout c.messages (allLeaves D₀ v2Layout t' c))
         a.w v2Scan Payment.perm (Payment.Pin3.relation p.toStatement D₀) = some y ∧
       Valid (Payment.Pin3.relation p.toStatement D₀) y ∧
-      V2Model.Pin3AirRelation p.toStatement D₀ y
+      V2Model.D1AirRelation p.toStatement D₀ y
 
 /-- Dropping the two wire restrictions preserves the witness to an extraction failure. -/
 theorem wireMiss_included (p : Payment.Public) (env : Envelope) (Q : ℕ) (t : Exchange.Trace) :

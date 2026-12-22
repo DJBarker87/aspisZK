@@ -23,7 +23,7 @@ theorem earlier_split {ks pre post u v : List Bytes} {x y : Bytes}
   simp [List.take_of_length_le]
 
 theorem probe_prefix {H : Bytes → Block} {ks : List Bytes} {pos : Fin ks.reverse.length}
-    {i : Test} {k : Fin (streamCount i)} {j : Fin (width i)} {d : Digest} :
+    {i : Test} {k : Fin (v2 e i).count} {j : Fin (width i)} {d : Digest} :
     probe e (history H ks) pos i k j = some d ↔
     FirstDraw e H ks pos.val ⟨i,k,j⟩ d := by
   rw [probe_iff]

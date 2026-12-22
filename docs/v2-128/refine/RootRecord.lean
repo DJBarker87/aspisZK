@@ -56,7 +56,7 @@ theorem parsed_row {d z : Digest} {rs : List ℕ} {j : Script Q} {x claims : Byt
     simp only [List.foldlM_cons,Option.bind_eq_bind,Option.bind_eq_some_iff] at run
     obtain ⟨v,one,rest⟩ := run
     rcases List.mem_cons.mp mem with rfl|later
-    · simp only [step,Option.bind_eq_bind,Option.bind_eq_some_iff] at one
+    · simp only [Sequential.step,Option.bind_eq_bind,Option.bind_eq_some_iff] at one
       obtain ⟨f,fr,_,gu,_⟩ := one
       exact ⟨d,f,fr,by by_contra ne; simp [guard,ne] at gu⟩
     exact ih rest later

@@ -12,7 +12,7 @@ pub fn powers<const N:usize>(x:E)->[E;N]{
   out[i]=p;
   i+=1;
   if i==N { return out; }
-  p=p.mul(x);
+  p=if i==1 { x } else { p.mul(x) };
  }
  out
 }
@@ -207,10 +207,15 @@ impl Weights {
         let points=aspis_core::state_only_prefix::r0::statement_points(alpha);
         let extra=[alpha[8],alpha[9]];
         let mut factors=[[[K::ZERO;4];5];5];
-        for k in 0..3 { for d in 0..5 {
+        // Absorption complements coordinates 6 and 7, i.e. digit 4.
+        const _: () = assert!(TAU[4]==1);
+        for k in 0..2 { for d in 0..5 {
             let a=points[k][9-2*TAU[d]]; let b=points[k][8-2*TAU[d]];
-            factors[k][d]=[K::ONE.sub(a).mul(K::ONE.sub(b)),a.mul(K::ONE.sub(b)),K::ONE.sub(a).mul(b),a.mul(b)];
+            let ab=a.mul(b);
+            factors[k][d]=[K::ONE.sub(a).sub(b).add(ab),a.sub(ab),b.sub(ab),ab];
         }}
+        factors[2]=factors[0];
+        factors[2][4].reverse();
         for k in 0..2 {
             factors[3+k][0]=[K::ONE,z[k].y,z[k].x,z[k].x.mul(z[k].y)];
             let mut x=double(z[k].x);
@@ -223,7 +228,7 @@ impl Weights {
     pub fn raw(&self,kind:usize,j:usize)->K {
         match kind {
             0=>if aspis_core::r0::opening::inactive(self.variant.row(j)).unwrap() {K::ONE} else {K::ZERO},
-            4=>if j<56 { self.extra[j/28].pow((j%28) as u64) } else {K::ZERO},
+            4=>if ((64..320).contains(&j) || j>=960) && j%16<14 { self.points[0][if j<320 {(j-64)/32} else {8+(j-960)/32}].pow((j%16+14*((j/16)%2)) as u64) } else {K::ZERO},
             1..=3 if self.variant==Variant::D => {
                 let r=self.variant.row(j);
                 raw_point_product(&self.points[kind-1],r) // pv-aspis-r2s: the former `(0..10).fold(..)`, a counted loop at the end of this file
@@ -313,8 +318,8 @@ impl Weights {
             let mut low=[E::ZERO;16];
             for s in 0..16 { low[s]=ap0[PERM[s%4]].mul(ap1[PERM[s/4]]).mul_m31(QUARTER.mul(QUARTER)); }
             parts[0]=grouped_inactive_pair(self,f,&low);
-            let libra=if self.variant==Variant::S2 {factored_s2_libra_weights(&ap0,&ap1,self.extra)}else{twofold_libra_weights(&low,self.extra)};
-            for j in 0..4 {parts[4]=parts[4].add(field(f,j).mul(libra[j]));}
+            if self.variant != Variant::S2 {return Err(Error::Parse);}
+            for j in 0..20 {parts[4]=parts[4].add(field(f,j).mul(self.dual_raw(4,j,alpha)));}
         }
         #[cfg(feature="prover")]
         for kind in 0..7 {
@@ -369,36 +374,87 @@ impl Weights {
     /// digits, so their extension is the product of three four-term sums. The
     /// inactive row is constant on twelve groups of positions. The Libra row
     /// is supported on positions 0..4.
-    fn row_product(&self,k:usize,digits:&[[K;4];3])->Result<K,Error> {
-        let mut product=K::ONE;
+    fn row_product(&self,k:usize,digits:&[[E;4];3])->Result<E,Error> {
+        let mut product=E::ONE;
         for d in 0..3 {
             let value=digit_dot(&digits[d],&self.factors[k][d+2])?;
             product=if d==0 {value} else {product.mul(value)};
         }
         Ok(product)
     }
-    fn product_rows(&self,ap0:&[E;4],ap1:&[E;4],digits:&[[K;4];3],parts:&mut [E;7])->Result<(),Error> {
+    fn product_rows(&self,ap0:&[E;4],ap1:&[E;4],digits:&[[E;4];3],parts:&mut [E;7])->Result<(),Error> {
         const KINDS:[usize;5]=[1,2,3,5,6];
+        let mut shared=E::ONE;
         for k in 0..5 {
-            let product=self.row_product(k,digits)?;
+            if k==2 && self.factors[0][..4]==self.factors[2][..4] {
+                parts[3]=shared.mul(digit_dot(&digits[2],&self.factors[2][4])?);
+                continue;
+            }
             let scale=Self::scalar_factor(&self.factors[k][0],ap0).mul(Self::scalar_factor(&self.factors[k][1],ap1));
-            parts[KINDS[k]]=scale.mul_qm31(product);
+            if k==0 {
+                shared=scale.mul(digit_dot(&digits[0],&self.factors[0][2])?)
+                            .mul(digit_dot(&digits[1],&self.factors[0][3])?);
+                parts[1]=shared.mul(digit_dot(&digits[2],&self.factors[0][4])?);
+            } else {
+                parts[KINDS[k]]=scale.mul(self.row_product(k,digits)?);
+            }
         }
         Ok(())
     }
     /// The inactive row through its tensor form.
-    fn inactive_tensor(ap0:&[E;4],ap1:&[E;4],groups:&[K;12])->Result<E,Error> {
-        let mut m=[K::ZERO;16];
-        for g in 0..12 { for bit in 0..16 { if S2_INACTIVE_MASKS[g]&(1<<(bit as u32))!=0 {m[bit]=m[bit].add(groups[g]);} } }
-        let mut total=E::ZERO;
-        for b in 0..4 {
-            let inner=perm_dot(ap0,&m,4*b)?;
-            total=total.add(ap1[PERM[b]].mul(inner));
-        }
+    fn inactive_tensor(ap0:&[E;4],ap1:&[E;4],groups:&[E;12])->Result<E,Error> {
+        let s0=groups[0].add(groups[1]);
+        let s1=s0.add(groups[4]);
+        let s2=s1.add(groups[5]);
+        let s3=s2.add(groups[6]);
+        let s4=s3.add(groups[7]);
+        let s5=groups[4].add(groups[5]);
+        let s6=s5.add(groups[6]);
+        let s7=s6.add(groups[7]);
+        let s8=groups[1].add(groups[3]);
+        let s9=s8.add(groups[4]);
+        let s10=s9.add(groups[5]);
+        let s11=s10.add(groups[6]);
+        let s12=s11.add(groups[7]);
+        let s13=s12.add(groups[10]);
+        let s14=groups[2].add(groups[4]);
+        let s15=s14.add(groups[5]);
+        let s16=s15.add(groups[6]);
+        let s17=s16.add(groups[7]);
+        let s18=s7.add(groups[11]);
+        let s19=s7.add(groups[9]);
+        let s20=groups[1].add(groups[2]);
+        let s21=s20.add(groups[3]);
+        let s22=s21.add(groups[4]);
+        let s23=s22.add(groups[7]);
+        let s24=s23.add(groups[8]);
+        let s25=s24.add(groups[9]);
+        let s26=s25.add(groups[10]);
+        let s27=s0.add(groups[2]);
+        let s28=s27.add(groups[6]);
+        let s29=s28.add(groups[7]);
+        let s30=s29.add(groups[8]);
+        let s31=s30.add(groups[9]);
+        let s32=s31.add(groups[10]);
+        let s33=s32.add(groups[11]);
+        let s34=ap0[PERM[1]].add(ap0[PERM[2]]);
+        let s35=s34.add(ap0[PERM[3]]);
+        let s36=s4.add(s7.mul(s35));
+        let s37=ap0[PERM[0]].add(ap0[PERM[1]]);
+        let s38=s7.mul(s37).add(s13.mul(ap0[PERM[2]]));
+        let s39=s38.add(s17.mul(ap0[PERM[3]]));
+        let s40=s18.add(s7.mul(s35));
+        let s41=s7.add(s19.mul(ap0[PERM[1]]));
+        let s42=s41.add(s26.mul(ap0[PERM[2]]));
+        let s43=s42.add(s33.mul(ap0[PERM[3]]));
+        let s44=s36.add(s39.mul(ap1[PERM[1]]));
+        let s45=s44.add(s40.mul(ap1[PERM[2]]));
+        let s46=s45.add(s43.mul(ap1[PERM[3]]));
+        let total=s46;
         Ok(total.mul_m31(QUARTER.mul(QUARTER)))
     }
     #[inline(never)]
-    pub fn mle_at(&self,alpha:&[E],kappa:E,eq:&[K;64],digits:&[[K;4];3])->Result<E,Error> {
+    pub fn mle_at(&self,alpha:&[E],kappa:E,eq:&[E;64],digits:&[[E;4];3])->Result<E,Error> {
         if self.variant!=Variant::S2||alpha.len()!=2 {return Err(Error::Parse);}
         let ap0=powers::<4>(alpha[0]);
         let ap1=powers::<4>(alpha[1]);
@@ -406,33 +462,32 @@ impl Weights {
         self.product_rows(&ap0,&ap1,digits,&mut parts)?;
         let groups=inactive_groups(eq);
         parts[0]=Self::inactive_tensor(&ap0,&ap1,&groups)?;
-        let libra=factored_s2_libra_weights(&ap0,&ap1,self.extra);
-        parts[4]=libra_at(&libra,eq)?;
+        parts[4]=mask_weight(&ap0,&ap1,&self.points[0],eq);
         Ok(kappa_sum(kappa,&parts))
     }
 }
-fn inactive_groups(eq:&[K;64])->[K;12] {
-    let mut groups=[K::ZERO;12];
+fn inactive_groups(eq:&[E;64])->[E;12] {
+    let mut groups=[E::ZERO;12];
     for j in 0..64 { let g=S2_INACTIVE_GROUPS[j] as usize; groups[g]=groups[g].add(eq[j]); }
     groups
 }
 fn kappa_sum(kappa:E,parts:&[E;7])->E {
-    let k=powers::<7>(kappa);let mut sum=E::ZERO;
-    for kind in 0..7 {sum=sum.add(k[kind].mul(parts[kind]));}
+    let mut sum=parts[6];
+    for kind in (0..6).rev(){sum=sum.mul(kappa).add(parts[kind]);}
     sum
 }
-fn digit_dot(digits:&[K;4],factors:&[K;4])->Result<K,Error> {
-    let mut dot=crate::fast_pairing::KbyKDot::new();
+fn digit_dot(digits:&[E;4],factors:&[K;4])->Result<E,Error> {
+    let mut dot=crate::fast_pairing::EbyKDot::new();
     for m in 0..4 { match dot.push(digits[m],factors[m]) { Ok(()) => {}, Err(_) => return Err(Error::Parse) } }
     Ok(dot.finish())
 }
-fn perm_dot(ap:&[E;4],m:&[K;16],base:usize)->Result<E,Error> {
-    let mut dot=crate::fast_pairing::EbyKDot::new();
+fn perm_dot(ap:&[E;4],m:&[E;16],base:usize)->Result<E,Error> {
+    let mut dot=crate::fast_pairing::EbyEDot::new();
     for a in 0..4 { match dot.push(ap[PERM[a]],m[a+base]) { Ok(()) => {}, Err(_) => return Err(Error::Parse) } }
     Ok(dot.finish())
 }
-fn libra_at(libra:&[E;4],eq:&[K;64])->Result<E,Error> {
-    let mut dot=crate::fast_pairing::EbyKDot::new();
+fn libra_at(libra:&[E;4],eq:&[E;64])->Result<E,Error> {
+    let mut dot=crate::fast_pairing::EbyEDot::new();
     for j in 0..4 { match dot.push(libra[j],eq[j]) { Ok(()) => {}, Err(_) => return Err(Error::Parse) } }
     Ok(dot.finish())
 }
@@ -465,8 +520,7 @@ impl Weights {
         for s in 0..16 { low[s]=ap0[PERM[s%4]].mul(ap1[PERM[s/4]]).mul_m31(QUARTER.mul(QUARTER)); }
         parts[0]=grouped_inactive_pair(self,f,&low);
         mark(3);
-        let libra=factored_s2_libra_weights(&ap0,&ap1,self.extra);
-        for j in 0..4 {parts[4]=parts[4].add(field(f,j).mul(libra[j]));}
+        for j in 0..20 {parts[4]=parts[4].add(field(f,j).mul(self.dual_raw(4,j,alpha)));}
         mark(4);
         let k=powers::<7>(kappa);let mut sum=E::ZERO;
         for kind in 0..7 {sum=sum.add(k[kind].mul(parts[kind]));}
@@ -910,5 +964,139 @@ mod publication_weights_shift_pin {
                 }}}
             }
         }
+    }
+}
+
+// Two aligned blocks per coordinate. Each block uses 14 entries.
+#[inline(never)]
+fn mask_weight(a:&[E;4], b:&[E;4], point:&[K;10], eq:&[E;64])->E {
+    let mut sum=E::ZERO;
+    for i in 0..10 {
+        let x=point[i];
+        let x2=x.square();
+        let x4=x2.square();
+        let x8=x4.square();
+        let first=a[PERM[0]].add(a[PERM[1]].mul_qm31(x));
+        let low=first.add(a[PERM[2]].add(a[PERM[3]].mul_qm31(x)).mul_qm31(x2));
+        let high=b[PERM[0]].add(b[PERM[1]].mul_qm31(x4)).add(b[PERM[2]].mul_qm31(x8));
+        let x12=x4.mul(x8);
+        let block=low.mul(high).add(first.mul(b[PERM[3]]).mul_qm31(x12));
+        let slot=if i<8 {4+2*i} else {44+2*i};
+        let pair=eq[slot].add(eq[slot+1].mul_qm31(x12.mul(x2)));
+        sum=sum.add(block.mul(pair));
+    }
+    sum.mul_m31(QUARTER.mul(QUARTER))
+}
+// BEGIN POINT WEIGHTS
+// S2 stores the five pairs of Boolean variables in TAU order.
+pub struct PointWeights {
+    base:Box<Weights>,
+    points:[[E;10];3],
+}
+impl PointWeights {
+    pub fn new(alpha:[E;10],z:&[SecureCirclePoint;2])->Result<Self,Error> {
+        use aspis_statement::pool_v1::point_poseidon::{successor_point,xor12_point};
+        Ok(Self {
+            base:Weights::new(Variant::S2,&[K::ZERO;10],z)?,
+            points:[alpha,successor_point(&alpha),xor12_point(&alpha)],
+        })
+    }
+    pub fn raw(&self,kind:usize,j:usize)->E {
+        match kind {
+            1..=3 => {
+                let row=Variant::S2.row(j);
+                self.points[kind-1].iter().enumerate().fold(E::ONE,|p,(i,x)|{
+                    p.mul(if row&(512>>i)==0 {E::ONE.sub(*x)} else {*x})
+                })
+            }
+            4 => {
+                if j%16>=14 {return E::ZERO;}
+                let i=match j {64..=319=>(j-64)/32,960..=1023=>8+(j-960)/32,_=>return E::ZERO};
+                self.points[0][i].pow((j%16+14*((j/16)%2)) as u64)
+            }
+            _ => E::from_qm31(self.base.raw(kind,j))
+        }
+    }
+    pub fn materialize(&self,kappa:E)->Vec<E> {
+        (0..1024).map(|j| kappa_sum(kappa,&core::array::from_fn(|k|self.raw(k,j)))).collect()
+    }
+    #[cfg(feature="prover")]
+    pub fn mle_at(&self,fold:[E;2],kappa:E,r:[E;6])->Result<E,Error>{
+        let a=powers::<4>(fold[0]);
+        let b=powers::<4>(fold[1]);
+        let digits:[[E;4];3]=core::array::from_fn(|d|{
+            let x=r[2*d]; let y=r[2*d+1]; let xy=x.mul(y);
+            [E::ONE.sub(x).sub(y).add(xy),x.sub(xy),y.sub(xy),xy]
+        });
+        let eq=core::array::from_fn(|j|digits[0][j&3].mul(digits[1][(j>>2)&3]).mul(digits[2][j>>4]));
+        self.at_table(fold,kappa,r,&eq,&digits)
+    }
+    #[inline(never)]
+    pub fn at_table(&self,fold:[E;2],kappa:E,r:[E;6],eq:&[E;64],digits:&[[E;4];3])->Result<E,Error>{
+        let a=powers::<4>(fold[0]);
+        let b=powers::<4>(fold[1]);
+        let mut parts=[E::ZERO;7];
+        parts[0]=Weights::inactive_tensor(&a,&b,&inactive_groups(eq))?;
+        parts[4]=point_mask_weight(&a,&b,&self.points[0],eq);
+        for k in 0..2 {
+            let f=&self.base.factors[3+k];
+            parts[5+k]=Weights::scalar_factor(&f[0],&a).mul(Weights::scalar_factor(&f[1],&b))
+                .mul(self.base.row_product(3+k,digits)?);
+        }
+        // At the first two digits evaluate the bilinear interpolation of
+        // the four permuted powers. The other three digits factor by bit.
+        let scale=|q:&[E;10],d:usize,p:&[E;4]|{
+            let x=q[9-2*TAU[d]]; let y=q[8-2*TAU[d]];
+            let lo=E::ONE.add(x.mul(p[3].sub(E::ONE)));
+            let hi=p[2].add(x.mul(p[1].sub(p[2])));
+            lo.add(y.mul(hi.sub(lo))).mul_m31(QUARTER)
+        };
+        let factors=r.map(|t|t.add(t).sub(E::ONE));
+        for k in 0..2 {
+            let q=&self.points[k];
+            let mut product=scale(q,0,&a).mul(scale(q,1,&b));
+            let mut flipped=E::ZERO;
+            for i in 0..6 {
+                let x=q[9-2*TAU[2+i/2]-i%2];
+                let weight=E::ONE.sub(r[i]).add(x.mul(factors[i]));
+                if k==0 && i>=4 {
+                    if i==4 {flipped=product;}
+                    flipped=flipped.mul(E::ONE.sub(weight));
+                }
+                product=product.mul(weight);
+            }
+            parts[1+k]=product;
+            if k==0 {parts[3]=flipped;}
+        }
+        Ok(kappa_sum(kappa,&parts))
+    }
+}
+fn point_mask_weight(a:&[E;4], b:&[E;4], point:&[E;10], eq:&[E;64])->E {
+    let mut sum=E::ZERO;
+    for i in 0..10 {
+        let x=point[i];
+        let px=aspis_statement::pool_v1::point_field::Prepared::new(x);
+        let x2=px.mul(x);
+        let x4=x2.square();
+        let x8=x4.square();
+        let first=a[PERM[0]].add(px.mul(a[PERM[1]]));
+        let low=first.add(a[PERM[2]].add(px.mul(a[PERM[3]])).mul(x2));
+        let high=b[PERM[0]].add(b[PERM[1]].mul(x4)).add(b[PERM[2]].mul(x8));
+        let x12=x4.mul(x8);
+        let block=low.mul(high).add(first.mul(b[PERM[3]]).mul(x12));
+        let slot=if i<8 {4+2*i} else {44+2*i};
+        let pair=eq[slot].add(eq[slot+1].mul(x12.mul(x2)));
+        sum=sum.add(block.mul(pair));
+    }
+    sum.mul_m31(QUARTER.mul(QUARTER))
+}
+
+impl PointWeights {
+    pub fn dual_raw(&self,kind:usize,j:usize,alpha:&[E])->E {
+        let a=powers::<4>(alpha[0]);
+        let b=powers::<4>(alpha[1]);
+        (0..16).fold(E::ZERO,|sum,s|sum.add(
+            a[PERM[s%4]].mul(b[PERM[s/4]]).mul(self.raw(kind,16*j+s))
+        )).mul_m31(QUARTER.mul(QUARTER))
     }
 }

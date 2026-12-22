@@ -74,8 +74,8 @@ def replay : Prop :=
       v2ScaledLayout view.1 log success lv pay envelope proofBytes claimsBytes.data counters order
 
 theorem acceptance : V2.Campaign.Pin3.accepts 1287 view.1 offer ↔ replay :=
-  ⟨fun h => h.1.2,fun h =>
-    ⟨⟨structural.2.2.2.1,h⟩,structural.2.2.2.2⟩⟩
+  ⟨fun h => h.2,fun h =>
+    ⟨structural.2.2.2.1,h⟩⟩
 
 #print axioms fixedLink
 #print axioms noConstantLink

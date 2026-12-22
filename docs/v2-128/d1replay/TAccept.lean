@@ -15,7 +15,7 @@ set_option autoImplicit false
 set_option maxRecDepth 4096
 
 theorem tAccepts : V2.Campaign.Pin3.accepts 2535 tr (offers ⟨0, by decide⟩) := by
-  refine ⟨⟨transfer_validate, tLog, tRecorded, tSuccess, tLeaves, ?_⟩, transfer_change_sentinel, fun _ => transfer_recipient_sentinel⟩
+  refine ⟨transfer_validate, tLog, tRecorded, tSuccess, tLeaves, ?_⟩
   have hpp : parseProof tr (Run.script tRecorded) (offers ⟨0, by decide⟩).proof
       (offers ⟨0, by decide⟩).claims (offers ⟨0, by decide⟩).counters
       (publicBytes (offers ⟨0, by decide⟩).pay (offers ⟨0, by decide⟩).env) ≠ none := by

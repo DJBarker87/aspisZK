@@ -1,6 +1,7 @@
 //! UNPROVED COST PROBE. P2 semantic layer in K plus the specified D14 tail.
 use crate::r1_wire::{self as wire, Challenges, Error, Prefix, SemanticTranscript};
 use alloc::boxed::Box;
+use aspis_core::field::WideExact as E;
 use aspis_core::{Digest32, circle::SecureCirclePoint, field::QM31};
 use aspis_statement::pool_v1::pair_forest_semantic_terminal::r0::Public;
 
@@ -15,11 +16,11 @@ pub struct Verified<H: Digest32> {
     pub z: [SecureCirclePoint; 2],
     pub transcript: SemanticTranscript<H>,
     #[cfg(feature = "prover")]
-    pub round_checks: [[QM31; 3]; 10],
+    pub round_checks: [[E; 3]; 10],
     #[cfg(feature = "prover")]
-    pub terminal: QM31,
+    pub terminal: E,
     #[cfg(feature = "prover")]
-    pub masked_terminal: QM31,
+    pub masked_terminal: E,
 }
 
 pub fn decode<const N: usize>(row: u8, bytes: &[u8]) -> Result<[QM31; N], Error> {
@@ -179,59 +180,54 @@ mod lazy_boundary_tests {
     }
 }
 
-#[cfg(not(feature = "lazy-horner"))]
-fn semantic_value(polynomial: &[QM31; 28], alpha: &[QM31; 10], round: usize) -> QM31 {
-        let mut value = QM31::ZERO;
-        let mut i = 28;
-        while i > 0 { i -= 1; value = value.mul(alpha[round]).add(polynomial[i]); }
-        // Preserve the deployed alternative's source lines.
-    value
-}
-/// Aspis new gate (replaces the pinned `semantic_value` when `lazy-horner` is on); equality with the pinned function is owed.
-#[cfg(feature = "lazy-horner")]
-fn semantic_value(polynomial: &[QM31; 28], alpha: &[QM31; 10], round: usize) -> QM31 {
-        // The deployed form (`lazy-horner` is on in the deployed verifier build): `mul_add` is
-        // `mul` then `add` unless `aspis-core/lazy-horner` is on, when it reduces once.
-        let mut value = QM31::ZERO;
-        let mut i = 28;
-        while i > 0 {
-            i -= 1;
-            value = value.mul_add(alpha[round], polynomial[i]);
+
+#[inline(never)]
+fn wide_round(row:u8, bytes:&[u8], running:E, alpha:QM31)->Result<E,Error>{
+    // The caller has a validated record. Load each limb once in Horner order.
+    let mut p = [[0u64;8];28];
+    let mut sums = [0u64;8];
+    for (i, b) in bytes.chunks_exact(32).enumerate() {
+        let load = |at:usize| u32::from_le_bytes(b[at..at+4].try_into().unwrap()) as u64;
+        p[i] = [load(0),load(4),load(16),load(20),load(8),load(12),load(24),load(28)];
+        for k in 0..8 { sums[k] += p[i][k]; }
+    }
+    let order = |q:E| {
+        let [a,b,c,d,e,f,g,h] = q.to_limbs();
+        [a,b,e,f,c,d,g,h].map(u64::from)
+    };
+    let want = order(running);
+    for k in 0..8 {
+        if aspis_core::field::M31::reduce_u64(sums[k]+p[0][k]).0 as u64 != want[k] {
+            return Err(Error::Boundary {round:(row-15) as usize});
         }
-    value
+    }
+    let [a,b,e,f,c,d,g,h] = horner_k(alpha, &p);
+    E::from_limbs([a,b,c,d,e,f,g,h].map(|x|x as u32)).ok_or(Error::Public)
 }
 
 #[cfg(not(feature = "prover"))]
-fn semantic_round<H: Digest32>(prefix: &Prefix<'_>, mut transcript: SemanticTranscript<H>, mut alpha: [QM31; 10], mut running: QM31, round: usize) -> Result<(QM31, [QM31; 10], SemanticTranscript<H>), Error> {
+fn semantic_round<H: Digest32>(prefix: &Prefix<'_>, mut transcript: SemanticTranscript<H>, mut alpha: [QM31; 10], mut running: E, round: usize) -> Result<(E, [QM31; 10], SemanticTranscript<H>), Error> {
         let row = 15 + round as u8;
-        let polynomial = prefix.validated_record(row)?.decode_k::<28>(0)?;
-        let boundary = semantic_boundary(&polynomial);
-        if boundary != running {
-            return Err(Error::Boundary { round });
-        }
-        alpha[round] = transcript.semantic_validated(prefix.validated_record(row)?)?;
-        let value = semantic_value(&polynomial, &alpha, round);
+        let record = prefix.validated_record(row)?;
+        alpha[round] = transcript.semantic_validated(record)?;
+        let value = wide_round(row,record.payload(),running,alpha[round])?;
         #[cfg(feature = "prover")]
         {
-            round_checks[round] = [running, boundary, value];
+            round_checks[round] = [running, running, value];
         }
         running = value;
     Ok((running, alpha, transcript))
 }
 
 #[cfg(feature = "prover")]
-fn semantic_round<H: Digest32>(prefix: &Prefix<'_>, mut transcript: SemanticTranscript<H>, mut alpha: [QM31; 10], mut running: QM31, round: usize, mut round_checks: [[QM31; 3]; 10]) -> Result<(QM31, [QM31; 10], SemanticTranscript<H>, [[QM31; 3]; 10]), Error> {
+fn semantic_round<H: Digest32>(prefix: &Prefix<'_>, mut transcript: SemanticTranscript<H>, mut alpha: [QM31; 10], mut running: E, round: usize, mut round_checks: [[E; 3]; 10]) -> Result<(E, [QM31; 10], SemanticTranscript<H>, [[E; 3]; 10]), Error> {
         let row = 15 + round as u8;
-        let polynomial = prefix.validated_record(row)?.decode_k::<28>(0)?;
-        let boundary = semantic_boundary(&polynomial);
-        if boundary != running {
-            return Err(Error::Boundary { round });
-        }
-        alpha[round] = transcript.semantic_validated(prefix.validated_record(row)?)?;
-        let value = semantic_value(&polynomial, &alpha, round);
+        let record = prefix.validated_record(row)?;
+        alpha[round] = transcript.semantic_validated(record)?;
+        let value = wide_round(row,record.payload(),running,alpha[round])?;
         #[cfg(feature = "prover")]
         {
-            round_checks[round] = [running, boundary, value];
+            round_checks[round] = [running, running, value];
         }
         running = value;
     Ok((running, alpha, transcript, round_checks))
@@ -239,11 +235,11 @@ fn semantic_round<H: Digest32>(prefix: &Prefix<'_>, mut transcript: SemanticTran
 
 #[cfg(not(feature = "prover"))]
 #[inline(never)]
-fn semantic_rounds<H: Digest32>(prefix: &Prefix<'_>, mut transcript: SemanticTranscript<H>) -> Result<(QM31, [QM31; 10], SemanticTranscript<H>), Error> {
-    let mut running = prefix.validated_record(14)?.decode_k::<1>(0)?[0];
+fn semantic_rounds<H: Digest32>(prefix: &Prefix<'_>, mut transcript: SemanticTranscript<H>) -> Result<(E, [QM31; 10], SemanticTranscript<H>), Error> {
+    let mut running = wire::decode_values::<1>(14,prefix.validated_record(14)?.payload())?[0];
     let mut alpha = [QM31::ZERO; 10];
     #[cfg(feature = "prover")]
-    let mut round_checks = [[QM31::ZERO; 3]; 10];
+    let mut round_checks = [[E::ZERO; 3]; 10];
     {
         let round = 0usize;
         (running, alpha, transcript) = semantic_round(prefix, transcript, alpha, running, round)?;
@@ -289,11 +285,11 @@ fn semantic_rounds<H: Digest32>(prefix: &Prefix<'_>, mut transcript: SemanticTra
 
 #[cfg(feature = "prover")]
 #[inline(never)]
-fn semantic_rounds<H: Digest32>(prefix: &Prefix<'_>, mut transcript: SemanticTranscript<H>) -> Result<(QM31, [QM31; 10], SemanticTranscript<H>, [[QM31; 3]; 10]), Error> {
-    let mut running = prefix.validated_record(14)?.decode_k::<1>(0)?[0];
+fn semantic_rounds<H: Digest32>(prefix: &Prefix<'_>, mut transcript: SemanticTranscript<H>) -> Result<(E, [QM31; 10], SemanticTranscript<H>, [[E; 3]; 10]), Error> {
+    let mut running = wire::decode_values::<1>(14,prefix.validated_record(14)?.payload())?[0];
     let mut alpha = [QM31::ZERO; 10];
     #[cfg(feature = "prover")]
-    let mut round_checks = [[QM31::ZERO; 3]; 10];
+    let mut round_checks = [[E::ZERO; 3]; 10];
     {
         let round = 0usize;
         (running, alpha, transcript, round_checks) = semantic_round(prefix, transcript, alpha, running, round, round_checks)?;
@@ -354,17 +350,11 @@ fn verify_finish<H: Digest32>(public: Public<'_>, prefix: Prefix<'_>, transcript
         eta: challenges.eta,
     };
     let terminal = public
-        .terminal_qm31(&claims, &alpha, &original_challenges)
+        .terminal_v2(&claims, &alpha, &original_challenges, &transcript.wide)
         .map_err(|_| Error::Public)?;
     mark(obs, 3);
-    let mask = aspis_core::state_only_hiding::state_only_selected_mask_value(
-        &core::array::from_fn(|i| claims[0][i]),
-        &core::array::from_fn(|i| claims[0][16 + i]),
-        claims[0][27],
-        &alpha,
-    );
     let extra = prefix.validated_record(25)?.decode_k::<29>(87)?;
-    let masked_terminal = mask.add(challenges.eta.mul(terminal)).add(extra[28]);
+    let masked_terminal = E::new(extra[28],extra[27]).add(transcript.wide[11].mul(terminal));
     if running != masked_terminal {
         return Err(Error::Terminal);
     }
@@ -384,14 +374,14 @@ fn verify_finish<H: Digest32>(public: Public<'_>, prefix: Prefix<'_>, transcript
         }
         for (i, row) in round_checks.iter().enumerate() {
             for (j, x) in row.iter().enumerate() {
-                crate::trace::value(1, 3 * i + j, aspis_core::field::WideExact::from_qm31(*x));
+                crate::trace::value(1, 3 * i + j, *x);
             }
         }
-        crate::trace::value(2, 0, aspis_core::field::WideExact::from_qm31(terminal));
+        crate::trace::value(2, 0, terminal);
         crate::trace::value(
             2,
             1,
-            aspis_core::field::WideExact::from_qm31(masked_terminal),
+            masked_terminal,
         );
     }
     if z0 == z1 {
@@ -453,16 +443,10 @@ fn verify_finish_unobserved<H: Digest32>(public: Public<'_>, prefix: Prefix<'_>,
         eta: challenges.eta,
     };
     let terminal = public
-        .terminal_qm31(&claims, &alpha, &original_challenges)
+        .terminal_v2(&claims, &alpha, &original_challenges, &transcript.wide)
         .map_err(|_| Error::Public)?;
-    let mask = aspis_core::state_only_hiding::state_only_selected_mask_value(
-        &core::array::from_fn(|i| claims[0][i]),
-        &core::array::from_fn(|i| claims[0][16 + i]),
-        claims[0][27],
-        &alpha,
-    );
     let extra = prefix.validated_record(25)?.decode_k::<29>(87)?;
-    let masked_terminal = mask.add(challenges.eta.mul(terminal)).add(extra[28]);
+    let masked_terminal = E::new(extra[28],extra[27]).add(transcript.wide[11].mul(terminal));
     if running != masked_terminal {
         return Err(Error::Terminal);
     }
@@ -480,14 +464,14 @@ fn verify_finish_unobserved<H: Digest32>(public: Public<'_>, prefix: Prefix<'_>,
         }
         for (i, row) in round_checks.iter().enumerate() {
             for (j, x) in row.iter().enumerate() {
-                crate::trace::value(1, 3 * i + j, aspis_core::field::WideExact::from_qm31(*x));
+                crate::trace::value(1, 3 * i + j, *x);
             }
         }
-        crate::trace::value(2, 0, aspis_core::field::WideExact::from_qm31(terminal));
+        crate::trace::value(2, 0, terminal);
         crate::trace::value(
             2,
             1,
-            aspis_core::field::WideExact::from_qm31(masked_terminal),
+            masked_terminal,
         );
     }
     if z0 == z1 {
@@ -551,4 +535,30 @@ pub(crate) fn publication_compare_default_helpers<H: Digest32>(public:Public<'_>
         assert_eq!(semantic_boundary(&polynomial),publication_default_pins::semantic_boundary_pinned(&polynomial));
         assert_eq!(semantic_value(&polynomial,&verified.alpha,round),publication_default_pins::semantic_value_pinned(&polynomial,&verified.alpha,round));
     }
+}
+
+#[inline(never)]
+fn horner_k(alpha: QM31, p: &[[u64;8];28]) -> [u64;8] {
+    const P: u64 = 2147483647;
+    let fold = |v:u64| (v & P) + (v >> 31);
+    let red = |v:u64| { let v=fold(fold(v)); if v>=P {v-P} else {v} };
+    let [x,y,z,w,_,_,_,_] = E::from_qm31(alpha).to_limbs().map(u64::from);
+    let r = red(2*z + P - w);
+    let t = red(z + 2*w);
+    let mut a = p[27];
+    // The two K components occupy slots (0,1,4,5) and (2,3,6,7).
+    // Each sum is at most 4*P*(P-1)+(P-1), which fits in u64.
+    for j in (0..27).rev() {
+        a = [
+            red(a[0]*x+a[1]*(P-y)+a[4]*r+a[5]*(P-t)+p[j][0]),
+            red(a[0]*y+a[1]*x+a[4]*t+a[5]*r+p[j][1]),
+            red(a[2]*x+a[3]*(P-y)+a[6]*r+a[7]*(P-t)+p[j][2]),
+            red(a[2]*y+a[3]*x+a[6]*t+a[7]*r+p[j][3]),
+            red(a[0]*z+a[1]*(P-w)+a[4]*x+a[5]*(P-y)+p[j][4]),
+            red(a[0]*w+a[1]*z+a[4]*y+a[5]*x+p[j][5]),
+            red(a[2]*z+a[3]*(P-w)+a[6]*x+a[7]*(P-y)+p[j][6]),
+            red(a[2]*w+a[3]*z+a[6]*y+a[7]*x+p[j][7]),
+        ];
+    }
+    a
 }

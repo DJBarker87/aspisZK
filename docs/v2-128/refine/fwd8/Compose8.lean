@@ -10,7 +10,7 @@ verifier's calls, yields V2-PIN-3 scan-ordered scaled acceptance `Pin3.orderedSc
 at the real geometry `(v2Geometry, v2EquivFDec, v2PackingDec, v2ScaledLayout)`.
 `orderedScaledRunExtractable_pin3` proves that V2-PIN-3 scan-ordered scaled acceptance on a trace
 whose mapped trace is not `uncovered` for the PIN-3 ordered book yields a valid `Payment.Pin3.relation`
-and `V2Model.Pin3AirRelation` witness. This file joins the two.
+and `V2Model.D1AirRelation` witness. This file joins the two.
 -/
 
 open Finset
@@ -50,7 +50,7 @@ abbrev Uncovered8 (pay : Payment.Public) (u : Exchange.User) (Q : ℕ) (z : Exch
 
 /-- Core deterministic V2-PIN-3 soundness theorem for `Pin3.orderedScaledOnlineAccepted`: on ANY
 clean `Exchange.Lift` log with respect to the PIN-3 ordered book, scan-ordered scaled acceptance
-extracts a valid `Payment.Pin3.relation` and `V2Model.Pin3AirRelation` witness. -/
+extracts a valid `Payment.Pin3.relation` and `V2Model.D1AirRelation` witness. -/
 theorem orderedScaledRunExtractable_pin3 {Q : ℕ} {e : Fin orderF ≃ F}
     {packing : Packing (v2 e) (Game v2Geometry m)} {L : ScaledLayout M F G Bytes}
     {p : Payment.Public} {env : Run.Envelope} {scan : Scan} {u : Exchange.User}
@@ -74,7 +74,7 @@ theorem orderedScaledRunExtractable_pin3 {Q : ℕ} {e : Fin orderF ≃ F}
       (allLeaves v2Geometry L.pathsLayout z (scaledClaim v2Geometry L z att))) att.w scan
       Payment.perm (Payment.Pin3.relation p.toStatement v2Geometry) = some y ∧
       Valid (Payment.Pin3.relation p.toStatement v2Geometry) y ∧
-      V2Model.Pin3AirRelation p.toStatement v2Geometry y := by
+      V2Model.D1AirRelation p.toStatement v2Geometry y := by
   obtain ⟨perm, c₁, c₂, wv, nodes⟩ := hnodes
   let pack' := Run.inRounds e v2Geometry packing
   let sample := grouped (v2 e) (Game v2Geometry m) pack'
@@ -160,12 +160,12 @@ def ExtractsAt (pay : Payment.Public) (env : Envelope) (Q : ℕ) (z : Exchange.T
       (allLeaves v2Geometry v2ScaledLayout.pathsLayout t' (scaledClaim v2Geometry v2ScaledLayout t' a))) a.w v2Scan
       Payment.perm (Payment.Pin3.relation pay.toStatement v2Geometry) = some wit ∧
       Valid (Payment.Pin3.relation pay.toStatement v2Geometry) wit ∧
-      V2Model.Pin3AirRelation pay.toStatement v2Geometry wit
+      V2Model.D1AirRelation pay.toStatement v2Geometry wit
 
 /-- Composition, deterministic form.  For every answer sequence `y`: verifier acceptance,
 `Payment.validate`, and containment of the verifier calls in `byteRun u Q [] y` give, unless the
 trace is `Uncovered8`, an accepted PIN-3 scan-ordered attempt whose query order is the
-verifier's own line tuple `r.lines`, and a valid `Payment.Pin3.relation` / `V2Model.Pin3AirRelation`
+verifier's own line tuple `r.lines`, and a valid `Payment.Pin3.relation` / `V2Model.D1AirRelation`
 witness extracted from it. -/
 theorem forward_extracts {Q : ℕ} {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}

@@ -9,7 +9,7 @@ open f5w24_one_tx f5w24_verify f5w24_format aspis_statement.pool_v1.f5w24_types
 open V2.Sound V2.Sound.IOP V2.Sound.RO V2.Sound.RO.Exchange
 open V2.Sound.RO.Exchange.Strict V2.Sound.RO.Exchange.Strict.Sequential
 open V2.Sound.RO.Exchange.Strict.Run V2.Sound.Geom V2.Sound.GeomDec
-open V2.Refine V2.Refine.OnlineProof V2.Refine.Fwd8 V2.Cost2
+open V2.Refine V2.Refine.OnlineProof V2.Refine.Fwd8 V2.Cost V2.Cost.CostM V2.Cost2 V2.Cost3
 open scoped Classical V2.Sound.Concrete
 set_option autoImplicit false
 set_option maxRecDepth 4096
@@ -48,31 +48,6 @@ theorem hints_swapMagic_fwd {x : Bytes} {lines : Fin 21 → Line₁}
   unfold hint at hk ⊢
   rwa [payload_word_swapMagic_fwd x _ (by omega)]
 
-private theorem sentinel_of_m31_ne_zero {d : Array aspis_core.field.M31 10#usize}
-    {cm : Payment.Digest} (hmatch : DigestM31Match d cm) {m : aspis_core.field.M31}
-    (hidx : Array.index_usize d 9#usize = Result.ok m)
-    (hne : ¬ (aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq m aspis_core.field.M31.ZERO = Result.ok true)) :
-    V2Model.NonEmptySentinel cm := by
-  obtain ⟨m', hm', hcan, hv⟩ := hmatch ⟨9, by decide⟩
-  have hget : Array.index_usize d 9#usize = Result.ok m' := by
-    unfold Array.index_usize
-    rw [show d[9#usize]? = some m' from hm']
-  rw [hget, Result.ok.injEq] at hidx
-  subst hidx
-  intro hzero
-  apply hne
-  unfold aspis_core.field.M31.Insts.CoreCmpPartialEqM31.eq aspis_core.field.M31.ZERO
-  simp only [Result.ok.injEq, decide_eq_true_eq]
-  have hval0 : m'.val = 0 := by
-    have h1 : (m'.val : M) = 0 := by
-      change absM31 m' = 0
-      exact hv.trans hzero
-    have h2 : m'.val % V2.Sound.p = 0 := by
-      have := congrArg ZMod.val h1
-      simpa [ZMod.val_natCast] using this
-    rwa [Nat.mod_eq_of_lt hcan] at h2
-  exact UScalar.val_eq_imp _ _ hval0
-
 private theorem validate_payment_of_terminal {pub : PairForestTerminalStatement24}
     {claims : Array (Array Quintic 30#usize) 3#usize}
     {alpha : Array Quintic 10#usize} {wide : Array Quintic 17#usize} {v : Quintic}
@@ -100,16 +75,29 @@ private theorem step_if_ok {c : Bool} {t : Result (core.result.Result Unit Unit)
   | true => exact ⟨rfl, by simpa using h⟩
   | false => simp at h
 
-private theorem nonEmptySentinels_of_validate {pub : PairForestTerminalStatement24}
-    {pay : Payment.Public} (hStmt : StatementMatch pub pay.toStatement)
-    (hval : PaymentPublic24.validate pub.payment = Result.ok (.Ok ())) :
-    V2Model.NonEmptySentinel pay.change ∧
-    (pay.transfer = true → V2Model.NonEmptySentinel pay.recipient) := by
-  have hv := hStmt.payment_variant
-  cases hp : pub.payment with
+/-- Under V2-PIN-5 Option B3, `PaymentPublic24.validate` omits the superseded `cm[9] != 0`
+sentinel checks and enforces `fee_amount < VALUE_LIMIT` together with
+`(fee_amount = 0) ↔ (fee_payout_token_account = 0)`. -/
+def FeeChecksOk (self : PaymentPublic24) : Prop :=
+  match self with
+  | .PrivateTransfer p =>
+    ∃ lim, aspis_statement.spend.VALUE_LIMIT = Result.ok lim ∧
+      p.fee_amount < lim ∧
+      ∃ z, core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8
+        p.fee_payout_token_account (Array.repeat 32#usize 0#u8) = Result.ok z ∧
+        decide (p.fee_amount = 0#u32) = z
+  | .Withdrawal p =>
+    ∃ lim, aspis_statement.spend.VALUE_LIMIT = Result.ok lim ∧
+      p.fee_amount < lim ∧
+      ∃ z, core.array.equality.PartialEqArray.eq core.cmp.PartialEqU8
+        p.fee_payout_token_account (Array.repeat 32#usize 0#u8) = Result.ok z ∧
+        decide (p.fee_amount = 0#u32) = z
+
+theorem feeChecks_of_validate {self : PaymentPublic24}
+    (hval : PaymentPublic24.validate self = Result.ok (.Ok ())) :
+    FeeChecksOk self := by
+  cases self with
   | PrivateTransfer p =>
-    rw [hp] at hv hval
-    obtain ⟨htr, _, _, _, _, _, _, hrec_m, hchg_m⟩ := hv
     unfold PaymentPublic24.validate at hval
     dsimp only at hval
     obtain ⟨b, _, hval⟩ := bind_result hval
@@ -125,21 +113,17 @@ private theorem nonEmptySentinels_of_validate {pub : PairForestTerminalStatement
       obtain ⟨_, hval⟩ := step_if_ok hval
       obtain ⟨b4, _, hval⟩ := bind_result hval
       obtain ⟨_, hval⟩ := step_if_ok hval
-      obtain ⟨m, hm, hval⟩ := bind_result hval
-      obtain ⟨b5, hb5, hval⟩ := bind_result hval
-      obtain ⟨hb5f, hval⟩ := step_if_err hval
-      subst hb5f
-      obtain ⟨b6, _, hval⟩ := bind_result hval
+      obtain ⟨b5, _, hval⟩ := bind_result hval
       obtain ⟨_, hval⟩ := step_if_ok hval
-      obtain ⟨m1, hm1, hval⟩ := bind_result hval
-      obtain ⟨b7, hb7, hval⟩ := bind_result hval
-      obtain ⟨hb7f, _⟩ := step_if_err hval
-      subst hb7f
-      refine ⟨sentinel_of_m31_ne_zero hchg_m hm1 (by rw [hb7]; simp),
-        fun _ => sentinel_of_m31_ne_zero hrec_m hm (by rw [hb5]; simp)⟩
+      obtain ⟨lim, hlim, hval⟩ := bind_result hval
+      by_cases hfee : p.fee_amount ≥ lim
+      · rw [ite_eq_left hfee] at hval; simp at hval
+      · rw [ite_eq_right hfee] at hval
+        obtain ⟨b6, hb6, hval⟩ := bind_result hval
+        obtain ⟨hb6f, _⟩ := step_if_err hval
+        refine ⟨lim, hlim, lt_of_not_ge hfee, b6, hb6, ?_⟩
+        simpa using hb6f
   | Withdrawal p =>
-    rw [hp] at hv hval
-    obtain ⟨htr, _, _, _, _, _, _, _, _, hchg_m⟩ := hv
     unfold PaymentPublic24.validate at hval
     dsimp only at hval
     obtain ⟨b, _, hval⟩ := bind_result hval
@@ -152,10 +136,10 @@ private theorem nonEmptySentinels_of_validate {pub : PairForestTerminalStatement
       by_cases hamt : p.amount = 0#u32
       · rw [ite_eq_left hamt] at hval; simp at hval
       · rw [ite_eq_right hamt] at hval
-        obtain ⟨i1, _, hval⟩ := bind_result hval
-        by_cases hlim : p.amount ≥ i1
-        · rw [ite_eq_left hlim] at hval; simp at hval
-        · rw [ite_eq_right hlim] at hval
+        obtain ⟨lim, hlim, hval⟩ := bind_result hval
+        by_cases hlim_amt : p.amount ≥ lim
+        · rw [ite_eq_left hlim_amt] at hval; simp at hval
+        · rw [ite_eq_right hlim_amt] at hval
           obtain ⟨b2, _, hval⟩ := bind_result hval
           obtain ⟨_, hval⟩ := step_if_err hval
           obtain ⟨b3, _, hval⟩ := bind_result hval
@@ -164,20 +148,19 @@ private theorem nonEmptySentinels_of_validate {pub : PairForestTerminalStatement
           obtain ⟨_, hval⟩ := step_if_ok hval
           obtain ⟨b5, _, hval⟩ := bind_result hval
           obtain ⟨_, hval⟩ := step_if_ok hval
-          obtain ⟨m, hm, hval⟩ := bind_result hval
-          obtain ⟨b6, hb6, hval⟩ := bind_result hval
-          obtain ⟨hb6f, _⟩ := step_if_err hval
-          subst hb6f
-          exact ⟨sentinel_of_m31_ne_zero hchg_m hm (by rw [hb6]; simp),
-            fun h => by simp [htr] at h⟩
+          by_cases hfee : p.fee_amount ≥ lim
+          · rw [ite_eq_left hfee] at hval; simp at hval
+          · rw [ite_eq_right hfee] at hval
+            obtain ⟨b6, hb6, hval⟩ := bind_result hval
+            obtain ⟨hb6f, _⟩ := step_if_err hval
+            refine ⟨lim, hlim, lt_of_not_ge hfee, b6, hb6, ?_⟩
+            simpa using hb6f
 
-theorem nonEmptySentinels_of_source {H : Bytes → Block}
+theorem feeChecks_of_source {H : Bytes → Block}
     {pub : PairForestTerminalStatement24} {o : Option CanonicalPublicSlices}
     {b : Slice U8} {s : SolanaDigest} {ks : List Bytes} {r : Values}
-    {pay : Payment.Public} (hStmt : StatementMatch pub pay.toStatement)
     (src : Fwd8Param.V2.Refine.OnlineProof.Source H H pub o b s ks r) :
-    V2Model.NonEmptySentinel pay.change ∧
-    (pay.transfer = true → V2Model.NonEmptySentinel pay.recipient) := by
+    FeeChecksOk pub.payment := by
   have len := src.wire.1.1
   rw [bytes_length] at len
   obtain ⟨pre, _, _, prep, _, _⟩ := src.phases
@@ -185,11 +168,21 @@ theorem nonEmptySentinels_of_source {H : Bytes → Block}
     Fwd8Param.V2.Refine.OnlineProof.prep_has_state_terminal H (param_sha H) pub o b s _ r.g r.p pre len prep
   rcases hst with ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
     hterm_st, _, _, _, _, _⟩
-  exact nonEmptySentinels_of_validate hStmt (validate_payment_of_terminal hterm_st)
+  exact feeChecks_of_validate (validate_payment_of_terminal hterm_st)
+
+/-! Option B3 replacement for `V2.Campaign.Pin3.accepts` / `Pin3.recoverBatch`:
+under V2-PIN-5 `AspisV2/Funs.lean` (`323ccaad`), `PaymentPublic24.validate` omits
+the superseded `cm[9] != 0` checks (`V2Model.NonEmptySentinel`) and instead
+enforces `fee_amount < VALUE_LIMIT` and `(fee_amount = 0) ↔ (fee_payout_token_account = 0)`.
+`Pin3.acceptedAt`, `Pin3.covered`, `Pin3.missing_le`, `Pin3.runBatch`, and
+`Pin3.runCost` remain valid without `NonEmptySentinel`. -/
+
+def acceptsB3 (Q : ℕ) (z : Exchange.Trace) (a : Offer) :=
+  Pin3.acceptedAt v2EquivF_comp v2Geometry v2Packing_comp v2ScaledLayout
+    a.pay a.env a.proof a.claims a.order a.counters Q z
 
 theorem pin3_acceptedAt_dec (Q : ℕ) (z : Exchange.Trace) (a : Offer) :
-    Pin3.acceptedAt v2EquivF_comp v2Geometry v2Packing_comp v2ScaledLayout
-      a.pay a.env a.proof a.claims a.order a.counters Q z =
+    acceptsB3 Q z a =
     Pin3.acceptedAt v2EquivFDec v2Geometry v2PackingDec v2ScaledLayout
       a.pay a.env a.proof a.claims a.order a.counters Q z := by
   let K := fun e : Fin orderF ≃ F => Packing (v2 e) (Game v2Geometry Record.excluded)
@@ -208,9 +201,103 @@ theorem pin3_acceptedAt_dec (Q : ℕ) (z : Exchange.Trace) (a : Offer) :
   exact congrArg (fun ef : Sigma K => Pin3.acceptedAt ef.1 v2Geometry ef.2 v2ScaledLayout
     a.pay a.env a.proof a.claims a.order a.counters Q z) eq
 
+private theorem matchesInput_scaled_byte_b3
+    (T : Messages M F G) (w : Coins v2Geometry Record.excluded)
+    (lv : Leaves Exchange.Bytes) (dl : DecodedLeaves) (rc : ExtractedTranscript)
+    (hb : ∀ c j, dl.baseWord c j = (v2ScaledLayout.c1 c.1 (lv.first c.1) c.2).1 j)
+    (hm : ∀ c, (dl.maskWord c).toF = (v2ScaledLayout.c1 c.1 (lv.first c.1) c.2).2)
+    (hh : ∀ c j, (dl.helperWord c j).toF = (v2ScaledLayout.c2 c.1 (lv.second c.1) c.2 j))
+    (hv : ∀ u, (dl.Vword u).toG = v2ScaledLayout.fold u.1 (lv.folded u.1) u.2)
+    (hf : ∀ t, (rc.finalCoeff t).toG = T.final t)
+    (hg : ∀ j, (rc.gCoeff j).toG = (w .affineBatch : Coeff G) j)
+    (ha0 : rc.alpha0.toG = (w .fold₀ : G))
+    (ha1 : rc.alpha1.toG = (w .fold₁ : G)) :
+    MatchesInput v2Geometry (scaledFill v2ScaledLayout T lv) w
+      ⟨dl.baseWord, dl.maskWord, dl.helperWord, dl.Vword,
+       rc.finalCoeff, rc.gCoeff, rc.alpha0, rc.alpha1⟩ :=
+  ⟨hb, hm, hh, hv, hf, hg, ha0, ha1⟩
+
+private theorem readD1M_eq_dense_of_b3
+    (tableA : Fin 2048 → PointM) (tableB : Fin 1024 → PointM)
+    (hG : RealizesGeometry2 v2Geometry tableA tableB)
+    (idx : ByteTraceIndex) (p : Payment.Public) (env : Exchange.Strict.Run.Envelope)
+    (x claims : Exchange.Bytes) (stops : Exchange.Strict.Sequential.Stops) (scan : Scan)
+    (T : Messages M F G) (w : Coins v2Geometry Record.excluded)
+    (rc : ExtractedTranscript)
+    (hrc : (replayByteTranscriptM idx.fwd (Exchange.Strict.Run.publicBytes p env) x claims stops).val = some rc)
+    (lv : Leaves Exchange.Bytes) (hlv : (recoverLeavesV2M idx.merkle rc.roots).val = lv)
+    (dl : DecodedLeaves) (hdl : (decodeLeavesV3M tableA tableB lv).val = dl)
+    (hI : MatchesInput v2Geometry T w
+      ⟨dl.baseWord, dl.maskWord, dl.helperWord, dl.Vword,
+       rc.finalCoeff, rc.gCoeff, rc.alpha0, rc.alpha1⟩) :
+    (readD1M tableA tableB idx p env x claims stops scan).val =
+      (Dense.readSolved (Dense.Metered.data v2Geometry T w Payment.perm
+        (Payment.relation p.toStatement v2Geometry)) scan).1 := by
+  unfold readD1M
+  rw [Cost.CostM.bind_val, hrc]
+  dsimp only
+  rw [Cost.CostM.bind_val, Cost.CostM.bind_val, hlv, hdl]
+  exact recoverD1M_eq_dense_run hG hI p.toStatement scan
+
+def recoveredB3 {j : ℕ} (Q : ℕ) (z : Exchange.Trace) (b : Fin j → Offer) :=
+  (∀ i, acceptsB3 Q z (b i) ∧
+    ∃ w, (Pin3.runBatch z b).val i = some w ∧ V2Model.D1AirRelation (b i).pay.toStatement v2Geometry w ∧
+      SpendHolds (b i).pay w) ∧
+  (Pin3.runBatch z b).cost.total ≤ 5912 * Q + 99014419355 * j
+
+set_option maxHeartbeats 800000 in
+theorem recoverBatchB3 {j Q : ℕ} {u : User} {z : Exchange.Trace}
+    (clean : Pin3.covered u Q z) (b : Fin j → Offer) (ha : ∀ i, acceptsB3 Q z (b i)) :
+    recoveredB3 Q z b := by
+  obtain ⟨g, ⟨v⟩, hg⟩ := clean
+  have wholeBatch := ha
+  simp only [acceptsB3, Pin3.acceptedAt, forall_and] at ha
+  obtain ⟨valid, hall⟩ := ha
+  choose l rec ok leaves ac using hall
+  let a := fun i => Online.attempt v2EquivF_comp v2Geometry v2Packing_comp z (rec i) (ok i) (leaves i)
+  let sub := fun i => Strict.submission v2Geometry (scaledClaim v2Geometry v2ScaledLayout z (a i)) v (b i).pay.toStatement
+  have solved : ∀ i, RO.Paths v2Geometry Record.excluded (a i).w v2ScaledLayout.pathsLayout
+      (sub i).roots (a i).leaves g ∧
+      ∃ vv, Solution v2Geometry (Payment.Pin3.completeAir (b i).pay.toStatement v2Geometry) Record.excluded
+        (scaledCompleted v2Geometry v2ScaledLayout (sub i)) (a i).w vv := by
+    intro i
+    obtain ⟨parsed, scan, nodes, _, _, air⟩ := ac i
+    exact (Pin3.runExtract v2Geometry (packing := v2Packing_comp) (scan := v2Scan) («L» := v2ScaledLayout)
+      v2ScaledLayout_paths v2Codes (fun _ => rfl) v hg ((Payment.validated _ _).mp (valid i)).1
+      (a i) _ _ _ _ parsed (Online.execution v2EquivF_comp v2Geometry v2Packing_comp z (rec i) (ok i) (leaves i))
+      scan nodes air).2
+  refine ⟨fun i => ⟨wholeBatch i, ?_⟩, by rw [← lift_length v]; exact Pin3.runCost z b⟩
+  obtain ⟨d, hd⟩ := Option.ne_none_iff_exists'.mp (ac i).1
+  obtain ⟨rc, replay, roots, fin, coeff, a0, a1, hp1, hp2, hp3, hl1, hl2, hl3⟩ :=
+    replayByteTranscriptM_matches_online z (rec i) (ok i) (leaves i) (b i).pay (b i).env
+      (b i).proof (b i).claims (b i).counters d hd v
+  have lookup : (recoverLeavesV2M (indexByteTraceM z).val.merkle rc.roots).val =
+      RO.complete v2ScaledLayout.pathsLayout (sub i).roots := by
+    rw [roots]
+    exact indexByteTraceM_recoverLeaves_eq_complete v hg (Run.script (rec i))
+      hp1 hp2 hp3 hl1 hl2 hl3 (sub i).w (sub i).leaves (solved i).1
+  let lv := RO.complete v2ScaledLayout.pathsLayout (sub i).roots
+  obtain ⟨h1,h2,h3,h4⟩ := decodeLeavesV3M_eq_v2ScaledLayout lv
+  have hI := matchesInput_scaled_byte_b3 (sub i).messages (sub i).w lv
+    (decodeLeavesV3M v2TableA v2TableB lv).val rc h1 h2 h3 h4 fin coeff a0 a1
+  have heq : (Pin3.runBatch z b).val i = (Dense.readSolved
+      (Dense.Metered.data v2Geometry (scaledFill v2ScaledLayout (sub i).messages lv) (sub i).w
+        Payment.perm (Payment.relation (b i).pay.toStatement v2Geometry)) v2Scan).1 := by
+    rw [Pin3.runBatch, Cost.CostM.bind_val, Cost.CostM.tabM_val]
+    exact readD1M_eq_dense_of_b3 v2TableA v2TableB v2Geometry_realizes
+      (indexByteTraceM z).val (b i).pay (b i).env (b i).proof (b i).claims (b i).counters v2Scan
+      (scaledFill v2ScaledLayout (sub i).messages lv) (sub i).w rc replay lv lookup
+      (decodeLeavesV3M v2TableA v2TableB lv).val rfl hI
+  obtain ⟨vv, hv⟩ := (solved i).2
+  obtain ⟨w, eq, hw, _⟩ := Dense.extract_d1 (Payment.Pin3.completeAir (b i).pay.toStatement v2Geometry)
+    (Dense.Metered.agreement v2Geometry _ (a i).w Payment.perm (Payment.relation (b i).pay.toStatement v2Geometry))
+    v2Codes (Payment.Pin3.layout (b i).pay.toStatement v2Geometry (Payment.Pin3.completeAir (b i).pay.toStatement v2Geometry)) v2Scan hv
+  exact ⟨w, heq.trans eq, Payment.Pin3.extractTrace hw,
+    Payment.spendD1 v2Geometry w (b i).pay (valid i) (Payment.Pin3.prior hw)⟩
+
 theorem toOffer {Q : ℕ} {u : User} {z : Exchange.Trace} (res : ExactReservations)
     (clean : Pin3.covered u Q (Pin3Wire.mapTrace z)) (c : Call) (ok : returned z c) :
-    ∃ a, sameInput c a ∧ Pin3.accepts Q (Pin3Wire.mapTrace z) a := by
+    ∃ a, sameInput c a ∧ acceptsB3 Q (Pin3Wire.mapTrace z) a := by
   obtain ⟨g, ⟨v⟩, hg⟩ := clean
   have lift : ∃ l, Nonempty (Lift v2EquivFDec u Q (Pin3Wire.mapTrace z) l) ∧ Clean (fun _ _ _ => False) l := by
     rw [← (show v2EquivF_comp = v2EquivFDec from
@@ -228,16 +315,14 @@ theorem toOffer {Q : ℕ} {u : User} {z : Exchange.Trace} (res : ExactReservatio
   obtain ⟨_,r,_,_,_,src,_,lt,rec,st,_,_,_,succ,leaves,_,_,_,acc⟩ :=
     Fwd8Param.V2.Refine.Fwd8.emitted_accepts_v8_library4 H (param_sha H)
       c.pay c.env inputs stmt res vl ol sub accept
-  have hsent := nonEmptySentinels_of_source stmt src
   refine ⟨⟨c.pay,c.env,Pin3Wire.swapMagic (bytes c.proof.val),r.claims,r.lines,st⟩,
     ⟨rfl,rfl,rfl,hints_swapMagic_fwd (Fwd8Param.V2.Refine.OnlineProof.source_geometry H src).2⟩, ?_⟩
-  refine ⟨?_, hsent.1, hsent.2⟩
   rw [pin3_acceptedAt_dec]
   exact ⟨val,lt,rec,succ,leaves,acc⟩
 
 def emittedFailure (k Q : ℕ) (z : Exchange.Trace) :=
   ∃ j ≤ k, ∃ cs : Fin j → Call, (∀ i, returned z (cs i)) ∧
-    ¬ ∃ b : Fin j → Offer, (∀ i, sameInput (cs i) (b i)) ∧ Pin3.recovered Q (Pin3Wire.mapTrace z) b
+    ¬ ∃ b : Fin j → Offer, (∀ i, sameInput (cs i) (b i)) ∧ recoveredB3 Q (Pin3Wire.mapTrace z) b
 
 theorem emitted (res : ExactReservations) (u : User) (k Q : ℕ) :
     prob (V2.Sound.event fun y => emittedFailure k Q (byteRun u Q [] y)) ≤
@@ -249,7 +334,10 @@ theorem emitted (res : ExactReservations) (u : User) (k Q : ℕ) :
   intro clean
   rw [← show Pin3Wire.mapTrace [] = [] from rfl, ← Pin3Wire.mapTrace_byteRun] at clean
   choose b same acc using fun i => toOffer res clean (cs i) (ok i)
-  exact no ⟨b, same, Pin3.recoverBatch clean b acc⟩
+  exact no ⟨b, same, recoverBatchB3 clean b acc⟩
 
+#print axioms feeChecks_of_validate
+#print axioms feeChecks_of_source
+#print axioms recoverBatchB3
 #print axioms emitted
 end V2.Campaign

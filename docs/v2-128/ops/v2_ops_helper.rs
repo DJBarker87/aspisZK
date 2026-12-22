@@ -1,12 +1,14 @@
-//! Host-side Rust helper for Aspis V2-PIN-2 deployment, lifecycle, and recovery tooling.
+//! Host-side Rust helper for Aspis V2-PIN-5R deployment, lifecycle, and recovery tooling.
 //!
 //! Reads one JSON request from stdin, performs PDA/B1-marker derivation, Registry V2
 //! instruction construction (immutable registry + immutable verifier executable hash),
-//! V2-PIN-2 width-24 Pool instructions (`AS2I`, `AS2D` with optional encrypted-note payload,
-//! `AS2C`, `ASQ2` with 4-byte bump hints and deterministic B1 `create_with_seed` marker),
-//! proof generation and verification (`65,372`-byte proof / `66,220`-byte staging account),
-//! seeded close instructions (upload `0x02`, verifier `close_checkpoint` tag `7`), or TxV1
-//! signing from runtime keypair paths. No program ids, RPC URLs, or key paths are hardcoded.
+//! V2-PIN-5R width-24 Pool instructions (`AS2I`, `AS2D` v2 with Pool-derived deposit salt
+//! and optional encrypted-note payload, `AS2C`, `ASQ2` with 4-byte bump hints and
+//! deterministic B1 `create_with_seed` marker), Option B3 pair-leaf witnesses, Faerie Gold
+//! D1 parallel output-salt squeezes, proof generation and verification (`65,372`-byte
+//! proof / `66,220`-byte staging account), seeded close instructions (upload `0x02`,
+//! verifier `close_checkpoint` tag `7`), or TxV1 signing from runtime keypair paths.
+//! No program ids, RPC URLs, or key paths are hardcoded.
 
 use anyhow::{anyhow, ensure, Result};
 use aspis_core::digest::LegacyHashFn;
@@ -34,7 +36,8 @@ use aspis_statement::pool_v1::f5w24_types::{
 };
 use aspis_statement::pool_v1::*;
 use aspis_statement::poseidon24::{
-    decode_digest24_canonical, derive_nullifier_24, derive_owner_key_24, encode_digest24_canonical,
+    decode_digest24_canonical, derive_deposit_salt_24, derive_nullifier_24,
+    derive_output_salts_24, derive_owner_key_24, encode_digest24_canonical,
     merkle_node_compress_24, note_commitment_24, pair_forest_global_root_24, Digest24,
     PAIR_EMPTY_ROOTS_24,
 };
@@ -55,13 +58,14 @@ use std::io::{self, Read};
 use std::path::Path;
 use std::str::FromStr;
 
+// V2-PIN-5 / V2-PIN-5R Option B3 deployment bindings (matching programs/r1-cost-probe/src/r1_pool_adapter_w24.rs).
 const PROFILE: [u8; 32] = [
-    0x7e, 0xb0, 0xf1, 0x0d, 0x80, 0xaf, 0xab, 0x5b, 0xac, 0x95, 0x68, 0x00, 0xb9, 0x38, 0x83, 0x10,
-    0xd1, 0x38, 0xce, 0x5e, 0xc0, 0x2c, 0x0d, 0xf8, 0xe2, 0x08, 0xee, 0xb7, 0x5e, 0xc5, 0x86, 0x6e,
+    0xdb, 0x47, 0xc8, 0xa2, 0x3d, 0x29, 0x1b, 0x4f, 0x0e, 0x32, 0x1a, 0xf8, 0x2f, 0xe5, 0x66, 0xee,
+    0xe7, 0x98, 0x68, 0xe5, 0x79, 0x13, 0x55, 0xe6, 0x53, 0x78, 0x79, 0x52, 0x97, 0x05, 0x19, 0xef,
 ];
 const RELEASE: [u8; 32] = [
-    0xab, 0xec, 0x85, 0x1c, 0xce, 0x3f, 0xc5, 0xe1, 0x57, 0x4e, 0xda, 0xf2, 0xe7, 0x24, 0x82, 0x13,
-    0xcc, 0x45, 0x3d, 0x30, 0x59, 0x20, 0x17, 0x23, 0x4e, 0x7d, 0x5c, 0xcb, 0x4e, 0x87, 0xf2, 0x19,
+    0x84, 0x7c, 0x81, 0xe2, 0xb6, 0xaa, 0xc3, 0xb1, 0x4f, 0x50, 0x58, 0xb7, 0xb9, 0x77, 0xf4, 0x44,
+    0x43, 0x14, 0x62, 0xa4, 0xc2, 0xae, 0x07, 0xc5, 0x87, 0x62, 0xe8, 0x53, 0x76, 0xf1, 0x3b, 0x14,
 ];
 const POLICY_BINDING: [u8; 32] = [7; 32];
 const SYSTEM: Pubkey = Pubkey::new_from_array([0; 32]);
@@ -411,7 +415,7 @@ fn action_build_init_w24(q: &Value) -> Result<Value> {
         pool_v1_vault_token_account_address(&pool, &master).0
     };
 
-    // V2-PIN-2 production policy: immutable registry + immutable verifier deployment.
+    // V2-PIN-5R production policy: immutable registry + immutable verifier deployment.
     let init = PoolInitializationV1 {
         asset_mint: asset_mint.to_bytes(),
         token_program: token_prog.to_bytes(),
@@ -484,19 +488,28 @@ fn action_build_deposit_w24(q: &Value) -> Result<Value> {
     let mut rng = Rng(seed);
     let nk = rng.digest24();
     let owner_key = derive_owner_key_24(&nk);
-    let salt = rng.digest24();
+    // V2-PIN-5R AS2D v2: depositor selects lane_id (< 8) and expected_leaf_index (< 2^20);
+    // the Pool derives the deposit salt deterministically from (lane_id, expected_leaf_index).
+    let lane_id = match q.get("lane_id").and_then(|v| v.as_u64()) {
+        Some(l) => {
+            ensure!(l < 8, "lane_id must be < 8");
+            l as u8
+        }
+        None => (seed % 8) as u8,
+    };
+    let leaf_index = lane_counts[usize::from(lane_id)];
+    let salt = derive_deposit_salt_24(lane_id, leaf_index);
     let commitment = note_commitment_24(&owner_key, amount, asset_id, &salt);
-    let lane_id = pair_forest_output_lane_24(&commitment).map_err(|_| anyhow!("lane"))?;
     let (lane_pk, _) =
         pool_v1_pair_forest_lane_address(&pool, &master, lane_id).map_err(|e| anyhow!("{e:?}"))?;
     let (page0_pk, _) = pool_v1_root_page_address(&pool, &lane_pk, 0);
-    let leaf_index = lane_counts[usize::from(lane_id)];
     let is_genesis = leaf_index == 0;
 
     let data = encode_pair_forest_deposit_w24_instruction_with_payload(
         &owner_key,
-        &salt,
         amount,
+        lane_id,
+        leaf_index,
         &payload,
     )?;
     let accounts = if native {
@@ -705,7 +718,7 @@ fn build_pool_asq2_ix(
     accounts.push(meta_json(vcheck_pk, false, false));
     accounts.push(meta_json(solana_program::sysvar::instructions::ID, false, false));
 
-    // V2-PIN-2: 4-byte bump hints (deterministic B1 create_with_seed marker has no bump hint).
+    // V2-PIN-5R: 4-byte bump hints (deterministic B1 create_with_seed marker has no bump hint).
     let mut ix_data = req.encode().map_err(|_| anyhow!("req encode"))?.to_vec();
     ix_data.extend_from_slice(&[page0_bump, 0u8, hint_vault_auth, hint_vault]);
     Ok(ix_json(pool, accounts, &ix_data))
@@ -833,11 +846,20 @@ fn action_prove_payment(q: &Value) -> Result<Value> {
         pool_v1_pair_forest_nullifier_marker_24_address(&pool, &master, &nf_bytes)
             .map_err(|e| anyhow!("marker address: {e:?}"))?;
 
-    let live_lane_raw = hex_dec(
-        q["output_lane_data_hex"]
-            .as_str()
-            .ok_or_else(|| anyhow!("missing output_lane_data_hex"))?,
-    )?;
+    let live_lane_raw = if let Some(arr) = q.get("all_lanes_data_hex").and_then(|v| v.as_array()) {
+        ensure!(arr.len() == 8, "all_lanes_data_hex must have 8 entries");
+        hex_dec(
+            arr[usize::from(output_lane)]
+                .as_str()
+                .ok_or_else(|| anyhow!("all_lanes_data_hex entry must be hex string"))?,
+        )?
+    } else {
+        hex_dec(
+            q["output_lane_data_hex"]
+                .as_str()
+                .ok_or_else(|| anyhow!("missing output_lane_data_hex"))?,
+        )?
+    };
     let live_lane = PairForestLaneState24::decode(&live_lane_raw).map_err(|_| anyhow!("lane dec"))?;
     let snapshot = PairLiveSnapshot24 {
         pool: master.to_bytes(),
@@ -857,6 +879,8 @@ fn action_prove_payment(q: &Value) -> Result<Value> {
         [0u8; 32]
     };
 
+    // V2-PIN-5R Faerie Gold D1: parallel domain-separated output-salt squeezes.
+    let (d1_change_salt, d1_recipient_salt) = derive_output_salts_24(&nk, &in_salt);
     let mut out_rng = Rng(out_seed);
     let (trace, stmt) = if withdrawal {
         let chg_val = in_val
@@ -866,7 +890,6 @@ fn action_prove_payment(q: &Value) -> Result<Value> {
         let chg_w = OutputNoteWitness24 {
             owner_key: derive_owner_key_24(&out_rng.digest24()),
             value: chg_val,
-            salt: out_rng.digest24(),
         };
         let pub_w = WithdrawalPublic24 {
             pool: master.to_bytes(),
@@ -881,7 +904,7 @@ fn action_prove_payment(q: &Value) -> Result<Value> {
                 &chg_w.owner_key,
                 chg_w.value,
                 asset_id,
-                &chg_w.salt,
+                &d1_change_salt,
             ),
             fee_amount: fee,
             fee_payout_token_account: fee_payout,
@@ -897,12 +920,10 @@ fn action_prove_payment(q: &Value) -> Result<Value> {
         let rec_w = OutputNoteWitness24 {
             owner_key: derive_owner_key_24(&out_rng.digest24()),
             value: pay_amount,
-            salt: out_rng.digest24(),
         };
         let chg_w = OutputNoteWitness24 {
             owner_key: derive_owner_key_24(&out_rng.digest24()),
             value: chg_val,
-            salt: out_rng.digest24(),
         };
         let pub_t = PrivateTransferPublic24 {
             pool: master.to_bytes(),
@@ -915,13 +936,13 @@ fn action_prove_payment(q: &Value) -> Result<Value> {
                 &rec_w.owner_key,
                 rec_w.value,
                 asset_id,
-                &rec_w.salt,
+                &d1_recipient_salt,
             ),
             change_commitment: note_commitment_24(
                 &chg_w.owner_key,
                 chg_w.value,
                 asset_id,
-                &chg_w.salt,
+                &d1_change_salt,
             ),
             fee_amount: fee,
             fee_payout_token_account: fee_payout,
@@ -933,7 +954,7 @@ fn action_prove_payment(q: &Value) -> Result<Value> {
 
     fs::create_dir_all(cache_dir)?;
     let stmt_sha = sha_hex(&stmt.encode_public_bytes().map_err(|_| anyhow!("stmt enc"))?);
-    let cache_path = cache_dir.join(format!("v2pin2-ops-{}.bin", &stmt_sha[..16]));
+    let cache_path = cache_dir.join(format!("v2pin5r-ops-{}.bin", &stmt_sha[..16]));
     let t0 = std::time::Instant::now();
     let (proof, attempt, cached) = if cache_path.exists() {
         (fs::read(&cache_path)?, 0u32, true)
@@ -942,7 +963,6 @@ fn action_prove_payment(q: &Value) -> Result<Value> {
             &stmt,
             &trace,
             Variant::S2,
-            HOST_HASH,
             &[1u8; 32],
         )
         .map_err(|e| anyhow!("prove failed: {e:?}"))?;

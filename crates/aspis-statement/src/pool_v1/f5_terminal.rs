@@ -1,0 +1,1402 @@
+#![allow(dead_code,unused_imports)]
+//! Allocation-bounded selected terminal for the eight-lane Pool V1 pair
+//! forest. The relation keeps the frozen Tag-73 three-opening geometry and
+//! packs Poseidon, 94 semantic source lanes and the 136-link Copy argument
+//! into the same 29 theta lanes as the one-tree payment terminal.
+
+use aspis_core::{
+
+    state_only_hiding::{state_only_selected_mask_value, STATE_ONLY_HIDING_MASK_ONLY_C1_COLUMNS},
+};
+
+use crate::{
+    poseidon2::{Digest, DIGEST_ELEMS, MERKLE_NODE_COMPRESSION_V3_TWEAK, POSEIDON2_WIDTH, RATE},
+    spend::{DOMAIN_NOTE, DOMAIN_NULLIFIER, DOMAIN_OWNER_KEY},
+    pool_v1::f5_poseidon::{
+        evaluate_state_only_poseidon_oracle_projected, StateOnlyPoseidonOpenings,
+        StateOnlyPoseidonSelectors,
+    },
+};
+
+use super::{
+    f5_copy::{
+        evaluate_with_selectors, PoolV1PairForestCompiledVariantV1, Selectors,
+    },
+    pair_tree_profile::{PoolV1PairLatePublicStatementV1, POOL_V1_PAIR_CAPACITY},
+    payment_relation::{PoolV1PrivateTransferPublicV1, PoolV1WithdrawalPublicV1},
+};
+
+pub const POOL_V1_PAIR_FOREST_TERMINAL_ROWS_V1: usize = 1024;
+pub const POOL_V1_PAIR_FOREST_TERMINAL_C1_COLUMNS_V1: usize = 16;
+pub const POOL_V1_PAIR_FOREST_TERMINAL_POINTS_V1: usize = 3;
+pub const POOL_V1_PAIR_FOREST_SELECTED_TERMINAL_COLUMNS_V1: usize =
+    POOL_V1_PAIR_FOREST_TERMINAL_C1_COLUMNS_V1 + STATE_ONLY_HIDING_MASK_ONLY_C1_COLUMNS + 2;
+pub const POOL_V1_PAIR_FOREST_SELECTED_TERMINAL_CLAIMS_V1: usize =
+    POOL_V1_PAIR_FOREST_TERMINAL_POINTS_V1 * POOL_V1_PAIR_FOREST_SELECTED_TERMINAL_COLUMNS_V1;
+pub const POOL_V1_PAIR_FOREST_SOURCE_SEMANTIC_LANES_V1: usize = 94;
+pub const POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1: usize = 24;
+pub const POOL_V1_PAIR_FOREST_POSEIDON_LANES_V1: usize = 4;
+pub const POOL_V1_PAIR_FOREST_COPY_LANES_V1: usize = 1;
+pub const POOL_V1_PAIR_FOREST_THETA_LANES_V1: usize = POOL_V1_PAIR_FOREST_POSEIDON_LANES_V1
+    + POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1
+    + POOL_V1_PAIR_FOREST_COPY_LANES_V1;
+pub const POOL_V1_PAIR_FOREST_THETA_COLLISION_DEGREE_V1: usize =
+    POOL_V1_PAIR_FOREST_THETA_LANES_V1 - 1;
+pub const POOL_V1_PAIR_FOREST_SEMANTIC_ORACLE_INDIVIDUAL_DEGREE_V1: usize = 26;
+pub const POOL_V1_PAIR_FOREST_SEMANTIC_ZEROCHECK_INDIVIDUAL_DEGREE_V1: usize = 27;
+pub const POOL_V1_PAIR_FOREST_MASKED_TERMINAL_DEGREE_V1: usize = 27;
+pub const POOL_V1_PAIR_FOREST_TERMINAL_FIXED_HEAP_ALLOCATIONS_V1: usize =
+    if cfg!(feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit") {
+        2
+    } else {
+        1
+    };
+pub const POOL_V1_PAIR_FOREST_TERMINAL_SELECTOR_HEAP_BYTES_V1: usize =
+    core::mem::size_of::<Selectors>();
+
+const SELECTED_H1_COLUMN: usize =
+    POOL_V1_PAIR_FOREST_TERMINAL_C1_COLUMNS_V1 + STATE_ONLY_HIDING_MASK_ONLY_C1_COLUMNS;
+const SELECTED_G_COLUMN: usize = SELECTED_H1_COLUMN + 1;
+const VALUE_AUXILIARY_BLOCK: usize = 63;
+const INPUT_OCCUPANCY_ROW: usize = 63 * 16 + 9;
+const OUTPUT_OCCUPANCY_ROW: usize = 63 * 16 + 10;
+
+const _: () = assert!(DIGEST_ELEMS == 8);
+const _: () = assert!(POSEIDON2_WIDTH == 16);
+const _: () = assert!(POOL_V1_PAIR_FOREST_SELECTED_TERMINAL_COLUMNS_V1 == 28);
+const _: () = assert!(POOL_V1_PAIR_FOREST_SELECTED_TERMINAL_CLAIMS_V1 == 84);
+const _: () = assert!(POOL_V1_PAIR_FOREST_THETA_LANES_V1 == 29);
+const _: () = assert!(POOL_V1_PAIR_FOREST_THETA_COLLISION_DEGREE_V1 == 28);
+
+mod constants {
+    include!("pair_forest_semantic_terminal_constants.rs");
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PoolV1PairForestSemanticTerminalErrorV1 {
+    InvalidPublicAmount,
+    InvalidAppendTransition,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+enum CompiledVariant {
+    PrivateTransfer,
+    Withdrawal,
+}
+
+#[derive(Clone, Copy)]
+struct SemanticPublic<'a> {
+    variant: CompiledVariant,
+    pool: [u8; 32],
+    deployment_domain: [u8; 32],
+    anchor: Digest,
+    nullifier: Digest,
+    asset_id: M31,
+    recipient: Option<Digest>,
+    change: Digest,
+    withdrawal_amount: Option<u32>,
+    fee_amount: u32,
+    fee_payout_token_account: [u8; 32],
+    delivery_digest: [u8; 32],
+    anchor_sequence: u64,
+    // Read only by the R0 public-input serializer.
+    #[cfg_attr(not(feature = "r0"), allow(dead_code))]
+    destination: Option<[u8; 32]>,
+    transition: &'a PoolV1PairLatePublicStatementV1,
+}
+
+#[inline(always)]
+fn lift_m31(value: M31) -> QM31 {
+    QM31::from_m31(value)
+}
+
+/// Count only the trailing one bits used by the twenty-level append tree.
+/// The bounded form is equivalent to capping u64::trailing_ones at twenty.
+fn bounded_append_carry(mut index: u64) -> usize {
+    let mut carry = 0usize;
+    while carry < 20 {
+        if index & 1 == 0 {
+            return carry;
+        }
+        index >>= 1u32;
+        carry += 1;
+    }
+    carry
+}
+
+#[inline(always)]
+fn add_preweighted<const N: usize>(
+    packed: &mut [QM31; POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1],
+    start: usize,
+    values: &[QM31; N],
+) {
+    let first = start / 4;
+    let last = (start + N - 1) / 4;
+    for group in first..=last {
+        let lanes: [QM31; 4] = core::array::from_fn(|slot| {
+            let source = 4 * group + slot;
+            if source >= start && source < start + N {
+                values[source - start]
+            } else {
+                QM31::ZERO
+            }
+        });
+        packed[group] = packed[group].add(qm31_pack_base4(&lanes));
+    }
+}
+
+/// Exact linear factoring for a contiguous source-lane interval with one
+/// common selector:
+///
+/// `pack(s*r0, ..., s*r3) = s*pack(r0, ..., r3)`.
+///
+/// The global source offset may be unaligned, so the first and last groups
+/// retain the same zero padding as `add_preweighted`.
+#[inline(always)]
+#[cfg(any(test, feature = "pool-v1-pair-forest-packed-range-audit"))]
+fn add_preweighted_shared_selector<const N: usize>(
+    packed: &mut [QM31; POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1],
+    start: usize,
+    values: &[QM31; N],
+    selector: QM31,
+) {
+    let first = start / 4;
+    let last = (start + N - 1) / 4;
+    for group in first..=last {
+        let lanes: [QM31; 4] = core::array::from_fn(|slot| {
+            let source = 4 * group + slot;
+            if source >= start && source < start + N {
+                values[source - start]
+            } else {
+                QM31::ZERO
+            }
+        });
+        packed[group] = packed[group].add(selector.mul(qm31_pack_base4(&lanes)));
+    }
+}
+
+#[inline(always)]
+fn sum_high(selectors: &Selectors, ranges: &[core::ops::Range<usize>]) -> QM31 {
+    let mut sum = QM31::ZERO;
+    for range in ranges {
+        for block in range.start..range.end {
+            sum = sum.add(selectors.high[block]);
+        }
+    }
+    sum
+}
+
+#[inline(always)]
+fn reconstruct_10(view: &[QM31; 16]) -> QM31 {
+    let mut acc = view[9]; let mut i = 9;
+    while i > 0 { i -= 1;
+        acc = acc.add(acc).add(view[i]); }
+    acc
+}
+
+#[inline(always)]
+fn empty_root(level: usize) -> Digest {
+    let root = constants::POOL_V1_PAIR_EMPTY_ROOTS_V1[level];
+    core::array::from_fn(|i| M31(root[i]))
+}
+
+fn validate_transition(
+    public: SemanticPublic<'_>,
+) -> Result<(), PoolV1PairForestSemanticTerminalErrorV1> {
+    let source = public.transition.live_snapshot;
+    let after = public.transition.candidate_afterstate;
+    if source.pool != public.pool
+        || source.deployment_domain != public.deployment_domain
+        || source.sequence != source.next_pair_index
+        || source.next_pair_index >= POOL_V1_PAIR_CAPACITY
+        || match source.next_pair_index.checked_add(1) {
+            Some(next) => next != after.next_pair_index,
+            None => true,
+        }
+    {
+        return Err(PoolV1PairForestSemanticTerminalErrorV1::InvalidAppendTransition);
+    }
+    let index = source.next_pair_index;
+    let carry = bounded_append_carry(index);
+    for level in 0..20 {
+        if level == carry && carry < 20 {
+            continue;
+        }
+        let expected = if level < carry || ((index >> (level as u32)) & 1) == 0 {
+            empty_root(level)
+        } else {
+            source.frontier[level]
+        };
+        if after.next_frontier[level] != expected {
+            return Err(PoolV1PairForestSemanticTerminalErrorV1::InvalidAppendTransition);
+        }
+    }
+    Ok(())
+}
+
+fn poseidon_selectors(selectors: &Selectors) -> StateOnlyPoseidonSelectors {
+    StateOnlyPoseidonSelectors {
+        block: sum_high(selectors, &[0..57]),
+        local: selectors.low,
+    }
+}
+
+#[inline(never)]
+fn initial_variant_selectors(
+    variant: CompiledVariant,
+    high27: QM31,
+    high28: QM31,
+    high29: QM31,
+) -> (QM31, QM31, QM31, QM31) {
+    match variant {
+        CompiledVariant::PrivateTransfer => (
+            high27,
+            QM31::ZERO,
+            high27.add(high28),
+            high29,
+        ),
+        CompiledVariant::Withdrawal => (
+            QM31::ZERO,
+            high27.add(high28).add(high29),
+            QM31::ZERO,
+            QM31::ZERO,
+        ),
+    }
+}
+
+fn semantic_initial_and_absorption(
+    public: SemanticPublic<'_>,
+    openings: &StateOnlyPoseidonOpenings,
+    selectors: &Selectors,
+) -> ([QM31; 16], [QM31; 16]) {
+    let nodes = sum_high(selectors, &[4..25, 33..57]);
+    let first_common = selectors.high[0]
+        .add(selectors.high[1])
+        .add(selectors.high[25])
+        .add(selectors.high[30]);
+    let (transfer_first, fixed, private_chunk_eight, private_chunk_two) =
+        initial_variant_selectors(
+            public.variant,
+            selectors.high[27],
+            selectors.high[28],
+            selectors.high[29],
+        );
+    let full_initial_selector = selectors.low[0].mul(first_common.add(transfer_first).add(fixed));
+    let rate_initial_selector = selectors.low[0].mul(nodes);
+    let full = PreparedQm31Multiplier::new(full_initial_selector);
+    let full_or_rate =
+        PreparedQm31Multiplier::new(full_initial_selector.add(rate_initial_selector));
+    let mut initial = core::array::from_fn(|lane| {
+        if lane < RATE {
+            full_or_rate.mul(openings.z[lane])
+        } else {
+            full.mul(openings.z[lane])
+        }
+    });
+    let note_first = selectors.high[1]
+        .add(selectors.high[30])
+        .add(transfer_first);
+    let domain = selectors.high[0]
+        .mul_m31(DOMAIN_OWNER_KEY)
+        .add(note_first.mul_m31(DOMAIN_NOTE))
+        .add(selectors.high[25].mul_m31(DOMAIN_NULLIFIER));
+    let length = selectors.high[0]
+        .mul_m31(M31(8))
+        .add(note_first.mul_m31(M31(18)))
+        .add(selectors.high[25].mul_m31(M31(16)));
+    initial[RATE] = initial[RATE].sub(selectors.low[0].mul(domain));
+    initial[RATE + 1] = initial[RATE + 1].sub(selectors.low[0].mul(length));
+
+    let mut chunk_eight = selectors.high[0]
+        .add(selectors.high[1])
+        .add(selectors.high[2])
+        .add(selectors.high[25])
+        .add(selectors.high[26])
+        .add(selectors.high[30])
+        .add(selectors.high[31]);
+    let mut chunk_two = selectors.high[3].add(selectors.high[32]);
+    chunk_eight = chunk_eight.add(private_chunk_eight);
+    chunk_two = chunk_two.add(private_chunk_two);
+    #[cfg(not(feature = "pool-v1-pair-forest-semantic-factor-audit"))]
+    let absorption = absorption_lanes_literal(
+        selectors.low[12],
+        fixed,
+        chunk_two,
+        chunk_eight,
+        nodes,
+        &openings.z,
+    );
+    #[cfg(feature = "pool-v1-pair-forest-semantic-factor-audit")]
+    let absorption = absorption_lanes_factored(
+        selectors.low[12],
+        fixed,
+        chunk_two,
+        chunk_eight,
+        nodes,
+        &openings.z,
+    );
+    (initial, absorption)
+}
+
+#[cfg(any(test, not(feature = "pool-v1-pair-forest-semantic-factor-audit")))]
+fn absorption_lanes_literal(
+    low: QM31,
+    fixed: QM31,
+    chunk_two: QM31,
+    chunk_eight: QM31,
+    nodes: QM31,
+    openings: &[QM31; 16],
+) -> [QM31; 16] {
+    core::array::from_fn(|lane| {
+        let blocks = if lane < 2 {
+            fixed
+        } else if lane < RATE {
+            fixed.add(chunk_two)
+        } else {
+            fixed.add(chunk_two).add(chunk_eight).add(nodes)
+        };
+        low.mul(blocks).mul(openings[lane])
+    })
+}
+
+#[cfg(any(test, feature = "pool-v1-pair-forest-semantic-factor-audit"))]
+fn absorption_lanes_factored(
+    low: QM31,
+    fixed: QM31,
+    chunk_two: QM31,
+    chunk_eight: QM31,
+    nodes: QM31,
+    openings: &[QM31; 16],
+) -> [QM31; 16] {
+    let scales = [
+        PreparedQm31Multiplier::new(low.mul(fixed)),
+        PreparedQm31Multiplier::new(low.mul(fixed.add(chunk_two))),
+        PreparedQm31Multiplier::new(low.mul(fixed.add(chunk_two).add(chunk_eight).add(nodes))),
+    ];
+    core::array::from_fn(|lane| {
+        let scale = if lane < 2 {
+            scales[0]
+        } else if lane < RATE {
+            scales[1]
+        } else {
+            scales[2]
+        };
+        scale.mul(openings[lane])
+    })
+}
+
+#[inline(always)]
+#[cfg(any(test, not(feature = "pool-v1-pair-forest-packed-digest-audit")))]
+fn add_digest_binding(
+    output: &mut [QM31; DIGEST_ELEMS],
+    selector: QM31,
+    opened: &[QM31; POSEIDON2_WIDTH],
+    start: usize,
+    expected: &Digest,
+    right_tweak: bool,
+) {
+    for lane in 0..DIGEST_ELEMS {
+        let mut target = expected[lane];
+        if right_tweak && lane + 1 == DIGEST_ELEMS {
+            target = target.add(MERKLE_NODE_COMPRESSION_V3_TWEAK);
+        }
+        output[lane] = output[lane].add(selector.mul(opened[start + lane].sub(lift_m31(target))));
+    }
+}
+
+#[inline(never)]
+fn add_schedule_lanes(
+    packed: &mut [QM31; POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1],
+    public: SemanticPublic<'_>,
+    openings: &StateOnlyPoseidonOpenings,
+    selectors: &Selectors,
+) {
+    let (initial, absorption) = semantic_initial_and_absorption(public, openings, selectors);
+    add_preweighted(packed, 0, &initial);
+    add_preweighted(packed, 16, &absorption);
+}
+
+#[inline(never)]
+fn add_path_lanes(
+    packed: &mut [QM31; POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1],
+    openings: &StateOnlyPoseidonOpenings,
+    selectors: &Selectors,
+) {
+    let path_selector = sum_high(selectors, &[57..63]).mul(
+        selectors.low[1]
+            .add(selectors.low[5])
+            .add(selectors.low[9])
+            .add(selectors.low[13]),
+    );
+    path_packed(packed,path_selector,openings);
+
+}
+
+#[cfg(any(test, not(feature = "pool-v1-pair-forest-semantic-factor-audit")))]
+fn path_lanes_literal(path_selector: QM31, openings: &StateOnlyPoseidonOpenings) -> [QM31; 17] {
+    let bit = openings.z[0];
+    let mut path = [QM31::ZERO; 17];
+    path[0] = path_selector.mul(bit.mul(bit.sub(QM31::ONE)));
+    for lane in 0..DIGEST_ELEMS {
+        let current = openings.z[1 + lane];
+        path[1 + lane] = path_selector
+            .mul(QM31::ONE.sub(bit))
+            .mul(openings.succ_z[lane].sub(current));
+        path[1 + DIGEST_ELEMS + lane] = path_selector
+            .mul(bit)
+            .mul(openings.succ_z[RATE + lane].sub(current));
+    }
+    path
+}
+
+#[cfg(any(test, feature = "pool-v1-pair-forest-semantic-factor-audit"))]
+fn path_lanes_factored(path_selector: QM31, openings: &StateOnlyPoseidonOpenings) -> [QM31; 17] {
+    let bit = openings.z[0];
+    let selected_bit = path_selector.mul(bit);
+    let selected_empty = path_selector.sub(selected_bit);
+    let left = PreparedQm31Multiplier::new(selected_empty);
+    let right = PreparedQm31Multiplier::new(selected_bit);
+    let mut path = [QM31::ZERO; 17];
+    path[0] = selected_bit.mul(bit.sub(QM31::ONE));
+    let current0 = openings.z[1];
+    path[1] = left.mul(openings.succ_z[0].sub(current0));
+    path[9] = right.mul(openings.succ_z[RATE].sub(current0));
+    let current1 = openings.z[2];
+    path[2] = left.mul(openings.succ_z[1].sub(current1));
+    path[10] = right.mul(openings.succ_z[RATE + 1].sub(current1));
+    let current2 = openings.z[3];
+    path[3] = left.mul(openings.succ_z[2].sub(current2));
+    path[11] = right.mul(openings.succ_z[RATE + 2].sub(current2));
+    let current3 = openings.z[4];
+    path[4] = left.mul(openings.succ_z[3].sub(current3));
+    path[12] = right.mul(openings.succ_z[RATE + 3].sub(current3));
+    let current4 = openings.z[5];
+    path[5] = left.mul(openings.succ_z[4].sub(current4));
+    path[13] = right.mul(openings.succ_z[RATE + 4].sub(current4));
+    let current5 = openings.z[6];
+    path[6] = left.mul(openings.succ_z[5].sub(current5));
+    path[14] = right.mul(openings.succ_z[RATE + 5].sub(current5));
+    let current6 = openings.z[7];
+    path[7] = left.mul(openings.succ_z[6].sub(current6));
+    path[15] = right.mul(openings.succ_z[RATE + 6].sub(current6));
+    let current7 = openings.z[8];
+    path[8] = left.mul(openings.succ_z[7].sub(current7));
+    path[16] = right.mul(openings.succ_z[RATE + 7].sub(current7));
+    path
+}
+
+#[inline(never)]
+fn add_value_lanes(
+    fee_amount: u32,
+    packed: &mut [QM31; POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1],
+    openings: &StateOnlyPoseidonOpenings,
+    selectors: &Selectors,
+) {
+    let value_selectors = [
+        selectors.row(16 * VALUE_AUXILIARY_BLOCK),
+        selectors.row(16 * VALUE_AUXILIARY_BLOCK + 2),
+        selectors.row(16 * VALUE_AUXILIARY_BLOCK + 4),
+    ];
+    let range_selector = QM31::ZERO
+        .add(value_selectors[0])
+        .add(value_selectors[1])
+        .add(value_selectors[2]);
+    let mut range = [QM31::ZERO; 33];
+    let mut index = 0usize;
+    while index < 10 {
+        range[index] = openings.z[index].square().sub(openings.z[index]);
+        index += 1;
+    }
+    index = 0;
+    while index < 10 {
+        range[10 + index] = openings.succ_z[index]
+            .square()
+            .sub(openings.succ_z[index]);
+        index += 1;
+    }
+    index = 0;
+    while index < 10 {
+        range[20 + index] = openings.xor12_z[index]
+            .square()
+            .sub(openings.xor12_z[index]);
+        index += 1;
+    }
+    let reconstructed = reconstruct_10(&openings.z)
+        .add(reconstruct_10(&openings.succ_z).mul_m31(M31(1 << 10u32)))
+        .add(reconstruct_10(&openings.xor12_z).mul_m31(M31(1 << 20u32)));
+    range[30] = openings.z[10].sub(reconstructed);
+    range[31] = openings.succ_z[10];
+    range[32] = openings.xor12_z[10];
+    #[cfg(not(feature = "pool-v1-pair-forest-packed-range-audit"))]
+    {
+        for residual in &mut range {
+            *residual = range_selector.mul(*residual);
+        }
+        add_preweighted(packed, 49, &range);
+    }
+    #[cfg(feature = "pool-v1-pair-forest-packed-range-audit")]
+    add_preweighted_shared_selector(packed, 49, &range, range_selector);
+
+    let conservation_selector = selectors.row(16 * VALUE_AUXILIARY_BLOCK + 6);
+    // Disjoint row selectors let the extra range reuse the existing packed lanes.
+    let partial = partial_range(openings);
+    #[cfg(not(feature = "pool-v1-pair-forest-packed-range-audit"))]
+    {
+        let partial: [QM31; 31] = core::array::from_fn(|i| conservation_selector.mul(partial[i]));
+        add_preweighted(packed, 49, &partial);
+    }
+    #[cfg(feature = "pool-v1-pair-forest-packed-range-audit")]
+    add_preweighted_shared_selector(packed, 49, &partial, conservation_selector);
+    let conservation = [
+        conservation_selector.mul(openings.z[0].sub(openings.z[1]).sub(openings.z[2])),
+        conservation_selector.mul(openings.succ_z[0].sub(openings.succ_z[1]).sub(lift_m31(M31(fee_amount)))),
+    ];
+    add_preweighted(packed, 82, &conservation);
+}
+
+#[inline(never)]
+fn variant_expected_output(variant: CompiledVariant) -> M31 {
+    match variant {
+        CompiledVariant::PrivateTransfer => M31(1),
+        CompiledVariant::Withdrawal => M31(0),
+    }
+}
+
+#[inline(never)]
+fn add_occupancy_lanes(
+    packed: &mut [QM31; POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1],
+    public: SemanticPublic<'_>,
+    openings: &StateOnlyPoseidonOpenings,
+    selectors: &Selectors,
+) {
+    let input_occupancy = selectors.row(INPUT_OCCUPANCY_ROW);
+    let output_occupancy = selectors.row(OUTPUT_OCCUPANCY_ROW);
+    let expected_output = variant_expected_output(public.variant);
+    occupancy_packed(packed,input_occupancy,output_occupancy,expected_output,&openings.z);
+
+}
+
+#[cfg(any(test, not(feature = "pool-v1-pair-forest-semantic-factor-audit")))]
+fn occupancy_lanes_literal(
+    input_occupancy: QM31,
+    output_occupancy: QM31,
+    expected_output: M31,
+    opened: &[QM31; 16],
+) -> [QM31; 12] {
+    let occupied = opened[0];
+    let inverse = opened[1];
+    let one_minus = QM31::ONE.sub(occupied);
+    let mut occupancy = [QM31::ZERO; 12];
+    let both = input_occupancy.add(output_occupancy);
+    occupancy[0] = both.mul(occupied.mul(occupied.sub(QM31::ONE)));
+    occupancy[1] = both.mul(opened[9].mul(inverse).sub(occupied));
+    occupancy[2] = both.mul(one_minus.mul(inverse));
+    for lane in 0..DIGEST_ELEMS {
+        occupancy[3 + lane] = both.mul(one_minus.mul(opened[2 + lane]));
+    }
+    occupancy[11] = input_occupancy
+        .mul(opened[10].mul(one_minus))
+        .add(output_occupancy.mul(occupied.sub(lift_m31(expected_output))));
+    occupancy
+}
+
+#[cfg(any(test, feature = "pool-v1-pair-forest-semantic-factor-audit"))]
+fn occupancy_lanes_factored(
+    input_occupancy: QM31,
+    output_occupancy: QM31,
+    expected_output: M31,
+    opened: &[QM31; 16],
+) -> [QM31; 12] {
+    let occupied = opened[0];
+    let inverse = opened[1];
+    let one_minus = QM31::ONE.sub(occupied);
+    let both = input_occupancy.add(output_occupancy);
+    let occupied_selector = both.mul(occupied);
+    let empty_selector = both.sub(occupied_selector);
+    let empty = PreparedQm31Multiplier::new(empty_selector);
+    let mut occupancy = [QM31::ZERO; 12];
+    occupancy[0] = occupied_selector.mul(occupied.sub(QM31::ONE));
+    occupancy[1] = both.mul(opened[9].mul(inverse).sub(occupied));
+    occupancy[2] = empty.mul(inverse);
+    for lane in 0..DIGEST_ELEMS {
+        occupancy[3 + lane] = empty.mul(opened[2 + lane]);
+    }
+    occupancy[11] = input_occupancy
+        .mul(opened[10].mul(one_minus))
+        .add(output_occupancy.mul(occupied.sub(lift_m31(expected_output))));
+    occupancy
+}
+
+#[inline(never)]
+#[cfg(any(test, not(feature = "pool-v1-pair-forest-packed-digest-audit")))]
+fn public_digest_lanes(
+    public: SemanticPublic<'_>,
+    openings: &StateOnlyPoseidonOpenings,
+    selectors: &Selectors,
+) -> [QM31; DIGEST_ELEMS] {
+    let mut digests = [QM31::ZERO; DIGEST_ELEMS];
+    add_digest_binding(
+        &mut digests,
+        selectors.row(56 * 16 + 11),
+        &openings.z,
+        0,
+        &public.anchor,
+        false,
+    );
+    add_digest_binding(
+        &mut digests,
+        selectors.row(26 * 16 + 11),
+        &openings.z,
+        0,
+        &public.nullifier,
+        false,
+    );
+    if let Some(recipient) = public.recipient {
+        add_digest_binding(
+            &mut digests,
+            selectors.row(29 * 16 + 11),
+            &openings.z,
+            0,
+            &recipient,
+            false,
+        );
+    }
+    add_digest_binding(
+        &mut digests,
+        selectors.row(32 * 16 + 11),
+        &openings.z,
+        0,
+        &public.change,
+        false,
+    );
+
+    let source = public.transition.live_snapshot;
+    let after = public.transition.candidate_afterstate; let mut level_shift = 0u32; // pv-aspis-r3d: `level` as a u32
+    for level in 0..20 {
+        let block = 34 + level;
+        if ((source.next_pair_index >> level_shift) & 1) == 0 {
+            add_digest_binding(
+                &mut digests,
+                selectors.row(block * 16),
+                &openings.z,
+                RATE,
+                &empty_root(level),
+                true,
+            );
+        } else {
+            add_digest_binding(
+                &mut digests,
+                selectors.row(block * 16 + 12),
+                &openings.z,
+                0,
+                &source.frontier[level],
+                false,
+            );
+        } level_shift += 1;
+    }
+    add_digest_binding(
+        &mut digests,
+        selectors.row(53 * 16 + 11),
+        &openings.z,
+        0,
+        &after.next_root,
+        false,
+    );
+    let carry = bounded_append_carry(source.next_pair_index);
+    if carry < 20 {
+        add_digest_binding(
+            &mut digests,
+            selectors.row((33 + carry) * 16 + 11),
+            &openings.z,
+            0,
+            &after.next_frontier[carry],
+            false,
+        );
+    }
+    digests
+}
+
+/// Audit-only form of `public_digest_lanes` after applying the exact identity
+///
+/// `pack(s * d0, ..., s * d3) = s * pack(d0, ..., d3)`.
+///
+/// The two outputs are the unchanged semantic theta lanes 21 and 22.  Keeping
+/// the literal evaluator above available to tests makes the source-level
+/// equivalence executable for both variants and every selector point.
+#[cfg(any(test, all(feature = "pool-v1-pair-forest-packed-digest-audit", not(feature = "pool-v1-pair-forest-packed-digest-selector-tensor-audit"))))]
+#[inline(always)]
+fn add_digest_binding_packed(
+    output: &mut [QM31; DIGEST_ELEMS / 4],
+    selector: QM31,
+    opened: &[QM31; POSEIDON2_WIDTH],
+    start: usize,
+    expected: &Digest,
+    right_tweak: bool,
+) {
+    for group in 0..DIGEST_ELEMS / 4 {
+        let residuals: [QM31; 4] = core::array::from_fn(|slot| {
+            let lane = 4 * group + slot;
+            let mut target = expected[lane];
+            if right_tweak && lane + 1 == DIGEST_ELEMS {
+                target = target.add(MERKLE_NODE_COMPRESSION_V3_TWEAK);
+            }
+            opened[start + lane].sub(lift_m31(target))
+        });
+        output[group] = output[group].add(selector.mul(qm31_pack_base4(&residuals)));
+    }
+}
+
+#[cfg(any(
+    test,
+    all(
+        feature = "pool-v1-pair-forest-packed-digest-audit",
+        not(feature = "pool-v1-pair-forest-packed-digest-selector-tensor-audit")
+    )
+))]
+#[inline(never)]
+fn public_digest_packed_row_major(
+    public: SemanticPublic<'_>,
+    openings: &StateOnlyPoseidonOpenings,
+    selectors: &Selectors,
+) -> [QM31; DIGEST_ELEMS / 4] {
+    let mut digests = [QM31::ZERO; DIGEST_ELEMS / 4];
+    add_digest_binding_packed(
+        &mut digests,
+        selectors.row(56 * 16 + 11),
+        &openings.z,
+        0,
+        &public.anchor,
+        false,
+    );
+    add_digest_binding_packed(
+        &mut digests,
+        selectors.row(26 * 16 + 11),
+        &openings.z,
+        0,
+        &public.nullifier,
+        false,
+    );
+    if let Some(recipient) = public.recipient {
+        add_digest_binding_packed(
+            &mut digests,
+            selectors.row(29 * 16 + 11),
+            &openings.z,
+            0,
+            &recipient,
+            false,
+        );
+    }
+    add_digest_binding_packed(
+        &mut digests,
+        selectors.row(32 * 16 + 11),
+        &openings.z,
+        0,
+        &public.change,
+        false,
+    );
+
+    let source = public.transition.live_snapshot;
+    let after = public.transition.candidate_afterstate;
+    for level in 0..20 {
+        let block = 34 + level;
+        if ((source.next_pair_index >> level) & 1) == 0 {
+            add_digest_binding_packed(
+                &mut digests,
+                selectors.row(block * 16),
+                &openings.z,
+                RATE,
+                &empty_root(level),
+                true,
+            );
+        } else {
+            add_digest_binding_packed(
+                &mut digests,
+                selectors.row(block * 16 + 12),
+                &openings.z,
+                0,
+                &source.frontier[level],
+                false,
+            );
+        }
+    }
+    add_digest_binding_packed(
+        &mut digests,
+        selectors.row(53 * 16 + 11),
+        &openings.z,
+        0,
+        &after.next_root,
+        false,
+    );
+    let carry = bounded_append_carry(source.next_pair_index);
+    if carry < 20 {
+        add_digest_binding_packed(
+            &mut digests,
+            selectors.row((33 + carry) * 16 + 11),
+            &openings.z,
+            0,
+            &after.next_frontier[carry],
+            false,
+        );
+    }
+    digests
+}
+
+#[cfg(any(
+    test,
+    feature = "pool-v1-pair-forest-packed-digest-selector-tensor-audit"
+))]
+#[inline(always)]
+fn left_digest_packed_selector_tensor(
+    high: QM31,
+    opened: [QM31; POSEIDON2_WIDTH],
+    expected: Digest,
+) -> [QM31; DIGEST_ELEMS / 4] {
+    let prepared_high = PreparedQm31Multiplier::new(high);
+    let residual0 = [
+        opened[0].sub(lift_m31(expected[0])),
+        opened[1].sub(lift_m31(expected[1])),
+        opened[2].sub(lift_m31(expected[2])),
+        opened[3].sub(lift_m31(expected[3])),
+    ];
+    let residual1 = [
+        opened[4].sub(lift_m31(expected[4])),
+        opened[5].sub(lift_m31(expected[5])),
+        opened[6].sub(lift_m31(expected[6])),
+        opened[7].sub(lift_m31(expected[7])),
+    ];
+    [
+        prepared_high.mul(qm31_pack_base4(&residual0)),
+        prepared_high.mul(qm31_pack_base4(&residual1)),
+    ]
+}
+
+#[cfg(any(
+    test,
+    feature = "pool-v1-pair-forest-packed-digest-selector-tensor-audit"
+))]
+#[inline(never)]
+fn optional_recipient_packed_selector_tensor(
+    recipient: Option<Digest>,
+    opened: [QM31; POSEIDON2_WIDTH],
+    high: QM31,
+) -> [QM31; DIGEST_ELEMS / 4] {
+    match recipient {
+        Some(expected) => {
+            let prepared_high = PreparedQm31Multiplier::new(high);
+            let mut contribution = [QM31::ZERO; DIGEST_ELEMS / 4];
+            let mut group = 0usize;
+            while group < DIGEST_ELEMS / 4 {
+                let lane = 4 * group;
+                let residuals = [
+                    opened[lane].sub(lift_m31(expected[lane])),
+                    opened[lane + 1].sub(lift_m31(expected[lane + 1])),
+                    opened[lane + 2].sub(lift_m31(expected[lane + 2])),
+                    opened[lane + 3].sub(lift_m31(expected[lane + 3])),
+                ];
+                contribution[group] = prepared_high.mul(qm31_pack_base4(&residuals));
+                group += 1;
+            }
+            contribution
+        }
+        None => [QM31::ZERO; DIGEST_ELEMS / 4],
+    }
+}
+
+#[cfg(any(
+    test,
+    feature = "pool-v1-pair-forest-packed-digest-selector-tensor-audit"
+))]
+#[inline(never)]
+fn append_level_packed_selector_tensor(
+    next_pair_index: u64,
+    level: usize,
+    frontier: Digest,
+    opened: [QM31; POSEIDON2_WIDTH],
+    high: QM31,
+) -> (
+    [QM31; DIGEST_ELEMS / 4],
+    [QM31; DIGEST_ELEMS / 4],
+) {
+    let prepared_high = PreparedQm31Multiplier::new(high);
+    if ((next_pair_index >> (level as u32)) & 1) == 0 {
+        let expected = empty_root(level);
+        let residual0 = [
+            opened[RATE].sub(lift_m31(expected[0])),
+            opened[RATE + 1].sub(lift_m31(expected[1])),
+            opened[RATE + 2].sub(lift_m31(expected[2])),
+            opened[RATE + 3].sub(lift_m31(expected[3])),
+        ];
+        let residual1 = [
+            opened[RATE + 4].sub(lift_m31(expected[4])),
+            opened[RATE + 5].sub(lift_m31(expected[5])),
+            opened[RATE + 6].sub(lift_m31(expected[6])),
+            opened[RATE + 7]
+                .sub(lift_m31(expected[7].add(MERKLE_NODE_COMPRESSION_V3_TWEAK))),
+        ];
+        (
+            [
+                prepared_high.mul(qm31_pack_base4(&residual0)),
+                prepared_high.mul(qm31_pack_base4(&residual1)),
+            ],
+            [QM31::ZERO; DIGEST_ELEMS / 4],
+        )
+    } else {
+        let residual0 = [
+            opened[0].sub(lift_m31(frontier[0])),
+            opened[1].sub(lift_m31(frontier[1])),
+            opened[2].sub(lift_m31(frontier[2])),
+            opened[3].sub(lift_m31(frontier[3])),
+        ];
+        let residual1 = [
+            opened[4].sub(lift_m31(frontier[4])),
+            opened[5].sub(lift_m31(frontier[5])),
+            opened[6].sub(lift_m31(frontier[6])),
+            opened[7].sub(lift_m31(frontier[7])),
+        ];
+        (
+            [QM31::ZERO; DIGEST_ELEMS / 4],
+            [
+                prepared_high.mul(qm31_pack_base4(&residual0)),
+                prepared_high.mul(qm31_pack_base4(&residual1)),
+            ],
+        )
+    }
+}
+
+#[cfg(any(
+    test,
+    feature = "pool-v1-pair-forest-packed-digest-selector-tensor-audit"
+))]
+#[inline(always)]
+fn append_levels_packed_selector_tensor(
+    next_pair_index: u64,
+    frontier: [Digest; 20],
+    opened: [QM31; POSEIDON2_WIDTH],
+    selector_high: [QM31; 64],
+) -> (
+    [QM31; DIGEST_ELEMS / 4],
+    [QM31; DIGEST_ELEMS / 4],
+) {
+    let mut local0 = [QM31::ZERO; DIGEST_ELEMS / 4];
+    let mut local12 = [QM31::ZERO; DIGEST_ELEMS / 4];
+    let mut level = 0usize;
+    while level < 20 {
+        let (level0, level12) = append_level_packed_selector_tensor(
+            next_pair_index,
+            level,
+            frontier[level],
+            opened,
+            selector_high[34 + level],
+        );
+        local0[0] = local0[0].add(level0[0]);
+        local0[1] = local0[1].add(level0[1]);
+        local12[0] = local12[0].add(level12[0]);
+        local12[1] = local12[1].add(level12[1]);
+        level += 1;
+    }
+    (local0, local12)
+}
+
+#[cfg(any(
+    test,
+    feature = "pool-v1-pair-forest-packed-digest-selector-tensor-audit"
+))]
+#[inline(never)]
+fn optional_carry_packed_selector_tensor(
+    carry: usize,
+    opened: [QM31; POSEIDON2_WIDTH],
+    high: QM31,
+    frontier: Digest,
+) -> [QM31; DIGEST_ELEMS / 4] {
+    if carry < 20 {
+        let prepared_high = PreparedQm31Multiplier::new(high);
+        let residual0 = [
+            opened[0].sub(lift_m31(frontier[0])),
+            opened[1].sub(lift_m31(frontier[1])),
+            opened[2].sub(lift_m31(frontier[2])),
+            opened[3].sub(lift_m31(frontier[3])),
+        ];
+        let residual1 = [
+            opened[4].sub(lift_m31(frontier[4])),
+            opened[5].sub(lift_m31(frontier[5])),
+            opened[6].sub(lift_m31(frontier[6])),
+            opened[7].sub(lift_m31(frontier[7])),
+        ];
+        [
+            prepared_high.mul(qm31_pack_base4(&residual0)),
+            prepared_high.mul(qm31_pack_base4(&residual1)),
+        ]
+    } else {
+        [QM31::ZERO; DIGEST_ELEMS / 4]
+    }
+}
+
+/// Exact selector-tensor form of the packed public digest constraints:
+///
+/// `sum_e high[b_e] * low[l_e] * residual_e`
+///
+/// is contracted as
+///
+/// `sum_l low[l] * (sum_{e:l_e=l} high[b_e] * residual_e)`.
+///
+/// The frozen binding grammar uses only locals 0, 11 and 12. No row,
+/// expected digest, tweak, semantic lane or transcript value changes.
+#[cfg(any(
+    test,
+    feature = "pool-v1-pair-forest-packed-digest-selector-tensor-audit"
+))]
+#[inline(never)]
+fn public_digest_packed_selector_tensor(
+    public: SemanticPublic<'_>,
+    openings: &StateOnlyPoseidonOpenings,
+    selectors: &Selectors,
+) -> [QM31; DIGEST_ELEMS / 4] {
+    let mut local_sums = [[QM31::ZERO; DIGEST_ELEMS / 4]; 3];
+    let anchor = left_digest_packed_selector_tensor(
+        selectors.high[56],
+        openings.z,
+        public.anchor,
+    );
+    local_sums[1][0] = local_sums[1][0].add(anchor[0]);
+    local_sums[1][1] = local_sums[1][1].add(anchor[1]);
+    let nullifier = left_digest_packed_selector_tensor(
+        selectors.high[26],
+        openings.z,
+        public.nullifier,
+    );
+    local_sums[1][0] = local_sums[1][0].add(nullifier[0]);
+    local_sums[1][1] = local_sums[1][1].add(nullifier[1]);
+    let recipient = optional_recipient_packed_selector_tensor(
+        public.recipient,
+        openings.z,
+        selectors.high[29],
+    );
+    local_sums[1][0] = local_sums[1][0].add(recipient[0]);
+    local_sums[1][1] = local_sums[1][1].add(recipient[1]);
+    let change = left_digest_packed_selector_tensor(
+        selectors.high[32],
+        openings.z,
+        public.change,
+    );
+    local_sums[1][0] = local_sums[1][0].add(change[0]);
+    local_sums[1][1] = local_sums[1][1].add(change[1]);
+
+    let source = public.transition.live_snapshot;
+    let after = public.transition.candidate_afterstate;
+    let next_pair_index = source.next_pair_index;
+    let source_frontier = source.frontier;
+    let opened_z = openings.z;
+    let selector_high = selectors.high;
+    let (append_local0, append_local12) = append_levels_packed_selector_tensor(
+        next_pair_index,
+        source_frontier,
+        opened_z,
+        selector_high,
+    );
+    local_sums[0][0] = local_sums[0][0].add(append_local0[0]);
+    local_sums[0][1] = local_sums[0][1].add(append_local0[1]);
+    local_sums[2][0] = local_sums[2][0].add(append_local12[0]);
+    local_sums[2][1] = local_sums[2][1].add(append_local12[1]);
+    let next_root = left_digest_packed_selector_tensor(
+        selector_high[53],
+        opened_z,
+        after.next_root,
+    );
+    local_sums[1][0] = local_sums[1][0].add(next_root[0]);
+    local_sums[1][1] = local_sums[1][1].add(next_root[1]);
+    let carry = bounded_append_carry(next_pair_index);
+    let carry_index = core::cmp::min(carry, 19);
+    let carry_contribution = optional_carry_packed_selector_tensor(
+        carry,
+        opened_z,
+        selector_high[33 + carry_index],
+        after.next_frontier[carry_index],
+    );
+    local_sums[1][0] = local_sums[1][0].add(carry_contribution[0]);
+    local_sums[1][1] = local_sums[1][1].add(carry_contribution[1]);
+
+    let mut output = [QM31::ZERO; DIGEST_ELEMS / 4];
+    let low0 = PreparedQm31Multiplier::new(selectors.low[0]);
+    output[0] = output[0].add(low0.mul(local_sums[0][0]));
+    output[1] = output[1].add(low0.mul(local_sums[0][1]));
+    let low11 = PreparedQm31Multiplier::new(selectors.low[11]);
+    output[0] = output[0].add(low11.mul(local_sums[1][0]));
+    output[1] = output[1].add(low11.mul(local_sums[1][1]));
+    let low12 = PreparedQm31Multiplier::new(selectors.low[12]);
+    output[0] = output[0].add(low12.mul(local_sums[2][0]));
+    output[1] = output[1].add(low12.mul(local_sums[2][1]));
+    output
+}
+
+#[cfg(any(test, feature = "pool-v1-pair-forest-packed-digest-audit"))]
+#[inline(always)]
+fn public_digest_packed(
+    public: SemanticPublic<'_>,
+    openings: &StateOnlyPoseidonOpenings,
+    selectors: &Selectors,
+) -> [QM31; DIGEST_ELEMS / 4] {
+    #[cfg(not(feature = "pool-v1-pair-forest-packed-digest-selector-tensor-audit"))]
+    return public_digest_packed_row_major(public, openings, selectors);
+    #[cfg(feature = "pool-v1-pair-forest-packed-digest-selector-tensor-audit")]
+    return public_digest_packed_selector_tensor(public, openings, selectors);
+}
+
+#[inline(never)]
+fn scalar_lanes(
+    variant: CompiledVariant,
+    withdrawal_amount_present: bool,
+    input_asset: QM31,
+    mut output_scalar: QM31,
+    private_transfer_term: QM31,
+    withdrawal_term: QM31,
+) -> [QM31; 2] {
+    match variant {
+        CompiledVariant::PrivateTransfer => {
+            output_scalar = output_scalar.add(private_transfer_term);
+        }
+        CompiledVariant::Withdrawal => {
+            if withdrawal_amount_present {
+                output_scalar = output_scalar.add(withdrawal_term);
+            }
+        }
+    }
+    [input_asset, output_scalar]
+}
+
+fn semantic_packed(
+    public: SemanticPublic<'_>,
+    openings: &StateOnlyPoseidonOpenings,
+    selectors: &Selectors,
+) -> [QM31; POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1] {
+    let mut packed = [QM31::ZERO; POOL_V1_PAIR_FOREST_PACKED_SEMANTIC_LANES_V1];
+    add_schedule_lanes(&mut packed, public, openings, selectors);
+    add_path_lanes(&mut packed, openings, selectors);
+    add_value_lanes(public.fee_amount, &mut packed, openings, selectors);
+    add_occupancy_lanes(&mut packed, public, openings, selectors);
+    #[cfg(not(feature = "pool-v1-pair-forest-packed-digest-audit"))]
+    add_preweighted(
+        &mut packed,
+        84,
+        &public_digest_lanes(public, openings, selectors),
+    );
+    #[cfg(feature = "pool-v1-pair-forest-packed-digest-audit")]
+    {
+        let digests = public_digest_packed(public, openings, selectors);
+        packed[84 / 4] = packed[84 / 4].add(digests[0]);
+        packed[84 / 4 + 1] = packed[84 / 4 + 1].add(digests[1]);
+    }
+    let asset_difference = openings.z[1].sub(lift_m31(public.asset_id));
+    let input_asset = selectors.row(2 * 16 + 12).mul(asset_difference);
+    let output_scalar = selectors.row(31 * 16 + 12).mul(asset_difference);
+    let private_transfer_term = selectors.row(28 * 16 + 12).mul(asset_difference);
+    let withdrawal_amount_value = public.withdrawal_amount.unwrap_or(0);
+    let withdrawal_term = selectors
+        .row(16 * VALUE_AUXILIARY_BLOCK + 2)
+        .mul(openings.z[10].sub(lift_m31(M31(withdrawal_amount_value))));
+    let scalars = scalar_lanes(
+        public.variant,
+        public.withdrawal_amount.is_some(),
+        input_asset,
+        output_scalar,
+        private_transfer_term,
+        withdrawal_term,
+    );
+    add_preweighted(&mut packed, 92, &scalars);
+    packed
+}
+
+#[inline(never)]
+fn copy_variant(variant: CompiledVariant) -> PoolV1PairForestCompiledVariantV1 {
+    match variant {
+        CompiledVariant::PrivateTransfer => PoolV1PairForestCompiledVariantV1::PrivateTransfer,
+        CompiledVariant::Withdrawal => PoolV1PairForestCompiledVariantV1::Withdrawal,
+    }
+}
+
+fn equality_value(left: &[QM31; 10], right: &[QM31; 10]) -> QM31 {
+    let factor = |a: QM31, b: QM31| {
+        let ab = a.mul(b);
+        QM31::ONE.sub(a).sub(b).add(ab).add(ab)
+    };
+    let mut product = factor(left[0], right[0]);
+    let mut index = 1usize;
+    while index < left.len() {
+        product = product.mul(factor(left[index], right[index]));
+        index += 1;
+    }
+    product
+}
+
+/// The public withdrawal amount guard of `composition_parts`, unchanged, in
+/// its own `bool` function so that the emitted Lean has a known result type.
+#[inline(always)]
+fn invalid_withdrawal_amount(withdrawal_amount: Option<u32>) -> bool {
+    match withdrawal_amount {
+        None => false,
+        Some(amount) => amount == 0 || amount >= (1 << 30u32),
+    }
+}
+
+#[allow(clippy::type_complexity)]
+fn private_public<'a>(
+    public: &PoolV1PrivateTransferPublicV1,
+    transition: &'a PoolV1PairLatePublicStatementV1,
+) -> SemanticPublic<'a> {
+    SemanticPublic {
+        variant: CompiledVariant::PrivateTransfer,
+        pool: public.pool,
+        deployment_domain: public.deployment_domain,
+        anchor: public.anchor_root,
+        nullifier: public.nullifier,
+        asset_id: public.asset_id,
+        recipient: Some(public.recipient_commitment),
+        change: public.change_commitment,
+        withdrawal_amount: None,
+        fee_amount: public.fee_amount,
+        fee_payout_token_account: public.fee_payout_token_account,
+        delivery_digest: public.delivery_digest,
+        anchor_sequence: public.anchor_sequence,
+        destination: None,
+        transition,
+    }
+}
+
+fn withdrawal_public<'a>(
+    public: &PoolV1WithdrawalPublicV1,
+    transition: &'a PoolV1PairLatePublicStatementV1,
+) -> SemanticPublic<'a> {
+    SemanticPublic {
+        variant: CompiledVariant::Withdrawal,
+        pool: public.pool,
+        deployment_domain: public.deployment_domain,
+        anchor: public.anchor_root,
+        nullifier: public.nullifier,
+        asset_id: public.asset_id,
+        recipient: None,
+        change: public.change_commitment,
+        withdrawal_amount: Some(public.amount),
+        fee_amount: public.fee_amount,
+        fee_payout_token_account: public.fee_payout_token_account,
+        delivery_digest: public.delivery_digest,
+        anchor_sequence: public.anchor_sequence,
+        destination: Some(public.destination_token_account),
+        transition,
+    }
+}
+
+pub(super) fn partial_range(openings: &StateOnlyPoseidonOpenings) -> [QM31; 31] {
+    let mut residuals = [QM31::ZERO; 31];
+    let mut reconstructed = QM31::ZERO;
+    for bit in 0..30 {
+        let value = if bit < 10 { openings.z[3 + bit] }
+            else if bit < 24 { openings.succ_z[2 + bit - 10] }
+            else { openings.xor12_z[10 + bit - 24] };
+        residuals[bit] = value.square().sub(value);
+        reconstructed = reconstructed.add(value.mul_m31(M31(1u32 << (bit as u32))));
+    }
+    residuals[30] = openings.z[2].sub(reconstructed);
+    residuals
+}
+
+
+
+
+use super::f5_field::*;
+use super::pair_forest_semantic_terminal::r0::Public;
+
+#[inline(never)]
+fn composition_f5(
+    public: SemanticPublic<'_>,
+    claims: &[[QM31; 28]; 3],
+    point: &[QM31; 10],
+    lambda: QM31,
+    chi: QM31,
+    theta: QM31,
+) -> Result<(QM31, QM31, QM31), PoolV1PairForestSemanticTerminalErrorV1> {
+    let invalid_amount = invalid_withdrawal_amount(public.withdrawal_amount);
+    if invalid_amount || public.fee_amount >= crate::VALUE_LIMIT {
+        return Err(PoolV1PairForestSemanticTerminalErrorV1::InvalidPublicAmount);
+    }
+    if super::payment_relation::validate_fee(public.fee_amount, &public.fee_payout_token_account).is_err() {
+        return Err(PoolV1PairForestSemanticTerminalErrorV1::InvalidPublicAmount);
+    }
+    validate_transition(public)?;
+    let openings = alloc::boxed::Box::new(StateOnlyPoseidonOpenings {
+        z: claims[0][..16].try_into().unwrap(),
+        succ_z: claims[1][..16].try_into().unwrap(),
+        xor12_z: claims[2][..16].try_into().unwrap(),
+    });
+    let selectors = Selectors::boxed_at_point(point);
+    let poseidon =
+        evaluate_state_only_poseidon_oracle_projected(&openings, &poseidon_selectors(&selectors));
+    let semantic = semantic_packed(public, &openings, &selectors);
+    let h_z = claims[0][SELECTED_H1_COLUMN];
+    let variant = copy_variant(public.variant);
+    let append = public.transition.live_snapshot.next_pair_index;
+    let copy = super::f5_copy::evaluate_with_selectors(
+        &openings.z,
+        h_z,
+        &selectors,
+        lambda,
+        chi,
+        append,
+        variant,
+    );
+    let mut composition = copy.residual;
+    let mut index = semantic.len();
+    while index > 0 {
+        index -= 1;
+        composition = composition.mul_add(theta, semantic[index]);
+    }
+    let mut index = poseidon.len();
+    while index > 0 {
+        index -= 1;
+        composition = composition.mul_add(theta, poseidon[index]);
+    }
+    Ok((composition, h_z, copy.active))
+}
+
+impl Public<'_> {
+    #[inline(never)]
+    pub fn terminal_f5(
+        self,
+        claims: &[[QM31; 28]; 3],
+        alpha: &[QM31; 10],
+        wide: &[QM31; 15],
+    ) -> Result<QM31, PoolV1PairForestSemanticTerminalErrorV1> {
+        let (composition, h, active) = match self {
+            Self::Transfer(p, t) =>
+                composition_f5(private_public(p, t), claims, alpha, wide[13], wide[14], wide[12]),
+            Self::Withdrawal(p, t) =>
+                composition_f5(withdrawal_public(p, t), claims, alpha, wide[13], wide[14], wide[12]),
+        }?;
+        let eq = equality_value(&core::array::from_fn(|i| wide[i]), alpha);
+        let mu = wide[10];
+        let coefficient = mu.add(mu.square().mul(QM31::ONE.sub(active)));
+        Ok(eq.mul(composition).add(coefficient.mul(h)))
+    }
+}
+
+#[inline(never)]
+fn path_packed(packed:&mut [QM31;24],selector:QM31,openings:&StateOnlyPoseidonOpenings) {
+    let bit= openings.z[0];
+    let right=selector.mul(bit);
+    let left=selector.sub(right);
+    add_preweighted(packed,32,&[right.mul(bit.sub(QM31::ONE))]);
+    let l:[QM31;8]=core::array::from_fn(|i|openings.succ_z[i].sub(openings.z[1+i]));
+    let r:[QM31;8]=core::array::from_fn(|i|openings.succ_z[RATE+i].sub(openings.z[1+i]));
+    add_preweighted_shared_selector(packed,33,&l,left);
+    add_preweighted_shared_selector(packed,41,&r,right);
+}
+#[inline(never)]
+fn occupancy_packed(packed:&mut [QM31;24],input:QM31,output:QM31,expected:M31,z:&[QM31;16]) {
+    let occupied=z[0];let inverse=z[1];let both=input.add(output);
+    let selected=both.mul(occupied);let empty=both.sub(selected);
+    add_preweighted(packed,0,&[
+        selected.mul(occupied.sub(QM31::ONE)),
+        both.mul(z[9].mul(inverse).sub(occupied)),
+    ]);
+    let values:[QM31;9]=core::array::from_fn(|i|if i==0 {inverse}else{z[1+i]});
+    add_preweighted_shared_selector(packed,2,&values,empty);
+    add_preweighted(packed,11,&[input.mul(z[10].mul(QM31::ONE.sub(occupied))).add(output.mul(occupied.sub(lift_m31(expected))))]);
+}

@@ -485,7 +485,7 @@ theorem traceContains_mapTrace {H : Bytes → Block} {ks : List Bytes} {t : Exch
   have hpin : pin3H H (Pin3Wire.swapHeader k) = H k := by
     simp [pin3H, Pin3Wire.swapHeader_involutive]
   rw [Function.comp_apply, hpin]
-  exact List.mem_map.mpr ⟨(k, value (H k)), hmem, rfl⟩
+  exact hmem
 
 /-- Lift `parseProof`, `Recorded`, `StopsValid`, `ScanTest`, and `absorbed` agreement from
 verifier-only `t₀ := Refine.history (pin3H H) (pin3Ks ks)` to any key-consistent supertrace `t`

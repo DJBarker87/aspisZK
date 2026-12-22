@@ -1254,7 +1254,7 @@ set_option autoImplicit false
 set_option maxRecDepth 4096
 
 theorem {pfx}Accepts : V2.Campaign.Pin3.accepts 2535 tr (offers ⟨{offer_idx}, by decide⟩) := by
-  refine ⟨⟨{val_thm}, {pfx}Log, {pfx}Recorded, {pfx}Success, {pfx}Leaves, ?_⟩, {chg_thm}, {rec_check}⟩
+  refine ⟨{val_thm}, {pfx}Log, {pfx}Recorded, {pfx}Success, {pfx}Leaves, ?_⟩
   have hpp : parseProof tr (Run.script {pfx}Recorded) (offers ⟨{offer_idx}, by decide⟩).proof
       (offers ⟨{offer_idx}, by decide⟩).claims (offers ⟨{offer_idx}, by decide⟩).counters
       (publicBytes (offers ⟨{offer_idx}, by decide⟩).pay (offers ⟨{offer_idx}, by decide⟩).env) ≠ none := by

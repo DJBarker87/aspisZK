@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Reproducible Python overlay assembling the Aspis V2 browser wallet and local
-V2 relayer/setup service on top of a reconstructed V2-PIN-4 + AspisV2Prover tree.
+V2 relayer/setup/keeper service on top of a reconstructed V2-PIN-5 + AspisV2Prover tree.
 
 Leaves ALL V1 wallet files (`demo-solflare-browser/`, `crates/aspis-wallet/`,
 `crates/aspis-pool-wallet-v1/`, `crates/aspis-pq-notes/`) and ALL verifier SBF
@@ -52,14 +52,21 @@ where
 '''
 
 
-def patch_prover_nonce_store(root: Path) -> None:
+def patch_prover_nonce_store(root: Path, wallet_src_dir: Path) -> None:
     p = root / "crates/aspis-r1-cost-probe/src/f5w24_prover.rs"
     text = p.read_text()
-    if "pub fn prove_f5w24_with_nonce_store" in text:
-        return
-    anchor = "pub fn prove_f5w24_with_ranks("
-    assert text.count(anchor) == 1, f"expected 1 match for {anchor} in {p}"
-    p.write_text(text.replace(anchor, NONCE_STORE_WRAPPER + "\n" + anchor, 1))
+    changed = False
+    if "pub fn prove_f5w24_with_nonce_store" not in text:
+        anchor = "pub fn prove_f5w24_with_ranks("
+        assert text.count(anchor) == 1, f"expected 1 match for {anchor} in {p}"
+        text = text.replace(anchor, NONCE_STORE_WRAPPER + "\n" + anchor, 1)
+        changed = True
+    session_patch = (wallet_src_dir / "prover_session_patch.rs").read_text()
+    if "pub struct ProverSessionC1" not in text:
+        text = text + "\n" + session_patch
+        changed = True
+    if changed:
+        p.write_text(text)
 
 
 def copy_tree(src: Path, dst: Path) -> None:
@@ -69,7 +76,7 @@ def copy_tree(src: Path, dst: Path) -> None:
 
 
 def apply(tree_root: Path, wallet_src_dir: Path) -> None:
-    patch_prover_nonce_store(tree_root)
+    patch_prover_nonce_store(tree_root, wallet_src_dir)
 
     # 1. Assemble v2-browser-wallet/ crate
     bw = tree_root / "v2-browser-wallet"

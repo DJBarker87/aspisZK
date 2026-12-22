@@ -24,7 +24,7 @@ def spends : Spends g (recovery g W) where
     obtain ⟨y,got,val⟩ := valid g W z.1 z.2 i ok acc
     rw [W.verifier] at acc
     simp only [entry,got,Option.getD_some]
-    exact ⟨Bridge.entry_nullifier _ _,(Bridge.entry_valid acc.1.1 val).1⟩
+    exact ⟨Bridge.entry_nullifier _ _,(Bridge.entry_valid acc.1 val).1⟩
 
 def unsound (x : Keys h) (v : View I) :=
   let b := plan g x

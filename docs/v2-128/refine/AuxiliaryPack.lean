@@ -22,7 +22,7 @@ theorem pack_auxiliary (a b c : Quintic) (v : Vector24)
   let u := Array.to_slice (Array.make 4#usize [a,b,c,Quintic.ZERO])
   obtain ⟨q,eq,cq,rq⟩ := pack_four u a b c Quintic.ZERO rfl rfl rfl rfl ca cb cc cz
   refine ⟨q,eq,cq,?_⟩
-  simp only [rq,abs_zero,e0,e1,e2,pack,Fin.sum_univ_four]
+  simp only [rq,abs_zero,e0,e1,e2,IOP.Payment.pack,Fin.sum_univ_four]
   simp [e3]
 
 theorem subtract_first {s : State24} {z : Vector24} (hs : Represents24 s z)

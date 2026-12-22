@@ -485,8 +485,20 @@ fn prove_from_semantics<H:Digest32,C:AttemptCheck>(public:Public<'_>,variant:Var
     let alpha1=t.scalar(30,&payload,false);
     let final_message=fold(&q1,alpha1,false);
     let fbytes=encoded_slice(&final_message);
-    let queries=match t.queries(31,&fbytes) { Ok(queries)=>queries, Err(error)=>return Err(query_error(error)) };let _rho=t.scalar_k(32,&[]); trace_guard(&w,&sem.alpha,&queries)?;
-    if !guard4::check(&w,&sem.alpha,&weights,gamma,alpha0,alpha1,&queries){return Err(semantic_error(SError::ActivePole));}
+    let queries=match t.queries(31,&fbytes) { Ok(queries)=>queries, Err(error)=>return Err(query_error(error)) };let _rho=t.scalar_k(32,&[]); let mut guard_q=[0u32;22];
+        guard_q[..queries.len()].copy_from_slice(&queries);
+        for i in queries.len()..22 {
+            let mut next=(7919*i as u32+12345)%aspis_core::r0::FIBRE_COUNT as u32;
+            while guard_q[..i].iter().any(|u|u/4==next/4) {
+                next=(next+4)%aspis_core::r0::FIBRE_COUNT as u32;
+            }
+            guard_q[i]=next;
+        }
+        let tr=trace_guard(&w,&sem.alpha,&guard_q);
+        let gd=guard4::check(&w,&sem.alpha,&weights,gamma,alpha0,alpha1,&guard_q);
+        std::eprintln!("spaced trace={} guard4={}",tr.is_ok(),gd);
+        tr?;
+        if !gd{return Err(semantic_error(SError::ActivePole));}
     #[cfg(feature="r1p-check")]
     public_check(variant,&R1PublicChallenges{
         alpha:sem.alpha,z:[[sem.z[0].x,sem.z[0].y],[sem.z[1].x,sem.z[1].y]],
@@ -510,7 +522,7 @@ struct LogicalProof<'a> {
     root:[u8;32],
     c1bytes:&'a [u8],
     fbytes:&'a [u8],
-    queries:&'a [u32;22],
+    queries:&'a [u32;17],
     c1:&'a Option<Commitment>,
     c2:&'a Option<Commitment>,
     folded_word:&'a [E],
@@ -594,11 +606,11 @@ fn encoded_slice(values:&[E])->Vec<u8> {
 /// is a stack buffer instead of one heap `Vec` per leaf; the bytes are equal.
 fn folded_leaves<H:Digest32>(hash:H,word:&[E],salts:&PrivateSalts)->Vec<[u8;32]> {
     // pv-r3a: the three shift amounts are written as `u32` (were untyped literals, emitted as `i32`).
-    let mut leaves=Vec::with_capacity(1usize<<18u32);
+    let mut leaves=Vec::with_capacity(1usize<<24u32);
     let mut u=0usize;
-    while u<1usize<<18u32 {
+    while u<1usize<<24u32 {
         let mut values=[0u8;128];
-        if u<1usize<<16u32 {
+        if u<1usize<<22u32 {
             let mut s=0;
             while s<4 {values[32*s..32*(s+1)].copy_from_slice(&word[4*u+s].to_le_bytes());s+=1;}
         }
@@ -607,10 +619,10 @@ fn folded_leaves<H:Digest32>(hash:H,word:&[E],salts:&PrivateSalts)->Vec<[u8;32]>
     }
     leaves
 }
-/// pv-rw-e: the per-query opening loop (`for &u in &queries`), 22 queries in order.
-fn append_query_openings(mut out:Vec<u8>,cc1:&Commitment,cc2:&Commitment,queries:&[u32;22],folded_word:&[E],folded_salts:&PrivateSalts)->Vec<u8> {
+/// pv-rw-e: the per-query opening loop (`for &u in &queries`), 17 queries in order.
+fn append_query_openings(mut out:Vec<u8>,cc1:&Commitment,cc2:&Commitment,queries:&[u32;17],folded_word:&[E],folded_salts:&PrivateSalts)->Vec<u8> {
     let mut i=0;
-    while i<22 {
+    while i<17 {
         let u=FibreIndex::new(queries[i] as usize).unwrap();
         let mut opening=FibreOpening{values:[[E::ZERO;29];4],paths:[[[[0;32];7];6];2]};
         cc1.fill_opening(u,&mut opening);cc2.fill_opening(u,&mut opening);
@@ -651,19 +663,27 @@ fn append_opening_secure_row(mut out:Vec<u8>,row:&[E;29])->Vec<u8> {
     out
 }
 /// pv-rw-e: the six multiproof slots, batch 0 (queries 0..SPLIT) then batch 1
-/// (SPLIT..22), each with t = 0 (C1), 1 (C2), 2 (folded tree); the first
+/// (SPLIT..17), each with t = 0 (C1), 1 (C2), 2 (folded tree); the first
 /// `None` returns `Allocation`, exactly as the nested `for` loops did.
-fn append_node_slots(out:Vec<u8>,cc1:&Commitment,cc2:&Commitment,tree:&crate::multiproof::BinaryTree,queries:&[u32;22])->Result<Vec<u8>,Error> {
-    let out=append_node_slot(out,cc1,cc2,tree,queries,0,0)?;
-    let out=append_node_slot(out,cc1,cc2,tree,queries,0,1)?;
-    let out=append_node_slot(out,cc1,cc2,tree,queries,0,2)?;
-    let out=append_node_slot(out,cc1,cc2,tree,queries,1,0)?;
-    let out=append_node_slot(out,cc1,cc2,tree,queries,1,1)?;
-    append_node_slot(out,cc1,cc2,tree,queries,1,2)
+fn append_node_slots(out:Vec<u8>,cc1:&Commitment,cc2:&Commitment,tree:&crate::multiproof::BinaryTree,queries:&[u32;17])->Result<Vec<u8>,Error> {
+
+    let mut out=out;
+    for t in 0..3 {
+        let mut idx: Vec<u32>=queries.iter().map(|&u| if t==2 {u/4} else {u}).collect();
+        idx.sort_unstable();
+        idx.dedup();
+        let bytes=some_or(match t {0=>cc1.multiproof(&idx),1=>cc2.multiproof(&idx),_=>tree.multiproof(&idx)},Error::Allocation)?;
+        out.extend_from_slice(&bytes);
+        let end=crate::compact::slot_offset(t+1);
+        if out.len()>end {return Err(Error::Merkle);}
+        out.resize(end,0);
+    }
+    Ok(out)
+
 }
-fn append_node_slot(mut out:Vec<u8>,cc1:&Commitment,cc2:&Commitment,tree:&crate::multiproof::BinaryTree,queries:&[u32;22],batch:usize,t:usize)->Result<Vec<u8>,Error> {
+fn append_node_slot(mut out:Vec<u8>,cc1:&Commitment,cc2:&Commitment,tree:&crate::multiproof::BinaryTree,queries:&[u32;17],batch:usize,t:usize)->Result<Vec<u8>,Error> {
     use crate::compact;
-    let (begin,end)=if batch==0 {(0,compact::SPLIT)} else {(compact::SPLIT,22)};
+    let (begin,end)=if batch==0 {(0,compact::SPLIT)} else {(compact::SPLIT,17)};
     let idx=sorted_unique_indices(queries,begin,end,t==2);
     let nodes=some_or(match t {0=>cc1.multiproof(&idx),1=>cc2.multiproof(&idx),_=>tree.multiproof(&idx)},Error::Allocation)?;
     let cap=32*compact::SLOT_NODES[3*batch+t];
@@ -676,7 +696,7 @@ fn append_node_slot(mut out:Vec<u8>,cc1:&Commitment,cc2:&Commitment,tree:&crate:
 /// pv-rw-e: `queries[begin..end].iter().map(|&u|if folded {u/4} else {u}).collect()`
 /// followed by `sort(); dedup();`, computed by ordered insertion that skips
 /// duplicates. Both give the strictly increasing list of the distinct values.
-fn sorted_unique_indices(queries:&[u32;22],begin:usize,end:usize,folded:bool)->Vec<u32> {
+fn sorted_unique_indices(queries:&[u32;17],begin:usize,end:usize,folded:bool)->Vec<u32> {
     let mut out:Vec<u32>=Vec::with_capacity(end-begin);
     let mut i=begin;
     while i<end {
@@ -1847,3 +1867,207 @@ mod guard4;
 
 #[cfg(test)]
 include!("prover_guard4_pin.rs");
+
+fn add_pair(matrix: &mut Vec<Vec<K>>, row: Vec<E>) {
+    matrix.push(row.iter().map(|x| x.c0()).collect());
+    matrix.push(row.iter().map(|x| x.c1()).collect());
+}
+
+fn basis(mut x: M31) -> Vec<M31> {
+    let mut a = vec![M31::ONE];
+    for _ in 0..8 {
+        for j in 0..a.len() {
+            a.push(a[j].mul(x));
+        }
+        x = x.mul(x).double().sub(M31::ONE);
+    }
+    a
+}
+
+fn split_rank(w:&Weights, weights:&[E], gamma:E, alpha:[E;2], queries:&[u32])->bool {
+    use crate::{weights::powers,fast_domain::line_node};
+
+    let a = powers::<4>(alpha[0]);
+    let b = powers::<4>(alpha[1]);
+    let mut m: Vec<Vec<K>> = vec![];
+    for k in 0..7 {
+        m.push((0..1024).map(|j| w.raw(k, j)).collect());
+    }
+
+    // Fix each coefficient of the twice-folded message separately.
+    for j in 0..64 {
+        let mut row = vec![E::ZERO; 1024];
+        for s in 0..16 {
+            row[16 * j + s] = a[s % 4].mul(b[s / 4]);
+        }
+        add_pair(&mut m, row);
+    }
+    for &u in queries {
+        let Ok(index)=FibreIndex::new(u as usize) else {return false}; let base = basis(line_node(index));
+        for s in 0..4 {
+            let mut row = vec![K::ZERO; 1024];
+            for j in 0..256 {
+                row[4 * j + s] = K::ONE.mul_m31(base[j]);
+            }
+            m.push(row);
+            // The next four line values share the basis from digit two up.
+            let mut row = vec![E::ZERO; 1024];
+            for j in 0..64 {
+                for t in 0..4 {
+                    row[16 * j + 4 * s + t] = a[t].mul_m31(base[4 * j]);
+                }
+            }
+            add_pair(&mut m, row);
+        }
+    }
+    // Include both seven-coefficient opening polynomials.
+
+    let next = fold(&weights, alpha[0], true);
+    for r in 0..7 {
+        let mut first = vec![E::ZERO; 1024];
+        let mut second = first.clone();
+        for j in 0..1024 {
+            for t in 0..4 {
+                if j % 4 + PERM[t] == r {
+                    first[j] = weights[j / 4 * 4 + t];
+                }
+                if j / 4 % 4 + PERM[t] == r {
+                    second[j] = a[j % 4].mul(next[j / 16 * 4 + t]);
+                }
+            }
+        }
+        add_pair(&mut m, first);
+        add_pair(&mut m, second);
+    }
+    let selected=|j:usize| ((64..320).contains(&j) || j>=960) && j%16<14;
+    let active=|j:usize| w.raw(0,j)==K::ZERO;
+    if (0..1024).any(|j| selected(j) && active(j)) {return false;}
+    // Individual values before the first fold. From the first fold on
+    // the input is proportional to G + gamma D, with gamma fixed.
+    let mut joint=Vec::new();
+    let mut i=0;
+    while i<m.len() {
+        if i<7 || (135..339).contains(&i) && (i-135)%12%3==0 {
+            let mut g=m[i].clone();g.resize(2048,K::ZERO);
+            let mut d=vec![K::ZERO;1024];d.extend(&m[i]);
+            joint.push(g);joint.push(d);i+=1;
+        }else{
+            let mut lo=m[i].clone();
+            let mut hi=m[i+1].clone();
+            for j in 0..1024 {
+                let product=E::new(m[i][j],m[i+1][j]).mul(gamma);
+                lo.push(product.c0());hi.push(product.c1());
+            }
+            joint.push(lo);joint.push(hi);i+=2;
+        }
+    }
+    if joint.len()!=442 {return false;}
+    let mut rank=0;
+    let mut ranks=[0;3];
+    for group in 0..3 {
+        for j in 0..2048 {
+            let class=if j<1024 && active(j) {2} else if selected(j%1024) {1} else {0};
+            if class!=group {continue;}
+            let Some(i)=(rank..joint.len()).find(|&i|joint[i][j]!=K::ZERO) else {continue};
+            joint.swap(i,rank);
+            let (top,rest)=joint.split_at_mut(rank+1);
+            let pivot=&mut top[rank];
+            let Some(inv)=pivot[j].try_inv() else {return false};
+            for x in pivot.iter_mut(){*x=x.mul(inv);}
+            for row in rest {
+                let v=row[j];
+                if v==K::ZERO {continue;}
+                for (x,&y) in row.iter_mut().zip(pivot.iter()) {*x=x.sub(v.mul(y));}
+            }
+            rank+=1;
+        }
+        ranks[group]=rank;
+    }
+    ranks==[366,368,368]
+}
+
+// BEGIN POINT EXPERIMENT
+pub fn prove_point_fixture(
+    public:Public<'_>,
+    compiled:&PoolV1PairForestMergedC1CompilationV1,
+    variant:Variant,
+    hash:HashFn,
+    fixture_seed:&[u8;32],
+)->Result<Vec<u8>,Error> {
+    // Includes the canonical version-2 fee amount and payout before C1 challenges.
+    let public_bytes=public.public_bytes().map_err(|_|Error::Semantic)?;
+    let context=StateOnlyHidingContext::pool_v1_pair_forest_v1(hash(&[&public_bytes]),fixture_secret(hash,b"UNPROVED:R1:fixture-mask-nonce",fixture_seed,&public_bytes,variant)?);
+    let binding=hash(&[b"UNPROVED:R1:P3:PRIVATE-ATTEMPT",&public_bytes,&[variant.tag()],&context.encode()]);
+    let attempt=StateOnlyAttemptSecrets::deterministic_spend_fixture(
+        context.mask_nonce,
+        fixture_secret(hash,b"UNPROVED:R1:fixture-field-entropy",fixture_seed,&public_bytes,variant)?,
+        fixture_secret(hash,b"UNPROVED:R1:fixture-leaf-seed",fixture_seed,&public_bytes,variant)?,
+    );
+    let mut nonce_store=InMemoryStateOnlyMaskNonceStore::default();
+    let hash=LegacyHashFn(hash);
+    let (reserved,material)=attempt.reserve_and_build_pool_v1_pair_forest_mask_material_v1_with_digest(hash,binding,context,&mut nonce_store).map_err(mask_error)?;
+    #[cfg(all(test,feature="r1p-check"))]
+    if test_hooks::forced_exhaustion(reserved.mask_nonce()) { return Err(mask_error(StateOnlyMaskBuildError::MaskSampleExhausted)); }
+    let mut noised_c1=compiled.semantic_c1.clone();
+    let applied=apply_pool_v1_pair_forest_mask_material_v1(&mut noised_c1,material).map_err(|_|Error::Semantic)?;
+    let masks=pool_v1_pair_forest_copy_active_row_masks_v1().map_err(|_|Error::Semantic)?;
+    let d_vec=reserved.derive_pool_v1_pair_forest_zero_factor_d_with_digest(hash,context).map_err(mask_error)?;
+    if d_vec.len()!=1024 { return Err(Error::Semantic); }
+    let d: [K;1024]=core::array::from_fn(|i|d_vec[i]);
+    if applied.g.len()!=1024 || applied.h1_padding.len()!=1024 { return Err(Error::Semantic); }
+    let g: [K;1024]=core::array::from_fn(|i|applied.g[i]);
+    let h1_padding: [K;1024]=core::array::from_fn(|i|applied.h1_padding[i]);
+    // pv-hashfn: the two counts through a counted-loop helper (was `.iter().filter(closure).count()`, the
+    // construct tool k2 fails on in this body). Same `inactive_sum_m31` calls on the same columns in the same order.
+    let c1_columns_inactive_balanced=count_inactive_balanced(&noised_c1.c1,&masks);
+    let mask_only_columns_inactive_balanced=count_inactive_balanced(&applied.mask_only_c1,&masks);
+    let audit=MaskedFixtureAudit{
+        c1_columns_inactive_balanced,
+        mask_only_columns_inactive_balanced,
+        d_inactive_balanced:inactive_sum_k(&d,&masks)==K::ZERO,
+        g_inactive_balanced:inactive_sum_k(&g,&masks)==K::ZERO,
+        h1_padding_inactive_balanced:inactive_sum_k(&h1_padding,&masks)==K::ZERO,
+        h1_total_balanced:true,
+    };
+    if audit.c1_columns_inactive_balanced!=16
+        || audit.mask_only_columns_inactive_balanced!=10
+        || !audit.d_inactive_balanced
+        || !audit.g_inactive_balanced
+        || !audit.h1_padding_inactive_balanced
+    { return Err(Error::Semantic); }
+    let (c1_salts,c2_salts)=(Some(derive_private_salts(&reserved,context,hash,merkle::C1_TAG)?),Some(derive_private_salts(&reserved,context,hash,merkle::C2_TAG)?));
+    #[cfg(all(test,feature="r1p-check"))]
+    test_hooks::observe_secrets(hash,reserved.mask_nonce(),&g,c1_salts.as_ref().unwrap().get(0));
+    let mut backend=Backend{hash,variant,domain:EncodingDomain::new().map_err(|_|Error::Allocation)?,messages:vec![[E::ZERO;1024];29],c1:None,c2:None,c1_salts,c2_salts};
+    let sem=crate::host_semantic::point_with_material(public,compiled,&noised_c1,&applied.mask_only_c1,&d,&g,&h1_padding,&mut backend,hash,variant).map_err(semantic_error)?;
+    if variant!=Variant::S2 {return Err(Error::Semantic);}
+    use crate::multiproof;
+    let coefficients:Vec<Message<E>>=opening_coefficients(variant,&backend.messages);
+    let z1=Point{x:E::from_qm31(sem.z[1].x),y:E::from_qm31(sem.z[1].y)};
+    let y1=opening_claim_bytes(&coefficients,z1);
+    let mut t=Transcript::new(hash,sem.transcript.state(),variant);
+    let gamma=t.scalar(27,&y1,true);let gp=crate::weights::powers::<29>(gamma);
+    let q:Vec<E>=opening_batch(&coefficients,&gp);
+    let w=crate::weights::PointWeights::new(sem.alpha,&sem.z)?;
+    let inactive=(0..1024).fold(E::ZERO,|a,j|a.add(q[j].mul(w.raw(0,j))));
+    let kappa=t.scalar(28,&inactive.to_le_bytes(),false);
+    let weights=w.materialize(kappa);
+    let c0=round(&q,&weights);let c0bytes=encoded_slice(&c0);
+    let alpha0=t.scalar(29,&c0bytes,false);let q1=fold(&q,alpha0,false);let w1=fold(&weights,alpha0,true);
+    let folded_word=backend.domain.evaluate(&q1,0).map_err(|_|Error::Allocation)?;
+    let reserved=&reserved;
+    let folded_salts=derive_private_salts(reserved,context,hash,0x72)?;
+    let leaves=folded_leaves(hash,&folded_word,&folded_salts);
+    let tree=some_or(multiproof::BinaryTree::new(hash,leaves),Error::Allocation)?;
+    let root=tree.root();
+    let c1=round(&q1,&w1);let c1bytes=encoded_slice(&c1);
+    let mut payload=root.to_vec();payload.extend_from_slice(&c1bytes);
+    let alpha1=t.scalar(30,&payload,false);
+    let final_message=fold(&q1,alpha1,false);
+    let fbytes=encoded_slice(&final_message);
+    let queries=match t.queries(31,&fbytes) { Ok(queries)=>queries, Err(error)=>return Err(query_error(error)) };let _rho=t.scalar_k(32,&[]);
+    publish_compact(&LogicalProof{
+        variant,semantic:&sem.bytes,y1:&y1,inactive,c0bytes:&c0bytes,root,c1bytes:&c1bytes,fbytes:&fbytes,
+        queries:&queries,c1:&backend.c1,c2:&backend.c2,folded_word:&folded_word,folded_salts:&folded_salts,tree:&tree,
+    })
+}

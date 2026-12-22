@@ -33,7 +33,8 @@ theorem short_position (H : Bytes → Block) (x claims : Bytes) (stops : Stops)
   unfold k at *
   unfold suffix at advanceHit
   unfold history at seen
-  simp [-List.map_reverse,history,step,fr,key,first,squeezeRow,show r ≠ 34 by omega,
+  unfold Sequential.step
+  simp [-List.map_reverse,history,fr,key,first,squeezeRow,show r ≠ 34 by omega,
     show r ≠ 27 by omega,show r ≠ 30 by omega,show r ≠ 32 by omega,show r ≠ 33 by omega,
     seen,advance,advanceHit,suffix]
 
