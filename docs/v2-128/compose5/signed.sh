@@ -12,6 +12,9 @@ cap() {
 (cd harness && sha256sum --quiet -c "$here/../funds9/harness.sha256")
 echo "7303c29ff2018408c23a2e4d526e798f13b4d5bd049139d4644f6f413c5b731e  runtime/src/invoke_context.rs" | sha256sum -c -
 python3 -B "$here/observe.py"
+if [[ ${1:-} == --pin5-digests ]]; then
+  python3 -B "$here/../compose6/signed.py"
+fi
 touch harness/crates/aspis-statement/src/pool_v1/f5w24_trace.rs
 cap cargo +1.94.1 build --locked --offline --release -j3 \
   --manifest-path harness/stage/proofs/emission/r1-cost-probe/Cargo.toml \

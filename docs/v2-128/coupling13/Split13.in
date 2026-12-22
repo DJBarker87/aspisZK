@@ -1,0 +1,131 @@
+import Cut13
+open Aeneas Aeneas.Std
+noncomputable section
+namespace AspisV2Prover
+open aspis_statement.pool_v1.f5w24_types alloc.vec
+set_option maxRecDepth 4096
+set_option maxHeartbeats 1450000
+
+abbrev Answer13 := core.result.Result (Vec U8 × Array Usize 4#usize) verifier.Error
+
+def certify13 {H : Type} (inst : aspis_core.digest.Digest32 H)
+    (pub : PairForestTerminalStatement24) (hash : H) : Answer13 → Result Answer13
+  | .Err e => .ok (.Err e)
+  | .Ok (buf,ranks) => do
+    let r ← f5w24_one_tx.build_certificate_and_hints_f5 inst pub (Vec.deref buf) hash
+    let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+    match cf with
+    | .Continue val => Result.ok (.Ok (val,ranks))
+    | .Break residual =>
+      core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        ((Vec U8) × (Array Usize 4#usize)) (core.convert.FromSame verifier.Error) residual
+
+def Split13 {H : Type} (inst : aspis_core.digest.Digest32 H)
+    (pub : PairForestTerminalStatement24) (hash : H)
+    (pre full : Result Answer13) := full = Std.bind pre (certify13 inst pub hash)
+
+private theorem same13 {H B : Type} {inst : aspis_core.digest.Digest32 H}
+    {pub : PairForestTerminalStatement24} {hash : H} {x : Result B}
+    {k l : B → Result Answer13} (h : ∀ b, Split13 inst pub hash (k b) (l b)) :
+    Split13 inst pub hash (Std.bind x k) (Std.bind x l) := by
+  unfold Split13 at *
+  rw [Std.bind_assoc]
+  exact congrArg (Std.bind x) (funext h)
+
+local macro "advance13 " n:num " as " x:ident : tactic =>
+  `(tactic| iterate $n
+      refine same13 ?_
+      intro $x:ident)
+
+private theorem early13 {H : Type} {inst : aspis_core.digest.Digest32 H}
+    {pub : PairForestTerminalStatement24} {hash : H} (e : verifier.Error) :
+    Split13 inst pub hash (.ok (.Err e)) (.ok (.Err e)) := by
+  unfold Split13
+  rw [bind_ok]
+  rfl
+
+local macro "exit13" : tactic =>
+  `(tactic| exact early13 _)
+
+local macro "follow13 " n:num : tactic =>
+  `(tactic| (
+    advance13 $n as x
+    cases x
+    case Break r =>
+      cases r with
+      | Ok z => cases z
+      | Err e =>
+        unfold core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+        refine same13 ?_
+        intro _
+        exit13))
+
+-- next theorem
+  advance13 3 as x
+  cases x
+  case none => exit13
+  advance13 2 as x
+  cases x
+  case none => exit13
+  advance13 2 as x
+  cases x
+  case none => exit13
+  follow13 4
+  follow13 3
+  follow13 3
+  unfold Split13
+  rw [bind_ok]
+  rfl
+
+-- next theorem
+  follow13 18
+  follow13 19
+  follow13 21
+  advance13 8 as b
+  cases b
+  case false => exit13
+  follow13 3
+  follow13 18
+  apply append_paths_split
+
+-- next theorem
+  follow13 14
+  follow13 4
+  follow13 4
+  follow13 4
+  advance13 1 as slot
+  cases «public».payment
+  all_goals
+    follow13 15
+    follow13 4
+    follow13 3
+    follow13 5
+    follow13 3
+    follow13 5
+    advance13 5 as b
+    cases b
+    case true => exit13
+    follow13 3
+    advance13 1 as opt
+    cases opt
+    case none => exit13
+    advance13 4 as y
+    apply prove_opening_split
+
+-- next theorem
+  follow13 3
+  follow13 24
+  follow13 3
+  follow13 3
+  follow13 5
+  follow13 4
+  follow13 4
+  follow13 13
+  follow13 8
+  apply commit_helpers_split
+
+#print axioms append_paths_split
+#print axioms prove_opening_split
+#print axioms commit_helpers_split
+#print axioms prove_f5w24_attempt_split
+end AspisV2Prover

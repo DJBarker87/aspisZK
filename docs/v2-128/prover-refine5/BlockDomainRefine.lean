@@ -85,7 +85,6 @@ theorem block_domain_new_refines (htr : TryReserveExactSpec)
     ∃ dom : f5w24_prover.BlockDomainF5,
       f5w24_prover.BlockDomainF5.new len = Result.ok (core.result.Result.Ok dom) ∧
       BlockDomainShape len.val dom := by
-  have hle : len.val ≤ 2 ^ 25 := by omega
   have hcl_pt : (aspis_core.r0.domain.Point.Insts.CoreMarkerCopy
       aspis_core.field.M31.Insts.CoreMarkerCopy).cloneInst.clone
       { x := aspis_core.field.M31.ZERO, y := aspis_core.field.M31.ZERO } =
@@ -95,18 +94,21 @@ theorem block_domain_new_refines (htr : TryReserveExactSpec)
   have hcl_u32 : core.marker.CopyU32.cloneInst.clone 0#u32 = Result.ok 0#u32 := rfl
   have hcl_m31 : aspis_core.field.M31.Insts.CoreMarkerCopy.cloneInst.clone
       aspis_core.field.M31.ZERO = Result.ok aspis_core.field.M31.ZERO := rfl
-  obtain ⟨vxy, hvxy, hvxy_val⟩ := heap_filled_ok _ htr len hle _ hcl_pt
-  have hsh : ∀ k : U32, k.val < 32 → (Usize.wrapping_shr len k).val ≤ 2 ^ 25 := by
-    intro k hk; rw [usize_shr_val len k hk]; exact (Nat.div_le_self _ _).trans hle
-  obtain ⟨v1, hv1, hv1_val⟩ := heap_filled_ok _ htr (Usize.wrapping_shr len 1#u32) (hsh 1#u32 (by decide)) 0#u32 hcl_u32
-  obtain ⟨v2, hv2, hv2_val⟩ := heap_filled_ok _ htr (Usize.wrapping_shr len 2#u32) (hsh 2#u32 (by decide)) 0#u32 hcl_u32
-  obtain ⟨v3, hv3, hv3_val⟩ := heap_filled_ok _ htr (Usize.wrapping_shr len 3#u32) (hsh 3#u32 (by decide)) 0#u32 hcl_u32
-  obtain ⟨v4, hv4, hv4_val⟩ := heap_filled_ok _ htr (Usize.wrapping_shr len 4#u32) (hsh 4#u32 (by decide)) 0#u32 hcl_u32
-  obtain ⟨v5, hv5, hv5_val⟩ := heap_filled_ok _ htr (Usize.wrapping_shr len 5#u32) (hsh 5#u32 (by decide)) 0#u32 hcl_u32
-  obtain ⟨v6, hv6, hv6_val⟩ := heap_filled_ok _ htr (Usize.wrapping_shr len 6#u32) (hsh 6#u32 (by decide)) 0#u32 hcl_u32
-  obtain ⟨v7, hv7, hv7_val⟩ := heap_filled_ok _ htr (Usize.wrapping_shr len 7#u32) (hsh 7#u32 (by decide)) 0#u32 hcl_u32
-  obtain ⟨v8, hv8, hv8_val⟩ := heap_filled_ok _ htr (Usize.wrapping_shr len 8#u32) (hsh 8#u32 (by decide)) 0#u32 hcl_u32
-  obtain ⟨vtmp, hvtmp, hvtmp_val⟩ := heap_filled_ok _ htr len hle aspis_core.field.M31.ZERO hcl_m31
+  have hpt : len.val * 8 ≤ reserveByteBound := by unfold reserveByteBound; omega
+  have hu32 : len.val * 4 ≤ reserveByteBound := by unfold reserveByteBound; omega
+  obtain ⟨vxy, hvxy, hvxy_val⟩ := heap_filled_ok _ htr .pointM31 len hpt _ hcl_pt
+  have hsh : ∀ k : U32, k.val < 32 → (Usize.wrapping_shr len k).val * 4 ≤ reserveByteBound := by
+    intro k hk; rw [usize_shr_val len k hk]
+    exact (Nat.mul_le_mul_right 4 (Nat.div_le_self _ _)).trans hu32
+  obtain ⟨v1, hv1, hv1_val⟩ := heap_filled_ok _ htr .u32 (Usize.wrapping_shr len 1#u32) (hsh 1#u32 (by decide)) 0#u32 hcl_u32
+  obtain ⟨v2, hv2, hv2_val⟩ := heap_filled_ok _ htr .u32 (Usize.wrapping_shr len 2#u32) (hsh 2#u32 (by decide)) 0#u32 hcl_u32
+  obtain ⟨v3, hv3, hv3_val⟩ := heap_filled_ok _ htr .u32 (Usize.wrapping_shr len 3#u32) (hsh 3#u32 (by decide)) 0#u32 hcl_u32
+  obtain ⟨v4, hv4, hv4_val⟩ := heap_filled_ok _ htr .u32 (Usize.wrapping_shr len 4#u32) (hsh 4#u32 (by decide)) 0#u32 hcl_u32
+  obtain ⟨v5, hv5, hv5_val⟩ := heap_filled_ok _ htr .u32 (Usize.wrapping_shr len 5#u32) (hsh 5#u32 (by decide)) 0#u32 hcl_u32
+  obtain ⟨v6, hv6, hv6_val⟩ := heap_filled_ok _ htr .u32 (Usize.wrapping_shr len 6#u32) (hsh 6#u32 (by decide)) 0#u32 hcl_u32
+  obtain ⟨v7, hv7, hv7_val⟩ := heap_filled_ok _ htr .u32 (Usize.wrapping_shr len 7#u32) (hsh 7#u32 (by decide)) 0#u32 hcl_u32
+  obtain ⟨v8, hv8, hv8_val⟩ := heap_filled_ok _ htr .u32 (Usize.wrapping_shr len 8#u32) (hsh 8#u32 (by decide)) 0#u32 hcl_u32
+  obtain ⟨vtmp, hvtmp, hvtmp_val⟩ := heap_filled_ok _ htr .u32 len hu32 aspis_core.field.M31.ZERO hcl_m31
   let dom : f5w24_prover.BlockDomainF5 :=
     { len, xy := vxy, lvl_even := Array.make 8#usize [v1, v2, v3, v4, v5, v6, v7, v8], lvl_tmp := vtmp }
   refine ⟨dom, ?_, ?_⟩

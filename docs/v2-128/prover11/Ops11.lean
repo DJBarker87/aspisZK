@@ -58,15 +58,15 @@ theorem branch_ok (r : core.result.Result α β) :
 
 theorem skip {r : Result α} : Sim r none := by intro _ e; cases e
 
-def reserve (v : Vec α) (i : Usize) :
-    Option (core.result.Result Unit alloc.collections.TryReserveError × Vec α) :=
-  if v.val.length + i.val ≤ 2^25 then some (.Ok (), v) else none
+def reserve (v : Vec PoolV1PairCopyRowLinkV1) (i : Usize) :
+    Option (core.result.Result Unit alloc.collections.TryReserveError × Vec PoolV1PairCopyRowLinkV1) :=
+  if (v.val.length + i.val) * 8 ≤ reserveByteBound then some (.Ok (), v) else none
 
-theorem reserve_ok (h : TryReserveExactSpec) (v : Vec α) (i : Usize) :
+theorem reserve_ok (h : TryReserveExactSpec) (v : Vec PoolV1PairCopyRowLinkV1) (i : Usize) :
     Sim (Vec.try_reserve_exact alloc.alloc.Global v i) (reserve v i) := by
   unfold reserve
   split
-  · rw [h v i ‹_›]; exact ret _
+  · rw [h v i .copyLink ‹_›]; exact ret _
   · exact skip
 
 #print axioms iterStep_ok

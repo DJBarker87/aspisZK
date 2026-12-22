@@ -60,9 +60,12 @@ structure Zeroizing : Prop where
 structure Box27 : Prop where
   box_eq : ∀ (v : Vec BaseColumn), v.val.length = 27 → ∃ s a, l.box v = .ok s ∧ l.convert s = .ok (.Ok a) ∧ a.val = v.val
 
-/-- alloc/src/vec/mod.rs:1578. This specifies successful bounded reservations. -/
+/-- alloc/src/vec/mod.rs:1578. This specifies successful reservations within the
+V2-PIN-5 prover byte budget (`(v.len() + n) * size_of::<T>() ≤ 2^18`, `262,144` bytes). -/
 structure Reserve : Prop where
-  reserve_eq : ∀ {T} (v : Vec T) (n : Usize), v.val.length + n.val ≤ 2^25 →
+  reserve_eq : ∀ {T : Type} {sz : ℕ} (v : Vec T) (n : Usize),
+    ReserveElemSize T sz →
+    (v.val.length + n.val) * sz ≤ reserveByteBound →
     l.reserve v n = .ok (.Ok (), v)
 
 /-- alloc/src/vec/mod.rs:1816 -/
@@ -134,7 +137,7 @@ theorem reference_ok : Contracts reference := by
   refine ⟨⟨fun _ => rfl⟩, ⟨fun _ _ => rfl⟩, ⟨fun _ _ => rfl⟩,
     ⟨[],rfl,fun a b => ⟨[(a,b)],by simp [reference]⟩⟩,
     ⟨id,fun _ => rfl,fun _ => rfl,fun _ => rfl,fun _ => ⟨_,rfl⟩⟩, ⟨?_⟩,
-    ⟨fun _ _ _ => rfl⟩, ⟨?_⟩, ⟨fun _ => rfl⟩, ⟨?_⟩, ⟨?_⟩, ⟨?_⟩,
+    ⟨fun _ _ _ _ => rfl⟩, ⟨?_⟩, ⟨fun _ => rfl⟩, ⟨?_⟩, ⟨?_⟩, ⟨?_⟩,
     ⟨fun _ => rfl⟩, ⟨fun _ => rfl⟩⟩
   · intro v hv
     have h : v.slice.val.length = (27#usize).val := hv

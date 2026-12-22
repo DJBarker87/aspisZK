@@ -43,11 +43,27 @@ theorem prod_bind_ok {α β γ : Type} (x : α) (y : β) (f : α → β → Resu
 
 /-! ### 1. Exact stdlib external specifications -/
 
+/-- Byte bound covering every `Vec::try_reserve_exact` call site in the V2-PIN-5 prover:
+`TOP_LEAVES * size_of::<[u8; 32]>() = 8192 * 32 = 262,144 = 2^18` bytes (well under `2^31` on `wasm32`). -/
+def reserveByteBound : ℕ := 2 ^ 18
+
+/-- Exact Rust `core::mem::size_of` (in bytes, identical on 32-bit `wasm32` and 64-bit targets)
+for every element type passed to `Vec::try_reserve_exact` by the V2-PIN-5 prover.
+Note `aspis_core.field.M31` is definitionally `Std.U32`, so `ReserveElemSize.u32` covers both. -/
+inductive ReserveElemSize : Type → ℕ → Prop where
+  | u32 : ReserveElemSize U32 4
+  | pointM31 : ReserveElemSize (aspis_core.r0.domain.Point aspis_core.field.M31) 8
+  | copyLink : ReserveElemSize aspis_statement.pool_v1.pair_tree_hiding.PoolV1PairCopyRowLinkV1 8
+  | quintic : ReserveElemSize aspis_core.field.quintic.Quintic 20
+  | block32 : ReserveElemSize (Array U8 32#usize) 32
+
 /-- Exact allocator-success specification for `alloc::vec::Vec::try_reserve_exact`
-(`FunsExternal.lean:299`) on bounded prover buffer allocations (`≤ 2^25` elements). -/
+(`FunsExternal.lean:299`) restricted to the V2-PIN-5 prover element types and byte budget
+`(v.len() + n) * size_of::<T>() ≤ 2^18` (`262,144` bytes, well under `isize::MAX` on `wasm32`). -/
 def TryReserveExactSpec : Prop :=
-  ∀ {T : Type} (v : alloc.vec.Vec T) (n : Usize),
-    v.val.length + n.val ≤ 2 ^ 25 →
+  ∀ {T : Type} {sz : ℕ} (v : alloc.vec.Vec T) (n : Usize),
+    ReserveElemSize T sz →
+    (v.val.length + n.val) * sz ≤ reserveByteBound →
     alloc.vec.Vec.try_reserve_exact alloc.alloc.Global v n =
       Result.ok (core.result.Result.Ok (), v)
 
@@ -196,13 +212,14 @@ theorem vec_extend_u8 (buf : alloc.vec.Vec U8) (s : Slice U8)
     rw [dite_eq_left hle, hcl, rbind_ok]
   · simp only [alloc.vec.Vec.from_val]
 
-theorem heap_filled_ok {T : Type} (inst : core.marker.Copy T)
-    (htr : TryReserveExactSpec) (n : Usize) (hn : n.val ≤ 2 ^ 25) (v : T)
+theorem heap_filled_ok {T : Type} {sz : ℕ} (inst : core.marker.Copy T)
+    (htr : TryReserveExactSpec) (hsz : ReserveElemSize T sz)
+    (n : Usize) (hn : n.val * sz ≤ reserveByteBound) (v : T)
     (hcl : inst.cloneInst.clone v = Result.ok v) :
     ∃ out : alloc.vec.Vec T,
       aspis_core.r0.heap.filled inst n v = Result.ok (core.result.Result.Ok out) ∧
       out.val = List.replicate n.val v := by
-  have hres := htr (alloc.vec.Vec.new T) n (by simp; exact hn)
+  have hres := htr (alloc.vec.Vec.new T) n hsz (by simp; exact hn)
   have hrz : ∃ out : alloc.vec.Vec T,
       alloc.vec.Vec.resize inst.cloneInst (alloc.vec.Vec.new T) n v = Result.ok out ∧
       out.val = List.replicate n.val v := by

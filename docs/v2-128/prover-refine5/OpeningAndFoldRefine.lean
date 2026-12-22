@@ -1024,7 +1024,7 @@ theorem point_weights_new_refines (htr : TryReserveExactSpec)
   let af : Fin 10 → F := fun i => absF (alpha.val[i.val]'(by rw [len10]; exact i.isLt))
   let zs : Fin 3 → F × F := fun k => (absF (z.val[k.val]'(by rw [len3]; exact k.isLt)).x,
                                       absF (z.val[k.val]'(by rw [len3]; exact k.isLt)).y)
-  obtain ⟨wf0, hwf0_ok, hwf0_v⟩ := heap_filled_ok Quintic.Insts.CoreMarkerCopy htr 60#usize (by decide) Quintic.ZERO rfl
+  obtain ⟨wf0, hwf0_ok, hwf0_v⟩ := heap_filled_ok Quintic.Insts.CoreMarkerCopy htr .quintic 60#usize (by decide) Quintic.ZERO rfl
   have hwf0_len : wf0.val.length = 60 := by rw [hwf0_v, List.length_replicate]; rfl
   -- Inner loop d = 1..4 for fixed k < 3
   have hinner : ∀ (k : Fin 3) (base : Usize) (hbase : base.val = 20 * k.val)

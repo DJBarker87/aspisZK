@@ -40,6 +40,11 @@ PROGRAMDATA_HEADER = 45
 B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
 
 MASTER_MAGIC = b"ASM8"
+REGISTRY_V1_PREFIX = b"ASRG\x02"
+REGISTRY_V1_BYTES = 128
+ENTRY_V1_PREFIX = b"ASRE\x02"
+ENTRY_V1_BYTES = 192
+
 REGISTRY_V2_PREFIX = b"ASR2\x03"
 REGISTRY_V2_BYTES = 256
 REGISTRY_FLAG_IMMUTABLE = 0x02
@@ -140,6 +145,8 @@ def parse_args() -> argparse.Namespace:
     ap.add_argument("--allow-upgradeable", action="store_true", help="Do not fail if verifier/registry/upload retain authority")
     ap.add_argument("--allow-unfrozen-registry", action="store_true", help="Do not fail if registry authority is non-null")
     ap.add_argument("--require-pool-authority", default=None, help="Fail unless aspis_pool upgradeAuthority equals this pubkey")
+    ap.add_argument("--require-all-upgrade-authority", default=None, help="Fail unless all four programs have upgradeAuthority equal to this pubkey")
+    ap.add_argument("--registry-v1", action="store_true", help="Verify Registry V1 (ASRG\\x02 128 B / ASRE\\x02 192 B) instead of Registry V2")
     return ap.parse_args()
 
 
@@ -186,6 +193,11 @@ def main() -> None:
             mismatches.append(f"{name} build hash (got {digest}, expected {expected_hashes[name]})")
         if name in IMMUTABLE_REQUIRED and upgrade_authority is not None and not args.allow_upgradeable:
             mismatches.append(f"{name} is not immutable (upgradeAuthority={upgrade_authority})")
+        if args.require_all_upgrade_authority is not None:
+            if upgrade_authority != args.require_all_upgrade_authority:
+                mismatches.append(
+                    f"{name} authority (got {upgrade_authority}, expected {args.require_all_upgrade_authority})"
+                )
         if name == "aspis_pool" and args.require_pool_authority is not None:
             if upgrade_authority != args.require_pool_authority:
                 mismatches.append(
@@ -203,73 +215,127 @@ def main() -> None:
     # Verify Pool master account
     read_account(rows, args.master, programs["aspis_pool"], MASTER_MAGIC, executable=False)
 
-    # Verify Registry V2 account (ASR2\x03, 256 bytes)
-    reg = read_account(rows, args.registry_account, programs["aspis_registry"], REGISTRY_V2_PREFIX, executable=False)
-    if len(reg) != REGISTRY_V2_BYTES:
-        raise SystemExit(f"Unexpected registry V2 length {len(reg)} (expected {REGISTRY_V2_BYTES})")
-    reg_flags = reg[5]
-    reg_mode = reg[6]
-    reg_pool = b58encode(reg[8:40])
-    reg_auth_raw = reg[40:72]
-    reg_policy = reg[72:104]
-    reg_prog = b58encode(reg[120:152])
-    reg_loader = b58encode(reg[152:184])
-    reg_pd = b58encode(reg[184:216])
-    reg_exec_hash = reg[216:248].hex()
-    reg_reserved = reg[249:256]
+    if args.registry_v1:
+        # Verify Registry V1 account (ASRG\x02, 128 bytes)
+        reg = read_account(rows, args.registry_account, programs["aspis_registry"], REGISTRY_V1_PREFIX, executable=False)
+        if len(reg) != REGISTRY_V1_BYTES:
+            raise SystemExit(f"Unexpected registry V1 length {len(reg)} (expected {REGISTRY_V1_BYTES})")
+        reg_flags = reg[5]
+        reg_pool = b58encode(reg[8:40])
+        reg_auth_raw = reg[40:72]
+        reg_policy = reg[72:104]
+        reg_reserved0 = reg[7]
+        reg_reserved = reg[120:128]
+        reg_immutable_flag = bool(reg_flags & REGISTRY_FLAG_IMMUTABLE)
+        reg_auth_is_zero = reg_auth_raw == bytes(32)
+        if (
+            reg_pool != args.master
+            or reg_reserved0 != 0
+            or reg_reserved != bytes(8)
+            or reg_immutable_flag != reg_auth_is_zero
+        ):
+            raise SystemExit("Unexpected Registry V1 account fields")
+        reg_authority = None if reg_immutable_flag else b58encode(reg_auth_raw)
+        if reg_authority is not None and not args.allow_unfrozen_registry:
+            mismatches.append(f"registry V1 account is not frozen (authority={reg_authority})")
 
-    reg_immutable_flag = bool(reg_flags & REGISTRY_FLAG_IMMUTABLE)
-    reg_auth_is_zero = reg_auth_raw == bytes(32)
-    if (
-        reg_mode != DEPLOYMENT_MODE_IMMUTABLE_LOADER_V3
-        or reg_pool != args.master
-        or reg_prog != programs["aspis_registry"]
-        or reg_loader != LOADER
-        or reg_pd != report["programs"]["aspis_registry"]["programData"]
-        or reg_exec_hash != report["programs"]["aspis_registry"]["sha256"]
-        or reg_immutable_flag != reg_auth_is_zero
-        or reg_reserved != bytes(7)
-    ):
-        raise SystemExit("Unexpected Registry V2 account fields")
-    reg_authority = None if reg_immutable_flag else b58encode(reg_auth_raw)
-    if reg_authority is not None and not args.allow_unfrozen_registry:
-        mismatches.append(f"registry account is not frozen (authority={reg_authority})")
+        # Verify Registry V1 verifier entry account (ASRE\x02, 192 bytes)
+        item = read_account(rows, args.entry_account, programs["aspis_registry"], ENTRY_V1_PREFIX, executable=False)
+        if len(item) != ENTRY_V1_BYTES:
+            raise SystemExit(f"Unexpected entry V1 length {len(item)} (expected {ENTRY_V1_BYTES})")
+        item_status = item[5]
+        item_pool = b58encode(item[8:40])
+        item_verifier = b58encode(item[40:72])
+        item_policy = item[152:184]
+        item_reserved = item[184:192]
+        if (
+            item_status != ENTRY_STATUS_ACTIVE
+            or item_pool != args.master
+            or item_verifier != programs["aspis_r1_cost_probe_program"]
+            or item_policy != reg_policy
+            or item_reserved != bytes(8)
+        ):
+            raise SystemExit("Unexpected Registry V1 verifier entry fields")
 
-    # Verify Registry V2 verifier entry account (ASE2\x03, 320 bytes)
-    item = read_account(rows, args.entry_account, programs["aspis_registry"], ENTRY_V2_PREFIX, executable=False)
-    if len(item) != ENTRY_V2_BYTES:
-        raise SystemExit(f"Unexpected entry V2 length {len(item)} (expected {ENTRY_V2_BYTES})")
-    item_status = item[5]
-    item_mode = item[7]
-    item_pool = b58encode(item[8:40])
-    item_verifier = b58encode(item[40:72])
-    item_loader = b58encode(item[136:168])
-    item_pd = b58encode(item[168:200])
-    item_exec_hash = item[200:232].hex()
-    item_expected_auth = item[232:264]
-    item_policy = item[280:312]
-    item_reserved = item[314:320]
+        report["registry"] = {
+            "version": 1,
+            "account": args.registry_account,
+            "pool": args.master,
+            "entry": args.entry_account,
+            "authority": reg_authority,
+            "policy_binding_hex": reg_policy.hex(),
+            "profile_binding_hex": item[72:104].hex(),
+            "release_binding_hex": item[104:136].hex(),
+            "statement_version": item[6],
+        }
+    else:
+        # Verify Registry V2 account (ASR2\x03, 256 bytes)
+        reg = read_account(rows, args.registry_account, programs["aspis_registry"], REGISTRY_V2_PREFIX, executable=False)
+        if len(reg) != REGISTRY_V2_BYTES:
+            raise SystemExit(f"Unexpected registry V2 length {len(reg)} (expected {REGISTRY_V2_BYTES})")
+        reg_flags = reg[5]
+        reg_mode = reg[6]
+        reg_pool = b58encode(reg[8:40])
+        reg_auth_raw = reg[40:72]
+        reg_policy = reg[72:104]
+        reg_prog = b58encode(reg[120:152])
+        reg_loader = b58encode(reg[152:184])
+        reg_pd = b58encode(reg[184:216])
+        reg_exec_hash = reg[216:248].hex()
+        reg_reserved = reg[249:256]
 
-    if (
-        item_status != ENTRY_STATUS_ACTIVE
-        or item_mode != DEPLOYMENT_MODE_IMMUTABLE_LOADER_V3
-        or item_pool != args.master
-        or item_verifier != programs["aspis_r1_cost_probe_program"]
-        or item_loader != LOADER
-        or item_pd != report["programs"]["aspis_r1_cost_probe_program"]["programData"]
-        or item_exec_hash != report["programs"]["aspis_r1_cost_probe_program"]["sha256"]
-        or item_expected_auth != bytes(32)
-        or item_policy != reg_policy
-        or item_reserved != bytes(6)
-    ):
-        raise SystemExit("Unexpected Registry V2 verifier entry fields")
+        reg_immutable_flag = bool(reg_flags & REGISTRY_FLAG_IMMUTABLE)
+        reg_auth_is_zero = reg_auth_raw == bytes(32)
+        if (
+            reg_mode != DEPLOYMENT_MODE_IMMUTABLE_LOADER_V3
+            or reg_pool != args.master
+            or reg_prog != programs["aspis_registry"]
+            or reg_loader != LOADER
+            or reg_pd != report["programs"]["aspis_registry"]["programData"]
+            or reg_exec_hash != report["programs"]["aspis_registry"]["sha256"]
+            or reg_immutable_flag != reg_auth_is_zero
+            or reg_reserved != bytes(7)
+        ):
+            raise SystemExit("Unexpected Registry V2 account fields")
+        reg_authority = None if reg_immutable_flag else b58encode(reg_auth_raw)
+        if reg_authority is not None and not args.allow_unfrozen_registry:
+            mismatches.append(f"registry account is not frozen (authority={reg_authority})")
 
-    report["registry"] = {
-        "account": args.registry_account,
-        "pool": args.master,
-        "entry": args.entry_account,
-        "authority": reg_authority,
-    }
+        # Verify Registry V2 verifier entry account (ASE2\x03, 320 bytes)
+        item = read_account(rows, args.entry_account, programs["aspis_registry"], ENTRY_V2_PREFIX, executable=False)
+        if len(item) != ENTRY_V2_BYTES:
+            raise SystemExit(f"Unexpected entry V2 length {len(item)} (expected {ENTRY_V2_BYTES})")
+        item_status = item[5]
+        item_mode = item[7]
+        item_pool = b58encode(item[8:40])
+        item_verifier = b58encode(item[40:72])
+        item_loader = b58encode(item[136:168])
+        item_pd = b58encode(item[168:200])
+        item_exec_hash = item[200:232].hex()
+        item_expected_auth = item[232:264]
+        item_policy = item[280:312]
+        item_reserved = item[314:320]
+
+        if (
+            item_status != ENTRY_STATUS_ACTIVE
+            or item_mode != DEPLOYMENT_MODE_IMMUTABLE_LOADER_V3
+            or item_pool != args.master
+            or item_verifier != programs["aspis_r1_cost_probe_program"]
+            or item_loader != LOADER
+            or item_pd != report["programs"]["aspis_r1_cost_probe_program"]["programData"]
+            or item_exec_hash != report["programs"]["aspis_r1_cost_probe_program"]["sha256"]
+            or item_expected_auth != bytes(32)
+            or item_policy != reg_policy
+            or item_reserved != bytes(6)
+        ):
+            raise SystemExit("Unexpected Registry V2 verifier entry fields")
+
+        report["registry"] = {
+            "account": args.registry_account,
+            "pool": args.master,
+            "entry": args.entry_account,
+            "authority": reg_authority,
+        }
 
     if snapshot is not None:
         for name, details in report["programs"].items():

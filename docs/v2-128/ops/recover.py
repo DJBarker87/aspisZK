@@ -31,6 +31,7 @@ import json
 import os
 import subprocess
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -57,12 +58,32 @@ def b58encode(raw: bytes) -> str:
 
 def rpc_call(url: str, method: str, params: list[Any] | None = None) -> Any:
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or []}).encode()
-    req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=60) as resp:
-        payload = json.load(resp)
-    if payload.get("error") is not None:
-        raise RuntimeError(f"RPC {method} error: {payload['error']}")
-    return payload["result"]
+    last_err: Exception | None = None
+    for attempt in range(8):
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"})
+        try:
+            with urllib.request.urlopen(req, timeout=60) as resp:
+                payload = json.load(resp)
+        except urllib.error.HTTPError as e:
+            last_err = e
+            if e.code in (429, 500, 502, 503, 504):
+                time.sleep(min(30.0, 1.5 * (2**attempt)))
+                continue
+            raise
+        except (urllib.error.URLError, TimeoutError, ConnectionResetError, OSError) as e:
+            last_err = e
+            time.sleep(min(30.0, 1.5 * (2**attempt)))
+            continue
+        if payload.get("error") is not None:
+            err = payload["error"]
+            msg = str(err)
+            if "429" in msg or "Too Many Requests" in msg or "rate" in msg.lower():
+                last_err = RuntimeError(f"RPC {method} error: {err}")
+                time.sleep(min(30.0, 1.5 * (2**attempt)))
+                continue
+            raise RuntimeError(f"RPC {method} error: {err}")
+        return payload["result"]
+    raise RuntimeError(f"RPC {method} exhausted retries: {last_err}")
 
 
 def get_balance(url: str, pk: str) -> int:

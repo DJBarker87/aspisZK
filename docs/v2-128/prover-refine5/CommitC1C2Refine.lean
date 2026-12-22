@@ -1155,7 +1155,7 @@ theorem commit_c1_f5_refines {H : Type} (inst : aspis_core.digest.Digest32 H) (h
     unfold core.clone.CloneArray; dsimp only
     obtain ⟨a', ha', heq⟩ := spec_elim (core.array.CloneArray.clone_spec core.clone.CloneU8 zeroBlock (fun b _ => hu b))
     rw [ha', ← heq]
-  obtain ⟨top0, htop0_ok, htop0_val⟩ := heap_filled_ok _ htr 8192#usize (by decide) zeroBlock hcl_blk
+  obtain ⟨top0, htop0_ok, htop0_val⟩ := heap_filled_ok _ htr .block32 8192#usize (by decide) zeroBlock hcl_blk
   have htop0_l : top0.val.length = 8192 := by rw [htop0_val, List.length_replicate]; rfl
   obtain ⟨dom0, hdom0_ok, hdom0_sh⟩ := block_domain_new_refines htr shared.len (Or.inr hsh.len_eq)
   rw [hsh.len_eq] at hdom0_sh
@@ -2472,7 +2472,7 @@ theorem commit_c2_f5_refines {H : Type} (inst : aspis_core.digest.Digest32 H) (h
     unfold core.clone.CloneArray; dsimp only
     obtain ⟨a', ha', heq⟩ := spec_elim (core.array.CloneArray.clone_spec core.clone.CloneU8 zeroBlock (fun b _ => hu b))
     rw [ha', ← heq]
-  obtain ⟨top0, htop0_ok, htop0_val⟩ := heap_filled_ok _ htr 8192#usize (by decide) zeroBlock hcl_blk
+  obtain ⟨top0, htop0_ok, htop0_val⟩ := heap_filled_ok _ htr .block32 8192#usize (by decide) zeroBlock hcl_blk
   have htop0_l : top0.val.length = 8192 := by rw [htop0_val, List.length_replicate]; rfl
   obtain ⟨dom0, hdom0_ok, hdom0_sh⟩ := block_domain_new_refines htr shared.len (Or.inr hsh.len_eq)
   rw [hsh.len_eq] at hdom0_sh

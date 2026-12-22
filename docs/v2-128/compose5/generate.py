@@ -8,7 +8,7 @@ from hashlib import sha256
 if not __debug__:
     raise SystemExit("Assertions required")
 here = Path(__file__).resolve().parent
-e = here / "evidence"
+e = Path(sys.argv[2]) if len(sys.argv) == 3 else here / "evidence"
 src = Path(sys.argv[1])
 dst = src / "compose5"
 dst.mkdir(exist_ok=True)
