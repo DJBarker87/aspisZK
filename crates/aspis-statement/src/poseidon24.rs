@@ -139,12 +139,12 @@ fn external_linear_24(st: &mut [M31; 24]) {
             + st[12 + col].0 as u64
             + st[16 + col].0 as u64
             + st[20 + col].0 as u64;
-        let mut grp = 0;
-        while grp < 6 {
-            let idx = 4 * grp + col;
-            st[idx] = M31::reduce_u62(st[idx].0 as u64 + sum);
-            grp += 1;
-        }
+        st[0 + col] = M31::reduce_u62(st[0 + col].0 as u64 + sum);
+        st[4 + col] = M31::reduce_u62(st[4 + col].0 as u64 + sum);
+        st[8 + col] = M31::reduce_u62(st[8 + col].0 as u64 + sum);
+        st[12 + col] = M31::reduce_u62(st[12 + col].0 as u64 + sum);
+        st[16 + col] = M31::reduce_u62(st[16 + col].0 as u64 + sum);
+        st[20 + col] = M31::reduce_u62(st[20 + col].0 as u64 + sum);
         col += 1;
     }
 }
@@ -349,7 +349,7 @@ pub fn derive_output_salts_24(
 /// Valid width-24 deposit position: `lane_id < 8` and `leaf_index < 2^20`.
 #[inline]
 pub const fn is_valid_deposit_position_24(lane_id: u8, leaf_index: u64) -> bool {
-    (lane_id as usize) < 8 && leaf_index < (1u64 << 20)
+    (lane_id as usize) < 8 && leaf_index < (1u64 << 20u32)
 }
 
 /// Deterministic public width-24 deposit salt (`FAERIE-V2.md` §2.3):
@@ -387,7 +387,7 @@ pub fn merkle_node_compress_24(left: &Digest24, right: &Digest24) -> Digest24 {
     st[10..20].copy_from_slice(right);
     st[23] = MERKLE_NODE_COMPRESSION_V3_TWEAK;
     permute24(&mut st);
-    core::array::from_fn(|i| st[i])
+    [st[0], st[1], st[2], st[3], st[4], st[5], st[6], st[7], st[8], st[9]]
 }
 
 /// Width-24 domain-separated pair-leaf compression (`V2-PIN-5` Option B3):
@@ -405,7 +405,7 @@ pub fn pair_leaf_compress_24(
     st[22] = if second_occupied { M31::ONE } else { M31::ZERO };
     st[23] = PAIR_LEAF_COMPRESSION_TWEAK;
     permute24(&mut st);
-    core::array::from_fn(|i| st[i])
+    [st[0], st[1], st[2], st[3], st[4], st[5], st[6], st[7], st[8], st[9]]
 }
 
 pub fn pair_forest_global_root_24(lane_roots: &[Digest24; 8]) -> Digest24 {

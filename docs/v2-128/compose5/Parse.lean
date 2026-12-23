@@ -30,8 +30,8 @@ theorem parse (x : Array U8 165#usize) (m a : B32) (b : Array U8 8#usize) (mi au
     (native : part x.to_slice 109#usize 121#usize = .ok (zeroData 12#usize))
     (delegated : part x.to_slice 121#usize 129#usize = .ok (Array.repeat 8#usize 0#u8).to_slice)
     (close : rest x.to_slice 129#usize = .ok (zeroData 36#usize))
-    (hm : AspisV2Pool.solana_pubkey.Pubkey.new_from_array m = .ok mi)
-    (ha : AspisV2Pool.solana_pubkey.Pubkey.new_from_array a = .ok au) :
+    (hm : solana_pubkey.Pubkey.new_from_array m = .ok mi)
+    (ha : solana_pubkey.Pubkey.new_from_array a = .ok au) :
     parse_legacy_token_account_v1 x.to_slice =
       .ok (.Ok ⟨mi,au,core.num.U64.from_le_bytes b,false,false,0#u64,false⟩) := by
   unfold part at mint auth amt delegate native delegated

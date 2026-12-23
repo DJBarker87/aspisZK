@@ -21,7 +21,7 @@ attribute [local irreducible] byteRun frozenTrace
 theorem joined {rb clk rent}
     (spec : SHA (extendLog poolContinuation)) (alloc : VerifierAllocations)
     (sdk : AdoptedV1SdkRows24 (pk s program) (keyAt s 6) cb rb cl)
-    (ext : JointExternalAgreement24) (clock : sysvarLivenessRow clk rent)
+    (clock : sysvarLivenessRow clk rent)
     (env : Environment s h) (token : TokenCalls s h)
     (page : PageCalls s h) {seed} (creation : Creation s h rent seed)
     (calls : VerifierLiveness s h (verifierClock clk))
@@ -49,7 +49,7 @@ theorem joined {rb clk rent}
                       history10 ++ F.trace a := by
   obtain ⟨t, old, r, tape, _,_,_,run,matchK,hist,start,finish,_,ok,recOk,inv,
           carrier,seeded,bound,ps,seen,_,count,_,order⟩ :=
-    charged E s h spec alloc sdk ext clock env token page creation calls rc
+    charged E s h spec alloc sdk clock env token page creation calls rc
   rw [run] at hist start finish
   obtain ⟨full,w,eq,cut,sound⟩ := embed fits (agrees poolContinuation)
   obtain ⟨u,hu⟩ := E.coins.support_nonempty

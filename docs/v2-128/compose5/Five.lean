@@ -22,13 +22,13 @@ def separate (m v d a t : AI) : Prop :=
   d.key ≠ t.key ∧
   a.key ≠ t.key
 theorem different (eq : PoolPubkeyEqRow) {x y : PK} (h : x ≠ y) :
-    AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq x y = .ok false := by
+    solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq x y = .ok false := by
   obtain ⟨b,e,i⟩ := eq x y
   exact (Bool.eq_false_iff.mpr (mt i.mp h)) ▸ e
 
 theorem same (eq : PoolPubkeyEqRow) (x : PK) :
     core.cmp.PartialEq.ne.trait_default
-      AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey x x = .ok false := by
+      solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey x x = .ok false := by
   obtain ⟨b,e,i⟩ := eq x x
   rw [i.mpr rfl] at e
   unfold core.cmp.PartialEq.ne.trait_default

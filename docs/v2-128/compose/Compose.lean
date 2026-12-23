@@ -74,7 +74,7 @@ theorem compose_of_serial (E : Experiment R I V h m Q k)
     (vf : VerifierRefinesModel5) (hp : ProverRefinesModel5)
     (rt : E.Runtime) (C : E.Coupling) (A : E.SerialReduction t)
     (crypto : E.GamesFor A) : E.Security t := by
-  have funds := fun s => funds_pin5_w24_joint rt.sdk rt.joint (rt.history s)
+  have funds := fun s => funds_pin5_w24_joint rt.sdk (rt.history s)
   refine ⟨⟨E.sound vf rt,?_⟩,?_,?_,?_,E.redirect_serial_le vf rt A crypto,⟨C.asks,E.privacy C⟩⟩
   · intro s q i auth stmt proof issued bytes
     have layout := Fixture.issued_layout hp.withdrawal issued

@@ -53,12 +53,12 @@ theorem afterDecoded
     sizeOfArray,bne_self_eq_false,Bool.false_eq_true,↓reduceIte,add 848#usize 8#usize 856#usize rfl,
     tag,transport.Variant.tag,first848,decode,core.result.Result.map_err,try_branch_ok]
 
-theorem keyNe (e : JointExternalAgreement24) (eq : PoolPubkeyEqRow) (x : solana_pubkey.Pubkey) :
+theorem keyNe (eq : PoolPubkeyEqRow) (x : solana_pubkey.Pubkey) :
     core.cmp.PartialEq.ne.trait_default solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey x x =
-      .ok false := commonKey e eq x
+      .ok false := commonKey eq x
 
 def laneSeeds := (Array.make 4#usize [PAIR_FOREST_LANE_SEED,pk_master.to_slice,bump 3#u8,bump 255#u8]).to_slice
-theorem statementBuilt (e : JointExternalAgreement24) (eq : PoolPubkeyEqRow)
+theorem statementBuilt (eq : PoolPubkeyEqRow)
     (ops : Operations s h)
     (addr : solana_pubkey.Pubkey.create_program_address laneSeeds (pk s program) = .ok (.Ok (v 2).key))
     (decode : PairForestLaneState24.decode data2.to_slice = .ok (.Ok liveLane))
@@ -66,16 +66,15 @@ theorem statementBuilt (e : JointExternalAgreement24) (eq : PoolPubkeyEqRow)
       .ok (.Ok fixturePub.transition.candidate_afterstate)) :
     build_stmt_boxed_w24 (pk s program) req (v 0).key domain (v 2) data2.to_slice
       staged.to_slice = .ok (.Ok (fixturePub,1#u64)) := by
-  have k : solana_pubkey.Pubkey.to_bytes (v 0).key = .ok pk_master :=
-    (e.pubkey_to_bytes_eq _).symm.trans (view s pk_master)
+  have k : solana_pubkey.Pubkey.to_bytes (v 0).key = .ok pk_master := view s pk_master
   have key : solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (v 0).key =
-      .ok pk_master.to_slice := (e.pubkey_as_ref_eq _).symm.trans ops.spl.asRef
+      .ok pk_master.to_slice := ops.spl.asRef
   have l : decode_lane_boxed_w24 (pk s program) (v 0).key 3#u8 (v 2) data2.to_slice = .ok (.Ok liveLane) := by
     unfold laneSeeds bump at addr
     unfold decode_lane_boxed_w24
     simp only [decode,key,bind_ok,lift,core.result.Result.map_err,try_branch_ok,
       show liveLane.bump = 255#u8 from rfl,addr,k,show liveLane.master = pk_master from rfl,
-      equal32,show liveLane.lane_id = 3#u8 from rfl,Bool.false_eq_true,bne_self_eq_false,↓reduceIte,keyNe e eq]
+      equal32,show liveLane.lane_id = 3#u8 from rfl,Bool.false_eq_true,bne_self_eq_false,↓reduceIte,keyNe eq]
   have cap : PAIR_CAPACITY_24 = .ok 1048576#u64 := by unfold PAIR_CAPACITY_24 TREE_DEPTH_24; rfl
   have inc : core.cmp.PartialEq.ne.trait_default
       (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU64)

@@ -75,7 +75,7 @@ theorem tokenOwner (eq : PoolPubkeyEqRow) (o : Operations s h)
 
 theorem programToken (eq : PoolPubkeyEqRow) (env : Environment s h) :
     processor.require_token_program_account (a 15) = .ok (.Ok ()) := by
-  have ok : core.cmp.impls.PartialEqShared.ne AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey
+  have ok : core.cmp.impls.PartialEqShared.ne solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey
       (a 15).key (pk s pk_token) = .ok false := same eq _
   obtain ⟨_,other⟩ := env.other
   have loader : processor.supported_program_loader (a 15).owner = .ok true :=

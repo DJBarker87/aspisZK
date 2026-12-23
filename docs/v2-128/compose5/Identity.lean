@@ -123,13 +123,13 @@ theorem identity (s : PoolPubkeyBytesRow) :
       77#u32 77#u32 = .ok false := by
     exact f 77#u32
   have mask : (255#u8 &&& U8.wrapping_shl 1#u8 (core.convert.num.FromU32U8.from 3#u8)) ≠ 0#u8 := by decide
-  have k : AspisV2Pool.solana_pubkey.Pubkey.to_bytes (keyAt s 0) = .ok pk_master := view s _
+  have k : solana_pubkey.Pubkey.to_bytes (keyAt s 0) = .ok pk_master := view s _
   unfold check_inputs_identity_w24
   simp only [terminal,PaymentPublic24.pool,PaymentPublic24.deployment_domain,PaymentPublic24.anchor_sequence,
     PaymentPublic24.anchor_root,PaymentPublic24.asset_id,show payment.pool = pk_master from rfl,
     show payment.deployment_domain = domain from rfl,show payment.anchor_sequence = 1#u64 from rfl,
     show payment.asset_id = 77#u32 from rfl,show payment.destination_token_account = pk_dest from rfl,
-    master,checkpoint,lane,k,show AspisV2Pool.solana_pubkey.Pubkey.to_bytes (keyAt s 1) = _ from view s (address 1),
+    master,checkpoint,lane,k,show solana_pubkey.Pubkey.to_bytes (keyAt s 1) = _ from view s (address 1),
     z,z1,equal32,asset,g,bind_ok,bne_self_eq_false,Bool.false_eq_true,↓reduceIte,lift,mask]
 
 #print axioms identity

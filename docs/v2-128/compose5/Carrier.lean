@@ -31,9 +31,9 @@ theorem payload : rest body.to_slice POOL_V2_DELIVERY_RANGE_START = .ok suffix.t
   rfl
 
 
-def CarrierHash : Prop := ∃ d, AspisV2Pool.solana_sha256_hasher.hashv
+def CarrierHash : Prop := ∃ d, solana_sha256_hasher.hashv
     (Array.make 2#usize [POOL_V1_DELIVERY_DIGEST_DOMAIN,suffix.to_slice]).to_slice = .ok d ∧
-    AspisV2Pool.solana_hash.Hash.to_bytes d = .ok payment.delivery_digest
+    solana_hash.Hash.to_bytes d = .ok payment.delivery_digest
 
 theorem carrierBytes (sha : CarrierHash) :
     check_delivery_carrier_bytes_v1 (contents 18) program true payment.delivery_digest =

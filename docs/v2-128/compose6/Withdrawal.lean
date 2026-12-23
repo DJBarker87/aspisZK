@@ -21,7 +21,8 @@ variable {cb : PoolCellBytes24} {cl : PoolCellLamports24}
 local notation "v" => readonlyInfo s h
 
 /-- Verifier witness-only liveness rows without the SHA binding row, which is
-now derived from `SHA (extendLog poolContinuation)` and `JointExternalAgreement24`. -/
+now derived directly from `SHA (extendLog poolContinuation)` under the unified
+externals (no `JointExternalAgreement24` premise). -/
 structure VerifierLiveness (clk : AspisV2.solana_clock.Clock) : Prop where
   pool : _root_.r1_pool_adapter_w24.pool_program_id = .ok program
   time : _root_.solana_clock.Clock.Insts.Solana_sysvarSysvar.get = .ok (.Ok clk)
@@ -42,7 +43,7 @@ are discharged internally; `F.Runtime` is reduced to `TwoSliceAgreement`
 theorem jointWithdrawalClosed {rb clk rent}
     (spec : SHA (extendLog poolContinuation)) (alloc : VerifierAllocations)
     (sdk : AdoptedV1SdkRows24 (pk s program) (keyAt s 6) cb rb cl)
-    (ext : JointExternalAgreement24) (clock : sysvarLivenessRow clk rent)
+    (clock : sysvarLivenessRow clk rent)
     (env : Environment s h) (token : TokenCalls s h)
     (page : PageCalls s h) {seed} (creation : Creation s h rent seed)
     (calls : VerifierLiveness s h (verifierClock clk))
@@ -66,12 +67,12 @@ theorem jointWithdrawalClosed {rb clk rent}
                   cash F.pool.vault (physical s (middle s)) = 720000 := by
   let vcalls : VerifierCalls s h (verifierClock clk) :=
     ⟨calls.pool, calls.time, calls.length, calls.proof, calls.laneRead, calls.masterRead,
-      calls.checkpointRead, calls.addr0, calls.addr1, calls.addr2, digestRow_of_sha spec ext⟩
-  have hrem : Remaining s h clk := remainingProved s h sdk ext env vcalls rc
+      calls.checkpointRead, calls.addr0, calls.addr1, calls.addr2, digestRow_of_sha spec⟩
+  have hrem : Remaining s h clk := remainingProved s h sdk env vcalls rc
   obtain ⟨t, full, r, w, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13,
     hiff, hauth, hadapt, hacc, hmid⟩ :=
-    jointWithdrawal E s h spec alloc sdk ext clock env token page
-      (carrierHash_of_sha spec ext) (seedHash_of_sha spec ext) creation vcalls hrem
+    jointWithdrawal E s h spec alloc sdk clock env token page
+      (carrierHash_of_sha spec) (seedHash_of_sha spec) creation vcalls hrem
   have hiffTwo : (trial (placed (cb := cb) (cl := cl) E s rb) full frozenTrace (keys s) (initial s) t).Runtime ↔
       TwoSliceAgreement (keys s) :=
     hiff.trans (otherCalls_iff_two_slices (keys s))

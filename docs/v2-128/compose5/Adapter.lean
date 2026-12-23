@@ -36,12 +36,11 @@ structure VerifierInputs (clk : solana_clock.Clock) : Prop where
   build : build_stmt_boxed_w24 (pk s program) req (v 0).key domain (v 2) data2.to_slice
     staged.to_slice = .ok (.Ok (fixturePub,1#u64))
 
-theorem adapter_run {clk} (e : JointExternalAgreement24) (eq : PoolPubkeyEqRow)
+theorem adapter_run {clk} (eq : PoolPubkeyEqRow)
     (x : VerifierInputs s h clk) (acceptedProof : signedCall.actual) : adapter s h := by
   obtain ⟨r0,b0,t0,d0⟩ := x.proof
   obtain ⟨r2,b2,t2,d2⟩ := x.lane
-  have key : solana_pubkey.Pubkey.new_from_array program = .ok (pk s program) :=
-    (e.pubkey_new_from_array_eq _).symm.trans (mk s _)
+  have key : solana_pubkey.Pubkey.new_from_array program = .ok (pk s program) := mk s _
   have len : (forwarded s h).len = 7#usize := by
     apply UScalar.val_eq_imp
     rw [Slice.len_val]
@@ -54,7 +53,7 @@ theorem adapter_run {clk} (e : JointExternalAgreement24) (eq : PoolPubkeyEqRow)
   have i4 : Slice.index_usize (forwarded s h) 4#usize = .ok (v 7) := rfl
   have i5 : Slice.index_usize (forwarded s h) 5#usize = .ok (v 8) := rfl
   have i6 : Slice.index_usize (forwarded s h) 6#usize = .ok (v 17) := rfl
-  have distinct := distinctSeven s h e eq
+  have distinct := distinctSeven s h eq
   unfold seven at distinct
   have plus : Usize.wrapping_add 113#usize PAYMENT_STATEMENT_24_BYTES = 429#usize := by
     unfold PAYMENT_STATEMENT_24_BYTES
@@ -76,11 +75,11 @@ theorem adapter_run {clk} (e : JointExternalAgreement24) (eq : PoolPubkeyEqRow)
     show req.pool = program from rfl, ← profile_eq, ← release_eq,equal32,bind_ok,Bool.false_eq_true,
     ↓reduceIte,x.pool,nullifier,laneChoice,try_branch_ok,
     show req.output_lane = 3#u8 from rfl,bne_self_eq_false,anchor,show req.checkpoint_sequence = 1#u64 from rfl]
-  simp only [key,bufferFlags,checkpointFlags s h e eq x.length,
-    owned s h e eq 0 rfl rfl,owned s h e eq 1 rfl rfl,owned s h e eq 2 rfl rfl,
+  simp only [key,bufferFlags,checkpointFlags s h eq x.length,
+    owned s h eq 0 rfl rfl,owned s h eq 1 rfl rfl,owned s h eq 2 rfl rfl,
     distinct,x.time,x.auth,x.checkpoint,t0,t2,d2,d0,x.build,bind_ok,try_branch_ok,Aeneas.Std.uncurry]
   simp only [lift,plus,suffix316,array316,bind_ok,try_branch_ok,
     live848,tree,first848,V2.Refine.proof_size,total,suffix65372,result]
-  exact encoded e x.hash
+  exact encoded x.hash
 #print axioms adapter_run
 end V2.Compose.Step3.Capture

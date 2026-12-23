@@ -1,8 +1,9 @@
 // Explicit harness-only injection; the funding secret never enters the worker.
 import init,{bridge_public,bridge_sign} from './pkg/v2_browser_wallet.js';
+import {getWasmModule} from './flow-worker.js';
 import {unhex,publicKey} from './ordinary.js';
 export async function testProvider({maxSignatures=1}={}) {
-  await init();
+  await init({module_or_path:await getWasmModule()});
   const response=await fetch('test-provider.json?role='+encodeURIComponent(new URL(location.href).searchParams.get('role')||'sender')+'&key='+encodeURIComponent(new URL(location.href).searchParams.get('key')||''),{cache:'no-store'});
   if(!response.ok)throw Error('test provider was not explicitly enabled');
   const seed=unhex((await response.json()).seed);

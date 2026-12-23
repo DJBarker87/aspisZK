@@ -28,7 +28,7 @@ theorem handler {p a clk rent k} (x : Checks p a clk rent k)
       (withdrawal k).fee = .ok (.Ok ()))
     (writes : write_terminal_state_w24 a x.lane.tree.root laneImage Pool.next_root 2#u64
       x.layout.page serialBytes x.layout.marker_index x.len = .ok (.Ok ()))
-    (publish : AspisV2Pool.solana_program.program.set_return_data response.to_slice = .ok ()) :
+    (publish : solana_program.program.set_return_data response.to_slice = .ok ()) :
     process_pair_forest_terminal_w24 rt p a instruction clk.slot rent () = .ok (.Ok (),()) := by
   obtain ⟨a0,a1,a2,a6,a7,a8,a9,a10,m0,m1,m2,m3,m4,m5,m6,v,c0,c1,c2,c3,c4,c5,c6,c7,id,b,
     h0,h1,h2,h6,h7,h8,h9,h10,g0,g1,g2,g3,g4,g5,g6,hv,r0,r1,r2,r3,r4,r5,r6,r7,call,pid,bytes⟩ := tag

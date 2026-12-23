@@ -25,7 +25,7 @@ theorem carrier {rb} (sdk : AdoptedV1SdkRows24 (pk s program) (keyAt s 6) cb rb 
     validate_delivery_carrier_w24 (pk s program) (a 18) true payment.delivery_digest = .ok (.Ok ()) := by
   obtain ⟨_,_,b,d⟩ := readBytes s h sdk.borrowCarried 18 rd
   have eq : core.cmp.PartialEq.ne.trait_default
-      AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey (a 18).key (keyAt s 18) = .ok false :=
+      solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey (a 18).key (keyAt s 18) = .ok false :=
     same sdk.pubkeyEq _
   unfold validate_delivery_carrier_w24
   simp only [id,bind_ok,eq,Bool.false_eq_true,↓reduceIte,
@@ -34,7 +34,7 @@ theorem carrier {rb} (sdk : AdoptedV1SdkRows24 (pk s program) (keyAt s 6) cb rb 
 
 structure Environment : Prop where
   native : solana_sdk_ids.native_loader.id = .ok (pk s (owner 6))
-  loader : AspisV2Pool.solana_sdk_ids.bpf_loader_upgradeable.id = .ok (a 9).owner
+  loader : solana_sdk_ids.bpf_loader_upgradeable.id = .ok (a 9).owner
   other : ∃ k, solana_sdk_ids.bpf_loader.id = .ok k
   instructions : solana_sdk_ids.sysvar.instructions.ID = .ok (keyAt s 18)
   length : solana_account_info.AccountInfo.data_len (a 17) = .ok 1768#usize

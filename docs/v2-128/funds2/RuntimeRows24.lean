@@ -1,4 +1,5 @@
 import AspisV2Pool.Funs
+import AspisV2Pool.JointAliases
 import funds.DoubleSpend
 
 /-!
@@ -117,7 +118,7 @@ owner-decision record; V1 `AspisContracts.S2TrustedSdkBorrow.PoolBorrowCarried`,
 carried by `cellBytes`, and `AccountInfo::data_len` returns its length. -/
 def PoolBorrowCarried24 (cellBytes : PoolCellBytes24) (refBytes : PoolRefBytes24) : Prop :=
   (∀ (a : solana_account_info.AccountInfo) (r : core.cell.Ref (Slice U8)) (back),
-    solana_account_info.AccountInfo.try_borrow_data a = .ok (.Ok r, back) →
+    AspisV2Pool.solana_account_info.AccountInfo.try_borrow_data a = .ok (.Ok r, back) →
     refBytes r = cellBytes a.data) ∧
   (∀ (r : core.cell.Ref (Slice U8)) (s : Slice U8),
     core.cell.Ref.Insts.CoreOpsDerefDeref.deref r = .ok s →

@@ -17,14 +17,13 @@ variable {cb : PoolCellBytes24} {cl : PoolCellLamports24}
 local notation "v" => readonlyInfo s h
 
 
-theorem signedInvocation {clk} (e : JointExternalAgreement24) (x : VerifierInputs s h clk)
+theorem signedInvocation {clk} (x : VerifierInputs s h clk)
     (run : adapter s h) (acceptedProof : signedCall.actual) :
     Invoked (withdrawal (keys s)) signedCall := by
   refine ⟨keyAt s 9,forwarded s h,responseVec,run,deref _,?_⟩
   obtain ⟨r0,b0,t0,d0⟩ := x.proof
   obtain ⟨r2,b2,t2,d2⟩ := x.lane
-  have key : solana_pubkey.Pubkey.new_from_array program = .ok (pk s program) :=
-    (e.pubkey_new_from_array_eq _).symm.trans (mk s _)
+  have key : solana_pubkey.Pubkey.new_from_array program = .ok (pk s program) := mk s _
   have len : (forwarded s h).len = 7#usize := by
     apply UScalar.val_eq_imp
     rw [Slice.len_val]
@@ -35,7 +34,7 @@ theorem signedInvocation {clk} (e : JointExternalAgreement24) (x : VerifierInput
     data2.to_slice,staged.to_slice,fixturePub,1#u64,payBytes.to_slice,payBytes,848#usize,65372#usize,
     fixtureSlices.live_tree_bytes,candidate.to_slice,fixtureProof,
     rfl,rfl,rfl,rfl,rfl,rfl,rfl,x.decoded,?_,?_,x.pool,equal32 _,key,x.auth,x.checkpoint,t0,t2,d2,d0,
-    x.build,?_,array316 _,live848,tree,first848,V2.Refine.proof_size,?_,?_,encoded e x.hash,?_⟩
+    x.build,?_,array316 _,live848,tree,first848,V2.Refine.proof_size,?_,?_,encoded x.hash,?_⟩
   · rw [← profile_eq]; exact equal32 _
   · rw [← release_eq]; exact equal32 _
   · unfold PAYMENT_STATEMENT_24_BYTES

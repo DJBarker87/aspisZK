@@ -32,7 +32,7 @@ verifier acceptance or successful execution is assumed at the top level. -/
 theorem jointWithdrawal {H rb clk rent}
     (spec : SHA (extendLog H)) (alloc : VerifierAllocations)
     (sdk : AdoptedV1SdkRows24 (pk s program) (keyAt s 6) cb rb cl)
-    (ext : JointExternalAgreement24) (clock : sysvarLivenessRow clk rent)
+    (clock : sysvarLivenessRow clk rent)
     (env : Environment s h) (token : TokenCalls s h)
     (page : PageCalls s h) (carrierHash : CarrierHash) (seedHash : SeedHash)
     {seed} (creation : Creation s h rent seed)
@@ -56,16 +56,16 @@ theorem jointWithdrawal {H rb clk rent}
     ⟨remaining.codecs,pageData s h sdk.pubkeyEq page,carrierBytes carrierHash,
       remaining.registry,
       custody s h sdk env token rent,prepare s h sdk env creation (markerData s h env.ops seedHash)⟩
-  have cpi := verifierInputs s h ext sdk.pubkeyEq env.ops calls remaining.verifier
-  have dispatch := adapter_run s h ext sdk.pubkeyEq cpi (acceptedCall spec alloc).1
+  have cpi := verifierInputs s h sdk.pubkeyEq env.ops calls remaining.verifier
+  have dispatch := adapter_run s h sdk.pubkeyEq cpi (acceptedCall spec alloc).1
   obtain ⟨t,hist,ok,start,mid,last,_⟩ := concrete s h sdk clock
     (checkedInputs s h sdk env pending cpi.hash) rfl rfl dispatch env.ops
   obtain ⟨full,r,w,support,log,out,events,matchKeys,history,before,after,call,actual,recorded,
       serial,iff,auth⟩ :=
     joint (placed (cb := cb) (cl := cl) E s rb) spec alloc (agrees H) clean (accepted alloc)
-      fits sdk ext (matches_keys s) hist start last
+      fits sdk (matches_keys s) hist start last
   exact ⟨t,full,r,w,support,log,out,events,matchKeys,history,before,after,call,actual,recorded,
-    serial,signedInvocation s h ext cpi dispatch actual,iff.trans (others _),
+    serial,signedInvocation s h cpi dispatch actual,iff.trans (others _),
     fun a => auth ((others _).mpr a),dispatch,ok,mid⟩
 
 #print axioms jointWithdrawal

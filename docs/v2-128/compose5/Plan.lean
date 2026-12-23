@@ -38,9 +38,9 @@ theorem legacy {rb} (sdk : AdoptedV1SdkRows24 (pk s program) (keyAt s 6) cb rb c
     rcases hi with rfl|rfl <;> exact tokenOwner s h sdk.pubkeyEq o _ _ rfl rfl rfl rfl
   have pv : parse_legacy_token_account_v1 (contents 12) =
       .ok (.Ok (parsed (pk s pk_mint) (a 14).key 970000#u64)) := parse_before_vault s
-  have t : core.cmp.PartialEq.ne.trait_default AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey
+  have t : core.cmp.PartialEq.ne.trait_default solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey
       (a 15).key (pk s pk_token) = .ok false := same sdk.pubkeyEq _
-  have m : core.cmp.PartialEq.ne.trait_default AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey
+  have m : core.cmp.PartialEq.ne.trait_default solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey
       (a 11).key (pk s pk_mint) = .ok false := same sdk.pubkeyEq _
   unfold plan_legacy_withdrawal_transfer_from_identity_v1 legAccounts
   simp only [five_ok sdk.pubkeyEq (distinctLeg s h i hi),bind_ok,Aeneas.Std.uncurry,

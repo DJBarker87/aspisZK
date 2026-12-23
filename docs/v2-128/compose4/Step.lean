@@ -25,7 +25,7 @@ theorem step {p sys cb rb cl a clk rent k s prep mid settled f g l pg header own
     (x : Checks p a clk rent k)
     (tag : TaggedReturn a request.to_slice x.layout response.to_slice)
     (forward : DispatchLinkW24 a x.layout request.to_slice response.to_slice)
-    (publish : AspisV2Pool.solana_program.program.set_return_data response.to_slice = .ok ())
+    (publish : solana_program.program.set_return_data response.to_slice = .ok ())
     (atom : AtomPoolOwnerWriteRow24 p s prep) (same : prep k.vault = s k.vault)
     (recipient : metadata k k.recipient) (payout : metadata k k.payout)
     (parts : Parts a x.layout.token_start f g)

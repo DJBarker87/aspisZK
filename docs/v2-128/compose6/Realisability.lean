@@ -24,13 +24,12 @@ every opaque type and external operation in which:
 1. All 19 account borrow handles (`Handles`) project to the recorded real-ELF
    snapshot bytes and lamports;
 2. All 8 owner-adopted rows of `AdoptedV1SdkRows24` hold;
-3. All 10 cross-crate agreement rows of `JointExternalAgreement24` hold;
-4. `VerifierAllocations` holds at all three reservation sizes (`120`, `64`, `60`);
-5. `SHA (extendLog poolContinuation)` holds simultaneously with `CarrierHash`,
+3. `VerifierAllocations` holds at all three reservation sizes (`120`, `64`, `60`);
+4. `SHA (extendLog poolContinuation)` holds simultaneously with `CarrierHash`,
    `SeedHash`, and `digestRow` under ONE deterministic `hashv`;
-6. All 9 distinct PDA derivations (`create_program_address`), `find_program_address`,
+5. All 9 distinct PDA derivations (`create_program_address`), `find_program_address`,
    and `create_with_seed` hold simultaneously under ONE deterministic PDA oracle;
-7. All witness-only liveness rows (`stackHeight`, `clearReturnData`, `sysvar`,
+6. All witness-only liveness rows (`stackHeight`, `clearReturnData`, `sysvar`,
    `Environment`, `TokenCalls`, `PageCalls`, `Creation`, `VerifierLiveness`,
    `RegistryAuthCalls`, `SplWitness`, `CpiWitness`, `Operations`) hold
    simultaneously, including the two distinct SPL `TransferChecked` calls.
@@ -165,7 +164,7 @@ def mReadonly (M : ExternalRuntime) (pkOf : B32 → M.PK) (i : Slot) :
     rentEpoch i, false, false, executable i⟩
 
 /-- Parametric conjunction of ALL owner-adopted runtime rows, `Handles`,
-`JointExternalAgreement24`, `VerifierAllocations`, `SHA (extendLog poolContinuation)`,
+`VerifierAllocations`, `SHA (extendLog poolContinuation)`,
 and ALL witness-only liveness rows required by `jointWithdrawalClosed`. -/
 structure JointObligations (M : ExternalRuntime) (pkOf : B32 → M.PK)
     (clk : AspisV2Pool.solana_clock.Clock) (rent : M.RentT) (seed : Str) : Prop where
@@ -184,28 +183,16 @@ structure JointObligations (M : ExternalRuntime) (pkOf : B32 → M.PK)
   lamportsCarried : ∀ a l, M.lamports a = .ok l → l = M.cl a.lamports
   dataIsEmptyRow : ∀ a b, M.dataIsEmpty a = .ok b → (b = true ↔ (M.cb a.data).val.length = 0)
   accountCloneRow : ∀ a a' back, M.aiClone a = .ok (a', back) → a' = a
-  -- (C) Cross-crate agreement (`JointExternalAgreement24`)
-  agreeBorrow : ∀ a, M.tryBorrowP a = M.tryBorrowV a
-  agreeDeref : ∀ r, M.derefP r = M.derefV r
-  agreeUtf8 : ∀ s, M.fromUtf8P s = M.fromUtf8V s
-  agreeHashBytes : ∀ h, M.hashToBytesP h = M.hashToBytesV h
-  agreeSetRet : ∀ s, M.setReturnP s = M.setReturnV s
-  agreePkEq : ∀ a b, M.pkEqP a b = M.pkEqV a b
-  agreePkAsRef : ∀ k, M.pkAsRefP k = M.pkAsRefV k
-  agreePkFromArr : ∀ b, M.pkFromArrP b = M.pkFromArrV b
-  agreePkToBytes : ∀ k, M.pkToBytesP k = M.pkToBytesV k
-  agreeLoaderUpgr : M.bpfLoaderUpgrP = M.bpfLoaderUpgrV
-  agreeHashv : ∀ s, M.hashvP s = M.hashvV s
-  -- (D) Verifier allocations (`VerifierAllocations`)
+  -- (C) Verifier allocations (`VerifierAllocations`)
   allocs : ∀ n : Usize, n.val ∈ [120, 64, 60] → M.tryReserveExact n = .ok (.Ok ())
-  -- (E) SHA-256 contract (`SHA (extendLog poolContinuation)`) covering all 1,263
+  -- (D) SHA-256 contract (`SHA (extendLog poolContinuation)`) covering all 1,263
   --     verifier queries AND CarrierHash, SeedHash, and digestRow simultaneously
   shaSpec : ∀ parts, (do let d ← M.hashvV parts; M.hashToBytesV d) =
     .ok (extendLog poolContinuation (V2.Refine.keyBytes parts))
   carrierHash : ∃ d, M.hashvP carrierParts = .ok d ∧ M.hashToBytesP d = .ok Capture.payment.delivery_digest
   seedHash : ∃ d, M.hashvP seedParts = .ok d ∧ M.hashToBytesP d = .ok seedDigest
   bindingHash : ∃ d, M.hashvP bindingParts = .ok d ∧ M.hashToBytesP d = .ok binding
-  -- (F) Witness-only liveness rows (16 Dec rule): stack, return clear, sysvars, IDs
+  -- (E) Witness-only liveness rows (16 Dec rule): stack, return clear, sysvars, IDs
   stackOk : M.stackHeight = .ok 1#usize ∧ M.txLevelHeight = .ok 1#usize
   clearRetOk : M.setReturnP (Array.to_slice (Std.Array.empty U8)) = .ok ()
   publishRetOk : M.setReturnP response.to_slice = .ok ()
@@ -566,7 +553,6 @@ interpretation of all opaque SDK/borrow carriers (`Pubkey`, `Rc`, `RefCell`,
 simultaneously:
 - the 19-slot borrow handles (`Handles`) matching the real PIN-5 ELF snapshot;
 - all 8 owner-adopted rows of `AdoptedV1SdkRows24`;
-- all 10 cross-crate rows of `JointExternalAgreement24`;
 - `VerifierAllocations` (`120`, `64`, `60`);
 - `SHA (extendLog poolContinuation)` together with `CarrierHash`, `SeedHash`,
   and `digestRow` on the same deterministic `hashv`;
@@ -634,17 +620,6 @@ theorem joint_external_realisable :
         have hb := (Result.ok_injective h).symm
         rw [hb]; exact decide_eq_true_iff
       accountCloneRow := fun a a' back h => (Prod.mk.inj (Result.ok_injective h)).1.symm
-      agreeBorrow := fun _ => rfl
-      agreeDeref := fun _ => rfl
-      agreeUtf8 := fun _ => rfl
-      agreeHashBytes := fun _ => rfl
-      agreeSetRet := fun _ => rfl
-      agreePkEq := fun _ _ => rfl
-      agreePkAsRef := fun _ => rfl
-      agreePkFromArr := fun _ => rfl
-      agreePkToBytes := fun _ => rfl
-      agreeLoaderUpgr := rfl
-      agreeHashv := fun _ => rfl
       allocs := fun _ _ => rfl
       shaSpec := fun parts => by simp [concreteModel, concreteHashv]
       carrierHash := ⟨Capture.payment.delivery_digest, by simp [concreteModel, concreteHashv, hcarrier], rfl⟩

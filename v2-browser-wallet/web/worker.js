@@ -1,4 +1,4 @@
-import {handleFlow} from './flow-worker.js';
+import {handleFlow,getWasmModule} from './flow-worker.js';
 let flowActive=false;
 import init,{bridge_public,bridge_sign,bridge_verify,bridge_hash,BrowserPayment} from './pkg/v2_browser_wallet.js';
 import {createRpcBridge} from './rpc_bridge.js';
@@ -8,7 +8,7 @@ onmessage=async({data})=>{
   if(data.op==='signed-approval'){signedApproval?.(data);return;}
   if(data.op!=='payment')return;
   try{
-    await init();
+    await init({module_or_path:await getWasmModule()});
     if(!navigator.locks)throw Error('exclusive Web Lock unavailable');
     await navigator.locks.request('aspis-v2-rpc-bridge',{ifAvailable:true},async lock=>{
       if(!lock)throw Error('another tab holds the device ledger lock');

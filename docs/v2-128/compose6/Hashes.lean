@@ -174,21 +174,20 @@ def poolContinuation (k : Exchange.Bytes) : Block :=
   else Array.repeat 32#usize 0#u8
 
 private theorem hashv_of_sha {H : Exchange.Bytes → Block} (spec : SHA H)
-    (ext : JointExternalAgreement24) (parts : Slice (Slice U8)) :
-    ∃ d, AspisV2Pool.solana_sha256_hasher.hashv parts = .ok d ∧
-      AspisV2Pool.solana_hash.Hash.to_bytes d = .ok (H (keyBytes parts)) := by
+    (parts : Slice (Slice U8)) :
+    ∃ d, solana_sha256_hasher.hashv parts = .ok d ∧
+      solana_hash.Hash.to_bytes d = .ok (H (keyBytes parts)) := by
   have hs := spec parts
   cases hv : _root_.solana_sha256_hasher.hashv parts with
   | ret d =>
     change _root_.solana_sha256_hasher.hashv parts = .ok d at hv
     simp only [hv, bind_ok] at hs
-    refine ⟨d, (ext.hashv_eq parts).trans hv, (ext.hash_to_bytes_eq d).trans hs⟩
+    exact ⟨d, rfl, hs⟩
   | vis e k => rw [hv] at hs; simp at hs
   | div => rw [hv] at hs; simp at hs
 
-theorem carrierHash_of_sha (spec : SHA (extendLog poolContinuation))
-    (ext : JointExternalAgreement24) : CarrierHash := by
-  obtain ⟨d, h1, h2⟩ := hashv_of_sha spec ext carrierParts
+theorem carrierHash_of_sha (spec : SHA (extendLog poolContinuation)) : CarrierHash := by
+  obtain ⟨d, h1, h2⟩ := hashv_of_sha spec carrierParts
   have hlu : frozenTrace.lookup carrierKey = none :=
     frozenTrace_lookup_none_of_len (.inr (.inl carrierKey_length))
   have hev : extendLog poolContinuation (keyBytes carrierParts) = payment.delivery_digest := by
@@ -197,9 +196,8 @@ theorem carrierHash_of_sha (spec : SHA (extendLog poolContinuation))
   rw [hev] at h2
   exact ⟨d, h1, h2⟩
 
-theorem seedHash_of_sha (spec : SHA (extendLog poolContinuation))
-    (ext : JointExternalAgreement24) : SeedHash := by
-  obtain ⟨d, h1, h2⟩ := hashv_of_sha spec ext seedParts
+theorem seedHash_of_sha (spec : SHA (extendLog poolContinuation)) : SeedHash := by
+  obtain ⟨d, h1, h2⟩ := hashv_of_sha spec seedParts
   have hlu : frozenTrace.lookup seedKey = none :=
     frozenTrace_lookup_none_of_len (.inl seedKey_length)
   have hne : seedKey ≠ carrierKey := by
@@ -211,9 +209,8 @@ theorem seedHash_of_sha (spec : SHA (extendLog poolContinuation))
   rw [hev] at h2
   exact ⟨d, h1, h2⟩
 
-theorem digestRow_of_sha (spec : SHA (extendLog poolContinuation))
-    (ext : JointExternalAgreement24) : digestRow := by
-  obtain ⟨d, h1, h2⟩ := hashv_of_sha spec ext bindingParts
+theorem digestRow_of_sha (spec : SHA (extendLog poolContinuation)) : digestRow := by
+  obtain ⟨d, h1, h2⟩ := hashv_of_sha spec bindingParts
   have hlu : frozenTrace.lookup bindingKey = none :=
     frozenTrace_lookup_none_of_len (.inr (.inr bindingKey_length))
   have hne1 : bindingKey ≠ carrierKey := by
@@ -229,8 +226,8 @@ theorem digestRow_of_sha (spec : SHA (extendLog poolContinuation))
   unfold digestRow AspisV2Pool.pair_forest_w24.binding_24
   simp only [lift, bind_ok]
   change (do
-    let d' ← AspisV2Pool.solana_sha256_hasher.hashv bindingParts
-    AspisV2Pool.solana_hash.Hash.to_bytes d') = .ok binding
+    let d' ← solana_sha256_hasher.hashv bindingParts
+    solana_hash.Hash.to_bytes d') = .ok binding
   rw [h1, bind_tc_ok, h2]
 
 #print axioms frozenTrace_lookup_none_of_len

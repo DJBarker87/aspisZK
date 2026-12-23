@@ -41,7 +41,7 @@ The pre-`funds11` composed theorem in `docs/v2-128/compose/Compose.lean` relied 
 | `AS2C` checkpoint PDA create | `pair_forest_w24.rs:3438–3442` | `invoke_signed_copy_v1` | `SignedCopyCpiReadbackRow24` (13/14 Dec), `AtomPoolOwnerWriteRow24` (8 Dec), `SPL-R2` (20 Dec) | Adopted |
 | `AS2C` checkpoint (200 B) and master (384 B) writes | `pair_forest_w24.rs:3484,3547` | `write_account_data_v1` | `WriteAccountDataEffect24` (4/10/12 Nov) | Adopted |
 | `ASQ2` nullifier marker PDA create (48 B) | `pair_forest_w24.rs:1175,1350,1374` | `invoke_signed_copy_v1` | `SignedCopyCpiReadbackRow24` (13/14 Dec), `AtomPoolOwnerWriteRow24` (8 Dec), `SPL-R2` (20 Dec) | Adopted |
-| `ASQ2` verifier CPI (7 read-only accounts) | `pair_forest_w24.rs:1393` | `invoke_for_return_data_v1` | `UnseededWritableFrameRow24` (11/14 Dec), `AtomPoolOwnerWriteRow24` (8 Dec); return-data attribution uses `DispatchLinkW24` (see Section 2.2) | Adopted + 1 **PROPOSED** |
+| `ASQ2` verifier CPI (7 read-only accounts) | `pair_forest_w24.rs:1393` | `invoke_for_return_data_v1` | `UnseededWritableFrameRow24` (4/10/12 Nov, `SOUND-LEDGER.md:2706`), `AtomPoolOwnerWriteRow24` (8 Dec); return-data attribution uses `DispatchLinkW24` (see Section 2.2) | Adopted + 1 **PROPOSED** |
 | `ASQ2` native SOL withdrawal and fee settlement | `pair_forest_w24.rs:1559,1570` | `transfer_lamports_v1` | `TransferLamportsEffect24` (4/10/12 Nov) | Adopted |
 | `ASQ2` legacy SPL withdrawal and fee settlement (`TransferChecked` tag 12) | `pair_forest_w24.rs:1559,1570`; `processor.rs:691–779` | `invoke_signed_copy_two_v1` (idx `0,2`) | Guarded `SignedReadback` (`SPL-R1`, 20 Dec), `SPL-R3(c)` (20 Dec), `AtomPoolOwnerWriteRow24` (8 Dec) | Adopted |
 | `ASQ2` lane, root-page, and marker writes | `pair_forest_w24.rs:1801,1846` | `write_account_data_v1` | `WriteAccountDataEffect24` (4/10/12 Nov), `WriteRootPageEffectLink24` | Adopted |
@@ -50,20 +50,33 @@ The pre-`funds11` composed theorem in `docs/v2-128/compose/Compose.lean` relied 
 
 ### 2.2 Single Explicitly Marked Proposed Row
 
-The V1 runtime ledger adopted `CpiReturnDataAttributionRow` (13 Dec 2026) and `AgaveExecutesPoolEntrypointRow` for the V1 verifier CPI. On `V2-PIN-5`, `ASQ2` invokes the width-24 verifier via `account_write.invoke_for_return_data_v1` (`pair_forest_w24.rs:1393`) passing seven read-only accounts (`master`, `checkpoint`, `lane`, `verifier`, `proof`, `registry`, `config`) and expects an 888-byte `ASR24V01` return-data payload attributed to the verified `verifier_program_id`. We state the V2 specialisation explicitly as `V2.Funds11.ProposedAsq2VerifierCpiRow24` in `docs/v2-128/funds11/RuntimeLinks.lean` and mark it **PROPOSED**:
+The V1 runtime ledger adopted `CpiReturnDataAttributionRow` (13 Dec 2026) and `AgaveExecutesPoolEntrypointRow` for the V1 verifier CPI. On `V2-PIN-5`, `ASQ2` invokes the width-24 verifier via `account_write.invoke_for_return_data_v1` (`pair_forest_w24.rs:1393`) passing seven read-only accounts (`master`, `checkpoint`, `lane`, `verifier`, `proof`, `registry`, `config`). We state the V2 specialisation explicitly as `V2.Funds11.ProposedAsq2VerifierCpiRow24` (via `ProposedAsq2VerifierCpiParam24`) in `docs/v2-128/funds11/RuntimeLinks.lean` and mark it **PROPOSED**:
 
 ```lean
-def ProposedAsq2VerifierCpiRow24 (a : Slice AI) (req : Bytes)
-    (verifierPid : PK) (ret : Bytes) : Prop :=
-  ∀ ix,
-    account_write.invoke_for_return_data_v1 ix a = .ok (.Ok (some (verifierPid, _))) →
-    (∀ i, ∀ ai, Slice.index_usize a i = .ok ai → ai.is_writable = false) →
-    ∃ rawRet,
-      account_write.invoke_for_return_data_v1 ix a = .ok (.Ok (some (verifierPid, rawRet))) ∧
-      rawRet.val = ret.val ∧
-      ix.program_id = verifierPid ∧
-      ix.data.val = req.val ∧
-      ret.val.length = 888
+def ProposedAsq2VerifierCpiParam24
+    (invRet : solana_instruction.Instruction → Slice AI →
+      Result (core.result.Result (Option (PK × alloc.vec.Vec U8)) solana_program_error.ProgramError))
+    (adapterFn : PK → Slice AspisV2.solana_account_info.AccountInfo → Bytes →
+      Result (core.result.Result (alloc.vec.Vec U8) AspisV2.solana_program_error.ProgramError))
+    (setRet : Bytes → Result Unit)
+    (a : Slice AI) (layout : SpendLayout24) (data ret : Bytes) : Prop :=
+  ∀ ix infos vpk retVec,
+    invRet ix infos = .ok (.Ok (some (vpk, retVec))) →
+    alloc.vec.Vec.deref retVec = ret →
+    ∃ verifier accounts vec,
+      Slice.index_usize a layout.verifier_index = .ok verifier ∧
+      verifier.key = vpk ∧
+      Forwarded a layout accounts ∧
+      adapterFn verifier.key accounts data = .ok (.Ok vec) ∧
+      setRet (alloc.vec.Vec.deref vec) = .ok () ∧
+      alloc.vec.Vec.deref vec = ret
+
+def ProposedAsq2VerifierCpiRow24 (a : Slice AI) (layout : SpendLayout24) (data ret : Bytes) : Prop :=
+  ProposedAsq2VerifierCpiParam24
+    account_write.invoke_for_return_data_v1
+    AspisV2.r1_pool_adapter_w24.process_w24
+    AspisV2.set_return_data_v1
+    a layout data ret
 ```
 
 We proved `proposed_asq2_verifier_cpi_sat_and_refutable` (satisfiable and refutable) in `RuntimeLinks.lean` and verified mechanically in `Isolation.lean` that **no headline soundness theorem references `ProposedAsq2VerifierCpiRow24`**; soundness continues to use the existing `DispatchLinkW24` link from `FUNDS10`.
@@ -103,12 +116,12 @@ Following the owner's 16 Dec 2026 rule, witness-only completeness and liveness r
 
 In `docs/v2-128/funds11/NonVacuity.lean` we proved six witness theorems:
 
-1. `inhabited_spl_processAtW24_and_physicalHistory`: runs `V2.Compose.Step3.step` on the recorded `V2-PIN-5` Step 3 SPL withdrawal (`48502802` / `72256713`) using `stackHeightLivenessRow`, `clearReturnDataLivenessRow`, and `sysvarLivenessRow`, inhabiting `processor.process_instruction p a instruction = .ok (.Ok ())`, `processAtW24 p ⟨k.vault, false⟩ cb cl s t (.spend (withdrawal k))`, `PhysicalHistoryW24` with preserved `SplVaultShape24`, `AcceptedW24`, and the exact SPL vault balance progression `970,000 → 720,000 → 683,000`.
+1. `inhabited_spl_processAtPhysicalW24_step3`: runs the recorded `V2-PIN-5` Step 3 SPL withdrawal (`48502802` / `72256713`) using `stackHeightLivenessRow`, `clearReturnDataLivenessRow`, and `sysvarLivenessRow`, inhabiting `processor.process_instruction p a instruction = .ok (.Ok ())`, `processAtPhysicalW24` with derived `SplVaultShape24` preservation (zero assumed `hPres`), `PhysicalHistoryW24`, `AcceptedW24`, and the exact SPL vault balance progression `970,000 → 720,000 → 683,000`.
 2. `no_poolRoot_of_stack_diverges`: proves that if `processor.runtime_stack_height_v1 = .div`, no `PhysicalHistoryW24` with any Pool root (`es ≠ []`) can exist, demonstrating why `stackHeightLivenessRow` is required for non-vacuity while absent from soundness.
-3. `inhabited_native_sol_physicalHistory`: unconditionally constructs a native SOL `PhysicalHistoryW24` traversing `.nonPool`, `.fees`, `.rollback`, and `.nil` for any `p ≠ sys`.
+3. `inhabited_native_sol_3event_states`: unconditionally constructs a concrete four-state native SOL progression (`890,880 → 1,000,890,880 → 1,000,890,880 → 713,890,880`, `+250,000,000` recipient payout, `+37,000,000` fee, `¬ Spent s0`, `Spent s3`) for any `p ≠ sys`.
 4. `inhabited_orderedLedgerBridge_3event`: unconditionally constructs, for any `ops : HashOps24` (including real Poseidon2 width-24), a 3-event chronological `OrderedLedgerBridge` (`AS2D` deposit `1000` → `AS2C` 8-lane checkpoint → `ASQ2` withdrawal `250` + fee `37` + change `713`), proving `spentNotes24 ≤ createdNotes24` and `unspentValue24 = 713` outside `SeqPoseidon2Break24`.
-5. `nonvacuity_theoremA5_V2_concrete_native`: constructs an explicit `Experiment Unit Unit Unit 1 1 Qpriv 1` on a native SOL vault, discharges `OrderedNoteContext` unconditionally (`wins24 ... [] = False`), and invokes `v2_theoremA5_pin5` directly.
-6. `nonvacuity_theoremB6_V2_step3_pin5`: combines the inhabited Step 3 `processAtW24` witness with a legacy SPL `Experiment R I V 1 1 Qpriv 1`, `OrderedNoteContext` at `external + allowance = 2^96`, `Coupling`, `SerialReduction 256`, and `GamesFor`, and invokes `v2_theoremB6_pin5` to obtain `TheoremB6Result` alongside a supported sample `a ∈ E.law.support`, `E.authorised a (withdrawal k) 0`, `970,000 → 720,000 → 683,000`, `mass starkFailure < 2^-37`, `mass chronoFailure < 2^-37`, `mass redirect < 2^-36`, and `130.24`-bit privacy (`privacyLimit < dy 130`).
+5. `nonvacuity_theoremA5_V2_nondegenerate_native`: constructs an explicit `Experiment Unit Unit Unit 1 1 Qpriv 1` executing a nonempty 3-event native SOL history (`AS2D` deposit `+1,000,000,000` lamports, `AS2C` checkpoint, `ASQ2` payout `250,000,000` nonzero lamports + `37,000,000` fee, `Spent p s3 (ident q)`, and concrete plus universal duplicate-nullifier rejection), discharges `OrderedNoteContext` unconditionally via `poseidon2OptionB3Bound_of_nonempty_trace` (zero `hP2`), and invokes `v2_theoremA5_pin5` directly.
+6. `nonvacuity_theoremB6_V2_step3_pin5`: combines the inhabited Step 3 `processAtPhysicalW24` witness with a legacy SPL `Experiment R I V 1 1 Qpriv 2`, `OrderedNoteContext` at `external + allowance = 2^96` (discharged unconditionally via `poseidon2OptionB3Bound_of_nonempty_trace` with zero `hP2B3`), `Coupling`, `SerialReduction 384`, and `GamesFor`, and invokes `v2_theoremB6_pin5` to obtain `TheoremB6Result` alongside a supported sample `a ∈ F.law.support`, `F.authorised a (withdrawal k) 1`, `0 → 970,000 → 720,000 → 683,000`, `mass starkFailure < 2^-37`, `mass chronoFailure < 2^-37`, `mass redirect < 2^-36`, `130.24`-bit privacy (`privacyLimit < dy 130`), and concrete plus universal duplicate-nullifier rejection.
 
 In `docs/v2-128/funds11/Isolation.lean` (importing only `funds11.ComposedSoundness`), a `run_cmd` environment audit passed with exit code `0`, confirming that zero declarations in `V2.Funds11.NonVacuity`, `V2.Compose.Step3`, `V2.Compose.Step3.Capture`, `V2.Compose.Codec`, or `V2.Compose.Realisability`, zero witness-only liveness rows (`stackHeightLivenessRow`, `clearReturnDataLivenessRow`, `sysvarLivenessRow`), and zero references to `ProposedAsq2VerifierCpiRow24` enter any headline soundness theorem.
 
@@ -178,7 +191,7 @@ In the restated theorems:
 | D5 | Native SOL physical-runtime custody link on width-24 Pool instructions | Closed on `V2-PIN-5` | `funds11/RuntimeLinks.lean` (`native_sol_physical_custody_w24`), `funds11/ComposedSoundness.lean` (`PhysicalRuntime` with `.native`), `funds11/OrderedHistory.lean` (`ordered_native_utxo_and_vault_conservation`) |
 | D6 | Legacy SPL physical-runtime custody link and authenticated ordered note history | Closed on `V2-PIN-5` | `funds11/RuntimeLinks.lean` (`legacy_spl_physical_custody_w24`, `SPL-R1`..`SPL-R5`, 21 Dec `AS2D` readback), `funds11/OrderedHistory.lean` (`OrderedLedgerBridge`, `ordered_spl_utxo_and_vault_conservation`) |
 | D9 | Quantitative `PairLeafCR` / `PairLeafZeroPreimage` bounds from standard 128-bit Poseidon2 level | Closed on `V2-PIN-5` | `funds11/OrderedHistory.lean` (`epsPairLeaf24`, `epsP2Coll24Real`, `epsPairLeaf24_numerical`, `epsP2Coll24Real_le_level`, `seqPoseidon2Break24_mass_le`), `funds11/ComposedSoundness.lean` (`chronoFailure_mass_le`, `chronoFailure_mass_le_level`, `chrono_bound_q96_k1_lt`) |
-| D10 | Inhabited `processAtW24` step and `theoremB6_V2` non-vacuity under witness-only liveness rows | Closed on `V2-PIN-5` | `funds11/NonVacuity.lean` (`inhabited_spl_processAtW24_and_physicalHistory`, `inhabited_native_sol_physicalHistory`, `inhabited_orderedLedgerBridge_3event`, `nonvacuity_theoremA5_V2_concrete_native`, `nonvacuity_theoremB6_V2_step3_pin5`), `funds11/Isolation.lean` |
+| D10 | Inhabited `processAtPhysicalW24` step and `theoremB6_V2` non-vacuity under witness-only liveness rows | Closed on `V2-PIN-5` | `funds11/NonVacuity.lean` (`inhabited_spl_processAtPhysicalW24_step3`, `inhabited_native_sol_3event_states`, `inhabited_orderedLedgerBridge_3event`, `poseidon2_nonempty_trace_satisfiable`, `nonvacuity_theoremA5_V2_nondegenerate_native`, `nonvacuity_theoremB6_V2_step3_pin5`), `funds11/Isolation.lean` |
 
 ## 7. Compilation Receipts and `#print axioms` Audit
 
@@ -196,7 +209,7 @@ The full verbatim `#print axioms` transcript is recorded in `docs/v2-128/funds11
 
 - Pure arithmetic and probabilistic theorems (`epsPairLeaf24_nonneg`, `epsPairLeaf24_le_epsP2Coll24Real`, `epsPairLeaf24_le_simple`, `epsP2Coll24Real_le_simple`, `epsPairLeaf24_numerical`, `epsP2Coll24Real_le_level`, `seqPoseidon2Break24_mass_le`, `chrono_bound_q96_k1_lt`): `[propext, Classical.choice, Quot.sound]` only (0 external axioms).
 - Physical custody and ordered conservation theorems (`physical_custody_w24`, `native_sol_physical_custody_w24`, `legacy_spl_physical_custody_w24`, `ordered_utxo_and_vault_conservation`, `ordered_spl_utxo_and_vault_conservation`, `ordered_native_utxo_and_vault_conservation`, `physical_payout_requires_proof_w24`): `[propext, Classical.choice, Quot.sound]` plus 80 Aeneas-generated Solana SDK / Rust stdlib external declarations from `AspisV2Pool` and `AspisV2`.
-- Restated end-to-end soundness and non-vacuity theorems (`chronoFailure_mass_le`, `chronoFailure_mass_le_level`, `v2_theoremA5_pin5`, `v2_theoremB6_pin5`, `v2_theoremB6_pin5_of_opening`, `nonvacuity_theoremA5_V2_concrete_native`, `nonvacuity_theoremB6_V2_step3_pin5`): `[propext, Classical.choice, Quot.sound]` plus 81 Aeneas-generated Solana SDK / Rust stdlib external declarations (adding `core.str.converts.from_utf8` and the two `AspisV2Pool` boxed-slice externals through `JointExternalAgreement24` and `verifier_checked`).
+- Restated end-to-end soundness and non-vacuity theorems (`chronoFailure_mass_le`, `chronoFailure_mass_le_level`, `v2_theoremA5_pin5`, `v2_theoremB6_pin5`, `v2_theoremB6_pin5_of_opening`, `nonvacuity_theoremA5_V2_nondegenerate_native`, `nonvacuity_theoremB6_V2_step3_pin5`): `[propext, Classical.choice, Quot.sound]` plus 81 Aeneas-generated Solana SDK / Rust stdlib external declarations (relative to `physical_custody_w24`, replacing the two root stdlib names `BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from` and `alloc.vec.Vec.into_boxed_slice` with their `AspisV2Pool.`-scoped counterparts and adding `core.str.converts.from_utf8` through `JointExternalAgreement24` and `verifier_checked`). See `docs/v2-128/FUNDS11FIX.md` and `docs/v2-128/FUNDS13.md` for the repaired theorems, non-vacuity proofs, tightened provenance links, and updated receipts.
 - Zero occurrences of `sorryAx`, `Lean.ofReduceBool`, `Lean.trustCompiler`, `native_decide`, custom mathematical axioms, or the four legacy V1 adapter axioms.
 
 ## 8. Remaining Obligations Beyond `funds11`

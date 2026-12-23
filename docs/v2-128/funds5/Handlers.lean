@@ -31,7 +31,7 @@ theorem checkpoint_calls
     (h : process_pair_forest_checkpoint_w24 rt p a ix rent () = .ok (.Ok (), ())) :
     ∃ m c len bytes masterImage ref back s master lanes, ∃ (ck : aspis_statement.pool_v1.f5w24_types.PairForestCheckpoint24),
       Slice.index_usize a 0#usize = .ok m ∧ Slice.index_usize a 9#usize = .ok c ∧
-      solana_account_info.AccountInfo.try_borrow_data m = .ok (.Ok ref,back) ∧
+      AspisV2Pool.solana_account_info.AccountInfo.try_borrow_data m = .ok (.Ok ref,back) ∧
       core.cell.Ref.Insts.CoreOpsDerefDeref.deref ref = .ok s ∧
       decode_pool_v1_pair_forest_master_v1 s = .ok (.Ok master) ∧
       core.slice.index.Slice.index (core.slice.index.SliceIndexRangeUsizeSlice AI) a

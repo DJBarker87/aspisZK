@@ -22,7 +22,7 @@ copy accounts 0 and 2, each 165 bytes. See programs/aspis-pool/src/
 account_write.rs lines 194–225 and vault.rs lines 727–743. -/
 structure SplWitness : Prop where
   copies : clones s h
-  asRef : AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (a 0).key =
+  asRef : solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (a 0).key =
     .ok pk_master.to_slice
   token : vault.LEGACY_SPL_TOKEN_PROGRAM_ID = .ok (pk s pk_token)
   first : account_write.invoke_signed_copy_two_v1 (firstPlan (keys s)).instruction

@@ -75,15 +75,14 @@ theorem fieldNe (x : aspis_core.field.M31) :
   change (do let b ← Result.ok (decide (x = x)); Result.ok (!b)) = Result.ok false
   simp
 
-theorem verifierInputs {clk} (e : JointExternalAgreement24) (eq : PoolPubkeyEqRow)
+theorem verifierInputs {clk} (eq : PoolPubkeyEqRow)
     (ops : Operations s h) (c : VerifierCalls s h clk) (d : VerifierData s h clk.slot) :
     VerifierInputs s h clk := by
-  have k : solana_pubkey.Pubkey.to_bytes (v 0).key = .ok pk_master :=
-    (e.pubkey_to_bytes_eq _).symm.trans (view s pk_master)
+  have k : solana_pubkey.Pubkey.to_bytes (v 0).key = .ok pk_master := view s pk_master
   have key : solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (v 0).key =
-      .ok pk_master.to_slice := (e.pubkey_as_ref_eq _).symm.trans ops.spl.asRef
+      .ok pk_master.to_slice := ops.spl.asRef
   refine ⟨c.pool,c.time,c.length,c.proof,c.laneRead,c.hash,d.decoded,?_,?_,
-    statementBuilt s h e eq ops c.addr2 d.laneDecode d.afterDecode⟩
+    statementBuilt s h eq ops c.addr2 d.laneDecode d.afterDecode⟩
   · obtain ⟨_,_,br,dr⟩ := c.masterRead
     have addr := c.addr0
     unfold vSeeds0 bump at addr
@@ -95,7 +94,7 @@ theorem verifierInputs {clk} (e : JointExternalAgreement24) (eq : PoolPubkeyEqRo
       show vMaster.identity.asset_mint = pk_mint from rfl,asRef,lift,
       show vMaster.bump = 254#u8 from rfl,addr,k,show vMaster.identity.pool = pk_master from rfl,
       equal32,Bool.false_eq_true,↓reduceIte,show vMaster.initialized_lane_mask = 255#u8 from rfl,
-      POOL_V1_PAIR_FOREST_ALL_LANES_MASK,bne_self_eq_false,keyNe e eq,
+      POOL_V1_PAIR_FOREST_ALL_LANES_MASK,bne_self_eq_false,keyNe eq,
       show PaymentPublic24.pool req.payment = .ok pk_master from rfl,
       show PaymentPublic24.deployment_domain req.payment = .ok domain from rfl,
       show vMaster.identity.deployment_domain = domain from rfl,
@@ -111,7 +110,7 @@ theorem verifierInputs {clk} (e : JointExternalAgreement24) (eq : PoolPubkeyEqRo
       addr,k,show vCheckpoint.master = pk_master from rfl,equal32,Bool.false_eq_true,↓reduceIte,
       show vCheckpoint.deployment_domain = domain from rfl,show req.checkpoint_sequence = 1#u64 from rfl,
       anchor,bne_self_eq_false,show PaymentPublic24.anchor_root req.payment = .ok payment.anchor_root from rfl,
-      show vCheckpoint.global_root = payment.anchor_root from rfl,root,keyNe e eq]
+      show vCheckpoint.global_root = payment.anchor_root from rfl,root,keyNe eq]
 
 #print axioms verifierInputs
 end V2.Compose.Step3.Capture

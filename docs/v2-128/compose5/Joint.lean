@@ -47,7 +47,6 @@ theorem joint {z : Trace} {H : Exchange.Bytes → Block} (spec : SHA H)
     (clean : Iff.CleanTrace z.length z) (fixture : Fixture z)
     (fits : z.length ≤ Qpriv)
     (sdk : AdoptedV1SdkRows24 E.pool.pid E.pool.sys E.pool.cb E.pool.rb E.pool.cl)
-    (external : JointExternalAgreement24)
     {k s t} (keys : Matches k)
     (run : processAtW24 E.pool.pid ⟨k.vault,false⟩ E.pool.cb E.pool.cl s t (.spend (withdrawal k)))
     (before : cash ⟨k.vault,false⟩ s = 970000)
@@ -86,7 +85,7 @@ theorem joint {z : Trace} {H : Exchange.Bytes → Block} (spec : SHA H)
       obtain ⟨_,⟨caller,bytes,_⟩,_⟩ := rt.replay a _ mem c inv actual
       exact ⟨caller,bytes⟩
     · intro agree
-      refine ⟨sdk,external,alloc,history,?_⟩
+      refine ⟨sdk,alloc,history,?_⟩
       intro b q member c inv _
       have selected : (F.out b).1 = z ∧ q = withdrawal k := by
         change q ∈ logOf (if (F.out b).1 = z then (⟨s,t,[.spend (withdrawal k)]⟩ : Execution)

@@ -19,7 +19,7 @@ structure Transfer (m : AI) (a : Slice AI) (x : vault.LegacyWithdrawalTransferPl
   readback : SignedReadback m a x t
   copies : ∃ infos back key v d,
     vault.exact_withdrawal_transfer_account_infos_v1 a = .ok (.Ok infos,back) ∧
-    AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref m.key = .ok key ∧
+    solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref m.key = .ok key ∧
     (let bump := Array.to_slice (Array.make 1#usize [x.authority_bump])
      let seeds := Array.to_slice (Array.make 3#usize [vault.POOL_V1_VAULT_AUTHORITY_SEED,key,bump])
      account_write.invoke_signed_copy_two_v1 x.instruction (Array.to_slice infos)

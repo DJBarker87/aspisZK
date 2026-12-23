@@ -17,11 +17,10 @@ variable {cb : PoolCellBytes24} {cl : PoolCellLamports24}
 local notation "v" => readonlyInfo s h
 def seven := Array.make 7#usize [v 10,v 0,v 1,v 2,v 7,v 8,v 17]
 
-theorem distinctSeven (e : JointExternalAgreement24) (eq : PoolPubkeyEqRow) :
+theorem distinctSeven (eq : PoolPubkeyEqRow) :
     require_distinct_accounts (seven s h) = .ok (.Ok ()) := by
   have ne (i j : Slot) (d : i ≠ j) :
       solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey.eq (v i).key (v j).key = .ok false := by
-    rw [← e.pubkey_eq_eq]
     obtain ⟨b,r,f⟩ := eq (keyAt s i) (keyAt s j)
     cases b
     · exact r
@@ -57,31 +56,31 @@ theorem distinctSeven (e : JointExternalAgreement24) (eq : PoolPubkeyEqRow) :
     ne 7 17 (by decide),
     ne 8 17 (by decide)]
 
-theorem commonKey (e : JointExternalAgreement24) (eq : PoolPubkeyEqRow)
+theorem commonKey (eq : PoolPubkeyEqRow)
     (x : solana_pubkey.Pubkey) :
     core.cmp.impls.PartialEqShared.ne
       solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey x x = .ok false := by
   obtain ⟨b,r,f⟩ := eq x x
-  rw [f.mpr rfl,e.pubkey_eq_eq] at r
+  rw [f.mpr rfl] at r
   unfold core.cmp.impls.PartialEqShared.ne
   change core.cmp.PartialEq.ne.default _ x x = _
   unfold core.cmp.PartialEq.ne.default
   simp [r,Bind.bind]
 
-theorem owned (e : JointExternalAgreement24) (eq : PoolPubkeyEqRow)
+theorem owned (eq : PoolPubkeyEqRow)
     (i : Slot) (own : (v i).owner = pk s program) (flag : (v i).executable = false) :
     require_readonly_account (v i) (pk s program) = .ok (.Ok ()) := by
   unfold require_readonly_account
-  rw [own,commonKey e eq,bind_ok,flag]
+  rw [own,commonKey eq,bind_ok,flag]
   rfl
 
 theorem bufferFlags : require_readonly_buffer (v 10) = .ok (.Ok ()) := by rfl
 
-theorem checkpointFlags (e : JointExternalAgreement24) (eq : PoolPubkeyEqRow)
+theorem checkpointFlags (eq : PoolPubkeyEqRow)
     (length : solana_account_info.AccountInfo.try_data_len (v 17) = .ok (.Ok 1768#usize)) :
     require_verifier_checkpoint (v 17) (keyAt s 9) = .ok (.Ok ()) := by
   unfold require_verifier_checkpoint
-  rw [show (v 17).owner = keyAt s 9 from rfl,commonKey e eq,bind_ok]
+  rw [show (v 17).owner = keyAt s 9 from rfl,commonKey eq,bind_ok]
   simp only [show (v 17).is_signer = false from rfl,show (v 17).is_writable = false from rfl,
     show (v 17).executable = false from rfl,Bool.false_eq_true,↓reduceIte,length,bind_ok,
     try_branch_ok,checkpoints, bne_self_eq_false]

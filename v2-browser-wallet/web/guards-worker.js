@@ -1,12 +1,13 @@
 // Focused V2 OPFS nonce store, Web Lock, signature guard, and secret-free journal harness.
 import init,{bridge_public,bridge_sign,bridge_verify,bridge_hash} from './pkg/v2_browser_wallet.js';
+import {getWasmModule} from './flow-worker.js';
 import {createRpcBridge} from './rpc_bridge.js';
 import {transferMessage,transaction,checkedSigned} from './ordinary.js';
 const crypto={publicKey:bridge_public,sign:bridge_sign,verify:bridge_verify,hash:bridge_hash};
 onmessage=async({data})=>{
   const journals=[];
   try{
-    await init();
+    await init({module_or_path:await getWasmModule()});
     const connected=bridge_public(new Uint8Array(32).fill(19));
     if(data.op==='lock'){
       const refused=await navigator.locks.request('aspis-v2-rpc-bridge',{ifAvailable:true},lock=>!lock);

@@ -1,4 +1,5 @@
 import init,{bridge_verify,bridge_public,flow_identity_from_seed,native_vault_address,spl_vault_address} from './pkg/v2_browser_wallet.js';
+import {getWasmModule} from './flow-worker.js';
 import {createProgress,balanceView,explorerUrl} from './progress.js';
 import {hkdf,signIn} from './keys.js';
 import {un58,transaction,hex,unhex,checkedDeposit,validateEndpoint} from './ordinary.js';
@@ -114,7 +115,7 @@ let sig=null,accounts=[],sol=[],harnessDestination=null;
 const COUNT_KEY='aspis-v2-account-count';
 const accountCount=()=>{try{return Math.max(3,Number(localStorage.getItem(COUNT_KEY))||3);}catch{return 3;}};
 async function deriveAccounts(){
- await init();accounts=[];sol=[];
+ await init({module_or_path:await getWasmModule()});accounts=[];sol=[];
  for(let n=0;n<accountCount();n++){
   accounts.push(JSON.parse(flow_identity_from_seed(await hkdf(sig,`account/${n}`))));
   sol.push(n?bridge_public(await hkdf(sig,`solana/${n}`)):null);
@@ -317,7 +318,7 @@ async function step(name,opts={}){
    worker.onmessage=async({data})=>{
     if(data.approval){
      try{
-      await init();const a=data.approval;if(a.connected!==connected||provider.publicKey?.toBase58()!==connected)throw Error('wallet account changed');
+      await init({module_or_path:await getWasmModule()});const a=data.approval;if(a.connected!==connected||provider.publicKey?.toBase58()!==connected)throw Error('wallet account changed');
       const expected=unhex(a.message);
       const expectedSource=settings.source_token_account||settings.source;
       if(a.kind!=='deposit'||a.value!==amount||a.source!==expectedSource||a.format!=='v0')throw Error('deposit terms changed');
@@ -343,7 +344,7 @@ async function step(name,opts={}){
    const identity=accounts[name==='scan'?pickIdx($('#scan-select').value):0];
    const rv=$('#recipient-select').value;
    const rcp=name==='payment'?(rv==='address'?{owner:parsedRecipient.ownerHex,xwing_public:parsedRecipient.xwingPublicHex,address:parsedRecipient.address}:accounts[pickIdx(rv)]):undefined;
-   worker.postMessage({op:'flow',step:name,endpoint:config.endpoint,connected,run,role,amount,identity,destination:dest,relayer:relay?.base,fees:relay&&{payout:relay.payout,transfer:relay.transfer,withdrawal:relay.withdrawal,deposit_sponsor:relay.deposit_sponsor},recipient:rcp&&{owner:rcp.owner,view_public:rcp.view_public,xwing_public:rcp.xwing_public,address:rcp.address},config:{...settings,deployment:config.deployment}});
+   worker.postMessage({op:'flow',step:name,endpoint:config.endpoint,connected,run,role,amount,identity,destination:dest,relayer:relay?.base,fees:relay&&{payout:relay.payout,transfer:relay.transfer,withdrawal:relay.withdrawal,deposit_sponsor:relay.deposit_sponsor},recipient:rcp&&{owner:rcp.owner,view_public:rcp.view_public,xwing_public:rcp.xwing_public,address:rcp.address},threads:params.get('threads')?Number(params.get('threads')):undefined,force_single:params.get('no_sab')==='1',config:{...settings,deployment:config.deployment}});
   });
  }catch(error){if(['deposit','payment','withdrawal'].includes(name))ui.fail(error.message);if(name==='scan')balanceUi.text('Unavailable');if(bg){window.syncResult={error:String(error)};balanceUi.text('Unavailable');}else window.demoResult={error:String(error)};status.textContent=`Stopped: ${error.message}`;if(['deposit','payment','withdrawal'].includes(name)){setTimeout(()=>view(name==='deposit'?'shield':'send'),1500);}}
  finally{busy=false;button.removeAttribute('aria-busy');if(name==='balance')button.disabled=false;if(window.demoResult?.error&&AMT[name])validate(name);}
@@ -359,7 +360,7 @@ $('#connect').addEventListener('click',async()=>{
   if(display){for(const el of document.querySelectorAll('.token-line'))el.textContent=`${display.symbol} · ${config.cluster||'Solana'} · Aspis V2`;$('#deposit-amount').placeholder=`Amount (${display.symbol})`;$('#pay-amount').placeholder=`Amount (${display.symbol})`;}
   const assetId=Number(config.deployment.asset_id??1);
   if(config.relayer){const f=await(await fetch(config.relayer+'/fees',{cache:'no-store'})).json();const row=f.fee_table.find(r=>r[0]===assetId);if(!row)throw Error('relayer fee table');relay={base:config.relayer,payout:f.payout_account,transfer:row[1],withdrawal:row[2],deposit_sponsor:f.deposit_sponsor||null};}
-  await init();status.textContent='Sign in to Aspis V2';wallet('signing');
+  await init({module_or_path:await getWasmModule()});status.textContent='Sign in to Aspis V2';wallet('signing');
   sig=await signIn(provider,{check:params.get('provider')==='test',verify:bridge_verify,connected});wallet('idle');await deriveAccounts();fillProfiles();
   view('home');$('#scan-select').hidden=false;$('#wallet-addr').textContent=short(connected);status.textContent='';balanceUi.text('Syncing…');
   await step('identity');if(window.demoResult&&!window.demoResult.error)window.demoResult.click_seconds=(performance.now()-connectStart)/1000;

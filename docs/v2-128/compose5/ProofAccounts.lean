@@ -26,7 +26,7 @@ def selection (slot : U64) :=
     (registry s h) ⟨address 9,profile,release,version⟩ slot = .ok (.Ok (selected slot generation))
 
 theorem checksLoader (eq : PoolPubkeyEqRow)
-    (loader : AspisV2Pool.solana_sdk_ids.bpf_loader_upgradeable.id = .ok (a 9).owner)
+    (loader : solana_sdk_ids.bpf_loader_upgradeable.id = .ok (a 9).owner)
     {other} (available : solana_sdk_ids.bpf_loader.id = .ok other) :
     supported_verifier_loader_24 (a 9).owner = .ok true := by
   obtain ⟨b,t,_⟩ := eq (a 9).owner other
@@ -41,7 +41,7 @@ theorem checksLoader (eq : PoolPubkeyEqRow)
 theorem matchOwner (slot g : U64) :
     AspisV2Pool.registry.AuthenticatedVerifierSelectionV1.matches_verifier_owner (selected slot g)
       (a 9).owner = .ok true := by
-  have o : AspisV2Pool.solana_pubkey.Pubkey.to_bytes (a 9).owner = .ok (owner 9) := view s _
+  have o : solana_pubkey.Pubkey.to_bytes (a 9).owner = .ok (owner 9) := view s _
   unfold AspisV2Pool.registry.AuthenticatedVerifierSelectionV1.matches_verifier_owner
   simp only [selected,core.option.Option.map,
     AspisV2Pool.registry.AuthenticatedVerifierSelectionV1.matches_verifier_owner.closure.Insts.CoreOpsFunctionFnOnceTupleArrayU832Bool.call_once,
@@ -54,17 +54,17 @@ theorem matchSelection (slot g : U64) :
   simp only [selected,partialEqArray_u8_eq,decide_true,bind_ok,↓reduceIte]
 
 theorem proofAccounts (eq : PoolPubkeyEqRow)
-    (loader : AspisV2Pool.solana_sdk_ids.bpf_loader_upgradeable.id = .ok (a 9).owner)
+    (loader : solana_sdk_ids.bpf_loader_upgradeable.id = .ok (a 9).owner)
     {other} (available : solana_sdk_ids.bpf_loader.id = .ok other)
     (length : solana_account_info.AccountInfo.data_len (a 17) = .ok 1768#usize)
     {slot} (auth : selection s h slot) :
     validate_verifier_and_proof_accounts_w24 (a 0) master (registry s h) (a 9) (a 10) (a 17)
       terminal slot = .ok (.Ok ()) := by
   obtain ⟨g,ok⟩ := auth
-  have k : AspisV2Pool.solana_pubkey.Pubkey.to_bytes (a 0).key = .ok pk_master := view s _
-  have p : AspisV2Pool.solana_pubkey.Pubkey.to_bytes (a 9).key = .ok (address 9) := view s _
+  have k : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok pk_master := view s _
+  have p : solana_pubkey.Pubkey.to_bytes (a 9).key = .ok (address 9) := view s _
   have shared : core.cmp.PartialEq.ne.trait_default
-      AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey (a 17).owner (a 9).key = .ok false :=
+      solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey (a 17).owner (a 9).key = .ok false :=
     same eq (a 9).key
   unfold validate_verifier_and_proof_accounts_w24
   unfold version at ok
@@ -91,8 +91,8 @@ theorem checkReturn (d : Decodes) (hash : digestRow) :
     (core.option.Option.Insts.CoreCmpPartialEqOption core.cmp.PartialEqU64)
     (some 2#u64) (some 2#u64) = .ok false := by
     simp [core.cmp.PartialEq.ne.trait_default,core.cmp.PartialEq.ne.default,
-      AspisV2Pool.core.option.Option.Insts.CoreCmpPartialEqOption.eq,Bind.bind]
-  have k : AspisV2Pool.solana_pubkey.Pubkey.to_bytes (keyAt s 0) = .ok pk_master := view s _
+      core.option.Option.Insts.CoreCmpPartialEqOption.eq,Bind.bind]
+  have k : solana_pubkey.Pubkey.to_bytes (keyAt s 0) = .ok pk_master := view s _
   unfold digestRow at hash
   unfold verify_return_data_w24
   simp only [d.returned,d.pay,bind_ok,core.result.Result.map_err,try_branch_ok,

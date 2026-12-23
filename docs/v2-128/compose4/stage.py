@@ -216,9 +216,9 @@ open V2.Compose.Step3.Linked.Withdrawal (instruction)
 
 variable {R I V : Type} (E : Experiment R I V 1 1 Qpriv 1)
 """ + excerpt(joint, "theorem joint", "    (sdk :").replace("theorem joint", "theorem recorded").replace("(alloc :", "(reservations :") + (
-    "    (external : JointExternalAgreement24)\n" + params + " :\n" + result +
+    params + " :\n" + result +
     " := by\n" + proof + """
-  exact ⟨t,top,accepted,inter,joint E spec reservations sound clean fixture fits sdk external matched run start stop⟩
+  exact ⟨t,top,accepted,inter,joint E spec reservations sound clean fixture fits sdk matched run start stop⟩
 
 #print axioms recorded
 end V2.Compose.Step3

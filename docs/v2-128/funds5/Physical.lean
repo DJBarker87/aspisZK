@@ -33,7 +33,7 @@ def bytesAt (s : PhysicalAccountState24) (k : PK) : Slice U8 :=
 theorem borrowed_bytes {cb cl rb s i ai ref back bytes}
     (matchAll : AccountsMatchState24 cb cl s a) (row : PoolBorrowCarried24 cb rb)
     (read : Slice.index_usize a i = .ok ai)
-    (borrow : solana_account_info.AccountInfo.try_borrow_data ai = .ok (.Ok ref, back))
+    (borrow : AspisV2Pool.solana_account_info.AccountInfo.try_borrow_data ai = .ok (.Ok ref, back))
     (deref : core.cell.Ref.Insts.CoreOpsDerefDeref.deref ref = .ok bytes) :
     bytes = bytesAt s ai.key := by
   rw [row.2.1 _ _ deref, row.1 _ _ _ borrow]

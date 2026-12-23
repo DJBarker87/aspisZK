@@ -80,7 +80,7 @@ local notation "a" => info s h
 theorem readBytes {rb} (borrow : PoolBorrowCarried24 cb rb)
     (i : Slot) (live : readable (a i)) :
     ∃ r back, AspisV2Pool.solana_account_info.AccountInfo.try_borrow_data (a i) = .ok (.Ok r,back) ∧
-      AspisV2Pool.core.cell.Ref.Insts.CoreOpsDerefDeref.deref r = .ok (contents i) := by
+      core.cell.Ref.Insts.CoreOpsDerefDeref.deref r = .ok (contents i) := by
   obtain ⟨r,back,b,hr,hb⟩ := live
   refine ⟨r,back,hr,hb.trans (congrArg Result.ok ?_)⟩
   exact (borrow.2.1 _ _ hb).trans ((borrow.1 _ _ _ hr).trans (h.bytesAt i))
@@ -90,7 +90,7 @@ theorem programAccount (eq : PoolPubkeyEqRow) (i : Slot) (own : (a i).owner = pk
     history.require_program_account (a i) (pk s program) (a i).is_writable = .ok (.Ok ()) := by
   unfold history.require_program_account
   have shared (x : PK) : core.cmp.impls.PartialEqShared.ne
-      AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey x x = .ok false := same eq x
+      solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey x x = .ok false := same eq x
   simp only [own,shared,bind_ok,Bool.false_eq_true,↓reduceIte,off,bne_self_eq_false]
 
 def bump (b : U8) := (Array.make 1#usize [b]).to_slice
@@ -149,7 +149,7 @@ theorem accounts {rb} (sdk : AdoptedV1SdkRows24 (pk s program) (keyAt s 6) cb rb
   have t (i : Slot) (b : Bool) (f : (a i).is_writable = b) (own : (a i).owner = pk s program)
       (off : (a i).executable = false) : history.require_program_account (a i) (pk s program) b =
         .ok (.Ok ()) := f ▸ programAccount s h sdk.pubkeyEq i own off
-  have m : AspisV2Pool.solana_pubkey.Pubkey.to_bytes (a 0).key = .ok pk_master := view s _
+  have m : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok pk_master := view s _
   have ident : check_inputs_identity_w24 (a 0).key (a 1).key master checkpoint lane terminal 3#u8 =
       .ok (.Ok ()) := identity s
   unfold decode_and_validate_inputs_w24

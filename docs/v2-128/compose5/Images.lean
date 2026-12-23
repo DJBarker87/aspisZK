@@ -13,10 +13,10 @@ def recipientOwner := (Array.make 32#usize [110#u8,224#u8,145#u8,253#u8,40#u8,10
 
 def pk (s : PoolPubkeyBytesRow) (x : B32) : PK := (s.2 x).choose
 theorem mk (s : PoolPubkeyBytesRow) (x : B32) :
-    AspisV2Pool.solana_pubkey.Pubkey.new_from_array x = .ok (pk s x) :=
+    solana_pubkey.Pubkey.new_from_array x = .ok (pk s x) :=
   (s.2 x).choose_spec.1
 theorem view (s : PoolPubkeyBytesRow) (x : B32) :
-    AspisV2Pool.solana_pubkey.Pubkey.to_bytes (pk s x) = .ok x :=
+    solana_pubkey.Pubkey.to_bytes (pk s x) = .ok x :=
   (s.2 x).choose_spec.2
 theorem unique (s : PoolPubkeyBytesRow) {x y : B32} (ne : x ≠ y) :
     pk s x ≠ pk s y := by

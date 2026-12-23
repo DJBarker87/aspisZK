@@ -47,7 +47,7 @@ def pageSeeds := (Array.make 4#usize [aspis_statement.pool_v1.root_history.POOL_
   (address 2).to_slice,(core.num.U64.to_le_bytes 0#u64).to_slice,bump 255#u8]).to_slice
 
 structure Page : Prop where
-  asRef : AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (a 2).key =
+  asRef : solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (a 2).key =
     .ok (address 2).to_slice
   addressOk : derived s h 3 pageSeeds
   bytes : validate_root_page_24_bytes (contents 3) (a 2).key 0#u64 1#u64 lane.tree.root =

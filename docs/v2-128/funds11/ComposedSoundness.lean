@@ -15,10 +15,12 @@ Restates the composed V2 soundness theorems on `V2-PIN-5` (`AspisV2/Funs.lean` `
 - **Authenticated ordered note history & quantitative Option B3 Poseidon2 bounds (D6, D9)**:
   replaces the unordered `Inventory` and qualitative `PairLeafCR`/`PairLeafZeroPreimage`
   premises of `V2.Compose.Experiment.conserved` with `OrderedNoteContext`
-  (`OrderedLedgerBridge` outside `E.starkFailure`, transcript charge `≤ allowance`, and
-  `Poseidon2OptionB3Bound` at `epsP2Coll24Real (external + allowance)`), proving
-  chronological UTXO conservation and physical vault solvency (`no unearned payout`) with
-  explicit probability bound `starkTerm Q k + shaTerm Q + epsP2Coll24Real (external + allowance)`.
+  (`AuthenticatedHistoryW24`, deriving all five `OrderedLedgerBridge` fields internally from
+  Pool execution and verifier extraction `E.extracted`/`D1AirRelation`/`readRows_valid`,
+  together with transcript charge `≤ allowance` and `Poseidon2OptionB3Bound` at
+  `epsP2Coll24Real (external + allowance)`), proving chronological UTXO conservation and
+  physical vault solvency (`no unearned payout`) with explicit probability bound
+  `starkTerm Q k + shaTerm Q + epsP2Coll24Real (external + allowance)`.
 - **Unaided soundness (`v2_theoremA5_pin5`) and full composed soundness (`v2_theoremB6_pin5`)**:
   cleanly separates the unaided soundness + physical custody + chronological UTXO conservation
   theorem (requiring NO `Coupling`, NO `Reduction`, NO `ProverRefinesModel5`) from the full
@@ -107,8 +109,6 @@ structure PhysicalRuntime (E : Experiment R I V h m Q k)
   inv0 : ∀ s, spec.invariant (E.run s).initial
   /-- Adopted V1 SDK + Agave runtime rows (4/10/12 Nov, 13/14 Dec, 19 Dec, 21 Dec). -/
   sdk : AdoptedV1SdkRows24 E.pool.pid E.pool.sys E.pool.cb E.pool.rb E.pool.cl
-  /-- Cross-crate external agreement (`AspisV2Pool.*` = `AspisV2.*`). -/
-  joint : JointExternalAgreement24
   /-- Verifier allocation assumptions (`VerifierAllocations`). -/
   alloc : V2.Refine.Rev.VerifierAllocations
   /-- Physical execution history (Pool roots, interleaved non-Pool roots under
@@ -118,27 +118,6 @@ structure PhysicalRuntime (E : Experiment R I V h m Q k)
   /-- Physical verifier invocation matches a client offer and is logged in the hash trace. -/
   replay : ∀ s q, q ∈ E.spends s → ∀ c, Invoked q c → c.actual →
     ∃ i, E.matchesCall s c i ∧ c.logged (E.trace s)
-
-/-- Lift any Pool-only `E.Runtime` into `PhysicalRuntime` when the vault specification is
-valid, initially satisfied, and preserved by every Pool root. -/
-theorem PhysicalRuntime.ofRuntime {E : Experiment R I V h m Q k}
-    {spec : VaultCustodySpec E.pool.pid}
-    (rt : E.Runtime)
-    (hVault : E.pool.vault = spec.toVault)
-    (hValid : spec.valid)
-    (hInv0 : ∀ s, spec.invariant (E.run s).initial)
-    (hPres : ∀ s t e, processAtW24 E.pool.pid spec.toVault E.pool.cb E.pool.cl s t e →
-      spec.invariant s → spec.invariant t) :
-    PhysicalRuntime E spec :=
-  { vaultEq := hVault
-    valid := hValid
-    inv0 := hInv0
-    sdk := rt.sdk
-    joint := rt.joint
-    alloc := rt.alloc
-    history := fun s =>
-      physicalHistoryW24_of_historyW24 (by rw [← hVault]; exact rt.history s) hPres
-    replay := rt.replay }
 
 theorem PhysicalRuntime.authorised_of_spend {E : Experiment R I V h m Q k}
     {spec : VaultCustodySpec E.pool.pid}
@@ -214,29 +193,82 @@ theorem PhysicalRuntime.redirect_le {E : Experiment R I V h m Q k}
 /-- Authenticated ordered note-history and quantitative Option B3 Poseidon2-24 context
 for an `Experiment E` with physical vault custody `spec`.
 
-Discharges:
-- qualitative `PairLeafCR` and `PairLeafZeroPreimage` (replaced by `Poseidon2OptionB3Bound`
-  at `epsP2Coll24Real (external + allowance)`), and
-- unordered `Inventory` (replaced by chronological `OrderedLedgerBridge` outside
-  `E.starkFailure`). -/
+Does NOT accept a caller-supplied `OrderedLedgerBridge`, `extW`, or `ops`:
+- `ops` is pinned to `V2Model.modelPoseidon24Ops` (matching `D1AirRelation` and `readRows_valid`),
+- `extW` is constructed directly as `derivedExtW E s (offers s)` from `E.extracted` and `readRows`,
+- all five `OrderedLedgerBridge` fields (`incomingEq`, `outgoingEq`, `nullifierInjective`,
+  `authenticAnchors`, `spendValid`) are derived inside `chronoFailure_mass_le` via
+  `orderedLedgerBridge_of_authenticated` from `authHistory` and `rt.extract_of_authorised`. -/
 structure OrderedNoteContext (E : Experiment R I V h m Q k)
     (spec : VaultCustodySpec E.pool.pid)
-    (ops : HashOps24)
+    (masterKey : PK)
     (events : Sample R h Q → List LedgerEvent24)
-    (extW : Sample R h Q → Nat → Option SpendWitness24)
+    (offers : Sample R h Q → Nat → Option (Fin k))
     (external allowance : ℕ) : Prop where
-  /-- Outside `E.starkFailure`, the physical execution events align chronologically with
-  the authenticated Option B3 ledger and extracted D1 spend witnesses. -/
-  bridge : ∀ s, ¬ E.starkFailure s →
-    OrderedLedgerBridge ops spec.unitScale (E.run s).events (events s) (extW s)
+  /-- Pool-authenticated chronological execution history aligning physical Pool steps with
+  the 8-lane deposit/checkpoint/terminal event trace. -/
+  authHistory : ∀ s, ∃ lanes cks,
+    AuthenticatedHistoryW24 E spec masterKey s (E.run s).initial (E.run s).final
+      lanes cks (E.run s).events (events s) (offers s)
   /-- Per-run Poseidon2 query charge of the chronological ledger transcript fits within
   `allowance`. -/
-  chargeLe : ∀ s, charge24 (ledgerQueries24 ops (events s) (extW s)) ≤ allowance
+  chargeLe : ∀ s,
+    charge24 (ledgerQueries24 modelPoseidon24Ops (events s) (derivedExtW E s (offers s))) ≤
+      allowance
   /-- Quantitative Option B3 width-24 Poseidon2 collision and zero-preimage bound at budget
   `external + allowance`. -/
-  poseidon2 : Poseidon2OptionB3Bound E.law ops events extW external allowance
+  poseidon2 : Poseidon2OptionB3Bound E.law modelPoseidon24Ops events
+    (fun s => derivedExtW E s (offers s)) external allowance
 
-/-- Chronological ledger safety and physical vault solvency at sample `s`:
+/-- Genesis-derived ordered note-history context starting from a real width-24 `AS2I` pool
+initialisation (`AuthenticatedHistoryPostW24` with ZERO `NoPoolCheckpointsAt24` and ZERO
+`EmptyPoolLanesAt24` premises; both are derived from `As2iGenesis24`). -/
+structure GenesisOrderedNoteContext (E : Experiment R I V h m Q k)
+    (spec : VaultCustodySpec E.pool.pid)
+    (masterKey : PK)
+    (events : Sample R h Q → List LedgerEvent24)
+    (offers : Sample R h Q → Nat → Option (Fin k))
+    (external allowance : ℕ) : Prop where
+  /-- Post-genesis Pool-authenticated chronological execution history aligning physical Pool
+  steps with the 8-lane deposit/checkpoint/terminal event trace (no `NoPoolCheckpointsAt24`
+  or `EmptyPoolLanesAt24` premise). -/
+  postAuthHistory : ∀ s, ∃ lanes cks,
+    AuthenticatedHistoryPostW24 E spec masterKey s (E.run s).initial (E.run s).final
+      lanes cks (E.run s).events (events s) (offers s)
+  /-- Per-run Poseidon2 query charge of the chronological ledger transcript fits within
+  `allowance`. -/
+  chargeLe : ∀ s,
+    charge24 (ledgerQueries24 modelPoseidon24Ops (events s) (derivedExtW E s (offers s))) ≤
+      allowance
+  /-- Quantitative Option B3 width-24 Poseidon2 collision and zero-preimage bound at budget
+  `external + allowance`. -/
+  poseidon2 : Poseidon2OptionB3Bound E.law modelPoseidon24Ops events
+    (fun s => derivedExtW E s (offers s)) external allowance
+
+/-- Lift `GenesisOrderedNoteContext` to `OrderedNoteContext` from a real `AS2I` genesis
+execution (`As2iGenesis24`) by deriving `NoPoolCheckpointsAt24` and `EmptyPoolLanesAt24`. -/
+theorem GenesisOrderedNoteContext.toOrderedNoteContext {E : Experiment R I V h m Q k}
+    {spec : VaultCustodySpec E.pool.pid} {masterKey : PK}
+    {events : Sample R h Q → List LedgerEvent24}
+    {offers : Sample R h Q → Nat → Option (Fin k)}
+    {external allowance : ℕ}
+    (sdk : AdoptedV1SdkRows24 E.pool.pid E.pool.sys E.pool.cb E.pool.rb E.pool.cl)
+    (hGen : ∀ s, ∃ sPre,
+      As2iGenesis24 E.pool.pid E.pool.sys spec E.pool.vault E.pool.cb E.pool.cl sPre (E.run s).initial)
+    (ctx : GenesisOrderedNoteContext E spec masterKey events offers external allowance) :
+    OrderedNoteContext E spec masterKey events offers external allowance where
+  authHistory := fun s => by
+    obtain ⟨sPre, g⟩ := hGen s
+    obtain ⟨lanes, cks, hPost⟩ := ctx.postAuthHistory s
+    exact ⟨lanes, cks,
+      hPost.toAuthenticatedHistoryW24
+        (as2i_genesis_derives_noPoolCheckpoints g)
+        (as2i_genesis_derives_emptyPoolLanes sdk g)⟩
+  chargeLe := ctx.chargeLe
+  poseidon2 := ctx.poseidon2
+
+/-- Chronological ledger safety and physical vault solvency at sample `s` (for
+`V2Model.modelPoseidon24Ops` and verifier-extracted `derivedExtW E s (offers s)`):
 1. Physical vault custody invariant holds at `(E.run s).final`;
 2. Every spent note was created at a strictly earlier deposit or spend;
 3. Exact chronological UTXO conservation (`deposited = withdrawn + fees + unspent`);
@@ -245,14 +277,16 @@ structure OrderedNoteContext (E : Experiment R I V h m Q k)
    (`cash initial + reserve ≤ cash final`, i.e., zero unearned physical payout). -/
 def chronoLedgerSafe (E : Experiment R I V h m Q k)
     (spec : VaultCustodySpec E.pool.pid)
-    (ops : HashOps24)
     (events : Sample R h Q → List LedgerEvent24)
-    (extW : Sample R h Q → Nat → Option SpendWitness24)
+    (offers : Sample R h Q → Nat → Option (Fin k))
     (s : Sample R h Q) : Prop :=
+  let extW := derivedExtW E s (offers s)
   spec.invariant (E.run s).final ∧
-  spentNotes24 ops (events s) (extW s) ≤ createdNotes24 ops (events s) (extW s) ∧
+  spentNotes24 modelPoseidon24Ops (events s) extW ≤
+    createdNotes24 modelPoseidon24Ops (events s) extW ∧
   totalDeposited24 (events s) =
-    totalWithdrawn24 (events s) + totalFees24 (events s) + unspentValue24 ops (events s) (extW s) ∧
+    totalWithdrawn24 (events s) + totalFees24 (events s) +
+      unspentValue24 modelPoseidon24Ops (events s) extW ∧
   totalWithdrawn24 (events s) + totalFees24 (events s) ≤ totalDeposited24 (events s) ∧
   cash E.pool.vault (E.run s).initial + ((E.run s).events.map reserve).sum ≤
     cash E.pool.vault (E.run s).final
@@ -260,40 +294,40 @@ def chronoLedgerSafe (E : Experiment R I V h m Q k)
 /-- Complement event: failure of chronological UTXO conservation or physical vault solvency. -/
 def chronoFailure (E : Experiment R I V h m Q k)
     (spec : VaultCustodySpec E.pool.pid)
-    (ops : HashOps24)
     (events : Sample R h Q → List LedgerEvent24)
-    (extW : Sample R h Q → Nat → Option SpendWitness24)
+    (offers : Sample R h Q → Nat → Option (Fin k))
     (s : Sample R h Q) : Prop :=
-  ¬ chronoLedgerSafe E spec ops events extW s
+  ¬ chronoLedgerSafe E spec events offers s
 
 /-- Quantitative upper bound on chronological UTXO conservation / vault solvency failure:
-`Pr[chronoFailure] ≤ starkTerm Q k + shaTerm Q + epsP2Coll24Real (external + allowance)`. -/
+`Pr[chronoFailure] ≤ starkTerm Q k + shaTerm Q + epsP2Coll24Real (external + allowance)`.
+Derives `OrderedLedgerBridge` internally from `ctx.authHistory` and verifier extraction. -/
 theorem chronoFailure_mass_le (E : Experiment R I V h m Q k)
     {spec : VaultCustodySpec E.pool.pid}
-    {ops : HashOps24}
+    {masterKey : PK}
     {events : Sample R h Q → List LedgerEvent24}
-    {extW : Sample R h Q → Nat → Option SpendWitness24}
+    {offers : Sample R h Q → Nat → Option (Fin k)}
     {external allowance : ℕ}
     (vf : VerifierRefinesModel5)
     (rt : PhysicalRuntime E spec)
-    (ctx : OrderedNoteContext E spec ops events extW external allowance) :
-    mass E.law (chronoFailure E spec ops events extW) ≤
+    (ctx : OrderedNoteContext E spec masterKey events offers external allowance) :
+    mass E.law (chronoFailure E spec events offers) ≤
       starkTerm Q k + shaTerm Q + epsP2Coll24Real (external + allowance) := by
-  have sub : ∀ s, chronoFailure E spec ops events extW s →
-      E.missed s ∨ SeqPoseidon2Break24 ops (events s) (extW s) := by
+  have sub : ∀ s, chronoFailure E spec events offers s →
+      E.missed s ∨ SeqPoseidon2Break24 modelPoseidon24Ops (events s) (derivedExtW E s (offers s)) := by
     intro s hFail
     by_contra hNeither
     push Not at hNeither
     obtain ⟨hNotMiss, hNoBreak⟩ := hNeither
-    have hNotStark := rt.not_starkFailure_of_not_missed vf hNotMiss
-    have hCons := ordered_utxo_and_vault_conservation rt.sdk rt.valid (rt.inv0 s)
-      (rt.history s) (ctx.bridge s hNotStark) hNoBreak
+    obtain ⟨lanes, cks, hAuthHist⟩ := ctx.authHistory s
+    have hCons := ordered_utxo_and_vault_conservation_of_authenticated rt.sdk rt.valid (rt.inv0 s)
+      hAuthHist (fun _ _ _ hAuth => rt.extract_of_authorised vf hAuth hNotMiss) hNoBreak
     apply hFail
     unfold chronoLedgerSafe
     rw [rt.vaultEq]
     exact hCons
-  have hUnion := splitMass E.law (chronoFailure E spec ops events extW)
-    E.missed (fun s => SeqPoseidon2Break24 ops (events s) (extW s)) sub
+  have hUnion := splitMass E.law (chronoFailure E spec events offers)
+    E.missed (fun s => SeqPoseidon2Break24 modelPoseidon24Ops (events s) (derivedExtW E s (offers s))) sub
   have hP2 := seqPoseidon2Break24_mass_le ctx.chargeLe ctx.poseidon2
   linarith only [hUnion, E.missed_le, hP2]
 
@@ -301,15 +335,15 @@ theorem chronoFailure_mass_le (E : Experiment R I V h m Q k)
 for every Poseidon2 work budget `external + allowance ≤ 2^128`. -/
 theorem chronoFailure_mass_le_level (E : Experiment R I V h m Q k)
     {spec : VaultCustodySpec E.pool.pid}
-    {ops : HashOps24}
+    {masterKey : PK}
     {events : Sample R h Q → List LedgerEvent24}
-    {extW : Sample R h Q → Nat → Option SpendWitness24}
+    {offers : Sample R h Q → Nat → Option (Fin k)}
     {external allowance : ℕ}
     (vf : VerifierRefinesModel5)
     (rt : PhysicalRuntime E spec)
-    (ctx : OrderedNoteContext E spec ops events extW external allowance)
+    (ctx : OrderedNoteContext E spec masterKey events offers external allowance)
     (hBudget : external + allowance ≤ 2 ^ 128) :
-    mass E.law (chronoFailure E spec ops events extW) ≤
+    mass E.law (chronoFailure E spec events offers) ≤
       starkTerm Q k + shaTerm Q + level (external + allowance) :=
   (chronoFailure_mass_le E vf rt ctx).trans
     (add_le_add le_rfl (epsP2Coll24Real_le_level hBudget).2)
@@ -337,15 +371,15 @@ covers both native SOL and legacy SPL vaults without requiring `Coupling`, `Redu
 or `ProverRefinesModel5`. -/
 structure TheoremA5Result (E : Experiment R I V h m Q k)
     (spec : VaultCustodySpec E.pool.pid)
-    (ops : HashOps24)
     (events : Sample R h Q → List LedgerEvent24)
-    (extW : Sample R h Q → Nat → Option SpendWitness24)
+    (offers : Sample R h Q → Nat → Option (Fin k))
     (external allowance : ℕ) : Prop where
   /-- STARK soundness: probability of settling a spend without an extracted D1 witness. -/
   soundness : mass E.law E.starkFailure ≤ starkTerm Q k + shaTerm Q
   /-- Quantitative chronological UTXO conservation and physical vault solvency (discharging
-  qualitative `PairLeafCR`/`PairLeafZeroPreimage` and unordered `Inventory`). -/
-  chronoConservation : mass E.law (chronoFailure E spec ops events extW) ≤
+  qualitative `PairLeafCR`/`PairLeafZeroPreimage`, unordered `Inventory`, and caller-supplied
+  `OrderedLedgerBridge`). -/
+  chronoConservation : mass E.law (chronoFailure E spec events offers) ≤
     starkTerm Q k + shaTerm Q + epsP2Coll24Real (external + allowance)
   /-- Deterministic no-double-spend and marker retention across all Pool and non-Pool roots. -/
   noDoubleSpend : ∀ s,
@@ -360,16 +394,16 @@ structure TheoremA5Result (E : Experiment R I V h m Q k)
 /-- **Unaided V2 Soundness, Physical Custody, and Chronological UTXO Conservation
 (`v2_theoremA5_pin5`)**: closes D5, D6, and D9 for BOTH native SOL and legacy SPL pools on
 `V2-PIN-5`, using `verifier_checked` (`323ccaad`), `PhysicalRuntime` (adopted V1/SPL/AS2D
-runtime rows), and `OrderedNoteContext`. -/
+runtime rows), and `OrderedNoteContext` (deriving `OrderedLedgerBridge` internally). -/
 theorem v2_theoremA5_pin5 (E : Experiment R I V h m Q k)
     {spec : VaultCustodySpec E.pool.pid}
-    {ops : HashOps24}
+    {masterKey : PK}
     {events : Sample R h Q → List LedgerEvent24}
-    {extW : Sample R h Q → Nat → Option SpendWitness24}
+    {offers : Sample R h Q → Nat → Option (Fin k)}
     {external allowance : ℕ}
     (rt : PhysicalRuntime E spec)
-    (ctx : OrderedNoteContext E spec ops events extW external allowance) :
-    TheoremA5Result E spec ops events extW external allowance := by
+    (ctx : OrderedNoteContext E spec masterKey events offers external allowance) :
+    TheoremA5Result E spec events offers external allowance := by
   refine ⟨rt.sound verifier_checked, chronoFailure_mass_le E verifier_checked rt ctx, ?_, ?_⟩
   · intro s
     have hPhys := physical_custody_w24 rt.sdk rt.valid (rt.inv0 s) (rt.history s)
@@ -377,7 +411,7 @@ theorem v2_theoremA5_pin5 (E : Experiment R I V h m Q k)
   · intro s
     have hPhys := physical_custody_w24 rt.sdk rt.valid (rt.inv0 s) (rt.history s)
     refine ⟨hPhys.invariant, by rw [rt.vaultEq]; exact hPhys.balanceLe,
-      rt.authorised_of_spend s, ?_, fun q _ => cross_crate_binding_24_eq rt.joint⟩
+      rt.authorised_of_spend s, ?_, fun q _ => cross_crate_binding_24_eq⟩
     intro hDrop
     rw [rt.vaultEq] at hDrop
     obtain ⟨q, hq, hpos, _⟩ :=
@@ -391,11 +425,10 @@ physical native-SOL or legacy-SPL vault custody, marker uniqueness, and cross-cr
 `binding_24` agreement) with multi-user redirect resistance and 130.24-bit privacy. -/
 structure TheoremB6Result (E : Experiment R I V h m Q k)
     (spec : VaultCustodySpec E.pool.pid)
-    (ops : HashOps24)
     (events : Sample R h Q → List LedgerEvent24)
-    (extW : Sample R h Q → Nat → Option SpendWitness24)
+    (offers : Sample R h Q → Nat → Option (Fin k))
     (external allowance t : ℕ) : Prop where
-  a5 : TheoremA5Result E spec ops events extW external allowance
+  a5 : TheoremA5Result E spec events offers external allowance
   resistance : mass E.law E.redirect ≤
     starkTerm Q k + shaTerm Q + 3 * level (t + Extract10.overhead h k)
   privacy : (∀ s, (E.out s).1.Sublist (E.trace s)) ∧
@@ -406,19 +439,20 @@ structure TheoremB6Result (E : Experiment R I V h m Q k)
 /-- **Restated Composed V2 Soundness Theorem (`v2_theoremB6_pin5`, serial reduction form)**:
 discharges D5 (native SOL physical custody), D6 (legacy SPL physical custody + ordered note
 history), and D9 (quantitative Option B3 `PairLeafCR` / `PairLeafZeroPreimage` bounds) on
-`V2-PIN-5`. Non-vacuity (D10) is proved separately in `funds11/NonVacuity.lean` using
+`V2-PIN-5`, deriving `OrderedLedgerBridge` internally from Pool execution and verifier
+extraction. Non-vacuity (D10) is proved separately in `funds11/NonVacuity.lean` using
 witness-only liveness rows, strictly isolated from this theorem (verified by
 `funds11/Isolation.lean`). -/
 theorem v2_theoremB6_pin5 (E : Experiment R I V h m Q k)
     {spec : VaultCustodySpec E.pool.pid}
-    {ops : HashOps24}
+    {masterKey : PK}
     {events : Sample R h Q → List LedgerEvent24}
-    {extW : Sample R h Q → Nat → Option SpendWitness24}
+    {offers : Sample R h Q → Nat → Option (Fin k)}
     {external allowance : ℕ}
     (rt : PhysicalRuntime E spec)
-    (ctx : OrderedNoteContext E spec ops events extW external allowance)
+    (ctx : OrderedNoteContext E spec masterKey events offers external allowance)
     (C : E.Coupling) (A : E.SerialReduction t) (crypto : E.GamesFor A) :
-    TheoremB6Result E spec ops events extW external allowance t :=
+    TheoremB6Result E spec events offers external allowance t :=
   ⟨v2_theoremA5_pin5 E rt ctx,
    rt.redirect_serial_le verifier_checked A crypto,
    ⟨C.asks, E.privacy C⟩⟩
@@ -429,14 +463,14 @@ taking `PhysicalRuntime` + `OrderedNoteContext` instead of Pool-only `E.Runtime`
 unordered qualitative `Inventory`. -/
 theorem v2_theoremB6_pin5_of_opening (E : Experiment R I V h m Q k)
     {spec : VaultCustodySpec E.pool.pid}
-    {ops : HashOps24}
+    {masterKey : PK}
     {events : Sample R h Q → List LedgerEvent24}
-    {extW : Sample R h Q → Nat → Option SpendWitness24}
+    {offers : Sample R h Q → Nat → Option (Fin k)}
     {external allowance : ℕ}
     (rt : PhysicalRuntime E spec)
-    (ctx : OrderedNoteContext E spec ops events extW external allowance)
+    (ctx : OrderedNoteContext E spec masterKey events offers external allowance)
     (C : E.Coupling) (A : E.Reduction t) (crypto : E.CryptoAssumptionsD1 t) :
-    TheoremB6Result E spec ops events extW external allowance t :=
+    TheoremB6Result E spec events offers external allowance t :=
   v2_theoremB6_pin5 E rt ctx C (E.ofOpening A)
     ⟨crypto.pre, crypto.prf, crypto.nullifier A.code A.salt A.cost⟩
 

@@ -21,13 +21,11 @@ for row in (v2 / 'pin5/pin5-lean.sha256').read_text().splitlines():
     if hashlib.sha256((raw / Path(path).name).read_bytes()).hexdigest() != digest:
         sys.exit('Unexpected PIN-5 input ' + path)
 
-joint = runpy.run_path(str(v2 / 'funds4/joint_externals.py'))
-joint['EXPECTED_SHAS'].update({
-    k: hashlib.sha256((pool / (k + '.lean')).read_bytes()).hexdigest()
-    for k in ('Types', 'Funs')
-})
-sys.argv[1:] = [str(pool), str(out / 'AspisV2Pool')]
-joint['main']()
+subprocess.run(
+    [sys.executable, '-B', str(v2 / 'pin5/joint_externals_pin5.py'),
+     '--mode', 'pool-verifier', str(pool), str(out / 'AspisV2Pool')],
+    check=True,
+)
 for name in ('TypesExternal_Template', 'Types', 'FunsExternal_Template', 'Funs'):
     f = verifier / (name + '.lean')
     (out / 'AspisV2').mkdir(parents=True, exist_ok=True)
@@ -75,10 +73,51 @@ prep = 'funds5p/PrepVault'
     '#print axioms deposit_calls_exact\n#print axioms checkpoint_calls_exact\n'
     '#print axioms terminal_calls_exact\nend V2.Funds5P\n')
 
-# Name the full conclusion of the adapter inversion for use in traces.
+# Name the full conclusion of the adapter inversion for use in traces, and
+# discharge JointSha256Agreement by rfl under pin5/joint_externals_pin5.py.
 adapter = lines('funds5p/Pin3VerifierCpi', (1, 2), (37, 108), (158, 161), (165, 180),
                 (191, 442), (448, 478), (763, 765), (770, 770))
+adapter = adapter.replace('import AspisV2Pool.Funs\n', 'import AspisV2Pool.Funs\nimport AspisV2Pool.JointAliases\n', 1)
 adapter = adapter.replace('Pin3VerifierCpi', 'Pin5VerifierCpi').replace('pin3_', 'pin5_')
+old_sha_thm = """theorem pin5_cross_crate_binding_24_eq
+    (hSha : JointSha256Agreement)
+    (profile release pool domain : Array U8 32#usize)
+    (output_lane : U8) (checkpoint_sequence live_sequence : U64)
+    (payment_bytes : Array U8 316#usize) :
+    AspisV2.r1_pool_adapter_w24.binding_24 profile release pool domain
+      output_lane checkpoint_sequence live_sequence payment_bytes =
+    AspisV2Pool.pair_forest_w24.binding_24 profile release pool domain
+      output_lane checkpoint_sequence live_sequence (Array.to_slice payment_bytes) := by
+  unfold AspisV2.r1_pool_adapter_w24.binding_24 AspisV2.r1_pool_adapter_w24.sol_hash
+    AspisV2Pool.pair_forest_w24.binding_24
+  simp only [lift, bind_ok]
+  rw [hSha.hashv_eq]
+  congr 1
+  funext h
+  exact (hSha.to_bytes_eq h).symm"""
+new_sha_thm = """/-- Both SHA-256 agreement fields hold definitionally (`rfl`) under
+`pin5/joint_externals_pin5.py`. -/
+theorem jointSha256Agreement : JointSha256Agreement :=
+  ⟨fun _ => rfl, fun _ => rfl⟩
+
+theorem pin5_cross_crate_binding_24_eq
+    (profile release pool domain : Array U8 32#usize)
+    (output_lane : U8) (checkpoint_sequence live_sequence : U64)
+    (payment_bytes : Array U8 316#usize) :
+    AspisV2.r1_pool_adapter_w24.binding_24 profile release pool domain
+      output_lane checkpoint_sequence live_sequence payment_bytes =
+    AspisV2Pool.pair_forest_w24.binding_24 profile release pool domain
+      output_lane checkpoint_sequence live_sequence (Array.to_slice payment_bytes) := by
+  unfold AspisV2.r1_pool_adapter_w24.binding_24 AspisV2.r1_pool_adapter_w24.sol_hash
+    AspisV2Pool.pair_forest_w24.binding_24
+  simp only [lift, bind_ok]"""
+adapter = replace_once(adapter, old_sha_thm, new_sha_thm, 'pin5_cross_crate_binding_24_eq')
+adapter = replace_once(
+    adapter,
+    '#print axioms pin5_cross_crate_binding_24_eq',
+    '#print axioms jointSha256Agreement\n#print axioms pin5_cross_crate_binding_24_eq',
+    'print jointSha256Agreement',
+)
 start = adapter.index('    Slice.len accounts = 7#usize')
 end = adapter.index(' := by', start)
 body = adapter[start:end]

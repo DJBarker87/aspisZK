@@ -20,7 +20,7 @@ open V2.Coupling
 theorem charged {rb clk rent}
     (spec : SHA (extendLog poolContinuation)) (alloc : VerifierAllocations)
     (sdk : AdoptedV1SdkRows24 (pk s program) (keyAt s 6) cb rb cl)
-    (ext : JointExternalAgreement24) (clock : sysvarLivenessRow clk rent)
+    (clock : sysvarLivenessRow clk rent)
     (env : Environment s h) (token : TokenCalls s h)
     (page : PageCalls s h) {seed} (creation : Creation s h rent seed)
     (calls : VerifierLiveness s h (verifierClock clk))
@@ -46,9 +46,9 @@ theorem charged {rb clk rent}
                     Settlement.events oracle10 [bindingKey] ++ Settlement.replayList oracle10 [inner10]
                       (Settlement.events oracle10 [carrierKey,seedKey] ++ z) = history10 ++ z := by
   obtain ⟨t, full, r, w, a,b,c,d,e,f,g,i,j,ok,recOk,_,inv,_⟩ :=
-    jointWithdrawalClosed E s h spec alloc sdk ext clock env token page creation calls rc
-  exact ⟨t,full,r,w,a,b,c,d,e,f,g,i,j,ok,recOk,inv,carrierHash_of_sha spec ext,
-    seedHash_of_sha spec ext,digestRow_of_sha spec ext,logged10 spec alloc ok⟩
+    jointWithdrawalClosed E s h spec alloc sdk clock env token page creation calls rc
+  exact ⟨t,full,r,w,a,b,c,d,e,f,g,i,j,ok,recOk,inv,carrierHash_of_sha spec,
+    seedHash_of_sha spec,digestRow_of_sha spec,logged10 spec alloc ok⟩
 
 theorem commonBudget (q : ℕ) (hq : q ≤ 2^96) (tx : List Trace)
     (n : tx.length ≤ 2^20) (lim : ∀ l ∈ tx, l.length ≤ 1372) :

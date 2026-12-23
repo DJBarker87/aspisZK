@@ -26,7 +26,7 @@ def stackHeightLivenessRow : Prop :=
 Pool clears exactly zero bytes (processor.rs:1258, solana-program 2.3.0,
 program.rs:106). No success on any nonempty payload is required. -/
 def clearReturnDataLivenessRow : Prop :=
-  AspisV2Pool.solana_program.program.set_return_data (Array.to_slice (Std.Array.empty Std.U8)) = .ok ()
+  solana_program.program.set_return_data (Array.to_slice (Std.Array.empty Std.U8)) = .ok ()
 
 /-- Reconstruct the successful top-level call from the actual dispatch. -/
 theorem withdrawal_entry (height : stackHeightLivenessRow)
@@ -220,7 +220,7 @@ theorem runtime (t : d.Terminal) (height : stackHeightLivenessRow)
     (clear : clearReturnDataLivenessRow) (sys : sysvarLivenessRow t.clk t.rent)
     (sdk : AdoptedV1SdkRows24 d.trial.pool.pid d.trial.pool.sys
       d.trial.pool.cb d.trial.pool.rb d.trial.pool.cl)
-    (joint : JointExternalAgreement24) (alloc : V2.Refine.Rev.VerifierAllocations)
+    (alloc : V2.Refine.Rev.VerifierAllocations)
     (log : d.ReplayAgreement) : d.trial.Runtime := by
   have step : processAtW24 d.trial.pool.pid d.trial.pool.vault d.trial.pool.cb
       d.trial.pool.cl d.initial d.final d.event := by
@@ -229,7 +229,7 @@ theorem runtime (t : d.Terminal) (height : stackHeightLivenessRow)
     intro r hr
     have eq := core.result.Result.Ok.inj (Result.ok_injective (hr.symm.trans sys.2))
     exact eq.symm ▸ t.effects
-  refine ⟨sdk,joint,alloc,?_,?_⟩
+  refine ⟨sdk,alloc,?_,?_⟩
   · intro s
     unfold Experiment.run
     unfold trial
@@ -311,14 +311,14 @@ theorem joint_of_replay (t : d.Terminal) (height : stackHeightLivenessRow)
     (clear : clearReturnDataLivenessRow) (sys : sysvarLivenessRow t.clk t.rent)
     (sdk : AdoptedV1SdkRows24 d.trial.pool.pid d.trial.pool.sys
       d.trial.pool.cb d.trial.pool.rb d.trial.pool.cl)
-    (joint : JointExternalAgreement24) (alloc : V2.Refine.Rev.VerifierAllocations)
+    (alloc : V2.Refine.Rev.VerifierAllocations)
     (log : d.ReplayAgreement) (images : d.Images)
     (registered : d.source.schedule.salt 0 = salt)
     (r : R) (hr : r ∈ d.source.coins.support) (y : Words Qpriv)
     (commit : d.onTape (r,fun _ => key,y))
     (C : d.source.Coupling) (crypto : Poseidon2W24 d.source.schedule) :
     d.Conclusion := by
-  have rt := d.runtime t height clear sys sdk joint alloc log
+  have rt := d.runtime t height clear sys sdk alloc log
   have sec := d.security rt C crypto
   obtain ⟨stark,owner,red⟩ := d.bounds sec
   let recpt := d.receipt images r hr y commit
@@ -354,7 +354,7 @@ theorem joint_withdrawal (t : d.Terminal) (height : stackHeightLivenessRow)
     (clear : clearReturnDataLivenessRow) (sys : sysvarLivenessRow t.clk t.rent)
     (sdk : AdoptedV1SdkRows24 d.trial.pool.pid d.trial.pool.sys
       d.trial.pool.cb d.trial.pool.rb d.trial.pool.cl)
-    (joint : JointExternalAgreement24) (alloc : V2.Refine.Rev.VerifierAllocations)
+    (alloc : V2.Refine.Rev.VerifierAllocations)
     (images : d.Images) (registered : d.source.schedule.salt 0 = salt)
     (r : R) (hr : r ∈ d.source.coins.support) (y : Words Qpriv)
     (b : V2.Sound.RO.Exchange.Bytes)
@@ -365,7 +365,7 @@ theorem joint_withdrawal (t : d.Terminal) (height : stackHeightLivenessRow)
   let f := d.fixed b z
   let terminal : f.Terminal := ⟨t.a,t.clk,t.rent,t.call,t.entry,t.effects⟩
   have im : f.Images := ⟨images.keys,images.before,images.afterImage⟩
-  exact f.joint_of_replay terminal height clear sys sdk joint alloc (d.fixed_replay C log)
+  exact f.joint_of_replay terminal height clear sys sdk alloc (d.fixed_replay C log)
     im registered r hr y rfl (d.fixed_coupling b z C) crypto
 
 #print axioms fixed_replay

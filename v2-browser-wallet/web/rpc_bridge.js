@@ -2,30 +2,27 @@
 //
 // - Uses isolated OPFS directory `'aspis-v2-rpc-bridge'` (separate from V1's `'aspis-rpc-bridge'`,
 //   matching the `'aspis-v2-rpc-bridge'` Web Lock, Defect D6).
-// - Fixed-size `nonces.bin` (`65,536 x 80` B) reserves every prover seed durably before proving.
+// - Scan legacy records and append new reservations under the same Web Lock.
 // - Never generates or persists unused Ed25519 `session` private keys (Defect D6).
 // - Encrypts sensitive cached note data (`storeSecret`/`loadSecret`) via ChaCha20-Poly1305 under
 //   the RAM-only `change_key` before writing `ledger.jsonl`, and strips `nullifier_key` (`"key"`)
 //   so neither spending keys nor plaintext note salts are persisted in OPFS (Defect D6).
 import {hex,unhex,concat,le,base58,validateEndpoint,sameDeposit} from './ordinary.js';
 const sleep=ms=>{const end=performance.now()+ms;while(performance.now()<end){}};
-const NONCE_RECORD=80, NONCE_CAPACITY=65536;
+import {openNonces} from './nonce.js';
 const b64=b=>{let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s);};
 
 export async function createRpcBridge(endpoint, crypto, connected, run, onEvent, secretBox) {
   const emit=e=>{try{onEvent?.(e);}catch{}};
   const stageFor=label=>label==='browser-deposit'?'send':'upload';
   const url=validateEndpoint(endpoint);
-  let journal, memory='', nonceFile, nonceNext=0;
+  let journal, memory='', dir, nonces;
   const durableAvailable=typeof navigator.storage?.getDirectory==='function';
   if(durableAvailable){
     const root=await navigator.storage.getDirectory();
-    const dir=await root.getDirectoryHandle('aspis-v2-rpc-bridge',{create:true});
+    dir=await root.getDirectoryHandle('aspis-v2-rpc-bridge',{create:true});
     const file=await dir.getFileHandle('ledger.jsonl',{create:true});
     journal=await file.createSyncAccessHandle();
-    nonceFile=await (await dir.getFileHandle('nonces.bin',{create:true})).createSyncAccessHandle();
-    if(nonceFile.getSize()===0){nonceFile.truncate(NONCE_CAPACITY*NONCE_RECORD);nonceFile.flush();}
-    if(nonceFile.getSize()!==NONCE_CAPACITY*NONCE_RECORD)throw Error('nonce file has the wrong size; retain keys and reconcile');
   }
   const read=()=>{if(!journal)return memory;const data=new Uint8Array(journal.getSize());if(journal.read(data,{at:0})!==data.length)throw Error('journal read failed');return new TextDecoder('utf-8',{fatal:true}).decode(data);};
   const saved=new Map(), encSaved=new Map();
@@ -44,25 +41,10 @@ export async function createRpcBridge(endpoint, crypto, connected, run, onEvent,
     if(v.kind==='enc-data')encSaved.set(v.key,v.ciphertext);
     if(v.kind==='nonce'){const key=v.statement+':'+v.nonce;if(reservations.has(key))throw Error('duplicate journal nonce');reservations.add(key);}
   }
-  if(nonceFile){
-    const all=new Uint8Array(NONCE_CAPACITY*NONCE_RECORD);
-    if(nonceFile.read(all,{at:0})!==all.length)throw Error('nonce file read failed');
-    for(let i=0;i<NONCE_CAPACITY;i++){
-      const r=all.subarray(i*NONCE_RECORD,(i+1)*NONCE_RECORD);
-      if(r.every(b=>b===0))continue;
-      nonceNext=i+1;
-      if(hex(crypto.hash(r.subarray(0,72)).slice(0,8))!==hex(r.subarray(72,80))||hex(r.subarray(64,72))!==hex(le(i,8)))throw Error('damaged nonce record; retain keys and reconcile');
-      const key=hex(r.subarray(0,32))+':'+hex(r.subarray(32,64));
-      if(reservations.has(key))throw Error('duplicate nonce record');reservations.add(key);
-    }
-  }
-  function reserveRecord(statement,nonce){
-    if(!nonceFile)return;
-    if(nonceNext>=NONCE_CAPACITY)throw Error('nonce capacity used up');
-    const i=nonceNext++,r=new Uint8Array(NONCE_RECORD);
-    r.set(statement,0);r.set(nonce,32);r.set(le(i,8),64);r.set(crypto.hash(r.subarray(0,72)).slice(0,8),72);
-    if(nonceFile.write(r,{at:i*NONCE_RECORD})!==NONCE_RECORD)throw Error('nonce write failed');
-    nonceFile.flush();
+
+  if (dir) {
+    try { nonces = await openNonces(dir, crypto, reservations); }
+    catch (error) { journal.close(); throw error; }
   }
   function durable(entry){
     const body={sequence:sequence+1,previous,entry:{...entry,run}},digest=hash(body);
@@ -138,8 +120,8 @@ export async function createRpcBridge(endpoint, crypto, connected, run, onEvent,
         return rpc(v.method,v.params);
       case 'reserve_nonce': {
         if(unhex(v.statement).length!==32||unhex(v.nonce).length!==32)throw Error('invalid nonce reservation');
-        const key=v.statement+':'+v.nonce;if(reservations.has(key))return false;
-        reserveRecord(unhex(v.statement),unhex(v.nonce));reservations.add(key);return true;
+        if (!nonces) throw Error('durable nonce store unavailable');
+        return nonces.reserve(unhex(v.statement),unhex(v.nonce));
       }
       case 'wait': {
         const deadline=performance.now()+600000;
@@ -194,7 +176,7 @@ export async function createRpcBridge(endpoint, crypto, connected, run, onEvent,
   bridge.finish=()=>{
     const closed=performance.now();
     durable({kind:'measurement',approved:metrics.approved,first_sent:metrics.first_sent,closed,transactions:metrics.transactions.length});
-    const text=read().split('\n').filter(Boolean).map(line=>JSON.parse(line)).filter(row=>row.entry.kind==='transaction' && row.entry.outcome==='finalized').map(row=>JSON.stringify(row)).join('\n');journal?.close();nonceFile?.close();
+    const text=read().split('\n').filter(Boolean).map(line=>JSON.parse(line)).filter(row=>row.entry.kind==='transaction' && row.entry.outcome==='finalized').map(row=>JSON.stringify(row)).join('\n');journal?.close();nonces?.close();
     return {journal:text,metrics:{ledger:metrics.ledger,provider_signatures:metrics.provider_signatures,transactions_sent:metrics.transactions.length,signatures:metrics.transactions.map(t=>t.signature),calls:metrics.calls}};
   };
   return bridge;

@@ -225,14 +225,14 @@ theorem dispatch_pool_instruction_v1_exact
           program_id accounts instruction_data rent () = .ok (.Ok (), u)
     | .asq2 =>
       ∃ (clock : solana_clock.Clock) (rent : solana_rent.Rent) (u : Unit),
-        solana_clock.Clock.Insts.Solana_sysvarSysvar.get = .ok (.Ok clock) ∧
+        AspisV2Pool.solana_clock.Clock.Insts.Solana_sysvarSysvar.get = .ok (.Ok clock) ∧
         solana_rent.Rent.Insts.Solana_sysvarSysvar.get = .ok (.Ok rent) ∧
         pair_forest_w24.process_pair_forest_terminal_w24
           processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
           program_id accounts instruction_data clock.slot rent () = .ok (.Ok (), u)
     | .asq8 =>
       ∃ (clock : solana_clock.Clock) (rent : solana_rent.Rent) (u : Unit),
-        solana_clock.Clock.Insts.Solana_sysvarSysvar.get = .ok (.Ok clock) ∧
+        AspisV2Pool.solana_clock.Clock.Insts.Solana_sysvarSysvar.get = .ok (.Ok clock) ∧
         solana_rent.Rent.Insts.Solana_sysvarSysvar.get = .ok (.Ok rent) ∧
         pair_forest.process_pair_forest_terminal_v1
           processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
@@ -279,7 +279,7 @@ theorem dispatch_pool_instruction_v1_exact
   -- Helper for clock + rent branches
   have handleClockRent : ∀ {F : U64 → solana_rent.Rent → Result (core.result.Result Unit solana_program_error.ProgramError × Unit)},
       (do
-        let r ← solana_clock.Clock.Insts.Solana_sysvarSysvar.get
+        let r ← AspisV2Pool.solana_clock.Clock.Insts.Solana_sysvarSysvar.get
         let cf ← core.result.Result.Insts.CoreOpsTry.branch r
         match cf with
         | .Continue val =>
@@ -298,7 +298,7 @@ theorem dispatch_pool_instruction_v1_exact
             (core.result.Result Unit solana_program_error.ProgramError)
             (core.convert.FromSame solana_program_error.ProgramError) residual) = .ok (.Ok (.Ok ())) →
       ∃ (clock : solana_clock.Clock) (rent : solana_rent.Rent) (u : Unit),
-        solana_clock.Clock.Insts.Solana_sysvarSysvar.get = .ok (.Ok clock) ∧
+        AspisV2Pool.solana_clock.Clock.Insts.Solana_sysvarSysvar.get = .ok (.Ok clock) ∧
         solana_rent.Rent.Insts.Solana_sysvarSysvar.get = .ok (.Ok rent) ∧
         F clock.slot rent = .ok (.Ok (), u) := by
     intro F h

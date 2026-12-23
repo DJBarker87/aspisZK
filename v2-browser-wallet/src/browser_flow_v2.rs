@@ -3,6 +3,7 @@
 use crate::envelope_v2::{encrypt_change_note_24, opfs_open_bytes, opfs_seal_bytes, NoteContext24};
 use crate::local_payment_v2::{
     deployment24, dg24, hex, p, read_all_8_lanes_24, unhex, unhex_fixed,
+    validate_browser_note_args, validate_deposit_amount_u64,
 };
 use crate::note_format_v2::{
     compute_note_commitment_24, construct_transfer_outputs_24,
@@ -133,9 +134,7 @@ pub fn flow_notes(
     input_salt_hex: &str,
     asset_id: u32,
 ) -> Result<String, JsValue> {
-    if u64::from(pay) + u64::from(fee) > u64::from(value) {
-        return Err(js("payment and fee exceed note value"));
-    }
+    validate_browser_note_args(value, pay, fee, asset_id).map_err(js)?;
     let self_nk_bytes: [u8; DIGEST24_BYTES] = unhex_fixed(self_key_hex).map_err(js)?;
     let self_nk = decode_digest24_canonical(&self_nk_bytes).map_err(js)?;
     let input_salt_bytes: [u8; DIGEST24_BYTES] = unhex_fixed(input_salt_hex).map_err(js)?;
@@ -172,6 +171,7 @@ pub fn flow_change(
     input_salt_hex: &str,
     asset_id: u32,
 ) -> Result<String, JsValue> {
+    validate_browser_note_args(value, 0, 0, asset_id).map_err(js)?;
     let self_nk_bytes: [u8; DIGEST24_BYTES] = unhex_fixed(self_key_hex).map_err(js)?;
     let self_nk = decode_digest24_canonical(&self_nk_bytes).map_err(js)?;
     let input_salt_bytes: [u8; DIGEST24_BYTES] = unhex_fixed(input_salt_hex).map_err(js)?;
@@ -198,13 +198,11 @@ pub fn flow_deposit(config: &str) -> Result<String, JsValue> {
         .or_else(|| v.get("owner").and_then(Value::as_str))
         .ok_or_else(|| js("deposit owner required"))?;
     let owner_key = dg24(&json!(owner_hex)).map_err(js)?;
-    let amount = v["input"]["value"]
+    let raw_amount = v["input"]["value"]
         .as_u64()
         .or_else(|| v.get("amount").and_then(Value::as_u64))
-        .ok_or_else(|| js("deposit amount required"))? as u32;
-    if amount == 0 || amount >= (1u32 << 30) {
-        return Err(js("invalid deposit amount"));
-    }
+        .ok_or_else(|| js("deposit amount required"))?;
+    let amount = validate_deposit_amount_u64(raw_amount).map_err(js)?;
 
     let (lane_pks, mut all_lanes_raw) = read_all_8_lanes_24(&mut rpc, &d, &master).map_err(js)?;
     let mut lane_order: Vec<usize> = if let Some(lid) = v.get("lane_id").and_then(Value::as_u64) {

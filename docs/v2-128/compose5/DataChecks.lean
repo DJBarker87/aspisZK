@@ -16,14 +16,14 @@ variable {cb : PoolCellBytes24} {cl : PoolCellLamports24}
 local notation "a" => info s h
 
 structure PageCalls : Prop where
-  asRef : AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (a 2).key =
+  asRef : solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (a 2).key =
     .ok (address 2).to_slice
   addressOk : derived s h 3 pageSeeds
 
-def SeedHash : Prop := ∃ d, AspisV2Pool.solana_sha256_hasher.hashv
+def SeedHash : Prop := ∃ d, solana_sha256_hasher.hashv
     (Array.make 3#usize [NULLIFIER_MARKER_24_SEED_DOMAIN.to_slice,pk_master.to_slice,
       serialBytes.to_slice]).to_slice = .ok d ∧
-    AspisV2Pool.solana_hash.Hash.to_bytes d = .ok seedDigest
+    solana_hash.Hash.to_bytes d = .ok seedDigest
 
 theorem markerData (o : Operations s h) (sha : SeedHash) : SeedData s h := by
   obtain ⟨_,hash,bytes⟩ := sha

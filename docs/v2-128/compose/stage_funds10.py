@@ -106,64 +106,25 @@ def main() -> None:
             shutil.copytree(gen_src / sub, dst)
 
         # 2b. Make AspisV2Pool externals coexist with BOTH AspisV2 (323ccaad) AND
-        #     AspisV2Prover (6dd16b61) in one Lean session without editing any
-        #     pinned Funs.lean / Types.lean or AspisV2 / AspisV2Prover file:
-        #     - TypesExternal: share `core.mem.maybe_uninit.MaybeUninit` via
-        #       `public import AspisV2Prover.TypesExternal` (identical signature).
-        #     - FunsExternal: scope the 2 prover-colliding decls (`into_boxed_slice`,
-        #       `BoxArray...try_from`) under `namespace AspisV2Pool` so importing
-        #       monolithic `AspisV2.FunsExternal` (via `AspisV2Prover.FunsExternal`)
-        #       is avoided and `funds2`/`f10` resolution is untouched.
-        te_path = out_src / "AspisV2Pool" / "TypesExternal.lean"
-        te_text = te_path.read_text()
-        if "public import AspisV2.TypesExternal\n" not in te_text:
-            sys.exit("Unexpected AspisV2Pool/TypesExternal.lean header")
-        te_text = te_text.replace(
-            "public import AspisV2.TypesExternal\n",
-            "public import AspisV2.TypesExternal\npublic import AspisV2Prover.TypesExternal\n",
-            1,
+        #     AspisV2Prover (6dd16b61) in one Lean session by construction using
+        #     pin5/joint_externals_pin5.py --mode pool-verifier-prover (zero
+        #     duplicated SDK/stdlib axioms across all 3 PIN-5 crates; Types.lean
+        #     and Funs.lean byte-identical).
+        res_joint = subprocess.run(
+            [
+                sys.executable,
+                "-B",
+                str(V2_DIR / "pin5" / "joint_externals_pin5.py"),
+                "--mode",
+                "pool-verifier-prover",
+                str(pool_raw),
+                str(out_src / "AspisV2Pool"),
+            ],
+            capture_output=True,
+            text=True,
         )
-        te_parts = re.split(r"(?=/-- \[)", te_text)
-        te_kept = [te_parts[0]]
-        dropped_mu = 0
-        for blk in te_parts[1:]:
-            if "axiom core.mem.maybe_uninit.MaybeUninit " in blk:
-                dropped_mu += 1
-            else:
-                te_kept.append(blk)
-        if dropped_mu != 1:
-            sys.exit(f"Expected 1 MaybeUninit in AspisV2Pool/TypesExternal.lean, found {dropped_mu}")
-        te_path.write_text("".join(te_kept))
-
-        fe_path = out_src / "AspisV2Pool" / "FunsExternal.lean"
-        fe_text = fe_path.read_text()
-        prover_overlap = {
-            "BoxArray.Insts.CoreConvertTryFromBoxSliceBoxSlice.try_from",
-            "alloc.vec.Vec.into_boxed_slice",
-        }
-        marker = "\nnamespace AspisV2Pool\n"
-        if marker not in fe_text:
-            sys.exit("Expected namespace AspisV2Pool in AspisV2Pool/FunsExternal.lean")
-        fe_head, fe_tail = fe_text.split(marker, 1)
-        fe_parts = re.split(r"(?=/-- \[)", fe_head)
-        fe_kept = [fe_parts[0]]
-        moved = []
-        for blk in fe_parts[1:]:
-            m = re.search(r"^axiom\s+(\S+)", blk, re.M)
-            if m and m.group(1) in prover_overlap:
-                moved.append(blk)
-            else:
-                fe_kept.append(blk)
-        if len(moved) != 2:
-            sys.exit(f"Expected 2 prover-overlapping decls in AspisV2Pool/FunsExternal.lean, found {len(moved)}")
-        fe_path.write_text(
-            "".join(fe_kept)
-            + marker
-            + "\n/- Group 4 (2): Shared-signature stdlib axioms scoped to avoid collision\n"
-            + "   with AspisV2Prover.FunsExternal when all three PIN-5 crates coexist. -/\n"
-            + "".join(moved)
-            + fe_tail
-        )
+        if res_joint.returncode != 0:
+            sys.exit(f"joint_externals_pin5.py failed:\n{res_joint.stdout}\n{res_joint.stderr}")
 
         # 3. Copy the 17 funds10 top-level modules into src/f10/.
         f10_dst = out_src / "f10"

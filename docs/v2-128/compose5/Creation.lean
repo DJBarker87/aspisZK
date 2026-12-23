@@ -29,7 +29,7 @@ def createIx : solana_instruction.Instruction :=
 /-- External marker calls on the witness only. The 124-byte system
 instruction creates a 48-byte account. The readback is at index one. -/
 structure Creation (rent : solana_rent.Rent) (seed : Str) : Prop where
-  text : AspisV2Pool.core.str.converts.from_utf8 markerSeed.to_slice = .ok (.Ok seed)
+  text : core.str.converts.from_utf8 markerSeed.to_slice = .ok (.Ok seed)
   key : AspisV2Pool.solana_pubkey.Pubkey.create_with_seed (a 0).key seed (pk s program) = .ok (.Ok (a 4).key)
   empty : solana_account_info.AccountInfo.data_is_empty (a 4) = .ok true
   lamports : solana_account_info.AccountInfo.impl.lamports (a 4) = .ok 0#u64
@@ -49,7 +49,7 @@ theorem fresh {rb rent seed} (sdk : AdoptedV1SdkRows24 (pk s program) (keyAt s 6
       .ok (.Ok (1224960#u64,0#u64)) := by
   have pay : processor.require_payer_owner_and_system_program_v1 (a 5) (a 5).owner (a 6) = .ok (.Ok ()) := by
     have shared (x : PK) : core.cmp.impls.PartialEqShared.ne
-        AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey x x = .ok false := same sdk.pubkeyEq x
+        solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey x x = .ok false := same sdk.pubkeyEq x
     unfold processor.require_payer_owner_and_system_program_v1
     simp only [info,show signer 5 = true from rfl,show writable 5 = true from rfl,
       show executable 5 = false from rfl,show executable 6 = true from rfl,

@@ -56,9 +56,9 @@ structure RegistryAuthCalls : Prop where
   entReadP : readable (a 8)
   regReadV : Read s h 7 data7.to_slice
   entReadV : Read s h 8 data8.to_slice
-  regProgAsRef : AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref
+  regProgAsRef : solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref
     (pk s (owner 7)) = .ok (owner 7).to_slice
-  verProgAsRef : AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref
+  verProgAsRef : solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref
     (keyAt s 9) = .ok (address 9).to_slice
   regProgIdV : _root_.r1_pool_adapter_w24.registry_program_id = .ok (owner 7)
   pRegPda : AspisV2Pool.solana_pubkey.Pubkey.create_program_address pRegSeeds
@@ -250,8 +250,8 @@ theorem poolSelectionProved {rb}
     simp [core.cmp.PartialEq.ne.trait_default, core.cmp.PartialEq.ne.default,
       AspisV2Pool.aspis_statement.pool_v1.verifier_registry.VerifierEntryStatusV1.Insts.CoreCmpPartialEqVerifierEntryStatusV1.eq,
       Bind.bind]
-  have ha0 : AspisV2Pool.solana_pubkey.Pubkey.to_bytes (a 0).key = .ok pk_master := view s pk_master
-  have ha9o : AspisV2Pool.solana_pubkey.Pubkey.to_bytes (a 9).owner = .ok (owner 9) := view s (owner 9)
+  have ha0 : solana_pubkey.Pubkey.to_bytes (a 0).key = .ok pk_master := view s pk_master
+  have ha9o : solana_pubkey.Pubkey.to_bytes (a 9).owner = .ok (owner 9) := view s (owner 9)
   unfold AspisV2Pool.registry.authenticate_verifier_selection_v1
   rw [p_policy_ok]
   simp only [core.result.Result.map_err, try_branch_ok, bind_ok,
@@ -268,7 +268,7 @@ theorem poolSelectionProved {rb}
   simp only [Codec.P.registryRow, Codec.P.entryRow,
     mReg, pRegPd, ha0, ha9o, r8_eq, r40_eq, r72_eq, r120_eq, r152_eq,
     equal32, mEnt, bind_ok, Bool.false_eq_true, ↓reduceIte]
-  have hverAsRef : AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (pk s (address 9)) =
+  have hverAsRef : solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (pk s (address 9)) =
       .ok (address 9).to_slice := rc.verProgAsRef
   unfold AspisV2Pool.registry.verifier_selection_from_entry_v2
   simp only [mk s, hverAsRef, lift, bind_ok, pVerPd, core.result.Result.map_err,
@@ -282,29 +282,25 @@ theorem poolSelectionProved {rb}
 directly on the real PIN-5 ELF-digest registry and entry accounts (`48502802...`, `72256713...`). -/
 theorem verifierRegistryProved {rb}
     (sdk : AdoptedV1SdkRows24 (pk s program) (keyAt s 6) cb rb cl)
-    (ext : JointExternalAgreement24)
     (env : Environment s h) (hpool : _root_.r1_pool_adapter_w24.pool_program_id = .ok program)
     (rc : RegistryAuthCalls s h) (slot : U64) :
     AspisV2.r1_pool_adapter_w24.authenticate_registry_w24 (keyAt s 9) (pk s program)
       (v 0) vMaster (v 7) (v 8) slot = .ok (.Ok ()) := by
   obtain ⟨_, _, br7, dr7⟩ := rc.regReadV
   obtain ⟨_, _, br8, dr8⟩ := rc.entReadV
-  have hto (x : B32) : _root_.solana_pubkey.Pubkey.to_bytes (pk s x) = .ok x :=
-    (ext.pubkey_to_bytes_eq _).symm.trans (view s x)
-  have hmk (x : B32) : _root_.solana_pubkey.Pubkey.new_from_array x = .ok (pk s x) :=
-    (ext.pubkey_new_from_array_eq _).symm.trans (mk s x)
-  have hloader : _root_.solana_sdk_ids.bpf_loader_upgradeable.id = .ok (a 9).owner :=
-    ext.bpf_loader_upgradeable_id_eq.symm.trans env.loader
+  have hto (x : B32) : _root_.solana_pubkey.Pubkey.to_bytes (pk s x) = .ok x := view s x
+  have hmk (x : B32) : _root_.solana_pubkey.Pubkey.new_from_array x = .ok (pk s x) := mk s x
+  have hloader : _root_.solana_sdk_ids.bpf_loader_upgradeable.id = .ok (a 9).owner := env.loader
   have hmasterAsRef : _root_.solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (v 0).key =
-      .ok pk_master.to_slice := (ext.pubkey_as_ref_eq _).symm.trans env.ops.spl.asRef
+      .ok pk_master.to_slice := env.ops.spl.asRef
   have hregProgAsRef : _root_.solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (pk s (owner 7)) =
-      .ok (owner 7).to_slice := (ext.pubkey_as_ref_eq _).symm.trans rc.regProgAsRef
+      .ok (owner 7).to_slice := rc.regProgAsRef
   have hverProgAsRef : _root_.solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref (keyAt s 9) =
-      .ok (address 9).to_slice := (ext.pubkey_as_ref_eq _).symm.trans rc.verProgAsRef
+      .ok (address 9).to_slice := rc.verProgAsRef
   have hro (i : Slot) (hown : (v i).owner = pk s (owner 7)) (hexec : (v i).executable = false) :
       AspisV2.r1_pool_adapter_w24.require_readonly_account (v i) (pk s (owner 7)) = .ok (.Ok ()) := by
     unfold AspisV2.r1_pool_adapter_w24.require_readonly_account
-    rw [hown, commonKey ext sdk.pubkeyEq, bind_ok, hexec]; rfl
+    rw [hown, commonKey sdk.pubkeyEq, bind_ok, hexec]; rfl
   have vRegP := rc.vRegPda
   have vRegPd := rc.vRegPdPda
   have vEntP := rc.vEntPda
@@ -347,7 +343,7 @@ theorem verifierRegistryProved {rb}
     v_reg_immutable, v_reg_not_paused, v_entry_active slot,
     core.result.Result.map_err, try_branch_ok, bind_ok, lift]
   simp only [Codec.V.registryRow, Codec.V.entryRow, hmasterAsRef, hregProgAsRef, hverProgAsRef,
-    vRegP, vRegPd, vEntP, vVerPd, commonKey ext sdk.pubkeyEq,
+    vRegP, vRegPd, vEntP, vVerPd, commonKey sdk.pubkeyEq,
     hv0to, ha9oto, hk9to, hto, r8_eq, r40_eq, r72_eq, r120_eq, r152_eq,
     e8_eq, e40_eq, e72_eq, e104_eq, e136_eq, e232_eq, e280_eq, audit_eq,
     equal32, bind_ok, try_branch_ok,
@@ -359,7 +355,6 @@ translated codec equations and both registry authentication checks on the real
 PIN-5 ELF-digest accounts are proved. -/
 theorem remainingProved {rb clk}
     (sdk : AdoptedV1SdkRows24 (pk s program) (keyAt s 6) cb rb cl)
-    (ext : JointExternalAgreement24)
     (env : Environment s h) (calls : VerifierCalls s h (verifierClock clk))
     (rc : RegistryAuthCalls s h) :
     Remaining s h clk where
@@ -371,7 +366,7 @@ theorem remainingProved {rb clk}
       checkpointDecode := vCheckpointProved
       laneDecode := vLaneProved
       afterDecode := vAfterProved
-      auth := verifierRegistryProved s h sdk ext env calls.pool rc clk.slot }
+      auth := verifierRegistryProved s h sdk env calls.pool rc clk.slot }
 
 #print axioms poolSelectionProved
 #print axioms verifierRegistryProved

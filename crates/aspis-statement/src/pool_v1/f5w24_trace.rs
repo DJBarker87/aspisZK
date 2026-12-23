@@ -41,8 +41,8 @@ pub struct Trace24 {
 impl Trace24 {
     pub fn zero() -> Self {
         Self {
-            state: core::array::from_fn(|_| vec![M31::ZERO; TRACE_ROWS_24]),
-            aux: core::array::from_fn(|_| vec![M31::ZERO; TRACE_ROWS_24]),
+            state: [vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24]],
+            aux: [vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24], vec![M31::ZERO; TRACE_ROWS_24]],
         }
     }
 
@@ -153,7 +153,7 @@ fn m31_inv_24(a: M31) -> M31 {
     acc
 }
 
-fn write_sentinels_24(trace: &mut Trace24, input_cm_lane9: M31, first_out_cm_lane9: M31) {
+pub fn write_sentinels_24(trace: &mut Trace24, input_cm_lane9: M31, first_out_cm_lane9: M31) {
     trace.state[0][SENTINEL_ROW_24] = input_cm_lane9;
     trace.state[1][SENTINEL_ROW_24] = m31_inv_24(input_cm_lane9);
     trace.state[2][SENTINEL_ROW_24] = first_out_cm_lane9;
@@ -172,7 +172,7 @@ fn write_node_24(
     let mut absorb = [M31::ZERO; POSEIDON24_RATE];
     absorb[..10].copy_from_slice(&left);
     let out = write_permutation_24(trace, block, pre, absorb);
-    core::array::from_fn(|i| out[i])
+    [out[0], out[1], out[2], out[3], out[4], out[5], out[6], out[7], out[8], out[9]]
 }
 
 fn write_pair_leaf_24(
@@ -189,7 +189,7 @@ fn write_pair_leaf_24(
     let mut absorb = [M31::ZERO; POSEIDON24_RATE];
     absorb[..10].copy_from_slice(&first);
     let out = write_permutation_24(trace, block, pre, absorb);
-    core::array::from_fn(|i| out[i])
+    [out[0], out[1], out[2], out[3], out[4], out[5], out[6], out[7], out[8], out[9]]
 }
 
 fn ordered_24(current: Digest24, sibling: Digest24, bit: M31) -> (Digest24, Digest24) {
@@ -218,7 +218,7 @@ fn write_path_aux_24(
 }
 
 fn write_value_aux_24(trace: &mut Trace24, values: [u32; 3]) {
-    for (idx, raw) in values.into_iter().enumerate() {
+    for idx in 0..3 { let raw = values[idx];
         let base = VALUE_AUX_ROW_START_24 + 2 * idx;
         for bit in 0..30 {
             let row = if bit < 10 {

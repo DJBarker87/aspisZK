@@ -18,7 +18,7 @@ theorem payer (eq : PoolPubkeyEqRow)
     processor.require_payer_and_system_program (a 5) (a 6) = .ok (.Ok ()) := by
   have e : pk s (owner 5) = keyAt s 6 := rfl
   have shared (x : PK) : core.cmp.impls.PartialEqShared.ne
-      AspisV2Pool.solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey x x = .ok false :=
+      solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey x x = .ok false :=
     same eq x
   unfold processor.require_payer_and_system_program
   simp only [info, show signer 5 = true from rfl,show writable 5 = true from rfl,
@@ -31,7 +31,7 @@ entry account. AccountInfo::try_borrow_data and Ref::deref are opaque in
 the emission. The byte equality follows from the two adopted SDK rows. -/
 def readable (x : AI) :=
   ∃ ref back bytes, AspisV2Pool.solana_account_info.AccountInfo.try_borrow_data x = .ok (.Ok ref, back) ∧
-    AspisV2Pool.core.cell.Ref.Insts.CoreOpsDerefDeref.deref ref = .ok bytes
+    core.cell.Ref.Insts.CoreOpsDerefDeref.deref ref = .ok bytes
 
 theorem lengthAt {rb : PoolRefBytes24} (borrow : PoolBorrowCarried24 cb rb)
     (i : Slot) (live : readable (a i)) :

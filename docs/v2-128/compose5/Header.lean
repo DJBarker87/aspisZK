@@ -92,7 +92,7 @@ theorem pageChecked (s : PoolPubkeyBytesRow) (eq : PoolPubkeyEqRow) :
   have slot : core.convert.num.FromUsizeU16.from 1#u16 = 1#usize := by
     apply UScalar.val_eq_imp
     rw [core.convert.num.FromUsizeU16.from_val_eq]; rfl
-  have ident : AspisV2Pool.solana_pubkey.Pubkey.new_from_array (address 2) = .ok (keyAt s 2) := mk s _
+  have ident : solana_pubkey.Pubkey.new_from_array (address 2) = .ok (keyAt s 2) := mk s _
   unfold validate_root_page_24_bytes PAGE_POOL_OFFSET PAGE_NUMBER_OFFSET PAGE_FIRST_SEQUENCE_OFFSET
     PAGE_FILLED_OFFSET PAGE_ROOTS_OFFSET ROOT_PAGE_24_HEADER_BYTES POSEIDON24_DIGEST_BYTES
     ROOT_PAGE_24_VERSION ROOT_PAGE_24_CAPACITY_LOG2 ROOT_PAGE_24_DIGEST_VER

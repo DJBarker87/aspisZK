@@ -1,6 +1,12 @@
 //! Synchronous worker RPC and OPFS ledger bridge for Aspis V2 browser wallet.
 
 use crate::local_payment_v2::{hex, ReadRpc24};
+pub use crate::local_payment_v2::{
+    bridge_read_owned_24, bridge_reserve_nonce_24, bridge_select_lane_from_8_24,
+    decode_owned_response_24, fixed_8_lane_order_24, reserve_nonce_accepted_24,
+    validate_multiple_accounts_len_24, validate_owned_account_24, BridgeValidationError24,
+    RpcBridgeTransport24, RpcOwnedAccountResponse24, MAX_RPC_ACCOUNT_DATA_BYTES,
+};
 use base64::{engine::general_purpose::STANDARD, Engine};
 use serde_json::{json, Value};
 use solana_program::pubkey::Pubkey;
@@ -56,7 +62,7 @@ impl ReadRpc24 for Bridge24 {
             json!([keys, {"encoding": "base64", "commitment": "finalized"}]),
         ) {
             Ok(resp) => match resp["value"].as_array() {
-                Some(vals) if vals.len() == addresses.len() => addresses
+                Some(vals) if validate_multiple_accounts_len_24(addresses.len(), vals.len()).is_ok() => addresses
                     .iter()
                     .zip(vals.iter())
                     .map(|(addr, v)| decode_owned_value(v, *addr, owner))
@@ -115,10 +121,22 @@ impl ReadRpc24 for Bridge24 {
 }
 
 fn decode_owned_value(value: &Value, address: Pubkey, owner: Pubkey) -> Result<Vec<u8>, String> {
-    if value.is_null() {
+    let is_null = value.is_null();
+    let owner_matches = !is_null && value["owner"].as_str() == Some(&owner.to_string());
+    if is_null {
+        let _ = decode_owned_response_24(RpcOwnedAccountResponse24 {
+            is_null: true,
+            owner_matches: false,
+            data: Vec::new(),
+        });
         return Err(format!("account {address} not found"));
     }
-    if value["owner"].as_str() != Some(&owner.to_string()) {
+    if !owner_matches {
+        let _ = decode_owned_response_24(RpcOwnedAccountResponse24 {
+            is_null: false,
+            owner_matches: false,
+            data: Vec::new(),
+        });
         return Err(format!(
             "account {address} owner mismatch: got {:?}, expected {owner}",
             value["owner"]
@@ -127,23 +145,48 @@ fn decode_owned_value(value: &Value, address: Pubkey, owner: Pubkey) -> Result<V
     let data = STANDARD
         .decode(value["data"][0].as_str().ok_or("missing account data")?)
         .map_err(|e| format!("base64 decode: {e}"))?;
-    if data.len() > 1_000_000 {
-        return Err("account data exceeds limit".into());
+    decode_owned_response_24(RpcOwnedAccountResponse24 {
+        is_null: false,
+        owner_matches: true,
+        data,
+    })
+    .map_err(|_| "account data exceeds limit".to_string())
+}
+
+struct WasmReserveNonceTransport24;
+
+impl RpcBridgeTransport24 for WasmReserveNonceTransport24 {
+    fn fetch_owned_account(
+        &mut self,
+        _slot: usize,
+    ) -> Result<RpcOwnedAccountResponse24, BridgeValidationError24> {
+        Err(BridgeValidationError24::NotFound)
     }
-    Ok(data)
+
+    fn fetch_lanes_batch(
+        &mut self,
+        _order: &[u8; 8],
+    ) -> Result<Vec<RpcOwnedAccountResponse24>, BridgeValidationError24> {
+        Err(BridgeValidationError24::LengthMismatch)
+    }
+
+    fn reserve_nonce_call(&mut self, statement: &[u8; 32], nonce: &[u8; 32]) -> Result<bool, ()> {
+        match Bridge24::new().call(json!({
+            "op": "reserve_nonce",
+            "statement": hex(statement),
+            "nonce": hex(nonce),
+        })) {
+            Ok(val) => Ok(val == json!(true)),
+            Err(_) => Err(()),
+        }
+    }
 }
 
 /// Reserve `(statement_digest, nonce)` in the worker's durable OPFS `nonces.bin` store
 /// before any V2 prover attempt consumes that nonce.
 pub fn reserve_nonce(statement: &[u8; 32], nonce: &[u8; 32]) -> bool {
-    Bridge24::new()
-        .call(json!({
-            "op": "reserve_nonce",
-            "statement": hex(statement),
-            "nonce": hex(nonce),
-        }))
-        .ok()
-        == Some(json!(true))
+    let mut transport = WasmReserveNonceTransport24;
+    bridge_reserve_nonce_24(&mut transport, statement, nonce)
 }
 
 #[wasm_bindgen]

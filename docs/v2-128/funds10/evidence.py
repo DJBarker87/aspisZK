@@ -4,10 +4,11 @@ import hashlib
 import re
 import sys
 
-modules = '''funds.DoubleSpend AspisV2.TypesExternal
+modules = '''funds.DoubleSpend AspisV2.TypesExternal AspisV2.Types AspisV2.FunsExternal
 AspisV2Pool.TypesExternal AspisV2Pool.Types AspisV2Pool.FunsExternal AspisV2Pool.Funs
+AspisV2Pool.JointAliases
 funds2.RuntimeRows24 funds2.MarkerUniqueness24 funds2.VaultCustody24
-funds5.Outer funds5.Handlers AspisV2.Types AspisV2.FunsExternal AspisV2.Funs
+funds5.Outer funds5.Handlers AspisV2.Funs
 Dispatch Calls Adapter Writes Readback Custody Effects Genesis Links Processor
 Sequence Joint Occupancy Canonical Bytes Withdrawal Projection'''.split()
 

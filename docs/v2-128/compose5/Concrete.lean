@@ -23,7 +23,7 @@ structure Operations : Prop where
   height : stackHeightLivenessRow
   clear : clearReturnDataLivenessRow
   verifier : AspisV2.set_return_data_v1 response.to_slice = .ok ()
-  publish : AspisV2Pool.solana_program.program.set_return_data response.to_slice = .ok ()
+  publish : solana_program.program.set_return_data response.to_slice = .ok ()
   recipient : metadata (keys s) (keys s).recipient
   payout : metadata (keys s) (keys s).payout
   lane : readable (a 2)

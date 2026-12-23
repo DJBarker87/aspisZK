@@ -1,4 +1,4 @@
-"""Check recorded V2-PIN-5R hashes, LiteSVM receipts, and run the native verifier.
+"""Check recorded V2-PIN-5 / V2-PIN-5R9 hashes, LiteSVM and devnet5 receipts, and run the native verifier.
 
 Invoked from docs/v2-128/review-v2.sh with the repository root as cwd.
 Uses Python 3.10+ standard library only; no network, no Lean, no build host.
@@ -20,12 +20,18 @@ SHA256SUMS = REVIEW_DIR / "SHA256SUMS"
 CHAIN_DIR = V2_DIR / "b3replay" / "chain-fixtures"
 EVID_DIR = V2_DIR / "v2-pin5-evidence"
 PIN6_DIR = V2_DIR / "pin6"
+PIN15_DIR = V2_DIR / "pin15"
+DEVNET5_BUNDLE_DIR = REVIEW_DIR / "verify_v2" / "devnet5"
+DEVNET5_SRC_DIR = V2_DIR / "devnet5"
 
 CU_CEILING = 1_300_000
 STRICT_CU_LIMIT = 1_299_999
 EXPECTED_PROOF_BYTES = 65_372
 EXPECTED_POOL_ELF = "48502802b3051d76cdd08fbdfe09f8b60b3e3608550210ca6843060d634d7765"
 EXPECTED_VERIFIER_ELF = "722567136051d4bf63a3b7e9cb0c4b372953b36a008c7553b29c7050df8f3a19"
+EXPECTED_REGISTRY_ELF = "c032727193ee26424699825bb58fed11d8effa20329a7e8d4ceda112c5f9d9a3"
+EXPECTED_UPLOAD_ELF = "aea11f3ed74f50e4047b650ae880266ccd316df31057a4edcbb67a9e8b23f08c"
+EXPECTED_DEVNET5_VERIFIER_ID_BOUND = "99c17c09f9978f041f5b4127c73822293c29ec8fbf57059a2ee6c4e3a5273702"
 EXPECTED_PROFILE = "db47c8a23d291b4f0e321af82fe566eee79868e5791355e653787952970519ef"
 EXPECTED_RELEASE = "847c81e2b6aac3b14f5058b7b977f444431462a4c2ae07c58762e85376f13b14"
 
@@ -246,6 +252,34 @@ def replay_receipts() -> None:
         int(keeper[g]["checkpoint_1"]["cu"]) for g in ("sol", "spl")
     )
 
+    # 8. V2-PIN-5R9 client suites (pin15).
+    p15_cli = load_json(PIN15_DIR / "cli.json")
+    check_elf_pins("pin15_cli", p15_cli)
+    require(p15_cli.get("status") == "PASS", "pin15 cli status")
+    p15_cli_peak = max(
+        int(p15_cli["sol"]["transfer_fee37_cu"]),
+        int(p15_cli["sol"]["withdraw_fee37_cu"]),
+        int(p15_cli["spl"]["transfer_fee37_cu"]),
+        int(p15_cli["spl"]["withdraw_fee37_cu"]),
+    )
+    require(p15_cli_peak <= STRICT_CU_LIMIT, f"pin15 cli peak CU {p15_cli_peak}")
+    require(all(p15_cli["negative_checks"].values()), "pin15 cli negative_checks")
+
+    p15_peaks: dict[str, int] = {}
+    for label in ("single", "parallel"):
+        doc = load_json(PIN15_DIR / f"{label}.json")
+        check_elf_pins(f"pin15_{label}", doc)
+        require(doc.get("status") == "PASS", f"pin15 {label} status")
+        aud15 = doc["audits"]
+        require(aud15["receipt_secret_leaks"] == 0 and aud15["user_pubkey_leaks"] == 0, f"pin15 {label} leaks")
+        p15_peaks[label] = max(
+            int(op["verify_cu"])
+            for grp in ("sol", "spl")
+            for op in doc[grp]["operations"]
+            if "verify_cu" in op
+        )
+        require(p15_peaks[label] <= STRICT_CU_LIMIT, f"pin15 {label} peak CU {p15_peaks[label]}")
+
     print("PASS recorded LiteSVM receipts (ELF hashes, proof hashes, return data, conservation, CU <= 1,299,999):")
     print(f"  {'Suite / phase':<42} {'Peak CU':>10} {'Headroom':>10}  {'Notes'}")
     print(f"  {'-' * 42} {'-' * 10} {'-' * 10}  {'-' * 28}")
@@ -258,7 +292,124 @@ def replay_receipts() -> None:
     print(f"  {'ASQ2 worst-case probe (11/11)':<42} {w_peak:>10,} {CU_CEILING - w_peak:>+10,}  {w_peak_case}")
     print(f"  {'PIN-5R wallet E2E (40 rcpts, 176 txs)':<42} {w_peak_cu:>10,} {CU_CEILING - w_peak_cu:>+10,}  {'0 secret/pubkey leaks'}")
     print(f"  {'PIN-5R keeper checkpoints (SOL/SPL)':<42} {keeper_peak:>10,} {CU_CEILING - keeper_peak:>+10,}  {'persist 429, 0 leaks'}")
+    print(f"  {'PIN-5R9 CLI wallet (SOL/SPL, fee 37)':<42} {p15_cli_peak:>10,} {CU_CEILING - p15_cli_peak:>+10,}  {'6/6 negative checks'}")
+    print(f"  {'PIN-5R9 browser 1-thread / 8-thread':<42} {max(p15_peaks.values()):>10,} {CU_CEILING - max(p15_peaks.values()):>+10,}  {p15_peaks['single']:,} / {p15_peaks['parallel']:,} CU, 0 leaks")
     print(f"  Negatives & mutants: record_neg 61/61, pin5_neg 188/188, mutations 70/70 (11/11 REF_M, 3/3 forged)")
+
+
+def check_elf_and_devnet5() -> None:
+    # Confirm bundled devnet5 copies are byte-identical to docs/v2-128/{DEVNET5.md,devnet5/*}.
+    pairs = [
+        (DEVNET5_BUNDLE_DIR / "DEVNET5.md", V2_DIR / "DEVNET5.md"),
+        (DEVNET5_BUNDLE_DIR / "devnet5_evidence.json", DEVNET5_SRC_DIR / "devnet5_evidence.json"),
+        (DEVNET5_BUNDLE_DIR / "authorities_spl.json", DEVNET5_SRC_DIR / "authorities_spl.json"),
+        (DEVNET5_BUNDLE_DIR / "authorities_sol.json", DEVNET5_SRC_DIR / "authorities_sol.json"),
+        (DEVNET5_BUNDLE_DIR / "check_id_binding.sh", DEVNET5_SRC_DIR / "check_id_binding.sh"),
+    ]
+    for bundled, orig in pairs:
+        require(bundled.is_file() and orig.is_file(), f"missing devnet5 file: {bundled} or {orig}")
+        require(
+            sha256_file(bundled) == sha256_file(orig),
+            f"bundled {bundled} differs from {orig}",
+        )
+
+    # Cross-check canonical ELF hashes across pin5/pin5-elf.tsv, pin15/artifacts.tsv, and devnet5 receipts.
+    pin5_elf: dict[str, tuple[int, str]] = {}
+    with (V2_DIR / "pin5" / "pin5-elf.tsv").open() as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            pin5_elf[row["artifact"]] = (int(row["bytes"]), row["sha256"])
+    require(pin5_elf["aspis_r1_cost_probe_program.so"] == (1_761_064, EXPECTED_VERIFIER_ELF), "pin5 verifier ELF")
+    require(pin5_elf["aspis_pool.so"] == (505_272, EXPECTED_POOL_ELF), "pin5 pool ELF")
+
+    pin15_art: dict[str, tuple[int, str]] = {}
+    with (PIN15_DIR / "artifacts.tsv").open() as f:
+        for row in csv.DictReader(f, delimiter="\t"):
+            pin15_art[row["file"]] = (int(row["bytes"]), row["sha256"])
+    require(pin15_art["aspis_r1_cost_probe_program.so"] == pin5_elf["aspis_r1_cost_probe_program.so"], "pin15 vs pin5 verifier ELF")
+    require(pin15_art["aspis_pool.so"] == pin5_elf["aspis_pool.so"], "pin15 vs pin5 pool ELF")
+    require(pin15_art["aspis_registry.so"] == (182_736, EXPECTED_REGISTRY_ELF), "pin15 registry ELF")
+    require(pin15_art["aspis_upload.so"] == (22_152, EXPECTED_UPLOAD_ELF), "pin15 upload ELF")
+
+    ev = load_json(DEVNET5_BUNDLE_DIR / "devnet5_evidence.json")
+    require(ev.get("cluster") == "devnet", "devnet5 cluster != devnet")
+    require(ev.get("solana_core") == "4.5.0", "devnet5 solana_core != 4.5.0")
+    require(ev.get("rpc_url") == "https://api.devnet.solana.com", "devnet5 rpc_url mismatch")
+
+    progs = ev["programs"]
+    require(progs["aspis_pool"]["elf_bytes"] == 505_272 and progs["aspis_pool"]["elf_sha256"] == EXPECTED_POOL_ELF, "devnet5 pool ELF")
+    require(progs["aspis_registry"]["elf_bytes"] == 182_736 and progs["aspis_registry"]["elf_sha256"] == EXPECTED_REGISTRY_ELF, "devnet5 registry ELF")
+    require(progs["aspis_upload"]["elf_bytes"] == 22_152 and progs["aspis_upload"]["elf_sha256"] == EXPECTED_UPLOAD_ELF, "devnet5 upload ELF")
+    require(
+        progs["aspis_r1_cost_probe_program"]["elf_bytes"] == 1_761_064
+        and progs["aspis_r1_cost_probe_program"]["elf_sha256_id_bound"] == EXPECTED_DEVNET5_VERIFIER_ID_BOUND,
+        "devnet5 ID-bound verifier ELF",
+    )
+
+    # Confirm authorities snapshots match program IDs, hashes, and frozen Registry V1 bindings.
+    for pool_name in ("spl", "sol"):
+        auth = load_json(DEVNET5_BUNDLE_DIR / f"authorities_{pool_name}.json")
+        require(auth == ev["authorities"][pool_name], f"devnet5 authorities_{pool_name} mismatch")
+        for pname in ("aspis_pool", "aspis_registry", "aspis_upload", "aspis_r1_cost_probe_program"):
+            require(auth["programs"][pname]["program"] == progs[pname]["program_id"], f"auth {pool_name} {pname} ID")
+        reg = auth["registry"]
+        require(
+            reg["version"] == 1
+            and reg["authority"] is None
+            and reg["statement_version"] == 2
+            and reg["profile_binding_hex"] == EXPECTED_PROFILE
+            and reg["release_binding_hex"] == EXPECTED_RELEASE,
+            f"devnet5 {pool_name} registry binding mismatch",
+        )
+
+    # Confirm check_id_binding.sh embeds the exact deployed verifier/pool/registry IDs.
+    match_script = (DEVNET5_BUNDLE_DIR / "check_id_binding.sh").read_text()
+    for key in ("aspis_r1_cost_probe_program", "aspis_pool", "aspis_registry"):
+        require(progs[key]["program_id"] in match_script, f"check_id_binding.sh missing {key} program ID")
+
+    # Confirm 8-payment matrix and 12 on-chain negative rejections.
+    matrix = ev["matrix"]
+    require(len(matrix) == 8, f"devnet5 matrix length {len(matrix)} != 8")
+    peak_cu = 0
+    peak_case = ""
+    for m in matrix:
+        cu = int(m["cu_consumed"])
+        require(int(m["proof_bytes"]) == EXPECTED_PROOF_BYTES, f"devnet5 {m['case']} proof_bytes")
+        require(int(m["cu_limit"]) == STRICT_CU_LIMIT and cu <= STRICT_CU_LIMIT, f"devnet5 {m['case']} cu={cu}")
+        require(int(m["headroom_below_1300000"]) == CU_CEILING - cu, f"devnet5 {m['case']} headroom")
+        require(int(m["return_data_bytes"]) == 888 and m["replay_rejected"] is True, f"devnet5 {m['case']} return/replay")
+        if cu > peak_cu:
+            peak_cu, peak_case = cu, m["case"]
+
+    negs = ev["negatives"]
+    require(len(negs) == 12, f"devnet5 negatives length {len(negs)} != 12")
+    for n in negs:
+        require(n["state_unchanged"] is True and isinstance(n.get("err"), dict) and "InstructionError" in n["err"], f"devnet5 negative {n}")
+
+    # Confirm exact lamport reconciliation.
+    led = ev["lamport_ledger"]
+    net_spent = int(led["payer_start"]) - int(led["payer_after_recovery"])
+    components = (
+        int(led["open_upgradeable_programs_rent"])
+        + int(led["unrecoverable_pdas_and_mint_rent"])
+        + int(led["sol_vault_unwithdrawn_principal"])
+        + int(led["reconciled_total_tx_fees"])
+    )
+    require(
+        int(led["open_buffers_remaining"]) == 0
+        and net_spent == int(led["total_net_spent"]) == components,
+        f"devnet5 lamport reconciliation mismatch: net={net_spent} vs components={components}",
+    )
+
+    print("PASS ELF hash cross-check (pin5/pin5-elf.tsv, pin15/artifacts.tsv, devnet5 receipts):")
+    print(f"  pool     {EXPECTED_POOL_ELF} (505,272 B)")
+    print(f"  verifier {EXPECTED_VERIFIER_ELF} (1,761,064 B canonical; devnet5 ID-bound {EXPECTED_DEVNET5_VERIFIER_ID_BOUND[:16]}...)")
+    print(f"  registry {EXPECTED_REGISTRY_ELF} (182,736 B)")
+    print(f"  upload   {EXPECTED_UPLOAD_ELF} (22,152 B)")
+    print(
+        f"PASS devnet5 live receipt (solana-core 4.5.0, 4 program IDs, "
+        f"8/8 matrix peak {peak_cu:,} CU on {peak_case} [{CU_CEILING - peak_cu:+,} vs 1,300,000], "
+        f"12/12 negative rejections state_unchanged=true, lamports reconciled with 0 diff)"
+    )
 
 
 def chain_checks_ok(cc: dict) -> bool:
@@ -288,6 +439,8 @@ def main() -> int:
     ap.add_argument("--verifier-bin", type=Path, required=True, help="path to built aspis-v2-review binary")
     args = ap.parse_args()
     check_sha256sums()
+    print()
+    check_elf_and_devnet5()
     print()
     replay_receipts()
     print()

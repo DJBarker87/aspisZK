@@ -17,19 +17,19 @@ def domain := Array.make 32#usize [85#u8,85#u8,85#u8,85#u8,85#u8,85#u8,85#u8,85#
 def req : PairForestTerminalRequest24 :=
   ⟨profile,release,program,3#u8,1#u64,fixturePub.payment⟩
 
-theorem commonBinding (e : JointExternalAgreement24) (p r k d : B32)
+theorem commonBinding (p r k d : B32)
     (i : U8) (c l : U64) (pay : Array U8 316#usize) :
     AspisV2Pool.pair_forest_w24.binding_24 p r k d i c l pay.to_slice =
       binding_24 p r k d i c l pay := by
   unfold AspisV2Pool.pair_forest_w24.binding_24 binding_24 sol_hash
-  simp only [lift,bind_ok,e.hashv_eq,e.hash_to_bytes_eq]
+  simp only [lift,bind_ok]
 
 def digestRow := AspisV2Pool.pair_forest_w24.binding_24 profile release program domain
     3#u8 1#u64 1#u64 payBytes.to_slice = .ok binding
 
-theorem encoded (e : JointExternalAgreement24) (sha : digestRow) :
+theorem encoded (sha : digestRow) :
     encode_result_w24 req 1#u64 payBytes candidate.to_slice = .ok (.Ok responseVec) :=
-  encode req domain rfl ((commonBinding e _ _ _ _ _ _ _ _).symm.trans sha)
+  encode req domain rfl ((commonBinding _ _ _ _ _ _ _ _).symm.trans sha)
 
 theorem checkpoints : verifier.checkpoint_size .S2 = .ok 1768#usize := by
   have f : transport.Variant.folds .S2 = .ok 2#usize := by

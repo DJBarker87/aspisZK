@@ -15,13 +15,15 @@
 //! - Pair leaves encode occupancy explicitly in lane `22` under
 //!   `PAIR_LEAF_COMPRESSION_TWEAK = M31(0x4153_1006)`. Every canonical commitment
 //!   in `M31^10` is accepted unconditionally (no `cm[9] == 0` sentinel refusal).
-//! - `hash_to_digest24` samples each `M31` limb by unbiased 31-bit rejection
-//!   sampling (rejecting `2^31 - 1 = P` from a counter-incremented SHA-256 stream,
-//!   with no modular fold and no limb-9 clamp). Zero-value dummy change keys draw
+//! - `derive_identity_key_24_with_digest` samples each `M31` limb by unbiased 31-bit
+//!   rejection sampling (rejecting `2^31 - 1 = P` from a counter-incremented SHA-256
+//!   stream, with no modular fold and no limb-9 clamp). Zero-value dummy change keys draw
 //!   uniformly from `M31^10` via the same rejection-sampled derivation.
 //! - Secret note types redact `Debug` and zeroise on drop (`ZeroizeOnDrop`).
 
+use aspis_core::digest::Digest32;
 use aspis_core::field::{M31, P};
+use aspis_prover::host_hashv;
 use aspis_statement::poseidon24::{
     decode_digest24_canonical, derive_deposit_salt_24 as p24_derive_deposit_salt_24,
     derive_nullifier_24, derive_output_salts_24 as p24_derive_output_salts_24,
@@ -30,8 +32,19 @@ use aspis_statement::poseidon24::{
 };
 use aspis_statement::VALUE_LIMIT;
 use core::fmt;
-use sha2::{Digest as _, Sha256};
 use zeroize::{Zeroize, ZeroizeOnDrop};
+
+/// Zero-sized `Digest32` adapter invoking `aspis_prover::host_hashv` directly without a
+/// function-pointer field (byte-identical to `LegacyHashFn(HOST_HASH)` and transparent to Aeneas).
+#[derive(Clone, Copy)]
+pub struct HostDigest24;
+
+impl Digest32 for HostDigest24 {
+    #[inline]
+    fn digest(&self, parts: &[&[u8]]) -> [u8; 32] {
+        host_hashv(parts)
+    }
+}
 
 /// Active note-format profile identifier.
 pub const NOTE_FORMAT_VERSION: &str = "v2-pin5";
@@ -222,6 +235,7 @@ impl OwnedNote24 {
 /// Draw a canonical `Digest24` by unbiased 31-bit rejection sampling: mask each
 /// 32-bit word to 31 bits (`0..=2^31 - 1`), reject `P = 2^31 - 1`, and accept
 /// `masked < P` with no modular fold and no limb-9 clamp (`SENTINEL.md` §2.1).
+#[cfg(test)]
 fn digest24_from_word_stream<F: FnMut() -> u32>(mut next_word: F) -> Digest24 {
     let mut out = [M31::ZERO; 10];
     for limb in &mut out {
@@ -236,37 +250,57 @@ fn digest24_from_word_stream<F: FnMut() -> u32>(mut next_word: F) -> Digest24 {
     out
 }
 
-/// Map `(domain, material)` deterministically to an exact uniform `Digest24` in
-/// `M31^10` by unbiased 31-bit rejection sampling over a counter-incremented
-/// domain-separated SHA-256 stream (`ctr` encoded little-endian as `u32`).
-/// Performs no modular fold and no limb-9 clamp (`TVD = 0` in the ROM).
-fn hash_to_digest24(domain: &[u8], material: &[&[u8]]) -> Digest24 {
+fn identity_block_24<D: Digest32>(account_seed: &[u8; 32], ctr: u32, digest: D) -> [u8; 32] {
+    let ctr_bytes = [
+        ctr as u8,
+        (ctr >> 8u32) as u8,
+        (ctr >> 16u32) as u8,
+        (ctr >> 24u32) as u8,
+    ];
+    digest.digest(&[IDENTITY_KEY_24_DOMAIN, &ctr_bytes, account_seed])
+}
+
+/// Derive the width-24 spending (`nullifier_key`) deterministically from a 32-byte
+/// account seed using an arbitrary `Digest32` provider and unbiased 31-bit rejection
+/// sampling over the counter-incremented domain-separated stream (`SENTINEL.md` §2.1).
+pub fn derive_identity_key_24_with_digest<D: Digest32>(
+    account_seed: &[u8; 32],
+    digest: D,
+) -> Digest24 {
+    let mut out = [M31::ZERO; 10];
     let mut ctr: u32 = 0;
     let mut block = [0u8; 32];
-    let mut word_idx: usize = 8; // trigger refill on first call
-    let out = digest24_from_word_stream(|| {
-        if word_idx == 8 {
-            let mut h = Sha256::new();
-            h.update(domain);
-            h.update(ctr.to_le_bytes());
-            for m in material {
-                h.update(m);
+    let mut word_idx: usize = 8;
+    let mut i: usize = 0;
+    while i < 10 {
+        let mut accepted = false;
+        while !accepted {
+            if word_idx == 8 {
+                block = identity_block_24(account_seed, ctr, digest);
+                ctr = ctr.wrapping_add(1);
+                word_idx = 0;
             }
-            block.copy_from_slice(&h.finalize());
-            ctr = ctr.wrapping_add(1);
-            word_idx = 0;
+            let b0 = block[4 * word_idx] as u32;
+            let b1 = block[4 * word_idx + 1] as u32;
+            let b2 = block[4 * word_idx + 2] as u32;
+            let b3 = block[4 * word_idx + 3] as u32;
+            let raw = b0 | (b1 << 8u32) | (b2 << 16u32) | (b3 << 24u32);
+            word_idx += 1;
+            let masked = raw & 0x7fff_ffff;
+            if masked < P {
+                out[i] = M31(masked);
+                accepted = true;
+            }
         }
-        let raw = u32::from_le_bytes(block[4 * word_idx..4 * word_idx + 4].try_into().unwrap());
-        word_idx += 1;
-        raw
-    });
+        i += 1;
+    }
     block.zeroize();
     out
 }
 
 /// Derive the width-24 spending (`nullifier_key`) deterministically from a 32-byte account seed.
 pub fn derive_identity_key_24(account_seed: &[u8; 32]) -> Digest24 {
-    hash_to_digest24(IDENTITY_KEY_24_DOMAIN, &[account_seed])
+    derive_identity_key_24_with_digest(account_seed, HostDigest24)
 }
 
 /// Derive the width-24 `owner_key` from a width-24 `nullifier_key`.
@@ -350,21 +384,21 @@ pub fn construct_deposit_note_24_at(
 }
 
 /// Sample a fresh uniform canonical key in `M31^10` via `getrandom` and unbiased
-/// 31-bit rejection sampling (`hash_to_digest24`, no modular fold, no limb-9 clamp).
-fn sample_uniform_key_24() -> Result<Digest24, NoteFormatError> {
+/// 31-bit rejection sampling (`derive_identity_key_24_with_digest`, no modular fold,
+/// no limb-9 clamp).
+pub fn sample_uniform_key_24_with_digest<D: Digest32>(
+    digest: D,
+) -> Result<Digest24, NoteFormatError> {
     let mut seed = [0u8; 32];
     getrandom::fill(&mut seed).map_err(|_| NoteFormatError::EntropyFailed)?;
-    let nk = derive_identity_key_24(&seed);
+    let nk = derive_identity_key_24_with_digest(&seed, digest);
     seed.zeroize();
     Ok(nk)
 }
 
-/// Construct the `(recipient, change)` output notes for a `V2-PIN-5` private transfer,
-/// deriving both salts from `S = derive_nullifier_state_24(input_nullifier_key, input_salt)`
-/// via Option D1 parallel squeezes (`FAERIE-V2.md` §2.2). Under Option B3 every canonical
-/// commitment in `M31^10` (including `cm[9] == 0`) is accepted without refusal or retry.
-/// Zero-value dummy change keys are drawn via unbiased rejection sampling in `M31^10`.
-pub fn construct_transfer_outputs_24(
+/// Construct the `(recipient, change)` output notes for a `V2-PIN-5` private transfer
+/// using an arbitrary `Digest32` provider for zero-value dummy change keys.
+pub fn construct_transfer_outputs_24_with_digest<D: Digest32>(
     input_nullifier_key: &Digest24,
     input_salt: &Digest24,
     recipient_owner_key: &Digest24,
@@ -372,6 +406,7 @@ pub fn construct_transfer_outputs_24(
     self_nullifier_key: &Digest24,
     change_value: u32,
     asset_id: u32,
+    digest: D,
 ) -> Result<(NoteOpening24, OwnedNote24), NoteFormatError> {
     if recipient_value == 0 {
         return Err(NoteFormatError::ZeroValueNotAllowed);
@@ -387,7 +422,7 @@ pub fn construct_transfer_outputs_24(
         NoteOpening24::from_digests(recipient_owner_key, recipient_value, asset_id, &recipient_salt)?;
 
     let (change_nk, change_owner) = if change_value == 0 {
-        let nk = sample_uniform_key_24()?;
+        let nk = sample_uniform_key_24_with_digest(digest)?;
         let owner = owner_key_from_nullifier_key_24(&nk);
         (nk, owner)
     } else {
@@ -407,16 +442,41 @@ pub fn construct_transfer_outputs_24(
     ))
 }
 
-/// Construct the change note (`value >= 0`) for a `V2-PIN-5` withdrawal, deriving its salt
-/// via `extract_packed_salt_24(&derive_salt_state_from_nullifier_state_24(&S, DOMAIN_CHANGE_SALT))`
-/// (`FAERIE-V2.md` §2.2). Under Option B3 every canonical commitment in `M31^10`
-/// (including `cm[9] == 0`) is accepted without refusal or retry.
-pub fn construct_withdrawal_change_24(
+/// Construct the `(recipient, change)` output notes for a `V2-PIN-5` private transfer,
+/// deriving both salts from `S = derive_nullifier_state_24(input_nullifier_key, input_salt)`
+/// via Option D1 parallel squeezes (`FAERIE-V2.md` §2.2). Under Option B3 every canonical
+/// commitment in `M31^10` (including `cm[9] == 0`) is accepted without refusal or retry.
+/// Zero-value dummy change keys are drawn via unbiased rejection sampling in `M31^10`.
+pub fn construct_transfer_outputs_24(
+    input_nullifier_key: &Digest24,
+    input_salt: &Digest24,
+    recipient_owner_key: &Digest24,
+    recipient_value: u32,
+    self_nullifier_key: &Digest24,
+    change_value: u32,
+    asset_id: u32,
+) -> Result<(NoteOpening24, OwnedNote24), NoteFormatError> {
+    construct_transfer_outputs_24_with_digest(
+        input_nullifier_key,
+        input_salt,
+        recipient_owner_key,
+        recipient_value,
+        self_nullifier_key,
+        change_value,
+        asset_id,
+        HostDigest24,
+    )
+}
+
+/// Construct the change note (`value >= 0`) for a `V2-PIN-5` withdrawal using an
+/// arbitrary `Digest32` provider for zero-value dummy change keys.
+pub fn construct_withdrawal_change_24_with_digest<D: Digest32>(
     input_nullifier_key: &Digest24,
     input_salt: &Digest24,
     self_nullifier_key: &Digest24,
     change_value: u32,
     asset_id: u32,
+    digest: D,
 ) -> Result<OwnedNote24, NoteFormatError> {
     if change_value >= VALUE_LIMIT {
         return Err(NoteFormatError::InvalidValue);
@@ -426,7 +486,7 @@ pub fn construct_withdrawal_change_24(
     }
     let (change_salt, _) = derive_output_salts_24(input_nullifier_key, input_salt);
     let (change_nk, change_owner) = if change_value == 0 {
-        let nk = sample_uniform_key_24()?;
+        let nk = sample_uniform_key_24_with_digest(digest)?;
         let owner = owner_key_from_nullifier_key_24(&nk);
         (nk, owner)
     } else {
@@ -441,6 +501,27 @@ pub fn construct_withdrawal_change_24(
         nullifier_key: change_nk,
         opening: change_opening,
     })
+}
+
+/// Construct the change note (`value >= 0`) for a `V2-PIN-5` withdrawal, deriving its salt
+/// via `extract_packed_salt_24(&derive_salt_state_from_nullifier_state_24(&S, DOMAIN_CHANGE_SALT))`
+/// (`FAERIE-V2.md` §2.2). Under Option B3 every canonical commitment in `M31^10`
+/// (including `cm[9] == 0`) is accepted without refusal or retry.
+pub fn construct_withdrawal_change_24(
+    input_nullifier_key: &Digest24,
+    input_salt: &Digest24,
+    self_nullifier_key: &Digest24,
+    change_value: u32,
+    asset_id: u32,
+) -> Result<OwnedNote24, NoteFormatError> {
+    construct_withdrawal_change_24_with_digest(
+        input_nullifier_key,
+        input_salt,
+        self_nullifier_key,
+        change_value,
+        asset_id,
+        HostDigest24,
+    )
 }
 
 #[cfg(test)]
@@ -472,7 +553,7 @@ mod tests {
     }
 
     #[test]
-    fn unbiased_hash_to_digest24_rejects_p_and_keeps_zero_limb9() {
+    fn unbiased_derive_identity_key_24_rejects_p_and_keeps_zero_limb9() {
         // Feed P (must be rejected), 0x8000_0000 (masked=0, kept), 1..=8, P (rejected),
         // 0xffffffff (masked=P, rejected), and 0 (limb 9, MUST NOT be clamped to 1).
         let stream = [
@@ -612,5 +693,60 @@ mod tests {
         assert!(dbg.contains("<redacted>"), "expected redacted debug: {dbg}");
         assert!(!dbg.contains(&format!("{:?}", note.opening().salt_bytes())));
         assert!(!dbg.contains(&format!("{:?}", note.nullifier_key_bytes())));
+    }
+
+    /// Verify `derive_identity_key_24_with_digest` agrees bit-for-bit with direct
+    /// `sha2::Sha256` rejection sampling and preserves `0` in limb 9.
+    #[test]
+    fn derive_identity_key_with_digest_matches_sha2_and_rejects_p() {
+        use sha2::{Digest as _, Sha256};
+
+        for seed_byte in [0x00u8, 0x11, 0x7f, 0xff] {
+            let seed = [seed_byte; 32];
+            let got = derive_identity_key_24(&seed);
+            let mut ctr: u32 = 0;
+            let mut block = [0u8; 32];
+            let mut word_idx: usize = 8;
+            let expected = digest24_from_word_stream(|| {
+                if word_idx == 8 {
+                    let mut h = Sha256::new();
+                    h.update(IDENTITY_KEY_24_DOMAIN);
+                    h.update(ctr.to_le_bytes());
+                    h.update(seed);
+                    block.copy_from_slice(&h.finalize());
+                    ctr = ctr.wrapping_add(1);
+                    word_idx = 0;
+                }
+                let raw =
+                    u32::from_le_bytes(block[4 * word_idx..4 * word_idx + 4].try_into().unwrap());
+                word_idx += 1;
+                raw
+            });
+            assert_eq!(got, expected);
+        }
+
+        #[derive(Clone, Copy)]
+        struct MockStream;
+        impl Digest32 for MockStream {
+            fn digest(&self, parts: &[&[u8]]) -> [u8; 32] {
+                let ctr = u32::from_le_bytes(parts[1].try_into().unwrap());
+                let words: [u32; 8] = if ctr == 0 {
+                    [P, 0x8000_0000, 1, 2, 3, 4, 5, 6]
+                } else {
+                    [7, 8, P, 0xffff_ffff, 0, 9, 10, 11]
+                };
+                let mut out = [0u8; 32];
+                for (i, w) in words.iter().enumerate() {
+                    out[4 * i..4 * i + 4].copy_from_slice(&w.to_le_bytes());
+                }
+                out
+            }
+        }
+        let mocked = derive_identity_key_24_with_digest(&[0u8; 32], MockStream);
+        assert_eq!(mocked[0], M31::ZERO);
+        for i in 1..9 {
+            assert_eq!(mocked[i], M31(i as u32));
+        }
+        assert_eq!(mocked[9], M31::ZERO);
     }
 }

@@ -16,7 +16,8 @@
 //!   - `delivery_digest = SHA-256("aspis-delivery-digest-v1" || carrier[208..])`,
 //!     matching `programs/aspis-pool/src/pair_forest.rs:2665` identically.
 
-use crate::note_format_v2::{NoteOpening24, DIGEST24_BYTES};
+use crate::note_format_v2::{HostDigest24, NoteOpening24, DIGEST24_BYTES};
+use aspis_core::digest::Digest32;
 use aspis_pq_notes::{
     ChangeNoteKey, XWingCiphertext, XWingDecapsulationKey, XWingPublicKey, XWING_CIPHERTEXT_BYTES,
     XWING_HPKE_KEM_ID,
@@ -546,19 +547,81 @@ pub fn opfs_open_bytes(
     Ok(buf)
 }
 
+fn push_bytes_env(out: &mut Vec<u8>, src: &[u8]) {
+    let mut i = 0usize;
+    while i < src.len() {
+        out.push(src[i]);
+        i += 1;
+    }
+}
+
+fn push_zeros_env(out: &mut Vec<u8>, count: usize) {
+    let mut i = 0usize;
+    while i < count {
+        out.push(0u8);
+        i += 1;
+    }
+}
+
+/// Pure, `Digest32`-generic `delivery_digest = H("aspis-delivery-digest-v1" || ciphertexts)`,
+/// matching `programs/aspis-pool/src/pair_forest.rs:2717-2721`.
+pub fn delivery_digest_24_with_digest<D: Digest32>(
+    recipient_ct: Option<&[u8; RECIPIENT_ENVELOPE_24_BYTES]>,
+    change_ct: &[u8; CHANGE_ENVELOPE_24_BYTES],
+    digest: D,
+) -> [u8; 32] {
+    match recipient_ct {
+        Some(r) => digest.digest(&[POOL_V1_DELIVERY_DIGEST_DOMAIN, r, change_ct]),
+        None => digest.digest(&[POOL_V1_DELIVERY_DIGEST_DOMAIN, change_ct]),
+    }
+}
+
 /// Compute `delivery_digest = SHA-256("aspis-delivery-digest-v1" || ciphertexts)`, matching
 /// `programs/aspis-pool/src/pair_forest.rs:2717-2721`.
 pub fn delivery_digest_24(
     recipient_ct: Option<&[u8; RECIPIENT_ENVELOPE_24_BYTES]>,
     change_ct: &[u8; CHANGE_ENVELOPE_24_BYTES],
 ) -> [u8; 32] {
-    let mut h = Sha256::new();
-    h.update(POOL_V1_DELIVERY_DIGEST_DOMAIN);
-    if let Some(r) = recipient_ct {
-        h.update(r);
+    delivery_digest_24_with_digest(recipient_ct, change_ct, HostDigest24)
+}
+
+/// Pure, `Digest32`-generic `ASC8` v2 delivery carrier builder for a width-24 `ASQ2` spend.
+pub fn encode_carrier_24_with_digest<D: Digest32>(
+    withdrawal: bool,
+    request_hash: &[u8; 32],
+    recipient_ct: Option<&[u8; RECIPIENT_ENVELOPE_24_BYTES]>,
+    change_ct: &[u8; CHANGE_ENVELOPE_24_BYTES],
+    digest: D,
+) -> Result<(Vec<u8>, [u8; 32]), Envelope24Error> {
+    let is_none = match recipient_ct {
+        Some(_) => false,
+        None => true,
+    };
+    if withdrawal != is_none {
+        return Err(Envelope24Error::InvalidCarrier);
     }
-    h.update(change_ct);
-    h.finalize().into()
+    let total = if withdrawal {
+        ASC8_V2_WITHDRAWAL_CARRIER_24_BYTES
+    } else {
+        ASC8_V2_TRANSFER_CARRIER_24_BYTES
+    };
+    let binding = digest.digest(&[CARRIER_BINDING_DOMAIN, request_hash]);
+    let mut out = Vec::with_capacity(total);
+    push_bytes_env(&mut out, &POOL_V1_DELIVERY_CARRIER_MAGIC);
+    out.push(POOL_V2_DELIVERY_CARRIER_VERSION);
+    out.push(if withdrawal { 2 } else { 1 }); // offset 5 = POOL_V1_DELIVERY_CARRIER_KIND_OFFSET
+    out.push(if withdrawal { 0x02 } else { 0x03 }); // offset 6 = presence_mask
+    push_zeros_env(&mut out, 5); // offsets 7..12
+    out.push(ASC8_V2_SCHEME_W24_XWING); // offset 12 = POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET
+    push_zeros_env(&mut out, 3); // offsets 13..16
+    push_bytes_env(&mut out, &binding); // offsets 16..48
+    push_zeros_env(&mut out, 160); // offsets 48..208 = ASC8_V2_HEADER_BYTES
+    if let Some(r) = recipient_ct {
+        push_bytes_env(&mut out, r);
+    }
+    push_bytes_env(&mut out, change_ct);
+    let deliv = delivery_digest_24_with_digest(recipient_ct, change_ct, digest);
+    Ok((out, deliv))
 }
 
 /// Build the exact `ASC8` v2 delivery carrier instruction data for a width-24 `ASQ2` spend.
@@ -568,34 +631,7 @@ pub fn encode_carrier_24(
     recipient_ct: Option<&[u8; RECIPIENT_ENVELOPE_24_BYTES]>,
     change_ct: &[u8; CHANGE_ENVELOPE_24_BYTES],
 ) -> Result<(Vec<u8>, [u8; 32]), Envelope24Error> {
-    if withdrawal != recipient_ct.is_none() {
-        return Err(Envelope24Error::InvalidCarrier);
-    }
-    let total = if withdrawal {
-        ASC8_V2_WITHDRAWAL_CARRIER_24_BYTES
-    } else {
-        ASC8_V2_TRANSFER_CARRIER_24_BYTES
-    };
-    let mut out = vec![0u8; total];
-    out[0..4].copy_from_slice(&POOL_V1_DELIVERY_CARRIER_MAGIC);
-    out[4] = POOL_V2_DELIVERY_CARRIER_VERSION;
-    out[POOL_V1_DELIVERY_CARRIER_KIND_OFFSET] = if withdrawal { 2 } else { 1 };
-    out[6] = if withdrawal { 0x02 } else { 0x03 }; // presence_mask: bit0=recipient, bit1=change
-    out[POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET] = ASC8_V2_SCHEME_W24_XWING;
-    let mut bh = Sha256::new();
-    bh.update(CARRIER_BINDING_DOMAIN);
-    bh.update(request_hash);
-    let binding: [u8; 32] = bh.finalize().into();
-    out[16..48].copy_from_slice(&binding);
-
-    let mut pos = ASC8_V2_HEADER_BYTES;
-    if let Some(r) = recipient_ct {
-        out[pos..pos + RECIPIENT_ENVELOPE_24_BYTES].copy_from_slice(r);
-        pos += RECIPIENT_ENVELOPE_24_BYTES;
-    }
-    out[pos..pos + CHANGE_ENVELOPE_24_BYTES].copy_from_slice(change_ct);
-    let digest = delivery_digest_24(recipient_ct, change_ct);
-    Ok((out, digest))
+    encode_carrier_24_with_digest(withdrawal, request_hash, recipient_ct, change_ct, HostDigest24)
 }
 
 /// Extract `(Option<recipient_ct>, change_ct)` and verify `delivery_digest` from an `ASC8` v2 carrier.

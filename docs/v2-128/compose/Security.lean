@@ -43,7 +43,6 @@ theorem missed_le : mass E.law E.missed ≤ starkTerm Q k + shaTerm Q := by
 
 structure Runtime : Prop where
   sdk : AdoptedV1SdkRows24 E.pool.pid E.pool.sys E.pool.cb E.pool.rb E.pool.cl
-  joint : JointExternalAgreement24
   alloc : V2.Refine.Rev.VerifierAllocations
   history : ∀ s, HistoryW24 E.pool.pid E.pool.sys E.pool.vault E.pool.cb E.pool.cl
     (E.run s).initial (E.run s).final (E.run s).events
