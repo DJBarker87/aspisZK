@@ -2,7 +2,7 @@
 
 **Proved in Lean.** We bounded every finite prefix of the translated verifier by **1,369 SHA-256 calls**. We also proved recovery of fresh accepted batches when the client interleaves verification, its own queries and requests for honest proofs. We used the existing campaign error allowance once. Recovery retains the two allocation premises of the forward refinement.
 
-**Target not yet established.** We seek more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and pool settlement in one transaction after staging. The results below concern the [two verifier questions](REFEREE-CAMPAIGN.md) at the translation and random-oracle boundaries.
+We seek more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and pool settlement in one transaction after staging. The results below concern the [two verifier questions](REFEREE-CAMPAIGN.md) at the translation and random-oracle boundaries.
 
 We used [V2-PIN-2](V2-PIN-2.md), with verifier ELF `86bd5702ea04b279a387f6b3d7100f87548ba4b929427533b96f6989da1e1e9d`, verifier `AspisV2/Funs.lean` SHA-256 `d43f85478bf9f5113279e685e4131e36f02e221edf18d4c9af527fb8538deff1` and pool ELF `af42551c`. We changed no Rust source, overlay, binary, pin or toolchain.
 

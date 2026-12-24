@@ -33,7 +33,7 @@ In a separate [Python calculation](prover9/audit.py) I formed the eight weights 
 3. Establish canonicality and the circle parametrisation at replay. Derive the prepared state and its challenges from the padded vector, the checked geometry and its line coordinates, the projection, joint base, line sums, equality test and both relation rounds. The precise equations are in [Replay9.lean](prover9/Replay9.lean).
 4. Prove the six-frame equality in Lean. For the original Compose issuance predicate, which fixes the hash function, the [issuance result](prover9/Special9.lean) also requires agreement with the specified SHA-256 function.
 
-Target not yet established. More than 128 bits of classical security without grinding still requires the concrete hash and shared-log arguments, the remaining PIN-5 refinements and correspondence with the compiled runtime and settlement path. The [earlier signed measurement](EXTRACT6.md) was 1,264,808 CU for verification and pool settlement in one transaction after staging, within 1,300,000 CU. I changed no on-chain code and made no new CU measurement.
+More than 128 bits of classical security without grinding still requires the concrete hash and shared-log arguments, the remaining PIN-5 refinements and correspondence with the compiled runtime and settlement path. The [earlier signed measurement](EXTRACT6.md) was 1,264,808 CU for verification and pool settlement in one transaction after staging, within 1,300,000 CU. I changed no on-chain code and made no new CU measurement.
 
 ## Reproduction
 

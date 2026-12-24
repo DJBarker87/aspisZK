@@ -59,7 +59,7 @@ The following [rational estimates](b3model/grid.csv) agree to the displayed prec
 
 I [proved the arithmetic](b3model/Figures.lean) for B = S under both allowances and for the quadratic choice under FRONT. The respective ceilings are 0.659000014 × 2⁻³⁷ and 0.659000050 × 2⁻³⁷. In both cases (ε/Q)⁵ < 2⁻⁶⁶⁸. Work normalisation at one budget does not establish overall security.
 
-Target not yet established. In addition to the running-prover and recovery obligations above, the remaining work includes fixed-permutation bounds for the witnessed games and routed searches, B3 execution and work receipts for the reductions, the SHA-256 birthday limit, and an implementation proof and measurement of verification plus pool settlement in one transaction within 1,300,000 CU after staging, without grinding.
+In addition to the running-prover and recovery obligations above, the remaining work includes fixed-permutation bounds for the witnessed games and routed searches, B3 execution and work receipts for the reductions, the SHA-256 birthday limit, and an implementation proof and measurement of verification plus pool settlement in one transaction within 1,300,000 CU after staging, without grinding.
 
 ## Where this comes from
 

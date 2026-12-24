@@ -1,6 +1,6 @@
 # Aspis V2 mathematical models, pass 5
 
-**Target not yet established.** We seek more than 128 bits of classical security without grinding. After proof staging, verification and settlement, including the pool operations, must fit in one transaction using at most 1,300,000 CU. Here we work in the random-oracle and algebraic models. We have neither measured CU nor proved a correspondence with Rust.
+We seek more than 128 bits of classical security without grinding. After proof staging, verification and settlement, including the pool operations, must fit in one transaction using at most 1,300,000 CU. Here we work in the random-oracle and algebraic models. We have neither measured CU nor proved a correspondence with Rust.
 
 For an observer making at most $2^{96}$ external reads, we proved a conditional statistical distance below $2^{-130.9998}$ for one proof. For the same model of an honest attempt we obtained a publication probability above $0.9387089$ under explicit sampling and minor conditions. In the soundness calculation we proved a bound on the cost of a single read and a reduction for an adaptive log of byte strings. The cost of summing over the log matters. At $2^{96}$ reads the resulting upper bound on the probability of a log with no clean completion is about $2^{-37.60}$. We cannot infer 128 bits of payment security from the privacy exponent or from the cost of one read.
 

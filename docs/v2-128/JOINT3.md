@@ -2,7 +2,7 @@
 
 I merged the repaired joint campaign theorem (`V2Model.B3.Together.joint96` in [JOINT2.md](JOINT2.md)) and the extended batch-extraction and checkpoint-history theorem (`V2Model.B3.Hist.joint96` in [HISTEXT.md](HISTEXT.md)) into one parametric model theorem, `V2Model.B3.Joint3.joint`, together with its concrete parameter specialisation `V2Model.B3.Joint3.joint96_ext`. The combined theorem resolves the referee findings in [REFEREE-JOINT2.md](REFEREE-JOINT2.md) and [REFEREE-HISTEXT.md](REFEREE-HISTEXT.md) while keeping the design collision level `M` an explicit parameter. All 29 Lean modules in the modified closure compiled on `BUILD_HOST` inside isolated `6G/8G` zero-swap scopes (`71.25` s summed wall time, `5,084,672` KiB peak RSS, zero swaps, and `137/137` standard-axiom audits), and both pin gates pass (`pin_check4.sh` `35/35`, `pin_check5.sh` `38/38`).
 
-Target not yet established. Achieving more than 128 bits of classical security without grinding inside 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging requires discharging the open obligations listed in the final section.
+Achieving more than 128 bits of classical security without grinding inside 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging requires discharging the open obligations listed in the final section.
 
 ## Linear attack-work curve, unified auxiliary budget, and extraction metering
 

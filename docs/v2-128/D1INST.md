@@ -42,7 +42,7 @@ Keep the original key law and allow a visible refusal before proving when a requ
 
 The [imported routing definition](unlink/Campaign.lean#L26-L38) indexes both spend rows and accounts by the account count and assigns accounts injectively. I proved that [a single row can only start from a public salt](d1inst/Routing.lean). Separate spend and account indices as in `unlink/Campaign.lean` on UNLINK2 (ab5bbb9d393), with a map from two spends to one account. Reprove the projected law and work bound for the revised ideal game. The present ideal hypothesis compares key and candidate prefixes, so the routing restriction alone does not prove inconsistency of all possible projected laws.
 
-Target not yet established. The remaining obligations include a linked accepted replay, a wallet with explicit aborts, the adaptive registry and work records, and the single-key ideal law with justified collision and binding bounds. The SHA-256 birthday term, correspondence to the compiled programs and the verification and settlement cost for the linked case remain open for the objective of more than 128 classical bits without grinding within 1,300,000 CU.
+The remaining obligations include a linked accepted replay, a wallet with explicit aborts, the adaptive registry and work records, and the single-key ideal law with justified collision and binding bounds. The SHA-256 birthday term, correspondence to the compiled programs and the verification and settlement cost for the linked case remain open for the objective of more than 128 classical bits without grinding within 1,300,000 CU.
 
 ## Measurements and reproduction
 

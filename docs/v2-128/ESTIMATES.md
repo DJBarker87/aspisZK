@@ -34,4 +34,3 @@ Eight-limb Horner timings use zero upper limbs. Widening the actual semantic, rh
 
 V2 list, opening, scan, extractor, implementation and repeated campaign accounting remain open. No grinding credit is included. No release replay ran.
 
-Target not yet established.

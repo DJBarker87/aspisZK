@@ -316,4 +316,3 @@ join still waits on X20-DISC's joint import. Next: identify/land the production
 client integration and honest-note generator, then refine those concrete paths;
 resume the concrete payment join when the joint environment is available.
 
-Status: target not yet established.

@@ -49,4 +49,3 @@ python3 results.py . "$QUERIES" base fast8 words word4 word8 scatter contiguous 
 
 The first scratch attempt inherited a previous field kernel and failed to compile a duplicate declaration. Restoring the clean semantic source before generating the sBPF kernel fixed it. The original fixture-generation binary had the field probe enabled. Cached proofs were verified again in the signed build against the optimized path. The signed rebuild and eight runs took 2.41 s at 333,644 KiB peak process RSS for 24 and 2.47 s at 329,248 KiB for 25, with zero swaps. These times reuse generated proofs and compiled dependencies.
 
-Target not yet established.

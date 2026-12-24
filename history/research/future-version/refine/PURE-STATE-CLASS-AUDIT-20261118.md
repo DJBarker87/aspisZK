@@ -670,4 +670,3 @@ No results outside these pinned refs, later concurrent branch updates, other wor
 
 The required next work is occurrence-correct re-encoding plus a joint real-shaped satisfier of the entire consumer premise conjunction, including source links, changed entries, positive transfers and compatible top/nested contexts, before applicability credit is restored.
 
-Status: target not yet established.

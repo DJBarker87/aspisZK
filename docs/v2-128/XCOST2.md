@@ -2,7 +2,7 @@
 
 ## Scope and status
 
-Target not yet established. This document and the Lean 4.36 development under `docs/v2-128/lean436/Cost2/` repair the extraction cost model and security accounting after the rejection recorded in `docs/v2-128/REFEREE-XCOST.md`, while leaving `docs/v2-128/lean436/Cost/` untouched. All work targets `V2-PIN-1` (`docs/v2-128/V2-PIN.md`), whose verifier of record is the rewritten Solana SBF binary `86bd5702` (`AspisV2/Funs.lean`, `d43f8547`). No Rust source, overlay, or toolchain has been modified.
+This document and the Lean 4.36 development under `docs/v2-128/lean436/Cost2/` repair the extraction cost model and security accounting after the rejection recorded in `docs/v2-128/REFEREE-XCOST.md`, while leaving `docs/v2-128/lean436/Cost/` untouched. All work targets `V2-PIN-1` (`docs/v2-128/V2-PIN.md`), whose verifier of record is the rewritten Solana SBF binary `86bd5702` (`AspisV2/Funs.lean`, `d43f8547`). No Rust source, overlay, or toolchain has been modified.
 
 Establishing the overall classical security goal above 128 bits without grinding within the single-transaction 1,300,000 CU budget remains open because three obligations sit outside the extraction-cost development: (1) proving or replacing the algebraic list-decoding assumption `BCH25_Theorem_4_6 G`, which remains an explicit parameter of the soundness theorems; (2) reconciling the pinned verifier's unscaled wire-leaf convention with `V2.Sound.Geom.v2Geometry` in the separate `GeomDec` decoding bridge (not yet pushed on this branch, and isolated locally here); and (3) closing the on-chain single-transaction verification-plus-settlement CU and negative-test audit for the pinned verifier path.
 

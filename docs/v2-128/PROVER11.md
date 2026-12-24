@@ -34,7 +34,7 @@ The [Compose statement](compose/Prover.lean) separates conditional refinement fr
 
 The [previous census](PROVER10.md#which-hash-inputs-occur) measured 18,873,292 distinct inputs outside the selected domain. The fallback specifies their values without supplying a proof of the resulting commitment roots or the transcript. I did not undertake a full hash replay.
 
-Target not yet established. More than 128 bits of classical security without grinding still requires the concrete hash and shared-log arguments, PIN-5 refinement and correspondence with the compiled verification and settlement path. The [prior signed withdrawal](EXTRACT6.md) used 1,264,808 CU for verification and pool settlement in one transaction after proof staging, within 1,300,000 CU. I made no new CU measurement or on-chain change.
+More than 128 bits of classical security without grinding still requires the concrete hash and shared-log arguments, PIN-5 refinement and correspondence with the compiled verification and settlement path. The [prior signed withdrawal](EXTRACT6.md) used 1,264,808 CU for verification and pool settlement in one transaction after proof staging, within 1,300,000 CU. I made no new CU measurement or on-chain change.
 
 ## Reproduction and measurements
 

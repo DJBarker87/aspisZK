@@ -1,6 +1,6 @@
 # Privacy with the balanced rank test
 
-Target not yet established. I proved a privacy bound below \(2^{-201}\) for the independent reports of up to \(2^{20}\) adaptively chosen payments. I used the balanced rank test on both sides of the comparison. For the wallet with a shared hash oracle I obtained the following [bound for a fixed binary observer](coupling11/Wallet11.lean).
+I proved a privacy bound below \(2^{-201}\) for the independent reports of up to \(2^{20}\) adaptively chosen payments. I used the balanced rank test on both sides of the comparison. For the wallet with a shared hash oracle I obtained the following [bound for a fixed binary observer](coupling11/Wallet11.lean).
 
 \[
 \operatorname{Adv}_{\rm wallet}\le R+\varepsilon_{\rm rank}+\varepsilon_{\rm stop}+\varepsilon_{\rm bytes}+\delta_{\rm PRF}+\delta_{\rm rng}.

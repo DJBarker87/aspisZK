@@ -58,7 +58,7 @@ The dense multiplication benchmark fell from about 502 to 466 CU per iteration, 
 
 The next arithmetic experiment would accumulate signed convolution coefficients across an entire dense dot before reducing them, comparing bounded u64 blocks with u128 accumulators on SBF. The current dense dot still partially folds every product. The copy checks and final opening weights retain 398,946 CU between them, which gives their measured cost envelope; their attainable saving is unmeasured. The next algebra experiment would contract the schedule and public-digest selector tensors before multiplying terminal openings, within the 172,245-CU payment component. The 5,015-CU saving from packing path and occupancy residuals gives one measured comparison for this approach. Neither proposal justifies a forecast that the requested budget can be met.
 
-Target not yet established. Besides the compute gap, [SECURITY128.md](SECURITY128.md) records the missing campaign, candidate/list, effective extraction, OOD sampler and binding, hash and source-refinement obligations. [MASK-FIVE.md](MASK-FIVE.md) records the failing sufficient hiding criterion. The OOD move to E with counter-based redraw was outside this arithmetic job and was not implemented.
+Besides the compute gap, [SECURITY128.md](SECURITY128.md) records the missing campaign, candidate/list, effective extraction, OOD sampler and binding, hash and source-refinement obligations. [MASK-FIVE.md](MASK-FIVE.md) records the failing sufficient hiding criterion. The OOD move to E with counter-based redraw was outside this arithmetic job and was not implemented.
 
 ## Reproduction
 

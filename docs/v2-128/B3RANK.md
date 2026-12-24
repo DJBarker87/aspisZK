@@ -43,7 +43,7 @@ The [privacy theorem](b3rank/Privacy.lean) uses the original key law and include
 
 Each of the two extra inactive rows adds four base draws. I used 21,353 + 8,246 = 29,599 draws and 151,520,128 internal calls per payment. I used only the matrix certificates from the candidate calculation, whose fixed draw count was 21,345. With both extra query allowances zero, I obtained D ≈ 6.20900383965 × 10⁻⁴⁰ by exact rational arithmetic followed by decimal rounding. From the Lean enclosure between 620900 / 10⁴⁵ and 620901 / 10⁴⁵ I proved [130.235 < −log₂ D < 130.245](b3rank/Bits.lean) by comparing integer powers. Setting both extra allowances to 2²⁰ gives the same rounded exponent.
 
-Target not yet established. Applying this result to the running prover requires the trace construction for every key and a coupling of its sampler, retries and shared oracle. The [remaining security obligations](B3MODEL.md#one-recovery-tape-for-the-campaign) include batch recovery, the append and pool history, concrete permutation and hash bounds, and correspondence with the compiled programs. Verification and pool settlement must fit in one transaction within 1,300,000 CU after staging, without grinding.
+Applying this result to the running prover requires the trace construction for every key and a coupling of its sampler, retries and shared oracle. The [remaining security obligations](B3MODEL.md#one-recovery-tape-for-the-campaign) include batch recovery, the append and pool history, concrete permutation and hash bounds, and correspondence with the compiled programs. Verification and pool settlement must fit in one transaction within 1,300,000 CU after staging, without grinding.
 
 ## Where this comes from
 

@@ -61,7 +61,7 @@ Each contract concerns an operation outside the translated calculations. The equ
 
 ## Remaining proofs
 
-Target not yet established. The objective remains more than 128 bits of classical security without grinding, with verification and pool settlement in one transaction within 1,300,000 CU after staging. I changed no on-chain code and made no new CU measurement.
+The objective remains more than 128 bits of classical security without grinding, with verification and pool settlement in one transaction within 1,300,000 CU after staging. I changed no on-chain code and made no new CU measurement.
 
 For the builder I still need to prove successful execution on every canonical payment, the commitment and path calculations, both D1 salt calculations, agreement of the supplied fields with the model request, and equality and validity of all 27,648 final trace cells. For parallel execution I still need totality on the actual packed jobs, independence from prior scratch contents for independently scheduled workers, and equality of sequential buffers and session results with the pinned prover attempt on the same seed and oracle. For storage I still need a stateful correspondence between the external callback, JavaScript and durable file operations. The [remaining campaign obligations](COUPLING15.md#outstanding-work) include bounding arithmetic and byte disagreement, accounting for shared reads and connecting the concrete hash and compiled execution to the model. Events below 2⁻¹²⁸ remain in the failure event.
 

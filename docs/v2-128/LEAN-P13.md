@@ -1,6 +1,6 @@
 # Campaign privacy and publication with hashed commitments
 
-Target not yet established. At the requested campaign size I proved that the uniform exposure premise in [P12](LEAN-P12.md) is false for every choice of payment arithmetic, given a payment with a witness. For the client in the proof, the real and simulated distributions are equal. The excessive charge comes from comparing two internal oracle stores.
+At the requested campaign size I proved that the uniform exposure premise in [P12](LEAN-P12.md) is false for every choice of payment arithmetic, given a payment with a witness. For the client in the proof, the real and simulated distributions are equal. The excessive charge comes from comparing two internal oracle stores.
 
 I also proved a publication probability above 91.02557% for the first attempt of a fresh payment in the online model, including private sampling failures. The client observes whether the returned proof has attempt index zero. For any two payments with witnesses, the difference in acceptance probability of any randomised test of this bit is at most \(2^{-199}\).
 

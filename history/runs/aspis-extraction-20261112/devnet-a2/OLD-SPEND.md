@@ -1,6 +1,5 @@
 # Old-pool migration control
 
-Status: target not yet established.
 
 **The requested old-spend rejection was not observed.** This is an unmet
 expectation, not a passing negative gate. No old spend was broadcast.

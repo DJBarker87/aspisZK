@@ -4,7 +4,7 @@
 
 The model-level theorem `V2Model.B3.Together.joint96` genuinely couples soundness, double-spend prevention, ledger conservation, redirect resistance and B3 privacy onto one adaptive campaign distribution, one key law, one submission function and one simulator tape. Three material scope conditions govern acceptance. First, the near-equality of the `M = 128` and `M = 155` figures in [JOINT.md](JOINT.md) arises because `joint/Bound.lean` defines a quadratic curve `(t / 2^M)^2` rather than the linear attack-work curve `t / 2^128` used in [WORK.md](WORK.md) and `REFEREE-D1CAMPAIGN`; replacing the quadratic curve by the linear curve at `Q = 2^96` breaks the `price 128` cap and drops the work-normalised figure from `133.601650` bits to `125.672142` bits (**proved** and **calculated**). Second, `birthday 155` is strictly smaller than the ideal-permutation `saltCRBound` by a factor of `4.500000021` (**proved** and **calculated**). Third, the concrete example in [Dialogue.lean](joint/Dialogue.lean), [Example.lean](joint/Example.lean) and [Settled.lean](joint/Settled.lean) exercises the retrying B3 prover for privacy, yet degenerates on acceptance, extraction, change value and collision risk.
 
-Target not yet established. Demonstrating more than 128 bits of classical security without grinding within 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging requires resolving the obligations listed in Section 6.
+Demonstrating more than 128 bits of classical security without grinding within 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging requires resolving the obligations listed in Section 6.
 
 ## 1. Shared adversary, oracle and submissions
 

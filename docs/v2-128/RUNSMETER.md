@@ -57,7 +57,7 @@ I reproduced the [27 exact rational calculations](d1route/budget_grid.csv) with 
 | 2¹²⁰ | 13.240418024 | 133.240418024 |
 | 2¹²⁷ | 1.375957610 | 128.375957610 |
 
-Target not yet established. More than 128 bits of classical security without grinding still requires a complete metered campaign, a uniform wallet with refusal probability and registry coverage, justification of the ideal model and fixed-permutation collision and binding assumptions, and resolution of the SHA-256 birthday limit. The [PIN-4 candidate](V2-PIN-4.md) also requires source, compiler and runtime correspondence for verification and settlement in one transaction within 1,300,000 CU after staging.
+More than 128 bits of classical security without grinding still requires a complete metered campaign, a uniform wallet with refusal probability and registry coverage, justification of the ideal model and fixed-permutation collision and binding assumptions, and resolution of the SHA-256 birthday limit. The [PIN-4 candidate](V2-PIN-4.md) also requires source, compiler and runtime correspondence for verification and settlement in one transaction within 1,300,000 CU after staging.
 
 ## Reproduction
 

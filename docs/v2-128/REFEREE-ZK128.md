@@ -95,7 +95,7 @@ The common charge is J + 8(3/U + 29595/2⁴⁹⁶) + 8·272a. The middle term co
 
 **PRESENTATION.** At 2⁹⁶ reads the exponent rounds to 131.0. The upper bound itself exceeds 2⁻¹³¹, so use 130.9998 in a strict inequality. For the old public seed the observer can reconstruct and subtract the base noise. I obtain the stated distinguishing gap above 0.9387 for two witnesses of the mathematical relation, where the distinct sibling pairs need only agree on the anchor.
 
-Target not yet established. Applying the result to a running wallet requires fresh independent entropy, correspondence of the compiled code including accelerated hashes, and accounting for other shared-oracle reads. The overall objective above 128 classical bits without grinding also requires the [campaign and historical assumptions](PROOF128.md#combined-campaign-bound), including a justification of the SHA-256 collision margin, and verification of the compiled payment path within 1,300,000 CU for verification and settlement together in one transaction after staging.
+Applying the result to a running wallet requires fresh independent entropy, correspondence of the compiled code including accelerated hashes, and accounting for other shared-oracle reads. The overall objective above 128 classical bits without grinding also requires the [campaign and historical assumptions](PROOF128.md#combined-campaign-bound), including a justification of the SHA-256 collision margin, and verification of the compiled payment path within 1,300,000 CU for verification and settlement together in one transaction after staging.
 
 ## Sources and reproduction
 

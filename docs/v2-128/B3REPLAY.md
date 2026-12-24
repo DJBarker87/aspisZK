@@ -1,6 +1,6 @@
 # V2-PIN-5 replay, `Joint3` wiring, and `B3CHAIN2` closures (`B3REPLAY`)
 
-Target not yet established. Achieving more than 128 bits of classical attack-work security without grinding within 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging against [V2-PIN-5](V2-PIN-5.md) still requires the obligations enumerated in Section 6.
+Achieving more than 128 bits of classical attack-work security without grinding within 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging against [V2-PIN-5](V2-PIN-5.md) still requires the obligations enumerated in Section 6.
 
 We ported the `V2.Cost3` byte reader and replay pipeline from V2-PIN-4 to V2-PIN-5 (`ASPIS5F5`, domain tag `v2-f5h-a2t-gaff-b21-q21-fg5`, `138` copy links, `213` active rows, `pair_leaf_compress_24` with explicit block-63 occupancy bit `occB3` and no `cm[9] != 0` sentinel check), generated and verified the linked signed LiteSVM chain fixtures and zero-change proofs on `BUILD_HOST`, unconditionally replayed both 65,372-byte chain proofs through the Lean model verifier `V2Model.B3Replay.acceptsB3 2517`, removed `formatAccept`, replaced `V2Model.B3.GoodKey = True` with a non-trivial zero-digest exclusion predicate, retired `joint/{Example,Settled,Witness96}.lean`, replaced the two-proof lookup with the trace-reading extractor `extractFromAir`, and wired the PIN-5 replays directly into `V2Model.B3.Joint3.joint`.
 
@@ -68,7 +68,7 @@ A lexical scan across all `86` new and edited files found zero `sorry`, `sorryAx
 
 ## 6. Remaining obligations
 
-Target not yet established. Closing the full claim of more than 128 bits of classical security without grinding within 1,300,000 CU for verification and pool settlement in one Solana transaction against [V2-PIN-5](V2-PIN-5.md) still requires:
+Closing the full claim of more than 128 bits of classical security without grinding within 1,300,000 CU for verification and pool settlement in one Solana transaction against [V2-PIN-5](V2-PIN-5.md) still requires:
 
 1. Constructing 1,024-row symbolic Option B3 traces for nonzero-change `pay0` (transfer, change `363`) and `pay1` (`appendIndex = 1` withdrawal, change `76`) so `coupleGame` and `fixtureGame` stop relying on zero-change `Build.wData` (rejected by the PIN-5 prover change guards).
 2. Discharging the explicit campaign-level premises retained by `wired_pin5_joint3` (`menu`, `normalised`, `P`, `j`, `complete`, `meter`, `proj`, `shape`, `data`, `route`, collision games, `BatchClosure`, and `BaseCosted` reductions), plus full raw-byte knowledge extraction into `Witness M` without passing `w` externally (including PIN-5 `OrderedTables` construction).

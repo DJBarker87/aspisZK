@@ -1,6 +1,6 @@
 # Aspis V2 mathematical models, pass 10
 
-Target not yet established. At the proposed campaign size the upper bound I proved for the private derivations is about $2^{-123.9084}$. The oracle contribution alone is below $2^{-132}$, yet even if I omit it the remaining estimate exceeds $2^{-128}$. This is a limitation of the estimate. I have no lower bound on the distinguishing advantage.
+At the proposed campaign size the upper bound I proved for the private derivations is about $2^{-123.9084}$. The oracle contribution alone is below $2^{-132}$, yet even if I omit it the remaining estimate exceeds $2^{-128}$. This is a limitation of the estimate. I have no lower bound on the distinguishing advantage.
 
 The V2 objective remains more than 128 bits of classical security without grinding, with verification and settlement, including pool operations, in one transaction within 1,300,000 CU after staging. I worked on the mathematical models in Lean 4.32. I made no measurement of execution costs or claim of correspondence with Rust.
 

@@ -2,7 +2,7 @@
 
 **Verdict: ACCEPT-WITH-SCOPE.** I audited [B3WITNESS.md](B3WITNESS.md) at commit `52da2fbb22c` against candidate [V2-PIN-4](V2-PIN-4.md) (`bash docs/v2-128/pin_check4.sh .` passed 35/35, **measured**). Clean single-file compilation of all 53 staged Lean modules in `model.Bridge` (2), `front` (19), `b3model` (26) and `b3witness` (6) from zero pre-existing target `.olean` files passed on `BUILD_HOST` in isolated `6G/8G` zero-swap scopes (`53/53` exit 0, `233.67 s` summed wall time, `5,100,952 KiB` peak RSS, `0` swaps, **measured**), and all `200/200` `#print axioms` reports used only subsets of `propext`, `Classical.choice` and `Quot.sound` (**proved**). Every block certificate in `chain_cert.py` (`16/16`) and `fixture_cert.py` (`7/7`) matched an independent Poseidon2-24 implementation and the frozen withdrawal and transfer traces (**calculated**), and all `48/48` rows of [b3witness/setup_grid.csv](b3witness/setup_grid.csv) and `81/81` rows of [b3model/grid.csv](b3model/grid.csv) reproduced with zero mismatches (**calculated**).
 
-Target not yet established. Achieving more than 128 bits of classical attack-work security without grinding within 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging still requires the obligations listed in Section 5.
+Achieving more than 128 bits of classical attack-work security without grinding within 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging still requires the obligations listed in Section 5.
 
 Five scope conditions govern this acceptance.
 

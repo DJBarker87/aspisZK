@@ -76,7 +76,7 @@ For this consistency check I used the empty event of recorded game violations, s
 
 For the [translated verifier](campaign/Forward.lean) I separately proved the bound QH + J(Q) for failure to extract any batch of matching successful calls on a pure logged oracle. This uses validated payments, matching public bytes and statements, and successful reservations of 64 and 60 elements preserving the empty vector. It uses the same global failure event. For V2-PIN-2 we also [proved recovery for interleaved verification](PREFIX.md) under the same reservation premises. We used one simulator tape for all fresh accepted batches, including queries between honest requests.
 
-Target not yet established. [The owner preimage assumption](PROOF128.md#L221) excludes a previous proof or a disclosed nullifier from the targeted key. To bound Δ for those keys requires an authorisation argument that allows these disclosures. A complete result also needs the reduction to the five games within the stated work allowance and the [remaining implementation obligations](V2-PIN.md) for the prover, entropy, runtime and settlement. I made no change to the one-transaction design and measured no new compute-unit costs.
+[The owner preimage assumption](PROOF128.md#L221) excludes a previous proof or a disclosed nullifier from the targeted key. To bound Δ for those keys requires an authorisation argument that allows these disclosures. A complete result also needs the reduction to the five games within the stated work allowance and the [remaining implementation obligations](V2-PIN.md) for the prover, entropy, runtime and settlement. I made no change to the one-transaction design and measured no new compute-unit costs.
 
 ## Where this comes from
 

@@ -32,7 +32,7 @@ For [parity](pin8/parity.py) I used a separate test build with a synthetic trans
 
 I ran 15 wallet tests, 22 service tests and 21 Node tests. All passed. The Node runner reported 3.644 s. I recorded the [release builds and timed suites](pin8/runs.tsv) on `BUILD_HOST` with 6 GiB high watermark, 8 GiB limit, swap disabled and at most three build jobs. Each timed command exited zero with zero swaps. RSS is the peak process figure from GNU time.
 
-Target not yet established. The objective is more than 128 bits of classical security without grinding. The [wallet comparison](COUPLING5.md) still requires a treatment of repeated reservations and the remaining prover correspondence. The concrete hash assumptions, including pair-leaf collision and zero-preimage bounds, shared campaign analysis and correspondence with compiled verification and settlement remain open. The measurements cover the sampled payments.
+The objective is more than 128 bits of classical security without grinding. The [wallet comparison](COUPLING5.md) still requires a treatment of repeated reservations and the remaining prover correspondence. The concrete hash assumptions, including pair-leaf collision and zero-preimage bounds, shared campaign analysis and correspondence with compiled verification and settlement remain open. The measurements cover the sampled payments.
 
 ## Sources and reproduction
 

@@ -45,7 +45,7 @@ In the [COUPLING15 specialisation](clientproof2/ClientBound15.lean) I used the a
 
 ## Outstanding work
 
-Target not yet established. The objective remains more than 128 bits of classical security without grinding, with verification and settlement including pool operations in one transaction within 1,300,000 CU after staging. I changed no on-chain code and made no new CU measurement.
+The objective remains more than 128 bits of classical security without grinding, with verification and settlement including pool operations in one transaction within 1,300,000 CU after staging. I changed no on-chain code and made no new CU measurement.
 
 For both payment variants I still need to derive builder success, agreement of the public bytes with the request and the writer preconditions throughout construction and late append. I need to prove the final trace satisfies all lane and copy equations. For the workers I need successful execution on the actual packed jobs, independence of the active tickets from prior scratch contents and agreement of the full-range client session with the pinned sequential seeded attempt. I also need to connect the callback contracts to the executing wallet. The [remaining COUPLING15 obligations](COUPLING15.md#outstanding-work) include bounding the discrepancy, accounting for shared reads and justifying the concrete hash and compiled execution.
 

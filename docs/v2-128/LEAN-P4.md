@@ -1,6 +1,5 @@
 # Adaptive extraction and simulation for the V2 mathematical models
 
-Target not yet established.
 
 I studied the mathematical models of the payment verifier over M, F and G. The objective remains more than 128 bits of classical security without grinding, with verification and settlement including pool operations in one transaction after staging, within 1,300,000 CU. I made no change to the release implementation and measured no execution costs in this pass. The models below concern the interactive calculation, a grouped random oracle and a privacy experiment with labelled sites. I have no correspondence result between these models and the byte transcript.
 

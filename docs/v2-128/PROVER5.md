@@ -4,7 +4,7 @@
 
 We ported and compiled the Lean refinement stack linking the translated V2-PIN-5 Rust prover (`AspisV2Prover/Funs.lean`, SHA-256 `6dd16b61185fdb73cca750831a60d80c6e7f320bc8902b3c3356f377c46113d8`) to the Option B3 / Faerie Gold D1 mathematical model (`Priv3.*` / `V2.ZK3.*`). All 29 Lean modules in `docs/v2-128/prover-refine5/` compile cleanly under Lean `v4.36.0-rc2` into a fresh isolated object directory with zero errors and zero `sorryAx` dependencies. A `strace` `openat` audit on the headline end module `Prover5End` recorded zero `.olean`, `.ilean`, or `.so` reads outside the fresh object directory, the pinned `bchlink` library, Aeneas/Mathlib, and the Lean toolchain.
 
-Target not yet established. Overall classical security above 128 bits without grinding and end-to-end Rust-to-model equivalence still depend on explicit remaining obligations listed below.
+Overall classical security above 128 bits without grinding and end-to-end Rust-to-model equivalence still depend on explicit remaining obligations listed below.
 
 ## Pin and prerequisite check
 

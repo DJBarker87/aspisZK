@@ -2,7 +2,7 @@
 
 I proved an interactive extraction bound for the payment relation with the corrected Poseidon evaluation. For every adaptive prover, the probability of accepting without extracting a valid witness consistent with a solution is at most $R<2^{-133}$ under the code and proximity hypotheses below. The probability is over the independent verifier challenges in the interactive model.
 
-Target not yet established. The objective is more than 128 bits of classical security without grinding, with verification and settlement, including pool operations, in one transaction costing at most 1,300,000 CU after staging. The main gaps between the mathematical results and this objective concern byte registration, the shared oracle and the numerical rank certificates. I worked on the mathematical models and made no CU measurements or Rust correspondence claims.
+The objective is more than 128 bits of classical security without grinding, with verification and settlement, including pool operations, in one transaction costing at most 1,300,000 CU after staging. The main gaps between the mathematical results and this objective concern byte registration, the shared oracle and the numerical rank certificates. I worked on the mathematical models and made no CU measurements or Rust correspondence claims.
 
 ## Evaluation away from the Boolean cube
 

@@ -2,7 +2,7 @@
 
 I used Charon and Aeneas to translate the Rust verifier from its single instruction entry, `process_r1_cost_probe_instruction`. This includes the ASQ2 payment path, the ASQ8 fallback and the other admitted instructions. I measured the rewritten program with the original pool in LiteSVM. The pool itself is outside this extraction. I separately translated the fresh-seed S2 prover with the pass 11 publication checks. Both translations use native host code.
 
-Target not yet established. The objective is more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and settlement after staging. Remaining obligations include correspondence with the Lean models, an adaptive simulation for the public reads, a concrete campaign bound accounting for shared hash calls and binding assumptions, fresh entropy across prover calls and an implementation argument for the Solana boundary and settlement. The [design of record](V2-RECORD.md) and [privacy analysis](ZK128.md) specify the model assumptions.
+The objective is more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and settlement after staging. Remaining obligations include correspondence with the Lean models, an adaptive simulation for the public reads, a concrete campaign bound accounting for shared hash calls and binding assumptions, fresh entropy across prover calls and an implementation argument for the Solana boundary and settlement. The [design of record](V2-RECORD.md) and [privacy analysis](ZK128.md) specify the model assumptions.
 
 ## Verifier translation
 

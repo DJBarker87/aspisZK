@@ -1,6 +1,6 @@
 # Aspis V2 mathematical models, pass 7
 
-Target not yet established. The objective is more than 128 bits of classical security without grinding. After proof staging, verification and settlement, including pool operations, must fit in one transaction within 1,300,000 CU. I worked on the mathematical models in Lean 4.32.0. I made no new CU measurements.
+The objective is more than 128 bits of classical security without grinding. After proof staging, verification and settlement, including pool operations, must fit in one transaction within 1,300,000 CU. I worked on the mathematical models in Lean 4.32.0. I made no new CU measurements.
 
 I proved integer conservation for the payment relation and transferred an extraction failure from a specified byte reader to the grouped oracle. I also proved the adaptive privacy bound below. The single-proof comparison still requires a description of the shared oracle computation. The distinction matters even for the numerical example with eight proofs.
 

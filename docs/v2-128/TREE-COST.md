@@ -49,4 +49,3 @@ Use the same isolated host setup as the query sweep. In each scratch tree save t
 - At 24 run PROBE=traversal bash fanout.sh ref32 tree836 tree840. This took 14.81 seconds with peak RSS 216,796 KiB. All three scopes reported zero swaps.
 - Use python3 tree_results.py . for 25 or python3 tree_results.py . 24 ref32 tree836 tree840 for 24. Run slots.py and bank.py separately for the size and probability calculations.
 
-Target not yet established.

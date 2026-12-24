@@ -51,4 +51,4 @@ actual `result.tsv`, key/ok markers and receipts exited 0. This was a collection
 error, not a compiler failure. No `records.tsv` is claimed as evidence.
 
 Step B stop: evidence must land before a replay depends on it. No C–F compile,
-rename candidate or axiom gate has run in round 2. Status: target not yet established.
+rename candidate or axiom gate has run in round 2.

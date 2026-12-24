@@ -8,7 +8,7 @@ The combined parametric theorem `V2Model.B3.Joint3.joint` genuinely unifies `Tog
 2. `ReplayInstance.extractFromTrace` derives `pub` via `publicPaymentOfValidated`, yet still retrieves `wit` by matching `a.proof` byte-for-byte against the two hardcoded `D1Replay` proofs and returning hardcoded `transferEntry.wit` or `withdrawalEntry.wit`. `probe3_extractFromTrace_is_two_proof_lookup` proves it returns `none` for every other accepted proof byte sequence (**proved**).
 3. `MeteredExt.recorded_of_base` repackages `Hist.recorded` into `BaseCosted` plus `BatchClosure` (which assumes any run remains valid after appending `List.replicate (steps z) (.permute .outside)` to `.batch`). `probe3_recorded_of_base_arbitrary_steps` shows it accepts any arbitrary `steps : Ω → ℕ`; it does not prove that executing `Pin3.runBatch` and `Select.allRows` runs in at most `stepsExt` Poseidon2-24 calls, and `allRows_le_stepsExt` still bounds the old `OpCost.total` rather than a `CostM` instrumented with memory writes or `publicBytes` (**proved**).
 
-Target not yet established. Achieving more than 128 bits of classical security without grinding inside 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging requires closing the obligations in Section 5.
+Achieving more than 128 bits of classical security without grinding inside 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging requires closing the obligations in Section 5.
 
 ## 1. Item-by-item check against `REFEREE-JOINT2` and `REFEREE-HISTEXT`
 

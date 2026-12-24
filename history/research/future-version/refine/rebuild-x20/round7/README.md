@@ -20,4 +20,3 @@ Frozen source: `ac47293cd0f8a503795a45c21b711a23f72e7fc2`; upstream `99a048feb33
 
 Round-6 evidence remains under `../round6/`; its supporting-context gaps are retained, not credited. No new theorem or hypothesis is introduced or discharged. Gate approval awaits the other lead's cutover merge; it does not establish source-to-model or release security closure. HOLD and future-version were not written.
 
-Status: target not yet established.

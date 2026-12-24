@@ -1,6 +1,6 @@
 # The consecutive mask sampler in PIN-5
 
-Target not yet established. I proved that the two schedules for drawing the mask have statistical distance **zero on fresh uniform expansion words**. I also proved that, for every payment, master, attempt and shared hash table, the translated sampler and the model agree when I permute the mask words inside the model. The permutation costs zero in the existing privacy calculation. I still need hypotheses about the payment, the arithmetic, the decisions to retry and the bytes of a successful proof to compare the translated client with the simulator.
+I proved that the two schedules for drawing the mask have statistical distance **zero on fresh uniform expansion words**. I also proved that, for every payment, master, attempt and shared hash table, the translated sampler and the model agree when I permute the mask words inside the model. The permutation costs zero in the existing privacy calculation. I still need hypotheses about the payment, the arithmetic, the decisions to retry and the bytes of a successful proof to compare the translated client with the simulator.
 
 ## What changes when a draw succeeds
 

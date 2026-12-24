@@ -9,7 +9,7 @@ Four scope conditions govern this acceptance:
 3. **Inherited `redirect3` modelling restrictions and the unproved ideal-law bridge remain open.** `D1Route.Model` decouples the ideal spend-row count `m` from the request count `n` and leaves the fixed-permutation law bridge (`D1Route.Model.law`) unproved, including how the `¬ good g W x → none` truncation on deposit and recipient sentinels maps into `Routed.projected` (whose `PubView` omits deposit input commitments and recipient commitments). Furthermore, `Game.Path h` still omits notes received from external spenders (refuting `D1Route.Registry.complete` on external transfers, **proved**), and `redirect3/Consumption.lean:findOpening` retains the un-tabulated `6 k |targets| |notes L|` work scan that exceeds `u = 2⁶⁴` on realistic pools.
 4. **Model-level scope and release boundary.** `V2Model.D1Route.secureD1Adaptive` remains a model-level theorem with no proved refinement to the frozen candidate Aeneas translations `AspisV2/Funs.lean` (`ece31aa1`), `AspisV2Prover/Funs.lean` (`24c8e54d`), or `AspisV2Pool/Funs.lean` (`d9243c1d`), no correspondence to SBF compilation or Solana runtime settlement, no new compute-unit measurement, and no resolution of the SHA-256 `2¹²⁸` birthday limit.
 
-Target not yet established. The V2 objective remains more than `128` bits of classical attack-work security without grinding within `1,300,000` compute units (CU) for verification and pool settlement in one Solana transaction after proof staging. Section 7 lists the remaining obligations.
+The V2 objective remains more than `128` bits of classical attack-work security without grinding within `1,300,000` compute units (CU) for verification and pool settlement in one Solana transaction after proof staging. Section 7 lists the remaining obligations.
 
 Throughout this report, quantities are labelled as **measured** (observed directly from Lean, Python, or shell executions locally or on `BUILD_HOST`), **calculated** (derived arithmetically from pinned constants or exact formulas), **estimated** (heuristic probability evaluations under stated independence assumptions), or **proved** (machine-checked inside Lean `4.36.0-rc2` with standard axioms only).
 
@@ -121,7 +121,7 @@ All `16 / 16` target modules exited `0` (`38.58` s summed wall time, peak indivi
 
 ## 7. Remaining obligations
 
-Target not yet established. Closing the V2 contract (`> 128` bits of classical attack-work security without grinding within `1,300,000` CU for verification and settlement in one Solana transaction) against candidate [V2-PIN-4](V2-PIN-4.md) still requires:
+Closing the V2 contract (`> 128` bits of classical attack-work security without grinding within `1,300,000` CU for verification and settlement in one Solana transaction) against candidate [V2-PIN-4](V2-PIN-4.md) still requires:
 
 1. **Concrete `n ≥ 1` linked instance in Lean.** Trace-certify the archived `chainfix` (`04c6181ea224`) transfer and withdrawal witnesses (`HonestData`, `IsRealMasked`, and `AcceptedPair` ordered verifier replays) to discharge `Linked.Witness` and exhibit an unconditional `n = 2` inhabitant of `V2Model.D1Route.secureD1Adaptive`.
 2. **Wallet-to-model alignment for refusal timing, deposit retries, and key distribution.** Either prove a prefix-privacy argument for the real wallet's per-request lazy refusal after published payments (and account for `flow_deposit`'s 8-lane retry and `hash_to_digest24`'s clamped key distribution), or document the `~2⁻³⁰`–`2⁻¹⁰` sentinel-refusal leakage floor explicitly in the security contract.

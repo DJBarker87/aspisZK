@@ -30,7 +30,7 @@ The [Compose input](prover8/Plugin8.lean) has exactly the requested type. Its th
 
 For a withdrawal whose only hypotheses are the library contracts, I still need to establish the interior digest equations in Lean and derive both layout counts from the translated enumerations. The terminal prefix must validate the inputs and produce the model selectors, Poseidon, packed payment and copy values. I need to reach sumcheck with the required column permutation, vanishing row residuals and zero helper sums, then reach replay with the recorded prefix and query order. At replay I need the prepared verifier state and challenges, checked geometry, weights, slices, projection, joint base, line sums and both relation rounds. Finally I need to exclude both errors and identify the successful prover output with the encoder bytes.
 
-Target not yet established. More than 128 bits of classical security without grinding still requires a combined argument covering the prover, concrete hash assumptions and verification with settlement. The [earlier signed measurement](EXTRACT6.md) was 1,264,808 CU for verification and pool settlement in one transaction after staging, within 1,300,000 CU. I changed no on-chain code and made no new CU measurement.
+More than 128 bits of classical security without grinding still requires a combined argument covering the prover, concrete hash assumptions and verification with settlement. The [earlier signed measurement](EXTRACT6.md) was 1,264,808 CU for verification and pool settlement in one transaction after staging, within 1,300,000 CU. I changed no on-chain code and made no new CU measurement.
 
 ## Where this comes from
 

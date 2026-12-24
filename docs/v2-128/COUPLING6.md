@@ -45,7 +45,7 @@ Counting unused attempts and ignoring the statement field can overestimate refus
 
 ## Remaining obligations
 
-Target not yet established. The [composition](coupling/ComposeCoupled.lean#L59) concerns the translated driver. The wallet comparison still requires the enlarged failure event under the joint law, correspondence for wallet fields and witnesses, replay inputs, lower-rank membership, stopping branches, publication bytes and the complete ordered query schedule. The overall objective of more than 128 bits of classical security without grinding also requires concrete hash bounds, shared campaign analysis and correspondence to compiled verification and settlement including pool operations in one transaction within 1,300,000 CU after staging. I changed no wallet or on-chain code and made no CU measurement.
+The [composition](coupling/ComposeCoupled.lean#L59) concerns the translated driver. The wallet comparison still requires the enlarged failure event under the joint law, correspondence for wallet fields and witnesses, replay inputs, lower-rank membership, stopping branches, publication bytes and the complete ordered query schedule. The overall objective of more than 128 bits of classical security without grinding also requires concrete hash bounds, shared campaign analysis and correspondence to compiled verification and settlement including pool operations in one transaction within 1,300,000 CU after staging. I changed no wallet or on-chain code and made no CU measurement.
 
 ## Reproduction
 

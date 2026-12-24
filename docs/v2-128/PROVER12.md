@@ -42,7 +42,7 @@ In addition to `Pinned11`, the direct real-host theorem requires the following f
 * Prove `Poly.Prepared g` for the padded buffer. This includes the translated preparation call, the correspondence of its fields with the replay input and identification of the initial relation claim.
 * Prove that `joint_base_g` returns `Poly.merged` and that the two translated calls to `line_sums_half_g` return `Poly.low` and `Poly.high`. The cubic checks use these three arrays as inputs.
 
-Target not yet established. More than 128 bits of classical security without grinding still requires the concrete hash and shared-log arguments, PIN-5 refinement and correspondence with the compiled verification and settlement path. The [earlier signed withdrawal](EXTRACT6.md) used 1,264,808 CU for verification and pool settlement in one transaction after staging, within the 1,300,000 CU budget. I made no on-chain change or new CU measurement.
+More than 128 bits of classical security without grinding still requires the concrete hash and shared-log arguments, PIN-5 refinement and correspondence with the compiled verification and settlement path. The [earlier signed withdrawal](EXTRACT6.md) used 1,264,808 CU for verification and pool settlement in one transaction after staging, within the 1,300,000 CU budget. I made no on-chain change or new CU measurement.
 
 ## Reproduction and measurements
 

@@ -1,6 +1,6 @@
 # From a payment trace to the R3 wallet transcript
 
-Target not yet established. I found a deterministic counterexample to the claim that every successful Rust builder call gives a well-formed trace. The R3 wallet excludes that input when it decodes the key. I obtained a narrower argument for canonical inputs, an exact description of the translated prover's returns and a read bound that counts calls lost on rollback.
+I found a deterministic counterexample to the claim that every successful Rust builder call gives a well-formed trace. The R3 wallet excludes that input when it decodes the key. I obtained a narrower argument for canonical inputs, an exact description of the translated prover's returns and a read bound that counts calls lost on rollback.
 
 The figure I can justify is still the [balanced payment model bound](COUPLING12.md#from-the-rank-decision-to-the-shared-oracle), a statistical distance at most \(620901/10^{45}\) (130.24276 bits). It applies to a fixed family of valid witnesses, a shared random oracle and independent uniform masters conditional on the key and inputs. The observer can retain the key, choose up to \(2^{20}\) payments adaptively and make up to \(2^{96}+1369\cdot2^{20}+2^{28}\cdot2^{20}\) reads. There are at most eight attempts per payment. I have no unconditional figure for the wallet or new measurement of verification and settlement in one transaction after staging. The overall objective remains more than 128 bits of classical security without grinding within 1,300,000 CU including pool operations.
 

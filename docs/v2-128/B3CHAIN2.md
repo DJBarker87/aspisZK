@@ -27,7 +27,7 @@ All 19 compiled modules exited 0 on `BUILD_HOST` in isolated `6G/8G` zero-swap s
 
 ## Remaining scope limits
 
-Target not yet established. Achieving more than 128 bits of classical attack-work security without grinding within 1,300,000 CU for verification and pool settlement in one Solana transaction against [V2-PIN-4](V2-PIN-4.md) still requires the obligations below.
+Achieving more than 128 bits of classical attack-work security without grinding within 1,300,000 CU for verification and pool settlement in one Solana transaction against [V2-PIN-4](V2-PIN-4.md) still requires the obligations below.
 
 - `Chain.experiment` and `ChainFixture.fixtureCouplePositive` instantiate `B3COUPLE`'s running-prover coupling for the `ASPIS5F5` / `q21-fg5` prover specification over the zero-change withdrawal family `Build.wData` (which the PIN-5 Rust prover guards reject at `f5w24_trace.rs` lines 392 and 454). Constructing 1,024-row symbolic B3 traces for `chainGame`'s nonzero-change transfer (`pay0`, change 363) and `appendIndex = 1` withdrawal (`pay1`, change 76) remains open.
 - `formatAccept` checks `Payment.validate` and `formatB3` byte-format well-formedness (`ASPIS5F5` header), which is weaker than full Lean `orderedScaledOnlineAccepted` STARK verification. On the `d1`/PIN-3 fixture [front/Fixture.lean](front/Fixture.lean), `NB` keeps `V2.Campaign.Pin3.accepts 1` honestly with zero `.inr` slots because `Withdrawal.replay` remains open for the frozen withdrawal proof.

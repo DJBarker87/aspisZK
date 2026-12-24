@@ -37,7 +37,7 @@ The host specialisation `forward_extracts_real` assumes acceptance and matching 
 * The event requires `PublicMatch` for the 2,037 public bytes, `StatementMatch` for the typed fields and successful [Payment.validate](lean436/P7/Validation.lean). The verifier entry does not establish those caller checks. Deterministic extraction also requires an accepting execution and a log outside the bounded uncovered event. The fixed host version requires `SHA H` for concatenated hash arguments and a matching log. The interleaved version places the subsequence condition inside the event.
 * The experiment idealises SHA-256. Applying it to a deployment requires a justification of that model and of the shared call budget, including preprocessing, retries and verifier work. The theorem gives no running-time bound for extraction or simultaneous guarantee across adaptively chosen payments. The remaining implementation obligations include translation and SBF correspondence, the hash syscall, the adapter and pool state transitions, and worst-case cost for the whole transaction. Reverse completeness and prover privacy require separate arguments.
 
-Target not yet established. The quadratic term alone reaches one half below 2¹²⁸ calls. The campaign bound therefore cannot establish more than 128 bits of classical security without grinding. The one-transaction budget remains 1,300,000 CU after staging.
+The quadratic term alone reaches one half below 2¹²⁸ calls. The campaign bound therefore cannot establish more than 128 bits of classical security without grinding. The one-transaction budget remains 1,300,000 CU after staging.
 
 ## Evidence
 

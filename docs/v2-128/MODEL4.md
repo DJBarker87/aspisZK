@@ -1,6 +1,6 @@
 # Faerie Gold and the composed model
 
-**Target not yet established.** We still need concrete owner and collision estimates with justified work accounting, a binding argument at the SHA-256 birthday scale and implementation correspondence for the PIN-3 prover, verifier and pool. We have no new measurement of the 1,300,000 CU limit for verification and settlement in one transaction after proof staging. The objective remains more than 128 bits of classical security without grinding.
+We still need concrete owner and collision estimates with justified work accounting, a binding argument at the SHA-256 birthday scale and implementation correspondence for the PIN-3 prover, verifier and pool. We have no new measurement of the 1,300,000 CU limit for verification and settlement in one transaction after proof staging. The objective remains more than 128 bits of classical security without grinding.
 
 We proved the PIN-3 payment relation for the frozen test withdrawal and instantiated running privacy with one payment request and 1,287 oracle requests. We checked acceptance of the 65,372-byte withdrawal with the pinned native harness. **We have not proved acceptance in Lean or constructed a full instance of the composed theorem with a nonempty list of accepted spends.**
 

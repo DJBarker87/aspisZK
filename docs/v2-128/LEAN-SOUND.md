@@ -160,7 +160,7 @@ For general Q and k, [FreshCampaign.lean](lean/Sound/FreshCampaign.lean) assumes
     J(S) = (C(S,2) + S(S+1))/2²⁵⁶.
     Pr[campaign failure] ≤ Q · (659/1000) · 2⁻¹³³ + k · (7/10) · 2⁻¹³³ + J(S).
 
-Target not yet established. For the specified payment constraints I still need to instantiate the basis and functional identities, construct the bounded tables for every prover, and derive the spend relation from the concrete AIR, including the payment selectors and copy layout. The fresh-tape experiment also needs transport from the shared hash log, including retries, repeated reads and rejected prefixes. The campaign theorem above uses the earlier failure event. Historical and ownership claims require the assumptions in [PROOF128](PROOF128.md). The implementation claim additionally requires compiled correspondence, a shared read count and a worst-case bound within 1,300,000 CU for verification and settlement in one transaction after staging, without grinding.
+For the specified payment constraints I still need to instantiate the basis and functional identities, construct the bounded tables for every prover, and derive the spend relation from the concrete AIR, including the payment selectors and copy layout. The fresh-tape experiment also needs transport from the shared hash log, including retries, repeated reads and rejected prefixes. The campaign theorem above uses the earlier failure event. Historical and ownership claims require the assumptions in [PROOF128](PROOF128.md). The implementation claim additionally requires compiled correspondence, a shared read count and a worst-case bound within 1,300,000 CU for verification and settlement in one transaction after staging, without grinding.
 
 ## Reproduction and measurements
 

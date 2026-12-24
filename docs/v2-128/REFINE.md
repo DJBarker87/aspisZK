@@ -323,7 +323,6 @@ For the original translation I retained the explicit hypotheses [`OptionLaws`](r
 
 ## Remaining obligations
 
-Target not yet established.
 
 **Intended final theorem, open in both directions.** Fix the public statement and envelope, the public and proof bytes, the geometry, packing, layout and a single interpretation of SHA-256. Require valid public decoding and agreement between the caller's slices and the typed encoding. For each ordered request history of the emitted execution, success on these bytes should be equivalent to the existence of an attempt satisfying [`Online.accepted`](lean/P10/Sequential.lean) on the same bytes and history, with the actual claims, leaves, permutation and stopping counts. For the reverse implication the model attempt must use the verifier's request schedule, including repeats. Allowing an arbitrary longer oracle log would change the statement.
 

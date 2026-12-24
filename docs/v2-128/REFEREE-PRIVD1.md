@@ -124,7 +124,7 @@ All `8 / 8` target modules exited `0` (`17.76` s summed wall time, peak individu
 
 ## 6. Remaining obligations
 
-Target not yet established. Closing the V2 objective (more than `128` bits of classical attack-work security without grinding, with verification and pool settlement in one Solana transaction within `1,300,000` CU after proof staging) against candidate [V2-PIN-4](V2-PIN-4.md) still requires:
+Closing the V2 objective (more than `128` bits of classical attack-work security without grinding, with verification and pool settlement in one Solana transaction within `1,300,000` CU after proof staging) against candidate [V2-PIN-4](V2-PIN-4.md) still requires:
 
 1. **Resolution or explicit contracting of sentinel refusal leakage `δ`.** Eliminate `cm[9] = 0` refusal at the protocol level if an unconditioned `> 128`-bit privacy bound against an always-running simulator is required, or explicitly separate `δ` (`~2⁻³⁰` per spend, `~2⁻¹⁰` at `2²⁰` spends) in the security contract while restricting `D < 2⁻¹³⁰` to conditional proof-transcript zero-knowledge given no refusal.
 2. **Wallet-to-model alignment.** Prove privacy for a published prefix preceding a lazy per-request sentinel refusal, reconcile `flow_deposit`'s `8`-lane retry, `change_value == 0` random dummy keys, `derive_identity_key_24`'s non-uniform clamped key law (or drop `WalletKeysIndependentUniform` from `Meter` where only privacy is claimed), and the browser wallet's per-attempt CSPRNG plus OPFS nonce-store retry wrapper (`prove_f5w24_with_nonce_store`).

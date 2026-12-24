@@ -46,7 +46,7 @@ I proved `verifier_replay`, `prepared` and `certificate` for the recorded input.
 
 In [PROVER10](PROVER10.md#which-hash-inputs-occur) we measured 18,873,292 distinct tree inputs outside the selected log. The three trees alone use 6,291,456 leaf salts. With the counter equations we can determine the seed material. We still need to calculate the roots and establish the prefix bytes and fields of the prover call. The earlier Rust run supplied a successful comparison at that checkpoint. I did not use it as a Lean premise. I have no lower bound on the cost of a different proof.
 
-Target not yet established. More than 128 bits of classical security without grinding still requires the concrete hash and shared-log campaign arguments, the remaining PIN-5 refinements and correspondence with the compiled verifier and settlement path. The [prior signed withdrawal](EXTRACT6.md) used 1,264,808 CU for verification and pool settlement in one transaction after proof staging. The budget is 1,300,000 CU. I made no new CU measurement or on-chain change.
+More than 128 bits of classical security without grinding still requires the concrete hash and shared-log campaign arguments, the remaining PIN-5 refinements and correspondence with the compiled verifier and settlement path. The [prior signed withdrawal](EXTRACT6.md) used 1,264,808 CU for verification and pool settlement in one transaction after proof staging. The budget is 1,300,000 CU. I made no new CU measurement or on-chain change.
 
 ## Measurements and audit
 

@@ -1,6 +1,6 @@
 # Concrete Aspis V2 Circle Geometry in Lean 4.36.0-rc2
 
-Status: **Target not yet established.** We have constructed a concrete Lean 4.36.0-rc2 instance `v2Geometry : V2.Sound.IOP.Geometry M F G` of the actual Aspis V2 circle domain, proved `v2Codes : Codes v2Geometry` without kernel enumeration, and instantiated every headline soundness theorem (`Record.bound`, `Concrete.exact_registered`, `Payment.interactive`, `Sequential.paymentBound`, `Sequential.byteOracle`, `Run.byteOracle`, and `Run.Online.byteOracle`) on V2-PIN-1 data. Overall classical security above 128 bits for the deployed verifier remains unestablished because several obligations outside geometry instantiation remain open (listed in Section 6).
+Status: We have constructed a concrete Lean 4.36.0-rc2 instance `v2Geometry : V2.Sound.IOP.Geometry M F G` of the actual Aspis V2 circle domain, proved `v2Codes : Codes v2Geometry` without kernel enumeration, and instantiated every headline soundness theorem (`Record.bound`, `Concrete.exact_registered`, `Payment.interactive`, `Sequential.paymentBound`, `Sequential.byteOracle`, `Run.byteOracle`, and `Run.Online.byteOracle`) on V2-PIN-1 data. Overall classical security above 128 bits for the deployed verifier remains unestablished because several obligations outside geometry instantiation remain open (listed in Section 6).
 
 ## 1. Scope and Pin
 
@@ -98,7 +98,7 @@ All five modules compiled cleanly with Lean 4.36.0-rc2 on `BUILD_HOST` via `docs
 
 Total measured compile time across all five modules is 28.88 s, maximum peak RSS is 3,829,932 KiB (3.65 GiB), swaps are 0, warnings are 0, and every checked declaration (41 in total) depends exclusively on the three standard Lean axioms `[propext, Classical.choice, Quot.sound]` with no `sorry`, no `native_decide`, and no custom axioms.
 
-**Target not yet established.** Instantiating `v2Geometry` and proving `v2Codes` removes geometry vacuity from the soundness theorems, yet overall classical security above 128 bits for the deployed verifier still depends on the following unclosed obligations:
+Instantiating `v2Geometry` and proving `v2Codes` removes geometry vacuity from the soundness theorems, yet overall classical security above 128 bits for the deployed verifier still depends on the following unclosed obligations:
 
 1. **External proximity-gap theorem.** `BCH25_Theorem_4_6 G` (BCH+25 Theorem 4.6, ECCC TR25-169) remains an explicit assumption of all instantiated soundness theorems.
 2. **Code-to-model refinement.** The emitted verifier `AspisV2/Funs.lean` (`d43f8547`) has not yet been proved to refine `Run.Online.accepted` at `v2Geometry` and `v2Layout`, nor has the compiled SBF ELF `86bd5702` been linked to `AspisV2/Funs.lean`.

@@ -42,7 +42,7 @@ In `ArithPoolRollback`, `validate_delivery_carrier_err` proves a four-branch non
 
 ## Outstanding work
 
-Target not yet established. The project target remains more than 128 bits of classical security without grinding, with verification and settlement including pool operations in one Solana transaction after proof staging within 1,300,000 CU. The bound proved here is conditional on the following remaining obligations.
+The project target remains more than 128 bits of classical security without grinding, with verification and settlement including pool operations in one Solana transaction after proof staging within 1,300,000 CU. The bound proved here is conditional on the following remaining obligations.
 
 1. Connecting the client boundary equations (`Client.built`, `Client.linked`, and `Client.stored`) against the translated client code in `clientproof*`, and reconciling `OrderedBound15` (`R3.FieldOrder.layout`) with the client-side expansion order.
 2. Carrying the explicit honest-device allocation premises in `HonestDeviceAllocations` (`FreshInsert`, `Box27`, 262,144-byte `Reserve`, and `SharedLoPoints.new`), the trace-validity premise `valid`, the depth bound `budget : r ≤ rMax`, and the two statement metadata hypotheses omitted by `encode_public_bytes` (`TransitionOK` and `fingerprints = pinnedFingerprints`).

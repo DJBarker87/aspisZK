@@ -33,4 +33,3 @@ Use python3 generate.py 25 NEW_DIRECTORY mixed to emit the optimized source over
 
 [96 KB receipts](mix96.csv) and [84 KB receipts](mix84.csv) record the proof and ELF hashes and per-transaction CU. All these rows used signature verification. Only the low rows used the sub-1.3M cap. The same eight proof hashes passed unchanged through every 84 KB optimization, including replay state checks.
 
-Target not yet established.

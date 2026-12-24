@@ -10,7 +10,7 @@ The model-level theorem `V2Model.B3.Hist.joint96` genuinely replaces four abstra
 4. **Premises shifted into structures rather than discharged.** `Pool.prior` moves into `PaymentAt.valid` inside `Journal.actions`; `allSlots` moves into `Journal.slots` and `Journal.accepted`; `Batch.fresh` moves into `ReplayInputs.transfer` (via `online`, which retains the unconstructed B3 `OrderedTables` registration); and `Replay.failure` splits into a proved `clashBound` (`245ns/2²⁵⁶`), a proved `Exchange.reduction`, and a `1124ns/2²⁵⁶` slack inside `compareViews`.
 5. **Unbounded history and separate per-search auxiliary budgets.** `Journal` places no upper bound on `(j.actions z).length` or `(previous z).length`, and `extra` bounds each of the three history searches separately from `U` and from each other.
 
-Target not yet established. Reaching more than `128` bits of classical security without grinding within `1,300,000` CU for verification and pool settlement in one Solana transaction after proof staging requires closing the obligations in Section 6.
+Reaching more than `128` bits of classical security without grinding within `1,300,000` CU for verification and pool settlement in one Solana transaction after proof staging requires closing the obligations in Section 6.
 
 ## 1. Before-and-after audit of the four changes
 

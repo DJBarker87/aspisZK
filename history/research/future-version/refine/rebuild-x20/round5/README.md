@@ -19,6 +19,6 @@ For metadata comparison reproduction, decompress the receipt files to the filena
 
 The [candidate](../rename-candidates/REPRODUCE.md) was the last Lean action and remains outside the formal source tree. `reproduce.py` verifies its exact one-reference substitution from the frozen Git blob. Candidate acceptance does not repair the committed-source replay or waive its blocked dependencies and axiom findings.
 
-No new hypothesis or theorem. Existing emitted externals/contracts and recorded target assumptions remain. Status: target not yet established.
+No new hypothesis or theorem. Existing emitted externals/contracts and recorded target assumptions remain.
 
 The staged whitespace check excludes only `sliceArrayEq.diff`: its blank context line contains the required unified-diff space marker. All other staged files pass. The initial exact diagnostic is recorded in the operational journal.

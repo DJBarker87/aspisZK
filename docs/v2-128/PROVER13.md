@@ -37,7 +37,7 @@ The first build failed because I placed the challenge assertions after the varia
 
 In [Withdrawal12.lean](prover12/Withdrawal12.lean) the existing refinement covers executions satisfying its conditions. To obtain issuance and refinement together from the eighteen contracts, we still need Lean proofs of the remaining counter equations, the translated replay call with the exact prefix and fields, preparation with the initial claim, and the joint and line coefficient equalities. I retained the original conditional theorem. The Rust comparisons supply test values for these obligations.
 
-Target not yet established. More than 128 bits of classical security without grinding still requires the concrete hash and shared-log campaign arguments, the remaining PIN-5 refinements and correspondence with the compiled runtime and settlement path. The [prior signed withdrawal](EXTRACT6.md) used 1,264,808 CU for verification and pool settlement in one transaction after staging, within the 1,300,000 CU budget. I made no new CU measurement.
+More than 128 bits of classical security without grinding still requires the concrete hash and shared-log campaign arguments, the remaining PIN-5 refinements and correspondence with the compiled runtime and settlement path. The [prior signed withdrawal](EXTRACT6.md) used 1,264,808 CU for verification and pool settlement in one transaction after staging, within the 1,300,000 CU budget. I made no new CU measurement.
 
 ## Sources and reproduction
 

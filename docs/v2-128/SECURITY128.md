@@ -1,6 +1,6 @@
 # Numerical security of the five-coordinate candidate
 
-Target not yet established. The ten isolated sumcheck tests give 141.918 bits, the proposed two-support query term gives 132.665 bits, and the repaired E-valued out-of-domain sampler gives a two-draw union screen of 220.754 bits with no fixed fallback point. Adding two K mask coefficients at index 448 restores the full 540-dimensional conditioned round-mask rank across both complete fixtures and eight random challenge sets ([REPAIR.md](REPAIR.md)). These quantities do not establish the complete experiment because the semantic Poseidon2 digest remains eight M31 limbs with a generic birthday scale near 2¹²⁴ and the adaptive list-binding, extractor, shared-oracle transport and joint privacy obligations remain open.
+The ten isolated sumcheck tests give 141.918 bits, the proposed two-support query term gives 132.665 bits, and the repaired E-valued out-of-domain sampler gives a two-draw union screen of 220.754 bits with no fixed fallback point. Adding two K mask coefficients at index 448 restores the full 540-dimensional conditioned round-mask rank across both complete fixtures and eight random challenge sets ([REPAIR.md](REPAIR.md)). These quantities do not establish the complete experiment because the semantic Poseidon2 digest remains eight M31 limbs with a generic birthday scale near 2¹²⁴ and the adaptive list-binding, extractor, shared-oracle transport and joint privacy obligations remain open.
 
 ## The experiment and work
 

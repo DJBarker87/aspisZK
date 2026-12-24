@@ -2552,7 +2552,7 @@ SHA256 `d153482a5a3b0966392822cb855a152cb7411d227e72be710aeedcf31cd96b49`
    1 import AspisStateDispatcherLogs5
    2 import contracts.RuntimeFaithful31
    3
-   4 /-! Status: target not yet established.
+   4 /-!
    5 RuntimeFaithfulPool6 and RuntimeAtomic6 instantiate the already-adopted runtime
    6 class (OWNER-DECISIONS-20261117 item 7), per STATE round 6. They are hypotheses,
    7 not new axioms. All four primitive interpretations are exactly Faithful31's.

@@ -48,7 +48,7 @@ For the certificate, the prover absorbs two claims, draws the batching challenge
 
 The first missing library fact is termination with a successful answer on the unique 16-bit sort input. Deduplication and the marked rows must also satisfy the condition above. I have yet to derive the schedule, the 3,773 free cells and the 810 inactive rows from the translated enumerations. For the corrected oracle the remaining work includes proving the selected SHA-256 equations, execution through the commitments, sumcheck, ranks and openings, vanishing rows and helper sums, padded verifier arithmetic, the incoming state and claims, and the six coefficient pairs in Lean. The measured input census is separate from a proof that the translated attempt executes that exact callback stream.
 
-Target not yet established. More than 128 bits of classical security without grinding still requires the concrete hash and shared-log arguments, PIN-5 refinement and correspondence with the compiled verification and settlement path. The [prior signed withdrawal](EXTRACT6.md) used 1,264,808 CU for verification and pool settlement in one transaction after staging, within 1,300,000 CU. I made no new CU measurement.
+More than 128 bits of classical security without grinding still requires the concrete hash and shared-log arguments, PIN-5 refinement and correspondence with the compiled verification and settlement path. The [prior signed withdrawal](EXTRACT6.md) used 1,264,808 CU for verification and pool settlement in one transaction after staging, within 1,300,000 CU. I made no new CU measurement.
 
 ## Reproduction
 

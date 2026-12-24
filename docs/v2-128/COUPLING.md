@@ -34,7 +34,7 @@ This corresponds to approximately 130.24 bits of model privacy.
 
 ## Remaining obligations
 
-Target not yet established. For the universal comparison, the following facts remain to be proved.
+For the universal comparison, the following facts remain to be proved.
 
 * For every payment, relate the public encoding, fingerprints, variant, append index and well-formed input trace to the valid model witness. Identify the model arithmetic and prove the inactive sums vanish.
 * For each reached attempt, establish the terminal constraint, the construction of the mask material, the noised trace state, the [sumcheck conditions](prover-refine5/CommitHelpersRefine.lean#L303) and the [replay specification](prover-refine5/WireAssemblyRefine.lean#L1088). Even the [recorded withdrawal](PROVER12.md) has conditional issuance.

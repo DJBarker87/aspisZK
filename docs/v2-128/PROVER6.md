@@ -28,7 +28,7 @@ A Lean witness still requires the external contracts, including 13 library speci
 
 The [campaign privacy theorem](prover-refine5/Priv3End.lean) is separate. Its assumptions concern the query budget, masking and randomness law. I have no equality between the distribution of attempt outputs and the campaign model.
 
-Target not yet established. More than 128 bits of classical security without grinding still requires a shared-oracle campaign bound including hash binding losses and correspondence between the models, compiled programs and runtime. The [PIN-5 objective](V2-PIN-5.md) includes verification and Pool settlement in one transaction within 1,300,000 CU after proof staging. I made no on-chain changes or CU measurements here.
+More than 128 bits of classical security without grinding still requires a shared-oracle campaign bound including hash binding losses and correspondence between the models, compiled programs and runtime. The [PIN-5 objective](V2-PIN-5.md) includes verification and Pool settlement in one transaction within 1,300,000 CU after proof staging. I made no on-chain changes or CU measurements here.
 
 ## Where this comes from
 

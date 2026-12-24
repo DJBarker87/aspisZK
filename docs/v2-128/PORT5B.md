@@ -1,6 +1,6 @@
 # V2-PIN-5 Port Repair (`PORT5B`)
 
-This note records the repairs requested by [REFEREE-PORT5.md](REFEREE-PORT5.md) and the subsequent pin-mix repair against `V2-PIN-5` (Option B3 explicit pair-leaf occupancy bit, `δ = 0`, verifier translation `323ccaad`, prover translation `6dd16b61`, Pool translation `5b6689ea`, verifier ELF `72256713`, Pool ELF `48502802`). The pre-flight check `bash docs/v2-128/pin_check5.sh .` passed `38/38` checks before editing and after the repairs (**measured**). Target not yet established. Reaching more than 128 bits of classical security without grinding and within 1,300,000 CU for verification and settlement in one Solana transaction still requires closing the remaining items in Section 5, including translation-level refinement for the Pool and full verifier path, `funds5p/`, multi-submission campaign soundness, and runtime correspondence.
+This note records the repairs requested by [REFEREE-PORT5.md](REFEREE-PORT5.md) and the subsequent pin-mix repair against `V2-PIN-5` (Option B3 explicit pair-leaf occupancy bit, `δ = 0`, verifier translation `323ccaad`, prover translation `6dd16b61`, Pool translation `5b6689ea`, verifier ELF `72256713`, Pool ELF `48502802`). The pre-flight check `bash docs/v2-128/pin_check5.sh .` passed `38/38` checks before editing and after the repairs (**measured**). Reaching more than 128 bits of classical security without grinding and within 1,300,000 CU for verification and settlement in one Solana transaction still requires closing the remaining items in Section 5, including translation-level refinement for the Pool and full verifier path, `funds5p/`, multi-submission campaign soundness, and runtime correspondence.
 
 ## 1. Repairs from Round 1
 
@@ -82,4 +82,4 @@ Running `port5b/stage.py --compiled-only --tar` into a fresh empty directory and
 
 ## 6. Remaining obligations
 
-Target not yet established. Full Rust-to-model refinement against `AspisV2` (`323ccaad`), `AspisV2Prover` (`6dd16b61`), and `AspisV2Pool` (`5b6689ea`), `funds5p/`, multi-submission campaign soundness, and runtime correspondence remain open.
+Full Rust-to-model refinement against `AspisV2` (`323ccaad`), `AspisV2Prover` (`6dd16b61`), and `AspisV2Pool` (`5b6689ea`), `funds5p/`, multi-submission campaign soundness, and runtime correspondence remain open.

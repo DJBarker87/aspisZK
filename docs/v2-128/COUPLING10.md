@@ -1,6 +1,6 @@
 # Privacy of a payment campaign
 
-Target not yet established. For the projected client view I obtained the following [upper bound on distance from the simulator](coupling10/Compose10.lean), with the same input validity and reverse bits hypotheses as in [COUPLING9](COUPLING9.md).
+For the projected client view I obtained the following [upper bound on distance from the simulator](coupling10/Compose10.lean), with the same input validity and reverse bits hypotheses as in [COUPLING9](COUPLING9.md).
 
 \[
 d \le R+\varepsilon,\qquad R=\operatorname{privacyLimit}+2^{-211}<2^{-130.24},\qquad \varepsilon=\varepsilon_{\rm rank}+\varepsilon_{\rm stop}+\varepsilon_{\rm bytes}.

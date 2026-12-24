@@ -84,7 +84,7 @@ The stored proof contains 556 E elements: one mask sum, 280 sumcheck coefficient
 
 A future tower change would touch `aspis-core` field arithmetic, circle/OOD APIs and transcript sampling; `aspis-statement` masking, copy helpers, selectors and terminal evaluation; and `aspis-r1-cost-probe` prover, host commitment encoding, weights, fast pairing, samplers, compact format and one-transaction verifier. The program's format assertions and transport size calculations would also change. No candidate protocol or parameter change was implemented here.
 
-Target not yet established. Besides the measured CU gap, the remaining obligations include adaptive candidate/list binding, campaign composition and effective extraction, OOD binding and sampler correctness, adaptive masking and retry privacy, semantic hash and commitment collision assumptions, and accepted-run source refinement. Changing the extension does not enlarge the eight-M31-limb semantic digest or the SHA-256 authentication range.
+Besides the measured CU gap, the remaining obligations include adaptive candidate/list binding, campaign composition and effective extraction, OOD binding and sampler correctness, adaptive masking and retry privacy, semantic hash and commitment collision assumptions, and accepted-run source refinement. Changing the extension does not enlarge the eight-M31-limb semantic digest or the SHA-256 authentication range.
 
 ## Evidence and reproduction
 

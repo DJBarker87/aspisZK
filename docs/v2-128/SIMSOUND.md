@@ -2,7 +2,7 @@
 
 In `docs/v2-128/lean/P16` (`8,448` lines across `9` Lean 4.32 modules, targeting `V2-PIN-1` with verifier of record ELF `86bd5702` and `AspisV2/Funs.lean` `d43f8547`; earlier ELF `26413556` is superseded), we proved witness-free simulation extractability, simulation unforgeability, and field-level redirect resistance for Aspis V2 in the byte random-oracle model. An adaptive attacker who observes up to `n` honest V2 proofs produced by `Wire.real` and makes at most `r <= q + 1369 * k + 2^28 * p` random-oracle queries produces an accepting V2 proof for a fresh public statement `(p', env')` (one whose `2,037`-byte public serialisation differs from every honest payment queried during the campaign) from which no valid witness is extracted in the simulated pure-oracle world with probability at most `simSoundBound n r q k p`. At the V2 owner campaign budget (`q = 2^96`, `n = k = p = 2^20`, `r <= 2^96 + 1369 * 2^20 + 2^28 * 2^20`), we proved in Lean that `simSoundBound < (6591 / 10000) * 2^-37 < 2^-37.60` (raw) and `simSoundBound / 2^96 < (6591 / 10000) * 2^-133 < 2^-133.60` (`(simSoundBound / 2^96)^5 < 2^-668`, strictly exceeding `133.60` work-normalised classical bits without grinding). Every public theorem in `P16` compiles in Lean 4.32 with zero `sorry`, zero `native_decide`, strictly standard axioms `[propext, Classical.choice, Quot.sound]`, and Lean non-vacuity instantiations on the real P15 masked withdrawal witness.
 
-Target not yet established. Section 7 records the remaining obligations outside the `P16` byte-ROM proof.
+Section 7 records the remaining obligations outside the `P16` byte-ROM proof.
 
 ## 1. Security definitions and comparison with V1 (`theoremB6`)
 
@@ -133,7 +133,7 @@ Machine-readable receipts, the audited statement list, and SHA-256 checksums are
 
 ## 7. Remaining obligations
 
-Target not yet established. The `P16` development proves simulation extractability, unforgeability, and redirect resistance above `133.60` work-normalised classical bits within the byte-ROM model of `P10` and `P14`, conditional on the following remaining obligations for the full V2 contract:
+The `P16` development proves simulation extractability, unforgeability, and redirect resistance above `133.60` work-normalised classical bits within the byte-ROM model of `P10` and `P14`, conditional on the following remaining obligations for the full V2 contract:
 
 1. **External proximity theorem (`BCH25_Theorem_4_6 G`)**: all `P10` and `P16` soundness theorems carry `bch : BCH25_Theorem_4_6 G` as an explicit parameter; proving or formally importing that proximity bound in Lean 4.32 remains open.
 2. **Verifier and prover code refinement for `V2-PIN-1`**: connecting the rewritten verifier (`AspisV2/Funs.lean`, `d43f8547`, ELF `86bd5702`, including `read_state_f5` and settlement checks) to `Run.Online.accepted` and connecting `AspisV2Prover/Funs.lean` to `Wire.real` belong to the separate refinement tracks.

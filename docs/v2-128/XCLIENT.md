@@ -86,7 +86,7 @@ I checked 43 [symbolic unfolding equations](xclient/smoke.py), covering the 26 m
 
 Of the 49 [axiom reports](xclient/axioms.tsv), 28 list only standard Lean axioms and 21 also list external declarations from the templates. The reports include constants in the function definitions even when the branch under consideration returns before the external call.
 
-Target not yet established. More than 128 bits of classical security without grinding requires a proof relating these client operations to the model, including input validation, fresh entropy, reservation and retry histories, the worker results and adaptive observations. The campaign and binding bounds and correspondence with compiled execution remain open. I made no new CU measurement. Verification and settlement must fit in one transaction within 1,300,000 CU after staging.
+More than 128 bits of classical security without grinding requires a proof relating these client operations to the model, including input validation, fresh entropy, reservation and retry histories, the worker results and adaptive observations. The campaign and binding bounds and correspondence with compiled execution remain open. I made no new CU measurement. Verification and settlement must fit in one transaction within 1,300,000 CU after staging.
 
 ## Reproduction
 

@@ -43,7 +43,7 @@ I compiled the changed files individually on Linux with Lean 4.36.0-rc2 and cach
 
 ## Scope
 
-Target not yet established. The [campaign model](MODEL.md) still reaches the SHA-256 birthday ceiling at 2¹²⁸ queries and assumes bounds for the fixed permutations and accounting for the reductions. For the 8,246-cell prover I now prove the [PIN-3 privacy bound](PRIV3.md) directly in `V2Model.secure`. Establishing PIN-3 implementation security requires correspondence for the revised prover, verifier and pool, including the runtime and compiler, and a new authorised pin. The limit of 1,300,000 CU for verification and settlement in one transaction after staging still needs measurement on that implementation. I used no grinding.
+The [campaign model](MODEL.md) still reaches the SHA-256 birthday ceiling at 2¹²⁸ queries and assumes bounds for the fixed permutations and accounting for the reductions. For the 8,246-cell prover I now prove the [PIN-3 privacy bound](PRIV3.md) directly in `V2Model.secure`. Establishing PIN-3 implementation security requires correspondence for the revised prover, verifier and pool, including the runtime and compiler, and a new authorised pin. The limit of 1,300,000 CU for verification and settlement in one transaction after staging still needs measurement on that implementation. I used no grinding.
 
 ## Where this comes from
 

@@ -9,7 +9,7 @@ Four scope conditions and two minor reporting corrections govern this acceptance
 3. **Adversarial timing boundaries for mid-campaign external spends.** `Path.external` admits arbitrary external spenders, salts, amounts, assets, and ledger positions, and `registry_of_external_inventory` discharges `Registry` whenever `g.inventory z.1 v = externalInventory (ledger g W p z) z.1`. Two modelling boundaries remain inherited from `Game` and `d1route/Wallet.lean`: `g.inventory` depends on `(x, v)` rather than simulator tape `sw` (requiring the view `v` to fix the extracted salts when campaign spends `.inr i` enter `externalInventory`), and `GoodKey` checks sentinels across the fixed menu `I` before the dialogue starts rather than permitting a mid-campaign refusal after an adaptively delivered external salt.
 4. **Two minor reporting corrections in `D1PATH.md`.** First, the component table in [D1PATH.md](D1PATH.md#L33) prints `log₂(3,116,367,872) = 31.537266`, whereas the exact value is `31.537218` (`probe_u_sim_log2_correction`). Second, [D1PATH.md](D1PATH.md#L76) states that `Path.salt_external`, `Path.salt_received`, and `LinkedBytes` literals depend on no axioms, whereas Lean reports `[propext, Classical.choice, Quot.sound]` for `Path.salt_external` and `Path.salt_received` (inherited through `v2FaerieSaltSpec.depositSalt` inside `Path.salt`) and `[propext]` for `LinkedBytes` literals, matching the committed `axioms.tsv` files and remaining strictly standard Lean axioms.
 
-Target not yet established. The V2 release objective remains more than `128` bits of classical security without grinding within `1,300,000` compute units (CU) for verification and settlement in one Solana transaction after proof staging. Section 6 lists the remaining obligations.
+The V2 release objective remains more than `128` bits of classical security without grinding within `1,300,000` compute units (CU) for verification and settlement in one Solana transaction after proof staging. Section 6 lists the remaining obligations.
 
 Throughout this report, quantities are labelled as **measured** (observed directly from Lean, Python, or shell executions locally or on `BUILD_HOST`), **calculated** (derived by exact rational arithmetic), or **proved** (established by the Lean `4.36.0-rc2` kernel or direct source comparison).
 
@@ -129,7 +129,7 @@ Every audited declaration across all `284` combined suite rows (`215` coherent D
 
 ## 6. Remaining obligations
 
-Target not yet established. Applying `V2Model.D1Route.secureD1Adaptive` to establish more than `128` bits of classical security without grinding within `1,300,000` CU for one-transaction verification and settlement against candidate `V2-PIN-4` still requires:
+Applying `V2Model.D1Route.secureD1Adaptive` to establish more than `128` bits of classical security without grinding within `1,300,000` CU for one-transaction verification and settlement against candidate `V2-PIN-4` still requires:
 
 1. **Operational `Runs` meter and concrete `AuxReceipt` discharge.** Prove that a concrete execution of the honest-proof simulator, batch extractor, ledger builder (including `8n` transfer derivations and any prior external spends), and tabulated origin-filtered search satisfies the `Runs` and `Budget` logs on simulated paths.
 2. **Uniform wallet instance and mid-campaign sentinel refusal.** Exhibit a uniform wallet instance with its actual sentinel refusal mass `δ`, and close privacy for any implementation that checks sentinels after an adaptively received external note mid-campaign.

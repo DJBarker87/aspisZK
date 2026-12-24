@@ -4,7 +4,7 @@
 
 All three core repairs move the line forward: `joint96` now uses the linear attack-work curve `workCurve level v = min 1 (v / 2^level)` with exact ideal-permutation companion `joint96_ideal`; `ReplayInstance.lean` verifies both real 65,372-byte PIN-4 proofs with full 24-level Poseidon2-24 Merkle folds, nonzero change (`363` and `76`), distinct nullifiers, distinct salts, and a non-trivial distinct-origin `Claim`; and `Witness96.lean` inhabits the exact type signatures of `joint96` and `joint96_ideal` at `n = h = m = 2^20`, `Q = 2^96`, `k = 2^40` modulo `jointCol` and `openCol`. Four concrete scope findings govern acceptance, including two quantitative mislabellings in [JOINT2.md](JOINT2.md) (Sections 1 and 3), the fact that `Example.lean` and `Settled.lean` remain unchanged so the original degeneracy probes still compile on them (Section 2), and the fact that `openCol` is an artifact of `Classical.choose` in `b3model/Bridge.lean:60` whose fixed-fallback ideal second-preimage rate is roughly `2^-310` (or `2^-290` over `2^20` keys) rather than `2^-155` (Section 3).
 
-Target not yet established. Achieving more than 128 bits of classical security without grinding inside 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging requires discharging the obligations in Section 5.
+Achieving more than 128 bits of classical security without grinding inside 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging requires discharging the obligations in Section 5.
 
 ## 1. Linear attack-work curve and exact recomputation
 

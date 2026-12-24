@@ -268,4 +268,4 @@ There is no new numerical term or coefficient change in round 5. The only change
 
 This is a model theorem for the verifier decision at the item-29 node format; it is not a statement about the real program. No accepted honest run at this format is exhibited. The remaining release obligations include a coherent merged rebuild, implementation-to-model refinement and the frozen artifact/fixture/deployment evidence. No claim about a bit figure is made.
 
-Stopped after z1–z4: all requested final model theorems, the full statement and definitions, the transitive refinement-source TSV, and the unchanged size table. No background job remains. The next deliverable belongs to the implementation/refinement and merged-rebuild work, outside this round. The landing check exits 0. Status: target not yet established.
+Stopped after z1–z4: all requested final model theorems, the full statement and definitions, the transitive refinement-source TSV, and the unchanged size table. No background job remains. The next deliverable belongs to the implementation/refinement and merged-rebuild work, outside this round. The landing check exits 0.

@@ -38,7 +38,7 @@ For n honest requests and r hash queries the privacy term is the [same function 
 
 ## Scope
 
-Target not yet established. Applying the result to the release requires the D1 wallet and complete note registry, valid previous spends and pool markers, independent uniform keys, the seed and masking hypotheses, complete primitive work records and the stated permutation, collision and binding assumptions. The SHA-256 birthday term still saturates at 2¹²⁸ queries. Correspondence of the translated PIN-4 prover, verifier and settlement with these model inputs remains open, including the cost of verification and settlement in one transaction. I made no change to executable code or the pin.
+Applying the result to the release requires the D1 wallet and complete note registry, valid previous spends and pool markers, independent uniform keys, the seed and masking hypotheses, complete primitive work records and the stated permutation, collision and binding assumptions. The SHA-256 birthday term still saturates at 2¹²⁸ queries. Correspondence of the translated PIN-4 prover, verifier and settlement with these model inputs remains open, including the cost of verification and settlement in one transaction. I made no change to executable code or the pin.
 
 ## Measured checks
 

@@ -39,7 +39,7 @@ At `n = 2^20` and `Q = 2^96`, the [proved enclosures](model/Bounds.lean#L285-L32
 
 ## Scope
 
-Target not yet established. The logarithm measures the statistical distance bound. The objective of more than 128 bits of classical attack work without grinding still requires a justified binding analysis at the SHA-256 birthday scale, concrete bounds for the owner and collision assumptions with their work accounting, and implementation correspondence for the PIN-3 prover, verifier and pool. The cost requirement remains at most 1,300,000 CU for verification and settlement together in one transaction after staging. This model calculation adds no runtime measurement. The [current pin](V2-PIN-2.md) remains unchanged.
+The logarithm measures the statistical distance bound. The objective of more than 128 bits of classical attack work without grinding still requires a justified binding analysis at the SHA-256 birthday scale, concrete bounds for the owner and collision assumptions with their work accounting, and implementation correspondence for the PIN-3 prover, verifier and pool. The cost requirement remains at most 1,300,000 CU for verification and settlement together in one transaction after staging. This model calculation adds no runtime measurement. The [current pin](V2-PIN-2.md) remains unchanged.
 
 ## Where this comes from
 

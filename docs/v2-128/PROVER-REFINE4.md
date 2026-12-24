@@ -1,6 +1,6 @@
 ## V2-PIN-3 port status (`AspisV2Prover/Funs.lean` `54792cd6`)
 
-Target not yet established. Against the promoted V2-PIN-3 prover translation (`AspisV2Prover/Funs.lean` `54792cd6`, `Types.lean` `fa1fb4c0`, `FunsExternal.lean` `1a966f92`, `TypesExternal.lean` `42943cc4`), 26 modules under `docs/v2-128/prover-refine4/pin3/` compile on `BUILD_HOST` inside capped systemd scopes (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j1 -M7000 -DElab.async=false`) with exit status `0`, zero warnings, zero errors, zero swaps, and zero `sorryAx` across 208 audited declarations (`docs/v2-128/prover-refine4/pin3/runs.tsv` and `axioms.tsv`, cumulative wall time 537.67 s, maximum peak RSS 6,732,692 KiB).
+Against the promoted V2-PIN-3 prover translation (`AspisV2Prover/Funs.lean` `54792cd6`, `Types.lean` `fa1fb4c0`, `FunsExternal.lean` `1a966f92`, `TypesExternal.lean` `42943cc4`), 26 modules under `docs/v2-128/prover-refine4/pin3/` compile on `BUILD_HOST` inside capped systemd scopes (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j1 -M7000 -DElab.async=false`) with exit status `0`, zero warnings, zero errors, zero swaps, and zero `sorryAx` across 208 audited declarations (`docs/v2-128/prover-refine4/pin3/runs.tsv` and `axioms.tsv`, cumulative wall time 537.67 s, maximum peak RSS 6,732,692 KiB).
 
 Two new modules compile strictly against pure V2-PIN-3 libraries (`AspisV2Prover` `54792cd6` and `pin3rankref-20261220/work/lib`, with no `zk436` or `geom-20261219` dependency):
 
@@ -16,7 +16,7 @@ Six `prover-refine4` modules remain blocked on upstream V2-PIN-3 library ports a
 
 # Prover Refinement Pass 4 (V2-PIN-2)
 
-Target not yet established. This document records the completed single-attempt Lean `4.36.0-rc2` refinement of `f5w24_prover.prove_f5w24_attempt` against the pinned V2-PIN-2 prover translation `AspisV2Prover/Funs.lean` (`4dced9af`). All 20 modules under `docs/v2-128/prover-refine4/` compile individually on the build host in capped systemd scopes (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j1 -M7000 -DElab.async=false`) with exit status `0`, zero warnings, zero errors, and zero `sorryAx` across 142 audited declarations.
+This document records the completed single-attempt Lean `4.36.0-rc2` refinement of `f5w24_prover.prove_f5w24_attempt` against the pinned V2-PIN-2 prover translation `AspisV2Prover/Funs.lean` (`4dced9af`). All 20 modules under `docs/v2-128/prover-refine4/` compile individually on the build host in capped systemd scopes (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j1 -M7000 -DElab.async=false`) with exit status `0`, zero warnings, zero errors, and zero `sorryAx` across 142 audited declarations.
 
 The overall classical security claim above 128 bits without grinding is not established by this refinement alone. The open obligations are porting these 20 modules to the V2-PIN-3 prover translation `AspisV2Prover/Funs.lean` (`54792cd6`, covering the Faerie Gold salt derivation, links 133 to 138, and the row-1019 sentinels), composing the single-attempt result with the multi-payment lazy random-oracle derivation, discharging the external Rust standard library and cryptographic specifications listed verbatim below, and completing an independent referee audit.
 

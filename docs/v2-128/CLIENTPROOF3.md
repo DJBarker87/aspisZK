@@ -32,7 +32,7 @@ For each of the eight retry indices I compared the [translated computations](cli
 
 I keep the [durable storage contract](clientproof2/Durable.lean), the publication and callback contracts, successful construction of the two shared tables of lengths 1,024 and 256 and the request budget. The worker and prefix results above are separate from the composed comparison. I have retained its readiness and sequential equality premises.
 
-Target not yet established. In addition to the open trace and execution obligations, I need the [discrepancy and shared-read bounds](COUPLING15.md#outstanding-work), the connection to the executing wallet and justification of the concrete hash and compiled implementation. I retain the existing failure terms. I made no new security estimate or CU measurement. The objective remains more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and settlement including pool operations in one transaction after staging.
+In addition to the open trace and execution obligations, I need the [discrepancy and shared-read bounds](COUPLING15.md#outstanding-work), the connection to the executing wallet and justification of the concrete hash and compiled implementation. I retain the existing failure terms. I made no new security estimate or CU measurement. The objective remains more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and settlement including pool operations in one transaction after staging.
 
 ## Where this comes from
 

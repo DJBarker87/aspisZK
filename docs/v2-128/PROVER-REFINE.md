@@ -2,7 +2,7 @@
 
 # Prover refinement against the V2 privacy model (`V2-PIN-1`)
 
-**Overall V2 classical security status:** Target not yet established. This document records a Lean 4.36.0-rc2 prover-refinement suite under `docs/v2-128/prover-refine/` targeting the pinned V2-PIN-1 Aeneas prover translation (`AspisV2Prover/Funs.lean`, SHA-256 `4dced9af8d93dbef2d319e63aecf00a6b27412d048457dbc45b81e44cb43ff9d`) and the privacy model of [LEAN-P15.md](LEAN-P15.md). Establishing overall classical security above 128 bits without grinding for the end-to-end Aspis V2 system still requires closing the remaining premises of assumptions A1 to A5 listed in Section 5, constructing a concrete V2 circle geometry `Geometry M F G` satisfying `Codes`, and completing the verifier, soundness, and single-transaction on-chain settlement obligations outside this prover-refinement pass.
+**Overall V2 classical security status:** This document records a Lean 4.36.0-rc2 prover-refinement suite under `docs/v2-128/prover-refine/` targeting the pinned V2-PIN-1 Aeneas prover translation (`AspisV2Prover/Funs.lean`, SHA-256 `4dced9af8d93dbef2d319e63aecf00a6b27412d048457dbc45b81e44cb43ff9d`) and the privacy model of [LEAN-P15.md](LEAN-P15.md). Establishing overall classical security above 128 bits without grinding for the end-to-end Aspis V2 system still requires closing the remaining premises of assumptions A1 to A5 listed in Section 5, constructing a concrete V2 circle geometry `Geometry M F G` satisfying `Codes`, and completing the verifier, soundness, and single-transaction on-chain settlement obligations outside this prover-refinement pass.
 
 ## 1. Pinned inputs and Lean 4.36 port of the privacy model
 

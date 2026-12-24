@@ -1,6 +1,6 @@
 # Aspis V2 mathematical models, pass 9
 
-Target not yet established. The objective is more than 128 bits of classical security without grinding. After proof staging, verification and settlement including pool operations must fit in one transaction costing at most 1,300,000 CU. I worked on the mathematical models only. I made no CU measurements and proved no correspondence with Rust.
+The objective is more than 128 bits of classical security without grinding. After proof staging, verification and settlement including pool operations must fit in one transaction costing at most 1,300,000 CU. I worked on the mathematical models only. I made no CU measurements and proved no correspondence with Rust.
 
 I proved registration at the absorptions selected by the sequential reader, the unrestricted rank bound of 209 and three prediction laws for the publication calculation. I also constructed a causal byte program for fixed leaf payloads and transcript frames. I proved a limitation of the proposed payment allocation which prevents the simultaneous application of the existing campaign theorem.
 

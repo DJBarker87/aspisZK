@@ -1,6 +1,6 @@
 # Funds pass five on the PIN-3 Pool
 
-**Target not yet established.** We require more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and settlement in one transaction after staging. We checked the Pool translation and measured signed payouts. The remaining obligations include the PIN-3 verifier and spend relation, the correspondence between calls and physical account states, and the history of the forest. We have no unconditional security estimate.
+We require more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and settlement in one transaction after staging. We checked the Pool translation and measured signed payouts. The remaining obligations include the PIN-3 verifier and spend relation, the correspondence between calls and physical account states, and the history of the forest. We have no unconditional security estimate.
 
 We used the [PIN-3 candidate](V2-PIN-3.md) on base `43efee80665356da7e07ca4cbb9617f7f1f01cbc`. All [59 integrity checks](funds5/pin3.txt) passed. The earlier local checks passed 34/34 for PIN-3, 33/33 for PIN-2 and 28/28 for PIN-1. We merged the earlier funds proofs in `35ec838fe25`. The release implementation, Rust overlays, toolchain and pin manifests are unchanged.
 

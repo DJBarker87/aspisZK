@@ -71,7 +71,7 @@ The archived chain starts at lane zero, includes seven setup deposits and pays 2
 
 ## Remaining obligations
 
-Target not yet established. The objective remains more than 128 classical bits without grinding within 1,300,000 CU for verification and settlement. Applying the theorem to the compiled candidate requires a uniform wallet instance with the stated preflight, seed and masking laws, the actual refusal mass, the linked accepted replays and recovery tapes, authenticated histories and registry coverage across the campaign, complete work records and the projected ideal law. The collision and binding assumptions, the SHA-256 birthday limit, and correspondence with the compiled prover, verifier and pool remain open. An implementation that first refuses after a visible payment needs a privacy argument for the preceding transcript. I made no new CU measurement.
+The objective remains more than 128 classical bits without grinding within 1,300,000 CU for verification and settlement. Applying the theorem to the compiled candidate requires a uniform wallet instance with the stated preflight, seed and masking laws, the actual refusal mass, the linked accepted replays and recovery tapes, authenticated histories and registry coverage across the campaign, complete work records and the projected ideal law. The collision and binding assumptions, the SHA-256 birthday limit, and correspondence with the compiled prover, verifier and pool remain open. An implementation that first refuses after a visible payment needs a privacy argument for the preceding transcript. I made no new CU measurement.
 
 ## Reproduction
 

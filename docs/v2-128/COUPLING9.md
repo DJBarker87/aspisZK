@@ -18,7 +18,7 @@ For a live attempt the client must receive the same error or the same 65,372 byt
 
 ## Privacy of the client view
 
-Target not yet established. I proved [a bound on the distance](coupling9/ComposeCoupled.lean#L57) between the projected client law and the simulator for the [COUPLING7 campaign](COUPLING7.md). The initial reservation ledger is empty. The campaign allows \(2^{20}\) payments and \(2^{96}\) external queries, with two further allowances of \(2^{20}\) each. For a finite distribution of keys and an adaptive client the bound is
+I proved [a bound on the distance](coupling9/ComposeCoupled.lean#L57) between the projected client law and the simulator for the [COUPLING7 campaign](COUPLING7.md). The initial reservation ledger is empty. The campaign allows \(2^{20}\) payments and \(2^{96}\) external queries, with two further allowances of \(2^{20}\) each. For a finite distribution of keys and an adaptive client the bound is
 
 \[
 R+\varepsilon,\qquad R=\operatorname{privacyLimit}+2^{-211},\qquad \varepsilon=\varepsilon_{\rm rank}+\varepsilon_{\rm stop}+\varepsilon_{\rm bytes}.

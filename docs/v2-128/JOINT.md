@@ -91,7 +91,7 @@ In the [settled instance](joint/Settled.lean) I included the new change in the p
 
 The [B3 example](b3couple/Total.lean) recognises replays of the public withdrawal by construction. The acceptance rule does not verify proof bytes and is independent of the prover reply. The rows encode input 137, withdrawal 100, fee 37 and zero change. The PIN-5 builders reject zero change. For a separate byte-level check I reused [D1REPLAY](D1REPLAY.md) on the shared 2,535-query trace and derived the distinct marker condition for the two [linked offers](joint/Linked.lean). Acceptance of the PIN-4 transfer and withdrawal under a B3 verifier remains an explicit premise.
 
-Target not yet established. More than 128 bits of classical security without grinding still requires resolving the SHA-256 birthday limit, justifying the cryptographic premises and completing the refinements above. The implementation objective remains verification and settlement together in one Solana transaction within 1,300,000 CU after staging. I made no new CU measurement.
+More than 128 bits of classical security without grinding still requires resolving the SHA-256 birthday limit, justifying the cryptographic premises and completing the refinements above. The implementation objective remains verification and settlement together in one Solana transaction within 1,300,000 CU after staging. I made no new CU measurement.
 
 ## Reproduction
 

@@ -140,7 +140,7 @@ I also required stack height one, clearing the return buffer and publication of 
 1. **Running-prover distribution coupling (`prover11`).** Supply the running-prover coupling on this same experiment, including honest data, seed law, entropy, masked execution and equality of the running marginal. Support of the chosen tape is insufficient. Applying the honest layout clause still requires successful issuance of these bytes.
 2. **Existentially quantified other invocations.** For `jointWithdrawalClosed`, `F.Runtime` is proved equivalent to `TwoSliceAgreement k` (equivalently `∀ c, Invoked (withdrawal k) c → c = signedCall`). Closing this without assuming uniqueness of accepted proofs would require either binding `live_tree_bytes` and `proof` in the return data or narrowing `Invoked` to the executed CPI context rather than an arbitrary existential witness sharing the request and return bytes.
 
-Target not yet established. The objective also requires a derivation of more than 128 bits of classical security without grinding, correspondence with the compiled programs and a worst-case bound of 1,300,000 CU for verification and settlement including Pool operations in one transaction after proof staging.
+The objective also requires a derivation of more than 128 bits of classical security without grinding, correspondence with the compiled programs and a worst-case bound of 1,300,000 CU for verification and settlement including Pool operations in one transaction after proof staging.
 
 ## Reproduction and audit
 

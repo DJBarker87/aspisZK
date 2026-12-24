@@ -15,7 +15,7 @@ RR_end_N_of_fresh with the FreshKS term replaced by ksEps(traceLenN n + Q_H); al
 (FreshChainBound, the fresh-salt inventory, the budgets). RR obligation 13: the FreshKS term for N calls is CLOSED at
 model level; ksEps is the model knowledge-soundness endpoint, whose own attachment to the main chain is not part of
 this lane.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 2 (Sonnet worker): the D4 campaign theorem, black-box form only (23 November 2026)
 
@@ -31,7 +31,6 @@ the composition, not an attack; the claim stays owed and is not to be stated as 
 Next: the white-box composition: reopen the per-proof proof so the collision and query-hit terms are charged once over
 the single campaign log and only the per-verification terms per submission; the record's candidate shape
 kappa(Q_tot + 1111) + Q_tot*capMax + k*(verifierCharge40 + 2^-126 + 2^-454) is not proved.
-Status: target not yet established.
 
 ## Lead review of round 3 (Sonnet worker): white-box campaign theorem; the D4 reading REJECTED as a change of metric (23 November 2026)
 
@@ -55,7 +54,7 @@ win <= kappa(Q_tot + (k+1)*1111) + Q_tot*capMax + k*(verifierCharge40 + 2^-126 +
 derivation with t = Q_tot + k. If the verifier reads of earlier passes cannot be charged that way (for example
 because the adversary can choose inputs that make a verifier read fresh and decoded), compile why and state the
 best proved form in the attacker's count.
-Status: target not yet established. The campaign claim of the contract remains OWED.
+The campaign claim of the contract remains OWED.
 
 ## Lead review of round 4 (partial, Sonnet worker): the campaign bound in the attacker's own count; the verifier's tail reads (23 November 2026)
 
@@ -72,7 +71,6 @@ about 32 hash queries per submitted proof. This is a property of the bound (the 
 attack; the contract's campaign claim remains OWED in general.
 Next: a decoder lemma: decFinal rejects the addresses of the verifier's tail reads (Merkle leaf and node frames), or
 the count of tail reads that can decode; then the per-submission term drops toward round 3's ~0.152/2^100.
-Status: target not yet established.
 
 ## Lead review of round 5 (partial, Sonnet worker): leaf reads never charged; node reads possibly decodable (23 November 2026)
 
@@ -88,7 +86,7 @@ submission lets the attacker have the verifier evaluate up to 909 chosen decodab
 is not merely loose accounting: either the decoded start's bad mass for such frames is much smaller than capMax (to be
 proved), or the contract's unit (one step per submission) under-prices what a submission buys, which is an owner-level
 question about the security contract (or a domain-separation question about the protocol). No claim either way yet.
-Status: target not yet established. The contract's campaign claim remains OWED.
+The contract's campaign claim remains OWED.
 
 ## Lead review of round 6 (Sonnet worker): a verifier node read CAN decode as a transcript frame (23 November 2026)
 
@@ -109,7 +107,7 @@ that changes the verifier and its pin; the proof route is the probabilistic char
 Next (round 7): the probabilistic charge for node reads (the label byte is an oracle answer the attacker cannot set
 before the read), then the campaign theorem and the D4 derivation for every Q >= 0, k >= 1, or the exact remaining
 condition.
-Status: target not yet established. The contract's campaign claim remains OWED.
+The contract's campaign claim remains OWED.
 
 ## Lead review of round 7 (partial, Sonnet worker): expected node charge; cached digests can be re-paired (23 November 2026)
 
@@ -129,7 +127,7 @@ rather than (Q + k)/2^100, roughly 1.4 bits short of the contract at worst. That
 (the contract's unit for a submission, or domain-separating node hashing in the verifier). Not raised yet: round 8 first
 charges cached reads with per-label caps (capMax only at label 191, at most capMax/8 otherwise) and counts how many
 reads per pass can reuse a cached digest, to get the exact P.
-Status: target not yet established. The contract's campaign claim remains OWED.
+The contract's campaign claim remains OWED.
 
 ## Lead review of round 8 (partial, Sonnet worker): the per-pass charge cannot be brought under 0.899 in this accounting (23 November 2026)
 
@@ -147,7 +145,7 @@ Lead's assessment: the obstruction is structural. The verifier's node input is 0
 decoder accepts frames that begin with 0x12 followed by attacker-influenced bytes (rounds 5-6, 216), so node hashing
 is not separated from transcript framing. Within the current verifier and contract the campaign claim can be proved
 only above a query threshold (about Q >= 1.7k). Put to the owner with options (lead, 23 November).
-Status: target not yet established. The contract's campaign claim remains OWED.
+The contract's campaign claim remains OWED.
 
 ## Lead review of round 9 (Sonnet worker): the decoder's frame grammar; the node layout for the new pin (23 November 2026)
 
@@ -168,7 +166,7 @@ frame being below 128, independent of the node layout).
 This is a MODEL result about the redesigned node input: NodeSep is false of the pinned nodeInput
 (nodeInput_not_separated), so it becomes a claim about the verifier only after the new pin replaces nodeInput and the
 verifier is re-extracted and the substitution proved.
-Status: target not yet established. The contract's campaign claim remains OWED until the new pin.
+The contract's campaign claim remains OWED until the new pin.
 
 Correction to the round 9 review (privacy lead, 23 November): P in {1427, 1455} are the PRE-binding lengths of
 public_bytes. At the source of record 881b95545d0 (pair_forest_semantic_terminal.rs 2181-2245, read by the privacy
@@ -194,7 +192,7 @@ verifier's node call sites, NodeTagSeparated for the emitted paths is not establ
 Item 2, done (AspisRRKS10Width.lean): width_not_public_family for every P with P % 4 = 0, including 1520 and 1524. The
 init-frame lengths are 1595 and 1599, against the 66-byte node input.
 Item 3, not reached: no campaign figure for the emission.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 11 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -210,7 +208,7 @@ host_leaf_ok's pattern applied to binary_parent: no new row is needed. The verif
 separately, since the on-chain verifier's Digest32 instance is not the client's. Name its external, and its adopted
 row if there is one.
 Not delivered: the node call sites, NodeTagSeparated for the emitted paths, and the campaign figure.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 12 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -229,7 +227,7 @@ and verify_hooked are the client library's native verifier, generic over Digest3
 using solana_sha256_hasher.hashv) changed with item 29 and needs re-extraction at c88da9f6fbd, which is queued by the
 landing lead. Until that exists, NodeTagSeparated is claimed for no deployed-verifier call site.
 Not delivered: the merged_level_loop call site and the campaign figure.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 13 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -247,7 +245,7 @@ Required: a model transport. Restate the KS campaign model with the node address
 this for the tree grammar: nodeAddrT), instantiate it at nodeC = 0x12 || l || 0xFF || r, prove NodeSep there from round
 9's nodeC separation, and re-derive campaign_D4 on that model. Only then is there a campaign figure for the item-29
 format.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 14 (partial, Codex Terra worker): the model transport, begun (soundness lead, session zk-a9, 24 November 2026)
 
@@ -262,7 +260,7 @@ Not delivered: the verifier-weight and soundness proofs over the parameterised m
 the campaign figures and the client call site. The vacuity warning of round 13 stands until campaign_D4 is re-derived
 at nodeC.
 Next: the parameterised verifier-weight and soundness proofs, then campaign_D4 at nodeC with figures.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 15 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -276,7 +274,7 @@ This is the core of the campaign figure for the item-29 format, now without the 
 Not delivered: the transport of the single-pass soundness and campaign proofs, which still use the old decision, so
 campaign_D4 at nodeC and its figures are still open. The round 13 qualifier stands until they exist.
 Scope: model theorems at the node format of client extraction 6e52deafce8; not a refinement of the real program.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 16 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -289,7 +287,7 @@ Delivered:
 At nodeC, the verifier passes add no charge beyond verifierCharge40 each.
 Not delivered: the parameterised single-pass extraction and collision proof, and so the verifier-read budget,
 campaign_D4 at nodeC and its figures. The qualifier stands.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 17 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -302,7 +300,7 @@ collision term, which is quadratic over 2^256. It must not migrate into t: the D
 (Q + k), where Q is the attacker's own hash work.
 Not delivered: the single-pass extraction and the collision-event implication at nodeC, and so the verifier-read
 budget, campaign_D4 at nodeC and its figures.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 18 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -313,7 +311,7 @@ prefix with its verifier segment repeated, implies the shared campaign collision
 Not delivered: the connection from nodeC's single-pass extraction failure to that event, and so the verifier-read
 budget, campaign_D4 at nodeC and its figures.
 The next round is narrowed to that one connection and then campaign_D4.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 19 (partial, Codex Terra worker; narrowed brief) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -323,7 +321,7 @@ Delivered (AspisRRKS19Canon.lean): for any decision, canonicalising a submission
 decision, and preserves the extractor's same-view relation.
 Not delivered: the nodeC extraction-failure link. The clean-check and word-alignment arguments still need transport to
 the parameterised decision. campaign_D4 at nodeC is still open, and the qualifier stands.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 20 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -338,7 +336,7 @@ Correction to my brief: I asked for a collision-only implication, "extraction fa
 single-pass theorem's conclusion is failure OR collision, where failure is its own charged event. The transport must
 keep that form, not strengthen it. The next round ports the old single-pass theorem exactly as stated, with its own
 event and mass, to the parameterised decision at nodeC.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 21 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -347,7 +345,7 @@ trailers.
 Delivered: rows_eq (AspisRRKS21Rows.lean:21). On accepted runs, the recorded canonical rows are reconstructed under the
 parameterised decision.
 Not delivered: the clean checks, word alignment, the failure-or-collision transport, and so campaign_D4 at nodeC.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 22 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -362,7 +360,7 @@ New input from the landing lead (24 November): the ON-CHAIN verifier is now re-e
 the three merged_level declarations and BINARY_NODE_SEP, and its digest is SolanaDigest via
 solana_sha256_hasher.hashv (row RuntimeSha256Value). The deployed verifier's call sites can now be stated against
 that emission, named as the item-29 extraction, not a pin of record.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 23 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -377,7 +375,7 @@ Not delivered:
 - the campaign figure.
 Ordering for round 24: the on-chain call sites FIRST. They are independent of the campaign chain and are the first
 statement about the deployed verifier's node inputs.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 24 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -390,7 +388,7 @@ X20 verifier object and are not in the lane's search roots. The lead has asked t
 the LEAN_PATH order. Until then the changed merged_level call sites cannot be proved.
 Next round: item 2 (the clean-check and recovery transport at nodeC) first; the on-chain call sites once the path
 arrives.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 25 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -401,7 +399,7 @@ Not delivered: the construction of nodeC recorded paths, the link to the termina
 the failure-or-collision transport and the campaign figure.
 The on-chain objects path has arrived from the landing lead. Round 26 takes the on-chain call sites first, then the
 nodeC path construction.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 26 (Codex Terra worker): no theorem, a packaging finding (soundness lead, session zk-a9, 24 November 2026)
 
@@ -412,7 +410,7 @@ refused to state the call-site theorem over a mixed closure. The lead has asked 
 X20-packaged emission of the on-chain verifier and a closure check.
 Next round: the nodeC path construction and recovery transport (item 2); the on-chain call sites once the
 X20-packaged objects exist.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 27 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -422,7 +420,7 @@ trees.
 Not delivered: the construction of recorded nodeC authentication paths, their link to the terminal log and recovery,
 word alignment, the failure-or-collision transport and the campaign figure. The on-chain call sites wait for the
 X20-packaged emission, which the landing lead is running.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 28 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -432,7 +430,7 @@ an accepted terminal run, it constructs a round-23 nodeC path that reaches the c
 the merged verifier log.
 Not delivered: the inclusion into the full terminal log, round 23's authentication applied to nodeC recovery, word
 alignment, the failure-or-collision transport and the campaign figure.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 29 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -445,7 +443,7 @@ Pin update, 24 November (landing lead): item 29 is CARRIED OUT and devnet run 7b
 verifier. The source of record is codex/node-tag-20261123 3f7ef8d44b9. The on-chain emission caeba5ecb92, X20-packaged
 at 14bd4af052e (evidence/node-tag-20261123/X20PACK.md), is the PIN OF RECORD for RR-KS statements. The X20 closure check
 passed with exactly the four permitted changes. Round 30 takes the on-chain call sites first.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 30 (partial, Codex Terra worker): on-chain call sites, first step (soundness lead, session zk-a9, 24 November 2026)
 
@@ -458,7 +456,7 @@ Delivered (AspisRRKS30Dispatch.lean:8), against the pin of record: the emitted o
 merged_level passes them to its loop.
 Not delivered: the five digest call sites of the loop body, with their four input slices and sibling width, and their
 oracle trace; then NodeTagSeparated for the deployed verifier; nodeC recovery and the campaign figure.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 31 (partial, Codex Terra worker): on-chain loop-body values (soundness lead, session zk-a9, 24 November 2026)
 
@@ -471,7 +469,7 @@ Not delivered:
 - the 32-byte width of the sibling range at a successful call;
 - the operational query trace (one read per call);
 - the NodeTagSeparated attachment for the deployed verifier.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of round 32 (partial, Codex Terra worker): deployed-verifier node calls (soundness lead, session zk-a9, 24 November 2026)
 
@@ -486,7 +484,7 @@ Every individual node hash call in the deployed verifier is now a single oracle 
 Not delivered: the composition of the five-branch trace (the operational query trace of the loop), and so the
 attachment of NodeTagSeparated to every deployed-verifier node input; then nodeC recovery and the campaign figure.
 Process change: the next brief runs two consecutive passes (rounds 33 and 34) with one lead review.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 33 and 34 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -500,7 +498,7 @@ Delivered:
 Every node-hash input shape the deployed verifier can produce is now proved non-decodable.
 Remaining for NodeTagSeparated on the deployed verifier: the operational trace of the five branches, i.e. that the
 loop's oracle reads are exactly these inputs.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 35 and 36 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -514,7 +512,7 @@ LEAD ROUTE for the trace: NodeTagSeparated needs only an INVARIANT, not the full
 every oracle read the emitted merged_level performs is one of the three non-decodable operand arrangements of
 round 33. Prove it by induction on the loop index. Each body step, success or failure, adds either no read or exactly
 one read of those shapes: a failure before a digest adds none, and a failure after a digest adds that digest's read.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 37 and 38 (partial, Codex Terra workers, two-pass): the trace question (soundness lead, session zk-a9, 24 November 2026)
 
@@ -531,7 +529,7 @@ parameterised model's merged-level function at nodeC, for every input, under the
 31-36 already give value equalities for every branch, so this is their composition by induction on the loop index,
 with failure results matched (out-of-bounds equals the model's failure). The model's trace invariant then applies
 through that refinement. Record it as a source-to-model refinement of merged_level, against the pin of record.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 39 and 40 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -548,7 +546,7 @@ Next:
 - the refinement on the corrected domain, with the caller invariant proved from the emitted verifier's preprocessing;
 - then NodeTagSeparated for the deployed verifier;
 - in parallel, constructing the recorded comparison path from the cut, for recovery.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 41 and 42 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -561,7 +559,7 @@ Delivered:
   well_formed_merged on the selected index slice.
 Next: ordering derived from well_formed_merged, the caller invariants kept across levels, the refinement on the caller
 domain, then NodeTagSeparated for the deployed verifier.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 43 and 44 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -572,7 +570,7 @@ Next, narrowed: ONE loop-wide invariant of the well_formed_merged gate, proved b
 read so far are strictly increasing and below the leaf bound. Then the caller invariants, the refinement and
 NodeTagSeparated. The workers report not finishing the reading, so the next brief limits it to the RR-KS reviews from
 round 30 on and the AspisRRKS3*.lean and AspisRRKS4*.lean files.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 45 and 46 (partial, Codex Terra workers, two-pass), with a reprioritisation (soundness lead, session zk-a9, 24 November 2026)
 
@@ -587,7 +585,7 @@ rounds 266-267 review: prodNK, then the RR-KS campaign mass). So from round 47 t
   lane's original item;
 - (2) the deployed-verifier refinement (rounds 30-46), continued afterwards.
 The deployed-verifier work is not abandoned; it is the link from the model to the pinned code and resumes after (1).
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 47 and 48 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -599,7 +597,7 @@ Next: the comparison path derived from the cut (for recovery), then the failure-
 campaign_D4 at nodeC. INTERFACE REQUIREMENT from RR-LEAN (rounds 268-269 review): state the campaign theorem with the
 read split of round 224's ksEpsG. capMax goes only on the adversary's OWN reads, and the total reads (honest and
 simulator reads included) enter only collision-type terms.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 49 and 50 (Codex Terra workers, two-pass): no theorem; the dependency gap is not real (soundness lead, session zk-a9, 24 November 2026)
 
@@ -611,7 +609,7 @@ in its receipt. The next brief gives the exact LEAN_PATH for importing round 40.
 Round 50's boundary is accepted: round 40 authenticates a SUPPLIED comparison path, and the existing cut recovery uses
 the old node grammar. Next, ONE deliverable: build the comparison path from the cut at nodeC (port the old cut-recovery
 construction to the nodeC grammar), then apply round 40.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 51 and 52 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -626,7 +624,7 @@ The dependency gap of rounds 49-50 is closed; round 40 imports correctly.
 Next: link the accepted run's actual commitment cut to the indexed layer (round 48's accepted_aligned gives the parsed
 values and rows), show its node inputs are in the terminal log (round 29), then apply round 40's terminal_auth to
 recover the committed values. After that, item 2.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 53 and 54 (partial, Codex Terra workers, two-pass): content accepted, landing HELD for raised limits (soundness lead, session zk-a9, 24 November 2026)
 
@@ -643,7 +641,7 @@ LANDING HELD. "raised limits: [('set_option maxHeartbeats 800000', 2)]": a FILE-
 AspisRRKS54Cut.lean and AspisRRKS54Terminal.lean. The rule is declaration-scoped raises only, each with a reason. The
 next round must replace each with "set_option maxHeartbeats N in" on the one declaration that needs it, with a comment
 giving the reason (or remove it), recompile both files, and update the receipts.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 55 and 56 (partial, Codex Terra workers, two-pass): landing still HELD; the brief conflict was the lead's (soundness lead, session zk-a9, 24 November 2026)
 
@@ -657,7 +655,7 @@ LANDING STILL HELD. The two file-wide raises (AspisRRKS54Cut.lean:7, AspisRRKS54
 correctly declined to edit existing files, because the brief also said new files only. That conflict is the lead's
 error. The next brief explicitly PERMITS editing exactly those two files, for the heartbeat scoping only.
 Snapshot note: the consolidation snapshot uses rr-ks ff09d362f52, which is before rounds 53-56.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 57 and 58 (partial, Codex Terra workers, two-pass): hold LIFTED; a route for the actual cut (soundness lead, session zk-a9, 24 November 2026)
 
@@ -677,7 +675,7 @@ what round 14-15 did for the verifier weight:
   parameterised one;
 - instantiate at nodeC.
 Read the old proof first and list where it uses the concrete node grammar; if a use is essential, report it.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 59 and 60 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -692,7 +690,7 @@ Size: 6 Q^2 / 2^256 is a collision-type term, quadratic over 2^256, so total rea
 2^-100 at Q = 2^40 + 10^9. It must not be charged at capMax.
 Next: put the replacement event into the parameterised recovery, recover the actual cut at nodeC, compose it with
 terminal_auth (round 40/58), then item 2.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 61 and 62 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -707,7 +705,7 @@ relations. The budget is allowed. The other three are execution facts that must 
 when the recovery induction uses the lemma; they may not survive into the composed theorem.
 Next: the generic recovery induction with the nodeC child event, giving the actual cut path; composition with
 terminal_auth; then item 2.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 63 and 64 (Codex Terra workers, two-pass): one helper, then nothing; an exact template (soundness lead, session zk-a9, 24 November 2026)
 
@@ -729,7 +727,7 @@ merged_member_recovery with:
 - rounds 60-63's nodeC child event and chain lemma in place of BinRawByteCollisionTargets.pred.
 Next, ONE deliverable: nodeC_member_recovery, a copy of merged_member_recovery's proof shape at nodeC. Then compose it
 with terminal_auth.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 65 and 66 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -743,7 +741,7 @@ frame commits. With round 60's child-before-node ordering outside the collision 
 root: each child is read before its parent, so every chain input precedes the frame and lies in the cut. The chain
 itself is the accepted path's node inputs (round 28 accepted_nodeC_paths). Then recover the committed values and
 compose with terminal_auth.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 67 and 68 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -759,7 +757,7 @@ AllAddressCollision.bad with the predicate set, which the old recovery excludes 
 target-count / 2^256 per fresh read, a collision-type term.
 So: top input in the cut, OR the targeted-hit event. Derive it from the oracle log's first-read structure (firstReads)
 with the root as the target, then finish recovery and compose with terminal_auth.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 69 and 70 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -777,7 +775,7 @@ carry to the nodeC-parameterised run with at most a change of decision argument.
 Next: instantiate frame_read40 and targets40 for the nodeC run, or re-prove them over the parameterised decision if
 they are stated for dV_aspis only; feed them to round 70's lemma; then recover the committed values and compose with
 terminal_auth.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 71 and 72 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -796,7 +794,7 @@ commitment cut is such an indexed cut, i.e. to index the actual cut's node reads
 parameterised tables). Then the path of rounds 51-52 is recorded and folds to the root, round 72 applies, and the
 committed values are recovered.
 This lane is the critical path for both redirect-resistance lanes; item 2 and the campaign figure follow.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 73 and 74 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -809,7 +807,7 @@ trailers.
   number of path slots. This is the indexing the rounds 71-72 review asked for, on the path side.
 Next: index the actual commitment cut by the same levels (round 62's tables), identify rounds 51-52's indexed path
 with it, apply round 72, and recover the committed values.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 75 and 76 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -821,7 +819,7 @@ Delivered:
   applied at every level of an accepted path.
 Next: build the indexed comparison path from those lookups (rounds 51-52's construction over the actual table), apply
 round 72's accepted_cut_auth, and recover the committed values. After that, item 2.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 77 and 78 (Codex Terra workers, two-pass): item 1 DONE, cut recovery at nodeC (soundness lead, session zk-a9, 24 November 2026)
 
@@ -839,7 +837,7 @@ Next, item 2:
   correction);
 - then item 3, campaign_D4 at nodeC, with the read split (adversary reads at capMax, total reads in collision terms
   only).
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 79 and 80 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -853,7 +851,7 @@ That completes the word alignment and the probability transport of item 2.
 Next: the joint extraction-failure transport, i.e. the single-pass failure-or-collision theorem at nodeC in its own
 form, with SEPARATE failure and collision masses (round 20 correction). Then item 3, campaign_D4 at nodeC with the Q/Z
 split, and the figure.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 81 and 82 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -871,7 +869,7 @@ where Z counts only reads at the adversary's ASK positions. RR-LEAN's prover pro
 those must NOT be charged at capMax. nodeC_hit_mass (RoundKS16) charges all advReads at capMax, so it must be
 generalised, e.g. by a predicate classifying reads, with the non-ask reads charged to a route mass (round 224's
 NodeInert / mu_ev pattern).
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 83 and 84 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -889,7 +887,7 @@ Next:
 - the nodeC extraction-failure bound itself, the clean extraction argument at nodeC;
 - the separate collision bounds via RoundKS17;
 - then item 3 with the ASK/honest read split.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 85 and 86 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -904,7 +902,7 @@ Next:
 - the clean no-hit extraction step on the enriched rows, which gives the extraction-failure bound;
 - combined with the separate collision masses, that is the single-pass theorem at nodeC;
 - then item 3: campaign_D4 in the ask/honest split form. RR-LEAN is paused waiting for exactly this.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 87 and 88 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -920,7 +918,7 @@ Next:
   verifierCharge40 or at the adversary's reads;
 - average and transport, giving the single-pass theorem at nodeC;
 - then item 3, campaign_D4 in the ask/honest split form. RR-LEAN is paused waiting for it.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 89 and 90 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -934,7 +932,7 @@ Next:
 - then item 3.
 Also committed: BUILD-SOUNDNESS-LANES.md, the ordered LEAN_PATH per environment actually used by this lane's
 receipts, for the owner's fresh-clone rule (zk-1a's request).
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 91 and 92 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -945,7 +943,7 @@ arbitrary terminal decision and the charged base.
 Next: the decoder connection, i.e. show that the fixed decoder's reconstructed prefix and message use the
 nodeC-recovered words. Then the bad-event implication, the separate-mass failure transport and the single-pass
 theorem; then item 3.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 93 and 94 (Codex Terra workers, two-pass): a counterexample settles the decoder question (soundness lead, session zk-a9, 24 November 2026)
 
@@ -957,7 +955,7 @@ LEAD ROUTE: this is the decoder-side counterpart of rounds 59-62. Parameterise t
 function exactly as round 62 parameterised the recovery tables, with the old-address instance equal to the legacy
 decoder. Then decoder words at nodeC = nodeC-recovered words, by construction plus round 92's stability. After that:
 the bad-event implication, the separate-mass transport, the single-pass theorem, and item 3.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 95 and 96 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -970,7 +968,7 @@ Next:
 - map the lookup collision witnesses into the existing collision events (round 60's child event, round 85's masses);
 - lift the agreement through path and leaf recovery and to later decoder frames;
 - then the charged-hit implication and the separate-mass single-pass theorem.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 97 and 98 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -981,7 +979,7 @@ collision event occurs. Lifted to the parameterised decoder table at a later con
 Remaining at the call site: the actual decoder-frame cut CONTAINS the relevant commitment cuts. A cut is a log prefix,
 and the decoder frame comes later, so this is prefix monotonicity: frame_read40 / targets40 order (rounds 69-71). Then
 selected-word alignment, the charged-hit implication and the single-pass theorem.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 99 and 100 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -994,7 +992,7 @@ Remaining: the actual decoder frame's root-prediction property. The decoder fram
 in the transcript; targets40 (AspisOneTxRun.lean:227) gives each commitment frame's prediction, and round 71 derived
 it at nodeC. So the decoder frame inherits the prediction through the frame containing it. Then selected-word
 alignment, the charged-hit implication and the single-pass theorem.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 101 and 102 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -1007,7 +1005,7 @@ commitment frames at OraclePortReachedRootsC6.frameRow k, all rows below 40, wit
 the actual decoder frame comes after its predicting commitment frame by row index. Prove that order fact from
 frame_eq40 / chain_reads40 (AspisOneTxRun.lean). Then selected-word alignment, the charged-hit implication and the
 single-pass theorem.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 103 and 104 (partial, Codex Terra workers, two-pass); a correction to the lead's hint (soundness lead, session zk-a9, 24 November 2026)
 
@@ -1020,7 +1018,7 @@ earlier, by the adversary. The rounds 101-102 hint was too strong. The prior-rea
 is in the targeted-hit or combined-collision event set already charged (round 70: a fresh answer equal to an
 already-recorded target), or it is a real case that needs its own charge. Prove which. Also extend the frame-read
 lemma from rows below 33 to rows below 40 (chain_reads40 covers rows below 40).
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 105 and 106 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -1031,7 +1029,7 @@ every R33 row below 40.
 Still open: classifying the prior-read case (charged event or real case), and identifying actual frames with the
 decoder-view frames. The prior-read classification is the deciding question for this lane. The next brief names it
 as the ONE deliverable.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 107 and 108 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -1042,7 +1040,7 @@ The prior-read case is still unclassified after two rounds. Next round: the clas
 accepted-run example where the frame's bytes are read first by the adversary, which is then a real case needing a
 charge, or a proof that such a read makes the frame's committed root a targeted hit. If neither compiles, record
 exactly which step fails.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.
 
 ## Lead review of rounds 109 and 110 (Codex Terra workers, two-pass): classification still open; RR-KS PAUSED for lead analysis (soundness lead, session zk-a9, 24 November 2026)
 
@@ -1062,4 +1060,4 @@ State at the pause:
 - decoder tables parameterised;
 - recovery at actual rows below 40 with the prior-read alternative.
 RR-LEAN stays paused behind this lane.
-Status: target not yet established. Redirect resistance of observed proofs: not established.
+Redirect resistance of observed proofs: not established.

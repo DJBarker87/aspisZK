@@ -1,6 +1,6 @@
 # Pool funds on V2-PIN-5
 
-**Target not yet established.** We seek more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and settlement, including Pool operations, in one transaction after proof staging. We measured 1,264,808 CU for one signed withdrawal. We proved conditional statements about the translated programs. We still need runtime and compiled-code correspondence, extraction for the authenticated statement, a history of issued notes at each checkpoint, quantitative bounds for the witnessed hash assumptions and a combined security calculation for the shared oracles. The maximum CU for all valid transactions remains open.
+We seek more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and settlement, including Pool operations, in one transaction after proof staging. We measured 1,264,808 CU for one signed withdrawal. We proved conditional statements about the translated programs. We still need runtime and compiled-code correspondence, extraction for the authenticated statement, a history of issued notes at each checkpoint, quantitative bounds for the witnessed hash assumptions and a combined security calculation for the shared oracles. The maximum CU for all valid transactions remains open.
 
 ## Results proved in Lean
 

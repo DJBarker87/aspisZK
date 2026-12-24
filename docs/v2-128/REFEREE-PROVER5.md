@@ -4,7 +4,7 @@
 
 The compilation, staging, axiom table, and `strace` claims in [PROVER5.md](PROVER5.md) reproduce cleanly against V2-PIN-5 (`AspisV2/Funs.lean` `323ccaad...`, `AspisV2Prover/Funs.lean` `6dd16b61...`). However, the headline theorem `V2.ProverRefine5.End.prove_f5w24_attempt_refines_wire_of_valid` is vacuously true because two of its hypotheses (`hrep` and `hparam`) are unconditionally false in Lean 4 without any assumption on the payment statement or oracle, and a third hypothesis (`hsum_zero`) quantifies universally over all arbitrary trace columns and challenges. We refuted both `hrep` and `hparam` directly in Lean `v4.36.0-rc2` with zero `sorryAx` and zero errors. The second headline theorem, `V2.ProverRefine5.End.pin5_campaign_privacy_130_rustSkipOnPole`, is a valid Option B3 / V2-PIN-5 model-level privacy theorem over `Priv3.*`, and it has no formal dependency on `prover-refine5`, `CopyHelperRefine5`, or `AspisV2Prover/Funs.lean`.
 
-Target not yet established. Overall classical security above 128 bits without grinding, a non-vacuous prover-to-model refinement, and end-to-end Rust-to-model equivalence remain open.
+Overall classical security above 128 bits without grinding, a non-vacuous prover-to-model refinement, and end-to-end Rust-to-model equivalence remain open.
 
 ## Summary of checks
 

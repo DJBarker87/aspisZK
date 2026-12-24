@@ -28,4 +28,3 @@ Run python3 results.py . 25 base fast8 hash fast_hash in the 25-query scratch co
 
 See [wider parent measurements and extractor retry calculations](TREE-COST.md) for the follow-up.
 
-Target not yet established.

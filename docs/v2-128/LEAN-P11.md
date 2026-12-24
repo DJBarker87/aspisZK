@@ -1,6 +1,6 @@
 # Aspis V2. Privacy of the four-group prover
 
-**Target not yet established.** At `n = k = p = 2^20` and `q = 2^96`, the combined bound in the independent-challenge model is approximately `2^(-132.356144)`. We proved the rank argument and the rational inequality in Lean 4.32. With public oracle calls made online, we proved consistency of the cache and a bound for replacing the private derivations. We still need a witness-independent simulation of the resulting public interaction. This distinction matters even for a single payment.
+At `n = k = p = 2^20` and `q = 2^96`, the combined bound in the independent-challenge model is approximately `2^(-132.356144)`. We proved the rank argument and the rational inequality in Lean 4.32. With public oracle calls made online, we proved consistency of the cache and a bound for replacing the private derivations. We still need a witness-independent simulation of the resulting public interaction. This distinction matters even for a single payment.
 
 We changed only the experimental prover, with no grinding. Verification and pool settlement remain in one transaction after staging. On the eight fixed payments the largest measured cost was 1,268,450 CU, unchanged.
 

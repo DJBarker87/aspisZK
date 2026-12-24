@@ -68,7 +68,7 @@ I chose n = h = k = 2²⁰, u = 2⁶⁴, C = 0 and B = S for illustration. The a
 
 ## Remaining obligations
 
-Target not yet established. The objective remains more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and settlement in one transaction after proof staging. The PIN-3 estimate falls short. Plonky3 0.6.1 specifies eight full and 22 partial rounds at a 128-bit design level. The ideal calculations require separate justification for the fixed permutation, including the projection and collision assumptions. The SHA-256 birthday limit remains.
+The objective remains more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and settlement in one transaction after proof staging. The PIN-3 estimate falls short. Plonky3 0.6.1 specifies eight full and 22 partial rounds at a 128-bit design level. The ideal calculations require separate justification for the fixed permutation, including the projection and collision assumptions. The SHA-256 birthday limit remains.
 
 A full application still requires honest wallet and registry instances for the adaptive histories, seed and masking evidence, complete primitive logs and correspondence with PIN-3 source and settlement. The two-hop example establishes the request logic. I have no end-to-end instance of all the premises for a chain. For D1 the simulation inequality, extracted spends and ledger correspondence remain explicit premises for the candidate proof system. The PIN-3 proof-system derivation applies only to PIN-3.
 

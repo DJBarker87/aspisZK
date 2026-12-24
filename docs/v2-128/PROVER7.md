@@ -30,7 +30,7 @@ Even with the pure digest, the legacy mask builder enumerates relation-free cell
 
 The remaining arithmetic obligations are equality of the translated public bytes to the recording, nonzero secrets, successful construction of the legacy mask material, the noise sequence and all three successful column draws. I still need to prove the translated terminal evaluator agrees with the model on canonical inputs, reach the sumcheck call with the required column permutation and Boolean identities, and prove the padded verifier replay. The recorded transcript and tree data must then be related to the successful translated attempt and the model log. I have no Lean non-vacuity example of that success.
 
-Target not yet established. More than 128 bits of classical security without grinding requires a combined argument for the prover, the concrete hash assumptions and the verifier with settlement. The [earlier signed measurement](EXTRACT6.md) for this withdrawal was 1,264,808 CU for verification and pool settlement in one transaction after staging, within 1,300,000 CU. I changed no on-chain code and made no new CU measurement.
+More than 128 bits of classical security without grinding requires a combined argument for the prover, the concrete hash assumptions and the verifier with settlement. The [earlier signed measurement](EXTRACT6.md) for this withdrawal was 1,264,808 CU for verification and pool settlement in one transaction after staging, within 1,300,000 CU. I changed no on-chain code and made no new CU measurement.
 
 ## Where this comes from
 

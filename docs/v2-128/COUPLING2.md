@@ -1,6 +1,6 @@
 # Coupling the PIN-5 prover for arbitrary payments
 
-Target not yet established. I proved [RefinesUntilFailure under local hypotheses](coupling2/Pathwise.lean) for an adaptive client, an arbitrary family of payments and valid model witnesses. I could not derive all the local hypotheses from the eighteen library contracts, wallet entropy and the adopted HKDF-PRF assumption. In particular, I found a difference between the translated and model sampling rules for the legacy mask.
+I proved [RefinesUntilFailure under local hypotheses](coupling2/Pathwise.lean) for an adaptive client, an arbitrary family of payments and valid model witnesses. I could not derive all the local hypotheses from the eighteen library contracts, wallet entropy and the adopted HKDF-PRF assumption. In particular, I found a difference between the translated and model sampling rules for the legacy mask.
 
 For each sampled oracle table and sequence of masters, I followed the client's choices up to its first private sampling failure. At an ordinary request the continuation receives the answer from that table. At a payment the continuation receives the serialised outcome. In [Pathwise.needed](coupling2/Pathwise.lean#L55) I require local facts only for payments reached before the failure, and within each payment only for attempts with good private draws following earlier rejections. I need no local facts for a payment whose model result is a private sampling failure. For that branch I proved that the monitored result is the point mass at the failure mark.
 

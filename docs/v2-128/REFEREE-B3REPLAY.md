@@ -8,7 +8,7 @@ The `ASPIS5F5` port, unconditional Lean `acceptsB3 2517` replays of both 65,372-
 2. `wired_pin5_joint3` genuinely invokes `V2Model.B3.Joint3.joint` itself, yet constrains the game `g` to `B3Replay.tr` and `B3Replay.offers` only at one arbitrary pair `(x0, v0)` and leaves every campaign-level hypothesis unconstructed, including an unconstrained `gap : ℝ` (`probe_joint3_gap_one_vacuous` proves `1 ≤ limit ... 1`, **proved**) and `BatchClosure` (`check_batch_closure_arbitrary_steps` proves `recorded_of_base` accepts any `steps : Ω → ℕ`, **proved**). No witness replaces the retired `Witness96`.
 3. `coupleGame` and `fixtureGame` still use zero-change `Build.wData` (rejected by the PIN-5 prover change guards), `fixturePool.slots` still ignores `b1`, `chainGame` still accepts empty-proof offers with tape-independent ledger and `recover = none`, and `front/Fixture.lean` remains untouched with unused coordinate `x 1` and zero `.inr` campaign slots.
 
-Target not yet established. Establishing more than 128 bits of classical attack-work security without grinding within 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging against [V2-PIN-5](V2-PIN-5.md) requires closing the obligations in Section 5.
+Establishing more than 128 bits of classical attack-work security without grinding within 1,300,000 CU for verification and pool settlement in one Solana transaction after proof staging against [V2-PIN-5](V2-PIN-5.md) requires closing the obligations in Section 5.
 
 ## 1. Fixture provenance and signed LiteSVM rerun
 

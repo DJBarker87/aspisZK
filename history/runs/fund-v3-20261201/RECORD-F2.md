@@ -1,4 +1,4 @@
-Tool record, F2, 2 December 2026. Target not yet established.
+Tool record, F2, 2 December 2026.
 
 Scope: repair the retained genesis/rollover System-page cone without a zero-decimal premise, then complete the incremental landing and restore the intentional author contact. Base fund revision f1395f6f6ed96e63267bb84cce3a1c869b43af28.
 

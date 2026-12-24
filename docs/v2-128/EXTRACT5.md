@@ -26,7 +26,7 @@ I obtained a routing gap of zero, strictly below one, by assuming the exact rout
 
 For each of the eight reductions I require an execution record whose batch charge equals the [instrumented solver cost](joint3/MeteredExt.lean) on its simulation log and observed submissions. The simulation log is distinct from the public view. I bounded this charge by the extended reserve for every tape. The existence of these records, the auxiliary budget for work outside the solver including reading the private capture, and the extra allowance of 50 for the node reduction remain assumptions. These operation counts are separate from Solana compute units.
 
-Target not yet established. More than 128 bits of classical security without grinding still requires a shared-log campaign argument, the routing, ledger, collision and cost premises, and a binding analysis beyond the generic 128-bit birthday scale of SHA-256. The [PIN-5 obligations](V2-PIN-5.md) also include refinement of prover, verifier and pool and the link to compiled execution and settlement. I measured two transactions within 1,300,000 CU after staging. A uniform bound for all payments remains open.
+More than 128 bits of classical security without grinding still requires a shared-log campaign argument, the routing, ledger, collision and cost premises, and a binding analysis beyond the generic 128-bit birthday scale of SHA-256. The [PIN-5 obligations](V2-PIN-5.md) also include refinement of prover, verifier and pool and the link to compiled execution and settlement. I measured two transactions within 1,300,000 CU after staging. A uniform bound for all payments remains open.
 
 ## Measurements and reproduction
 

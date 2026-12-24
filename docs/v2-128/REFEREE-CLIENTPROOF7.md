@@ -4,7 +4,7 @@ Verdict: **ACCEPT-WITH-FIXES**
 
 I audited the merged `CLIENTPROOF6` and `CLIENTPROOF7` packages on `V2-PIN-5` (head commit `8047648b435`) against the five review criteria, and I replayed all 209 single-file Lean targets from scratch in fresh per-package object directories on `BUILD_HOST`. Every Lean proof compiles cleanly, the headline theorem `V2.Coupling.Fifteen.clientSeven` depends on exactly 39 axioms as claimed, and no assumption hides the statistical closeness conclusion. The fixes requested before closing the audit record are small documentation and contract-precision updates rather than proof changes.
 
-Target not yet established. Neither `clientSix` nor `clientSeven` bounds `discrepancy`, links the translated functions to compiled SBF or WebAssembly binaries, proves the opening and certificate equations, or establishes more than 128 bits of classical security without grinding within 1,300,000 CU for verification and settlement including pool operations in one transaction after proof staging.
+Neither `clientSix` nor `clientSeven` bounds `discrepancy`, links the translated functions to compiled SBF or WebAssembly binaries, proves the opening and certificate equations, or establishes more than 128 bits of classical security without grinding within 1,300,000 CU for verification and settlement including pool operations in one transaction after proof staging.
 
 ## 1. Shared externals and crate versions
 

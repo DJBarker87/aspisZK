@@ -1,6 +1,6 @@
 # Comparing the seeded wallet with the balanced payment model
 
-Target not yet established. For the [R3 payment observation](COUPLING13.md#what-leaves-the-wallet) I proved a conditional bound on statistical distance. For an empty reservation store and a client with \(2^{20}\) payment slots, I obtained
+For the [R3 payment observation](COUPLING13.md#what-leaves-the-wallet) I proved a conditional bound on statistical distance. For an empty reservation store and a client with \(2^{20}\) payment slots, I obtained
 
 \[
   620901/10^{45} + 2^{-211} + \delta .

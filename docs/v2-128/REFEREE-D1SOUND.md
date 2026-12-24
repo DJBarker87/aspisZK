@@ -10,7 +10,7 @@ Five scope conditions govern this acceptance:
 4. **Clarification on the converse and manifest scope.** `validD1_iff` proves equivalence between the `141`-link predicate `Pin3.relation` and `D1AirRelation`, whereas `spendOfAir` is one-way extraction from `D1AirRelation` to `ProfileSpendRelation (FG.profile FG.d1)`. The D1 formalisation resides in the isolated `d1sound/` staging overlay (`361` focused modules inside `1,215` total, with four unused historical import leaves) rather than the release manifest `SELECTION-V2.tsv` or `SELECTION-MODEL4.tsv`.
 5. **Open implementation refinement and SHA-256 birthday limit.** `V2Model.secureD1Adaptive` is a model-level theorem with no proved correspondence to the candidate Aeneas translations `AspisV2/Funs.lean` (`ece31aa1`), `AspisV2Prover/Funs.lean` (`24c8e54d`), or `AspisV2Pool/Funs.lean` (`d9243c1d`), nor to SBF compilation, Solana runtime settlement, or single-transaction compute cost.
 
-Target not yet established. The V2 release objective remains more than `128` bits of classical security without grinding within `1,300,000` compute units (CU) for verification and pool settlement in one Solana transaction after proof staging. Section 6 lists the remaining obligations.
+The V2 release objective remains more than `128` bits of classical security without grinding within `1,300,000` compute units (CU) for verification and pool settlement in one Solana transaction after proof staging. Section 6 lists the remaining obligations.
 
 Throughout this report, quantities are labelled as **measured** (observed directly from Lean, Python, or shell executions locally or on `BUILD_HOST`), **calculated** (derived by exact rational or byte arithmetic), or **proved** (established by the Lean `4.36.0-rc2` kernel or direct source comparison).
 
@@ -149,7 +149,7 @@ Selected clean single-file receipts (**measured** at commit `25933ac4591`):
 
 ## 6. Remaining obligations
 
-Target not yet established. Closing the V2 contract (`> 128` bits of classical attack-work security without grinding within `1,300,000` CU for verification and settlement in one transaction) against `V2-PIN-4` still requires:
+Closing the V2 contract (`> 128` bits of classical attack-work security without grinding within `1,300,000` CU for verification and settlement in one transaction) against `V2-PIN-4` still requires:
 
 1. **Guarding `Pin.Wallet` for `n ≥ 1` inhabitability.** Replace unconditional `∀ x : Keys h` witness existence in `Pin.Wallet.data` by a `GoodKey` predicate with explicit sentinel-abort outcome and abort-mass charge, and exhibit a concrete `n ≥ 1` D1 campaign instance.
 2. **Closing the two inherited `redirect3` modelling gaps.** Generalise `Game.Path h` so `Pin.Registry.complete` covers honest notes received from external spenders, and tabulate/origin-filter `Consumption.lean:findOpening` so its work stays within `u = 2⁶⁴` on realistic pool sizes.

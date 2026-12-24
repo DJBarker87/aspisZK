@@ -41,7 +41,7 @@ I then removed the first condition. I proved [all three packed lengths](clientpr
 \]
 I count the small failure terms in the failure event.
 
-Target not yet established. In addition to the remaining input, trace and execution conditions, I need the [discrepancy and shared-read bounds](COUPLING15.md#outstanding-work), the connection to the executing wallet and justification of the concrete hash and compiled implementation. I made no new security estimate or CU measurement. The objective remains more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and settlement including pool operations in one transaction after staging.
+In addition to the remaining input, trace and execution conditions, I need the [discrepancy and shared-read bounds](COUPLING15.md#outstanding-work), the connection to the executing wallet and justification of the concrete hash and compiled implementation. I made no new security estimate or CU measurement. The objective remains more than 128 bits of classical security without grinding and at most 1,300,000 CU for verification and settlement including pool operations in one transaction after staging.
 
 ## Sources and measurements
 

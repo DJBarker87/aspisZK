@@ -1,6 +1,6 @@
 # P1-ACC Round 34 — entry owner contract audit
 
-17 November 2026. Status: target not yet established.
+17 November 2026.
 
 Read the round-33 lead review (P1-ACC-20261116.md:7326), then fetched and
 fast-forward merged origin/future-version to 37f9352edd9 before this audit.
@@ -136,4 +136,4 @@ uses HEAD and origin/future-version explicitly.
 Explicitly out of scope: **other STATE invariants; vault conservation; the
 bound revision**. Next deliverable: settle the precise entry-owner clause,
 then prove the unconditional STATE owner/208 conjunction from it and the
-existing full-log theorem. Status: target not yet established.
+existing full-log theorem.

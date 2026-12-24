@@ -1,6 +1,6 @@
 # Aspis V2 mathematical models, pass 6
 
-**Target not yet established.** We seek more than 128 bits of classical security without grinding. After proof staging, verification and settlement, including pool operations, must fit in one transaction within 1,300,000 CU. We worked only on mathematical models. We made no CU measurements and proved no correspondence to Rust or SBF.
+We seek more than 128 bits of classical security without grinding. After proof staging, verification and settlement, including pool operations, must fit in one transaction within 1,300,000 CU. We worked only on mathematical models. We made no CU measurements and proved no correspondence to Rust or SBF.
 
 We corrected the two probability events from [pass 5](REFEREE-LEAN-P5.md), constructed the payment row relation and its copy tests, and proved that both extractors recover the same witness on a clean accepting log under the restoration and code hypotheses. The publication constants remain conditional. At $Q=2^{128}$ the collision term alone is $J(Q)=3/2+2^{-129}$. We cannot use this reduction to infer the security target. The other outstanding obligations include a proof of the code properties for the actual domain, the correlated-agreement input BCH25 Theorem 4.6, binding of the note commitments and a reduction to payment security.
 
