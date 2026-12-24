@@ -1,4 +1,4 @@
-Status: target not yet established. Items for a later protocol version. Nothing here is designed, scheduled or part of the pinned release; no pin is affected. Kept by the landing lead; each entry names the owner-decisions item that put it here, or says that it is undecided.
+Items for a later protocol version. Nothing here is designed, scheduled or part of the pinned release; no pin is affected. Kept by the landing lead; each entry names the owner-decisions item that put it here, or says that it is undecided.
 
 ## 1. Batched insertion of output notes (owner-decisions item 46)
 

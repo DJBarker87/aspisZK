@@ -1,6 +1,6 @@
 # BORROW-FIX round 1 — carried reads and occurrence copies
 
-18 November 2026. Status: target not yet established.
+18 November 2026.
 
 This installs the corrected local interface, physical carried-read lemmas, successful/violating copy fixtures, and a **relative** two-occurrence changing-data interface satisfier. It does not re-establish any consumer or exhibit a complete real deposit/transfer/withdrawal execution. The latter remains a release blocker; the relative satisfier explicitly assumes two opaque SDK source successes and constructs copy semantics, rather than manufacturing those successes or identifying the constructed semantics with emitted CPI operations.
 
@@ -102,7 +102,6 @@ Landing review: `python3 -I OWNER_HOME/aspis-lead-infra/review_landing.py HEAD o
 
 Next deliverable: re-establish VAULT-CONS solvency on the corrected occurrence interface, followed in the mandated order by STATE-RAW, VAULT-CONFIG and any still-needed STATE results, and construct the joint real changing-data source/runtime satisfier. The original security target is unchanged.
 
-Status: target not yet established.
 
 ## Lead review of round 1 (soundness lead, session zk-a9 holding the former zk-11 role, 18 November 2026)
 
@@ -128,7 +127,6 @@ Two conditions the consumer rounds must meet before any sequence theorem is call
    consumer's record with its justification (the S2-ENTRY fresh-cells text), and the joint satisfier must use distinct
    handles for the same key at the two occurrences.
 The sequence-level VAULT-CONS, STATE-RAW and VAULT-CONFIG theorems stay SUSPENDED. Round 2: VAULT-CONS solvency.
-Status: target not yet established.
 
 ## Round 2 — mandatory joint-premise STOP (18 November 2026)
 
@@ -252,7 +250,6 @@ These are the X21 packaged Pool external declarations identified by the Pool ext
 
 Next deliverable: repair the retained pure-success/all-predecessor arithmetic projection at actual occurrences; restate the complete corrected sequence premises; prove the joint full-width changing-data sequence with the emitted links and write continuations; only then resume `roots_accounting16` through `committed_sequence_solvency17`. Preserve the release target and all suspensions.
 
-Status: target not yet established.
 
 Round-2 landing review: `python3 -I OWNER_HOME/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `c7f79fcb376943a3cd36b95b3d41a6be231a855a` against `ca43a62e71cae09a425da0e33279573345a882f5` exited **0**. [LANDING.json](BORROW-FIX-ROUND2-20261118-evidence/LANDING.json) records command, script SHA256, output and wall time. All three final Lean sources have clean exact-source X21 receipts; no unsound constructs, raised limits, oversized blobs, attribution or successful incomplete-proof entries. The sole modified existing path is this explicitly requested append-only round record; all Lean/evidence paths are additions. Subsequent changes are records only; no gate rerun. Mac disk was checked before each commit, 168 GiB free, above the 5 GiB STOP threshold. No deletion, key/wallet action or deployment occurred.
 
@@ -288,7 +285,6 @@ two entries carries the same entry data) and inspected the emitted continuations
 in the four handlers). The inspection is a source reading, not a theorem; condition 3 is not discharged.
 All VAULT-CONS, STATE-RAW and VAULT-CONFIG sequence results stay SUSPENDED; the round-16 per-transaction VAULT-CONS
 results are now SUSPENDED as well.
-Status: target not yet established.
 
 ## Class audit and its consequences (soundness lead, session zk-a9, 18 November 2026)
 
@@ -333,7 +329,6 @@ finds every repair to be a re-encoding of an already adopted row (EntryData / En
 SPL-LEGACY-EXEC21, RuntimeStackHeight) and proposes no new row. Order of work: finish the occurrence interface
 (arithmetic and stack height, round 3), then re-establish consumers with the joint real-shaped satisfier first, in
 the order VAULT-CONS, the P1-ACC payment path, STATE-RAW, VAULT-CONFIG.
-Status: target not yet established.
 
 ## Round 3 — occurrence arithmetic and invocation height
 
@@ -445,7 +440,6 @@ Arithmetic failures 01–02 were broad-list simplification/implicit reduction an
 
 **Out of scope:** re-establishing any consumer (**VAULT-CONS next round, joint satisfier first**); C2-all callers in P1-ACC; STATE-RAW and VAULT-CONFIG consumers; clock and return-data contracts (**restrictive but consistent in the audit, not yet re-encoded**); deployment observations. H's explicit compiled outcome confirms the precautionary finding; it does not lift any suspension. The next deliverable requires the lead/owner to resolve the pure emitted height interpretation and then a joint real-shaped consumer-premise satisfier including source/copy links, before consumer proofs resume.
 
-Status: target not yet established.
 
 Round-3 landing review: `python3 -I OWNER_HOME/aspis-lead-infra/review_landing.py HEAD origin/future-version` at `66c570d4782` against `80bfb5ebc9dd94374ea96a27100d1c7fc2ff57c6` exited **0**. [LANDING.json](BORROW-FIX-ROUND3-20261118-evidence/LANDING.json) retains exact revisions, script hash, wall time and output: five of five exact committed Lean sources have clean X21 receipts; no unsound constructs, raised limits, oversized blobs or attribution. The only modified existing path is this requested append-only record. Subsequent changes only add this landing result and remove numbered-appendix trailing whitespace; no Lean or dependency source changed, so no compile was repeated. `git diff --check` is clean after the appendix formatting correction.
 
@@ -488,7 +482,6 @@ sequences. The alternative is a translation in which the externals take an expli
 means a translator change, a re-extraction and a re-keying of every proof.
 The lead proceeds with what both routes need: the Layer 2 form of VAULT-CONS, with its joint real-shaped satisfier
 first. No suspension is lifted by this round.
-Status: target not yet established.
 
 
 ## Round 4 — physical Layer 2 statement; STOP at unconditional satisfier
@@ -881,7 +874,6 @@ resolve the concrete physical key-carrier witness interface, then the complete
 unconditional B conjunction, C teeth, D physical induction and final E audit,
 in that order. The release target is unchanged.
 
-Status: target not yet established.
 
 
 Round-4 landing review: `python3 -I OWNER_HOME/aspis-lead-infra/review_landing.py HEAD origin/future-version`
@@ -923,7 +915,6 @@ execution. Round 3's top_nested_satisfier3 stays valid as a model object but is 
 round 5 the real-shaped sequence has a transaction that FAILS AS A WHOLE (for instance because a nested Pool attempt
 is rejected) and changes nothing; it has no successful transaction with a failed call inside.
 No suspension is lifted.
-Status: target not yet established.
 
 ## Round 5 — compiled STOP: failed-transaction rollback premise missing
 
@@ -1140,7 +1131,6 @@ constants Pubkey (SdkTypeModels), Rc/RefCell (S2TrustedSdkBorrow). No emitted
 opaque FUNCTION, new axiom, sorryAx or reduction shortcut appears. These are
 counterexample/refutation audits, not the requested positive theorem audit.
 
-Status: target not yet established.
 
 Round-5 landing review: `python3 -I OWNER_HOME/aspis-lead-infra/review_landing.py HEAD origin/future-version`
 at `b56f4f4b2774f827d6c732a6b698f3c7cd12532b` against
@@ -1173,7 +1163,7 @@ Lead ruling for round 6, to stop losing rounds to single missing premises: where
 that is a physical statement backed by an ADOPTED row, add it, record the before/after with the row quoted, and
 CONTINUE. STOP only where the needed fact is not backed by an adopted row, or would bring an emitted function into
 a premise, or where a premise cannot be met by the real-shaped sequence.
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 
 ## Round 6 — corrected rollback; compiled carrier STOP at the real-shaped satisfier
@@ -1444,7 +1434,6 @@ A final fetch/merge incorporated the now-adopted atomicity correction item 10
 and unrelated RR145 files. The corrected Lean dependency closure did not
 change, so no unchanged compile was repeated.
 
-Status: target not yet established.
 
 Round-6 landing review: `python3 -I OWNER_HOME/aspis-lead-infra/review_landing.py HEAD origin/future-version`
 at `a9ce8c82ee0` against `bebf747e077` exited **0** (tool wall 0.62 s).
@@ -1485,12 +1474,11 @@ the real ones; it assumes nothing about any execution. That an AccountInfo value
 an opaque emitted type, which Lean cannot prove and which the S2-ENTRY text describes in prose; record it as that
 and nothing more.
 (C), (D) and (E) are not done. No Layer 2 theorem is claimed. No suspension is lifted.
-Status: target not yet established.
 
 ## Round 7 — corrected VAULT-CONS Layer 2, joint satisfier, teeth, proof and Layer 1 list
 
 18 November 2026. **Layer 2 theorem proved from physical premises with a real-shaped satisfier; Layer 1 open.**
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 This is one B–E deliverable for **BorrowFix6Corrected**, not a restoration of
 any old source-to-security result. The statement is unchanged. Full exact
@@ -1780,7 +1768,6 @@ operation occurred.
 Landing review and its exact head/base/tool hash/output are recorded separately
 below after the record commit. No suspension is lifted.
 
-Status: target not yet established.
 
 Landing attempt at 8a5b7c4e911 against c99b1843066f exited 3: the updated
 landing tool refused personal build identifiers in raw receipt paths. All nine
@@ -1803,7 +1790,6 @@ landing receipt/record; no Lean or dependency changed, so no compile or
 unchanged landing review is repeated. No suspension is lifted.
 
 **Layer 2 theorem proved from physical premises with a real-shaped satisfier; Layer 1 open.**
-Status: target not yet established.
 
 ## Lead review of round 7: the Layer 2 solvency theorem is proved (soundness lead, session zk-a9, 18 November 2026)
 
@@ -1842,7 +1828,6 @@ What this is and is not (AGENTS.md security section 3):
   be re-examined against this note.
 Round 8 ONE deliverable: the first Layer 1 theorem, for one kind of execution, with its one-execution satisfier and
 its section-6 check.
-Status: target not yet established.
 
 ## Lead note on round 8 (soundness lead, session zk-a9, 18 November 2026)
 
@@ -1856,7 +1841,7 @@ transaction satisfying PhysicalTransaction every Pool scope is at the top level)
 deposit, ExistingSamePage branch, written out in Lean as a proposition with every hypothesis explicit, NOT proved;
 (c) the one-execution joint satisfier of that statement's hypotheses. The proof follows in later rounds, clause by
 clause.
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 ## Lead review of round 9, and a correction of the lead's round-7 note (soundness lead, session zk-a9, 18 November 2026)
 
@@ -1879,7 +1864,7 @@ can contain a Pool call at all is a fact about the Token program (the legacy pro
 which no premise states and which the theorem does not need. The request for the lemma came from the landing lead
 and was right to make: the note was wrong and only the attempt to compile it showed that.
 Round 10: parts (b) and (c) of round 9's brief, unchanged.
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 ## Lead review of round 10: the deposit Layer 1 statement, and a satisfier that is NOT yet complete (soundness lead, session zk-a9, 18 November 2026)
 
@@ -1910,7 +1895,6 @@ be vacuous when no successful source snapshots exist. handler_of_subresults10 re
 emitted sub-results (load_deposit_inputs_v1, select_deposit_page_mode_v1, plan_deposit_transfer_v1,
 settle_deposit_transfer_v1, write_deposit_accounts_v1); none of the five is proved for the witness.
 No Layer 1 theorem is proved. No sequence result is reinstated. No suspension is lifted.
-Status: target not yet established.
 
 
 ## Round 11
@@ -1933,7 +1917,6 @@ listed in the [round record](BORROW-FIX-ROUND11-20261118.md), alongside the
 full plug statement and hypothesis/row inventory.
 
 No Layer 1 clause is proved. No suspension is lifted.
-Status: target not yet established.
 
 landing check exits 0.
 
@@ -1965,7 +1948,7 @@ relative to the pure hash and tree success goals taken as NAMED CLOSED propositi
 functions on canonical inputs, with no account, borrow or runtime content); (round 13) prove those closed
 propositions symbolically. A satisfier relative to them is not a satisfier until round 13 is done, and will not be
 called one.
-No Layer 1 theorem is proved. No suspension is lifted. Status: target not yet established.
+No Layer 1 theorem is proved. No suspension is lifted.
 
 ## Round 12
 
@@ -1990,7 +1973,6 @@ receipts and the remaining work are in
 [BORROW-FIX-ROUND12-20261118.md](BORROW-FIX-ROUND12-20261118.md).
 
 No Layer 1 clause is proved. No suspension is lifted.
-Status: target not yet established.
 
 landing check exits 0.
 
@@ -2028,7 +2010,7 @@ clause is necessary for any proof that the hash returns, since the iterator is o
 relative to what was adopted, so under the landing lead's criterion it is a new row and goes to the owner. Until it
 is adopted, HashFieldsGoal12 and NoteCommitmentGoal12, which take it as an explicit hypothesis, are statements
 under an UNADOPTED proposition.
-No Layer 1 theorem is proved. No suspension is lifted. Status: target not yet established.
+No Layer 1 theorem is proved. No suspension is lifted.
 
 ## Round 13
 
@@ -2041,7 +2023,6 @@ The first open sub-result is now selection, at `history.validate_root_page_bytes
 An independent finite check of the load assignments compiles, with exact Ref-guard and own-cell compatibility criteria. A supplied aliased-guard case fails that check. This is not a contradiction for every tuple and is not a handler UNSATISFIABILITY theorem. The final whole-handler Obs and `ObsConsistent13` are not complete. Plan, settlement, `HandlerSuccess10` and the whole antecedent remain open. The record distinguishes adopted projection rows from totality, including the separately named M31 Chunks premise, now adopted by owner decision item 11. Other return-totality premises are separately named without crediting a new adoption.
 
 No Layer 1 clause is proved. No suspension is lifted.
-Status: target not yet established.
 
 landing check exits 0.
 
@@ -2064,7 +2045,7 @@ Point for the landing lead: the record says the separately named return premises
 four others) "expose return content already present in Fixed10". If the adopted Fixed10 predicates already contain
 return equations, then those rows were adopted with a totality clause and the class question for the owner is
 smaller; if not, these five premises are unadopted. This needs checking against the adopted texts before any use.
-No Layer 1 theorem is proved. No suspension is lifted. Status: target not yet established.
+No Layer 1 theorem is proved. No suspension is lifted.
 
 ## Round 14
 
@@ -2095,7 +2076,6 @@ The [round record](BORROW-FIX-ROUND14-20261118.md) gives every assumption,
 full statements, the finite call/argument lists, projection/totality table
 and receipts. Remaining Closed targets and required row totality are not
 claimed proved/adopted. No Layer 1 clause is proved; no suspension is lifted.
-Status: target not yet established.
 
 landing check exits 0.
 [LANDING.json](BORROW-FIX-ROUND14-20261118-evidence/LANDING.json).
@@ -2124,7 +2104,7 @@ What the result is still RELATIVE to, in full:
     differ, because they must hold images of different lengths.
 This is NOT a satisfier of DepositLayer1Statement10 yet, and no clause of that statement is proved. When items 1 and
 3 are discharged and item 4's handle conditions are justified, it is one.
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 ## Round 15
 
@@ -2158,7 +2138,7 @@ Accepted earlier proofs and receipts were reused without unchanged replay.
 The [round record](BORROW-FIX-ROUND15-20261118.md) gives full before/after
 statements, every remaining hypothesis by class, domain corrections and
 [receipts](BORROW-FIX-ROUND15-20261118-evidence/COMPILES.json).
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 landing check exits 0.
 [LANDING.json](BORROW-FIX-ROUND15-20261118-evidence/LANDING.json).
@@ -2177,7 +2157,6 @@ Obs14, which is consistent but whose existence for a deployed execution is the r
 This is the satisfier the deposit's Layer 1 statement needed, relative to those; once the owner answers A and B, the
 only premises left are adopted rows and the observation boundary. Next: the Layer 1 statement itself, clause by
 clause. No Layer 1 clause is proved yet; no suspension is lifted.
-Status: target not yet established.
 
 ## Round 16
 
@@ -2208,7 +2187,6 @@ to the joint witness, remains the exact blocker.
 [full statements](BORROW-FIX-ROUND16-20261118-evidence/STATEMENTS.md).
 Twenty-four modules and 42 theorem declarations have clean exact-source X21
 evidence; no unchanged compile was rerun. No suspension is lifted.
-Status: target not yet established.
 
 landing check exits 0.
 [LANDING.json](BORROW-FIX-ROUND16-20261118-evidence/LANDING.json).
@@ -2230,7 +2208,7 @@ The missing fact is already an adopted row: RuntimeCpi, "a CPI changes no accoun
 (read-only and unpassed accounts are untouched)" (trust rows R:131). The settlement passes accounts 4, 3, 6, 5, 7;
 the lane (1) and page (2) are unpassed. So the next round derives WritePhysicalAdmission16 from that adopted row at
 this one occurrence (no new trust), and extends the joint witness to Statement16.
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 
 ## Round 17
@@ -2246,7 +2224,6 @@ Eight new modules and eleven theorem declarations have exact-source X21 receipts
 
 [Round record](BORROW-FIX-ROUND17-20261118.md), [receipts](BORROW-FIX-ROUND17-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND17-20261118-evidence/STATEMENTS.md).
 
-Status: target not yet established.
 
 landing check exits 0.
 [LANDING.json](BORROW-FIX-ROUND17-20261118-evidence/LANDING.json).
@@ -2273,7 +2250,6 @@ This is the first complete per-execution fund-safety theorem since the suspensio
 kind (ExistingSamePage deposit). The VAULT-CONS suspension for this execution kind can be lifted when the owner has
 answered rows A and B; it is NOT lifted by this review. Other execution kinds (fresh page, rollover, withdrawal,
 transfer) and the other suspended lanes are untouched.
-Status: target not yet established.
 
 
 ## Round 18
@@ -2288,7 +2264,7 @@ The initial request-computation target omitted the anchor capacity and is refute
 
 [Round record](BORROW-FIX-ROUND18-20261118.md), [receipts](BORROW-FIX-ROUND18-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND18-20261118-evidence/STATEMENTS.md), [observation frontier](BORROW-FIX-ROUND18-20261118-evidence/EXTERNAL-SITES.md).
 
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 landing check exits 0.
 
@@ -2307,7 +2283,7 @@ Findings: the first withdrawal request target was too wide (an anchor sequence o
 bad_anchor_rejects); an Option-U64 equality is opaque and now taken under its row (poolOptionU64Eq18). The whole-handler
 vacuity question is NOT decided: the first unjoined boundary is the retained checkpoint (one 192-byte image whose
 bindings agree with this same request and entry tuple, and whose stored-bump CREATE returns account 1).
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 ## Round 19
 
@@ -2320,7 +2296,7 @@ The complete handler and WithdrawAntecedent18 remain unproved. Necessary-conditi
 
 [Round record](BORROW-FIX-ROUND19-20261118.md), [receipts](BORROW-FIX-ROUND19-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND19-20261118-evidence/STATEMENTS.md).
 
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 landing check exits 0.
 
@@ -2337,7 +2313,7 @@ Stopped at: marker preparation, validate_lane_current_page; the missing composit
 the same tuple. Whole-handler success, the full antecedent and full observation consistency remain open.
 Rows: candidate row C (Option-U64 equality, "Comparing two optional whole numbers for equality never fails and gives
 the right answer.") was put to the owner by the landing lead and is NOT yet adopted; A and B likewise.
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 ## Round 20
 
@@ -2352,7 +2328,7 @@ The marker SHA/packed-seed/UTF8/create_with_seed composition remains unjoined. T
 
 [Round record](BORROW-FIX-ROUND20-20261118.md), [receipts](BORROW-FIX-ROUND20-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND20-20261118-evidence/STATEMENTS.md).
 
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 landing check exits 0.
 
@@ -2374,7 +2350,6 @@ metadata used from here on. It is a defect of the witness's choice, not of the c
 Stopped at: marker consumption (plan_pair_forest_nullifier_marker_consumption_v1, the marker address by SHA-256,
 UTF-8 and create_with_seed): MarkerConsumptionBoundary20 open.
 Candidate rows A, B and C remain with the owner, not adopted. No suspension is lifted.
-Status: target not yet established.
 
 
 ## Round 21
@@ -2388,7 +2363,7 @@ Independent prefix consistency and `obs_consistent21` compile, including returne
 
 Two necessary Option-U64 equality occurrences compile: next-lane and late statement encoding, both `(some 2, some result.next_pair_index)`, requiring true. Their answers agree; no conflict is proved. Candidate C remains proposed and unadopted, as do A/B. The exact missing continuation, all premises, stage limitations and receipt references are in the [round record](BORROW-FIX-ROUND21-20261118.md), [statements](BORROW-FIX-ROUND21-20261118-evidence/STATEMENTS.md) and [receipts](BORROW-FIX-ROUND21-20261118-evidence/COMPILES.json).
 
-The accepted deposit WritePhysicalAdmission16 and joint witness from round18 are reused. No suspension is lifted. Status: target not yet established.
+The accepted deposit WritePhysicalAdmission16 and joint witness from round18 are reused. No suspension is lifted.
 
 landing check exits 0.
 
@@ -2407,7 +2382,6 @@ SEPARATE Aspis execution; inside the Pool's Layer 1 its CPI is one occurrence of
 bytes it returns are an observation of that one call (environment-dependent, taken once), NOT a claim that the
 verifier accepted for a reason. Its correctness is the verifier's own Layer 1 and the join, not this witness.
 Candidate rows A, B, C remain with the owner, not adopted. No suspension is lifted.
-Status: target not yet established.
 
 ## Round 22
 
@@ -2419,7 +2393,6 @@ The old canonical-only authenticated lane encoder target is refuted by a compile
 
 [Round22 record](BORROW-FIX-ROUND22-20261118.md), [receipts](BORROW-FIX-ROUND22-20261118-evidence/COMPILES.json), [full statements](BORROW-FIX-ROUND22-20261118-evidence/STATEMENTS.md).
 
-Status: target not yet established.
 
 landing check exits 0.
 
@@ -2445,7 +2418,7 @@ Finding: the old encoder target was false (compiled counterexample); continued w
 Relative to: 13 named computation targets (Closed; to be discharged as for the deposit, by the POOL-HASH lane), adopted
 rows (now including owner decisions 19 November items 12, 13, 14), the explicit tuple domains, and the finite
 observation set. Statement22 itself is not yet proved; no clause is.
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 
 ## Round 23
@@ -2458,7 +2431,6 @@ Three new modules compile once in X21, exit 0; no raised limits. The final axiom
 
 landing check exits 0.
 
-Status: target not yet established.
 
 ## Lead review of round 23 and acceptance of the ExistingSamePage deposit result (soundness lead, session zk-a9, 19 November 2026)
 
@@ -2486,7 +2458,6 @@ transaction facts), concluding the solvency inequality for that transaction. Eve
 fresh-page deposit, rollover, withdrawal, transfer; transactions with other root instructions; P1-ACC, STATE-RAW,
 VAULT-CONFIG; the corrected failed-transaction relation. The lift is the owner's decision; this review does not lift
 anything.
-Status: target not yet established.
 
 
 ## Round 24
@@ -2501,7 +2472,6 @@ Forty-seven new Lean sources have clean exact-source X21 receipts; the final imp
 
 landing check exits 0.
 
-Status: target not yet established.
 
 ## Lead review of round 24: the withdrawal Layer 1 statement proved, under one candidate std row and one configuration restriction (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2521,7 +2491,6 @@ Also: the witness's registry image must have a nonzero activation delay (POOL-HA
 VAULT-CONS status: owner decision item 17 lifted it for the ExistingSamePage one-deposit transaction only; the
 withdrawal stays suspended until row E is answered and the registry and V2 questions are settled.
 From round 25 the worker passes are Claude Sonnet subagents.
-Status: target not yet established.
 
 ## Round 25
 
@@ -2535,7 +2504,6 @@ No suspension is lifted. Out of scope: other execution kinds; P1-ACC, STATE-RAW,
 
 landing check exits 0.
 
-Status: target not yet established.
 
 ## Lead review of round 25: withdrawal witness on proved computations; V2 registry branch proved; Statement25 (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2553,7 +2521,6 @@ Still open: candidate row E (poolThenSomeUsize24, "Turning a true/false value in
 is the ONLY premise no owner decision covers; the joint witness is built in V1 mode only (no V2-mode satisfier; the
 theorem covers both branches, the witness exercises one).
 The record states the withdrawal VAULT-CONS lift scope, mirroring round 23's deposit scope. Not lifted; it needs row E.
-Status: target not yet established.
 
 
 ## Round 26
@@ -2564,7 +2531,6 @@ Consumer: Layer 2 through `deposit_layer2_plug11`; for the fresh-page modes the 
 
 landing check exits 0.
 
-Status: target not yet established.
 
 ## Lead review of round 26 (partial, Sonnet worker): the two fresh-page deposit modes stated and plugged; a System-call frame gap; candidate row S (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2581,7 +2547,7 @@ The lead recommends adoption (the System program is a native runtime program; it
 named accounts and make no calls), to be put to the owner.
 Vacuity: NOT DECIDED for either mode; no witness built. Next: the genesis witness with the program-owned zeroed
 preparation, which makes no System call and does not need row S.
-No suspension is lifted. Status: target not yet established.
+No suspension is lifted.
 
 
 ## Round 27
@@ -2592,7 +2558,6 @@ Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode the tail
 
 landing check exits 0.
 
-Status: target not yet established.
 
 ## Lead review of round 27 (partial, Sonnet worker): genesis computation pieces; witness not built (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2604,7 +2569,6 @@ program-owned zeroed preparation the body has NO System call, and candidate row 
 Vacuity: NOT decided; the witness stops at the ten-account tables and the Entry26 slice.
 Process note: two concurrent workers shared one helper script in the session scratchpad and one overwrote it; from
 round 28 each worker keeps its helpers in its own lane-and-round subdirectory.
-Status: target not yet established.
 
 ## Round 28
 
@@ -2614,7 +2578,6 @@ Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode the tail
 
 landing check exits 0.
 
-Status: target not yet established.
 
 ## Lead review of round 28 (Sonnet worker): the FreshGenesis deposit handler succeeds, relative to adopted rows, with a consistent observation set (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2630,7 +2593,6 @@ genesis targets). Rows used: Fixed10, item 11, item 12, item 13 at its ten-accou
 system (not in Antecedent26; to be added to the statement or derived).
 Open: no clause of Statement26 .genesis is proved yet; the System-call genesis preparation and the rollover mode (row
 S) are untouched. No suspension is lifted.
-Status: target not yet established.
 
 
 ## Round 29
@@ -2641,7 +2603,6 @@ Consumer: Layer 2 through `deposit_layer2_plug11`; for the genesis mode with the
 
 landing check exits 0.
 
-Status: target not yet established.
 
 ## Lead review of round 29 (Sonnet worker) and acceptance of the FreshGenesis (program-owned page) deposit result (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2660,7 +2621,6 @@ VAULT-CONS for that scope: a committed transaction whose sole root instruction i
 invocation in the full tree, concluding the solvency inequality. Still suspended: the genesis case where the page is
 created through the System program, rollover, withdrawal, transfer, multi-root transactions and sequences, and the
 other lanes.
-Status: target not yet established.
 
 
 ## Round 30
@@ -2671,7 +2631,6 @@ Consumer: Layer 2 through `deposit_layer2_plug11`; for the System-created rollov
 
 landing check exits 0.
 
-Status: target not yet established.
 
 ## Lead review of round 30 (Sonnet worker): the FreshRollover deposit, every clause proved, relative to candidate premises (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2692,7 +2651,6 @@ Premises NOT covered by an adopted row, all to be reduced before any lift:
 Finding stated but NOT compiled: without ReadBack30 the Frames4 page-write guard cannot be derived after a System call.
 The counterexample must be compiled.
 Not done: the program-owned rollover preparation.
-Status: target not yet established.
 
 
 ## Round 31
@@ -2703,7 +2661,6 @@ Consumer: Layer 2 through `deposit_layer2_plug11`; for the System-created rollov
 
 landing check exits 0.
 
-Status: target not yet established.
 
 ## Lead review of round 31 (Sonnet worker): the rollover candidates reduced to two named facts; the counterexample compiled (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2722,7 +2679,6 @@ repository (contracts/SdkInstructionBuilders_poolAllocate.lean, _poolAssign, _po
 _createWithSeedWritable and others). Round 32 derives them from those or states exactly what is missing.
 Not built: one joint witness of the whole new premise conjunction. Lead's process note: the round-31 brief carried a
 leftover paragraph from round 27; the worker correctly ignored it.
-Status: target not yet established.
 
 ## Lead review of round 32 (Sonnet worker): the builder-metas gap located; HelperLink31 classified; the witness hypothesis OkOnlyAt32 rejected (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2745,7 +2701,6 @@ real-shaped. rollover_joint_witness32 therefore does not count as the one-tuple 
 come from the occurrence of the call in the execution (as the Token call does through 4(c)), not from uniqueness of
 success. The witness also still takes SystemBuilderAccounts31 as a hypothesis, to be replaced by the round 33
 contract projection.
-Status: target not yet established.
 
 ## Lead review of round 33 (Sonnet worker): the rollover deposit has a real-shaped one-tuple joint witness relative to row S (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2767,7 +2722,6 @@ and the System-body condition are proved on the tuple.
 Result: deposit_layer1_33 (FreshRollover, System-created page) is proved relative to row S (with the owner), and its
 premise conjunction has a real-shaped joint witness. VAULT-CONS for this transaction stays suspended until the owner
 answers row S and a lift is put to him.
-Status: target not yet established.
 
 ## Lead review of round 34 (Sonnet worker): FreshRollover deposit with the program-owned page, relative to adopted rows only (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2787,7 +2741,6 @@ next page's own balance).
 Result: the FreshRollover deposit with a program-owned zeroed page has the same standing as the FreshGenesis deposit of
 round 29: complete relative to adopted rows. The lead recommends lifting VAULT-CONS for it (one-deposit transaction),
 to be put to the owner by the landing lead together with the pending second lift.
-Status: target not yet established.
 
 ## Lead review of round 35 (partial, Sonnet worker): the V2 registry branch authenticates on real-shaped images; the witness not yet built (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2810,7 +2763,6 @@ Option.as_ref has no adopted row. Lead: Option.as_ref is argument-determined; as
 observation at the tuple's own arguments it adds no premise to Statement25; if any theorem needs it for all
 arguments it goes to the owner in the next std-row batch.
 Open: the V2 witness withdraw_v2_witness35.
-Status: target not yet established.
 
 ## Lead review of round 36 (partial, Sonnet worker): the V2 master codec, the two-loader tuple and the V2 dispatch (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2826,7 +2778,6 @@ Open (item 4): clone the prefix chain relative_load19 .. relative_prefix22 over 
 consistency tables ObsTailConsistent21 / obs_consistent21 with the four V2 create_program_address entries, under
 key-distinctness conditions that must be REAL deployment facts (the registry program, loader and Pool keys of the
 deployed V2 configuration), stated as such; clone the completion theorems; then the joint witness.
-Status: target not yet established.
 
 ## Lead review of round 37 (Sonnet worker): the withdrawal statement has joint witnesses in both registry branches (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2847,7 +2798,6 @@ The programdata addresses and hashes of the tuple are placeholders consistent wi
 about the real derivation.
 Result: Statement25 (withdrawal) has real-shaped joint witnesses for both registry branches, relative to row E. The
 withdrawal VAULT-CONS lift remains as stated in round 25, conditional on the owner adopting row E.
-Status: target not yet established.
 
 ## Lead review of round 38 (Sonnet worker): the FreshGenesis deposit with a System-created page, relative to row S; the pre-funded-page branches lack witnesses (soundness lead, session zk-a9, 21 November 2026)
 
@@ -2870,7 +2820,6 @@ witnesses for the transfer + allocate + assign and allocate + assign branches, f
 Deposit modes now: ExistingSamePage complete (lifted, item 17); FreshGenesis and FreshRollover with a program-owned
 page complete on adopted rows (second and third lifts recommended); FreshGenesis and FreshRollover with a
 System-created page relative to row S, zero-lamport branch witnessed.
-Status: target not yet established.
 
 ## Lead review of round 39 (Sonnet worker): FINDING, the System-created deposit statements are vacuous on the pre-funded branches (soundness lead, session zk-a9, 23 November 2026)
 
@@ -2893,7 +2842,6 @@ is the MAXIMAL prefix of System calls of the entry body (equivalently, tok is th
 transfer). This is the identification 4(c) the join statement intends; it is a correction of a mis-stated premise, not
 a weakening of the security claim. Round 40 restates and re-proves both statements and builds witnesses on all three
 branches.
-Status: target not yet established.
 
 ## Lead review of round 40 (Sonnet worker): System-created deposit statements corrected; witnesses on all three helper branches (soundness lead, session zk-a9, 23 November 2026)
 
@@ -2914,7 +2862,6 @@ Deposit standing after round 40: ExistingSamePage complete and lifted (item 17);
 program-owned page complete on adopted rows (second and third lifts recommended, with the owner); FreshGenesis and
 FreshRollover with a System-created page complete relative to row S on all three branches. Withdrawal complete
 relative to row E, both registry branches.
-Status: target not yet established.
 
 ## Lead review of round 41 (Sonnet worker): one composed solvency theorem over the six one-instruction transaction kinds (soundness lead, session zk-a9, 23 November 2026)
 
@@ -2932,7 +2879,6 @@ antecedent. Until it is, the composed theorem is not known to apply to any real 
 Not covered (record, accepted as the scope statement): multi-instruction transactions and sequences, other Pool
 instructions, other roots touching the vault, the proof verifier's soundness, rows S and E, failed transactions,
 release artifacts.
-Status: target not yet established.
 
 ## Lead review of round 42 (Sonnet worker): transaction-level inhabitants of the composed theorem for all six kinds (soundness lead, session zk-a9, 23 November 2026)
 
@@ -2952,7 +2898,6 @@ Result: the composed one-instruction theorem now applies to real-shaped transact
 Next: sequences. Layer2Statement already quantifies over lists of PhysicalTransaction; round 43 composes the six
 kinds, failed transactions (owner, corrected failed-transaction row: fee taken, durable nonce advanced, nothing else)
 and transactions that do not involve the Pool into one sequence theorem.
-Status: target not yet established.
 
 ## Lead review of round 43 (Sonnet worker): the sequence theorem; two coverage gaps (soundness lead, session zk-a9, 23 November 2026)
 
@@ -2977,7 +2922,6 @@ class (d): Token-program transactions without a Pool instruction, where the vaul
 GAP 2 (witness): thread_obligation43: a deposit, failed transaction, withdrawal sequence needs the deposit's post-state
 and the withdrawal's pre-state to agree except on fee payers and nonce accounts; round 42's witnesses are
 existentially closed and do not fix that. Not shown false; a joint witness is owed.
-Status: target not yet established.
 
 ## Lead review of round 44 (partial, Sonnet worker): third-party Token transactions in the sequence theorem (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3002,7 +2946,6 @@ Open, to be closed before this is cited as covering real histories:
  - AmountDomain6 assumes the vault is not frozen. Under the owner's decision (freeze authority is availability trust,
    per pool), a frozen vault is an availability matter; but solvency should hold whether or not the vault is frozen,
    since freezing stops movement. Round 45 checks whether the assumption can be dropped and says so.
-Status: target not yet established.
 
 ## Lead review of round 45 (partial, Sonnet worker): the Pool kinds preserve the clean vault configuration; the frozen-vault question needs an owner row (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3022,7 +2965,6 @@ antecedent, TokenEffects4 and AmountDomain6. Lead: solvency of a frozen vault ne
 Token program refuses any transfer, burn or close involving a frozen account. That is a candidate row for the owner
 (row F), recommended for adoption; until then the claim is stated for an unfrozen vault, and the owner's decision that
 the freeze authority is availability trust stands.
-Status: target not yet established.
 
 ## Lead review of round 46 (partial, Sonnet worker): transferPacks45 classified as two named clauses; the lane-counter conflict in the joint witness (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3043,7 +2985,6 @@ witness over the two-leaf lane is owed.
 a constructed exec that knows only the root's own call nodes (joint satisfiability). Not built for the two
 System-created kinds: their System legs are existentially closed in rounds 38-40, so the owner rows at those atoms
 cannot be checked; the witnesses must be reopened.
-Status: target not yet established.
 
 ## Lead review of round 47 (partial, Sonnet worker): the Pool emits only TransferChecked; System-created kind witnesses (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3061,7 +3002,6 @@ No deposit-failed-withdrawal tuple yet.
 (3) tx_class47_genesisSystem and tx_class47_rolloverSystem on the create_account branch (the owner-change row at the
 page is proved, not assumed). The pre-funded branches are not done at the kind-class level.
 Not checked: that the round 45/46 witnesses transfer to TxClass47.
-Status: target not yet established.
 
 ## Lead review of round 48 (partial, Sonnet worker): row F written; the frozen vault needs one more fact for third-party Token calls (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3077,7 +3017,6 @@ state clause and must be re-proved without it.
 Lead: the missing fact is standard Token behaviour ("Freezing or thawing a token account changes only whether it is
 frozen."); it is put to the owner as candidate row G. Freeze and thaw are signed by the mint's freeze authority, which
 is already adopted as availability trust (OWNER-DECISIONS-20261117 item 1); row G concerns only what those calls change.
-Status: target not yet established.
 
 ## Lead review of round 49 (partial, Sonnet worker): row F corrected against the source; the not-frozen assumption removed for the six Pool kinds (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3097,7 +3036,6 @@ shows rows F, G and amountEffect3 leave a frozen vault's amount undetermined acr
 freeze, thaw, transfer or burn. The worker's candidate row H ("The Token program changes a frozen token account only
 by thawing it or closing it.", source cited in the record) was put to the owner and ADOPTED on 23 November. Round 50
 uses it.
-Status: target not yet established.
 
 ## Lead review of round 50 (partial, Sonnet worker): row H; the not-frozen assumption gone from the sequence theorem (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3117,7 +3055,6 @@ adopted row says so, so its decoded credit has no counterpart in the data. The c
 intermediate step only.
 Open: a witness for TxClass50 (every class, the token class on a frozen-then-thawed vault in particular);
 AmountDomain50 derived from Initial11 rather than assumed; the threaded deposit, failed transaction, withdrawal tuple.
-Status: target not yet established.
 
 ## Lead review of round 51 (partial, Sonnet worker): AmountDomain50 derived; a freeze-and-thaw history witnessed (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3134,7 +3071,6 @@ Pool root is a plain Pool call (it is a failed transaction, so its body does not
 Open: kind-class witnesses for the other five Pool kinds in the current class; the withdrawal witness over a two-leaf
 lane and the deposit, failed transaction, withdrawal tuple. Until then the sequence theorem is still not claimed for
 real histories containing both a deposit and a withdrawal.
-Status: target not yet established.
 
 ## Lead review of round 52 (partial, Sonnet worker): the withdrawal over a two-leaf lane (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3151,7 +3087,6 @@ History not built; blockers recorded: the deposit witness closes its lane, page 
 routing is hash-dependent (output_lane_zero52: the withdrawal reads lane 0; deposit_lane_cases52: the deposit lands in
 lane 0 or in another lane); class witnesses for the deposit and the withdrawal in the current class; matching the 17
 account images across the deposit's post-state and the withdrawal's pre-state.
-Status: target not yet established.
 
 ## Lead review of round 53 (partial, Sonnet worker): the withdrawal for any lane; both kinds in the current class (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3166,7 +3101,6 @@ deposit actually lands in, so no hash value is chosen. New premises: z and Canon
 the current class (TxClass51) with row F and tag12Packs47 at their constructed executions. The parametrised deposit
 witness is not built: relative_whole_and_consistent23 still closes its lane, page and root images existentially.
 (3) Not reached; no image conflict found or tested.
-Status: target not yet established.
 
 ## Lead review of round 54 (Sonnet worker): deposit witness with images, account agreement, a three-transaction history (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3192,7 +3126,6 @@ public values are all z). Amounts are literal. The failed transaction is empty. 
 are covered.
 Next: the note link (membership of the deposited leaf digest in the appended tree, nullifier and change), then
 general amounts.
-Status: target not yet established.
 
 ## Lead review of round 55 (partial, Sonnet worker) (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3221,7 +3154,6 @@ This is a modelling restriction of the witness, not a premise to discharge. It n
 - a withdrawal tower with a separate anchor root, nullifier and change;
 - the Merkle membership of the deposited leaf in next.
 Item 3 (general amounts): not reached.
-Status: target not yet established.
 
 ## Lead review of round 56 (Sonnet worker): separate withdrawal digests, Merkle membership, the note link (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3246,7 +3178,6 @@ Remaining limits, as the record states them:
 - amounts are literal;
 - only V1 and one lane at index 1 to 2 are covered.
 Next: the checkpoint-update transaction in the history, then general amounts.
-Status: target not yet established.
 
 ## Lead review of round 57 (partial, Sonnet worker): the checkpoint instruction; a correction to history56 (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3268,7 +3199,6 @@ this point; citations of the note link must use the corrected form:
 - anchor = G, with Global57 r G and r lane = next.root;
 - the leaf's path to G is leaf_membership56 followed by lane_path57.
 Not delivered: the checkpoint class witness in TxClass51, history57 over the corrected anchor, and general amounts.
-Status: target not yet established.
 
 ## Lead review of round 58 (partial, Sonnet worker): the checkpoint class (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3294,7 +3224,6 @@ each_ref has no contract row.
 Item 2, part: leaf_to_global58 composes leaf_membership56 and lane_path57, giving the leaf's path to G under the
 hypotheses Global57 r G and r lane = next.root. These are not yet derived from a checkpoint run.
 Not delivered: the plan stage tying the stored global_root to G, history58, and general amounts.
-Status: target not yet established.
 
 ## Lead review of round 59 (partial, Sonnet worker): occurrence, the plan stage, read/write mismatches (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3331,7 +3260,6 @@ That tower therefore describes checkpoint and master images that no real checkpo
 joint-real-satisfier failure as round 57's anchor. Every history built on it (history54 to history56) inherits this.
 Their vault-amount conclusions stand as theorems, but not as statements about a real deposit-then-withdrawal history.
 Next: the withdrawal tower parameterised over the master and checkpoint values (new files), then history60.
-Status: target not yet established.
 
 ## Lead review of round 60 (partial, Sonnet worker): the tower over real checkpoint values; the load-stage joint check (soundness lead, session zk-a9, 23 November 2026)
 
@@ -3360,7 +3288,6 @@ Open, in order:
 - compose load and class over one account table, with the lane decode returning the deposit's lane;
 - history60;
 - derive AtSuccessfulSites26 and AtSitesCk59 from item 32.
-Status: target not yet established.
 
 ## Lead review of round 61 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3376,7 +3303,6 @@ Not delivered:
 - the composed witness;
 - the derivations from item 32.
 Item 31 stays suspended; nothing goes to the owner. The commit message lacks the status line that the brief asked for.
-Status: target not yet established.
 
 ## Lead review of round 62 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3389,7 +3315,6 @@ Converting that check to CanonicalWords11 is open.
 Shared obstruction: rounds 61 and 62 both stopped at the same point, the writer and reader invariants for ARBITRARY
 u64 sequence fields in the master codec. Under AGENTS.md section 7, the next round does that one obligation only,
 with a narrowed brief. masterCodec stays a premise, and item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 63 (partial, Codex Terra worker; narrowed brief) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3403,7 +3328,6 @@ Not delivered:
 - MasterCodecGoal60.
 masterCodec stays a premise, and item 31 stays suspended.
 Next: the same narrowed brief, continuing from AspisMasterWord63.
-Status: target not yet established.
 
 ## Lead review of round 64 (Codex Terra worker; narrowed brief): the checkpointed master codec (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3421,7 +3345,6 @@ Still open for item 31:
 - the remaining round 60 observation premises;
 - the composition with the later withdrawal stages over one account table.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 65 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3437,7 +3360,6 @@ stated contracts:
 - into_boxed_slice: the same elements, with any reallocation the allocator's.
 No owner row is needed. The next round writes these two as Lean contracts citing that class and continues.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 66 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3450,7 +3372,6 @@ Delivered:
   of the class (SDK-OBS), not a new row.
 Not delivered: the individual lane decodes and the vector pushes; the source-shaped checkpoint run; the composed
 witness. Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 67 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3462,7 +3383,6 @@ Not delivered: the eight vector pushes (six elaboration attempts failed), the so
 composed witness. Item 31 stays suspended.
 Next-round guidance: prove ONE generic push lemma (Vec.push under its adopted std row, length + 1 and the last element
 appended), then the eight pushes by induction over a list of eight decoded lanes, not by eight concrete unfoldings.
-Status: target not yet established.
 
 ## Lead review of round 68 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3474,7 +3394,6 @@ Not delivered:
 - connecting the emitted decoder loop's interleaved lane reads and pushes to the boxed conversion;
 - the source-shaped checkpoint run and the composed witness.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 69 (Codex Terra worker): no deliverable (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3486,7 +3405,6 @@ decodes it (checkpoint_lane_boundary67), and pushes the decoded lane (round 68's
 one more element. Apply it eight times in sequence by rewriting, never unfolding the decode. Then join with round 66's
 boxed conversion and checkpoint_roots65.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 70 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3497,7 +3415,6 @@ Delivered: checkpoint_branch70, the branch lemma for one symbolic read/decode/pu
 equation, lane validity, a positive tree index, account metadata and SDK observations.
 Not delivered: its application to the eight expanded branches, the join with the boxed conversion, the source-shaped
 checkpoint run and the composed witness. Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 71 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3507,7 +3424,6 @@ Delivered: checkpoint_continue71, a helper with no hypotheses that factors one r
 arbitrary continuation, without unfolding the decoder.
 Not delivered: the eight rewrites with checkpoint_branch70 and this helper, the boxed and roots join, the
 source-shaped checkpoint run and the composed witness. Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 72 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3517,7 +3433,6 @@ Delivered: checkpoint_expanded72 (AspisCheckpointExpanded72.lean:49), with no hy
 factored into its eight ordered branch computations, keeping the error paths and the boxed-conversion tail.
 Not delivered: applying checkpoint_branch70 to each branch (success of all eight), the boxed and roots join, and the
 source-shaped run. Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 73 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3528,7 +3443,6 @@ Delivered: the eight ordered decoder branches succeed under the stated lane and 
 conversion and the ordered roots. The decoder half of the checkpoint run is complete.
 Not delivered: the checkpoint handler run over one twelve-account table (account observations, planning, account
 creation or reuse, and the writes), and the composed witness. Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 74 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3545,7 +3459,6 @@ November or the CoreArraySliceOps class entry, and quote the line. If none cover
 as a candidate std row; do not use it as settled.
 Not delivered: the account observations, planning, account creation or reuse, the writes, and the composed witness.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 75 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3560,7 +3473,6 @@ Not delivered:
   checkpoint run;
 - the composed witness.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 76 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3569,7 +3481,6 @@ Delivered: checkpoint_master_from_image76. The checkpoint master decoder succeed
 codec, account-observation, key and PDA hypotheses.
 Not delivered: the JOIN into one successful handler run. Rounds 73 to 76 have each added one boundary lemma. The next
 round is narrowed to the join alone, with the pieces listed.
-Status: target not yet established.
 
 ## Lead review of round 77 (partial, Codex Terra worker; narrowed brief) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3581,7 +3492,6 @@ The worker identified the three handler steps that still have no piece:
 - the writes.
 checkpoint_run_stored60 presupposes the successful run, so it cannot supply the writes.
 Next: those three steps, each alone, then the join (checkpoint_run_success77). Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of round 78 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3593,7 +3503,6 @@ Delivered:
 - (c): the emitted two-write path, under the stated primitive read and write observations.
 Not delivered: the rest of (a), and the join. Item 31 stays suspended.
 Next: finish (a) (positive planning on this table, PDA selection, encoding), then the join.
-Status: target not yet established.
 
 ## Lead review of round 79 (partial, Codex Terra worker) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3606,7 +3515,6 @@ Not delivered:
 - the join.
 Item 31 stays suspended.
 Process change: the next brief runs two consecutive passes (rounds 80 and 81) with one lead review.
-Status: target not yet established.
 
 ## Lead review of rounds 80 and 81 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3621,7 +3529,6 @@ FIRST-CHECKPOINT path only: master has_checkpoint = false, next sequence 0, mast
 (the eight lane instances via checkpoint_lane_sequence80, the master and root checks, address derivation, encoders),
 then the join over one table. Say in the record that this is the first-checkpoint path.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 82 and 83 (partial, Codex Terra workers, two-pass; first-checkpoint path) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3636,7 +3543,6 @@ Remaining for checkpoint_run_success77:
 - instantiating the planner join with the master and lane decoder outputs, and their root mapping, on one table;
 - joining that with the entry checks, the runtime step, zeroed validation (round 78) and the writes (round 78).
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 84 and 85 (Codex Terra workers, two-pass): no theorem (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3654,7 +3560,6 @@ compiled alone, with a short reading list:
 - (C) checkpoint_run_success86: the join of (A), (B), the entry checks (round 74-75) and the zeroed validation and
   writes (round 78).
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 86 and 87 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3676,7 +3581,6 @@ an exact assembly order:
   checkpoint_writes78, in handler order.
 Next: (C) as ONE compiled theorem, following JOIN.md, with its assumptions listed and classified. Item 31 stays
 suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 88 and 89 (Codex Terra workers, two-pass): checkpoint_run_success86 PROVED (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3699,7 +3603,6 @@ Next: (1) restate the two write observations at the planned images. (2) Compose 
 relative_whole_and_consistent53 path) over the images THIS checkpoint run writes: anchor = G from the written
 checkpoint, lane roots from the written lanes. Then write the "Item 31 scope" paragraph for the owner. Item 31 stays
 suspended until that witness compiles.
-Status: target not yet established.
 
 ## Lead review of rounds 90 and 91 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3719,7 +3622,6 @@ Next, ONE deliverable: the composed witness.
   encodings.
 - Take the selected lane from the decoded checkpoint lanes, and the anchor = the written global root G (round 57).
 - Compile, list the premises by class, and write the "Item 31 scope" paragraph.
-Status: target not yet established.
 
 ## Lead review of rounds 92 and 93 (Codex Terra workers, two-pass): no theorem; the join split into four lemmas (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3739,7 +3641,6 @@ Next, FOUR lemmas, each compiled on its own before the join:
 - then the join, the premise audit (pre-write and post-write account observations consistent), and the "Item 31
   scope" paragraph.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 94 and 95 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3762,7 +3663,6 @@ Next, ONE deliverable: the join. Combine:
 into one compiled theorem. Then the pre-write and post-write observation consistency audit, the premises classified,
 and the "Item 31 scope" paragraph.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 96 and 97 (Codex Terra workers, two-pass): a modelling finding, and where the join belongs (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3789,7 +3689,6 @@ ROUTE for the join:
 - (4) apply sequence_solvency58 / layer2 to the two-transaction history.
 No single cell is shared, so there is no conflict. Then the premise audit and the "Item 31 scope" paragraph.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 98 and 99 (partial, Codex Terra workers, two-pass), with the template for the endpoint (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3814,7 +3713,6 @@ Then:
 - the withdrawal's separate invocation observations at that state;
 - sequence_solvency58 on [checkpoint tx, withdrawal tx].
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 100 and 101 (Codex Terra workers, two-pass): the plug alone is not enough; the checkpoint needs its own Layer 1 statement (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3836,7 +3734,6 @@ ROUTE: give the checkpoint the deposit's two-layer shape.
 - (2) A checkpoint Layer 2 plug consuming it, as deposit_layer2_plug17m consumes Statement17m.
 - (3) Then the two-transaction composition.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 102 and 103 (partial, Codex Terra workers, two-pass), with exact deposit templates (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3858,7 +3755,6 @@ Copy both for the checkpoint:
 - Statement_checkpoint (Layer 1);
 - then the plug and the composition.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 104 and 105 (partial, Codex Terra workers, two-pass): the missing link is the checkpoint's AtSuccessfulSites (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3885,7 +3781,6 @@ calls are NOT in the AccountWriteBoundary class, say exactly which call and why,
 With AtSitesCk, round 102's checkpoint_write_frame102 gets its occurrences; then Statement_checkpoint, the plug and the
 composition.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 106 and 107 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3905,7 +3800,6 @@ Next, ONE deliverable:
 - then the two-transaction composition with the withdrawal and sequence_solvency58, with the joint-satisfiability
   audit.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 108 and 109 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3924,7 +3818,6 @@ Next: the withdrawal side.
 - Then assemble [checkpoint tx, withdrawal tx] in TxClass58 and apply sequence_solvency58.
 - Then the joint-satisfiability audit and the "Item 31 scope" paragraph.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 110 and 111 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3944,7 +3837,6 @@ Next, ONE deliverable:
 - the joint-satisfiability audit: one concrete tuple satisfying every premise, real-shaped;
 - the "Item 31 scope" paragraph.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 112 and 113 (Codex Terra workers, two-pass): no theorem; the composition split into five lemmas (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3959,7 +3851,6 @@ The one-step composition has stalled for two rounds. Split it, each lemma compil
 - (E) one concrete real-shaped tuple satisfying every premise of (B)-(D) jointly, then the "Item 31 scope" paragraph.
 Deliver in order; a round that compiles (A) alone is progress.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 114 and 115 (Codex Terra workers, two-pass): no theorem; lemma (A) split into three small lemmas from the round 115 join notes (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3975,7 +3866,6 @@ split again, each compiled alone:
 Then (B)-(E) as before. Four rounds without a theorem: a pass that compiles (A1) alone is accepted progress, and
 stopping to write notes again without a compiled lemma is not.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 116 and 117 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -3991,7 +3881,6 @@ lane image. Both are decoded from account images that round 111 already ties tog
 the withdrawal's borrow reads ARE the checkpoint's committed bytes). So the lane state equality should be decode of
 equal bytes, with round 86 B's decoders. Then (A3) and (B)-(E).
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 118 and 119 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -4007,7 +3896,6 @@ the withdrawal's read of it = its bytes after the checkpoint (round 111 and Tran
 = the checkpoint's own read (round 86's borrow observations). That is three equalities, all from existing results.
 Then (A3) and (B)-(E).
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 120 and 121 (partial, Codex Terra workers, two-pass): (A3) delivered (soundness lead, session zk-a9, 24 November 2026)
 
@@ -4022,7 +3910,6 @@ Next: the join of the specialised class with the selected checkpoint lane (the r
 and the transaction endpoints; then (B) and (C), the two TxClass58 members; (D) sequence_solvency58; (E) the
 real-shaped joint satisfier and the "Item 31 scope" paragraph.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 122 and 123 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -4034,7 +3921,6 @@ Next: connect those lanes to the specialised withdrawal witness (checkpoint_with
 bump; then (B) and (C), the TxClass58 members; (D) sequence_solvency58; (E) the concrete joint satisfier, on the
 pattern of RR-SALT round 108: concrete small values, expanding one constructor; then the "Item 31 scope" paragraph.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 124 and 125 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -4049,7 +3935,6 @@ Next: join it to the checkpoint's decoded selected lane (round 123) and the writ
 (C), the TxClass58 members; (D) sequence_solvency58; (E) the concrete joint satisfier on the RR-SALT round 108
 pattern; then the "Item 31 scope" paragraph.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 126 and 127 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -4062,7 +3947,6 @@ record.
 Next: discharge those premises by instantiating with the SAME round 123 endpoint and round 125 witness; then (B), (C),
 (D), (E) and the "Item 31 scope" paragraph.
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 128 and 129 (partial, Codex Terra workers, two-pass) (soundness lead, session zk-a9, 24 November 2026)
 
@@ -4073,7 +3957,6 @@ nullifier-routed lane and the index-2 tree with the selected decoded checkpoint 
 observations, and match the witness's key bytes and encoded images to the checkpoint's. Round 127's
 checkpoint_selected_images127 is the conditional form; this round supplies its premises. Then (B)-(E).
 Item 31 stays suspended.
-Status: target not yet established.
 
 ## Lead review of rounds 130 and 131 (Codex Terra workers, two-pass): no theorem; BORROW-FIX PAUSED (soundness lead, session zk-a9, 24 November 2026)
 
@@ -4085,4 +3968,3 @@ checkpoint_selected_images127. That is lead work, not worker work.
 State at the pause: the checkpoint side is complete to the committed endpoint (rounds 86-109, 123); the withdrawal
 side is specialised to the first checkpoint (rounds 121, 125); the conditional join exists (round 127).
 Remaining: the instantiation, (B)-(E), and the "Item 31 scope" paragraph. Item 31 stays suspended.
-Status: target not yet established.

@@ -63,4 +63,3 @@ theorem campaign_split_final
 
 landing check exits 0.
 
-Status: target not yet established.

@@ -9,7 +9,6 @@
 > landed `contracts.S2TrustedSdkBorrow_poolAccountInfoClone`; no rename was made.
 > Round 2 stopped after B for evidence landing; no replay gate has run.
 
-Status: target not yet established.
 
 Gate: **FAIL; no switchover approval**. Frozen `origin/future-version` and source revision: `fc414b0e6e0a7abce98bce3c9068b626149c2165`. All 1,067 landed refine source files, including bind/contracts, are inventoried. No Rust, emission, Aeneas, model or proof source was edited. [HOLD](rebuild-x20/HOLD-retained.txt) remains the lead's and was retained.
 
@@ -3009,7 +3008,6 @@ All eleven [record checks](rebuild-x20/validation.json) passed: all 1,067 landed
 
 Established: the frozen landed source inventory, compiled import classification, exact input paths/pin hashes, and only the per-module successful elaborations in this record. Assumptions and theorem statements are unchanged; no end-to-end target is established. Reused: accepted X20 patched library/program builds, x3 packages and the recorded Aeneas-free object subgraphs. Ran: per-module capped compilation of independent committed modules and exact axiom comparisons wherever a requested top completed. Remaining blockers: missing committed provenance for affected host sources, recorded stopped compile branches, and uncompleted/mismatching top axiom gates. Next deliverable: the leads reconcile committed ported-source provenance and packaged external references, then authorize a fresh rebuild for the stopped closure. HOLD stays up for the lead to manage.
 
-Status: target not yet established.
 
 ## Round 2
 
@@ -3094,7 +3092,6 @@ current landed set and record its revision before continuing; check HOLD
 before every compile, use one admitted 8 GiB scope at a time, preserve exact
 errors and adapt nothing. D retains its separate review stop.
 
-Status: target not yet established.
 
 ## Round 3
 
@@ -3148,7 +3145,6 @@ provenance and the exhaustive import-resolution check. Next deliverable after
 that disposition: the checker and, only where authorized by byte-identical
 declarations, a standalone shim commit for landing review.
 
-Status: target not yet established.
 
 ## Round 4
 
@@ -3280,7 +3276,6 @@ Then prepare the sliceArrayEq rename candidate and stop for review. None of
 those compiles, axiom comparisons, rename preparation or switchover has run
 in round 4. No security/refinement target is established by this import audit.
 
-Status: target not yet established.
 
 ## Round 5
 
@@ -3496,11 +3491,10 @@ evidence, not source-to-model or security closure. The next deliverable is revie
 of the scratch rename and adjudication of the exact landing-record differences;
 any source change requires its own focused replay.
 
-Status: target not yet established.
 
 ## Round 6 — approved rename, blocked-context recovery, and old baselines
 
-**Gate: NOT APPROVED. Status: target not yet established.** All 255 previously
+**Gate: NOT APPROVED. All 255 previously
 blocked contexts now compile, and `AspisStage2TransportOCASix`,
 `AspisStage2TransportOCASeven`, and `AspisStage2TransportOCALib` compile on
 symlink-free paths with axiom sets exactly equal to their landing records under
@@ -3650,7 +3644,6 @@ and axiom-provenance results for the frozen source, not source-to-model refineme
 or security closure. The next deliverable is the four missing old-evidence cases
 and reconciliation of the two diagnostic writers before gate approval.
 
-Status: target not yet established.
 
 
 ## Round 7 — final dispositions and frozen gate
@@ -3787,7 +3780,6 @@ to future-version; the contract rename stays branch-local pending the other lead
 cutover merge. Next deliverable: that cutover merge against this exact frozen
 revision and environment manifest.
 
-Status: target not yet established.
 
 
 ## Round 8 (pre-cutover delta)
@@ -3830,7 +3822,6 @@ The source-to-model and release-security obligations remain open. HOLD and
 future-version were not modified. Next deliverable: the other lead's cutover merge
 using this frozen revision and the recorded round-8 overlay.
 
-Status: target not yet established.
 
 
 ## Round 9 (final environment files)
@@ -3896,7 +3887,6 @@ MemoryHigh 6 GiB, MemoryMax 8 GiB, MemorySwapMax 0; all OOM/memory events zero. 
 
 HOLD SHA-256 `dddca02f3fe04be089107c67517b30c69d07c895a03e352aed7d5cd643b7eb5d` was checked before every attempt and after completion; it remains in place. Only the lead's authorized smoke scopes ran under it. No future-version ref, Rust, emitted Lean, installed library, model, theorem or hypothesis was changed. Round-7/8 replay evidence is reused, with these new path and smoke checks only. Remaining cutover prerequisites are the recorded historical/tooling dispositions and the branch-local contract rename; the next deliverable is the other lead's cutover using these exact final files.
 
-Status: target not yet established.
 
 
 ## Round 10 (first-resolution check)
@@ -3961,7 +3951,6 @@ The final compile-free checker exited 0 at `2026-11-17T05:04:43.969584+00:00`; w
 
 HOLD was read before and after the final host check: SHA-256 `dddca02f3fe04be089107c67517b30c69d07c895a03e352aed7d5cd643b7eb5d`, unchanged and retained. No theorem, hypothesis, Rust, emitted Lean, model, library, or host path file was edited. No assumptions were added or discharged. This closes the requested path-diff and FIRST-resolution provenance checks under the named exceptions and renamed-contract cutover expectation. The other lead's cutover, including that rename and the recorded exception dispositions, remains the next deliverable; source-to-model and release-security obligations remain open.
 
-Status: target not yet established.
 
 
 ## Round 11 (unbound path)
@@ -4022,4 +4011,3 @@ PublicEquation is the existing local emitted serializer-to-model-byte equation, 
 
 The separate path is only for the three historical unbound-context modules. It must not be prepended to the bound environment or used to import their pre-binding carriers into ordinary soundness lanes. Next deliverable: the other lead lands the narrowly scoped fourth path file, SHA256SUMS entry, and appended CUTOVER-X20 section from the prepared records branch. The source-to-model and release-security obligations remain open.
 
-Status: target not yet established.

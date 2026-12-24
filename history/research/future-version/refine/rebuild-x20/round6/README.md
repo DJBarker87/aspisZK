@@ -90,4 +90,3 @@ The three required OCA modules pass compilation and exact axiom equality.
 No theorem or hypothesis is added or discharged. This is packaging/replay and
 axiom-provenance evidence; source-to-model and security targets remain open.
 
-Status: target not yet established.

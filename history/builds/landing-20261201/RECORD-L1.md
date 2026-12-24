@@ -1,4 +1,4 @@
-Tool record, nothing proved. L1, 2 December 2026. Target not yet established.
+Tool record, nothing proved. L1, 2 December 2026.
 
 Inputs are the exact owner-specified revisions, not lane tree merges. The integration adopts the pinned lane changes exactly and adds no local premise to make a failing declaration pass. Before/after statement evidence is the preserved 1 December outputs, the new audit outputs, STATEMENT-CHANGES-22.tsv, CARRY-22-MEANING.md, NAMING.md, SAT-STATEMENT-CHANGES-S7.tsv and fund STATEMENT-CHANGES.tsv. The two identically named privacy_one_spend_final_eps declarations are kept in separate audit files: PrivacyV2Audit imports the OneSpendFinalEpsS5 hypothesis form; SatEpsFinalAudit imports SatEpsFinal, the headline of record.
 

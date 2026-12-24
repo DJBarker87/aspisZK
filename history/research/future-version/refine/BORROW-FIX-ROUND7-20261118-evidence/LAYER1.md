@@ -353,4 +353,4 @@ Out of scope: all Layer 1 proofs (including their satisfiers and full section-6
 checks); STATE-RAW, VAULT-CONFIG and P1-ACC consumers; installing the corrected
 failed-transaction relation as a contract; deployment observations. The join is
 used as the adopted written boundary, not re-proved or changed here. No
-AspisStateRuntime6 edit is made. Status: target not yet established.
+AspisStateRuntime6 edit is made.

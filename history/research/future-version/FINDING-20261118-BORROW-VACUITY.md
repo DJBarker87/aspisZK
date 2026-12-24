@@ -1,6 +1,6 @@
 # Finding 18 November 2026: the borrow contract is over-quantified, and sequence-level theorems are SUSPENDED
 
-Status: target not yet established. Found by the soundness lead's STATE-RAW round 15 joint-satisfier attempt
+Found by the soundness lead's STATE-RAW round 15 joint-satisfier attempt
 (37347c71f1b, refine/STATE-RAW-ROUND15-RECORD.md); confirmed by the lead (zk-73) from the contract text.
 
 ## The defect
@@ -39,7 +39,7 @@ named row.
 
 ## Extension, 18 November 2026 (later): the VAULT-CONS arithmetic contract contradicts a positive transfer
 
-Status: target not yet established. Found by BORROW-FIX round 2 (soundness lead; branch aspis/borrow-fix-20261118 at
+Found by BORROW-FIX round 2 (soundness lead; branch aspis/borrow-fix-20261118 at
 76ef270e2f8, refine/BORROW-FIX-20261118.md, lead review of round 2) while building the joint satisfier for VAULT-CONS
 solvency. Confirmed by the landing lead from the text of the definitions. It is the third defect of one family: a pure
 emitted result is related to a universally quantified physical state.
@@ -91,7 +91,7 @@ positive transfer.
 
 ## Second extension, 18 November 2026 (evening): the class audit widens the suspensions to the payment path
 
-Status: target not yet established. Source: refine/PURE-STATE-CLASS-AUDIT-20261118.md (soundness lead; a read-only
+Source: refine/PURE-STATE-CLASS-AUDIT-20261118.md (soundness lead; a read-only
 inspection of source and records at ca43a62e71c and the lane tips, nothing compiled) and the section "Class audit and
 its consequences" of refine/BORROW-FIX-20261118.md.
 
@@ -141,7 +141,7 @@ VAULT-CONFIG. The release target is unchanged.
 
 ## Third extension, 18 November 2026 (night): the adopted atomicity row is stated too strongly
 
-Status: target not yet established. Found by the soundness lead while correcting the Layer 2 solvency statement
+Found by the soundness lead while correcting the Layer 2 solvency statement
 (BORROW-FIX rounds 5 and 6), after the landing lead pointed out that the transaction model itself keeps fee and nonce
 effects on failure. Confirmed by the landing lead from the row's text. The row belongs to the landing lead's STATE
 lane (round 6) and was adopted by the owner as OWNER-DECISIONS-20261118 item 3.

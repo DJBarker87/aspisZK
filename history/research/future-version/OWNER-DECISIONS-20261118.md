@@ -1,6 +1,6 @@
 # Owner decisions, 18 November 2026
 
-Status: target not yet established. Decision record by the one-transaction lead (zk-73). Nothing here is a proof.
+Decision record by the one-transaction lead (zk-73). Nothing here is a proof.
 
 The owner answered directly in the lead's session, verbatim: "agree with you on all". The open questions were put just
 before, each with a recommendation; the answers are the recommendations.

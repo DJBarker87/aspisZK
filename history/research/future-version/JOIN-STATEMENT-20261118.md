@@ -5,7 +5,6 @@ Basis: OWNER-DECISIONS-20261118.md items 8 (the layered form of the sequence-lev
 (RuntimeErrorAborts) and 10 (the corrected failed-transaction row). This text adopts no new behaviour row. It
 states, in one place, a use of the already adopted compiler, translation and runtime class that until now was
 implicit. Appendix: JOIN-STATEMENT-CENSUS-20261118.md, in this directory.
-Status: target not yet established.
 
 ## 0. Findings from the census (read first)
 

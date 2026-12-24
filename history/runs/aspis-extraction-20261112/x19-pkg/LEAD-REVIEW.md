@@ -1,6 +1,6 @@
 # Lead's review of X19-PKG (16 November 2026)
 
-Status: target not yet established. Tool record by the one-transaction lead (zk-73); nothing here is a proof.
+Tool record by the one-transaction lead (zk-73); nothing here is a proof.
 
 Lane X19-PKG (branch aspis/x19-pkg-20261116, 3b144b494b8) built the external-template packaging under the lead's
 rules and found a second, independent blocker. Nothing is installed.

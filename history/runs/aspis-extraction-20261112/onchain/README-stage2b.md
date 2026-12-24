@@ -1,6 +1,6 @@
 # Aspis verifier program: stage 2 rewrites continued (task X1b)
 
-Status: target not yet established. A tool record. It says which rewrites of the frozen verifier program make the
+A tool record. It says which rewrites of the frozen verifier program make the
 Charon and Aeneas tools translate all of it from the single entry, and whether the RAW Aeneas output then compiles
 against the native Aeneas Lean library. Nothing here is a proof. A translated, elaborated function is not a verified
 function.

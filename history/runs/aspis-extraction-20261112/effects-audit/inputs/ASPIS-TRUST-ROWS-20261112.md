@@ -1,6 +1,6 @@
 # Aspis trust inventory additions (Stream A lead, 2026-11-12)
 
-Status: rows for the Aspis pin, added by the lead under the owner's decisions of 2026-11-04 (runtime class), 2026-11-10 (only std/SDK/runtime items may be rows) and 2026-11-12 (account write boundary: SDK/std rows instantiated at listed call sites, carried as named hypotheses). Nothing proved; target not yet established. Instantiation lists cite the on-chain workers' records (future-version 8c7fec164cf, evidence/aspis-extraction-20261112/onchain/README-stage2b.md). The Pool program's list is pending and will be appended.
+Status: rows for the Aspis pin, added by the lead under the owner's decisions of 2026-11-04 (runtime class), 2026-11-10 (only std/SDK/runtime items may be rows) and 2026-11-12 (account write boundary: SDK/std rows instantiated at listed call sites, carried as named hypotheses). Nothing proved; Instantiation lists cite the on-chain workers' records (future-version 8c7fec164cf, evidence/aspis-extraction-20261112/onchain/README-stage2b.md). The Pool program's list is pending and will be appended.
 
 ## Row: AccountWriteBoundary (instantiation of S2TrustedSdkBorrow + TrustedStd, carried by RuntimePersistence)
 
@@ -158,7 +158,7 @@ The borrow-confinement check is on zk-73's final-head gate list, and is to be re
 
 Consequence for the model: with O-BORROW proved, the model does not carry borrow state. Each borrow external refines to its success branch on the deployed entry domain.
 
-Consequence for the tests: Stream C's five non-equivalence classes (W1, S1, D1, C1, I1) each need a borrow held across the handler call. That input is outside the S2-ENTRY domain. They are recorded as outside the deployed entry, not as findings. They stay in the test record as evidence that the frozen and head programs differ off that domain, and they become findings if O-BORROW fails. Nothing proved; target not yet established.
+Consequence for the tests: Stream C's five non-equivalence classes (W1, S1, D1, C1, I1) each need a borrow held across the handler call. That input is outside the S2-ENTRY domain. They are recorded as outside the deployed entry, not as findings. They stay in the test record as evidence that the frozen and head programs differ off that domain, and they become findings if O-BORROW fails. Nothing proved;
 
 ## Library model-fidelity notes (Aeneas native library 0d21a9ec): definitions that differ from Rust (2026-11-15)
 
@@ -178,7 +178,7 @@ Reach at 80a44547ef4:
 - Y2's gate (x) passes for both programs: 40 mutable-borrow library definition-case pairs keep their write. It also confirms TryFrom &mut [u64] → &mut [u64; 416] (case a12), the E2 keep.
 - So LF-1 does not affect the on-chain obligations at this head. Gate (x) and this note are to be redone at every pin move.
 
-The client is affected. The prover's sorted_unique_indices relies on insert at len, so the client emission fails where the Rust succeeds. For privacy that is a fidelity defect of the client model. It is to be fixed either by the client lane (zk-72; a source form that does not insert at len, or a corrected library definition under the library-patch rules) or by a proof that the call site never has i == len. It cannot be fixed by a trust row. Nothing proved; target not yet established.
+The client is affected. The prover's sorted_unique_indices relies on insert at len, so the client emission fails where the Rust succeeds. For privacy that is a fidelity defect of the client model. It is to be fixed either by the client lane (zk-72; a source form that does not insert at len, or a corrected library definition under the library-patch rules) or by a proof that the call site never has i == len. It cannot be fixed by a trust row. Nothing proved;
 
 LF-2, allocation failure is not modelled; one note for every allocating operation. Source: zk-72's library-model audit, framed by zk-73, checked by the lead.
 - Vec.with_capacity ignores its argument: 6 verifier uses, 6 Pool. Vec push and growth, to_vec, Box::new, into_boxed_slice and the SDK builders likewise succeed in the model wherever the heap would be exhausted.
@@ -203,4 +203,4 @@ Arithmetic, matched against S1.
 - / and % use the checked instances. They fail on a zero divisor exactly where Rust panics. There is no signed division or remainder on-chain, so the MIN / -1 case does not arise.
 - Signed arithmetic on-chain is limited to I32 loop counters and two I64 fields. Their wrapping sites are among S1's rows; a gap here would be an S1 defect.
 - Shift amounts are masked by wrapping_shl and wrapping_shr, as in release Rust; the narrowing casts are in shift-cast-bounds.tsv.
-Nothing proved; target not yet established.
+Nothing proved;

@@ -1,6 +1,6 @@
 # Owner decisions, 17 November 2026
 
-Status: target not yet established. Decision record by the one-transaction lead (zk-73). Nothing here is a proof.
+Decision record by the one-transaction lead (zk-73). Nothing here is a proof.
 
 The owner answered four questions directly in the lead's session. Verbatim: "1 a 2 b 3yes 4 do whatever zcash, starnet
 etc do, ie what are the commonly defined standards". The questions were put in plain terms just before. A fifth

@@ -524,4 +524,3 @@ The repository initially had one untracked file, evidence/aspis-extraction-20261
 
 Remaining blocker: occurrence-correct SDK/runtime state linkage and a joint real changing-sequence satisfier for the repaired premise conjunction.
 
-Status: target not yet established.

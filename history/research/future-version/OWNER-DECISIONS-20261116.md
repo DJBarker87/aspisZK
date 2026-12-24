@@ -1,6 +1,6 @@
 # Owner decisions, 16 November 2026
 
-Status: target not yet established. Decision record by the one-transaction lead (zk-73). Nothing here is a proof.
+Decision record by the one-transaction lead (zk-73). Nothing here is a proof.
 
 The owner answered three questions directly in the lead's session, verbatim: "1 yes 2 a 3 we missed the breakpoint
 deadline so it doesnt matter". The questions were put in plain terms just before.

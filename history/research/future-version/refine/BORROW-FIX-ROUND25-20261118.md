@@ -3,7 +3,7 @@ Answer (3): lifting VAULT-CONS for this withdrawal, once candidate row E is answ
 
 # Round 25 -- withdrawal witness with a nonzero registry delay, the Closed22c targets discharged, and the V2 registry branch
 
-21 November 2026. Status: target not yet established.
+21 November 2026.
 
 [Statements](BORROW-FIX-ROUND25-20261118-evidence/STATEMENTS.md), [premises](BORROW-FIX-ROUND25-20261118-evidence/PREMISES.md), [receipts](BORROW-FIX-ROUND25-20261118-evidence/COMPILES.json), [exact-source manifest](BORROW-FIX-ROUND25-20261118-evidence/FINAL.json), [axioms](BORROW-FIX-ROUND25-20261118-evidence/AXIOMS.md), [ordered search path](BORROW-FIX-ROUND25-20261118-evidence/LEAN-PATH.txt).
 
@@ -29,4 +29,3 @@ Established: the withdrawal joint witness without the Closed22c premise and with
 
 landing check exits 0.
 
-Status: target not yet established.

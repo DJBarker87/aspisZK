@@ -20,7 +20,7 @@
 >
 > **18 November 2026 (night), the join statement is on record.** [JOIN-STATEMENT-20261118.md](JOIN-STATEMENT-20261118.md), with its per-constant appendix [JOIN-STATEMENT-CENSUS-20261118.md](JOIN-STATEMENT-CENSUS-20261118.md), is the written trust-boundary statement the layered form requires (item 8), resting on items 9 and 10. It adopts no new row, is not a theorem and lifts no suspension. A sequence-level result is re-established only as a Layer 2 theorem with a real-shaped joint satisfier, the Layer 1 theorems for each kind of execution it covers, and that statement.
 
-Status: target not yet established. This record fixes what the proofs will speak about. It proves nothing.
+This record fixes what the proofs will speak about. It proves nothing.
 
 Pinned on 16 November 2026 by the one-transaction lead (zk-73). The pin is final for the on-chain programs and for
 privacy.
@@ -417,7 +417,6 @@ Every plant fired. The lead's decisions are in ASPIS-PIN-READINESS.md (gate (x)'
       - Open: FirstFoldOCA (P0-ABS) and Sem (P2-SEM, with P0-DIG's relation inputs).
       - The entries above this one are superseded by this list.
     - Update (P1-PARSE round 17): the OC fold endpoints were not provable as defined. No leaf-duplicate collision gives payload equality only together with the digest equalities of a successful Merkle check. The composition now uses FirstFoldEndpointOCA and SecondFoldEndpointOCA, the original endpoint under model Merkle success and no leaf-duplicate collision; on accepted runs hmerkle supplies the Merkle success. rust_failure_bound_oca has the same right-hand side, exactly bound40P's. The OC definitions are kept for history.
-    - Target not yet established.
   - Lane R-COLL (aspis/r-coll-20261116) replaces the premise with a collision-qualified refinement (Rust acceptance off a leaf-duplicate collision implies model acceptance). It first tries to keep the model bound unchanged, by showing that the model's existing collision term kappa(Q+1111) = 6(Q+1111)^2/2^256 already covers the event (failure ∨ collision). If that fails, it adds an explicit term and re-derives the per-query figure, reporting with numbers if it falls below (Q+1)/2^100 for any Q ≤ 2^150.
 - Model accepted-run witness (non-vacuity of the top theorems): **proved for the Aspis model (P1-PARSE round 32, 17 November).**
   - Statement: `model_accepted_run` (`AspisHonestAcceptedRun.lean:89`) shows that for every decoder D there exist an oracle and an input with `Transport.ModelAccepts D oracle i` and the model experiment's acceptance flag true.

@@ -1,6 +1,5 @@
 # Aspis wallet submission core
 
-Status: target not yet established.
 
 The native relayer flow is `relayer::{HttpRelay, prove_and_submit}` (the
 `relayer_local` example exercises both payment variants). Fetch the whole `/fees`
