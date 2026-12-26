@@ -1,0 +1,188 @@
+{
+  "pool_elf_sha256": "74863c578f1540bac3dc79c7c8a798a07fda93dcb5c1b74b90993026d5892486",
+  "verifier_elf_sha256": "e164995bde7cf163ab94bff7224abd0a6b7167e751c59fdd2c60314c8b0373ed",
+  "plans": [
+    {
+      "pool": "sol",
+      "case": "transfer-fee37-2parts",
+      "kind": "transfer",
+      "fee": 37,
+      "amount": 600,
+      "parts": 2,
+      "part_amounts": [
+        363,
+        237
+      ],
+      "total_fees": 74,
+      "verify_cu_per_part": [
+        1250712,
+        1248520
+      ],
+      "wall_seconds": 15.902
+    },
+    {
+      "pool": "sol",
+      "case": "withdraw-fee0-3parts",
+      "kind": "withdraw",
+      "fee": 0,
+      "amount": 700,
+      "parts": 3,
+      "part_amounts": [
+        300,
+        300,
+        100
+      ],
+      "total_fees": 0,
+      "verify_cu_per_part": [
+        1245255,
+        1247485,
+        1248978
+      ],
+      "wall_seconds": 22.377
+    },
+    {
+      "pool": "sol",
+      "case": "withdraw-fee37-2parts",
+      "kind": "withdraw",
+      "fee": 37,
+      "amount": 600,
+      "parts": 2,
+      "part_amounts": [
+        337,
+        263
+      ],
+      "total_fees": 74,
+      "verify_cu_per_part": [
+        1247023,
+        1246670
+      ],
+      "wall_seconds": 15.002
+    },
+    {
+      "pool": "sol",
+      "case": "transfer-fee0-3parts",
+      "kind": "transfer",
+      "fee": 0,
+      "amount": 500,
+      "parts": 3,
+      "part_amounts": [
+        200,
+        200,
+        100
+      ],
+      "total_fees": 0,
+      "verify_cu_per_part": [
+        1246739,
+        1246235,
+        1243594
+      ],
+      "wall_seconds": 22.672
+    },
+    {
+      "pool": "spl",
+      "case": "transfer-fee37-2parts",
+      "kind": "transfer",
+      "fee": 37,
+      "amount": 600,
+      "parts": 2,
+      "part_amounts": [
+        363,
+        237
+      ],
+      "total_fees": 74,
+      "verify_cu_per_part": [
+        1256893,
+        1254007
+      ],
+      "wall_seconds": 15.724
+    },
+    {
+      "pool": "spl",
+      "case": "withdraw-fee0-3parts",
+      "kind": "withdraw",
+      "fee": 0,
+      "amount": 700,
+      "parts": 3,
+      "part_amounts": [
+        300,
+        300,
+        100
+      ],
+      "total_fees": 0,
+      "verify_cu_per_part": [
+        1246799,
+        1257731,
+        1251445
+      ],
+      "wall_seconds": 23.869
+    },
+    {
+      "pool": "spl",
+      "case": "withdraw-fee37-2parts",
+      "kind": "withdraw",
+      "fee": 37,
+      "amount": 600,
+      "parts": 2,
+      "part_amounts": [
+        337,
+        263
+      ],
+      "total_fees": 74,
+      "verify_cu_per_part": [
+        1258382,
+        1265556
+      ],
+      "wall_seconds": 15.6
+    },
+    {
+      "pool": "spl",
+      "case": "transfer-fee0-3parts",
+      "kind": "transfer",
+      "fee": 0,
+      "amount": 500,
+      "parts": 3,
+      "part_amounts": [
+        200,
+        200,
+        100
+      ],
+      "total_fees": 0,
+      "verify_cu_per_part": [
+        1243834,
+        1247289,
+        1243310
+      ],
+      "wall_seconds": 23.277
+    }
+  ],
+  "failure_and_recovery": {
+    "injected_failure_before_part_2": {
+      "settled_before_stop": 1,
+      "remaining_amount_reported": 300,
+      "resumed_to_completion": true
+    },
+    "sigkill_after_part_1": {
+      "settled_before_crash": 1,
+      "resumed_to_completion": true,
+      "paid_twice": false
+    },
+    "sigkill_before_submission_in_part_1": {
+      "settled_before_crash": 0,
+      "resumed_to_completion": true,
+      "paid_twice": false
+    }
+  },
+  "approval": {
+    "pool": "spl",
+    "no_split_refused": true,
+    "too_small_refused": true,
+    "unapproved_sent_nothing": true
+  },
+  "max_verify_cu_per_part": 1265556,
+  "expiry": {
+    "settlements": 29,
+    "min_slots_before_expiry": 830,
+    "max_slots_before_expiry": 835
+  },
+  "status": "PASS"
+}

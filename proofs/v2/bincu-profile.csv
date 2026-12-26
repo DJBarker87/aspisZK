@@ -1,0 +1,36 @@
+section,base_net_cu,final_net_cu,delta_cu
+Pool pre-CPI and CPI invocation,49708,49708,0
+ASQ24 decode and account checks,1085,1086,1
+"Master, registry, and checkpoint PDAs",11522,11522,0
+Lane/afterstate decode and statement build,17541,9890,-7651
+Canonical word scan (`canonical_scan_f5`),21666,14620,-7046
+Public statement serialisation and initial SHA-256,5902,1263,-4639
+Semantic transcript rows 0..16,12363,9208,-3155
+Semantic rows 17..26 (10 Horner rounds + 30 SHA-256),84508,74419,-10089
+Row 27 terminal claims decode (120 F elements),6356,6355,-1
+Terminal setup and `Selectors24`,2722,2723,1
+Poseidon2 width-24 AIR (`evaluate_poseidon24_quad_f`),119343,114432,-4911
+Semantic constraint packing (`semantic_packed_24`),72801,65552,-7249
+Dual LogUp copy check (`evaluate_pair_with_selectors_24`),122902,113641,-9261
+"Theta Horner, equality product, mu weighting, mask check",12894,12583,-311
+Simultaneous 3-point OOD sampler (`sample_ood_f_simul`),8502,8369,-133
+"G-aff column coefficients (`sample_affine_g`, 58 SHA-256)",18804,16925,-1879
+"Opening transcript (`kappa`, `alpha0`, `alpha1`, `queries`, `rho`)",7773,5839,-1934
+Commuted G claim batching (`batch_parts_and_horner_g_commuted`),48259,47494,-765
+Query geometry and 5 inverse hint checks,5883,5883,0
+Query batch weights and fold projections (`projected_f5`),8744,8740,-4
+First-fold aggregation (`joint_base_g`),240881,182528,-58353
+Second-fold line sums and cubic (`line_sums_and_cubic_g`),56898,56864,-34
+Two G relation fold rounds (`finish_relation_round_g`),10098,10098,0
+Final sumcheck 6 rounds (`final_rounds_g`),12199,11576,-623
+Final equality tables (`equality_tables_f5`),16123,15989,-134
+Final message evaluation (`final_message_at_g`),25280,25279,-1
+Final opening weights (`PointWeightsF5W24::at_table_g`),106188,102302,-3886
+Query weight MLE (`query_weight_mle_pairs_f5`),21005,21005,0
+Final residual check (`f_at * combined == current`),946,946,0
+Binary Merkle trees C1 and C2 (34 leaves + 658 parents),148145,123976,-24169
+Binary Merkle folded tree (17 leaves + 297 parents),66169,60119,-6050
+Return data encoding (`encode_result_w24`),3849,498,-3351
+Solana `set_return_data_v1` syscall,112,112,0
+Call-boundary glue and shape/key checks,611,630,19
+Pool post-CPI settlement and SPL transfers,17005,17005,0

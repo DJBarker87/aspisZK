@@ -1,0 +1,11 @@
+# id	directory below WORK	command (run by bash with release1/common.sh sourced)
+env	.	bash "$V2/release1/step_env.sh"
+pins	.	bash "$V2/release1/step_pins.sh"
+pin5_base_stage	.	bash "$V2/release1/step_pin5_base_stage.sh"
+pin5_base_build	.	bash "$V2/release1/step_pin5_base_build.sh"
+main_stage	.	bash "$V2/release1/step_stage_inputs.sh"
+unify_preflight	preflight	UNIFY_UPDATE=1 bash "$V2/clientproof10/check.sh" --check; awk -F "\\t" 'NR>1 {split($1,x,"/"); print $6 "  " x[1] "/src/" substr($1,length(x[1])+2) ".lean"}' "$V2/clientproof10/runs.tsv" | sha256sum -c - 2>&1 | grep -v ': OK$' > stale-source-hashes.txt || true; wc -l stale-source-hashes.txt
+unify_build	run	UNIFY_UPDATE=1 bash "$V2/clientproof10/check.sh"
+complete_build	run	bash "$V2/release1/step_complete.sh"
+keys_build	run	bash "$V2/release1/step_keys.sh"
+collect	.	python3 -B "$V2/release1/collect.py" "$WORK"

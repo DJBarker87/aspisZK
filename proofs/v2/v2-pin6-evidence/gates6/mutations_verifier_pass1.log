@@ -1,0 +1,23 @@
+BASELINE CHECK PASSED (pin6_negative=OK, record_negative=OK)
+  B3V01_magic_accept_pin4                      | ver =True  | expected_hit=True  | Error: negative test asq2_b3_pin4_magic_proof_rejected unexpectedly succeeded!
+  B3V02_adapter_revert_pin4_bindings           | ver =True  | expected_hit=False | Error: adapter_l03_wrong_ckpt_and_anchor_sequence expected InvalidAccountData, got: Failed
+  B3V03_terminal_drop_salt_domain              | ver =True  | expected_hit=False | Error: F1 Spend #1 failed: FailedTransactionMetadata { err: InstructionError(1, InvalidIns
+  B3V04_terminal_keep_block29_fixed            | ver =True  | expected_hit=False | Error: F1 Spend #1 failed: FailedTransactionMetadata { err: InstructionError(1, InvalidIns
+  B3V05_terminal_drop_pair_leaf_tweak          | ver =True  | expected_hit=False | Error: F1 Spend #1 failed: FailedTransactionMetadata { err: InstructionError(1, InvalidIns
+  B3V06a_REF_M06_ver_transfer_out_occ_zero     | ver =True  | expected_hit=False | Error: boundary slot == expiry rejected: FailedTransactionMetadata { err: InstructionError
+  B3V06b_REF_M07_ver_withdrawal_out_occ_one    | ver =True  | expected_hit=True  | Error: F1 Spend #1 failed: FailedTransactionMetadata { err: InstructionError(1, InvalidIns
+    [REF_M01_ver_drop_empty_slot_spend_check] FORGED_OK forge1: proof=27e0af7367d402bb (65372B) | unmutated=REJECTED(cpi,unchanged) | mutated=ACCEPTED(CU=1250712, +400000000 lamports)
+  REF_M01_ver_drop_empty_slot_spend_check      | ver =True  | forged=True  | expected_hit=True  | Error: F1 Spend #1 failed: FailedTransactionMetadata { err: InstructionError(1, InvalidIns
+    [REF_M02_ver_drop_occ_boolean_check] FORGED_OK forge2: proof=299195003cbdbd00 (65372B) | unmutated=REJECTED(cpi,unchanged) | mutated=ACCEPTED(CU=1248911, +400000000 lamports)
+  REF_M02_ver_drop_occ_boolean_check           | ver =True  | forged=True  | expected_hit=True  | Error: F1 Spend #1 failed: FailedTransactionMetadata { err: InstructionError(1, InvalidIns
+    [REF_M03_ver_drop_withdrawal_right_zero_pin] FORGED_OK forge3: proof=512d7359c6a2930b (65372B) | unmutated=REJECTED(cpi,unchanged) | mutated=ACCEPTED(CU=1253766, +400000000 lamports)
+  REF_M03_ver_drop_withdrawal_right_zero_pin   | ver =True  | forged=True  | expected_hit=True  | Error: F1 Spend #1 failed: FailedTransactionMetadata { err: InstructionError(1, InvalidIns
+  REF_M04_ver_drop_block4_pair_leaf_tweak      | ver =True  | expected_hit=True  | Error: F1 Spend #1 failed: FailedTransactionMetadata { err: InstructionError(1, InvalidIns
+  REF_M05_ver_drop_block33_pair_leaf_tweak     | ver =True  | expected_hit=True  | Error: F1 Spend #1 failed: FailedTransactionMetadata { err: InstructionError(1, InvalidIns
+  REF_M08_ver_pin_block4_occ_zero              | ver =True  | expected_hit=True  | Error: F1 Spend #1 failed: FailedTransactionMetadata { err: InstructionError(1, InvalidIns
+  REF_M09_ver_unlink_input_occ_copy_on_wd      | ver =True  | expected_hit=True  | Error: F1 Spend #1 failed: FailedTransactionMetadata { err: InstructionError(1, InvalidIns
+  X06_ver_decode_ignores_expiry                | ver =False | expected_hit=True  | ALL 198/198 V2-PIN-6 negative & lifecycle tests passed (176 negative, 22 positive).
+  X07_ver_encode_drops_expiry                  | ver =False | expected_hit=True  | ALL 198/198 V2-PIN-6 negative & lifecycle tests passed (176 negative, 22 positive).
+  X08_ver_decode_requires_zero_pad             | ver =True  | expected_hit=False | Error: adapter_l03_wrong_ckpt_and_anchor_sequence expected InvalidAccountData, got: Failed
+  X09_ver_decode_expiry_big_endian             | ver =False | expected_hit=True  | ALL 198/198 V2-PIN-6 negative & lifecycle tests passed (176 negative, 22 positive).
+M01..M19: 0/0 killed | R01..R15: 0/0 killed (pin6_negative=0, record_negative=0) | L01..L03: 0/0 killed | FG: 0/0 killed | B3P: 0/0 killed | B3V: 7/7 killed | REF_M01..M11: 9/9 killed | X01..X09: 1/4 killed | FORGED: 3/3 | TOTAL: 15/18 killed

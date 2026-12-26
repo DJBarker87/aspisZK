@@ -1,0 +1,26 @@
+# V1-origin paths that stay on main, with the reason (checked by relocate.py: each must exist in the result).
+# path<TAB>reason
+programs/aspis-verifier	workspace member of the root manifest, which is a pinned translation input (xclient6/closure-sources6.sha256); also a dependency of xtask
+xtask	workspace member of the root manifest (pinned translation input)
+crates/aspis-prover	V2 dependency (aspis-r1-cost-probe, wallets) and part of the client translation closure
+crates/aspis-prover-check	optional path dependency of aspis-r1-cost-probe (feature full-check); cargo needs the manifest to lock
+crates/aspis-prover-cert	path dependency of aspis-prover-check
+crates/aspis-trace-writers	dependency of aspis-statement
+crates/aspis-pq-notes	V2 dependency (wallets)
+crates/aspis-wallet	V2 dependency (v2-wallet-service)
+programs/aspis-registry	Registry V1 format is the format of the devnet deployment (V2-PIN-6.md, retired instructions)
+programs/aspis-upload	V2 upload program
+history/probes/poseidon-pair-probe	workspace member of the root manifest
+demo-solflare-browser/vendor	patched solana-system-interface used by the wasm build and the indexer
+build/base	generic recipe for the Lean/Aeneas base library; the V2 replay uses a base environment of the same kind
+docs	prose directory, owned by the main-prose job
+README.md	owned by the main-prose job
+REVIEWERS.md	owned by the main-prose job
+TRUST.md	owned by the main-prose job
+AGENTS.md	repository rules
+crates/aspis-pool-wallet-v1	aspis-wallet includes src/tx_v1_ciphertext_carrier_v2.rs from it by #[path]; the rest of the crate is unused by V2 and can be trimmed in a later step
+crates/aspis-builder-reference	included by #[path] from aspis-statement (translation closure crate)
+crates/aspis-shared-point-test	included by an integration test of aspis-r1-cost-probe (translation closure includes the tests directory)
+history/test-vectors	include_bytes!/include_str! inputs of tests and one source file of aspis-core and aspis-prover
+history/v5-mainnet-release	include_bytes! inputs of the aspis-verifier tests
+history/earlier-versions	include_bytes! input of programs/aspis-verifier/src/v7_pool_dispatch.rs

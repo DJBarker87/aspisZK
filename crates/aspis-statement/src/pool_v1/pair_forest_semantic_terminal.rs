@@ -1279,6 +1279,31 @@ fn composition_parts(
     ),
     PoolV1PairForestSemanticTerminalErrorV1,
 > {
+    let (value,c1,m,g,h,a)=composition_pair(public,claims,point,lambda,chi,theta,theta,lambda,chi)?;
+    Ok((value.c0(),c1,m,g,h,a))
+}
+
+fn composition_pair(
+    public: SemanticPublic<'_>,
+    claims: &[QM31; POOL_V1_PAIR_FOREST_SELECTED_TERMINAL_CLAIMS_V1],
+    point: &[QM31; 10],
+    lambda: QM31,
+    chi: QM31,
+    theta: QM31,
+    other: QM31,
+    lambda2: QM31,
+    chi2: QM31,
+) -> Result<
+    (
+        aspis_core::field::WideExact,
+        [QM31; 16],
+        [QM31; STATE_ONLY_HIDING_MASK_ONLY_C1_COLUMNS],
+        QM31,
+        QM31,
+        QM31,
+    ),
+    PoolV1PairForestSemanticTerminalErrorV1,
+> {
     let invalid_amount = invalid_withdrawal_amount(public.withdrawal_amount);
     if invalid_amount || public.fee_amount >= crate::VALUE_LIMIT {
         return Err(PoolV1PairForestSemanticTerminalErrorV1::InvalidPublicAmount);
@@ -1304,30 +1329,35 @@ fn composition_parts(
         evaluate_state_only_poseidon_oracle_projected(&openings, &poseidon_selectors(&selectors));
     let semantic = semantic_packed(public, &openings, &selectors);
     let h1_z = selected_claim(claims, 0, SELECTED_H1_COLUMN);
-    let copy = evaluate_with_selectors(
-        &openings.z,
-        h1_z,
-        &selectors,
-        lambda,
-        chi,
-        public.transition.live_snapshot.next_pair_index,
-        copy_variant(public.variant),
-    );
+    let g=selected_claim(claims,0,SELECTED_G_COLUMN);
+    let variant=copy_variant(public.variant);
+    let append=public.transition.live_snapshot.next_pair_index;
+    #[cfg(feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit")]
+    let ([mut composition,mut high],active)=super::pair_forest_copy_terminal::evaluate_both(
+        &openings.z,[h1_z,g],&selectors,[lambda,lambda2],[chi,chi2],append,variant);
+    #[cfg(not(feature = "pool-v1-pair-forest-copy-selector-tensor-basis-audit"))]
+    let ([mut composition,mut high],active)={
+        let lo=evaluate_with_selectors(&openings.z,h1_z,&selectors,lambda,chi,append,variant);
+        let hi=evaluate_with_selectors(&openings.z,g,&selectors,lambda2,chi2,append,variant);
+        ([lo.residual,hi.residual],lo.active)
+    };
     let prepared_theta = PreparedQm31Multiplier::new(theta);
-    let mut composition = copy.residual;
+    let second = PreparedQm31Multiplier::new(other);
     let mut index = semantic.len(); while index > 0 { index -= 1;
         composition = prepared_theta.mul(composition).add(semantic[index]);
+        high = second.mul(high).add(semantic[index]);
     }
     let mut index = poseidon.len(); while index > 0 { index -= 1;
         composition = prepared_theta.mul(composition).add(poseidon[index]);
+        high = second.mul(high).add(poseidon[index]);
     }
     Ok((
-        composition,
+        aspis_core::field::WideExact::new(composition,high),
         openings.z,
         mask_only,
         selected_claim(claims, 0, SELECTED_G_COLUMN),
         h1_z,
-        copy.active,
+        active,
     ))
 }
 
@@ -2224,12 +2254,17 @@ pub mod r0 {
         /// source current root are still not serialized and not hashed here.
         /// Existing reject-only public guards remain in the terminal.
         pub fn public_bytes(self) -> Result<Vec<u8>, Error> {
+            #[inline(always)]
             fn fields(out: &mut Vec<u8>, values: &[M31]) -> Result<(), Error> {
-                for value in values {
+                let start = out.len();
+                let need = values.len() * 4;
+                out.resize(start + need, 0);
+                let dst = &mut out[start..start + need];
+                for (i, value) in values.iter().enumerate() {
                     if value.0 >= aspis_core::field::P {
                         return Err(Error::Public);
                     }
-                    out.extend_from_slice(&value.0.to_le_bytes());
+                    dst[4 * i..4 * i + 4].copy_from_slice(&value.0.to_le_bytes());
                 }
                 Ok(())
             }
@@ -2260,7 +2295,7 @@ pub mod r0 {
             }
             let p = self.semantic();
             crate::pool_v1::payment_relation::validate_fee(p.fee_amount, &p.fee_payout_token_account).map_err(|_| Error::Public)?;
-            let mut out = Vec::new();
+            let mut out = Vec::with_capacity(1600);
             out.push(match p.variant {
                 CompiledVariant::PrivateTransfer => 0,
                 CompiledVariant::Withdrawal => 1,
@@ -2298,6 +2333,26 @@ pub mod r0 {
         }
         /// Fast K path. D is deliberately absent from the terminal formula,
         /// but its three claims remain in the width-29 opening statement.
+        #[inline(never)]
+        pub fn terminal_v2(self, claims: &[[QM31;29];3], alpha: &[QM31;10],
+            c: &Challenges, wide: &[aspis_core::field::WideExact;15])
+            -> Result<aspis_core::field::WideExact,Error> {
+            use aspis_core::field::WideExact as E;
+            let selected = core::array::from_fn(|i| claims[i / 28][i % 28]);
+            let (composition, _, _, g, h, active) = super::composition_pair(
+                self.semantic(), &selected, alpha, c.lambda, c.chi, wide[12].c0(), wide[12].c1(), wide[13].c1(), wide[14].c1())
+                .map_err(|_| Error::Public)?;
+            let mut eq = E::ONE;
+            for i in 0..10 {
+                let x = alpha[i];
+                let factor = E::from_qm31(QM31::ONE.sub(x))
+                    .add(wide[i].mul_qm31(x.add(x).sub(QM31::ONE)));
+                eq = eq.mul(factor);
+            }
+            let mu = wide[10];
+            let coefficient = mu.add(mu.mul(mu).mul_qm31(QM31::ONE.sub(active)));
+            Ok(eq.mul(composition).add(coefficient.mul(E::new(h,g))))
+        }
         pub fn terminal_qm31(
             self,
             claims: &[[QM31; 29]; 3],

@@ -1,0 +1,25 @@
+#!/usr/bin/env bash
+# Run from an isolated workspace with src/, lib/ and a populated Aeneas cache.
+set -euo pipefail
+a=${AENEAS_LEAN:?}
+export PATH="${LEAN_BIN_DIR:?}:$PATH"
+export LEAN_PATH="$PWD/lib${LEAN436_LIB:+:$LEAN436_LIB}:$a/.lake/build/lib/lean"
+for pkg in "$a"/.lake/packages/*; do
+  LEAN_PATH="$LEAN_PATH:$pkg/.lake/build/lib/lean"
+done
+mkdir -p logs
+if [[ ! -e lakefile.toml ]]; then printf 'name = "refinement"\n' > lakefile.toml; fi
+for target in "$@"; do
+  name=${target//\//.}
+  mkdir -p "lib/$(dirname "$target")"
+  sha=$(sha256sum "src/$target.lean" | cut -d' ' -f1)
+  status=0
+  systemd-run --user --scope -q -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0 \
+    /usr/bin/time -o "logs/$name.time" -f "$target.lean\t%x\t%e\t%M\t%W\t$sha" \
+    lake env lean -j1 -M7000 -DElab.async=false -R src -o "lib/$target.olean" "src/$target.lean" \
+    > "logs/$name.log" 2>&1 || status=$?
+  tail -1 "logs/$name.time"
+  cat "logs/$name.log"
+  if ((status)); then exit "$status"; fi
+  if grep -Eq 'sorryAx|uses .sorry.|^.*: error:' "logs/$name.log"; then exit 1; fi
+done

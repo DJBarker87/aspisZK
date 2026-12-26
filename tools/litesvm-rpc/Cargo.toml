@@ -1,0 +1,25 @@
+[package]
+name = "v2-litesvm-rpc"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+anyhow = "1.0.100"
+base64 = "0.22.1"
+bs58 = "0.5.1"
+litesvm = "=0.16.0"
+serde_json = "1"
+sha2 = "=0.10.9"
+solana-account = "=4.3.2"
+solana-address = "=2.6.1"
+solana-compute-budget = "=4.2.1"
+solana-message = { version = "=4.4.1", features = ["wincode"] }
+solana-signature = "=3.4.1"
+solana-transaction = { version = "=4.1.5", features = ["wincode"] }
+wincode = "=0.5.5"
+
+[profile.release]
+opt-level = 3

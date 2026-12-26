@@ -1,0 +1,158 @@
+--- cli-wallet/src/main.rs (carrier overlay only)
++++ cli-wallet/src/main.rs (after edgenet_cli_overlay.py)
+@@ -372,11 +372,12 @@
+ 
+ struct CliRpc {
+     endpoint: String,
++    marker_hint: Option<Pubkey>,
+ }
+ 
+ impl CliRpc {
+     fn new(endpoint: String) -> Self {
+-        Self { endpoint }
++        Self { endpoint, marker_hint: None }
+     }
+ 
+     fn call(&self, method: &str, params: Value) -> Result<Value, String> {
+@@ -464,31 +465,21 @@
+         memcmp_offset: usize,
+         memcmp_b58: &str,
+     ) -> Result<Vec<(Pubkey, Vec<u8>)>, String> {
++        let _ = (memcmp_offset, memcmp_b58);
++        let Some(hint) = self.marker_hint else {
++            return Err("getProgramAccounts is not available on this RPC".into());
++        };
++        if data_size != NULLIFIER_MARKER_24_BYTES as u64 {
++            return Err("only the nullifier-marker query is emulated".into());
++        }
+         let v = self.call(
+-            "getProgramAccounts",
+-            json!([
+-                program.to_string(),
+-                {
+-                    "encoding": "base64",
+-                    "commitment": "finalized",
+-                    "filters": [
+-                        {"dataSize": data_size},
+-                        {"memcmp": {"offset": memcmp_offset, "bytes": memcmp_b58}}
+-                    ]
+-                }
+-            ]),
++            "getAccountInfo",
++            json!([hint.to_string(), {"encoding": "base64", "commitment": "finalized"}]),
+         )?;
+-        let arr = v.as_array().ok_or("bad getProgramAccounts response")?;
+-        let mut out = Vec::with_capacity(arr.len());
+-        for row in arr {
+-            let pk = Pubkey::from_str(row["pubkey"].as_str().ok_or("pubkey")?)
+-                .map_err(|e| e.to_string())?;
+-            if row["account"]["owner"].as_str() != Some(&program.to_string()) {
+-                continue;
+-            }
+-            let b64 = row["account"]["data"][0].as_str().ok_or("data")?;
+-            let bytes = STANDARD.decode(b64).map_err(|e| e.to_string())?;
+-            out.push((pk, bytes));
++        let mut out = Vec::new();
++        if !v["value"].is_null() && v["value"]["owner"].as_str() == Some(&program.to_string()) {
++            let b64 = v["value"]["data"][0].as_str().ok_or("data")?;
++            out.push((hint, STANDARD.decode(b64).map_err(|e| e.to_string())?));
+         }
+         Ok(out)
+     }
+@@ -721,21 +712,26 @@
+     let master = d.master();
+ 
+     // 1. Bulk fetch all 8 lanes + finalized context slot.
+-    let lanes_res = rpc.call(
+-        "getProgramAccounts",
+-        json!([
+-            d.pool.to_string(),
+-            {
+-                "encoding": "base64",
+-                "commitment": "finalized",
+-                "withContext": true,
+-                "filters": [
+-                    {"dataSize": LANE_ACCOUNT_24_BYTES},
+-                    {"memcmp": {"offset": 40, "bytes": master.to_string()}}
+-                ]
+-            }
+-        ]),
++    let lane_keys: Vec<String> = (0..8u8)
++        .map(|i| {
++            pool_v1_pair_forest_lane_address(&d.pool, &master, i)
++                .map(|x| x.0.to_string())
++                .map_err(|_| "lane PDA".to_string())
++        })
++        .collect::<Result<_, _>>()?;
++    let gma = rpc.call(
++        "getMultipleAccounts",
++        json!([lane_keys, {"encoding": "base64", "commitment": "finalized"}]),
+     )?;
++    let lane_rows: Vec<Value> = gma["value"]
++        .as_array()
++        .ok_or("lanes value")?
++        .iter()
++        .zip(lane_keys.iter())
++        .filter(|(a, _)| !a.is_null())
++        .map(|(a, k)| json!({"pubkey": k, "account": a}))
++        .collect();
++    let lanes_res = json!({"context": gma["context"].clone(), "value": lane_rows});
+     let through_slot = lanes_res["context"]["slot"].as_u64().ok_or("lanes slot")?;
+     let mut live_lanes: BTreeMap<usize, PairForestLaneState24> = BTreeMap::new();
+     for row in lanes_res["value"].as_array().ok_or("lanes value")? {
+@@ -760,23 +756,15 @@
+ 
+     // 2. Bulk fetch all B1 nullifier markers (never single-account probes).
+     let marker_b58 = b58(NULLIFIER_MARKER_24_MAGIC);
+-    let markers_res = rpc.call(
+-        "getProgramAccounts",
+-        json!([
+-            d.pool.to_string(),
+-            {
+-                "encoding": "base64",
+-                "commitment": "finalized",
+-                "withContext": true,
+-                "minContextSlot": through_slot,
+-                "filters": [
+-                    {"dataSize": NULLIFIER_MARKER_24_BYTES},
+-                    {"memcmp": {"offset": 0, "bytes": marker_b58}}
+-                ]
+-            }
+-        ]),
+-    )?;
++    let markers_res = json!({"value": []});
+     let mut spent: BTreeSet<[u8; DIGEST24_BYTES]> = BTreeSet::new();
++    if let Some(prev) = store["spent_nullifiers"].as_array() {
++        for s in prev {
++            if let Some(h) = s.as_str() {
++                spent.insert(unhex_fixed(h)?);
++            }
++        }
++    }
+     for row in markers_res["value"].as_array().ok_or("markers value")? {
+         if row["account"]["owner"].as_str() != Some(&d.pool.to_string()) {
+             continue;
+@@ -948,6 +936,7 @@
+                 if req.pool != d.pool.to_bytes() {
+                     return Err("terminal pool mismatch".into());
+                 }
++                spent.insert(encode_digest24_canonical(&req.payment.nullifier()));
+                 lane = usize::from(
+                     pair_forest_output_lane_24(&req.payment.nullifier())
+                         .map_err(|e| format!("{e:?}"))?,
+@@ -2009,6 +1998,15 @@
+         &prepared.carrier,
+     )?;
+     let (verify_cu, _status) = relayer_submit_and_poll(relayer_url, &body)?;
++    rpc.marker_hint = Some(
++        aspis_pool::pair_forest_w24::pool_v1_pair_forest_nullifier_marker_24_address(
++            &pool,
++            &aspis_pool::pool_v1_pair_forest_master_address(&pool, &mint).0,
++            &encode_digest24_canonical(&prepared.request.payment.nullifier()),
++        )
++        .map_err(|_| "marker address".to_string())?
++        .0,
++    );
+     let settlement = verify_settlement_24(&cfg, &prepared.request, &mut rpc)?;
+ 
+     if is_withdrawal {

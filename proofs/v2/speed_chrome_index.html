@@ -1,0 +1,97 @@
+<!doctype html><meta charset="utf-8"><script>
+(async () => {
+  const params = new URLSearchParams(location.search);
+  const wasmUrl = params.get("wasm") || "/prover.wasm";
+  const threads = Math.max(1, parseInt(params.get("threads") || "1", 10));
+  const kind = params.get("kind") || "withdrawal";
+  const postResult = async (obj) => {
+    await fetch("/result", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(obj),
+    });
+  };
+  try {
+    if (!self.crossOriginIsolated) {
+      throw new Error("crossOriginIsolated is false (missing COOP/COEP headers)");
+    }
+    if (typeof SharedArrayBuffer === "undefined") {
+      throw new Error("SharedArrayBuffer unavailable");
+    }
+    const resp = await fetch(wasmUrl);
+    if (!resp.ok) throw new Error(`fetch ${wasmUrl} failed: ${resp.status}`);
+    const bytes = await resp.arrayBuffer();
+    const module = await WebAssembly.compile(bytes);
+    // Initial 40 MiB (640 pages), strict maximum 256 MiB (4096 pages), shared.
+    const memory = new WebAssembly.Memory({ initial: 640, maximum: 4096, shared: true });
+
+    const coord = new Worker("/worker.js");
+    const helpers = [];
+
+    const coordInit = new Promise((resolve, reject) => {
+      coord.onmessage = (e) => {
+        if (e.data.error) reject(new Error(e.data.error));
+        else if (e.data.stage === "allocs") resolve(e.data);
+      };
+      coord.onerror = (e) => reject(new Error(e.message || "coord error"));
+    });
+    coord.postMessage({ role: "coord_init", module, memory, threads });
+    const allocs = await coordInit;
+
+    // Spawn helper workers (threads - 1) and wait until all are ready inside worker_loop setup.
+    const readyPromises = [];
+    for (let i = 0; i < allocs.workers.length; i++) {
+      const w = new Worker("/worker.js");
+      helpers.push(w);
+      readyPromises.push(new Promise((resolve, reject) => {
+        w.onmessage = (e) => {
+          if (e.data.error) reject(new Error(e.data.error));
+          else if (e.data.stage === "helper_ready") resolve();
+        };
+        w.onerror = (e) => reject(new Error(e.message || `helper ${i} error`));
+      }));
+      w.postMessage({
+        role: "helper",
+        module,
+        memory,
+        stackTop: allocs.workers[i].stackTop,
+        tlsPtr: allocs.workers[i].tlsPtr,
+      });
+    }
+    await Promise.all(readyPromises);
+
+    const runDone = new Promise((resolve, reject) => {
+      coord.onmessage = (e) => {
+        if (e.data.error) reject(new Error(e.data.error));
+        else if (e.data.stage === "done") resolve(e.data);
+      };
+    });
+    coord.postMessage({ role: "coord_run", kind });
+    const res = await runDone;
+
+    for (const w of helpers) w.terminate();
+    coord.terminate();
+
+    await postResult({
+      ua: navigator.userAgent,
+      hardware_concurrency: navigator.hardwareConcurrency,
+      cross_origin_isolated: self.crossOriginIsolated,
+      wasm_bytes: bytes.byteLength,
+      threads,
+      kind,
+      arity: res.arity,
+      levels: res.levels,
+      self_test: res.self_test,
+      init_linear_bytes: res.init_linear_bytes,
+      peak_linear_bytes: res.peak_linear_bytes,
+      peak_linear_mib: Number((res.peak_linear_bytes / 1048576).toFixed(3)),
+      wall_ms: Number(res.wall_ms.toFixed(3)),
+      rc: res.rc,
+      proof_bytes: res.proof_bytes,
+      sha256: res.sha256,
+    });
+  } catch (e) {
+    await postResult({ error: String(e && e.stack ? e.stack : e), cross_origin_isolated: self.crossOriginIsolated });
+  }
+})();
+</script>

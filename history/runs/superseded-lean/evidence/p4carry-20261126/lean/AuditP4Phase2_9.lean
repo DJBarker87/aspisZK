@@ -1,4 +1,0 @@
-import AspisPrivacyCertificate63_70lm
-
-#check PTOP.AspisPrivacyCertificate62.native_publishing_replay_site_census70
-#print axioms PTOP.AspisPrivacyCertificate62.native_publishing_replay_site_census70

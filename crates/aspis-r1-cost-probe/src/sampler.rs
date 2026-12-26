@@ -19,27 +19,40 @@ fn qm31_div_pass(mut rank: [u32; 8]) -> ([u32; 8], u32) {
 
 /// The low four base-P digits already represent rank modulo P^4.
 fn qm31_digits(block: &[u8; 32]) -> [u32; 4] {
-    let mut rank = [0u32; 8];
-    let mut i = 0usize;
-    while i < 8 {
-        let start = 4 * i;
-        rank[i] = u32::from_le_bytes([
-            block[start],
-            block[start + 1],
-            block[start + 2],
-            block[start + 3],
-        ]);
-        i += 1;
-    }
-    let mut digits = [0u32; 4];
-    let mut i = 0usize;
-    while i < 4 {
-        let (quotient, digit) = qm31_div_pass(rank);
-        rank = quotient;
-        digits[i] = digit;
-        i += 1;
-    }
-    digits
+    const M: u64 = 2147483647;
+    let carry = 0u64;
+    let x0 = u32::from_le_bytes(block[0..4].try_into().unwrap()) as u64;
+    let x1 = u32::from_le_bytes(block[4..8].try_into().unwrap()) as u64;
+    let x2 = u32::from_le_bytes(block[8..12].try_into().unwrap()) as u64;
+    let x3 = u32::from_le_bytes(block[12..16].try_into().unwrap()) as u64;
+    let x4 = u32::from_le_bytes(block[16..20].try_into().unwrap()) as u64;
+    let x5 = u32::from_le_bytes(block[20..24].try_into().unwrap()) as u64;
+    let x6 = u32::from_le_bytes(block[24..28].try_into().unwrap()) as u64;
+    let x7 = u32::from_le_bytes(block[28..32].try_into().unwrap()) as u64;
+    let a = carry + 1*x0 + 2*x1 + 4*x2 + 8*x3 + 16*x4 + 32*x5 + 64*x6 + 128*x7;
+    let h = a >> 31;
+    let t = (a & M) + h;
+    let extra = (t + 1) >> 31;
+    let d0 = (t - extra*M) as u32;
+    let carry = h + extra;
+    let a = carry + 2*x1 + 8*x2 + 24*x3 + 64*x4 + 160*x5 + 384*x6 + 896*x7;
+    let h = a >> 31;
+    let t = (a & M) + h;
+    let extra = (t + 1) >> 31;
+    let d1 = (t - extra*M) as u32;
+    let carry = h + extra;
+    let a = carry + 4*x2 + 24*x3 + 96*x4 + 320*x5 + 960*x6 + 2688*x7;
+    let h = a >> 31;
+    let t = (a & M) + h;
+    let extra = (t + 1) >> 31;
+    let d2 = (t - extra*M) as u32;
+    let carry = h + extra;
+    let a = carry + 8*x3 + 64*x4 + 320*x5 + 1280*x6 + 4480*x7;
+    let h = a >> 31;
+    let t = (a & M) + h;
+    let extra = (t + 1) >> 31;
+    let d3 = (t - extra*M) as u32;
+    [d0, d1, d2, d3]
 }
 
 pub fn qm31_sample(block: &[u8; 32]) -> QM31 {
@@ -65,28 +78,65 @@ pub fn qm31_sample(block: &[u8; 32]) -> QM31 {
 /// from the high limb down, same digits and quotient:
 /// `low_digits_index_tests` keeps the earlier form as an oracle.
 fn low_base_p_digits(block: &[u8; 32]) -> ([u32; 8], u32) {
-    let mut rank = [0u32; 8];
-    let mut i = 0usize;
-    while i < 8 {
-        let start = 4 * i;
-        rank[i] = u32::from_le_bytes([
-            block[start],
-            block[start + 1],
-            block[start + 2],
-            block[start + 3],
-        ]);
-        i += 1;
-    }
-
-    let mut digits = [0u32; 8];
-    let mut i = 0usize;
-    while i < 8 {
-        let (quotient, digit) = qm31_div_pass(rank);
-        rank = quotient;
-        digits[i] = digit;
-        i += 1;
-    }
-    (digits, rank[0])
+    const M: u64 = 2147483647;
+    let carry = 0u64;
+    let x0 = u32::from_le_bytes(block[0..4].try_into().unwrap()) as u64;
+    let x1 = u32::from_le_bytes(block[4..8].try_into().unwrap()) as u64;
+    let x2 = u32::from_le_bytes(block[8..12].try_into().unwrap()) as u64;
+    let x3 = u32::from_le_bytes(block[12..16].try_into().unwrap()) as u64;
+    let x4 = u32::from_le_bytes(block[16..20].try_into().unwrap()) as u64;
+    let x5 = u32::from_le_bytes(block[20..24].try_into().unwrap()) as u64;
+    let x6 = u32::from_le_bytes(block[24..28].try_into().unwrap()) as u64;
+    let x7 = u32::from_le_bytes(block[28..32].try_into().unwrap()) as u64;
+    let a = carry + 1*x0 + 2*x1 + 4*x2 + 8*x3 + 16*x4 + 32*x5 + 64*x6 + 128*x7;
+    let h = a >> 31;
+    let t = (a & M) + h;
+    let extra = (t + 1) >> 31;
+    let d0 = (t - extra*M) as u32;
+    let carry = h + extra;
+    let a = carry + 2*x1 + 8*x2 + 24*x3 + 64*x4 + 160*x5 + 384*x6 + 896*x7;
+    let h = a >> 31;
+    let t = (a & M) + h;
+    let extra = (t + 1) >> 31;
+    let d1 = (t - extra*M) as u32;
+    let carry = h + extra;
+    let a = carry + 4*x2 + 24*x3 + 96*x4 + 320*x5 + 960*x6 + 2688*x7;
+    let h = a >> 31;
+    let t = (a & M) + h;
+    let extra = (t + 1) >> 31;
+    let d2 = (t - extra*M) as u32;
+    let carry = h + extra;
+    let a = carry + 8*x3 + 64*x4 + 320*x5 + 1280*x6 + 4480*x7;
+    let h = a >> 31;
+    let t = (a & M) + h;
+    let extra = (t + 1) >> 31;
+    let d3 = (t - extra*M) as u32;
+    let carry = h + extra;
+    let a = carry + 16*x4 + 160*x5 + 960*x6 + 4480*x7;
+    let h = a >> 31;
+    let t = (a & M) + h;
+    let extra = (t + 1) >> 31;
+    let d4 = (t - extra*M) as u32;
+    let carry = h + extra;
+    let a = carry + 32*x5 + 384*x6 + 2688*x7;
+    let h = a >> 31;
+    let t = (a & M) + h;
+    let extra = (t + 1) >> 31;
+    let d5 = (t - extra*M) as u32;
+    let carry = h + extra;
+    let a = carry + 64*x6 + 896*x7;
+    let h = a >> 31;
+    let t = (a & M) + h;
+    let extra = (t + 1) >> 31;
+    let d6 = (t - extra*M) as u32;
+    let carry = h + extra;
+    let a = carry + 128*x7;
+    let h = a >> 31;
+    let t = (a & M) + h;
+    let extra = (t + 1) >> 31;
+    let d7 = (t - extra*M) as u32;
+    let carry = h + extra;
+    ([d0, d1, d2, d3, d4, d5, d6, d7], carry as u32)
 }
 
 fn decode8(digits: [u32; 8]) -> WideExact {

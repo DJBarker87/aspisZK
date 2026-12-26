@@ -1,0 +1,65 @@
+# Host build and measurement receipt (redacted for commit)
+# Build host: BUILD_USER@BUILD_HOST
+# Pinned Rust base commit: 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+# Workspaces:
+#   BUILD_ROOT/rest
+#   BUILD_ROOT/rest-quint
+# All builds and runs executed in release mode inside:
+#   systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0
+#   with -j3, tools v1.57, --arch v3, zero swap, LiteSVM only.
+
+## 1. OPENING2 baseline reproduction (rest-20261213)
+base_elf_sha256: 4aa6d6b45439753985da2d6abef8be21ccd2192a282ac453cdaa667051c6d432
+base_sbf_frames: 34
+base_sbf_wall_s: 24.54
+base_sbf_peak_rss_kib: 629112
+base_sbf_swaps: 0
+base_sbf_exit: 0
+opening_runner_sha256: 92d5d3ac250d91e4db1047eb4671beea0d5e17282191a1ff0ca3ebc2065479bb
+fixture_withdrawal_sha256: ccea724eaa252a4ffa8055c9133bf293c6afc3c2e108b2c747dc32493e169350
+base_diag_spl_cu: 1712102
+base_asr8_sha256: 3fb5eb3253af1dba7eec9ec148c95cd110be36ee714af054bcab50d4a1359b07
+
+## 2. Full-transaction diagnostic profile (rest_profile.py)
+rest_prof_elf_sha256: 9ba57fbff222e3e0eeac02c184fd55e9595f96c4638940dd9c3cdaf05f5405f7
+rest_prof_sbf_frames: 34
+rest_prof_sbf_wall_s: 20.60
+rest_prof_sbf_peak_rss_kib: 476316
+rest_prof_sbf_swaps: 0
+rest_prof_sbf_exit: 0
+rest_prof_diag_spl_cu: 1728982
+rest_prof_marks: 81
+rest_prof_empty_bracket_cu: 210
+rest_prof_net_sum_cu: 1711972
+
+## 3. Protocol-preserving E overlays (rest_opt1..5 -> rest_final.so)
+rest_final_elf_sha256: b8ca65185ecea43d2368400e5c04f0a9ef5cf6475a75503c05aa834419b98839
+rest_final_sbf_frames: 34
+rest_final_sbf_wall_s: 18.94
+rest_final_sbf_peak_rss_kib: 477148
+rest_final_sbf_swaps: 0
+rest_final_sbf_exit: 0
+rest_final_diag_spl_cu: 1676450
+rest_final_delta_vs_base_cu: -35652
+rest_final_asr8_sha256: 3fb5eb3253af1dba7eec9ec148c95cd110be36ee714af054bcab50d4a1359b07
+rest_final_balances: 713000 54000 273000
+native_opening_fixture_withdrawal: verified 102763 bytes, rejected 247 changes, sha256=1408a86c7e90d2ba313df57f5d31586e3c74e21795514ba6c6c029dff007e809
+native_opening_fixture_transfer: verified 102763 bytes, rejected 247 changes, sha256=29a0751878e568ead039eedfe454bfb479be2c9a0dc5d23535d14c2e17faf9c3
+native_opening_fixture_wall_s: 30.68
+native_opening_fixture_peak_rss_kib: 541240
+native_opening_fixture_swaps: 0
+native_opening_fixture_exit: 0
+
+## 4. Task 3 quintic prototypes (rest-quint-20261213)
+rest_quint_diff_wall_s: 22.23
+rest_quint_diff_peak_rss_kib: 579788
+rest_quint_diff_swaps: 0
+rest_quint_diff_exit: 0
+rest_quint_elf_sha256: 1f6209842bcf12d18f25bba87a0593444223a6239542e40b62232b0ca111cb7c
+rest_quint_diag_frame_overflows: 0
+rest_quint_sbf_peak_rss_kib: 529444
+rest_quint_sbf_swaps: 0
+rest_quint_sbf_exit: 0
+quint_runner_sha256: 33266014728f56bf34a6172130e8d0e6684fc19e020150befbabd33181298823
+quint_runner_modes_passed: 18/18 (modes 0..=5 x seeds 17, 23, 31)
+quint_runner_exit: 0

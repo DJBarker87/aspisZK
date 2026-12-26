@@ -1,6 +1,6 @@
 # Spend commands
 
-> This page documents the release and recovery commands of an earlier version of Aspis, the one that ran on mainnet in July 2026. The current version is described in the [README at the top of the repository](../README.md).
+> This page documents the release and recovery commands of an earlier version of Aspis, the one that ran on mainnet in July 2026. The current version is described in the README at the top of the repository.
 
 Run commands from the repository root with:
 
@@ -72,4 +72,4 @@ migration commands were removed from the working tree; they are preserved at
 the git tags `research-archive-2026-07-14` and
 `research-archive-2026-07-15` and in git history. Historical experiments
 removed from the default branch are indexed by
-[`archive/README.md`](../archive/README.md).
+`archive/README.md`.

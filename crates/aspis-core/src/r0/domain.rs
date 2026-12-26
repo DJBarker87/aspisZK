@@ -50,7 +50,7 @@ pub const fn slot_index(i: InitialIndex) -> SlotIndex {
     SlotIndex(i.0 % 4)
 }
 pub fn rev18(u: FibreIndex) -> usize {
-    (u.0 as u32).reverse_bits() as usize >> 14u32
+    (u.0 as u32).reverse_bits() as usize >> 11u32
 }
 
 /// SPEC §3: the natural index n(i), before the stored permutation.
@@ -67,7 +67,7 @@ pub fn natural_index(i: InitialIndex) -> usize {
 /// SPEC §§3–4: (x_u,y_u) = g^(1024+4096 rev18(u)), embedded in E.
 pub fn fibre_point<E: CodeField>(u: FibreIndex) -> Point<E> {
     let g = CM31::new(M31(2), M31(1268011823));
-    let value = g.pow(1024 + 4096 * rev18(u) as u64);
+    let value = g.pow(128 + 512 * rev18(u) as u64);
     Point {
         x: E::from_m31(value.a),
         y: E::from_m31(value.b),

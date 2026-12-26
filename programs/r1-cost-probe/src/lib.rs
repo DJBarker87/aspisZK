@@ -6,7 +6,7 @@ use aspis_statement::pool_v1::decode_pool_v1_pair_forest_terminal_statement_v1;
 use solana_program::{account_info::AccountInfo,entrypoint::ProgramResult,pubkey::Pubkey,program_error::ProgramError,hash::hashv,msg,log::sol_log_compute_units};
 // PREREG-PROOF-SIZE-2: the program verifies the adopted compact
 // binary-multiproof format only (the eight-way verifier cannot be built for SBF).
-const _:()=assert!(verifier::PROOF_BYTES==57_607&&verifier::SPLIT==10);
+const _:()=assert!(aspis_r1_cost_probe::f5_one_tx::format::PROOF_BYTES==95659&&verifier::SPLIT==8);
 /// The sole digest backend instantiated by the admitted R1 program routes.
 #[derive(Clone, Copy)]
 struct SolanaDigest;
@@ -68,6 +68,8 @@ fn first_decoded(public:aspis_statement::pool_v1::pair_forest_semantic_terminal:
 }
 #[cfg(feature="pool-adapter")]
 mod r1_pool_adapter;
+#[cfg(all(feature="pool-adapter", feature="one-tx"))]
+mod r1_pool_adapter_w24;
 #[cfg(feature="pool-adapter")]
 mod pool_route;
 #[cfg(feature = "pool-adapter")]
@@ -81,6 +83,11 @@ pub fn process_r1_cost_probe_instruction(program_id:&Pubkey,accounts:&[AccountIn
         }
         #[cfg(feature = "one-tx")]
         {
+            if data.len() >= 4 && &data[..4] == b"ASQ2" {
+                let output = r1_pool_adapter_w24::process_w24(program_id, accounts, data)?;
+                set_return_data_v1(&output);
+                return Ok(());
+            }
             if let Some(output) = r1_pool_adapter::process(program_id,accounts,data)? {
                 set_return_data_v1(&output);
             }

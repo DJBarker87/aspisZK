@@ -1,5 +1,0 @@
-import AspisPrivacyCertificate58eP
-import Lean
-
-#check PTOP.AspisPrivacyCertificate58eP.privacy_final58
-#print axioms PTOP.AspisPrivacyCertificate58eP.privacy_final58

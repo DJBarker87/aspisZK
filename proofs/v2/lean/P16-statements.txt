@@ -1,0 +1,900 @@
+@V2.SimSound.publicBytes_binds_payment : ∀ {u₁ u₂ : V2.Sound.IOP.Payment.Public}
+  {v₁ v₂ : V2.Sound.RO.Exchange.Strict.Run.Envelope},
+  V2.Sound.RO.Exchange.Strict.Run.publicBytes u₁ v₁ = V2.Sound.RO.Exchange.Strict.Run.publicBytes u₂ v₂ →
+    V2.Sound.RO.Exchange.Strict.Run.payment u₁ v₁ = V2.Sound.RO.Exchange.Strict.Run.payment u₂ v₂ ∧
+      V2.Sound.RO.Exchange.Strict.Run.state u₁.appendIndex u₁.current u₁.frontier =
+          V2.Sound.RO.Exchange.Strict.Run.state u₂.appendIndex u₂.current u₂.frontier ∧
+        V2.Sound.RO.Exchange.Strict.Run.state u₁.next u₁.nextRoot u₁.after =
+          V2.Sound.RO.Exchange.Strict.Run.state u₂.next u₂.nextRoot u₂.after
+'V2.SimSound.publicBytes_binds_payment' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.publicBytes_ne_of_transfer_ne : ∀ {u₁ u₂ : V2.Sound.IOP.Payment.Public}
+  {v₁ v₂ : V2.Sound.RO.Exchange.Strict.Run.Envelope},
+  u₁.transfer ≠ u₂.transfer →
+    V2.Sound.RO.Exchange.Strict.Run.publicBytes u₁ v₁ ≠ V2.Sound.RO.Exchange.Strict.Run.publicBytes u₂ v₂
+'V2.SimSound.publicBytes_ne_of_transfer_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.publicBytes_ne_of_recipient_ne : ∀ {u₁ u₂ : V2.Sound.IOP.Payment.Public}
+  {v₁ v₂ : V2.Sound.RO.Exchange.Strict.Run.Envelope},
+  u₁.transfer = true →
+    u₁.recipient ≠ u₂.recipient →
+      V2.Sound.RO.Exchange.Strict.Run.publicBytes u₁ v₁ ≠ V2.Sound.RO.Exchange.Strict.Run.publicBytes u₂ v₂
+'V2.SimSound.publicBytes_ne_of_recipient_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.publicBytes_ne_of_destination_ne : ∀ {u₁ u₂ : V2.Sound.IOP.Payment.Public}
+  {v₁ v₂ : V2.Sound.RO.Exchange.Strict.Run.Envelope},
+  u₁.transfer = false →
+    u₁.destination ≠ u₂.destination →
+      V2.Sound.RO.Exchange.Strict.Run.publicBytes u₁ v₁ ≠ V2.Sound.RO.Exchange.Strict.Run.publicBytes u₂ v₂
+'V2.SimSound.publicBytes_ne_of_destination_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.publicBytes_ne_of_amount_ne : ∀ {u₁ u₂ : V2.Sound.IOP.Payment.Public}
+  {v₁ v₂ : V2.Sound.RO.Exchange.Strict.Run.Envelope},
+  u₁.transfer = false →
+    u₁.amount ≠ u₂.amount →
+      V2.Sound.RO.Exchange.Strict.Run.publicBytes u₁ v₁ ≠ V2.Sound.RO.Exchange.Strict.Run.publicBytes u₂ v₂
+'V2.SimSound.publicBytes_ne_of_amount_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.publicBytes_ne_of_fee_ne : ∀ {u₁ u₂ : V2.Sound.IOP.Payment.Public}
+  {v₁ v₂ : V2.Sound.RO.Exchange.Strict.Run.Envelope},
+  u₁.fee ≠ u₂.fee →
+    V2.Sound.RO.Exchange.Strict.Run.publicBytes u₁ v₁ ≠ V2.Sound.RO.Exchange.Strict.Run.publicBytes u₂ v₂
+'V2.SimSound.publicBytes_ne_of_fee_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.publicBytes_ne_of_nullifier_ne : ∀ {u₁ u₂ : V2.Sound.IOP.Payment.Public}
+  {v₁ v₂ : V2.Sound.RO.Exchange.Strict.Run.Envelope},
+  u₁.nullifier ≠ u₂.nullifier →
+    V2.Sound.RO.Exchange.Strict.Run.publicBytes u₁ v₁ ≠ V2.Sound.RO.Exchange.Strict.Run.publicBytes u₂ v₂
+'V2.SimSound.publicBytes_ne_of_nullifier_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.publicBytes_ne_of_payout_ne : ∀ {u₁ u₂ : V2.Sound.IOP.Payment.Public}
+  {v₁ v₂ : V2.Sound.RO.Exchange.Strict.Run.Envelope},
+  u₁.payout ≠ u₂.payout →
+    V2.Sound.RO.Exchange.Strict.Run.publicBytes u₁ v₁ ≠ V2.Sound.RO.Exchange.Strict.Run.publicBytes u₂ v₂
+'V2.SimSound.publicBytes_ne_of_payout_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.publicBytes_ne_of_delivery_ne : ∀ {u₁ u₂ : V2.Sound.IOP.Payment.Public}
+  {v₁ v₂ : V2.Sound.RO.Exchange.Strict.Run.Envelope},
+  v₁.delivery ≠ v₂.delivery →
+    V2.Sound.RO.Exchange.Strict.Run.publicBytes u₁ v₁ ≠ V2.Sound.RO.Exchange.Strict.Run.publicBytes u₂ v₂
+'V2.SimSound.publicBytes_ne_of_delivery_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.publicBytes_ne_of_asset_ne : ∀ {u₁ u₂ : V2.Sound.IOP.Payment.Public}
+  {v₁ v₂ : V2.Sound.RO.Exchange.Strict.Run.Envelope},
+  u₁.asset ≠ u₂.asset →
+    V2.Sound.RO.Exchange.Strict.Run.publicBytes u₁ v₁ ≠ V2.Sound.RO.Exchange.Strict.Run.publicBytes u₂ v₂
+'V2.SimSound.publicBytes_ne_of_asset_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.normStmt_eq_of_publicBytes_eq : ∀ {u₁ u₂ : V2.Sound.IOP.Payment.Public}
+  {v₁ v₂ : V2.Sound.RO.Exchange.Strict.Run.Envelope},
+  V2.Sound.IOP.Payment.validPublic u₁ →
+    V2.Sound.IOP.Payment.validPublic u₂ →
+      V2.Sound.RO.Exchange.Strict.Run.publicBytes u₁ v₁ = V2.Sound.RO.Exchange.Strict.Run.publicBytes u₂ v₂ →
+        V2.SimSound.normStmt u₁.toStatement = V2.SimSound.normStmt u₂.toStatement
+'V2.SimSound.normStmt_eq_of_publicBytes_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.completeAir_normStmt : ∀ (s : V2.Sound.IOP.Payment.Statement)
+  (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G),
+  V2.Sound.IOP.Payment.completeAir (V2.SimSound.normStmt s) D = V2.Sound.IOP.Payment.completeAir s D
+'V2.SimSound.completeAir_normStmt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.relation_normStmt : ∀ (s : V2.Sound.IOP.Payment.Statement)
+  (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G),
+  V2.Sound.IOP.Payment.relation (V2.SimSound.normStmt s) D = V2.Sound.IOP.Payment.relation s D
+'V2.SimSound.relation_normStmt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.absorb_ne_leaf_and_branch : ∀ (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords)
+  (v : V2.ZK.Campaign.Seeded.Online.Wire.Fields) (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input) (i : Fin 8) (j : Fin 245) (k : V2.Sound.RO.Exchange.Bytes),
+  V2.ZK.Campaign.Seeded.Online.Wire.absorb x v e a i j = some k →
+    ¬V2.Sound.RO.Exchange.leaf k ∧ ∀ (l r : V2.Sound.RO.Digest), k ≠ V2.Sound.RO.Exchange.branch l r
+'V2.SimSound.absorb_ne_leaf_and_branch' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.fresh_initialKey_ne_publicLog : ∀ (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords)
+  (v : V2.ZK.Campaign.Seeded.Online.Wire.Fields) (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) (u' : V2.Sound.IOP.Payment.Public)
+  (v' : V2.Sound.RO.Exchange.Strict.Run.Envelope) (root' : V2.Sound.RO.Exchange.Bytes),
+  List.length root' = 32 →
+    V2.Sound.RO.Exchange.Strict.Run.publicBytes u' v' ≠ V2.Sound.RO.Exchange.Strict.Run.publicBytes a.data a.envelope →
+      ∀ (ev : V2.ZK.Campaign.Seeded.Online.Event) (k : V2.Sound.RO.Exchange.Bytes) (d : V2.Sound.RO.Digest),
+        V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e (V2.ZK.Campaign.Seeded.Online.Wire.statement a) ev =
+            some (k, d) →
+          V2.Sound.RO.Exchange.header ++ V2.Sound.RO.Exchange.Strict.Run.publicBytes u' v' ++ root' ≠ k
+'V2.SimSound.fresh_initialKey_ne_publicLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.adaptiveWireFailure : (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) →
+  (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G) →
+    V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded) →
+      V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes →
+        V2.Sound.IOP.Scan →
+          (V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop) →
+            ℕ → V2.Sound.RO.Exchange.Trace → Prop
+'V2.SimSound.adaptiveWireFailure' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.adaptiveByteOracle : ∀ (u : V2.Sound.RO.Exchange.User) (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+  (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+  (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes) (scan : V2.Sound.IOP.Scan),
+  V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+    V2.Sound.IOP.Codes D →
+      V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+        ∀ (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop) (Q : ℕ),
+          V2.Sound.prob
+                (V2.Sound.event fun y =>
+                  V2.SimSound.adaptiveWireFailure e D packing layout scan Pred Q
+                    (V2.Sound.RO.Exchange.byteRun u Q [] y)) ≤
+              ↑Q * (V2.Sound.RO.factor * V2.Sound.readLimit) + V2.Sound.J Q ∧
+            V2.Sound.RO.factor - 1 < 1 / 2 ^ 95 ∧ V2.Sound.RO.factor * V2.Sound.readLimit < V2.Sound.R
+'V2.SimSound.adaptiveByteOracle' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.simulate_eq_bind_simCore : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (render : V2.ZK.Campaign.Seeded.Online.Renderer),
+  V2.ZK.Campaign.Seeded.Online.simulate e render =
+    (V2.SimSound.simCoreLaw e).bind fun core =>
+      PMF.map (fun u => V2.SimSound.evalSimCore render u core)
+        (PMF.uniformOfFintype V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest)
+'V2.SimSound.simulate_eq_bind_simCore' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.disclosedVerts_length_le : ∀ (s : V2.Sound.Sample), (V2.SimSound.disclosedVerts s).length ≤ 1124
+'V2.SimSound.disclosedVerts_length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.txParentsOf_length_le : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords) (att : Fin 8),
+  (V2.SimSound.txParentsOf e x att).length ≤ 245
+'V2.SimSound.txParentsOf_length_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.chance_not_FreshMerkleKeys_le : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input) (priorKeys : List V2.Sound.RO.Exchange.Bytes) (rs : List V2.ZK.Honest.Reason)
+  (z : V2.ZK.Honest.Trial.Pool) (b : V2.ZK.Base V2.Sound.M) (y : V2.ZK.V V2.Sound.F 600 × V2.ZK.V V2.Sound.F 270)
+  (s : V2.Sound.Sample),
+  (V2.ZK.Honest.chance (PMF.uniformOfFintype V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest) fun u =>
+      ¬V2.SimSound.FreshMerkleKeys e a priorKeys rs z b y s u) ≤
+    1124 * (↑priorKeys.length + 1124) / ↑V2.Sound.RO.radix
+'V2.SimSound.chance_not_FreshMerkleKeys_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.chance_txParents_hit_le : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (z : V2.ZK.Honest.Trial.Pool)
+  (att : Fin 8) (priorOuts : List V2.Sound.RO.Digest),
+  (V2.ZK.Honest.chance (PMF.uniformOfFintype V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest) fun u =>
+      ∃ d ∈ V2.SimSound.txParentsOf e (V2.ZK.Campaign.Seeded.Online.Wire.tape u z) att, d ∈ priorOuts) ≤
+    245 * ↑priorOuts.length / ↑V2.Sound.RO.radix
+'V2.SimSound.chance_txParents_hit_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.Close_interact_coupled : ∀ {I V : Type} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) {n r : ℕ}
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r) (tr_pure : V2.Sound.RO.Exchange.Trace)
+  (P_tx : V2.ZK.Campaign.Deferred.Store) (tr_ask : V2.Sound.RO.Exchange.Trace) (qs : List I)
+  (txParents : List V2.Sound.RO.Digest),
+  V2.SimSound.DisjointDom (V2.SimSound.traceStore tr_pure) P_tx →
+    V2.SimSound.TxOnly family P_tx qs txParents →
+      V2.ZK.Close
+        (PMF.map V2.SimSound.projectView
+          (V2.ZK.Campaign.Seeded.Online.Wire.interact e family (V2.SimSound.record t tr_ask qs)
+            (V2.SimSound.combineStore (V2.SimSound.traceStore tr_pure) P_tx)))
+        (PMF.map (fun st => (st.tr_ask, st.qs))
+          (V2.SimSound.coupledInteract e family t tr_pure P_tx tr_ask qs txParents))
+        (1124 * ↑n * (↑(List.length tr_pure) + ↑r + 1124 * ↑n) / ↑V2.Sound.RO.radix)
+'V2.SimSound.Close_interact_coupled' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.prob_txDigestHit_le : ∀ {I V : Type} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) {n r : ℕ}
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r),
+  V2.ZK.yes
+      (PMF.map (fun st => decide (V2.SimSound.TxDigestHit st))
+        (V2.SimSound.coupledInteract e family t [] V2.ZK.Campaign.Seeded.Online.start [] [] [])) ≤
+    245 * ↑n * (↑r + 1124 * ↑n) / ↑V2.Sound.RO.radix
+'V2.SimSound.prob_txDigestHit_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.coupledInteract_eq_simTape_exec : ∀ {I V : Type} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) {n r : ℕ}
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r),
+  V2.SimSound.coupledInteract e family t [] V2.ZK.Campaign.Seeded.Online.start [] [] [] =
+    (V2.SimSound.simTapeLaw e n).bind fun ω =>
+      PMF.map
+        (fun w =>
+          (V2.SimSound.execSim e family t ω (r + 1124 * n) ⋯ w [] V2.ZK.Campaign.Seeded.Online.start [] []
+              []).toSimState)
+        (PMF.uniformOfFintype (V2.Sound.RO.Exchange.Words (r + 1124 * n)))
+'V2.SimSound.coupledInteract_eq_simTape_exec' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.execSim_tr_pure_eq_byteRun : ∀ {I V : Type} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) {n r : ℕ}
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r) (ω : Fin n → V2.SimSound.SimStep)
+  (w : V2.Sound.RO.Exchange.Words (r + 1124 * n)),
+  (V2.SimSound.execSim e family t ω (r + 1124 * n) ⋯ w [] V2.ZK.Campaign.Seeded.Online.start [] [] []).tr_pure_final =
+    V2.Sound.RO.Exchange.byteRun (V2.SimSound.simUser e family t ω) (r + 1124 * n) [] w
+'V2.SimSound.execSim_tr_pure_eq_byteRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.execSim_invariants : ∀ {I V : Type} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) {n r : ℕ}
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r) (ω : Fin n → V2.SimSound.SimStep)
+  (w : V2.Sound.RO.Exchange.Words (r + 1124 * n)),
+  V2.SimSound.SimTraceInv family n r
+    (V2.SimSound.execSim e family t ω (r + 1124 * n) ⋯ w [] V2.ZK.Campaign.Seeded.Online.start [] [] [])
+'V2.SimSound.execSim_invariants' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.prob_pureCollision_le : ∀ (u : V2.Sound.RO.Exchange.User) (Q : ℕ),
+  ↑(V2.Sound.prob (V2.Sound.event fun w => V2.SimSound.HasPureCollision (V2.Sound.RO.Exchange.byteRun u Q [] w))) ≤
+    ↑Q ^ 2 / ↑V2.Sound.RO.radix
+'V2.SimSound.prob_pureCollision_le' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.simSoundBound : ℕ → ℕ → ℕ → ℕ → ℕ → ℝ
+'V2.SimSound.simSoundBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.acceptsOnTrace_transfer : ∀ {I : Type} (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+  (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+  (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes) {n r : ℕ}
+  {res : V2.SimSound.SimExec I},
+  V2.SimSound.SimTraceInv family n r res →
+    (∀ (k : V2.Sound.RO.Exchange.Bytes) (d₁ d₂ : V2.Sound.RO.Digest),
+        (k, d₁) ∈ res.tr_pure_final → (k, d₂) ∈ res.tr_pure_final → d₁ = d₂) →
+      ¬V2.SimSound.TxDigestHit res.toSimState →
+        ¬V2.SimSound.HasPureCollision res.tr_pure_final →
+          ∀ {p' : V2.Sound.IOP.Payment.Public} {env' : V2.Sound.RO.Exchange.Strict.Run.Envelope},
+            (∀ i ∈ res.qs,
+                V2.Sound.RO.Exchange.Strict.Run.publicBytes p' env' ≠
+                  V2.Sound.RO.Exchange.Strict.Run.publicBytes (family i).data (family i).envelope) →
+              V2.SimSound.acceptsOnTrace e D packing layout p' env' r res.tr_ask →
+                V2.SimSound.acceptsOnTrace e D packing layout p' env' (r + 1124 * n) res.tr_pure_final
+'V2.SimSound.acceptsOnTrace_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.simSoundExtractable : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+      ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+        (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+        (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+        V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+          V2.Sound.IOP.Codes D →
+            V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+              ∀ (scan : V2.Sound.IOP.Scan)
+                (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                V2.ZK.yes
+                    (PMF.map
+                      (fun x =>
+                        decide (V2.SimSound.freshForged family e D packing layout Pred r (V2.SimSound.projectView x)))
+                      (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                  V2.ZK.yes
+                      (PMF.map (fun sw => decide (V2.SimSound.simExtracted family e D packing layout scan Pred t sw))
+                        (V2.SimSound.simWorldLaw e n r)) +
+                    V2.SimSound.simSoundBound n r q k p
+'V2.SimSound.simSoundExtractable' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.simSoundUnforgeable : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+      ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+        (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+        (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+        V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+          V2.Sound.IOP.Codes D →
+            V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+              ∀ (scan : V2.Sound.IOP.Scan)
+                (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                (∀ (p' : V2.Sound.IOP.Payment.Public) (env' : V2.Sound.RO.Exchange.Strict.Run.Envelope),
+                    Pred p' env' → ¬∃ y, V2.Sound.IOP.Valid (V2.Sound.IOP.Payment.relation p'.toStatement D) y) →
+                  V2.ZK.yes
+                      (PMF.map
+                        (fun x =>
+                          decide (V2.SimSound.freshForged family e D packing layout Pred r (V2.SimSound.projectView x)))
+                        (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                    V2.SimSound.simSoundBound n r q k p
+'V2.SimSound.simSoundUnforgeable' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.redirect_resistance_of_fresh : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+      ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+        (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+        (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+        V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+          V2.Sound.IOP.Codes D →
+            V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+              ∀ (scan : V2.Sound.IOP.Scan)
+                (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop)
+                (Fresh : List I → V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                (∀ (qs : List I) (p' : V2.Sound.IOP.Payment.Public) (env' : V2.Sound.RO.Exchange.Strict.Run.Envelope),
+                    Pred p' env' →
+                      Fresh qs p' env' →
+                        ∀ i ∈ qs,
+                          V2.Sound.RO.Exchange.Strict.Run.publicBytes p' env' ≠
+                            V2.Sound.RO.Exchange.Strict.Run.publicBytes (family i).data (family i).envelope) →
+                  V2.ZK.yes
+                      (PMF.map
+                        (fun x =>
+                          decide
+                            (∃ p' env',
+                              Pred p' env' ∧
+                                Fresh (V2.SimSound.projectView x).2 p' env' ∧
+                                  V2.SimSound.acceptsOnTrace e D packing layout p' env' r
+                                    (V2.SimSound.projectView x).1))
+                        (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                    V2.ZK.yes
+                        (PMF.map (fun sw => decide (V2.SimSound.simExtracted family e D packing layout scan Pred t sw))
+                          (V2.SimSound.simWorldLaw e n r)) +
+                      V2.SimSound.simSoundBound n r q k p
+'V2.SimSound.redirect_resistance_of_fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.redirect_recipient : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+      ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+        (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+        (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+        V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+          V2.Sound.IOP.Codes D →
+            V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+              ∀ (scan : V2.Sound.IOP.Scan)
+                (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                V2.ZK.yes
+                    (PMF.map
+                      (fun x =>
+                        decide
+                          (∃ p' env',
+                            Pred p' env' ∧
+                              p'.transfer = true ∧
+                                (∀ i ∈ (V2.SimSound.projectView x).2, p'.recipient ≠ (family i).data.recipient) ∧
+                                  V2.SimSound.acceptsOnTrace e D packing layout p' env' r
+                                    (V2.SimSound.projectView x).1))
+                      (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                  V2.ZK.yes
+                      (PMF.map (fun sw => decide (V2.SimSound.simExtracted family e D packing layout scan Pred t sw))
+                        (V2.SimSound.simWorldLaw e n r)) +
+                    V2.SimSound.simSoundBound n r q k p
+'V2.SimSound.redirect_recipient' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.redirect_destination : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+      ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+        (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+        (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+        V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+          V2.Sound.IOP.Codes D →
+            V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+              ∀ (scan : V2.Sound.IOP.Scan)
+                (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                V2.ZK.yes
+                    (PMF.map
+                      (fun x =>
+                        decide
+                          (∃ p' env',
+                            Pred p' env' ∧
+                              p'.transfer = false ∧
+                                (∀ i ∈ (V2.SimSound.projectView x).2, p'.destination ≠ (family i).data.destination) ∧
+                                  V2.SimSound.acceptsOnTrace e D packing layout p' env' r
+                                    (V2.SimSound.projectView x).1))
+                      (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                  V2.ZK.yes
+                      (PMF.map (fun sw => decide (V2.SimSound.simExtracted family e D packing layout scan Pred t sw))
+                        (V2.SimSound.simWorldLaw e n r)) +
+                    V2.SimSound.simSoundBound n r q k p
+'V2.SimSound.redirect_destination' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.redirect_delivery : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+      ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+        (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+        (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+        V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+          V2.Sound.IOP.Codes D →
+            V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+              ∀ (scan : V2.Sound.IOP.Scan)
+                (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                V2.ZK.yes
+                    (PMF.map
+                      (fun x =>
+                        decide
+                          (∃ p' env',
+                            Pred p' env' ∧
+                              (∀ i ∈ (V2.SimSound.projectView x).2, env'.delivery ≠ (family i).envelope.delivery) ∧
+                                V2.SimSound.acceptsOnTrace e D packing layout p' env' r (V2.SimSound.projectView x).1))
+                      (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                  V2.ZK.yes
+                      (PMF.map (fun sw => decide (V2.SimSound.simExtracted family e D packing layout scan Pred t sw))
+                        (V2.SimSound.simWorldLaw e n r)) +
+                    V2.SimSound.simSoundBound n r q k p
+'V2.SimSound.redirect_delivery' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.redirect_amount : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+      ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+        (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+        (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+        V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+          V2.Sound.IOP.Codes D →
+            V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+              ∀ (scan : V2.Sound.IOP.Scan)
+                (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                V2.ZK.yes
+                    (PMF.map
+                      (fun x =>
+                        decide
+                          (∃ p' env',
+                            Pred p' env' ∧
+                              p'.transfer = false ∧
+                                (∀ i ∈ (V2.SimSound.projectView x).2, p'.amount ≠ (family i).data.amount) ∧
+                                  V2.SimSound.acceptsOnTrace e D packing layout p' env' r
+                                    (V2.SimSound.projectView x).1))
+                      (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                  V2.ZK.yes
+                      (PMF.map (fun sw => decide (V2.SimSound.simExtracted family e D packing layout scan Pred t sw))
+                        (V2.SimSound.simWorldLaw e n r)) +
+                    V2.SimSound.simSoundBound n r q k p
+'V2.SimSound.redirect_amount' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.redirect_fee : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+      ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+        (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+        (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+        V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+          V2.Sound.IOP.Codes D →
+            V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+              ∀ (scan : V2.Sound.IOP.Scan)
+                (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                V2.ZK.yes
+                    (PMF.map
+                      (fun x =>
+                        decide
+                          (∃ p' env',
+                            Pred p' env' ∧
+                              (∀ i ∈ (V2.SimSound.projectView x).2, p'.fee ≠ (family i).data.fee) ∧
+                                V2.SimSound.acceptsOnTrace e D packing layout p' env' r (V2.SimSound.projectView x).1))
+                      (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                  V2.ZK.yes
+                      (PMF.map (fun sw => decide (V2.SimSound.simExtracted family e D packing layout scan Pred t sw))
+                        (V2.SimSound.simWorldLaw e n r)) +
+                    V2.SimSound.simSoundBound n r q k p
+'V2.SimSound.redirect_fee' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.redirect_nullifier : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+      ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+        (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+        (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+        V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+          V2.Sound.IOP.Codes D →
+            V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+              ∀ (scan : V2.Sound.IOP.Scan)
+                (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                V2.ZK.yes
+                    (PMF.map
+                      (fun x =>
+                        decide
+                          (∃ p' env',
+                            Pred p' env' ∧
+                              (∀ i ∈ (V2.SimSound.projectView x).2, p'.nullifier ≠ (family i).data.nullifier) ∧
+                                V2.SimSound.acceptsOnTrace e D packing layout p' env' r (V2.SimSound.projectView x).1))
+                      (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                  V2.ZK.yes
+                      (PMF.map (fun sw => decide (V2.SimSound.simExtracted family e D packing layout scan Pred t sw))
+                        (V2.SimSound.simWorldLaw e n r)) +
+                    V2.SimSound.simSoundBound n r q k p
+'V2.SimSound.redirect_nullifier' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.redirect_payout : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+      ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+        (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+        (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+        V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+          V2.Sound.IOP.Codes D →
+            V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+              ∀ (scan : V2.Sound.IOP.Scan)
+                (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                V2.ZK.yes
+                    (PMF.map
+                      (fun x =>
+                        decide
+                          (∃ p' env',
+                            Pred p' env' ∧
+                              (∀ i ∈ (V2.SimSound.projectView x).2, p'.payout ≠ (family i).data.payout) ∧
+                                V2.SimSound.acceptsOnTrace e D packing layout p' env' r (V2.SimSound.projectView x).1))
+                      (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                  V2.ZK.yes
+                      (PMF.map (fun sw => decide (V2.SimSound.simExtracted family e D packing layout scan Pred t sw))
+                        (V2.SimSound.simWorldLaw e n r)) +
+                    V2.SimSound.simSoundBound n r q k p
+'V2.SimSound.redirect_payout' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.redirect_asset : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+      ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+        (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+        (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+        V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+          V2.Sound.IOP.Codes D →
+            V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+              ∀ (scan : V2.Sound.IOP.Scan)
+                (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                V2.ZK.yes
+                    (PMF.map
+                      (fun x =>
+                        decide
+                          (∃ p' env',
+                            Pred p' env' ∧
+                              (∀ i ∈ (V2.SimSound.projectView x).2, p'.asset ≠ (family i).data.asset) ∧
+                                V2.SimSound.acceptsOnTrace e D packing layout p' env' r (V2.SimSound.projectView x).1))
+                      (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                  V2.ZK.yes
+                      (PMF.map (fun sw => decide (V2.SimSound.simExtracted family e D packing layout scan Pred t sw))
+                        (V2.SimSound.simWorldLaw e n r)) +
+                    V2.SimSound.simSoundBound n r q k p
+'V2.SimSound.redirect_asset' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.redirect_transfer : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+      ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+        (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+        (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+        V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+          V2.Sound.IOP.Codes D →
+            V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+              ∀ (scan : V2.Sound.IOP.Scan)
+                (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                V2.ZK.yes
+                    (PMF.map
+                      (fun x =>
+                        decide
+                          (∃ p' env',
+                            Pred p' env' ∧
+                              (∀ i ∈ (V2.SimSound.projectView x).2, p'.transfer ≠ (family i).data.transfer) ∧
+                                V2.SimSound.acceptsOnTrace e D packing layout p' env' r (V2.SimSound.projectView x).1))
+                      (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                  V2.ZK.yes
+                      (PMF.map (fun sw => decide (V2.SimSound.simExtracted family e D packing layout scan Pred t sw))
+                        (V2.SimSound.simWorldLaw e n r)) +
+                    V2.SimSound.simSoundBound n r q k p
+'V2.SimSound.redirect_transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.simSoundBound_mono : ∀ {n₁ n₂ r₁ r₂ q₁ q₂ k₁ k₂ p₁ p₂ : ℕ},
+  n₁ ≤ n₂ →
+    r₁ ≤ r₂ →
+      q₁ ≤ q₂ → k₁ ≤ k₂ → p₁ ≤ p₂ → V2.SimSound.simSoundBound n₁ r₁ q₁ k₁ p₁ ≤ V2.SimSound.simSoundBound n₂ r₂ q₂ k₂ p₂
+'V2.SimSound.simSoundBound_mono' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.owner_coupling_programming_lt : 1369 * ↑(2 ^ 20) * (↑V2.SimSound.ownerR + 1124 * ↑(2 ^ 20)) /
+    ↑V2.Sound.RO.radix <
+  67 / 100 * V2.ZK.dy 129
+'V2.SimSound.owner_coupling_programming_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.owner_sim_overhead_lt : V2.ZK.Campaign.Seeded.Online.Wire.Joint.campaignBound (2 ^ 20) (2 ^ 96) (2 ^ 20)
+      (2 ^ 20) +
+    1369 * ↑(2 ^ 20) * (↑V2.SimSound.ownerR + 1124 * ↑(2 ^ 20)) / ↑V2.Sound.RO.radix <
+  55 / 100 * V2.ZK.dy 128
+'V2.SimSound.owner_sim_overhead_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.owner_collision_J_lt : (↑V2.SimSound.ownerR + 1124 * ↑(2 ^ 20)) ^ 2 / ↑V2.Sound.RO.radix +
+    ↑(V2.Sound.J V2.SimSound.ownerQ) <
+  V2.ZK.dy 62
+'V2.SimSound.owner_collision_J_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.owner_per_query_lt : ↑V2.SimSound.ownerQ * ↑(V2.Sound.RO.factor * V2.Sound.readLimit) <
+  65901 / 100000 * V2.ZK.dy 37
+'V2.SimSound.owner_per_query_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.owner_simSoundBound_lt : V2.SimSound.simSoundBound (2 ^ 20) V2.SimSound.ownerR (2 ^ 96) (2 ^ 20) (2 ^ 20) <
+  6591 / 10000 * V2.ZK.dy 37
+'V2.SimSound.owner_simSoundBound_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.owner_simSoundBound_raw_bits : V2.SimSound.simSoundBound (2 ^ 20) V2.SimSound.ownerR (2 ^ 96) (2 ^ 20)
+      (2 ^ 20) ^
+    5 <
+  V2.ZK.dy 188
+'V2.SimSound.owner_simSoundBound_raw_bits' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.owner_simSoundBound_work_normalised : V2.SimSound.simSoundBound (2 ^ 20) V2.SimSound.ownerR (2 ^ 96)
+        (2 ^ 20) (2 ^ 20) /
+      2 ^ 96 <
+    6591 / 10000 * V2.ZK.dy 133 ∧
+  (V2.SimSound.simSoundBound (2 ^ 20) V2.SimSound.ownerR (2 ^ 96) (2 ^ 20) (2 ^ 20) / 2 ^ 96) ^ 5 < V2.ZK.dy 668 ∧
+    V2.SimSound.simSoundBound (2 ^ 20) V2.SimSound.ownerR (2 ^ 96) (2 ^ 20) (2 ^ 20) / 2 ^ 96 < V2.ZK.dy 133 ∧
+      V2.SimSound.simSoundBound (2 ^ 20) V2.SimSound.ownerR (2 ^ 96) (2 ^ 20) (2 ^ 20) / 2 ^ 96 < V2.ZK.dy 128
+'V2.SimSound.owner_simSoundBound_work_normalised' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.p0_simSoundBound_lt : V2.SimSound.simSoundBound (2 ^ 20) V2.SimSound.p0R (2 ^ 96) (2 ^ 20) 0 <
+    6591 / 10000 * V2.ZK.dy 37 ∧
+  V2.SimSound.simSoundBound (2 ^ 20) V2.SimSound.p0R (2 ^ 96) (2 ^ 20) 0 / 2 ^ 96 < 6591 / 10000 * V2.ZK.dy 133
+'V2.SimSound.p0_simSoundBound_lt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.simSoundExtractable_owner : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r),
+  n ≤ 2 ^ 20 →
+    r ≤ V2.SimSound.ownerR →
+      V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+        ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+          (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+          (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+          V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+            V2.Sound.IOP.Codes D →
+              V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+                ∀ (scan : V2.Sound.IOP.Scan)
+                  (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                  V2.ZK.yes
+                      (PMF.map
+                        (fun x =>
+                          decide (V2.SimSound.freshForged family e D packing layout Pred r (V2.SimSound.projectView x)))
+                        (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                    V2.ZK.yes
+                        (PMF.map (fun sw => decide (V2.SimSound.simExtracted family e D packing layout scan Pred t sw))
+                          (V2.SimSound.simWorldLaw e n r)) +
+                      6591 / 10000 * V2.ZK.dy 37
+'V2.SimSound.simSoundExtractable_owner' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.SimSound.simSoundUnforgeable_owner : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (actOf : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn) (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r),
+  n ≤ 2 ^ 20 →
+    r ≤ V2.SimSound.ownerR →
+      V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses e family w actOf →
+        ∀ (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G)
+          (packing : V2.Sound.RO.Packing (V2.Sound.RO.v2 e) (V2.Sound.IOP.Game D V2.Sound.Record.excluded))
+          (layout : V2.Sound.RO.Layout V2.Sound.M V2.Sound.F V2.Sound.G V2.Sound.RO.Exchange.Bytes),
+          V2.Sound.RO.Exchange.Strict.Run.Paths layout →
+            V2.Sound.IOP.Codes D →
+              V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+                ∀ (scan : V2.Sound.IOP.Scan)
+                  (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+                  (∀ (p' : V2.Sound.IOP.Payment.Public) (env' : V2.Sound.RO.Exchange.Strict.Run.Envelope),
+                      Pred p' env' → ¬∃ y, V2.Sound.IOP.Valid (V2.Sound.IOP.Payment.relation p'.toStatement D) y) →
+                    V2.ZK.yes
+                        (PMF.map
+                          (fun x =>
+                            decide
+                              (V2.SimSound.freshForged family e D packing layout Pred r (V2.SimSound.projectView x)))
+                          (V2.ZK.Campaign.Seeded.Online.Wire.real e family w (V2.SimSound.record t [] []))) ≤
+                      6591 / 10000 * V2.ZK.dy 37
+'V2.SimSound.simSoundUnforgeable_owner' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.NonVacuity.p16Layout_paths : V2.Sound.RO.Exchange.Strict.Run.Paths V2.SimSound.NonVacuity.p16Layout
+'V2.SimSound.NonVacuity.p16Layout_paths' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.NonVacuity.wRedirect_publicBytes_ne : V2.Sound.RO.Exchange.Strict.Run.publicBytes
+      V2.SimSound.NonVacuity.wRedirectDest V2.ZK.P15.wPublic.envelope ≠
+    V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.ZK.P15.wPublic.envelope ∧
+  V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.SimSound.NonVacuity.wRedirectPayout V2.ZK.P15.wPublic.envelope ≠
+      V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.ZK.P15.wPublic.envelope ∧
+    V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.SimSound.NonVacuity.wRedirectAmount V2.ZK.P15.wPublic.envelope ≠
+        V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.ZK.P15.wPublic.envelope ∧
+      V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.SimSound.NonVacuity.wRedirectFee V2.ZK.P15.wPublic.envelope ≠
+          V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.ZK.P15.wPublic.envelope ∧
+        V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.SimSound.NonVacuity.wRedirectNullifier
+              V2.ZK.P15.wPublic.envelope ≠
+            V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.ZK.P15.wPublic.envelope ∧
+          V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.SimSound.NonVacuity.wRedirectAsset V2.ZK.P15.wPublic.envelope ≠
+              V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.ZK.P15.wPublic.envelope ∧
+            V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.SimSound.NonVacuity.wRedirectDelivery ≠
+              V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.ZK.P15.wPublic.envelope
+'V2.SimSound.NonVacuity.wRedirect_publicBytes_ne' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.NonVacuity.nonvacuous_simSoundExtractable_one : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+    ∀ (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+      V2.ZK.yes
+          (PMF.map
+            (fun x =>
+              decide
+                (V2.SimSound.freshForged V2.ZK.P15.wFamily e V2.Referee.Sound.probeGeometry
+                  (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout Pred 1
+                  (V2.SimSound.projectView x)))
+            (V2.ZK.Campaign.Seeded.Online.Wire.real e V2.ZK.P15.wFamily (V2.ZK.P15.wWitness e)
+              (V2.SimSound.record V2.ZK.P15.onePaymentClient [] []))) ≤
+        V2.ZK.yes
+            (PMF.map
+              (fun sw =>
+                decide
+                  (V2.SimSound.simExtracted V2.ZK.P15.wFamily e V2.Referee.Sound.probeGeometry
+                    (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout
+                    V2.SimSound.NonVacuity.p16Scan Pred V2.ZK.P15.onePaymentClient sw))
+              (V2.SimSound.simWorldLaw e 1 1)) +
+          V2.SimSound.simSoundBound 1 1 1 0 0
+'V2.SimSound.NonVacuity.nonvacuous_simSoundExtractable_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.NonVacuity.nonvacuous_simSoundExtractable_owner : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+    ∀ (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+      V2.ZK.yes
+          (PMF.map
+            (fun x =>
+              decide
+                (V2.SimSound.freshForged V2.ZK.P15.wFamily e V2.Referee.Sound.probeGeometry
+                  (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout Pred 0
+                  (V2.SimSound.projectView x)))
+            (V2.ZK.Campaign.Seeded.Online.Wire.real e V2.ZK.P15.wFamily (V2.ZK.P15.wWitness e)
+              (V2.SimSound.record (V2.ZK.P15.repeatPayClient (2 ^ 20)) [] []))) ≤
+        V2.ZK.yes
+            (PMF.map
+              (fun sw =>
+                decide
+                  (V2.SimSound.simExtracted V2.ZK.P15.wFamily e V2.Referee.Sound.probeGeometry
+                    (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout
+                    V2.SimSound.NonVacuity.p16Scan Pred (V2.ZK.P15.repeatPayClient (2 ^ 20)) sw))
+              (V2.SimSound.simWorldLaw e (2 ^ 20) 0)) +
+          6591 / 10000 * V2.ZK.dy 37
+'V2.SimSound.NonVacuity.nonvacuous_simSoundExtractable_owner' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.NonVacuity.nonvacuous_simSoundUnforgeable_owner : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+    V2.ZK.yes
+        (PMF.map
+          (fun x =>
+            decide
+              (V2.SimSound.freshForged V2.ZK.P15.wFamily e V2.Referee.Sound.probeGeometry
+                (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout
+                V2.SimSound.NonVacuity.witnessFreePred 0 (V2.SimSound.projectView x)))
+          (V2.ZK.Campaign.Seeded.Online.Wire.real e V2.ZK.P15.wFamily (V2.ZK.P15.wWitness e)
+            (V2.SimSound.record (V2.ZK.P15.repeatPayClient (2 ^ 20)) [] []))) ≤
+      6591 / 10000 * V2.ZK.dy 37
+'V2.SimSound.NonVacuity.nonvacuous_simSoundUnforgeable_owner' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.NonVacuity.nonvacuous_redirect_destination : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+    ∀ (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+      V2.ZK.yes
+          (PMF.map
+            (fun x =>
+              decide
+                (∃ p' env',
+                  Pred p' env' ∧
+                    p'.transfer = false ∧
+                      (∀ i ∈ (V2.SimSound.projectView x).2, p'.destination ≠ (V2.ZK.P15.wFamily i).data.destination) ∧
+                        V2.SimSound.acceptsOnTrace e V2.Referee.Sound.probeGeometry
+                          (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout p' env' 0
+                          (V2.SimSound.projectView x).1))
+            (V2.ZK.Campaign.Seeded.Online.Wire.real e V2.ZK.P15.wFamily (V2.ZK.P15.wWitness e)
+              (V2.SimSound.record (V2.ZK.P15.repeatPayClient (2 ^ 20)) [] []))) ≤
+        V2.ZK.yes
+            (PMF.map
+              (fun sw =>
+                decide
+                  (V2.SimSound.simExtracted V2.ZK.P15.wFamily e V2.Referee.Sound.probeGeometry
+                    (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout
+                    V2.SimSound.NonVacuity.p16Scan Pred (V2.ZK.P15.repeatPayClient (2 ^ 20)) sw))
+              (V2.SimSound.simWorldLaw e (2 ^ 20) 0)) +
+          V2.SimSound.simSoundBound (2 ^ 20) 0 (2 ^ 96) (2 ^ 20) (2 ^ 20)
+'V2.SimSound.NonVacuity.nonvacuous_redirect_destination' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.NonVacuity.nonvacuous_redirect_delivery : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+    ∀ (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+      V2.ZK.yes
+          (PMF.map
+            (fun x =>
+              decide
+                (∃ p' env',
+                  Pred p' env' ∧
+                    (∀ i ∈ (V2.SimSound.projectView x).2, env'.delivery ≠ (V2.ZK.P15.wFamily i).envelope.delivery) ∧
+                      V2.SimSound.acceptsOnTrace e V2.Referee.Sound.probeGeometry (V2.SimSound.NonVacuity.p16Packing e)
+                        V2.SimSound.NonVacuity.p16Layout p' env' 0 (V2.SimSound.projectView x).1))
+            (V2.ZK.Campaign.Seeded.Online.Wire.real e V2.ZK.P15.wFamily (V2.ZK.P15.wWitness e)
+              (V2.SimSound.record (V2.ZK.P15.repeatPayClient (2 ^ 20)) [] []))) ≤
+        V2.ZK.yes
+            (PMF.map
+              (fun sw =>
+                decide
+                  (V2.SimSound.simExtracted V2.ZK.P15.wFamily e V2.Referee.Sound.probeGeometry
+                    (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout
+                    V2.SimSound.NonVacuity.p16Scan Pred (V2.ZK.P15.repeatPayClient (2 ^ 20)) sw))
+              (V2.SimSound.simWorldLaw e (2 ^ 20) 0)) +
+          V2.SimSound.simSoundBound (2 ^ 20) 0 (2 ^ 96) (2 ^ 20) (2 ^ 20)
+'V2.SimSound.NonVacuity.nonvacuous_redirect_delivery' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.NonVacuity.nonvacuous_redirect_amount : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+    ∀ (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+      V2.ZK.yes
+          (PMF.map
+            (fun x =>
+              decide
+                (∃ p' env',
+                  Pred p' env' ∧
+                    p'.transfer = false ∧
+                      (∀ i ∈ (V2.SimSound.projectView x).2, p'.amount ≠ (V2.ZK.P15.wFamily i).data.amount) ∧
+                        V2.SimSound.acceptsOnTrace e V2.Referee.Sound.probeGeometry
+                          (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout p' env' 0
+                          (V2.SimSound.projectView x).1))
+            (V2.ZK.Campaign.Seeded.Online.Wire.real e V2.ZK.P15.wFamily (V2.ZK.P15.wWitness e)
+              (V2.SimSound.record (V2.ZK.P15.repeatPayClient (2 ^ 20)) [] []))) ≤
+        V2.ZK.yes
+            (PMF.map
+              (fun sw =>
+                decide
+                  (V2.SimSound.simExtracted V2.ZK.P15.wFamily e V2.Referee.Sound.probeGeometry
+                    (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout
+                    V2.SimSound.NonVacuity.p16Scan Pred (V2.ZK.P15.repeatPayClient (2 ^ 20)) sw))
+              (V2.SimSound.simWorldLaw e (2 ^ 20) 0)) +
+          V2.SimSound.simSoundBound (2 ^ 20) 0 (2 ^ 96) (2 ^ 20) (2 ^ 20)
+'V2.SimSound.NonVacuity.nonvacuous_redirect_amount' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.NonVacuity.nonvacuous_redirect_fee : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+    ∀ (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+      V2.ZK.yes
+          (PMF.map
+            (fun x =>
+              decide
+                (∃ p' env',
+                  Pred p' env' ∧
+                    (∀ i ∈ (V2.SimSound.projectView x).2, p'.fee ≠ (V2.ZK.P15.wFamily i).data.fee) ∧
+                      V2.SimSound.acceptsOnTrace e V2.Referee.Sound.probeGeometry (V2.SimSound.NonVacuity.p16Packing e)
+                        V2.SimSound.NonVacuity.p16Layout p' env' 0 (V2.SimSound.projectView x).1))
+            (V2.ZK.Campaign.Seeded.Online.Wire.real e V2.ZK.P15.wFamily (V2.ZK.P15.wWitness e)
+              (V2.SimSound.record (V2.ZK.P15.repeatPayClient (2 ^ 20)) [] []))) ≤
+        V2.ZK.yes
+            (PMF.map
+              (fun sw =>
+                decide
+                  (V2.SimSound.simExtracted V2.ZK.P15.wFamily e V2.Referee.Sound.probeGeometry
+                    (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout
+                    V2.SimSound.NonVacuity.p16Scan Pred (V2.ZK.P15.repeatPayClient (2 ^ 20)) sw))
+              (V2.SimSound.simWorldLaw e (2 ^ 20) 0)) +
+          V2.SimSound.simSoundBound (2 ^ 20) 0 (2 ^ 96) (2 ^ 20) (2 ^ 20)
+'V2.SimSound.NonVacuity.nonvacuous_redirect_fee' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.NonVacuity.nonvacuous_redirect_nullifier : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+    ∀ (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+      V2.ZK.yes
+          (PMF.map
+            (fun x =>
+              decide
+                (∃ p' env',
+                  Pred p' env' ∧
+                    (∀ i ∈ (V2.SimSound.projectView x).2, p'.nullifier ≠ (V2.ZK.P15.wFamily i).data.nullifier) ∧
+                      V2.SimSound.acceptsOnTrace e V2.Referee.Sound.probeGeometry (V2.SimSound.NonVacuity.p16Packing e)
+                        V2.SimSound.NonVacuity.p16Layout p' env' 0 (V2.SimSound.projectView x).1))
+            (V2.ZK.Campaign.Seeded.Online.Wire.real e V2.ZK.P15.wFamily (V2.ZK.P15.wWitness e)
+              (V2.SimSound.record (V2.ZK.P15.repeatPayClient (2 ^ 20)) [] []))) ≤
+        V2.ZK.yes
+            (PMF.map
+              (fun sw =>
+                decide
+                  (V2.SimSound.simExtracted V2.ZK.P15.wFamily e V2.Referee.Sound.probeGeometry
+                    (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout
+                    V2.SimSound.NonVacuity.p16Scan Pred (V2.ZK.P15.repeatPayClient (2 ^ 20)) sw))
+              (V2.SimSound.simWorldLaw e (2 ^ 20) 0)) +
+          V2.SimSound.simSoundBound (2 ^ 20) 0 (2 ^ 96) (2 ^ 20) (2 ^ 20)
+'V2.SimSound.NonVacuity.nonvacuous_redirect_nullifier' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.NonVacuity.nonvacuous_redirect_payout : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  V2.Sound.BCH25_Theorem_4_6 V2.Sound.G →
+    ∀ (Pred : V2.Sound.IOP.Payment.Public → V2.Sound.RO.Exchange.Strict.Run.Envelope → Prop),
+      V2.ZK.yes
+          (PMF.map
+            (fun x =>
+              decide
+                (∃ p' env',
+                  Pred p' env' ∧
+                    (∀ i ∈ (V2.SimSound.projectView x).2, p'.payout ≠ (V2.ZK.P15.wFamily i).data.payout) ∧
+                      V2.SimSound.acceptsOnTrace e V2.Referee.Sound.probeGeometry (V2.SimSound.NonVacuity.p16Packing e)
+                        V2.SimSound.NonVacuity.p16Layout p' env' 0 (V2.SimSound.projectView x).1))
+            (V2.ZK.Campaign.Seeded.Online.Wire.real e V2.ZK.P15.wFamily (V2.ZK.P15.wWitness e)
+              (V2.SimSound.record (V2.ZK.P15.repeatPayClient (2 ^ 20)) [] []))) ≤
+        V2.ZK.yes
+            (PMF.map
+              (fun sw =>
+                decide
+                  (V2.SimSound.simExtracted V2.ZK.P15.wFamily e V2.Referee.Sound.probeGeometry
+                    (V2.SimSound.NonVacuity.p16Packing e) V2.SimSound.NonVacuity.p16Layout
+                    V2.SimSound.NonVacuity.p16Scan Pred (V2.ZK.P15.repeatPayClient (2 ^ 20)) sw))
+              (V2.SimSound.simWorldLaw e (2 ^ 20) 0)) +
+          V2.SimSound.simSoundBound (2 ^ 20) 0 (2 ^ 96) (2 ^ 20) (2 ^ 20)
+'V2.SimSound.NonVacuity.nonvacuous_redirect_payout' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.SimSound.NonVacuity.nonvacuous_p16_summary : V2.Sound.IOP.Payment.validPublic V2.ZK.P15.wData ∧
+  V2.Sound.IOP.Codes V2.Referee.Sound.probeGeometry ∧
+    V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses V2.SimSound.NonVacuity.p16DecodeF V2.ZK.P15.wFamily
+        (V2.ZK.P15.wWitness V2.SimSound.NonVacuity.p16DecodeF) V2.ZK.P15.wActOf ∧
+      V2.Sound.RO.Exchange.Strict.Run.Paths V2.SimSound.NonVacuity.p16Layout ∧
+        V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.SimSound.NonVacuity.wRedirectDest V2.ZK.P15.wPublic.envelope ≠
+            V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.ZK.P15.wPublic.envelope ∧
+          V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.SimSound.NonVacuity.wRedirectAmount
+                V2.ZK.P15.wPublic.envelope ≠
+              V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.ZK.P15.wPublic.envelope ∧
+            V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.SimSound.NonVacuity.wRedirectFee V2.ZK.P15.wPublic.envelope ≠
+                V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.ZK.P15.wPublic.envelope ∧
+              V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.SimSound.NonVacuity.wRedirectNullifier
+                    V2.ZK.P15.wPublic.envelope ≠
+                  V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.ZK.P15.wPublic.envelope ∧
+                V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.SimSound.NonVacuity.wRedirectDelivery ≠
+                    V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData V2.ZK.P15.wPublic.envelope ∧
+                  V2.SimSound.simSoundBound (2 ^ 20) V2.SimSound.ownerR (2 ^ 96) (2 ^ 20) (2 ^ 20) <
+                      6591 / 10000 * V2.ZK.dy 37 ∧
+                    (V2.SimSound.simSoundBound (2 ^ 20) V2.SimSound.ownerR (2 ^ 96) (2 ^ 20) (2 ^ 20) / 2 ^ 96) ^ 5 <
+                      V2.ZK.dy 668
+'V2.SimSound.NonVacuity.nonvacuous_p16_summary' depends on axioms: [propext, Classical.choice, Quot.sound]

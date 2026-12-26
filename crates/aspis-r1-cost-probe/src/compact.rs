@@ -22,15 +22,15 @@ use crate::r1_wire::row_shape;
 use alloc::vec::Vec;
 use aspis_core::field::QM31;
 
-pub const MAGIC: &[u8; 8] = b"R1P3CB18";
+pub const MAGIC: &[u8; 8] = b"V2P5CB17";
 pub const HEADER: usize = 16;
-pub const SPLIT: usize = 10;
-pub const QUERIES: usize = 22;
+pub const SPLIT: usize = 8;
+pub const QUERIES: usize = 17;
 pub const SEMANTIC_ROWS: u8 = 27;
 /// Logical (shipped) semantic bytes: root 32 + 27 framed records.
 pub const LOGICAL_SEMANTIC: usize = crate::verifier::SEMANTIC_BYTES;
 /// Values with an implied zero high half: rows 14..=26.
-pub const SEMANTIC_COMPACT_VALUES: usize = 1 + 10 * 28 + (87 + 29) + 29;
+pub const SEMANTIC_COMPACT_VALUES: usize = 29;
 pub const COMPACT_SEMANTIC: usize = LOGICAL_SEMANTIC - 16 * SEMANTIC_COMPACT_VALUES;
 pub const COMPACT_Y1: usize = 29 * 16;
 pub const LOGICAL_Y1: usize = 29 * 32;
@@ -48,10 +48,10 @@ pub const OFF_NODES: usize = OFF_OPENINGS + QUERIES * OPENING;
 /// Bytes before the multiproof nodes (28,359).
 pub const FIXED: usize = OFF_NODES;
 /// Worst-case supplied nodes over all query sets (S1 counting bound).
-pub const MAX_NODES: usize = 2 * (146 + 172) + (128 + 150);
+pub const MAX_NODES: usize = 2234;
 pub const MAX_PROOF: usize = FIXED + 32 * MAX_NODES;
 /// Worst-case node counts per slot: [C1 A, C2 A, folded A, C1 B, C2 B, folded B].
-pub const SLOT_NODES: [usize; 6] = [146, 146, 128, 172, 172, 150];
+pub const SLOT_NODES: [usize; 6] = [761, 761, 712, 0, 0, 0];
 /// Byte offset of each slot inside the stored proof.
 pub const fn slot_offset(slot: usize) -> usize {
     let mut at = OFF_NODES;
@@ -65,8 +65,8 @@ pub const fn slot_offset(slot: usize) -> usize {
 /// The candidate's one stored length.
 pub const PROOF_BYTES: usize = MAX_PROOF;
 const _: () = assert!(slot_offset(6) == MAX_PROOF);
-const _: () = assert!(SEMANTIC_COMPACT_VALUES == 426 && COMPACT_SEMANTIC == 7015);
-const _: () = assert!(FIXED == 28_359 && MAX_PROOF == 57_607);
+const _: () = assert!(SEMANTIC_COMPACT_VALUES == 29 && COMPACT_SEMANTIC == 13367);
+const _: () = assert!(FIXED == 30551 && MAX_PROOF == 102039);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum CodecError {
@@ -78,7 +78,7 @@ pub enum CodecError {
 /// Is a semantic row's payload made of implied-zero-high values?
 #[inline(always)]
 fn compact_row(row: u8) -> bool {
-    row >= 14
+    row >= 26
 }
 
 /// Encoder (prover side): logical semantic bytes -> compact. Refuses any
@@ -545,7 +545,7 @@ pub fn compact_values_pin(logical: &[u8], out: &mut Vec<u8>) -> Result<(), Codec
     Ok(())
 }
 fn compact_row_pin(row: u8) -> bool {
-    row >= 14
+    row >= 26
 }
     fn next(s: &mut u64) -> u64 { *s=s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407); *s }
     #[test]

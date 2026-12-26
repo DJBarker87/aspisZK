@@ -1,4 +1,0 @@
-import AspisBlitzRustCleanFinal
-set_option pp.fullNames true
-#check @AspisBlitzRustClean.rust_campaign_soundness_final
-#print axioms AspisBlitzRustClean.rust_campaign_soundness_final

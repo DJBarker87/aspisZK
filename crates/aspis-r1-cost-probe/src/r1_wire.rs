@@ -49,11 +49,17 @@ pub const fn row_shape(row: u8) -> Option<(u8, usize)> {
 }
 
 fn validate_record_fields(row: u8, payload: &[u8]) -> Result<(), Error> {
-    for (value, bytes) in payload.chunks_exact(32).enumerate() { let x = match
-                WideExact::from_le_bytes(bytes) { Some(v) => v, None => return Err(Error::NonCanonical { row, value }) };
-        if x.c1() != QM31::ZERO {
-            return Err(Error::NonCanonical { row, value });
-        }
+    // For 0 <= x < 2^31, x+1 sets bit 31 exactly at p. A carry
+    // between packed limbs already implies a set sign bit in the input.
+    for (value,b) in payload.chunks_exact(32).enumerate() {
+        let read=|j:usize| u64::from_le_bytes(b[j..j+8].try_into().unwrap());
+        let bad=|x:u64| (x | x.wrapping_add(0x100000001)) & 0x8000000080000000;
+        let a=read(0);
+        let b=read(8);
+        let c=read(16);
+        let d=read(24);
+        let high=if row>=26 {c|d} else {bad(c)|bad(d)};
+        if (bad(a)|bad(b)|high)!=0 {return Err(Error::NonCanonical{row,value});}
     }
     Ok(())
 }
@@ -63,7 +69,7 @@ fn validate_record_fields(row: u8, payload: &[u8]) -> Result<(), Error> {
 fn validate_record_fields_pinned(row: u8, payload: &[u8]) -> Result<(), Error> {
     for (value, bytes) in payload.chunks_exact(32).enumerate() {
         let x = WideExact::from_le_bytes(bytes).ok_or(Error::NonCanonical { row, value })?;
-        if x.c1() != QM31::ZERO {
+        if !(14..=24).contains(&row) && x.c1() != QM31::ZERO {
             return Err(Error::NonCanonical { row, value });
         }
     }
@@ -239,7 +245,7 @@ impl<'a> ValidatedRecord<'a> {
         &self,
         offset_values: usize,
     ) -> Result<[QM31; N], Error> {
-        if self.row < 14 { return Err(Error::InvalidRow); }
+        if self.row < 25 { return Err(Error::InvalidRow); }
         let byte_offset = match offset_values.checked_mul(32) { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
         let byte_len = match N.checked_mul(32) { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
         let end = match byte_offset.checked_add(byte_len) { Some(v) => v, None => return Err(Error::Length { row: self.row }) };
@@ -272,7 +278,7 @@ impl<'a> ValidatedRecord<'a> {
         &self,
         offset_values: usize,
     ) -> Result<[QM31; N], Error> {
-        if self.row < 14 {
+        if self.row < 25 {
             return Err(Error::InvalidRow);
         }
         let byte_offset = match offset_values
@@ -302,6 +308,7 @@ impl<'a> ValidatedRecord<'a> {
 /// hash, with no profile/basis/nonce/registry pre-absorbs. Row 0 is empty.
 #[derive(Clone)]
 pub struct SemanticTranscript<H: Digest32> {
+    pub(crate) wide: alloc::boxed::Box<[WideExact; 15]>,
     state: [u8; 32],
     hash: H,
     next_row: u8,
@@ -311,7 +318,8 @@ impl<H: Digest32> SemanticTranscript<H> {
     pub fn new(hash: H, public_bytes: &[u8], c1_root: &[u8; 32]) -> Result<Self, Error> {
         let length = u32::try_from(public_bytes.len()).map_err(|_| Error::Public)?;
         Ok(Self {
-            state: hash.digest(&[DOMAIN, &[0], &length.to_le_bytes(), public_bytes, c1_root]),
+            wide: alloc::boxed::Box::new([WideExact::ZERO; 15]),
+            state: hash.digest(&[DOMAIN, b"v2-copy-tail", &[0], &length.to_le_bytes(), public_bytes, c1_root]),
             hash,
             next_row: 0,
         })
@@ -335,6 +343,9 @@ impl<H: Digest32> SemanticTranscript<H> {
         let absorbed = self.hash.digest(&[&self.state, &[0, 0xa0 + row], framed]);
         let block = self.hash.digest(&[&absorbed, &[1]]);
         self.state = self.hash.digest(&[&absorbed, &[2]]);
+        if row<=14 {
+            self.wide[if row==2 {12} else if row<2 {13+row as usize} else {(row-3) as usize}] = crate::sampler::ordinary_sample(&block);
+        }
         self.next_row += 1;
         Ok(block)
     }
@@ -363,9 +374,12 @@ impl<H: Digest32> SemanticTranscript<H> {
             let sampled = qm31_sample(&self.sample_block_validated(row, record.framed())?);
             return Ok(chi_hook::filter(row, sampled));
         }
-        Ok(qm31_sample(
-            &self.sample_block_validated(row, record.framed())?,
-        ))
+        let block=self.sample_block_validated(row, record.framed())?;
+        if row<=14 {
+            Ok(self.wide[if row==2 {12} else if row<2 {13+row as usize} else {(row-3) as usize}].c0())
+        } else {
+            Ok(qm31_sample(&block))
+        }
     }
 
     pub(crate) fn circle_validated(
@@ -667,7 +681,7 @@ mod record_parser_tests {
             for (value, bytes) in payload.chunks_exact(32).enumerate() {
                 let x =
                     WideExact::from_le_bytes(bytes).ok_or(Error::NonCanonical { row, value })?;
-                if x.c1() != QM31::ZERO {
+                if !(14..=24).contains(&row) && x.c1() != QM31::ZERO {
                     return Err(Error::NonCanonical { row, value });
                 }
             }
@@ -1024,7 +1038,7 @@ mod ok_or_explicit_match {
     fn old_validate_record_fields(row: u8, payload: &[u8]) -> Result<(), Error> {
         for (value, bytes) in payload.chunks_exact(32).enumerate() {
             let x = WideExact::from_le_bytes(bytes).ok_or(Error::NonCanonical { row, value })?;
-            if x.c1() != QM31::ZERO {
+            if !(14..=24).contains(&row) && x.c1() != QM31::ZERO {
                 return Err(Error::NonCanonical { row, value });
             }
         }
@@ -1398,7 +1412,7 @@ impl<'a> ValidatedRecord<'a> {
         &self,
         offset_values: usize,
     ) -> Result<[QM31; N], Error> {
-        if self.row < 14 {
+        if self.row < 25 {
             return Err(Error::InvalidRow);
         }
         let byte_offset = offset_values
@@ -1447,5 +1461,28 @@ pub(crate) fn publication_compare_default_decode(bytes:&[u8]) {
     for row in 15..25 {
         let record=prefix.validated_record(row).unwrap();
         assert_eq!(record.decode_k::<28>(0),record.decode_k_pinned::<28>(0));
+    }
+}
+
+// BEGIN POINT EXPERIMENT
+
+impl<H:Digest32> SemanticTranscript<H> {
+    pub(crate) fn point_sample(&mut self,row:u8,framed:&[u8])->Result<WideExact,Error>{
+        if !(15..25).contains(&row) {return Err(Error::InvalidRow);}
+        let block=self.sample_block(row,framed)?;
+        let [a,b,z,w,c,_,_,_]=crate::sampler::ordinary_sample(&block).to_limbs();
+        WideExact::from_limbs([a%(1<<29),(1<<29)+b%(1<<30),z,w,c%(1<<29),0,0,0]).ok_or(Error::Public)
+    }
+}
+
+impl<H:Digest32> SemanticTranscript<H> {
+    pub(crate) fn new_point(hash: H, public_bytes: &[u8], c1_root: &[u8; 32]) -> Result<Self, Error> {
+        let length = u32::try_from(public_bytes.len()).map_err(|_| Error::Public)?;
+        Ok(Self {
+            wide: alloc::boxed::Box::new([WideExact::ZERO; 15]),
+            state: hash.digest(&[DOMAIN, b"v2-point-five", &[0], &length.to_le_bytes(), public_bytes, c1_root]),
+            hash,
+            next_row: 0,
+        })
     }
 }

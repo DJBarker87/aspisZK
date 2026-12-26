@@ -1,0 +1,161 @@
+Aspis V2 Prover Privacy Hardening (ZK128.md) Build-Host Receipt (Redacted)
+===========================================================================
+Date: 2026-12-15
+Build host: BUILD_USER@BUILD_HOST (Intel Core Ultra 7 155H, x86_64 Linux, SHA-NI + AVX2)
+Local host: Apple M3 (8 cores, aarch64 macOS)
+Base commit: 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+Branch: v2-128-zkfix (from 128-bit d85ad048ec2)
+Workspace: dedicated sibling workspace copied from pinned v2-record build tree (prepared tree untouched)
+Resource scope (BUILD_HOST): systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0, -j3, release builds only, zero swap across all runs.
+Deployment / network: none (host-native and LiteSVM/SBF build verification only).
+
+1. Source Reconstruction Verification
+-------------------------------------
+Clean local reconstruction from pinned base 43efee80665356da7e07ca4cbb9617f7f1f01cbc via
+`bash docs/v2-128/prepare_v2_zkfix.sh <new_dir>` verified 30/30 entries in
+`docs/v2-128/v2-record-sources.sha256` before applying `v2_zkfix_seed.py` and `v2_zkfix_reject.py`,
+and then verified 35/35 entries in `docs/v2-128/v2-zkfix-sources.sha256`.
+All 27 verifier, statement, core, and pool source files match `v2-record-sources.sha256`
+byte for byte. Only prover-side files (`crates/aspis-r1-cost-probe/Cargo.toml`,
+`crates/aspis-r1-cost-probe/src/lib.rs`, `crates/aspis-r1-cost-probe/src/f5w24_prover.rs`,
+and host/browser prover harnesses) changed. All 35/35 entries matched identically on BUILD_HOST.
+
+2. Unchanged SBF v3 ELFs (--tools-version v1.57 --arch v3 -j 3 -- --locked)
+---------------------------------------------------------------------------
+Verifier SBF v3 ELF rebuilt from the patched 35/35 tree:
+  Command: cargo-build-sbf --manifest-path programs/r1-cost-probe/Cargo.toml --features aspis --tools-version v1.57 --arch v3 -j 3 --sbf-out-dir zkfix_verifier_sbf -- --locked
+  Wall=0:09.70 | Peak RSS=273,900 KiB | Swaps=0 | Exit=0 | Frame diagnostics=34 (0 in V2/modified modules)
+  zkfix_verifier_sbf/aspis_r1_cost_probe_program.so  1,749,208 B  sha256=26413556643c199929b383d1a0d656436561caf43807e9408f90cc9322bf82f5
+  Comparison to V2-RECORD.md: BYTE-IDENTICAL (size and SHA-256 match).
+
+Pool SBF v3 ELF rebuilt from the patched 35/35 tree:
+  Command: cargo-build-sbf --manifest-path programs/aspis-pool/Cargo.toml --sbf-out-dir zkfix_pool_sbf --features v7-pair-forest-one-tx-candidate,r1-split-checkpoint --tools-version v1.57 --arch v3 -j 3 -- --locked
+  Wall=0:23.32 | Peak RSS=637,392 KiB | Swaps=0 | Exit=0 | Frame diagnostics=28 (0 in V2/modified modules)
+  zkfix_pool_sbf/aspis_pool.so                       411,544 B    sha256=a0f5175f7b1bba93b6b658e0ac274540b9b7547b323bd797ce1d415f2632e16b
+  Comparison to V2-RECORD.md: BYTE-IDENTICAL (size and SHA-256 match).
+
+3. Native Verification, 672-Mutation Suite, and Privacy-Fix Tests (release)
+---------------------------------------------------------------------------
+3a. `v2_zkfix_tests` (production features `r1p-check,prover,aspis`; no `deterministic-test-seed`;
+    wall=0:31.82 incl. build, peak_rss=434,120 KiB, swaps=0, exit=0):
+  - rejection_sampling_edge_cases: OK (exact U - R = floor(2^256/p^5)*p^5 check, R = 381116250383543610507298442165971595567872,
+    4-limb lexicographic boundaries around U - R, 2,000 p^5-periodicity checks, 36B/37B retry and double-rejection Error::Semantic)
+  - prover_double_rejection_error: OK (1x 36B + 1x 37B -> Err(Error::Semantic), no retry)
+  - fresh_seed_two_proofs(withdrawal): OK | attempt=0 sha256=7c062f190995036a... vs attempt=0 sha256=c60568ed827804ad... (distinct, both verified & full rank guards)
+  - fresh_seed_two_proofs(transfer):   OK | attempt=0 sha256=1b1811edf51590d0... vs attempt=0 sha256=764b8d9b884dccfa... (distinct, both verified & full rank guards)
+
+3b. `v2_record_fixture` withdrawal & transfer (production CSPRNG prover; wall=0:10.62, peak_rss=42,580 KiB, swaps=0, exit=0):
+  - Decic G differential (2,000 + extremal), at_table_g (8 trials), OOD/queries edge paths, Merkle single + opt7 pair + duplicate folded leaf: all passed
+  - withdrawal: proof_bytes=65,372 | attempt=0 | round_ranks=[271,1,271] | joint_ranks=[509,510,510] | trace_guard=27x119 | used_sibs=[333,333,293]/[347,347,307] | sha_calls=1,272 | mutations=672/672 | sha256=cdd8ca30220c56cb470ee96dc9fb8ec7f6549556a4f11d59cc498a6ccd294b99
+  - transfer:   proof_bytes=65,372 | attempt=0 | round_ranks=[271,1,271] | joint_ranks=[509,510,510] | trace_guard=27x119 | used_sibs=[323,323,283]/[347,347,307] | sha_calls=1,242 | mutations=672/672 | sha256=b0e321118a1a167d0fe40d88396fcfc38e381a76b201c1669b30243662a20baf
+
+3c. `v2_zkfix_tests` with `--features r1p-check,prover,aspis,deterministic-test-seed`
+    (wall=0:30.46, peak_rss=174,604 KiB, swaps=0, exit=0):
+  - deterministic_test_seed_parity: OK (seed=[1;32] withdrawal sha256=134e37c31a81b55d... and transfer sha256=2e96b166b0d35dd6... match V2-RECORD speed_bench baselines byte for byte).
+
+3d. Compile-time browser guard check:
+  - `cargo +nightly-2026-09-17 check --locked --offline --target wasm32-unknown-unknown --features aspis-r1-cost-probe/deterministic-test-seed -Z build-std=panic_abort,std -j3`
+  - Exit=101 with `error: 'deterministic-test-seed' is test-only and cannot be enabled on wasm32/browser builds`.
+
+4. Prover Wall-Time and Memory Benchmarks (N = 2^21, q = 21, 65,372-byte proofs)
+--------------------------------------------------------------------------------
+4a. BUILD_HOST native x86_64 (`speed_bench --verify`, rustc 1.94.1, release; batch wall=0:15.38, peak_rss=43,160 KiB, swaps=0, exit=0):
+  - 1t withdrawal run 1: 4,574.929 ms (4.57 s), peak_rss=40.449 MiB, attempt=0, verified=true, sha256=c436cf399366adde...
+  - 1t withdrawal run 2: 4,605.900 ms (4.61 s), peak_rss=40.621 MiB, attempt=0, verified=true, sha256=683dd7927b4e5409... (distinct)
+  - 1t transfer:         4,560.078 ms (4.56 s), peak_rss=40.770 MiB, attempt=0, verified=true, sha256=633d8a607ea7a8cf...
+  - 8t withdrawal:       1,632.780 ms (1.63 s), peak_rss=42.148 MiB, attempt=0, verified=true, sha256=4808941f5edba4ee...
+  (V2-RECORD.md baseline: 4.70 s 1t withdrawal, 1.64 s 8t withdrawal, 40.82 / 49.49 MiB RSS.)
+
+4b. BUILD_HOST wasm32 build (`rustc nightly-2026-09-17`, `-Z build-std=panic_abort,std`, `+atomics,+bulk-memory,+mutable-globals,+simd128`;
+    wall=0:05.15, peak_rss=356,724 KiB, swaps=0, exit=0):
+  - gaff_b21_q21_zkfix.wasm  1,125,624 B  sha256=a780347122b1a64e85d72757093286aed564365a701011207266d6ef27f87d93
+
+4c. BUILD_HOST HeadlessChrome/149.0.0.0 (COOP/COEP crossOriginIsolated=true, crypto.getRandomValues via env.host_getrandom;
+    batch wall=0:26.85, peak_rss=188,004 KiB, swaps=0, exit=0):
+  - 1t withdrawal run 1: 6,978.210 ms (6.98 s), peak_linear=78.625 MiB, self_test=1, rc=65,372, sha256=f53228e9d8215579...
+  - 1t withdrawal run 2: 6,995.605 ms (7.00 s), peak_linear=78.625 MiB, self_test=1, rc=65,372, sha256=d4bcae706c17c385... (distinct)
+  - 1t transfer:         6,987.720 ms (6.99 s), peak_linear=78.625 MiB, self_test=1, rc=65,372, sha256=c22e0e6a869d8e88...
+  - 8t withdrawal:       2,450.965 ms (2.45 s), peak_linear=88.250 MiB, self_test=1, rc=65,372, sha256=074d3f9202e1995a...
+  (V2-RECORD.md baseline: 7.07 s 1t withdrawal, 2.53 s 8t withdrawal, 78.63 / 88.25 MiB linear.)
+
+4d. Apple M3 HeadlessChrome/158.0.0.0 (COOP/COEP crossOriginIsolated=true, identical .wasm binary):
+  - 1t withdrawal run 1: 7,388.160 ms (7.39 s), peak_linear=78.625 MiB, self_test=1, rc=65,372, sha256=5a29278bfb4dd39d...
+  - 1t withdrawal run 2: 7,243.020 ms (7.24 s), peak_linear=78.625 MiB, self_test=1, rc=65,372, sha256=7ae2cd80204f234b... (distinct)
+  - 8t withdrawal:       2,516.770 ms (2.52 s), peak_linear=88.250 MiB, self_test=1, rc=65,372, sha256=0597333ea26cf0c8...
+  (V2-RECORD.md baseline: 6.48 s 1t withdrawal, 2.28 s 8t withdrawal, 78.63 / 88.25 MiB linear.)
+
+5. Prover-Glue Fixes Verification (2026-12-16, branch v2-128-glue)
+------------------------------------------------------------------
+Follow-up fixes for the two prover-glue findings in `docs/v2-128/REFEREE-ZK128.md`:
+(a) `v2_zkfix_seed.py` comments corrected to state that native `aspis` test builds enable
+    `program-build` alongside `prover`, and `lib.rs` / `f5w24_prover.rs` guards tightened so
+    `deterministic-test-seed` is rejected at compile time on `wasm32`, `solana`, and any
+    non-`prover` build (including verifier-only `program-build` targets).
+(b) `speed_chrome_worker.js` `hostGetRandom` wrapped in `try / catch / finally` so any thrown
+    exception returns `-1` and wipes the temporary buffer in `finally`, and `speed_wasm_lib.rs`
+    clears `LAST_PROOF` / `LAST_ATTEMPT` on entry to `run_prove`.
+
+Workspace: fresh sibling workspace on BUILD_USER@BUILD_HOST copied from pinned v2-record tree
+plus wasm32 build cache (prepared tree untouched). All commands ran inside
+`systemd-run --user --scope -p MemoryHigh=6G -p MemoryMax=8G -p MemorySwapMax=0`, `-j3`,
+release optimisation, zero swap, no network transactions or deployment.
+
+5a. Clean source parity (`prepare_v2_zkfix.sh`):
+  - Local and BUILD_HOST verified 35/35 entries in `v2-zkfix-sources.sha256`.
+  - All 27 verifier, statement, core, and pool source files remain byte-identical to
+    `v2-record-sources.sha256`. Only 5 prover-glue files changed relative to the prior zkfix
+    manifest (`Cargo.toml`, `lib.rs`, `f5w24_prover.rs`, `speed_wasm_lib.rs`, `speed_chrome_worker.js`).
+
+5b. Unchanged SBF v3 ELFs rebuilt from the updated 35/35 tree (`v1.57 --arch v3 -j3 -- --locked`):
+  - Verifier: Wall=0:28.35 | Peak RSS=637,884 KiB | Swaps=0 | Exit=0 | Frame diagnostics=34
+    `aspis_r1_cost_probe_program.so`  1,749,208 B  sha256=26413556643c199929b383d1a0d656436561caf43807e9408f90cc9322bf82f5 (BYTE-IDENTICAL)
+  - Pool:     Wall=0:23.03 | Peak RSS=637,244 KiB | Swaps=0 | Exit=0 | Frame diagnostics=28
+    `aspis_pool.so`                   411,544 B    sha256=a0f5175f7b1bba93b6b658e0ac274540b9b7547b323bd797ce1d415f2632e16b (BYTE-IDENTICAL)
+
+5c. Compile-time guards for `deterministic-test-seed` (all four rejected):
+  - wasm32 (`speed_wasm_harness`, `--cfg getrandom_backend="custom"`, `--features aspis-r1-cost-probe/deterministic-test-seed`):
+    Exit=101: `error: 'deterministic-test-seed' is test-only and cannot be enabled on wasm32/browser builds`
+  - Solana SBF (`programs/r1-cost-probe`, `--features aspis,aspis-r1-cost-probe/deterministic-test-seed`):
+    Exit=1 (cargo-build-sbf wrapper): `cannot be enabled on Solana SBF builds` + `requires the native 'prover' feature`
+  - Native verifier program (`programs/r1-cost-probe`, `--features aspis,aspis-r1-cost-probe/deterministic-test-seed`):
+    Exit=101: `error: 'deterministic-test-seed' is test-only and requires the native 'prover' feature`
+  - Native `aspis` without `prover` (`-p aspis-r1-cost-probe --features aspis,deterministic-test-seed`):
+    Exit=101: `error: 'deterministic-test-seed' is test-only and requires the native 'prover' feature`
+
+5d. Native verification, 672-mutation suite, and referee sampler tests (release, `-j3`):
+  - `v2_zkfix_tests` (production features `r1p-check,prover,aspis`, no `deterministic-test-seed`;
+    Wall=0:54.67, Peak RSS=570,340 KiB, Swaps=0, Exit=0): ALL PASSED
+    wd sha256=26991671ac21ef4d... vs 0c3df6d3d8d4a06d...; tr sha256=4924a9fc1da2afb7... vs 94cc8ae7576d712c...
+  - `v2_zkfix_tests` (explicit native test build `r1p-check,prover,aspis,deterministic-test-seed`;
+    Wall=0:39.45, Peak RSS=435,900 KiB, Swaps=0, Exit=0): ALL PASSED, deterministic_test_seed_parity OK
+    (seed=[1;32] matches V2-RECORD speed_bench withdrawal `134e37c3...` and transfer `2e96b166...`).
+  - Referee sampler + bounds check (`referee_zk128.py`: `bounds()` and `sampler(Path("."))`;
+    Wall=0:00.17, Peak RSS=128,252 KiB, Swaps=0, Exit=0):
+    `Rust sampler and hash inputs agree on 2086 pairs`.
+  - `v2_record_fixture` withdrawal (production CSPRNG prover; Wall=0:15.60 incl. build, Peak RSS=434,136 KiB, Swaps=0, Exit=0):
+    Decic G, at_table_g, OOD/queries, Merkle single+pair+dup folded: all passed;
+    proof_bytes=65,372 | attempt=0 | round_ranks=[271,1,271] | joint_ranks=[509,510,510] | trace_guard=27x119 |
+    used_sibs=[325,325,285]/[347,347,307] | sha_calls=1,248 | mutations=672/672 |
+    sha256=abaaddad1742c1e711218bfd295a6f37f9078a5bc46eb78096644d6814801918
+  - `v2_record_fixture` transfer (production CSPRNG prover; Wall=0:05.29, Peak RSS=42,756 KiB, Swaps=0, Exit=0):
+    proof_bytes=65,372 | attempt=0 | round_ranks=[271,1,271] | joint_ranks=[509,510,510] | trace_guard=27x119 |
+    used_sibs=[329,329,289]/[347,347,307] | sha_calls=1,260 | mutations=672/672 |
+    sha256=bf2bfd998b97ec313a7f9ac58e49f65af55fc4197aa05c40266548aa6c484be8
+
+5e. Rebuilt wasm32 prover binary, Node + Headless Chrome forced entropy-throw tests, and Chrome happy path:
+  - wasm32 build (`nightly-2026-09-17`, `-Z build-std=panic_abort,std`, `--cfg getrandom_backend="custom"`,
+    `+atomics,+bulk-memory,+mutable-globals,+simd128`; Wall=0:42.61, Peak RSS=993,936 KiB, Swaps=0, Exit=0):
+    `gaff_b21_q21_zkfix.wasm`  1,125,637 B  sha256=66a33789d6b01c3bd631b0641f66cf522b966a451cf68bb26292338e6e4f5264
+  - `v2_zkfix_worker_test.py` (Node mock + Node real wasm32 + HeadlessChrome/149.0.7827.55 COOP/COEP;
+    Wall=0:01.57, Peak RSS=85,816 KiB, Swaps=0, Exit=0):
+    - `node_mock_worker: OK` (2 fills wiped, absent -> rc=-6, chunk0 throw -> rc=-6 + tmp wiped,
+      multi-chunk 70,000 B partial fill + chunk1 throw -> -1 + both chunks wiped + sharedMem untouched,
+      throwing crypto getter -> rc=-6, no `error` key, no exception text)
+    - `node_real_wasm_worker: OK` (real wasm32 withdrawal & transfer throw and absent -> rc=-6,
+      proof_bytes=0, sha256=null, 32-byte tmp wiped, no `error` key, no exception text)
+    - `chrome_real_wasm_entropy_throw: OK` (`v2-zkfix-evidence/chrome_entropy_throw.json`,
+      cross_origin_isolated=true, withdrawal rc=-6 / proof_bytes=0 / sha256=null,
+      transfer rc=-6 / proof_bytes=0 / sha256=null, no `error` key, no exception text)
+  - HeadlessChrome/149.0.7827.55 happy-path 1t withdrawal sanity check (Wall=0:07.72, Peak RSS=86,072 KiB, Swaps=0, Exit=0):
+    wall_ms=6,999.915 (7.00 s), peak_linear=78.625 MiB, self_test=1, rc=65,372, proof_bytes=65,372,
+    sha256=78184adb80c8d4c7ff1053d3137d32873c796eab905db679ef0ec285b564fdcf

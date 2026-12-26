@@ -1,0 +1,63 @@
+BASELINE CHECK PASSED (pin6_negative=OK, record_negative=OK)
+  M01_as2i_native_duplicate_accounts       | pin2=True  | expected_hit=True  | Error: as2i_duplicate_accounts must reject with InvalidArgument from require_unique_accounts, got: F
+  M02_as2i_spl_mint_decimals_overflow      | pin2=True  | expected_hit=True  | Error: negative test as2i_spl_mint_decimals_overflow unexpectedly succeeded!
+  M03_as2i_spl_mint_writable               | pin2=True  | expected_hit=True  | Error: negative test as2i_spl_mint_writable unexpectedly succeeded!
+  M04_preexisting_underrent_check          | pin2=True  | expected_hit=True  | Error: negative test as2i_preexisting_underrent_master unexpectedly succeeded!
+  M05_as2d_amount_value_limit              | pin2=True  | expected_hit=True  | Error: negative test as2d_amount_at_value_limit unexpectedly succeeded!
+  M06_as2d_uninitialized_lane_mask         | pin2=True  | expected_hit=True  | Error: negative test as2d_uninitialized_lane_mask unexpectedly succeeded!
+  M07_as2d_retained_root_match             | pin2=True  | expected_hit=True  | Error: negative test as2d_same_page_wrong_retained_root unexpectedly succeeded!
+  M08_as2d_unused_zero_tail                | pin2=True  | expected_hit=True  | Error: negative test as2d_same_page_nonzero_unused_tail unexpectedly succeeded!
+  M09_as2d_spl_post_cpi_delta              | pin2=True  | expected_hit=True  | Error: negative test as2d_spl_post_cpi_delta_mismatch unexpectedly succeeded!
+  M10_as2c_lane_progress_check             | pin2=True  | expected_hit=True  | Error: negative test as2c_no_progress_rejected unexpectedly succeeded!
+  M11_as2c_master_complete_lane_mask       | pin2=True  | expected_hit=True  | Error: negative test as2c_master_incomplete_lane_mask unexpectedly succeeded!
+  M12_asq2_stage4_before_stage5            | pin2=True  | expected_hit=True  | Error: M12 FAILED: SPL Token custody CPI ran before verify_return_data_w24! logs: FailedTransactionM
+  M13_as2d_master_owner_readonly           | pin2=True  | expected_hit=True  | Error: negative test as2d_master_writable unexpectedly succeeded!
+  M14_as2d_master_pda_seed                 | pin2=True  | expected_hit=True  | Error: negative test as2d_master_wrong_pda unexpectedly succeeded!
+  M15_as2c_lane_owner_readonly             | pin2=True  | expected_hit=True  | Error: negative test as2c_lane_writable unexpectedly succeeded!
+  M16_f1_marker_key_check                  | pin2=True  | expected_hit=True  | Error: asq2_f1_second_spend_pda_bump_247_idx0 expected InvalidNullifierMarkerAddress (0x41532024), g
+  M17_f2_supported_loader                  | pin2=True  | expected_hit=True  | Error: F2 unsupported loader expected InvalidVerifierProgramAccount (0x41532027), got FailedTransact
+  M18_f2_matches_verifier_owner            | pin2=True  | expected_hit=True  | Error: F2 policy loader mismatch expected InvalidVerifierProgramAccount (0x41532027), got FailedTran
+  M19_f4_zero_fee_vault_hints              | pin2=True  | expected_hit=True  | Error: asq2_f4_zero_fee_transfer_nonzero_vault_auth_hint expected InvalidInstructionData, got Failed
+  R01_asq2_already_consumed_marker         | pin2=True  | rec=False | expected_hit=True  | Error: expected NullifierAlreadyConsumed (0x41532026), got FailedTransactionMetadata { err: Instruct
+  R02_asq2_binding_hash_check              | pin2=True  | rec=False | expected_hit=True  | Error: negative test asq2_r02_bad_binding_hash_rejected_before_custody unexpectedly succeeded!
+  R03_asq2_ret_prog_check                  | pin2=True  | rec=False | expected_hit=True  | Error: negative test asq2_r03_wrong_return_data_program_rejected_before_custody unexpectedly succeed
+  R04_asq2_delivery_carrier_check          | pin2=True  | rec=False | expected_hit=True  | Error: negative test asq2_r04_delivery_digest_mismatch unexpectedly succeeded!
+  R05_asq2_unused_next_page_bump           | pin2=True  | rec=False | expected_hit=True  | Error: negative test asq2_r05_nonzero_unused_next_page_bump unexpectedly succeeded!
+  R06_asq2_spl_post_cpi_delta              | pin2=True  | rec=True  | expected_hit=True  | Error: negative test asq2_r06_spl_post_cpi_delta_mismatch unexpectedly succeeded!
+  R07_asq2_native_fee_rent_floor           | pin2=True  | rec=False | expected_hit=True  | Error: negative test asq2_r07_native_vault_zero_drain_below_rent_floor unexpectedly succeeded!
+  R08_asq2_vcheck_owner_and_len            | pin2=True  | rec=False | expected_hit=True  | Error: negative test asq2_r08_vcheck_wrong_owner unexpectedly succeeded!
+  R09_asq2_marker_preexisting_rent_exempt  | pin2=True  | rec=False | expected_hit=True  | Error: negative test asq2_r09_preexisting_pool_owned_marker_underrent unexpectedly succeeded!
+  R10_asq2_ckpt_pda_check                  | pin2=True  | rec=False | expected_hit=True  | Error: negative test asq2_r10_forged_ckpt_non_pda unexpectedly succeeded!
+  R11_as2d_payload_max_512                 | pin2=True  | rec=False | expected_hit=True  | Error: negative test as2d_payload_exceeds_512_max unexpectedly succeeded!
+  R12_as2d_payload_reserved_zero           | pin2=True  | rec=False | expected_hit=True  | Error: negative test as2d_nonzero_reserved_tail unexpectedly succeeded!
+  R13_as2d_native_adjust_after_page_rent   | pin2=True  | rec=False | expected_hit=True  | Error: as2d_r13_native_insufficient_after_page_rent must reject with InsufficientDepositFunds (0x415
+  R14_as2c_ckpt_seq_overflow               | pin2=True  | rec=False | expected_hit=True  | Error: as2c_checkpoint_seq_overflow (R14) must reject with ArithmeticOverflow (0x41532008), got: Fai
+  R15_asq2_global_unique_accounts          | pin2=True  | rec=False | expected_hit=True  | Error: negative test asq2_r15_duplicate_dest_and_payout_accounts unexpectedly succeeded!
+  L01_asq2_output_lane_check               | pin2=True  | expected_hit=True  | Error: negative test asq2_l01_wrong_output_lane unexpectedly succeeded!
+  L02_asq2_checkpoint_sequence_check       | pin2=True  | expected_hit=True  | Error: negative test asq2_l02_wrong_checkpoint_sequence unexpectedly succeeded!
+  L03_asq2_anchor_sequence_check           | pin2=True  | expected_hit=True  | Error: negative test asq2_l03_wrong_anchor_sequence unexpectedly succeeded!
+  FG01_as2d_expected_leaf_index_match      | pin2=True  | expected_hit=True  | Error: negative test as2d_fg_stale_expected_leaf_index_duplicate_salt unexpectedly succeeded!
+  FG03_as2d_version_v2                     | pin2=True  | expected_hit=True  | Error: negative test as2d_fg_v1_legacy_version_rejected unexpectedly succeeded!
+  FG04_as2d_lane_id_range                  | pin2=True  | expected_hit=True  | Error: as2d_fg_lane_id_out_of_range must reject in header decode with InvalidInstructionData, got: F
+  FG05_as2d_expected_leaf_index_capacity   | pin2=True  | expected_hit=True  | Error: as2d_fg_expected_leaf_index_at_capacity must reject in header decode with InvalidInstructionD
+  FG06_as2d_derive_salt_leaf_index         | pin2=True  | expected_hit=False | Error: as2d same-page root mismatch (derived salt leaf_index)
+  FG07_as2d_derive_salt_lane_id            | pin2=True  | expected_hit=False | Error: as2d genesis root mismatch (derived salt lane_id)
+  FG08_d1_master_version_v3                | pin2=True  | expected_hit=True  | Error: negative test as2d_fg_pin2_master_version_rejected unexpectedly succeeded!
+  FG09_d1_lane_version_v2                  | pin2=True  | expected_hit=True  | Error: negative test as2d_fg_pin2_lane_version_rejected unexpectedly succeeded!
+  FG10_d1_checkpoint_magic_v2              | pin2=True  | expected_hit=True  | Error: Pool must reject PIN-2 checkpoint before CPI: FailedTransactionMetadata { err: InstructionErr
+  FG11_d1_root_page_version_v2             | pin2=True  | expected_hit=True  | Error: negative test as2d_fg_pin2_root_page_version_rejected unexpectedly succeeded!
+  FG12_d1_stale_deposit_distinct_error     | pin2=True  | expected_hit=True  | Error: as2d_fg_stale_expected_leaf_index_duplicate_salt must reject with StaleDepositLeafIndex (0x41
+  B3P01_as2d_pair_leaf_legacy_tweak        | pin2=True  | expected_hit=False | Error: as2d genesis root mismatch (derived salt lane_id)
+  B3P02_as2d_pair_leaf_occ_true            | pin2=True  | expected_hit=False | Error: as2d genesis root mismatch (derived salt lane_id)
+  B3P03_pin4_master_version_v4             | pin2=True  | expected_hit=True  | Error: negative test as2d_b3_pin4_master_version_rejected unexpectedly succeeded!
+  B3P04_pin4_lane_version_v3               | pin2=True  | expected_hit=True  | Error: negative test as2d_b3_pin4_lane_version_rejected unexpectedly succeeded!
+  B3P05_pin4_checkpoint_magic_v3           | pin2=True  | expected_hit=True  | Error: Pool must reject PIN-4 checkpoint before CPI: FailedTransactionMetadata { err: InstructionErr
+  B3P06_pin4_root_page_version_v3          | pin2=True  | expected_hit=True  | Error: negative test as2d_b3_pin4_root_page_version_rejected unexpectedly succeeded!
+  REF_M10_pool_as2d_nonzero_second_slot    | pin2=True  | rec=False | expected_hit=False | Error: as2d genesis root mismatch (derived salt lane_id)
+  REF_M11_pool_internal_node_uses_pair_leaf_tweak | pin2=True  | rec=False | expected_hit=False | Error: as2d genesis root mismatch (derived salt lane_id)
+  X01_pool_expiry_check_removed            | pin2=True  | rec=True  | expected_hit=True  | Error: negative test asq2_expiry_clock_past_u32_range_rejected unexpectedly succeeded!
+  X02_pool_expiry_boundary_rejected        | pin2=True  | rec=True  | expected_hit=False | Error: boundary slot == expiry rejected: FailedTransactionMetadata { err: InstructionError(1, Custom
+  X03_pool_expiry_truncated_to_u16         | pin2=True  | rec=False | expected_hit=False | Error: boundary slot == expiry rejected: FailedTransactionMetadata { err: InstructionError(1, Custom
+  X04_pool_expiry_wrong_error              | pin2=True  | rec=True  | expected_hit=False | Error: expired payment must be rejected before the verifier CPI, got: FailedTransactionMetadata { er
+  X05_pool_expiry_one_slot_grace           | pin2=True  | rec=True  | expected_hit=False | Error: negative test asq2_expiry_clock_past_u32_range_rejected unexpectedly succeeded!
+M01..M19: 19/19 killed | R01..R15: 15/15 killed (pin6_negative=15, record_negative=1) | L01..L03: 3/3 killed | FG: 11/11 killed | B3P: 6/6 killed | B3V: 0/0 killed | REF_M01..M11: 2/2 killed | X01..X09: 5/5 killed | FORGED: 0/0 | TOTAL: 61/61 killed

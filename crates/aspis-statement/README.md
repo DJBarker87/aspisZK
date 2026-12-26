@@ -10,4 +10,4 @@ evaluators, and the complete proof verifier
 the on-chain program calls. Host-only modules (trace, constraints, LogUp
 construction) build and check the same relation off-chain.
 
-Concept-to-file index: [docs/code-map.md](../../docs/code-map.md).
+Concept-to-file index: docs/code-map.md.

@@ -1,0 +1,17 @@
+STEP 1 OK: verified V2-PIN-5 ELFs (48502802 / 72256713 / c0327271 / aea11f3e)
+STEP 2 OK: validator healthy, genesis=DrQUtpeyhcXKnYtEBtiXvrtwoep7Jp9b1xkPPRfyRdgv, rent_min(0)=890880
+setup_v2 OK: master=FgTxY9Vgteh26ZMbqa8VBEutiEdZodVrQqc1wkqh3vZm as2i_cu=93211 as2d_peak_cu=750559 as2c_cu=265636
+STEP 3 OK: SOL pool setup complete: {'as2c_0': 265636, 'as2d_provision_peak': 750559, 'as2i': 93211}
+STEP 4 OK: OPFS nonce store & signature guards passed: {'reserve_before_use': True, 'reopen_rejects_duplicate': True, 'changed_message_rejected': True, 'invalid_signature_rejected': True, 'flush_failure_closed': True, 'ledger': 'OPFS-flushed'}
+SOL TEST 1 OK: shielded 1.000 SOL twice (CU=748967, 744459)
+SOL TEST 2 OK: browser refusals (truncated PQ address, vault dest, payout dest) passed
+Traceback (most recent call last):
+  File "BUILD_WORKSPACE/client8/v2-browser-wallet/v2_wallet_e2e.py", line 1036, in <module>
+    main()
+  File "BUILD_WORKSPACE/client8/v2-browser-wallet/v2_wallet_e2e.py", line 561, in main
+    r_tr37 = do_private_send(tab1, "0.4", pq_addr=w2_addr)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "BUILD_WORKSPACE/client8/v2-browser-wallet/v2_wallet_e2e.py", line 434, in do_private_send
+    assert not res.get("error"), f"private send failed: {res}"
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: private send failed: {'error': "Error: TypeError: Cannot read properties of undefined (reading 'through_slot') "}

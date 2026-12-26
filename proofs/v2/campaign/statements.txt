@@ -1,0 +1,704 @@
+@V2.Campaign.sound : ∀ {I V : Type} {n Q k : Nat} (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (client : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n Q) (submit : V2.Campaign.View I → Fin k → V2.Campaign.Offer)
+  (target : I → V2.Campaign.Offer → Prop) (w : @V2.Campaign.HonestData I family)
+  (active : I → V2.ZK.Campaign.Seeded.Online.Wire.Joint.ActiveFn)
+  (honest : @V2.ZK.Campaign.Seeded.Online.Wire.Joint.RealWitnesses I V2.Cost2.v2EquivF_comp family w active)
+  (geom :
+    ∀ (i : I),
+      @Eq.{1}
+        (@V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F (@V2.Sound.G V2.Sound.quinticFact)
+          (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+          (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+            V2.Sound.quinticFact)
+          (@AdjoinRoot.instField.{0} V2.Sound.F
+            (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+              V2.Sound.quinticFact)
+            (@V2.Sound.quadratic V2.Sound.F
+              (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                V2.Sound.quintic V2.Sound.quinticFact))
+            V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4))
+        (@Sigma.fst.{0, 0}
+          (@V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F (@V2.Sound.G V2.Sound.quinticFact)
+            (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+            (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+              V2.Sound.quinticFact)
+            (@AdjoinRoot.instField.{0} V2.Sound.F
+              (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                V2.Sound.quintic V2.Sound.quinticFact)
+              (@V2.Sound.quadratic V2.Sound.F
+                (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                  V2.Sound.quintic V2.Sound.quinticFact))
+              V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4))
+          (fun
+              (D :
+                @V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F (@V2.Sound.G V2.Sound.quinticFact)
+                  (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                  (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                    V2.Sound.quintic V2.Sound.quinticFact)
+                  (@AdjoinRoot.instField.{0} V2.Sound.F
+                    (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                      V2.Sound.quintic V2.Sound.quinticFact)
+                    (@V2.Sound.quadratic V2.Sound.F
+                      (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                        V2.Sound.quintic V2.Sound.quinticFact))
+                    V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4)) =>
+            Prod.{0, 0}
+              (@V2.ZK.Honest.ValidTrace V2.Sound.M V2.Sound.F
+                (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                  V2.Sound.quintic V2.Sound.quinticFact)
+                (V2.Sound.IOP.Payment.relation
+                  (V2.ZK.Campaign.Seeded.Online.Input.statement
+                    (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+                  D))
+              (Prod.{0, 0}
+                (V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest →
+                  V2.ZK.Honest.Trial.Family
+                    (V2.ZK.Campaign.Seeded.Online.Input.statement
+                      (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+                    D)
+                V2.ZK.Campaign.Seeded.Online.Arithmetic))
+          (w i))
+        V2.Sound.Geom.v2Geometry)
+  (U h : Nat) (game : V2.Campaign.Tape n Q → Prop)
+  (poseidon :
+    @LE.le.{0} Real Real.instLE
+      (@V2.Campaign.mass
+        (Prod.{0, 0} (Fin n → V2.SimSound.SimStep)
+          (V2.Sound.RO.Exchange.Words
+            (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) Q
+              (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+                (@OfNat.ofNat.{0} Nat (nat_lit 1124) (instOfNatNat (nat_lit 1124))) n))))
+        (V2.SimSound.simWorldLaw V2.Cost2.v2EquivF_comp n Q) game)
+      (@Rat.cast.{0} Real Real.instRatCast (V2.Cost2.Security.poseidonBound (V2.Campaign.work n Q k U) h))),
+  have err : Real :=
+    @HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (V2.Campaign.budget n Q k U h)
+      (@V2.Campaign.remainder I V n Q k family client submit target game);
+  And
+    (@LE.le.{0} Real Real.instLE
+      (@V2.Campaign.mass (Prod.{0, 0} V2.Sound.RO.Exchange.Trace (List.{0} I))
+        (@V2.Campaign.realView I V n Q family client w)
+        (@V2.Campaign.lossEvent I V n Q k family client submit target w))
+      (@Min.min.{0} Real Real.instMin (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne)) err))
+    (And
+      (@LE.le.{0} Real Real.instLE
+        (@V2.Campaign.mass (Prod.{0, 0} V2.Sound.RO.Exchange.Trace (List.{0} I))
+          (@V2.Campaign.realView I V n Q family client w)
+          fun (v : Prod.{0, 0} V2.Sound.RO.Exchange.Trace (List.{0} I)) =>
+          Not (@V2.Campaign.explained I V n Q k family client submit w v))
+        (@Min.min.{0} Real Real.instMin (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+          (V2.Campaign.overhead n Q)))
+      (∀ (P : V2.Campaign.View I → Prop),
+        @LE.le.{0} Real Real.instLE
+          (@V2.Campaign.mass (Prod.{0, 0} V2.Sound.RO.Exchange.Trace (List.{0} I))
+            (@V2.Campaign.realView I V n Q family client w) P)
+          (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+            (@V2.Campaign.mass
+              (Prod.{0, 0} (Fin n → V2.SimSound.SimStep)
+                (V2.Sound.RO.Exchange.Words
+                  (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) Q
+                    (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+                      (@OfNat.ofNat.{0} Nat (nat_lit 1124) (instOfNatNat (nat_lit 1124))) n))))
+              (V2.SimSound.simWorldLaw V2.Cost2.v2EquivF_comp n Q)
+              fun
+                (sw :
+                  Prod.{0, 0} (Fin n → V2.SimSound.SimStep)
+                    (V2.Sound.RO.Exchange.Words
+                      (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) Q
+                        (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+                          (@OfNat.ofNat.{0} Nat (nat_lit 1124) (instOfNatNat (nat_lit 1124))) n)))) =>
+              And (P (@V2.Campaign.seen I V n Q family client sw))
+                (And (@V2.Campaign.batchOK I V n Q family client k sw)
+                  (Not
+                    (@V2.Campaign.redirect I k family submit target Q (@V2.Campaign.seen I V n Q family client sw)))))
+            err)))
+def V2.Campaign.lossEvent : {I V : Type} →
+  {n Q k : Nat} →
+    (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) →
+      (client : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n Q) →
+        (submit : V2.Campaign.View I → Fin k → V2.Campaign.Offer) →
+          (target : I → V2.Campaign.Offer → Prop) →
+            (w : @V2.Campaign.HonestData I family) → (v : V2.Campaign.View I) → Prop :=
+fun {I V : Type} {n Q k : Nat} (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+    (client : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n Q)
+    (submit : V2.Campaign.View I → Fin k → V2.Campaign.Offer) (target : I → V2.Campaign.Offer → Prop)
+    (w : @V2.Campaign.HonestData I family) (v : V2.Campaign.View I) =>
+  Or (Not (@V2.Campaign.explained I V n Q k family client submit w v))
+    (@V2.Campaign.redirect I k family submit target Q v)
+def V2.Campaign.explained : {I V : Type} →
+  {n Q k : Nat} →
+    (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) →
+      (client : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n Q) →
+        (submit : V2.Campaign.View I → Fin k → V2.Campaign.Offer) →
+          (w : @V2.Campaign.HonestData I family) → (v : V2.Campaign.View I) → Prop :=
+fun {I V : Type} {n Q k : Nat} (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+    (client : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n Q)
+    (submit : V2.Campaign.View I → Fin k → V2.Campaign.Offer) (w : @V2.Campaign.HonestData I family)
+    (v : V2.Campaign.View I) =>
+  And (@V2.Campaign.replays I k family submit Q w v)
+    (@Exists.{1} (V2.Campaign.Tape n Q) fun (sw : V2.Campaign.Tape n Q) =>
+      And
+        (@Membership.mem.{0, 0} (V2.Campaign.Tape n Q)
+          (Set.{0}
+            (Prod.{0, 0} (Fin n → V2.SimSound.SimStep)
+              (V2.Sound.RO.Exchange.Words
+                (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) Q
+                  (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+                    (@OfNat.ofNat.{0} Nat (nat_lit 1124) (instOfNatNat (nat_lit 1124))) n)))))
+          (@Set.instMembership.{0}
+            (Prod.{0, 0} (Fin n → V2.SimSound.SimStep)
+              (V2.Sound.RO.Exchange.Words
+                (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) Q
+                  (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+                    (@OfNat.ofNat.{0} Nat (nat_lit 1124) (instOfNatNat (nat_lit 1124))) n)))))
+          (@PMF.support.{0}
+            (Prod.{0, 0} (Fin n → V2.SimSound.SimStep)
+              (V2.Sound.RO.Exchange.Words
+                (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) Q
+                  (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+                    (@OfNat.ofNat.{0} Nat (nat_lit 1124) (instOfNatNat (nat_lit 1124))) n))))
+            (V2.SimSound.simWorldLaw V2.Cost2.v2EquivF_comp n Q))
+          sw)
+        (And (@Eq.{1} (V2.Campaign.View I) (@V2.Campaign.seen I V n Q family client sw) v)
+          (@V2.Campaign.batchOK I V n Q family client k sw)))
+def V2.Campaign.redirect : {I : Type} →
+  {k : Nat} →
+    (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) →
+      (submit : V2.Campaign.View I → Fin k → V2.Campaign.Offer) →
+        (target : I → V2.Campaign.Offer → Prop) → (Q : Nat) → (v : V2.Campaign.View I) → Prop :=
+fun {I : Type} {k : Nat} (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+    (submit : V2.Campaign.View I → Fin k → V2.Campaign.Offer) (target : I → V2.Campaign.Offer → Prop) (Q : Nat)
+    (v : V2.Campaign.View I) =>
+  @Exists.{1} (Fin k) fun (i : Fin k) =>
+    And (V2.Campaign.accepts Q (@Prod.fst.{0, 0} V2.Sound.RO.Exchange.Trace (List.{0} I) v) (submit v i))
+      (And (@V2.Campaign.fresh I family v (submit v i))
+        (@Exists.{1} I fun (j : I) =>
+          And
+            (@Membership.mem.{0, 0} I (List.{0} I) (@List.instMembership.{0} I)
+              (@Prod.snd.{0, 0} V2.Sound.RO.Exchange.Trace (List.{0} I) v) j)
+            (target j (submit v i))))
+def V2.Campaign.batchOK : {I V : Type} →
+  {n Q : Nat} →
+    (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) →
+      (client : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n Q) → (k : Nat) → (sw : V2.Campaign.Tape n Q) → Prop :=
+fun {I V : Type} {n Q : Nat} (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+    (client : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n Q) (k : Nat) (sw : V2.Campaign.Tape n Q) =>
+  ∀ (j : Nat),
+    @LE.le.{0} Nat instLENat j k →
+      ∀ (b : Fin j → V2.Campaign.Offer),
+        (∀ (i : Fin j),
+            And (@V2.Campaign.fresh I family (@V2.Campaign.seen I V n Q family client sw) (b i))
+              (V2.Campaign.accepts Q
+                (@Prod.fst.{0, 0} V2.Sound.RO.Exchange.Trace (List.{0} I) (@V2.Campaign.seen I V n Q family client sw))
+                (b i))) →
+          @V2.Campaign.recovered j
+            (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) Q
+              (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+                (@OfNat.ofNat.{0} Nat (nat_lit 1124) (instOfNatNat (nat_lit 1124))) n))
+            (@V2.SimSound.SimExec.tr_pure_final I (@V2.Campaign.sim I V n Q family client sw)) b
+def V2.Campaign.recovered : {j : Nat} →
+  (Q : Nat) → (z : V2.Sound.RO.Exchange.Trace) → (b : Fin j → V2.Campaign.Offer) → Prop :=
+fun {j : Nat} (Q : Nat) (z : V2.Sound.RO.Exchange.Trace) (b : Fin j → V2.Campaign.Offer) =>
+  And
+    (∀ (i : Fin j),
+      And (V2.Campaign.accepts Q z (b i))
+        (@Exists.{1} (V2.Sound.IOP.Witness V2.Sound.M) fun (w : V2.Sound.IOP.Witness V2.Sound.M) =>
+          And
+            (@Eq.{1} (Option.{0} (V2.Sound.IOP.Witness V2.Sound.M))
+              (@V2.Cost.CostM.val (Fin j → Option.{0} (V2.Sound.IOP.Witness V2.Sound.M)) (@V2.Campaign.runBatch j z b)
+                i)
+              (@Option.some.{0} (V2.Sound.IOP.Witness V2.Sound.M) w))
+            (And
+              (@V2.Sound.IOP.Valid V2.Sound.M V2.Sound.F
+                (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                  V2.Sound.quintic V2.Sound.quinticFact)
+                (V2.Sound.IOP.Payment.relation (V2.Sound.IOP.Payment.Public.toStatement (V2.Campaign.Offer.pay (b i)))
+                  V2.Sound.Geom.v2Geometry)
+                w)
+              (V2.Cost2.SpendHolds (V2.Campaign.Offer.pay (b i)) w))))
+    (@LE.le.{0} Nat instLENat
+      (V2.Cost.OpCost.total
+        (@V2.Cost.CostM.cost (Fin j → Option.{0} (V2.Sound.IOP.Witness V2.Sound.M)) (@V2.Campaign.runBatch j z b)))
+      (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat)
+        (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+          (@OfNat.ofNat.{0} Nat (nat_lit 5912) (instOfNatNat (nat_lit 5912))) Q)
+        (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+          (@OfNat.ofNat.{0} Nat (nat_lit 99014419355) (instOfNatNat (nat_lit 99014419355))) j)))
+def V2.Campaign.runBatch : {j : Nat} →
+  (z : V2.Sound.RO.Exchange.Trace) →
+    (b : Fin j → V2.Campaign.Offer) → V2.Cost.CostM (Fin j → Option.{0} (V2.Sound.IOP.Witness V2.Sound.M)) :=
+fun {j : Nat} (z : V2.Sound.RO.Exchange.Trace) (b : Fin j → V2.Campaign.Offer) =>
+  @Bind.bind.{0, 0} V2.Cost.CostM (@Monad.toBind.{0, 0} V2.Cost.CostM V2.Cost.CostM.instMonad) V2.Cost3.ByteTraceIndex
+    (Fin j → Option.{0} (V2.Sound.IOP.Witness V2.Sound.M)) (V2.Cost3.indexByteTraceM z)
+    fun (idx : V2.Cost3.ByteTraceIndex) =>
+    @V2.Cost.CostM.tabM j (Option.{0} (V2.Sound.IOP.Witness V2.Sound.M)) fun (i : Fin j) =>
+      V2.Cost3.extractFromByteIndexV3M V2.Cost2.v2TableA V2.Cost2.v2TableB idx (V2.Campaign.Offer.pay (b i))
+        (V2.Campaign.Offer.env (b i)) (V2.Campaign.Offer.proof (b i)) (V2.Campaign.Offer.claims (b i))
+        (V2.Campaign.Offer.counters (b i)) V2.Sound.Geom.v2Scan
+def V2.Campaign.accepts : (Q : Nat) → (z : V2.Sound.RO.Exchange.Trace) → (a : V2.Campaign.Offer) → Prop :=
+fun (Q : Nat) (z : V2.Sound.RO.Exchange.Trace) (a : V2.Campaign.Offer) =>
+  V2.Campaign.acceptedAt V2.Cost2.v2EquivF_comp V2.Sound.Geom.v2Geometry V2.Cost2.v2Packing_comp
+    V2.Sound.GeomDec.v2ScaledLayout (V2.Campaign.Offer.pay a) (V2.Campaign.Offer.env a) (V2.Campaign.Offer.proof a)
+    (V2.Campaign.Offer.claims a) (V2.Campaign.Offer.order a) (V2.Campaign.Offer.counters a) Q z
+def V2.Campaign.acceptedAt : (e : Equiv.{1, 1} (Fin V2.Sound.RO.orderF) V2.Sound.F) →
+  (D :
+      @V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F (@V2.Sound.G V2.Sound.quinticFact)
+        (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+        (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+          V2.Sound.quinticFact)
+        (@AdjoinRoot.instField.{0} V2.Sound.F
+          (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+            V2.Sound.quinticFact)
+          (@V2.Sound.quadratic V2.Sound.F
+            (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+              V2.Sound.quinticFact))
+          V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4)) →
+    (packing :
+        V2.Sound.RO.Packing (V2.Sound.RO.v2 e)
+          (@V2.Sound.IOP.Game V2.Sound.M V2.Sound.F (@V2.Sound.G V2.Sound.quinticFact)
+            (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+            (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+              V2.Sound.quinticFact)
+            (@AdjoinRoot.instField.{0} V2.Sound.F
+              (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                V2.Sound.quintic V2.Sound.quinticFact)
+              (@V2.Sound.quadratic V2.Sound.F
+                (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                  V2.Sound.quintic V2.Sound.quinticFact))
+              V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4)
+            D V2.Sound.Record.excluded V2.Sound.Concrete.instNonemptyOutsideFExcluded_p4
+            V2.Sound.Concrete.instFintypeF_p4 V2.Sound.Concrete.instFintypeG_p4)) →
+      (layout :
+          V2.Sound.GeomDec.ScaledLayout V2.Sound.M V2.Sound.F (@V2.Sound.G V2.Sound.quinticFact)
+            V2.Sound.RO.Exchange.Bytes) →
+        (p : V2.Sound.IOP.Payment.Public) →
+          (env : V2.Sound.RO.Exchange.Strict.Run.Envelope) →
+            (x claims : V2.Sound.RO.Exchange.Bytes) →
+              (ord : Fin (@OfNat.ofNat.{0} Nat (nat_lit 21) (instOfNatNat (nat_lit 21))) → V2.Sound.Line₁) →
+                (stops : V2.Sound.RO.Exchange.Strict.Sequential.Stops) →
+                  (Q : Nat) → (z : V2.Sound.RO.Exchange.Trace) → Prop :=
+fun (e : Equiv.{1, 1} (Fin V2.Sound.RO.orderF) V2.Sound.F)
+    (D :
+      @V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F (@V2.Sound.G V2.Sound.quinticFact)
+        (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+        (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+          V2.Sound.quinticFact)
+        (@AdjoinRoot.instField.{0} V2.Sound.F
+          (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+            V2.Sound.quinticFact)
+          (@V2.Sound.quadratic V2.Sound.F
+            (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+              V2.Sound.quinticFact))
+          V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4))
+    (packing :
+      V2.Sound.RO.Packing (V2.Sound.RO.v2 e)
+        (@V2.Sound.IOP.Game V2.Sound.M V2.Sound.F (@V2.Sound.G V2.Sound.quinticFact)
+          (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+          (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+            V2.Sound.quinticFact)
+          (@AdjoinRoot.instField.{0} V2.Sound.F
+            (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+              V2.Sound.quinticFact)
+            (@V2.Sound.quadratic V2.Sound.F
+              (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                V2.Sound.quintic V2.Sound.quinticFact))
+            V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4)
+          D V2.Sound.Record.excluded V2.Sound.Concrete.instNonemptyOutsideFExcluded_p4 V2.Sound.Concrete.instFintypeF_p4
+          V2.Sound.Concrete.instFintypeG_p4))
+    (layout :
+      V2.Sound.GeomDec.ScaledLayout V2.Sound.M V2.Sound.F (@V2.Sound.G V2.Sound.quinticFact) V2.Sound.RO.Exchange.Bytes)
+    (p : V2.Sound.IOP.Payment.Public) (env : V2.Sound.RO.Exchange.Strict.Run.Envelope)
+    (x claims : V2.Sound.RO.Exchange.Bytes)
+    (ord : Fin (@OfNat.ofNat.{0} Nat (nat_lit 21) (instOfNatNat (nat_lit 21))) → V2.Sound.Line₁)
+    (stops : V2.Sound.RO.Exchange.Strict.Sequential.Stops) (Q : Nat) (z : V2.Sound.RO.Exchange.Trace) =>
+  And
+    (@Eq.{1} (Option.{0} V2.Sound.IOP.Payment.Statement) (V2.Sound.IOP.Payment.validate p)
+      (@Option.some.{0} V2.Sound.IOP.Payment.Statement (V2.Sound.IOP.Payment.Public.toStatement p)))
+    (@Exists.{1} (List.{0} (Fin Q)) fun (l : List.{0} (Fin Q)) =>
+      @Exists.{0} (@V2.Sound.RO.Exchange.Strict.Run.Recorded Q z e l)
+        fun (log : @V2.Sound.RO.Exchange.Strict.Run.Recorded Q z e l) =>
+        @Exists.{0}
+          (∀ (i : V2.Sound.Test),
+            @Eq.{1} Bool
+              (@Option.isSome.{0}
+                (V2.Sound.Stage.coins
+                  (@V2.Sound.IOP.Game V2.Sound.M V2.Sound.F (@V2.Sound.G V2.Sound.quinticFact)
+                    (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                    (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                      V2.Sound.quintic V2.Sound.quinticFact)
+                    (@AdjoinRoot.instField.{0} V2.Sound.F
+                      (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                        V2.Sound.quintic V2.Sound.quinticFact)
+                      (@V2.Sound.quadratic V2.Sound.F
+                        (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                          V2.Sound.quintic V2.Sound.quinticFact))
+                      V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4)
+                    D V2.Sound.Record.excluded V2.Sound.Concrete.instNonemptyOutsideFExcluded_p4
+                    V2.Sound.Concrete.instFintypeF_p4 V2.Sound.Concrete.instFintypeG_p4 i))
+                (@V2.Sound.RO.Exchange.Strict.Run.Online.readCoins Q e D packing z l log i))
+              Bool.true)
+          fun
+            (success :
+              ∀ (i : V2.Sound.Test),
+                @Eq.{1} Bool
+                  (@Option.isSome.{0}
+                    (V2.Sound.Stage.coins
+                      (@V2.Sound.IOP.Game V2.Sound.M V2.Sound.F (@V2.Sound.G V2.Sound.quinticFact)
+                        (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                        (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                          V2.Sound.quintic V2.Sound.quinticFact)
+                        (@AdjoinRoot.instField.{0} V2.Sound.F
+                          (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                            V2.Sound.quintic V2.Sound.quinticFact)
+                          (@V2.Sound.quadratic V2.Sound.F
+                            (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP)
+                              V2.Sound.quintic V2.Sound.quinticFact))
+                          V2.Sound.Concrete.instFactIrreduciblePolynomialFQuadratic_p4)
+                        D V2.Sound.Record.excluded V2.Sound.Concrete.instNonemptyOutsideFExcluded_p4
+                        V2.Sound.Concrete.instFintypeF_p4 V2.Sound.Concrete.instFintypeG_p4 i))
+                    (@V2.Sound.RO.Exchange.Strict.Run.Online.readCoins Q e D packing z l log i))
+                  Bool.true) =>
+          @Exists.{1} (V2.Sound.RO.Leaves V2.Sound.RO.Exchange.Bytes)
+            fun (leaves : V2.Sound.RO.Leaves V2.Sound.RO.Exchange.Bytes) =>
+            @V2.Refine.Fwd8.orderedScaledOnlineAccepted D Q e packing layout z l log success leaves p env x claims stops
+              ord)
+def V2.Campaign.remainder : {I V : Type} →
+  {n Q k : Nat} →
+    (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) →
+      (client : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n Q) →
+        (submit : V2.Campaign.View I → Fin k → V2.Campaign.Offer) →
+          (target : I → V2.Campaign.Offer → Prop) → (game : V2.Campaign.Tape n Q → Prop) → Real :=
+fun {I V : Type} {n Q k : Nat} (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+    (client : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n Q)
+    (submit : V2.Campaign.View I → Fin k → V2.Campaign.Offer) (target : I → V2.Campaign.Offer → Prop)
+    (game : V2.Campaign.Tape n Q → Prop) =>
+  @V2.Campaign.mass
+    (Prod.{0, 0} (Fin n → V2.SimSound.SimStep)
+      (V2.Sound.RO.Exchange.Words
+        (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) Q
+          (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+            (@OfNat.ofNat.{0} Nat (nat_lit 1124) (instOfNatNat (nat_lit 1124))) n))))
+    (V2.SimSound.simWorldLaw V2.Cost2.v2EquivF_comp n Q)
+    fun
+      (sw :
+        Prod.{0, 0} (Fin n → V2.SimSound.SimStep)
+          (V2.Sound.RO.Exchange.Words
+            (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) Q
+              (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+                (@OfNat.ofNat.{0} Nat (nat_lit 1124) (instOfNatNat (nat_lit 1124))) n)))) =>
+    And (@V2.Campaign.diverted I V n Q k family client submit target sw) (Not (game sw))
+def V2.Campaign.diverted : {I V : Type} →
+  {n Q k : Nat} →
+    (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) →
+      (client : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n Q) →
+        (submit : V2.Campaign.View I → Fin k → V2.Campaign.Offer) →
+          (target : I → V2.Campaign.Offer → Prop) → (sw : V2.Campaign.Tape n Q) → Prop :=
+fun {I V : Type} {n Q k : Nat} (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+    (client : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n Q)
+    (submit : V2.Campaign.View I → Fin k → V2.Campaign.Offer) (target : I → V2.Campaign.Offer → Prop)
+    (sw : V2.Campaign.Tape n Q) =>
+  And (@V2.Campaign.batchOK I V n Q family client k sw)
+    (@V2.Campaign.redirect I k family submit target Q (@V2.Campaign.seen I V n Q family client sw))
+def V2.Campaign.budget : (n Q k U h : Nat) → Real :=
+fun (n Q k U h : Nat) =>
+  @HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (V2.Campaign.overhead n Q)
+    (@Rat.cast.{0} Real Real.instRatCast (V2.Cost2.Security.poseidonBound (V2.Campaign.work n Q k U) h))
+def V2.Campaign.overhead : (n Q : Nat) → Real :=
+fun (n Q : Nat) =>
+  @HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+    (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+      (V2.ZK.Campaign.Seeded.Online.Wire.Joint.campaignBound n Q
+        (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0)))
+        (@OfNat.ofNat.{0} Nat (nat_lit 0) (instOfNatNat (nat_lit 0))))
+      (@HDiv.hDiv.{0, 0, 0} Real Real Real (@instHDiv.{0} Real (@DivInvMonoid.toDiv.{0} Real Real.instDivInvMonoid))
+        (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+          (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+            (@OfNat.ofNat.{0} Real (nat_lit 1369)
+              (@instOfNatAtLeastTwo.{0} Real (nat_lit 1369) Real.instNatCast V2.Campaign.overhead._proof_1))
+            (@Nat.cast.{0} Real Real.instNatCast n))
+          (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd) (@Nat.cast.{0} Real Real.instNatCast Q)
+            (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul)
+              (@OfNat.ofNat.{0} Real (nat_lit 1124)
+                (@instOfNatAtLeastTwo.{0} Real (nat_lit 1124) Real.instNatCast V2.Campaign.overhead._proof_2))
+              (@Nat.cast.{0} Real Real.instNatCast n))))
+        (@Nat.cast.{0} Real Real.instNatCast V2.Sound.RO.radix)))
+    (V2.Campaign.oracleCost
+      (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) Q
+        (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+          (@OfNat.ofNat.{0} Nat (nat_lit 1124) (instOfNatNat (nat_lit 1124))) n)))
+def V2.Campaign.oracleCost : (s : Nat) → Real :=
+fun (s : Nat) =>
+  @HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+    (@HMul.hMul.{0, 0, 0} Real Real Real (@instHMul.{0} Real Real.instMul) (@Nat.cast.{0} Real Real.instNatCast s)
+      (@Rat.cast.{0} Real Real.instRatCast
+        (@HMul.hMul.{0, 0, 0} Rat Rat Rat (@instHMul.{0} Rat Rat.instMul) V2.Sound.RO.factor V2.Sound.readLimit)))
+    (@Rat.cast.{0} Real Real.instRatCast (V2.Sound.J s))
+def V2.Campaign.work : (n Q k U : Nat) → Nat :=
+fun (n Q k U : Nat) =>
+  @HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat)
+    (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) U
+      (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+        (@OfNat.ofNat.{0} Nat (nat_lit 5912) (instOfNatNat (nat_lit 5912)))
+        (@HAdd.hAdd.{0, 0, 0} Nat Nat Nat (@instHAdd.{0} Nat instAddNat) Q
+          (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+            (@OfNat.ofNat.{0} Nat (nat_lit 1124) (instOfNatNat (nat_lit 1124))) n))))
+    (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+      (@OfNat.ofNat.{0} Nat (nat_lit 99014419355) (instOfNatNat (nat_lit 99014419355))) k)
+def V2.Cost2.Security.poseidonBound : (t h : Nat) → Rat :=
+fun (t h : Nat) =>
+  @ite.{1} Rat
+    (@LT.lt.{0} Rat Rat.instLT (@Nat.cast.{0} Rat Rat.instNatCast t)
+      (@HPow.hPow.{0, 0, 0} Rat Nat Rat
+        (@instHPow.{0, 0} Rat Nat (@NPow.toPow.{0} Rat (@Monoid.toNPow.{0} Rat Rat.monoid))) V2.Cost2.Security.pM
+        (@OfNat.ofNat.{0} Nat (nat_lit 10) (instOfNatNat (nat_lit 10)))))
+    (Rat.instDecidableLt (@Nat.cast.{0} Rat Rat.instNatCast t)
+      (@HPow.hPow.{0, 0, 0} Rat Nat Rat
+        (@instHPow.{0, 0} Rat Nat (@NPow.toPow.{0} Rat (@Monoid.toNPow.{0} Rat Rat.monoid))) V2.Cost2.Security.pM
+        (@OfNat.ofNat.{0} Nat (nat_lit 10) (instOfNatNat (nat_lit 10)))))
+    (@Min.min.{0} Rat Rat.instInf (@OfNat.ofNat.{0} Rat (nat_lit 1) (@Rat.instOfNat (nat_lit 1)))
+      (@HAdd.hAdd.{0, 0, 0} Rat Rat Rat (@instHAdd.{0} Rat Rat.instAdd) (V2.Cost2.Security.poseidonCR t)
+        (V2.Cost2.Security.poseidonPre t h)))
+    (@OfNat.ofNat.{0} Rat (nat_lit 1) (@Rat.instOfNat (nat_lit 1)))
+V2.Campaign.emitted : ∀ (res : V2.Refine.Fwd8.ExactReservations) (u : V2.Sound.RO.Exchange.User) (k Q : Nat),
+  @LE.le.{0} Rat Rat.instLE
+    (@V2.Sound.prob (V2.Sound.RO.Exchange.Words Q)
+      (@Pi.instFintype.{0, 0} (Fin Q) (fun (a : Fin Q) => V2.Sound.RO.Digest) (instDecidableEqFin Q) (Fin.fintype Q)
+        fun (a : Fin Q) => Fin.fintype V2.Sound.RO.radix)
+      (@V2.Sound.event (V2.Sound.RO.Exchange.Words Q)
+        (@Pi.instFintype.{0, 0} (Fin Q) (fun (a : Fin Q) => V2.Sound.RO.Digest) (instDecidableEqFin Q) (Fin.fintype Q)
+          fun (a : Fin Q) => Fin.fintype V2.Sound.RO.radix)
+        fun (y : V2.Sound.RO.Exchange.Words Q) =>
+        V2.Campaign.emittedFailure k Q
+          (V2.Sound.RO.Exchange.byteRun u Q (@List.nil.{0} (Prod.{0, 0} V2.Sound.RO.Exchange.Bytes V2.Sound.RO.Digest))
+            y)))
+    (@HAdd.hAdd.{0, 0, 0} Rat Rat Rat (@instHAdd.{0} Rat Rat.instAdd)
+      (@HMul.hMul.{0, 0, 0} Rat Rat Rat (@instHMul.{0} Rat Rat.instMul) (@Nat.cast.{0} Rat Rat.instNatCast Q)
+        (@HMul.hMul.{0, 0, 0} Rat Rat Rat (@instHMul.{0} Rat Rat.instMul) V2.Sound.RO.factor V2.Sound.readLimit))
+      (V2.Sound.J Q))
+V2.Campaign.Checks.joint : ∀
+  (more :
+    V2.Sound.RO.Exchange.Bytes →
+      V2.ZK.Campaign.Seeded.Online.Wire.Client Unit Bool
+        (@HSub.hSub.{0, 0, 0} Nat Nat Nat (@instHSub.{0} Nat instSubNat)
+          (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+            (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+            (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+            (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+          (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2))))
+        (@HSub.hSub.{0, 0, 0} Nat Nat Nat (@instHSub.{0} Nat instSubNat)
+          (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+            (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+            (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+            (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96))))
+          (@OfNat.ofNat.{0} Nat (nat_lit 4) (instOfNatNat (nat_lit 4)))))
+  (submit :
+    V2.Campaign.View Unit →
+      Fin
+          (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+            (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+            (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+            (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20)))) →
+        V2.Campaign.Offer),
+  have t :
+    V2.ZK.Campaign.Seeded.Online.Wire.Client Unit Bool
+      (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+        (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+        (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+        (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+      (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+        (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+        (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+        (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96)))) :=
+    V2.Campaign.Checks.adaptive
+      (@HSub.hSub.{0, 0, 0} Nat Nat Nat (@instHSub.{0} Nat instSubNat)
+        (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+          (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+          (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+          (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96))))
+        (@OfNat.ofNat.{0} Nat (nat_lit 4) (instOfNatNat (nat_lit 4))))
+      more;
+  And
+    (@V2.Campaign.charged
+      (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+        (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+        (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+        (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+      (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+        (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+        (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+        (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96))))
+      (@HSub.hSub.{0, 0, 0} Nat Nat Nat (@instHSub.{0} Nat instSubNat)
+        (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+          (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+          (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+          (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96))))
+        (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+          (@OfNat.ofNat.{0} Nat (nat_lit 1369) (instOfNatNat (nat_lit 1369)))
+          (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+            (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+            (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+            (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))))
+      fun
+        (x :
+          Fin
+            (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+              (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))) =>
+      @OfNat.ofNat.{0} Nat (nat_lit 1369) (instOfNatNat (nat_lit 1369)))
+    (And
+      (@LT.lt.{0} Real Real.instLT
+        (@V2.Campaign.mass (Prod.{0, 0} V2.Sound.RO.Exchange.Trace (List.{0} Unit))
+          (@V2.Campaign.realView Unit Bool
+            (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+              (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+            (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+              (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96))))
+            V2.ZK.P15.wFamily t V2.Campaign.Checks.data)
+          fun (v : Prod.{0, 0} V2.Sound.RO.Exchange.Trace (List.{0} Unit)) =>
+          Not
+            (@V2.Campaign.explained Unit Bool
+              (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+              (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96))))
+              (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+              V2.ZK.P15.wFamily t submit V2.Campaign.Checks.data v))
+        (V2.ZK.dy (@OfNat.ofNat.{0} Nat (nat_lit 37) (instOfNatNat (nat_lit 37)))))
+      (@LE.le.{0} Real Real.instLE
+        (@V2.Campaign.mass (Prod.{0, 0} V2.Sound.RO.Exchange.Trace (List.{0} Unit))
+          (@V2.Campaign.realView Unit Bool
+            (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+              (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+            (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+              (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96))))
+            V2.ZK.P15.wFamily t V2.Campaign.Checks.data)
+          (@V2.Campaign.lossEvent Unit Bool
+            (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+              (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+            (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+              (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96))))
+            (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+              (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+              (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+            V2.ZK.P15.wFamily t submit V2.Campaign.Checks.redirects V2.Campaign.Checks.data))
+        (@Min.min.{0} Real Real.instMin (@OfNat.ofNat.{0} Real (nat_lit 1) (@One.toOfNat1.{0} Real Real.instOne))
+          (@HAdd.hAdd.{0, 0, 0} Real Real Real (@instHAdd.{0} Real Real.instAdd)
+            (V2.Campaign.budget
+              (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+              (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96))))
+              (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+              (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+                (@OfNat.ofNat.{0} Nat (nat_lit 3840) (instOfNatNat (nat_lit 3840)))
+                (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                  (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                  (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                  (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96)))))
+              (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20)))))
+            (@V2.Campaign.remainder Unit Bool
+              (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+              (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96))))
+              (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+              V2.ZK.P15.wFamily t submit V2.Campaign.Checks.redirects
+              fun
+                (x :
+                  V2.Campaign.Tape
+                    (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                      (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                      (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                      (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+                    (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+                      (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+                      (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+                      (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96))))) =>
+              False)))))
+V2.Campaign.Checks.numeric : @LT.lt.{0} Real Real.instLT
+  (V2.Campaign.budget
+    (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+      (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+      (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+      (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+    (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+      (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+      (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+      (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96))))
+    (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+      (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+      (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+      (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20))))
+    (@HMul.hMul.{0, 0, 0} Nat Nat Nat (@instHMul.{0} Nat instMulNat)
+      (@OfNat.ofNat.{0} Nat (nat_lit 3840) (instOfNatNat (nat_lit 3840)))
+      (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+        (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+        (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+        (@OfNat.ofNat.{0} Nat (nat_lit 96) (instOfNatNat (nat_lit 96)))))
+    (@HPow.hPow.{0, 0, 0} Nat Nat Nat
+      (@instHPow.{0, 0} Nat Nat (@NPow.toPow.{0} Nat (@Monoid.toNPow.{0} Nat Nat.instMonoid)))
+      (@OfNat.ofNat.{0} Nat (nat_lit 2) (instOfNatNat (nat_lit 2)))
+      (@OfNat.ofNat.{0} Nat (nat_lit 20) (instOfNatNat (nat_lit 20)))))
+  (V2.ZK.dy (@OfNat.ofNat.{0} Nat (nat_lit 37) (instOfNatNat (nat_lit 37))))
+V2.Campaign.Checks.redirectWithWitness : And (V2.Sound.IOP.Payment.validPublic V2.SimSound.NonVacuity.wRedirectDest)
+  (And
+    (@Ne.{1} V2.Sound.RO.Exchange.Bytes
+      (V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.SimSound.NonVacuity.wRedirectDest
+        (V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment.envelope V2.ZK.P15.wPublic))
+      (V2.Sound.RO.Exchange.Strict.Run.publicBytes V2.ZK.P15.wData
+        (V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment.envelope V2.ZK.P15.wPublic)))
+    (@V2.Sound.IOP.Valid V2.Sound.M V2.Sound.F
+      (@AdjoinRoot.instField.{0} V2.Sound.M (@ZMod.instField V2.Sound.p V2.Sound.instFactPrimeP) V2.Sound.quintic
+        V2.Sound.quinticFact)
+      (V2.Sound.IOP.Payment.relation (V2.Sound.IOP.Payment.Public.toStatement V2.SimSound.NonVacuity.wRedirectDest)
+        V2.Sound.Geom.v2Geometry)
+      V2.ZK.P15.wTraceLog))
+'V2.Campaign.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.Campaign.emitted' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ solana_hash.Hash,
+ solana_sha256_hasher.hashv,
+ alloc.collections.TryReserveError,
+ solana_hash.Hash.to_bytes,
+ alloc.vec.Vec.try_reserve_exact]
+'V2.Campaign.Checks.joint' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.Campaign.Checks.numeric' depends on axioms: [propext, Classical.choice, Quot.sound]
+'V2.Campaign.Checks.redirectWithWitness' depends on axioms: [propext, Classical.choice, Quot.sound]

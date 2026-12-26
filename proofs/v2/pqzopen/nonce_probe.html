@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>nonce probe</title>
+<script>
+const worker = new Worker('./nonce_probe_worker.js', {type: 'module'});
+let seq = 0; const waiting = new Map();
+worker.onmessage = e => { waiting.get(e.data.id)?.(e.data); waiting.delete(e.data.id); };
+worker.onerror = e => { for (const r of waiting.values()) r({ok: false, error: 'worker error ' + e.message}); };
+window.probe = msg => new Promise(r => { const id = ++seq; waiting.set(id, r); worker.postMessage({...msg, id}); });
+let release = null;
+window.holdLock = () => new Promise(res => navigator.locks.request('aspis-v2-rpc-bridge', {ifAvailable: true}, async lock => {
+  if (!lock) { res(false); return; }
+  res(true); await new Promise(r => { release = r; });
+}));
+window.releaseLock = () => { release?.(); release = null; };
+window.tryLock = () => navigator.locks.request('aspis-v2-rpc-bridge', {ifAvailable: true}, async lock => !!lock);
+window.ready = true;
+</script>

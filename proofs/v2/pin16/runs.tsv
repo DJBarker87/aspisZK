@@ -1,0 +1,12 @@
+target	exit	wall_s	peak_rss_kib	swaps
+build-wasm (rustc stable, +simd128,+bulk-memory, wasm-bindgen 0.2.130; time not captured)	0	-	-	0
+build-wallet_v2 (1.94.1, --locked, remapped)	0	62.30	542032	0
+build-cli_wallet_v2 (1.94.1, --locked, remapped)	0	68.23	568540	0
+build-cli_wallet_v2-crash (1.94.1, --locked, remapped)	0	69.13	570736	0
+cargo-test-lib (51 tests, 2 ignored timing/vector writers)	0	3.63	419504	0
+e2e-signature	0	86.25	99612	0
+e2e-phrase (watch, full viewing key, history, disclosure, issued address)	0	91.16	101796	0
+e2e-password	0	96.68	99408	0
+e2e-migrate (signature to phrase)	0	22.60	99472	0
+cli-keys (history, FVK, issue-address, disclosure)	0	74.36	68992	0
+cli-matrix	0	71.78	43464	0

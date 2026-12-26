@@ -1,0 +1,176 @@
+--- a/docs/v2-128/prover-refine2/ProverMerkle.lean
++++ b/src/ProverMerkle.lean
+@@ -823,7 +823,62 @@
+     aspis_core.field.quintic.Quintic.ZERO
+   simp [Array.repeat_val, List.allM, liftFun2, core.cmp.impls.PartialEqU32.ne]
+ 
+-/-- Headline LogUp pole-skip characterization (Assumption A5): in
++private def copyPatEval
++    (trace_state : Array (alloc.vec.Vec aspis_core.field.M31) 24#usize)
++    (powers : Array aspis_core.field.quintic.Quintic 24#usize)
++    (row : Usize) (pat : U8) : Result aspis_core.field.quintic.Quintic :=
++  match pat with
++  | 0#uscalar =>
++    aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum
++      trace_state powers row 0#usize 24#usize
++  | 1#uscalar =>
++    aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum
++      trace_state powers row 0#usize 10#usize
++  | 2#uscalar =>
++    aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum
++      trace_state powers row 1#usize 10#usize
++  | 3#uscalar =>
++    aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum
++      trace_state powers row 10#usize 10#usize
++  | 4#uscalar =>
++    aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum
++      trace_state powers row 10#usize 4#usize
++  | 5#uscalar =>
++    aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum
++      trace_state powers row 0#usize 6#usize
++  | 6#uscalar => do
++    let q ← Array.index_usize powers 0#usize
++    let v ← Array.index_usize trace_state 0#usize
++    let m ← alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice aspis_core.field.M31) v row
++    aspis_core.field.quintic.Quintic.mul_m31 q m
++  | 7#uscalar => do
++    let q ← Array.index_usize powers 0#usize
++    let v ← Array.index_usize trace_state 1#usize
++    let m ← alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice aspis_core.field.M31) v row
++    aspis_core.field.quintic.Quintic.mul_m31 q m
++  | 8#uscalar => do
++    let q ← Array.index_usize powers 0#usize
++    let v ← Array.index_usize trace_state 2#usize
++    let m ← alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice aspis_core.field.M31) v row
++    aspis_core.field.quintic.Quintic.mul_m31 q m
++  | 9#uscalar => do
++    let q ← Array.index_usize powers 0#usize
++    let v ← Array.index_usize trace_state 6#usize
++    let m ← alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice aspis_core.field.M31) v row
++    aspis_core.field.quintic.Quintic.mul_m31 q m
++  | 10#uscalar => do
++    let q ← Array.index_usize powers 0#usize
++    let v ← Array.index_usize trace_state 10#usize
++    let m ← alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice aspis_core.field.M31) v row
++    aspis_core.field.quintic.Quintic.mul_m31 q m
++  | 11#uscalar => do
++    let q ← Array.index_usize powers 0#usize
++    let v ← Array.index_usize trace_state 22#usize
++    let m ← alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice aspis_core.field.M31) v row
++    aspis_core.field.quintic.Quintic.mul_m31 q m
++  | _ => Result.ok aspis_core.field.quintic.Quintic.ZERO
++
++/-- Headline LogUp pole-skip characterization (Assumption A5, V2-PIN-5): in
+ `build_copy_helper_f5w24_loop1.body`, when an active link has both producer and consumer
+ denominators equal to `Quintic.ZERO` (`chi = p_ep = c_ep`), the prover skips both `1/0`
+ inversions and continues with `helper` unchanged rather than aborting. -/
+@@ -833,66 +888,60 @@
+     (variant : aspis_statement.pool_v1.f5w24_copy.Variant24)
+     (chi : aspis_core.field.quintic.Quintic)
+     (powers : Array aspis_core.field.quintic.Quintic 24#usize)
+-    (iter iter1 : core.array.iter.IntoIter aspis_statement.pool_v1.f5w24_copy.CopyLink24 133#usize)
+-    (link : aspis_statement.pool_v1.f5w24_copy.CopyLink24)
+     (helper : Array aspis_core.field.quintic.Quintic 1024#usize)
++    (idx : Usize)
++    (link : aspis_statement.pool_v1.f5w24_copy.CopyLink24)
+     (tag q q1 p_ep c_ep : aspis_core.field.quintic.Quintic)
+-    (hnext : core.array.iter.IntoIter.Insts.CoreIterTraitsIteratorIterator.next iter =
+-      Result.ok (some link, iter1))
++    (hlt : idx < aspis_statement.pool_v1.f5w24_copy.COPY_LINKS_24_COUNT)
++    (hget : Array.index_usize aspis_statement.pool_v1.f5w24_copy.COPY_LINKS_24 idx =
++      Result.ok link)
+     (hact : aspis_statement.pool_v1.f5w24_copy.link_weight_24 link.wk link.wl append_index variant =
+       Result.ok true)
+     (htag : aspis_core.field.quintic.Quintic.from_m31 link.tag = Result.ok tag)
+-    (hq : aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.closure.Insts.CoreOpsFunctionFnPairUsizeU8Quintic.call
+-      (trace_state, powers) (core.convert.num.FromUsizeU16.from link.p_row, link.p_pat) = Result.ok q)
++    (hp_pat : copyPatEval trace_state powers (core.convert.num.FromUsizeU16.from link.p_row) link.p_pat = Result.ok q)
++    (hc_pat : copyPatEval trace_state powers (core.convert.num.FromUsizeU16.from link.c_row) link.c_pat = Result.ok q1)
+     (hp_ep : aspis_core.field.quintic.Quintic.add tag q = Result.ok p_ep)
+-    (hq1 : aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.closure.Insts.CoreOpsFunctionFnPairUsizeU8Quintic.call
+-      (trace_state, powers) (core.convert.num.FromUsizeU16.from link.c_row, link.c_pat) = Result.ok q1)
+     (hc_ep : aspis_core.field.quintic.Quintic.add tag q1 = Result.ok c_ep)
+     (hpd : aspis_core.field.quintic.Quintic.sub chi p_ep = Result.ok aspis_core.field.quintic.Quintic.ZERO)
+     (hcd : aspis_core.field.quintic.Quintic.sub chi c_ep = Result.ok aspis_core.field.quintic.Quintic.ZERO) :
+     aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24_loop1.body
+-      trace_state append_index variant chi powers iter helper =
+-      Result.ok (ControlFlow.cont (iter1, helper)) := by
++      trace_state append_index variant chi powers helper idx =
++      Result.ok (ControlFlow.cont (helper, Std.Usize.wrapping_add idx 1#usize)) := by
+   unfold aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24_loop1.body
+-  rw [hnext, bind_ok]
+-  change (do
+-    let b ← aspis_statement.pool_v1.f5w24_copy.link_weight_24 link.wk link.wl append_index variant
+-    if b then do
+-      let tag ← aspis_core.field.quintic.Quintic.from_m31 link.tag
+-      let prow ← lift (core.convert.num.FromUsizeU16.from link.p_row)
+-      let crow ← lift (core.convert.num.FromUsizeU16.from link.c_row)
+-      let q ← aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.closure.Insts.CoreOpsFunctionFnPairUsizeU8Quintic.call
+-        (trace_state, powers) (prow, link.p_pat)
+-      let p_ep ← aspis_core.field.quintic.Quintic.add tag q
+-      let q1 ← aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.closure.Insts.CoreOpsFunctionFnPairUsizeU8Quintic.call
+-        (trace_state, powers) (crow, link.c_pat)
+-      let c_ep ← aspis_core.field.quintic.Quintic.add tag q1
+-      let pd ← aspis_core.field.quintic.Quintic.sub chi p_ep
+-      let cd ← aspis_core.field.quintic.Quintic.sub chi c_ep
+-      let b1 ← core.cmp.PartialEq.ne.trait_default
+-        aspis_core.field.quintic.Quintic.Insts.CoreCmpPartialEqQuintic pd aspis_core.field.quintic.Quintic.ZERO
+-      let helper1 ←
+-        if b1 then do
+-          let q2 ← Array.index_usize helper prow
+-          let o1 ← aspis_core.field.quintic.Quintic.try_inv pd
+-          let q3 ← core.option.Option.unwrap o1
+-          let q4 ← aspis_core.field.quintic.Quintic.add q2 q3
+-          Array.update helper prow q4
+-        else Result.ok helper
+-      let b2 ← core.cmp.PartialEq.ne.trait_default
+-        aspis_core.field.quintic.Quintic.Insts.CoreCmpPartialEqQuintic cd aspis_core.field.quintic.Quintic.ZERO
+-      if b2 then do
+-        let q2 ← Array.index_usize helper1 crow
+-        let o1 ← aspis_core.field.quintic.Quintic.try_inv cd
+-        let q3 ← core.option.Option.unwrap o1
+-        let q4 ← aspis_core.field.quintic.Quintic.sub q2 q3
+-        let a ← Array.update helper1 crow q4
+-        Result.ok (ControlFlow.cont (iter1, a))
+-      else Result.ok (ControlFlow.cont (iter1, helper1))
+-    else Result.ok (ControlFlow.cont (iter1, helper))) = Result.ok (ControlFlow.cont (iter1, helper))
+-  rw [hact, bind_ok]
+-  simp only [↓reduceIte, htag, bind_ok, bind_lift, hq, hp_ep, hq1, hc_ep, hpd, hcd,
+-    quintic_ne_zero_self, Bool.false_eq_true]
++  simp only [hlt, ↓reduceIte, hget, bind_ok, hact, htag, bind_lift]
++  have step : ∀ (pv cv : Result aspis_core.field.quintic.Quintic),
++      pv = Result.ok q → cv = Result.ok q1 →
++      (do
++        let helper1 ← do
++          let p_pat_val ← pv
++          let c_pat_val ← cv
++          let p_ep ← aspis_core.field.quintic.Quintic.add tag p_pat_val
++          let c_ep ← aspis_core.field.quintic.Quintic.add tag c_pat_val
++          let pd ← aspis_core.field.quintic.Quintic.sub chi p_ep
++          let cd ← aspis_core.field.quintic.Quintic.sub chi c_ep
++          let b1 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.quintic.Quintic.Insts.CoreCmpPartialEqQuintic pd aspis_core.field.quintic.Quintic.ZERO
++          let helper2 ← if b1 then do
++            let q ← Array.index_usize helper (core.convert.num.FromUsizeU16.from link.p_row)
++            let o ← aspis_core.field.quintic.Quintic.try_inv pd
++            let q1 ← core.option.Option.unwrap o
++            let q2 ← aspis_core.field.quintic.Quintic.add q q1
++            Array.update helper (core.convert.num.FromUsizeU16.from link.p_row) q2
++          else Result.ok helper
++          let b2 ← core.cmp.PartialEq.ne.trait_default aspis_core.field.quintic.Quintic.Insts.CoreCmpPartialEqQuintic cd aspis_core.field.quintic.Quintic.ZERO
++          if b2 then do
++            let q ← Array.index_usize helper2 (core.convert.num.FromUsizeU16.from link.c_row)
++            let o ← aspis_core.field.quintic.Quintic.try_inv cd
++            let q1 ← core.option.Option.unwrap o
++            let q2 ← aspis_core.field.quintic.Quintic.sub q q1
++            Array.update helper2 (core.convert.num.FromUsizeU16.from link.c_row) q2
++          else Result.ok helper2
++        Result.ok (ControlFlow.cont (helper1, Std.Usize.wrapping_add idx 1#usize)) : Result (ControlFlow _ (Array aspis_core.field.quintic.Quintic 1024#usize))) =
++      Result.ok (ControlFlow.cont (helper, Std.Usize.wrapping_add idx 1#usize)) := by
++    rintro pv cv rfl rfl
++    simp only [bind_ok, hp_ep, hc_ep, hpd, hcd, quintic_ne_zero_self, Bool.false_eq_true, ↓reduceIte]
++  exact step (copyPatEval trace_state powers (core.convert.num.FromUsizeU16.from link.p_row) link.p_pat)
++    (copyPatEval trace_state powers (core.convert.num.FromUsizeU16.from link.c_row) link.c_pat)
++    hp_pat hc_pat
+ 
+ #print axioms private_leaf_hash_refines
+ #print axioms reduce_binary_level_inplace_refines

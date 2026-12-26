@@ -1,3 +1,0 @@
-import AspisPrivacyCertificate63_68an
-#check PTOP.AspisPrivacyCertificate62.distinct_cached_kind68
-#print axioms PTOP.AspisPrivacyCertificate62.distinct_cached_kind68

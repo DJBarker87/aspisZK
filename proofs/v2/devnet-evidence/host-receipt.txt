@@ -1,0 +1,31 @@
+Host receipt for Aspis V2 F5H-A2T devnet preparation and local Agave 4.4.2 rehearsal
+Host: BUILD_USER@BUILD_HOST
+Workspace: devnet-20261214 (copied from arity-20261213; verified bit-for-bit against arity-a2t-sources.sha256 before applying docs/v2-128/devnet/w24_lifecycle.py; overlaid sources verified bit-for-bit against local docs/v2-128/devnet/prepare_devnet.sh reconstruction from pinned base commit 43efee80665356da7e07ca4cbb9617f7f1f01cbc)
+Pinned Rust base commit: 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+Rust toolchain: rustc 1.94.1, Solana sBPF v3 tools v1.57, Agave local validator v4.4.2
+Scope limits: MemoryHigh=6G MemoryMax=8G MemorySwapMax=0, -j1, CARGO_TARGET_SBPFV3_SOLANA_SOLANA_RUSTFLAGS="-C link-arg=--threads=1", release optimisation only
+
+1. SBF v3 program builds (devnet_sbf/)
+   - aspis_pool.so (with w24_lifecycle.py AS2I/AS2D/AS2C): exit=0, wall=0:02.90, peak_rss=286,696 KiB, swaps=0, bytes=475,624, frame_diagnostics=28 (0 in pair_forest_w24), sha256=43216fca8dec573a795cb68a531cf626fb771ed34406d2b97d5840282056eb83
+   - aspis_registry.so: exit=0, wall=0:01.03, peak_rss=216,436 KiB, swaps=0, bytes=182,736, sha256=c032727193ee26424699825bb58fed11d8effa20329a7e8d4ceda112c5f9d9a3
+   - aspis_upload.so: exit=0, wall=0:00.46, peak_rss=177,904 KiB, swaps=0, bytes=22,152, sha256=aea11f3ed74f50e4047b650ae880266ccd316df31057a4edcbb67a9e8b23f08c
+   - aspis_r1_cost_probe_program.so (rebound during run2 to fresh pool DcJUeW4ipYP5bEBivRG2sW1CC8yTkQnQ14TqwnnwmeqZ and registry 4wkVSdmoDwZ7c4eaGKpUJQA9pFRqecRsr8swwsvwrn9a): bytes=1,567,824, frame_diagnostics=34 (0 in f5w24/verify_parents_f5), sha256=289b59222e78fbbce312c50b84fadcccc5ddb58dbae8bb4fbf8d01a75436a028
+   - spl_noop.so: sha256=79ece80b350da5e04b53288585a3b5ba662019227d52f443c716c4c0b94387c9
+
+2. Signed LiteSVM unit and regression suites against new aspis_pool.so (43216fca...)
+   - w24_lifecycle_negative (AS2I, AS2D, AS2C): exit=0, 40/40 passed (31 single-condition negative rejections with state_unchanged=true, 9 positive controls; docs/v2-128/devnet-evidence/w24-lifecycle-negative.json)
+   - f5h_negative regression (F5H-A2T terminal spend, adapter, and rollover): exit=0, wall=6:02.77, peak_rss=5,014,556 KiB, swaps=0, 48/48 passed (42 negative rejected with state unchanged; 6 positive controls incl. pool_root_page_genesis_ok 1,238,128 CU, pool_rollover_boundary_ok 1,247,957 CU; docs/v2-128/devnet-evidence/f5h-negative-regression.json)
+
+3. Local Agave 4.4.2 validator feature parity (captured 2026-12-14)
+   - Live devnet (read-only query, solana-core 4.5.0): 260 active, 30 inactive, live rent = 2,575 lamports/byte (verified exact for all 22 distinct account sizes in the rehearsal ledger)
+   - Local validator (Agave 4.4.2, port 18999, 30 devnet-inactive features deactivated): 259 active, 30 inactive; 0 active locally but inactive on devnet; 1 active on devnet but inactive locally (A1pengvuM6JEcyNuTnMqepBKhwHE3N6PmUrdATGawhJS, SIMD-0326 Alpenglow consensus); genesis rent = 6,960 lamports/byte
+
+4. End-to-end local JSON-RPC rehearsal and recovery (throwaway keys only; zero devnet/mainnet transactions)
+   - Interrupted crash rehearsal (run1): failed at V1 registry scheduling before activation-slot lead-time fix (exit=1, wall=1:18.57, peak_rss=650,564 KiB, swaps=0); recover.py closed all 4 programs and test accounts and reclaimed 15.663965 SOL with 0 open buffers remaining.
+   - Completed rehearsal (run2): exit=0, wall=12:59.03, peak_rss=5,013,152 KiB, swaps=0
+     * 4 fresh UPGRADEABLE programs deployed (never finalised), 2 pools initialised, V1 registries frozen, 16 lanes provisioned, 2 checkpoints published
+     * 8/8 payments settled in ONE TxV1 transaction each under 1,299,999 CU: peak = 1,240,137 CU (SPL-withdrawal-fee37, headroom 59,863 CU, -1,840 CU vs LiteSVM arity.csv)
+     * Staging: 1 create + 16 parallel TxV1 writes (max 4,029 B) in 0.524 to 0.587 s per payment; all staging and vcheck accounts closed immediately after each case
+     * 12/12 on-chain negative/replay rejections verified with state_unchanged=true (8 replays 0x41532026, 2 wrong-destination InvalidInstructionData, 2 altered-proof InvalidInstructionData)
+   - Post-run2 recover.py: exit=0, reclaimed 15,757,944,640 lamports (15.757945 SOL), 0 open buffers remaining; net spent = 871,083,400 lamports (0.871083 SOL) across 50.000000 SOL starting balance (0-lamport reconciliation discrepancy after accounting for exact 208-byte nullifier marker PDAs).
+   - Local validator stopped cleanly after rehearsal.

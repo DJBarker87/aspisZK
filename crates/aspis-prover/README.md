@@ -11,4 +11,4 @@ calculator (`examples/spend_soundness_epro_ledger.rs`).
 `tests/spend_release_kat.rs` verifies them end-to-end through the production
 verifier and is run by CI.
 
-Concept-to-file index: [docs/code-map.md](../../docs/code-map.md).
+Concept-to-file index: docs/code-map.md.

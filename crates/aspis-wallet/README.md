@@ -18,8 +18,8 @@ shape is [relayer-config.example.json](relayer-config.example.json). Use an
 existing raw 32-byte funding seed file with mode 0600 and a retained recovery
 directory with mode 0700. The RPC transport uses preinstalled `curl`; the service
 supports configured local/devnet RPCs. Only loopback was exercised here.
-See [RELAYER-DESIGN.md](../../RELAYER-DESIGN.md) and
-[stage 3 evidence](../../evidence/relayer-20261127/STAGE3.md).
+See RELAYER-DESIGN.md and
+stage 3 evidence.
 
 The remaining sections describe the older compiled wallet/session APIs.
 
@@ -113,6 +113,6 @@ requirements. The kill harness tests process crashes, not power failure.
 
 Use the build host, release profile, a separate CARGO_TARGET_DIR and fv_slot.sh.
 The local example and host drivers are under examples/ and
-[evidence/wallet-3](../../evidence/aspis-extraction-20261112/wallet-3/).
+evidence/wallet-3.
 No devnet/mainnet transport is used by these examples. RPC endpoints are supplied
 only through process environment, never persisted in configuration or evidence.

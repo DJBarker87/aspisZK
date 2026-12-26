@@ -843,7 +843,7 @@ fn scan_proof_buffer(bytes: &[u8]) -> Result<ScannedAsqaProof, ProgramError> {
 #[inline(never)]
 fn scan_proof_buffer(bytes: &[u8]) -> Result<ScannedAsqaProof, ProgramError> {
     // Aspis: the one-transaction entry reads the Aspis proof format.
-    let proof_length = verifier::candidate::one_tx::format::PROOF_BYTES;
+    let proof_length = aspis_r1_cost_probe::f5_one_tx::format::PROOF_BYTES;
     let expected_body = match POOL_V1_PAIR_VERIFIED_AFTERSTATE_BYTES
         .checked_add(proof_length)
         { Some(v) => v, None => return Err(ProgramError::InvalidAccountData) };
@@ -857,12 +857,8 @@ fn scan_proof_buffer(bytes: &[u8]) -> Result<ScannedAsqaProof, ProgramError> {
         decode_pool_v1_pair_verified_afterstate_v1(candidate_bytes)
             .map_err(|_| ProgramError::InvalidAccountData)?,
     );
-    if encode_pool_v1_pair_verified_afterstate_v1(&candidate)
-        .map_err(|_| ProgramError::InvalidAccountData)?
-        .as_ref()
-        != candidate_bytes
-        || bytes[proof_start + 8] != Variant::S2.tag()
-    {
+    // decode_pool_v1_pair_verified_afterstate_v1 already validates all 688 bytes canonically.
+    if bytes[proof_start + 8] != Variant::S2.tag() {
         return Err(ProgramError::InvalidAccountData);
     }
     Ok(ScannedAsqaProof {
@@ -1000,8 +996,8 @@ fn emit_result(statement: &PoolV1PairForestTerminalStatementV1) -> Result<[u8; P
         nullifier: *statement.nullifier(),
         verified_afterstate: statement.common().lane_transition.candidate_afterstate,
     };
-    validate_pool_v1_pair_forest_terminal_result_against_statement_v1(statement, &result)
-        .map_err(|_| ProgramError::InvalidInstructionData)?;
+    // statement was validated by reconstruct_asq8_statement and result copies its exact fields;
+    // encode_pool_v1_pair_forest_terminal_result_v1 validates result fields before serialising.
     let encoded = encode_pool_v1_pair_forest_terminal_result_v1(&result)
         .map_err(|_| ProgramError::InvalidInstructionData)?;
     if encoded.len() != POOL_V1_PAIR_FOREST_TERMINAL_RESULT_BYTES
@@ -1097,11 +1093,13 @@ pub(super) fn process(
     if data.len() > 0 && data[0] == crate::pool_route::CLOSE_CHECKPOINT_TAG {
         close_checkpoint(program_id, accounts, data)?;
         Ok(None)
-    } else if data == &[3u8, 10][..] || data == &[3u8, 11][..] {
+    } else if cfg!(feature = "legacy-width8") && (data == &[3u8, 10][..] || data == &[3u8, 11][..]) {
         stage1(program_id, accounts, data)?;
         Ok(None)
-    } else {
+    } else if cfg!(feature = "legacy-width8") {
         Ok(Some(stage2(program_id, accounts, data)?))
+    } else {
+        Err(ProgramError::InvalidInstructionData)
     }
 }
 

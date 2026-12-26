@@ -1,4 +1,0 @@
-import ComposeCheckZeroSampler
-set_option pp.fullNames true
-#check PTOP.ComposeCheckZero.sample_challengeState
-#print axioms PTOP.ComposeCheckZero.sample_challengeState

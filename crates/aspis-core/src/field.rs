@@ -14,6 +14,10 @@
 
 mod wide_exact;
 pub use wide_exact::WideExact;
+pub mod quintic;
+pub use quintic::Quintic;
+pub mod decic;
+pub use decic::Decic;
 
 /// The Mersenne prime 2^31 - 1.
 pub const P: u32 = 0x7fff_ffff;

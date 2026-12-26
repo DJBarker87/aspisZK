@@ -67,6 +67,9 @@ custom-heap = []
 # compute, so compute is never read from this build. Never part of a release feature list.
 pool-heap-measure-audit = ["custom-heap"]
 
+# Width-8 (V1) instruction surface: AS8I, AS8C, AS8D and ASQ8. OFF in every release build (V2-PIN-6).
+legacy-width8 = ["pair-forest-account-evidence"]
+
 # TEST-ONLY control variants (relayer stage 6). Each removes exactly one Pool-side account check so that the
 # account-substitution fuzzer can be shown to find an accepted mutant against it. They are never part of
 # `default`, of any release feature list or of any deployable build; the default build is byte-identical

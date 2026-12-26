@@ -9,6 +9,7 @@
 #![no_std]
 #![allow(unexpected_cfgs)]
 #![cfg_attr(not(feature = "pair-forest-account-evidence"), allow(dead_code))]
+#![cfg_attr(not(feature = "legacy-width8"), allow(dead_code))]
 
 #[cfg(test)]
 extern crate std;
@@ -24,6 +25,8 @@ pub mod nullifier;
 pub mod pair_dispatch;
 #[cfg(feature = "pair-forest-account-evidence")]
 pub mod pair_forest;
+#[cfg(feature = "pair-forest-account-evidence")]
+pub mod pair_forest_w24;
 #[cfg(feature = "pair-forest-account-evidence")]
 pub(crate) mod pair_forest_dispatch;
 pub(crate) mod pair_processor;

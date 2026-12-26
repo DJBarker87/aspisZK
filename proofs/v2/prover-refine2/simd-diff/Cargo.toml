@@ -1,0 +1,17 @@
+[package]
+name = "simd_diff"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# sha2 0.10.9 is the version locked for the V2-PIN-1 prover tree (Cargo.lock entry
+# "sha2 0.10.9"); the browser kernel still calls it for odd Merkle tails.
+[dependencies]
+sha2 = "=0.10.9"
+
+[profile.release]
+opt-level = 3
+debug-assertions = true
+overflow-checks = true
+
+[workspace]

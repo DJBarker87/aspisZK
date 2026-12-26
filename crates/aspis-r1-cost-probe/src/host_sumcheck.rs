@@ -195,14 +195,14 @@
     /// when a column does not have 1024 rows (matching the first `point_claims` call of `prove_sumcheck`).
     pub fn prove_sumcheck_folded<
         H: aspis_core::Digest32,
-        F: FnMut(&[[QM31; 29]; 3], &[QM31; 10]) -> Result<QM31, Error>,
+        F: FnMut(&[[QM31; 29]; 3], &[QM31; 10]) -> Result<WideExact, Error>,
     >(
         transcript: &mut SemanticTranscript<H>,
         output: &mut Vec<u8>,
-        initial_claim: QM31,
+        initial_claim: WideExact,
         columns: &[Vec<QM31>; 29],
         mut compose: F,
-    ) -> Result<([QM31; 10], QM31), Error> {
+    ) -> Result<([QM31; 10], WideExact), Error> {
         #[cfg(test)]
         if reference_requested() {
             return prove_sumcheck(transcript, output, initial_claim, |point| {
@@ -219,14 +219,14 @@
 
     fn prove_sumcheck_folded_full<
         H: aspis_core::Digest32,
-        F: FnMut(&[[QM31; 29]; 3], &[QM31; 10]) -> Result<QM31, Error>,
+        F: FnMut(&[[QM31; 29]; 3], &[QM31; 10]) -> Result<WideExact, Error>,
     >(
         transcript: &mut SemanticTranscript<H>,
         output: &mut Vec<u8>,
-        initial_claim: QM31,
+        initial_claim: WideExact,
         columns: &[Vec<QM31>; 29],
         compose: &mut F,
-    ) -> Result<([QM31; 10], QM31), Error> {
+    ) -> Result<([QM31; 10], WideExact), Error> {
         let mut tables = Folded::new(columns);
         let mut point = [QM31::ZERO; 10];
         let mut running = initial_claim;
@@ -253,17 +253,17 @@
 
     fn prove_folded_round<
         H: aspis_core::Digest32,
-        F: FnMut(&[[QM31; 29]; 3], &[QM31; 10]) -> Result<QM31, Error>,
+        F: FnMut(&[[QM31; 29]; 3], &[QM31; 10]) -> Result<WideExact, Error>,
     >(
         transcript: &mut SemanticTranscript<H>,
         output: &mut Vec<u8>,
         tables: &mut Folded,
         columns: &[Vec<QM31>; 29],
         point: &mut [QM31; 10],
-        running: QM31,
+        running: WideExact,
         round: u32,
         compose: &mut F,
-    ) -> Result<QM31, Error> {
+    ) -> Result<WideExact, Error> {
         let values = folded_round_values(tables, columns, point, round, compose)?;
         let next = finish_round(transcript, output, point, running, round, &values)?;
         if round < 9 {
@@ -303,18 +303,21 @@
         transcript: &mut SemanticTranscript<H>,
         output: &mut Vec<u8>,
         point: &mut [QM31; 10],
-        running: QM31,
+        running: WideExact,
         round: u32,
-        values: &[QM31; 28],
-    ) -> Result<QM31, Error> {
-        let polynomial = interpolate(values);
-        if state_only_boundary_sum(&polynomial) != running {
+        values: &[WideExact; 28],
+    ) -> Result<WideExact, Error> {
+        let lo = interpolate(&values.map(|x|x.c0()));
+        let hi = interpolate(&values.map(|x|x.c1()));
+        let polynomial: [WideExact;28] = core::array::from_fn(|i|WideExact::new(lo[i], hi[i]));
+        if WideExact::new(state_only_boundary_sum(&lo), state_only_boundary_sum(&hi)) != running {
             return Err(Error::Boundary { round: round as usize });
         }
-        let framed = wire::record(15 + round as u8, &wire::encode_value_slice(&wide_values(&polynomial)))?;
+        let framed = wire::record(15 + round as u8, &wire::encode_value_slice(&polynomial))?;
         point[round as usize] = transcript.semantic(15 + round as u8, &framed)?; crate::prover::check_extra_mask_challenges(round, point)?;
         output.extend_from_slice(&framed);
-        Ok(evaluate_state_only_polynomial(&polynomial, point[round as usize]))
+        let x = point[round as usize];
+        Ok(WideExact::new(evaluate_state_only_polynomial(&lo,x), evaluate_state_only_polynomial(&hi,x)))
     }
 
     /// The folded tables, lane-major, `size` entries per lane, coordinate `round` the top index bit.
@@ -400,13 +403,13 @@
     }
 
     /// `round_values` with the original oracle, claims from the folded tables.
-    fn folded_round_values<F: FnMut(&[[QM31; 29]; 3], &[QM31; 10]) -> Result<QM31, Error>>(
+    fn folded_round_values<F: FnMut(&[[QM31; 29]; 3], &[QM31; 10]) -> Result<WideExact, Error>>(
         tables: &Folded,
         columns: &[Vec<QM31>; 29],
         point: &mut [QM31; 10],
         round: u32,
         compose: &mut F,
-    ) -> Result<[QM31; 28], Error> {
+    ) -> Result<[WideExact; 28], Error> {
         let remaining = 9 - round;
         let half = 1usize << remaining;
         // Suffix bit of coordinate c (c > round) is bit 9 - c of the assignment.
@@ -424,7 +427,7 @@
         } else {
             false
         };
-        let mut values = [QM31::ZERO; 28];
+        let mut values = [WideExact::ZERO; 28];
         let mut sample = 0u32;
         while sample < 28 {
             point[round as usize] = QM31::from_cm31(CM31::from_m31(M31(sample)));
@@ -446,7 +449,7 @@
         Ok(values)
     }
 
-    fn folded_sample_sum<F: FnMut(&[[QM31; 29]; 3], &[QM31; 10]) -> Result<QM31, Error>>(
+    fn folded_sample_sum<F: FnMut(&[[QM31; 29]; 3], &[QM31; 10]) -> Result<WideExact, Error>>(
         plain: &[QM31],
         absorbed: &[QM31],
         columns: &[Vec<QM31>; 29],
@@ -456,8 +459,8 @@
         half: usize,
         flips: usize,
         compose: &mut F,
-    ) -> Result<QM31, Error> {
-        let mut value = QM31::ZERO;
+    ) -> Result<WideExact, Error> {
+        let mut value = WideExact::ZERO;
         let mut assignment = 0usize;
         while assignment < half {
             set_suffix(point, round, remaining, assignment);
@@ -1002,4 +1005,357 @@ fn set_suffix_pin(point: &mut [QM31; 10], round: usize, remaining: usize, assign
             assert_eq!(a, [QM31::ZERO; 10]);
         }
     }
+}
+
+// BEGIN POINT EXPERIMENT
+
+pub(crate) mod point {
+    use super::*;
+    fn points(x:&[WideExact;10])->[[WideExact;10];3] {
+        use aspis_statement::pool_v1::point_poseidon::{successor_point,xor12_point};
+        [*x,successor_point(x),xor12_point(x)]
+    }
+    pub fn claims(columns:&[Vec<WideExact>;29],x:&[WideExact;10])->[[WideExact;29];3] {
+        points(x).map(|q|carried_claims(columns,&q))
+    }
+    fn set_suffix(point: &mut [WideExact; 10], round: u32, remaining: u32, assignment: usize) {
+        let mut offset = 0u32;
+        while offset < remaining {
+            point[(round + 1 + offset) as usize] =
+                if (assignment >> (remaining - 1 - offset)) & 1 == 0 { WideExact::ZERO } else { WideExact::ONE };
+            offset += 1;
+        }
+    }
+
+    pub(crate) fn prove<
+        H: aspis_core::Digest32,
+        F: FnMut(&[[WideExact; 29]; 3], &[WideExact; 10]) -> Result<WideExact, Error>,
+    >(
+        transcript: &mut SemanticTranscript<H>,
+        output: &mut Vec<u8>,
+        initial_claim: WideExact,
+        columns: &[Vec<WideExact>; 29],
+        compose: &mut F,
+    ) -> Result<([WideExact; 10], WideExact), Error> {
+        let mut tables = Folded::new(columns);
+        let mut point = [WideExact::ZERO; 10];
+        let mut running = initial_claim;
+        let mut round = 0u32;
+        while round < 10 {
+            running = prove_folded_round(
+                transcript,
+                output,
+                &mut tables,
+                columns,
+                &mut point,
+                running,
+                round,
+                compose,
+            )?;
+            round += 1;
+        }
+        let claims = points(&point).map(|q| carried_claims(columns,&q));
+        if compose(&claims, &point)? != running {
+            return Err(Error::Terminal);
+        }
+        Ok((point, running))
+    }
+
+    fn prove_folded_round<
+        H: aspis_core::Digest32,
+        F: FnMut(&[[WideExact; 29]; 3], &[WideExact; 10]) -> Result<WideExact, Error>,
+    >(
+        transcript: &mut SemanticTranscript<H>,
+        output: &mut Vec<u8>,
+        tables: &mut Folded,
+        columns: &[Vec<WideExact>; 29],
+        point: &mut [WideExact; 10],
+        running: WideExact,
+        round: u32,
+        compose: &mut F,
+    ) -> Result<WideExact, Error> {
+        let values = folded_round_values(tables, columns, point, round, compose)?;
+        let next = finish_round(transcript, output, point, running, round, &values)?;
+        if round < 9 {
+            tables.fold(round, point[round as usize]);
+        }
+        Ok(next)
+    }
+
+    fn finish_round<H: aspis_core::Digest32>(
+        transcript: &mut SemanticTranscript<H>,
+        output: &mut Vec<u8>,
+        point: &mut [WideExact; 10],
+        running: WideExact,
+        round: u32,
+        values: &[WideExact; 28],
+    ) -> Result<WideExact, Error> {
+        let lo = interpolate(&values.map(|x|x.c0()));
+        let hi = interpolate(&values.map(|x|x.c1()));
+        let polynomial: [WideExact;28] = core::array::from_fn(|i|WideExact::new(lo[i], hi[i]));
+        if WideExact::new(state_only_boundary_sum(&lo), state_only_boundary_sum(&hi)) != running {
+            return Err(Error::Boundary { round: round as usize });
+        }
+        let framed = wire::record(15 + round as u8, &wire::encode_value_slice(&polynomial))?;
+        point[round as usize] = transcript.point_sample(15 + round as u8, &framed)?;
+        output.extend_from_slice(&framed);
+        let x = point[round as usize];
+        Ok(polynomial.iter().rev().fold(WideExact::ZERO,|a,b|a.mul(x).add(*b)))
+    }
+
+    /// The folded tables, lane-major, `size` entries per lane, coordinate `round` the top index bit.
+    /// `plain`: coordinates 0..round fixed to the challenges. `absorbed`: the same, except that coordinates 6 and
+    /// 7 are fixed to one minus the challenge.
+    struct Folded {
+        plain: Vec<WideExact>,
+        absorbed: Vec<WideExact>,
+        size: usize,
+    }
+
+    impl Folded {
+        fn new(columns: &[Vec<WideExact>; 29]) -> Folded {
+            let mut plain = Vec::with_capacity(29 * 1024);
+            let mut lane = 0;
+            while lane < 29 {
+                plain.extend_from_slice(&columns[lane]);
+                lane += 1;
+            }
+            Folded { absorbed: plain.clone(), plain, size: 1024 }
+        }
+
+        /// Fixes coordinate `round` (the top bit) to `challenge`.
+        fn fold(&mut self, round: u32, challenge: WideExact) {
+            let absorbed = if round == 6 || round == 7 { WideExact::ONE.sub(challenge) } else { challenge };
+            self.plain = fold_table(&self.plain, self.size, challenge);
+            self.absorbed = fold_table(&self.absorbed, self.size, absorbed);
+            self.size /= 2;
+        }
+    }
+
+    /// (1 - r) lo + r hi for every lane and lower index, as lo + r (hi - lo).
+    fn fold_table(table: &[WideExact], size: usize, r: WideExact) -> Vec<WideExact> {
+        let half = size / 2;
+        let mut out = Vec::with_capacity(29 * half);
+        let mut lane = 0;
+        while lane < 29 {
+            fold_lane(table, lane * size, half, r, &mut out);
+            lane += 1;
+        }
+        out
+    }
+
+    fn fold_lane(table: &[WideExact], base: usize, half: usize, r: WideExact, out: &mut Vec<WideExact>) {
+        let mut i = 0;
+        while i < half {
+            let lo = table[base + i];
+            let hi = table[base + half + i];
+            out.push(lo.add(r.mul(hi.sub(lo))));
+            i += 1;
+        }
+    }
+
+    /// The table at top coordinate s (lo + s (hi - lo)), or with `flip` at 1 - s (hi - s (hi - lo)), for every
+    /// lane and suffix; lane-major with size / 2 entries per lane.
+    fn line_values(table: &[WideExact], size: usize, sample: u32, flip: bool) -> Vec<WideExact> {
+        let half = size / 2;
+        let mut out = Vec::with_capacity(29 * half);
+        let mut lane = 0;
+        while lane < 29 {
+            line_values_lane(table, lane * size, half, sample, flip, &mut out);
+            lane += 1;
+        }
+        out
+    }
+
+    fn line_values_lane(
+        table: &[WideExact],
+        base: usize,
+        half: usize,
+        sample: u32,
+        flip: bool,
+        out: &mut Vec<WideExact>,
+    ) {
+        let mut i = 0;
+        while i < half {
+            let lo = table[base + i];
+            let hi = table[base + half + i];
+            let step = hi.sub(lo).mul_m31(M31(sample));
+            out.push(if flip { hi.sub(step) } else { lo.add(step) });
+            i += 1;
+        }
+    }
+
+    /// `round_values` with the original oracle, claims from the folded tables.
+    fn folded_round_values<F: FnMut(&[[WideExact; 29]; 3], &[WideExact; 10]) -> Result<WideExact, Error>>(
+        tables: &Folded,
+        columns: &[Vec<WideExact>; 29],
+        point: &mut [WideExact; 10],
+        round: u32,
+        compose: &mut F,
+    ) -> Result<[WideExact; 28], Error> {
+        let remaining = 9 - round;
+        let half = 1usize << remaining;
+        // Suffix bit of coordinate c (c > round) is bit 9 - c of the assignment.
+        let mut flips = 0usize;
+        if round < 6 {
+            flips |= 8;
+        }
+        if round < 7 {
+            flips |= 4;
+        }
+        let flip_sample = if round == 6 {
+            true
+        } else if round == 7 {
+            true
+        } else {
+            false
+        };
+        let mut values = [WideExact::ZERO; 28];
+        let mut sample = 0u32;
+        while sample < 28 {
+            point[round as usize] = WideExact::from_qm31(QM31::from_cm31(CM31::from_m31(M31(sample))));
+            let plain = line_values(&tables.plain, tables.size, sample, false);
+            let absorbed = line_values(&tables.absorbed, tables.size, sample, flip_sample);
+            values[sample as usize] = folded_sample_sum(
+                &plain,
+                &absorbed,
+                columns,
+                point,
+                round,
+                remaining,
+                half,
+                flips,
+                compose,
+            )?;
+            sample += 1;
+        }
+        Ok(values)
+    }
+
+    fn folded_sample_sum<F: FnMut(&[[WideExact; 29]; 3], &[WideExact; 10]) -> Result<WideExact, Error>>(
+        plain: &[WideExact],
+        absorbed: &[WideExact],
+        columns: &[Vec<WideExact>; 29],
+        point: &mut [WideExact; 10],
+        round: u32,
+        remaining: u32,
+        half: usize,
+        flips: usize,
+        compose: &mut F,
+    ) -> Result<WideExact, Error> {
+        let mut value = WideExact::ZERO;
+        let mut assignment = 0usize;
+        while assignment < half {
+            set_suffix(point, round, remaining, assignment);
+            let claims = folded_claims(plain, absorbed, columns, point, half, flips, assignment);
+            value = value.add(compose(&claims, point)?);
+            assignment += 1;
+        }
+        Ok(value)
+    }
+
+    fn folded_claims(
+        plain: &[WideExact],
+        absorbed: &[WideExact],
+        columns: &[Vec<WideExact>; 29],
+        point: &[WideExact; 10],
+        half: usize,
+        flips: usize,
+        assignment: usize,
+    ) -> [[WideExact; 29]; 3] {
+        let next = if assignment + 1 < half {
+            gather_lane_claims(plain, half, assignment + 1)
+        } else {
+            carried_claims(columns, &points(point)[1])
+        };
+        [
+            gather_lane_claims(plain, half, assignment),
+            next,
+            gather_lane_claims(absorbed, half, assignment ^ flips),
+        ]
+    }
+
+    fn gather_lane_claims(table: &[WideExact], half: usize, index: usize) -> [WideExact; 29] {
+        let mut out = [WideExact::ZERO; 29];
+        let mut lane = 0;
+        while lane < 29 {
+            out[lane] = table[lane * half + index];
+            lane += 1;
+        }
+        out
+    }
+
+    /// The 29 multilinear extensions at `q` from the rows: the equality weights of the coordinates before the
+    /// trailing Boolean ones, computed once and shared by the lanes.
+    fn carried_claims(columns: &[Vec<WideExact>; 29], q: &[WideExact; 10]) -> [WideExact; 29] {
+        let trailing = trailing_boolean_count(q);
+        let prefix_len = 10 - trailing;
+        let suffix = pack_boolean_suffix(q, prefix_len);
+        let weights = prefix_weights(q, prefix_len);
+        let mut out = [WideExact::ZERO; 29];
+        let mut lane = 0;
+        while lane < 29 {
+            out[lane] = weighted_column_sum(&columns[lane], &weights, trailing as u32, suffix);
+            lane += 1;
+        }
+        out
+    }
+
+    fn trailing_boolean_count(q: &[WideExact; 10]) -> usize {
+        let mut trailing = 0usize;
+        while trailing < 10 && (q[9 - trailing] == WideExact::ZERO || q[9 - trailing] == WideExact::ONE) {
+            trailing += 1;
+        }
+        trailing
+    }
+
+    fn pack_boolean_suffix(q: &[WideExact; 10], prefix_len: usize) -> usize {
+        let mut suffix = 0usize;
+        let mut c = prefix_len;
+        while c < 10 {
+            suffix = (suffix << 1u32) | usize::from(q[c] == WideExact::ONE);
+            c += 1;
+        }
+        suffix
+    }
+
+    fn prefix_weights(q: &[WideExact; 10], prefix_len: usize) -> Vec<WideExact> {
+        let mut weights = Vec::with_capacity(1usize << (prefix_len as u32));
+        weights.push(WideExact::ONE);
+        let mut c = 0;
+        while c < prefix_len {
+            weights = expand_weights(&weights, q[c]);
+            c += 1;
+        }
+        weights
+    }
+
+    fn expand_weights(weights: &[WideExact], coord: WideExact) -> Vec<WideExact> {
+        let mut next = Vec::with_capacity(2 * weights.len());
+        let mut i = 0;
+        while i < weights.len() {
+            let high = weights[i].mul(coord);
+            next.push(weights[i].sub(high));
+            next.push(high);
+            i += 1;
+        }
+        next
+    }
+
+    fn weighted_column_sum(
+        column: &[WideExact],
+        weights: &[WideExact],
+        trailing: u32,
+        suffix: usize,
+    ) -> WideExact {
+        let mut sum = WideExact::ZERO;
+        let mut p = 0;
+        while p < weights.len() {
+            sum = sum.add(weights[p].mul(column[(p << trailing) | suffix]));
+            p += 1;
+        }
+        sum
+    }
+
+
 }

@@ -30,34 +30,22 @@ impl<H: Digest32> Transcript<H> {
         let out=if nonzero {crate::sampler::gamma_sample(&block)} else {crate::sampler::ordinary_sample(&block)};
         crate::trace::value(4,row as usize,out); out
     }
-    /// Final query-residual batching: at most 22 coefficients, so a nonzero
+    /// Final query-residual batching: at most 17 coefficients, so a nonzero
     /// residual has at most 21 roots even when sampled from the K subfield.
     /// Gamma and both folding challenges continue to use E.
     pub fn scalar_k(&mut self,row:u8,payload:&[u8])->aspis_core::field::QM31 {
         let out=crate::sampler::qm31_sample(&self.block(row,payload));
         crate::trace::value(4,row as usize,E::from_qm31(out)); out
     }
-    #[allow(unused_assignments)] pub fn queries(&mut self, row:u8, payload:&[u8])->Result<[u32;22],crate::verifier::Error> {
+    #[allow(unused_assignments)] pub fn queries(&mut self, row:u8, payload:&[u8])->Result<[u32;17],crate::verifier::Error> {
         self.absorb(row,payload);
-        let mut blocks=[[0;32];8];let mut advances=blocks; let mut state=self.state;
-        blocks[0]=self.hash.digest(&[&state,&[1]]);
-        advances[0]=self.hash.digest(&[&state,&[2]]);state=advances[0];
-        blocks[1]=self.hash.digest(&[&state,&[1]]);
-        advances[1]=self.hash.digest(&[&state,&[2]]);state=advances[1];
-        blocks[2]=self.hash.digest(&[&state,&[1]]);
-        advances[2]=self.hash.digest(&[&state,&[2]]);state=advances[2];
-        blocks[3]=self.hash.digest(&[&state,&[1]]);
-        advances[3]=self.hash.digest(&[&state,&[2]]);state=advances[3];
-        blocks[4]=self.hash.digest(&[&state,&[1]]);
-        advances[4]=self.hash.digest(&[&state,&[2]]);state=advances[4];
-        blocks[5]=self.hash.digest(&[&state,&[1]]);
-        advances[5]=self.hash.digest(&[&state,&[2]]);state=advances[5];
-        blocks[6]=self.hash.digest(&[&state,&[1]]);
-        advances[6]=self.hash.digest(&[&state,&[2]]);state=advances[6];
-        blocks[7]=self.hash.digest(&[&state,&[1]]);
-        advances[7]=self.hash.digest(&[&state,&[2]]);state=advances[7];
-        let (q,state)=aspis_core::r0_transcript::queries_from_pairs(&blocks,&advances).map_err(|_|crate::verifier::Error::Transcript)?;
-        self.state=state;
+        let hash = self.hash;
+        let (q, state) = cu_scan::queries_lazy(self.state, move |st| {
+            let b = hash.digest(&[st, &[1]]);
+            let a = hash.digest(&[st, &[2]]);
+            (b, a)
+        }).map_err(|_| crate::verifier::Error::Transcript)?;
+        self.state = state;
         { let u=q[0]; crate::trace::value(5,0,E::from_m31(aspis_core::field::M31(u))); }
         { let u=q[1]; crate::trace::value(5,1,E::from_m31(aspis_core::field::M31(u))); }
         { let u=q[2]; crate::trace::value(5,2,E::from_m31(aspis_core::field::M31(u))); }
@@ -75,11 +63,88 @@ impl<H: Digest32> Transcript<H> {
         { let u=q[14]; crate::trace::value(5,14,E::from_m31(aspis_core::field::M31(u))); }
         { let u=q[15]; crate::trace::value(5,15,E::from_m31(aspis_core::field::M31(u))); }
         { let u=q[16]; crate::trace::value(5,16,E::from_m31(aspis_core::field::M31(u))); }
-        { let u=q[17]; crate::trace::value(5,17,E::from_m31(aspis_core::field::M31(u))); }
-        { let u=q[18]; crate::trace::value(5,18,E::from_m31(aspis_core::field::M31(u))); }
-        { let u=q[19]; crate::trace::value(5,19,E::from_m31(aspis_core::field::M31(u))); }
-        { let u=q[20]; crate::trace::value(5,20,E::from_m31(aspis_core::field::M31(u))); }
-        { let u=q[21]; crate::trace::value(5,21,E::from_m31(aspis_core::field::M31(u))); }
         Ok(q)
     }
+}
+
+mod cu_scan {
+ type Rank=[u32;8];
+ pub enum QuerySampleError { DrawLimitExhausted{accepted:usize,max_draws:usize} }
+pub const QUERY_COUNT: usize = 17;
+pub const QUERY_BOUND: u32 = 1 << 24;
+pub const QUERY_MAX_DRAWS: usize = 64;
+
+fn block_rank(block: &[u8; 32]) -> Rank {
+    core::array::from_fn(|i| {
+        let j = 4 * i;
+        u32::from_le_bytes([block[j], block[j + 1], block[j + 2], block[j + 3]])
+    })
+}
+fn query_words(block: &[u8; 32]) -> [u32; 8] {
+    let rank = block_rank(block);
+    core::array::from_fn(|i| rank[i] & (QUERY_BOUND - 1))
+}
+#[derive(Default)]
+struct QueryScan {
+    accepted: [u32; QUERY_COUNT],
+    accepted_len: usize,
+    draws: usize,
+}
+impl QueryScan {
+    /// Checks before each word, with no check after the last word. In
+    /// particular, success on word 8 is detected in the next block.
+    fn scan(&mut self, block: &[u8; 32]) -> bool {
+        let words = query_words(block); let mut i = 0usize; while i < 8 { let candidate = words[i];
+            if self.accepted_len == QUERY_COUNT || self.draws == QUERY_MAX_DRAWS {
+                return true;
+            }
+            self.draws += 1;
+            if !self.accepted[..self.accepted_len].contains(&candidate) {
+                self.accepted[self.accepted_len] = candidate;
+                self.accepted_len += 1;
+            }
+        i += 1; }
+        false
+    }
+
+    fn finish(self) -> Result<[u32; QUERY_COUNT], QuerySampleError> {
+        if self.accepted_len == QUERY_COUNT {
+            Ok(self.accepted)
+        } else {
+            Err(QuerySampleError::DrawLimitExhausted {
+                accepted: self.accepted_len,
+                max_draws: QUERY_MAX_DRAWS,
+            })
+        }
+    }
+}
+pub fn queries_lazy<F: FnMut(&[u8; 32]) -> ([u8; 32], [u8; 32])>(
+    mut state: [u8; 32],
+    mut next_pair: F,
+) -> Result<([u32; QUERY_COUNT], [u8; 32]), QuerySampleError> {
+    let mut scan = QueryScan::default();
+    for _ in 0..8 {
+        let (block, advance) = next_pair(&state);
+        state = advance;
+        if scan.scan(&block) {
+            break;
+        }
+    }
+    Ok((scan.finish()?, state))
+}
+#[allow(dead_code)]
+pub fn queries_from_pairs(
+    blocks: &[[u8; 32]; 8],
+    advances: &[[u8; 32]; 8],
+) -> Result<([u32; QUERY_COUNT], [u8; 32]), QuerySampleError> {
+    let mut scan = QueryScan::default();
+    let mut state = advances[7];
+    for k in 0..8 {
+        if scan.scan(&blocks[k]) {
+            state = advances[k];
+            break;
+        }
+    }
+    Ok((scan.finish()?, state))
+}
 }

@@ -12,7 +12,7 @@
 //!   parse or hash, so every Fiat-Shamir message keeps its byte definition;
 //! - C1, C2 and the folded tree are binary trees; authentication is one
 //!   multiproof per tree per transaction batch (queries 0..SPLIT in stage 1,
-//!   SPLIT..22 in stage 2), from fixed, zero-padded node slots;
+//!   SPLIT..17 in stage 2), from fixed, zero-padded node slots;
 //! - the checkpoint hashes the compact stored bytes.
 use super::*;
 use crate::compact::{self, CodecError, OPENING, SLOT_NODES, SPLIT};
@@ -56,7 +56,7 @@ fn canonical_scan(proof: &[u8]) -> Result<(), Error> {
     echeck(&proof[compact::OFF_INACTIVE..compact::OFF_INACTIVE + 32], false)?;
     echeck(&proof[compact::OFF_ROUND0..compact::OFF_FOLDED_ROOT], false)?;
     echeck(&proof[compact::OFF_ROUND1..compact::OFF_OPENINGS], false)?;
-    for i in 0..22 {
+    for i in 0..17 {
         scan_opening(opening(proof, i))?;
     }
     Ok(())
@@ -104,17 +104,30 @@ fn canonical_scan_words(proof: &[u8]) -> Result<(), Error> {
         const ONES: u64 = 0x0000_0001_0000_0001;
         const HIGHS: u64 = 0x8000_0000_8000_0000;
         let mut bad = 0u64;
-        for w in bytes.chunks_exact(8) {
+        let mut chunks=bytes.chunks_exact(48);
+        for block in &mut chunks {
+            let x = u64::from_le_bytes(block[0..8].try_into().unwrap());
+            bad |= x | x.wrapping_add(ONES);
+            let x = u64::from_le_bytes(block[8..16].try_into().unwrap());
+            bad |= x | x.wrapping_add(ONES);
+            let x = u64::from_le_bytes(block[16..24].try_into().unwrap());
+            bad |= x | x.wrapping_add(ONES);
+            let x = u64::from_le_bytes(block[24..32].try_into().unwrap());
+            bad |= x | x.wrapping_add(ONES);
+            let x = u64::from_le_bytes(block[32..40].try_into().unwrap());
+            bad |= x | x.wrapping_add(ONES);
+            let x = u64::from_le_bytes(block[40..48].try_into().unwrap());
+            bad |= x | x.wrapping_add(ONES);
+        }
+        for w in chunks.remainder().chunks_exact(8) {
             let x = u64::from_le_bytes([w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]]);
             bad |= x | x.wrapping_add(ONES);
         }
         bytes.len() % 8 == 0 && bad & HIGHS == 0
     }
-    let mut ok = limbs_ok(&proof[compact::OFF_Y1..compact::OFF_INACTIVE])
-        && limbs_ok(&proof[compact::OFF_INACTIVE..compact::OFF_INACTIVE + 32])
-        && limbs_ok(&proof[compact::OFF_ROUND0..compact::OFF_FOLDED_ROOT])
+    let mut ok = limbs_ok(&proof[compact::OFF_Y1..compact::OFF_FOLDED_ROOT])
         && limbs_ok(&proof[compact::OFF_ROUND1..compact::OFF_OPENINGS]);
-    for i in 0..22 {
+    for i in 0..17 {
         let q = opening(proof, i);
         ok = ok && limbs_ok(&q[..608]) && limbs_ok(&q[672..800]);
     }
@@ -129,7 +142,7 @@ fn canonical_scan_pinned(proof: &[u8]) -> Result<(), Error> {
     echeck(&proof[compact::OFF_INACTIVE..compact::OFF_INACTIVE + 32], false)?;
     echeck(&proof[compact::OFF_ROUND0..compact::OFF_FOLDED_ROOT], false)?;
     echeck(&proof[compact::OFF_ROUND1..compact::OFF_OPENINGS], false)?;
-    for i in 0..22 {
+    for i in 0..17 {
         let q = opening(proof, i);
         for s in 0..4 {
             for l in 0..26 {
@@ -164,7 +177,7 @@ fn wide_view<'a>(proof: &'a [u8], semantic: &'a [u8], y1: &'a [u8]) -> Result<Vi
 
 
 #[inline(always)]
-fn batch_keys(queries: &[u32; 22], lo: usize, n: usize, tree: usize) -> [u64; multiproof::MAX_BATCH] {
+fn batch_keys(queries: &[u32; 17], lo: usize, n: usize, tree: usize) -> [u64; multiproof::MAX_BATCH] {
     let mut keys = [0u64; multiproof::MAX_BATCH];
     for j in 0..n {
         let u = queries[lo + j];
@@ -191,18 +204,9 @@ fn sort_batch_keys(mut keys: [u64; multiproof::MAX_BATCH], n: usize) -> [u64; mu
 #[inline(always)]
 fn batch_leaf<H: Digest32>(hash: H, tree: usize, q: &[u8]) -> [u8; 32] {
     match tree {
-        0 => {
-            let salt: [u8; 32] = q[608..640].try_into().unwrap();
-            private_leaf_hash_with_digest(hash, merkle::C1_TAG, &q[..480], &salt)
-        }
-        1 => {
-            let salt: [u8; 32] = q[640..672].try_into().unwrap();
-            private_leaf_hash_with_digest(hash, merkle::C2_TAG, &q[480..608], &salt)
-        }
-        _ => {
-            let salt: [u8; 32] = q[800..832].try_into().unwrap();
-            private_leaf_hash_with_digest(hash, 0x72, &q[672..800], &salt)
-        }
+        0 => private_leaf_hash_with_digest(hash, merkle::C1_TAG, &q[..480], q[608..640].try_into().unwrap()),
+        1 => private_leaf_hash_with_digest(hash, merkle::C2_TAG, &q[480..608], q[640..672].try_into().unwrap()),
+        _ => private_leaf_hash_with_digest(hash, 0x72, &q[672..800], q[800..832].try_into().unwrap()),
     }
 }
 
@@ -234,7 +238,7 @@ fn batch_merkle<H: Digest32>(proof: &[u8], p: &Prepared, folded_root: &[u8; 32],
 }
 
 #[inline(always)]
-fn batch_merkle_values<H: Digest32>(proof: &[u8], queries: [u32; 22], roots: [[u8; 32]; 3], batch: usize, hash: H) -> Result<(), Error> {
+fn batch_merkle_values<H: Digest32>(proof: &[u8], queries: [u32; 17], roots: [[u8; 32]; 3], batch: usize, hash: H) -> Result<(), Error> {
     let mut idx = [0u32; multiproof::MAX_BATCH];
     let mut val = [[0u8; 32]; multiproof::MAX_BATCH];
     let [root0, root1, root2] = roots;
@@ -246,8 +250,8 @@ fn batch_merkle_values<H: Digest32>(proof: &[u8], queries: [u32; 22], roots: [[u
 
 #[cfg(not(feature = "merkle-single-pass"))]
 #[inline(always)]
-fn batch_tree<H: Digest32>(proof: &[u8], queries: [u32; 22], root: [u8; 32], batch: usize, tree: usize, idx: &mut [u32; multiproof::MAX_BATCH], val: &mut [[u8; 32]; multiproof::MAX_BATCH], hash: H) -> Result<(), Error> {
-    let (lo, hi) = if batch == 0 { (0, SPLIT) } else { (SPLIT, 22) };
+fn batch_tree<H: Digest32>(proof: &[u8], queries: [u32; 17], root: [u8; 32], batch: usize, tree: usize, idx: &mut [u32; multiproof::MAX_BATCH], val: &mut [[u8; 32]; multiproof::MAX_BATCH], hash: H) -> Result<(), Error> {
+    let (lo, hi) = if batch == 0 { (0, SPLIT) } else { (SPLIT, 17) };
     let n = hi - lo;
     let s = 3 * batch + tree;
     let keys = sort_batch_keys(batch_keys(&queries, lo, n, tree), n);
@@ -283,8 +287,8 @@ fn batch_tree<H: Digest32>(proof: &[u8], queries: [u32; 22], root: [u8; 32], bat
 /// Aspis new gate (replaces the pinned `batch_tree` when `merkle-single-pass` is on); equality with the pinned function is owed.
 #[cfg(feature = "merkle-single-pass")]
 #[inline(always)]
-fn batch_tree<H: Digest32>(proof: &[u8], queries: [u32; 22], root: [u8; 32], batch: usize, tree: usize, idx: &mut [u32; multiproof::MAX_BATCH], val: &mut [[u8; 32]; multiproof::MAX_BATCH], hash: H) -> Result<(), Error> {
-    let (lo, hi) = if batch == 0 { (0, SPLIT) } else { (SPLIT, 22) };
+fn batch_tree<H: Digest32>(proof: &[u8], queries: [u32; 17], root: [u8; 32], batch: usize, tree: usize, idx: &mut [u32; multiproof::MAX_BATCH], val: &mut [[u8; 32]; multiproof::MAX_BATCH], hash: H) -> Result<(), Error> {
+    let (lo, hi) = if batch == 0 { (0, SPLIT) } else { (SPLIT, 17) };
     let n = hi - lo;
     let s = 3 * batch + tree;
     let keys = sort_batch_keys(batch_keys(&queries, lo, n, tree), n);
@@ -460,9 +464,9 @@ fn tx2_common<H: Digest32>(public_bytes: &[u8], proof: &[u8], checkpoint: &[u8],
     let folded_root: [u8; 32] = proof[compact::OFF_FOLDED_ROOT..compact::OFF_ROUND1].try_into().unwrap();
     batch_merkle(proof, &p, &folded_root, 1, hash)?;
     mark(obs, Phase::Merkle(SPLIT));
-    let geometry = QueryGeometry::for_range(&p.queries, a.next, 22)?;
+    let geometry = QueryGeometry::for_range(&p.queries, a.next, 17)?;
     let pending = BatchedWeights::new(&a.weights)?;
-    let (a, pending) = query_loop(proof, &p, a, &g, obs, &geometry, pending, 22)?;
+    let (a, pending) = query_loop(proof, &p, a, &g, obs, &geometry, pending, 17)?;
     // End the loop accumulator borrow before finishing its weights.
     let Accumulator { mut weights, rhs, power, next } = a;
     pending.finish(&mut weights);

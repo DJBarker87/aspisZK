@@ -1,0 +1,170 @@
+28:pub struct WideExact {
+29:    c0: QM31,
+30:    c1: QM31,
+37:    pub const U: QM31 = QM31 {
+42:        c0: QM31::ZERO,
+43:        c1: QM31::ZERO,
+46:        c0: QM31::ONE,
+47:        c1: QM31::ZERO,
+49:    pub const V: Self = Self {
+50:        c0: QM31::ZERO,
+51:        c1: QM31::ONE,
+55:    pub fn new(c0: QM31, c1: QM31) -> Self {
+76:            c1: QM31::ZERO,
+112:    pub fn mul(self, rhs: Self) -> Self {
+158:            c0: QM31 {c0: CM31 {a:z0,b:z1}, c1: CM31 {a:z4,b:z5}},
+159:            c1: QM31 {c0: CM31 {a:z2,b:z3}, c1: CM31 {a:z6,b:z7}},
+209:            c0: QM31 {c0: CM31 {a:z0,b:z1}, c1: CM31 {a:z4,b:z5}},
+210:            c1: QM31 {c0: CM31 {a:z2,b:z3}, c1: CM31 {a:z6,b:z7}},
+263:    pub fn mul_re3(self, rhs: Self) -> Self {
+306:    pub fn mul_qm31(self, rhs: QM31) -> Self {
+318:    pub fn mul_m31(self, rhs: M31) -> Self {
+342:            c0: QM31 {
+352:            c1: QM31 {
+781:            c0: QM31 { c0: CM31 { a: M31(a), b: M31(b) }, c1: CM31 { a: M31(c), b: M31(d) } },
+782:            c1: QM31 { c0: CM31 { a: M31(e), b: M31(f) }, c1: CM31 { a: M31(g), b: M31(h) } },
+23:pub struct M31(pub u32);
+255:pub struct CM31 {
+430:/// QM31 = CM31[u] / (u^2 - (2 + i)). Element c0 + c1*u. (stwo parameterization)
+432:pub struct QM31 {
+873:/// The non-residue R = 2 + i used to define QM31.
+876:    // (2 + i)(a + bi) = (2a - b) + (a + 2b) i
+1190:    let mut power = QM31::ONE;
+1195:            power = prepared_gamma.mul(power);
+1240:    let mut accumulator = coefficients[72];
+1245:        accumulator = prepared_x8.mul(accumulator).add(block_value);
+1321:        let mut outer = [[0u64; 6]; 4];
+1394:        let mut power = QM31::ONE;
+1397:            power = power.mul(gamma);
+1419:        let mut outer = [[0u64; 6]; 4];
+1472:        let mut outer = [[0u64; 6]; 4];
+1626:        let mut outer = [[0u64; 4]; 4];
+2096:            let mut outer = [0u64; 9];
+2152:        let mut outer = [[0u64; 9]; 3];
+2227:    let mut accumulator = M31::ONE;
+2230:        accumulator = accumulator.mul(*value);
+2420:        // u^2 = 2 + i
+3208:            let values_for = |salt: u32| {
+3670:                let r = same(|| std::hint::black_box(x).mul(std::hint::black_box(y)), || frozen_qm31_mul(std::hint::black_box(x), std::hint::black_box(y)), &(x, y));
+3672:                if r == 0 { equal += 1 } else { panicked += 1 }
+3704:                let r = same(|| std::hint::black_box(x).mul_add(std::hint::black_box(y), std::hint::black_box(z)), || frozen_qm31_mul_add(std::hint::black_box(x), std::hint::black_box(y), std::hint::black_box(z)), &(x, y, z));
+3706:                if r == 0 { equal += 1 } else { panicked += 1 }
+3737:                let r = same(|| std::hint::black_box(x).square(), || frozen_qm31_square(std::hint::black_box(x)), &x);
+3739:                if r == 0 { equal += 1 } else { panicked += 1 }
+3843:            let r = self.next();
+19:    pub fn evaluate<T: CodeField>(&self, coefficients: &[T], depth: usize) -> Result<Vec<T>, Error> {
+21:        if coefficients.len() == 1 {
+22:            return filled(count, coefficients[0]);
+24:        let mut even = filled(coefficients.len() / 2, T::ZERO)?;
+26:        split_coefficients(coefficients, &mut even, &mut odd);
+40:        channels.push(self.evaluate(&channel_coefficients(message, 0), 0)?);
+41:        channels.push(self.evaluate(&channel_coefficients(message, 1), 0)?);
+42:        channels.push(self.evaluate(&channel_coefficients(message, 2), 0)?);
+43:        channels.push(self.evaluate(&channel_coefficients(message, 3), 0)?);
+56:    Base(Vec<M31>),
+57:    Secure(Vec<QM31>),
+62:            Self::Base(w) => E::from_m31(w[i]),
+63:            Self::Secure(w) => E::from_qm31(w[i]),
+67:/// C1 can be constructed before λ/χ; C2 separately after them. The 29-entry
+167:        for msg in &mut saved { *msg=variant.coefficients(msg); }
+220:// ===== Extraction helpers (pv-rw-b-20261110). Behaviour-preserving rewrites of the
+269:fn split_coefficients<T: CodeField>(coefficients: &[T], even: &mut [T], odd: &mut [T]) {
+272:        even[j] = coefficients[2 * j];
+273:        odd[j] = coefficients[2 * j + 1];
+284:fn channel_coefficients<T: CodeField>(message: &Message<T>, s: usize) -> [T; 256] {
+317:            lanes.copy_from_slice(&[26, 27]);
+342:fn base_coefficients(coefficients: &Message<E>) -> Message<M31> {
+346:        out[i] = M31(coefficients[i].to_limbs()[0]);
+351:fn secure_coefficients(coefficients: &Message<E>) -> Message<QM31> {
+355:        out[i] = coefficients[i].c0();
+367:    // Enc consumes coefficients. W_l = Enc(t_l ∘ π⁻¹), D13.
+368:    let coefficients = variant.coefficients(message);
+369:    if lane < 26 {
+370:        Ok(Word::Base(domain.encode(&base_coefficients(&coefficients))?))
+372:        Ok(Word::Secure(domain.encode(&secure_coefficients(&coefficients))?))
+388:        if lane_has_high_limbs(&messages[l], if l < 26 { 1 } else { 4 }) {
+402:        let width = if lanes[j] < 26 { 4 } else { 16 };
+444:fn opening_values(c: &Commitment, at: usize, mut values: [[E; 29]; 4], j: usize) -> [[E; 29]; 4] {
+456:/// pv-rw-b-20261110: the pinned (4bb3b3f) bodies, kept verbatim under cfg(test)
+491:    fn original_evaluate<T: CodeField>(d: &EncodingDomain, coefficients: &[T], depth: usize) -> Result<Vec<T>, Error> {
+493:        if coefficients.len() == 1 {
+494:            return filled(nodes.len(), coefficients[0]);
+496:        let mut even = filled(coefficients.len() / 2, T::ZERO)?;
+36:fn write_c1_columns(messages:&mut [Message<E>],columns:&[Column<'_>;27]) {
+317:    let mut noised_c1=compiled.semantic_c1.clone();
+318:    let applied=apply_pool_v1_pair_forest_mask_material_v1(&mut noised_c1,material).map_err(|_|Error::Semantic)?;
+320:    let d_vec=reserved.derive_pool_v1_pair_forest_zero_factor_d_with_digest(hash,context).map_err(mask_error)?;
+321:    if d_vec.len()!=1024 { return Err(Error::Semantic); }
+322:    let d: [K;1024]=core::array::from_fn(|i|d_vec[i]);
+325:    let h1_padding: [K;1024]=core::array::from_fn(|i|applied.h1_padding[i]);
+328:    let c1_columns_inactive_balanced=count_inactive_balanced(&noised_c1.c1,&masks);
+347:    let mut backend=Backend{hash,variant,domain:EncodingDomain::new().map_err(|_|Error::Allocation)?,messages:vec![[E::ZERO;1024];29],c1:None,c2:None,c1_salts,c2_salts};
+348:    let sem=crate::host_semantic::build_with_material(public,compiled,&noised_c1,&applied.mask_only_c1,&d,&g,&h1_padding,&mut backend,hash,variant).map_err(semantic_error)?;
+350:    let h1_total_balanced=is_some_zero(&aspis_statement::state_only_copy_helper_sum(&sem.columns[26]));
+466:    let z1=Point{x:E::from_qm31(sem.z[1].x),y:E::from_qm31(sem.z[1].y)};
+557:fn opening_coefficients(variant:Variant,messages:&[Message<E>])->Vec<Message<E>> {
+1034:        let hit=POLES.with(|p| p.borrow().contains(&k));
+1041:        let hit=EXHAUST.with(|p| p.borrow().contains(&k));
+1142:    fn write_c1_columns_pinned(messages:&mut [Message<E>],columns:&[Column<'_>;27]) {
+1283:        let backend=|rng:&mut Rng,with_salts:bool| Backend{hash:TestDigest,variant:Variant::S2,domain:EncodingDomain::new().unwrap(),messages:vec![[E::ZERO;1024];29],c1:None,c2:None,
+2007:    let hash=LegacyHashFn(hash);
+2011:    let mut noised_c1=compiled.semantic_c1.clone();
+2012:    let applied=apply_pool_v1_pair_forest_mask_material_v1(&mut noised_c1,material).map_err(|_|Error::Semantic)?;
+2014:    let d_vec=reserved.derive_pool_v1_pair_forest_zero_factor_d_with_digest(hash,context).map_err(mask_error)?;
+2015:    if d_vec.len()!=1024 { return Err(Error::Semantic); }
+2016:    let d: [K;1024]=core::array::from_fn(|i|d_vec[i]);
+2019:    let h1_padding: [K;1024]=core::array::from_fn(|i|applied.h1_padding[i]);
+2022:    let c1_columns_inactive_balanced=count_inactive_balanced(&noised_c1.c1,&masks);
+2041:    let mut backend=Backend{hash,variant,domain:EncodingDomain::new().map_err(|_|Error::Allocation)?,messages:vec![[E::ZERO;1024];29],c1:None,c2:None,c1_salts,c2_salts};
+2042:    let sem=crate::host_semantic::point_with_material(public,compiled,&noised_c1,&applied.mask_only_c1,&d,&g,&h1_padding,&mut backend,hash,variant).map_err(semantic_error)?;
+2046:    let z1=Point{x:E::from_qm31(sem.z[1].x),y:E::from_qm31(sem.z[1].y)};
+569:    openings: &StateOnlyPoseidonOpenings,
+634:    openings: &StateOnlyPoseidonOpenings,
+759:    openings: &StateOnlyPoseidonOpenings,
+1051:    openings: &StateOnlyPoseidonOpenings,
+1119:    let low0 = PreparedQm31Multiplier::new(selectors.low[0]);
+1122:    let low11 = PreparedQm31Multiplier::new(selectors.low[11]);
+1125:    let low12 = PreparedQm31Multiplier::new(selectors.low[12]);
+1135:    openings: &StateOnlyPoseidonOpenings,
+1168:    openings: &StateOnlyPoseidonOpenings,
+1224:fn equality_value(left: &[QM31; 10], right: &[QM31; 10]) -> QM31 {
+1249:fn composition_pair(
+1276:    let openings=alloc::boxed::Box::new(StateOnlyPoseidonOpenings {
+1294:        let lo=evaluate_with_selectors(&openings.z,h1_z,&selectors,lambda,chi,append,variant);
+1295:        let hi=evaluate_with_selectors(&openings.z,g,&selectors,lambda2,chi2,append,variant);
+1309:        composition.add(QM31::V.mul(high)),
+1362:pub(super) fn partial_range(openings: &StateOnlyPoseidonOpenings) -> [QM31; 31] {
+1387:        let lo=|i:usize|QM31::from_qm31(wide[i].c0());
+1388:        let hi=|i:usize|QM31::from_qm31(wide[i].c1());
+1389:        let (composition,g,h,active)=composition_pair(public,claims,alpha,lo(13),lo(14),lo(12),hi(12),hi(13),hi(14))?;
+1390:        let eq=equality_value(&core::array::from_fn(|i|wide[i]),alpha);
+1391:        let mu=wide[10];
+1393:        Ok(eq.mul(composition).add(coefficient.mul(h.add(QM31::V.mul(g)))))
+1398:fn path_packed(packed:&mut [QM31;24],selector:QM31,openings:&StateOnlyPoseidonOpenings) {
+1426:        let openings=StateOnlyPoseidonOpenings{z:core::array::from_fn(|_|e()),succ_z:core::array::from_fn(|_|e()),xor12_z:core::array::from_fn(|_|e())};
+3:pub use aspis_core::field::{M31,CM31,QM31 as K,WideExact as QM31};
+11:        let mode=if h==K::ZERO {0}else if h.c0.b==M31::ZERO && h.c1==CM31::ZERO {1}else{2};
+15:    pub fn mul(&self,x:QM31)->QM31 {
+16:        if self.mode==0 {return x.mul_qm31(self.value.c0());}
+17:        if self.mode==1 {
+37:    pub fn push(&mut self,x:QM31,y:QM31) {
+52:    pub fn push(&mut self,x:QM31,y:M31) {
+2:use aspis_core::circle::{secure_ood_circle_point_from_parameter, SecureCirclePoint};
+3:use aspis_core::field::{WideExact, CM31, M31, P, QM31};
+58:pub fn qm31_sample(block: &[u8; 32]) -> QM31 {
+60:    QM31 {
+61:        c0: CM31::new(M31(digits[0]), M31(digits[1])),
+62:        c1: CM31::new(M31(digits[2]), M31(digits[3])),
+144:        QM31 {
+145:            c0: CM31::new(M31(digits[0]), M31(digits[1])),
+146:            c1: CM31::new(M31(digits[2]), M31(digits[3])),
+148:        QM31 {
+149:            c0: CM31::new(M31(digits[4]), M31(digits[5])),
+150:            c1: CM31::new(M31(digits[6]), M31(digits[7])),
+175:pub fn ordinary_sample(block: &[u8; 32]) -> WideExact {
+194:pub fn circle_sample(block: &[u8; 32], row: CircleRow) -> SecureCirclePoint {
+209:    fn old_sample(block: &[u8; 32]) -> QM31 {
+221:        QM31 {
+222:            c0: CM31::new(M31(digits[0]), M31(digits[1])),
+223:            c1: CM31::new(M31(digits[2]), M31(digits[3])),
+351:            ordinary_sample(block).to_le_bytes(),

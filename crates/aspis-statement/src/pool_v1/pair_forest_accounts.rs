@@ -22,21 +22,21 @@ pub const POOL_V1_PAIR_FOREST_LANE_COUNT: usize = 8;
 pub const POOL_V1_PAIR_FOREST_ALL_LANES_MASK: u8 = 0xff;
 
 pub const POOL_V1_PAIR_FOREST_MASTER_MAGIC: [u8; 4] = *b"ASM8";
-pub const POOL_V1_PAIR_FOREST_MASTER_VERSION: u8 = 2;
+pub const POOL_V1_PAIR_FOREST_MASTER_VERSION: u8 = 4;
 pub const POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES: usize = 384;
 
 pub const POOL_V1_PAIR_FOREST_LANE_MAGIC: [u8; 4] = *b"ASL8";
-pub const POOL_V1_PAIR_FOREST_LANE_VERSION: u8 = 2;
+pub const POOL_V1_PAIR_FOREST_LANE_VERSION: u8 = 4;
 pub const POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES: usize = 80;
 pub const POOL_V1_PAIR_FOREST_LANE_ACCOUNT_BYTES: usize =
     POOL_V1_PAIR_FOREST_LANE_HEADER_BYTES + POOL_V1_TREE_STATE_ACCOUNT_BYTES;
 
 pub const POOL_V1_PAIR_FOREST_CHECKPOINT_MAGIC: [u8; 4] = *b"ASC8";
-pub const POOL_V1_PAIR_FOREST_CHECKPOINT_VERSION: u8 = 2;
+pub const POOL_V1_PAIR_FOREST_CHECKPOINT_VERSION: u8 = 4;
 pub const POOL_V1_PAIR_FOREST_CHECKPOINT_ACCOUNT_BYTES: usize = 192;
 
-/// Separate binding for the account forest.  Existing V1 single-tree images
-/// must fail closed rather than acquire these semantics by reinterpretation.
+/// Account forest binding for the V2-PIN-5 domain-separated pair-leaf relation.
+/// The embedded version bytes isolate PIN-5 accounts from PIN-3/PIN-4 forests.
 pub const POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING: [u8; 32] = [
     b'A',
     b'S',

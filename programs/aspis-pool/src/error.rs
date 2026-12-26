@@ -60,6 +60,8 @@ pub enum PoolV1ProgramError {
     InvalidInstructionsSysvar = 0x4153_2037,
     InvalidDeliveryCarrier = 0x4153_2038,
     DeliveryDigestMismatch = 0x4153_2039,
+    StaleDepositLeafIndex = 0x4153_203A,
+    PaymentExpired = 0x4153_203B,
 }
 
 impl From<PoolV1ProgramError> for ProgramError {

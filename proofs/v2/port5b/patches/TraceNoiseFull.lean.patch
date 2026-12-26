@@ -1,0 +1,774 @@
+--- a/docs/v2-128/prover-refine3/TraceNoiseFull.lean
++++ b/src/TraceNoiseFull.lean
+@@ -1,13 +1,14 @@
+ import TraceNoise
+ import Assumptions
+-import P6.Free
+-import P6.Noise
++import Priv3.P6.Free
++import Priv3.P5.Matrices
++import Priv3.P6.Noise
+ import Priv.P14.Owner
+ import Priv.P9.Expanders
+ 
+ namespace V2.ProverRefine3
+ open Aeneas Aeneas.Std AspisV2Prover V2.Sound V2.Sound.IOP V2.Sound.IOP.Payment
+-open V2.ProverRefine2 V2.ZK V2.ZK.Concrete
++open V2.ProverRefine2 V2.ZK
+ open V2.Sound.RO
+ open V2.Sound.RO.Exchange
+ open V2.ZK.Hybrid.Lazy.PrivateDraws V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule
+@@ -37,18 +38,18 @@
+ @[simp] theorem uniformPMF_apply (α : Type*) [Fintype α] [Nonempty α] (x : α) :
+     uniformPMF α x = (Fintype.card α : ENNReal)⁻¹ := rfl
+ 
+-/-! ## A2: Full outer 8,250-cell loop of `apply_hiding_noise_24` and running-counter RO transport
++/-! ## A2: Full outer 8,246-cell loop of `apply_hiding_noise_24` and running-counter RO transport
+ 
+ Part A proves directly against `AspisV2Prover/Funs.lean` (`4dced9af`) that:
+-1. `ACTIVE_ROW_MASKS_24` matches `V2.ZK.Concrete.active` on all 64 blocks (`1,024` rows),
++1. `ACTIVE_ROW_MASKS_24` matches `V2.ZK3.Concrete.active` on all 64 blocks (`1,024` rows),
+    so the inactive-row bitmask test in `apply_hiding_noise_24_loop0_loop1` equals
+-   `Concrete.inactive (Payment.swapDigits row)`.
++   `V2.ZK3.Concrete.inactive (Payment.swapDigits row)`.
+ 2. The full nested loops `apply_hiding_noise_24_loop0` (`col = 0..26`),
+    `apply_hiding_noise_24_loop0_loop0` (`row = 0..1022`), and
+    `apply_hiding_noise_24_loop0_loop1` (`row = 0..1022` inactive-row sum + row-1023 balance)
+-   visit the exact 8,250 free cells in column-major order, leave every constrained cell
++   visit the exact 8,246 free cells in column-major order, leave every constrained cell
+    unchanged, write each drawn M31 value to its free cell, and set row 1023 of every column
+-   to `-inactive_sum`, matching `t + Concrete.freeMap x` across all 27 × 1,024 cells.
++   to `-inactive_sum`, matching `t + V2.ZK3.Concrete.freeMap x` across all 27 × 1,024 cells.
+ 
+ Part B proves the formal random-oracle transport from Rust's single running counter
+ (`0, 1, 2, ...`, advancing by 1 on a first-block hit and by 2 on a second-block hit) to the
+@@ -56,12 +57,12 @@
+ 1. `rustRunning2Block_pmf_eq_modelPairs`: under uniform independent blocks `Fin L → RDigest`
+    (`L ≥ 2 * n`), Rust's 2-block running-counter sampler has the **exact same PMF** on
+    `Option (Fin n → M)` as the model's fixed-pair sampler (`TV = 0`), and coordinate
+-   permutation from Rust's column-major order to `Concrete.source` preserves the exact PMF
++   permutation from Rust's column-major order to `V2.ZK3.Concrete.source` preserves the exact PMF
+    (`rustRunning2Block_perm_eq_modelPairs`).
+-2. Every counter queried by `rustRunning2Block 8250` lies strictly below `16,500`, so every
+-   `TRACE-NOISE` hash key lies inside `Priv.P9.Expanders`'s `16,500`-key set
+-   `{ blockKey x (u, .inr (.inl j)) | j : Blocks 8250 }`.
+-3. The 2-block failure probability across all 8,250 cells is bounded by `8250 / 2^496`, so
++2. Every counter queried by `rustRunning2Block 8246` lies strictly below `16,492`, so every
++   `TRACE-NOISE` hash key lies inside `Priv.P9.Expanders`'s `16,492`-key set
++   `{ blockKey x (u, .inr (.inl j)) | j : Blocks 8246 }`.
++3. The 2-block failure probability across all 8,246 cells is bounded by `8246 / 2^496`, so
+    the campaign bound plus the coupling tail across `n = 2^20` payments and `8` attempts stays
+    strictly below `620901 / 10^45 < dy 130` (`130.242762` bits), with no loose `2^(-248)`
+    counter-shift charge needed.
+@@ -164,12 +165,14 @@
+   have hlen : i.val < a.val.length := by rw [a.property]; exact hi
+   simp [Array.index_usize, List.getElem?_eq_getElem hlen]
+ 
+-/-! ### Part A.1: `ACTIVE_ROW_MASKS_24` matches `V2.ZK.Concrete.active` -/
++private theorem lastInactive_pin5 : V2.ZK3.Concrete.inactive 1023 = true := by decide
+ 
++/-! ### Part A.1: `ACTIVE_ROW_MASKS_24` matches `V2.ZK3.Concrete.active` -/
++
+ theorem active_row_masks_24_eq_active :
+     (List.range 64).all (fun b =>
+-      (ACTIVE_ROW_MASKS_24.val[b]?.getD 0#u16).val == V2.ZK.Concrete.active[b]?.getD 0) = true := by
+-  unfold ACTIVE_ROW_MASKS_24 V2.ZK.Concrete.active
++      (ACTIVE_ROW_MASKS_24.val[b]?.getD 0#u16).val == V2.ZK3.Concrete.active[b]?.getD 0) = true := by
++  unfold ACTIVE_ROW_MASKS_24 V2.ZK3.Concrete.active
+   decide
+ 
+ private theorem logical_row_inactive_mask (row : Usize) (hr : row.val < 1024) :
+@@ -180,7 +183,7 @@
+     ∃ i1 : U16,
+       Array.index_usize ACTIVE_ROW_MASKS_24 i = Result.ok i1 ∧
+       decide ((i1 &&& i4) = 0#u16) =
+-        V2.ZK.Concrete.inactive (Payment.swapDigits ⟨row.val, hr⟩).val := by
++        V2.ZK3.Concrete.inactive (Payment.swapDigits ⟨row.val, hr⟩).val := by
+   dsimp only
+   have hshr : (Usize.wrapping_shr row 4#u32).val = row.val / 16 := by
+     have hnb : (4 : ℕ) < UScalarTy.Usize.numBits := by
+@@ -203,7 +206,7 @@
+     rw [ACTIVE_ROW_MASKS_24.property]; exact hi64
+   let i1 := ACTIVE_ROW_MASKS_24.val[(Usize.wrapping_shr row 4#u32).val]'hlen64
+   refine ⟨i1, by simp [Array.index_usize, i1, List.getElem?_eq_getElem hlen64], ?_⟩
+-  have hact_eq : i1.val = V2.ZK.Concrete.active[row.val / 16]?.getD 0 := by
++  have hact_eq : i1.val = V2.ZK3.Concrete.active[row.val / 16]?.getD 0 := by
+     have hall := List.all_eq_true.mp active_row_masks_24_eq_active (row.val / 16) (List.mem_range.mpr (by omega))
+     simp only [beq_iff_eq] at hall
+     have hget : ACTIVE_ROW_MASKS_24.val[row.val / 16]?.getD 0#u16 = i1 := by
+@@ -211,9 +214,9 @@
+       rw [List.getElem?_eq_getElem hlen', Option.getD_some]
+       simp only [i1, hshr]
+     rw [← hget]; exact hall
+-  have hinv_row : V2.ZK.Concrete.row (Payment.swapDigits ⟨row.val, hr⟩).val = row.val :=
++  have hinv_row : V2.ZK3.Concrete.row (Payment.swapDigits ⟨row.val, hr⟩).val = row.val :=
+     congrArg Fin.val (Payment.involution ⟨row.val, hr⟩)
+-  unfold V2.ZK.Concrete.inactive
++  unfold V2.ZK3.Concrete.inactive
+   rw [hinv_row, ← hact_eq]
+   have hbit : (i1 &&& U16.wrapping_shl 1#u16 (UScalar.cast .U32 (row &&& 15#usize))).val =
+       if i1.val.testBit (row.val % 16) then 2 ^ (row.val % 16) else 0 := by
+@@ -230,10 +233,10 @@
+       fun heq => by have := congrArg UScalar.val heq; omega
+     simp [hne]
+ 
+-/-! ### Part A.2: Column-major free-cell enumeration (`8,250` cells) and `Trace24` model -/
++/-! ### Part A.2: Column-major free-cell enumeration (`8,246` cells) and `Trace24` model -/
+ 
+ def isFreeCell (r c : ℕ) : Bool :=
+-  decide (r < 1023 ∧ c < 27 ∧ 27 - Concrete.width (r / 16) (r % 16) ≤ c)
++  decide (r < 1023 ∧ c < 27 ∧ 27 - V2.ZK3.Concrete.width (r / 16) (r % 16) ≤ c)
+ 
+ /-- Number of free cells visited in column `c` at rows `< r`. -/
+ def freeCountColBefore (c r : ℕ) : ℕ :=
+@@ -256,19 +259,19 @@
+   rw [List.range_succ, List.map_append, List.sum_append]
+   simp
+ 
+-theorem freeCount_total_8250 : freeCountBeforeCol 27 = 8250 := by
++theorem freeCount_total_8246 : freeCountBeforeCol 27 = 8246 := by
+   have hrow_sum : ∀ r < 1023,
+       ((List.range 27).filter (fun c => isFreeCell r c)).length =
+-        Concrete.width (r / 16) (r % 16) := by
++        V2.ZK3.Concrete.width (r / 16) (r % 16) := by
+     intro r hr
+-    have hw : Concrete.width (r / 16) (r % 16) ≤ 27 := Concrete.widthCap _ _
++    have hw : V2.ZK3.Concrete.width (r / 16) (r % 16) ≤ 27 := V2.ZK3.Concrete.widthCap _ _
+     have hfilt : (List.range 27).filter (fun c => isFreeCell r c) =
+-        List.range' (27 - Concrete.width (r / 16) (r % 16)) (Concrete.width (r / 16) (r % 16)) := by
++        List.range' (27 - V2.ZK3.Concrete.width (r / 16) (r % 16)) (V2.ZK3.Concrete.width (r / 16) (r % 16)) := by
+       have h1 : (List.range 27).filter (fun c => isFreeCell r c) =
+-          (List.range 27).filter (fun c => decide (27 - Concrete.width (r / 16) (r % 16) ≤ c)) := by
++          (List.range 27).filter (fun c => decide (27 - V2.ZK3.Concrete.width (r / 16) (r % 16) ≤ c)) := by
+         apply List.filter_congr; intro c hc; simp [isFreeCell, hr, List.mem_range.mp hc]
+       rw [h1]
+-      generalize Concrete.width (r / 16) (r % 16) = w at hw ⊢
++      generalize V2.ZK3.Concrete.width (r / 16) (r % 16) = w at hw ⊢
+       have hsplit : List.range 27 = List.range (27 - w) ++ List.range' (27 - w) w := by
+         rw [List.range_eq_range', List.range_eq_range']
+         have h := (List.range'_append (s := 0) (m := 27 - w) (n := w) (step := 1)).symm
+@@ -309,7 +312,7 @@
+     apply Finset.sum_congr rfl; intro c _; rw [hcol_fin c, Finset.card_filter]
+   have hrow_fin : ∀ r : Fin 1023,
+       (∑ c : Fin 27, if isFreeCell r.val c.val then 1 else 0) =
+-        Concrete.width (r.val / 16) (r.val % 16) := by
++        V2.ZK3.Concrete.width (r.val / 16) (r.val % 16) := by
+     intro r
+     rw [← Finset.card_filter, ← hrow_sum r.val r.isLt,
+       ← List.toFinset_card_of_nodup (List.Nodup.filter _ List.nodup_range)]
+@@ -319,16 +322,16 @@
+     · intro _ _ _ _ h; exact Fin.ext h
+     · intro c hc; have hmem := List.mem_filter.mp (List.mem_toFinset.mp hc)
+       exact ⟨⟨c, List.mem_range.mp hmem.1⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hmem.2⟩, rfl⟩
+-  have h1024 : (∑ r : Fin 1023, Concrete.width (r.val / 16) (r.val % 16)) =
+-      ∑ r : Fin 1024, Concrete.width (r.val / 16) (r.val % 16) := by
+-    have hlast : Concrete.width (1023 / 16) (1023 % 16) = 0 := by decide
++  have h1024 : (∑ r : Fin 1023, V2.ZK3.Concrete.width (r.val / 16) (r.val % 16)) =
++      ∑ r : Fin 1024, V2.ZK3.Concrete.width (r.val / 16) (r.val % 16) := by
++    have hlast : V2.ZK3.Concrete.width (1023 / 16) (1023 % 16) = 0 := by decide
+     symm; rw [Fin.sum_univ_castSucc]; simp only [Fin.val_castSucc, Fin.val_last, hlast, add_zero]
+-  have hcard := Concrete.sizeFree
++  have hcard := V2.ZK3.Concrete.sizeFree
+   rw [Fintype.card_sigma, Fintype.sum_prod_type] at hcard
+-  have h1024_eq : (∑ r : Fin 1024, Concrete.width (r.val / 16) (r.val % 16)) =
+-      ∑ b : Fin 64, ∑ l : Fin 16, Fintype.card (Fin (Concrete.width b.val l.val)) := by
++  have h1024_eq : (∑ r : Fin 1024, V2.ZK3.Concrete.width (r.val / 16) (r.val % 16)) =
++      ∑ b : Fin 64, ∑ l : Fin 16, Fintype.card (Fin (V2.ZK3.Concrete.width b.val l.val)) := by
+     simp only [Fintype.card_fin]
+-    have hps : (∑ b : Fin 64, ∑ l : Fin 16, Concrete.width b.val l.val) = ∑ p : Fin 64 × Fin 16, Concrete.width p.1.val p.2.val := (Fintype.sum_prod_type (fun p : Fin 64 × Fin 16 => Concrete.width p.1.val p.2.val)).symm
++    have hps : (∑ b : Fin 64, ∑ l : Fin 16, V2.ZK3.Concrete.width b.val l.val) = ∑ p : Fin 64 × Fin 16, V2.ZK3.Concrete.width p.1.val p.2.val := (Fintype.sum_prod_type (fun p : Fin 64 × Fin 16 => V2.ZK3.Concrete.width p.1.val p.2.val)).symm
+     rw [hps]; conv_lhs => rw [← Equiv.sum_comp (finProdFinEquiv (m := 64) (n := 16))]
+     apply Finset.sum_congr rfl; intro p _
+     have hval : (finProdFinEquiv p).val = 16 * p.1.val + p.2.val := by simp [finProdFinEquiv]; omega
+@@ -353,8 +356,8 @@
+   | refl => exact le_rfl
+   | @step m _ ih => rw [freeCountBeforeCol_succ]; omega
+ 
+-theorem freeCellIndex_lt_8250 (c r : ℕ) (hf : isFreeCell r c = true) :
+-    freeCellIndex c r < 8250 := by
++theorem freeCellIndex_lt_8246 (c r : ℕ) (hf : isFreeCell r c = true) :
++    freeCellIndex c r < 8246 := by
+   unfold isFreeCell at hf
+   simp only [decide_eq_true_eq] at hf
+   obtain ⟨hr, hc, hw⟩ := hf
+@@ -365,7 +368,7 @@
+   have h3 : freeCountBeforeCol (c + 1) ≤ freeCountBeforeCol 27 :=
+     freeCountBeforeCol_mono (c + 1) 27 (by omega)
+   rw [freeCountBeforeCol_succ] at h3
+-  rw [freeCount_total_8250] at h3
++  rw [freeCount_total_8246] at h3
+   unfold freeCellIndex; omega
+ 
+ theorem freeCellIndex_inj (c1 r1 c2 r2 : ℕ)
+@@ -397,11 +400,11 @@
+   · have hle := freeCountColBefore_mono c1 (r2 + 1) r1 (by omega)
+     rw [freeCountColBefore_succ, h2] at hle; simp at hle; omega
+ 
+-/-- Bijection between `Concrete.Free` and `Fin 8250` in Rust's exact column-major order. -/
+-def rustFreeEquiv : Concrete.Free ≃ Fin 8250 :=
++/-- Bijection between `V2.ZK3.Concrete.Free` and `Fin 8246` in Rust's exact column-major order. -/
++def rustFreeEquiv : V2.ZK3.Concrete.Free ≃ Fin 8246 :=
+   Equiv.ofBijective
+-    (fun u => ⟨freeCellIndex (Concrete.col u).val (finProdFinEquiv u.1).val,
+-      freeCellIndex_lt_8250 _ _ (by
++    (fun u => ⟨freeCellIndex (V2.ZK3.Concrete.col u).val (finProdFinEquiv u.1).val,
++      freeCellIndex_lt_8246 _ _ (by
+         unfold isFreeCell
+         have hv : (finProdFinEquiv u.1).val = 16 * u.1.1.val + u.1.2.val := by simp [finProdFinEquiv]; omega
+         have hdiv : (finProdFinEquiv u.1).val / 16 = u.1.1.val := by have := u.1.2.isLt; omega
+@@ -410,17 +413,17 @@
+           have hlt := (finProdFinEquiv u.1).isLt
+           by_contra hge
+           have heq : (finProdFinEquiv u.1).val = 1023 := by omega
+-          have hw0 : Concrete.width u.1.1.val u.1.2.val = 0 := by
++          have hw0 : V2.ZK3.Concrete.width u.1.1.val u.1.2.val = 0 := by
+             rw [← hdiv, ← hmod, heq]; decide
+           have := u.2.isLt; omega
+-        have hc27 : (Concrete.col u).val < 27 := (Concrete.col u).isLt
+-        have hge : 27 - Concrete.width u.1.1.val u.1.2.val ≤ (Concrete.col u).val := by
+-          change 27 - Concrete.width u.1.1.val u.1.2.val ≤ 27 - Concrete.width u.1.1.val u.1.2.val + u.2.val; omega
++        have hc27 : (V2.ZK3.Concrete.col u).val < 27 := (V2.ZK3.Concrete.col u).isLt
++        have hge : 27 - V2.ZK3.Concrete.width u.1.1.val u.1.2.val ≤ (V2.ZK3.Concrete.col u).val := by
++          change 27 - V2.ZK3.Concrete.width u.1.1.val u.1.2.val ≤ 27 - V2.ZK3.Concrete.width u.1.1.val u.1.2.val + u.2.val; omega
+         simp [hne1023, hc27, hdiv, hmod, hge])⟩)
+     ((Fintype.bijective_iff_injective_and_card _).mpr ⟨fun u1 u2 heq => by
+       have hv := congrArg Fin.val heq
+       dsimp only at hv
+-      have hf (u : Concrete.Free) : isFreeCell (finProdFinEquiv u.1).val (Concrete.col u).val = true := by
++      have hf (u : V2.ZK3.Concrete.Free) : isFreeCell (finProdFinEquiv u.1).val (V2.ZK3.Concrete.col u).val = true := by
+         unfold isFreeCell
+         have hv' : (finProdFinEquiv u.1).val = 16 * u.1.1.val + u.1.2.val := by simp [finProdFinEquiv]; omega
+         have hdiv : (finProdFinEquiv u.1).val / 16 = u.1.1.val := by have := u.1.2.isLt; omega
+@@ -429,21 +432,21 @@
+           have hlt := (finProdFinEquiv u.1).isLt
+           by_contra hge
+           have heq' : (finProdFinEquiv u.1).val = 1023 := by omega
+-          have hw0 : Concrete.width u.1.1.val u.1.2.val = 0 := by
++          have hw0 : V2.ZK3.Concrete.width u.1.1.val u.1.2.val = 0 := by
+             rw [← hdiv, ← hmod, heq']; decide
+           have := u.2.isLt; omega
+-        have hge : 27 - Concrete.width u.1.1.val u.1.2.val ≤ (Concrete.col u).val := by
+-          change 27 - Concrete.width u.1.1.val u.1.2.val ≤ 27 - Concrete.width u.1.1.val u.1.2.val + u.2.val; omega
+-        simp [hne1023, (Concrete.col u).isLt, hdiv, hmod, hge]
++        have hge : 27 - V2.ZK3.Concrete.width u.1.1.val u.1.2.val ≤ (V2.ZK3.Concrete.col u).val := by
++          change 27 - V2.ZK3.Concrete.width u.1.1.val u.1.2.val ≤ 27 - V2.ZK3.Concrete.width u.1.1.val u.1.2.val + u.2.val; omega
++        simp [hne1023, (V2.ZK3.Concrete.col u).isLt, hdiv, hmod, hge]
+       obtain ⟨hc, hr⟩ := freeCellIndex_inj _ _ _ _ (hf u1) (hf u2) hv
+-      have h1 : Concrete.col u1 = Concrete.col u2 := Fin.ext hc
+-      have h2 : Concrete.coeff u1 = Concrete.coeff u2 := congrArg Payment.swapDigits (Fin.ext hr)
+-      exact Concrete.independent (Prod.ext h1 h2),
+-      by rw [Concrete.sizeFree, Fintype.card_fin]⟩)
++      have h1 : V2.ZK3.Concrete.col u1 = V2.ZK3.Concrete.col u2 := Fin.ext hc
++      have h2 : V2.ZK3.Concrete.coeff u1 = V2.ZK3.Concrete.coeff u2 := congrArg Payment.swapDigits (Fin.ext hr)
++      exact V2.ZK3.Concrete.independent (Prod.ext h1 h2),
++      by rw [V2.ZK3.Concrete.sizeFree, Fintype.card_fin]⟩)
+ 
+-/-- Coordinate permutation `Fin 8250 ≃ Fin 8250` from Rust's column-major order to `Concrete.source`. -/
+-def rustToModelOrder : Fin 8250 ≃ Fin 8250 :=
+-  rustFreeEquiv.symm.trans Concrete.source
++/-- Coordinate permutation `Fin 8246 ≃ Fin 8246` from Rust's column-major order to `V2.ZK3.Concrete.source`. -/
++def rustToModelOrder : Fin 8246 ≃ Fin 8246 :=
++  rustFreeEquiv.symm.trans V2.ZK3.Concrete.source
+ 
+ /-- Trace24 cell reader and well-formedness. -/
+ def traceCell (tr : Trace24) (c r : ℕ) : M31 :=
+@@ -958,7 +961,7 @@
+     have hfc_succ := freeCountColBefore_succ col.val s.val
+     have hfc_mono := freeCountColBefore_mono col.val (s.val + 1) 1023 (by omega)
+     by_cases hfr : isFreeCell s.val col.val = true
+-    · have hcond : decide (27 - Concrete.width (s.val / 16) (s.val % 16) ≤ col.val) = true := by
++    · have hcond : decide (27 - V2.ZK3.Concrete.width (s.val / 16) (s.val % 16) ≤ col.val) = true := by
+         unfold isFreeCell at hfr; simp only [decide_eq_true_eq] at hfr; exact decide_eq_true hfr.2.2
+       rw [hcond] at hfree_eq
+       have hdiff : freeCountColBefore col.val 1023 - freeCountColBefore col.val s.val =
+@@ -1075,7 +1078,7 @@
+             have hne_pair : ¬ (c = col.val ∧ r = s.val) := by
+               rintro ⟨rfl, rfl⟩; exact hcase ⟨rfl, le_rfl, hlt1023, hfr⟩
+             simp [hne_pair]
+-    · have hcond : decide (27 - Concrete.width (s.val / 16) (s.val % 16) ≤ col.val) = false := by
++    · have hcond : decide (27 - V2.ZK3.Concrete.width (s.val / 16) (s.val % 16) ≤ col.val) = false := by
+         unfold isFreeCell at hfr; simp only [decide_eq_true_eq, not_and] at hfr
+         exact decide_eq_false (hfr hlt1023 hcol)
+       rw [hcond] at hfree_eq
+@@ -1120,7 +1123,7 @@
+     (hacc_v : absM31 acc =
+       ∑ r ∈ Finset.range s.val,
+         if hr : r < 1024 then
+-          if Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val then absM31 (traceCell tr col.val r) else 0
++          if V2.ZK3.Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val then absM31 (traceCell tr col.val r) else 0
+         else 0) :
+     ∃ sum_out : M31,
+       apply_hiding_noise_24_loop0_loop1 { start := s, «end» := 1023#usize } tr col acc =
+@@ -1129,7 +1132,7 @@
+       absM31 sum_out =
+         ∑ r ∈ Finset.range 1023,
+           if hr : r < 1024 then
+-            if Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val then absM31 (traceCell tr col.val r) else 0
++            if V2.ZK3.Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val then absM31 (traceCell tr col.val r) else 0
+           else 0 := by
+   generalize hrem : 1023 - s.val = rem
+   induction rem generalizing s acc with
+@@ -1180,14 +1183,14 @@
+         have heq_v : tr.aux.val[i6.val]'(by rw [tr.aux.property]; exact hi3) =
+             tr.aux.val[col.val - 24]'(by rw [tr.aux.property]; omega) := by simp [hi6_val]
+         rw [← heq_v, List.getElem?_eq_getElem (by omega), Option.getD_some]
+-    by_cases hin : Concrete.inactive (Payment.swapDigits ⟨s.val, hs1024⟩).val = true
++    by_cases hin : V2.ZK3.Concrete.inactive (Payment.swapDigits ⟨s.val, hs1024⟩).val = true
+     · have hmask0 : (i1 &&& U16.wrapping_shl 1#u16 (UScalar.cast .U32 (s &&& 15#usize))) = 0#u16 :=
+         of_decide_eq_true (hinact_eq.trans hin)
+       obtain ⟨acc1, hadd, hacc1_c, hacc1_v⟩ := m31_add_refines acc (traceCell tr col.val s.val) hacc_c (hwf.2.2 col.val s.val hcol hs1024)
+       have hacc1_sum : absM31 acc1 =
+           ∑ r ∈ Finset.range s1.val,
+             if hr : r < 1024 then
+-              if Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val then absM31 (traceCell tr col.val r) else 0
++              if V2.ZK3.Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val then absM31 (traceCell tr col.val r) else 0
+             else 0 := by
+         rw [hs1, Finset.sum_range_succ, hacc1_v, hacc_v, dite_eq_left hs1024, ite_eq_left hin]
+       obtain ⟨sum_out, hloop, hsum_c, hsum_v⟩ := ih s1 (by omega) acc1 hacc1_c hacc1_sum (by omega)
+@@ -1223,7 +1226,7 @@
+       have hacc_sum' : absM31 acc =
+           ∑ r ∈ Finset.range s1.val,
+             if hr : r < 1024 then
+-              if Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val then absM31 (traceCell tr col.val r) else 0
++              if V2.ZK3.Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val then absM31 (traceCell tr col.val r) else 0
+             else 0 := by
+         rw [hs1, Finset.sum_range_succ, hacc_v, dite_eq_left hs1024, ite_eq_right hin, add_zero]
+       obtain ⟨sum_out, hloop, hsum_c, hsum_v⟩ := ih s1 (by omega) acc hacc_c hacc_sum' (by omega)
+@@ -1267,7 +1270,7 @@
+         absM31 (traceCell tr' c 1023) =
+           -(∑ r ∈ Finset.range 1023,
+             if hr : r < 1024 then
+-              if Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val then absM31 (traceCell tr' c r) else 0
++              if V2.ZK3.Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val then absM31 (traceCell tr' c r) else 0
+             else 0)) ∧
+       (∀ c, c < s.val → traceCell tr' c 1023 = traceCell tr c 1023) := by
+   generalize hrem : 27 - s.val = rem
+@@ -1464,7 +1467,7 @@
+         rw [ite_eq_right (by intro h; omega)] at hsr
+         have hne1023 : ¬ (s.val = s.val ∧ r = (1023#usize).val) := by
+           rintro ⟨_, hr'⟩; change r = 1023 at hr'; omega
+-        by_cases hin : Concrete.inactive (Payment.swapDigits ⟨r, hr1024⟩).val = true
++        by_cases hin : V2.ZK3.Concrete.inactive (Payment.swapDigits ⟨r, hr1024⟩).val = true
+         · rw [ite_eq_left hin, ite_eq_left hin, hsr, hcell2 s.val r hc hr1024, ite_eq_right hne1023]
+         · rw [ite_eq_right hin, ite_eq_right hin]
+       · exact hbal_rest c (by omega) hc
+@@ -1475,12 +1478,12 @@
+       exact hsp1
+ 
+ /-- **Headline A2 outer-loop refinement (`apply_hiding_noise_24`)**:
+-Whenever the two-block running-counter stepper `rustRunningSeq O seed 8250 0` returns
+-`some (ms, cnt_end)` (which holds with probability `≥ 1 - 8250 / 2^496`, and guarantees
+-`cnt_end ≤ 16500`), `apply_hiding_noise_24` in `AspisV2Prover/Funs.lean` (`4dced9af`):
++Whenever the two-block running-counter stepper `rustRunningSeq O seed 8246 0` returns
++`some (ms, cnt_end)` (which holds with probability `≥ 1 - 8246 / 2^496`, and guarantees
++`cnt_end ≤ 16492`), `apply_hiding_noise_24` in `AspisV2Prover/Funs.lean` (`4dced9af`):
+ 1. succeeds with `Result.ok tr'` and preserves `Trace24WF tr'`;
+ 2. leaves every constrained cell `(c, r)` (`r < 1023`, `¬ isFreeCell r c`) unchanged;
+-3. writes `ms[freeCellIndex c r]` to every one of the `8,250` free cells `(c, r)`;
++3. writes `ms[freeCellIndex c r]` to every one of the `8,246` free cells `(c, r)`;
+ 4. sets row `1023` of every column `c < 27` to `- ∑_{r < 1023, inactive(swapDigits r)} tr'[c, r]`,
+    so the inactive-row sum over all `1,024` rows vanishes in every column `c < 27`. -/
+ theorem apply_hiding_noise_24_full_refines {H : Type}
+@@ -1488,7 +1491,7 @@
+     (O : Bytes → Block) (hO : DigestSpec inst hash O)
+     (seed : Block) (tr : Trace24) (hwf : Trace24WF tr)
+     (ms : List M) (cnt_end : ℕ)
+-    (hseq : rustRunningSeq O seed 8250 0 = some (ms, cnt_end)) :
++    (hseq : rustRunningSeq O seed 8246 0 = some (ms, cnt_end)) :
+     ∃ tr' : Trace24,
+       apply_hiding_noise_24 inst tr hash seed = Result.ok tr' ∧
+       Trace24WF tr' ∧
+@@ -1501,16 +1504,16 @@
+         absM31 (traceCell tr' c 1023) =
+           -(∑ r ∈ Finset.range 1023,
+             if hr : r < 1024 then
+-              if Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val then absM31 (traceCell tr' c r) else 0
++              if V2.ZK3.Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val then absM31 (traceCell tr' c r) else 0
+             else 0)) ∧
+       (∀ c, c < 27 →
+         (∑ r : Fin 1024,
+-          if Concrete.inactive (Payment.swapDigits r).val then absM31 (traceCell tr' c r.val) else 0) = 0) := by
++          if V2.ZK3.Concrete.inactive (Payment.swapDigits r).val then absM31 (traceCell tr' c r.val) else 0) = 0) := by
+   have h0 : freeCountBeforeCol 0 = 0 := rfl
+   obtain ⟨tr', hloop, hwf', hcells, hbal, _⟩ :=
+     noise_outer_loop_refines inst hash O hO seed 0#usize (by decide) tr hwf 0#u64 ms cnt_end
+-      (by rw [freeCount_total_8250, show (0#usize).val = 0 from rfl, h0]; decide)
+-      (by rw [freeCount_total_8250, show (0#usize).val = 0 from rfl, h0, Nat.sub_zero]; exact hseq)
++      (by rw [freeCount_total_8246, show (0#usize).val = 0 from rfl, h0]; decide)
++      (by rw [freeCount_total_8246, show (0#usize).val = 0 from rfl, h0, Nat.sub_zero]; exact hseq)
+   refine ⟨tr', ?_, hwf', ?_, fun c hc => hbal c (Nat.zero_le _) hc, fun c hc => ?_⟩
+   · unfold apply_hiding_noise_24; rw [base_cols_24_ok, bind_ok]; exact hloop
+   · intro c r hc hr
+@@ -1520,19 +1523,19 @@
+   · rw [Fin.sum_univ_castSucc]
+     have h1023_sw : Payment.swapDigits (Fin.last 1023) = ⟨1023, by decide⟩ := by
+       apply Fin.ext; decide
+-    have h1023_in : Concrete.inactive 1023 = true := Concrete.lastInactive
++    have h1023_in : V2.ZK3.Concrete.inactive 1023 = true := lastInactive_pin5
+     rw [h1023_sw, h1023_in, ite_eq_left rfl]
+     have hsum_eq : (∑ x : Fin 1023,
+-        if Concrete.inactive (Payment.swapDigits x.castSucc).val = true then
++        if V2.ZK3.Concrete.inactive (Payment.swapDigits x.castSucc).val = true then
+           absM31 (traceCell tr' c x.castSucc.val) else 0) =
+         ∑ r ∈ Finset.range 1023,
+           if hr : r < 1024 then
+-            if Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val = true then
++            if V2.ZK3.Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val = true then
+               absM31 (traceCell tr' c r) else 0
+           else 0 := by
+       rw [← Fin.sum_univ_eq_sum_range (fun r =>
+         if hr : r < 1024 then
+-          if Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val = true then
++          if V2.ZK3.Concrete.inactive (Payment.swapDigits ⟨r, hr⟩).val = true then
+             absM31 (traceCell tr' c r) else 0
+         else 0) 1023]
+       apply Finset.sum_congr rfl; intro x _
+@@ -1540,7 +1543,7 @@
+       simp only [hx, ↓reduceDIte]; rfl
+     rw [hsum_eq, Fin.val_last, hbal c (Nat.zero_le _) hc, add_neg_cancel]
+ 
+-/-- Exact cell-by-cell equality between `apply_hiding_noise_24` and `t + Concrete.freeMap x`
++/-- Exact cell-by-cell equality between `apply_hiding_noise_24` and `t + V2.ZK3.Concrete.freeMap x`
+ when the unnoised input trace `tr` embeds a witness `t : IOP.Witness M` whose free cells are
+ zero and whose inactive rows sum to zero (`observe inactive t = 0`). -/
+ private theorem sum_filter_bij {α β γ : Type*} [Fintype α] [Fintype β] [AddCommMonoid γ]
+@@ -1570,32 +1573,32 @@
+     (hfree0 : ∀ c r, c < 27 → r < 1023 → isFreeCell r c = true → absM31 (traceCell tr c r) = 0)
+     (hbal_in : ∀ c : Fin 27,
+       (∑ r : Fin 1024,
+-        if Concrete.inactive (Payment.swapDigits r).val then absM31 (traceCell tr c.val r.val) else 0) = 0)
++        if V2.ZK3.Concrete.inactive (Payment.swapDigits r).val then absM31 (traceCell tr c.val r.val) else 0) = 0)
+     (ms : List M) (cnt_end : ℕ)
+-    (hseq : rustRunningSeq O seed 8250 0 = some (ms, cnt_end)) :
+-    let x : V2.ZK.V M 8250 := fun j => ms[(rustToModelOrder.symm j).val]?.getD 0
++    (hseq : rustRunningSeq O seed 8246 0 = some (ms, cnt_end)) :
++    let x : V2.ZK.V M 8246 := fun j => ms[(rustToModelOrder.symm j).val]?.getD 0
+     ∃ tr' : Trace24,
+       apply_hiding_noise_24 inst tr hash seed = Result.ok tr' ∧
+       Trace24WF tr' ∧
+       ∀ (c : Fin 27) (r : Fin 1024),
+         absM31 (traceCell tr' c.val r.val) =
+-          (t + Concrete.freeMap x) c (Payment.perm (Payment.number.symm r)) := by
++          (t + V2.ZK3.Concrete.freeMap x) c (Payment.perm (Payment.number.symm r)) := by
+   intro x
+   obtain ⟨tr', hrun, hwf', hcells, hbal, hsum0⟩ :=
+     apply_hiding_noise_24_full_refines inst hash O hO seed tr hwf ms cnt_end hseq
+   refine ⟨tr', hrun, hwf', fun c r => ?_⟩
+   have hfm_eval : ∀ (c : Fin 27) (r : Fin 1024),
+-      Concrete.freeMap x c (Payment.perm (Payment.number.symm r)) =
++      V2.ZK3.Concrete.freeMap x c (Payment.perm (Payment.number.symm r)) =
+         if hr : r.val < 1023 then
+           if hf : isFreeCell r.val c.val = true then ms[freeCellIndex c.val r.val]?.getD 0 else 0
+         else
+           -(∑ r0 : Fin 1023,
+-            if Concrete.inactive (Payment.swapDigits r0.castSucc).val = true ∧ isFreeCell r0.val c.val = true then
++            if V2.ZK3.Concrete.inactive (Payment.swapDigits r0.castSucc).val = true ∧ isFreeCell r0.val c.val = true then
+               ms[freeCellIndex c.val r0.val]?.getD 0
+             else 0) := by
+     intro c0 r0
+-    -- Compute `freeMap x` directly from `Concrete.dir`!
+-    rw [Concrete.freeMap, LinearMap.sum_apply, Finset.sum_apply, Finset.sum_apply]
++    -- Compute `freeMap x` directly from `V2.ZK3.Concrete.dir`!
++    rw [V2.ZK3.Concrete.freeMap, LinearMap.sum_apply, Finset.sum_apply, Finset.sum_apply]
+     simp only [LinearMap.smulRight_apply, LinearMap.proj_apply, Pi.smul_apply, smul_eq_mul]
+     by_cases hr0 : r0.val < 1023
+     · rw [dite_eq_left hr0]
+@@ -1608,32 +1611,32 @@
+           rw [Payment.involution, show Payment.swapDigits (1023 : Fin 1024) = 1023 by apply Fin.ext; decide] at this
+           exact this
+         exact (Nat.ne_of_lt hr0) (congrArg Fin.val this)
+-      have hterm (u : Concrete.Free) :
+-          x (Concrete.source u) * Concrete.dir u c0 (Payment.perm (Payment.number.symm r0)) =
+-            if Concrete.col u = c0 ∧ finProdFinEquiv u.1 = r0 then x (Concrete.source u) else 0 := by
+-        unfold Concrete.dir Concrete.unit
++      have hterm (u : V2.ZK3.Concrete.Free) :
++          x (V2.ZK3.Concrete.source u) * V2.ZK3.Concrete.dir u c0 (Payment.perm (Payment.number.symm r0)) =
++            if V2.ZK3.Concrete.col u = c0 ∧ finProdFinEquiv u.1 = r0 then x (V2.ZK3.Concrete.source u) else 0 := by
++        unfold V2.ZK3.Concrete.dir V2.ZK3.Concrete.unit
+         simp only [Pi.sub_apply]
+-        have hu2 : (if Concrete.inactive (Concrete.coeff u) = true then
+-            Pi.single (Concrete.col u) (Pi.single (Payment.number.symm 1023) (1 : M)) else (0 : IOP.Witness M)) c0
++        have hu2 : (if V2.ZK3.Concrete.inactive (V2.ZK3.Concrete.coeff u) = true then
++            Pi.single (V2.ZK3.Concrete.col u) (Pi.single (Payment.number.symm 1023) (1 : M)) else (0 : IOP.Witness M)) c0
+               (Payment.perm (Payment.number.symm r0)) = 0 := by
+           split_ifs
+-          · by_cases hc : c0 = Concrete.col u
++          · by_cases hc : c0 = V2.ZK3.Concrete.col u
+             · subst hc; rw [Pi.single_eq_same, Pi.single_eq_of_ne hne1023]
+             · rw [Pi.single_eq_of_ne hc]; rfl
+           · rfl
+         rw [hu2, sub_zero]
+-        by_cases hcu : Concrete.col u = c0
++        by_cases hcu : V2.ZK3.Concrete.col u = c0
+         · rw [hcu, Pi.single_eq_same]
+-          have hrow_iff : Payment.perm (Payment.number.symm r0) = Payment.number.symm (Concrete.coeff u) ↔
++          have hrow_iff : Payment.perm (Payment.number.symm r0) = Payment.number.symm (V2.ZK3.Concrete.coeff u) ↔
+               finProdFinEquiv u.1 = r0 := by
+             constructor
+             · intro h
+-              have hsw : Payment.swapDigits r0 = Concrete.coeff u :=
++              have hsw : Payment.swapDigits r0 = V2.ZK3.Concrete.coeff u :=
+                 Payment.number.symm.injective (by simpa [Payment.perm] using h)
+               have := congrArg Payment.swapDigits hsw
+-              rw [Payment.involution, Concrete.coeff, Payment.involution] at this
++              rw [Payment.involution, V2.ZK3.Concrete.coeff, Payment.involution] at this
+               exact this.symm
+-            · intro h; rw [← h]; simp [Concrete.coeff, Payment.perm]
++            · intro h; rw [← h]; simp [V2.ZK3.Concrete.coeff, Payment.perm]
+           by_cases hru : finProdFinEquiv u.1 = r0
+           · rw [ite_eq_left ⟨rfl, hru⟩, hrow_iff.mpr hru, Pi.single_eq_same, mul_one]
+           · rw [ite_eq_right (by simp [hru]), Pi.single_eq_of_ne (mt hrow_iff.mp hru), mul_zero]
+@@ -1644,17 +1647,17 @@
+         unfold isFreeCell at hf; simp only [decide_eq_true_eq] at hf
+         let blk : Fin 64 := ⟨r0.val / 16, by omega⟩
+         let loc : Fin 16 := ⟨r0.val % 16, by omega⟩
+-        let off : Fin (Concrete.width blk.val loc.val) :=
+-          ⟨c0.val - (27 - Concrete.width blk.val loc.val), by
+-            have := Concrete.widthCap blk.val loc.val
++        let off : Fin (V2.ZK3.Concrete.width blk.val loc.val) :=
++          ⟨c0.val - (27 - V2.ZK3.Concrete.width blk.val loc.val), by
++            have := V2.ZK3.Concrete.widthCap blk.val loc.val
+             have hbk : blk.val = r0.val / 16 := rfl
+             have hlc : loc.val = r0.val % 16 := rfl
+             rw [hbk, hlc] at this ⊢; omega⟩
+-        let u0 : Concrete.Free := ⟨(blk, loc), off⟩
++        let u0 : V2.ZK3.Concrete.Free := ⟨(blk, loc), off⟩
+         have hu0_r : finProdFinEquiv u0.1 = r0 := by
+           apply Fin.ext; simp [u0, finProdFinEquiv, blk, loc]; omega
+-        have hu0_c : Concrete.col u0 = c0 := by
+-          apply Fin.ext; change 27 - Concrete.width blk.val loc.val + (c0.val - (27 - Concrete.width blk.val loc.val)) = c0.val
++        have hu0_c : V2.ZK3.Concrete.col u0 = c0 := by
++          apply Fin.ext; change 27 - V2.ZK3.Concrete.width blk.val loc.val + (c0.val - (27 - V2.ZK3.Concrete.width blk.val loc.val)) = c0.val
+           have hbk : blk.val = r0.val / 16 := rfl
+           have hlc : loc.val = r0.val % 16 := rfl
+           rw [hbk, hlc]; omega
+@@ -1663,13 +1666,13 @@
+           dsimp only [x, rustToModelOrder]
+           simp only [Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.symm_apply_apply]
+           have hval : (rustFreeEquiv u0).val = freeCellIndex c0.val r0.val := by
+-            change freeCellIndex (Concrete.col u0).val (finProdFinEquiv u0.1).val = _
++            change freeCellIndex (V2.ZK3.Concrete.col u0).val (finProdFinEquiv u0.1).val = _
+             rw [hu0_c, hu0_r]
+           rw [hval]
+         · intro u _ hne
+           rw [ite_eq_right]
+           rintro ⟨hc', hr'⟩
+-          exact hne (Concrete.independent (Prod.ext (hc'.trans hu0_c.symm)
++          exact hne (V2.ZK3.Concrete.independent (Prod.ext (hc'.trans hu0_c.symm)
+             (congrArg Payment.swapDigits (hr'.trans hu0_r.symm))))
+         · simp
+       · rw [dite_eq_right hf]
+@@ -1679,77 +1682,77 @@
+         have hv' : (finProdFinEquiv u.1).val = 16 * u.1.1.val + u.1.2.val := by simp [finProdFinEquiv]; omega
+         have hdiv : (finProdFinEquiv u.1).val / 16 = u.1.1.val := by have := u.1.2.isLt; omega
+         have hmod : (finProdFinEquiv u.1).val % 16 = u.1.2.val := by have := u.1.2.isLt; omega
+-        have hge : 27 - Concrete.width u.1.1.val u.1.2.val ≤ (Concrete.col u).val := by
+-          change 27 - Concrete.width u.1.1.val u.1.2.val ≤ 27 - Concrete.width u.1.1.val u.1.2.val + u.2.val; omega
+-        simp [hr0, (Concrete.col u).isLt, hdiv, hmod, hge]
++        have hge : 27 - V2.ZK3.Concrete.width u.1.1.val u.1.2.val ≤ (V2.ZK3.Concrete.col u).val := by
++          change 27 - V2.ZK3.Concrete.width u.1.1.val u.1.2.val ≤ 27 - V2.ZK3.Concrete.width u.1.1.val u.1.2.val + u.2.val; omega
++        simp [hr0, (V2.ZK3.Concrete.col u).isLt, hdiv, hmod, hge]
+     · rw [dite_eq_right hr0]
+       have hr1023 : r0 = (1023 : Fin 1024) := Fin.ext (by have := r0.isLt; omega)
+       subst hr1023
+       have hp1023 : Payment.perm (Payment.number.symm (1023 : Fin 1024)) = Payment.number.symm (1023 : Fin 1024) := by
+         change Payment.number.symm (Payment.swapDigits 1023) = Payment.number.symm 1023; congr 1
+       rw [hp1023]
+-      have hterm (u : Concrete.Free) :
+-          x (Concrete.source u) * Concrete.dir u c0 (Payment.number.symm (1023 : Fin 1024)) =
+-            if Concrete.col u = c0 ∧ Concrete.inactive (Concrete.coeff u).val = true then
+-              -x (Concrete.source u)
++      have hterm (u : V2.ZK3.Concrete.Free) :
++          x (V2.ZK3.Concrete.source u) * V2.ZK3.Concrete.dir u c0 (Payment.number.symm (1023 : Fin 1024)) =
++            if V2.ZK3.Concrete.col u = c0 ∧ V2.ZK3.Concrete.inactive (V2.ZK3.Concrete.coeff u).val = true then
++              -x (V2.ZK3.Concrete.source u)
+             else 0 := by
+-        unfold Concrete.dir Concrete.unit
++        unfold V2.ZK3.Concrete.dir V2.ZK3.Concrete.unit
+         simp only [Pi.sub_apply]
+-        have hne_c : Concrete.coeff u ≠ (1023 : Fin 1024) := by
++        have hne_c : V2.ZK3.Concrete.coeff u ≠ (1023 : Fin 1024) := by
+           intro h
+           have h1023 : finProdFinEquiv u.1 = (1023 : Fin 1024) := by
+             have := congrArg Payment.swapDigits h
+-            rw [Concrete.coeff, Payment.involution, show Payment.swapDigits (1023 : Fin 1024) = 1023 by apply Fin.ext; decide] at this
++            rw [V2.ZK3.Concrete.coeff, Payment.involution, show Payment.swapDigits (1023 : Fin 1024) = 1023 by apply Fin.ext; decide] at this
+             exact this
+           have hv' : 16 * u.1.1.val + u.1.2.val = 1023 := by
+             have := congrArg Fin.val h1023; simp [finProdFinEquiv] at this; omega
+-          have hw0 : Concrete.width u.1.1.val u.1.2.val = 0 := by
++          have hw0 : V2.ZK3.Concrete.width u.1.1.val u.1.2.val = 0 := by
+             have h1 : u.1.1.val = 63 := by have := u.1.2.isLt; omega
+             have h2 : u.1.2.val = 15 := by have := u.1.2.isLt; omega
+             rw [h1, h2]; decide
+           have := u.2.isLt; omega
+-        have hu1 : (Pi.single (Concrete.col u) (Pi.single (Payment.number.symm (Concrete.coeff u)) (1 : M)) : IOP.Witness M) c0
++        have hu1 : (Pi.single (V2.ZK3.Concrete.col u) (Pi.single (Payment.number.symm (V2.ZK3.Concrete.coeff u)) (1 : M)) : IOP.Witness M) c0
+             (Payment.number.symm (1023 : Fin 1024)) = 0 := by
+-          by_cases hc : c0 = Concrete.col u
++          by_cases hc : c0 = V2.ZK3.Concrete.col u
+           · subst hc; rw [Pi.single_eq_same, Pi.single_eq_of_ne (fun h => hne_c (Payment.number.symm.injective h).symm)]
+           · rw [Pi.single_eq_of_ne hc]; rfl
+         rw [hu1, zero_sub]
+-        by_cases hcu : Concrete.col u = c0
++        by_cases hcu : V2.ZK3.Concrete.col u = c0
+         · rw [hcu]
+-          by_cases hin : Concrete.inactive (Concrete.coeff u).val = true
++          by_cases hin : V2.ZK3.Concrete.inactive (V2.ZK3.Concrete.coeff u).val = true
+           · rw [ite_eq_left hin, ite_eq_left ⟨rfl, hin⟩, Pi.single_eq_same, Pi.single_eq_same]; ring
+           · rw [ite_eq_right hin, ite_eq_right (by simp [hin])]; simp
+-        · have hnot_and : ¬ (Concrete.col u = c0 ∧ Concrete.inactive (Concrete.coeff u).val = true) :=
++        · have hnot_and : ¬ (V2.ZK3.Concrete.col u = c0 ∧ V2.ZK3.Concrete.inactive (V2.ZK3.Concrete.coeff u).val = true) :=
+             fun h => hcu h.1
+           rw [ite_eq_right hnot_and]
+-          have hsub0 : (if Concrete.inactive (Concrete.coeff u) = true then
+-              (Pi.single (Concrete.col u) (Pi.single (Payment.number.symm (1023 : Fin 1024)) (1 : M)) : IOP.Witness M)
++          have hsub0 : (if V2.ZK3.Concrete.inactive (V2.ZK3.Concrete.coeff u) = true then
++              (Pi.single (V2.ZK3.Concrete.col u) (Pi.single (Payment.number.symm (1023 : Fin 1024)) (1 : M)) : IOP.Witness M)
+               else 0) c0 (Payment.number.symm (1023 : Fin 1024)) = 0 := by
+-            by_cases hin : Concrete.inactive (Concrete.coeff u).val = true
++            by_cases hin : V2.ZK3.Concrete.inactive (V2.ZK3.Concrete.coeff u).val = true
+             · rw [ite_eq_left hin, Pi.single_eq_of_ne (Ne.symm hcu)]; rfl
+             · rw [ite_eq_right hin]; rfl
+           rw [hsub0, neg_zero, mul_zero]
+       simp_rw [hterm]
+       rw [← Finset.sum_neg_distrib]
+-      have hneg_ite : ∀ u : Concrete.Free,
+-          (if Concrete.col u = c0 ∧ Concrete.inactive (Concrete.coeff u).val = true then -x (Concrete.source u) else 0) =
+-          -(if Concrete.col u = c0 ∧ Concrete.inactive (Concrete.coeff u).val = true then x (Concrete.source u) else 0) := by
+-        intro u; by_cases h : Concrete.col u = c0 ∧ Concrete.inactive (Concrete.coeff u).val = true
++      have hneg_ite : ∀ u : V2.ZK3.Concrete.Free,
++          (if V2.ZK3.Concrete.col u = c0 ∧ V2.ZK3.Concrete.inactive (V2.ZK3.Concrete.coeff u).val = true then -x (V2.ZK3.Concrete.source u) else 0) =
++          -(if V2.ZK3.Concrete.col u = c0 ∧ V2.ZK3.Concrete.inactive (V2.ZK3.Concrete.coeff u).val = true then x (V2.ZK3.Concrete.source u) else 0) := by
++        intro u; by_cases h : V2.ZK3.Concrete.col u = c0 ∧ V2.ZK3.Concrete.inactive (V2.ZK3.Concrete.coeff u).val = true
+         · rw [ite_eq_left h, ite_eq_left h]
+         · rw [ite_eq_right h, ite_eq_right h, neg_zero]
+       simp_rw [hneg_ite, Finset.sum_neg_distrib]
+       apply congrArg Neg.neg
+       refine sum_filter_bij
+-        (fun u : Concrete.Free => Concrete.col u = c0 ∧ Concrete.inactive (Concrete.coeff u).val = true)
+-        (fun r0 : Fin 1023 => Concrete.inactive (Payment.swapDigits r0.castSucc).val = true ∧ isFreeCell r0.val c0.val = true)
+-        (fun u => x (Concrete.source u))
++        (fun u : V2.ZK3.Concrete.Free => V2.ZK3.Concrete.col u = c0 ∧ V2.ZK3.Concrete.inactive (V2.ZK3.Concrete.coeff u).val = true)
++        (fun r0 : Fin 1023 => V2.ZK3.Concrete.inactive (Payment.swapDigits r0.castSucc).val = true ∧ isFreeCell r0.val c0.val = true)
++        (fun u => x (V2.ZK3.Concrete.source u))
+         (fun r0 => ms[freeCellIndex c0.val r0.val]?.getD 0)
+         (fun u _ => ⟨(finProdFinEquiv u.1).val, by
+           have hlt := (finProdFinEquiv u.1).isLt
+           by_contra hge
+           have heq : (finProdFinEquiv u.1).val = 1023 := by omega
+           have hv' : 16 * u.1.1.val + u.1.2.val = 1023 := by simp [finProdFinEquiv] at heq; omega
+-          have hw0 : Concrete.width u.1.1.val u.1.2.val = 0 := by
++          have hw0 : V2.ZK3.Concrete.width u.1.1.val u.1.2.val = 0 := by
+             have h1 : u.1.1.val = 63 := by have := u.1.2.isLt; omega
+             have h2 : u.1.2.val = 15 := by have := u.1.2.isLt; omega
+             rw [h1, h2]; decide
+@@ -1765,40 +1768,40 @@
+           have hlt := (finProdFinEquiv u.1).isLt
+           by_contra hge
+           have heq : (finProdFinEquiv u.1).val = 1023 := by omega
+-          have hw0 : Concrete.width u.1.1.val u.1.2.val = 0 := by rw [← hdiv, ← hmod, heq]; decide
++          have hw0 : V2.ZK3.Concrete.width u.1.1.val u.1.2.val = 0 := by rw [← hdiv, ← hmod, heq]; decide
+           have := u.2.isLt; omega
+-        have hge : 27 - Concrete.width u.1.1.val u.1.2.val ≤ c0.val := by
+-          rw [← hc']; change 27 - Concrete.width u.1.1.val u.1.2.val ≤ 27 - Concrete.width u.1.1.val u.1.2.val + u.2.val; omega
++        have hge : 27 - V2.ZK3.Concrete.width u.1.1.val u.1.2.val ≤ c0.val := by
++          rw [← hc']; change 27 - V2.ZK3.Concrete.width u.1.1.val u.1.2.val ≤ 27 - V2.ZK3.Concrete.width u.1.1.val u.1.2.val + u.2.val; omega
+         simp [hlt1023, c0.isLt, hdiv, hmod, hge]
+       · intro u1 ⟨hc1, _⟩ u2 ⟨hc2, _⟩ heq
+         have hv : (finProdFinEquiv u1.fst).val = (finProdFinEquiv u2.fst).val :=
+           congrArg (Fin.val (n := 1023)) heq
+-        exact Concrete.independent (Prod.ext (hc1.trans hc2.symm)
++        exact V2.ZK3.Concrete.independent (Prod.ext (hc1.trans hc2.symm)
+           (congrArg Payment.swapDigits (Fin.ext hv)))
+       · intro r0 ⟨hin, hf⟩
+         unfold isFreeCell at hf; simp only [decide_eq_true_eq] at hf
+         let blk : Fin 64 := ⟨r0.val / 16, by omega⟩
+         let loc : Fin 16 := ⟨r0.val % 16, by omega⟩
+-        let off : Fin (Concrete.width blk.val loc.val) :=
+-          ⟨c0.val - (27 - Concrete.width blk.val loc.val), by
+-            have := Concrete.widthCap blk.val loc.val
++        let off : Fin (V2.ZK3.Concrete.width blk.val loc.val) :=
++          ⟨c0.val - (27 - V2.ZK3.Concrete.width blk.val loc.val), by
++            have := V2.ZK3.Concrete.widthCap blk.val loc.val
+             have hbk : blk.val = r0.val / 16 := rfl
+             have hlc : loc.val = r0.val % 16 := rfl
+             rw [hbk, hlc] at this ⊢; omega⟩
+-        let u0 : Concrete.Free := ⟨(blk, loc), off⟩
++        let u0 : V2.ZK3.Concrete.Free := ⟨(blk, loc), off⟩
+         have hu0_r : finProdFinEquiv u0.1 = r0.castSucc := by
+           apply Fin.ext; simp [u0, finProdFinEquiv, blk, loc]; omega
+-        have hu0_c : Concrete.col u0 = c0 := by
+-          apply Fin.ext; change 27 - Concrete.width blk.val loc.val + (c0.val - (27 - Concrete.width blk.val loc.val)) = c0.val
++        have hu0_c : V2.ZK3.Concrete.col u0 = c0 := by
++          apply Fin.ext; change 27 - V2.ZK3.Concrete.width blk.val loc.val + (c0.val - (27 - V2.ZK3.Concrete.width blk.val loc.val)) = c0.val
+           have hbk : blk.val = r0.val / 16 := rfl
+           have hlc : loc.val = r0.val % 16 := rfl
+           rw [hbk, hlc]; omega
+         have hu0_v : (finProdFinEquiv u0.1).val = r0.val := by rw [hu0_r]; rfl
+-        exact ⟨u0, ⟨hu0_c, by simpa [Concrete.coeff, hu0_r] using hin⟩, Fin.ext hu0_v⟩
++        exact ⟨u0, ⟨hu0_c, by simpa [V2.ZK3.Concrete.coeff, hu0_r] using hin⟩, Fin.ext hu0_v⟩
+       · intro u ⟨hc', _⟩
+         dsimp only [x, rustToModelOrder]
+         simp only [Equiv.symm_trans_apply, Equiv.symm_symm, Equiv.symm_apply_apply]
+-        change ms[freeCellIndex (Concrete.col u).val (finProdFinEquiv u.1).val]?.getD 0 = _
++        change ms[freeCellIndex (V2.ZK3.Concrete.col u).val (finProdFinEquiv u.1).val]?.getD 0 = _
+         rw [hc']
+   -- Combine `hfm_eval` with `hcells`, `hbal`, `hfree0`, `hbal_in`!
+   simp only [Pi.add_apply]
+@@ -1815,30 +1818,30 @@
+     -- Show `absM31 (traceCell tr' c 1023) = absM31 (traceCell tr c 1023) - ∑_{r0<1023, inactive ∧ free} ms[...]`
+     have hbal_tr : absM31 (traceCell tr c.val 1023) =
+         -(∑ r0 : Fin 1023,
+-          if Concrete.inactive (Payment.swapDigits r0.castSucc).val = true then
++          if V2.ZK3.Concrete.inactive (Payment.swapDigits r0.castSucc).val = true then
+             absM31 (traceCell tr c.val r0.val)
+           else 0) := by
+       have h := hbal_in c
+       rw [Fin.sum_univ_castSucc] at h
+       have h1023_sw : Payment.swapDigits (Fin.last 1023) = ⟨1023, by decide⟩ := by apply Fin.ext; decide
+-      rw [h1023_sw, Concrete.lastInactive, ite_eq_left rfl, Fin.val_last] at h
++      rw [h1023_sw, lastInactive_pin5, ite_eq_left rfl, Fin.val_last] at h
+       exact eq_neg_of_add_eq_zero_right h
+     have hbal_tr' : absM31 (traceCell tr' c.val 1023) =
+         -(∑ r0 : Fin 1023,
+-          if Concrete.inactive (Payment.swapDigits r0.castSucc).val = true then
++          if V2.ZK3.Concrete.inactive (Payment.swapDigits r0.castSucc).val = true then
+             absM31 (traceCell tr' c.val r0.val)
+           else 0) := by
+       have h := hsum0 c.val c.isLt
+       rw [Fin.sum_univ_castSucc] at h
+       have h1023_sw : Payment.swapDigits (Fin.last 1023) = ⟨1023, by decide⟩ := by apply Fin.ext; decide
+-      rw [h1023_sw, Concrete.lastInactive, ite_eq_left rfl, Fin.val_last] at h
++      rw [h1023_sw, lastInactive_pin5, ite_eq_left rfl, Fin.val_last] at h
+       exact eq_neg_of_add_eq_zero_right h
+     rw [hbal_tr, hbal_tr', ← neg_add, ← Finset.sum_add_distrib]
+     apply congrArg Neg.neg
+     apply Finset.sum_congr rfl
+     intro r0 _
+     have hcr := hcells c.val r0.val c.isLt r0.isLt
+-    by_cases hin : Concrete.inactive (Payment.swapDigits r0.castSucc).val = true
++    by_cases hin : V2.ZK3.Concrete.inactive (Payment.swapDigits r0.castSucc).val = true
+     · by_cases hf : isFreeCell r0.val c.val = true
+       · rw [ite_eq_left hf] at hcr
+         simp [hin, hf, hcr, hfree0 c.val r0.val c.isLt r0.isLt hf]
+@@ -2273,8 +2276,8 @@
+           intro hall; have h0' := hall 0; rw [← hcell0, h0, h1] at h0'; simp at h0'
+         rw [dite_eq_right hnot]
+ 
+-/-- Coordinate permutation invariance: permuting the `8,250` coordinates from Rust's
+-column-major visitation order (`rustFreeEquiv`) to `Concrete.source` preserves the exact
++/-- Coordinate permutation invariance: permuting the `8,246` coordinates from Rust's
++column-major visitation order (`rustFreeEquiv`) to `V2.ZK3.Concrete.source` preserves the exact
+ PMF (`TV = 0`). -/
+ private theorem rustRunning2Block_perm_eq_modelPairs_gen (n : ℕ) (e : Fin n ≃ Fin n) :
+     ((uniformPMF (Fin (2 * n) → RDigest)).map (rustRunningTape n (2 * n) le_rfl)).map
+@@ -2609,7 +2612,7 @@
+   linarith
+ 
+ #print axioms active_row_masks_24_eq_active
+-#print axioms freeCount_total_8250
++#print axioms freeCount_total_8246
+ #print axioms draw_matches_rustRunningStep
+ #print axioms apply_hiding_noise_24_full_refines
+ #print axioms apply_hiding_noise_24_eq_freeMap

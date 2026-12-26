@@ -1,0 +1,42 @@
+{
+  "part": "verifier",
+  "baseline_negative_passed": true,
+  "baseline_record_passed": true,
+  "referee_15_killed": 0,
+  "referee_15_total": 15,
+  "m_killed": 0,
+  "m_total": 0,
+  "r_killed": 0,
+  "r_total": 0,
+  "l_killed": 0,
+  "l_total": 0,
+  "fg_killed": 0,
+  "fg_total": 0,
+  "b3p_killed": 0,
+  "b3p_total": 0,
+  "b3v_killed": 0,
+  "b3v_total": 0,
+  "ref_m_killed": 0,
+  "ref_m_total": 0,
+  "x_killed": 1,
+  "x_total": 1,
+  "forged_proofs_killed": 0,
+  "forged_proofs_total": 0,
+  "r_killed_by_pin6_negative": 0,
+  "r_killed_by_record_negative": 0,
+  "total_killed": 1,
+  "total_mutants": 1,
+  "mutants": [
+    {
+      "id": "X10_ver_transcript_omits_expiry_bytes",
+      "description": "V2-PIN-6 verifier: the on-chain transcript absorbs pay_bytes[..312] (the expiry bytes are not bound)",
+      "expected_test": "F1 Spend",
+      "killed": true,
+      "killed_by_pin6_negative": true,
+      "killed_by_record_negative": null,
+      "matched_expected": true,
+      "exit_code": 1,
+      "tail": "Error: F1 Spend #1 failed: FailedTransactionMetadata { err: InstructionError(1, InvalidInstructionData), meta: TransactionMetadata { signature: 2b9bEFxnL8HNVg3YdwnYxqXAZM3LxSZJJK48DUtp95srb3NopPH8aJbjX8SMUXH2wAr2f81U5VuiCXmYBMCZNu3c, logs: "
+    }
+  ]
+}

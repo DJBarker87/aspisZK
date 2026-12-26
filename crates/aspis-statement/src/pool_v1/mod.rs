@@ -429,3 +429,20 @@ pub use verifier_registry::{
     POOL_V1_VERIFIER_REGISTRY_V2_MAGIC, POOL_V1_VERIFIER_REGISTRY_V2_VERSION,
     POOL_V1_VERIFIER_REGISTRY_VERSION,
 };
+
+#[cfg(feature="r0")] pub mod point_field;
+
+#[cfg(feature="r0")] pub mod point_poseidon;
+
+#[cfg(feature="r0")] pub mod point_copy;
+
+#[cfg(feature="r0")] pub mod point_terminal;
+#[cfg(feature="r0")] pub mod f5_field;
+#[cfg(feature="r0")] pub mod f5_poseidon;
+#[cfg(feature="r0")] pub mod f5_copy;
+#[cfg(feature="r0")] pub mod f5_terminal;
+pub mod f5w24_types;
+#[cfg(not(target_os = "solana"))] pub mod f5w24_trace;
+#[cfg(feature="r0")] pub mod f5w24_poseidon;
+#[cfg(feature="r0")] pub mod f5w24_copy;
+#[cfg(feature="r0")] pub mod f5w24_terminal;

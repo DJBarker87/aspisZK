@@ -1,0 +1,73 @@
+Host receipt for Aspis V2 Hardened Quintic Phase B (F5H: COLS = 30, dual copy H1/H2 in F, 3 OOD draws in F \ M, 27-col M31 trace_guard, full release settlement & adapter parity)
+Host: BUILD_USER@BUILD_HOST
+Workspace: harden-20261213 (copied from Phase B review-f5w24-20261213; verified bit-for-bit against f5h-sources.sha256 after applying f5h_settlement.py, f5h_privacy.py, f5h_security.py)
+Pinned Rust base commit: 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+Rust toolchain: rustc 1.94.1, Solana sBPF v3 tools v1.57
+Scope limits: MemoryHigh=6G MemoryMax=8G MemorySwapMax=0, -j3, release optimisation only
+
+1. Native differential, AIR, dual-copy, base-column balancing, rank and 465-mutation suite (f5h_diff + f5h_fixture)
+   Command: cargo +1.94.1 build --release --locked -j3 -p aspis-r1-cost-probe --features r1p-check,aspis --example f5h_diff --example f5h_fixture && target/release/examples/f5h_diff && target/release/examples/f5h_fixture withdrawal && target/release/examples/f5h_fixture transfer
+   Exit status: 0
+   Wall time: 2:47.02
+   Peak RSS: 3,664,896 KiB
+   Swaps: 0
+   Results:
+   - f5h_diff: Plonky3 width-24 KAT passed; 21-level PAIR_EMPTY_ROOTS_24 passed; quad Poseidon24 AIR (16 local rows + aux soundness) passed; dual-copy shared-selector vs two literal calls matched across 16 random F^10 points; Transfer(fee=37) and Withdrawal(fee=37) both passed with 27/27 base cols inactive-balanced, all 1,024 rows vanished, H1 and H2 sums == 0, and 6/6 perturbations caught.
+   - PointWeightsF5W24 (3 OOD points): 8/8 differential trials passed.
+   - f5h_fixture(withdrawal): proof_bytes=98146, attempt=0, round_ranks=[271,1,271], joint_ranks=[336,337,337], D=[184,185], H=[185,185], base_trace_guard=27x103, ood_non_m=(30,30,30)/30, mutations=465/465, sha256=545884bb0e9eb5dcf944f6088f2d0123088fce8ef3f18eae3ac4813e9d3533c8.
+   - f5h_fixture(transfer): proof_bytes=98146, attempt=0, round_ranks=[271,1,271], joint_ranks=[336,337,337], D=[184,185], H=[185,185], base_trace_guard=27x103, ood_non_m=(30,30,30)/30, mutations=465/465, sha256=7101621bd076a5af92179576206408b6b96b079c269c208bf0724809336f6d9b.
+
+2. Final hardened SBF v3 verifier build (f5h_sbf_final/aspis_r1_cost_probe_program.so)
+   Command: cargo-build-sbf --manifest-path programs/r1-cost-probe/Cargo.toml --sbf-out-dir f5h_sbf_final --features aspis --tools-version v1.57 --arch v3 -j 3 -- --locked
+   Exit status: 0
+   Wall time: 0:53.00
+   Peak RSS: 534,156 KiB
+   Swaps: 0
+   Frame diagnostics: 34 (0 in f5w24_*, poseidon24, r1_pool_adapter_w24, or f5h)
+   ELF bytes: 1,554,632
+   SHA-256: c08f5fb5760b0112154c08ea1ac4d99829f18ce2219159762189784dbad693c0
+
+3. Final hardened SBF v3 pool build (pool_h_sbf_final/aspis_pool.so)
+   Command: cargo-build-sbf --manifest-path programs/aspis-pool/Cargo.toml --sbf-out-dir pool_h_sbf_final --features v7-pair-forest-one-tx-candidate,r1-split-checkpoint --tools-version v1.57 --arch v3 -j 3 -- --locked
+   Exit status: 0
+   Wall time: 0:05.99
+   Peak RSS: 252,868 KiB
+   Swaps: 0
+   Frame diagnostics: 28 (0 in pair_forest_w24 or f5w24)
+   ELF bytes: 411,544
+   SHA-256: a0f5175f7b1bba93b6b658e0ac274540b9b7547b323bd797ce1d415f2632e16b
+
+4. Signed LiteSVM host runner builds (f5h_negative, f5w24_matrix)
+   Command: cargo +1.94.1 build --manifest-path stage/proofs/emission/r1-cost-probe/Cargo.toml --locked --release -j3 --features r1p-check,aspis-r1-cost-probe/aspis --bin f5h_negative --bin f5w24_matrix
+   Exit status: 0
+   Wall time: 1:35.70
+   Peak RSS: 557,076 KiB
+   Swaps: 0
+
+5. Final 48-test signed LiteSVM negative and root-history rollover suite (f5h_negative)
+   Command: f5h_negative pool_h_sbf_final/aspis_pool.so f5h_sbf_final/aspis_r1_cost_probe_program.so spl_noop.so f5h-negative-final.json
+   Exit status: 0
+   Wall time: 12:18.72 (includes fresh generation of 4 ASPIS5H1 98,146-byte proofs)
+   Peak RSS: 3,667,284 KiB
+   Swaps: 0
+   Result: 48/48 passed (42 negative tests rejected with protected state unchanged; 6 positive tests accepted including V1 flag-clear, prefunded marker at 1,151,622 CU, genesis page at 1,149,663 CU, and page 0->1 rollover across boundary 127->128 at 1,149,075 CU).
+
+6. Final strict signed 8-payment LiteSVM matrix (1,299,999 CU limit, sigverify enabled, f5w24_matrix)
+   Command: f5w24_matrix pool_h_sbf_final/aspis_pool.so f5h_sbf_final/aspis_r1_cost_probe_program.so spl_noop.so f5h-matrix-strict.json
+   Exit status: 0
+   Wall time: 24:07.45 (includes fresh generation of 8 ASPIS5H1 98,146-byte proofs, all attempt=0, joint ranks=[336,337,337])
+   Peak RSS: 3,684,444 KiB
+   Swaps: 0
+   Results (all 8/8 strictly accepted, 98,146-byte proofs, 888-byte ASR24V01 return data, exact balances, root-history page append verified, replay rejected with state unchanged):
+   - SPL-transfer-fee0:    1,124,851 CU (headroom 175,149)
+   - SPL-transfer-fee37:   1,138,097 CU (headroom 161,903)
+   - SPL-withdrawal-fee0:  1,136,723 CU (headroom 163,277)
+   - SPL-withdrawal-fee37: 1,148,676 CU (headroom 151,324; peak)
+   - SOL-transfer-fee0:    1,125,384 CU (headroom 174,616)
+   - SOL-transfer-fee37:   1,128,097 CU (headroom 171,903)
+   - SOL-withdrawal-fee0:  1,127,106 CU (headroom 172,894)
+   - SOL-withdrawal-fee37: 1,129,703 CU (headroom 170,297)
+
+7. Source reconstruction verification
+   Command: bash docs/v2-128/prepare_f5h.sh <clean_dir> && shasum -a 256 -c f5h-sources.sha256
+   Result: 25/25 files OK locally from base 43efee80665356da7e07ca4cbb9617f7f1f01cbc and 25/25 OK on BUILD_HOST workspace harden-20261213.

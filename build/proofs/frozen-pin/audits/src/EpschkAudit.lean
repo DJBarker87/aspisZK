@@ -1,6 +1,0 @@
-import ComposeCheckZeroNonzero
-import ComposeCheckZeroWitnessFinal
-#check PTOP.ComposeReplayX.compose_finalW_self_check_zero_witness
-#print axioms PTOP.ComposeReplayX.compose_finalW_self_check_zero_witness
-#check PTOP.ComposeCheckZero.exists_nondegenerate_validCov_unbalanced
-#print axioms PTOP.ComposeCheckZero.exists_nondegenerate_validCov_unbalanced

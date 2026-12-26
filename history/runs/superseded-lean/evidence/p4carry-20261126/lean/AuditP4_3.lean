@@ -1,3 +1,0 @@
-import AspisPrivacyCertificate63_69f
-#check PTOP.AspisPrivacyCertificate62.privacy_native_final69_distinct_conditional
-#print axioms PTOP.AspisPrivacyCertificate62.privacy_native_final69_distinct_conditional

@@ -1,0 +1,373 @@
+#!/usr/bin/env python3
+"""Local front server for the Aspis V2 browser wallet (SOL and SPL pools).
+
+Serves /demo/ static files, /demo/config.json, allowlisted /demo/rpc proxy,
+/demo/pool-index, /demo/flow-config (reading ASM8 master + 928-byte ASPF24L1 lanes
+and publishing AS2C checkpoints via setup_v2), /demo/flow-receipt, and proxies
+/relay/* to relayer_v2 on loopback (body cap 72,000 bytes for 65,372 B V2 proofs).
+"""
+import base64, gzip, hashlib, hmac, http.client, http.server, json, os, pathlib, struct, subprocess, sys, threading, time, urllib.parse, urllib.request
+from collections import defaultdict, deque
+from solders.pubkey import Pubkey
+
+C = json.loads(pathlib.Path(sys.argv[1]).read_text())
+WEB = pathlib.Path(C['web']).resolve()
+RUN = pathlib.Path(C['run'])
+RPC = pathlib.Path(C['rpc_url_file']).read_text().strip()
+DEMO = json.loads((RUN / 'public/demo.json').read_text())
+RECEIPTS = pathlib.Path(C['receipts']); RECEIPTS.mkdir(mode=0o700, parents=True, exist_ok=True)
+RELAYER = C['relayer']
+COSIGNER = C.get('cosigner')
+HOSTS = set(C['public_hosts'])
+POOL, MASTER = DEMO['pool'], DEMO['pool_account']
+MINT = DEMO['mint']
+opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+
+LIMITS = {k: tuple(v) for k, v in C['limits'].items()}
+hits = defaultdict(deque); lock = threading.Lock()
+def allow(route, ip):
+    per_ip, total = LIMITS[route]
+    now = time.monotonic()
+    with lock:
+        for key, cap in (((route, ip), per_ip), ((route, '*'), total)):
+            q = hits[key]
+            while q and now - q[0] > 3600: q.popleft()
+            if len(q) >= cap: return False
+        hits[(route, ip)].append(now); hits[(route, '*')].append(now)
+        return True
+
+RPC_METHODS = {
+    'getAccountInfo', 'getMultipleAccounts', 'getBalance', 'getLatestBlockhash', 'getSlot', 'getBlockHeight', 'isBlockhashValid',
+    'getSignatureStatuses', 'getTransaction', 'getFeeForMessage', 'getMinimumBalanceForRentExemption',
+    'getProgramAccounts', 'getSignaturesForAddress', 'sendTransaction', 'simulateTransaction',
+    'getGenesisHash', 'getHealth', 'getTokenAccountBalance',
+}
+
+def rpc(method, params):
+    body = json.dumps(dict(jsonrpc='2.0', id=1, method=method, params=params)).encode()
+    with opener.open(urllib.request.Request(RPC, body, {'Content-Type': 'application/json'}), timeout=60) as r:
+        v = json.load(r)
+    if 'error' in v:
+        raise RuntimeError(f'rpc error {method}: {v["error"]}')
+    return v['result']
+
+tx_cache = {}; events_lock = threading.Lock()
+def un58(s):
+    a = '123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz'; n = 0
+    for c in s: n = n * 58 + a.index(c)
+    return b'\0' * (len(s) - len(s.lstrip('1'))) + (n.to_bytes((n.bit_length() + 7) // 8, 'big') if n else b'')
+
+def pool_events():
+    """Width-24 Pool deposit (AS2D) and terminal (ASQ24V01) instructions in chain order, plus creation sig."""
+    with events_lock:
+        rows, before = [], None
+        while True:
+            opts = dict(limit=1000, commitment='finalized')
+            if before: opts['before'] = before
+            page = rpc('getSignaturesForAddress', [MASTER, opts]); rows += page
+            if len(page) < 1000: break
+            before = page[-1]['signature']
+        events, created = [], None
+        for row in reversed(rows):
+            if row['err'] is not None: continue
+            created = created or row['signature']
+            sig = row['signature']
+            if sig not in tx_cache:
+                t = rpc('getTransaction', [sig, dict(encoding='json', commitment='finalized', maxSupportedTransactionVersion=1)])
+                m = t['transaction']['message']; keys = list(m['accountKeys'])
+                for grp in ('writable', 'readonly'):
+                    keys.extend(t['meta'].get('loadedAddresses', {}).get(grp, []))
+                found = []
+                for i in m['instructions']:
+                    if keys[i['programIdIndex']] != POOL: continue
+                    if keys[i['accounts'][0]] != MASTER: continue
+                    d = un58(i['data'])
+                    if d[:4] == b'AS2D' or (len(d) == 433 and d[:8] == b'ASQ24V01'):
+                        found.append(d.hex())
+                tx_cache[sig] = found
+            events += tx_cache[sig]
+        return events, created
+
+idx_lock = threading.RLock(); idx_sigs = []; idx_json = {}; idx_creation = {}; idx_state = {'at': 0.0}
+TXOPTS = dict(encoding='json', commitment='finalized', maxSupportedTransactionVersion=1)
+CREATED = []
+def created_sig():
+    if not CREATED: CREATED.append(pool_events()[1])
+    return CREATED[0]
+
+def index_creation(sig):
+    with idx_lock:
+        if sig not in idx_creation:
+            idx_creation[sig] = json.dumps(rpc('getTransaction', [sig, TXOPTS]), separators=(',', ':'))
+        return idx_creation[sig]
+
+def index_update():
+    with idx_lock:
+        lower = json.loads(index_creation(created_sig()))['slot']
+        until, before, rows = (idx_sigs[0] if idx_sigs else None), None, []
+        while True:
+            opts = dict(limit=1000, commitment='finalized')
+            if until: opts['until'] = until
+            if before: opts['before'] = before
+            page = rpc('getSignaturesForAddress', [POOL, opts]); rows += [r for r in page if r['slot'] >= lower]
+            if len(page) < 1000 or any(r['slot'] < lower for r in page): break
+            before = page[-1]['signature']
+        new = [r['signature'] for r in rows if r['signature'] not in idx_json]
+        for s in new:
+            t = rpc('getTransaction', [s, TXOPTS])
+            if t is None: raise RuntimeError('index: tx unavailable')
+            idx_json[s] = json.dumps(t, separators=(',', ':'))
+        idx_sigs[:0] = new
+        idx_state['at'] = time.monotonic()
+
+def index_body(after, created):
+    index_update()
+    with idx_lock:
+        sigs = list(idx_sigs); n = sigs.index(after) if after in sigs else len(sigs)
+        txs = ','.join(idx_json[s] for s in reversed(sigs[:n]))
+    return ('{"count":%d,"found":%s,"newest":%s,"creation":{"signature":%s,"tx":%s},"txs":[%s]}' % (
+        len(sigs), 'true' if (not after or after in sigs) else 'false',
+        json.dumps(sigs[0] if sigs else None), json.dumps(created), index_creation(created), txs
+    )).encode()
+
+cp_lock = threading.Lock()
+LANES = DEMO['lanes']; MASTER_BYTES = bytes(Pubkey.from_string(MASTER))
+def lanes_state():
+    """Read ASM8 v4 master (384 B) and eight ASPF24L1 v3 lanes (928 B, next_leaf_index @80)."""
+    v = rpc('getMultipleAccounts', [[MASTER] + LANES, dict(encoding='base64', commitment='finalized')])['value']
+    if len(v) != 9 or any(a is None or a['owner'] != POOL for a in v):
+        raise RuntimeError('pool accounts missing')
+    m = base64.b64decode(v[0]['data'][0])
+    if len(m) != 384 or m[:4] != b'ASM8' or m[4] != 4 or m[49] not in (0, 1):
+        raise RuntimeError('master layout')
+    seqs = []
+    for i, a in enumerate(v[1:]):
+        b = base64.b64decode(a['data'][0])
+        if len(b) != 928 or b[:8] != b'ASPF24L1' or b[8] != 3 or b[9] != i or b[40:72] != MASTER_BYTES:
+            raise RuntimeError(f'lane {i} layout len={len(b)} magic={b[:8]!r} ver={b[8] if len(b) > 8 else None}')
+        seqs.append(struct.unpack_from('<Q', b, 80)[0])
+    return struct.unpack_from('<Q', m, 40)[0], m[49] == 1, list(struct.unpack_from('<8Q', m, 320)), seqs
+
+def publish_checkpoint():
+    keeper_bin = C.get('keeper_binary')
+    if keeper_bin:
+        priv = RUN / 'private'
+        priv.mkdir(mode=0o700, parents=True, exist_ok=True)
+        cfg_path = priv / f'keeper-{MASTER[:8]}.json'
+        journal_path = priv / f'keeper-{MASTER[:8]}-journal.json'
+        cfg = {
+            'rpc_url': RPC,
+            'pool': POOL,
+            'mint': MINT,
+            'payer_key_path': str(priv / 'payer.key'),
+            'journal_path': str(journal_path),
+            'expected_genesis': DEMO['genesis_hash'],
+            'cu_limit': 1_299_999,
+            'cu_price_micro_lamports': 0,
+            'confirm_timeout_ms': 60_000,
+        }
+        fd = os.open(cfg_path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        with os.fdopen(fd, 'w') as f:
+            json.dump(cfg, f)
+        res = subprocess.run([keeper_bin, 'once', str(cfg_path)], check=True, capture_output=True, text=True, timeout=180)
+        data = json.loads(res.stdout.strip().splitlines()[-1])
+        if data['outcome'] == 'finalized':
+            return int(data['sequence'])
+        if data['outcome'] == 'no_progress':
+            nxt = int(data['next_sequence'])
+            if nxt == 0:
+                raise RuntimeError('keeper reported no_progress with next_sequence=0')
+            return nxt - 1
+        if data['outcome'] == 'superseded':
+            return lanes_state()[0] - 1
+        raise RuntimeError(f'keeper returned non-final outcome: {data}')
+    cmd = [
+        C['setup_binary'], 'checkpoint',
+        '--rpc', RPC, '--key-dir', str(RUN / 'private'),
+        '--pool', POOL, '--mint', MINT,
+        '--expected-genesis', DEMO['genesis_hash'],
+    ]
+    out = subprocess.run(cmd, check=True, capture_output=True, text=True, timeout=180).stdout.split()
+    return int(out[0])
+
+def ensure_checkpoint():
+    with cp_lock:
+        nxt, has, last, seqs = lanes_state()
+        if has and seqs == last:
+            return nxt - 1, sum(last), False
+        seq = publish_checkpoint()
+        for _ in range(30):
+            nxt, has, last, _ = lanes_state()
+            if nxt == seq + 1 and has:
+                return seq, sum(last), True
+            time.sleep(0.2)
+        raise RuntimeError('checkpoint not visible')
+
+def payment_anchor():
+    for _ in range(6):
+        seq, covered, _ = ensure_checkpoint(); ev, _ = pool_events()
+        if len(ev) == covered:
+            return seq, ev
+        time.sleep(0.4)
+    raise RuntimeError(f'anchor not stable: len(ev)={len(ev)} covered={covered}')
+
+TYPES = {'.js': 'text/javascript', '.wasm': 'application/wasm', '.html': 'text/html; charset=utf-8', '.css': 'text/css',
+         '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png'}
+
+class BodyTooLarge(ValueError):
+    pass
+
+
+class BadRequest(ValueError):
+    pass
+
+
+class H(http.server.BaseHTTPRequestHandler):
+    protocol_version = 'HTTP/1.1'
+    def log_message(self, *a): pass
+    def send(self, code, body, ctype='application/json', extra=()):
+        self.send_response(code); self.send_header('Content-Type', ctype); self.send_header('Content-Length', str(len(body)))
+        self.send_header('Cache-Control', 'no-store'); self.send_header('X-Content-Type-Options', 'nosniff')
+        self.send_header('Referrer-Policy', 'no-referrer'); self.send_header('X-Frame-Options', 'DENY')
+        if C.get('coop_coep', True):
+            self.send_header('Cross-Origin-Opener-Policy', 'same-origin')
+            self.send_header('Cross-Origin-Embedder-Policy', 'require-corp')
+            self.send_header('Cross-Origin-Resource-Policy', 'same-origin')
+        for k, v in extra: self.send_header(k, v)
+        self.end_headers(); self.wfile.write(body)
+    def j(self, v, code=200): self.send(code, json.dumps(v).encode())
+    def body(self, cap):
+        if self.headers.get('Transfer-Encoding'):
+            raise BadRequest('transfer-encoding not supported')
+        raw_cl = self.headers.get('Content-Length', '0')
+        try:
+            n = int(raw_cl)
+        except ValueError:
+            raise BadRequest('invalid content-length')
+        if n < 0:
+            raise BadRequest('invalid content-length')
+        if n > cap:
+            raise BodyTooLarge('body too large')
+        return self.rfile.read(n)
+    def relay(self, path, body):
+        target = COSIGNER if (COSIGNER and path == '/cosign-deposit') else RELAYER
+        c = http.client.HTTPConnection(*target.split(':'), timeout=900)
+        c.request(self.command, path, body, {'Content-Length': str(len(body))})
+        r = c.getresponse(); b = r.read(); c.close()
+        if self.command == 'GET' and path == '/fees' and r.status == 200 and COSIGNER:
+            try:
+                cc = http.client.HTTPConnection(*COSIGNER.split(':'), timeout=30)
+                cc.request('GET', '/fees', b'', {'Content-Length': '0'})
+                cr = cc.getresponse(); cb = cr.read(); cc.close()
+                if cr.status == 200:
+                    data = json.loads(b)
+                    cdata = json.loads(cb)
+                    if 'deposit_sponsor' in cdata:
+                        data['deposit_sponsor'] = cdata['deposit_sponsor']
+                    b = json.dumps(data).encode()
+            except Exception:
+                pass
+        self.send(r.status, b, r.getheader('Content-Type', 'application/octet-stream'))
+    def static(self, rel):
+        p = (WEB / rel).resolve()
+        if WEB not in p.parents and p != WEB or not p.is_file():
+            return self.send(404, b'not found', 'text/plain')
+        self.send(200, p.read_bytes(), TYPES.get(p.suffix, 'application/octet-stream'))
+    def do_GET(self):
+        u = urllib.parse.urlsplit(self.path); q = urllib.parse.parse_qs(u.query); ip = self.client_address[0]
+        try:
+            if u.path == '/demo': return self.send(301, b'', 'text/plain', [('Location', '/demo/')])
+            if u.path.startswith('/relay/'):
+                if not allow('relay_read', ip): return self.send(429, b'rate limit', 'text/plain')
+                return self.relay(u.path[len('/relay'):] + (('?' + u.query) if u.query else ''), b'')
+            if not u.path.startswith('/demo/'): return self.send(404, b'not found', 'text/plain')
+            sub = u.path[len('/demo/'):]
+            if sub == 'config.json':
+                host = (self.headers.get('Host') or '').split(':')[0]
+                endpoint = f'http://{self.headers["Host"]}/demo/rpc' if host in HOSTS else None
+                if not endpoint: return self.send(400, b'host', 'text/plain')
+                created = created_sig()
+                d = dict(
+                    pool=POOL, mint=MINT, token_program=DEMO['token_program'], vault=DEMO['vault'],
+                    registry_program=DEMO['registry'], verifier=DEMO['verifier'], upload=DEMO['upload'],
+                    pool_account=MASTER, pool_creation_signature=created,
+                    asset_id=DEMO['asset_id'], unit=DEMO['unit'], domain=DEMO['domain'],
+                )
+                if DEMO.get('source_token_account'):
+                    d['source_token_account'] = DEMO['source_token_account']
+                return self.j(dict(
+                    endpoint=endpoint, provider='test', relayer='/relay', cluster=C.get('cluster', 'localnet'),
+                    display=DEMO['display'], deployment=d,
+                ))
+            if sub == 'test-provider.json':
+                key_file = RUN / 'private/test-provider.enabled'
+                given = (q.get('key') or [''])[0].encode()
+                if not key_file.exists() or not hmac.compare_digest(given, key_file.read_bytes().strip()):
+                    return self.send(404, b'not found', 'text/plain')
+                return self.j(dict(seed=(RUN / 'private/user.key').read_bytes().hex()))
+            if sub == 'pool-index':
+                if not allow('rpc', ip): return self.send(429, b'rate limit', 'text/plain')
+                body = index_body((q.get('after') or [''])[0], created_sig()); extra = ()
+                if 'gzip' in (self.headers.get('Accept-Encoding') or ''):
+                    body = gzip.compress(body, 3); extra = (('Content-Encoding', 'gzip'),)
+                return self.send(200, body, 'application/json', extra)
+            if sub == 'flow-config':
+                wallet = Pubkey.from_string((q.get('wallet') or [''])[0])
+                step = (q.get('step') or [''])[0]; v = dict(source=str(wallet))
+                if DEMO.get('source_token_account'):
+                    v['source_token_account'] = DEMO['source_token_account']
+                if step in ('payment', 'withdrawal'):
+                    if not allow('checkpoint', ip): return self.send(429, b'rate limit', 'text/plain')
+                    v['checkpoint'], ev = payment_anchor(); v['events'] = ev; v['anchor_events'] = ev
+                return self.j(v)
+            if sub == '': sub = 'index.html'
+            return self.static(sub)
+        except Exception as e:
+            print('GET failed', type(e).__name__, e, flush=True); self.send(500, b'error', 'text/plain')
+    def do_POST(self):
+        u = urllib.parse.urlsplit(self.path); ip = self.client_address[0]
+        try:
+            if u.path.startswith('/relay/'):
+                path = u.path[len('/relay'):]
+                route = {'/submit': 'submit', '/submit/async': 'submit', '/cosign-deposit': 'submit'}.get(path)
+                if not route: return self.send(404, b'not found', 'text/plain')
+                # 72,000 B covers 8 + 429 + 848 + 65,372 + 4 + 2 + 1,608 = 68,271 B V2 transfer
+                body = self.body(72000)
+                if not allow(route, ip): return self.send(429, b'rate limit', 'text/plain')
+                return self.relay(path, body)
+            if u.path == '/demo/rpc':
+                body = self.body(65536); v = json.loads(body)
+                if not isinstance(v, dict) or v.get('method') not in RPC_METHODS:
+                    return self.j(dict(jsonrpc='2.0', id=None, error=dict(code=-32601, message='method not offered')), 400)
+                if v['method'] == 'getProgramAccounts' and (v.get('params') or [None])[0] != POOL:
+                    return self.j(dict(jsonrpc='2.0', id=v.get('id'), error=dict(code=-32602, message='program not offered')), 400)
+                if not allow('send' if v['method'] in ('sendTransaction', 'simulateTransaction') else 'rpc', ip):
+                    return self.send(429, b'rate limit', 'text/plain')
+                req = urllib.request.Request(RPC, json.dumps(dict(jsonrpc='2.0', id=v.get('id', 1), method=v['method'], params=v.get('params', []))).encode(), {'Content-Type': 'application/json'})
+                with opener.open(req, timeout=60) as r: out = r.read()
+                return self.send(200, out)
+            if u.path in ('/demo/flow-receipt', '/demo/receipt', '/demo/guard-journal'):
+                if not C.get('retain_receipts', False):
+                    return self.send(404, b'not found', 'text/plain')
+                body = self.body(262144)
+                if not allow('receipt', ip): return self.send(429, b'rate limit', 'text/plain')
+                if len(list(RECEIPTS.iterdir())) < 5000:
+                    name = f'{time.time_ns()}-{u.path.rsplit("/", 1)[1]}-{hashlib.sha256(body).hexdigest()[:12]}.json'
+                    fd = os.open(RECEIPTS / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                    with os.fdopen(fd, 'wb') as f: f.write(body)
+                return self.j(dict(retained=True))
+            self.send(404, b'not found', 'text/plain')
+        except BodyTooLarge:
+            try: self.send(413, b'payload too large', 'text/plain')
+            except Exception: pass
+        except BadRequest as e:
+            try: self.send(400, str(e).encode(), 'text/plain')
+            except Exception: pass
+        except Exception as e:
+            print('POST failed', type(e).__name__, e, flush=True)
+            try: self.send(500, b'error', 'text/plain')
+            except Exception: pass
+
+srv = http.server.ThreadingHTTPServer(('127.0.0.1', int(C['port'])), H)
+print('demo_server_v2 ready', flush=True)
+srv.serve_forever()

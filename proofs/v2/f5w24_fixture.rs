@@ -1,0 +1,320 @@
+//! Complete host-native width-24 F5 proof generation, verification, F-linear rank audit,
+//! PointWeightsF5W24 differential check, and full 390-mutation rejection suite.
+//!
+//! Usage: f5w24_fixture <withdrawal|transfer>
+
+use aspis_core::digest::LegacyHashFn;
+use aspis_core::field::quintic::{circle_point_from_param_f, Quintic as F};
+use aspis_core::field::{M31, P};
+use aspis_prover::HOST_HASH;
+use aspis_r1_cost_probe::f5w24_format::{
+    COLS, F_BYTES, OFF_CERTIFICATE, OFF_FINAL, OFF_FOLDED_ROOT, OFF_GEOMETRY, OFF_INACTIVE,
+    OFF_NODES, OFF_OPENINGS, OFF_ROUND0, OFF_ROUND1, OFF_SEMANTIC, OFF_Y1, PROOF_BYTES,
+    SEMANTIC_PREFIX_BYTES,
+};
+use aspis_r1_cost_probe::f5w24_one_tx;
+use aspis_r1_cost_probe::f5w24_prover::prove_f5w24_fixture_with_ranks;
+use aspis_r1_cost_probe::f5w24_rank::{fold_f5, ranks_single_f5, round_ranks_f5};
+use aspis_r1_cost_probe::f5w24_verify::PreparedF5W24;
+use aspis_r1_cost_probe::f5w24_weights::PointWeightsF5W24;
+use aspis_r1_cost_probe::transport::Variant;
+use aspis_statement::pool_v1::f5w24_copy::ACTIVE_ROW_MASKS_24;
+use aspis_statement::pool_v1::f5w24_trace::{build_transfer_trace_24, build_withdrawal_trace_24};
+use aspis_statement::pool_v1::f5w24_types::{
+    IncrementalMerkleTree24, OutputNoteWitness24, PairInputNoteWitness24, PairLeafWitness24,
+    PairLiveSnapshot24, PaymentPublic24, PrivateTransferPublic24, WithdrawalPublic24,
+};
+use aspis_statement::poseidon24::{
+    derive_nullifier_24, derive_owner_key_24, merkle_node_compress_24, note_commitment_24,
+    pair_forest_global_root_24, Digest24, PAIR_EMPTY_ROOTS_24,
+};
+use sha2::{Digest as _, Sha256};
+
+struct Rng(u64);
+impl Rng {
+    fn u64(&mut self) -> u64 {
+        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        self.0
+    }
+    fn m31(&mut self) -> M31 {
+        M31(((self.u64() >> 33) as u32) % P)
+    }
+    fn f(&mut self) -> F {
+        F(core::array::from_fn(|_| self.m31().0))
+    }
+    fn digest24(&mut self) -> Digest24 {
+        let mut d: Digest24 = core::array::from_fn(|_| self.m31());
+        if d[9] == M31::ZERO {
+            d[9] = M31::ONE;
+        }
+        d
+    }
+}
+
+fn sha_hex(bytes: &[u8]) -> String {
+    let d: [u8; 32] = Sha256::digest(bytes).into();
+    let mut s = String::with_capacity(64);
+    for b in d {
+        s.push_str(&format!("{b:02x}"));
+    }
+    s
+}
+
+fn check_point_weights_w24(rng: &mut Rng) {
+    for trial in 0..8 {
+        let alpha: [F; 10] = core::array::from_fn(|_| rng.f());
+        let z0 = circle_point_from_param_f(rng.f()).unwrap();
+        let z1 = circle_point_from_param_f(rng.f()).unwrap();
+        let w = PointWeightsF5W24::new(alpha, &[z0, z1]).unwrap();
+        // Verify raw(0, j) matches ACTIVE_ROW_MASKS_24 via Variant::S2!
+        for j in 0..1024 {
+            let r = Variant::S2.row(j);
+            let inactive = ((ACTIVE_ROW_MASKS_24[r >> 4] >> (r & 15)) & 1) == 0;
+            let expected = if inactive { F::ONE } else { F::ZERO };
+            assert_eq!(w.raw(0, j), expected, "raw(0, {j}) mismatch on trial {trial}");
+        }
+        // Verify at_table matches direct 64-entry inner product of twice-folded weights!
+        let kappa = rng.f();
+        let a0 = rng.f();
+        let a1 = rng.f();
+        let mat = w.materialize(kappa);
+        let w1 = fold_f5(&mat, a0, true);
+        let w2 = fold_f5(&w1, a1, true);
+        let r: [F; 6] = core::array::from_fn(|_| rng.f());
+        let mut eq = [F::ONE; 64];
+        let mut n = 1usize;
+        let mut digits = [[F::ZERO; 4]; 3];
+        for q in 0..3 {
+            let x = r[2 * q];
+            let y = r[2 * q + 1];
+            let xy = x.mul(y);
+            digits[q] = [F::ONE.sub(x).sub(y).add(xy), x.sub(xy), y.sub(xy), xy];
+        }
+        for bit in 0..6 {
+            let x = r[bit];
+            let omx = F::ONE.sub(x);
+            for i in (0..n).rev() {
+                let v = eq[i];
+                eq[i + n] = v.mul(x);
+                eq[i] = v.mul(omx);
+            }
+            n *= 2;
+        }
+        let mut direct = F::ZERO;
+        for j in 0..64 {
+            direct = direct.add(w2[j].mul(eq[j]));
+        }
+        let fast = w.at_table([a0, a1], kappa, r, &eq, &digits);
+        assert_eq!(fast, direct, "PointWeightsF5W24::at_table mismatch on trial {trial}");
+    }
+    println!("PointWeightsF5W24 differential check (8 trials): passed");
+}
+
+fn flip_limb(proof: &mut [u8], f_offset: usize, limb: usize) {
+    let o = f_offset + 4 * limb;
+    let v = u32::from_le_bytes(proof[o..o + 4].try_into().unwrap());
+    let nv = if v + 1 < P { v + 1 } else { 0 };
+    proof[o..o + 4].copy_from_slice(&nv.to_le_bytes());
+}
+
+fn main() {
+    let kind = std::env::args().nth(1).unwrap_or_else(|| "withdrawal".to_string());
+    let mut rng = Rng(0x24f5_2026_1213_0002);
+    check_point_weights_w24(&mut rng);
+
+    let pool = [0x41u8; 32];
+    let domain = [0x55u8; 32];
+    let asset_id = M31(77);
+    let nk = rng.digest24();
+    let owner = derive_owner_key_24(&nk);
+    let in_salt = rng.digest24();
+    let in_val = 1000u32;
+    let in_cm = note_commitment_24(&owner, in_val, asset_id, &in_salt);
+    let pair_leaf = PairLeafWitness24::single_output(in_cm).unwrap();
+    let leaf_digest = pair_leaf.leaf_digest();
+
+    let (lane_tree, _) = IncrementalMerkleTree24::empty().append_one(leaf_digest).unwrap();
+    let input_lane = 3u8;
+    let mut lane_roots = [PAIR_EMPTY_ROOTS_24[20]; 8];
+    lane_roots[usize::from(input_lane)] = lane_tree.root;
+    let global_root = pair_forest_global_root_24(&lane_roots);
+    let h01 = merkle_node_compress_24(&lane_roots[0], &lane_roots[1]);
+    let h45 = merkle_node_compress_24(&lane_roots[4], &lane_roots[5]);
+    let h67 = merkle_node_compress_24(&lane_roots[6], &lane_roots[7]);
+    let super_sibs = [lane_roots[2], h01, merkle_node_compress_24(&h45, &h67)];
+    let mem_sibs: [Digest24; 20] = core::array::from_fn(|l| PAIR_EMPTY_ROOTS_24[l]);
+
+    let input_w = PairInputNoteWitness24 {
+        nullifier_key: nk,
+        value: in_val,
+        salt: in_salt,
+        pair_leaf,
+        selected_second: false,
+        membership_siblings: mem_sibs,
+        membership_index: 0,
+        input_lane,
+        super_root_siblings: super_sibs,
+    };
+    let nullifier = derive_nullifier_24(&nk, &in_salt);
+
+    let mut live_tree = IncrementalMerkleTree24::empty();
+    for _ in 0..5 {
+        let d = rng.digest24();
+        live_tree = live_tree.append_one(d).unwrap().0;
+    }
+    let snapshot = PairLiveSnapshot24 {
+        pool,
+        deployment_domain: domain,
+        sequence: live_tree.next_leaf_index,
+        next_pair_index: live_tree.next_leaf_index,
+        current_root: live_tree.root,
+        frontier: live_tree.frontier,
+    };
+
+    let (trace, stmt) = if kind == "transfer" {
+        let rec_w = OutputNoteWitness24 { owner_key: rng.digest24(), value: 600, salt: rng.digest24() };
+        let chg_w = OutputNoteWitness24 { owner_key: rng.digest24(), value: 363, salt: rng.digest24() };
+        let pub_t = PrivateTransferPublic24 {
+            pool,
+            deployment_domain: domain,
+            anchor_sequence: 1,
+            anchor_root: global_root,
+            nullifier,
+            asset_id,
+            recipient_commitment: note_commitment_24(&rec_w.owner_key, rec_w.value, asset_id, &rec_w.salt),
+            change_commitment: note_commitment_24(&chg_w.owner_key, chg_w.value, asset_id, &chg_w.salt),
+            fee_amount: 37,
+            fee_payout_token_account: [0x99; 32],
+            delivery_digest: [0xaa; 32],
+        };
+        build_transfer_trace_24(&pub_t, &input_w, &rec_w, &chg_w, snapshot, 2, 1).unwrap()
+    } else {
+        let chg_w = OutputNoteWitness24 { owner_key: rng.digest24(), value: 263, salt: rng.digest24() };
+        let pub_w = WithdrawalPublic24 {
+            pool,
+            deployment_domain: domain,
+            anchor_sequence: 1,
+            anchor_root: global_root,
+            nullifier,
+            asset_id,
+            amount: 700,
+            destination_token_account: [0x88; 32],
+            change_commitment: note_commitment_24(&chg_w.owner_key, chg_w.value, asset_id, &chg_w.salt),
+            fee_amount: 37,
+            fee_payout_token_account: [0x99; 32],
+            delivery_digest: [0xbb; 32],
+        };
+        build_withdrawal_trace_24(&pub_w, &input_w, &chg_w, snapshot, 2, 1).unwrap()
+    };
+
+    let hash = LegacyHashFn(HOST_HASH);
+    let (proof, joint_ranks, attempt) =
+        prove_f5w24_fixture_with_ranks(&stmt, &trace, Variant::S2, HOST_HASH, &[1u8; 32])
+            .expect("prove_f5w24_fixture_with_ranks failed");
+    assert_eq!(proof.len(), PROOF_BYTES);
+    f5w24_one_tx::verify_unobserved(&stmt, &proof, hash).expect("verify_unobserved failed");
+
+    // Inspect prepared challenges, round ranks, single ranks, and OOD higher coordinates!
+    let mut g = [F::ZERO; COLS];
+    let prep = PreparedF5W24::from_proof(&stmt, &proof, hash, &mut g).unwrap();
+    let rr = round_ranks_f5(&prep.point_alpha);
+    assert_eq!(rr, [271, 1, 271]);
+    let w = PointWeightsF5W24::new(*prep.point_alpha, &prep.z).unwrap();
+    let wmat = w.materialize(prep.kappa);
+    let (rd, rh) = ranks_single_f5(&w, &wmat, prep.alpha, &prep.queries);
+
+    // Check every row-26 and y1 OOD evaluation has nonzero higher coordinates (outside M31)
+    let r26_off = OFF_SEMANTIC + SEMANTIC_PREFIX_BYTES + 5;
+    let mut r26_outside_m = 0usize;
+    let mut y1_outside_m = 0usize;
+    for c in 0..COLS {
+        let a = F::from_le_bytes(&proof[r26_off + c * F_BYTES..r26_off + (c + 1) * F_BYTES]).unwrap();
+        if (a.0[1] | a.0[2] | a.0[3] | a.0[4]) != 0 { r26_outside_m += 1; }
+        let b = F::from_le_bytes(&proof[OFF_Y1 + c * F_BYTES..OFF_Y1 + (c + 1) * F_BYTES]).unwrap();
+        if (b.0[1] | b.0[2] | b.0[3] | b.0[4]) != 0 { y1_outside_m += 1; }
+    }
+    assert_eq!(r26_outside_m, COLS);
+    assert_eq!(y1_outside_m, COLS);
+
+    // Full mutation rejection suite (390 mutations!)
+    let mut tested = 0usize;
+    let mut rejected = 0usize;
+    let mut check_rej = |mut_proof: &[u8], mut_stmt: &aspis_statement::pool_v1::f5w24_types::PairForestTerminalStatement24, desc: &str| {
+        tested += 1;
+        if f5w24_one_tx::verify_unobserved(mut_stmt, mut_proof, hash).is_err() {
+            rejected += 1;
+        } else {
+            panic!("mutation NOT rejected: {desc}");
+        }
+    };
+
+    // 1. All 4*COLS = 116 row-25 claims (low & high limb)
+    let r25_off = OFF_SEMANTIC + SEMANTIC_PREFIX_BYTES - 4 * COLS * F_BYTES;
+    for idx in 0..(4 * COLS) {
+        for limb in [0usize, 4usize] {
+            let mut m = proof.clone();
+            flip_limb(&mut m, r25_off + idx * F_BYTES, limb);
+            check_rej(&m, &stmt, &format!("row25[{idx}].limb[{limb}]"));
+        }
+    }
+    // 2. All COLS = 29 row-26 OOD endpoints (low & high limb)
+    for idx in 0..COLS {
+        for limb in [0usize, 4usize] {
+            let mut m = proof.clone();
+            flip_limb(&mut m, r26_off + idx * F_BYTES, limb);
+            check_rej(&m, &stmt, &format!("row26[{idx}].limb[{limb}]"));
+        }
+    }
+    // 3. All COLS = 29 y1 OOD endpoints (low & high limb)
+    for idx in 0..COLS {
+        for limb in [0usize, 4usize] {
+            let mut m = proof.clone();
+            flip_limb(&mut m, OFF_Y1 + idx * F_BYTES, limb);
+            check_rej(&m, &stmt, &format!("y1[{idx}].limb[{limb}]"));
+        }
+    }
+    // 4. First coefficient of each of the 10 sumcheck rounds (low & high limb)
+    let rounds_off = OFF_SEMANTIC + 32 + 15 * 5 + 32 + 20;
+    for r in 0..10 {
+        let off = rounds_off + r * (5 + 28 * F_BYTES) + 5;
+        for limb in [0usize, 4usize] {
+            let mut m = proof.clone();
+            flip_limb(&mut m, off, limb);
+            check_rej(&m, &stmt, &format!("round[{r}].c0.limb[{limb}]"));
+        }
+    }
+    // 5. 17 structural byte flips across every section
+    let offsets = [
+        0usize, 7, 8, OFF_SEMANTIC, OFF_SEMANTIC + 47, OFF_Y1, OFF_INACTIVE,
+        OFF_ROUND0, OFF_FOLDED_ROOT, OFF_ROUND1, OFF_FINAL, OFF_OPENINGS,
+        OFF_OPENINGS + 512, OFF_NODES, OFF_NODES + 761 * 32, OFF_CERTIFICATE, OFF_GEOMETRY,
+    ];
+    for &off in &offsets {
+        let mut m = proof.clone();
+        m[off] ^= 1;
+        check_rej(&m, &stmt, &format!("byte[{off}]"));
+    }
+    // 6. 2 non-canonical >= p limb injections (in y1 and in opening C1)
+    for &off in &[OFF_Y1, OFF_OPENINGS] {
+        let mut m = proof.clone();
+        m[off..off + 4].copy_from_slice(&P.to_le_bytes());
+        check_rej(&m, &stmt, &format!("noncanon[{off}]"));
+    }
+    // 7. Truncation and extension
+    check_rej(&proof[..PROOF_BYTES - 1], &stmt, "truncated");
+    let mut ext = proof.clone();
+    ext.push(0);
+    check_rej(&ext, &stmt, "extended");
+    // 8. Statement mutation (fee 37 -> 0)
+    let mut bad_stmt = stmt;
+    match &mut bad_stmt.payment {
+        PaymentPublic24::PrivateTransfer(p) => { p.fee_amount = 0; p.fee_payout_token_account = [0; 32]; }
+        PaymentPublic24::Withdrawal(p) => { p.fee_amount = 0; p.fee_payout_token_account = [0; 32]; }
+    }
+    check_rej(&proof, &bad_stmt, "fee_37_to_0");
+
+    println!(
+        "f5w24_fixture({kind}): OK | proof_bytes={} | attempt={} | round_ranks={:?} | joint_ranks={:?} | D={:?} | H={:?} | r26_non_m={}/{} | y1_non_m={}/{} | mutations={}/{} | sha256={}",
+        proof.len(), attempt, rr, joint_ranks, rd, rh, r26_outside_m, COLS, y1_outside_m, COLS, rejected, tested, sha_hex(&proof)
+    );
+}

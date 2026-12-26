@@ -1,0 +1,126 @@
+{
+  "cluster": "local_solana_test_validator",
+  "agave_version": "solana-cli 4.4.2 (src:1def29ed; feat:9fd5a0b5, client:Agave)",
+  "immutability_policy": {
+    "aspis_pool_upgrade_authority_present": true,
+    "aspis_r1_cost_probe_program_immutable": true,
+    "aspis_registry_immutable": true,
+    "aspis_upload_immutable": true,
+    "registry_v2_frozen": true
+  },
+  "authorities_negative_checks": {
+    "wrong_hash_rejected": true,
+    "tampered_snapshot_rejected": true,
+    "wrong_pool_authority_rejected": true
+  },
+  "elf_hashes": {
+    "aspis_pool": "af42551c000e2e5a50204fdf8f72d8885a114831614e84a727cbb0968486f640",
+    "aspis_r1_cost_probe_program_id_bound": "3f4613028b97f447fc0aa8868c0a0ea26f66d1ab43bebb62efadfde58f04e54a",
+    "aspis_registry": "c032727193ee26424699825bb58fed11d8effa20329a7e8d4ceda112c5f9d9a3",
+    "aspis_upload": "aea11f3ed74f50e4047b650ae880266ccd316df31057a4edcbb67a9e8b23f08c"
+  },
+  "lifecycle": {
+    "as2i_cu": 99090,
+    "registry_v2_init_cu": 104583,
+    "registry_v2_schedule_cu": 895241,
+    "registry_v2_activate_cu": 13152,
+    "registry_v2_freeze_cu": 7468,
+    "as2d_32b_payload_cu": 711822,
+    "as2c_cu": 266994,
+    "asq2_sol_withdrawal_fee37_cu": 1247981,
+    "asq2_cu_limit": 1299999,
+    "asq2_cu_headroom": 52018,
+    "proof_bytes": 65372,
+    "staged_bytes": 66220,
+    "upload_writes": 18,
+    "return_data_bytes": 888,
+    "return_data_sha256": "4fad47a69856eeb70370bf7379cb4fcea57909ad5022dfa309d6c97be302bbf1",
+    "marker_bytes": 48,
+    "marker_magic": "ASNF24V1",
+    "wrong_dest_rejected": true,
+    "altered_proof_rejected": true,
+    "replay_rejected_state_unchanged": true
+  },
+  "lamport_accounting": {
+    "authority_start": 50000000000,
+    "authority_after_deploy": 32842331800,
+    "authority_before_recovery": 30113369040,
+    "authority_after_recovery_pass1": 34579690080,
+    "authority_after_recovery_pass2": 34579690080,
+    "idempotent_delta": 0,
+    "recovered_during_script": 4466321040,
+    "summary": {
+      "immutable_programs_locked": 13625195280,
+      "open_upgradeable_programs_rent": 0,
+      "closed_program_shell_rent": 1141440,
+      "upgradeable_programs_recovered": 3519061480,
+      "buffers_recovered": 155326320,
+      "recoverable_accounts_rent": 504978240,
+      "recoverable_accounts_recovered": 791978240,
+      "unrecoverable_pdas_and_mint_rent": 368323200,
+      "total_net_spent": 15420309920,
+      "implied_tx_fees_and_deposits": 1425650000
+    },
+    "native_vault_rent_lamports": 890880,
+    "native_vault_deposited_change_lamports": 1413000000,
+    "native_vault_final_lamports_inc_deposited_change": 1413890880,
+    "exact_total_tx_fees_lamports": 12650000,
+    "unexplained_lamports": 0,
+    "per_program": [
+      {
+        "name": "aspis_registry",
+        "elf_bytes": 182736,
+        "immutable": true,
+        "status": "immutable_locked",
+        "program_rent_lamports": 1141440,
+        "programdata_rent_lamports": 1273046640,
+        "immutable_locked_lamports": 1274188080,
+        "lamports_recovered": 0,
+        "shell_after_close": 0
+      },
+      {
+        "name": "aspis_upload",
+        "elf_bytes": 22152,
+        "immutable": true,
+        "status": "immutable_locked",
+        "program_rent_lamports": 1141440,
+        "programdata_rent_lamports": 155382000,
+        "immutable_locked_lamports": 156523440,
+        "lamports_recovered": 0,
+        "shell_after_close": 0
+      },
+      {
+        "name": "aspis_pool",
+        "elf_bytes": 505440,
+        "immutable": false,
+        "status": "closed",
+        "program_rent_lamports": 1141440,
+        "programdata_rent_lamports": 3519066480,
+        "immutable_locked_lamports": 0,
+        "lamports_recovered": 3519061480,
+        "shell_after_close": 1141440
+      },
+      {
+        "name": "aspis_r1_cost_probe_program",
+        "elf_bytes": 1751744,
+        "immutable": true,
+        "status": "immutable_locked",
+        "program_rent_lamports": 1141440,
+        "programdata_rent_lamports": 12193342320,
+        "immutable_locked_lamports": 12194483760,
+        "lamports_recovered": 0,
+        "shell_after_close": 0
+      }
+    ],
+    "recoverable_items_closed": {
+      "upload_staging_closed": true,
+      "upload_staging_lamports": 461782080,
+      "vcheck_closed": true,
+      "vcheck_lamports": 13196160,
+      "abandoned_buffer_closed": true,
+      "abandoned_buffer_lamports": 155326320,
+      "test_sol_accounts_zeroed": true,
+      "open_buffers_remaining": 0
+    }
+  }
+}

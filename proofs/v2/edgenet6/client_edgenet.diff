@@ -1,0 +1,353 @@
+diff -ru client0/crates/aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs clientE/crates/aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs
+--- client0/crates/aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs	2026-12-24 18:56:40.000000000 +0000
++++ clientE/crates/aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs	2026-12-24 21:51:33.482285483 +0000
+@@ -52,7 +52,7 @@
+ /// Immutable SPL Noop program. It accepts arbitrary instruction data and is
+ /// used only as a transaction-visible carrier; it owns no Aspis state.
+ pub const POOL_V1_TX_V1_CIPHERTEXT_CARRIER_PROGRAM_V2: Pubkey =
+-    solana_program::pubkey!("noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV");
++    solana_program::pubkey!("AEh1JVQwTyE7ZbGpmjbYXf6iczHWjB3omZgV2V8qu6RJ");
+ 
+ const SCHEME_ID_OFFSET: usize = aspis_statement::pool_v1::POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET;
+ const POOL_OFFSET: usize = 16;
+diff -ru client0/crates/aspis-statement/src/pool_v1/delivery_digest.rs clientE/crates/aspis-statement/src/pool_v1/delivery_digest.rs
+--- client0/crates/aspis-statement/src/pool_v1/delivery_digest.rs	2026-12-24 18:56:40.000000000 +0000
++++ clientE/crates/aspis-statement/src/pool_v1/delivery_digest.rs	2026-12-24 21:51:33.478285423 +0000
+@@ -41,10 +41,10 @@
+         + POOL_V2_DELIVERY_CHANGE_CIPHERTEXT_BYTES;
+ pub const POOL_V2_DELIVERY_WITHDRAWAL_CARRIER_BYTES: usize =
+     POOL_V2_DELIVERY_CARRIER_HEADER_BYTES + POOL_V2_DELIVERY_CHANGE_CIPHERTEXT_BYTES;
+-/// Immutable SPL Noop program id (`noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV`).
++/// EDGENET variant (not the proven V2-PIN-5 pin): carrier program id (`AEh1JVQwTyE7ZbGpmjbYXf6iczHWjB3omZgV2V8qu6RJ`).
+ pub const POOL_V1_DELIVERY_CARRIER_PROGRAM: [u8; 32] = [
+-    11, 188, 15, 192, 187, 71, 202, 47, 116, 196, 17, 46, 148, 171, 19, 207, 163, 198, 52, 229,
+-    220, 23, 234, 203, 3, 205, 26, 35, 205, 126, 120, 124,
++    137, 58, 247, 133, 81, 65, 105, 212, 111, 118, 123, 150, 208, 26, 142, 223, 38, 107, 133, 159,
++    135, 108, 83, 156, 39, 158, 121, 30, 127, 83, 13, 53,
+ ];
+ 
+ /// `HASH(DOMAIN || ciphertexts)`.
+diff -ru client0/docs/v2-128/cli-wallet/src/main.rs clientE/docs/v2-128/cli-wallet/src/main.rs
+--- client0/docs/v2-128/cli-wallet/src/main.rs	2026-12-24 21:49:57.022834411 +0000
++++ clientE/docs/v2-128/cli-wallet/src/main.rs	2026-12-24 21:51:33.503285799 +0000
+@@ -117,7 +117,7 @@
+ const WITNESS_FILE: &str = "witness-store.enc";
+ const V2_RELAY_MAGIC: &[u8; 8] = b"AS2REL01";
+ const COMPUTE_BUDGET: &str = "ComputeBudget111111111111111111111111111111";
+-const NOOP_PROGRAM: &str = "noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV";
++const NOOP_PROGRAM: &str = "AEh1JVQwTyE7ZbGpmjbYXf6iczHWjB3omZgV2V8qu6RJ";
+ const STRICT_CU_LIMIT: u32 = 1_299_999;
+ 
+ // ============================================================================
+@@ -606,11 +606,12 @@
+ 
+ struct CliRpc {
+     endpoint: String,
++    marker_hint: Option<Pubkey>,
+ }
+ 
+ impl CliRpc {
+     fn new(endpoint: String) -> Self {
+-        Self { endpoint }
++        Self { endpoint, marker_hint: None }
+     }
+ 
+     fn call(&self, method: &str, params: Value) -> Result<Value, String> {
+@@ -698,31 +699,21 @@
+         memcmp_offset: usize,
+         memcmp_b58: &str,
+     ) -> Result<Vec<(Pubkey, Vec<u8>)>, String> {
++        let _ = (memcmp_offset, memcmp_b58);
++        let Some(hint) = self.marker_hint else {
++            return Err("getProgramAccounts is not available on this RPC".into());
++        };
++        if data_size != NULLIFIER_MARKER_24_BYTES as u64 {
++            return Err("only the nullifier-marker query is emulated".into());
++        }
+         let v = self.call(
+-            "getProgramAccounts",
+-            json!([
+-                program.to_string(),
+-                {
+-                    "encoding": "base64",
+-                    "commitment": "finalized",
+-                    "filters": [
+-                        {"dataSize": data_size},
+-                        {"memcmp": {"offset": memcmp_offset, "bytes": memcmp_b58}}
+-                    ]
+-                }
+-            ]),
++            "getAccountInfo",
++            json!([hint.to_string(), {"encoding": "base64", "commitment": "finalized"}]),
+         )?;
+-        let arr = v.as_array().ok_or("bad getProgramAccounts response")?;
+-        let mut out = Vec::with_capacity(arr.len());
+-        for row in arr {
+-            let pk = Pubkey::from_str(row["pubkey"].as_str().ok_or("pubkey")?)
+-                .map_err(|e| e.to_string())?;
+-            if row["account"]["owner"].as_str() != Some(&program.to_string()) {
+-                continue;
+-            }
+-            let b64 = row["account"]["data"][0].as_str().ok_or("data")?;
+-            let bytes = STANDARD.decode(b64).map_err(|e| e.to_string())?;
+-            out.push((pk, bytes));
++        let mut out = Vec::new();
++        if !v["value"].is_null() && v["value"]["owner"].as_str() == Some(&program.to_string()) {
++            let b64 = v["value"]["data"][0].as_str().ok_or("data")?;
++            out.push((hint, STANDARD.decode(b64).map_err(|e| e.to_string())?));
+         }
+         Ok(out)
+     }
+@@ -1026,21 +1017,26 @@
+     let master = d.master();
+ 
+     // 1. Bulk fetch all 8 lanes + finalized context slot.
+-    let lanes_res = rpc.call(
+-        "getProgramAccounts",
+-        json!([
+-            d.pool.to_string(),
+-            {
+-                "encoding": "base64",
+-                "commitment": "finalized",
+-                "withContext": true,
+-                "filters": [
+-                    {"dataSize": LANE_ACCOUNT_24_BYTES},
+-                    {"memcmp": {"offset": 40, "bytes": master.to_string()}}
+-                ]
+-            }
+-        ]),
++    let lane_keys: Vec<String> = (0..8u8)
++        .map(|i| {
++            pool_v1_pair_forest_lane_address(&d.pool, &master, i)
++                .map(|x| x.0.to_string())
++                .map_err(|_| "lane PDA".to_string())
++        })
++        .collect::<Result<_, _>>()?;
++    let gma = rpc.call(
++        "getMultipleAccounts",
++        json!([lane_keys, {"encoding": "base64", "commitment": "finalized"}]),
+     )?;
++    let lane_rows: Vec<Value> = gma["value"]
++        .as_array()
++        .ok_or("lanes value")?
++        .iter()
++        .zip(lane_keys.iter())
++        .filter(|(a, _)| !a.is_null())
++        .map(|(a, k)| json!({"pubkey": k, "account": a}))
++        .collect();
++    let lanes_res = json!({"context": gma["context"].clone(), "value": lane_rows});
+     let through_slot = lanes_res["context"]["slot"].as_u64().ok_or("lanes slot")?;
+     let mut live_lanes: BTreeMap<usize, PairForestLaneState24> = BTreeMap::new();
+     for row in lanes_res["value"].as_array().ok_or("lanes value")? {
+@@ -1065,23 +1061,15 @@
+ 
+     // 2. Bulk fetch all B1 nullifier markers (never single-account probes).
+     let marker_b58 = b58(NULLIFIER_MARKER_24_MAGIC);
+-    let markers_res = rpc.call(
+-        "getProgramAccounts",
+-        json!([
+-            d.pool.to_string(),
+-            {
+-                "encoding": "base64",
+-                "commitment": "finalized",
+-                "withContext": true,
+-                "minContextSlot": through_slot,
+-                "filters": [
+-                    {"dataSize": NULLIFIER_MARKER_24_BYTES},
+-                    {"memcmp": {"offset": 0, "bytes": marker_b58}}
+-                ]
+-            }
+-        ]),
+-    )?;
++    let markers_res = json!({"value": []});
+     let mut spent: BTreeSet<[u8; DIGEST24_BYTES]> = BTreeSet::new();
++    if let Some(prev) = store["spent_nullifiers"].as_array() {
++        for s in prev {
++            if let Some(h) = s.as_str() {
++                spent.insert(unhex_fixed(h)?);
++            }
++        }
++    }
+     for row in markers_res["value"].as_array().ok_or("markers value")? {
+         if row["account"]["owner"].as_str() != Some(&d.pool.to_string()) {
+             continue;
+@@ -1292,6 +1280,7 @@
+                 if req.pool != d.pool.to_bytes() {
+                     return Err("terminal pool mismatch".into());
+                 }
++                spent.insert(encode_digest24_canonical(&req.payment.nullifier()));
+                 lane = usize::from(
+                     pair_forest_output_lane_24(&req.payment.nullifier())
+                         .map_err(|e| format!("{e:?}"))?,
+@@ -2894,6 +2883,15 @@
+             return Err(format!("outcome unknown: {e}; new payments stay blocked until a scan shows this payment spent or its lane advanced"));
+         }
+     };
++    rpc.marker_hint = Some(
++        pool_v1_pair_forest_nullifier_marker_24_address(
++            &pool,
++            &aspis_pool::pool_v1_pair_forest_master_address(&pool, &mint).0,
++            &encode_digest24_canonical(&prepared.request.payment.nullifier()),
++        )
++        .map_err(|_| "marker address".to_string())?
++        .0,
++    );
+     let settlement = verify_settlement_24(
+         &cfg,
+         &prepared.request,
+diff -ru client0/v2-browser-wallet/src/balance_v2.rs clientE/v2-browser-wallet/src/balance_v2.rs
+--- client0/v2-browser-wallet/src/balance_v2.rs	2026-12-24 18:56:40.000000000 +0000
++++ clientE/v2-browser-wallet/src/balance_v2.rs	2026-12-24 21:51:33.481285468 +0000
+@@ -40,7 +40,7 @@
+ use std::collections::{BTreeMap, BTreeSet};
+ use wasm_bindgen::prelude::*;
+ 
+-const NOOP_PROGRAM: &str = "noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV";
++const NOOP_PROGRAM: &str = "AEh1JVQwTyE7ZbGpmjbYXf6iczHWjB3omZgV2V8qu6RJ";
+ 
+ fn err(e: impl std::fmt::Debug) -> JsValue {
+     JsValue::from_str(&format!("{e:?}"))
+diff -ru client0/v2-browser-wallet/src/bin/wallet_v2.rs clientE/v2-browser-wallet/src/bin/wallet_v2.rs
+--- client0/v2-browser-wallet/src/bin/wallet_v2.rs	2026-12-24 21:49:57.022834411 +0000
++++ clientE/v2-browser-wallet/src/bin/wallet_v2.rs	2026-12-24 21:51:33.482285483 +0000
+@@ -100,7 +100,7 @@
+ 
+ const V2_RELAY_MAGIC: &[u8; 8] = b"AS2REL01";
+ const COMPUTE_BUDGET: &str = "ComputeBudget111111111111111111111111111111";
+-const NOOP_PROGRAM: &str = "noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV";
++const NOOP_PROGRAM: &str = "AEh1JVQwTyE7ZbGpmjbYXf6iczHWjB3omZgV2V8qu6RJ";
+ const STRICT_CU_LIMIT: u32 = 1_299_999;
+ 
+ // ============================================================================
+diff -ru client0/v2-wallet-service/src/bin/relayer_v2.rs clientE/v2-wallet-service/src/bin/relayer_v2.rs
+--- client0/v2-wallet-service/src/bin/relayer_v2.rs	2026-12-24 21:49:57.020834381 +0000
++++ clientE/v2-wallet-service/src/bin/relayer_v2.rs	2026-12-24 21:51:33.545286432 +0000
+@@ -174,6 +174,22 @@
+     let wire = aspis_wallet::transaction_v1::wire(msg, sigs)
+         .map_err(|e| format!("v1 wire: {e:?}"))?;
+     let encoded = STANDARD.encode(&wire);
++    // EDGENET variant: finalised metadata carries no returnData, so keep the simulated one.
++    let sim_ret: Option<Vec<u8>> = if finalize {
++        rpc_call(
++            endpoint,
++            "simulateTransaction",
++            json!([encoded, {"encoding": "base64", "sigVerify": false, "commitment": "processed"}]),
++        )
++        .ok()
++        .and_then(|v| {
++            v["value"]["returnData"]["data"][0]
++                .as_str()
++                .and_then(|b64| STANDARD.decode(b64).ok())
++        })
++    } else {
++        None
++    };
+     let sig = rpc_call(
+         endpoint,
+         "sendTransaction",
+@@ -209,6 +225,7 @@
+                 let ret = tx["meta"]["returnData"]["data"][0]
+                     .as_str()
+                     .and_then(|b64| STANDARD.decode(b64).ok());
++                let ret = ret.or(sim_ret);
+                 return Ok((sig, cu, ret));
+             }
+         }
+@@ -1827,8 +1844,8 @@
+     let funding_pk = pk_of(&cfg.funding);
+     let is_native = cfg.mint == NATIVE_SOL_ASSET_MINT;
+     let reg_pk =
+-        aspis_pool::registry::pool_v1_verifier_registry_v2_address(&cfg.registry, &pf.master).0;
+-    let entry_pk = aspis_pool::registry::pool_v1_verifier_entry_v2_address(
++        aspis_pool::registry::pool_v1_verifier_registry_address(&cfg.registry, &pf.master).0;
++    let entry_pk = aspis_pool::registry::pool_v1_verifier_entry_address(
+         &cfg.registry,
+         &pf.master,
+         &sub.request.verifier_profile,
+diff -ru client0/v2-wallet-service/src/bin/setup_v2.rs clientE/v2-wallet-service/src/bin/setup_v2.rs
+--- client0/v2-wallet-service/src/bin/setup_v2.rs	2026-12-24 18:56:40.000000000 +0000
++++ clientE/v2-wallet-service/src/bin/setup_v2.rs	2026-12-24 21:51:33.564286718 +0000
+@@ -415,25 +415,26 @@
+     } else {
+         pool_v1_native_vault_address(&pool, &master).0
+     };
+-    let reg = aspis_pool::registry::pool_v1_verifier_registry_v2_address(&registry, &master).0;
+-    let entry = aspis_pool::registry::pool_v1_verifier_entry_v2_address(&registry, &master, &PROFILE, &RELEASE).0;
++    let reg = aspis_pool::registry::pool_v1_verifier_registry_address(&registry, &master).0;
++    let entry = aspis_pool::registry::pool_v1_verifier_entry_address(&registry, &master, &PROFILE, &RELEASE).0;
+     let loader = p(LOADER_V3);
+     let rd = Pubkey::find_program_address(&[registry.as_ref()], &loader).0;
+     let vd = Pubkey::find_program_address(&[verifier.as_ref()], &loader).0;
+ 
+-    // 1. Registry init + schedule + activate + freeze
++    // 1. Registry V1: init + schedule + activate + freeze (EDGENET variant: programs stay upgradeable)
++    let _ = (&reg_hash, &ver_hash, &rd, &vd);
+     if get_account_opt(&endpoint, reg, registry)?.is_none() {
+         let ixs = vec![ix(
+             registry,
+-            vec![rw(reg), signer(gov_pk, false), signer(payer_pk, true), ro(Pubkey::default()), ro(registry), ro(rd)],
+-            aspis_registry::encode_initialize_registry_v2(master.to_bytes(), POLICY_BINDING, MIN_DELAY_SLOTS, reg_hash),
++            vec![rw(reg), signer(gov_pk, false), signer(payer_pk, true), ro(Pubkey::default())],
++            aspis_registry::encode_initialize_registry_v1(master.to_bytes(), POLICY_BINDING, MIN_DELAY_SLOTS).to_vec(),
+         )];
+         send_and_finalize(&endpoint, "reg-init", &ixs, &[&payer, &governance])?;
+     }
+-    let reg_state = decode_verifier_registry_v2(&get_account_opt(&endpoint, reg, registry)?.unwrap()).unwrap();
++    let reg_state = decode_verifier_registry_v1(&get_account_opt(&endpoint, reg, registry)?.unwrap()).unwrap();
+     let mut next_gen = reg_state.generation;
+     let act_slot = if let Some(raw) = get_account_opt(&endpoint, entry, registry)? {
+-        decode_verifier_registry_entry_v2(&raw).unwrap().activation_slot
++        decode_verifier_registry_entry_v1(&raw).unwrap().activation_slot
+     } else {
+         let cur = rpc_call(&endpoint, "getSlot", json!([{"commitment":"processed"}]))?.as_u64().unwrap();
+         let slot = cur + delay;
+@@ -441,15 +442,15 @@
+             cu_limit(1_299_999),
+             ix(
+                 registry,
+-                vec![rw(reg), rw(entry), signer(gov_pk, false), signer(payer_pk, true), ro(Pubkey::default()), ro(verifier), ro(vd)],
+-                aspis_registry::encode_schedule_profile_v2(next_gen, verifier.to_bytes(), PROFILE, RELEASE, POOL_V1_PAIR_FOREST_TERMINAL_VERSION, slot, ver_hash),
++                vec![rw(reg), rw(entry), signer(gov_pk, false), signer(payer_pk, true), ro(Pubkey::default())],
++                aspis_registry::encode_schedule_profile_v1(next_gen, verifier.to_bytes(), PROFILE, RELEASE, POOL_V1_PAIR_FOREST_TERMINAL_VERSION, slot).to_vec(),
+             ),
+         ];
+         send_and_finalize(&endpoint, "reg-schedule", &ixs, &[&payer, &governance])?;
+         next_gen += 1;
+         slot
+     };
+-    let entry_state = decode_verifier_registry_entry_v2(&get_account_opt(&endpoint, entry, registry)?.unwrap()).unwrap();
++    let entry_state = decode_verifier_registry_entry_v1(&get_account_opt(&endpoint, entry, registry)?.unwrap()).unwrap();
+     if entry_state.status == VerifierEntryStatusV1::Pending {
+         while rpc_call(&endpoint, "getSlot", json!([{"commitment":"finalized"}]))?.as_u64().unwrap() < act_slot + 1 {
+             thread::sleep(Duration::from_millis(250));
+@@ -457,17 +458,17 @@
+         let ixs = vec![ix(
+             registry,
+             vec![rw(reg), rw(entry), signer(gov_pk, false)],
+-            aspis_registry::encode_simple_mutation_v2(aspis_registry::RegistryMutationOpcodeV1::Activate, next_gen).unwrap(),
++            aspis_registry::encode_simple_mutation_v1(aspis_registry::RegistryMutationOpcodeV1::Activate, next_gen).unwrap().to_vec(),
+         )];
+         send_and_finalize(&endpoint, "reg-activate", &ixs, &[&payer, &governance])?;
+         next_gen += 1;
+     }
+-    let reg_state2 = decode_verifier_registry_v2(&get_account_opt(&endpoint, reg, registry)?.unwrap()).unwrap();
++    let reg_state2 = decode_verifier_registry_v1(&get_account_opt(&endpoint, reg, registry)?.unwrap()).unwrap();
+     if !reg_state2.is_immutable() {
+         let ixs = vec![ix(
+             registry,
+             vec![rw(reg), signer(gov_pk, false)],
+-            aspis_registry::encode_simple_mutation_v2(aspis_registry::RegistryMutationOpcodeV1::Freeze, next_gen).unwrap(),
++            aspis_registry::encode_simple_mutation_v1(aspis_registry::RegistryMutationOpcodeV1::Freeze, next_gen).unwrap().to_vec(),
+         )];
+         send_and_finalize(&endpoint, "reg-freeze", &ixs, &[&payer, &governance])?;
+     }
+@@ -484,8 +485,7 @@
+                 registry_program: registry.to_bytes(),
+                 registry_authority: [0; 32],
+                 policy_binding: POLICY_BINDING,
+-                flags: POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY
+-                    | POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT,
++                flags: POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY,
+             },
+         };
+         let mut accs = vec![rw(master)];

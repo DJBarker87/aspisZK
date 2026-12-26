@@ -30,10 +30,10 @@ The transaction is the observed final stage of a longer documented path:
 | Mainnet execution | Program identity, exact proof, finalized state transition, compute use, and account changes are recorded below |
 
 The accessible coverage explanation is
-[What has been formally checked](formal-verification.md). The release-specific
+What has been formally checked. The release-specific
 toolchain, source hashes, replay commands, historical release theorem, and
 post-release formal-status boundaries are bound in
-[`formal-evidence.json`](../release/aspis-v5-tag67-mainnet-v1/formal/formal-evidence.json).
+`formal-evidence.json`.
 
 ## Exact technical record
 
@@ -64,7 +64,7 @@ the validity of the accepted proof or same-nullifier replay protection.
 
 The proof account and ProgramData were closed after the spend. They can no
 longer be read from live account state. The
-[full payer RPC archive](../release/aspis-v5-tag67-mainnet-rpc-archive-v1/)
+full payer RPC archive
 preserves all 1,570 finalized transactions. Its offline verifier reconstructs
 the exact 75,358-byte proof from the 79 uploads and the exact 1,258,496-byte
 SBF from the loader writes, and both match the released files. It also binds
@@ -135,14 +135,4 @@ and recorded evidence; chain data alone cannot establish when a local file
 was configured. Transaction signatures still allow independent chain inspection.
 
 The earlier demonstration and its different lifecycle are preserved
-unchanged in [the historical mainnet record](mainnet-demo.md). Machine-readable
-release identities and measurements are in
-[`release/release-facts.json`](../release/release-facts.json). The sanitized
-proof, statement, finalized lifecycle receipts, and reconciliation are in the
-offline-verifiable
-[`release/aspis-v5-tag67-mainnet-v1/`](../release/aspis-v5-tag67-mainnet-v1/)
-bundle; run its
-[`verify.sh`](../release/aspis-v5-tag67-mainnet-v1/verify.sh) from the
-repository checkout. Then run
-`python3 release/aspis-v5-tag67-mainnet-rpc-archive-v1/verify.py` to reproduce
-the historical proof and SBF reconstruction.
+unchanged in the historical mainnet record. The [historical bundle](aspis-v5-tag67-mainnet-v1/) includes the proof and statement used in the verifier tests. The archived V1 tree also contains the RPC reconstruction.

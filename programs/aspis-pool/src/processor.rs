@@ -1293,8 +1293,8 @@ fn dispatch_pool_instruction_v1(
 ) -> Result<ProgramResult, ProgramError> {
     let magic = &instruction_data[..4];
     let mut runtime = SolanaPoolCpiRuntimeV1;
-    Ok(if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS8I"[..] {
-        #[cfg(feature = "pair-forest-account-evidence")]
+    Ok(if cfg!(feature = "legacy-width8") && magic == &b"AS8I"[..] {
+        #[cfg(feature = "legacy-width8")]
         {
             let rent = Rent::get()?;
             process_pair_forest_initialize_with_runtime_v1(
@@ -1305,10 +1305,10 @@ fn dispatch_pool_instruction_v1(
                 &mut runtime,
             )
         }
-        #[cfg(not(feature = "pair-forest-account-evidence"))]
+        #[cfg(not(feature = "legacy-width8"))]
         unreachable!()
-    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS8C"[..] {
-        #[cfg(feature = "pair-forest-account-evidence")]
+    } else if cfg!(feature = "legacy-width8") && magic == &b"AS8C"[..] {
+        #[cfg(feature = "legacy-width8")]
         {
             let rent = Rent::get()?;
             process_pair_forest_checkpoint_with_runtime_v1(
@@ -1319,10 +1319,10 @@ fn dispatch_pool_instruction_v1(
                 &mut runtime,
             )
         }
-        #[cfg(not(feature = "pair-forest-account-evidence"))]
+        #[cfg(not(feature = "legacy-width8"))]
         unreachable!()
-    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS8D"[..] {
-        #[cfg(feature = "pair-forest-account-evidence")]
+    } else if cfg!(feature = "legacy-width8") && magic == &b"AS8D"[..] {
+        #[cfg(feature = "legacy-width8")]
         {
             let rent = Rent::get()?;
             process_pair_forest_deposit_with_runtime_v1(
@@ -1333,10 +1333,68 @@ fn dispatch_pool_instruction_v1(
                 &mut runtime,
             )
         }
+        #[cfg(not(feature = "legacy-width8"))]
+        unreachable!()
+    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS2I"[..] {
+        #[cfg(feature = "pair-forest-account-evidence")]
+        {
+            let rent = Rent::get()?;
+            crate::pair_forest_w24::process_pair_forest_initialize_w24(
+                program_id,
+                accounts,
+                instruction_data,
+                &rent,
+                &mut runtime,
+            )
+        }
         #[cfg(not(feature = "pair-forest-account-evidence"))]
         unreachable!()
-    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"ASQ8"[..] {
+    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS2D"[..] {
         #[cfg(feature = "pair-forest-account-evidence")]
+        {
+            let rent = Rent::get()?;
+            crate::pair_forest_w24::process_pair_forest_deposit_w24(
+                program_id,
+                accounts,
+                instruction_data,
+                &rent,
+                &mut runtime,
+            )
+        }
+        #[cfg(not(feature = "pair-forest-account-evidence"))]
+        unreachable!()
+    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS2C"[..] {
+        #[cfg(feature = "pair-forest-account-evidence")]
+        {
+            let rent = Rent::get()?;
+            crate::pair_forest_w24::process_pair_forest_checkpoint_w24(
+                program_id,
+                accounts,
+                instruction_data,
+                &rent,
+                &mut runtime,
+            )
+        }
+        #[cfg(not(feature = "pair-forest-account-evidence"))]
+        unreachable!()
+    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"ASQ2"[..] {
+        #[cfg(feature = "pair-forest-account-evidence")]
+        {
+            let slot = Clock::get()?.slot;
+            let rent = Rent::get()?;
+            crate::pair_forest_w24::process_pair_forest_terminal_w24(
+                program_id,
+                accounts,
+                instruction_data,
+                slot,
+                &rent,
+                &mut runtime,
+            )
+        }
+        #[cfg(not(feature = "pair-forest-account-evidence"))]
+        unreachable!()
+    } else if cfg!(feature = "legacy-width8") && magic == &b"ASQ8"[..] {
+        #[cfg(feature = "legacy-width8")]
         {
             let slot = Clock::get()?.slot;
             let rent = Rent::get()?;
@@ -1349,7 +1407,7 @@ fn dispatch_pool_instruction_v1(
                 &mut runtime,
             )
         }
-        #[cfg(not(feature = "pair-forest-account-evidence"))]
+        #[cfg(not(feature = "legacy-width8"))]
         unreachable!()
     } else if cfg!(feature = "pair-forest-full-asf8-audit") && magic == &b"ASF8"[..] {
         #[cfg(feature = "pair-forest-full-asf8-audit")]
@@ -1469,7 +1527,7 @@ fn transaction_level_gate_rejects_every_cpi_stack_height() {
     #[test]
     fn removed_legacy_instruction_magics_are_rejected() {
         let program_id = Pubkey::new_unique();
-        for magic in [b"ASIN", b"ASDI", b"ASPT", b"ASWD", b"ASPP", b"ASPF", b"ASPX"] {
+        for magic in [b"ASIN", b"ASDI", b"ASPT", b"ASWD", b"ASPP", b"ASPF", b"ASPX", b"AS8I", b"AS8C", b"AS8D", b"ASQ8"] {
             for length in [4usize, 184, 512, 1880] {
                 let mut bytes = std::vec![0u8; length];
                 bytes[..4].copy_from_slice(magic);

@@ -1,0 +1,2346 @@
+V2.ZK.Campaign.Seeded.Online.Slots : Type
+'V2.ZK.Campaign.Seeded.Online.Slots' does not depend on any axioms
+V2.ZK.Campaign.Seeded.Online.reserve : V2.ZK.Campaign.Seeded.Online.Slots → Fin V2.ZK.Hybrid.internal
+'V2.ZK.Campaign.Seeded.Online.reserve' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.injective : Function.Injective V2.ZK.Campaign.Seeded.Online.reserve
+'V2.ZK.Campaign.Seeded.Online.injective' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.coinsAt : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords → V2.ZK.Campaign.Seeded.Online.Coins
+'V2.ZK.Campaign.Seeded.Online.coinsAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.apart : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (x y : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords),
+  (∀ j ∉ Set.range V2.ZK.Campaign.Seeded.Online.reserve, x j = y j) →
+    V2.ZK.Campaign.Seeded.Online.coinsAt e x = V2.ZK.Campaign.Seeded.Online.coinsAt e y
+'V2.ZK.Campaign.Seeded.Online.apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.separate : ∀ {V I K Z : Type} [inst : Fintype I] [inst_1 : Fintype K]
+  [inst_2 : DecidableEq I] [inst_3 : DecidableEq K] (s : I → K),
+  Function.Injective s →
+    ∀ (g₀ : (K → V2.Sound.RO.Digest) → Z),
+      (∀ (x y : K → V2.Sound.RO.Digest), (∀ j ∉ Set.range s, x j = y j) → g₀ x = g₀ y) →
+        ∀ (f : Z → (I → V2.Sound.RO.Digest) → PMF V),
+          ((PMF.uniformOfFintype (K → V2.Sound.RO.Digest)).bind fun x =>
+              (PMF.uniformOfFintype (I → V2.Sound.RO.Digest)).bind (f (g₀ x))) =
+            (PMF.uniformOfFintype (K → V2.Sound.RO.Digest)).bind fun x => f (g₀ x) (x ∘ s)
+'V2.ZK.Campaign.Seeded.Online.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.allocate : ∀ {V : Type} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (p : V2.ZK.Hybrid.Lazy.Forest.Derivation.Public) (d : V2.Sound.RO.Digest)
+  (f : V2.ZK.Campaign.Seeded.Online.Coins → (V2.ZK.Campaign.Seeded.Online.Slots → V2.Sound.RO.Digest) → PMF V),
+  ((PMF.uniformOfFintype V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords).bind fun x =>
+      (PMF.uniformOfFintype (V2.ZK.Campaign.Seeded.Online.Slots → V2.Sound.RO.Digest)).bind
+        (f ((V2.ZK.Campaign.Seeded.Online.draw e p d).emit x))) =
+    (PMF.uniformOfFintype V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords).bind fun x =>
+      f (V2.ZK.Campaign.Seeded.Online.coinsAt e x) (x ∘ V2.ZK.Campaign.Seeded.Online.reserve)
+'V2.ZK.Campaign.Seeded.Online.allocate' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.Fields : Type
+'V2.ZK.Campaign.Seeded.Online.Wire.Fields' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.Reconstruct : Type
+'V2.ZK.Campaign.Seeded.Online.Wire.Reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.bundle : V2.ZK.Honest.Trial.Pool → V2.ZK.Hybrid.Lazy.Observer.Bundle
+'V2.ZK.Campaign.Seeded.Online.Wire.bundle' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.tape : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest →
+  V2.ZK.Honest.Trial.Pool → V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords
+'V2.ZK.Campaign.Seeded.Online.Wire.tape' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.challenged : ∀ (u : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest)
+  (z : V2.ZK.Honest.Trial.Pool) (i : Fin 8),
+  (V2.ZK.Campaign.Seeded.Online.challenges fun j =>
+      V2.ZK.Campaign.Seeded.Online.Wire.tape u z
+        (V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.hashAt (i, j))) =
+    z
+'V2.ZK.Campaign.Seeded.Online.Wire.challenged' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.nodes : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords →
+  V2.ZK.Campaign.Seeded.Online.Log
+'V2.ZK.Campaign.Seeded.Online.Wire.nodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.tree : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords →
+  V2.ZK.Campaign.Seeded.Online.Wire.Fields →
+    V2.ZK.Hybrid.Lazy.Forest.Tree → V2.ZK.Hybrid.Lazy.Forest.Vertex → V2.Sound.RO.Exchange.Bytes
+'V2.ZK.Campaign.Seeded.Online.Wire.tree' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.leafLength : ∀ (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords)
+  (v : V2.ZK.Campaign.Seeded.Online.Wire.Fields) (t : V2.ZK.Hybrid.Lazy.Forest.Tree)
+  (j : V2.ZK.Hybrid.Lazy.Forest.Leaf),
+  List.length
+      (V2.ZK.Campaign.Seeded.Online.Wire.tree x v t (V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.vertex (Sum.inl j))) =
+    2 + V2.ZK.Hybrid.Lazy.Forest.width t + 32
+'V2.ZK.Campaign.Seeded.Online.Wire.leafLength' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.rowWords : V2.ZK.Campaign.Seeded.Online.Wire.Fields → ℕ → ℕ → List UInt8
+'V2.ZK.Campaign.Seeded.Online.Wire.rowWords' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.contents : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords →
+  V2.ZK.Campaign.Seeded.Online.Wire.Fields → Fin 8 → ℕ → ℕ → V2.Sound.RO.Exchange.Bytes
+'V2.ZK.Campaign.Seeded.Online.Wire.contents' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.absorb : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords →
+  V2.ZK.Campaign.Seeded.Online.Wire.Fields →
+    Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+      V2.ZK.Campaign.Seeded.Online.Input → Fin 8 → Fin 245 → Option V2.Sound.RO.Exchange.Bytes
+'V2.ZK.Campaign.Seeded.Online.Wire.absorb' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.publicLog : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords →
+  V2.ZK.Campaign.Seeded.Online.Wire.Fields →
+    Fin V2.Sound.RO.orderF ≃ V2.Sound.F → V2.ZK.Campaign.Seeded.Online.Input → V2.ZK.Campaign.Seeded.Online.Log
+'V2.ZK.Campaign.Seeded.Online.Wire.publicLog' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.assemble : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Campaign.Seeded.Online.Wire.Reconstruct →
+    V2.ZK.Campaign.Seeded.Online.Input → V2.ZK.Campaign.Seeded.Online.Renderer
+'V2.ZK.Campaign.Seeded.Online.Wire.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.coeffs : V2.Sound.IOP.Witness V2.Sound.M →
+  Fin 27 → V2.ZK.Campaign.Seeded.Online.Column
+'V2.ZK.Campaign.Seeded.Online.Wire.coeffs' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.position : Fin 21 → Fin 4 → Fin 119
+'V2.ZK.Campaign.Seeded.Online.Wire.position' depends on axioms: [propext, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.leafEntry : ∀ (p : V2.ZK.Concrete.Points) (i : Fin 21) (s k : Fin 4) (j : Fin 256),
+  V2.ZK.Concrete.baseEntry p ↑(V2.ZK.Campaign.Seeded.Online.Wire.position i s) ↑(finProdFinEquiv (j, k)) =
+    if k = s then V2.ZK.Concrete.line (p.node i) (↑j) 8 else 0
+'V2.ZK.Campaign.Seeded.Online.Wire.leafEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.channels : ∀ (p : V2.ZK.Concrete.Points) (t : V2.Sound.IOP.Witness V2.Sound.M)
+  (c : Fin 27) (u : V2.ZK.Hybrid.Lazy.Forest.Leaf) (i : Fin 21),
+  p.node i = 2 * (V2.ZK.Honest.Trial.Domain.factored ↑u).1 ^ 2 - 1 →
+    ∀ (s : Fin 4),
+      (V2.ZK.Concrete.full p) t c (V2.ZK.Campaign.Seeded.Online.Wire.position i s) =
+        V2.ZK.Campaign.Seeded.Online.channel u (V2.ZK.Campaign.Seeded.Online.Wire.coeffs t c) s
+'V2.ZK.Campaign.Seeded.Online.Wire.channels' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.matchNode : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Honest.Trial.Pool → V2.ZK.Hybrid.Lazy.Forest.Leaf → Fin 21 → Prop
+'V2.ZK.Campaign.Seeded.Online.Wire.matchNode' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.lookup : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Honest.Trial.Pool → V2.ZK.Hybrid.Lazy.Forest.Leaf → Fin 21
+'V2.ZK.Campaign.Seeded.Online.Wire.lookup' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.opened : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Honest.Trial.Pool → V2.ZK.Hybrid.Lazy.Forest.Leaf → V2.ZK.Base V2.Sound.M → Fin 27 → ℕ → V2.Sound.M
+'V2.ZK.Campaign.Seeded.Online.Wire.opened' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.opens : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (z : V2.ZK.Honest.Trial.Pool)
+  (q : V2.Sound.Sample),
+  V2.Sound.RO.chooseSet z.1.2 = some q →
+    ∀ j ∈ ↑q,
+      ∀ (t : V2.Sound.IOP.Witness V2.Sound.M) (c : Fin 27) (s : ℕ),
+        V2.ZK.Campaign.Seeded.Online.Wire.opened e z (V2.Sound.RO.Exchange.line j)
+            ((V2.ZK.Concrete.full
+                (V2.ZK.Honest.Trial.pointsOf e V2.ZK.Honest.Trial.Domain.node (V2.ZK.Honest.Trial.remaining z)))
+              t)
+            c s =
+          V2.ZK.Campaign.Seeded.Online.valueAt (V2.Sound.RO.Exchange.line j)
+            (V2.ZK.Campaign.Seeded.Online.Wire.coeffs t c) s
+'V2.ZK.Campaign.Seeded.Online.Wire.opens' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo1 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 1 = true
+'V2.ZK.Packed.Eval.BasisTo1' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt1 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 1 3 = true
+'V2.ZK.Packed.Eval.BasisAt1' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo4 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 4 = true
+'V2.ZK.Packed.Eval.BasisTo4' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt4 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 4 1 = true
+'V2.ZK.Packed.Eval.BasisAt4' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo5 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 5 = true
+'V2.ZK.Packed.Eval.BasisTo5' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt5 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 5 2 = true
+'V2.ZK.Packed.Eval.BasisAt5' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo7 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 7 = true
+'V2.ZK.Packed.Eval.BasisTo7' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt7 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 7 3 = true
+'V2.ZK.Packed.Eval.BasisAt7' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo10 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 10 =
+  true
+'V2.ZK.Packed.Eval.BasisTo10' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt10 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 10 4 =
+  true
+'V2.ZK.Packed.Eval.BasisAt10' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo14 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 14 =
+  true
+'V2.ZK.Packed.Eval.BasisTo14' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt14 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 14 3 =
+  true
+'V2.ZK.Packed.Eval.BasisAt14' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo17 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 17 =
+  true
+'V2.ZK.Packed.Eval.BasisTo17' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt17 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 17 4 =
+  true
+'V2.ZK.Packed.Eval.BasisAt17' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo21 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 21 =
+  true
+'V2.ZK.Packed.Eval.BasisTo21' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt21 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 21 3 =
+  true
+'V2.ZK.Packed.Eval.BasisAt21' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo24 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 24 =
+  true
+'V2.ZK.Packed.Eval.BasisTo24' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt24 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 24 4 =
+  true
+'V2.ZK.Packed.Eval.BasisAt24' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo28 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 28 =
+  true
+'V2.ZK.Packed.Eval.BasisTo28' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt28 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 28 3 =
+  true
+'V2.ZK.Packed.Eval.BasisAt28' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo31 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 31 =
+  true
+'V2.ZK.Packed.Eval.BasisTo31' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt31 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 31 4 =
+  true
+'V2.ZK.Packed.Eval.BasisAt31' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo35 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 35 =
+  true
+'V2.ZK.Packed.Eval.BasisTo35' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt35 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 35 32 =
+  true
+'V2.ZK.Packed.Eval.BasisAt35' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo67 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 67 =
+  true
+'V2.ZK.Packed.Eval.BasisTo67' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt67 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 67 28 =
+  true
+'V2.ZK.Packed.Eval.BasisAt67' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo95 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 95 =
+  true
+'V2.ZK.Packed.Eval.BasisTo95' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisAt95 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 95 24 =
+  true
+'V2.ZK.Packed.Eval.BasisAt95' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.BasisTo119 : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 119 =
+  true
+'V2.ZK.Packed.Eval.BasisTo119' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.baseWeight : V2.ZK.Base V2.Sound.M → Fin 27 → Fin 92 → V2.Sound.F
+'V2.ZK.Campaign.Seeded.Online.Wire.baseWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.weighted : V2.ZK.Concrete.Points →
+  V2.Sound.IOP.Witness V2.Sound.M → Fin 27 → Fin 92 → V2.Sound.F
+'V2.ZK.Campaign.Seeded.Online.Wire.weighted' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.baseSum : ∀ (p : V2.ZK.Concrete.Points) (t : V2.Sound.IOP.Witness V2.Sound.M)
+  (c : Fin 27) (i : Fin 119),
+  (V2.ZK.Concrete.full p) t c i = ∑ j, V2.ZK.Concrete.baseEntry p ↑i ↑j * V2.ZK.Campaign.Seeded.Online.Wire.coeffs t c j
+'V2.ZK.Campaign.Seeded.Online.Wire.baseSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.byComponent : ∀ (p : V2.ZK.Concrete.Points) (t : V2.Sound.IOP.Witness V2.Sound.M)
+  (c : Fin 27) (i : Fin 92),
+  ↑i ≠ 0 →
+    ∀ (hi : ↑i < 8) (k : Fin 5),
+      (V2.ZK.Concrete.full p) t c ⟨↑i - 1 + 7 * ↑k, ⋯⟩ =
+        (V2.ZK.Concrete.Fibre.Base.proj k) (V2.ZK.Campaign.Seeded.Online.Wire.weighted p t c i)
+'V2.ZK.Campaign.Seeded.Online.Wire.byComponent' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.weightRecovered : ∀ (p : V2.ZK.Concrete.Points) (t : V2.Sound.IOP.Witness V2.Sound.M)
+  (c : Fin 27) (i : Fin 92),
+  V2.ZK.Campaign.Seeded.Online.Wire.weighted p t c 0 = 0 →
+    V2.ZK.Campaign.Seeded.Online.Wire.baseWeight ((V2.ZK.Concrete.full p) t) c i =
+      V2.ZK.Campaign.Seeded.Online.Wire.weighted p t c i
+'V2.ZK.Campaign.Seeded.Online.Wire.weightRecovered' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.combine : (Fin 27 → V2.Sound.G) → V2.ZK.Base V2.Sound.M → Fin 92 → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.combine' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.batchBase : (Fin 27 → V2.Sound.G) →
+  V2.Sound.IOP.Witness V2.Sound.M → Fin 1024 → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.batchBase' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.reference : ∀ (p : V2.ZK.Concrete.Points) (t : V2.Sound.IOP.Witness V2.Sound.M)
+  (g : Fin 27 → V2.Sound.G),
+  (∀ (d : Fin 27), V2.ZK.Campaign.Seeded.Online.Wire.weighted p t d 0 = 0) →
+    V2.ZK.Campaign.Seeded.Online.Wire.combine g ((V2.ZK.Concrete.full p) t) =
+      V2.ZK.Concrete.outputW p (V2.ZK.Campaign.Seeded.Online.Wire.batchBase g t)
+'V2.ZK.Campaign.Seeded.Online.Wire.reference' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.Client : Type → Type → ℕ → ℕ → Type
+'V2.ZK.Campaign.Seeded.Online.Wire.Client' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.client : {I V : Type} →
+  {n r : ℕ} → V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r → V2.ZK.Campaign.Seeded.Online.Strategy I V n r
+'V2.ZK.Campaign.Seeded.Online.Wire.client' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.residual : ℝ
+'V2.ZK.Campaign.Seeded.Online.Wire.residual' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.available : V2.ZK.dy 129 < V2.ZK.Campaign.Seeded.Online.Wire.residual ∧
+  V2.ZK.Campaign.Seeded.Online.Wire.residual < V2.ZK.dy 128
+'V2.ZK.Campaign.Seeded.Online.Wire.available' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.budget : ∀ {I V : Type} {r : ℕ} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (input : I → V2.ZK.Campaign.Seeded.Online.Input)
+  (encode : V2.ZK.Campaign.Seeded.Online.Input → V2.ZK.Campaign.Seeded.Online.Renderer)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (input i))
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V (2 ^ 20) r),
+  r ≤ 2 ^ 96 + 1369 * 2 ^ 20 + 2 ^ 28 * 2 ^ 20 →
+    V2.ZK.Campaign.Seeded.Online.extra R e input encode w (V2.ZK.Campaign.Seeded.Online.Wire.client t)
+          V2.ZK.Campaign.Seeded.Online.start ≤
+        V2.ZK.Campaign.Seeded.Online.Wire.residual →
+      ∀ (test : V → PMF Bool),
+        |V2.ZK.yes
+                ((V2.ZK.Campaign.Seeded.Online.campaign R e input w (V2.ZK.Campaign.Seeded.Online.Wire.client t)).bind
+                  test) -
+              V2.ZK.yes
+                ((V2.ZK.Campaign.Seeded.Online.simulator R e input encode (V2.ZK.Campaign.Seeded.Online.Wire.client t)
+                      V2.ZK.Campaign.Seeded.Online.start).bind
+                  test)| ≤
+          V2.ZK.dy 128
+'V2.ZK.Campaign.Seeded.Online.Wire.budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Strategy : Type → Type → ℕ → ℕ → Type
+'V2.ZK.Campaign.Seeded.Online.Strategy' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.instantiate : {I View : Type} →
+  (input : I → V2.ZK.Campaign.Seeded.Online.Input) →
+    ((i : I) → V2.ZK.Campaign.Seeded.Online.Witness (input i)) →
+      {n r : ℕ} → V2.ZK.Campaign.Seeded.Online.Strategy I View n r → V2.ZK.Campaign.Seeded.Online.Calls View n r
+'V2.ZK.Campaign.Seeded.Online.instantiate' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.simulator : {I View : Type} →
+  Finset V2.Sound.RO.Exchange.Bytes →
+    Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+      (I → V2.ZK.Campaign.Seeded.Online.Input) →
+        (V2.ZK.Campaign.Seeded.Online.Input → V2.ZK.Campaign.Seeded.Online.Renderer) →
+          {n r : ℕ} → V2.ZK.Campaign.Seeded.Online.Strategy I View n r → V2.ZK.Campaign.Deferred.Store → PMF View
+'V2.ZK.Campaign.Seeded.Online.simulator' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.extra : {I View : Type} →
+  Finset V2.Sound.RO.Exchange.Bytes →
+    Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+      (input : I → V2.ZK.Campaign.Seeded.Online.Input) →
+        (V2.ZK.Campaign.Seeded.Online.Input → V2.ZK.Campaign.Seeded.Online.Renderer) →
+          ((i : I) → V2.ZK.Campaign.Seeded.Online.Witness (input i)) →
+            {n r : ℕ} → V2.ZK.Campaign.Seeded.Online.Strategy I View n r → V2.ZK.Campaign.Deferred.Store → ℝ
+'V2.ZK.Campaign.Seeded.Online.extra' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.average : ∀ {A : Type} [inst : Fintype A] (p : PMF A) (f : A → ℝ) (b : ℝ),
+  (V2.ZK.avg p fun a => f a + b) = V2.ZK.avg p f + b
+'V2.ZK.Campaign.Seeded.Online.average' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.online : ∀ {I View : Type} {n r : ℕ} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (input : I → V2.ZK.Campaign.Seeded.Online.Input)
+  (encode : V2.ZK.Campaign.Seeded.Online.Input → V2.ZK.Campaign.Seeded.Online.Renderer)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (input i)) (t : V2.ZK.Campaign.Seeded.Online.Strategy I View n r)
+  (h : V2.ZK.Campaign.Deferred.Store),
+  V2.ZK.Close (V2.ZK.Campaign.Seeded.Online.integrated R e (V2.ZK.Campaign.Seeded.Online.instantiate input w t) h)
+    (V2.ZK.Campaign.Seeded.Online.simulator R e input encode t h)
+    (V2.ZK.Campaign.Seeded.Online.extra R e input encode w t h + ↑n * V2.ZK.Campaign.Seeded.Strict.loss)
+'V2.ZK.Campaign.Seeded.Online.online' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.start : V2.ZK.Campaign.Deferred.Store
+'V2.ZK.Campaign.Seeded.Online.start' depends on axioms: [propext]
+@V2.ZK.Campaign.Seeded.Online.campaign : {I View : Type} →
+  {n r : ℕ} →
+    Finset V2.Sound.RO.Exchange.Bytes →
+      Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+        (input : I → V2.ZK.Campaign.Seeded.Online.Input) →
+          ((i : I) → V2.ZK.Campaign.Seeded.Online.Witness (input i)) →
+            V2.ZK.Campaign.Seeded.Online.Strategy I View n r → PMF View
+'V2.ZK.Campaign.Seeded.Online.campaign' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.adaptive : ∀ {I View : Type} {n r : ℕ} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (input : I → V2.ZK.Campaign.Seeded.Online.Input)
+  (encode : V2.ZK.Campaign.Seeded.Online.Input → V2.ZK.Campaign.Seeded.Online.Renderer)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (input i)) (t : V2.ZK.Campaign.Seeded.Online.Strategy I View n r)
+  (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Close (V2.ZK.Campaign.Seeded.Online.campaign R e input w t)
+      (V2.ZK.Campaign.Seeded.Online.simulator R e input encode t V2.ZK.Campaign.Seeded.Online.start)
+      (min 1
+        (↑n *
+            (V2.ZK.Hybrid.Lazy.Secret.cost V2.ZK.Hybrid.internal 200 (V2.ZK.Campaign.Seeded.Strict.limit n q k p)
+                V2.Sound.RO.radix +
+              V2.ZK.Campaign.Seeded.Strict.loss) +
+          V2.ZK.Campaign.Seeded.Online.extra R e input encode w t V2.ZK.Campaign.Seeded.Online.start))
+'V2.ZK.Campaign.Seeded.Online.adaptive' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.absent : V2.Sound.RO.Exchange.Strict.Run.Locations → ℕ → Finset ℕ
+'V2.ZK.Campaign.Seeded.Online.Wire.absent' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.parents : ∀ (u : V2.Sound.RO.Exchange.Strict.Run.Locations) (n : ℕ),
+  (V2.ZK.Campaign.Seeded.Online.Wire.absent u n).card + (V2.Sound.RO.Exchange.Strict.Run.active u n).card ≤
+    2 * (V2.Sound.RO.Exchange.Strict.Run.active u (n + 1)).card
+'V2.ZK.Campaign.Seeded.Online.Wire.parents' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.used : V2.Sound.RO.Exchange.Strict.Run.Locations →
+  V2.Sound.RO.Exchange.Strict.Run.Layers → ℕ → ℕ
+'V2.ZK.Campaign.Seeded.Online.Wire.used' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.amount : ∀ (u : V2.Sound.RO.Exchange.Strict.Run.Locations)
+  (a : V2.Sound.RO.Exchange.Strict.Run.Layers) (n : ℕ),
+  V2.ZK.Campaign.Seeded.Online.Wire.used u a (n + 1) =
+    V2.ZK.Campaign.Seeded.Online.Wire.used u a n + 32 * (V2.ZK.Campaign.Seeded.Online.Wire.absent u n).card
+'V2.ZK.Campaign.Seeded.Online.Wire.amount' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.cap : ℕ → ℕ → ℕ
+'V2.ZK.Campaign.Seeded.Online.Wire.cap' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.allowance : ℕ → ℕ → ℕ
+'V2.ZK.Campaign.Seeded.Online.Wire.allowance' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.countActive : ∀ (u : V2.Sound.RO.Exchange.Strict.Run.Locations) {b : ℕ},
+  (∀ (j : Fin 21), u j ≤ b) →
+    ∀ (n : ℕ), (V2.Sound.RO.Exchange.Strict.Run.active u n).card ≤ V2.ZK.Campaign.Seeded.Online.Wire.cap b n
+'V2.ZK.Campaign.Seeded.Online.Wire.countActive' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.levels : ∀ (u : V2.Sound.RO.Exchange.Strict.Run.Locations)
+  (a : V2.Sound.RO.Exchange.Strict.Run.Layers) {b : ℕ},
+  (∀ (j : Fin 21), u j ≤ b) →
+    ∀ (k : ℕ),
+      V2.ZK.Campaign.Seeded.Online.Wire.used u a (k + 2) ≤
+        32 *
+          (V2.ZK.Campaign.Seeded.Online.Wire.allowance b k +
+            2 * (V2.Sound.RO.Exchange.Strict.Run.active u (k + 2)).card)
+'V2.ZK.Campaign.Seeded.Online.Wire.levels' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.capacities : ∀ (l : V2.ZK.Campaign.Seeded.Online.Log) (i : Fin 8),
+  List.length (V2.ZK.Campaign.Seeded.Online.Wire.missing l i 0) ≤ 32 * 347 ∧
+    List.length (V2.ZK.Campaign.Seeded.Online.Wire.missing l i 1) ≤ 32 * 347 ∧
+      List.length (V2.ZK.Campaign.Seeded.Online.Wire.missing l i 2) ≤ 32 * 307
+'V2.ZK.Campaign.Seeded.Online.Wire.capacities' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.check : ℕ → V2.ZK.Packed.Table → (ℕ → ℕ → V2.Sound.M) → ℕ → ℕ → Bool
+'V2.ZK.Packed.Eval.check' depends on axioms: [propext]
+V2.ZK.Packed.Eval.append : ∀ (n : ℕ) (a : V2.ZK.Packed.Table) (v : ℕ → ℕ → V2.Sound.M) (r s : ℕ),
+  V2.ZK.Packed.Eval.check n a v 0 r = true →
+    V2.ZK.Packed.Eval.check n a v r s = true → V2.ZK.Packed.Eval.check n a v 0 (r + s) = true
+'V2.ZK.Packed.Eval.append' depends on axioms: [propext, Quot.sound]
+@V2.ZK.Packed.Eval.cells : ∀ {n : ℕ} {a : V2.ZK.Packed.Table} {v : ℕ → ℕ → V2.Sound.M},
+  V2.ZK.Packed.Eval.check n a v 0 n = true → ∀ (i j : Fin n), v ↑i ↑j = V2.ZK.Packed.matrix n a i j
+'V2.ZK.Packed.Eval.cells' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.directEntries : ∀ (i j : Fin 319),
+  V2.ZK.Concrete.maskMatrix (V2.ZK.Concrete.Fibre.artificial V2.ZK.Packed.dTest)
+      (V2.ZK.Packed.select V2.ZK.Packed.D.rows i) (V2.ZK.Packed.select V2.ZK.Packed.D.columns j) =
+    (algebraMap V2.Sound.M V2.Sound.F) (V2.ZK.Packed.matrix 319 V2.ZK.Packed.D.lhs i j)
+'V2.ZK.Packed.Eval.directEntries' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.helperEntries : ∀ (i j : Fin 209),
+  V2.ZK.Concrete.helperMatrix (V2.ZK.Concrete.Fibre.artificial V2.ZK.Honest.Trial.test)
+      (V2.ZK.Packed.select V2.ZK.Packed.Helper.rows i) (V2.ZK.Packed.select V2.ZK.Packed.Helper.columns j) =
+    (algebraMap V2.Sound.M V2.Sound.G) (V2.ZK.Packed.matrix 209 V2.ZK.Packed.Helper.lhs i j)
+'V2.ZK.Packed.Eval.helperEntries' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.traceEntries : ∀ (i j : Fin 119),
+  V2.ZK.Concrete.Fibre.Base.matrix (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector) i
+      (V2.ZK.Packed.select V2.ZK.Packed.Trace.columns j) =
+    V2.ZK.Packed.matrix 119 V2.ZK.Packed.Trace.lhs i j
+'V2.ZK.Packed.Eval.traceEntries' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.tests : V2.ZK.Honest.Trial.Four.Tests
+'V2.ZK.Packed.Eval.tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.uniform : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  have μ := PMF.uniformOfFintype V2.ZK.Honest.Trial.Pool;
+  have g := V2.ZK.StrictRank.check e V2.ZK.Honest.Trial.Domain.node;
+  (9102557 / 10000000 < V2.ZK.Honest.chance μ fun i => g i = Sum.inr (some i)) ∧
+    V2.ZK.yes (V2.ZK.retry μ g V2.ZK.Honest.noPublication 8 []) < 4208 / 10 ^ 12
+'V2.ZK.Packed.Eval.uniform' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.den : ℕ → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.den' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.inverse : ℕ → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.inverse' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.inverse_ok : ∀ (i : Fin 3),
+  V2.ZK.Packed.Eval.Five.mul (V2.ZK.Packed.Eval.Five.den ↑i) (V2.ZK.Packed.Eval.Five.inverse ↑i) =
+    V2.ZK.Packed.Eval.Five.one
+'V2.ZK.Packed.Eval.Five.inverse_ok' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.den_eq : ∀ (i : Fin 3),
+  V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.den ↑i) =
+    1 + (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector).t i ^ 2
+'V2.ZK.Packed.Eval.Five.den_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.inv_eq : ∀ (i : Fin 3),
+  V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.inverse ↑i) =
+    (1 + (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector).t i ^ 2)⁻¹
+'V2.ZK.Packed.Eval.Five.inv_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.sq : V2.ZK.Packed.Eval.Five.Q → ℕ → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.sq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.sq_eq : ∀ (u : V2.ZK.Packed.Eval.Five.Q) (n : ℕ),
+  V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.sq u n) = V2.ZK.Packed.Eval.Five.inj u ^ 2 ^ n
+'V2.ZK.Packed.Eval.Five.sq_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.stepQ : V2.ZK.Packed.Eval.Five.Q → ℕ → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.stepQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.step_eq : ∀ (u : V2.ZK.Packed.Eval.Five.Q) (n : ℕ),
+  V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.stepQ u n) =
+    (fun z => 2 * z ^ 2 - 1)^[n] (V2.ZK.Packed.Eval.Five.inj u)
+'V2.ZK.Packed.Eval.Five.step_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.lineQ : V2.ZK.Packed.Eval.Five.Q → ℕ → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.lineQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.line_eq : ∀ (u : V2.ZK.Packed.Eval.Five.Q) (j : ℕ),
+  V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.lineQ u j) = V2.ZK.Concrete.line (V2.ZK.Packed.Eval.Five.inj u) j 9
+'V2.ZK.Packed.Eval.Five.line_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.lateQ : ℕ → ℕ → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.lateQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.lateQ_eq : ∀ (r j : ℕ),
+  4 ≤ r →
+    r < 7 →
+      V2.ZK.Concrete.Fibre.scale (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector) (r + 1) *
+          V2.ZK.Concrete.weights (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector) r j =
+        V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.lateQ r j)
+'V2.ZK.Packed.Eval.Five.lateQ_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.batchRest : V2.ZK.Concrete.Points → V2.ZK.V V2.Sound.F 3072 → V2.ZK.V V2.Sound.G 1024
+'V2.ZK.Campaign.Seeded.Online.Wire.batchRest' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.compressed : ∀ (p : V2.ZK.Concrete.Points) (v : V2.ZK.V V2.Sound.F 3072),
+  (V2.ZK.Concrete.collapse p) ((V2.ZK.Concrete.jointMatrix p).mulVecLin v) =
+    (V2.ZK.Concrete.unrestricted p).mulVecLin (V2.ZK.Campaign.Seeded.Online.Wire.batchRest p v)
+'V2.ZK.Campaign.Seeded.Online.Wire.compressed' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.columns : ∀ (p : V2.ZK.Concrete.Points)
+  (u : ↥((V2.ZK.Concrete.blocks p).balanced V2.ZK.Concrete.balance)) (a : V2.ZK.V V2.Sound.F 414),
+  ((V2.ZK.Concrete.blocks p).openings V2.ZK.Concrete.balance) u + (V2.ZK.Concrete.blocks p).active a =
+    (V2.ZK.Concrete.jointMatrix p).mulVecLin (V2.ZK.Campaign.Seeded.Online.Wire.together p u a)
+'V2.ZK.Campaign.Seeded.Online.Wire.columns' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.batched : ∀ (p : V2.ZK.Concrete.Points)
+  (u : ↥((V2.ZK.Concrete.blocks p).balanced V2.ZK.Concrete.balance)) (a : V2.ZK.V V2.Sound.F 414)
+  (t : V2.Sound.IOP.Witness V2.Sound.M) (g : Fin 27 → V2.Sound.G),
+  (∀ (c : Fin 27), V2.ZK.Campaign.Seeded.Online.Wire.weighted p t c 0 = 0) →
+    V2.ZK.Campaign.Seeded.Online.Wire.restore p
+        (V2.ZK.Campaign.Seeded.Online.Wire.combine g ((V2.ZK.Concrete.full p) t))
+        (((V2.ZK.Concrete.blocks p).openings V2.ZK.Concrete.balance) u +
+          V2.ZK.Concrete.displacement p (V2.ZK.Campaign.Seeded.Online.Wire.batchBase g t) a) =
+      (V2.ZK.Concrete.unrestricted p).mulVecLin
+        (V2.ZK.Campaign.Seeded.Online.Wire.batchRest p (V2.ZK.Campaign.Seeded.Online.Wire.together p u a) +
+          V2.ZK.Campaign.Seeded.Online.Wire.batchBase g t)
+'V2.ZK.Campaign.Seeded.Online.Wire.batched' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment : Type
+'V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.statement : V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment →
+  V2.ZK.Campaign.Seeded.Online.Input
+'V2.ZK.Campaign.Seeded.Online.Wire.statement' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.statementBytes : ∀ (a : V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment),
+  List.ofFn (V2.ZK.Campaign.Seeded.Online.Wire.statement a).bytes.bytes =
+    V2.Sound.RO.Exchange.Strict.Run.publicBytes a.data a.envelope
+'V2.ZK.Campaign.Seeded.Online.Wire.statementBytes' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.points : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Honest.Trial.Pool → V2.ZK.Concrete.Points
+'V2.ZK.Campaign.Seeded.Online.Wire.points' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.decode : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Campaign.Seeded.Online.Prefix → V2.ZK.Campaign.Seeded.Online.Wire.Reconstruct
+'V2.ZK.Campaign.Seeded.Online.Wire.decode' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.renderPayment : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Campaign.Seeded.Online.Input → V2.ZK.Campaign.Seeded.Online.Renderer
+'V2.ZK.Campaign.Seeded.Online.Wire.renderPayment' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.hasSize : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input) (u : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest)
+  (rs : List V2.ZK.Honest.Reason) (z : V2.ZK.Honest.Trial.Pool) (b : V2.ZK.Base V2.Sound.M)
+  (y : V2.ZK.V V2.Sound.F 600 × V2.ZK.V V2.Sound.F 270),
+  V2.ZK.Campaign.Seeded.Online.Wire.Fits
+    (V2.ZK.Campaign.Seeded.Online.Wire.serialise (V2.ZK.Campaign.Seeded.Online.Wire.renderPayment e a u rs z b y))
+'V2.ZK.Campaign.Seeded.Online.Wire.hasSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.publicSimulator : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  {I V : Type} →
+    {n r : ℕ} →
+      Finset V2.Sound.RO.Exchange.Bytes →
+        (I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) → V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r → PMF V
+'V2.ZK.Campaign.Seeded.Online.Wire.publicSimulator' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.simulatorSize : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment),
+  ∀
+    z ∈
+      (V2.ZK.Campaign.Seeded.Online.simulate e
+          (V2.ZK.Campaign.Seeded.Online.Wire.renderPayment e (V2.ZK.Campaign.Seeded.Online.Wire.statement a))).support,
+    V2.ZK.Campaign.Seeded.Online.Wire.Fits (V2.ZK.Campaign.Seeded.Online.Wire.serialise z)
+'V2.ZK.Campaign.Seeded.Online.Wire.simulatorSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.projectedBound : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) {I V : Type} {n r : ℕ}
+  (R : Finset V2.Sound.RO.Exchange.Bytes) (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r)
+  (w : (a : I) → V2.ZK.Campaign.Seeded.Online.Witness ((V2.ZK.Campaign.Seeded.Online.Wire.statement ∘ family) a)),
+  V2.ZK.Close
+    (V2.ZK.Campaign.Seeded.Online.Wire.projectedCampaign R e (V2.ZK.Campaign.Seeded.Online.Wire.statement ∘ family)
+      (V2.ZK.Campaign.Seeded.Online.Wire.renderPayment e) w (V2.ZK.Campaign.Seeded.Online.Wire.client t)
+      V2.ZK.Campaign.Seeded.Online.start)
+    (V2.ZK.Campaign.Seeded.Online.Wire.publicSimulator e R family t) (↑n * V2.ZK.Campaign.Seeded.Strict.loss)
+'V2.ZK.Campaign.Seeded.Online.Wire.projectedBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.campaignBound : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) {I V : Type} {r : ℕ}
+  (R : Finset V2.Sound.RO.Exchange.Bytes) (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V (2 ^ 20) r)
+  (w : (a : I) → V2.ZK.Campaign.Seeded.Online.Witness ((V2.ZK.Campaign.Seeded.Online.Wire.statement ∘ family) a)),
+  r ≤ 2 ^ 96 + 1369 * 2 ^ 20 + 2 ^ 28 * 2 ^ 20 →
+    V2.ZK.Campaign.Seeded.Online.extra R e (V2.ZK.Campaign.Seeded.Online.Wire.statement ∘ family)
+          (V2.ZK.Campaign.Seeded.Online.Wire.renderPayment e) w (V2.ZK.Campaign.Seeded.Online.Wire.client t)
+          V2.ZK.Campaign.Seeded.Online.start ≤
+        V2.ZK.Campaign.Seeded.Online.Wire.residual →
+      ∀ (test : V → PMF Bool),
+        |V2.ZK.yes
+                ((V2.ZK.Campaign.Seeded.Online.campaign R e (V2.ZK.Campaign.Seeded.Online.Wire.statement ∘ family) w
+                      (V2.ZK.Campaign.Seeded.Online.Wire.client t)).bind
+                  test) -
+              V2.ZK.yes ((V2.ZK.Campaign.Seeded.Online.Wire.publicSimulator e R family t).bind test)| ≤
+          V2.ZK.dy 128
+'V2.ZK.Campaign.Seeded.Online.Wire.campaignBound' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.component : ℕ → V2.Sound.G →ₗ[V2.Sound.F] V2.Sound.F
+'V2.ZK.Concrete.Fibre.Four.component' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.componentValue : ∀ (k : ℕ) (z : V2.Sound.G),
+  (V2.ZK.Concrete.Fibre.Four.component k) z = V2.ZK.Concrete.coord ⋯ z k
+'V2.ZK.Concrete.Fibre.Four.componentValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.project : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) {a : ℕ}
+  {f : V2.ZK.Concrete.Fibre.Inputs → V2.Sound.G} {s : V2.ZK.Concrete.Fibre.Inputs → V2.Sound.F} (k : ℕ),
+  V2.ZK.Concrete.Fibre.GForm e (fun x => (algebraMap V2.Sound.F V2.Sound.G) (s x) * f x) a →
+    V2.ZK.Concrete.Fibre.Form e (fun x => s x * V2.ZK.Concrete.coord ⋯ (f x) k) a
+'V2.ZK.Concrete.Fibre.Four.project' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.multiplier : V2.ZK.Concrete.Points → ℕ → V2.Sound.F
+'V2.ZK.Concrete.Fibre.Four.multiplier' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.nonzero : ∀ (u : V2.ZK.Concrete.Points) (r : ℕ), V2.ZK.Concrete.Fibre.Four.multiplier u r ≠ 0
+'V2.ZK.Concrete.Fibre.Four.nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.cost : Fin 416 → ℕ
+'V2.ZK.Concrete.Fibre.Four.cost' does not depend on any axioms
+V2.ZK.Concrete.Fibre.Four.entry : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (i : Fin 416) (j : Fin 744),
+  V2.ZK.Concrete.Fibre.Form e
+    (fun w =>
+      V2.ZK.Concrete.Fibre.Four.multiplier (V2.ZK.Concrete.Fibre.point e w) ↑i *
+        V2.ZK.Concrete.maskMatrix (V2.ZK.Concrete.Fibre.point e w) i j)
+    (V2.ZK.Concrete.Fibre.Four.cost i)
+'V2.ZK.Concrete.Fibre.Four.entry' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.degree : ∀ (r : Fin 319 → Fin 416),
+  Function.Injective r → ∑ i, V2.ZK.Concrete.Fibre.Four.cost (r i) ≤ 99566
+'V2.ZK.Concrete.Fibre.Four.degree' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.polynomial : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (x : Fin 18 → V2.Sound.F),
+  V2.ZK.Concrete.Dependence.Minor (V2.ZK.Concrete.maskMatrix (V2.ZK.Concrete.Fibre.artificial x)) 319 →
+    ∃ b,
+      b ≠ 0 ∧
+        b.totalDegree ≤ 99566 ∧
+          ∀ (i : V2.ZK.Honest.Trial.Pool),
+            V2.ZK.Honest.Trial.circleOK e i →
+              (MvPolynomial.eval (V2.ZK.Honest.Trial.Sampling.draw e i)) b ≠ 0 →
+                V2.ZK.Concrete.Dependence.Minor (V2.ZK.Concrete.maskMatrix (V2.ZK.Honest.Trial.fixedPoints e i)) 319
+'V2.ZK.Concrete.Fibre.Four.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo8 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 8 = true
+'V2.ZK.Packed.Eval.DirectTo8' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt8 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 8 32 = true
+'V2.ZK.Packed.Eval.DirectAt8' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo40 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 40 = true
+'V2.ZK.Packed.Eval.DirectTo40' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt40 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 40 32 = true
+'V2.ZK.Packed.Eval.DirectAt40' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo72 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 72 = true
+'V2.ZK.Packed.Eval.DirectTo72' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt72 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 72 29 = true
+'V2.ZK.Packed.Eval.DirectAt72' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo101 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 101 = true
+'V2.ZK.Packed.Eval.DirectTo101' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt101 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 101 35 = true
+'V2.ZK.Packed.Eval.DirectAt101' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo136 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 136 = true
+'V2.ZK.Packed.Eval.DirectTo136' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt136 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 136 8 = true
+'V2.ZK.Packed.Eval.DirectAt136' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo144 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 144 = true
+'V2.ZK.Packed.Eval.DirectTo144' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt144 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 144 36 = true
+'V2.ZK.Packed.Eval.DirectAt144' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo180 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 180 = true
+'V2.ZK.Packed.Eval.DirectTo180' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt180 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 180 40 = true
+'V2.ZK.Packed.Eval.DirectAt180' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo220 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 220 = true
+'V2.ZK.Packed.Eval.DirectTo220' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt220 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 220 35 = true
+'V2.ZK.Packed.Eval.DirectAt220' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo255 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 255 = true
+'V2.ZK.Packed.Eval.DirectTo255' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo257 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 257 = true
+'V2.ZK.Packed.Eval.DirectTo257' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo259 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 259 = true
+'V2.ZK.Packed.Eval.DirectTo259' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo261 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 261 = true
+'V2.ZK.Packed.Eval.DirectTo261' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo263 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 263 = true
+'V2.ZK.Packed.Eval.DirectTo263' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo265 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 265 = true
+'V2.ZK.Packed.Eval.DirectTo265' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo267 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 267 = true
+'V2.ZK.Packed.Eval.DirectTo267' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo269 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 269 = true
+'V2.ZK.Packed.Eval.DirectTo269' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt269 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 269 25 = true
+'V2.ZK.Packed.Eval.DirectAt269' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo294 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 294 = true
+'V2.ZK.Packed.Eval.DirectTo294' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt294 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 294 25 = true
+'V2.ZK.Packed.Eval.DirectAt294' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectTo319 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 0 319 = true
+'V2.ZK.Packed.Eval.DirectTo319' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.dCell : ℕ → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.dCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.hPair : ℕ → ℕ → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.hPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.fixedD : V2.ZK.Packed.Eval.Fixed (V2.ZK.Concrete.Fibre.artificial V2.ZK.Packed.dTest)
+'V2.ZK.Packed.Eval.fixedD' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.dFold : ∀ (r j : ℕ),
+  V2.ZK.Concrete.L (V2.ZK.Concrete.Fibre.artificial V2.ZK.Packed.dTest) r j =
+    V2.ZK.Packed.Eval.embed (V2.ZK.Packed.Eval.fold (23, 11) (31, 13) r j)
+'V2.ZK.Packed.Eval.dFold' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.hFold : ∀ (r j : ℕ),
+  V2.ZK.Concrete.L (V2.ZK.Concrete.Fibre.artificial V2.ZK.Honest.Trial.test) r j =
+    V2.ZK.Packed.Eval.embed (V2.ZK.Packed.Eval.fold (23, 0) (31, 0) r j)
+'V2.ZK.Packed.Eval.hFold' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.dEntry : ∀ (i j : Fin 319),
+  V2.ZK.Concrete.maskMatrix (V2.ZK.Concrete.Fibre.artificial V2.ZK.Packed.dTest)
+      (V2.ZK.Packed.select V2.ZK.Packed.D.rows i) (V2.ZK.Packed.select V2.ZK.Packed.D.columns j) =
+    (algebraMap V2.Sound.M V2.Sound.F) (V2.ZK.Packed.Eval.dCell ↑i ↑j)
+'V2.ZK.Packed.Eval.dEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.hEntry : ∀ (i j : Fin 209),
+  V2.ZK.Concrete.helperMatrix (V2.ZK.Concrete.Fibre.artificial V2.ZK.Honest.Trial.test)
+      (V2.ZK.Packed.select V2.ZK.Packed.Helper.rows i) (V2.ZK.Packed.select V2.ZK.Packed.Helper.columns j) =
+    V2.ZK.Packed.Eval.embed (V2.ZK.Packed.Eval.hPair ↑i ↑j)
+'V2.ZK.Packed.Eval.hEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.request : {a : V2.ZK.Campaign.Seeded.Online.Input} →
+  V2.ZK.Campaign.Seeded.Online.Witness a → V2.ZK.Campaign.Seeded.Online.Request
+'V2.ZK.Campaign.Seeded.Online.request' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Future : Finset V2.Sound.RO.Exchange.Bytes → ℕ → Type
+'V2.ZK.Campaign.Seeded.Online.Future' depends on axioms: [propext, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.follow : {View : Type} →
+  {n r : ℕ} →
+    (R : Finset V2.Sound.RO.Exchange.Bytes) →
+      Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+        (V2.ZK.Campaign.Seeded.Online.Outcome → V2.ZK.Campaign.Seeded.Online.Calls View n r) →
+          V2.ZK.Campaign.Seeded.Online.Outcome →
+            V2.ZK.Campaign.Deferred.Store → V2.ZK.Campaign.Seeded.Online.Future R n → PMF View
+'V2.ZK.Campaign.Seeded.Online.follow' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.law : ∀ {View : Type} {n r : ℕ} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (t : V2.ZK.Campaign.Seeded.Online.Outcome → V2.ZK.Campaign.Seeded.Online.Calls View n r)
+  (o : V2.ZK.Campaign.Seeded.Online.Outcome) (s : V2.ZK.Campaign.Deferred.Store),
+  V2.ZK.Campaign.Seeded.Online.integrated R e (t o) s =
+    (PMF.uniformOfFintype (V2.ZK.Campaign.Seeded.Online.Future R n)).bind
+      (V2.ZK.Campaign.Seeded.Online.follow R e t o s)
+'V2.ZK.Campaign.Seeded.Online.law' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.exposure : {View : Type} →
+  {n r : ℕ} →
+    (R : Finset V2.Sound.RO.Exchange.Bytes) →
+      Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+        {a : V2.ZK.Campaign.Seeded.Online.Input} →
+          V2.ZK.Campaign.Seeded.Online.Witness a →
+            V2.ZK.Campaign.Seeded.Online.Renderer →
+              (V2.ZK.Campaign.Seeded.Online.Outcome → V2.ZK.Campaign.Seeded.Online.Calls View n r) →
+                V2.ZK.Campaign.Deferred.Store →
+                  V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords →
+                    V2.ZK.Campaign.Seeded.Online.Future R n → Prop
+'V2.ZK.Campaign.Seeded.Online.exposure' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.risk : {View : Type} →
+  {n r : ℕ} →
+    Finset V2.Sound.RO.Exchange.Bytes →
+      Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+        {a : V2.ZK.Campaign.Seeded.Online.Input} →
+          V2.ZK.Campaign.Seeded.Online.Witness a →
+            V2.ZK.Campaign.Seeded.Online.Renderer →
+              (V2.ZK.Campaign.Seeded.Online.Outcome → V2.ZK.Campaign.Seeded.Online.Calls View n r) →
+                V2.ZK.Campaign.Deferred.Store → ℝ
+'V2.ZK.Campaign.Seeded.Online.risk' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.agreement : ∀ {View : Type} {n r : ℕ} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) {a : V2.ZK.Campaign.Seeded.Online.Input}
+  (w : V2.ZK.Campaign.Seeded.Online.Witness a) (render : V2.ZK.Campaign.Seeded.Online.Renderer)
+  (t : V2.ZK.Campaign.Seeded.Online.Outcome → V2.ZK.Campaign.Seeded.Online.Calls View n r)
+  (h : V2.ZK.Campaign.Deferred.Store) (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords)
+  (b : V2.ZK.Campaign.Seeded.Online.Future R n),
+  ¬V2.ZK.Campaign.Seeded.Online.exposure R e w render t h x b →
+    have z := V2.ZK.Campaign.Seeded.Online.runPayment R e (V2.ZK.Campaign.Seeded.Online.request w) h x;
+    have o := V2.ZK.Campaign.Seeded.Online.report e render w x;
+    V2.ZK.Campaign.Seeded.Online.follow R e t z.1 z.2 b =
+      V2.ZK.Campaign.Seeded.Online.follow R e t o (V2.ZK.Campaign.Seeded.Online.publish h o) b
+'V2.ZK.Campaign.Seeded.Online.agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.compare : ∀ {View : Type} {n r : ℕ} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) {a : V2.ZK.Campaign.Seeded.Online.Input}
+  (w : V2.ZK.Campaign.Seeded.Online.Witness a) (render : V2.ZK.Campaign.Seeded.Online.Renderer)
+  (t : V2.ZK.Campaign.Seeded.Online.Outcome → V2.ZK.Campaign.Seeded.Online.Calls View n r)
+  (h : V2.ZK.Campaign.Deferred.Store),
+  V2.ZK.Close
+    (V2.ZK.Campaign.Seeded.Online.integrated R e
+      (V2.ZK.Campaign.Seeded.Online.Calls.pay (V2.ZK.Campaign.Seeded.Online.request w) t) h)
+    ((PMF.uniformOfFintype V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords).bind fun x =>
+      have o := V2.ZK.Campaign.Seeded.Online.report e render w x;
+      V2.ZK.Campaign.Seeded.Online.integrated R e (t o) (V2.ZK.Campaign.Seeded.Online.publish h o))
+    (V2.ZK.Campaign.Seeded.Online.risk R e w render t h)
+'V2.ZK.Campaign.Seeded.Online.compare' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.shortDual : V2.ZK.Packed.Eval.Pair → ℕ → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.shortDual' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.shortFold : V2.ZK.Packed.Eval.Pair → V2.ZK.Packed.Eval.Pair → ℕ → ℕ → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.shortFold' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.fastD : ℕ → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.fastD' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.fastH : ℕ → ℕ → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.fastH' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.short_eq : V2.ZK.Packed.Eval.shortFold = V2.ZK.Packed.Eval.fold
+'V2.ZK.Packed.Eval.short_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.fastD_eq : V2.ZK.Packed.Eval.fastD = V2.ZK.Packed.Eval.dCell
+'V2.ZK.Packed.Eval.fastD_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.fastH_eq : V2.ZK.Packed.Eval.fastH = V2.ZK.Packed.Eval.hPair
+'V2.ZK.Packed.Eval.fastH_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Honest.Trial.Four.varying : ∀ (bad : V2.ZK.Honest.Trial.Pool → Prop) (d : ℕ),
+  (∀ (y : V2.ZK.Honest.Trial.Lines.Other),
+      ∃ f,
+        f ≠ 0 ∧
+          MvPolynomial.totalDegree f ≤ d ∧
+            ∀ (v : V2.ZK.Honest.Trial.ScanWords),
+              bad (V2.ZK.Honest.Trial.Lines.apart.symm (v, y)) →
+                (MvPolynomial.eval (V2.ZK.Honest.Trial.Lines.values v)) f = 0) →
+    V2.ZK.Honest.chance (PMF.uniformOfFintype V2.ZK.Honest.Trial.Pool) bad ≤ ↑(↑d / (2097152 - 20))
+'V2.ZK.Honest.Trial.Four.varying' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Honest.Trial.Four.miss : Fin V2.Sound.RO.orderF ≃ V2.Sound.F → V2.ZK.Honest.Trial.Pool → Prop
+'V2.ZK.Honest.Trial.Four.miss' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Honest.Trial.Four.scanCost : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  V2.ZK.Honest.chance (PMF.uniformOfFintype V2.ZK.Honest.Trial.Pool) (V2.ZK.Honest.Trial.Four.miss e) ≤
+    ↑(188190 / (2097152 - 20))
+'V2.ZK.Honest.Trial.Four.scanCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Honest.Trial.Four.cost : ℚ
+'V2.ZK.Honest.Trial.Four.cost' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Honest.Trial.Four.upper : V2.ZK.Honest.Trial.Four.cost < 897443 / 10000000
+'V2.ZK.Honest.Trial.Four.upper' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.mixers : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Campaign.Seeded.Online.Prefix → Fin 27 → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.mixers' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.relationWeight : V2.ZK.Concrete.Points → ℕ → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.relationWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.queryWeight : V2.ZK.Honest.Trial.Pool →
+  Fin V2.Sound.RO.orderF ≃ V2.Sound.F → V2.ZK.Campaign.Seeded.Online.Prefix → ℕ → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.queryWeight' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.foldedMessage : V2.ZK.Concrete.Dependence.Y → ℕ → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.foldedMessage' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.dot64 : (ℕ → V2.Sound.G) → (ℕ → V2.Sound.G) → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.dot64' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.claims : V2.ZK.Concrete.Points →
+  V2.ZK.Honest.Trial.Pool →
+    Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+      V2.ZK.Campaign.Seeded.Online.Prefix → V2.ZK.Concrete.Dependence.Y → ℕ → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.claims' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.dualVector : V2.ZK.Concrete.Points →
+  V2.ZK.Honest.Trial.Pool → Fin V2.Sound.RO.orderF ≃ V2.Sound.F → V2.ZK.Campaign.Seeded.Online.Prefix → ℕ → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.dualVector' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.reducePairs : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Campaign.Seeded.Online.Prefix → (ℕ → V2.Sound.G) → ℕ → ℕ → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.reducePairs' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.certificateAt : V2.ZK.Concrete.Points →
+  V2.ZK.Honest.Trial.Pool →
+    Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+      V2.ZK.Campaign.Seeded.Online.Prefix → V2.ZK.Concrete.Dependence.Y → ℕ → ℕ → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.certificateAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.quadratic : ∀ (a b c d : V2.Sound.G),
+  ((2 * b - a) * (2 * d - c) - b * d - b * d + a * c) / 2 = (b - a) * (d - c)
+'V2.ZK.Campaign.Seeded.Online.Wire.quadratic' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.degree : ℕ → ℕ
+'V2.ZK.Campaign.Seeded.Online.Wire.degree' does not depend on any axioms
+V2.ZK.Campaign.Seeded.Online.Wire.wide : V2.ZK.Concrete.Points →
+  V2.ZK.Honest.Trial.Pool →
+    Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+      V2.ZK.Campaign.Seeded.Online.Prefix → V2.ZK.Concrete.Dependence.Y → ℕ → ℕ → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.wide' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.foldedSite : V2.Sound.Sample → V2.ZK.Hybrid.Lazy.Forest.Leaf → Fin 21
+'V2.ZK.Campaign.Seeded.Online.Wire.foldedSite' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.asLeaf : V2.Sound.Line₁ → V2.ZK.Hybrid.Lazy.Forest.Leaf
+'V2.ZK.Campaign.Seeded.Online.Wire.asLeaf' does not depend on any axioms
+V2.ZK.Campaign.Seeded.Online.Wire.atSibling : V2.Sound.Sample →
+  V2.ZK.Hybrid.Lazy.Forest.Leaf → V2.ZK.Concrete.Dependence.Y → Fin 4 → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.atSibling' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.opensFold : ∀ (q : V2.Sound.Sample) (p : V2.ZK.Concrete.Points),
+  (∀ (i : Fin 21), p.node i = V2.ZK.Honest.Trial.Domain.node ↑((V2.Sound.IOP.order q) i)) →
+    ∀ j ∈ ↑q,
+      ∀ (z : V2.ZK.V V2.Sound.G 1024) (s : Fin 4) (f : V2.Sound.G →ₗ[V2.Sound.M] V2.Sound.M),
+        f
+            (V2.ZK.Campaign.Seeded.Online.Wire.atSibling q (V2.ZK.Campaign.Seeded.Online.Wire.asLeaf j)
+              ((V2.ZK.Concrete.unrestricted p).mulVecLin z) s) =
+          V2.ZK.Campaign.Seeded.Online.foldedAt (V2.ZK.Campaign.Seeded.Online.Wire.asLeaf j)
+            (fun k => f (V2.ZK.Campaign.Seeded.Online.Wire.reduced p z k)) ↑s
+'V2.ZK.Campaign.Seeded.Online.Wire.opensFold' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.limb : ℕ → V2.Sound.G →ₗ[V2.Sound.M] V2.Sound.M
+'V2.ZK.Campaign.Seeded.Online.Wire.limb' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.restore : V2.ZK.Concrete.Points →
+  V2.ZK.V V2.Sound.G 92 → V2.ZK.V V2.Sound.F 600 → V2.ZK.V V2.Sound.G 254
+'V2.ZK.Campaign.Seeded.Online.Wire.restore' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.addBack : ∀ (p : V2.ZK.Concrete.Points) (v : V2.ZK.V V2.Sound.F 600)
+  (b q : V2.ZK.V V2.Sound.G 1024),
+  (V2.ZK.Concrete.collapse p) v = (V2.ZK.Concrete.unrestricted p).mulVecLin b →
+    V2.ZK.Campaign.Seeded.Online.Wire.restore p (V2.ZK.Concrete.outputW p q) (v + V2.ZK.Concrete.baseDelta p q) =
+      (V2.ZK.Concrete.unrestricted p).mulVecLin (b + q)
+'V2.ZK.Campaign.Seeded.Online.Wire.addBack' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.evalFold : Fin 21 → V2.ZK.Concrete.Dependence.Y → V2.Sound.M → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.evalFold' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.basisAt : ∀ (p : V2.ZK.Concrete.Points) (i : Fin 21) (x : V2.Sound.M),
+  V2.ZK.Campaign.Seeded.Online.Wire.nextX (V2.ZK.Campaign.Seeded.Online.Wire.nextX x) =
+      V2.ZK.Campaign.Seeded.Online.Wire.nextX (V2.ZK.Campaign.Seeded.Online.Wire.nextX (p.node i)) →
+    ∀ (j : Fin 1024),
+      V2.ZK.Campaign.Seeded.Online.Wire.evalFold i ((V2.ZK.Concrete.unrestricted p).col j) x =
+        p.alpha ^ (↑j % 4) * (algebraMap V2.Sound.M V2.Sound.G) (V2.ZK.Concrete.line x (↑j / 4) 8)
+'V2.ZK.Campaign.Seeded.Online.Wire.basisAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.reduced : V2.ZK.Concrete.Points → V2.ZK.V V2.Sound.G 1024 → Fin 256 → V2.Sound.G
+'V2.ZK.Campaign.Seeded.Online.Wire.reduced' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.evaluation : ∀ (p : V2.ZK.Concrete.Points) (i : Fin 21) (x : V2.Sound.M),
+  V2.ZK.Campaign.Seeded.Online.Wire.nextX (V2.ZK.Campaign.Seeded.Online.Wire.nextX x) =
+      V2.ZK.Campaign.Seeded.Online.Wire.nextX (V2.ZK.Campaign.Seeded.Online.Wire.nextX (p.node i)) →
+    ∀ (q : V2.ZK.V V2.Sound.G 1024),
+      V2.ZK.Campaign.Seeded.Online.Wire.evalFold i ((V2.ZK.Concrete.unrestricted p).mulVecLin q) x =
+        ∑ k,
+          (algebraMap V2.Sound.M V2.Sound.G) (V2.ZK.Concrete.line x (↑k) 8) *
+            V2.ZK.Campaign.Seeded.Online.Wire.reduced p q k
+'V2.ZK.Campaign.Seeded.Online.Wire.evaluation' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.full : ℕ → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.full' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Packed.Eval.full_eq : ∀ {a : V2.ZK.Concrete.Points},
+  V2.ZK.Packed.Eval.Fixed a →
+    ∀ (i j : ℕ), V2.ZK.Concrete.W a i j = (algebraMap V2.Sound.M V2.Sound.F) (V2.ZK.Packed.Eval.full i j)
+'V2.ZK.Packed.Eval.full_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.dualAt : ℕ → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.dualAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.dualPair : V2.ZK.Packed.Eval.Pair → ℕ → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.dualPair' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.fold : V2.ZK.Packed.Eval.Pair → V2.ZK.Packed.Eval.Pair → ℕ → ℕ → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.fold' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Packed.Eval.dualAt_eq : ∀ {a : V2.ZK.Concrete.Points},
+  V2.ZK.Packed.Eval.Fixed a →
+    a.kappa = 43 → ∀ (j : ℕ), V2.ZK.Concrete.dualWeight a j = V2.ZK.Packed.Eval.embed (V2.ZK.Packed.Eval.dualAt j)
+'V2.ZK.Packed.Eval.dualAt_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Packed.Eval.dualPair_eq : ∀ {a : V2.ZK.Concrete.Points} {A : V2.ZK.Packed.Eval.Pair},
+  V2.ZK.Packed.Eval.Fixed a →
+    a.kappa = 43 →
+      a.alpha = V2.ZK.Packed.Eval.embed A →
+        ∀ (i : ℕ), V2.ZK.Concrete.dual a i = V2.ZK.Packed.Eval.embed (V2.ZK.Packed.Eval.dualPair A i)
+'V2.ZK.Packed.Eval.dualPair_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Packed.Eval.fold_eq : ∀ {a : V2.ZK.Concrete.Points} {A B : V2.ZK.Packed.Eval.Pair},
+  V2.ZK.Packed.Eval.Fixed a →
+    a.kappa = 43 →
+      a.alpha = V2.ZK.Packed.Eval.embed A →
+        a.beta = V2.ZK.Packed.Eval.embed B →
+          ∀ (r j : ℕ), V2.ZK.Concrete.L a r j = V2.ZK.Packed.Eval.embed (V2.ZK.Packed.Eval.fold A B r j)
+'V2.ZK.Packed.Eval.fold_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.bytesIn : ℕ → ℕ → ℕ
+'V2.ZK.Campaign.Seeded.Online.Wire.bytesIn' does not depend on any axioms
+V2.ZK.Campaign.Seeded.Online.Wire.lengthContents : ∀
+  (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords) (v : V2.ZK.Campaign.Seeded.Online.Wire.Fields)
+  (i : Fin 8) (r n : ℕ),
+  List.length (V2.ZK.Campaign.Seeded.Online.Wire.contents x v i r n) = V2.ZK.Campaign.Seeded.Online.Wire.bytesIn r n
+'V2.ZK.Campaign.Seeded.Online.Wire.lengthContents' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.segment : ℕ → ℕ → ℕ
+'V2.ZK.Campaign.Seeded.Online.Wire.segment' does not depend on any axioms
+V2.ZK.Campaign.Seeded.Online.Wire.frameSize : ∀ (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords)
+  (v : V2.ZK.Campaign.Seeded.Online.Wire.Fields) (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input) (i : Fin 8) (s : V2.Sound.Sample) (j r off : ℕ),
+  (∀ (u : V2.Sound.RO.Exchange.Strict.Sequential.Stops),
+      V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.operation u (j % 245) =
+        V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Op.absorb r) →
+    (V2.ZK.Campaign.Seeded.Online.Wire.frame
+          (V2.ZK.Campaign.Seeded.Online.release (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i s) i j
+          off).length =
+      V2.ZK.Campaign.Seeded.Online.Wire.segment r off
+'V2.ZK.Campaign.Seeded.Online.Wire.frameSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.combined : ∀ (l : List ℕ) (f : ℕ → V2.Sound.RO.Exchange.Bytes) (g : ℕ → ℕ),
+  (∀ j ∈ l, List.length (f j) = g j) → (List.flatMap f l).length = (List.map g l).sum
+'V2.ZK.Campaign.Seeded.Online.Wire.combined' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.rows : ∀ (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords)
+  (v : V2.ZK.Campaign.Seeded.Online.Wire.Fields) (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input) (i : Fin 8) (s : V2.Sound.Sample),
+  (V2.ZK.Campaign.Seeded.Online.Wire.semantic
+          (V2.ZK.Campaign.Seeded.Online.release (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i s) i).length =
+      7992 ∧
+    (V2.ZK.Campaign.Seeded.Online.Wire.folding
+            (V2.ZK.Campaign.Seeded.Online.release (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i s) i).length =
+        4912 ∧
+      (V2.ZK.Campaign.Seeded.Online.Wire.certificate
+            (V2.ZK.Campaign.Seeded.Online.release (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i s) i).length =
+        480
+'V2.ZK.Campaign.Seeded.Online.Wire.rows' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Same : V2.ZK.Campaign.Seeded.Online.Log → V2.ZK.Campaign.Seeded.Online.Log → Prop
+'V2.ZK.Campaign.Seeded.Online.Same' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.gates : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (w : V2.ZK.Campaign.Seeded.Online.Coins) {l s : V2.ZK.Campaign.Seeded.Online.Log},
+  V2.ZK.Campaign.Seeded.Online.Same l s →
+    ∀ (i : Fin 8) (t : ℕ), V2.ZK.Campaign.Seeded.Online.needed e w l i t = V2.ZK.Campaign.Seeded.Online.needed e w s i t
+'V2.ZK.Campaign.Seeded.Online.gates' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.presence : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (w : V2.ZK.Campaign.Seeded.Online.Coins) (c d : V2.ZK.Campaign.Seeded.Online.Request)
+  {l s : V2.ZK.Campaign.Seeded.Online.Log},
+  V2.ZK.Campaign.Seeded.Online.Same l s →
+    ∀ (i : Fin 8) (j : Fin 245),
+      (V2.ZK.Campaign.Seeded.Online.next e c w l (Sum.inr (i, j))).isSome =
+        (V2.ZK.Campaign.Seeded.Online.next e d w s (Sum.inr (i, j))).isSome
+'V2.ZK.Campaign.Seeded.Online.presence' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.clean : Finset V2.Sound.RO.Exchange.Bytes →
+  Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+    V2.ZK.Campaign.Seeded.Online.Coins →
+      V2.ZK.Campaign.Seeded.Online.Request →
+        (m : ℕ) →
+          (Fin m → V2.ZK.Campaign.Seeded.Online.Event) →
+            V2.ZK.Campaign.Seeded.Online.Log → V2.ZK.Campaign.Deferred.Store → V2.Sound.RO.Exchange.Words m → Prop
+'V2.ZK.Campaign.Seeded.Online.clean' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.update : ∀ {l s : V2.ZK.Campaign.Seeded.Online.Log},
+  V2.ZK.Campaign.Seeded.Online.Same l s →
+    ∀ (j : V2.ZK.Campaign.Seeded.Online.Event) (u v : Option V2.Sound.RO.Exchange.Bytes) (x y : V2.Sound.RO.Digest),
+      (∀ (i : Fin 8) (b : Fin 245), j = Sum.inr (i, b) → u.isSome = v.isSome ∧ (u.isSome = true → x = y)) →
+        V2.ZK.Campaign.Seeded.Online.Same (V2.ZK.Campaign.Seeded.Online.record l j u x)
+          (V2.ZK.Campaign.Seeded.Online.record s j v y)
+'V2.ZK.Campaign.Seeded.Online.update' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.synchronised : ∀ (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (w : V2.ZK.Campaign.Seeded.Online.Coins)
+  (c d : V2.ZK.Campaign.Seeded.Online.Request) {l s : V2.ZK.Campaign.Seeded.Online.Log} (m : ℕ)
+  (p : Fin m → V2.ZK.Campaign.Seeded.Online.Event) (h g : V2.ZK.Campaign.Deferred.Store)
+  (y : V2.Sound.RO.Exchange.Words m),
+  V2.ZK.Campaign.Seeded.Online.Same l s →
+    V2.ZK.Campaign.Seeded.Online.clean R e w c m p l h y →
+      V2.ZK.Campaign.Seeded.Online.clean R e w d m p s g y →
+        V2.ZK.Campaign.Seeded.Online.Same (V2.ZK.Campaign.Seeded.Online.replaySlots R e c w m p l h y).1
+          (V2.ZK.Campaign.Seeded.Online.replaySlots R e d w m p s g y).1
+'V2.ZK.Campaign.Seeded.Online.synchronised' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.control : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (w : V2.ZK.Campaign.Seeded.Online.Coins) {l s : V2.ZK.Campaign.Seeded.Online.Log},
+  V2.ZK.Campaign.Seeded.Online.Same l s →
+    ∀ (i : Fin 8),
+      V2.ZK.Campaign.Seeded.Online.live e w l i = V2.ZK.Campaign.Seeded.Online.live e w s i ∧
+        V2.ZK.Campaign.Seeded.Online.verdict e l i = V2.ZK.Campaign.Seeded.Online.verdict e s i
+'V2.ZK.Campaign.Seeded.Online.control' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.guard : ∀ (R : Finset V2.Sound.RO.Exchange.Bytes) (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (w : V2.ZK.Campaign.Seeded.Online.Coins) (c d : V2.ZK.Campaign.Seeded.Online.Request) (m : ℕ)
+  (p : Fin m → V2.ZK.Campaign.Seeded.Online.Event) (h g : V2.ZK.Campaign.Deferred.Store)
+  (y : V2.Sound.RO.Exchange.Words m),
+  V2.ZK.Campaign.Seeded.Online.clean R e w c m p (fun x => none) h y →
+    V2.ZK.Campaign.Seeded.Online.clean R e w d m p (fun x => none) g y →
+      ∀ (i : Fin 8),
+        have u := (V2.ZK.Campaign.Seeded.Online.replaySlots R e c w m p (fun x => none) h y).1;
+        have v := (V2.ZK.Campaign.Seeded.Online.replaySlots R e d w m p (fun x => none) g y).1;
+        V2.ZK.Campaign.Seeded.Online.live e w u i = V2.ZK.Campaign.Seeded.Online.live e w v i ∧
+          V2.ZK.Campaign.Seeded.Online.verdict e u i = V2.ZK.Campaign.Seeded.Online.verdict e v i
+'V2.ZK.Campaign.Seeded.Online.guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.decisions : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Campaign.Seeded.Online.Coins →
+    V2.ZK.Campaign.Seeded.Online.Log → Fin 8 → Bool × (V2.ZK.Honest.Reason ⊕ Option V2.ZK.Honest.Trial.Pool)
+'V2.ZK.Campaign.Seeded.Online.decisions' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.hashed : Finset V2.Sound.RO.Exchange.Bytes →
+  Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+    V2.ZK.Campaign.Seeded.Online.Coins →
+      V2.ZK.Campaign.Seeded.Online.Request →
+        V2.ZK.Campaign.Deferred.Store →
+          (m : ℕ) →
+            (Fin m → V2.ZK.Campaign.Seeded.Online.Event) →
+              PMF (Fin 8 → Bool × (V2.ZK.Honest.Reason ⊕ Option V2.ZK.Honest.Trial.Pool))
+'V2.ZK.Campaign.Seeded.Online.hashed' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.collisions : Finset V2.Sound.RO.Exchange.Bytes →
+  Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+    V2.ZK.Campaign.Seeded.Online.Coins →
+      V2.ZK.Campaign.Seeded.Online.Request →
+        V2.ZK.Campaign.Seeded.Online.Request →
+          V2.ZK.Campaign.Deferred.Store →
+            V2.ZK.Campaign.Deferred.Store → (m : ℕ) → (Fin m → V2.ZK.Campaign.Seeded.Online.Event) → ℝ
+'V2.ZK.Campaign.Seeded.Online.collisions' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.coupled : ∀ (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (w : V2.ZK.Campaign.Seeded.Online.Coins)
+  (c d : V2.ZK.Campaign.Seeded.Online.Request) (h g : V2.ZK.Campaign.Deferred.Store) (m : ℕ)
+  (p : Fin m → V2.ZK.Campaign.Seeded.Online.Event),
+  V2.ZK.Close (V2.ZK.Campaign.Seeded.Online.hashed R e w c h m p) (V2.ZK.Campaign.Seeded.Online.hashed R e w d g m p)
+    (V2.ZK.Campaign.Seeded.Online.collisions R e w c d h g m p)
+'V2.ZK.Campaign.Seeded.Online.coupled' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.hashedGuard : ∀ (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (w : V2.ZK.Campaign.Seeded.Online.Coins)
+  (c d : V2.ZK.Campaign.Seeded.Online.Request) (h g : V2.ZK.Campaign.Deferred.Store),
+  V2.ZK.Close
+    (V2.ZK.Campaign.Seeded.Online.hashed R e w c h (8 * V2.ZK.Campaign.Seeded.Online.widthAttempt)
+      ⇑V2.ZK.Campaign.Seeded.Online.order.symm)
+    (V2.ZK.Campaign.Seeded.Online.hashed R e w d g (8 * V2.ZK.Campaign.Seeded.Online.widthAttempt)
+      ⇑V2.ZK.Campaign.Seeded.Online.order.symm)
+    (V2.ZK.Campaign.Seeded.Online.collisions R e w c d h g (8 * V2.ZK.Campaign.Seeded.Online.widthAttempt)
+      ⇑V2.ZK.Campaign.Seeded.Online.order.symm)
+'V2.ZK.Campaign.Seeded.Online.hashedGuard' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo8 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0 8 =
+  true
+'V2.ZK.Packed.Eval.HighTo8' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt8 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 8 32 =
+  true
+'V2.ZK.Packed.Eval.HighAt8' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo40 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    40 =
+  true
+'V2.ZK.Packed.Eval.HighTo40' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt40 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 40
+    33 =
+  true
+'V2.ZK.Packed.Eval.HighAt40' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo73 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    73 =
+  true
+'V2.ZK.Packed.Eval.HighTo73' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt73 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 73
+    27 =
+  true
+'V2.ZK.Packed.Eval.HighAt73' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo100 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    100 =
+  true
+'V2.ZK.Packed.Eval.HighTo100' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt100 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 100
+    8 =
+  true
+'V2.ZK.Packed.Eval.HighAt100' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo108 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    108 =
+  true
+'V2.ZK.Packed.Eval.HighTo108' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt108 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 108
+    2 =
+  true
+'V2.ZK.Packed.Eval.HighAt108' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo110 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    110 =
+  true
+'V2.ZK.Packed.Eval.HighTo110' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt110 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 110
+    2 =
+  true
+'V2.ZK.Packed.Eval.HighAt110' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo112 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    112 =
+  true
+'V2.ZK.Packed.Eval.HighTo112' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt112 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 112
+    2 =
+  true
+'V2.ZK.Packed.Eval.HighAt112' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo114 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    114 =
+  true
+'V2.ZK.Packed.Eval.HighTo114' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt114 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 114
+    26 =
+  true
+'V2.ZK.Packed.Eval.HighAt114' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo140 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    140 =
+  true
+'V2.ZK.Packed.Eval.HighTo140' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt140 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 140
+    20 =
+  true
+'V2.ZK.Packed.Eval.HighAt140' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo160 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    160 =
+  true
+'V2.ZK.Packed.Eval.HighTo160' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt160 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 160
+    2 =
+  true
+'V2.ZK.Packed.Eval.HighAt160' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo162 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    162 =
+  true
+'V2.ZK.Packed.Eval.HighTo162' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt162 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 162
+    2 =
+  true
+'V2.ZK.Packed.Eval.HighAt162' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo164 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    164 =
+  true
+'V2.ZK.Packed.Eval.HighTo164' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt164 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 164
+    2 =
+  true
+'V2.ZK.Packed.Eval.HighAt164' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo166 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    166 =
+  true
+'V2.ZK.Packed.Eval.HighTo166' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt166 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 166
+    2 =
+  true
+'V2.ZK.Packed.Eval.HighAt166' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo168 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    168 =
+  true
+'V2.ZK.Packed.Eval.HighTo168' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt168 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 168
+    2 =
+  true
+'V2.ZK.Packed.Eval.HighAt168' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo170 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    170 =
+  true
+'V2.ZK.Packed.Eval.HighTo170' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt170 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 170
+    20 =
+  true
+'V2.ZK.Packed.Eval.HighAt170' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo190 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    190 =
+  true
+'V2.ZK.Packed.Eval.HighTo190' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighAt190 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 190
+    19 =
+  true
+'V2.ZK.Packed.Eval.HighAt190' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.HighTo209 : V2.ZK.Packed.Eval.check 209 (fun x => 0) (fun i j => (V2.ZK.Packed.Eval.fastH i j).2) 0
+    209 =
+  true
+'V2.ZK.Packed.Eval.HighTo209' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.Codes : Type
+'V2.ZK.Campaign.Seeded.Online.Wire.Codes' does not depend on any axioms
+V2.ZK.Campaign.Seeded.Online.Wire.result : V2.ZK.Campaign.Seeded.Online.Wire.Codes →
+  V2.ZK.Campaign.Seeded.Online.Wire.Result
+'V2.ZK.Campaign.Seeded.Online.Wire.result' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.code : ∀ (o : V2.ZK.Campaign.Seeded.Online.Wire.Result),
+  V2.ZK.Campaign.Seeded.Online.Wire.Fits o → ∃ k, V2.ZK.Campaign.Seeded.Online.Wire.result k = o
+'V2.ZK.Campaign.Seeded.Online.Wire.code' depends on axioms: [propext, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.gather : {A : Type} →
+  [Fintype A] → (A → Finset V2.Sound.RO.Exchange.Bytes) → Finset V2.Sound.RO.Exchange.Bytes
+'V2.ZK.Campaign.Seeded.Online.Wire.gather' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.belongs : ∀ {A : Type} [inst : Fintype A] (f : A → Finset V2.Sound.RO.Exchange.Bytes)
+  (j : A), ∀ x ∈ f j, x ∈ V2.ZK.Campaign.Seeded.Online.Wire.gather f
+'V2.ZK.Campaign.Seeded.Online.Wire.belongs' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.footprint : {I V : Type} →
+  {n r : ℕ} → V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r → Finset V2.Sound.RO.Exchange.Bytes
+'V2.ZK.Campaign.Seeded.Online.Wire.footprint' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.interact : {I V : Type} →
+  Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+    (I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) →
+      {n r : ℕ} → V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r → V2.ZK.Campaign.Deferred.Store → PMF V
+'V2.ZK.Campaign.Seeded.Online.Wire.interact' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.bindSame : ∀ {V A : Type} (μ : PMF A) (f g : A → PMF V),
+  (∀ x ∈ μ.support, f x = g x) → μ.bind f = μ.bind g
+'V2.ZK.Campaign.Seeded.Online.Wire.bindSame' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.consistent : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r) (h : V2.ZK.Campaign.Deferred.Store),
+  V2.ZK.Campaign.Seeded.Online.Wire.footprint t ⊆ R →
+    V2.ZK.Campaign.Seeded.Online.simulator R e (V2.ZK.Campaign.Seeded.Online.Wire.statement ∘ family)
+        (V2.ZK.Campaign.Seeded.Online.Wire.renderPayment e) (V2.ZK.Campaign.Seeded.Online.Wire.client t) h =
+      V2.ZK.Campaign.Seeded.Online.Wire.interact e family t h
+'V2.ZK.Campaign.Seeded.Online.Wire.consistent' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.integrated : {V : Type} →
+  {n r : ℕ} →
+    Finset V2.Sound.RO.Exchange.Bytes →
+      Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+        V2.ZK.Campaign.Seeded.Online.Calls V n r → V2.ZK.Campaign.Deferred.Store → PMF V
+'V2.ZK.Campaign.Seeded.Online.integrated' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.castIdeal : ∀ {V : Type} {n r j : ℕ} (eq : r = j)
+  (t : V2.ZK.Campaign.Seeded.Online.Game V n j) (f : V2.Sound.RO.Exchange.Bytes → V2.Sound.RO.Digest),
+  V2.ZK.Hybrid.Lazy.Secret.ideal (⋯.mpr t) f = V2.ZK.Hybrid.Lazy.Secret.ideal t f
+'V2.ZK.Campaign.Seeded.Online.castIdeal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.askIdeal : ∀ {V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (b : V2.Sound.RO.Exchange.Bytes) (t : V2.Sound.RO.Digest → V2.ZK.Campaign.Seeded.Online.Calls V n r)
+  (f : V2.Sound.RO.Exchange.Bytes → V2.Sound.RO.Digest),
+  V2.ZK.Hybrid.Lazy.Secret.ideal (V2.ZK.Campaign.Seeded.Online.compile e (V2.ZK.Campaign.Seeded.Online.Calls.ask b t))
+      f =
+    V2.ZK.Hybrid.Lazy.Secret.ideal (V2.ZK.Campaign.Seeded.Online.compile e (t (f b))) f
+'V2.ZK.Campaign.Seeded.Online.askIdeal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.stepAsk : ∀ {V : Type} {n r : ℕ} (b : V2.Sound.RO.Exchange.Bytes)
+  (t : V2.Sound.RO.Digest → V2.ZK.Campaign.Seeded.Online.Game V n r)
+  (f : V2.Sound.RO.Exchange.Bytes → V2.Sound.RO.Digest),
+  V2.ZK.Hybrid.Lazy.Secret.ideal (V2.ZK.Hybrid.Lazy.Secret.Play.ask b t) f = V2.ZK.Hybrid.Lazy.Secret.ideal (t (f b)) f
+'V2.ZK.Campaign.Seeded.Online.stepAsk' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.emit : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (p : V2.ZK.Hybrid.Lazy.Forest.Derivation.Public) (d : V2.Sound.RO.Digest)
+  (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords),
+  (V2.ZK.Campaign.Seeded.Online.draw e p d).emit x = V2.ZK.Campaign.Seeded.Online.coinsAt e x
+'V2.ZK.Campaign.Seeded.Online.emit' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.payIdeal : ∀ {V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (c : V2.ZK.Campaign.Seeded.Online.Request)
+  (t : V2.ZK.Campaign.Seeded.Online.Outcome → V2.ZK.Campaign.Seeded.Online.Calls V n r)
+  (f : V2.Sound.RO.Exchange.Bytes → V2.Sound.RO.Digest),
+  V2.ZK.Hybrid.Lazy.Secret.ideal (V2.ZK.Campaign.Seeded.Online.compile e (V2.ZK.Campaign.Seeded.Online.Calls.pay c t))
+      f =
+    (PMF.uniformOfFintype V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords).bind fun x =>
+      V2.ZK.Hybrid.Lazy.Secret.ideal
+        (V2.ZK.Campaign.Seeded.Online.issue e (V2.ZK.Campaign.Seeded.Online.coinsAt e x) c fun y =>
+          V2.ZK.Campaign.Seeded.Online.compile e (t y))
+        f
+'V2.ZK.Campaign.Seeded.Online.payIdeal' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.ask : ∀ {V : Type} {n r : ℕ} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (b : V2.Sound.RO.Exchange.Bytes)
+  (t : V2.Sound.RO.Digest → V2.ZK.Campaign.Seeded.Online.Calls V n r) (h : V2.ZK.Campaign.Deferred.Store),
+  V2.ZK.Campaign.Seeded.Online.integrated R e (V2.ZK.Campaign.Seeded.Online.Calls.ask b t) h =
+    (PMF.uniformOfFintype V2.Sound.RO.Digest).bind fun z =>
+      V2.ZK.Campaign.Seeded.Online.integrated R e (t (V2.ZK.Campaign.Deferred.response R h b z))
+        (V2.ZK.Campaign.Deferred.save R h b z)
+'V2.ZK.Campaign.Seeded.Online.ask' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.runPayment : Finset V2.Sound.RO.Exchange.Bytes →
+  Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+    V2.ZK.Campaign.Seeded.Online.Request →
+      V2.ZK.Campaign.Deferred.Store →
+        V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords →
+          V2.ZK.Campaign.Seeded.Online.Outcome × V2.ZK.Campaign.Deferred.Store
+'V2.ZK.Campaign.Seeded.Online.runPayment' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.pay : ∀ {V : Type} {n r : ℕ} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (c : V2.ZK.Campaign.Seeded.Online.Request)
+  (t : V2.ZK.Campaign.Seeded.Online.Outcome → V2.ZK.Campaign.Seeded.Online.Calls V n r)
+  (h : V2.ZK.Campaign.Deferred.Store),
+  V2.ZK.Campaign.Seeded.Online.integrated R e (V2.ZK.Campaign.Seeded.Online.Calls.pay c t) h =
+    (PMF.uniformOfFintype V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords).bind fun x =>
+      have a := V2.ZK.Campaign.Seeded.Online.runPayment R e c h x;
+      V2.ZK.Campaign.Seeded.Online.integrated R e (t a.1) a.2
+'V2.ZK.Campaign.Seeded.Online.pay' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.jointPos : Fin 3 → Fin 21 → Fin 4 → Fin 600
+'V2.ZK.Campaign.Seeded.Online.Wire.jointPos' depends on axioms: [propext, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.atCol : Fin 3 → Fin 1024 → Fin 3072
+'V2.ZK.Campaign.Seeded.Online.Wire.atCol' depends on axioms: [propext, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.face : V2.ZK.V V2.Sound.F 3072 → Fin 3 → Fin 5 → V2.Sound.IOP.Witness V2.Sound.M
+'V2.ZK.Campaign.Seeded.Online.Wire.face' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.sub : ∀ (p : V2.ZK.Concrete.Points) (i : Fin 21) (s : Fin 4) (b d : Fin 3)
+  (j : Fin 1024),
+  V2.ZK.Concrete.jointMatrix p (V2.ZK.Campaign.Seeded.Online.Wire.jointPos b i s)
+      (V2.ZK.Campaign.Seeded.Online.Wire.atCol d j) =
+    if b = d then
+      (algebraMap V2.Sound.M V2.Sound.F)
+        (V2.ZK.Concrete.baseEntry p ↑(V2.ZK.Campaign.Seeded.Online.Wire.position i s) ↑j)
+    else 0
+'V2.ZK.Campaign.Seeded.Online.Wire.sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.low : ∀ (p : V2.ZK.Concrete.Points) (i : Fin 21) (s : Fin 4) (b : Fin 3) (k : Fin 5)
+  (v : V2.ZK.V V2.Sound.F 3072),
+  (V2.ZK.Concrete.Fibre.Base.proj k)
+      ((V2.ZK.Concrete.jointMatrix p).mulVecLin v (V2.ZK.Campaign.Seeded.Online.Wire.jointPos b i s)) =
+    (V2.ZK.Concrete.full p) (V2.ZK.Campaign.Seeded.Online.Wire.face v b k) 0
+      (V2.ZK.Campaign.Seeded.Online.Wire.position i s)
+'V2.ZK.Campaign.Seeded.Online.Wire.low' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.scatter : {n : ℕ} →
+  (Fin n → Fin 3072) → V2.ZK.V V2.Sound.F n → V2.ZK.V V2.Sound.F 3072
+'V2.ZK.Campaign.Seeded.Online.Wire.scatter' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.scattered : ∀ (p : V2.ZK.Concrete.Points) {n : ℕ} (f : Fin n → Fin 3072)
+  (v : V2.ZK.V V2.Sound.F n),
+  (V2.ZK.Concrete.jointMatrix p).mulVecLin (V2.ZK.Campaign.Seeded.Online.Wire.scatter f v) =
+    (V2.ZK.Concrete.restrictCols p f).mulVecLin v
+'V2.ZK.Campaign.Seeded.Online.Wire.scattered' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.together : (p : V2.ZK.Concrete.Points) →
+  ↥((V2.ZK.Concrete.blocks p).balanced V2.ZK.Concrete.balance) → V2.ZK.V V2.Sound.F 414 → V2.ZK.V V2.Sound.F 3072
+'V2.ZK.Campaign.Seeded.Online.Wire.together' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.agreement : ∀ (p : V2.ZK.Concrete.Points)
+  (u : ↥((V2.ZK.Concrete.blocks p).balanced V2.ZK.Concrete.balance)) (a : V2.ZK.V V2.Sound.F 414)
+  (q : V2.ZK.V V2.Sound.G 1024) (i : Fin 21) (s : Fin 4) (b : Fin 3) (k : Fin 5),
+  (V2.ZK.Concrete.Fibre.Base.proj k)
+      ((((V2.ZK.Concrete.blocks p).openings V2.ZK.Concrete.balance) u + V2.ZK.Concrete.displacement p q a)
+        (V2.ZK.Campaign.Seeded.Online.Wire.jointPos b i s)) =
+    (V2.ZK.Concrete.full p)
+      (V2.ZK.Campaign.Seeded.Online.Wire.face (V2.ZK.Campaign.Seeded.Online.Wire.together p u a) b k) 0
+      (V2.ZK.Campaign.Seeded.Online.Wire.position i s)
+'V2.ZK.Campaign.Seeded.Online.Wire.agreement' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt255 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 255 2 = true
+'V2.ZK.Packed.Eval.DirectAt255' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt257 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 257 2 = true
+'V2.ZK.Packed.Eval.DirectAt257' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt259 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 259 2 = true
+'V2.ZK.Packed.Eval.DirectAt259' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt261 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 261 2 = true
+'V2.ZK.Packed.Eval.DirectAt261' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt263 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 263 2 = true
+'V2.ZK.Packed.Eval.DirectAt263' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt265 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 265 2 = true
+'V2.ZK.Packed.Eval.DirectAt265' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.DirectAt267 : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.fastD 267 2 = true
+'V2.ZK.Packed.Eval.DirectAt267' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.leafParts : ∀ (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords)
+  (v : V2.ZK.Campaign.Seeded.Online.Wire.Fields) (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input) (i : Fin 8) (s : V2.Sound.Sample),
+  V2.Sound.RO.chooseSet
+        (V2.ZK.Campaign.Seeded.Online.challenges
+              (V2.ZK.Campaign.Seeded.Online.replies (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i)).1.2 =
+      some s →
+    ∀ (j : Fin 21) (t : Fin 3),
+      ∃ b salt,
+        V2.ZK.Campaign.Seeded.Online.Wire.dataAt
+              (V2.ZK.Campaign.Seeded.Online.release (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i s) i j t =
+            b ++ salt ∧
+          V2.Sound.RO.Exchange.Strict.Sequential.wordsOK b (V2.ZK.Hybrid.Lazy.Forest.width (i, t)) ∧ salt.length = 32
+'V2.ZK.Campaign.Seeded.Online.Wire.leafParts' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.unpackOpening : ∀ (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords)
+  (v : V2.ZK.Campaign.Seeded.Online.Wire.Fields) (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input) (i : Fin 8) (s : V2.Sound.Sample),
+  V2.Sound.RO.chooseSet
+        (V2.ZK.Campaign.Seeded.Online.challenges
+              (V2.ZK.Campaign.Seeded.Online.replies (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i)).1.2 =
+      some s →
+    ∀ (j : Fin 21),
+      ∃ b salts f endSalt,
+        V2.ZK.Campaign.Seeded.Online.Wire.opening
+              (V2.ZK.Campaign.Seeded.Online.release (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i s) i j =
+            b ++ salts ++ f ++ endSalt ∧
+          V2.Sound.RO.Exchange.Strict.Sequential.wordsOK b 672 ∧
+            List.length salts = 64 ∧ V2.Sound.RO.Exchange.Strict.Sequential.wordsOK f 160 ∧ List.length endSalt = 32
+'V2.ZK.Campaign.Seeded.Online.Wire.unpackOpening' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.wellFormed : ∀ (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords)
+  (v : V2.ZK.Campaign.Seeded.Online.Wire.Fields) (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input) (i : Fin 8) (s : V2.Sound.Sample),
+  V2.Sound.RO.chooseSet
+        (V2.ZK.Campaign.Seeded.Online.challenges
+              (V2.ZK.Campaign.Seeded.Online.replies (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i)).1.2 =
+      some s →
+    V2.Sound.RO.Exchange.Strict.Sequential.format
+      (V2.ZK.Campaign.Seeded.Online.Wire.encode
+        (V2.ZK.Campaign.Seeded.Online.release (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i s) i)
+'V2.ZK.Campaign.Seeded.Online.Wire.wellFormed' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.jointOpened : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Honest.Trial.Pool → V2.ZK.Hybrid.Lazy.Forest.Leaf → V2.ZK.V V2.Sound.F 600 → Fin 3 → Fin 5 → ℕ → V2.Sound.M
+'V2.ZK.Campaign.Seeded.Online.Wire.jointOpened' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.jointOpens : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (z : V2.ZK.Honest.Trial.Pool)
+  (q : V2.Sound.Sample),
+  V2.Sound.RO.chooseSet z.1.2 = some q →
+    ∀ j ∈ ↑q,
+      ∀ (y : V2.ZK.V V2.Sound.F 600) (v : V2.ZK.V V2.Sound.F 3072),
+        (∀ (i : Fin 21) (s : Fin 4) (b : Fin 3) (k : Fin 5),
+            (V2.ZK.Concrete.Fibre.Base.proj k) (y (V2.ZK.Campaign.Seeded.Online.Wire.jointPos b i s)) =
+              (V2.ZK.Concrete.full
+                  (V2.ZK.Honest.Trial.pointsOf e V2.ZK.Honest.Trial.Domain.node (V2.ZK.Honest.Trial.remaining z)))
+                (V2.ZK.Campaign.Seeded.Online.Wire.face v b k) 0 (V2.ZK.Campaign.Seeded.Online.Wire.position i s)) →
+          ∀ (b : Fin 3) (k : Fin 5) (s : ℕ),
+            V2.ZK.Campaign.Seeded.Online.Wire.jointOpened e z (V2.Sound.RO.Exchange.line j) y b k s =
+              V2.ZK.Campaign.Seeded.Online.valueAt (V2.Sound.RO.Exchange.line j)
+                (V2.ZK.Campaign.Seeded.Online.Wire.coeffs (V2.ZK.Campaign.Seeded.Online.Wire.face v b k) 0) s
+'V2.ZK.Campaign.Seeded.Online.Wire.jointOpens' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.first : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Honest.Trial.Pool →
+    V2.ZK.Base V2.Sound.M → V2.ZK.V V2.Sound.F 600 → V2.ZK.Hybrid.Lazy.Forest.Leaf → ℕ → V2.Sound.M
+'V2.ZK.Campaign.Seeded.Online.Wire.first' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.second : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Honest.Trial.Pool → V2.ZK.V V2.Sound.F 600 → V2.ZK.Hybrid.Lazy.Forest.Leaf → ℕ → V2.Sound.M
+'V2.ZK.Campaign.Seeded.Online.Wire.second' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.firstCol : V2.Sound.IOP.Witness V2.Sound.M →
+  V2.ZK.V V2.Sound.M 8250 → V2.ZK.V V2.Sound.F 3072 → Fin 32 → V2.ZK.Campaign.Seeded.Online.Column
+'V2.ZK.Campaign.Seeded.Online.Wire.firstCol' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.secondCol : V2.ZK.V V2.Sound.F 3072 → Fin 10 → V2.ZK.Campaign.Seeded.Online.Column
+'V2.ZK.Campaign.Seeded.Online.Wire.secondCol' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.firstWord : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (z : V2.ZK.Honest.Trial.Pool)
+  (q : V2.Sound.Sample),
+  V2.Sound.RO.chooseSet z.1.2 = some q →
+    ∀ j ∈ ↑q,
+      ∀ (t : V2.Sound.IOP.Witness V2.Sound.M) (x : V2.ZK.V V2.Sound.M 8250) (y : V2.ZK.V V2.Sound.F 600)
+        (v : V2.ZK.V V2.Sound.F 3072),
+        (∀ (i : Fin 21) (s : Fin 4) (b : Fin 3) (k : Fin 5),
+            (V2.ZK.Concrete.Fibre.Base.proj k) (y (V2.ZK.Campaign.Seeded.Online.Wire.jointPos b i s)) =
+              (V2.ZK.Concrete.full
+                  (V2.ZK.Honest.Trial.pointsOf e V2.ZK.Honest.Trial.Domain.node (V2.ZK.Honest.Trial.remaining z)))
+                (V2.ZK.Campaign.Seeded.Online.Wire.face v b k) 0 (V2.ZK.Campaign.Seeded.Online.Wire.position i s)) →
+          ∀ (r : ℕ),
+            V2.ZK.Campaign.Seeded.Online.Wire.first e z
+                ((V2.ZK.Concrete.full
+                      (V2.ZK.Honest.Trial.pointsOf e V2.ZK.Honest.Trial.Domain.node (V2.ZK.Honest.Trial.remaining z)))
+                    (V2.ZK.Concrete.freeMap x) +
+                  (V2.ZK.Concrete.full
+                      (V2.ZK.Honest.Trial.pointsOf e V2.ZK.Honest.Trial.Domain.node (V2.ZK.Honest.Trial.remaining z)))
+                    t)
+                y (V2.Sound.RO.Exchange.line j) r =
+              V2.ZK.Campaign.Seeded.Online.valueAt (V2.Sound.RO.Exchange.line j)
+                (V2.ZK.Campaign.Seeded.Online.Wire.firstCol t x v (Fin.ofNat 32 r)) (r / 32)
+'V2.ZK.Campaign.Seeded.Online.Wire.firstWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.secondWord : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (z : V2.ZK.Honest.Trial.Pool)
+  (q : V2.Sound.Sample),
+  V2.Sound.RO.chooseSet z.1.2 = some q →
+    ∀ j ∈ ↑q,
+      ∀ (y : V2.ZK.V V2.Sound.F 600) (v : V2.ZK.V V2.Sound.F 3072),
+        (∀ (i : Fin 21) (s : Fin 4) (b : Fin 3) (k : Fin 5),
+            (V2.ZK.Concrete.Fibre.Base.proj k) (y (V2.ZK.Campaign.Seeded.Online.Wire.jointPos b i s)) =
+              (V2.ZK.Concrete.full
+                  (V2.ZK.Honest.Trial.pointsOf e V2.ZK.Honest.Trial.Domain.node (V2.ZK.Honest.Trial.remaining z)))
+                (V2.ZK.Campaign.Seeded.Online.Wire.face v b k) 0 (V2.ZK.Campaign.Seeded.Online.Wire.position i s)) →
+          ∀ (r : ℕ),
+            V2.ZK.Campaign.Seeded.Online.Wire.second e z y (V2.Sound.RO.Exchange.line j) r =
+              V2.ZK.Campaign.Seeded.Online.valueAt (V2.Sound.RO.Exchange.line j)
+                (V2.ZK.Campaign.Seeded.Online.Wire.secondCol v (Fin.ofNat 10 r)) (r / 10)
+'V2.ZK.Campaign.Seeded.Online.Wire.secondWord' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.Remaining : Type
+'V2.ZK.Campaign.Seeded.Online.Wire.Remaining' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.Complete : Type
+'V2.ZK.Campaign.Seeded.Online.Wire.Complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.recover : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Campaign.Seeded.Online.Wire.Complete → V2.ZK.Campaign.Seeded.Online.Wire.Reconstruct
+'V2.ZK.Campaign.Seeded.Online.Wire.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.aborted : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  {a : V2.ZK.Campaign.Seeded.Online.Input} →
+    V2.ZK.Campaign.Seeded.Online.Witness a → V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest → PMF Bool
+'V2.ZK.Campaign.Seeded.Online.aborted' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.retryCeiling : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  (V2.ZK.Honest.chance (PMF.uniformOfFintype V2.ZK.Honest.Trial.Pool) fun i =>
+        V2.ZK.StrictRank.check e V2.ZK.Honest.Trial.Domain.node i ≠ Sum.inr (some i)) ≤
+      897443 / 10000000 →
+    V2.ZK.yes
+        (V2.ZK.retry (PMF.uniformOfFintype V2.ZK.Honest.Trial.Pool)
+          (V2.ZK.StrictRank.check e V2.ZK.Honest.Trial.Domain.node) V2.ZK.Honest.noPublication 8 []) ≤
+      (897443 / 10000000) ^ 8 + ↑8 * (1 / 2 ^ 70)
+'V2.ZK.Campaign.Seeded.Online.retryCeiling' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.liveness : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  {a : V2.ZK.Campaign.Seeded.Online.Input} (w : V2.ZK.Campaign.Seeded.Online.Witness a)
+  (u : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest),
+  V2.ZK.yes (V2.ZK.Campaign.Seeded.Online.aborted e w u) < 4208 / 10 ^ 12
+'V2.ZK.Campaign.Seeded.Online.liveness' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo8 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 8 =
+  true
+'V2.ZK.Packed.Eval.LowTo8' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt8 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 8 32 =
+  true
+'V2.ZK.Packed.Eval.LowAt8' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo40 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 40 =
+  true
+'V2.ZK.Packed.Eval.LowTo40' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt40 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 40 33 =
+  true
+'V2.ZK.Packed.Eval.LowAt40' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo73 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 73 =
+  true
+'V2.ZK.Packed.Eval.LowTo73' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt73 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 73 27 =
+  true
+'V2.ZK.Packed.Eval.LowAt73' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo100 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 100 =
+  true
+'V2.ZK.Packed.Eval.LowTo100' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt100 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 100 8 =
+  true
+'V2.ZK.Packed.Eval.LowAt100' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo108 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 108 =
+  true
+'V2.ZK.Packed.Eval.LowTo108' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt108 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 108 2 =
+  true
+'V2.ZK.Packed.Eval.LowAt108' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo110 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 110 =
+  true
+'V2.ZK.Packed.Eval.LowTo110' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt110 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 110 2 =
+  true
+'V2.ZK.Packed.Eval.LowAt110' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo112 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 112 =
+  true
+'V2.ZK.Packed.Eval.LowTo112' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt112 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 112 2 =
+  true
+'V2.ZK.Packed.Eval.LowAt112' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo114 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 114 =
+  true
+'V2.ZK.Packed.Eval.LowTo114' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt114 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 114 26 =
+  true
+'V2.ZK.Packed.Eval.LowAt114' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo140 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 140 =
+  true
+'V2.ZK.Packed.Eval.LowTo140' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt140 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 140 20 =
+  true
+'V2.ZK.Packed.Eval.LowAt140' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo160 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 160 =
+  true
+'V2.ZK.Packed.Eval.LowTo160' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt160 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 160 2 =
+  true
+'V2.ZK.Packed.Eval.LowAt160' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo162 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 162 =
+  true
+'V2.ZK.Packed.Eval.LowTo162' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt162 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 162 2 =
+  true
+'V2.ZK.Packed.Eval.LowAt162' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo164 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 164 =
+  true
+'V2.ZK.Packed.Eval.LowTo164' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt164 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 164 2 =
+  true
+'V2.ZK.Packed.Eval.LowAt164' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo166 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 166 =
+  true
+'V2.ZK.Packed.Eval.LowTo166' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt166 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 166 2 =
+  true
+'V2.ZK.Packed.Eval.LowAt166' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo168 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 168 =
+  true
+'V2.ZK.Packed.Eval.LowTo168' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt168 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 168 2 =
+  true
+'V2.ZK.Packed.Eval.LowAt168' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo170 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 170 =
+  true
+'V2.ZK.Packed.Eval.LowTo170' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt170 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 170 20 =
+  true
+'V2.ZK.Packed.Eval.LowAt170' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo190 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 190 =
+  true
+'V2.ZK.Packed.Eval.LowTo190' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowAt190 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 190 19 =
+  true
+'V2.ZK.Packed.Eval.LowAt190' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.LowTo209 : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.fastH i j).1) 0 209 =
+  true
+'V2.ZK.Packed.Eval.LowTo209' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.idx : ℕ → Fin 744
+'V2.ZK.Packed.Eval.idx' depends on axioms: [propext]
+V2.ZK.Packed.Eval.maskCell : ℕ → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.maskCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.checkedMask : V2.ZK.Packed.Eval.check 91 V2.ZK.Packed.Mask.lhs V2.ZK.Packed.Eval.maskCell 0 91 = true
+'V2.ZK.Packed.Eval.checkedMask' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.maskRow : Fin 91 → Fin 92
+'V2.ZK.Packed.Eval.maskRow' depends on axioms: [propext]
+V2.ZK.Packed.Eval.maskEntries : ∀ (i j : Fin 91),
+  V2.ZK.Concrete.maskW (V2.ZK.Concrete.Fibre.artificial V2.ZK.Honest.Trial.test) (V2.ZK.Packed.Eval.maskRow i)
+      (V2.ZK.Packed.Eval.idx ↑j) =
+    (algebraMap V2.Sound.M V2.Sound.F) (V2.ZK.Packed.matrix 91 V2.ZK.Packed.Mask.lhs i j)
+'V2.ZK.Packed.Eval.maskEntries' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.maskMinor : V2.ZK.Concrete.Dependence.Minor
+  (V2.ZK.Concrete.maskW (V2.ZK.Concrete.Fibre.artificial V2.ZK.Honest.Trial.test)) 91
+'V2.ZK.Packed.Eval.maskMinor' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.nodeEntry : ∀ (p : V2.ZK.Concrete.Points) (i : Fin 416) (j : Fin 744),
+  V2.ZK.Concrete.Fibre.Entry fun x => V2.ZK.Concrete.maskMatrix (V2.ZK.Concrete.Fibre.atNodes p x) i j
+'V2.ZK.Concrete.Fibre.Four.nodeEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.reindex : Equiv.Perm (Fin 21) → Fin 416 → Fin 416
+'V2.ZK.Concrete.Fibre.Four.reindex' depends on axioms: [propext, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.move : ∀ (p : V2.ZK.Concrete.Points) (π : Equiv.Perm (Fin 21)) (i : Fin 416) (j : Fin 744),
+  V2.ZK.Concrete.maskMatrix (V2.ZK.Concrete.Fibre.atNodes p (p.node ∘ ⇑π)) i j =
+    V2.ZK.Concrete.maskMatrix p (V2.ZK.Concrete.Fibre.Four.reindex π i) j
+'V2.ZK.Concrete.Fibre.Four.move' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.allFour : V2.ZK.Concrete.Points → Prop
+'V2.ZK.Concrete.Fibre.Four.allFour' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.reorder : ∀ (p : V2.ZK.Concrete.Points) (π : Equiv.Perm (Fin 21)),
+  V2.ZK.Concrete.Fibre.Four.allFour (V2.ZK.Concrete.Fibre.atNodes p (p.node ∘ ⇑π)) → V2.ZK.Concrete.Fibre.Four.allFour p
+'V2.ZK.Concrete.Fibre.Four.reorder' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Concrete.Fibre.Four.testNodes : ∀ (p : V2.ZK.Concrete.Points) (u : V2.ZK.Concrete.Fibre.Nodes),
+  V2.ZK.Concrete.Fibre.Four.allFour (V2.ZK.Concrete.Fibre.atNodes p u) →
+    ∃ f,
+      f ≠ 0 ∧
+        MvPolynomial.totalDegree f ≤ 188190 ∧
+          ∀ (x : Fin 21 → V2.Sound.M),
+            (MvPolynomial.eval x) f ≠ 0 → V2.ZK.Concrete.Fibre.Four.allFour (V2.ZK.Concrete.Fibre.atNodes p x)
+'V2.ZK.Concrete.Fibre.Four.testNodes' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.encoded : ℕ → (ℕ → V2.Sound.M) → List UInt8
+'V2.ZK.Campaign.Seeded.Online.Wire.encoded' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.offsetByte : ∀ (n : ℕ) (f : ℕ → V2.Sound.M) (i k : ℕ),
+  k < 4 →
+    4 * i + k < n →
+      ((V2.ZK.Campaign.Seeded.Online.Wire.encoded n f)[4 * i + k]?.getD 0).toNat = ZMod.val (f i) / 256 ^ k % 256
+'V2.ZK.Campaign.Seeded.Online.Wire.offsetByte' depends on axioms: [propext, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.decoded : ∀ (n : ℕ) (f : ℕ → V2.Sound.M),
+  ∀ i < n / 4,
+    V2.Sound.RO.Exchange.Payload.word (V2.ZK.Campaign.Seeded.Online.Wire.encoded n f) (4 * i) = ZMod.val (f i)
+'V2.ZK.Campaign.Seeded.Online.Wire.decoded' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.encodedOK : ∀ (n : ℕ) (f : ℕ → V2.Sound.M),
+  V2.Sound.RO.Exchange.Strict.Sequential.wordsOK (V2.ZK.Campaign.Seeded.Online.Wire.encoded n f) n
+'V2.ZK.Campaign.Seeded.Online.Wire.encodedOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.joinOK : ∀ (a b : V2.Sound.RO.Exchange.Bytes),
+  V2.Sound.RO.Exchange.Strict.Sequential.wordsOK a 512 →
+    V2.Sound.RO.Exchange.Strict.Sequential.wordsOK b 160 → V2.Sound.RO.Exchange.Strict.Sequential.wordsOK (a ++ b) 672
+'V2.ZK.Campaign.Seeded.Online.Wire.joinOK' depends on axioms: [propext, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.chop : ∀ (a b c : V2.Sound.RO.Exchange.Bytes) (n m : ℕ),
+  List.length a = n → List.length b = m → V2.Sound.RO.Exchange.Strict.Sequential.slice (a ++ b ++ c) n m = b
+'V2.ZK.Campaign.Seeded.Online.Wire.chop' depends on axioms: [propext]
+@V2.ZK.Campaign.Seeded.Online.Wire.nth : ∀ {n : ℕ} (f : Fin n → V2.Sound.RO.Exchange.Bytes) (d : ℕ),
+  (∀ (i : Fin n), List.length (f i) = d) →
+    ∀ (j : Fin n), ∃ a b, (List.ofFn f).flatten = a ++ f j ++ b ∧ a.length = d * ↑j
+'V2.ZK.Campaign.Seeded.Online.Wire.nth' depends on axioms: [propext, Quot.sound]
+V2.ZK.Campaign.Deferred.Store : Type
+'V2.ZK.Campaign.Deferred.Store' depends on axioms: [propext]
+V2.ZK.Campaign.Deferred.Table : Finset V2.Sound.RO.Exchange.Bytes → Type
+'V2.ZK.Campaign.Deferred.Table' depends on axioms: [propext, Quot.sound]
+V2.ZK.Campaign.Deferred.oracle : (R : Finset V2.Sound.RO.Exchange.Bytes) →
+  V2.ZK.Campaign.Deferred.Store → V2.ZK.Campaign.Deferred.Table R → V2.Sound.RO.Exchange.Bytes → V2.Sound.RO.Digest
+'V2.ZK.Campaign.Deferred.oracle' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Deferred.response : Finset V2.Sound.RO.Exchange.Bytes →
+  V2.ZK.Campaign.Deferred.Store → V2.Sound.RO.Exchange.Bytes → V2.Sound.RO.Digest → V2.Sound.RO.Digest
+'V2.ZK.Campaign.Deferred.response' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Deferred.save : Finset V2.Sound.RO.Exchange.Bytes →
+  V2.ZK.Campaign.Deferred.Store → V2.Sound.RO.Exchange.Bytes → V2.Sound.RO.Digest → V2.ZK.Campaign.Deferred.Store
+'V2.ZK.Campaign.Deferred.save' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Deferred.replace : ∀ {V I : Type} [inst : Fintype I] [inst_1 : DecidableEq I] (i : I)
+  (k : (I → V2.Sound.RO.Digest) → PMF V),
+  (PMF.uniformOfFintype (I → V2.Sound.RO.Digest)).bind k =
+    (PMF.uniformOfFintype V2.Sound.RO.Digest).bind fun z =>
+      (PMF.uniformOfFintype (I → V2.Sound.RO.Digest)).bind fun t => k (Function.update t i z)
+'V2.ZK.Campaign.Deferred.replace' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Deferred.read : ∀ {V : Type} (R : Finset V2.Sound.RO.Exchange.Bytes) (h : V2.ZK.Campaign.Deferred.Store)
+  (k : V2.Sound.RO.Exchange.Bytes) (f : V2.Sound.RO.Digest → (V2.Sound.RO.Exchange.Bytes → V2.Sound.RO.Digest) → PMF V),
+  ((PMF.uniformOfFintype (V2.ZK.Campaign.Deferred.Table R)).bind fun t =>
+      f (V2.ZK.Campaign.Deferred.oracle R h t k) (V2.ZK.Campaign.Deferred.oracle R h t)) =
+    (PMF.uniformOfFintype V2.Sound.RO.Digest).bind fun z =>
+      (PMF.uniformOfFintype (V2.ZK.Campaign.Deferred.Table R)).bind fun t =>
+        f (V2.ZK.Campaign.Deferred.response R h k z)
+          (V2.ZK.Campaign.Deferred.oracle R (V2.ZK.Campaign.Deferred.save R h k z) t)
+'V2.ZK.Campaign.Deferred.read' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.domain : {I V : Type} →
+  {n r : ℕ} →
+    Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+      (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) →
+        ((i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i))) →
+          V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r → Finset V2.Sound.RO.Exchange.Bytes
+'V2.ZK.Campaign.Seeded.Online.Wire.domain' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.projection : ∀ {A B X : Type} [inst : Fintype A] [inst_1 : Fintype B]
+  [inst_2 : DecidableEq A] [inst_3 : DecidableEq B] (f : A → B),
+  Function.Injective f →
+    ∀ (k : (A → V2.Sound.RO.Digest) → PMF X),
+      ((PMF.uniformOfFintype (B → V2.Sound.RO.Digest)).bind fun h => k (h ∘ f)) =
+        (PMF.uniformOfFintype (A → V2.Sound.RO.Digest)).bind k
+'V2.ZK.Campaign.Seeded.Online.Wire.projection' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.restrict : ∀ {V : Type} {n r : ℕ} (R S : Finset V2.Sound.RO.Exchange.Bytes)
+  (g : V2.ZK.Campaign.Seeded.Online.Game V n r),
+  V2.ZK.Campaign.Seeded.Online.Wire.scope g ⊆ R →
+    R ⊆ S →
+      ((PMF.uniformOfFintype (V2.ZK.Campaign.Deferred.Table S)).bind fun x =>
+          V2.ZK.Hybrid.Lazy.Secret.real [] g
+            (V2.ZK.Campaign.Seeded.emptyHistory
+              (V2.ZK.Campaign.Deferred.oracle S V2.ZK.Campaign.Seeded.Online.start x))) =
+        (PMF.uniformOfFintype (V2.ZK.Campaign.Deferred.Table R)).bind fun x =>
+          V2.ZK.Hybrid.Lazy.Secret.real [] g
+            (V2.ZK.Campaign.Seeded.emptyHistory (V2.ZK.Campaign.Deferred.oracle R V2.ZK.Campaign.Seeded.Online.start x))
+'V2.ZK.Campaign.Seeded.Online.Wire.restrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.enlarge : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r) (S : Finset V2.Sound.RO.Exchange.Bytes),
+  V2.ZK.Campaign.Seeded.Online.Wire.domain e family w t ⊆ S →
+    V2.ZK.Campaign.Seeded.Online.campaign S e (V2.ZK.Campaign.Seeded.Online.Wire.statement ∘ family) w
+        (V2.ZK.Campaign.Seeded.Online.Wire.client t) =
+      V2.ZK.Campaign.Seeded.Online.campaign (V2.ZK.Campaign.Seeded.Online.Wire.domain e family w t) e
+        (V2.ZK.Campaign.Seeded.Online.Wire.statement ∘ family) w (V2.ZK.Campaign.Seeded.Online.Wire.client t)
+'V2.ZK.Campaign.Seeded.Online.Wire.enlarge' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.real : {I V : Type} →
+  {n r : ℕ} →
+    Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+      (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) →
+        ((i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i))) →
+          V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r → PMF V
+'V2.ZK.Campaign.Seeded.Online.Wire.real' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.exposureCost : {I V : Type} →
+  {n r : ℕ} →
+    Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+      (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment) →
+        ((i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i))) →
+          V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r → ℝ
+'V2.ZK.Campaign.Seeded.Online.Wire.exposureCost' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.adaptiveView : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r) (q k p : ℕ),
+  r ≤ q + 1369 * k + 2 ^ 28 * p →
+    V2.ZK.Close (V2.ZK.Campaign.Seeded.Online.Wire.real e family w t)
+      (V2.ZK.Campaign.Seeded.Online.Wire.interact e family t V2.ZK.Campaign.Seeded.Online.start)
+      (min 1
+        (↑n *
+            (V2.ZK.Hybrid.Lazy.Secret.cost V2.ZK.Hybrid.internal 200 (V2.ZK.Campaign.Seeded.Strict.limit n q k p)
+                V2.Sound.RO.radix +
+              V2.ZK.Campaign.Seeded.Strict.loss) +
+          V2.ZK.Campaign.Seeded.Online.Wire.exposureCost e family w t))
+'V2.ZK.Campaign.Seeded.Online.Wire.adaptiveView' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.ownerView : ∀ {I V : Type} {r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V (2 ^ 20) r),
+  r ≤ 2 ^ 96 + 1369 * 2 ^ 20 + 2 ^ 28 * 2 ^ 20 →
+    V2.ZK.Campaign.Seeded.Online.Wire.exposureCost e family w t ≤ V2.ZK.Campaign.Seeded.Online.Wire.residual →
+      ∀ (test : V → PMF Bool),
+        |V2.ZK.yes ((V2.ZK.Campaign.Seeded.Online.Wire.real e family w t).bind test) -
+              V2.ZK.yes
+                ((V2.ZK.Campaign.Seeded.Online.Wire.interact e family t V2.ZK.Campaign.Seeded.Online.start).bind
+                  test)| ≤
+          V2.ZK.dy 128
+'V2.ZK.Campaign.Seeded.Online.Wire.ownerView' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.projectedView : ∀ {I V : Type} {n r : ℕ} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (family : I → V2.ZK.Campaign.Seeded.Online.Wire.PublicPayment)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (V2.ZK.Campaign.Seeded.Online.Wire.statement (family i)))
+  (t : V2.ZK.Campaign.Seeded.Online.Wire.Client I V n r),
+  V2.ZK.Close
+    (V2.ZK.Campaign.Seeded.Online.Wire.projectedCampaign (V2.ZK.Campaign.Seeded.Online.Wire.footprint t) e
+      (V2.ZK.Campaign.Seeded.Online.Wire.statement ∘ family) (V2.ZK.Campaign.Seeded.Online.Wire.renderPayment e) w
+      (V2.ZK.Campaign.Seeded.Online.Wire.client t) V2.ZK.Campaign.Seeded.Online.start)
+    (V2.ZK.Campaign.Seeded.Online.Wire.interact e family t V2.ZK.Campaign.Seeded.Online.start)
+    (↑n * V2.ZK.Campaign.Seeded.Strict.loss)
+'V2.ZK.Campaign.Seeded.Online.Wire.projectedView' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Pair : Type
+'V2.ZK.Packed.Eval.Pair' depends on axioms: [propext]
+V2.ZK.Packed.Eval.embed : V2.ZK.Packed.Eval.Pair → V2.Sound.G
+'V2.ZK.Packed.Eval.embed' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.real : V2.Sound.M → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.real' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.times : V2.ZK.Packed.Eval.Pair → V2.ZK.Packed.Eval.Pair → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.times' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.power : V2.ZK.Packed.Eval.Pair → ℕ → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.power' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.square : AdjoinRoot.root (V2.Sound.quadratic V2.Sound.F) ^ 2 = -1
+'V2.ZK.Packed.Eval.square' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.embReal : ∀ (v : V2.Sound.M),
+  V2.ZK.Packed.Eval.embed (V2.ZK.Packed.Eval.real v) = (algebraMap V2.Sound.M V2.Sound.G) v
+'V2.ZK.Packed.Eval.embReal' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.embAdd : ∀ (v w : V2.ZK.Packed.Eval.Pair),
+  V2.ZK.Packed.Eval.embed (v + w) = V2.ZK.Packed.Eval.embed v + V2.ZK.Packed.Eval.embed w
+'V2.ZK.Packed.Eval.embAdd' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.embTimes : ∀ (v w : V2.ZK.Packed.Eval.Pair),
+  V2.ZK.Packed.Eval.embed (V2.ZK.Packed.Eval.times v w) = V2.ZK.Packed.Eval.embed v * V2.ZK.Packed.Eval.embed w
+'V2.ZK.Packed.Eval.embTimes' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.embPow : ∀ (v : V2.ZK.Packed.Eval.Pair) (k : ℕ),
+  V2.ZK.Packed.Eval.embed (V2.ZK.Packed.Eval.power v k) = V2.ZK.Packed.Eval.embed v ^ k
+'V2.ZK.Packed.Eval.embPow' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.sum : (ℕ → V2.ZK.Packed.Eval.Pair) → ℕ → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.sum' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.embSum : ∀ (v : ℕ → V2.ZK.Packed.Eval.Pair) (n : ℕ),
+  V2.ZK.Packed.Eval.embed (V2.ZK.Packed.Eval.sum v n) = ∑ i ∈ Finset.range n, V2.ZK.Packed.Eval.embed (v i)
+'V2.ZK.Packed.Eval.embSum' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.quarter : V2.ZK.Packed.Eval.Pair → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.quarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.embQuarter : ∀ (v : V2.ZK.Packed.Eval.Pair),
+  V2.ZK.Packed.Eval.embed (V2.ZK.Packed.Eval.quarter v) = V2.ZK.Packed.Eval.embed v / 4
+'V2.ZK.Packed.Eval.embQuarter' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.part : V2.ZK.Packed.Eval.Pair → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.part' depends on axioms: [propext]
+V2.ZK.Packed.Eval.coordinate : ∀ (v : V2.ZK.Packed.Eval.Pair),
+  ∀ i < 2,
+    V2.ZK.Concrete.coord ⋯ (V2.ZK.Packed.Eval.embed v) i =
+      (algebraMap V2.Sound.M V2.Sound.F) (V2.ZK.Packed.Eval.part v i)
+'V2.ZK.Packed.Eval.coordinate' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.param : ℕ → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.param' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.field : ∀ (i : Fin 18),
+  ↑i < 13 →
+    V2.ZK.Concrete.Fibre.Base.vector V2.ZK.Packed.vector i =
+      V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.param ↑i)
+'V2.ZK.Packed.Eval.Five.field' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.xx : ∀ (i : Fin 10),
+  (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector).x i =
+    V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.param (↑i + 3))
+'V2.ZK.Packed.Eval.Five.xx' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.tt : ∀ (i : Fin 3),
+  (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector).t i =
+    V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.param ↑i)
+'V2.ZK.Packed.Eval.Five.tt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.prodQ : (ℕ → V2.ZK.Packed.Eval.Five.Q) → ℕ → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.prodQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.prod_eq : ∀ (f : ℕ → V2.ZK.Packed.Eval.Five.Q) (n : ℕ),
+  V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.prodQ f n) = ∏ i ∈ Finset.range n, V2.ZK.Packed.Eval.Five.inj (f i)
+'V2.ZK.Packed.Eval.Five.prod_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.earlyAt : ℕ → ℕ → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.earlyAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.earlyQ : ℕ → ℕ → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.earlyQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.earlyAt_eq : ∀ (r : ℕ) (i : Fin 10),
+  V2.ZK.Concrete.shifted (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector) r i =
+    V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.earlyAt r ↑i)
+'V2.ZK.Packed.Eval.Five.earlyAt_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.earlyQ_eq : ∀ (r j : ℕ),
+  r < 3 →
+    V2.ZK.Concrete.weights (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector) r j =
+      V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.earlyQ r j)
+'V2.ZK.Packed.Eval.Five.earlyQ_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.maskQ : ℕ → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.maskQ' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.maskQ_eq : ∀ (j : ℕ),
+  V2.ZK.Concrete.weights (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector) 3 j =
+    V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.maskQ j)
+'V2.ZK.Packed.Eval.Five.maskQ_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.polynomial : ∀ (p : V2.ZK.Concrete.Points)
+  {f : V2.Sound.IOP.Payment.Point → V2.Sound.F} (hf : V2.Sound.IOP.Payment.Individual f) (i : Fin 10) (t : V2.Sound.F),
+  Polynomial.eval t ↑(V2.Sound.IOP.Payment.partialPoly hf i (V2.Sound.prefixAt i p.x)) =
+    (↑(V2.Sound.IOP.Payment.partialPoly hf i (V2.Sound.prefixAt i p.x))).coeff 0 +
+      V2.ZK.Campaign.Seeded.Online.Wire.positive ((V2.Sound.IOP.Payment.coefficients p.x) f) i t
+'V2.ZK.Campaign.Seeded.Online.Wire.polynomial' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.recoverRounds : ∀ (p : V2.ZK.Concrete.Points)
+  {f : V2.Sound.IOP.Payment.Point → V2.Sound.F} (hf : V2.Sound.IOP.Payment.Individual f) (i : Fin 10),
+  V2.ZK.Campaign.Seeded.Online.Wire.backward p ((V2.Sound.IOP.Payment.coefficients p.x) f) (f p.x) 10 =
+      ∑ b, f (V2.Sound.IOP.Payment.bitPoint b) ∧
+    V2.ZK.Campaign.Seeded.Online.Wire.constantAt p ((V2.Sound.IOP.Payment.coefficients p.x) f) (f p.x) i =
+      (↑(V2.Sound.IOP.Payment.partialPoly hf i (V2.Sound.prefixAt i p.x))).coeff 0
+'V2.ZK.Campaign.Seeded.Online.Wire.recoverRounds' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.terminal : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.dCell 136 8 = true
+'V2.ZK.Packed.Eval.terminal' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.initial : V2.ZK.Packed.Eval.check 319 V2.ZK.Packed.D.lhs V2.ZK.Packed.Eval.dCell 0 8 = true
+'V2.ZK.Packed.Eval.initial' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.helper : V2.ZK.Packed.Eval.check 209 V2.ZK.Packed.Helper.lhs
+    (fun i j => (V2.ZK.Packed.Eval.hPair i j).1) 100 8 =
+  true
+'V2.ZK.Packed.Eval.helper' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.locate : ∀ (t : Fin 3) (u : V2.Sound.Line₁),
+  V2.ZK.Campaign.Seeded.Online.location t u < V2.Sound.N
+'V2.ZK.Campaign.Seeded.Online.Wire.locate' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.index : ∀ (j : V2.ZK.Hybrid.Lazy.Forest.Leaf),
+  ↑(V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.vertex (Sum.inl j)) = V2.Sound.N - 1 + ↑j
+'V2.ZK.Campaign.Seeded.Online.Wire.index' depends on axioms: [propext, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.retained : ∀ (i : Fin 8) (s : V2.Sound.Sample) (l : V2.ZK.Campaign.Seeded.Online.Log),
+  V2.ZK.Campaign.Seeded.Online.replies (V2.ZK.Campaign.Seeded.Online.release l i s) i =
+    V2.ZK.Campaign.Seeded.Online.replies l i
+'V2.ZK.Campaign.Seeded.Online.Wire.retained' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.dataLength : ∀ (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords)
+  (v : V2.ZK.Campaign.Seeded.Online.Wire.Fields) (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input) (i : Fin 8) (s : V2.Sound.Sample),
+  V2.Sound.RO.chooseSet
+        (V2.ZK.Campaign.Seeded.Online.challenges
+              (V2.ZK.Campaign.Seeded.Online.replies (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i)).1.2 =
+      some s →
+    ∀ (j : Fin 21) (t : Fin 3),
+      (V2.ZK.Campaign.Seeded.Online.Wire.dataAt
+            (V2.ZK.Campaign.Seeded.Online.release (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i s) i j
+            t).length =
+        V2.ZK.Hybrid.Lazy.Forest.width (i, t) + 32
+'V2.ZK.Campaign.Seeded.Online.Wire.dataLength' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.proofSize : ∀ (x : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords)
+  (v : V2.ZK.Campaign.Seeded.Online.Wire.Fields) (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input) (i : Fin 8) (s : V2.Sound.Sample),
+  V2.Sound.RO.chooseSet
+        (V2.ZK.Campaign.Seeded.Online.challenges
+              (V2.ZK.Campaign.Seeded.Online.replies (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i)).1.2 =
+      some s →
+    (V2.ZK.Campaign.Seeded.Online.Wire.encode
+          (V2.ZK.Campaign.Seeded.Online.release (V2.ZK.Campaign.Seeded.Online.Wire.publicLog x v e a) i s) i).length =
+      65372
+'V2.ZK.Campaign.Seeded.Online.Wire.proofSize' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.Fits : V2.ZK.Campaign.Seeded.Online.Wire.Result → Prop
+'V2.ZK.Campaign.Seeded.Online.Wire.Fits' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.assembled : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input) (read : V2.ZK.Campaign.Seeded.Online.Wire.Reconstruct)
+  (u : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest) (rs : List V2.ZK.Honest.Reason)
+  (z : V2.ZK.Honest.Trial.Pool) (b : V2.ZK.Base V2.Sound.M) (y : V2.ZK.V V2.Sound.F 600 × V2.ZK.V V2.Sound.F 270),
+  V2.ZK.Campaign.Seeded.Online.Wire.Fits
+    (V2.ZK.Campaign.Seeded.Online.Wire.serialise (V2.ZK.Campaign.Seeded.Online.Wire.assemble e read a u rs z b y))
+'V2.ZK.Campaign.Seeded.Online.Wire.assembled' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.projectedCampaign : {I V : Type} →
+  Finset V2.Sound.RO.Exchange.Bytes →
+    Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+      (input : I → V2.ZK.Campaign.Seeded.Online.Input) →
+        (V2.ZK.Campaign.Seeded.Online.Input → V2.ZK.Campaign.Seeded.Online.Renderer) →
+          ((i : I) → V2.ZK.Campaign.Seeded.Online.Witness (input i)) →
+            {n r : ℕ} → V2.ZK.Campaign.Seeded.Online.Strategy I V n r → V2.ZK.Campaign.Deferred.Store → PMF V
+'V2.ZK.Campaign.Seeded.Online.Wire.projectedCampaign' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.projectedPrivacy : ∀ {I V : Type} {n r : ℕ} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (input : I → V2.ZK.Campaign.Seeded.Online.Input)
+  (render : V2.ZK.Campaign.Seeded.Online.Input → V2.ZK.Campaign.Seeded.Online.Renderer)
+  (w : (i : I) → V2.ZK.Campaign.Seeded.Online.Witness (input i)) (t : V2.ZK.Campaign.Seeded.Online.Strategy I V n r)
+  (h : V2.ZK.Campaign.Deferred.Store),
+  V2.ZK.Close (V2.ZK.Campaign.Seeded.Online.Wire.projectedCampaign R e input render w t h)
+    (V2.ZK.Campaign.Seeded.Online.simulator R e input render t h) (↑n * V2.ZK.Campaign.Seeded.Strict.loss)
+'V2.ZK.Campaign.Seeded.Online.Wire.projectedPrivacy' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.shape : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (render : V2.ZK.Campaign.Seeded.Online.Input → V2.ZK.Campaign.Seeded.Online.Renderer)
+  (a : V2.ZK.Campaign.Seeded.Online.Input),
+  (∀ (u : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest) (rs : List V2.ZK.Honest.Reason)
+      (t : V2.ZK.Honest.Trial.Pool) (b : V2.ZK.Base V2.Sound.M) (y : V2.ZK.V V2.Sound.F 600 × V2.ZK.V V2.Sound.F 270),
+      V2.ZK.Campaign.Seeded.Online.Wire.Fits (V2.ZK.Campaign.Seeded.Online.Wire.serialise (render a u rs t b y))) →
+    ∀ z ∈ (V2.ZK.Campaign.Seeded.Online.simulate e (render a)).support,
+      V2.ZK.Campaign.Seeded.Online.Wire.Fits (V2.ZK.Campaign.Seeded.Online.Wire.serialise z)
+'V2.ZK.Campaign.Seeded.Online.Wire.shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Honest.Trial.Four.Tests : Prop
+'V2.ZK.Honest.Trial.Four.Tests' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Honest.Trial.Four.failure : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  V2.ZK.Honest.Trial.Four.Tests →
+    (V2.ZK.Honest.chance (PMF.uniformOfFintype V2.ZK.Honest.Trial.Pool) fun i =>
+        V2.ZK.StrictRank.check e V2.ZK.Honest.Trial.Domain.node i ≠ Sum.inr (some i)) ≤
+      ↑V2.ZK.Honest.Trial.Four.cost
+'V2.ZK.Honest.Trial.Four.failure' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Honest.Trial.Four.publication : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F),
+  V2.ZK.Honest.Trial.Four.Tests →
+    (9102557 / 10000000 <
+        V2.ZK.Honest.chance (PMF.uniformOfFintype V2.ZK.Honest.Trial.Pool) fun i =>
+          V2.ZK.StrictRank.check e V2.ZK.Honest.Trial.Domain.node i = Sum.inr (some i)) ∧
+      V2.ZK.yes
+          (V2.ZK.retry (PMF.uniformOfFintype V2.ZK.Honest.Trial.Pool)
+            (V2.ZK.StrictRank.check e V2.ZK.Honest.Trial.Domain.node) V2.ZK.Honest.noPublication 8 []) <
+        4208 / 10 ^ 12
+'V2.ZK.Honest.Trial.Four.publication' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.Q : Type
+'V2.ZK.Packed.Eval.Five.Q' depends on axioms: [propext]
+V2.ZK.Packed.Eval.Five.one : V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.one' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.mul : V2.ZK.Packed.Eval.Five.Q → V2.ZK.Packed.Eval.Five.Q → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.mul' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.inj : V2.ZK.Packed.Eval.Five.Q → V2.Sound.F
+'V2.ZK.Packed.Eval.Five.inj' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.relation : AdjoinRoot.root V2.Sound.quintic ^ 5 - AdjoinRoot.root V2.Sound.quintic - 6 = 0
+'V2.ZK.Packed.Eval.Five.relation' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.unit : V2.ZK.Packed.Eval.Five.inj V2.ZK.Packed.Eval.Five.one = 1
+'V2.ZK.Packed.Eval.Five.unit' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.plus : ∀ (x y : V2.ZK.Packed.Eval.Five.Q),
+  V2.ZK.Packed.Eval.Five.inj (x + y) = V2.ZK.Packed.Eval.Five.inj x + V2.ZK.Packed.Eval.Five.inj y
+'V2.ZK.Packed.Eval.Five.plus' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.minus : ∀ (x y : V2.ZK.Packed.Eval.Five.Q),
+  V2.ZK.Packed.Eval.Five.inj (x - y) = V2.ZK.Packed.Eval.Five.inj x - V2.ZK.Packed.Eval.Five.inj y
+'V2.ZK.Packed.Eval.Five.minus' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.times : ∀ (x y : V2.ZK.Packed.Eval.Five.Q),
+  V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.mul x y) =
+    V2.ZK.Packed.Eval.Five.inj x * V2.ZK.Packed.Eval.Five.inj y
+'V2.ZK.Packed.Eval.Five.times' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.digitAt : V2.ZK.Packed.Eval.Five.Q → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.Five.digitAt' depends on axioms: [propext]
+V2.ZK.Packed.Eval.Five.expansion : ∀ (x : V2.ZK.Packed.Eval.Five.Q),
+  V2.ZK.Packed.Eval.Five.inj x =
+    ∑ i, (algebraMap V2.Sound.M V2.Sound.F) (V2.ZK.Packed.Eval.Five.digitAt x ↑i) * V2.ZK.Concrete.Fibre.Base.basis i
+'V2.ZK.Packed.Eval.Five.expansion' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.extract : ∀ (x : V2.ZK.Packed.Eval.Five.Q) (i : Fin 5),
+  (V2.ZK.Concrete.Fibre.Base.proj i) (V2.ZK.Packed.Eval.Five.inj x) = V2.ZK.Packed.Eval.Five.digitAt x ↑i
+'V2.ZK.Packed.Eval.Five.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.replaySlots : Finset V2.Sound.RO.Exchange.Bytes →
+  Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+    V2.ZK.Campaign.Seeded.Online.Request →
+      V2.ZK.Campaign.Seeded.Online.Coins →
+        (m : ℕ) →
+          (Fin m → V2.ZK.Campaign.Seeded.Online.Event) →
+            V2.ZK.Campaign.Seeded.Online.Log →
+              V2.ZK.Campaign.Deferred.Store →
+                V2.Sound.RO.Exchange.Words m → V2.ZK.Campaign.Seeded.Online.Log × V2.ZK.Campaign.Deferred.Store
+'V2.ZK.Campaign.Seeded.Online.replaySlots' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.defer : ∀ {V : Type} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (c : V2.ZK.Campaign.Seeded.Online.Request)
+  (w : V2.ZK.Campaign.Seeded.Online.Coins)
+  (k : V2.ZK.Campaign.Seeded.Online.Log → (V2.Sound.RO.Exchange.Bytes → V2.Sound.RO.Digest) → PMF V) (m : ℕ)
+  (p : Fin m → V2.ZK.Campaign.Seeded.Online.Event) (l : V2.ZK.Campaign.Seeded.Online.Log)
+  (h : V2.ZK.Campaign.Deferred.Store),
+  ((PMF.uniformOfFintype (V2.ZK.Campaign.Deferred.Table R)).bind fun t =>
+      k (V2.ZK.Campaign.Seeded.Online.fill e c w (V2.ZK.Campaign.Deferred.oracle R h t) m p l)
+        (V2.ZK.Campaign.Deferred.oracle R h t)) =
+    (PMF.uniformOfFintype (V2.Sound.RO.Exchange.Words m)).bind fun y =>
+      have z := V2.ZK.Campaign.Seeded.Online.replaySlots R e c w m p l h y;
+      (PMF.uniformOfFintype (V2.ZK.Campaign.Deferred.Table R)).bind fun t =>
+        k z.1 (V2.ZK.Campaign.Deferred.oracle R z.2 t)
+'V2.ZK.Campaign.Seeded.Online.defer' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.dryDrive : ∀ {V : Type} (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (c : V2.ZK.Campaign.Seeded.Online.Request) (w : V2.ZK.Campaign.Seeded.Online.Coins) {n r : ℕ}
+  (k : V2.ZK.Campaign.Seeded.Online.Log → V2.ZK.Campaign.Seeded.Online.Game V n r) (m : ℕ)
+  (p : Fin m → V2.ZK.Campaign.Seeded.Online.Event) (l : V2.ZK.Campaign.Seeded.Online.Log)
+  (x : Fin n → V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords)
+  (f : V2.Sound.RO.Exchange.Bytes → V2.Sound.RO.Digest),
+  V2.ZK.Hybrid.Lazy.Secret.dry (V2.ZK.Campaign.Seeded.Online.drive e c w k m p l) x f =
+    V2.ZK.Hybrid.Lazy.Secret.dry (k (V2.ZK.Campaign.Seeded.Online.fill e c w f m p l)) x f
+'V2.ZK.Campaign.Seeded.Online.dryDrive' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.wholeAt : Finset V2.Sound.RO.Exchange.Bytes →
+  Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+    V2.ZK.Campaign.Seeded.Online.Request →
+      V2.ZK.Campaign.Seeded.Online.Coins →
+        (m : ℕ) →
+          (Fin m → V2.ZK.Campaign.Seeded.Online.Event) →
+            V2.ZK.Campaign.Seeded.Online.Log →
+              V2.ZK.Campaign.Deferred.Store →
+                V2.Sound.RO.Exchange.Words m → V2.ZK.Campaign.Seeded.Online.Outcome × V2.ZK.Campaign.Deferred.Store
+'V2.ZK.Campaign.Seeded.Online.wholeAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.deferredDrive : ∀ {V : Type} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (c : V2.ZK.Campaign.Seeded.Online.Request)
+  (w : V2.ZK.Campaign.Seeded.Online.Coins) {n r : ℕ}
+  (k : V2.ZK.Campaign.Seeded.Online.Outcome → V2.ZK.Campaign.Seeded.Online.Game V n r)
+  (h : V2.ZK.Campaign.Deferred.Store) (m : ℕ) (p : Fin m → V2.ZK.Campaign.Seeded.Online.Event)
+  (l : V2.ZK.Campaign.Seeded.Online.Log),
+  ((PMF.uniformOfFintype (V2.ZK.Campaign.Deferred.Table R)).bind fun t =>
+      V2.ZK.Hybrid.Lazy.Secret.ideal
+        (V2.ZK.Campaign.Seeded.Online.drive e c w (fun z => k (V2.ZK.Campaign.Seeded.Online.finish e w z)) m p l)
+        (V2.ZK.Campaign.Deferred.oracle R h t)) =
+    (PMF.uniformOfFintype (V2.Sound.RO.Exchange.Words m)).bind fun y =>
+      have z := V2.ZK.Campaign.Seeded.Online.wholeAt R e c w m p l h y;
+      (PMF.uniformOfFintype (V2.ZK.Campaign.Deferred.Table R)).bind fun t =>
+        V2.ZK.Hybrid.Lazy.Secret.ideal (k z.1) (V2.ZK.Campaign.Deferred.oracle R z.2 t)
+'V2.ZK.Campaign.Seeded.Online.deferredDrive' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.whole : Finset V2.Sound.RO.Exchange.Bytes →
+  Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+    V2.ZK.Campaign.Seeded.Online.Request →
+      V2.ZK.Campaign.Seeded.Online.Coins →
+        V2.ZK.Campaign.Deferred.Store →
+          V2.Sound.RO.Exchange.Words (8 * V2.ZK.Campaign.Seeded.Online.widthAttempt) →
+            V2.ZK.Campaign.Seeded.Online.Outcome × V2.ZK.Campaign.Deferred.Store
+'V2.ZK.Campaign.Seeded.Online.whole' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.deferredIssue : ∀ {V : Type} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F) (c : V2.ZK.Campaign.Seeded.Online.Request)
+  (w : V2.ZK.Campaign.Seeded.Online.Coins) {n r : ℕ}
+  (k : V2.ZK.Campaign.Seeded.Online.Outcome → V2.ZK.Campaign.Seeded.Online.Game V n r)
+  (h : V2.ZK.Campaign.Deferred.Store),
+  ((PMF.uniformOfFintype (V2.ZK.Campaign.Deferred.Table R)).bind fun t =>
+      V2.ZK.Hybrid.Lazy.Secret.ideal (V2.ZK.Campaign.Seeded.Online.issue e w c k)
+        (V2.ZK.Campaign.Deferred.oracle R h t)) =
+    (PMF.uniformOfFintype (V2.Sound.RO.Exchange.Words (8 * V2.ZK.Campaign.Seeded.Online.widthAttempt))).bind fun y =>
+      have z := V2.ZK.Campaign.Seeded.Online.whole R e c w h y;
+      (PMF.uniformOfFintype (V2.ZK.Campaign.Deferred.Table R)).bind fun t =>
+        V2.ZK.Hybrid.Lazy.Secret.ideal (k z.1) (V2.ZK.Campaign.Deferred.oracle R z.2 t)
+'V2.ZK.Campaign.Seeded.Online.deferredIssue' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Renderer : Type
+'V2.ZK.Campaign.Seeded.Online.Renderer' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Input : Type
+'V2.ZK.Campaign.Seeded.Online.Input' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Witness : V2.ZK.Campaign.Seeded.Online.Input → Type
+'V2.ZK.Campaign.Seeded.Online.Witness' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.failed : List V2.ZK.Honest.Reason → Bool → V2.ZK.Campaign.Seeded.Online.Outcome
+'V2.ZK.Campaign.Seeded.Online.failed' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.projected : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Campaign.Seeded.Online.Renderer →
+    {a : V2.ZK.Campaign.Seeded.Online.Input} →
+      V2.ZK.Campaign.Seeded.Online.Witness a →
+        V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest →
+          V2.ZK.Hybrid.Lazy.Observer.Bundle → V2.ZK.Campaign.Seeded.Online.Outcome
+'V2.ZK.Campaign.Seeded.Online.projected' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.report : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Campaign.Seeded.Online.Renderer →
+    {a : V2.ZK.Campaign.Seeded.Online.Input} →
+      V2.ZK.Campaign.Seeded.Online.Witness a →
+        V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords → V2.ZK.Campaign.Seeded.Online.Outcome
+'V2.ZK.Campaign.Seeded.Online.report' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.generate : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Campaign.Seeded.Online.Renderer →
+    V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest → PMF V2.ZK.Campaign.Seeded.Online.Outcome
+'V2.ZK.Campaign.Seeded.Online.generate' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.simulate : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Campaign.Seeded.Online.Renderer → PMF V2.ZK.Campaign.Seeded.Online.Outcome
+'V2.ZK.Campaign.Seeded.Online.simulate' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.conditional : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (render : V2.ZK.Campaign.Seeded.Online.Renderer) {a : V2.ZK.Campaign.Seeded.Online.Input}
+  (w : V2.ZK.Campaign.Seeded.Online.Witness a) (u : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest),
+  V2.ZK.Close
+    (PMF.map (V2.ZK.Campaign.Seeded.Online.projected e render w u)
+      (PMF.uniformOfFintype V2.ZK.Hybrid.Lazy.Observer.Bundle))
+    (V2.ZK.Campaign.Seeded.Online.generate e render u) V2.ZK.Campaign.Seeded.Strict.loss
+'V2.ZK.Campaign.Seeded.Online.conditional' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.masked : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (render : V2.ZK.Campaign.Seeded.Online.Renderer) {a : V2.ZK.Campaign.Seeded.Online.Input}
+  (w : V2.ZK.Campaign.Seeded.Online.Witness a),
+  V2.ZK.Close
+    (PMF.map (V2.ZK.Campaign.Seeded.Online.report e render w)
+      (PMF.uniformOfFintype V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords))
+    (V2.ZK.Campaign.Seeded.Online.simulate e render) V2.ZK.Campaign.Seeded.Strict.loss
+'V2.ZK.Campaign.Seeded.Online.masked' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.released : V2.ZK.Campaign.Seeded.Online.Outcome → V2.ZK.Campaign.Seeded.Online.Log
+'V2.ZK.Campaign.Seeded.Online.released' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.publish : V2.ZK.Campaign.Deferred.Store →
+  V2.ZK.Campaign.Seeded.Online.Outcome → V2.ZK.Campaign.Deferred.Store
+'V2.ZK.Campaign.Seeded.Online.publish' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.Format : V2.ZK.Campaign.Seeded.Online.Wire.Result → Prop
+'V2.ZK.Campaign.Seeded.Online.Wire.Format' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.rendered : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input) (u : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Rest)
+  (rs : List V2.ZK.Honest.Reason) (z : V2.ZK.Honest.Trial.Pool) (b : V2.ZK.Base V2.Sound.M)
+  (y : V2.ZK.V V2.Sound.F 600 × V2.ZK.V V2.Sound.F 270),
+  V2.ZK.Campaign.Seeded.Online.Wire.Format
+    (V2.ZK.Campaign.Seeded.Online.Wire.serialise (V2.ZK.Campaign.Seeded.Online.Wire.renderPayment e a u rs z b y))
+'V2.ZK.Campaign.Seeded.Online.Wire.rendered' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.simulatorFormat : ∀ (e : Fin V2.Sound.RO.orderF ≃ V2.Sound.F)
+  (a : V2.ZK.Campaign.Seeded.Online.Input),
+  ∀ z ∈ (V2.ZK.Campaign.Seeded.Online.simulate e (V2.ZK.Campaign.Seeded.Online.Wire.renderPayment e a)).support,
+    V2.ZK.Campaign.Seeded.Online.Wire.Format (V2.ZK.Campaign.Seeded.Online.Wire.serialise z)
+'V2.ZK.Campaign.Seeded.Online.Wire.simulatorFormat' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.paymentTotal : ∀ (s : V2.Sound.IOP.Payment.Statement)
+  (D : V2.Sound.IOP.Geometry V2.Sound.M V2.Sound.F V2.Sound.G) (w : V2.Sound.IOP.Coins D V2.Sound.Record.excluded)
+  (v : V2.Sound.IOP.Tuple V2.Sound.F) (p : V2.ZK.Concrete.Points),
+  have f :=
+    V2.Sound.IOP.Payment.summand s (V2.Sound.IOP.data D v) (w V2.Sound.Test.copy) (w V2.Sound.Test.theta)
+      (w V2.Sound.Test.equality) (w V2.Sound.Test.mu) (w V2.Sound.Test.eta);
+  V2.ZK.Campaign.Seeded.Online.Wire.backward p ((V2.Sound.IOP.Payment.coefficients p.x) f) (f p.x) 10 =
+    V2.Sound.IOP.trueTotal D (V2.Sound.IOP.Payment.completeAir s D) V2.Sound.Record.excluded w
+      V2.Sound.IOP.Payment.booleanRows v
+'V2.ZK.Campaign.Seeded.Online.Wire.paymentTotal' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.answerAt : V2.ZK.Base V2.Sound.M →
+  V2.ZK.V V2.Sound.F 600 → ℕ → V2.Sound.IOP.Col → V2.Sound.F
+'V2.ZK.Campaign.Seeded.Online.Wire.answerAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.scalar : Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+  V2.ZK.Campaign.Seeded.Online.Prefix → ℕ → V2.Sound.F
+'V2.ZK.Campaign.Seeded.Online.Wire.scalar' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.endValue : V2.ZK.Campaign.Seeded.Online.Input →
+  Fin V2.Sound.RO.orderF ≃ V2.Sound.F →
+    V2.ZK.Campaign.Seeded.Online.Prefix →
+      V2.ZK.Concrete.Points → V2.ZK.Base V2.Sound.M → V2.ZK.V V2.Sound.F 600 → V2.Sound.F
+'V2.ZK.Campaign.Seeded.Online.Wire.endValue' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.positive : V2.ZK.V V2.Sound.F 270 → Fin 10 → V2.Sound.F → V2.Sound.F
+'V2.ZK.Campaign.Seeded.Online.Wire.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.backward : V2.ZK.Concrete.Points →
+  V2.ZK.V V2.Sound.F 270 → V2.Sound.F → ℕ → V2.Sound.F
+'V2.ZK.Campaign.Seeded.Online.Wire.backward' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.constantAt : V2.ZK.Concrete.Points →
+  V2.ZK.V V2.Sound.F 270 → V2.Sound.F → Fin 10 → V2.Sound.F
+'V2.ZK.Campaign.Seeded.Online.Wire.constantAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.sentAt : V2.ZK.Concrete.Points →
+  V2.ZK.V V2.Sound.F 270 → V2.Sound.F → Fin 10 → Fin 27 → V2.Sound.F
+'V2.ZK.Campaign.Seeded.Online.Wire.sentAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.unwind : ∀ (p : V2.ZK.Concrete.Points) (z : V2.ZK.V V2.Sound.F 270)
+  (last : V2.Sound.F) (c : Fin 10 → V2.Sound.F) (run : ℕ → V2.Sound.F),
+  run 10 = last →
+    (∀ (i : Fin 10), run (↑i + 1) = c i + V2.ZK.Campaign.Seeded.Online.Wire.positive z i (p.x i)) →
+      (∀ (i : Fin 10), run ↑i = 2 * c i + V2.ZK.Campaign.Seeded.Online.Wire.positive z i 1) →
+        ∀ n ≤ 10, V2.ZK.Campaign.Seeded.Online.Wire.backward p z last n = run (10 - n)
+'V2.ZK.Campaign.Seeded.Online.Wire.unwind' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.semanticExact : ∀ (p : V2.ZK.Concrete.Points) (z : V2.ZK.V V2.Sound.F 270)
+  (last : V2.Sound.F) (c : Fin 10 → V2.Sound.F) (run : ℕ → V2.Sound.F),
+  run 10 = last →
+    (∀ (i : Fin 10), run (↑i + 1) = c i + V2.ZK.Campaign.Seeded.Online.Wire.positive z i (p.x i)) →
+      (∀ (i : Fin 10), run ↑i = 2 * c i + V2.ZK.Campaign.Seeded.Online.Wire.positive z i 1) →
+        ∀ (i : Fin 10),
+          V2.ZK.Campaign.Seeded.Online.Wire.backward p z last 10 = run 0 ∧
+            V2.ZK.Campaign.Seeded.Online.Wire.constantAt p z last i = c i
+'V2.ZK.Campaign.Seeded.Online.Wire.semanticExact' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.nextX : V2.Sound.M → V2.Sound.M
+'V2.ZK.Campaign.Seeded.Online.Wire.nextX' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.twice : ∀ (n : ℕ),
+  V2.ZK.Campaign.Seeded.Online.Wire.nextX (V2.ZK.Honest.Trial.Domain.power n).1 =
+    (V2.ZK.Honest.Trial.Domain.power (2 * n)).1
+'V2.ZK.Campaign.Seeded.Online.Wire.twice' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.periodic : ∀ (n k : ℕ),
+  V2.ZK.Honest.Trial.Domain.power (k * 2 ^ 31 + n) = V2.ZK.Honest.Trial.Domain.power n
+'V2.ZK.Campaign.Seeded.Online.Wire.periodic' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.fourth : ∀ (j : V2.Sound.Line₁),
+  V2.ZK.Campaign.Seeded.Online.Wire.nextX (V2.ZK.Campaign.Seeded.Online.Wire.nextX (V2.ZK.Honest.Trial.Domain.node j)) =
+    (V2.ZK.Honest.Trial.Domain.power (1024 + 4096 * V2.ZK.Honest.Trial.Domain.rev 19 ↑j.1)).1
+'V2.ZK.Campaign.Seeded.Online.Wire.fourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.siblingLine : ∀ (x y : V2.Sound.M),
+  V2.ZK.Campaign.Seeded.Online.Wire.nextX (V2.ZK.Campaign.Seeded.Online.Wire.nextX x) =
+      V2.ZK.Campaign.Seeded.Online.Wire.nextX (V2.ZK.Campaign.Seeded.Online.Wire.nextX y) →
+    ∀ (i : ℕ), V2.ZK.Concrete.line x (4 * i) 8 = V2.ZK.Concrete.line y (4 * i) 8
+'V2.ZK.Campaign.Seeded.Online.Wire.siblingLine' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.scope : {V : Type} →
+  {n r : ℕ} → V2.ZK.Campaign.Seeded.Online.Game V n r → Finset V2.Sound.RO.Exchange.Bytes
+'V2.ZK.Campaign.Seeded.Online.Wire.scope' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.agree : {a : ℕ} →
+  Finset V2.Sound.RO.Exchange.Bytes →
+    V2.ZK.Campaign.Seeded.Online.CacheAt a → V2.ZK.Campaign.Seeded.Online.CacheAt a → Prop
+'V2.ZK.Campaign.Seeded.Online.Wire.agree' depends on axioms: [propext, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.equalAnswers : ∀ {a : ℕ} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (h g : V2.ZK.Campaign.Seeded.Online.CacheAt a),
+  V2.ZK.Campaign.Seeded.Online.Wire.agree R h g →
+    ∀
+      (b :
+        V2.ZK.Hybrid.Lazy.Secret.Batch V2.Sound.RO.Exchange.Bytes V2.ZK.Campaign.Seeded.Online.Coins V2.Sound.RO.radix
+          V2.ZK.Hybrid.internal V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.Group)
+      (w : V2.ZK.Hybrid.Lazy.Forest.Derivation.Extended.Schedule.AllWords),
+      V2.ZK.Hybrid.Lazy.Secret.answers h b w = V2.ZK.Hybrid.Lazy.Secret.answers g b w
+'V2.ZK.Campaign.Seeded.Online.Wire.equalAnswers' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.localReal : ∀ {V : Type} {n r a : ℕ} (R : Finset V2.Sound.RO.Exchange.Bytes)
+  (t : V2.ZK.Campaign.Seeded.Online.Game V n r) (h g : V2.ZK.Campaign.Seeded.Online.CacheAt a),
+  V2.ZK.Campaign.Seeded.Online.Wire.agree R h g →
+    V2.ZK.Campaign.Seeded.Online.Wire.scope t ⊆ R →
+      V2.ZK.Hybrid.Lazy.Secret.real [] t h = V2.ZK.Hybrid.Lazy.Secret.real [] t g
+'V2.ZK.Campaign.Seeded.Online.Wire.localReal' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.weight : ℕ → ℕ → V2.ZK.Packed.Eval.Five.Q
+'V2.ZK.Packed.Eval.Five.weight' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.weight_eq : ∀ (r j : ℕ),
+  r < 7 →
+    V2.ZK.Concrete.Fibre.scale (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector) (r + 1) *
+        V2.ZK.Concrete.weights (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector) r j =
+      V2.ZK.Packed.Eval.Five.inj (V2.ZK.Packed.Eval.Five.weight r j)
+'V2.ZK.Packed.Eval.Five.weight_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.base : ℕ → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.Five.base' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.base_eq : ∀ (i : Fin 119) (j : ℕ),
+  V2.ZK.Concrete.Fibre.Base.cleared (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector) i j =
+    V2.ZK.Packed.Eval.Five.base (↑i) j
+'V2.ZK.Packed.Eval.Five.base_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.trCell : ℕ → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.Five.trCell' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Five.trEntry : ∀ (i j : Fin 119),
+  V2.ZK.Concrete.Fibre.Base.matrix (V2.ZK.Concrete.Fibre.Base.sample V2.ZK.Packed.vector) i
+      (V2.ZK.Packed.select V2.ZK.Packed.Trace.columns j) =
+    V2.ZK.Packed.Eval.Five.trCell ↑i ↑j
+'V2.ZK.Packed.Eval.Five.trEntry' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.firstTrace : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 0 1 =
+  true
+'V2.ZK.Packed.Eval.firstTrace' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.firstCircle : V2.ZK.Packed.Eval.check 119 V2.ZK.Packed.Trace.lhs V2.ZK.Packed.Eval.Five.trCell 4 1 =
+  true
+'V2.ZK.Packed.Eval.firstCircle' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.product : (ℕ → V2.Sound.M) → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.product' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.product_eq : ∀ (f : ℕ → V2.Sound.M) (n : ℕ), V2.ZK.Packed.Eval.product f n = ∏ k ∈ Finset.range n, f k
+'V2.ZK.Packed.Eval.product_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.iterate : V2.Sound.M → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.iterate' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.basisAt : V2.Sound.M → ℕ → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.basisAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.basis_eq : ∀ (x : V2.Sound.M) (j b : ℕ), V2.ZK.Packed.Eval.basisAt x j b = V2.ZK.Concrete.line x j b
+'V2.ZK.Packed.Eval.basis_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.mapped : ∀ (x : V2.Sound.M) (j b : ℕ),
+  (algebraMap V2.Sound.M V2.Sound.F) (V2.ZK.Packed.Eval.basisAt x j b) =
+    V2.ZK.Concrete.line ((algebraMap V2.Sound.M V2.Sound.F) x) j b
+'V2.ZK.Packed.Eval.mapped' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.x : ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.x' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.shift : ℕ → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.shift' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.early : ℕ → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.early' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.Fixed : V2.ZK.Concrete.Points → Prop
+'V2.ZK.Packed.Eval.Fixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.testFixed : V2.ZK.Packed.Eval.Fixed (V2.ZK.Concrete.Fibre.artificial V2.ZK.Honest.Trial.test)
+'V2.ZK.Packed.Eval.testFixed' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Packed.Eval.shift_eq : ∀ {a : V2.ZK.Concrete.Points},
+  V2.ZK.Packed.Eval.Fixed a →
+    ∀ (r : ℕ) (i : Fin 10),
+      (algebraMap V2.Sound.M V2.Sound.F) (V2.ZK.Packed.Eval.shift r ↑i) = V2.ZK.Concrete.shifted a r i
+'V2.ZK.Packed.Eval.shift_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Packed.Eval.early_eq : ∀ {a : V2.ZK.Concrete.Points},
+  V2.ZK.Packed.Eval.Fixed a →
+    ∀ (r j : ℕ), r < 3 → (algebraMap V2.Sound.M V2.Sound.F) (V2.ZK.Packed.Eval.early r j) = V2.ZK.Concrete.weights a r j
+'V2.ZK.Packed.Eval.early_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.late : ℕ → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.late' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Packed.Eval.late_eq : ∀ {a : V2.ZK.Concrete.Points},
+  V2.ZK.Packed.Eval.Fixed a →
+    ∀ (r j : ℕ), 4 ≤ r → (algebraMap V2.Sound.M V2.Sound.F) (V2.ZK.Packed.Eval.late r j) = V2.ZK.Concrete.weights a r j
+'V2.ZK.Packed.Eval.late_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.channel : ℕ → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.channel' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.front : ℕ → ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.front' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Packed.Eval.front_eq : ∀ {a : V2.ZK.Concrete.Points},
+  V2.ZK.Packed.Eval.Fixed a →
+    ∀ (i j : ℕ),
+      (i = 4 → V2.ZK.Concrete.W a 4 j = 0) →
+        V2.ZK.Concrete.W a i j = (algebraMap V2.Sound.M V2.Sound.F) (V2.ZK.Packed.Eval.front i j)
+'V2.ZK.Packed.Eval.front_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.table : List (List ℕ)
+'V2.ZK.Packed.Eval.table' does not depend on any axioms
+V2.ZK.Packed.Eval.fetch : ℕ → V2.Sound.M
+'V2.ZK.Packed.Eval.fetch' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK : ℕ → Bool
+'V2.ZK.Packed.Eval.bandOK' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK0 : V2.ZK.Packed.Eval.bandOK 0 = true
+'V2.ZK.Packed.Eval.bandOK0' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK1 : V2.ZK.Packed.Eval.bandOK 1 = true
+'V2.ZK.Packed.Eval.bandOK1' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK2 : V2.ZK.Packed.Eval.bandOK 2 = true
+'V2.ZK.Packed.Eval.bandOK2' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK3 : V2.ZK.Packed.Eval.bandOK 3 = true
+'V2.ZK.Packed.Eval.bandOK3' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK4 : V2.ZK.Packed.Eval.bandOK 4 = true
+'V2.ZK.Packed.Eval.bandOK4' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK5 : V2.ZK.Packed.Eval.bandOK 5 = true
+'V2.ZK.Packed.Eval.bandOK5' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK6 : V2.ZK.Packed.Eval.bandOK 6 = true
+'V2.ZK.Packed.Eval.bandOK6' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK7 : V2.ZK.Packed.Eval.bandOK 7 = true
+'V2.ZK.Packed.Eval.bandOK7' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK8 : V2.ZK.Packed.Eval.bandOK 8 = true
+'V2.ZK.Packed.Eval.bandOK8' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK9 : V2.ZK.Packed.Eval.bandOK 9 = true
+'V2.ZK.Packed.Eval.bandOK9' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK10 : V2.ZK.Packed.Eval.bandOK 10 = true
+'V2.ZK.Packed.Eval.bandOK10' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK11 : V2.ZK.Packed.Eval.bandOK 11 = true
+'V2.ZK.Packed.Eval.bandOK11' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK12 : V2.ZK.Packed.Eval.bandOK 12 = true
+'V2.ZK.Packed.Eval.bandOK12' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK13 : V2.ZK.Packed.Eval.bandOK 13 = true
+'V2.ZK.Packed.Eval.bandOK13' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK14 : V2.ZK.Packed.Eval.bandOK 14 = true
+'V2.ZK.Packed.Eval.bandOK14' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.bandOK15 : V2.ZK.Packed.Eval.bandOK 15 = true
+'V2.ZK.Packed.Eval.bandOK15' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.checked : ∀ k < 16, V2.ZK.Packed.Eval.bandOK k = true
+'V2.ZK.Packed.Eval.checked' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.cached : ℕ → V2.ZK.Packed.Eval.Pair
+'V2.ZK.Packed.Eval.cached' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Packed.Eval.cached_eq : ∀ (j : ℕ), V2.ZK.Packed.Eval.cached j = V2.ZK.Packed.Eval.dualAt j
+'V2.ZK.Packed.Eval.cached_eq' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.keyAt : V2.ZK.Campaign.Seeded.Online.Log →
+  V2.ZK.Campaign.Seeded.Online.Event → V2.Sound.RO.Exchange.Bytes
+'V2.ZK.Campaign.Seeded.Online.Wire.keyAt' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.indices : V2.ZK.Campaign.Seeded.Online.Log → Fin 8 → Fin 21 → V2.Sound.Line₁
+'V2.ZK.Campaign.Seeded.Online.Wire.indices' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.covers : ∀ (l : V2.ZK.Campaign.Seeded.Online.Log) (i : Fin 8) (s : V2.Sound.Sample),
+  V2.Sound.RO.chooseSet (V2.ZK.Campaign.Seeded.Online.challenges (V2.ZK.Campaign.Seeded.Online.replies l i)).1.2 =
+      some s →
+    ∀ (u : V2.Sound.Line₁), u ∈ ↑s ↔ ∃ j, V2.ZK.Campaign.Seeded.Online.Wire.indices l i j = u
+'V2.ZK.Campaign.Seeded.Online.Wire.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.heap : V2.ZK.Campaign.Seeded.Online.Log →
+  Fin 8 → Fin 3 → ℕ → V2.Sound.RO.Exchange.Bytes
+'V2.ZK.Campaign.Seeded.Online.Wire.heap' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.dataAt : V2.ZK.Campaign.Seeded.Online.Log → Fin 8 → Fin 21 → Fin 3 → List UInt8
+'V2.ZK.Campaign.Seeded.Online.Wire.dataAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.opening : V2.ZK.Campaign.Seeded.Online.Log →
+  Fin 8 → Fin 21 → V2.Sound.RO.Exchange.Bytes
+'V2.ZK.Campaign.Seeded.Online.Wire.opening' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.layer : V2.ZK.Campaign.Seeded.Online.Log →
+  Fin 8 → Fin 3 → V2.Sound.RO.Exchange.Strict.Run.Layers
+'V2.ZK.Campaign.Seeded.Online.Wire.layer' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.missing : V2.ZK.Campaign.Seeded.Online.Log →
+  Fin 8 → Fin 3 → V2.Sound.RO.Exchange.Bytes
+'V2.ZK.Campaign.Seeded.Online.Wire.missing' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.pad : V2.ZK.Campaign.Seeded.Online.Log →
+  Fin 8 → Fin 3 → ℕ → V2.Sound.RO.Exchange.Bytes
+'V2.ZK.Campaign.Seeded.Online.Wire.pad' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.hintsAt : V2.ZK.Campaign.Seeded.Online.Log → Fin 8 → Fin 21 → List UInt8
+'V2.ZK.Campaign.Seeded.Online.Wire.hintsAt' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.frame : V2.ZK.Campaign.Seeded.Online.Log → Fin 8 → ℕ → ℕ → List UInt8
+'V2.ZK.Campaign.Seeded.Online.Wire.frame' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.semantic : V2.ZK.Campaign.Seeded.Online.Log → Fin 8 → List UInt8
+'V2.ZK.Campaign.Seeded.Online.Wire.semantic' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.folding : V2.ZK.Campaign.Seeded.Online.Log → Fin 8 → List UInt8
+'V2.ZK.Campaign.Seeded.Online.Wire.folding' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.certificate : V2.ZK.Campaign.Seeded.Online.Log → Fin 8 → List UInt8
+'V2.ZK.Campaign.Seeded.Online.Wire.certificate' depends on axioms: [propext]
+V2.ZK.Campaign.Seeded.Online.Wire.headerBytes : List UInt8
+'V2.ZK.Campaign.Seeded.Online.Wire.headerBytes' does not depend on any axioms
+V2.ZK.Campaign.Seeded.Online.Wire.encode : V2.ZK.Campaign.Seeded.Online.Log → Fin 8 → List UInt8
+'V2.ZK.Campaign.Seeded.Online.Wire.encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+@V2.ZK.Campaign.Seeded.Online.Wire.lengthOf : ∀ {n : ℕ} (f : Fin n → V2.Sound.RO.Exchange.Bytes) (d : ℕ),
+  (∀ (j : Fin n), List.length (f j) = d) → (List.ofFn f).flatten.length = n * d
+'V2.ZK.Campaign.Seeded.Online.Wire.lengthOf' depends on axioms: [propext, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.padding : ∀ (l : V2.ZK.Campaign.Seeded.Online.Log) (i : Fin 8) (t : Fin 3) (n : ℕ),
+  List.length (V2.ZK.Campaign.Seeded.Online.Wire.missing l i t) ≤ 32 * n →
+    List.length (V2.ZK.Campaign.Seeded.Online.Wire.pad l i t n) = 32 * n
+'V2.ZK.Campaign.Seeded.Online.Wire.padding' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.size : ∀ (l : V2.ZK.Campaign.Seeded.Online.Log) (i : Fin 8),
+  (V2.ZK.Campaign.Seeded.Online.Wire.semantic l i).length = 7992 →
+    (V2.ZK.Campaign.Seeded.Online.Wire.folding l i).length = 4912 →
+      (V2.ZK.Campaign.Seeded.Online.Wire.certificate l i).length = 480 →
+        (∀ (j : Fin 21), (V2.ZK.Campaign.Seeded.Online.Wire.dataAt l i j 0).length = 544) →
+          (∀ (j : Fin 21), (V2.ZK.Campaign.Seeded.Online.Wire.dataAt l i j 1).length = 192) →
+            (∀ (j : Fin 21), (V2.ZK.Campaign.Seeded.Online.Wire.dataAt l i j 2).length = 192) →
+              List.length (V2.ZK.Campaign.Seeded.Online.Wire.missing l i 0) ≤ 32 * 347 →
+                List.length (V2.ZK.Campaign.Seeded.Online.Wire.missing l i 1) ≤ 32 * 347 →
+                  List.length (V2.ZK.Campaign.Seeded.Online.Wire.missing l i 2) ≤ 32 * 307 →
+                    (V2.ZK.Campaign.Seeded.Online.Wire.encode l i).length = 65372
+'V2.ZK.Campaign.Seeded.Online.Wire.size' depends on axioms: [propext, Classical.choice, Quot.sound]
+V2.ZK.Campaign.Seeded.Online.Wire.Result : Type
+'V2.ZK.Campaign.Seeded.Online.Wire.Result' does not depend on any axioms
+V2.ZK.Campaign.Seeded.Online.Wire.serialise : V2.ZK.Campaign.Seeded.Online.Outcome →
+  V2.ZK.Campaign.Seeded.Online.Wire.Result
+'V2.ZK.Campaign.Seeded.Online.Wire.serialise' depends on axioms: [propext, Classical.choice, Quot.sound]

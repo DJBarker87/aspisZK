@@ -1,0 +1,23 @@
+[workspace]
+
+[package]
+name = "ram-wasm-harness"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+path = "src/lib.rs"
+
+[dependencies]
+aspis-core = { path = "../crates/aspis-core", features = ["r0"] }
+aspis-statement = { path = "../crates/aspis-statement", features = ["r0", "pool-v1-kernel"] }
+aspis-prover = { path = "../crates/aspis-prover", features = ["r0", "insecure-spend-fixture"] }
+aspis-r1-cost-probe = { path = "../crates/aspis-r1-cost-probe", features = ["r1p-check", "aspis"] }
+getrandom = "=0.3.4"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1

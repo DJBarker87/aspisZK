@@ -6,4 +6,4 @@ arithmetic, Merkle openings, sumcheck wires, and the masking algebra. Every
 byte the on-chain verifier consumes is produced and checked by this crate
 identically on both targets.
 
-Concept-to-file index: [docs/code-map.md](../../docs/code-map.md).
+Concept-to-file index: docs/code-map.md.

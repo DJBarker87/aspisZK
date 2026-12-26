@@ -10,7 +10,7 @@
 //!   predicate as the pinned pair on a proof whose checkpoint is the one
 //!   `tx1` wrote.
 //! - `verify_batched` (stage C): the second fold is rearranged exactly, and
-//!   the 22 per-query first-fold equalities `F_i = b_i` are replaced by the one
+//!   the 17 per-query first-fold equalities `F_i = b_i` are replaced by the one
 //!   equality `sum_i rho^i F_i = sum_i rho^i b_i`, computed with the query
 //!   accumulation done in QM31 before any WideExact product. THIS CHANGES THE
 //!   ACCEPTANCE PREDICATE (see the cancellation test below and the note); it
@@ -143,7 +143,7 @@ fn relation_view(proof: &[u8]) -> Result<View<'_>, Error> { let inactive = match
 /// folded value and `G_i` the pinned second fold:
 /// `lhs1 = sum_i rho^i F_i`, `rhs1 = sum_i rho^i b_i`, `rhs2 = sum_i rho^i G_i`.
 /// `rhs2` is the pinned accumulator `rhs` exactly; `lhs1 = rhs1` replaces the
-/// 22 pinned equalities `F_i = b_i`.
+/// 17 pinned equalities `F_i = b_i`.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct FoldSums {
     pub lhs1: E,
@@ -304,7 +304,7 @@ fn first_fold_extension(first: &mut [EbyKDot; 4], g: &[E; 29], extension: &[[K; 
 }
 /// First fold, right side, and the second fold's four cubic coefficients (the per-query loop of `fold_sums`).
 #[inline(always)]
-fn second_fold(openings: &[u8], queries: &[u32; 22], c: &Coefficients, geometry: &QueryGeometry, second: &mut [EbyKDot; 4], right: &mut EbyKDot) -> Result<(), Error> {
+fn second_fold(openings: &[u8], queries: &[u32; 17], c: &Coefficients, geometry: &QueryGeometry, second: &mut [EbyKDot; 4], right: &mut EbyKDot) -> Result<(), Error> {
     for i in 0..QUERIES {
         let q = &openings[i * OPENING..(i + 1) * OPENING];
         let v: [E; 4] = core::array::from_fn(|s| field(&q[672..800], s));
@@ -343,14 +343,18 @@ fn cubic(alpha: E, h: [E; 4]) -> E {
     h[0].add(alpha.mul(h[1].add(alpha.mul(h[2].add(alpha.mul(h[3]))))))
 }
 
-/// The batched fold quantities over all 22 openings (`openings` is the
-/// 22 x 832-byte opening section of the stored proof).
+/// The batched fold quantities over all 17 openings (`openings` is the
+/// 17 x 832-byte opening section of the stored proof).
 #[inline(never)]
-fn fold_sums(openings: &[u8], queries: &[u32; 22], rho: K, alpha: &[E; 2], g: &[E; 29], geometry: &QueryGeometry, hook: Hook) -> Result<FoldSums, Error> {
+fn fold_sums(openings: &[u8], queries: &[u32; 17], rho: K, alpha: &[E; 2], g: &[E; 29], geometry: &QueryGeometry, hook: Hook) -> Result<FoldSums, Error> {
     if openings.len() != QUERIES * OPENING {
         return Err(Error::Parse);
     }
     let c = coefficients(rho, geometry)?;
+    with_coeffs(openings,queries,alpha,g,geometry,hook,&c)
+}
+#[inline(never)]
+fn with_coeffs(openings: &[u8], queries: &[u32; 17], alpha: &[E; 2], g: &[E; 29], geometry: &QueryGeometry, hook: Hook, c: &Coefficients) -> Result<FoldSums, Error> {
     hook.note(Phase::QueryPart(0, 0));
     let mut first = [EbyKDot::new(), EbyKDot::new(), EbyKDot::new(), EbyKDot::new()];
     #[cfg(feature = "tight-base")]
@@ -380,7 +384,7 @@ fn fold_sums(openings: &[u8], queries: &[u32; 22], rho: K, alpha: &[E; 2], g: &[
 }
 
 /// The pinned final-weight accumulation `w_j += rho^i * basis_j(node_i)` for
-/// all 22 queries (the weight half of `accumulate_batched_with_node`).
+/// all 17 queries (the weight half of `accumulate_batched_with_node`).
 #[inline(never)]
 fn accumulate_weights(p: &Prepared, a: &mut Accumulator, geometry: &QueryGeometry, weights: &mut BatchedWeights) {
     let width = a.weights.len();
@@ -406,7 +410,7 @@ fn accumulate_weights(p: &Prepared, a: &mut Accumulator, geometry: &QueryGeometr
     }
 }
 
-#[cfg(any(feature = "tight-base", feature = "final-pair-expansion", test))] #[inline(always)]
+#[inline(always)]
 fn k_of(limbs: [u64; 4]) -> K {
     K {
         c0: aspis_core::field::CM31 { a: M31::reduce_u64(limbs[0]), b: M31::reduce_u64(limbs[1]) },
@@ -454,18 +458,39 @@ fn base_query(acc: &mut [u64; 416], q: &[u8; 480], c: &[K; 4]) {
 /// one-entry loop; the loop overhead is paid once per eight).
 #[cfg(any(feature = "tight-base", test))] #[inline(always)]
 fn base_fold(acc: &mut [u64; 416]) {
-    let mut t = 0;
-    while t < 52 {
-        let b = 8 * t;
-        acc[b] = (acc[b] & P64) + (acc[b] >> 31u32);
-        acc[b + 1] = (acc[b + 1] & P64) + (acc[b + 1] >> 31u32);
-        acc[b + 2] = (acc[b + 2] & P64) + (acc[b + 2] >> 31u32);
-        acc[b + 3] = (acc[b + 3] & P64) + (acc[b + 3] >> 31u32);
-        acc[b + 4] = (acc[b + 4] & P64) + (acc[b + 4] >> 31u32);
-        acc[b + 5] = (acc[b + 5] & P64) + (acc[b + 5] >> 31u32);
-        acc[b + 6] = (acc[b + 6] & P64) + (acc[b + 6] >> 31u32);
-        acc[b + 7] = (acc[b + 7] & P64) + (acc[b + 7] >> 31u32);
-        t += 1;
+    for b in (0..416).step_by(32) {
+        acc[b+0] = (acc[b+0] & P64) + (acc[b+0] >> 31u32);
+        acc[b+1] = (acc[b+1] & P64) + (acc[b+1] >> 31u32);
+        acc[b+2] = (acc[b+2] & P64) + (acc[b+2] >> 31u32);
+        acc[b+3] = (acc[b+3] & P64) + (acc[b+3] >> 31u32);
+        acc[b+4] = (acc[b+4] & P64) + (acc[b+4] >> 31u32);
+        acc[b+5] = (acc[b+5] & P64) + (acc[b+5] >> 31u32);
+        acc[b+6] = (acc[b+6] & P64) + (acc[b+6] >> 31u32);
+        acc[b+7] = (acc[b+7] & P64) + (acc[b+7] >> 31u32);
+        acc[b+8] = (acc[b+8] & P64) + (acc[b+8] >> 31u32);
+        acc[b+9] = (acc[b+9] & P64) + (acc[b+9] >> 31u32);
+        acc[b+10] = (acc[b+10] & P64) + (acc[b+10] >> 31u32);
+        acc[b+11] = (acc[b+11] & P64) + (acc[b+11] >> 31u32);
+        acc[b+12] = (acc[b+12] & P64) + (acc[b+12] >> 31u32);
+        acc[b+13] = (acc[b+13] & P64) + (acc[b+13] >> 31u32);
+        acc[b+14] = (acc[b+14] & P64) + (acc[b+14] >> 31u32);
+        acc[b+15] = (acc[b+15] & P64) + (acc[b+15] >> 31u32);
+        acc[b+16] = (acc[b+16] & P64) + (acc[b+16] >> 31u32);
+        acc[b+17] = (acc[b+17] & P64) + (acc[b+17] >> 31u32);
+        acc[b+18] = (acc[b+18] & P64) + (acc[b+18] >> 31u32);
+        acc[b+19] = (acc[b+19] & P64) + (acc[b+19] >> 31u32);
+        acc[b+20] = (acc[b+20] & P64) + (acc[b+20] >> 31u32);
+        acc[b+21] = (acc[b+21] & P64) + (acc[b+21] >> 31u32);
+        acc[b+22] = (acc[b+22] & P64) + (acc[b+22] >> 31u32);
+        acc[b+23] = (acc[b+23] & P64) + (acc[b+23] >> 31u32);
+        acc[b+24] = (acc[b+24] & P64) + (acc[b+24] >> 31u32);
+        acc[b+25] = (acc[b+25] & P64) + (acc[b+25] >> 31u32);
+        acc[b+26] = (acc[b+26] & P64) + (acc[b+26] >> 31u32);
+        acc[b+27] = (acc[b+27] & P64) + (acc[b+27] >> 31u32);
+        acc[b+28] = (acc[b+28] & P64) + (acc[b+28] >> 31u32);
+        acc[b+29] = (acc[b+29] & P64) + (acc[b+29] >> 31u32);
+        acc[b+30] = (acc[b+30] & P64) + (acc[b+30] >> 31u32);
+        acc[b+31] = (acc[b+31] & P64) + (acc[b+31] >> 31u32);
     }
 }
 #[cfg(any(feature = "tight-base", test))] #[inline(always)]
@@ -473,7 +498,7 @@ fn base_accumulate(acc: &mut [u64; 416], openings: &[u8], circle: &[[K; 4]]) -> 
     for i in 0..QUERIES {
         let q: &[u8; 480] = openings[i * OPENING..i * OPENING + 480].try_into().map_err(|_| Error::Parse)?;
         base_query(acc, q, &circle[i]);
-        if i % 3 == 2 {
+        if i+1 < QUERIES && (i % 7 == 3 || i % 7 == 6) {
             base_fold(acc);
         }
     }
@@ -581,8 +606,8 @@ fn accumulate_weights_tight(p: &Prepared, a: &mut Accumulator, geometry: &QueryG
 
 /// Stage D certificate: six rounds of two WideExact values.
 pub const CERTIFICATE_BYTES: usize = 6 * 2 * 32;
-const ROW_CLAIMS: u8 = 33;
-const ROW_ROUND: u8 = 34;
+const ROW_CLAIMS: u8 = 49;
+const ROW_ROUND: u8 = 50;
 
 /// Stage D. Stage C with the relation pairing and the query check replaced by
 /// one six-round sumcheck over the final message (design and status in the
@@ -613,7 +638,7 @@ pub fn verify_with_certificate<H: Digest32>(public: Public<'_>, proof: &[u8], ce
     let mut claim = finish_relation_round(v.round0, p.alpha[0], p.claim, 0)?;
     claim = finish_relation_round(v.round1, p.alpha[1], claim, 1)?;
     mark(obs, Phase::QueryPart(5, 0));
-    final_sumcheck_checks(&p, v.final_message, claim, sums.rhs2, &geometry, certificate, hash, Hook::of(obs))?;
+    final_sumcheck_checks(&p, v.final_message, claim, sums.rhs2, &geometry, certificate, hash, Hook::of(obs), None)?;
     mark(obs, Phase::Final);
     Ok(())
 }
@@ -621,25 +646,26 @@ pub fn verify_with_certificate<H: Digest32>(public: Public<'_>, proof: &[u8], ce
 /// The two claims `sum_j f_j W_j = claim` and `sum_j f_j w_j = rhs2`, checked
 /// through the certificate.
 #[inline(never)]
-fn final_sumcheck_checks<H: Digest32>(p: &Prepared, final_message: &[u8], claim: E, rhs2: E, geometry: &QueryGeometry, certificate: &[u8], hash: H, hook: Hook) -> Result<(), Error> {
+fn final_sumcheck_checks<H: Digest32>(p: &Prepared, final_message: &[u8], claim: E, rhs2: E, geometry: &QueryGeometry, certificate: &[u8], hash: H, hook: Hook, powers: Option<&[E]>) -> Result<(), Error> {
     // The final sumcheck continues the opening transcript after rho; it does not start a new one.
     let mut t = Transcript::resume(hash, p.state);
-    let lambda = t.scalar_k(ROW_CLAIMS, &claims_bytes(claim, rhs2));
-    let (current, r) = final_rounds(&mut t, certificate, claim.add(rhs2.mul_qm31(lambda)))?;
+    let lambda = t.scalar(ROW_CLAIMS, &claims_bytes(claim, rhs2), false);
+    let (current, r) = final_rounds(&mut t, certificate, claim.add(rhs2.mul(lambda)))?;
     hook.note(Phase::QueryPart(5, 1));
-    let (eq, digits) = equality_tables(&r);
+    let (eq_buf, digits) = equality_tables(&r)?;
+    let eq: &[E; 64] = eq_buf.as_slice().try_into().map_err(|_| Error::Allocation)?;
     hook.note(Phase::QueryPart(5, 2));
     let f_at = final_message_at(final_message, &eq)?;
     hook.note(Phase::QueryPart(5, 3));
-    let weights = Weights::new(p.variant, &p.semantic_alpha, &p.z)?;
-    let w_at = weights.mle_at(&p.alpha[..2], p.kappa, &eq, &digits)?;
+    let weights=crate::weights::PointWeights::new(**p.point_alpha.as_ref().ok_or(Error::Parse)?,&p.z)?;
+    let w_at=weights.at_table(p.alpha,p.kappa,r,eq,&digits)?;
     hook.note(Phase::QueryPart(5, 4));
     #[cfg(feature = "final-pair-expansion")]
-    let q_at = query_weight_mle_pairs(p, geometry, &r)?;
+    let q_at = query_weight_mle_pairs(p, geometry, &r, &digits, powers)?;
     #[cfg(not(feature = "final-pair-expansion"))]
-    let q_at = query_weight_mle(p, geometry, &r)?;
+    let q_at = query_weight_mle(p, geometry, &r, powers)?;
     hook.note(Phase::QueryPart(5, 5));
-    let combined = w_at.add(E::from_qm31(q_at.mul(lambda)));
+    let combined = w_at.add(q_at.mul(lambda));
     if f_at.mul(combined) != current {
         return Err(Error::Relation);
     }
@@ -648,27 +674,27 @@ fn final_sumcheck_checks<H: Digest32>(p: &Prepared, final_message: &[u8], claim:
 
 /// The six rounds of the final sumcheck: the running claim and the six challenges.
 #[inline(always)]
-fn final_rounds<H: Digest32>(t: &mut Transcript<H>, certificate: &[u8], start: E) -> Result<(E, [K; 6]), Error> {
+fn final_rounds<H: Digest32>(t: &mut Transcript<H>, certificate: &[u8], start: E) -> Result<(E, [E; 6]), Error> {
     let mut current = start;
-    let mut r = [K::ZERO; 6];
+    let mut r = [E::ZERO; 6];
     for b in 0..6 {
         let bytes = &certificate[64 * b..64 * b + 64]; let c0 = match
                  E::from_le_bytes(&bytes[..32]) { Some(v) => v, None => return Err(Error::Parse) }; let c2 = match
                  E::from_le_bytes(&bytes[32..]) { Some(v) => v, None => return Err(Error::Parse) };
-        r[b] = t.scalar_k(ROW_ROUND + b as u8, bytes);
+        r[b] = t.scalar(ROW_ROUND + b as u8, bytes, false);
         // s(0) + s(1) = 2 c0 + c1 + c2 is the running claim.
         let c1 = current.sub(c0).sub(c0).sub(c2);
-        current = c0.add(c1.add(c2.mul_qm31(r[b])).mul_qm31(r[b]));
+        current = c0.add(c1.add(c2.mul(r[b])).mul(r[b]));
     }
     Ok((current, r))
 }
-#[inline(always)]
-fn final_message_at(final_message: &[u8], eq: &[K; 64]) -> Result<E, Error> {
-    let mut f_dot = EbyKDot::new();
+#[inline(never)]
+fn final_message_at(final_message: &[u8], eq: &[E; 64]) -> Result<E, Error> {
+    let mut acc = E::ZERO;
     for j in 0..64 {
-        match f_dot.push(field(final_message, j), eq[j]) { Ok(()) => {}, Err(_) => return Err(Error::Parse) }
+        acc = acc.add(field(final_message, j).mul(eq[j]));
     }
-    Ok(f_dot.finish())
+    Ok(acc)
 }
 
 fn claims_bytes(claim: E, rhs2: E) -> [u8; 64] {
@@ -681,11 +707,16 @@ fn claims_bytes(claim: E, rhs2: E) -> [u8; 64] {
 /// `eq[j] = prod_b (r_b if bit b of j else 1 - r_b)` for the 64 positions, and
 /// the same products over the bit pairs (0,1), (2,3), (4,5).
 #[inline(never)]
-fn equality_tables(r: &[K; 6]) -> ([K; 64], [[K; 4]; 3]) {
-    let mut eq = [K::ZERO; 64];
-    eq[0] = K::ONE;
-    let mut n = 1;
-    for b in 0..6 {
+fn equality_tables(r: &[E; 6]) -> Result<(Vec<E>, [[E; 4]; 3]), Error> {
+    let mut eq = aspis_core::r0::heap::filled(64, E::ZERO).map_err(|_| Error::Allocation)?;
+    let digits: [[E;4];3] = core::array::from_fn(|d| {
+        let (a, b) = (r[2 * d], r[2 * d + 1]);
+        let ab = a.mul(b);
+        [E::ONE.sub(a).sub(b).add(ab), a.sub(ab), b.sub(ab), ab]
+    });
+    eq[..4].copy_from_slice(&digits[0]);
+    let mut n = 4;
+    for b in 2..6 {
         for j in 0..n {
             let high = eq[j].mul(r[b]);
             eq[j + n] = high;
@@ -693,12 +724,7 @@ fn equality_tables(r: &[K; 6]) -> ([K; 64], [[K; 4]; 3]) {
         }
         n *= 2;
     }
-    let digits = core::array::from_fn(|d| {
-        let (a, b) = (r[2 * d], r[2 * d + 1]);
-        let ab = a.mul(b);
-        [K::ONE.sub(a).sub(b).add(ab), a.sub(ab), b.sub(ab), ab]
-    });
-    (eq, digits)
+    Ok((eq, digits))
 }
 
 /// Extension at `r` of the query weight vector `w_j = sum_i rho^i b_j(x_i)`:
@@ -706,19 +732,19 @@ fn equality_tables(r: &[K; 6]) -> ([K; 64], [[K; 4]; 3]) {
 /// `t_0` the query's node and `t_{b+1} = 2 t_b^2 - 1`, so the extension is
 /// `sum_i rho^i prod_b (1 + r_b (t_b(x_i) - 1))`.
 #[inline(never)]
-fn query_weight_mle(p: &Prepared, geometry: &QueryGeometry, r: &[K; 6]) -> Result<K, Error> {
-    let mut dot = KbyKDot::new();
+fn query_weight_mle(p: &Prepared, geometry: &QueryGeometry, r: &[E; 6], powers: Option<&[E]>) -> Result<E, Error> {
+    let mut dot = crate::fast_pairing::EbyEDot::new();
     let mut power = K::ONE;
     for i in 0..QUERIES {
         let z = geometry.line_z[i - geometry.start];
         let mut node = z.mul(z).double().sub(M31::ONE);
-        let mut product = K::ONE;
+        let mut product = E::ONE;
         for b in 0..6 {
-            let factor = K::ONE.add(r[b].mul_m31(node.sub(M31::ONE)));
+            let factor = E::ONE.add(r[b].mul_m31(node.sub(M31::ONE)));
             product = if b == 0 { factor } else { product.mul(factor) };
             node = node.mul(node).double().sub(M31::ONE);
         }
-        dot.push(power, product).map_err(|_| Error::Parse)?;
+        dot.push(product, if let Some(v)=powers { v[i] } else { E::from_qm31(power) }).map_err(|_| Error::Parse)?;
         power = power.mul(p.rho);
     }
     Ok(dot.finish())
@@ -729,15 +755,21 @@ fn query_weight_mle(p: &Prepared, geometry: &QueryGeometry, r: &[K; 6]) -> Resul
 /// (r_b r_{b+1}) a_b a_{b+1}` with `a = t - 1` in the base field: per limb,
 /// three products of canonical limbs (each below `2^62`) and one reduction.
 #[cfg(any(feature = "final-pair-expansion", test))] #[inline(never)]
-fn query_weight_mle_pairs(p: &Prepared, geometry: &QueryGeometry, r: &[K; 6]) -> Result<K, Error> {
+fn query_weight_mle_pairs(p: &Prepared, geometry: &QueryGeometry, r: &[E; 6], digits: &[[E;4];3], powers: Option<&[E]>) -> Result<E, Error> {
     let limbs = |k: K| [u64::from(k.c0.a.0), u64::from(k.c0.b.0), u64::from(k.c1.a.0), u64::from(k.c1.b.0)];
-    let pairs: [[[u64; 4]; 3]; 3] = core::array::from_fn(|q| [limbs(r[2 * q]), limbs(r[2 * q + 1]), limbs(r[2 * q].mul(r[2 * q + 1]))]);
-    let mut dot = KbyKDot::new();
+    let pairs: [[[u64; 4]; 6]; 3] = core::array::from_fn(|q| {
+        let a = r[2*q]; let b = r[2*q+1]; let ab = digits[q][3];
+        [limbs(a.c0()), limbs(b.c0()), limbs(ab.c0()), limbs(a.c1()), limbs(b.c1()), limbs(ab.c1())]
+    });
+    let mut lo_dot = crate::fast_pairing::EbyKDot::new();
+    let mut hi_acc = [0u64; 8];
+    let mut dense = [0u64; 8];
+    let mut has_dense = false;
     let mut power = K::ONE;
     for i in 0..QUERIES {
         let z = geometry.line_z[i - geometry.start];
         let mut node = z.mul(z).double().sub(M31::ONE);
-        let mut product = K::ONE;
+        let mut product = E::ONE;
         for q in 0..3 {
             let a0 = node.sub(M31::ONE);
             node = node.mul(node).double().sub(M31::ONE);
@@ -746,19 +778,45 @@ fn query_weight_mle_pairs(p: &Prepared, geometry: &QueryGeometry, r: &[K; 6]) ->
                 node = node.mul(node).double().sub(M31::ONE);
             }
             let (x0, x1, x01) = (u64::from(a0.0), u64::from(a1.0), u64::from(a0.mul(a1).0));
-            let [l0, l1, l01] = &pairs[q];
-            let factor = k_of([
+            let [l0, l1, l01, h0, h1, h01] = &pairs[q];
+            let lo = k_of([
                 1 + l0[0] * x0 + l1[0] * x1 + l01[0] * x01,
                 l0[1] * x0 + l1[1] * x1 + l01[1] * x01,
                 l0[2] * x0 + l1[2] * x1 + l01[2] * x01,
                 l0[3] * x0 + l1[3] * x1 + l01[3] * x01,
             ]);
+            let hi = k_of(core::array::from_fn(|k| h0[k]*x0 + h1[k]*x1 + h01[k]*x01));
+            let factor = E::new(lo,hi);
             product = if q == 0 { factor } else { product.mul(factor) };
         }
-        dot.push(power, product).map_err(|_| Error::Parse)?;
-        power = power.mul(p.rho);
+        if let Some(v) = powers {
+            let w = v[i];
+            let h = w.c1();
+            if h.c0.b == M31::ZERO && h.c1 == aspis_core::field::CM31::ZERO {
+                lo_dot.push_lean(product, w.c0());
+                let s = u64::from(h.c0.a.0);
+                let pl = product.to_limbs();
+                for k in 0..8 { hi_acc[k] += u64::from(pl[k]) * s; }
+                if i % 3 == 2 {
+                    for x in &mut hi_acc { *x = (*x & P64) + (*x >> 31); }
+                }
+            } else {
+                has_dense = true;
+                let z = product.opening2_product_folds(w);
+                for k in 0..8 { dense[k] += z[k]; }
+            }
+        } else {
+            lo_dot.push_lean(product, power);
+            power = power.mul(p.rho);
+        }
     }
-    Ok(dot.finish())
+    let hi_e = E::from_limbs(hi_acc.map(|x| M31::reduce_u64(x).0)).ok_or(Error::Parse)?;
+    let mut out = join_parts(lo_dot.finish(), hi_e);
+    if has_dense {
+        let extra = E::from_limbs(dense.map(|x| M31::reduce_u64(x).0)).ok_or(Error::Parse)?;
+        out = out.add(extra);
+    }
+    Ok(out)
 }
 
 // Prover-only certificate code is below the deployed section.
@@ -826,8 +884,8 @@ fn query_weight_mle_pairs(p: &Prepared, geometry: &QueryGeometry, r: &[K; 6]) ->
 // Line retained for deployed source locations.
 // Line retained for deployed source locations.
 /// The Aspis proof format. The two-transaction verifier's compact
-/// layout up to the end of the 22 openings (same offsets), then one multiproof
-/// per tree over all 22 queries in a fixed zero-padded slot, then the final-sumcheck
+/// layout up to the end of the 17 openings (same offsets), then one multiproof
+/// per tree over all 17 queries in a fixed zero-padded slot, then the final-sumcheck
 /// certificate. Design, slot bounds and status: ONE-TX-EXPERIMENT.md.
 pub mod format {
     use crate::compact;
@@ -836,10 +894,10 @@ pub mod format {
     /// verifier deployed on 2026-11-11 (source 8a4059c8bc2) used the experiment's
     /// earlier magic `R1F1SM22` and a fresh transcript start for the final sumcheck;
     /// its proofs are not valid here and these are not valid there.
-    pub const MAGIC: &[u8; 8] = b"ASPIS\x00\x00\x02";
-    /// Worst-case supplied nodes: C1, C2 (22 leaves at depth 18) and the
-    /// folded tree (at most 22 leaves below 2^16 at depth 18).
-    pub const SLOT_NODES: [usize; 3] = [296, 296, 254];
+    pub const MAGIC: &[u8; 8] = b"ASPIS5P1";
+    /// Worst-case supplied nodes: C1, C2 (17 leaves at depth 18) and the
+    /// folded tree (at most 17 leaves below 2^16 at depth 18).
+    pub const SLOT_NODES: [usize; 3] = [761, 761, 712];
     pub const OFF_NODES: usize = compact::OFF_NODES;
     pub const fn slot_offset(slot: usize) -> usize {
         let mut at = OFF_NODES;
@@ -851,8 +909,8 @@ pub mod format {
         at
     }
     pub const OFF_CERTIFICATE: usize = slot_offset(3);
-    pub const PROOF_BYTES: usize = OFF_CERTIFICATE + super::CERTIFICATE_BYTES;
-    const _: () = assert!(PROOF_BYTES == 55_815);
+    pub const PROOF_BYTES: usize = OFF_CERTIFICATE + super::CERTIFICATE_BYTES + 20 * super::QUERIES;
+    const _: () = assert!(PROOF_BYTES == 102763);
 }
 
 /// Shape of an Aspis-format proof: fixed length, magic, variant S2, zero
@@ -871,13 +929,13 @@ pub fn parse_packed_shape(proof: &[u8]) -> Result<(), Error> {
 
 /// Query keys `(index << 8) | position`, sorted by index.
 #[inline(always)]
-fn merged_keys(queries: &[u32; 22], folded: bool) -> [u64; 22] {
-    let mut keys = [0u64; 22];
-    for j in 0..22 {
+fn merged_keys(queries: &[u32; 17], folded: bool) -> [u64; 17] {
+    let mut keys = [0u64; 17];
+    for j in 0..17 {
         let index = if folded { queries[j] / 4 } else { queries[j] };
         keys[j] = (u64::from(index) << 8u32) | j as u64;
     }
-    for i in 1..22 {
+    for i in 1..17 {
         let mut j = i;
         while j > 0 && keys[j - 1] > keys[j] {
             keys.swap(j - 1, j);
@@ -891,7 +949,7 @@ fn merged_keys(queries: &[u32; 22], folded: bool) -> [u64; 22] {
 /// indices must carry identical leaves and are merged, as in the pinned
 /// batches), then the single-pass in-place traversal over the tree's slot.
 #[inline(always)]
-fn merged_tree<H: Digest32>(proof: &[u8], keys: &[u64; 22], root: &[u8; 32], tree: usize, hash: H) -> Result<(), Error> {
+fn merged_tree<H: Digest32>(proof: &[u8], keys: &[u64; 17], root: &[u8; 32], tree: usize, hash: H) -> Result<(), Error> {
     let mut idx = [0u32; multiproof::MAX_MERGED];
     let mut val = [[0u8; 32]; multiproof::MAX_MERGED];
     let mut d = 0;
@@ -909,17 +967,21 @@ fn merged_tree<H: Digest32>(proof: &[u8], keys: &[u64; 22], root: &[u8; 32], tre
         d += 1;
     }
     let nodes = &proof[format::slot_offset(tree)..format::slot_offset(tree + 1)];
-    merkle_verdict(multiproof::verify_counting_merged(hash, root, &mut idx, &mut val, d, nodes), nodes)
+    oct_parents(hash,root,&mut idx,&mut val,d,nodes)
+
 }
 
 /// The three merged multiproofs. C1 and C2 are opened at the same indices and
 /// share one sorted schedule.
 #[inline(never)]
 fn merged_merkle<H: Digest32>(proof: &[u8], p: &Prepared, folded_root: &[u8; 32], hash: H) -> Result<(), Error> {
-    let keys = merged_keys(&p.queries, false);
+    let mut keys = merged_keys(&p.queries, false);
     merged_tree(proof, &keys, &p.roots[0], 0, hash)?;
     merged_tree(proof, &keys, &p.roots[1], 1, hash)?;
-    let keys = merged_keys(&p.queries, true);
+    // Floor division preserves order. Low bytes still select the same openings.
+    for k in &mut keys {
+        *k = ((*k >> 10) << 8) | (*k & 255);
+    }
     merged_tree(proof, &keys, folded_root, 2, hash)
 }
 
@@ -929,14 +991,15 @@ fn merged_merkle<H: Digest32>(proof: &[u8], p: &Prepared, folded_root: &[u8; 32]
 #[inline(never)]
 fn verify_hooked<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H, hook: Hook) -> Result<(), Error> {
     parse_packed_shape(proof)?;
-    canonical_scan(proof)?;
+    canonical_scan_words(proof)?;
     hook.note(Phase::Parsed);
     let mut g = [E::ZERO; 29];
-    let p = prepare_packed(public, proof, hash, hook, &mut g)?;
+    let mut p = prepare_packed(public, proof, hash, hook, &mut g)?;
     hook.note(Phase::Prepare);
-    let geometry = QueryGeometry::for_range(&p.queries, 0, QUERIES)?;
+    let geometry = checked_geometry(&p.queries, &proof[format::OFF_CERTIFICATE+CERTIFICATE_BYTES..])?;
     let openings = &proof[compact::OFF_OPENINGS..compact::OFF_NODES];
-    let sums = fold_sums(openings, &p.queries, p.rho, &p.alpha, &g, &geometry, hook)?;
+    let w=wide_batch(&mut p,hash)?;
+    let sums=wide_folds(&p,&w,openings,&g,&geometry,hook)?;
     if sums.lhs1 != sums.rhs1 {
         return Err(Error::Query);
     }
@@ -944,7 +1007,7 @@ fn verify_hooked<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H, hook: H
     let mut claim = finish_relation_round(v.round0, p.alpha[0], p.claim, 0)?;
     claim = finish_relation_round(v.round1, p.alpha[1], claim, 1)?;
     hook.note(Phase::QueryPart(5, 0));
-    final_sumcheck_checks(&p, v.final_message, claim, sums.rhs2, &geometry, &proof[format::OFF_CERTIFICATE..], hash, hook)?;
+    final_sumcheck_checks(&p, v.final_message, claim, sums.rhs2, &geometry, &proof[format::OFF_CERTIFICATE..format::OFF_CERTIFICATE+CERTIFICATE_BYTES], hash, hook, Some(&w))?;
     hook.note(Phase::Final);
     // Merkle authentication LAST: every transcript row (0 to 39) is derived before any Merkle
     // digest is computed, which is the order the formal model has (all rows, then the terminal
@@ -974,17 +1037,22 @@ pub fn verify_unobserved<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H)
 /// semantic layer entered through `verify_unobserved` unless a profiling build asks for the observer.
 #[inline(never)]
 fn prepare_packed<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H, hook: Hook, g: &mut [E; 29]) -> Result<Box<Prepared>, Error> {
-    let mut logical = aspis_core::r0::heap::filled(compact::LOGICAL_SEMANTIC + compact::LOGICAL_Y1, 0u8).map_err(|_| Error::Allocation)?;
-    let (semantic, y1) = logical.split_at_mut(compact::LOGICAL_SEMANTIC);
-    compact::expand_semantic(&proof[compact::OFF_SEMANTIC..compact::OFF_Y1], semantic)?;
+    // Rows 0..=25 are already stored at full 32-byte width; only row 26 and y1 expand.
+    const PREFIX_LEN: usize = crate::verifier::SEMANTIC_BYTES - 5 - 29 * 32;
+    const R26_COMPACT: usize = 5 + 29 * 16;
+    const R26_LOGICAL: usize = 5 + 29 * 32;
+    let sem_compact = &proof[compact::OFF_SEMANTIC..compact::OFF_Y1];
+    let sem_prefix = &sem_compact[..PREFIX_LEN];
+    let r26_compact = &sem_compact[PREFIX_LEN..PREFIX_LEN + R26_COMPACT];
+    let mut small = aspis_core::r0::heap::filled(R26_LOGICAL + compact::LOGICAL_Y1, 0u8).map_err(|_| Error::Allocation)?;
+    let (r26, y1) = small.split_at_mut(R26_LOGICAL);
+    r26[..5].copy_from_slice(&r26_compact[..5]);
+    compact::expand_values(&r26_compact[5..], &mut r26[5..])?;
     compact::expand_values(&proof[compact::OFF_Y1..compact::OFF_INACTIVE], y1)?;
-    let v = wide_view(proof, &logical[..compact::LOGICAL_SEMANTIC], &logical[compact::LOGICAL_SEMANTIC..])?;
-    #[cfg(feature = "phase-observer")]
-    let sem = crate::r1_semantic::verify_observed(public, v.semantic, hash, hook.0).map_err(|_| Error::Semantic)?;
-    #[cfg(not(feature = "phase-observer"))]
-    let sem = crate::r1_semantic::verify_unobserved(public, v.semantic, hash).map_err(|_| Error::Semantic)?;
+    let v = wide_view(proof, sem_prefix, y1)?;
+    let prepared = Prepared::from_point_split(public, sem_prefix, r26, &v, hash, g)?;
     hook.note(Phase::Semantic);
-    Prepared::new(&sem, &v, hash, g)
+    Ok(prepared)
 }
 
 /// The supplied sibling positions of a binary multiproof over the strictly
@@ -1041,20 +1109,21 @@ pub fn pack<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<Ve
 // Keep the node-copy loops outside the context containing Public's borrows.
 // This is the existing packing body, moved once, with no alternate packer.
 #[cfg(any(test, feature = "prover"))]
-fn pack_nodes(proof: &[u8], queries: &[u32; 22], certificate: &[u8]) -> Result<Vec<u8>, Error> {
+fn pack_nodes(proof: &[u8], queries: &[u32; 17], certificate: &[u8]) -> Result<Vec<u8>, Error> {
     let mut out = Vec::with_capacity(format::PROOF_BYTES);
     out.extend_from_slice(&proof[..compact::OFF_NODES]);
     out[..8].copy_from_slice(format::MAGIC);
-    pack_tree(&mut out, proof, queries, 0)?;
-    pack_tree(&mut out, proof, queries, 1)?;
-    pack_tree(&mut out, proof, queries, 2)?;
+    let _=queries;
+    out.extend_from_slice(&proof[compact::OFF_NODES..]);
     out.extend_from_slice(certificate);
+    let geo=QueryGeometry::for_range(queries,0,QUERIES)?;
+    for row in geo.inverses { for x in row { out.extend_from_slice(&x.0.to_le_bytes()); } }
     if out.len() != format::PROOF_BYTES { return Err(Error::Parse); }
     Ok(out)
 }
 
 #[cfg(any(test, feature = "prover"))]
-fn pack_tree(out:&mut Vec<u8>, proof:&[u8], queries:&[u32;22], tree:usize)->Result<(),Error> {
+fn pack_tree(out:&mut Vec<u8>, proof:&[u8], queries:&[u32;17], tree:usize)->Result<(),Error> {
     let mut known=Vec::new();
     collect_batch_nodes(&mut known,proof,queries,tree,0)?;
     collect_batch_nodes(&mut known,proof,queries,tree,1)?;
@@ -1066,8 +1135,8 @@ fn pack_tree(out:&mut Vec<u8>, proof:&[u8], queries:&[u32;22], tree:usize)->Resu
 }
 
 #[cfg(any(test, feature = "prover"))]
-fn collect_batch_nodes(known:&mut Vec<((u32,u32),[u8;32])>,proof:&[u8],queries:&[u32;22],tree:usize,batch:usize)->Result<(),Error> {
-    let (lo,hi)=if batch==0 {(0,SPLIT)}else{(SPLIT,22)};
+fn collect_batch_nodes(known:&mut Vec<((u32,u32),[u8;32])>,proof:&[u8],queries:&[u32;17],tree:usize,batch:usize)->Result<(),Error> {
+    let (lo,hi)=if batch==0 {(0,SPLIT)}else{(SPLIT,17)};
     let positions=supplied_positions(&distinct_sorted(&queries[lo..hi],tree==2));
     let nodes_len=slot(proof,3*batch+tree).len();
     if 32*positions.len()>nodes_len {return Err(Error::Merkle);}
@@ -1340,12 +1409,12 @@ mod tests {
     fn random_e(state: &mut u64, case: usize) -> E {
         E::new(random_k(state, case), random_k(state, case))
     }
-    fn distinct_queries(state: &mut u64) -> [u32; 22] {
-        let mut out = [0u32; 22];
+    fn distinct_queries(state: &mut u64) -> [u32; 17] {
+        let mut out = [0u32; 17];
         let mut n = 0;
-        while n < 22 {
+        while n < 17 {
             let q = (next(state) % (1 << 18)) as u32;
-            if !out[..n].contains(&q) && QueryGeometry::for_range(&{ let mut one = [0u32; 22]; one[0] = q; one }, 0, 1).is_ok() {
+            if !out[..n].contains(&q) && QueryGeometry::for_range(&{ let mut one = [0u32; 17]; one[0] = q; one }, 0, 1).is_ok() {
                 out[n] = q;
                 n += 1;
             }
@@ -1372,7 +1441,7 @@ mod tests {
     }
 
     /// The pinned per-query quantities, from the pinned kernels.
-    fn reference(openings: &[u8], queries: &[u32; 22], rho: K, alpha: &[E; 2], g: &[E; 29], geometry: &QueryGeometry) -> (FoldSums, Vec<E>, Vec<E>) {
+    fn reference(openings: &[u8], queries: &[u32; 17], rho: K, alpha: &[E; 2], g: &[E; 29], geometry: &QueryGeometry) -> (FoldSums, Vec<E>, Vec<E>) {
         let mut sums = FoldSums { lhs1: E::ZERO, rhs1: E::ZERO, rhs2: E::ZERO };
         let (mut first, mut authenticated) = (Vec::new(), Vec::new());
         let mut power = K::ONE;
@@ -1398,7 +1467,7 @@ mod tests {
         let mut state = 0x452821e638d01377u64;
         for case in 0..40 {
             let queries = distinct_queries(&mut state);
-            let geometry = QueryGeometry::for_range(&queries, 0, 22).unwrap();
+            let geometry = QueryGeometry::for_range(&queries, 0, 17).unwrap();
             let openings = random_openings(&mut state, case % 5);
             let rho = random_k(&mut state, (case / 5) % 4 + if case < 20 { 0 } else { 3 });
             let alpha = [random_e(&mut state, 3 + case % 2), random_e(&mut state, 2 + case % 3)];
@@ -1413,7 +1482,7 @@ mod tests {
     fn maximal_limbs_do_not_overflow_the_delayed_accumulators() {
         let mut state = 7;
         let queries = distinct_queries(&mut state);
-        let geometry = QueryGeometry::for_range(&queries, 0, 22).unwrap();
+        let geometry = QueryGeometry::for_range(&queries, 0, 17).unwrap();
         let openings = random_openings(&mut state, 2);
         let max_k = random_k(&mut state, 2);
         let max_e = E::new(max_k, max_k);
@@ -1505,7 +1574,7 @@ mod tests {
         // the batched equality itself on an otherwise accepting fixture.
         let (_, proof, public) = FIXTURES[3];
         let (p, g) = prepared(proof, public);
-        let geometry = QueryGeometry::for_range(&p.queries, 0, 22).unwrap();
+        let geometry = QueryGeometry::for_range(&p.queries, 0, 17).unwrap();
         let openings = proof[compact::OFF_OPENINGS..compact::OFF_NODES].to_vec();
         let honest = fold_sums(&openings, &p.queries, p.rho, &p.alpha, &g, &geometry, Hook::NONE).unwrap();
         assert_eq!(honest.lhs1, honest.rhs1);
@@ -1532,7 +1601,7 @@ mod tests {
     fn rho_dependent_cancellation_passes_the_batched_check_and_fails_the_pinned_one() {
         let (_, proof, public) = FIXTURES[1];
         let (p, g) = prepared(proof, public);
-        let geometry = QueryGeometry::for_range(&p.queries, 0, 22).unwrap();
+        let geometry = QueryGeometry::for_range(&p.queries, 0, 17).unwrap();
         let mut openings = proof[compact::OFF_OPENINGS..compact::OFF_NODES].to_vec();
         // Residuals r_3 = delta and r_4 = -delta / rho: r_3 rho^3 + r_4 rho^4 = 0.
         let delta = E::from_qm31(K::ONE);
@@ -1563,7 +1632,7 @@ mod tests {
         let w: Vec<K> = (0..88).scan(K::ONE, |p, _| { let x = *p; *p = p.mul(seed); Some(x) }).collect();
         let lambda: Vec<K> = (0..33).scan(K::ONE, |p, _| { let x = *p; *p = p.mul(other); Some(x) }).collect();
         let mut expected = K::ZERO;
-        for i in 0..22 {
+        for i in 0..17 {
             let q = &openings[i * OPENING..(i + 1) * OPENING];
             for s in 0..4 {
                 let c = w[4 * i + s];
@@ -1636,7 +1705,7 @@ mod tests {
         let mut state = 0x0123_4567_89ab_cdefu64;
         for case in 0..30 {
             let queries = distinct_queries(&mut state);
-            let geometry = QueryGeometry::for_range(&queries, 0, 22).unwrap();
+            let geometry = QueryGeometry::for_range(&queries, 0, 17).unwrap();
             let openings = random_openings(&mut state, case % 5);
             let rho = random_k(&mut state, if case < 4 { case } else { 3 });
             let c = coefficients(rho, &geometry).unwrap();
@@ -1651,7 +1720,7 @@ mod tests {
         }
         // Maximal limbs everywhere: values, and coefficients forced to P - 1.
         let queries = distinct_queries(&mut state);
-        let geometry = QueryGeometry::for_range(&queries, 0, 22).unwrap();
+        let geometry = QueryGeometry::for_range(&queries, 0, 17).unwrap();
         let openings = random_openings(&mut state, 2);
         let top = random_k(&mut state, 2);
         let circle = vec![[top; 4]; QUERIES];
@@ -1689,7 +1758,7 @@ mod tests {
     fn tight_weight_accumulation_equals_the_first_form() {
         for (name, proof, public) in FIXTURES {
             let (p, _) = prepared(proof, public);
-            let geometry = QueryGeometry::for_range(&p.queries, 0, 22).unwrap();
+            let geometry = QueryGeometry::for_range(&p.queries, 0, 17).unwrap();
             let run = |tight: bool| {
                 let mut a = Accumulator::new(Variant::S2).unwrap();
                 let mut pending = BatchedWeights::new(&a.weights).unwrap();
@@ -1717,7 +1786,7 @@ mod tests {
             let roots = [p.roots[0], p.roots[1], folded_root];
             for batch in 0..2 {
                 for tree in 0..3 {
-                    let (lo, hi) = if batch == 0 { (0, SPLIT) } else { (SPLIT, 22) };
+                    let (lo, hi) = if batch == 0 { (0, SPLIT) } else { (SPLIT, 17) };
                     let n = hi - lo;
                     let keys = sort_batch_keys(batch_keys(&p.queries, lo, n, tree), n);
                     let mut idx = [0u32; multiproof::MAX_BATCH];
@@ -1794,7 +1863,7 @@ mod tests {
             assert_eq!((0..64).fold(E::ZERO, |a, j| a.add(f[j].mul(relation[j]))), pair, "{name}");
             assert_eq!(pair, claim, "{name}");
             assert_eq!((0..64).fold(E::ZERO, |a, j| a.add(f[j].mul_qm31(query[j]))), rhs2, "{name}");
-            let geometry = QueryGeometry::for_range(&p.queries, 0, 22).unwrap();
+            let geometry = QueryGeometry::for_range(&p.queries, 0, 17).unwrap();
             for case in 0..8 {
                 let r: [K; 6] = core::array::from_fn(|b| match case {
                     0 => K::ZERO,
@@ -1841,7 +1910,7 @@ mod tests {
             if index == 0 {
                 // The final checks alone, so that all 384 positions are cheap to try.
                 let (p, claim, rhs2, _, _, _) = final_sumcheck_vectors(statement.semantic_public(), proof, Sha).unwrap();
-                let geometry = QueryGeometry::for_range(&p.queries, 0, 22).unwrap();
+                let geometry = QueryGeometry::for_range(&p.queries, 0, 17).unwrap();
                 let final_message = &proof[compact::OFF_FINAL..compact::OFF_OPENINGS];
                 final_sumcheck_checks(&p, final_message, claim, rhs2, &geometry, &certificate, Sha, Hook::NONE).unwrap();
                 for at in 0..CERTIFICATE_BYTES {
@@ -1871,7 +1940,7 @@ mod tests {
         let (_, proof, public) = FIXTURES[4];
         let statement = decode(public);
         let (p, claim, rhs2, f, relation, query) = final_sumcheck_vectors(statement.semantic_public(), proof, Sha).unwrap();
-        let geometry = QueryGeometry::for_range(&p.queries, 0, 22).unwrap();
+        let geometry = QueryGeometry::for_range(&p.queries, 0, 17).unwrap();
         let final_message = &proof[compact::OFF_FINAL..compact::OFF_OPENINGS];
         let one = E::from_qm31(K::ONE);
         for (false_claim, false_rhs2) in [(claim.add(one), rhs2), (claim, rhs2.add(one)), (claim.add(one), rhs2.sub(one))] {
@@ -2069,18 +2138,18 @@ mod tests {
 
     #[test]
     fn merged_slot_bounds_are_attained_by_the_bit_reversed_index_sets() {
-        // 22 leaves spread as widely as possible in the 2^18-leaf tree.
+        // 17 leaves spread as widely as possible in the 2^18-leaf tree.
         let mut wide: Vec<u32> = (0..22u32).map(|j| j.reverse_bits() >> (32 - multiproof::LEAF_BITS)).collect();
         wide.sort_unstable();
         assert_eq!(multiproof::node_count_merged(&wide), Some(format::SLOT_NODES[0]));
-        // 22 folded leaves spread as widely as possible below 2^16.
+        // 17 folded leaves spread as widely as possible below 2^16.
         let mut folded: Vec<u32> = (0..22u32).map(|j| j.reverse_bits() >> 16).collect();
         folded.sort_unstable();
         assert_eq!(multiproof::node_count_merged(&folded), Some(format::SLOT_NODES[2]));
         // Random sets never exceed the bounds; the count agrees with the 16-capacity function on small sets.
         let mut state = 0x9e3779b97f4a7c15u64;
         for case in 0..2_000 {
-            let n = 1 + case % 22;
+            let n = 1 + case % 17;
             let mut set: Vec<u32> = (0..n).map(|_| (next(&mut state) % (1 << 18)) as u32).collect();
             set.sort_unstable();
             set.dedup();
@@ -2315,7 +2384,7 @@ mod differential_final_rounds {
             let bytes = &certificate[64 * b..64 * b + 64];
             let c0 = E::from_le_bytes(&bytes[..32]).ok_or(Error::Parse)?;
             let c2 = E::from_le_bytes(&bytes[32..]).ok_or(Error::Parse)?;
-            r[b] = t.scalar_k(ROW_ROUND + b as u8, bytes);
+            r[b] = t.scalar(ROW_ROUND + b as u8, bytes, false);
             // s(0) + s(1) = 2 c0 + c1 + c2 is the running claim.
             let c1 = current.sub(c0).sub(c0).sub(c2);
             current = c0.add(c1.add(c2.mul_qm31(r[b])).mul_qm31(r[b]));
@@ -2551,7 +2620,7 @@ mod differential_parse_packed_shape {
             check(&p, &mut seen);
             cases += 1;
         }
-        assert_eq!(cases, 22 + 16 * 256 + 20_000);
+        assert_eq!(cases, 17 + 16 * 256 + 20_000);
         assert!(seen[0] > 1_000 && seen[1] > 1_000, "{seen:?}");
         std::println!(
             "differential_parse_packed_shape: {cases} cases (Ok {}, Parse {}), {} ms",
@@ -2828,13 +2897,13 @@ mod differential_merged_keys {
     const EDGE: [u32; 12] = [0, 1, 2, 3, 4, 255, 256, (1 << 18) - 1, 1 << 18, (1 << 20) - 1, u32::MAX - 3, u32::MAX];
 
     #[inline(never)]
-    fn frozen_merged_keys(queries: &[u32; 22], folded: bool) -> [u64; 22] {
-        let mut keys = [0u64; 22];
-        for j in 0..22 {
+    fn frozen_merged_keys(queries: &[u32; 17], folded: bool) -> [u64; 17] {
+        let mut keys = [0u64; 17];
+        for j in 0..17 {
             let index = if folded { queries[j] / 4 } else { queries[j] };
             keys[j] = (u64::from(index) << 8) | j as u64;
         }
-        for i in 1..22 {
+        for i in 1..17 {
             let mut j = i;
             while j > 0 && keys[j - 1] > keys[j] {
                 keys.swap(j - 1, j);
@@ -2849,7 +2918,7 @@ mod differential_merged_keys {
         let start = std::time::Instant::now();
         let mut rng = Rng(0x2a04_0000_0000_0003);
         let mut cases = 0usize;
-        let mut check = |queries: &[u32; 22], cases: &mut usize| {
+        let mut check = |queries: &[u32; 17], cases: &mut usize| {
             for folded in [false, true] {
                 let new = merged_keys(std::hint::black_box(queries), folded);
                 let old = frozen_merged_keys(std::hint::black_box(queries), folded);
@@ -2860,10 +2929,10 @@ mod differential_merged_keys {
             }
         };
         // every position at every edge value, the others at a position-dependent edge value
-        for position in 0..22 {
+        for position in 0..17 {
             for &v in &EDGE {
                 for fill in 0..12 {
-                    let mut q = [EDGE[(fill + position) % 12]; 22];
+                    let mut q = [EDGE[(fill + position) % 12]; 17];
                     q[position] = v;
                     check(&q, &mut cases);
                 }
@@ -2871,24 +2940,24 @@ mod differential_merged_keys {
         }
         // increasing, decreasing, constant, with duplicates
         for &v in &EDGE {
-            check(&[v; 22], &mut cases);
+            check(&[v; 17], &mut cases);
         }
         for step in [1u32, 2, 3, 4, 1 << 12] {
             let base = (1u32 << 18).saturating_sub(23 * step);
-            let up: [u32; 22] = core::array::from_fn(|i| base + step * i as u32);
-            let down: [u32; 22] = core::array::from_fn(|i| base + step * (21 - i) as u32);
+            let up: [u32; 17] = core::array::from_fn(|i| base + step * i as u32);
+            let down: [u32; 17] = core::array::from_fn(|i| base + step * (21 - i) as u32);
             check(&up, &mut cases);
             check(&down, &mut cases);
         }
         for _ in 0..200_000 {
-            let mut q = [0u32; 22];
+            let mut q = [0u32; 17];
             let domain = [1u64 << 4, 1 << 18, 1 << 32][rng.below(3) as usize];
             for x in &mut q {
                 *x = if rng.below(5) == 0 { EDGE[rng.below(12) as usize] } else { rng.below(domain) as u32 };
             }
             check(&q, &mut cases);
         }
-        assert_eq!(cases, 2 * (22 * 12 * 12 + 12 + 10 + 200_000));
+        assert_eq!(cases, 2 * (17 * 12 * 12 + 12 + 10 + 200_000));
         std::println!("differential_merged_keys: {cases} cases (all equal; no panic is possible: the shift is by the constant 8 of a u64), {} ms", start.elapsed().as_millis());
     }
 }
@@ -2950,7 +3019,7 @@ mod differential_merged_tree {
     ];
 
     #[inline(never)]
-    fn frozen_merged_tree<H: Digest32>(proof: &[u8], keys: &[u64; 22], root: &[u8; 32], tree: usize, hash: H) -> Result<(), Error> {
+    fn frozen_merged_tree<H: Digest32>(proof: &[u8], keys: &[u64; 17], root: &[u8; 32], tree: usize, hash: H) -> Result<(), Error> {
         let mut idx = [0u32; multiproof::MAX_MERGED];
         let mut val = [[0u8; 32]; multiproof::MAX_MERGED];
         let mut d = 0;
@@ -2981,7 +3050,7 @@ mod differential_merged_tree {
         // [Ok, Merkle, Parse]
         let mut seen = [0usize; 3];
         let mut cases = 0usize;
-        let mut check = |proof: &[u8], keys: &[u64; 22], root: &[u8; 32], tree: usize, seen: &mut [usize; 3], cases: &mut usize| {
+        let mut check = |proof: &[u8], keys: &[u64; 17], root: &[u8; 32], tree: usize, seen: &mut [usize; 3], cases: &mut usize| {
             let new = merged_tree(std::hint::black_box(proof), keys, root, tree, Sha);
             let old = frozen_merged_tree(std::hint::black_box(proof), keys, root, tree, Sha);
             assert_eq!(new, old, "tree {tree} keys {keys:?}");
@@ -2997,7 +3066,7 @@ mod differential_merged_tree {
             let p = prepare_packed(statement.semantic_public(), proof, Sha, Hook::NONE, &mut g).unwrap();
             let folded_root: [u8; 32] = proof[compact::OFF_FOLDED_ROOT..compact::OFF_ROUND1].try_into().unwrap();
             let roots = [p.roots[0], p.roots[1], folded_root];
-            let keys_for = |tree: usize, queries: &[u32; 22]| merged_keys(queries, tree == 2);
+            let keys_for = |tree: usize, queries: &[u32; 17]| merged_keys(queries, tree == 2);
             // the honest proof, every tree
             for tree in 0..3 {
                 let keys = keys_for(tree, &p.queries);
@@ -3007,10 +3076,10 @@ mod differential_merged_tree {
                 bad[rng.below(32) as usize] ^= 1 << rng.below(8);
                 check(proof, &keys, &bad, tree, &mut seen, &mut cases);
             }
-            // a changed leaf byte: first and last byte of the values and of the salt, of each of the 22 openings
+            // a changed leaf byte: first and last byte of the values and of the salt, of each of the 17 openings
             for tree in 0..3 {
                 let keys = keys_for(tree, &p.queries);
-                for opening in 0..22 {
+                for opening in 0..17 {
                     for (lo, hi) in LEAF_RANGES[tree] {
                         for at in [lo, hi - 1] {
                             let mut copy = proof.to_vec();
@@ -3036,24 +3105,24 @@ mod differential_merged_tree {
             // other query sets over the honest proof (arbitrary indices including the domain edges, and duplicates:
             // equal folded indices with differing leaves, and with leaves made equal)
             for round in 0..300 {
-                let mut q = [0u32; 22];
+                let mut q = [0u32; 17];
                 for x in &mut q {
                     *x = match rng.below(6) {
                         0 => [0u32, 1, 2, 3, (1 << 18) - 1, (1 << 18) - 2][rng.below(6) as usize],
-                        1 => p.queries[rng.below(22) as usize],
+                        1 => p.queries[rng.below(17) as usize],
                         _ => rng.below(1 << 18) as u32,
                     };
                 }
                 if round % 3 == 0 {
                     // folded duplicates: indices equal modulo 4
-                    let j = rng.below(22) as usize;
-                    let k = rng.below(22) as usize;
+                    let j = rng.below(17) as usize;
+                    let k = rng.below(17) as usize;
                     q[j] = (q[k] & !3) | rng.below(4) as u32;
                 }
                 let mut copy = proof.to_vec();
                 if round % 3 == 1 {
                     // make opening j a copy of opening k, so duplicates agree
-                    let (j, k) = (rng.below(22) as usize, rng.below(22) as usize);
+                    let (j, k) = (rng.below(17) as usize, rng.below(17) as usize);
                     q[j] = q[k];
                     let src = compact::OFF_OPENINGS + k * OPENING;
                     let dst = compact::OFF_OPENINGS + j * OPENING;
@@ -3102,8 +3171,8 @@ fn final_sumcheck_vectors<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H
 fn final_sumcheck_rounds<H: Digest32>(p: &Prepared, claim: E, rhs2: E, mut f: Vec<E>, relation: &[E], query: &[K], hash: H) -> Vec<u8> {
     // The final sumcheck continues the opening transcript after rho; it does not start a new one.
     let mut t = Transcript::resume(hash, p.state);
-    let lambda = t.scalar_k(ROW_CLAIMS, &claims_bytes(claim, rhs2));
-    let mut u: Vec<E> = (0..64).map(|j| relation[j].add(E::from_qm31(query[j].mul(lambda)))).collect();
+    let lambda = t.scalar(ROW_CLAIMS, &claims_bytes(claim, rhs2), false);
+    let mut u: Vec<E> = (0..64).map(|j| relation[j].add(lambda.mul_qm31(query[j]))).collect();
     let half = M31(1 << 30);
     let mut out = Vec::new();
     for b in 0..6 {
@@ -3117,9 +3186,9 @@ fn final_sumcheck_rounds<H: Digest32>(p: &Prepared, claim: E, rhs2: E, mut f: Ve
         let c2 = s2.sub(s1).sub(s1).add(s0).mul_m31(half);
         out.extend_from_slice(&s0.to_le_bytes());
         out.extend_from_slice(&c2.to_le_bytes());
-        let r = t.scalar_k(ROW_ROUND + b as u8, &out[64 * b..64 * b + 64]);
-        f = (0..n).map(|m| f[2 * m].add(f[2 * m + 1].sub(f[2 * m]).mul_qm31(r))).collect();
-        u = (0..n).map(|m| u[2 * m].add(u[2 * m + 1].sub(u[2 * m]).mul_qm31(r))).collect();
+        let r = t.scalar(ROW_ROUND + b as u8, &out[64 * b..64 * b + 64], false);
+        f = (0..n).map(|m| f[2 * m].add(f[2 * m + 1].sub(f[2 * m]).mul(r))).collect();
+        u = (0..n).map(|m| u[2 * m].add(u[2 * m + 1].sub(u[2 * m]).mul(r))).collect();
     }
     out
 }
@@ -3140,7 +3209,7 @@ pub(super) fn pack<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Re
     for tree in 0..3 {
         let mut known: Vec<((u32, u32), [u8; 32])> = Vec::new();
         for batch in 0..2 {
-            let (lo, hi) = if batch == 0 { (0, SPLIT) } else { (SPLIT, 22) };
+            let (lo, hi) = if batch == 0 { (0, SPLIT) } else { (SPLIT, 17) };
             let positions = supplied_positions(&distinct_sorted(&p.queries[lo..hi], tree == 2));
             let nodes = slot(proof, 3 * batch + tree);
             if 32 * positions.len() > nodes.len() {
@@ -3172,18 +3241,19 @@ pub(super) fn pack<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Re
 /// `(claim, rhs2, f, W, w)`. Host and test use only.
 #[cfg(any(test, feature = "prover"))]
 #[allow(clippy::type_complexity)]
-fn final_sumcheck_vectors<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<(Box<Prepared>, E, E, Vec<E>, Vec<E>, Vec<K>), Error> {
+fn final_sumcheck_vectors<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H) -> Result<(Box<Prepared>, E, E, Vec<E>, Vec<E>, Vec<E>), Error> {
     parse_shape(proof)?;
     canonical_scan(proof)?;
     let mut g = [E::ZERO; 29];
-    let p = prepare_packed(public, proof, hash, Hook::NONE, &mut g)?;
+    let mut p = prepare_packed(public, proof, hash, Hook::NONE, &mut g)?;
     let geometry = QueryGeometry::for_range(&p.queries, 0, QUERIES)?;
     let openings = &proof[compact::OFF_OPENINGS..compact::OFF_NODES];
-    let sums = fold_sums(openings, &p.queries, p.rho, &p.alpha, &g, &geometry, Hook::NONE)?;
+    let w=wide_batch(&mut p,hash)?;
+    let sums=wide_folds(&p,&w,openings,&g,&geometry,Hook::NONE)?;
     let v = relation_view(proof)?;
     let mut claim = finish_relation_round(v.round0, p.alpha[0], p.claim, 0)?;
     claim = finish_relation_round(v.round1, p.alpha[1], claim, 1)?;
-    let dual_weights = Weights::new(p.variant, &p.semantic_alpha, &p.z)?;
+    let dual_weights=crate::weights::PointWeights::new(**p.point_alpha.as_ref().ok_or(Error::Parse)?,&p.z)?;
     let kp = powers::<7>(p.kappa);
     let mut f = Vec::with_capacity(64);
     let mut j = 0;
@@ -3200,24 +3270,32 @@ fn final_sumcheck_vectors<H: Digest32>(public: Public<'_>, proof: &[u8], hash: H
         relation.push(w);
         j += 1;
     }
-    let mut a = Accumulator::new(Variant::S2)?;
-    let mut pending = BatchedWeights::new(&a.weights)?;
-    accumulate_weights(&p, &mut a, &geometry, &mut pending);
-    pending.finish(&mut a.weights);
-    Ok((p, claim, sums.rhs2, f, relation, a.weights))
+    let mut query=alloc::vec![E::ZERO;64];
+    for i in 0..QUERIES {
+        let z=geometry.line_z[i];
+        let mut node=z.mul(z).double().sub(M31::ONE);
+        let mut basis=[M31::ONE;64];
+        for b in 0..6 {
+            let n=1usize<<b;
+            for j in 0..n {basis[n+j]=basis[j].mul(node);}
+            node=node.mul(node).double().sub(M31::ONE);
+        }
+        for j in 0..64 {query[j]=query[j].add(w[i].mul_m31(basis[j]));}
+    }
+    Ok((p,claim,sums.rhs2,f,relation,query))
 }
 
 /// Honest sumcheck prover for `sum_j f_j u_j` with `u = W + lambda w`, on the
 /// transcript the verifier uses, given the claims the verifier will bind.
 #[cfg(any(test, feature = "prover"))]
-fn final_sumcheck_rounds<H: Digest32>(p: &Prepared, claim: E, rhs2: E, mut f: Vec<E>, relation: &[E], query: &[K], hash: H) -> Vec<u8> {
+fn final_sumcheck_rounds<H: Digest32>(p: &Prepared, claim: E, rhs2: E, mut f: Vec<E>, relation: &[E], query: &[E], hash: H) -> Vec<u8> {
     // The final sumcheck continues the opening transcript after rho; it does not start a new one.
     let mut t = Transcript::resume(hash, p.state);
-    let lambda = t.scalar_k(ROW_CLAIMS, &claims_bytes(claim, rhs2));
+    let lambda = t.scalar(ROW_CLAIMS, &claims_bytes(claim, rhs2), false);
     let mut u = Vec::with_capacity(64);
     let mut j = 0;
     while j < 64 {
-        u.push(relation[j].add(E::from_qm31(query[j].mul(lambda))));
+        u.push(relation[j].add(lambda.mul(query[j])));
         j += 1;
     }
     let half = M31(1 << 30u32);
@@ -3233,18 +3311,18 @@ fn final_sumcheck_rounds<H: Digest32>(p: &Prepared, claim: E, rhs2: E, mut f: Ve
         let c2 = s2.sub(s1).sub(s1).add(s0).mul_m31(half);
         out.extend_from_slice(&s0.to_le_bytes());
         out.extend_from_slice(&c2.to_le_bytes());
-        let r = t.scalar_k(ROW_ROUND + b as u8, &out[64 * b..64 * b + 64]);
+        let r = t.scalar(ROW_ROUND + b as u8, &out[64 * b..64 * b + 64], false);
         let mut next_f = Vec::with_capacity(n);
         let mut m = 0;
         while m < n {
-            next_f.push(f[2 * m].add(f[2 * m + 1].sub(f[2 * m]).mul_qm31(r)));
+            next_f.push(f[2 * m].add(f[2 * m + 1].sub(f[2 * m]).mul(r)));
             m += 1;
         }
         f = next_f;
         let mut next_u = Vec::with_capacity(n);
         let mut m = 0;
         while m < n {
-            next_u.push(u[2 * m].add(u[2 * m + 1].sub(u[2 * m]).mul_qm31(r)));
+            next_u.push(u[2 * m].add(u[2 * m + 1].sub(u[2 * m]).mul(r)));
             m += 1;
         }
         u = next_u;
@@ -3301,4 +3379,284 @@ pub(super) fn base_lane_pinned(openings: &[u8], circle: &[[K; 4]], lane: usize) 
     })
 }
 
+}
+
+#[inline(never)]
+fn oct_parents<H:Digest32>(hash:H, root:&[u8;32], ix:&mut [u32;17],
+    val:&mut [[u8;32];17], mut n:usize, nodes:&[u8])->Result<(),Error> {
+    let mut at=0usize;
+    let prefix8:[u8;2]=[0x52,8];
+    let mut tmp=[0u8;32];
+    for _level in 0..8 {
+        let mut i=0usize;
+        let mut w=0usize;
+        while i<n {
+            let parent=ix[i]>>3;
+            if i+1==n || ix[i+1]>>3!=parent {
+                let sib=nodes.get(at..at+224).ok_or(Error::Parse)?;
+                let slot=(ix[i] as usize)&7;
+                if slot==0 {
+                    hash.digest_into(&[&prefix8, &val[i], sib], &mut tmp);
+                } else if slot==7 {
+                    hash.digest_into(&[&prefix8, sib, &val[i]], &mut tmp);
+                } else {
+                    let cut=slot*32;
+                    hash.digest_into(&[&prefix8, &sib[..cut], &val[i], &sib[cut..]], &mut tmp);
+                }
+                val[w]=tmp;
+                at+=224;
+                ix[w]=parent;
+                w+=1;
+                i+=1;
+                continue;
+            }
+            let mut slices:[&[u8];10]=[&[];10];
+            slices[0]=&prefix8;
+            let mut k=1usize;
+            let mut next=0usize;
+            while i<n && ix[i]>>3==parent {
+                let slot=(ix[i] as usize)&7;
+                if slot>next {
+                    let end=at+32*(slot-next);
+                    slices[k]=nodes.get(at..end).ok_or(Error::Parse)?;
+                    k+=1;
+                    at=end;
+                }
+                slices[k]=&val[i];
+                k+=1;
+                next=slot+1;
+                i+=1;
+            }
+            if next<8 {
+                let end=at+32*(8-next);
+                slices[k]=nodes.get(at..end).ok_or(Error::Parse)?;
+                k+=1;
+                at=end;
+            }
+            hash.digest_into(&slices[..k], &mut tmp);
+            val[w]=tmp;
+            ix[w]=parent;
+            w+=1;
+        }
+        n=w;
+    }
+    if n!=1 || ix[0]!=0 || val[0]!=*root {return Err(Error::Merkle);}
+    if nodes[at..].chunks_exact(8).any(|b|u64::from_le_bytes(b.try_into().unwrap())!=0) {
+        return Err(Error::Parse);
+    }
+    Ok(())
+}
+
+#[inline(never)]
+fn checked_geometry(queries:&[u32;QUERIES], hints:&[u8])->Result<QueryGeometry,Error> {
+    use aspis_core::r0::domain;
+    if hints.len()!=20*QUERIES {return Err(Error::Parse);}
+    let mut inverses=Vec::with_capacity(QUERIES);
+    let mut line_z=Vec::with_capacity(QUERIES);
+    for (&query,row) in queries.iter().zip(hints.chunks_exact(20)) {
+            let u=query as usize;
+            let fibre=domain::FibreIndex::new(u).map_err(|_|Error::Query)?;
+            let domain::Point{x:circle_x,y:circle_y}=crate::fast_domain::fibre_point(fibre);
+            let line_x=crate::fast_domain::line_node(domain::FibreIndex::new(u/4*4).map_err(|_|Error::Query)?);
+            let line_y=crate::fast_domain::line_node(domain::FibreIndex::new(u/4*4+3).map_err(|_|Error::Query)?);
+            let z=line_x.mul(line_x).double().sub(M31::ONE);
+
+        let check=|d:M31,bytes:&[u8]|->Result<M31,Error>{
+            let x=M31(u32::from_le_bytes(bytes.try_into().map_err(|_|Error::Parse)?));
+            if x.0>=2147483647 || x.mul(d)!=M31::ONE {return Err(Error::Query);}
+            Ok(x)
+        };
+        inverses.push([check(circle_x,&row[..4])?,check(circle_y,&row[4..8])?,
+            check(line_x,&row[8..12])?,check(line_y,&row[12..16])?,check(z,&row[16..])?]);
+        line_z.push(z);
+    }
+    Ok(QueryGeometry{start:0,inverses,line_z})
+}
+
+#[inline(never)]
+fn projected(weights: &[E], high: bool, geometry: &QueryGeometry) -> Result<Coefficients, Error> {
+    let mut line = aspis_core::r0::heap::filled(QUERIES, [K::ZERO; 6]).map_err(|_| Error::Allocation)?;
+    let mut circle = aspis_core::r0::heap::filled(QUERIES, [K::ZERO; 4]).map_err(|_| Error::Allocation)?;
+    let mut powers = aspis_core::r0::heap::filled(QUERIES, K::ZERO).map_err(|_| Error::Allocation)?;
+
+    for i in 0..QUERIES {
+        let power = if high { weights[i].c1() } else { weights[i].c0() };
+        let [ix, iy, lx, ly, lz] = *geometry.for_query(i);
+        let r = power.mul_m31(QUARTER);
+        circle[i] = [r, r.mul_m31(iy), r.mul_m31(ix), r.mul_m31(ix.mul(iy))];
+        let rz = r.mul_m31(lz);
+        #[cfg(feature = "fold-shared")]
+        {
+            // G6 uses only the first and fourth entries.
+            let _ = (lx, ly);
+            line[i] = [r, K::ZERO, K::ZERO, rz, K::ZERO, K::ZERO];
+        }
+        #[cfg(not(feature = "fold-shared"))]
+        {
+            line[i] = [r, r.mul_m31(lx), r.mul_m31(ly), rz, rz.mul_m31(lx), rz.mul_m31(ly).neg()];
+        }
+        powers[i] = power;
+
+    }
+    Ok(Coefficients { circle, line, rho: powers })
+}
+#[inline(never)]
+fn wide_batch<H:Digest32>(p:&mut Prepared,hash:H)->Result<Vec<E>,Error>{
+    let mut t=Transcript::resume(hash,p.state);
+    let r=t.scalar(65,&[],false);
+    p.state=t.state;
+    let a=r.c0();
+    let b=r.c1().c0.a;
+    let mut x=K::ONE;
+    let mut y=M31::ONE;
+    let mut w=aspis_core::r0::heap::filled(QUERIES,E::ZERO).map_err(|_|Error::Allocation)?;
+    for item in &mut w {
+        *item=E::new(x,K::from_cm31(aspis_core::field::CM31::from_m31(y)));
+        x=x.mul(a);
+        y=y.mul(b);
+    }
+    Ok(w)
+}
+#[inline(never)]
+fn wide_folds(p:&Prepared,w:&[E],openings:&[u8],g:&[E;29],geo:&QueryGeometry,hook:Hook)->Result<FoldSums,Error>{
+    if openings.len()!=QUERIES*OPENING {return Err(Error::Parse);}
+    let c=projected(w,false,geo)?;
+    let merged=joint_base(openings,g,geo,w,&c.circle)?;
+    let lhs1=cubic(p.alpha[0],merged);
+    let (rhs1,rhs2)=line_sums(openings,p,&c,w,geo)?;
+    Ok(FoldSums{lhs1,rhs1,rhs2})
+}
+
+#[inline(never)]
+fn joint_base(openings:&[u8],g:&[E;29],geo:&QueryGeometry,w:&[E],circle:&[[K;4]])->Result<[E;4],Error> {
+    let mut raw=aspis_core::r0::heap::filled(760,0u64).map_err(|_|Error::Allocation)?;
+    let acc:&mut [u64;760]=raw.as_mut_slice().try_into().map_err(|_|Error::Allocation)?;
+    for i in 0..QUERIES {
+        let q:&[u8;608]=openings[i*OPENING..i*OPENING+608].try_into().map_err(|_|Error::Parse)?;
+        let [ix,iy,_,_,_]=*geo.for_query(i);
+        let r=w[i].c1().c0.a.mul(QUARTER);
+        let high=[r,r.mul(iy),r.mul(ix),r.mul(ix).mul(iy)];
+        let mut l=[0u64;20];
+        for k in 0..4 {
+            let v=circle[i][k];
+            l[5*k]=v.c0.a.0 as u64;
+            l[5*k+1]=v.c0.b.0 as u64;
+            l[5*k+2]=v.c1.a.0 as u64;
+            l[5*k+3]=v.c1.b.0 as u64;
+            l[5*k+4]=high[k].0 as u64;
+        }
+    for lane in 0..38 {
+        let (at,stride)=if lane<30 {(4*lane,120)} else {(480+4*(lane-30),32)};
+        let read = |o: usize| u64::from(u32::from_le_bytes([q[o], q[o + 1], q[o + 2], q[o + 3]]));
+        let (v0, v1, v2, v3) = (read(at), read(stride + at), read(2*stride + at), read(3*stride + at));
+        let u = v0 + v1;
+        let w = v2 + v3;
+        let x = v0 + P64 - v1;
+        let y = v3 + P64 - v2;
+        let fold = |z: u64| (z & P64) + (z >> 31u32);
+        let signed = [fold(u + w), fold(x + y), fold(u + 2 * P64 - w), fold(x + 2 * P64 - y)];
+        let base = 20 * lane;
+        for k in 0..4 {
+            for j in 0..5 {
+                acc[base + 5 * k + j] += l[5 * k + j] * signed[k];
+            }
+        }
+    }
+        if i%3==2 {
+            for block in acc.chunks_exact_mut(20) {
+                block[0]=(block[0]&P64)+(block[0]>>31);
+                block[1]=(block[1]&P64)+(block[1]>>31);
+                block[2]=(block[2]&P64)+(block[2]>>31);
+                block[3]=(block[3]&P64)+(block[3]>>31);
+                block[4]=(block[4]&P64)+(block[4]>>31);
+                block[5]=(block[5]&P64)+(block[5]>>31);
+                block[6]=(block[6]&P64)+(block[6]>>31);
+                block[7]=(block[7]&P64)+(block[7]>>31);
+                block[8]=(block[8]&P64)+(block[8]>>31);
+                block[9]=(block[9]&P64)+(block[9]>>31);
+                block[10]=(block[10]&P64)+(block[10]>>31);
+                block[11]=(block[11]&P64)+(block[11]>>31);
+                block[12]=(block[12]&P64)+(block[12]>>31);
+                block[13]=(block[13]&P64)+(block[13]>>31);
+                block[14]=(block[14]&P64)+(block[14]>>31);
+                block[15]=(block[15]&P64)+(block[15]>>31);
+                block[16]=(block[16]&P64)+(block[16]>>31);
+                block[17]=(block[17]&P64)+(block[17]>>31);
+                block[18]=(block[18]&P64)+(block[18]>>31);
+                block[19]=(block[19]&P64)+(block[19]>>31);
+
+            }
+        }
+    }
+    let mut first:[EbyKDot;4]=core::array::from_fn(|_|EbyKDot::new());
+    let mut base=[[0u64;8];4];
+    for j in 0..26 {
+        let x=g[j].to_limbs();
+        for k in 0..4 {
+            let a=20*j+5*k;
+            first[k].push_lean(g[j],k_of([acc[a],acc[a+1],acc[a+2],acc[a+3]]));
+            let y=M31::reduce_u64(acc[a+4]).0 as u64;
+            for t in 0..8 {base[k][t]+=x[t] as u64*y;}
+        }
+        if j%3==2 {for row in &mut base {for v in row {*v=(*v&P64)+(*v>>31);}}}
+    }
+    let mut high=[E::ZERO;4];
+    for k in 0..4 {
+        high[k]=E::from_limbs(base[k].map(|x|M31::reduce_u64(x).0)).ok_or(Error::Parse)?;
+    }
+    for (j,offset) in [(26,30),(27,34),(28,26)] {
+        for k in 0..4 {
+            let a=offset*20+5*k;
+            // Fold each entry below 2^34 before forming signed combinations.
+            let x=|i:usize,j:usize|{let v=acc[a+20*i+j];(v&P64)+(v>>31)};
+            let u=x(2,2)+9*P64-x(3,3);
+            let v=x(2,3)+x(3,2);
+            let low=k_of([
+                x(0,0)+30*P64-x(1,1)+2*u-v,
+                x(0,1)+x(1,0)+u+2*v,
+                x(0,2)+x(2,0)+20*P64-x(1,3)-x(3,1),
+                x(0,3)+x(1,2)+x(2,1)+x(3,0),
+            ]);
+            first[k].push_lean(g[j],low);
+            let h=k_of(core::array::from_fn(|t|acc[a+20*t+4]));
+            high[k]=high[k].add(g[j].mul_qm31(h));
+        }
+    }
+    Ok(core::array::from_fn(|k|join_parts(first[k].value(),high[k])))
+}
+#[inline(always)]
+fn join_parts(x:E,y:E)->E {x.add(E::new(y.c1().mul(E::U),y.c0()))}
+#[inline(never)]
+fn line_sums(openings:&[u8],p:&Prepared,c:&Coefficients,weights:&[E],geo:&QueryGeometry)->Result<(E,E),Error> {
+    let mut lo:[EbyKDot;5]=core::array::from_fn(|_|EbyKDot::new());
+    let mut hi=[[0u64;8];5];
+    for i in 0..QUERIES {
+        let q=&openings[i*OPENING..(i+1)*OPENING];
+        let v:[E;4]=core::array::from_fn(|s|field(&q[672..800],s));
+        let [_,_,lx,ly,lz]=*geo.for_query(i);
+        let u=v[0].add(v[1]);
+        let t=v[2].add(v[3]);
+        let a=v[0].sub(v[1]).mul_m31(lx);
+        let b=v[3].sub(v[2]).mul_m31(ly);
+        let high=weights[i].c1().c0.a;
+        let h=high.mul(QUARTER);
+        let hz=h.mul(lz);
+        let l=c.line[i][0];
+        let lz=c.line[i][3];
+        let vals=[u.add(t),a.add(b),u.sub(t),a.sub(b),v[p.queries[i] as usize%4]];
+        let low=[l,l,lz,lz,c.rho[i]];
+        let scale=[h,h,hz,hz,high];
+        for k in 0..5 {
+            lo[k].push_lean(vals[k],low[k]);
+            let limbs=vals[k].to_limbs();
+            for j in 0..8 {hi[k][j]+=limbs[j] as u64 * scale[k].0 as u64;}
+        }
+        if i%3==2 {for row in &mut hi {for x in row {*x=(*x&P64)+(*x>>31);}}}
+    }
+    let mut out=[E::ZERO;5];
+    for k in 0..5 {
+        let upper=E::from_limbs(hi[k].map(|x|M31::reduce_u64(x).0)).ok_or(Error::Parse)?;
+        out[k]=join_parts(lo[k].value(),upper);
+    }
+    Ok((out[4],cubic(p.alpha[1],[out[0],out[1],out[2],out[3]])))
 }

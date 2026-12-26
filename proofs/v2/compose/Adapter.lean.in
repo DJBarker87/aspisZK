@@ -1,0 +1,46 @@
+import compose.RefinementInterfaces
+import f10.Joint
+import f10.Occupancy
+
+open scoped Classical V2.Sound.Concrete
+noncomputable section
+set_option autoImplicit false
+set_option maxRecDepth 4096
+set_option maxHeartbeats 700000
+
+namespace V2.Compose
+open Aeneas Aeneas.Std
+open V2.Funds5 V2.Funds5P V2.Funds2.RuntimeRows24 V2.Funds10 V2.Funds5P.Pin5VerifierCpi
+open AspisV2.aspis_r1_cost_probe AspisV2.aspis_statement.pool_v1.f5w24_types
+open V2.Sound.RO V2.Sound.RO.Exchange
+
+structure Call where
+  pub : PairForestTerminalStatement24
+  slices : f5w24_verify.CanonicalPublicSlices
+  proof : Slice U8
+
+def Call.run (c : Call) (d : AspisV2.aspis_core.digest.Digest32 AspisV2.SolanaDigest) :=
+  f5w24_one_tx.verify_unobserved_with_slices d c.pub (some c.slices) c.proof ()
+
+def Call.actual (c : Call) :=
+  c.run AspisV2.SolanaDigest.Insts.Aspis_coreDigestDigest32 = Result.ok (.Ok ())
+
+def Call.recorded (c : Call) (z : Exchange.Trace) :=
+  c.run (V2.Refine.Iff.pureDispatch (V2.Refine.Fwd8.recordedHandler z)) = Result.ok (.Ok ())
+
+-- INSERT_VERIFIED
+
+def Invoked (q : Query) (c : Call) : Prop :=
+  ∃ id accounts vec,
+    AspisV2.r1_pool_adapter_w24.process_w24 id accounts q.data = .ok (.Ok vec) ∧
+    alloc.vec.Vec.deref vec = q.ret ∧ VerifiedAt c id accounts q.data vec
+
+theorem invoked_of_accepted {p : PK} {q : Query} (ok : AcceptedW24 p q) :
+    ∃ c, Invoked q c ∧ c.actual := by
+  obtain ⟨_,_,_,_,_,_,_,_,_,ver,acc,vec,_,_,_,_,
+    _,_,_,_,_,_,_,_,_,_,_,_,run,_,verified,ret,_⟩ := ok
+  obtain ⟨c,hc,ha⟩ := call_of_verified verified
+  exact ⟨c,⟨ver.key,acc,vec,run,ret,hc⟩,ha⟩
+
+#print axioms invoked_of_accepted
+end V2.Compose

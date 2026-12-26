@@ -1,0 +1,217 @@
+--- ../devnet5/run_devnet5.py	2026-12-23 10:18:27
++++ run_edgenet2.py	2026-12-23 10:30:51
+@@ -217,6 +217,7 @@
+     cu_limit: int = 400_000,
+     expect_fail: bool = False,
+     tx_retries: int = 4,
++    simulate_first: bool = False,
+ ) -> dict[str, Any]:
+     last_err: Exception | None = None
+     for attempt in range(tx_retries):
+@@ -232,6 +233,21 @@
+             },
+         )
+         wire = bytes.fromhex(signed["wire_hex"])
++        sim = None
++        if simulate_first:
++            # EDGENET2: Edgenet transaction metadata carries no logs and no returnData, so the
++            # transaction is simulated once, immediately before it is sent, to read its return data.
++            sim_res = rpc.call("simulateTransaction", [
++                base64.b64encode(wire).decode("ascii"),
++                {"encoding": "base64", "sigVerify": False, "commitment": "confirmed"},
++            ])["value"]
++            sim_rd = (sim_res.get("returnData") or {}).get("data")
++            sim = {
++                "err": sim_res.get("err"),
++                "units_consumed": sim_res.get("unitsConsumed"),
++                "return_data": base64.b64decode(sim_rd[0], validate=True) if sim_rd else b"",
++                "log_lines": len(sim_res.get("logs") or []),
++            }
+         try:
+             sig = rpc.send_raw_tx(wire, skip_preflight=expect_fail)
+             tx = rpc.confirm_and_fetch(sig)
+@@ -276,6 +292,7 @@
+             "wire_bytes": len(wire),
+             "return_data": ret_data,
+             "logs": logs,
++            "simulation": sim,
+         }
+     raise RuntimeError(f"send_tx_v1 failed: {last_err}")
+ 
+@@ -317,6 +334,16 @@
+     ap.add_argument("--litesvm-matrix-json", type=Path, default=None)
+     ap.add_argument("--skip-deploy", action="store_true")
+     ap.add_argument("--resume-existing-assets", action="store_true")
++    # EDGENET2: continue on an existing deployment whose AS2I, Registry V1, deposits and
++    # checkpoint 0 are already on chain (run1 stopped at the first settlement).  Skips those
++    # sends, recomputes the deterministic notes offline and reads checkpoint 0 from the chain.
++    ap.add_argument("--resume-after-checkpoint", action="store_true")
++    ap.add_argument("--stage-tag-prefix", default="d5")
++    # EDGENET2: a settlement that landed in an earlier invocation (CASE=SIGNATURE).  The case is
++    # not re-staged or re-settled; its transaction is fetched from the chain.  Edgenet's RPC
++    # returns neither logs nor returnData in transaction metadata, so its return-data hash is
++    # not available for such a case.
++    ap.add_argument("--adopt-settled", action="append", default=[], metavar="CASE=SIGNATURE")
+     return ap.parse_args()
+ 
+ 
+@@ -551,6 +578,8 @@
+     lifecycle_records: dict[str, Any] = {"spl": {}, "sol": {}}
+ 
+     for label, native, asset_id in (("spl", False, 77), ("sol", True, 1)):
++        if args.resume_after_checkpoint:
++            break
+         pinfo = addrs[label]
+         init_res = call_helper(args.helper_bin, {
+             "action": "build_init_w24",
+@@ -670,7 +699,47 @@
+     pool_lane_commits: dict[str, list[list[str]]] = {"spl": [[] for _ in range(8)], "sol": [[] for _ in range(8)]}
+     pool_checkpoints: dict[str, dict[str, Any]] = {}
+ 
++    if args.resume_after_checkpoint:
++        # Recompute the eight deterministic notes per pool offline (no transaction is sent),
++        # then read checkpoint 0 from the chain.
++        _ck_names = {a["name"]: a["address"] for a in ledger["accounts"]}
++        for label, native, asset_id in (("spl", False, 77), ("sol", True, 1)):
++            lane_counts = [0] * 8
++            base_seed = 0x20000000 if not native else 0x10000000
++            for lane_id in range(8):
++                amount = 50 if lane_id < 4 else 1
++                req = {
++                    "action": "build_deposit_w24",
++                    "pool_program": pool_pk,
++                    "payer": payer_pk,
++                    "native": native,
++                    "asset_id": asset_id,
++                    "lane_id": lane_id,
++                    "note_seed": base_seed + lane_id + 1,
++                    "amount": amount,
++                    "encrypted_payload_hex": ("ab" * 32) if lane_id == 0 else "",
++                    "lane_leaf_counts": lane_counts,
++                }
++                if not native:
++                    req["spl_mint"] = mint_pk
++                    req["source_token_account"] = spl_src_pk
++                    req["depositor_authority"] = spl_src_owner_pk
++                dep_out = call_helper(args.helper_bin, req)
++                lane_counts[lane_id] += 1
++                pool_lane_commits[label][lane_id].append(dep_out["note"]["commitment_hex"])
++                if lane_id < 4:
++                    pool_notes[label].append(dep_out["note"])
++            ck_addr = _ck_names[f"{label}_checkpoint_0"]
++            ck_info = rpc.get_account_info(ck_addr)
++            pool_checkpoints[label] = {
++                "address": ck_addr,
++                "raw_hex": base64.b64decode(ck_info["data"][0], validate=True).hex(),
++            }
++            log(f"Resumed {label.upper()}: notes recomputed, checkpoint 0 = {ck_addr}")
++
+     for label, native, asset_id in (("spl", False, 77), ("sol", True, 1)):
++        if args.resume_after_checkpoint:
++            break
+         pinfo = addrs[label]
+         lane_counts = [0] * 8
+         dep_cus: list[int] = []
+@@ -776,7 +845,7 @@
+         vault_pk = pinfo["vault"]
+ 
+         all_lanes_raw = [rpc.get_account_bytes(l["address"]).hex() for l in pinfo["lanes"]]
+-        tag = f"d5{idx}"
++        tag = f"{args.stage_tag_prefix}{idx}"
+         prove_req = {
+             "action": "prove_payment",
+             "pool_program": pool_pk,
+@@ -817,9 +886,11 @@
+         )
+ 
+         # Create staging accounts (proof + vcheck) and record immediately in ledger
++        adopted_sig = dict(a.split("=", 1) for a in args.adopt_settled).get(case_name)
+         t_stage0 = time.monotonic()
+-        cs_tx = send_tx_v1(rpc, args.helper_bin, [payer_kp], p_out["create_staging_ixs"], cu_limit=100_000)
+-        total_tx_fees += cs_tx["fee_lamports"]
++        if adopted_sig is None:
++            cs_tx = send_tx_v1(rpc, args.helper_bin, [payer_kp], p_out["create_staging_ixs"], cu_limit=100_000)
++            total_tx_fees += cs_tx["fee_lamports"]
+         upload_rec = {
+             "name": f"upload_staging_{tag}", "kind": "upload_staging",
+             "address": p_out["proof_address"], "owner": upload_pk,
+@@ -832,12 +903,19 @@
+             "seed": p_out["vcheck_seed"], "rent_lamports": vcheck_rent,
+             "recoverable": True, "status": "open",
+         }
+-        ledger["accounts"].extend([upload_rec, vcheck_rec])
+-        save_json_atomic(ledger_path, ledger)
++        if adopted_sig is None:
++            ledger["accounts"].extend([upload_rec, vcheck_rec])
++            save_json_atomic(ledger_path, ledger)
++        else:
++            # entries written by the earlier invocation
++            upload_rec = next(a for a in ledger["accounts"] if a["name"] == upload_rec["name"])
++            vcheck_rec = next(a for a in ledger["accounts"] if a["name"] == vcheck_rec["name"])
+ 
+         # Stage chunks via aspis-upload
+-        write_ixs = p_out["upload_write_ixs"]
+-        if args.upload_concurrency <= 1:
++        write_ixs = [] if adopted_sig is not None else p_out["upload_write_ixs"]
++        if adopted_sig is not None:
++            pass
++        elif args.upload_concurrency <= 1:
+             for wix in write_ixs:
+                 wtx = send_tx_v1(rpc, args.helper_bin, [payer_kp], [wix], cu_limit=100_000)
+                 total_tx_fees += wtx["fee_lamports"]
+@@ -849,7 +927,7 @@
+                 for wfee in ex.map(_send_chunk, write_ixs):
+                     total_tx_fees += wfee
+         stage_s = time.monotonic() - t_stage0
+-        staging_tx_count = 1 + len(write_ixs)
++        staging_tx_count = (1 + len(p_out["upload_write_ixs"])) if adopted_sig is None else 19
+         log(f"[{idx + 1}/8] Staged {case_name}: {staging_tx_count} txs in {stage_s:.2f}s")
+ 
+         # Protected account set for byte-exact negative checks
+@@ -910,15 +988,32 @@
+         v0, d0, p0 = _bal(vault_pk), _bal(dest_pk), _bal(payout_pk)
+ 
+         # Settle verification + pool transition in ONE TxV1 transaction
+-        settle = send_tx_v1(rpc, args.helper_bin, [payer_kp], p_out["settle_ixs"], cu_limit=SETTLE_CU_LIMIT)
++        if adopted_sig is None:
++            settle = send_tx_v1(rpc, args.helper_bin, [payer_kp], p_out["settle_ixs"], cu_limit=SETTLE_CU_LIMIT, simulate_first=True)
++        else:
++            _tx = rpc.confirm_and_fetch(adopted_sig)
++            _m = _tx["meta"]
++            assert _m["err"] is None
++            settle = {
++                "signature": adopted_sig, "slot": int(_tx["slot"]), "err": None,
++                "cu_consumed": int(_m["computeUnitsConsumed"]), "fee_lamports": int(_m["fee"]),
++                "wire_bytes": None, "return_data": b"", "logs": [], "simulation": None,
++            }
+         total_tx_fees += settle["fee_lamports"]
+         cu_used = settle["cu_consumed"]
+         assert cu_used <= SETTLE_CU_LIMIT, f"{case_name} CU {cu_used} > {SETTLE_CU_LIMIT}"
+-        ret_data = settle["return_data"]
++        # Return data: Edgenet metadata omits it, so it comes from the simulation run just before the send.
++        sim = settle.get("simulation")
++        ret_data = settle["return_data"] or (sim["return_data"] if sim else b"")
+         ret_sha = hashlib.sha256(ret_data).hexdigest()
+-        assert len(ret_data) == 888 and ret_sha == p_out["expected_return_data_sha256"], (
+-            f"{case_name} return data mismatch: len={len(ret_data)} got={ret_sha} exp={p_out['expected_return_data_sha256']}"
+-        )
++        if sim is not None:
++            assert sim["err"] is None, f"{case_name} pre-send simulation failed: {sim['err']}"
++            ret_source = "simulateTransaction immediately before send (Edgenet metadata has no returnData)"
++            assert len(ret_data) == 888 and ret_sha == p_out["expected_return_data_sha256"], (
++                f"{case_name} return data mismatch: len={len(ret_data)} got={ret_sha} exp={p_out['expected_return_data_sha256']}"
++            )
++        else:
++            ret_source = "not available: settlement adopted from an earlier invocation; Edgenet metadata has no returnData"
+         v1, d1, p1 = _bal(vault_pk), _bal(dest_pk), _bal(payout_pk)
+         unit = 1_000_000 if native else 1_000
+         exp_out = (pay_amount if withdrawal else 0) * unit
+@@ -989,6 +1084,8 @@
+             "delta_vs_litesvm": delta_cu,
+             "return_data_bytes": len(ret_data),
+             "return_data_sha256": ret_sha,
++            "return_data_source": ret_source,
++            "simulated_units_before_send": (sim or {}).get("units_consumed"),
+             "marker_address": p_out["marker_address"],
+             "marker_bytes": len(marker_raw),
+             "output_lane": p_out["output_lane"],

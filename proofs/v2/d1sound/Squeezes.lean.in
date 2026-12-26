@@ -1,0 +1,47 @@
+/-- The carries copy all 24 lanes, including the capacity. -/
+theorem squeezeRow (h : D1AirRelation s D a) (recipient : Bool)
+    (on : recipient = true → s.transfer = true) :
+    let b := if recipient then 32 else 29
+    ∀ i < 24, cellM a (16*b+11) i =
+      blockState (nullifierFinalState (rowDigest a 12 0) (noteSalt a 28))
+        (fun j => if j = 0 then FG.domain recipient else 0) 11 i := by
+  intro b
+  apply readBlock D a h.1 b (by unfold b; split <;> decide)
+  · intro i hi
+    have carry : cellM a 427 i = cellM a (16*b) i := by
+      cases recipient
+      · exact h.2.changeCarry ⟨i,hi⟩
+      · exact h.2.recipientCarry (on rfl) ⟨i,hi⟩
+    rw [← carry, finalRow h.1 i hi, openedWords h.1]
+    rfl
+  · intro i hi
+    have c : chunk s b = 0 := by cases recipient <;> simp [chunk,fixed,b]
+    rw [chunk_value D a h.1 b (by unfold b; split <;> decide) i (by rw [c]; omega) (by omega)]
+    cases recipient
+    · rfl
+    · simp [domainWord,b,on rfl] <;> rfl
+
+theorem derivedSalts (h : D1AirRelation s D a) :
+    noteSalt a 492 = FG.d1 false (rowDigest a 12 0) (noteSalt a 28) ∧
+    (s.transfer = true → noteSalt a 444 =
+      FG.d1 true (rowDigest a 12 0) (noteSalt a 28)) := by
+  constructor
+  · funext i
+    dsimp only [FG.d1,FG.squeeze,FG.packed]
+    erw [← squeezeRow h false (by simp) _ (by split <;> omega)]
+    unfold noteSalt
+    split
+    · next lt => exact (h.2.changeHead ⟨i.val,lt⟩).symm
+    · next lt => exact (h.2.changeTail ⟨i.val-4,by omega⟩).symm
+  · intro ht
+    funext i
+    dsimp only [FG.d1,FG.squeeze,FG.packed]
+    erw [← squeezeRow h true (fun _ => ht) _ (by split <;> omega)]
+    unfold noteSalt
+    split
+    · next lt => exact (h.2.recipientHead ht ⟨i.val,lt⟩).symm
+    · next lt => exact (h.2.recipientTail ht ⟨i.val-4,by omega⟩).symm
+
+#print axioms squeezeRow
+#print axioms derivedSalts
+end V2Model.Bridge

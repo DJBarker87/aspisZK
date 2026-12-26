@@ -40,6 +40,7 @@ pub mod logup;
 #[cfg(any(not(target_os = "solana"), feature = "pool-v1-kernel"))]
 pub mod pool_v1;
 pub mod poseidon2;
+pub mod poseidon24;
 pub mod spend;
 #[cfg(not(target_os = "solana"))]
 pub mod state_only_constraints;

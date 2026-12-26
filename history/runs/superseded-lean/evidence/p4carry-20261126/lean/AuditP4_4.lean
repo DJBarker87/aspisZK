@@ -1,3 +1,0 @@
-import AspisPrivacyCertificate63_69g
-#check PTOP.AspisPrivacyCertificate62.cover_distinct69
-#print axioms PTOP.AspisPrivacyCertificate62.cover_distinct69

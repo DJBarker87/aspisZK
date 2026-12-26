@@ -1,0 +1,172 @@
+/-- Classifying a 4-byte prefix equal to the bytes of a supported magic gives that magic. -/
+private theorem classify_eq {data : Slice U8} {m : PoolMagic24} (hm : m ≠ .other)
+    (h : data.val.take 4 = m.bytes) : classifyPoolMagic data = m := by
+  unfold classifyPoolMagic
+  rw [h]
+  cases m <;> first | exact absurd rfl hm | decide
+
+/-- **Exhaustive characterization of V2-PIN-6 `processor.dispatch_pool_instruction_v1`**
+(`AspisV2Pool/Funs.lean`, `3083671b...`):
+whenever `dispatch_pool_instruction_v1` returns `.ok (.Ok (.Ok ()))` on `instruction_data` of
+length `≥ 4`, the 4-byte prefix `classifyPoolMagic instruction_data` is one of the four V2 magics
+(`AS2I`, `AS2D`, `AS2C`, `ASQ2`) and the corresponding Pool handler returned `.ok (.Ok (), _)`.
+The four width-8 magics (`AS8I`, `AS8C`, `AS8D`, `ASQ8`) were retired in V2-PIN-6: the dispatch
+function has no arm for them, so they fall into the `InvalidInstructionData` branch and the
+statement is `False` for them, as it is for any other prefix.
+Before (V2-PIN-5, `funds3/WholeDispatch24.lean`): nine cases, eight handlers. -/
+theorem dispatch_pool_instruction_v1_exact
+    (program_id : solana_pubkey.Pubkey)
+    (accounts : Slice solana_account_info.AccountInfo)
+    (instruction_data : Slice U8)
+    (hLen : 4 ≤ instruction_data.val.length)
+    (hOk : processor.dispatch_pool_instruction_v1 program_id accounts instruction_data =
+      .ok (.Ok (.Ok ()))) :
+    match classifyPoolMagic instruction_data with
+    | .as2i =>
+      ∃ (rent : solana_rent.Rent) (u : Unit),
+        solana_rent.Rent.Insts.Solana_sysvarSysvar.get = .ok (.Ok rent) ∧
+        pair_forest_w24.process_pair_forest_initialize_w24
+          processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+          program_id accounts instruction_data rent () = .ok (.Ok (), u)
+    | .as2d =>
+      ∃ (rent : solana_rent.Rent) (u : Unit),
+        solana_rent.Rent.Insts.Solana_sysvarSysvar.get = .ok (.Ok rent) ∧
+        pair_forest_w24.process_pair_forest_deposit_w24
+          processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+          program_id accounts instruction_data rent () = .ok (.Ok (), u)
+    | .as2c =>
+      ∃ (rent : solana_rent.Rent) (u : Unit),
+        solana_rent.Rent.Insts.Solana_sysvarSysvar.get = .ok (.Ok rent) ∧
+        pair_forest_w24.process_pair_forest_checkpoint_w24
+          processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+          program_id accounts instruction_data rent () = .ok (.Ok (), u)
+    | .asq2 =>
+      ∃ (clock : solana_clock.Clock) (rent : solana_rent.Rent) (u : Unit),
+        AspisV2Pool.solana_clock.Clock.Insts.Solana_sysvarSysvar.get = .ok (.Ok clock) ∧
+        solana_rent.Rent.Insts.Solana_sysvarSysvar.get = .ok (.Ok rent) ∧
+        pair_forest_w24.process_pair_forest_terminal_w24
+          processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+          program_id accounts instruction_data clock.slot rent () = .ok (.Ok (), u)
+    | _ => False := by
+  unfold processor.dispatch_pool_instruction_v1 at hOk
+  obtain ⟨magic, hMagicIdx, hOk⟩ := bind_eq_ok_inv hOk
+  have hMagicVal : magic.val = instruction_data.val.take 4 := by
+    unfold core.slice.index.Slice.index core.slice.index.SliceIndexRangeToUsizeSlice
+      core.slice.index.SliceIndexRangeToUsizeSlice.index at hMagicIdx
+    have hLe : (4#usize).val ≤ instruction_data.length := hLen
+    simp only [hLe, ↓reduceIte] at hMagicIdx
+    have hEq := Result.ok_injective hMagicIdx
+    rw [← hEq, Slice.from_val]
+    rfl
+  -- Helper for rent-only branches
+  have handleRent : ∀ {F : solana_rent.Rent → Result (core.result.Result Unit solana_program_error.ProgramError × Unit)},
+      (do
+        let r ← solana_rent.Rent.Insts.Solana_sysvarSysvar.get
+        let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+        match cf with
+        | .Continue val =>
+          let (r1, _) ← F val
+          ok (core.result.Result.Ok r1)
+        | .Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (core.result.Result Unit solana_program_error.ProgramError)
+            (core.convert.FromSame solana_program_error.ProgramError) residual) = .ok (.Ok (.Ok ())) →
+      ∃ (rent : solana_rent.Rent) (u : Unit),
+        solana_rent.Rent.Insts.Solana_sysvarSysvar.get = .ok (.Ok rent) ∧
+        F rent = .ok (.Ok (), u) := by
+    intro F h
+    obtain ⟨r, hrGet, h⟩ := bind_eq_ok_inv h
+    obtain ⟨cf, hBr, h⟩ := bind_eq_ok_inv h
+    rcases try_branch_cases hBr with ⟨rent, hrOk, hCf⟩ | ⟨err, _, hCf⟩
+    · rw [hCf] at h; dsimp only at h
+      obtain ⟨⟨r1, u⟩, hF, hRet⟩ := bind_eq_ok_inv h
+      have hr1 : r1 = .Ok () := by
+        have := Result.ok_injective hRet; cases this; rfl
+      subst hr1
+      exact ⟨rent, u, by rw [hrGet, hrOk], hF⟩
+    · rw [hCf] at h
+      exact absurd h (from_residual_same_ne_ok err (core.result.Result.Ok ()))
+  -- Helper for clock + rent branches
+  have handleClockRent : ∀ {F : U64 → solana_rent.Rent → Result (core.result.Result Unit solana_program_error.ProgramError × Unit)},
+      (do
+        let r ← AspisV2Pool.solana_clock.Clock.Insts.Solana_sysvarSysvar.get
+        let cf ← core.result.Result.Insts.CoreOpsTry.branch r
+        match cf with
+        | .Continue val =>
+          let r1 ← solana_rent.Rent.Insts.Solana_sysvarSysvar.get
+          let cf1 ← core.result.Result.Insts.CoreOpsTry.branch r1
+          match cf1 with
+          | .Continue val1 =>
+            let (r2, _) ← F val.slot val1
+            ok (core.result.Result.Ok r2)
+          | .Break residual =>
+            core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+              (core.result.Result Unit solana_program_error.ProgramError)
+              (core.convert.FromSame solana_program_error.ProgramError) residual
+        | .Break residual =>
+          core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
+            (core.result.Result Unit solana_program_error.ProgramError)
+            (core.convert.FromSame solana_program_error.ProgramError) residual) = .ok (.Ok (.Ok ())) →
+      ∃ (clock : solana_clock.Clock) (rent : solana_rent.Rent) (u : Unit),
+        AspisV2Pool.solana_clock.Clock.Insts.Solana_sysvarSysvar.get = .ok (.Ok clock) ∧
+        solana_rent.Rent.Insts.Solana_sysvarSysvar.get = .ok (.Ok rent) ∧
+        F clock.slot rent = .ok (.Ok (), u) := by
+    intro F h
+    obtain ⟨r, hcGet, h⟩ := bind_eq_ok_inv h
+    obtain ⟨cf, hBr, h⟩ := bind_eq_ok_inv h
+    rcases try_branch_cases hBr with ⟨clk, hcOk, hCf⟩ | ⟨err, _, hCf⟩
+    swap; · rw [hCf] at h; exact absurd h (from_residual_same_ne_ok err (core.result.Result.Ok ()))
+    rw [hCf] at h; dsimp only at h
+    obtain ⟨r1, hrGet, h⟩ := bind_eq_ok_inv h
+    obtain ⟨cf1, hBr1, h⟩ := bind_eq_ok_inv h
+    rcases try_branch_cases hBr1 with ⟨rent, hrOk, hCf1⟩ | ⟨err, _, hCf1⟩
+    swap; · rw [hCf1] at h; exact absurd h (from_residual_same_ne_ok err (core.result.Result.Ok ()))
+    rw [hCf1] at h; dsimp only at h
+    obtain ⟨⟨r2, u⟩, hF, hRet⟩ := bind_eq_ok_inv h
+    have hr2 : r2 = .Ok () := by
+      have := Result.ok_injective hRet; cases this; rfl
+    subst hr2
+    exact ⟨clk, rent, u, by rw [hcGet, hcOk], by rw [hrGet, hrOk], hF⟩
+  -- Step through the four magic comparisons in exact dispatch order
+  -- 1. AS2I
+  obtain ⟨s3, hs3, hs3Val⟩ := array_full_slice_ok (Array.make 4#usize [65#u8, 83#u8, 50#u8, 73#u8])
+  rw [hs3, bind_ok, slice_eq_u8_iff_val_eq, bind_ok, hMagicVal, hs3Val] at hOk
+  change (if decide (instruction_data.val.take 4 = PoolMagic24.as2i.bytes) = true then _ else _) = _ at hOk
+  by_cases h3 : instruction_data.val.take 4 = PoolMagic24.as2i.bytes
+  · rw [classify_eq (by decide) h3]
+    simp only [h3, decide_true, ↓reduceIte] at hOk
+    exact handleRent hOk
+  simp only [h3, decide_false, Bool.false_eq_true, ↓reduceIte] at hOk
+  -- 2. AS2D
+  obtain ⟨s4, hs4, hs4Val⟩ := array_full_slice_ok (Array.make 4#usize [65#u8, 83#u8, 50#u8, 68#u8])
+  rw [hs4, bind_ok, slice_eq_u8_iff_val_eq, bind_ok, hMagicVal, hs4Val] at hOk
+  change (if decide (instruction_data.val.take 4 = PoolMagic24.as2d.bytes) = true then _ else _) = _ at hOk
+  by_cases h4 : instruction_data.val.take 4 = PoolMagic24.as2d.bytes
+  · rw [classify_eq (by decide) h4]
+    simp only [h4, decide_true, ↓reduceIte] at hOk
+    exact handleRent hOk
+  simp only [h4, decide_false, Bool.false_eq_true, ↓reduceIte] at hOk
+  -- 3. AS2C
+  obtain ⟨s5, hs5, hs5Val⟩ := array_full_slice_ok (Array.make 4#usize [65#u8, 83#u8, 50#u8, 67#u8])
+  rw [hs5, bind_ok, slice_eq_u8_iff_val_eq, bind_ok, hMagicVal, hs5Val] at hOk
+  change (if decide (instruction_data.val.take 4 = PoolMagic24.as2c.bytes) = true then _ else _) = _ at hOk
+  by_cases h5 : instruction_data.val.take 4 = PoolMagic24.as2c.bytes
+  · rw [classify_eq (by decide) h5]
+    simp only [h5, decide_true, ↓reduceIte] at hOk
+    exact handleRent hOk
+  simp only [h5, decide_false, Bool.false_eq_true, ↓reduceIte] at hOk
+  -- 4. ASQ2
+  obtain ⟨s6, hs6, hs6Val⟩ := array_full_slice_ok (Array.make 4#usize [65#u8, 83#u8, 81#u8, 50#u8])
+  rw [hs6, bind_ok, slice_eq_u8_iff_val_eq, bind_ok, hMagicVal, hs6Val] at hOk
+  change (if decide (instruction_data.val.take 4 = PoolMagic24.asq2.bytes) = true then _ else _) = _ at hOk
+  by_cases h6 : instruction_data.val.take 4 = PoolMagic24.asq2.bytes
+  · rw [classify_eq (by decide) h6]
+    simp only [h6, decide_true, ↓reduceIte] at hOk
+    exact handleClockRent
+      (F := fun slot rent => pair_forest_w24.process_pair_forest_terminal_w24
+        processor.SolanaPoolCpiRuntimeV1.Insts.Aspis_poolProcessorPoolCpiRuntimeV1
+        program_id accounts instruction_data slot rent ()) hOk
+  simp only [h6, decide_false, Bool.false_eq_true, ↓reduceIte] at hOk
+  -- 5. Any other prefix (including the retired width-8 magics) returns Err InvalidInstructionData
+  exact (by have := Result.ok_injective hOk; cases this)
+

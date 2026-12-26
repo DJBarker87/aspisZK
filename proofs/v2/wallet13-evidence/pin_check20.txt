@@ -1,0 +1,11 @@
+PASS pin_check19: pin_check19: 6 passed, 0 failed
+PASS pin20 lists: every R13 wallet file is present under pin20/files and matches its recorded hash
+PASS client R12 overlay applied to the tree
+client R13: 13 wallet files replaced (10 from R12, 3 new)
+PASS R13 overlay: R12 inputs match pin20-client-r12-pre.sha256 and outputs match pin20-client-r13.sha256
+ok: 419 closure files agree
+PASS client-proof closure: R13 tree equals closure-sources6.sha256 (no closure file differs from R12)
+PASS programs/, crates/ and Cargo.toml are byte-identical before and after the R13 overlay (no on-chain change)
+PASS default expiry window is 900 slots in the CLI, wallet_v2 and the browser; --expiry-window kept
+PASS WASM_INTEGRITY unchanged (wasm sha256 b717ef30...)
+pin_check20: 8 passed, 0 failed

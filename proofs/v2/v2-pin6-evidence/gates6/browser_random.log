@@ -1,0 +1,209 @@
+STEP 1 OK: verified V2-PIN-5 ELFs (48502802 / 72256713 / c0327271 / aea11f3e)
+STEP 2 OK: validator healthy, genesis=DrQUtpeyhcXKnYtEBtiXvrtwoep7Jp9b1xkPPRfyRdgv, rent_min(0)=890880
+setup_v2 OK: master=FgTxY9Vgteh26ZMbqa8VBEutiEdZodVrQqc1wkqh3vZm as2i_cu=93211 as2d_peak_cu=750559 as2c_cu=265636
+STEP 3 OK: SOL pool setup complete: {'as2c_0': 265636, 'as2d_provision_peak': 750559, 'as2i': 93211}
+STEP 4 OK: OPFS nonce store & signature guards passed: {'reserve_before_use': True, 'reopen_rejects_duplicate': True, 'changed_message_rejected': True, 'invalid_signature_rejected': True, 'flush_failure_closed': True, 'ledger': 'OPFS-flushed'}
+SOL TEST 1 OK: shielded 1.000 SOL twice (CU=744471, 738467)
+SOL TEST 2 OK: browser refusals (truncated PQ address, vault dest, payout dest) passed
+SOL TEST 3 OK: private transfer SOL fee=37 (prove=3.28s, e2e=4.90s, CU=1249629)
+SOL TEST 4 OK: Wallet 2 scanned X-Wing note and saw 0.400 SOL
+SOL TEST 5 OK: withdraw SOL fee=37 (prove=2.87s, e2e=4.57s, CU=1243627)
+SOL TEST 6 OK: two equal withdrawals (fee=0) produced distinct change salts and 2 spendable 0.800 SOL changes (CU=1246683, 1243468)
+SOL TEST 7 OK: fee-0 private transfer from change note settled (prove=2.89s, CU=1241520)
+3nbRgDHbKi3xL3sWDZe7gKY65jMFD2YyMMSUZfonxuFMuYEEY7gGyW7o4eaEQK3vTUtmW611QWCLSRPiqDsVhruN 738458
+5nHtt1XXzAx8QPKhagBowdVWLSdRHGDgPuBnLqgdRtnddyka8WGVNG3r44QLGBkZzkFakKUqRQ5myy3ge1TtefJV 738494
+SOL TEST 8 OK: AS2D v1 rejected, stale leaf rejected (0x4153_203A), lane-0 derived salts distinct (balance=0.750 SOL)
+SOL TEST 9 OK: fresh device rescan recovered exact notes [800, 763, 650, 563] (2.776 SOL) in 1.34s
+SOL TEST 9b OK: watch-only viewing key shows 9 notes and refuses to spend
+SOL TEST 9c OK: full viewing key shows balance [{'asset': 1, 'value': '2776'}] and 5 sent payments, no payee
+SOL TEST 9d OK: restored device recovered 5 sent payments; disclosure of 400 units verified, tampering rejected
+setup_v2 OK: master=8s8NwerL57ECpJaKurByGcXNzvsyrdCMiJPPCuzm2Vcw as2i_cu=100945 as2d_peak_cu=756604 as2c_cu=268621
+STEP 5 OK: SPL pool setup complete: {'as2c_0': 268621, 'as2d_provision_peak': 756604, 'as2i': 100945}
+SPL TEST 1-3 OK: shield (CU=748510), transfer fee=37 (prove=3.11s, CU=1255493), withdraw fee=37 (prove=2.90s, CU=1271686)
+SPL TEST 4 OK: withdraw fee=0 (prove=3.15s, CU=1259956)
+ALL V2 WALLET E2E TESTS PASSED! {
+  "pool_elf_sha256": "74863c578f1540bac3dc79c7c8a798a07fda93dcb5c1b74b90993026d5892486",
+  "verifier_elf_sha256": "e164995bde7cf163ab94bff7224abd0a6b7167e751c59fdd2c60314c8b0373ed",
+  "registry_elf_sha256": "0ff3ed91a16fe3b3a30e5a3a6eec09dba9f4d10827c04fc4ec0966d97d01c328",
+  "upload_elf_sha256": "cd59a36ca0425310b96e25a7908f2bdd6bb848af65ac9b324bcea10c7ac7071f",
+  "guards": {
+    "reserve_before_use": true,
+    "reopen_rejects_duplicate": true,
+    "changed_message_rejected": true,
+    "invalid_signature_rejected": true,
+    "flush_failure_closed": true,
+    "ledger": "OPFS-flushed"
+  },
+  "sol": {
+    "setup_cu": {
+      "as2c_0": 265636,
+      "as2d_provision_peak": 750559,
+      "as2i": 93211
+    },
+    "operations": [
+      {
+        "op": "shield_sol_1",
+        "cu": 744471,
+        "step_seconds": 0.61
+      },
+      {
+        "op": "shield_sol_2",
+        "cu": 738467,
+        "step_seconds": 0.613
+      },
+      {
+        "op": "transfer_sol_fee37",
+        "fee": 37,
+        "proof_seconds": 3.276,
+        "step_seconds": 4.903,
+        "verify_cu": 1249629,
+        "proof_bytes": 65372
+      },
+      {
+        "op": "withdraw_sol_fee37",
+        "fee": 37,
+        "proof_seconds": 2.87,
+        "step_seconds": 4.568,
+        "verify_cu": 1243627,
+        "proof_bytes": 65372
+      },
+      {
+        "op": "withdraw_sol_equal_1_fee0",
+        "fee": 0,
+        "proof_seconds": 3.294,
+        "step_seconds": 4.995,
+        "verify_cu": 1246683,
+        "distinct_change_salts": true
+      },
+      {
+        "op": "withdraw_sol_equal_2_fee0",
+        "fee": 0,
+        "proof_seconds": 2.937,
+        "step_seconds": 4.639,
+        "verify_cu": 1243468,
+        "distinct_change_salts": true
+      },
+      {
+        "op": "transfer_sol_fee0",
+        "fee": 0,
+        "proof_seconds": 2.886,
+        "step_seconds": 4.506,
+        "verify_cu": 1241520
+      }
+    ]
+  },
+  "spl": {
+    "setup_cu": {
+      "as2c_0": 268621,
+      "as2d_provision_peak": 756604,
+      "as2i": 100945
+    },
+    "operations": [
+      {
+        "op": "shield_spl",
+        "cu": 748510,
+        "step_seconds": 0.703
+      },
+      {
+        "op": "transfer_spl_fee37",
+        "fee": 37,
+        "proof_seconds": 3.113,
+        "step_seconds": 4.729,
+        "verify_cu": 1255493
+      },
+      {
+        "op": "withdraw_spl_fee37",
+        "fee": 37,
+        "proof_seconds": 2.905,
+        "step_seconds": 4.6,
+        "verify_cu": 1271686
+      },
+      {
+        "op": "withdraw_spl_fee0",
+        "fee": 0,
+        "proof_seconds": 3.155,
+        "step_seconds": 4.853,
+        "verify_cu": 1259956
+      }
+    ]
+  },
+  "audits": {
+    "faerie_gold_pin3_deposits": {
+      "legacy_as2d_v1_rejected": true,
+      "stale_expected_leaf_index_rejected_0x4153203a": true,
+      "injected_amounts_lane0": [
+        150,
+        600
+      ],
+      "distinct_commitments": 2,
+      "total_balance": "0.750 SOL",
+      "warnings_count": 0
+    },
+    "fresh_device_rescan": {
+      "main_unspent_notes": [
+        800,
+        763,
+        650,
+        563
+      ],
+      "main_balance": "2.776 SOL",
+      "rescan_seconds": 1.342,
+      "wallet3_balance": "0.750 SOL"
+    },
+    "watch_only": {
+      "notes_seen": 9,
+      "contains_all_unspent_main_notes": true,
+      "spend_refused": true
+    },
+    "full_viewing_key": {
+      "balance_equals_spending_wallet": true,
+      "outgoing_payments_seen": 5,
+      "payees_visible": false
+    },
+    "outgoing_recovery_and_disclosure": {
+      "restored_history_matches": true,
+      "payee_named_by_candidate": true,
+      "disclosure_value": 400,
+      "tamper_rejected": true
+    },
+    "opfs_isolation": {
+      "hasV1": false,
+      "sessionRows": 0,
+      "plaintextKey": 0,
+      "plaintextSalt": 0,
+      "encRows": 67
+    },
+    "private_transfer_rpc_methods": [
+      "getMultipleAccounts",
+      "getAccountInfo",
+      "reserve_nonce",
+      "getProgramAccounts",
+      "getMultipleAccounts"
+    ],
+    "sol_vault_lamports": 4084890880,
+    "sol_outstanding_units": 4084,
+    "spl_vault_raw": 634000,
+    "spl_outstanding_units": 634,
+    "expiry": {
+      "settlements": 8,
+      "min_slots_before_expiry": 101,
+      "max_slots_before_expiry": 104
+    },
+    "receipts_audited": 20,
+    "receipt_secret_leaks": 0,
+    "relayer_txs_audited": 176,
+    "relayer_tx_breakdown": {
+      "fund": 8,
+      "upload_and_close": 160,
+      "verify": 8
+    },
+    "user_pubkey_leaks": 0,
+    "destination_rpc_exposure": {
+      "withdrawals": 5,
+      "distinct_destinations": 4,
+      "rpc_requests_traced": 213,
+      "requests_naming_a_destination": 0
+    }
+  },
+  "status": "PASS"
+}

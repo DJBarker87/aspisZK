@@ -1,0 +1,21 @@
+STEP 1 OK: verified V2-PIN-5 ELFs (48502802 / 72256713 / c0327271 / aea11f3e)
+STEP 2 OK: validator healthy, genesis=DrQUtpeyhcXKnYtEBtiXvrtwoep7Jp9b1xkPPRfyRdgv, rent_min(0)=890880
+setup_v2 OK: master=FgTxY9Vgteh26ZMbqa8VBEutiEdZodVrQqc1wkqh3vZm as2i_cu=93211 as2d_peak_cu=750559 as2c_cu=265636
+STEP 3 OK: SOL pool setup complete: {'as2c_0': 265636, 'as2d_provision_peak': 750559, 'as2i': 93211}
+STEP 4 OK: OPFS nonce store & signature guards passed: {'reserve_before_use': True, 'reopen_rejects_duplicate': True, 'changed_message_rejected': True, 'invalid_signature_rejected': True, 'flush_failure_closed': True, 'ledger': 'OPFS-flushed'}
+SOL TEST 1 OK: shielded 1.000 SOL twice (CU=744503, 748973)
+SOL TEST 2 OK: browser refusals (truncated PQ address, vault dest, payout dest) passed
+SOL TEST 3 OK: private transfer SOL fee=37 (prove=3.05s, e2e=4.65s, CU=1247143)
+SOL TEST 4 OK: Wallet 2 scanned X-Wing note and saw 0.400 SOL
+SOL TEST 5 OK: withdraw SOL fee=37 (prove=2.73s, e2e=4.40s, CU=1251081)
+SOL TEST 6 OK: two equal withdrawals (fee=0) produced distinct change salts and 2 spendable 0.800 SOL changes (CU=1245342, 1246482)
+SOL TEST 7 OK: fee-0 private transfer from change note settled (prove=2.62s, CU=1244324)
+5qg4wmW581LyCidKBwTZqLm554nZzQybmuS8WrnEBk1jcTd4XZB6LUcpC7jzqDUnBS4BtmBy2f3yTw6nkgzU8kiH 738460
+WPtAatLuHyRaBQU3t8JUSYzZMvfTCFjZTDqcw8BJFakuBoQ2nw3ZvekAGivxAi1dzu2JkjgXksrsm5g9ob3ZezC 738536
+SOL TEST 8 OK: AS2D v1 rejected, stale leaf rejected (0x4153_203A), lane-0 derived salts distinct (balance=0.750 SOL)
+SOL TEST 9 OK: fresh device rescan recovered exact notes [800, 763, 650, 563] (2.776 SOL) in 1.33s
+setup_v2 OK: master=HLnby44TvjBeEmAG7UqVNa9QxoDaEVhyBtzHFSWgzHAz as2i_cu=106945 as2d_peak_cu=753624 as2c_cu=267121
+STEP 5 OK: SPL pool setup complete: {'as2c_0': 267121, 'as2d_provision_peak': 753624, 'as2i': 106945}
+SPL TEST 1-3 OK: shield (CU=749950), transfer fee=37 (prove=3.08s, CU=1260424), withdraw fee=37 (prove=2.70s, CU=1263220)
+SPL TEST 4 OK: withdraw fee=0 (prove=3.00s, CU=1257545)
+DRAIN SCENARIO PASSED: 2 leftover SPL notes withdrawn alone, then a 2-part SPL withdrawal

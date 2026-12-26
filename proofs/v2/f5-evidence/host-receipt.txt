@@ -1,0 +1,122 @@
+Host receipt for Aspis V2 Phase A (integrated native quintic F = M31[X]/(X^5 - X - 6), width-16 Poseidon2)
+Host: BUILD_USER@BUILD_HOST
+Workspace: f5-20261213 (copied from review-1797176133749, verified against opening2-sources.sha256, then rest_opt1..5 + f5_core/f5_statement/f5_verifier/f5_prover)
+Pinned Rust base commit: 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+Rust toolchain: rustc 1.94.1, Solana sBPF v3 tools v1.57
+Scope limits: MemoryHigh=6G MemoryMax=8G MemorySwapMax=0, -j3, release optimisation only
+
+1. Native differential and F-linear rank suite (f5_diff)
+   Command: cargo +1.94.1 run --locked --offline --release -j3 -p aspis-r1-cost-probe --features r1p-check,aspis --example f5_diff
+   Exit status: 0
+   Wall time: 0:11.19 (compile 8.02 s, run 3.17 s)
+   Peak RSS: 370,196 KiB
+   Swaps: 0
+   Result: ALL 7 DIFFERENTIAL AND RANK GROUPS PASSED; round_ranks=[271,1,271] at 0, M^10, F^10; 8/8 random sets joint=[258,259,259], D=[183,184], H=[184,184].
+
+2. Native host verification, rank audit, and mutation rejection (f5_fixture)
+   - withdrawal (fee 37):
+     Exit status: 0, wall time: 1:10.17, peak RSS: 3,653,616 KiB, swaps: 0
+     Proof bytes: 95,659, attempt: 0, round_ranks=[271,1,271], joint_ranks=[258,259,259], D=[183,184], H=[184,184]
+     Mutations rejected: 378/378
+     Proof SHA-256: aa1bc0bbe316ee5acd135fabc302e0cc5562a1daa8852e46fcbb8ea4392082ca
+   - transfer (fee 37):
+     Exit status: 0, wall time: 1:18.95, peak RSS: 3,653,764 KiB, swaps: 0
+     Proof bytes: 95,659, attempt: 0, round_ranks=[271,1,271], joint_ranks=[258,259,259], D=[183,184], H=[184,184]
+     Mutations rejected: 378/378
+     Proof SHA-256: 801a5d1570e82a66447edcc1d9db83a27439b2f6c94f844db98ec60c9d063605
+
+3. SBF v3 verifier build (f5.so)
+   Command: cargo-build-sbf --manifest-path programs/r1-cost-probe/Cargo.toml --sbf-out-dir f5_sbf --features aspis --tools-version v1.57 --arch v3 -j 3 -- --locked
+   Initial full build: exit 0, wall time 0:32.62, peak RSS 636,728 KiB, swaps 0
+   Final adapter-length build: exit 0, frame diagnostics = 34 (0 in f5_* or quintic functions)
+   f5.so SHA-256: bca46f470d3fef32543acd0a904c0f5874200c9c644bdb32ad5c05993b5bbf9c
+
+4. Signed LiteSVM runner build (f5_runner)
+   Command: cargo +1.94.1 build --release --locked --offline -j3 --manifest-path stage/proofs/emission/r1-cost-probe/Cargo.toml --features r1p-check,aspis-r1-cost-probe/aspis --bin relayer_stage2
+   Initial build: exit 0, wall time 0:36.15, peak RSS 548,404 KiB, swaps 0
+   Final strict-limit build: exit 0
+   f5_runner SHA-256: 23d2208ae85ff1aebe5f3cdf01cd6a4710f1b6eedbb4b6b9632e36a8eb180cfc
+
+5. Signed LiteSVM strict 1,299,999-CU measurements (f5_runner + f5.so + aspis_pool.so)
+   - Single SPL withdrawal fee 37 (cached proof replay):
+     Exit status: 0, wall time: 0:00.02, peak RSS: 25,344 KiB, swaps: 0
+     CU: 1,039,957 / 1,299,999 (headroom: 260,042 CU below strict limit)
+     Proof bytes: 95,659, proof SHA-256: a8d0e5616c9746d3be4f61ed8c3a70699b76e390e59c61c12a77af33bca3b801
+     ASR8 return SHA-256: 3fb5eb3253af1dba7eec9ec148c95cd110be36ee714af054bcab50d4a1359b07
+     Balances: vault=713000, payout=54000, destination=273000, replay_unchanged=true
+   - SPL 4-payment strict matrix (spl-matrix-strict.json):
+     Exit status: 0, wall time: 3:32.68, peak RSS: 3,670,868 KiB, swaps: 0
+     transfer fee 0:    1,016,635 CU
+     transfer fee 37:   1,030,324 CU
+     withdrawal fee 0:  1,027,471 CU
+     withdrawal fee 37: 1,039,957 CU
+   - SOL 4-payment strict matrix (sol-matrix-strict.json):
+     Exit status: 0, wall time: 5:01.21, peak RSS: 3,671,192 KiB, swaps: 0
+     transfer fee 0:    1,017,307 CU
+     transfer fee 37:   1,019,565 CU
+     withdrawal fee 0:  1,018,465 CU
+     withdrawal fee 37: 1,020,908 CU
+
+6. Source reconstruction verification
+   Clean local reconstruction from base 43efee80665356da7e07ca4cbb9617f7f1f01cbc via prepare_f5.sh matched all 26 entries in f5-sources.sha256 identically against the build-host workspace.
+
+================================================================================
+Host receipt for Aspis V2 Phase B (integrated native quintic F, width-24 Poseidon2 d=10, c=10, r=14)
+Host: BUILD_USER@BUILD_HOST
+Workspace: f5w24-20261213 (copied from f5-20261213, then f5w24_statement/f5w24_verifier/f5w24_prover/f5w24_pool)
+Pinned Rust base commit: 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+Rust toolchain: rustc 1.94.1, Solana sBPF v3 tools v1.57
+Scope limits: MemoryHigh=6G MemoryMax=8G MemorySwapMax=0, -j3, release optimisation only
+
+1. Native width-24 Poseidon2 KAT, empty roots, quad AIR, copy CSE, and 1,024-row trace check (f5w24_diff)
+   Command: cargo +1.94.1 run --locked --offline --release -j3 -p aspis-r1-cost-probe --features r1p-check,aspis --example f5w24_diff
+   Exit status: 0
+   Wall time: 0:29.64
+   Peak RSS: 561,548 KiB
+   Swaps: 0
+   Result: Plonky3 0.6.1 width-24 KAT passed; 21 PAIR_EMPTY_ROOTS_24 levels passed; quad AIR vanished on all 16 local rows and caught aux perturbation; copy selector-tensor matched literal across 16 random F^10 points; noised Transfer and Withdrawal traces vanished at all 1,024 rows with H sum == 0, total sum == 0, and 4/4 witness perturbations caught.
+
+2. Native host verification, PointWeightsF5W24 check, rank audit, and mutation rejection (f5w24_fixture)
+   - withdrawal (fee 37):
+     Exit status: 0, wall time: 1:11.12, peak RSS: 3,653,928 KiB, swaps: 0
+     Proof bytes: 96,051, attempt: 0, round_ranks=[271,1,271], joint_ranks=[258,259,259], D=[183,184], H=[184,184]
+     OOD higher coords outside M31: row26=29/29, y1=29/29; mutations rejected: 390/390
+     Proof SHA-256: 382104233ff5773f8f2e0e64cb99b81bc2c3ff6a730a8f080527f110d622ab94
+   - transfer (fee 37):
+     Exit status: 0, wall time: 1:15.69, peak RSS: 3,653,572 KiB, swaps: 0
+     Proof bytes: 96,051, attempt: 0, round_ranks=[271,1,271], joint_ranks=[258,259,259], D=[183,184], H=[184,184]
+     OOD higher coords outside M31: row26=29/29, y1=29/29; mutations rejected: 390/390
+     Proof SHA-256: 8bf74ca5e85a37a799cc7d2e951c5b506703c2bd1a480d12e521c31ee2104132
+
+3. SBF v3 verifier build (f5w24.so) and Pool settlement build (aspis_pool_w24.so)
+   - f5w24.so:
+     Command: cargo-build-sbf --manifest-path programs/r1-cost-probe/Cargo.toml --sbf-out-dir f5w24_sbf --features aspis --tools-version v1.57 --arch v3 -j 3 -- --locked
+     Exit status: 0, final incremental wall time: 0:01.34, peak RSS: 211,220 KiB, swaps: 0
+     Frame diagnostics: 34 (0 in any f5w24_* or poseidon24 or r1_pool_adapter_w24 function)
+     f5w24.so SHA-256: 3f0980af858b14deca4bdcb4c8203afcc98a766a0755de3819b5cc7fe62e8289
+   - aspis_pool_w24.so:
+     Command: cargo-build-sbf --manifest-path programs/aspis-pool/Cargo.toml --sbf-out-dir pool_w24_sbf --features v7-pair-forest-one-tx-candidate,r1-split-checkpoint --tools-version v1.57 --arch v3 -j 3 -- --locked
+     Exit status: 0, final incremental wall time: 0:02.79, peak RSS: 249,412 KiB, swaps: 0
+     Frame diagnostics: 28 (0 in pair_forest_w24)
+     aspis_pool_w24.so SHA-256: c69107cbe424f92419f6e5458e3684475c26105aae25d8b4648c0957007d53d6
+
+4. Signed LiteSVM runner build (f5w24_runner) and strict 1,299,999-CU eight-payment matrix
+   - f5w24_runner SHA-256: 77a52879afd20a7d6b08ce71580de433022452bce4e68ad6bd1cc0f4ce53aa49
+   - Single SPL withdrawal fee 37 (f5w24-spl-strict.json, cached proof replay):
+     Exit status: 0, wall time: 0:00.02, peak RSS: 28,140 KiB, swaps: 0
+     CU: 1,044,068 / 1,299,999 (headroom: 255,932 CU below 1,300,000)
+     Proof bytes: 96,051, ASR24 return bytes: 888, replay_unchanged: true
+     Balances: vault=713000, payout=54000, destination=273000
+   - Complete 8-payment strict matrix (f5w24-matrix-strict.json):
+     Exit status: 0, wall time: 8:22.07, peak RSS: 3,673,928 KiB, swaps: 0
+     SPL transfer fee 0:     1,034,287 CU
+     SPL transfer fee 37:    1,043,727 CU
+     SPL withdrawal fee 0:   1,043,515 CU
+     SPL withdrawal fee 37:  1,044,068 CU
+     SOL transfer fee 0:     1,040,308 CU
+     SOL transfer fee 37:    1,039,047 CU
+     SOL withdrawal fee 0:   1,038,190 CU
+     SOL withdrawal fee 37:  1,030,950 CU
+
+5. Source reconstruction verification
+   Clean local reconstruction from base 43efee80665356da7e07ca4cbb9617f7f1f01cbc via prepare_f5w24.sh matched all 26 entries in f5-sources.sha256 and all 24 entries in f5w24-sources.sha256 identically against the build-host workspace.

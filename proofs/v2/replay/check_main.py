@@ -1,0 +1,132 @@
+"""Cross-check the public theorem links, package selections and release receipts."""
+import csv
+import hashlib
+import re
+import argparse
+from pathlib import Path
+
+import build_manifest as manifest
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[2]
+RELEASE = HERE.parent / "release1"
+RESULT = RELEASE / "results-main"
+
+
+def rows(path):
+    with path.open() as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+def require(ok, msg):
+    if not ok:
+        raise SystemExit(msg)
+
+
+def axioms(path):
+    result = {}
+    for line in path.read_text().splitlines():
+        name, _, names = line.partition("\t")
+        if name != "theorem":
+            require(name not in result, f"Duplicate audit entry for {name}")
+            result[name] = {a.strip() for a in names.split(",") if a.strip()}
+    return result
+
+
+def check_audits():
+    ref = axioms(HERE.parent / "auditfix/axioms-pin6.tsv")
+    expected = set.union(*ref.values())
+    require(len(ref) == 49 and len(expected) == 86, "Unexpected reference size")
+    require(sorted(expected) == (RESULT / "axioms-union.tsv").read_text().splitlines(),
+            "Axiom union differs from auditfix")
+    audited = {}
+    for name in ("audit10", "unify10", "audit11", "keys"):
+        for decl, deps in axioms(RESULT / f"axioms-{name}.tsv").items():
+            require(audited.setdefault(decl, deps) == deps, f"Conflicting audits for {decl}")
+    require(len(audited) == 181 and ref.items() <= audited.items(), "Reference audit mismatch")
+    extra = axioms(RESULT / "headlines.tsv")
+    for decl in audited.keys() & extra.keys():
+        require(audited[decl] == extra[decl], f"Focused audit mismatch for {decl}")
+    for table in (audited, extra):
+        require(set.union(*table.values()) == expected, "Unexpected axiom set")
+    commands = []
+    for name in ("Base", "Arith", "Joint"):
+        src = (RELEASE / f"Audit{name}.lean").read_text()
+        commands.extend(re.findall(r"^#print axioms (\S+)$", src, re.M))
+    require(sorted(commands) == sorted(extra), "Focused audit declaration mismatch")
+    print(f"{len(ref)} reference rows, {len(audited)} replay declarations, "
+          f"{len(extra)} focused declarations, {len(expected)} names")
+    return extra
+
+
+def check_links(headlines, focused):
+    by_source = {(ROOT / r["source_path"]).resolve().as_posix(): {} for r in headlines}
+    for r in headlines:
+        names = by_source[(ROOT / r["source_path"]).resolve().as_posix()]
+        names[r["declaration"].split(".")[-1]] = r["declaration"]
+    for doc in ("README.md", "REVIEWERS.md", "TRUST.md", "docs/COVERAGE.md"):
+        page = ROOT / doc
+        for target, start, end in re.findall(r"\]\(([^)]+?\.lean)#L(\d+)(?:-L(\d+))?\)", page.read_text()):
+            path = (page.parent / target).resolve()
+            lines = path.read_text().splitlines()[int(start)-1:int(end or start)]
+            for short in re.findall(r"^(?:theorem|lemma) (\w+)", "\n".join(lines), re.M):
+                decl = by_source.get(str(path), {}).get(short)
+                require(decl in focused, f"{doc}: missing audit or headline for {target} {short}")
+
+
+def selection(headlines, focused):
+    compiled = {r["module"]: r for r in rows(HERE / "SELECTION-V2.tsv") if r["order"] != "0"}
+    receipts = rows(RESULT / "runs-release1.tsv")
+    require(len(receipts) == 2788, "Unexpected receipt count")
+    for r in receipts:
+        require(r["exit"] == r["swap"] == "0", f"Failed receipt for {r['module']}")
+    output = ["package\tmodule\tdeclaration\tsource_path\tsource_sha256\tstaged_sha256"]
+    for r in headlines:
+        mod, decl = r["module"], r["declaration"]
+        if decl not in focused and r["group"] not in manifest.CONE_LANE_GROUPS:
+            continue
+        digest = hashlib.sha256((ROOT / r["source_path"]).read_bytes()).hexdigest()
+        if mod in ("BCHLink.Proximity", "BCHLink.Soundness"):
+            package, staged = "BCHLINK_LIB", compiled[mod]["sha256"]
+        else:
+            hits = [x for x in receipts if x["module"] == mod]
+            require(len(hits) == 1, f"Expected one release receipt for {mod}")
+            package, staged = hits[0]["package"], hits[0]["source_sha256"]
+        if decl in focused:
+            require(staged == compiled.get(mod, {}).get("sha256", digest),
+                    f"Staged hash mismatch for {mod}")
+        output.append("\t".join([package, mod, decl, r["source_path"], digest, staged]))
+    return "\n".join(output) + "\n"
+
+
+def check_logs(directory, focused):
+    actual = {}
+    for name in ("Base", "Arith", "Joint"):
+        log = (directory / f"Audit{name}.log").read_text()
+        for decl, deps in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", log):
+            require(decl not in actual, f"Duplicate audit output for {decl}")
+            actual[decl] = {x.strip() for x in deps.split(",") if x.strip()}
+    require(actual == focused, "Lean output differs from the focused headline audit")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--write", action="store_true", help="regenerate SELECTION-RELEASE.tsv")
+    parser.add_argument("--logs", type=Path, help="compare three fresh Lean logs with the recorded sets")
+    args = parser.parse_args()
+    headlines = manifest.load_headlines()
+    focused = check_audits()
+    require(focused.keys() <= {r["declaration"] for r in headlines}, "Missing focused headline")
+    check_links(headlines, focused)
+    data = selection(headlines, focused)
+    output = HERE / "SELECTION-RELEASE.tsv"
+    if args.logs:
+        check_logs(args.logs, focused)
+    if args.write:
+        output.write_text(data)
+    require(output.read_text() == data, "SELECTION-RELEASE.tsv differs from release receipts")
+    print(f"{len(headlines)} headlines, {len(data.splitlines())-1} release selection rows")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,3 +1,0 @@
-import QPCCorollary
-set_option pp.fullNames true
-#print axioms PTOP.AspisPrivacyCertificate62.privacy_one_spend_final_quick

@@ -1,0 +1,218 @@
+#!/usr/bin/env python3
+"""V2-PIN-6-EDGENET (not the proven pin): payment negatives on chain, through the real wallet flow.
+
+usage: neg6.py WORK_DIR BIN_DIR NEG_RELAYER AGAVE_BIN RPC_URL_FILE GENESIS POOL REGISTRY VERIFIER UPLOAD CARRIER2 CARRIER_OLD OUT_JSON
+
+For each pool (SOL, SPL) a fresh wallet C deposits 600 units, is scanned, and its store directory is
+copied three times (each copy holds the same unspent note).  A transfer of 100 units at fee 0 is then
+attempted from each copy through a relayer built from edgenet_negative_relayer_overlay6.py
+(skipPreflight = true, so a rejected settlement lands on chain):
+
+  expiry          --expiry-window 0: the statement expires at the slot read before proving, and the
+                  Pool must refuse with PaymentExpired (0x4153203B) because proving and staging take longer;
+  wrong_carrier   ASPIS_NEG_CARRIER = a second copy of the no-op program (CARRIER2): the Pool must
+                  refuse with InvalidDeliveryCarrier (0x41532038);
+  old_noop_carrier ASPIS_NEG_CARRIER = the SPL Noop ID (CARRIER_OLD).
+
+Before and after each attempt the master, eight lanes and vault accounts are compared (lamports and
+data hash); the failed transaction is found through the master's signature list.  Throwaway keys only.
+"""
+import base64, hashlib, json, os, pathlib, shutil, subprocess, sys, time, urllib.request, atexit
+
+W = pathlib.Path(sys.argv[1]).resolve()
+BIN = pathlib.Path(sys.argv[2]).resolve()
+NEG_RELAYER = pathlib.Path(sys.argv[3]).resolve()
+AGAVE = pathlib.Path(sys.argv[4]).resolve()
+RPC_FILE = pathlib.Path(sys.argv[5]).resolve()
+GENESIS, POOL, REGISTRY, VERIFIER, UPLOAD, CARRIER2, CARRIER_OLD = sys.argv[6:13]
+OUT = pathlib.Path(sys.argv[13]).resolve()
+RPC_URL = RPC_FILE.read_text().strip()
+CLI = str(BIN / "cli_wallet_v2")
+PRIV = W / "private"
+RUN = W / "neg6"
+PROCS = []
+
+
+def cleanup():
+    for p in reversed(PROCS):
+        try:
+            p.terminate(); p.wait(timeout=5)
+        except Exception:
+            pass
+
+
+atexit.register(cleanup)
+
+
+def rpc(method, params=None):
+    for k in range(6):
+        try:
+            body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params or []}).encode()
+            req = urllib.request.Request(RPC_URL, body, {"Content-Type": "application/json"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                v = json.load(r)
+            if "error" in v:
+                raise RuntimeError(f"RPC {method}: {v['error']}")
+            return v["result"]
+        except RuntimeError:
+            raise
+        except Exception:
+            time.sleep(1 + k)
+    raise RuntimeError("rpc failed " + method)
+
+
+def wfile(path, data: bytes):
+    fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    with os.fdopen(fd, "wb") as f:
+        f.write(data)
+
+
+def scrub(text):
+    return text.replace(RPC_URL, "RPC_URL")
+
+
+def cli(args, expect_ok=True):
+    t0 = time.monotonic()
+    res = subprocess.run([CLI] + args, capture_output=True, text=True, timeout=900)
+    wall = round(time.monotonic() - t0, 3)
+    out = scrub(res.stdout + "\n" + res.stderr)
+    if expect_ok and res.returncode != 0:
+        raise RuntimeError(f"cli {args[0]} rc={res.returncode}: {out[-2000:]}")
+    last = res.stdout.strip().splitlines()[-1] if res.stdout.strip() else "{}"
+    try:
+        js = json.loads(last)
+    except Exception:
+        js = {}
+    return js, wall, res.returncode, out
+
+
+def start(binpath, cfgpath, port, env=None):
+    log = open(RUN / f"{pathlib.Path(cfgpath).stem}.log", "w")
+    e = dict(os.environ)
+    if env:
+        e.update(env)
+    p = subprocess.Popen([str(binpath), str(cfgpath)], stdout=log, stderr=subprocess.STDOUT, env=e)
+    PROCS.append(p)
+    for _ in range(60):
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{port}/fees", timeout=2) as r:
+                json.load(r)
+                return f"http://127.0.0.1:{port}"
+        except Exception:
+            time.sleep(0.3)
+    raise RuntimeError(f"{binpath} did not start")
+
+
+def snapshot(keys):
+    v = rpc("getMultipleAccounts", [keys, {"encoding": "base64", "commitment": "finalized"}])["value"]
+    out = {}
+    for k, a in zip(keys, v):
+        out[k] = None if a is None else {"lamports": a["lamports"], "sha256": hashlib.sha256(base64.b64decode(a["data"][0])).hexdigest()}
+    return out
+
+
+def failed_sigs_since(master, before_sigs):
+    sigs = rpc("getSignaturesForAddress", [master, {"commitment": "finalized", "limit": 50}])
+    return [s for s in sigs if s["signature"] not in before_sigs]
+
+
+def main():
+    RUN.mkdir(exist_ok=True)
+    report = {"label": "V2-PIN-6-EDGENET, not the proven pin", "pools": {}}
+    pw = RUN / "pw"
+    wfile(pw, b"edgenet6neg-" + os.urandom(8).hex().encode() + b"\n")
+    pa = ["--passphrase-file", str(pw)]
+    seed_c = RUN / "seed_c.key"; seed_d = RUN / "seed_d.key"
+    wfile(seed_c, os.urandom(32)); wfile(seed_d, os.urandom(32))
+    rpc_arg = f"@{RPC_FILE}"
+    for tag, is_spl in (("sol", False), ("spl", True)):
+        demo = json.loads((W / f"rec-{tag}" / "demo.json").read_text())
+        rep = {"cases": []}
+        report["pools"][tag] = rep
+        payout = demo["payout_token_account"] if is_spl else subprocess.run(
+            [str(AGAVE / "solana-keygen"), "pubkey", str(W / "keys/payout.json")], capture_output=True, text=True).stdout.strip()
+        base = 29320 if is_spl else 29310
+        cfgs = {}
+        for name, port, env in (("normal", base, None), ("wrongcarrier", base + 1, {"ASPIS_NEG_CARRIER": CARRIER2}),
+                                 ("oldnoop", base + 2, {"ASPIS_NEG_CARRIER": CARRIER_OLD})):
+            cfg = RUN / f"negrelayer-{tag}-{name}.json"
+            cfg.write_text(json.dumps({
+                "listen": f"127.0.0.1:{port}", "rpc_url": RPC_URL, "allow_loopback_http": True,
+                "funding_key_path": str(PRIV / "funding.key"),
+                "pool": POOL, "mint": demo["mint"], "unit": demo["unit"],
+                "registry_program": REGISTRY, "verifier": VERIFIER, "upload_program": UPLOAD,
+                "payout_account": payout, "fee_table": [[demo["asset_id"], 0, 0]],
+            }))
+            cfgs[name] = start(NEG_RELAYER, cfg, port, env)
+        curl = None
+        if is_spl:
+            cc = RUN / f"cosigner-{tag}.json"
+            cc.write_text(json.dumps({
+                "listen": f"127.0.0.1:{base + 9}", "rpc_url": RPC_URL, "allow_loopback_http": True,
+                "deposit_sponsor_key_path": str(PRIV / "payer.key"),
+                "pool": POOL, "mint": demo["mint"], "asset_id": demo["asset_id"], "unit": demo["unit"],
+            }))
+            curl = start(BIN / "cosigner_v2", cc, base + 9)
+        kcfg = RUN / f"keeper-{tag}.json"
+        kcfg.write_text(json.dumps({
+            "rpc_url": RPC_URL, "allow_loopback_http": True, "pool": POOL, "mint": demo["mint"],
+            "payer_key_path": str(PRIV / "payer.key"),
+            "journal_path": str(RUN / f"keeper-{tag}-journal.json"),
+            "expected_genesis": GENESIS, "cu_limit": 1_299_999, "cu_price_micro_lamports": 0,
+            "confirm_timeout_ms": 60_000,
+        }))
+        keeper = f"{BIN / 'keeper_v2'}:{kcfg}"
+        common = ["--pool", POOL, "--mint", demo["mint"], "--registry", REGISTRY, "--verifier", VERIFIER,
+                  "--upload", UPLOAD, "--expected-genesis", GENESIS]
+        wc, wd = RUN / f"wallet-{tag}-c", RUN / f"wallet-{tag}-d"
+        ic, _, _, _ = cli(["init", "--store", str(wc), "--key-file", str(seed_c)] + common + pa)
+        idd, _, _, _ = cli(["init", "--store", str(wd), "--key-file", str(seed_d)] + common + pa)
+        dep = ["deposit", "--store", str(wc), "--rpc", rpc_arg, "--payer", str(PRIV / "user.key"), "--amount", "600", "--lane", "0"] + pa
+        if is_spl:
+            dep += ["--cosigner", curl, "--source-ata", demo["source_token_account"]]
+        js, wall, _, _ = cli(dep)
+        rep["deposit_600"] = js
+        cli(["scan", "--store", str(wc), "--rpc", rpc_arg] + pa)
+        for k in range(8):
+            kres = subprocess.run([str(BIN / "keeper_v2"), "once", str(kcfg)], capture_output=True, text=True, timeout=300)
+            kjs = json.loads((kres.stdout.strip().splitlines() or ["{}"])[-1] or "{}")
+            if kjs.get("outcome") in ("finalized", "no_progress"):
+                break
+            time.sleep(15)
+        master = demo["pool_account"]
+        prot = [master] + demo["lanes"] + [demo["vault"]]
+        stores = {}
+        for name in ("expiry", "wrong_carrier", "old_noop_carrier"):
+            stores[name] = RUN / f"wallet-{tag}-c-{name}"
+            if stores[name].exists():
+                shutil.rmtree(stores[name])
+            shutil.copytree(wc, stores[name])
+        for name, relayer, window in (("expiry", cfgs["normal"], "0"), ("wrong_carrier", cfgs["wrongcarrier"], "900"),
+                                      ("old_noop_carrier", cfgs["oldnoop"], "900")):
+            before = snapshot(prot)
+            sigs_before = {s["signature"] for s in rpc("getSignaturesForAddress", [master, {"commitment": "finalized", "limit": 50}])}
+            js, wall, rc, out = cli(["transfer", "--store", str(stores[name]), "--rpc", rpc_arg, "--relayer", relayer,
+                                     "--to", idd["address"], "--amount", "100", "--expect-fee", "0",
+                                     "--expiry-window", window, "--keeper", keeper] + pa, expect_ok=False)
+            time.sleep(20)
+            after = snapshot(prot)
+            new = failed_sigs_since(master, sigs_before)
+            row = {"case": name, "expiry_window": window, "cli_rc": rc, "cli_tail": out.strip().splitlines()[-1][:300] if out.strip() else "",
+                   "wall_s": wall, "protected_unchanged": before == after, "new_signatures": []}
+            for s in new:
+                t = rpc("getTransaction", [s["signature"], {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 1}])
+                keys = t["transaction"]["message"]["accountKeys"]
+                prog = [keys[i["programIdIndex"]] for i in t["transaction"]["message"]["instructions"]]
+                row["new_signatures"].append({"signature": s["signature"], "err": t["meta"]["err"], "cu": t["meta"].get("computeUnitsConsumed"),
+                                              "slot": t["slot"], "programs": prog})
+            rep["cases"].append(row)
+            print(tag, name, json.dumps(row)[:600], flush=True)
+            OUT.write_text(json.dumps(report, indent=1))
+        for p in PROCS:
+            p.terminate()
+        PROCS.clear()
+        time.sleep(1)
+
+
+if __name__ == "__main__":
+    main()

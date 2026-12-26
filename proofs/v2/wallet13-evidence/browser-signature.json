@@ -1,0 +1,170 @@
+{
+  "pool_elf_sha256": "74863c578f1540bac3dc79c7c8a798a07fda93dcb5c1b74b90993026d5892486",
+  "verifier_elf_sha256": "e164995bde7cf163ab94bff7224abd0a6b7167e751c59fdd2c60314c8b0373ed",
+  "registry_elf_sha256": "0ff3ed91a16fe3b3a30e5a3a6eec09dba9f4d10827c04fc4ec0966d97d01c328",
+  "upload_elf_sha256": "cd59a36ca0425310b96e25a7908f2bdd6bb848af65ac9b324bcea10c7ac7071f",
+  "guards": {
+    "reserve_before_use": true,
+    "reopen_rejects_duplicate": true,
+    "changed_message_rejected": true,
+    "invalid_signature_rejected": true,
+    "flush_failure_closed": true,
+    "ledger": "OPFS-flushed"
+  },
+  "sol": {
+    "setup_cu": {
+      "as2c_0": 265636,
+      "as2d_provision_peak": 750559,
+      "as2i": 93211
+    },
+    "operations": [
+      {
+        "op": "shield_sol_1",
+        "cu": 738459,
+        "step_seconds": 0.553
+      },
+      {
+        "op": "shield_sol_2",
+        "cu": 739980,
+        "step_seconds": 0.557
+      },
+      {
+        "op": "transfer_sol_fee37",
+        "fee": 37,
+        "proof_seconds": 3.121,
+        "step_seconds": 4.725,
+        "verify_cu": 1246948,
+        "proof_bytes": 65372
+      },
+      {
+        "op": "withdraw_sol_fee37",
+        "fee": 37,
+        "proof_seconds": 2.784,
+        "step_seconds": 4.465,
+        "verify_cu": 1250894,
+        "proof_bytes": 65372
+      },
+      {
+        "op": "withdraw_sol_equal_1_fee0",
+        "fee": 0,
+        "proof_seconds": 3.041,
+        "step_seconds": 4.408,
+        "verify_cu": 1245242,
+        "distinct_change_salts": true
+      },
+      {
+        "op": "withdraw_sol_equal_2_fee0",
+        "fee": 0,
+        "proof_seconds": 2.722,
+        "step_seconds": 4.406,
+        "verify_cu": 1245902,
+        "distinct_change_salts": true
+      },
+      {
+        "op": "transfer_sol_fee0",
+        "fee": 0,
+        "proof_seconds": 2.907,
+        "step_seconds": 4.516,
+        "verify_cu": 1245481
+      }
+    ]
+  },
+  "spl": {
+    "setup_cu": {
+      "as2c_0": 265621,
+      "as2d_provision_peak": 753540,
+      "as2i": 90445
+    },
+    "operations": [
+      {
+        "op": "shield_spl",
+        "cu": 743977,
+        "step_seconds": 0.692
+      },
+      {
+        "op": "transfer_spl_fee37",
+        "fee": 37,
+        "proof_seconds": 3.338,
+        "step_seconds": 4.933,
+        "verify_cu": 1255607
+      },
+      {
+        "op": "withdraw_spl_fee37",
+        "fee": 37,
+        "proof_seconds": 3.133,
+        "step_seconds": 4.809,
+        "verify_cu": 1265849
+      },
+      {
+        "op": "withdraw_spl_fee0",
+        "fee": 0,
+        "proof_seconds": 3.475,
+        "step_seconds": 5.153,
+        "verify_cu": 1253339
+      }
+    ]
+  },
+  "audits": {
+    "faerie_gold_pin3_deposits": {
+      "legacy_as2d_v1_rejected": true,
+      "stale_expected_leaf_index_rejected_0x4153203a": true,
+      "injected_amounts_lane0": [
+        150,
+        600
+      ],
+      "distinct_commitments": 2,
+      "total_balance": "0.750 SOL",
+      "warnings_count": 0
+    },
+    "fresh_device_rescan": {
+      "main_unspent_notes": [
+        800,
+        763,
+        650,
+        563
+      ],
+      "main_balance": "2.776 SOL",
+      "rescan_seconds": 1.339,
+      "wallet3_balance": "0.750 SOL"
+    },
+    "opfs_isolation": {
+      "hasV1": false,
+      "sessionRows": 0,
+      "plaintextKey": 0,
+      "plaintextSalt": 0,
+      "encRows": 41
+    },
+    "private_transfer_rpc_methods": [
+      "getMultipleAccounts",
+      "getAccountInfo",
+      "reserve_nonce",
+      "getProgramAccounts",
+      "getMultipleAccounts"
+    ],
+    "sol_vault_lamports": 4084890880,
+    "sol_outstanding_units": 4084,
+    "spl_vault_raw": 634000,
+    "spl_outstanding_units": 634,
+    "expiry": {
+      "settlements": 8,
+      "min_slots_before_expiry": 850,
+      "max_slots_before_expiry": 855
+    },
+    "receipts_audited": 18,
+    "receipt_secret_leaks": 0,
+    "relayer_txs_audited": 176,
+    "relayer_tx_breakdown": {
+      "fund": 8,
+      "upload_and_close": 160,
+      "verify": 8
+    },
+    "user_pubkey_leaks": 0,
+    "destination_rpc_exposure": {
+      "withdrawals": 5,
+      "distinct_destinations": 4,
+      "rpc_requests_traced": 210,
+      "requests_naming_a_destination": 0
+    }
+  },
+  "status": "PASS"
+}

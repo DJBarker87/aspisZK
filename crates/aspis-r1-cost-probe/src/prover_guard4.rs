@@ -123,10 +123,26 @@ fn own_k(raw:&GuardRaw,active:&[u16;64],r:usize)->[K;94]{
  let p=own_column(raw,active,r);let mut v=[K::ZERO;94];let mut j=0;while j<6{let at=4*j;v[j]=K{c0:CM31{a:p[at],b:p[at+1]},c1:CM31{a:p[at+2],b:p[at+3]}};j+=1;}while j<94{v[j]=K::from_m31(p[24+j-6]);j+=1;}v
 }
 fn padding_rank(raw:&GuardRaw,active:&[u16;64])->bool{
- let mut matrix=[[K::ZERO;94];94];let mut j=0;let mut ok=true;
- while j<94 && ok{let row=PADDING[j] as usize;ok=row!=0 && inactive(active,row);let mut v=own_k(raw,active,row);let mut p=0;let mut added=false;
- while p<94 && !added{let x=v[p];if x!=K::ZERO{if matrix[p][p]!=K::ZERO{padding_reduce(&mut v,&matrix[p],x,p);}else{let iv=x.inv();padding_scale(&mut v,iv,p);matrix[p]=v;added=true;}}p+=1;}
- ok=ok && added;j+=1;}ok
+ let mut matrix=[[K::ZERO;94];94];
+ let mut rank=0;
+ for row in 1..1024 {
+    if !inactive(active,row) {continue;}
+    let mut v=own_k(raw,active,row);
+    for p in 0..94 {
+        let x=v[p];
+        if x==K::ZERO {continue;}
+        if matrix[p][p]!=K::ZERO {
+            padding_reduce(&mut v,&matrix[p],x,p);
+        }else{
+            padding_scale(&mut v,x.inv(),p);
+            matrix[p]=v;
+            rank+=1;
+            if rank==94 {return true;}
+            break;
+        }
+    }
+ }
+ false
 }
 fn fold_basis(index:usize)->Result<[M31;256],Error>{
  let fi=match r0::domain::FibreIndex::new(index){Ok(v)=>v,Err(_)=>return Err(Error::Rejected)};let mut node=crate::fast_domain::line_node(fi);let mut v=[M31::ZERO;256];v[0]=M31::ONE;let mut n=1;
@@ -193,7 +209,12 @@ fn semantic_rank(raw:&GuardRaw,alpha:&[K;10],active:&[u16;64],gamma:E)->bool{
 }
 fn check_inner(w:&Weights,alpha:&[K;10],public_weights:&[E],gamma:E,alpha0:E,alpha1:E,queries:&[u32;22])->bool{
  let active=match pool_v1_pair_forest_copy_active_row_masks_v1(){Ok(v)=>v,Err(_)=>return false};if !inactive(&active,0){return false}let mut raw=[[M31::ZERO;112];1024];guard_weight_columns(&mut raw,w,7);match guard_query_columns(&mut raw,alpha,queries){Ok(())=>{},Err(_)=>return false}
- padding_rank(&raw,&active) && aggregate_rank(&raw,&active,w,public_weights,alpha0,alpha1,queries) && semantic_rank(&raw,alpha,&active,gamma)
+ let g=gamma.pow(27);
+ let d=gamma.pow(28);
+ let det=g.c0().mul(d.c1()).sub(g.c1().mul(d.c0()));
+ det!=K::ZERO && padding_rank(&raw,&active)
+    && aggregate_rank(&raw,&active,w,public_weights,alpha0,alpha1,queries)
+    && super::split_rank(w,public_weights,gamma,[alpha0,alpha1],&queries[..17])
 }
 pub(super) fn check(w:&Weights,alpha:&[K;10],public_weights:&[E],gamma:E,alpha0:E,alpha1:E,queries:&[u32;22])->bool{
  #[cfg(all(test, feature="full-check"))] {let now=std::time::Instant::now();let got=std::thread::scope(|scope|std::thread::Builder::new().stack_size(32*1024*1024).spawn_scoped(scope,||check_inner(w,alpha,public_weights,gamma,alpha0,alpha1,queries)).unwrap().join().unwrap());super::guard4_tests::record_cost(got,now.elapsed().as_secs_f64());got}

@@ -1,0 +1,29 @@
+Aspis V2 arithmetic experiment, branch v2-128-cu2
+Pinned base: 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+Retained overlay order after opening_frames.py, opening_opt.py, opening_sparse.py:
+  opening2_arithmetic.py (direct, default)
+  opening2_dots.py
+  opening2_algebra.py --no-copy
+All Rust, SBF and LiteSVM runs used systemd scopes with MemoryHigh=6G,
+MemoryMax=8G and MemorySwapMax=0; builds were release/optimized with at most 3 jobs.
+Prepared trees and simulator keys were retained. No network transaction or Lean run.
+
+Native: both complete 102763-byte proofs accepted, 247 mutations rejected per proof,
+at each measured arithmetic and algebra step. Native proof hashes unchanged.
+Dense products/squares: 12000 cases against retained prior generic multiplication.
+Dense/scalar dots: 4096 cases, lengths up to 4096, including maximal limbs.
+Packed path/occupancy: 2048 arbitrary E cases against prior expressions.
+Final SBF frame diagnostics: 34.
+Final signed diagnostic SPL withdrawal, fee 37: 1712102 CU, 2000000 signed limit.
+Returned 792 ASR8 bytes; balances 713000 / 54000 / 273000; replay unchanged.
+Strict: 1299999 CU exhausted, no return data, protected_state_unchanged=true.
+Eight-payment strict matrix: not run because withdrawal gate failed.
+Gap to strict limit: 412103 CU. Gap to 30000-CU headroom: 442103 CU.
+
+Fresh source reconstruction: all 55 source-manifest entries matched build host.
+prepare_opening2.sh reconstructed and checked its final source manifest locally.
+Shell/Python syntax, evidence budgets/signatures/hashes/settlement/replay,
+strict rollback and frame count were checked locally. Artifact and source
+manifests were checked on the build host.
+Signed diagnostic measurements were reproduced with the pinned opening_runner
+92d5d3ac250d91e4db1047eb4671beea0d5e17282191a1ff0ca3ebc2065479bb.

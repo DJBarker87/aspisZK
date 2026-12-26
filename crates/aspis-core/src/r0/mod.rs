@@ -30,8 +30,8 @@ pub use scalar::CodeField;
 pub const MESSAGE_LEN: usize = 1024;
 pub const HALF_LEN: usize = 512;
 pub const FINAL_LEN: usize = 256;
-pub const WORD_LEN: usize = 1 << 20;
-pub const FIBRE_COUNT: usize = 1 << 18;
+pub const WORD_LEN: usize = 1 << 23;
+pub const FIBRE_COUNT: usize = 1 << 21;
 pub type Message<E> = [E; MESSAGE_LEN];
 pub type FinalMessage<E> = [E; FINAL_LEN];
 

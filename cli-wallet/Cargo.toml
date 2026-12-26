@@ -1,0 +1,37 @@
+[package]
+name = "aspis-cli-wallet-v2"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Aspis V2 width-24 Rust CLI wallet with encrypted witness/note store and intent-logged durable nonce reservation (C13)"
+
+[workspace]
+
+[features]
+default = []
+test-crash-hooks = []
+
+[[bin]]
+name = "cli_wallet_v2"
+path = "src/main.rs"
+
+[dependencies]
+aspis-core = { path = "../crates/aspis-core", features = ["r0"] }
+aspis-pool = { path = "../programs/aspis-pool", default-features = false, features = ["no-entrypoint", "v7-pair-forest-one-tx-candidate", "r1-split-checkpoint"] }
+aspis-pq-notes = { path = "../crates/aspis-pq-notes" }
+aspis-prover = { path = "../crates/aspis-prover", features = ["r0"] }
+aspis-r1-cost-probe = { path = "../crates/aspis-r1-cost-probe", features = ["r1p-check", "prover", "aspis"] }
+aspis-statement = { path = "../crates/aspis-statement", features = ["r0", "pool-v1-kernel"] }
+base64 = "0.22"
+ed25519-dalek = "=2.2.0"
+getrandom = "=0.3.4"
+hmac = "=0.13.0"
+serde_json = "1"
+sha2 = { version = "=0.11.0", default-features = false }
+solana-program = "=2.3.0"
+v2-browser-wallet = { path = "../v2-browser-wallet" }
+zeroize = { version = "=1.8.1", features = ["derive"] }
+
+[profile.release]
+opt-level = 3
+overflow-checks = true

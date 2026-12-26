@@ -1,6 +1,6 @@
 //! The generic field boundary shared by SPEC §§3–5.
 
-use crate::field::{WideExact, CM31, M31, P, QM31};
+use crate::field::{Quintic, WideExact, CM31, M31, P, QM31};
 
 /// A field with a unital M31 embedding (the Lean `[Algebra (ZMod P) E]`).
 ///
@@ -82,6 +82,15 @@ impl CodeField for QM31 {
             c0: self.c0.mul(inverse),
             c1: self.c1.neg().mul(inverse),
         })
+    }
+}
+impl CodeField for Quintic {
+    arithmetic!(Quintic);
+    fn from_m31(value: M31) -> Self {
+        Quintic::from_m31(<M31 as CodeField>::from_m31(value))
+    }
+    fn try_inv(self) -> Option<Self> {
+        Quintic::try_inv(self)
     }
 }
 impl CodeField for WideExact {
