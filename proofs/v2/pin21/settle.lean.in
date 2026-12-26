@@ -1,0 +1,49 @@
+def seeds (s : Slice U8) (b : U8) :=
+  (Array.make 1#usize [(Array.make 3#usize [vault.POOL_V1_VAULT_AUTHORITY_SEED,
+    s, (Array.make 1#usize [b]).to_slice]).to_slice]).to_slice
+
+/-- The signer seeds and both post-transfer copies belong to the same CPI. -/
+def SignedDelta (master : AI) (accounts : Slice AI)
+    (plan : vault.LegacyWithdrawalTransferPlanV1) (b : U8) : Prop :=
+  ∃ s infos va da,
+    solana_pubkey.Pubkey.Insts.CoreConvertAsRefSliceU8.as_ref master.key = .ok s ∧
+    account_write.invoke_signed_copy_two_v1 plan.instruction infos (seeds s b)
+      0#usize 2#usize = .ok (.Ok (va, da)) ∧
+    vault.validate_exact_withdrawal_delta_v1 accounts plan
+      (alloc.vec.Vec.deref va.copied_data) (alloc.vec.Vec.deref da.copied_data) = .ok (.Ok ())
+
+theorem signed_delta {master accounts plan}
+    (h : settle_spl_plan_w24 master accounts plan = .ok (.Ok ())) :
+    SignedDelta master accounts plan plan.authority_bump := by
+  unfold settle_spl_plan_w24 at h
+  obtain ⟨⟨r,_⟩,_,h⟩ := bind_ok_inv h
+  cases r
+  case Err => exact False.elim (ok_err_ne_ok h)
+  obtain ⟨s,hs,h⟩ := bind_ok_inv h
+  simp only [lift,bind_ok] at h
+  obtain ⟨_,hc,h⟩ := bind_ok_inv h
+  stepCustodyTry h copies hv
+  obtain ⟨va,da⟩ := copies
+  exact ⟨s,_,va,da,hs,hv ▸ hc,h⟩
+
+theorem canonical_settlement {master : AI} {p accounts plan canonical b bytes m dest amount hints}
+    (eq : PoolPubkeyEqRow) (sdk : SearchCreates p)
+    (ha : vault.pool_v1_vault_authority_address p master.key = .ok (canonical,b))
+    (hb : AtBump bytes b)
+    (hd : decode_pool_v1_pair_forest_master_v1 bytes = .ok (.Ok m))
+    (hp : vault.plan_legacy_withdrawal_transfer_from_identity_v1 p master.key m.identity
+      accounts dest amount (some hints) m.vault_authority_bump = .ok (.Ok plan))
+    (hs : settle_spl_plan_w24 master accounts plan = .ok (.Ok ())) :
+    hints.vault_authority = b ∧ plan.authority = canonical ∧ plan.authority_bump = b ∧
+    SignedDelta master accounts plan b := by
+  have he := Result.ok_injective ((Master.decode_bump hd).symm.trans hb)
+  rw [he] at hp
+  obtain ⟨hh,hu,hk⟩ := plan_authority eq hp
+  have hkey := core.result.Result.Ok.inj (Result.ok_injective
+    (hk.symm.trans (stored_canonical sdk ha)))
+  exact ⟨hh,hkey,hu,hu ▸ signed_delta hs⟩
+
+#print axioms plan_authority
+#print axioms signed_delta
+#print axioms canonical_settlement
+end V2.Pin7.Custody

@@ -35,7 +35,7 @@ PY
 
 if [[ $MAIN == 1 ]]; then
 # 3. main layout: the 13 R13 files and the R12 files that R13 does not replace are in place with their recorded hashes
-python3 -B - "$ROOT" "$P" "$V/pin18/pin18-client-r12.sha256" <<'PY' && ok "client files in place: 13 R13 files match pin20-client-r13.sha256; the other R12 files match pin18-client-r12.sha256 (v2-wallet-service/Cargo.toml up to its one hardening path)" || fail "client files differ from the recorded R12/R13 lists"
+python3 -B - "$ROOT" "$P" "$V/pin18/pin18-client-r12.sha256" <<'PY' && ok "client files in place: R13 and PIN-7 client files match the recorded hashes (v2-wallet-service/Cargo.toml up to its one hardening path)" || fail "client files differ from the recorded R12/R13 lists"
 import hashlib, sys
 from pathlib import Path
 root, p, r12 = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
@@ -48,6 +48,11 @@ def where(f):
 def rd(q): return {l.split()[1].strip(): l.split()[0] for l in q.read_text().splitlines() if l.strip()}
 r13, old = rd(p/"pin20-client-r13.sha256"), rd(r12)
 assert len(r13) == 13
+delta = rd(p.parent/"pin21/client-delta.sha256")
+assert len(delta) == 4
+for f, h in delta.items():
+    assert f in r13 or f in old, f
+    (r13 if f in r13 else old)[f] = h
 for f, h in r13.items(): assert hashlib.sha256(where(f).read_bytes()).hexdigest() == h, f
 n = 0
 for f, h in old.items():

@@ -1,0 +1,91 @@
+import Legs7
+import Registry7
+
+noncomputable section
+namespace V2.Pin7.Terminal
+open Aeneas Aeneas.Std Aeneas.Std.Result AspisV2Pool AspisV2Pool.pair_forest_w24
+open AspisV2Pool.aspis_statement.pool_v1.pair_forest_accounts
+open AspisV2Pool.aspis_statement.pool_v1.f5w24_types
+open V2.Pin7.Writes V2.Pin7.Custody V2.Pin7.Credit V2.Pin7.Legs
+set_option autoImplicit false
+set_option maxHeartbeats 240000
+set_option maxRecDepth 4096
+
+-- MAPPED
+variable {p : PK} {a : Slice AI} {ix : Slice U8} {rent : solana_rent.Rent}
+
+theorem master_read {req master lane ai} (hai : Slice.index_usize a 0#usize = .ok ai)
+    (h : decode_and_validate_inputs_w24 p a req = .ok (.Ok (master,lane))) :
+    ∃ bytes, Registry.Read ai bytes ∧
+      decode_pool_v1_pair_forest_master_v1 bytes = .ok (.Ok master) := by
+-- READ
+  have he := Result.ok_injective (hm.symm.trans hai)
+  exact ⟨s0,he ▸ (show Registry.Read m s0 from ⟨ref,back,hdata,hs0⟩),
+    hdec.trans (congrArg Result.ok (mapped_ok hmaster0))⟩
+
+def Authenticated (ai : AI) (m : PoolV1PairForestMasterV1) (reg : Slice AI)
+    (verifier : AI) (req : PairForestTerminalRequest24) (slot : U64) : Prop :=
+  ∃ key v2 accepted,
+    solana_pubkey.Pubkey.to_bytes verifier.key = .ok key ∧
+    let sel : registry.VerifierSelectionV1 :=
+      ⟨key, req.verifier_profile, req.verifier_release,
+        aspis_statement.pool_v1.pair_forest_terminal.POOL_V1_PAIR_FOREST_TERMINAL_VERSION⟩
+    registry.authenticate_verifier_selection_v1 ai.key m.verifier_policy reg sel slot =
+      .ok (.Ok accepted) ∧ Registry.Both v2 ai.key m.verifier_policy reg sel
+
+theorem selection {ai m reg verifier proof vcheck req slot} (eq : PoolPubkeyEqRow)
+    (h : validate_verifier_and_proof_accounts_w24 ai m reg verifier proof vcheck req slot =
+      .ok (.Ok ())) : Authenticated ai m reg verifier req slot := by
+  unfold validate_verifier_and_proof_accounts_w24 at h
+  pin7takeCall h key hk
+  creditTry h result hr
+  obtain ⟨v2,hv⟩ := Registry.both_formats eq hr
+  exact ⟨key,v2,result,hk,hr,hv⟩
+
+def Verified (ai verifier : AI) (req : PairForestTerminalRequest24)
+    (lane : PairForestLaneState24) : Prop :=
+  ∃ metas payload infos ret laneBytes root idx,
+    account_write.invoke_for_return_data_v1
+      {program_id := verifier.key, accounts := metas, data := payload} infos =
+        .ok (.Ok (some (verifier.key,ret))) ∧
+    verify_return_data_w24 req ai.key lane (alloc.vec.Vec.deref ret) = .ok (.Ok (laneBytes,root,idx))
+
+def Success (p : PK) (a : Slice AI) (ix : Slice U8) (slot : U64) (rent : solana_rent.Rent) : Prop :=
+  ∃ n bytes req expiry ai s m lane native wd i hints w f reg verifier,
+    core.slice.index.Slice.index (core.slice.index.SliceIndexRangeToUsizeSlice U8)
+      ix { «end» := n } = .ok bytes ∧
+    PairForestTerminalRequest24.decode bytes = .ok (.Ok req) ∧
+    PaymentPublic24.expiry_slot req.payment = .ok expiry ∧
+    ¬ slot > UScalar.cast .U64 expiry ∧
+    Slice.index_usize a 0#usize = .ok ai ∧ Registry.Read ai s ∧
+    decode_pool_v1_pair_forest_master_v1 s = .ok (.Ok m) ∧
+    decode_and_validate_inputs_w24 p a req = .ok (.Ok (m,lane)) ∧
+    vault.is_native_sol_identity_v1 m.identity = .ok native ∧
+    is_withdrawal_24 req.payment = .ok wd ∧
+    Authenticated ai m reg verifier req slot ∧ Verified ai verifier req lane ∧
+    plan_custody_transfers_w24 p a ai m req i hints native rent = .ok (.Ok (w,f)) ∧
+    settle_custody_w24 a ai i wd w f = .ok (.Ok ())
+
+theorem terminal_calls {slot} (eq : PoolPubkeyEqRow)
+    (h : process_pair_forest_terminal_w24 rt p a ix slot rent () = .ok (.Ok (), ())) :
+    Success p a ix slot rent := by
+-- CALLS
+  obtain ⟨s,hrd,hdm⟩ := master_read hm hi
+  have hk := (pubkey_ne_false_iff eq _ _).mp
+    (show core.cmp.PartialEq.ne.trait_default solana_pubkey.Pubkey.Insts.CoreCmpPartialEqPubkey
+      prog verifier.key = .ok false from (show wrong = false by simpa using matched) ▸ hwrong)
+  have he : result = some (prog,ret) := by
+    cases result <;> simp [core.option.Option.ok_or] at hresponse
+    exact congrArg some hresponse
+  rw [hk] at he
+  rw [he] at hresult
+  have hcast := (Result.ok_injective hend).symm
+  rw [hcast] at live
+  exact ⟨n,bytes,req,expiry,m,s,master,lane,native,withdrawal,layout.token_start,_,wd,fee,
+    registrySlice,verifier,hb,hd.trans (congrArg Result.ok hdecode),hexp,live,hm,hrd,hdm,hi,
+    hnat,hw,selection eq hvalid,⟨_,_,_,ret,laneBytes,root,idx,hresult,hafter⟩,hplan,hpaid⟩
+
+#print axioms master_read
+#print axioms selection
+#print axioms terminal_calls
+end V2.Pin7.Terminal

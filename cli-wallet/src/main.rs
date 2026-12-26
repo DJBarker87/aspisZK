@@ -1867,8 +1867,8 @@ fn maybe_checkpoint(store: &Value, rpc: &CliRpc, keeper_opt: Option<&str>) -> Re
     let mraw = STANDARD
         .decode(arr[0]["data"][0].as_str().ok_or("master data")?)
         .map_err(|e| e.to_string())?;
-    if mraw.len() != 384 || &mraw[0..4] != b"ASM8" || mraw[4] != 4 {
-        return Err("invalid ASM8 v4 master".into());
+    if mraw.len() != 384 || &mraw[0..4] != b"ASM8" || mraw[4] != 5 {
+        return Err("invalid ASM8 v5 master".into());
     }
     let next_seq = u64::from_le_bytes(mraw[40..48].try_into().unwrap());
     let has_cp = mraw[49] == 1;

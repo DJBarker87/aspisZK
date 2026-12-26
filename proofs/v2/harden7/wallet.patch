@@ -1,0 +1,190 @@
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -1025,6 +1025,9 @@
+     };
+     let master = d.master();
+
++    let recover = store.as_object_mut().ok_or("bad store")?
++        .remove("recover_all") == Some(Value::Bool(true));
++
+     // 1. Bulk fetch all 8 lanes + finalized context slot.
+     let lanes_res = rpc.call(
+         "getProgramAccounts",
+@@ -1114,6 +1117,7 @@
+         .and_then(Value::as_u64)
+         .unwrap_or(0);
+     let mut new_sigs: Vec<String> = Vec::new();
++    let mut cursors = BTreeSet::new();
+     let mut before: Option<String> = None;
+     loop {
+         let mut opts = json!({"commitment": "finalized", "limit": 1000});
+@@ -1146,6 +1150,9 @@
+             .map(|s| s.to_string());
+         if arr.len() < 1000 {
+             break;
++        }
++        if !cursors.insert(before.clone().ok_or("missing history cursor")?) {
++            return Err("repeated history cursor".into());
+         }
+     }
+     let newest_sig = new_sigs.first().cloned().or_else(|| last_sig.clone());
+@@ -1225,6 +1232,7 @@
+             change_kind: u["change_kind"].as_bool().unwrap_or(false),
+         });
+     }
++    let mut observed_spends = BTreeSet::new();
+     let mut event_id: u64 = 0;
+
+     for sig in &new_sigs {
+@@ -1236,6 +1244,9 @@
+             json!([sig, {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 1}]),
+         )?;
+         if tx.is_null() || tx["meta"].is_null() || !tx["meta"]["err"].is_null() {
++            if recover {
++                return Err("incomplete finalised history".into());
++            }
+             continue;
+         }
+         total_txs += 1;
+@@ -1317,6 +1328,9 @@
+                 if pmaster != master.to_bytes() || domain_b != d.domain {
+                     return Err("terminal master/domain mismatch".into());
+                 }
++                if recover {
++                    observed_spends.insert(encode_digest24_canonical(&req.payment.nullifier()));
++                }
+                 let mut chg_env: Option<Vec<u8>> = None;
+                 if let Some(prev) = pos.checked_sub(1).and_then(|p| ixs.get(p)) {
+                     let cp = prev["programIdIndex"].as_u64().ok_or("carrier prog")? as usize;
+@@ -1401,10 +1415,34 @@
+     }
+
+
++    if recover && observed_spends != spent {
++        return Err("spend history and finalised markers disagree".into());
++    }
+     // Owner resolution to a fixpoint over the receiving-address window (gap limit
+     // `GAP_LIMIT` past the highest matched address), then classification inputs.
+     let mut high_water = store["address_high_water"].as_u64().unwrap_or(0) as u32;
+     if let Keys::Tree(t) = &id.keys {
++        if recover {
++            // Deposits publish owners. Received notes decrypt before owner resolution.
++            // Only changes derive from salts, so an address gap cannot hide a change.
++            use v2_browser_wallet::keys_v2::{ISSUE_BASE, MAX_ADDRESS_INDEX};
++            let mut candidates: BTreeSet<_> = decoded.iter()
++                .filter(|c| !c.change_kind)
++                .map(|c| *c.opening.owner_key_bytes()).collect();
++            for index in 0..MAX_ADDRESS_INDEX {
++                if candidates.is_empty() {
++                    break;
++                }
++                let owner = t.owner_addr(index).map_err(|_| "owner derivation failed")?;
++                if candidates.remove(&owner) {
++                    if index < ISSUE_BASE {
++                        table.extend_for(t, index);
++                    } else {
++                        table.extend_issue_for(t, index - ISSUE_BASE);
++                    }
++                }
++            }
++        }
+         table.extend_for(t, high_water);
+     }
+     let mut resolved_notes: Vec<Value> = Vec::new();
+@@ -2116,7 +2154,27 @@
+ }
+
+
+-fn cmd_init(args: &[String]) -> Result<(), String> {
++/// Recover from a pipe so the seed never needs a pathname or a command-line argument.
++fn recovery_identity(args: &[String], pool: &str, mint: &str) -> Result<WalletIdentity, String> {
++    use std::io::{IsTerminal, Read};
++    if args.iter().any(|s| matches!(s.as_str(), "--key-file" | "--mode" | "--ivk-file"
++        | "--phrase-file" | "--phrase-out-file" | "--wallet-password-file")) {
++        return Err("recover accepts only a 24-word phrase on standard input".into());
++    }
++    if std::io::stdin().is_terminal() {
++        return Err("pipe the backup phrase from a private source to avoid terminal echo".into());
++    }
++    let mut phrase = Zeroizing::new(String::new());
++    std::io::stdin().lock().take(513).read_to_string(&mut phrase)
++        .map_err(|_| "cannot read phrase")?;
++    if phrase.len() > 512 {
++        return Err("oversized phrase".into());
++    }
++    let master = mnemonic_to_master(phrase.trim()).map_err(|_| "invalid backup phrase")?;
++    WalletIdentity::from_master(KeyScheme::TreeV1, &master, "random", pool, mint)
++}
++
++fn cmd_init(args: &[String], recover: bool) -> Result<(), String> {
+     let store_dir = PathBuf::from(req_arg(args, "--store")?);
+     let pool = Pubkey::from_str(req_arg(args, "--pool")?).map_err(|e| e.to_string())?;
+     let mint = Pubkey::from_str(req_arg(args, "--mint")?).map_err(|e| e.to_string())?;
+@@ -2157,10 +2215,20 @@
+     ensure_private_dir(&store_dir)?;
+     let _lock = file_lock::LockGuard::acquire(&store_dir.join(".lock"))?;
+
+-    let id = build_identity(args, &pool.to_string(), &mint.to_string())?;
+-    id.save_encrypted(&store_dir.join(IDENTITY_FILE), &secret, kdf_rounds)?;
+-
+-    let store_doc = json!({
++    if fs::read_dir(&store_dir).map_err(|_| "cannot inspect store")?
++        .any(|e| e.map_or(true, |e| e.file_name() != ".lock")) {
++        return Err("choose an empty wallet directory".into());
++    }
++    let id = if recover {
++        if expected_genesis.is_empty() {
++            return Err("recover requires --expected-genesis".into());
++        }
++        recovery_identity(args, &pool.to_string(), &mint.to_string())?
++    } else {
++        build_identity(args, &pool.to_string(), &mint.to_string())?
++    };
++
++    let mut store_doc = json!({
+         "version": 3,
+         "owner": id.owner_hex,
+         "pool": pool.to_string(),
+@@ -2191,10 +2259,21 @@
+         "carriers": 0,
+         "transactions": 0,
+     });
+-    save_store(&store_dir, &id, &store_doc)?;
++    let mut result = id.public_json();
++    if recover {
++        let mut rpc = CliRpc::new(resolve_rpc_arg(req_arg(args, "--rpc")?)?);
++        store_doc["recover_all"] = json!(true);
++        result["scan"] = cmd_scan_inner(&store_dir, &id, &mut store_doc, &mut rpc)?;
++        result["next_address"] = store_doc["next_address"].clone();
++        result["skipped_payloads"] = json!(store_doc["skipped_payloads"].as_array().map(Vec::len));
++    }
++    id.save_encrypted(&store_dir.join(IDENTITY_FILE), &secret, kdf_rounds)?;
++    if !recover {
++        save_store(&store_dir, &id, &store_doc)?;
++    }
+     let _ns = DurableNonceStore::open(&store_dir)?;
+
+-    println!("{}", serde_json::to_string(&id.public_json()).unwrap());
++    println!("{}", result);
+     Ok(())
+ }
+
+@@ -3205,13 +3284,16 @@
+     let args: Vec<String> = env::args().collect();
+     if args.len() < 2 {
+         eprintln!(
+-            "usage: cli_wallet_v2 <init|restore|address|new-address|issue-address|export-ivk|export-fvk|history|disclose|verify-disclosure|balance|scan|deposit|transfer|withdraw|migrate|nonce-status|rekey> ..."
++            "usage: cli_wallet_v2 <init|restore|recover|address|new-address|issue-address|export-ivk|export-fvk|history|disclose|verify-disclosure|balance|scan|deposit|transfer|withdraw|migrate|nonce-status|rekey> ..."
+         );
+         std::process::exit(2);
+     }
+     let rest = &args[2..];
+     let res = match args[1].as_str() {
+-        "init" | "restore" => cmd_init(rest),
++        "recover" => cmd_init(rest, true),
++        "restore" if !["--phrase-file", "--key-file", "--ivk-file"].iter()
++            .any(|flag| arg_val(rest, flag).is_some()) => cmd_init(rest, true),
++        "init" | "restore" => cmd_init(rest, false),
+         "new-address" => cmd_new_address(rest),
+         "export-ivk" => cmd_export_ivk(rest),
+         "export-fvk" => cmd_export_fvk(rest),

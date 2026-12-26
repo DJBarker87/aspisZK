@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
-"""Produce the V2 workspace in the main layout from origin/main and the V2 branch.
+"""Produce the V2 workspace in the main layout from the pre-V2 parent and the V2 branch.
 
     relocate.py --out DIR [--origin REF] [--v2 REF] [--wasm-integrity SRI] [--record]
 
 The output directory is a plain tree (not a git checkout).  Every step is a function of its inputs and of the
 files next to this script; nothing in the output is edited by hand.  Steps:
 
- 1. export the tree of REF_ORIGIN (default origin/main);
+ 1. export the tree of REF_ORIGIN (default parent of the first V2 main tree);
  2. remove the V1-only paths of v1-removed.txt (every path must exist);
  3. apply the V2 source payload: the diff between the pinned base commit and REF_V2 over the Rust workspace roots
     (Cargo.toml, Cargo.lock, crates, programs, v2-browser-wallet, v2-wallet-service and the four standalone
-    development crates).  `git apply` stops if origin/main changed one of those files since the base, so a
+    development crates).  `git apply` stops if the parent changed one of those files since the base, so a
     conflicting main-side change cannot be lost silently;
- 4. apply the overlays of overlays.tsv to that development-layout tree (V2-PIN-6 programs and client R12 today;
-    a later client revision adds a row);
+ 4. apply the overlays of overlays.tsv to that development-layout tree (PIN-7 and R13);
  5. move the four standalone crates to their main locations (layout.tsv) with the explicit manifest edits below;
  6. export docs/v2-128 of REF_V2 (minus the moved crates) to proofs/v2, edit the replay entry points and replace the
     two git-history reads of the staging scripts by frozen copies of the blobs;
@@ -36,7 +35,9 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import finalize  # noqa: E402  (pruning, documents, link repairs)
+import finalize
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pin7close"))
+import layout
 
 HERE = Path(__file__).resolve().parent                     # docs/v2-128/relocate
 REPO = Path(subprocess.check_output(["git", "-C", str(HERE), "rev-parse", "--show-toplevel"], text=True).strip())
@@ -47,9 +48,8 @@ PAYLOAD = ["Cargo.toml", "Cargo.lock", "crates", "programs", "v2-browser-wallet"
 # files the V2 branch must not take over from the base diff (prose and stray snapshot files)
 RUST_ROOTS = ["Cargo.toml", "Cargo.lock", "crates", "programs", "v2-browser-wallet", "v2-wallet-service",
               "cli-wallet", "tools/litesvm-rpc", "indexer", "demo-solflare-browser/vendor"]
-# the only difference between the recorded translation-closure manifest (closure-sources6.sha256, built on the
-# base tree) and the main tree: origin/main changed a doc-comment line of this integration test after the base
-# commit.  `--lib` Charon/cargo builds do not compile tests.
+# Retain the comment change in the parent and check the master codec
+# against the separate PIN-7 digest after relocation.
 FROZEN_READS = [
     ("e164f3ded25", "d1sound",
      "        body['unlink.' + name] = subprocess.check_output(\n"
@@ -61,7 +61,7 @@ FROZEN_READS = [
      "                       cwd=HERE, text=True)\n",
      "    src = (HERE / 'frozen' / 'unlink-{rev}' / f'{{name}}.lean').read_text()\n"),
 ]
-CLOSURE_ALLOWED_DIFF = {"crates/aspis-r1-cost-probe/tests/aspis_one_tx_statement_binding.rs"}
+CLOSURE_ALLOWED_DIFF = {"crates/aspis-statement/src/pool_v1/pair_forest_accounts.rs", "crates/aspis-r1-cost-probe/tests/aspis_one_tx_statement_binding.rs"}
 # Markdown files inside the four closure crates may differ too: step 9 repairs their broken relative links, and Charon reads no Markdown
 CLOSURE_ALLOWED_SUFFIX = ".md"
 
@@ -130,7 +130,7 @@ def include_lint(out: Path) -> list[tuple[str, str]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--origin", default="origin/main")
+    ap.add_argument("--origin", default=layout.PUBLIC + "^")
     ap.add_argument("--v2", default="HEAD")
     ap.add_argument("--wasm-integrity", default=None)
     ap.add_argument("--record", action="store_true", help="write the manifests into relocate/ of the working tree")
@@ -156,7 +156,8 @@ def main() -> int:
 
     # 3. V2 payload as a diff against the base commit
     patch = git("diff", "--binary", "--full-index", "--no-renames", "--no-ext-diff", BASE, v2, "--", *PAYLOAD, text=False)
-    r = subprocess.run(["git", "apply", "--whitespace=nowarn", "-p1", "-"], cwd=out, input=patch, capture_output=True)
+    r = subprocess.run(["git", "apply", "--whitespace=nowarn", "-p1", "-"], cwd=out, input=patch, capture_output=True,
+                       env=dict(os.environ, GIT_CEILING_DIRECTORIES=str(out.parent)))
     if r.returncode != 0:
         sys.stderr.write(r.stderr.decode())
         raise SystemExit("step 3: the V2 payload does not apply to the origin tree")
@@ -173,7 +174,7 @@ def main() -> int:
             if r.returncode != 0:
                 sys.stderr.write(r.stdout + r.stderr)
                 raise SystemExit(f"step 4: overlay {script} failed")
-            print(f"step 4: {script}: {r.stdout.strip().splitlines()[-1]}")
+            print(f"step 4: {script}")
 
     # 5. moves and manifest edits
     for src, dst in rows(HERE / "layout.tsv"):
@@ -231,7 +232,7 @@ def main() -> int:
         shutil.copy2(HERE / f, d / f)
 
     # 9. pruning, top-level documents and link repairs (finalize.py)
-    fin = finalize.run(out)
+    fin = finalize.run(out, lambda: layout.install(out, v2, export_tree, git))
     print(f"step 9: {fin['pruned']} proofs/v2 entries pruned, documents installed, {fin['repairs']} links repaired; no broken relative link remains")
 
     # 10. checks and manifests
@@ -241,6 +242,11 @@ def main() -> int:
     lint = [m for m in include_lint(out) if m not in INCLUDE_BASELINE_MISSING]
     if lint:
         raise SystemExit("include targets missing from the result: " + repr(lint[:10]))
+    for file in ("vaultbump/src6.sha256", "pin21/client-delta.sha256"):
+        for line in (out / "proofs/v2" / file).read_text().splitlines():
+            digest, name = line.split()
+            if sha(out / finalize.dev_to_main(name)) != digest:
+                raise SystemExit("PIN-7 source mismatch: " + name)
     print("include lint: every #[path] / include* target of the kept Rust sources exists")
     files = []
     for root in RUST_ROOTS:
@@ -259,7 +265,7 @@ def main() -> int:
     diff = {f for f in set(old) | set(closure) if old.get(f) != closure.get(f)}
     print(f"translation closure: {len(closure)} files, {len(diff)} differ from closure-sources6.sha256: {sorted(diff)}")
     if {f for f in diff if not f.endswith(CLOSURE_ALLOWED_SUFFIX)} != CLOSURE_ALLOWED_DIFF:
-        raise SystemExit("translation closure differs from the pinned manifest beyond the allowed file")
+        raise SystemExit("translation closure differs from the pinned manifest outside the codec, test and Markdown changes")
     closure_text = "".join(f"{h}  {f}\n" for f, h in sorted(closure.items()))
     print(f"rust-side files hashed: {len(manifest.splitlines())}")
     if a.record:

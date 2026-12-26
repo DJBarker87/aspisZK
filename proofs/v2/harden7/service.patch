@@ -1,0 +1,1063 @@
+--- a/src/bin/cosigner_v2.rs
++++ b/src/bin/cosigner_v2.rs
+@@ -9,17 +9,16 @@
+ //! - `POST /cosign-deposit` -> strict v0 SPL `AS2D` cosigner with atomic spend cap (`W1`)
+ //!   and readonly program_id + 152-byte `ASNE` v2 payload enforcement (`W4`).
+ //!
+-//! Hardening wiring (`docs/v2-128/HARDENWIRE.md`, `H1`, `H2`, `H4`): RPC reads go through the
++//! Hardening wiring (`docs/v2-128/HARDEN7.md`, `H1`, `H2`, `H4`): RPC reads go through the
+ //! configured quorum (`rpc_urls`, `rpc_threshold`); the sponsor key is held by a separate
+ //! `signer_v2` process behind a Unix socket (`deposit_sponsor_signer_socket`,
+-//! `deposit_sponsor_pubkey`); requests are limited per client IP behind a validated TLS
+-//! terminator description (`tls_terminator`, `rate_limit`).
++//! `deposit_sponsor_pubkey`); requests are limited per client IP on the TLS listener (`tls_terminator`, `rate_limit`).
+
+ use aspis_pool::NATIVE_SOL_ASSET_MINT;
+ use serde_json::{json, Value};
+ use std::{
+     fs,
+-    net::{IpAddr, Ipv4Addr, TcpListener, TcpStream},
++    net::{TcpListener, TcpStream},
+     path::{Path, PathBuf},
+     sync::Arc,
+     thread,
+@@ -31,36 +30,20 @@
+ };
+
+ fn handle_client(
+-    mut stream: TcpStream,
++    socket: TcpStream,
++    tls: Arc<v2_wallet_service::transport::ListenerTls>,
+     cfg: CosignConfig,
+     limiter: Arc<CosignLimiter>,
+     guards: Arc<ServiceGuards>,
+ ) {
+-    let Some(req) = read_http_request_ex(&mut stream, 16_384) else {
+-        return;
+-    };
++    let Ok((mut stream, peer, cap)) = tls.accept(socket, 16_384) else { return };
++    let Some(req) = read_http_request_ex(&mut stream, cap) else { return };
+     let (method, path, body) = (req.method, req.path, req.body);
+-    let peer = stream
+-        .peer_addr()
+-        .map(|a| a.ip())
+-        .unwrap_or(IpAddr::V4(Ipv4Addr::UNSPECIFIED));
+-    if guards
+-        .check(
+-            peer,
+-            req.x_forwarded_for.as_deref(),
+-            method == "POST",
+-            unix_time_ms() / 1000,
+-        )
+-        .is_err()
+-    {
+-        respond(
+-            &mut stream,
+-            429,
+-            "application/json",
+-            br#"{"error":"rate limit (per-ip)"}"#,
+-        );
++    if guards.check(peer, None, method == "POST", unix_time_ms() / 1000).is_err() {
++        respond(&mut stream, 429, "application/json", br#"{"error":"rate limit"}"#);
+         return;
+     }
++
+     if method == "GET" && path == "/fees" {
+         let resp = json!({
+             "deposit_sponsor": cfg.sponsor.pubkey().to_string(),
+@@ -115,13 +98,6 @@
+     };
+     let listen = v["listen"].as_str().expect("listen required").to_string();
+
+-    let dev = hardened::dev_insecure();
+-    if dev {
+-        eprintln!(
+-            "cosigner_v2: WARNING {} is set: single RPC endpoint, in-process keys and a missing TLS terminator description are allowed (development only)",
+-            hardened::DEV_INSECURE_ENV
+-        );
+-    }
+     // H1: every RPC call of this process goes through the configured quorum.
+     let (rpc_endpoint, quorum) =
+         hardened::init_quorum_from_config(&v).unwrap_or_else(|e| panic!("rpc quorum: {e}"));
+@@ -133,7 +109,7 @@
+         &hex_encode(&receipt)[..16]
+     );
+     // H2: the sponsor key lives in the signer process.
+-    let sponsor = hardened::load_key_handle(&v, "deposit_sponsor", receipt, dev)
++    let sponsor = hardened::load_key_handle(&v, "deposit_sponsor", receipt)
+         .unwrap_or_else(|e| panic!("deposit sponsor signer: {e}"))
+         .expect("deposit_sponsor_signer_socket and deposit_sponsor_pubkey required");
+     let sponsor_pk = sponsor.pubkey();
+@@ -147,13 +123,13 @@
+                 .map(|kp| CosignLimiter::default_state_path(Path::new(kp), &sponsor_pk))
+         })
+         .expect("cosign_state_path required when the sponsor key is held by a signer process");
+-    // H4: TLS terminator description and per-IP limiters.
++    // H4: TLS parameters and per-IP limiters.
+     let state_dir = state_path
+         .parent()
+         .map(Path::to_path_buf)
+         .unwrap_or_else(|| PathBuf::from("."));
+     let guards = Arc::new(
+-        ServiceGuards::from_config(&v, &listen, &state_dir, dev, "cosigner")
++        ServiceGuards::from_config(&v, &listen, &state_dir, "cosigner")
+             .unwrap_or_else(|e| panic!("service guards: {e}")),
+     );
+     let cfg = CosignConfig {
+@@ -172,12 +148,20 @@
+         )
+         .expect("init persistent cosign limiter"),
+     );
++    let tls = Arc::new(v2_wallet_service::transport::ListenerTls::new(
++        guards.tls.as_ref().expect("missing TLS settings")
++    ).expect("TLS configuration"));
+     let listener = TcpListener::bind(&listen).expect("bind");
+     println!("cosigner_v2 listening on {listen}");
+     for stream in listener.incoming().flatten() {
+         let c = cfg.clone();
+         let l = limiter.clone();
+         let g = guards.clone();
+-        thread::spawn(move || handle_client(stream, c, l, g));
++        let Some(permit) = v2_wallet_service::transport::Permit::acquire() else { continue };
++        let tls = tls.clone();
++        thread::spawn(move || {
++            let _permit = permit;
++            handle_client(stream, tls, c, l, g);
++        });
+     }
+ }
+--- a/src/bin/relayer_v2.rs
++++ b/src/bin/relayer_v2.rs
+@@ -15,15 +15,15 @@
+ //! Crash safety (`W2`): persists `{base_pk}.base` as a `0o600` fsynced JSON record containing
+ //! `base_seed`, `seed_str`, `proof_pk`, `vcheck_pk`, `upload`, `verifier`, and `job_id` before
+ //! Stage 1 funding. On startup, sweeps every orphaned `.base` record in `recovery_dir` (closing
+-//! `proof_pk` and `vcheck_pk` and sweeping remaining lamports back to `funding_pk`), deleting the
+-//! record only after both staging accounts are closed and `base_pk` holds `<= 5000` lamports.
++//! `proof_pk` and `vcheck_pk` and sweeping remaining lamports back to `funding_pk`), retaining
++//! the staging key after the sweep.
+ //!
+-//! Hardening wiring (`docs/v2-128/HARDENWIRE.md`, `H1`-`H4`): every RPC call goes through the
++//! Hardening wiring (`docs/v2-128/HARDEN7.md`, `H1`-`H4`): every RPC call goes through the
+ //! configured multi-endpoint quorum (`rpc_urls`, `rpc_threshold`); the funding key is held by a
+ //! separate `signer_v2` process behind a Unix socket (`funding_signer_socket`, `funding_pubkey`);
+ //! the terminal verify-and-settle transaction is recorded in a hash-chained execution journal with
+ //! a finality join, and resolved after a crash without being re-signed; both POST and GET routes
+-//! are subject to per-IP limits behind a validated TLS terminator description.
++//! are subject to per-IP limits on the TLS listener.
+
+ use aspis_core::Digest32;
+ use aspis_pool::pair_forest_w24::{
+@@ -80,6 +80,7 @@
+ use v2_wallet_service::{
+     durable_write, encode_base58, ensure_private_dir, handle_cosign_deposit, hex_decode_fixed,
+     hex_encode, p, pk_of, read_http_request_ex, respond, rpc_call, unix_time_ms,
++    serve_account_facts, FactsLimiter, FACTS_MAX_BODY_BYTES, FACTS_PER_MINUTE_DEFAULT,
+     validate_envelope_header, CosignConfig, CosignLimiter, CHANGE_ENVELOPE_24_BYTES,
+     COMPUTE_BUDGET, RECIPIENT_ENVELOPE_24_BYTES, STRICT_CU_LIMIT,
+ };
+@@ -163,7 +164,7 @@
+         .as_str()
+         .ok_or("blockhash")?
+         .to_string();
+-    let last_valid = v["value"]["lastValidBlockHeight"].as_u64().unwrap_or(0);
++    let last_valid = v["value"]["lastValidBlockHeight"].as_u64().ok_or("missing expiry height")?;
+     let h = solana_program::hash::Hash::from_str(&s).map_err(|e| format!("{e}"))?;
+     Ok((h.to_bytes(), last_valid))
+ }
+@@ -198,7 +199,8 @@
+     let msg = aspis_wallet::transaction_v1::message(ixs, payer_pk, bh)
+         .map_err(|e| format!("v1 message: {e:?}"))?;
+     let raw_msg = msg.serialize();
+-    let sigs: Vec<[u8; 64]> = sign(&raw_msg)?;
++    let sigs = sign(&raw_msg)?;
++    let expected = encode_base58(sigs.first().ok_or("missing payer signature")?);
+     let wire = aspis_wallet::transaction_v1::wire(msg, sigs)
+         .map_err(|e| format!("v1 wire: {e:?}"))?;
+     let encoded = STANDARD.encode(&wire);
+@@ -210,6 +212,9 @@
+     .as_str()
+     .ok_or("sig")?
+     .to_string();
++    if sig != expected {
++        return Err("broadcast signature mismatch".into());
++    }
+     let target = if finalize { "finalized" } else { "confirmed" };
+     let deadline = Instant::now() + Duration::from_secs(120);
+     while Instant::now() < deadline {
+@@ -281,6 +286,7 @@
+     max_in_flight: usize,
+     submit_per_hour: u32,
+     spend_lamports_per_hour: u64,
++    facts_per_minute: u32,
+     test_upload_delay_ms: u64,
+     hw: Arc<Hw>,
+ }
+@@ -337,6 +343,7 @@
+     state_path: Option<PathBuf>,
+     lock_path: Option<PathBuf>,
+     flights: Mutex<Vec<Flight>>,
++    facts: FactsLimiter,
+ }
+
+ struct PreflightGuard<'a>(&'a Limiter);
+@@ -363,6 +370,7 @@
+             state_path: None,
+             lock_path: None,
+             flights: Mutex::new(Vec::new()),
++            facts: FactsLimiter::new(cfg.facts_per_minute),
+         }
+     }
+
+@@ -388,6 +396,7 @@
+             state_path: Some(state_path),
+             lock_path: Some(lock_path),
+             flights: Mutex::new(Vec::new()),
++            facts: FactsLimiter::new(cfg.facts_per_minute),
+         };
+         let _flock = limiter.acquire_file_lock()?;
+         let loaded = limiter.load_window_locked(unix_time_ms())?;
+@@ -1575,9 +1584,7 @@
+     }
+ }
+
+-/// Guaranteed Stage-4 account closure and lamport sweep back to `funding_pk`.
+-/// Deletes `base_recovery_file` only once both staging accounts are confirmed closed
+-/// and `base_pk` holds `<= 5000` lamports (`D4` + `W2`).
++/// Retain the private staging record even after the refund.
+ fn cleanup_staging(
+     cfg: &Config,
+     base_kp: &SigningKey,
+@@ -1644,7 +1651,7 @@
+             }
+         }
+     }
+-    // Verify BOTH staging accounts are absent/closed AND base_pk is drained before removing recovery record.
++    // Verify BOTH staging accounts are absent/closed AND base_pk is drained before archiving the recovery record.
+     let mut staging_closed = false;
+     let mut base_drained = false;
+     if let Ok(check) = rpc_call(
+@@ -1664,13 +1671,15 @@
+                     vals[2]["lamports"].as_u64().unwrap_or(u64::MAX)
+                 };
+                 staging_closed = !proof_open && !vcheck_open;
+-                base_drained = base_bal <= 5000;
++                base_drained = base_bal == 0;
+             }
+         }
+     }
+     let fully_cleaned = staging_closed && base_drained;
+     if fully_cleaned {
+-        let _ = fs::remove_file(base_recovery_file);
++        if fs::rename(base_recovery_file, base_recovery_file.with_extension("retained")).is_err() {
++            return (close_sig, swept, false);
++        }
+     }
+     (close_sig, swept, fully_cleaned)
+ }
+@@ -2114,8 +2123,8 @@
+         }
+         res
+     } else {
+-        let _ = fs::remove_file(&base_recovery_file);
+-        (None, 0, true)
++        // An RPC error after broadcast leaves the funding outcome uncertain.
++        (None, 0, false)
+     };
+
+     match stage1_to_3 {
+@@ -2425,42 +2434,20 @@
+ // ============================================================================
+
+ fn handle_client(
+-    mut stream: TcpStream,
++    socket: TcpStream,
++    tls: Arc<v2_wallet_service::transport::ListenerTls>,
+     cfg: Config,
+     board: Board,
+     limiter: Arc<Limiter>,
+     retained_orphans: Arc<AtomicUsize>,
+     cosign_state: Option<(CosignConfig, Arc<CosignLimiter>)>,
+ ) {
+-    let Some(req) = read_http_request_ex(&mut stream, 75_000) else {
++    let Ok((mut stream, peer, cap)) = tls.accept(socket, 75_000) else { return };
++    let Some(req) = read_http_request_ex(&mut stream, cap) else { return };
++    let (method, path, body) = (req.method, req.path, req.body);
++    if cfg.hw.guards.check(peer, None, method == "POST", unix_time_ms() / 1000).is_err() {
++        respond(&mut stream, 429, "application/json", br#"{"error":"rate limit"}"#);
+         return;
+-    };
+-    let (method, path, body) = (req.method, req.path, req.body);
+-    // H4: per-IP and global window limits (X-Forwarded-For only from a trusted proxy peer).
+-    if path != "/health" {
+-        let peer = stream
+-            .peer_addr()
+-            .map(|a| a.ip())
+-            .unwrap_or(std::net::IpAddr::V4(std::net::Ipv4Addr::UNSPECIFIED));
+-        if cfg
+-            .hw
+-            .guards
+-            .check(
+-                peer,
+-                req.x_forwarded_for.as_deref(),
+-                method == "POST",
+-                unix_time_ms() / 1000,
+-            )
+-            .is_err()
+-        {
+-            respond(
+-                &mut stream,
+-                429,
+-                "application/json",
+-                br#"{"error":"rate limit (per-ip)"}"#,
+-            );
+-            return;
+-        }
+     }
+
+     if method == "GET" && path == "/health" {
+@@ -2500,6 +2487,25 @@
+             );
+         }
+         return;
++    }
++
++    if method == "POST" && path == "/account-facts" {
++        // BEGIN account-facts (RELAYDEST.md; no logging in this region, guarded by a unit test)
++        // Destination account facts for the wallet, read from the relayer's own RPC so the
++        // wallet's RPC provider never sees the withdrawal destination. The address arrives in
++        // the POST body (not the URL), is used for one upstream read, and is neither stored
++        // nor logged. Rate limit and concurrency cap are global.
++        let (code, out) = if body.len() > FACTS_MAX_BODY_BYTES {
++            (400, json!({"error": "request too large"}))
++        } else {
++            let rpc_url = cfg.rpc_url.clone();
++            serve_account_facts(&limiter.facts, unix_time_ms(), &body, &move |m, pr| {
++                rpc_call(&rpc_url, m, pr)
++            })
++        };
++        respond(&mut stream, code, "application/json", out.to_string().as_bytes());
++        return;
++        // END account-facts
+     }
+
+     if method == "GET" && path.starts_with("/status/") {
+@@ -2673,13 +2679,6 @@
+         .get("allow_colocated_cosign")
+         .and_then(Value::as_bool)
+         .unwrap_or(false);
+-    let dev = hardened::dev_insecure();
+-    if dev {
+-        eprintln!(
+-            "relayer_v2: WARNING {} is set: single RPC endpoint, in-process keys and a missing TLS terminator description are allowed (development only)",
+-            hardened::DEV_INSECURE_ENV
+-        );
+-    }
+     // H1: every RPC call of this process goes through the configured quorum.
+     let (rpc_endpoint, quorum) =
+         hardened::init_quorum_from_config(&v).unwrap_or_else(|e| panic!("rpc quorum: {e}"));
+@@ -2691,11 +2690,11 @@
+         &hex_encode(&receipt)[..16]
+     );
+     // H2: the funding key lives in the signer process.
+-    let funding = hardened::load_key_handle(&v, "funding", receipt, dev)
++    let funding = hardened::load_key_handle(&v, "funding", receipt)
+         .unwrap_or_else(|e| panic!("funding signer: {e}"))
+         .expect("funding_signer_socket and funding_pubkey required");
+     let deposit_sponsor = if allow_colocated_cosign {
+-        hardened::load_key_handle(&v, "deposit_sponsor", receipt, dev)
++        hardened::load_key_handle(&v, "deposit_sponsor", receipt)
+             .unwrap_or_else(|e| panic!("deposit sponsor signer: {e}"))
+     } else {
+         if v.get("deposit_sponsor_key_path").is_some()
+@@ -2706,8 +2705,8 @@
+         None
+     };
+     let listen = v["listen"].as_str().unwrap().to_string();
+-    // H4: TLS terminator description and per-IP limiters.
+-    let guards = ServiceGuards::from_config(&v, &listen, &recovery_dir, dev, "relayer")
++    // H4: TLS parameters and per-IP limiters.
++    let guards = ServiceGuards::from_config(&v, &listen, &recovery_dir, "relayer")
+         .unwrap_or_else(|e| panic!("service guards: {e}"));
+     // H3: execution journal (a tampered journal stops startup).
+     let journal = TerminalJournal::open(&recovery_dir)
+@@ -2741,6 +2740,7 @@
+         max_in_flight: lim_u64("max_in_flight", 4).clamp(1, 16) as usize,
+         submit_per_hour: lim_u64("submit_per_hour", 500) as u32,
+         spend_lamports_per_hour: lim_u64("spend_lamports_per_hour", 10_000_000_000),
++        facts_per_minute: lim_u64("facts_per_minute", u64::from(FACTS_PER_MINUTE_DEFAULT)).min(u64::from(u32::MAX)) as u32,
+         test_upload_delay_ms,
+         hw,
+     };
+@@ -2786,6 +2786,10 @@
+     let limiter = Arc::new(
+         Limiter::new_persistent(&cfg, submit_state_path).expect("init persistent submit limiter"),
+     );
++    let tls = Arc::new(v2_wallet_service::transport::ListenerTls::new(
++        cfg.hw.guards.tls.as_ref().expect("missing TLS settings")
++    ).expect("TLS configuration"));
++    let listener = TcpListener::bind(&cfg.listen).expect("bind");
+     // H3: resolve terminal transactions left unresolved by a crash from agreed chain state
+     // before the staging accounts are swept.
+     let journal_unresolved = recover_terminal_journal(&cfg, &board);
+@@ -2812,7 +2816,6 @@
+         thread::spawn(move || orphan_sweep_loop(cfg_bg, board_bg, lim_bg, ret_bg));
+     }
+
+-    let listener = TcpListener::bind(&cfg.listen).expect("bind");
+     println!("relayer_v2 listening on {}", cfg.listen);
+     for stream in listener.incoming().flatten() {
+         let c = cfg.clone();
+@@ -2820,7 +2823,12 @@
+         let l = limiter.clone();
+         let r = retained_orphans.clone();
+         let cs = cosign_state.clone();
+-        thread::spawn(move || handle_client(stream, c, b, l, r, cs));
++        let Some(permit) = v2_wallet_service::transport::Permit::acquire() else { continue };
++        let tls = tls.clone();
++        thread::spawn(move || {
++            let _permit = permit;
++            handle_client(stream, tls, c, b, l, r, cs);
++        });
+     }
+ }
+
+@@ -3175,7 +3183,7 @@
+         let r2 = lim
+             .reserve_for_test(10_000_000, src_tok, 10_000, 1_000, 110_000)
+             .expect("rolled-back budget available again");
+-        r2.commit("sig1".into());
++        r2.commit("sig1".into()).unwrap();
+         // After commit, even with unchanged on-chain balance, 2nd request is blocked!
+         let err2 = lim.reserve_for_test(10_000_000, src_tok, 10_000, 1_000, 110_000);
+         assert_eq!(err2.err(), Some((429, "sponsor spend limit")));
+@@ -3185,7 +3193,7 @@
+         let rt = big_lim
+             .reserve_for_test(10_000_000, tiny_ata, 1_000, 1_000, 110_000)
+             .expect("first tiny_ata deposit admitted");
+-        rt.commit("sigt".into());
++        rt.commit("sigt".into()).unwrap();
+         let err_tiny = big_lim.reserve_for_test(10_000_000, tiny_ata, 1_000, 1_000, 110_000);
+         assert_eq!(
+             err_tiny.err(),
+@@ -3474,6 +3482,7 @@
+             max_in_flight: 4,
+             submit_per_hour: 500,
+             spend_lamports_per_hour: 10_000_000_000,
++            facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
+             test_upload_delay_ms: 0,
+             hw: Hw::for_tests(),
+         };
+@@ -3797,6 +3806,7 @@
+             max_in_flight: 4,
+             submit_per_hour: 500,
+             spend_lamports_per_hour: 10_000_000_000,
++            facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
+             test_upload_delay_ms: 0,
+             hw: Hw::for_tests(),
+         };
+@@ -3805,7 +3815,6 @@
+         let retained = sweep_orphan_staging(&cfg, &board, &lim);
+         assert_eq!(retained, 1);
+         assert!(rec_file.exists());
+-        let _ = fs::remove_dir_all(&tmp);
+     }
+
+     #[test]
+@@ -3895,6 +3904,7 @@
+             max_in_flight: 1,
+             submit_per_hour: 1,
+             spend_lamports_per_hour: 10_000_000_000,
++            facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
+             test_upload_delay_ms: 0,
+             hw: Hw::for_tests(),
+         };
+@@ -4079,6 +4089,7 @@
+             max_in_flight: 1,
+             submit_per_hour: 1,
+             spend_lamports_per_hour: 10_000_000_000,
++            facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
+             test_upload_delay_ms: 0,
+             hw: Hw::for_tests(),
+         };
+@@ -4172,6 +4183,7 @@
+                 max_in_flight: 4,
+                 submit_per_hour: 500,
+                 spend_lamports_per_hour: 10_000_000_000,
++                facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
+                 test_upload_delay_ms: 0,
+                 hw: Arc::new(Hw {
+                     journal: TerminalJournal::open(&dir).unwrap(),
+@@ -4230,6 +4242,19 @@
+                 &[1, 2, 3],
+                 vec![],
+             )]
++        }
++
++        #[test]
++        fn reject_missing_payer_and_mismatched_broadcast_signature() {
++            let h = || base_handler(Value::Null, Ok("wrong"), Arc::new(AtomicBool::new(false)));
++            let (cluster, ep, _) = register(h(), h(), 2);
++            let payer = Pubkey::new_unique();
++            assert!(send_v1_tx_with(&ep, &ixs(), payer, &|_| Ok(vec![]), false)
++                .unwrap_err().contains("missing payer"));
++            assert_eq!(cluster.calls("sendTransaction"), 0);
++            assert!(send_v1_tx_with(&ep, &ixs(), payer, &|_| Ok(vec![[1; 64]]), false)
++                .unwrap_err().contains("signature mismatch"));
++            assert_eq!(cluster.calls("getSignatureStatuses"), 0);
+         }
+
+         #[test]
+--- a/src/bin/signer_v2.rs
++++ b/src/bin/signer_v2.rs
+@@ -92,7 +92,10 @@
+         .expect("usage: signer_v2 <config.json>");
+     let v: Value =
+         serde_json::from_str(&fs::read_to_string(&cfg_path).expect("read cfg")).expect("parse cfg");
+-    let key = load_key(Path::new(v["key_path"].as_str().expect("key_path required")));
++    let path = Path::new(v["key_path"].as_str().expect("key_path required"));
++    let meta = fs::symlink_metadata(path).expect("signer key metadata");
++    assert!(meta.is_file() && meta.permissions().mode() & 0o077 == 0, "private key file required");
++    let key = load_key(path);
+     let socket = PathBuf::from(v["socket_path"].as_str().expect("socket_path required"));
+     let allowed: BTreeSet<[u8; 32]> = v["allowed_programs"]
+         .as_array()
+@@ -121,12 +124,9 @@
+     if !parent.exists() {
+         v2_wallet_service::ensure_private_dir(parent).expect("create socket dir");
+     }
+-    if socket.exists() {
+-        let meta = fs::symlink_metadata(&socket).expect("stat socket");
+-        use std::os::unix::fs::FileTypeExt;
+-        assert!(meta.file_type().is_socket(), "socket_path exists and is not a socket");
+-        fs::remove_file(&socket).expect("remove stale socket");
+-    }
++    let dir = fs::symlink_metadata(parent).expect("socket directory");
++    assert!(dir.is_dir() && dir.permissions().mode() & 0o077 == 0, "private socket directory required");
++    // Never unlink another listener. The operator supplies an unused socket name.
+     let listener = UnixListener::bind(&socket).expect("bind signer socket");
+     fs::set_permissions(&socket, fs::Permissions::from_mode(0o600)).expect("chmod socket");
+     v2_wallet_service::validate_service_signer_socket(&socket).expect("signer socket validation");
+--- a/src/hardened.rs
++++ b/src/hardened.rs
+@@ -1,4 +1,4 @@
+-//! H1-H4 wiring for `relayer_v2` and `cosigner_v2` (`docs/v2-128/HARDENWIRE.md`).
++//! H1-H4 wiring for `relayer_v2` and `cosigner_v2` (`docs/v2-128/HARDEN7.md`).
+ //!
+ //! This module composes the pinned `aspis-v2-hardening` primitives (`rpc_quorum`,
+ //! `unix_signer`, `execution_journal`, `tls_ratelimit`) into the service runtime:
+@@ -31,24 +31,15 @@
+     versioned::VersionedTransaction, Signature as SolSignature, VersionedMessage,
+ };
+ use std::collections::{BTreeMap, BTreeSet};
+-use std::io::Write as _;
++use std::io::Read as _;
+ use std::net::IpAddr;
+ use std::path::{Path, PathBuf};
+-use std::process::{Command, Stdio};
++
+ use std::sync::{Arc, Mutex, OnceLock};
+ use std::time::Duration;
+
+ /// Prefix of the sentinel endpoint strings handed to code that expects an RPC URL.
+ pub const QUORUM_ENDPOINT_PREFIX: &str = "aspis-quorum://";
+-
+-/// Development override for the three production requirements below (single RPC endpoint,
+-/// in-process keys, no TLS terminator description). Only the exact value `1` enables it, and
+-/// only for loopback listeners.
+-pub const DEV_INSECURE_ENV: &str = "ASPIS_V2_DEV_INSECURE";
+-
+-pub fn dev_insecure() -> bool {
+-    std::env::var(DEV_INSECURE_ENV).map(|v| v == "1").unwrap_or(false)
+-}
+
+ pub fn sha256(parts: &[&[u8]]) -> [u8; 32] {
+     let mut h = Sha256::new();
+@@ -100,43 +91,24 @@
+ // H1: multi-endpoint RPC quorum
+ // ============================================================================
+
+-/// Raw JSON-RPC transport. The production transport shells out to `curl` exactly like the
+-/// pre-hardening `rpc_call`; tests substitute an in-memory cluster.
+ pub trait RpcTransport: Send + Sync {
+     fn post(&self, url: &str, body: &[u8]) -> Result<Vec<u8>, String>;
+ }
+
+-pub struct CurlTransport;
+-
+-impl RpcTransport for CurlTransport {
++struct HttpTransport(reqwest::blocking::Client);
++
++impl RpcTransport for HttpTransport {
+     fn post(&self, url: &str, body: &[u8]) -> Result<Vec<u8>, String> {
+-        let mut child = Command::new("curl")
+-            .args([
+-                "-sS",
+-                "--max-time",
+-                "45",
+-                "-H",
+-                "Content-Type: application/json",
+-                "--data-binary",
+-                "@-",
+-                url,
+-            ])
+-            .stdin(Stdio::piped())
+-            .stdout(Stdio::piped())
+-            .stderr(Stdio::null())
+-            .spawn()
+-            .map_err(|e| format!("curl: {e}"))?;
+-        child
+-            .stdin
+-            .as_mut()
+-            .ok_or("curl stdin")?
+-            .write_all(body)
+-            .map_err(|e| format!("curl stdin: {e}"))?;
+-        let out = child.wait_with_output().map_err(|e| format!("curl: {e}"))?;
+-        if !out.status.success() {
+-            return Err("transport failure".into());
+-        }
+-        Ok(out.stdout)
++        let response = self.0.post(url)
++            .header("Content-Type", "application/json")
++            .body(body.to_owned()).send().map_err(|_| "RPC transport failed")?;
++        if !response.status().is_success() {
++            return Err("RPC HTTP error".into());
++        }
++        let mut bytes = Vec::new();
++        response.take(MAX_RPC_RESPONSE_BYTES_V2 as u64 + 1)
++            .read_to_end(&mut bytes).map_err(|_| "RPC body failed")?;
++        Ok(bytes)
+     }
+ }
+
+@@ -147,9 +119,9 @@
+ }
+
+ /// Parses `rpc_urls` (or the legacy single `rpc_url`), `rpc_threshold` and `allow_loopback_http`.
+-/// Every URL passes the H1 HTTPS policy. Outside development mode at least two endpoints and a
++/// Every URL passes the H1 HTTPS policy. At least two endpoints and a
+ /// strict majority threshold are required, so a single provider can never decide a read.
+-pub fn parse_quorum_settings(v: &Value, dev: bool) -> Result<QuorumSettings, String> {
++pub fn parse_quorum_settings(v: &Value) -> Result<QuorumSettings, String> {
+     let allow_loopback = v
+         .get("allow_loopback_http")
+         .and_then(Value::as_bool)
+@@ -170,31 +142,35 @@
+     } else {
+         return Err("rpc_urls required".into());
+     };
++    if raws.len() > 16 {
++        return Err("at most 16 RPC endpoints".into());
++    }
++    let mut origins = BTreeSet::new();
+     let mut urls = Vec::with_capacity(raws.len());
+     for (i, raw) in raws.iter().enumerate() {
+         let u = ValidatedRpcUrlV2::parse(raw, allow_loopback)
+             .map_err(|e| format!("rpc endpoint #{i} rejected: {e:?}"))?;
+-        if urls.iter().any(|x: &ValidatedRpcUrlV2| x.as_str() == u.as_str()) {
+-            return Err(format!("rpc endpoint #{i} duplicates an earlier endpoint"));
++        let parsed = reqwest::Url::parse(u.as_str()).map_err(|_| "invalid RPC endpoint")?;
++        let host = parsed.host_str().ok_or("missing RPC host")?.trim_end_matches('.');
++        if !origins.insert((host.to_owned(), parsed.port_or_known_default())) {
++            return Err(format!("duplicate RPC origin at index {i}"));
+         }
+         urls.push(u);
+     }
+     let n = urls.len();
+-    let threshold = v
+-        .get("rpc_threshold")
+-        .and_then(Value::as_u64)
+-        .map(|t| t as usize)
+-        .unwrap_or(n / 2 + 1);
++    let threshold = match v.get("rpc_threshold") {
++        None => n / 2 + 1,
++        Some(x) => usize::try_from(x.as_u64().ok_or("invalid rpc_threshold")?)
++            .map_err(|_| "invalid rpc_threshold")?,
++    };
+     if threshold == 0 || threshold > n {
+         return Err("rpc_threshold must be between 1 and the number of endpoints".into());
+     }
+     if 2 * threshold <= n {
+         return Err("rpc_threshold must be a strict majority of the endpoints".into());
+     }
+-    if n < 2 && !dev {
+-        return Err(format!(
+-            "at least two RPC endpoints are required (single-endpoint reads are only allowed with {DEV_INSECURE_ENV}=1)"
+-        ));
++    if n < 2 {
++        return Err("at least two RPC endpoints are required".into());
+     }
+     Ok(QuorumSettings { urls, threshold })
+ }
+@@ -455,6 +431,24 @@
+                 why: "missing result".into(),
+             };
+         };
++        let value = &result["value"];
++        let valid = match method {
++            "getBalance" => value.is_u64(),
++            "getAccountInfo" => result.get("value").is_some() && (value.is_null() || value.is_object()),
++            "getMultipleAccounts" => value.is_array(),
++            "getLatestBlockhash" => value["blockhash"].is_string() && value["lastValidBlockHeight"].is_u64(),
++            "getSignatureStatuses" => value.as_array().is_some_and(|rows| rows.len() == 1 &&
++                (rows[0].is_null() || (rows[0]["slot"].is_u64() && rows[0].get("err").is_some()))),
++            "simulateTransaction" => value.get("err").is_some(),
++            "getTransaction" => result.is_null() || (result["slot"].is_u64()
++                && result["meta"].get("err").is_some() && result["transaction"]["signatures"][0].is_string()),
++            "getMinimumBalanceForRentExemption" | "getSlot" | "getBlockHeight" => result.is_u64(),
++            "getGenesisHash" | "sendTransaction" => result.as_str().is_some_and(|s| !s.is_empty()),
++            _ => false,
++        };
++        if !valid || (result.get("value").is_some() && !result["context"]["slot"].is_u64()) {
++            return Outcome::Fail { why: "malformed RPC result".into() };
++        }
+         if let Some(slot) = result.get("context").and_then(|c| c.get("slot")).and_then(Value::as_u64)
+         {
+             if slot < self.floor() {
+@@ -509,6 +503,12 @@
+                     let g = groups
+                         .entry(format!("R:{}", canon(norm)))
+                         .or_insert((0, Some((raw.clone(), norm.clone())), None));
++                    // Report only a slot lower bound supported by every agreeing reply.
++                    if let Some((representative, _)) = g.1.as_mut() {
++                        if raw["context"]["slot"].as_u64() < representative["context"]["slot"].as_u64() {
++                            *representative = raw.clone();
++                        }
++                    }
+                     g.0 += 1;
+                 }
+                 Outcome::RpcErr { err } => {
+@@ -663,6 +663,10 @@
+     name
+ }
+
++pub fn requires_quorum() -> bool {
++    registry().lock().map(|r| !r.is_empty()).unwrap_or(true)
++}
++
+ pub fn quorum_for_endpoint(endpoint: &str) -> Option<Arc<QuorumRpc>> {
+     if !endpoint.starts_with(QUORUM_ENDPOINT_PREFIX) {
+         return None;
+@@ -675,8 +679,13 @@
+
+ /// Builds, starts (genesis and slot agreement) and registers the quorum described by `cfg`.
+ pub fn init_quorum_from_config(cfg: &Value) -> Result<(String, Arc<QuorumRpc>), String> {
+-    let settings = parse_quorum_settings(cfg, dev_insecure())?;
+-    let q = Arc::new(QuorumRpc::new(&settings, Arc::new(CurlTransport)));
++    let settings = parse_quorum_settings(cfg)?;
++    let client = reqwest::blocking::Client::builder()
++        .redirect(reqwest::redirect::Policy::none())
++        .no_proxy()
++        .timeout(Duration::from_secs(45))
++        .build().map_err(|_| "cannot initialise RPC transport")?;
++    let q = Arc::new(QuorumRpc::new(&settings, Arc::new(HttpTransport(client))));
+     q.startup()?;
+     let name = register_quorum(q.clone());
+     Ok((name, q))
+@@ -909,7 +918,7 @@
+ }
+
+ /// A signing key as seen by a service: either a remote handle (production) or an in-process key
+-/// (development mode and unit tests only).
++/// (unit tests only).
+ #[derive(Clone)]
+ pub enum KeyHandle {
+     Local(SigningKey),
+@@ -941,14 +950,10 @@
+     }
+ }
+
+-/// Reads `<prefix>_signer_socket` + `<prefix>_pubkey` (production) or `<prefix>_key_path`
+-/// (development mode only). A key path in production is refused so the service process can
+-/// never load the key.
+ pub fn load_key_handle(
+     cfg: &Value,
+     prefix: &str,
+     startup_receipt: [u8; 32],
+-    dev: bool,
+ ) -> Result<Option<KeyHandle>, String> {
+     let sock = cfg.get(format!("{prefix}_signer_socket")).and_then(Value::as_str);
+     let pubk = cfg.get(format!("{prefix}_pubkey")).and_then(Value::as_str);
+@@ -968,17 +973,7 @@
+         (Some(_), None, _) | (None, Some(_), _) => Err(format!(
+             "{prefix}_signer_socket and {prefix}_pubkey must be given together"
+         )),
+-        (_, _, Some(kp)) => {
+-            if !dev {
+-                return Err(format!(
+-                    "{prefix}_key_path is refused: the service process must not hold the key (use {prefix}_signer_socket with {prefix}_pubkey; {DEV_INSECURE_ENV}=1 permits in-process keys for development)"
+-                ));
+-            }
+-            if sock.is_some() || pubk.is_some() {
+-                return Err(format!("{prefix}: give a key path or a signer socket, not both"));
+-            }
+-            Ok(Some(KeyHandle::Local(crate::load_key(Path::new(kp)))))
+-        }
++        (_, _, Some(_)) => Err(format!("{prefix}: the service process must not hold the key")),
+     }
+ }
+
+@@ -1340,45 +1335,25 @@
+ }
+
+ impl ServiceGuards {
+-    /// `tls_terminator` (certificate and key files, minimum TLS version, body and timeout bounds,
+-    /// trusted proxy peers) must validate unless development mode is on. A listener that is not
+-    /// on a loopback address additionally needs a non-empty `trusted_proxy_peers`.
+     pub fn from_config(
+         cfg: &Value,
+         listen: &str,
+         state_dir: &Path,
+-        dev: bool,
+         state_name: &str,
+     ) -> Result<Self, String> {
+-        let tls = match cfg.get("tls_terminator") {
+-            Some(b) => {
+-                let t = parse_tls_block(b)?;
+-                t.validate()
+-                    .map_err(|e| format!("tls_terminator rejected: {e:?}"))?;
+-                Some(t)
+-            }
+-            None => {
+-                if !dev {
+-                    return Err(format!(
+-                        "tls_terminator is required ({DEV_INSECURE_ENV}=1 skips it for development)"
+-                    ));
++        listen.parse::<std::net::SocketAddr>().map_err(|_| "listen must be ip:port")?;
++        let tls = parse_tls_block(&cfg["tls_terminator"])?;
++        tls.validate().map_err(|e| format!("TLS policy: {e:?}"))?;
++        let rl = cfg.get("rate_limit");
++        if let Some(raw) = rl {
++            for (key, value) in raw.as_object().ok_or("invalid rate_limit")? {
++                if !matches!(key.as_str(), "window_secs" | "max_tracked_ips" | "per_ip_post" |
++                    "per_ip_get" | "global_post" | "global_get")
++                    || !matches!(value.as_u64(), Some(1..=4294967295)) {
++                    return Err("invalid rate limit".into());
+                 }
+-                None
+-            }
+-        };
+-        let addr: std::net::SocketAddr = listen
+-            .parse()
+-            .map_err(|_| "listen must be an ip:port address".to_string())?;
+-        if !addr.ip().is_loopback() {
+-            let has_peers = tls
+-                .as_ref()
+-                .map(|t| !t.trusted_proxy_peers.is_empty())
+-                .unwrap_or(false);
+-            if dev || !has_peers {
+-                return Err("a non-loopback listener requires a validated tls_terminator with trusted_proxy_peers".into());
+-            }
+-        }
+-        let rl = cfg.get("rate_limit");
++            }
++        }
+         let g = |k: &str, d: u64| -> u64 {
+             rl.and_then(|m| m.get(k)).and_then(Value::as_u64).unwrap_or(d)
+         };
+@@ -1394,6 +1369,13 @@
+         if post_path.exists() {
+             let loaded = PerIpRateLimiterV2::load_json(&post_path)
+                 .map_err(|e| format!("rate-limit state unreadable: {e}"))?;
++            let old = serde_json::to_value(&loaded).map_err(|_| "invalid rate state")?;
++            let new = serde_json::to_value(&post).map_err(|_| "invalid rate policy")?;
++            for field in ["window_secs", "max_tracked_ips", "global_limit", "per_ip_limit"] {
++                if old[field] != new[field] {
++                    return Err("persisted POST limits differ from configuration".into());
++                }
++            }
+             post = loaded;
+         }
+         let get = PerIpRateLimiterV2::new(
+@@ -1405,7 +1387,7 @@
+         Ok(Self {
+             post: Mutex::new(post),
+             get: Mutex::new(get),
+-            tls,
++            tls: Some(tls),
+             post_state: Some(post_path),
+         })
+     }
+@@ -1437,7 +1419,7 @@
+         l.check_and_record(ip, now_secs)?;
+         if is_post {
+             if let Some(p) = &self.post_state {
+-                let _ = l.save_json(p);
++                l.save_json(p).map_err(|_| RateLimitDenyV2::TableSaturated)?;
+             }
+         }
+         Ok(ip)
+@@ -1541,16 +1523,15 @@
+     #[test]
+     fn config_requires_https_two_endpoints_and_majority() {
+         let ok = json!({"rpc_urls":["https://a.example.invalid","https://b.example.invalid"]});
+-        let s = parse_quorum_settings(&ok, false).unwrap();
++        let s = parse_quorum_settings(&ok).unwrap();
+         assert_eq!((s.urls.len(), s.threshold), (2, 2));
+-        assert!(parse_quorum_settings(&json!({"rpc_urls":["http://a.example.invalid","https://b.example.invalid"]}), false).is_err());
+-        assert!(parse_quorum_settings(&json!({"rpc_url":"https://a.example.invalid"}), false).is_err());
+-        assert!(parse_quorum_settings(&json!({"rpc_url":"https://a.example.invalid"}), true).is_ok());
+-        assert!(parse_quorum_settings(&json!({"rpc_urls":["https://a.example.invalid","https://b.example.invalid"],"rpc_threshold":1}), false).is_err());
+-        assert!(parse_quorum_settings(&json!({"rpc_urls":["https://a.example.invalid","https://a.example.invalid"]}), false).is_err());
+-        assert!(parse_quorum_settings(&json!({"rpc_urls":["https://u:p@a.example.invalid","https://b.example.invalid"]}), false).is_err());
++        assert!(parse_quorum_settings(&json!({"rpc_urls":["http://a.example.invalid","https://b.example.invalid"]})).is_err());
++        assert!(parse_quorum_settings(&json!({"rpc_url":"https://a.example.invalid"})).is_err());
++        assert!(parse_quorum_settings(&json!({"rpc_urls":["https://a.example.invalid","https://b.example.invalid"],"rpc_threshold":1})).is_err());
++        assert!(parse_quorum_settings(&json!({"rpc_urls":["https://a.example.invalid","https://a.example.invalid"]})).is_err());
++        assert!(parse_quorum_settings(&json!({"rpc_urls":["https://u:p@a.example.invalid","https://b.example.invalid"]})).is_err());
+         let three = json!({"rpc_urls":["https://a.example.invalid","https://b.example.invalid","https://c.example.invalid"]});
+-        assert_eq!(parse_quorum_settings(&three, false).unwrap().threshold, 2);
++        assert_eq!(parse_quorum_settings(&three).unwrap().threshold, 2);
+     }
+
+     #[test]
+@@ -1770,13 +1751,13 @@
+     }
+
+     #[test]
+-    fn key_path_is_refused_outside_development_mode() {
++    fn key_path_is_refused() {
+         let cfg = json!({"funding_key_path": "/nonexistent/key"});
+-        let e = load_key_handle(&cfg, "funding", [0u8; 32], false).err().unwrap();
++        let e = load_key_handle(&cfg, "funding", [0u8; 32]).err().unwrap();
+         assert!(e.contains("must not hold the key"), "{e}");
+         let cfg = json!({"funding_signer_socket": "/nonexistent.sock"});
+-        assert!(load_key_handle(&cfg, "funding", [0u8; 32], false).is_err());
+-        assert!(load_key_handle(&json!({}), "funding", [0u8; 32], false).unwrap().is_none());
++        assert!(load_key_handle(&cfg, "funding", [0u8; 32]).is_err());
++        assert!(load_key_handle(&json!({}), "funding", [0u8; 32]).unwrap().is_none());
+     }
+
+     #[test]
+@@ -1933,22 +1914,20 @@
+             "max_body_bytes": 131072, "request_timeout_secs": 30,
+             "trusted_proxy_peers": ["127.0.0.1"]},
+             "rate_limit": {"per_ip_post": 2}});
+-        let g = ServiceGuards::from_config(&cfg, "127.0.0.1:9000", &dir, false, "t").unwrap();
++        let g = ServiceGuards::from_config(&cfg, "127.0.0.1:9000", &dir, "t").unwrap();
+         let proxy: IpAddr = "127.0.0.1".parse().unwrap();
+         g.check(proxy, Some("203.0.113.9"), true, 10).unwrap();
+         g.check(proxy, Some("203.0.113.9"), true, 11).unwrap();
+         assert!(g.check(proxy, Some("203.0.113.9"), true, 12).is_err());
+         g.check(proxy, Some("203.0.113.10"), true, 13).unwrap();
+         // Production requires the block; weak settings and a public listener are refused.
+-        assert!(ServiceGuards::from_config(&json!({}), "127.0.0.1:9000", &dir, false, "t2").is_err());
+-        assert!(ServiceGuards::from_config(&json!({}), "127.0.0.1:9000", &dir, true, "t3").is_ok());
+-        assert!(ServiceGuards::from_config(&cfg, "0.0.0.0:9000", &dir, false, "t4").is_ok());
++        assert!(ServiceGuards::from_config(&json!({}), "127.0.0.1:9000", &dir, "t2").is_err());
++        assert!(ServiceGuards::from_config(&cfg, "0.0.0.0:9000", &dir, "t4").is_ok());
+         cfg["tls_terminator"]["min_tls_version"] = json!("1.0");
+-        assert!(ServiceGuards::from_config(&cfg, "127.0.0.1:9000", &dir, false, "t5").is_err());
++        assert!(ServiceGuards::from_config(&cfg, "127.0.0.1:9000", &dir, "t5").is_err());
+         cfg["tls_terminator"]["min_tls_version"] = json!("1.3");
+         std::fs::set_permissions(&key, std::fs::Permissions::from_mode(0o644)).unwrap();
+-        assert!(ServiceGuards::from_config(&cfg, "127.0.0.1:9000", &dir, false, "t6").is_err());
+-        assert!(ServiceGuards::from_config(&json!({}), "0.0.0.0:9000", &dir, true, "t7").is_err());
++        assert!(ServiceGuards::from_config(&cfg, "127.0.0.1:9000", &dir, "t6").is_err());
+         let _ = std::fs::remove_dir_all(&dir);
+     }
+ }
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -240,6 +240,9 @@
+     if let Some(q) = hardened::quorum_for_endpoint(endpoint) {
+         return q.call(method, params);
+     }
++    if hardened::requires_quorum() || endpoint.starts_with(hardened::QUORUM_ENDPOINT_PREFIX) {
++        return Err("unregistered RPC quorum".into());
++    }
+     let body = json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).to_string();
+     let mut child = Command::new("curl")
+         .args([
+@@ -277,7 +280,7 @@
+     Ok(v["result"].clone())
+ }
+
+-pub fn respond(stream: &mut TcpStream, status: u16, ctype: &str, body: &[u8]) {
++pub fn respond(stream: &mut impl Write, status: u16, ctype: &str, body: &[u8]) {
+     let reason = match status {
+         200 => "OK",
+         400 => "Bad Request",
+@@ -294,12 +297,14 @@
+     );
+     let _ = stream.write_all(head.as_bytes());
+     let _ = stream.write_all(body);
++    let _ = stream.flush();
+ }
+
+ pub fn read_http_request(
+     stream: &mut TcpStream,
+     max_content_len: usize,
+ ) -> Option<(String, String, Vec<u8>)> {
++    stream.set_read_timeout(Some(Duration::from_secs(15))).ok()?;
+     read_http_request_ex(stream, max_content_len).map(|r| (r.method, r.path, r.body))
+ }
+
+@@ -311,12 +316,12 @@
+     pub x_forwarded_for: Option<String>,
+ }
+
+-pub fn read_http_request_ex(stream: &mut TcpStream, max_content_len: usize) -> Option<HttpRequest> {
+-    let _ = stream.set_read_timeout(Some(Duration::from_secs(15)));
++pub fn read_http_request_ex(stream: &mut (impl Read + Write), max_content_len: usize) -> Option<HttpRequest> {
++
+     let mut buf = Vec::new();
+     let mut chunk = [0u8; 4096];
+     let mut header_end = None;
+-    let mut content_len = 0usize;
++    let mut length = None;
+     let max_hdr = max_content_len.saturating_add(5000);
+     while header_end.is_none() {
+         let Ok(n) = stream.read(&mut chunk) else {
+@@ -331,10 +336,14 @@
+             let hdr_str = String::from_utf8_lossy(&buf[..pos]);
+             for line in hdr_str.lines() {
+                 if let Some(v) = line.to_ascii_lowercase().strip_prefix("content-length:") {
+-                    content_len = v.trim().parse().unwrap_or(0);
++                    if length.replace(v.trim().parse::<usize>().ok()?).is_some() {
++                        return None;
++                    }
++                } else if line.to_ascii_lowercase().starts_with("transfer-encoding:") {
++                    return None;
+                 }
+             }
+-            if content_len > max_content_len {
++            if length.unwrap_or(0) > max_content_len {
+                 respond(stream, 400, "text/plain", b"body too large");
+                 return None;
+             }
+@@ -343,13 +352,14 @@
+             return None;
+         }
+     }
++    let content_len = length.unwrap_or(0);
+     let body_start = header_end.unwrap();
+     while buf.len() < body_start + content_len {
+         let Ok(n) = stream.read(&mut chunk) else {
+             return None;
+         };
+         if n == 0 {
+-            break;
++            return None;
+         }
+         buf.extend_from_slice(&chunk[..n]);
+     }
+@@ -1490,7 +1500,7 @@
+ }
+
+ pub fn handle_cosign_deposit(
+-    stream: &mut TcpStream,
++    stream: &mut impl Write,
+     cfg: &CosignConfig,
+     limiter: &CosignLimiter,
+     body: &[u8],
+@@ -1818,6 +1828,9 @@
+ pub use aspis_v2_hardening as hardening;
+
+ pub mod hardened;
++pub mod transport;
++#[cfg(test)]
++mod checks;
+
+ /// Validate an RPC endpoint with H1 rules (HTTPS required unless
+ /// `allow_loopback_http` is explicitly enabled for local validator tests).

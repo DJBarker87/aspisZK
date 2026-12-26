@@ -1,0 +1,14 @@
+revision	target	exit	wall_s	peak_rss_KiB	swaps
+4c819c2411df0ef215390546bbd8b64e84d47a47	cargo-build-sbf programs/r1-cost-probe PIN-6 N	0	40.99	649124	0
+2cb0bb34339f2c7b5cc96faf2a6808f06823f276	lake env lean -j2 Blocks.lean	0	2.88	2751920	0
+f714458a4514a1fd8db8935767edc7d723b8132c	python3 cases.py 1024 4	0	0.05	16544	0
+f714458a4514a1fd8db8935767edc7d723b8132c	cargo +1.94.1 build --locked --offline --release -j2	0	1.22	170788	0
+f714458a4514a1fd8db8935767edc7d723b8132c	target/release/elfcorr aspis_r1_cost_probe_program.so	0	0.05	8228	0
+f714458a4514a1fd8db8935767edc7d723b8132c	lake env lean -j2 --run Compare.lean	0	79.35	2764328	0
+f714458a4514a1fd8db8935767edc7d723b8132c	python3 cases.py compare	0	0.06	23064	0
+58dd8a108dca4413eb3be0705233abe1f26b3839	lake env lean -j2 Roots.lean	0	1.70	2741124	0
+58dd8a108dca4413eb3be0705233abe1f26b3839	python3 pin.py ELF_DIR CACHE SYMBOLS	0	0.04	20748	0
+58dd8a108dca4413eb3be0705233abe1f26b3839	negative controls on copies of words and comparison data	0	0.05	24600	0
+aa0469b98f727ede3b96e4109c831da3ca3ba138	cargo +1.94.1 build --locked --offline --release -j2	0	0.82	173036	0
+aa0469b98f727ede3b96e4109c831da3ca3ba138	target/release/elfcorr aspis_r1_cost_probe_program.so	0	0.06	7984	0
+aa0469b98f727ede3b96e4109c831da3ca3ba138	python3 cases.py compare	0	0.04	22924	0

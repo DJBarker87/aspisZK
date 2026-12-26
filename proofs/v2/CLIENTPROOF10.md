@@ -2,6 +2,8 @@
 
 On [V2-PIN-5](V2-PIN-5.md) (base Git commit `43efee80665356da7e07ca4cbb9617f7f1f01cbc`), I removed the attempt-alignment hypothesis `haligned`, the state-transition hypothesis `TransitionOK`, and all thirteen value-only Rust standard-library contracts from `v2_composed_security_real_wallet` and `clientTen`. For any canonical withdrawal or private-transfer campaign whose witness traces are valid and whose request depth lies within the campaign ceiling, I proved that the real split browser-worker wallet driven by `Client.drive` satisfies the full composed security theorem `E.Security t` (soundness, no-double-spend, conservation, authorisation, redirect resistance, and privacy) with statistical distance at most `620901 / 10^45 + 1 / 2^211` (strictly below `2^-130`) between the real campaign output and the public simulator. The proved privacy distance uses the concrete expansion order `R3.FieldOrder.layout` executed by the pinned prover (`AspisV2Prover/Funs.lean`, `6dd16b61`) rather than the earlier `traceOrder` permutation, and drops the axiom count of `v2_composed_security_real_wallet` from 115 to 101 with zero new axioms added.
 
+I extended the [client comparison to R13](KEYS13.md) with adaptive key derivation and observable split counts. The [wallet composition](keytree13/Client13.lean) includes a separate bound for replacing the derived seed table under the HKDF assumption.
+
 ## Before and after statements
 
 ### 1. Client-to-model comparison (`clientEight` to `clientTen`)
@@ -135,7 +137,7 @@ All Lean compilations ran on `BUILD_HOST` in fresh isolated per-package object d
 
 ## What remains
 
-Although `haligned`, `E.Coupling.marginal`, `TransitionOK`, and all thirteen value-only Rust standard-library contracts are now discharged inside `v2_composed_security_real_wallet`, the end-to-end claim remains conditional on the following missing obligations:
+Target not yet established for overall classical security above 128 bits without grinding. Although `haligned`, `E.Coupling.marginal`, `TransitionOK`, and all thirteen value-only Rust standard-library contracts are now discharged inside `v2_composed_security_real_wallet`, the end-to-end claim remains conditional on the following missing obligations:
 
 1. **Random-oracle instantiation.** The composed security bound is proved in the random-oracle model for `HostOracle` and `FastOracle`; instantiating the random oracle with concrete SHA-256 remains an unproved cryptographic assumption.
 2. **Explicit runtime, device-allocation, and input premises.** `v2_composed_security_real_wallet` retains `E.Runtime`, `E.Reduction t`, `E.CryptoAssumptionsD1 t`, `RealWalletExecution`, `DurablePublicationContract`, `HonestDeviceAllocations10` (worker scratch allocation, `SharedLoPoints.new` on 1,024 and 256 points, `FreshInsert`, `Box27`, and 262,144-byte `ReserveElemSize`-restricted `TryReserveExactSpec`), and `HonestInputPrecondition10` (witness validity, field/tree agreement, request depth ceiling, and `fingerprints = pinnedFingerprints`).
@@ -153,4 +155,4 @@ All proof modules, staging scripts, external definitions, compilation receipts, 
 
 ## Headline restated (CP10SPEND, CP10LINK)
 
-The headline is `V2.ClientProof.SpendLinked10.spend_security_linked` ([CP10LINK.md](CP10LINK.md)), which rests on `V2.ClientProof.SpendLinked10`'s derivation of the pool history and call visibility for the pinned withdrawal and on `V2.ClientProof.SatisfierSpend10.spend_security`, itself built on `v2_composed_security_real_wallet_serial`. That theorem has the conclusion `E.Security t` of `v2_composed_security_real_wallet` with `A : E.SerialReduction t` and `games : E.GamesFor A` in place of `A : E.Reduction t` and `crypto : E.CryptoAssumptionsD1 t`. The strong form with `OpensLiteral` is kept only as `spend_security_strong`. The missing obligations are in [CP10LINK.md](CP10LINK.md), section 6.
+The headline is `V2.ClientProof.SpendLinked10.spend_security_linked` ([CP10LINK.md](CP10LINK.md)), which rests on `V2.ClientProof.SpendLinked10`'s derivation of the pool history and call visibility for the pinned withdrawal and on `V2.ClientProof.SatisfierSpend10.spend_security`, itself built on `v2_composed_security_real_wallet_serial`. That theorem has the conclusion `E.Security t` of `v2_composed_security_real_wallet` with `A : E.SerialReduction t` and `games : E.GamesFor A` in place of `A : E.Reduction t` and `crypto : E.CryptoAssumptionsD1 t`. The strong form with `OpensLiteral` is kept only as `spend_security_strong`. Target not yet established; the missing obligations are in [CP10LINK.md](CP10LINK.md), section 6.

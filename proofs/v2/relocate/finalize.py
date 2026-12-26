@@ -21,10 +21,6 @@ import linkcheck
 HERE = Path(__file__).resolve().parent
 MOVES = (("docs/v2-128/cli-wallet", "cli-wallet"), ("docs/v2-128/wallet/litesvm-rpc", "tools/litesvm-rpc"),
          ("docs/v2-128/hardening", "crates/aspis-v2-hardening"), ("docs/v2-128/indexer", "indexer"))
-INSTALL = (("README.md", "README.md"), ("REVIEWERS.md", "REVIEWERS.md"), ("TRUST.md", "TRUST.md"),
-           ("docs/COVERAGE.md", "docs/COVERAGE.md"), ("V1.md", "docs/V1.md"), ("proofs-v2-README.md", "proofs/v2/README.md"))
-
-
 def names(path: Path) -> list[str]:
     return [ln.strip() for ln in path.read_text().splitlines() if ln.strip() and not ln.startswith("#")]
 
@@ -56,7 +52,7 @@ def candidate(out: Path, md: Path, path: str) -> Path | None:
     return t if t.exists() else None
 
 
-def run(out: Path) -> dict:
+def run(out: Path, install) -> dict:
     stats = {}
     v2 = out / "proofs/v2"
     pruned = names(HERE / "proofs-pruned.txt")
@@ -66,13 +62,7 @@ def run(out: Path) -> dict:
     gone = names(HERE / "docs-removed.txt")
     for n in gone:
         remove(out / "docs" / n)
-    for src, dst in INSTALL:
-        d = out / dst
-        d.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(HERE / "main-docs" / src, d)
-    # the sources of the installed documents are not part of the tree: their links are written for the installed locations
-    shutil.rmtree(v2 / "relocate/main-docs", ignore_errors=True)
-
+    install()
     repairs: list[tuple[str, str, str, str]] = []
     for _ in range(3):
         chk = linkcheck.Checker(out)

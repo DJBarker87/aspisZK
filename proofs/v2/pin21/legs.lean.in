@@ -1,0 +1,79 @@
+def Sent (master : AI) : Option CustodyPlan24 → Prop
+  | none => True
+  | some (.Spl plan) => ∃ s, settle_spl_plan_w24 master s plan = .ok (.Ok ())
+  | some (.Native plan) => ∃ a d,
+      account_write.transfer_lamports_v1 a d plan.amount = .ok (.Ok ())
+
+macro "legCall" h:ident : tactic => `(tactic| (
+  obtain ⟨_, hcall__, $h:ident⟩ := bind_ok_inv $h:ident
+  stepLegTry $h:ident x__ hx__
+  cases x__
+  first | exact ⟨_,hx__ ▸ hcall__⟩ | exact ⟨_,_,hx__ ▸ hcall__⟩))
+
+macro "feeCall" h:ident f:ident : tactic => `(tactic| (
+  rcases $f:ident with _ | (_ | _)
+  · trivial
+  all_goals
+    first
+    | (iterate 17 obtain ⟨_, _, $h:ident⟩ := bind_ok_inv $h:ident
+       legCall $h:ident)
+    | (try dsimp only at $h:ident
+       split at $h:ident <;>
+        (first
+         | (iterate 3 obtain ⟨_, _, $h:ident⟩ := bind_ok_inv $h:ident
+            legCall $h:ident)
+         | (iterate 2 obtain ⟨_, _, $h:ident⟩ := bind_ok_inv $h:ident
+            legCall $h:ident)))))
+
+theorem sent {a m i withdrawal w f}
+    (h : settle_custody_w24 a m i withdrawal w f = .ok (.Ok ())) :
+    Sent m w ∧ Sent m f := by
+  unfold settle_custody_w24 at h
+  cases w
+  case none =>
+    refine ⟨trivial,?_⟩
+    feeCall h f
+  case some plan =>
+    cases plan
+    case Spl =>
+      iterate 2 obtain ⟨_,_,h⟩ := bind_ok_inv h
+      obtain ⟨_,hc,h⟩ := bind_ok_inv h
+      stepLegTry h x hx
+      cases x
+      refine ⟨⟨_,hx ▸ hc⟩,?_⟩
+      feeCall h f
+    case Native =>
+      iterate 3 obtain ⟨_,_,h⟩ := bind_ok_inv h
+      obtain ⟨_,hc,h⟩ := bind_ok_inv h
+      stepLegTry h x hx
+      cases x
+      refine ⟨⟨_,_,hx ▸ hc⟩,?_⟩
+      feeCall h f
+
+def Settled (master : AI) (canonical : PK) (hints : vault.VaultBumpHintsV1) (b : U8) :
+    Option CustodyPlan24 → Prop
+  | none => True
+  | some (.Spl plan) => hints.vault_authority = b ∧ plan.authority_bump = b ∧
+      plan.authority = canonical ∧ ∃ s, SignedDelta master s plan b
+  | some (.Native plan) => ∃ a d,
+      account_write.transfer_lamports_v1 a d plan.amount = .ok (.Ok ())
+
+theorem settled {master : AI} {p canonical b hints leg} (sdk : SearchCreates p)
+    (ha : vault.pool_v1_vault_authority_address p master.key = .ok (canonical,b))
+    (hp : Authority p master.key hints b leg) (hs : Sent master leg) :
+    Settled master canonical hints b leg := by
+  cases leg
+  case none => trivial
+  case some plan =>
+    cases plan
+    case Native => exact hs
+    case Spl =>
+      obtain ⟨hh,hu,hk⟩ := hp
+      obtain ⟨s,h⟩ := hs
+      exact ⟨hh,hu,core.result.Result.Ok.inj (Result.ok_injective
+        (hk.symm.trans (stored_canonical sdk ha))),s,hu ▸ signed_delta h⟩
+
+#print axioms authorities
+#print axioms sent
+#print axioms settled
+end V2.Pin7.Legs

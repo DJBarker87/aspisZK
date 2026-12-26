@@ -61,6 +61,20 @@ pub fn pool_v1_vault_authority_address(program_id: &Pubkey, pool: &Pubkey) -> (P
     Pubkey::find_program_address(&[POOL_V1_VAULT_AUTHORITY_SEED, pool.as_ref()], program_id)
 }
 
+fn stored_vault_authority(
+    program_id: &Pubkey,
+    pool: &Pubkey,
+    bump: u8,
+) -> Result<Pubkey, ProgramError> {
+    match Pubkey::create_program_address(
+        &[POOL_V1_VAULT_AUTHORITY_SEED, pool.as_ref(), &[bump]],
+        program_id,
+    ) {
+        Ok(key) => Ok(key),
+        Err(_) => Err(PoolV1ProgramError::InvalidVaultAuthority.into()),
+    }
+}
+
 pub fn pool_v1_vault_token_account_address(program_id: &Pubkey, pool: &Pubkey) -> (Pubkey, u8) {
     Pubkey::find_program_address(
         &[POOL_V1_VAULT_TOKEN_ACCOUNT_SEED, pool.as_ref()],
@@ -322,6 +336,7 @@ pub(crate) fn plan_legacy_deposit_transfer_from_identity_v1(
     identity: &PoolIdentityV1,
     accounts: &[AccountInfo],
     amount: u32,
+    authority_bump: u8,
 ) -> Result<LegacyDepositTransferPlanV1, ProgramError> {
     let [mint_account, source_account, source_authority, vault_account, token_program] =
         match exact_five_accounts(accounts) {
@@ -380,7 +395,7 @@ pub(crate) fn plan_legacy_deposit_transfer_from_identity_v1(
     if *vault_account.key != expected_vault {
         return Err(PoolV1ProgramError::InvalidVaultTokenAddress.into());
     }
-    let expected_vault_authority = pool_v1_vault_authority_address(program_id, pool).0;
+    let expected_vault_authority = stored_vault_authority(program_id, pool, authority_bump)?;
     if vault_state.authority != expected_vault_authority {
         return Err(PoolV1ProgramError::InvalidVaultAuthority.into());
     }
@@ -510,6 +525,7 @@ pub(crate) fn plan_legacy_withdrawal_transfer_from_identity_v1(
     destination: &Pubkey,
     amount: u32,
     bump_hints: Option<VaultBumpHintsV1>,
+    authority_bump: u8,
 ) -> Result<LegacyWithdrawalTransferPlanV1, ProgramError> {
     let [mint_account, vault_account, destination_account, vault_authority, token_program] =
         match exact_five_withdrawal_accounts(accounts) {
@@ -559,6 +575,7 @@ pub(crate) fn plan_legacy_withdrawal_transfer_from_identity_v1(
         vault_authority.is_writable,
         vault_authority.data_is_empty(),
         bump_hints,
+        authority_bump,
     ) {
         Ok(value) => value,
         Err(err) => return Err(err),
@@ -626,11 +643,10 @@ fn withdrawal_vault_authority_v1(
     authority_is_writable: bool,
     authority_data_is_empty: bool,
     bump_hints: Option<VaultBumpHintsV1>,
+    authority_bump: u8,
 ) -> Result<(Pubkey, u8), ProgramError> {
-    // The wire hint never supplies a signing bump. The account format stores
-    // no vault-authority bump, so derive the canonical pair in the Pool.
-    // Both forest and pair withdrawals consume this checked plan.
-    let (expected_authority, authority_bump) = pool_v1_vault_authority_address(program_id, pool);
+    // The master supplies the signing bump. The caller must agree.
+    let expected_authority = stored_vault_authority(program_id, pool, authority_bump)?;
     if let Some(hints) = bump_hints {
         if hints.vault_authority != authority_bump {
             return Err(PoolV1ProgramError::InvalidVaultAuthority.into());
@@ -1340,7 +1356,7 @@ mod pool_r3a_bump_plants {
         let (key, bump) = pool_v1_vault_authority_address(&program_id, &pool);
         let check = |key, hint| withdrawal_vault_authority_v1(
             &program_id, &pool, key, system_program::id(), false, false, false, true,
-            Some(VaultBumpHintsV1 { vault_authority: hint, vault_token_account: 0 }),
+            Some(VaultBumpHintsV1 { vault_authority: hint, vault_token_account: 0 }), bump,
         );
         assert_eq!(check(key, bump), Ok((key, bump)));
         assert!(check(key, bump.wrapping_sub(1)).is_err());

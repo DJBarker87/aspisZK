@@ -2,7 +2,7 @@
 //!
 //! Models every safety check of the V1 checkpoint operator
 //! (`crates/aspis-pool-wallet-v1/src/lane_forest_checkpoint_operator_v2.rs`), adapted to the
-//! pinned `V2-PIN-5` width-24 Pool (`ASM8` v4 master, `ASPF24L1` v3 lanes, `ASPF24C3`
+//! candidate width-24 Pool (`ASM8` v5 master, `ASPF24L1` v3 lanes, `ASPF24C3`
 //! checkpoints, `AS2C` instruction) and local/JSON-RPC service helpers in `v2-wallet-service`.
 //!
 //! Modes:
@@ -64,7 +64,7 @@ use v2_wallet_service::{
 const JOURNAL_MAGIC: [u8; 4] = *b"ASJ2";
 const JOURNAL_VERSION: u64 = 1;
 const JOURNAL_CHECKSUM_DOMAIN: &[u8] = b"aspis:pool-v2:w24-checkpoint-journal:sha256:v1";
-const MASTER_STATIC_DOMAIN: &[u8] = b"aspis:pool-v2:w24-master-static:sha256:v1";
+const MASTER_STATIC_DOMAIN: &[u8] = b"aspis:pool-v2:w24-master-static:sha256:v2";
 const MAX_JOURNAL_RECORDS: usize = 100_000;
 const MAX_TX_WIRE_BYTES: usize = 4_096;
 const MAX_PRIORITY_LAMPORTS: u64 = 100_000;
@@ -260,7 +260,7 @@ fn master_static_binding(master: &PoolV1PairForestMasterV1) -> [u8; 32] {
     h.update(master.verifier_policy.registry_program);
     h.update(master.verifier_policy.registry_authority);
     h.update(master.verifier_policy.policy_binding);
-    h.update([master.initialized_lane_mask]);
+    h.update([master.initialized_lane_mask, master.vault_authority_bump]);
     h.finalize().into()
 }
 
@@ -1745,6 +1745,7 @@ mod tests {
         let (master_pk, bump) = pool_v1_pair_forest_master_address(&pool, &mint);
         let m = PoolV1PairForestMasterV1 {
             bump,
+            vault_authority_bump: 0,
             initialized_lane_mask: POOL_V1_PAIR_FOREST_ALL_LANES_MASK,
             has_checkpoint,
             next_checkpoint_sequence: next_seq,

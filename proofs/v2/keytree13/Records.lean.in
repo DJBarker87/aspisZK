@@ -1,0 +1,66 @@
+
+namespace V2.KeysProof.R13.History
+open AspisRecords13
+
+theorem recover (amount : Option U32) (v c fee : U32) :
+    recovered false amount v (some c) fee =
+      .ok (if c.val + fee.val ≤ v.val then
+        some (U32.ofNatCore (v.val - c.val - fee.val) (by scalar_tac)) else none) := by
+  simp only [recovered, Bool.false_eq_true, ↓reduceIte, lift, bind_ok]
+  have h := U32.checked_sub_bv_spec v c
+  split at h
+  · rename_i x hx
+    rw [hx]
+    have k := U32.checked_sub_bv_spec x fee
+    split at k
+    · rename_i y hy
+      simp only [hy, ite_eq_left (show c.val + fee.val ≤ v.val by omega)]
+      congr 2
+      apply UScalar.val_eq_imp
+      rw [U32.ofNatCore, UScalar.ofNatCore_val_eq]
+      omega
+    · rename_i hy
+      simp only [hy, ite_eq_right (show ¬ c.val + fee.val ≤ v.val by omega)]
+  · rename_i hx
+    simp only [hx, ite_eq_right (show ¬ c.val + fee.val ≤ v.val by omega)]
+
+theorem other (a : Option U32) (v f : U32) (c : Option U32) :
+    recovered true a v c f = .ok a ∧ recovered false a v none f = .ok none := ⟨rfl,rfl⟩
+
+theorem confirm {D : Type} [DecidableEq D] (salt : D → D → D)
+    (commit : D → U32 → U32 → D → D) (nk s o : D) (amount asset : U32) (cm : D) :
+    candidate (O := Unit) ⟨fun x y => .ok (salt x y), fun a b c d => .ok (commit a b c d),
+      fun x y => .ok (decide (x = y))⟩ nk s o amount asset cm = .ok true ↔
+      commit o amount asset (salt nk s) = cm := by
+  simp only [candidate, bind_ok, Result.ok.injEq, decide_eq_true_eq]
+
+def verdict (role : Bool) (ix : Instruction) (domain recipient change deposit : Bool) :=
+  match ix with
+  | .Deposit => if !role && deposit then Verdict.Deposit else .Skip
+  | .Withdrawal => if !domain then .Skip else if role then .Withdrawal else
+      if change then .Change else .Skip
+  | .Transfer => if !domain || role then .Skip else if recipient then .Recipient else
+      if change then .Change else .Skip
+
+theorem disclosure (fmt unexpected failed signature opening program account role : Bool)
+    (ix : Instruction) (domain recipient change deposit : Bool) :
+    verify_decoded fmt unexpected failed signature opening program account role
+      ix domain recipient change deposit =
+      .ok (if fmt || unexpected || failed || signature || (opening && !role) || program || account
+        then Verdict.Skip else verdict role ix domain recipient change deposit) := by
+  cases fmt
+  · cases unexpected
+    · cases failed
+      · cases signature
+        · cases program <;> cases account <;> cases opening <;> cases role <;>
+            first | rfl | cases ix <;> cases domain <;> cases deposit <;> first | rfl | cases recipient <;> cases change <;> rfl
+        rfl
+      rfl
+    rfl
+  rfl
+
+#print axioms recover
+#print axioms other
+#print axioms confirm
+#print axioms disclosure
+end V2.KeysProof.R13.History

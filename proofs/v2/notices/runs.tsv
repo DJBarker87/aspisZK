@@ -1,0 +1,11 @@
+revision	target	exit	wall_s	peak_rss_KiB	swaps
+23e7e8ed8d161b43a05340abed4612a76e831142	cargo test --release -p v2-browser-wallet --lib notice	0	55.12	457784	0
+23e7e8ed8d161b43a05340abed4612a76e831142	cargo test --release -p v2-wallet-service --bin relayer_v2 bounded_mailbox	0	102.82	545748	0
+23e7e8ed8d161b43a05340abed4612a76e831142	cargo build --release -p v2-wallet-service --bin relayer_v2	0	1.94	282016	0
+23e7e8ed8d161b43a05340abed4612a76e831142	cli-wallet cargo test --release split_tests	0	116.85	567492	0
+23e7e8ed8d161b43a05340abed4612a76e831142	cli-wallet cargo build --release	0	7.37	391824	0
+23e7e8ed8d161b43a05340abed4612a76e831142	cargo build --release -p v2-browser-wallet --target wasm32-unknown-unknown --lib	0	101.21	646832	0
+23e7e8ed8d161b43a05340abed4612a76e831142	wasm-bindgen --target web --no-typescript	0	0.14	115676	0
+23e7e8ed8d161b43a05340abed4612a76e831142	node --test v2-browser-wallet/test/wasm-sri-v2.test.mjs	0	0.30	50272	0
+23e7e8ed8d161b43a05340abed4612a76e831142	python3 -B notices/signed.py (SOL, fee 37, Chromium and CLI, LiteSVM)	0	43.80	98660	0
+78d008e05ad166d39f16819ba20946f615a5292d	python3 -B notices/split.py (SOL, fee 37, interrupted CLI, LiteSVM)	0	67.80	98140	0

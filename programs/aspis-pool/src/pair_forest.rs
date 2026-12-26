@@ -1415,6 +1415,7 @@ fn plan_deposit_transfer_v1(
             &inputs.master.identity,
             token_accounts,
             inputs.amount,
+            inputs.master.vault_authority_bump,
         )?;
         Ok(DepositTransferPlanV1::Spl(plan))
     }
@@ -3201,6 +3202,7 @@ fn plan_terminal_fee_v1(
             &Pubkey::new_from_array(payout),
             fee_amount,
             Some(hints.vault()),
+            master.vault_authority_bump,
         )?;
         Ok(TerminalWithdrawalPlanV1::Spl(plan))
     }
@@ -3295,6 +3297,7 @@ fn plan_terminal_withdrawal_v1(
                     &Pubkey::new_from_array(public.destination_token_account),
                     public.amount,
                     Some(hints.vault()),
+                    master.vault_authority_bump,
                 )?,
             ))
         }
@@ -3485,9 +3488,11 @@ fn forest_master_image_box_v1(
     expected_master: &Pubkey,
     initialization: &PoolInitializationV1,
     master_bump: u8,
+    vault_authority_bump: u8,
 ) -> Result<Box<[u8; POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES]>, ProgramError> {
     let master_state = Box::new(PoolV1PairForestMasterV1 {
         bump: master_bump,
+        vault_authority_bump,
         identity: PoolIdentityV1 {
             pool: expected_master.to_bytes(),
             asset_mint: initialization.asset_mint,
@@ -3585,7 +3590,7 @@ pub(crate) fn process_pair_forest_initialize_with_runtime_v1<'info, R: PoolCpiRu
         Err(err) => return Err(err),
     };
     // Freeze every program-owned output image before the first CPI.
-    let master_image = match forest_master_image_box_v1(&plan.expected_master, &initialization, plan.master_bump) {
+    let master_image = match forest_master_image_box_v1(&plan.expected_master, &initialization, plan.master_bump, crate::vault::pool_v1_vault_authority_address(program_id, &plan.expected_master).1) {
         Ok(image) => image,
         Err(err) => return Err(err),
     };
@@ -3623,7 +3628,7 @@ fn process_pair_forest_native_initialize_with_runtime_v1<'info, R: PoolCpiRuntim
         Ok(plan) => plan,
         Err(err) => return Err(err),
     };
-    let master_image = match forest_master_image_box_v1(&plan.expected_master, initialization, plan.master_bump) {
+    let master_image = match forest_master_image_box_v1(&plan.expected_master, initialization, plan.master_bump, 0) {
         Ok(image) => image,
         Err(err) => return Err(err),
     };
@@ -3874,7 +3879,7 @@ fn plan_initialize_accounts_v1(
         POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES,
     )?;
     let vault_preparation =
-        plan_vault_initialization(program_id, &expected_master, mint.key, vault_account)?;
+        plan_vault_initialization(program_id, &expected_master, mint.key, vault_account, crate::vault::pool_v1_vault_authority_address(program_id, &expected_master).0)?;
     const _: () = assert!(POOL_V1_PAIR_FOREST_LANE_COUNT == 8);
     let (lane_preparation_0, lane_bump_0) = match plan_initialize_lane_v1(program_id, &expected_master, &accounts[FOREST_FIRST_LANE_ACCOUNT_INDEX + 0], 0) {
         Ok(planned) => planned,
@@ -4052,6 +4057,7 @@ fn create_initialize_accounts_v1<'info, R: PoolCpiRuntimeV1>(
         &initialize_payer_owner_v1(payer, payer_owner_8),
         system_program_account,
         plan.vault_preparation,
+        crate::vault::pool_v1_vault_authority_address(program_id, &plan.expected_master).0,
     ) {
         Ok(()) => {}
         Err(err) => return Err(err),

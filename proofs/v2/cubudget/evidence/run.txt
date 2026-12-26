@@ -1,0 +1,54 @@
+PIN-6 sBPF v3, client R13 integrity check
+Source revision 4c819c2411df0ef215390546bbd8b64e84d47a47
+Rust base 43efee80665356da7e07ca4cbb9617f7f1f01cbc
+LiteSVM 0.16.0, Agave 4.2.1, solana-sbpf 0.21.1
+SHA-256
+74863c578f1540bac3dc79c7c8a798a07fda93dcb5c1b74b90993026d5892486  aspis_pool.so
+e164995bde7cf163ab94bff7224abd0a6b7167e751c59fdd2c60314c8b0373ed  aspis_r1_cost_probe_program.so
+79ece80b350da5e04b53288585a3b5ba662019227d52f443c716c4c0b94387c9  spl_noop.so
+53e587eee80c786bcfba1450397d92179a0f01def776d19fb4ddf690d64431cc  pinocchio_token_program.so
+f536a6a6e255aaee383b5cbfdf871b61db623b7a8fee952cb487c2ec7f4b94a8  Cargo.lock with register-tracing
+0272c6604cebeda5bb114979496d20adac04c944ed94d24864167b546a8c3408  counts.tsv
+ccf61a8cfb76323e6c3e6e802a3fc86e5f60b5400cf80100190a3c808d47dac1  branches.tsv (generated)
+
+The build host ran release builds offline with two Cargo jobs. Each scope
+had MemoryHigh=6G, MemoryMax=8G and MemorySwapMax=0. GNU time reports
+elapsed seconds, peak process RSS in KiB and swaps. The local pin checker
+reported 115441664 bytes, converted below to KiB.
+
+Target                                   exit   seconds  KiB     swaps
+pin20/pin_check20.sh (8 passed)             0     13.42  112736      0
+Tracing build with unchanged lock         101      0.07   68648      0
+Offline tracing build                       0     65.48  544152      0
+Original signed cases                       0     81.55  138560      0
+Rollover build                              0     18.45  428940      0
+Rollover, all maximum-parent hits           0     36.27  139236      0
+Mint build                                  0     21.03  430056      0
+Mint, fixture and all hits                  0     63.02  138736      0
+Lifecycle build                             0      2.59  316680      0
+Lifecycle with budget and state checks      0     49.40   65692      0
+Baseline lifecycle tracing build            0      2.76  316828      0
+Baseline lifecycle traces                   0     29.33  155388      0
+Selected lifecycle tracing build            0      2.15  316740      0
+Selected lifecycle traces                   0     27.25  154612      0
+Mint build with exact-limit error check     0     16.54  429500      0
+Mint, checking both budget errors           0     63.73  139008      0
+collect.py, 57 executions                   0     11.75  177444      0
+audit.py with model.py                      0      3.22   53732      0
+
+Enabling LiteSVM tracing required hex 0.4.3 and nom 8.0.0. The offline
+build added the dependencies in the private harness copy. The hash above
+pins the resulting lock. Neither on-chain ELF was recompiled.
+
+Synthetic mint index 64114
+Mint 8jpaa8sefRgBEEJTYeseFFQjMds7oVUmRUHZjvZoQZY5
+Master 2yPYsHFKwk8udbhiAx16fEMPaDR6LjcjPrJ4mE3M1hUB
+Authority CY41rmWKdSzVw5TZFo18nwwXdmSNK2J2u2hDryh2anpj
+Counts for bumps 241 through 255, in order
+1 7 8 18 38 66 135 250 495 1019 2020 4057 8172 16184 33066
+
+All 15 payments in mint.json failed with a compute budget error at
+1299999 and 1300000 and succeeded at 1400000. Both runs produced identical
+mint.json files. The lifecycle runs with and without register tracing
+produced identical lifecycle.json files. The lifecycle SPL fee withdrawal
+also preserved the eight protected accounts at both lower limits.

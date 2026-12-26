@@ -1259,6 +1259,7 @@ fn plan_custody_transfers_w24<'info>(
                     &Pubkey::new_from_array(w.destination_token_account),
                     w.amount,
                     Some(vault_hints),
+                    master.vault_authority_bump,
                 )?;
                 spl_vault_remaining = Some(plan.vault_after);
                 Some(CustodyPlan24::Spl(Box::new(plan)))
@@ -1312,6 +1313,7 @@ fn plan_custody_transfers_w24<'info>(
                 &payout_key,
                 fee_amount,
                 Some(vault_hints),
+                master.vault_authority_bump,
             )?;
             if let Some(rem) = spl_vault_remaining {
                 let after = rem
@@ -2068,6 +2070,8 @@ struct InitPlan24 {
     master_bump: u8,
     master_prep: FreshPdaPreparationV1,
     vault_prep: VaultPreparationV1,
+    vault_authority: Pubkey,
+    vault_authority_bump: u8,
     lane_preps: [FreshPdaPreparationV1; 8],
     lane_bumps: [u8; 8],
 }
@@ -2106,10 +2110,15 @@ fn plan_initialize_accounts_24(
         &expected_master,
         POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES,
     )?;
+    let (vault_authority, vault_authority_bump) = if is_native {
+        (Pubkey::new_from_array([0; 32]), 0)
+    } else {
+        crate::vault::pool_v1_vault_authority_address(program_id, &expected_master)
+    };
     let vault_prep = if is_native {
         plan_native_vault_initialization(program_id, &expected_master, &accounts[vault_idx], rent)?
     } else {
-        plan_vault_initialization(program_id, &expected_master, asset_mint_key, &accounts[vault_idx])?
+        plan_vault_initialization(program_id, &expected_master, asset_mint_key, &accounts[vault_idx], vault_authority)?
     };
     let (lp0, lb0) = match plan_init_lane_24(program_id, &expected_master, &accounts[1], 0) {
         Ok(v) => v,
@@ -2148,6 +2157,8 @@ fn plan_initialize_accounts_24(
         master_bump,
         master_prep,
         vault_prep,
+        vault_authority,
+        vault_authority_bump,
         lane_preps: [lp0, lp1, lp2, lp3, lp4, lp5, lp6, lp7],
         lane_bumps: [lb0, lb1, lb2, lb3, lb4, lb5, lb6, lb7],
     })
@@ -2319,6 +2330,7 @@ fn create_initialize_accounts_24<'info, R: PoolCpiRuntimeV1>(
             &final_payer_owner,
             sys_acct,
             plan.vault_prep,
+            plan.vault_authority,
         ) {
             Ok(()) => {}
             Err(err) => return Err(err),
@@ -2506,6 +2518,7 @@ fn finalize_initialize_w24<'info, R: PoolCpiRuntimeV1>(
     // Freeze master and all 8 genesis lane images before any CPI (`pair_forest.rs:3557, 3595`)
     let master_state = PoolV1PairForestMasterV1 {
         bump: plan.master_bump,
+        vault_authority_bump: plan.vault_authority_bump,
         initialized_lane_mask: POOL_V1_PAIR_FOREST_ALL_LANES_MASK,
         has_checkpoint: false,
         next_checkpoint_sequence: 0,
@@ -2891,6 +2904,7 @@ fn plan_deposit_transfer_24(
             &inputs.master.identity,
             token_accounts,
             inputs.amount,
+            inputs.master.vault_authority_bump,
         )?;
         Ok(DepositTransferPlan24::Spl(Box::new(plan)))
     }

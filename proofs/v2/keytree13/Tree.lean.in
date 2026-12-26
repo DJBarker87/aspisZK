@@ -1,0 +1,117 @@
+namespace V2.KeysProof.R13
+open Aeneas Aeneas.Std Result AspisTree13
+variable (H : Bytes → Bytes → B32) {D : Type} (dk : B32 → D) (own : D → D)
+  (encode : D → Bytes) (m : B32)
+
+def copySeed : core.marker.Copy B32 := { cloneInst := { clone := fun x => .ok x } }
+
+def primitives : Ops Unit B32 D where
+  KEYTREE_SALT := fun x => .ok (ext H sKey x)
+  VIEW_SALT := fun x => .ok (ext H sView x)
+  INFO_SPEND := fun x => .ok (exp H x iSpend)
+  INFO_VIEW := fun x => .ok (viewRoot H x)
+  INFO_XWING := fun x => .ok (xwingSeed H x)
+  INFO_CHANGE_ENVELOPE := fun x => .ok (changeKey H x)
+  INFO_NK_ADDR := fun x d => .ok (nkSeedAddr H x d.val)
+  INFO_NK_CHG := fun x s => .ok (nkSeedChg H x (encode s))
+  INFO_SPENT_TAG := fun x => .ok (tagKey H x)
+  identity := fun x => .ok (dk x)
+  owner := fun x => .ok (own x)
+
+local notation "ops" => primitives H dk own encode
+local notation "ps" => prkS H (spendRoot H m)
+local notation "pv" => prkV H (spendRoot H m)
+
+theorem roots :
+    prk_spend copySeed ops m = .ok ps ∧
+    prk_view copySeed ops m = .ok (prkVV H (viewRoot H pv)) ∧
+    viewing_keys copySeed ops m = .ok (viewBranch H pv) ∧
+    tag_key copySeed ops m = .ok (tagKey H ps) := by
+  simp only [prk_spend, prk_view, viewing_keys, tag_key, primitives, bind_ok]
+  exact ⟨rfl, rfl, rfl, rfl⟩
+
+theorem change (s : D) : nk_chg copySeed ops m s =
+    .ok (dk (nkSeedChg H ps (encode s))) := by
+  simp only [nk_chg, prk_spend, primitives, bind_ok]
+  rfl
+
+theorem address (d : U32) :
+    nk_addr copySeed ops m d = .ok (if d.val < maxAddress then
+      some (dk (nkSeedAddr H ps d.val)) else none) := by
+  unfold nk_addr maxAddress
+  simp only [prk_spend, primitives, bind_ok]
+  split <;> split <;> first | rfl | scalar_tac
+
+theorem owner (d : U32) :
+    owner_addr copySeed ops m d = .ok (if d.val < maxAddress then
+      some (ownerAddr H dk own ps d.val) else none) := by
+  unfold owner_addr
+  rw [address]
+  split <;> simp only [bind_ok, core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+    core.option.Option.Insts.CoreOpsTry_traitFromResidualOptionNever.from_residual, primitives]; rfl
+
+theorem issued (k : U32) (bound : k.val + issueBase < maxAddress) :
+    owner_issue copySeed ops m k = .ok (some (ownerIssue H dk own ps k.val)) := by
+  unfold issueBase maxAddress at bound
+  have a := U32.checked_add_bv_spec 65536#u32 k
+  have big : U32.max = 4294967295 := by scalar_tac
+  have val : (65536#u32).val = 65536 := by scalar_tac
+  split at a
+  · rename_i d hd
+    have eq : d.val = issueBase + k.val := by unfold issueBase; omega
+    have lt : d.val < maxAddress := by unfold issueBase at eq; unfold maxAddress; omega
+    simp only [owner_issue, lift, hd, bind_ok, core.option.Option.Insts.CoreOpsTry_traitTry.branch,
+      owner, ite_eq_left (show issueBase + k.val < maxAddress by omega), eq, ownerIssue]
+  omega
+
+/-- The two loops in export_keys evaluated at their individual indices. -/
+def atIndex (f : U32 → Result (Option D)) (i : ℕ) : Result (Option D) :=
+  if h : i < 4294967296 then f (U32.ofNatCore i h) else .ok none
+
+def exportRows (n : ℕ) :=
+  (viewing_keys copySeed ops m, tag_key copySeed ops m,
+    (List.range (max n 1)).map (atIndex (owner_addr copySeed ops m)),
+    (List.range 64).map (atIndex (owner_issue copySeed ops m)))
+
+theorem fullView (n : ℕ) (h : n ≤ 65535) :
+    exportRows H dk own encode m n =
+      let v := fvkOf H dk own pv ps (max n 1) 64
+      (.ok (v.ivk.xwing,v.ivk.change), .ok v.tag,
+        v.ivk.owners.map (fun x => .ok (some x)), v.ivk.issue.map (fun x => .ok (some x))) := by
+  obtain ⟨_,_,hv,ht⟩ := roots H dk own encode m
+  simp only [exportRows, fvkOf, ivkOf, hv, ht, List.map_map, Prod.mk.injEq, true_and]
+  constructor
+  · apply List.map_congr_left
+    intro i hi
+    have := List.mem_range.mp hi
+    have lt : i < 4294967296 := by omega
+    simp only [atIndex, dite_eq_left lt, owner, U32.ofNatCore, UScalar.ofNatCore_val_eq, maxAddress,
+      ite_eq_left (show i < 1048576 by omega), Function.comp_apply]
+  · apply List.map_congr_left
+    intro i hi
+    have := List.mem_range.mp hi
+    have lt : i < 4294967296 := by omega
+    have b : (U32.ofNatCore i lt).val + issueBase < maxAddress := by
+      simp only [U32.ofNatCore, UScalar.ofNatCore_val_eq, issueBase, maxAddress]
+      omega
+    simp only [atIndex, dite_eq_left lt, issued H dk own encode m _ b,
+      Function.comp_apply]
+    simp only [U32.ofNatCore, UScalar.ofNatCore_val_eq]
+
+theorem watchOnly (k : ℕ) :
+    (fvkOf H dk own pv ps 1 64).ivk.issue[k]? =
+      if k < 64 then some (ownerIssue H dk own ps k) else none := by
+  split
+  · rw [List.getElem?_eq_getElem (by simp [fvkOf, ivkOf]; assumption)]
+    simp [fvkOf, ivkOf]
+  · apply List.getElem?_eq_none
+    simp [fvkOf, ivkOf]; omega
+
+#print axioms fullView
+#print axioms watchOnly
+#print axioms issued
+#print axioms roots
+#print axioms address
+#print axioms change
+#print axioms owner
+end V2.KeysProof.R13

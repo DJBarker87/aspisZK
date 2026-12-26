@@ -22,7 +22,7 @@ pub const POOL_V1_PAIR_FOREST_LANE_COUNT: usize = 8;
 pub const POOL_V1_PAIR_FOREST_ALL_LANES_MASK: u8 = 0xff;
 
 pub const POOL_V1_PAIR_FOREST_MASTER_MAGIC: [u8; 4] = *b"ASM8";
-pub const POOL_V1_PAIR_FOREST_MASTER_VERSION: u8 = 4;
+pub const POOL_V1_PAIR_FOREST_MASTER_VERSION: u8 = 5;
 pub const POOL_V1_PAIR_FOREST_MASTER_ACCOUNT_BYTES: usize = 384;
 
 pub const POOL_V1_PAIR_FOREST_LANE_MAGIC: [u8; 4] = *b"ASL8";
@@ -127,6 +127,8 @@ impl From<PoolV1TreeError> for PoolV1PairForestAccountErrorV1 {
 pub struct PoolV1PairForestMasterV1 {
     /// Canonical PDA bump persisted by Pool initialization (wire byte 7).
     pub bump: u8,
+    /// AS2I stores the canonical SPL signing bump at offset 50 (zero for SOL).
+    pub vault_authority_bump: u8,
     pub identity: PoolIdentityV1,
     pub verifier_policy: VerifierPolicyV1,
     pub initialized_lane_mask: u8,
@@ -236,6 +238,7 @@ pub fn encode_pool_v1_pair_forest_master_v1(
     output[5] = POOL_V1_PAIR_FOREST_LANE_COUNT as u8;
     output[6] = POOL_V1_DIGEST_ENCODING_VERSION;
     output[7] = master.bump;
+    output[50] = master.vault_authority_bump;
     output[8..40].copy_from_slice(&POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING);
     output[MASTER_NEXT_CHECKPOINT_OFFSET..MASTER_INITIALIZED_MASK_OFFSET]
         .copy_from_slice(&master.next_checkpoint_sequence.to_le_bytes());
@@ -272,7 +275,7 @@ pub fn decode_pool_v1_pair_forest_master_v1(
     if bytes[6] != POOL_V1_DIGEST_ENCODING_VERSION {
         return Err(PoolV1PairForestAccountErrorV1::WrongDigestEncoding);
     }
-    if any_nonzero_byte(&bytes[50..64]) || bytes[312..320] != [0u8; 8][..] {
+    if any_nonzero_byte(&bytes[51..64]) || bytes[312..320] != [0u8; 8][..] {
         return Err(PoolV1PairForestAccountErrorV1::NonZeroReserved);
     }
     if bytes[8..40] != POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING[..] {
@@ -290,6 +293,7 @@ pub fn decode_pool_v1_pair_forest_master_v1(
     let last_checkpoint_lane_sequences = lane_sequences_at(bytes, MASTER_LAST_SEQUENCES_OFFSET);
     let master = PoolV1PairForestMasterV1 {
         bump: bytes[7],
+        vault_authority_bump: bytes[50],
         identity,
         verifier_policy,
         initialized_lane_mask: bytes[MASTER_INITIALIZED_MASK_OFFSET],
@@ -675,6 +679,7 @@ mod tests {
     fn master() -> PoolV1PairForestMasterV1 {
         PoolV1PairForestMasterV1 {
             bump: 251,
+            vault_authority_bump: 0,
             identity: PoolIdentityV1 {
                 pool: [1u8; 32],
                 asset_mint: [2u8; 32],
@@ -820,6 +825,7 @@ mod tests {
         for bump in [0, 1, 254, 255] {
             let mut master = master();
             master.bump = bump;
+            master.vault_authority_bump = bump;
             let mut lanes = lanes(master.identity.pool);
             lanes[0].bump = bump;
             let plan =
@@ -832,6 +838,7 @@ mod tests {
             let mut checkpoint_image =
                 encode_pool_v1_pair_forest_checkpoint_v1(&plan.checkpoint).unwrap();
             assert_eq!(master_image[7], bump);
+            assert_eq!(master_image[50], bump);
             assert_eq!(lane_image[72], bump);
             assert_eq!(checkpoint_image[7], bump);
             assert_eq!(
@@ -846,7 +853,7 @@ mod tests {
                 decode_pool_v1_pair_forest_checkpoint_v1(&checkpoint_image),
                 Ok(plan.checkpoint)
             );
-            assert!(master_image[50..64]
+            assert!(master_image[51..64]
                 .iter()
                 .chain(&master_image[312..320])
                 .all(|b| *b == 0));
@@ -888,7 +895,7 @@ mod tests {
     fn reserved_noncanonical_and_incomplete_master_mutations_fail_closed() {
         let master = master();
         let mut master_image = encode_pool_v1_pair_forest_master_v1(&master).unwrap();
-        master_image[50] = 1;
+        master_image[51] = 1;
         assert_eq!(
             decode_pool_v1_pair_forest_master_v1(&master_image),
             Err(PoolV1PairForestAccountErrorV1::NonZeroReserved)
@@ -977,7 +984,7 @@ mod translatability_oracle {
         if bytes[6] != POOL_V1_DIGEST_ENCODING_VERSION {
             return Err(PoolV1PairForestAccountErrorV1::WrongDigestEncoding);
         }
-        if bytes[50..64].iter().any(|byte| *byte != 0) || bytes[312..320] != [0u8; 8] {
+        if bytes[51..64].iter().any(|byte| *byte != 0) || bytes[312..320] != [0u8; 8] {
             return Err(PoolV1PairForestAccountErrorV1::NonZeroReserved);
         }
         if bytes[8..40] != POOL_V1_PAIR_FOREST_ACCOUNT_FORMAT_BINDING {
@@ -999,6 +1006,7 @@ mod translatability_oracle {
         }
         let master = PoolV1PairForestMasterV1 {
             bump: bytes[7],
+            vault_authority_bump: bytes[50],
             identity,
             verifier_policy,
             initialized_lane_mask: bytes[MASTER_INITIALIZED_MASK_OFFSET],
@@ -1125,6 +1133,7 @@ mod translatability_oracle {
             let immutable = rng.next() % 2 == 0;
             let master = PoolV1PairForestMasterV1 {
                 bump: rng.byte(),
+                vault_authority_bump: 0,
                 identity: PoolIdentityV1 {
                     pool: [rng.byte() | 1; 32],
                     asset_mint: [rng.byte() | 1; 32],
@@ -1236,7 +1245,7 @@ mod translatability_oracle {
                 master[start..start + 8].copy_from_slice(&sequence(&mut rng).to_le_bytes());
             }
             if case % 5 == 0 {
-                master[50 + (rng.next() % 14) as usize] = rng.byte();
+                master[51 + (rng.next() % 13) as usize] = rng.byte();
             }
             if case % 7 == 0 {
                 master[MASTER_HAS_CHECKPOINT_OFFSET] = rng.byte() % 3;
@@ -2019,6 +2028,7 @@ mod differential_plan_pool_v1_pair_forest_checkpoint_v1 {
         let has_checkpoint = rng.next() % 4 != 0;
         PoolV1PairForestMasterV1 {
             bump: rng.byte(),
+            vault_authority_bump: 0,
             identity: PoolIdentityV1 {
                 pool: core::array::from_fn(|_| rng.byte() | 1),
                 asset_mint: core::array::from_fn(|_| rng.byte() | 1),

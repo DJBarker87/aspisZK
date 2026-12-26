@@ -507,6 +507,7 @@ where
         &destination,
         decoded.statement.amount,
         None,
+        crate::vault::pool_v1_vault_authority_address(program_id, pool.key).1,
     )?;
     let transfer_infos = exact_withdrawal_transfer_account_infos_v1(token_accounts)?;
     pair_cu_checkpoint("aspis-pair-cu:custody_plan_complete");

@@ -1,0 +1,22 @@
+namespace V2.KeysProof.R13
+open Aeneas Aeneas.Std Result AspisPlan13
+
+theorem widen (a : U32) : (core.convert.num.FromU64U32.from a).val = a.val := by
+  change (UScalar.cast .U64 a).val = a.val
+  apply UScalar.cast_val_mod_pow_of_inBounds_eq
+  scalar_tac
+
+theorem capacity (notes : Slice (String × U32)) (fee : U32) (i : Usize)
+    (cm : String) (v : U32) (h : Slice.index_usize notes i = .ok (cm,v))
+    (usable : fee.val < v.val) :
+    ∃ c, cap notes fee i = .ok c ∧ c.val + fee.val = v.val ∧ 0 < c.val := by
+  simp only [cap, h, bind_ok, lift]
+  have size : UScalar.size .U32 = 4294967296 := by rw [UScalar.size_def]; rfl
+  have hv : v.val < 4294967296 := by scalar_tac
+  have e : v.val + (4294967296 - fee.val) = v.val - fee.val + 4294967296 := by omega
+  refine ⟨_, rfl, ?_, ?_⟩ <;>
+    rw [widen, U32.wrapping_sub_val_eq, size, e, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] <;> omega
+
+#print axioms widen
+#print axioms capacity
+end V2.KeysProof.R13

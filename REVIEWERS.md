@@ -4,43 +4,35 @@ This guide explains how to confirm that the binaries and Lean translations in th
 
 ## The release pin
 
-Every proof, test and measurement below refers to one program set, recorded as V2-PIN-6 in [V2-PIN-6.md](proofs/v2/V2-PIN-6.md), together with the client code recorded as client R13 ([WALLET13.md](proofs/v2/WALLET13.md)). Client R13 differs from client R12 in wallet files only: the default payment expiry window is 900 slots, and a payment that no single note covers is split into several ordinary payments, each with its own proof, transaction and relayer fee. No program and none of the 419 translated source files changed, so the Lean results about the client are those of client R12. The Rust sources are produced reproducibly by applying the overlay [`pin18/v2_pin6.py`](proofs/v2/pin18/v2_pin6.py) to base commit `43efee80665356da7e07ca4cbb9617f7f1f01cbc`, and the overlay asserts the exact text of every region it edits. The four Solana programs are built for sBPF v3 with `cargo-build-sbf --tools-version v1.57 --arch v3`, and two independent builds of the verifier agree bit for bit.
+The [PIN-7 Pool](proofs/v2/V2-PIN-7.md) stores the SPL authority bump in byte 50 of the version 5 master. The [R13 overlay](proofs/v2/pin21/client-delta.sha256) updates the wallet readers and keeper. The [earlier deployment](proofs/v2/DEVNET6.md) used PIN-6.
 
 | Program | Bytes | SHA-256 |
 | :--- | ---: | :--- |
-| Verifier | 979,976 | `e164995bde7cf163ab94bff7224abd0a6b7167e751c59fdd2c60314c8b0373ed` |
-| Pool | 313,088 | `74863c578f1540bac3dc79c7c8a798a07fda93dcb5c1b74b90993026d5892486` |
+| Verifier | 979,976 | `2c304c5deb4824ae083f724b0e9a217eb351b748664312ea2b3d79ca2a1b1660` |
+| Pool | 313,712 | `6e7e3627667acc831ab71718c669706d6221e4ab213eb3981ab302bc28ac2c1a` |
 | Registry | 179,312 | `0ff3ed91a16fe3b3a30e5a3a6eec09dba9f4d10827c04fc4ec0966d97d01c328` |
 | Upload | 19,512 | `cd59a36ca0425310b96e25a7908f2bdd6bb848af65ac9b324bcea10c7ac7071f` |
 
-Charon `0.1.315` and Aeneas `0d21a9ec` translate the same sources into Lean 4.36.0-rc2. The translations of the verifier, the prover and the pool have the following hashes, and the client functions of the wallet are translated from a closure of 419 source files whose hashes are recorded in the same pin.
+I used Charon 0.1.315 and Aeneas `0d21a9ec` for the [Lean translations](proofs/v2/pin21/pin21-lean.sha256). The [client input comparison](proofs/v2/V2-PIN-7.md#reproduction) identifies the shared codec change.
 
 | Translation | SHA-256 of `Funs.lean` |
 | :--- | :--- |
-| Verifier (`AspisV2`) | `6449e344f37fa40dd838a59e187f14f8378429d3a1eeeb17e64a2ec362a7eaa4` |
+| Verifier (`AspisV2`) | `34321ed909a7ea23639d095feae5a0a0613556cc2159d7cb9e0ee598abd3ef4e` |
 | Prover (`AspisV2Prover`) | `16506334836f688a1e3bd99a3ca924f08222833447f536cc5aeefe4c4549b267` |
-| Pool (`AspisV2Pool`) | `3083671b9d9586d06f5e50aa433e2d03511bbe4e4b1c9a1d5ab108f6d499de51` |
+| Pool (`AspisV2Pool`) | `25c09b9f14654ad6422a063f819a745f17bdbb1bcbfe38569c3e22592219f8f4` |
 
-The devnet verifier differs from the canonical verifier in 63 bytes, all inside the two 32-byte statics that hold the deployed pool and registry program identifiers; in Lean those identifiers are opaque constants. To check the sources, the binaries and the evidence against the pin, run
+Run both commands at the repository root.
 
 ```sh
 bash proofs/v2/pin_check_main.sh .
 bash proofs/v2/pin20/pin_check20.sh .
 ```
 
-and add `--elf-dir DIR` or `--lean-dir DIR` to compare binaries or translations rebuilt independently. The first checker compares every Rust-side file of the tree with a recorded manifest, rebuilds the V2-PIN-6 source trees from the base commit with the overlay and compares every file with its recorded hash, checks the evidence gates, and confirms that the compiled Lean module manifest differs from the previous pin's manifest in exactly the five regenerated translation files and the four model files that carry the payment expiry field. The second checker compares the wallet files of client R13 with their recorded hashes and checks the 900-slot default.
+The first command compares the Rust files with the [main manifest](proofs/v2/relocate/main-files.sha256) and checks the master codec, Pool and wallet changes against the PIN-7 hashes. The second checks client R13 and the default expiry of 900 slots. Pass `--elf-dir DIR` or `--lean-dir DIR` to compare independently rebuilt files.
 
 ## Replaying the Lean proofs
 
-The replay compiles the whole proof closure, one module at a time, into empty object directories from a clean checkout. Each Lean process runs with `-j1 -M7000` in its own memory-capped scope with swap disabled. The inputs that are read and not rebuilt are the Lean toolchain, the Aeneas Lean backend with Mathlib, the raw translations (checked against the hashes above) and the compiled BCHLink library, which holds the ArkLib proof of BCH+25 Theorem 4.6. Set `RAW` to the directory of the three raw translations and `WORK` to a fresh empty directory. Set `BCHLINK_LIB`, `AENEAS_LEAN` and `LEAN_BIN_DIR` to the compiled BCHLink library, the Aeneas Lean backend and the Lean 4.36.0-rc2 bin directory respectively.
-
-```sh
-export REPO="$PWD" RAW WORK BCHLINK_LIB AENEAS_LEAN LEAN_BIN_DIR
-export CONE_WORKERS=3
-bash "$REPO/proofs/v2/release1/replay.sh"
-```
-
-The [recorded run](proofs/v2/MAINCAND.md#lean-replay) used source revision `62bef030ef76362b6fbf9770c6532b15abf2b2ca`. The run compiled 2,788 modules with no failure, no swap and no non-zero exit, in 2 hours 5 minutes 47 seconds of wall time with three modules at a time, and the largest module needed 6.9 GiB of memory. The step table, per-module receipts and audit tables are in [`release1/results-main`](proofs/v2/release1/results-main/), and [REDO6.md](proofs/v2/REDO6.md) records what changed in the statements when the proofs moved to this pin. The audit tables produced by the replay equal the committed ones byte for byte, and no audited declaration uses `sorryAx`, `Lean.ofReduceBool` or `Lean.trustCompiler`.
+See the [PIN-7 replay](proofs/v2/PIN7CLOSE.md) for the source selection, commands, measurements and axiom comparison.
 
 ## The headline theorems
 
@@ -64,10 +56,10 @@ The witness modules (`satisfier_security`, `spend_security`, `spend_security_lin
 
 ## The names printed by `#print axioms`
 
-Across all 181 audited declarations, `#print axioms` lists 86 distinct names, recorded in [`axioms-union.tsv`](proofs/v2/release1/results-main/axioms-union.tsv). Three are Lean's standard axioms (`propext`, `Classical.choice` and `Quot.sound`). The other 83 are declarations that Aeneas emits for Rust functions, types and constants outside the translated crates, each with a name and a type and no defining equation. They comprise the Solana SDK calls and types the programs use (account data and lamport access, the clock and rent sysvars, cross-program invocation, program-address derivation and the SHA-256 syscall), the pool's eight account-write helpers, the two program identifiers fixed at build time, two SHA-256 routines on the prover side, Rust `core` and `alloc` functions (vector reservation, `BTreeSet`, `RefCell` borrows, slice comparison and UTF-8 conversion) and one client type. No proof relies on any property of the 83 external declarations except through a hypothesis listed in the table above. The largest headlines use 86 of the names, the end-to-end soundness theorems 69, the privacy theorem 26 and the expiry theorems between 46 and 69; the [headline audit](proofs/v2/release1/results-main/headlines.tsv) lists the names for each theorem above.
+Across the original 181 audited declarations, `#print axioms` lists 86 distinct names, recorded in [`axioms-union.tsv`](proofs/v2/release1/results-main/axioms-union.tsv). Three are Lean's standard axioms (`propext`, `Classical.choice` and `Quot.sound`). The other 83 are declarations that Aeneas emits for Rust functions, types and constants outside the translated crates, each with a name and a type and no defining equation. They comprise the Solana SDK calls and types the programs use (account data and lamport access, the clock and rent sysvars, cross-program invocation, program-address derivation and the SHA-256 syscall), the pool's eight account-write helpers, the two program identifiers fixed at build time, two SHA-256 routines on the prover side, Rust `core` and `alloc` functions (vector reservation, `BTreeSet`, `RefCell` borrows, slice comparison and UTF-8 conversion) and one client type. No proof relies on any property of the 83 external declarations except through a hypothesis listed in the table above. The largest headlines use 86 of the names, the end-to-end soundness theorems 69, the privacy theorem 26 and the expiry theorems between 46 and 69; the [headline audit](proofs/v2/release1/results-main/headlines.tsv) lists the names for each theorem above.
 
 ## Rust tests and devnet
 
-The signed LiteSVM suites run the pinned binaries with signature verification enabled, and each payment is one transaction that verifies the proof and settles the pool. The eight-payment matrix (SOL and SPL, transfer and withdrawal, relayer fee 0 and 37) passes with a peak of 1,268,670 compute units, the negative suite passes 198 of 198 cases, and a search of 1,500,000 trials in each of 11 cases found a worst case of 1,280,107 compute units ([V2-PIN-6.md](proofs/v2/V2-PIN-6.md)). The record fixtures reject all 693 mutations of each recorded proof, the record negative suite passes 95 of 95, and the mutant campaign kills 77 of 80 mutants; three forged proofs are each rejected by the unmodified verifier and accepted by the mutant they target ([GATES6.md](proofs/v2/GATES6.md)). The three surviving mutants change how the verifier decodes the expiry field for its own use, and the on-chain transcript hashes the raw statement bytes, so the compiled program computes the same result with or without them.
+The [PIN-7 signed tests](proofs/v2/V2-PIN-7.md#signed-litesvm-measurements) cover both registry formats and two SPL authority bumps. All 32 payments settled. All 128 altered transactions left protected state unchanged.
 
-On devnet the pinned programs, with the deployed identifiers written into the verifier's two statics, settled all eight payment types, the command-line wallet settled two transfers and two withdrawals in each pool, and the browser wallet settled deposits, transfers and withdrawals in each pool, with every rejection case leaving the protected accounts unchanged ([DEVNET6.md](proofs/v2/DEVNET6.md)).
+On devnet the PIN-6 programs, with the deployed identifiers written into the verifier's two statics, settled all eight payment types, the command-line wallet settled two transfers and two withdrawals in each pool, and the browser wallet settled deposits, transfers and withdrawals in each pool, with every rejection case leaving the protected accounts unchanged ([DEVNET6.md](proofs/v2/DEVNET6.md)).

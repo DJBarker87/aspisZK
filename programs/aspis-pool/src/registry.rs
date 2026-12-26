@@ -187,9 +187,6 @@ pub(crate) fn authenticate_verifier_selection_v1(
         &registry_program,
         PoolV1ProgramError::InvalidVerifierRegistry,
     )?;
-    if *registry_account.key != pool_v1_verifier_registry_address(&registry_program, pool).0 {
-        return Err(PoolV1ProgramError::InvalidVerifierRegistryAddress.into());
-    }
     let registry = {
         let data = match registry_account.try_borrow_data() {
             Ok(data) => data,
@@ -198,6 +195,17 @@ pub(crate) fn authenticate_verifier_selection_v1(
         decode_verifier_registry_v1(&data)
             .map_err(|_| PoolV1ProgramError::InvalidVerifierRegistry)?
     };
+    if !stored_bump_address_matches(
+        &[
+            POOL_V1_VERIFIER_REGISTRY_SEED,
+            pool.as_ref(),
+            &[registry.bump],
+        ],
+        &registry_program,
+        registry_account.key,
+    ) {
+        return Err(PoolV1ProgramError::InvalidVerifierRegistryAddress.into());
+    }
     let policy_requires_immutable =
         policy.flags & POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY != 0;
     if registry.pool != pool.to_bytes()
@@ -216,16 +224,6 @@ pub(crate) fn authenticate_verifier_selection_v1(
         &registry_program,
         PoolV1ProgramError::InvalidVerifierEntry,
     )?;
-    let expected_entry = pool_v1_verifier_entry_address(
-        &registry_program,
-        pool,
-        &selection.profile_binding,
-        &selection.release_binding,
-    )
-    .0;
-    if *entry_account.key != expected_entry {
-        return Err(PoolV1ProgramError::InvalidVerifierEntryAddress.into());
-    }
     let entry = {
         let data = match entry_account.try_borrow_data() {
             Ok(data) => data,
@@ -234,6 +232,19 @@ pub(crate) fn authenticate_verifier_selection_v1(
         decode_verifier_registry_entry_v1(&data)
             .map_err(|_| PoolV1ProgramError::InvalidVerifierEntry)?
     };
+    if !stored_bump_address_matches(
+        &[
+            POOL_V1_VERIFIER_ENTRY_SEED,
+            pool.as_ref(),
+            &selection.profile_binding,
+            &selection.release_binding,
+            &[entry.bump],
+        ],
+        &registry_program,
+        entry_account.key,
+    ) {
+        return Err(PoolV1ProgramError::InvalidVerifierEntryAddress.into());
+    }
     if entry.pool != pool.to_bytes()
         || entry.policy_binding != policy.policy_binding
         || entry.verifier_program != selection.verifier_program
@@ -309,54 +320,31 @@ fn authenticate_verifier_selection_v2(
         &registry_program,
         PoolV1ProgramError::InvalidVerifierRegistry,
     )?;
-    // Stored canonical bumps (G_R1.8 pattern). The registry program writes the
-    // canonical registry/programdata bumps at initialization and re-checks
-    // them in its decoder; only it can create accounts at its PDAs. One
-    // `create_program_address` per address replaces each bump search. A
-    // mismatch falls back to the canonical search only to keep the previous
-    // error precedence (address error before image error) on rejection paths.
-    // The locals holding the decoded registry are not named `registry` (the name of an
-    // emitted module); renamed `registry_image`.
     let registry_image = {
         let data = match registry_account.try_borrow_data() {
             Ok(data) => data,
             Err(err) => return Err(err),
         };
-        match decode_verifier_registry_v2(&data) {
-            Ok(image) => Some(image),
-            Err(_) => None,
-        }
+        decode_verifier_registry_v2(&data)
+            .map_err(|_| PoolV1ProgramError::InvalidVerifierRegistry)?
     };
-    let registry_address_matches = match &registry_image {
-        Some(registry_image) => {
-            stored_bump_address_matches(
-                &[
-                    POOL_V1_VERIFIER_REGISTRY_V2_SEED,
-                    pool.as_ref(),
-                    &[registry_image.bump],
-                ],
-                &registry_program,
-                registry_account.key,
-            )
-        }
-        None => false,
-    };
-    if !registry_address_matches
-        && *registry_account.key != pool_v1_verifier_registry_v2_address(&registry_program, pool).0
-    {
+    if !stored_bump_address_matches(
+        &[
+            POOL_V1_VERIFIER_REGISTRY_V2_SEED,
+            pool.as_ref(),
+            &[registry_image.bump],
+        ],
+        &registry_program,
+        registry_account.key,
+    ) {
         return Err(PoolV1ProgramError::InvalidVerifierRegistryAddress.into());
     }
-    let registry_image = match registry_image {
-        Some(value) => value,
-        None => return Err(PoolV1ProgramError::InvalidVerifierRegistry.into()),
-    };
     let expected_registry_programdata = Pubkey::create_program_address(
         &[registry_program.as_ref(), &[registry_image.programdata_bump]],
         &loader,
     )
     .map_err(|_| PoolV1ProgramError::InvalidVerifierRegistry)?;
-    if !registry_address_matches
-        || registry_image.pool != pool.to_bytes()
+    if registry_image.pool != pool.to_bytes()
         || registry_image.authority != policy.registry_authority
         || registry_image.policy_binding != policy.policy_binding
         || !registry_image.is_immutable()
@@ -380,45 +368,21 @@ fn authenticate_verifier_selection_v2(
             Ok(data) => data,
             Err(err) => return Err(err),
         };
-        match decode_verifier_registry_entry_v2(&data) {
-            Ok(decoded) => Some(decoded),
-            Err(_) => None,
-        }
+        decode_verifier_registry_entry_v2(&data)
+            .map_err(|_| PoolV1ProgramError::InvalidVerifierEntry)?
     };
-    let entry_address_matches = match &entry {
-        Some(entry) => {
-            stored_bump_address_matches(
-                &[
-                    POOL_V1_VERIFIER_ENTRY_V2_SEED,
-                    pool.as_ref(),
-                    &selection.profile_binding,
-                    &selection.release_binding,
-                    &[entry.bump],
-                ],
-                &registry_program,
-                entry_account.key,
-            )
-        }
-        None => false,
-    };
-    if !entry_address_matches
-        && entry_account.key
-            != &pool_v1_verifier_entry_v2_address(
-                &registry_program,
-                pool,
-                &selection.profile_binding,
-                &selection.release_binding,
-            )
-            .0
-    {
+    if !stored_bump_address_matches(
+        &[
+            POOL_V1_VERIFIER_ENTRY_V2_SEED,
+            pool.as_ref(),
+            &selection.profile_binding,
+            &selection.release_binding,
+            &[entry.bump],
+        ],
+        &registry_program,
+        entry_account.key,
+    ) {
         return Err(PoolV1ProgramError::InvalidVerifierEntryAddress.into());
-    }
-    let entry = match entry {
-        Some(value) => value,
-        None => return Err(PoolV1ProgramError::InvalidVerifierEntry.into()),
-    };
-    if !entry_address_matches {
-        return Err(PoolV1ProgramError::InvalidVerifierEntry.into());
     }
     // Translatable form (emitter line break): the entry checks and the result are a helper, in the same order; at this
     // nesting depth the emitted record literal was broken across lines (run X2c-pool-c8, 64 errors).

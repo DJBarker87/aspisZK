@@ -137,12 +137,12 @@ def index_body(after, created):
 cp_lock = threading.Lock()
 LANES = DEMO['lanes']; MASTER_BYTES = bytes(Pubkey.from_string(MASTER))
 def lanes_state():
-    """Read ASM8 v4 master (384 B) and eight ASPF24L1 v3 lanes (928 B, next_leaf_index @80)."""
+    """Read ASM8 v5 master (384 B) and eight ASPF24L1 v3 lanes (928 B, next_leaf_index @80)."""
     v = rpc('getMultipleAccounts', [[MASTER] + LANES, dict(encoding='base64', commitment='finalized')])['value']
     if len(v) != 9 or any(a is None or a['owner'] != POOL for a in v):
         raise RuntimeError('pool accounts missing')
     m = base64.b64decode(v[0]['data'][0])
-    if len(m) != 384 or m[:4] != b'ASM8' or m[4] != 4 or m[49] not in (0, 1):
+    if len(m) != 384 or m[:4] != b'ASM8' or m[4] != 5 or m[49] not in (0, 1):
         raise RuntimeError('master layout')
     seqs = []
     for i, a in enumerate(v[1:]):

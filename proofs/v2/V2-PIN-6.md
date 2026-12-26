@@ -63,7 +63,7 @@ Measured with the signed LiteSVM matrix at clock slot 150 and the expiry set to 
 | SPL withdrawal, fee 0 | 1,252,764 | 1,256,839 | 43,161 | 1,626 |
 | SPL withdrawal, fee 37 | 1,264,581 | 1,268,670 | 31,330 | 1,659 |
 
-Variant N adds 4,094 units at the matrix peak (1,264,581 to 1,268,670), inside the 1,300,000 limit, so it is part of the pin. The worst-case search (`1,500,000` trials per case, 11 cases, all strict) reaches 1,280,107 units on `pool_rol127_wc_max_odd_prefunded` with the N verifier (19,892 below the cap; V2-PIN-5 at the pinned profile: 1,274,148). The expiry check adds no measurable cost on the accepted path. Each payment is one transaction carrying verification and settlement.
+Variant N adds 4,089 units at the matrix peak (1,264,581 to 1,268,670), inside the 1,300,000 limit, so it is part of the pin. The worst-case search (`1,500,000` trials per case, 11 cases, all strict) reaches 1,280,107 units on `pool_rol127_wc_max_odd_prefunded` with the N verifier, 19,892 below the cap. The earlier V2-PIN-5 search at the pinned profile reached 1,274,148. The expiry check adds no measurable cost on the accepted path. Each payment is one transaction carrying verification and settlement.
 
 ## Signed LiteSVM results
 

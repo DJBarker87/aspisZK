@@ -1,0 +1,111 @@
+
+namespace V2.KeysProof.R13.View
+open AspisView13
+open V2.ClientProof.Interval (inc number more ended)
+variable {D : Type}
+
+theorem table (api : Tree Unit B32 D) (limit : Usize) (issue : Bool) (f : Nat → D)
+    (small : limit.val ≤ 65535)
+    (call : ∀ i : U32, i.val < limit.val →
+      (if issue then api.owner_issue i else api.owner_addr i) = .ok (some (f i.val))) :
+    ∃ v, rows api limit issue = .ok (some v) ∧ v.val = (List.range limit.val).map f := by
+  suffices ∀ n (i : Usize) (v : alloc.vec.Vec D), i.val + n = limit.val →
+      v.val = (List.range i.val).map f → ∃ w,
+      rows_loop api ⟨i,limit⟩ issue v = .ok (w,false) ∧ w.val = (List.range limit.val).map f by
+    obtain ⟨w,h,d⟩ := this limit.val 0#usize (alloc.vec.Vec.new D) (Nat.zero_add _) rfl
+    exact ⟨w,by simp [rows,h],d⟩
+  intro n
+  induction n with
+  | zero =>
+    intro i v len eq
+    have e : i = limit := UScalar.val_eq_imp _ _ len
+    subst i
+    refine ⟨v,?_,eq⟩
+    unfold rows_loop
+    rw [loop.eq_1]
+    simp only [rows_loop.body, ended, uncurry, bind_ok]
+  | succ n ih =>
+    intro i v len eq
+    have lt : i.val < limit.val := by omega
+    have ni := number i limit lt
+    have narrow : (UScalar.cast .U32 i).val = i.val := by
+      apply UScalar.cast_val_mod_pow_of_inBounds_eq
+      scalar_tac
+    have h := call (UScalar.cast .U32 i) (by omega)
+    rw [narrow] at h
+    have mx : limit.val ≤ Usize.max := by scalar_tac
+    have fit : v.val.length + 1 ≤ Usize.max := by simp [eq]; omega
+    have push : ∃ w, alloc.vec.Vec.push v (f i.val) = .ok w ∧ w.val = v.val ++ [f i.val] := by
+      simp [alloc.vec.Vec.push, fit, alloc.vec.Vec.from_val]
+    obtain ⟨w,hw,d⟩ := push
+    obtain ⟨u,run,data⟩ := ih (inc i) w (by omega) (by simp [ni,List.range_succ,d,eq])
+    refine ⟨u,?_,data⟩
+    unfold rows_loop at run ⊢
+    rw [loop.eq_1]
+    simp only [rows_loop.body, more i limit lt, uncurry, bind_ok, lift, h, hw] at run ⊢
+    exact run
+
+variable (H : Bytes → Bytes → B32) (dk : B32 → D) (own : D → D)
+  (encode : D → Bytes) (m : B32)
+
+local notation "ops" => primitives H dk own encode
+local notation "ps" => prkS H (spendRoot H m)
+local notation "pv" => prkV H (spendRoot H m)
+
+def api : Tree Unit B32 D where
+  viewing_keys := AspisTree13.viewing_keys copySeed ops m
+  tag_key := AspisTree13.tag_key copySeed ops m
+  owner_addr := AspisTree13.owner_addr copySeed ops m
+  owner_issue := AspisTree13.owner_issue copySeed ops m
+
+theorem exportView (n : U32) (tag : Bool) (size : n.val ≤ 65535) :
+    let full := fvkOf H dk own pv ps (max n.val 1) 64
+    ∃ a b, export_keys (api H dk own encode m) n tag =
+      .ok (some (full.ivk.xwing,full.ivk.change,if tag then some full.tag else none,a,b)) ∧
+      a.val = full.ivk.owners ∧ b.val = full.ivk.issue := by
+  let k : U32 := if n = 0#u32 then 1#u32 else n
+  have len : k.val = max n.val 1 := by
+    unfold k
+    split <;> scalar_tac
+  have ok : ¬k > 65535#u32 := by scalar_tac
+  have cast : (UScalar.cast .Usize k).val = max n.val 1 := by
+    rw [← len]
+    apply UScalar.cast_val_mod_pow_of_inBounds_eq
+    scalar_tac
+  obtain ⟨a,ha,da⟩ := table (api H dk own encode m) (UScalar.cast .Usize k) false
+    (ownerAddr H dk own ps) (by omega) (by
+      intro i hi
+      have lt : i.val < maxAddress := by unfold maxAddress; omega
+      simp only [api, Bool.false_eq_true, ↓reduceIte, owner,ite_eq_left lt])
+  obtain ⟨b,hb,db⟩ := table (api H dk own encode m) 64#usize true
+    (ownerIssue H dk own ps) (by decide) (by
+      intro i hi
+      have lt : i.val + issueBase < maxAddress := by
+        change i.val < 64 at hi
+        unfold issueBase maxAddress
+        omega
+      exact issued H dk own encode m i lt)
+  rw [cast] at da
+  refine ⟨a,b,?_,da,db⟩
+  obtain ⟨_,_,hv,ht⟩ := roots H dk own encode m
+  have norm : (if n = 0#u32 then Result.ok 1#u32 else Result.ok n) = .ok k := by
+    unfold k
+    split <;> rfl
+  change (api H dk own encode m).viewing_keys = _ at hv
+  change (api H dk own encode m).tag_key = _ at ht
+  cases tag <;> simp only [export_keys, hv, norm, lift, bind_ok, uncurry, ite_eq_right ok,
+    ha,hb,AspisTree13.core.option.Option.Insts.CoreOpsTry_traitTry.branch,ht] <;> rfl
+
+theorem watch (copy : core.marker.Copy D) (s : Slice D) (k : Usize) :
+    issue_address copy s k = .ok s.val[k.val]? := by
+  unfold issue_address
+  by_cases h : k.val < s.val.length
+  · have lt : k < s.len := h
+    simp [lt,Slice.index_usize,List.getElem?_eq_getElem h]
+  · have lt : ¬k < s.len := h
+    simp [lt,List.getElem?_eq_none (Nat.le_of_not_gt h)]
+
+#print axioms table
+#print axioms exportView
+#print axioms watch
+end V2.KeysProof.R13.View

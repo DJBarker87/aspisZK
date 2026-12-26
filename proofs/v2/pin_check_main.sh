@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Integrity checker for the V2 tree in the main layout (produced by relocate/relocate.py).
 # usage: pin_check_main.sh [REPO_ROOT] [--elf-dir DIR] [--lean-dir DIR]
-#   --elf-dir   directory with the four compiled ELFs (hashes from pin18/pin18-elf.tsv)
-#   --lean-dir  directory with the AspisV2, AspisV2Pool and AspisV2Prover emissions (hashes from pin18/pin18-lean.sha256)
+#   --elf-dir   directory with the four compiled ELFs (hashes from pin21/pin21-elf.tsv)
+#   --lean-dir  directory with the AspisV2, AspisV2Pool and AspisV2Prover emissions (hashes from pin21/pin21-lean.sha256)
 # Rebuilds no program and no translation.  The layout is: Rust workspace at the repository root (programs/,
 # crates/, v2-browser-wallet/, v2-wallet-service/), cli-wallet/, indexer/, tools/litesvm-rpc/,
 # crates/aspis-v2-hardening/, the Lean material, replay and pin records in proofs/v2/, and the alias
@@ -38,7 +38,7 @@ for ln in (r/"v1-kept.txt").read_text().splitlines():
 PY
 
 # 3. Rust-side files = recorded manifest; translation closure = recorded closure
-python3 -B - "$ROOT" "$R" <<'PY' && ok "Rust-side tree equals relocate/main-files.sha256; translation closure equals closure-sources-main.sha256 and differs from closure-sources6.sha256 in one test file and Markdown files only" || fail "Rust-side manifest or translation closure"
+python3 -B - "$ROOT" "$R" <<'PY' && ok "Rust-side tree equals relocate/main-files.sha256; translation closure equals closure-sources-main.sha256 and differs from closure-sources6.sha256 in the master codec, a test comment and Markdown files" || fail "Rust-side manifest or translation closure"
 import hashlib, sys
 from pathlib import Path
 root, r = Path(sys.argv[1]), Path(sys.argv[2])
@@ -64,34 +64,14 @@ def rd(p):
     return d
 m = rd(r/"closure-sources-main.sha256"); o = rd(r.parent/"xclient6/closure-sources6.sha256")
 assert cl == m, sorted(f for f in set(cl)|set(m) if cl.get(f) != m.get(f))[:5]
-assert {f for f in set(m)|set(o) if m.get(f) != o.get(f) and not f.endswith(".md")} == {"crates/aspis-r1-cost-probe/tests/aspis_one_tx_statement_binding.rs"}
+assert {f for f in set(m)|set(o) if m.get(f) != o.get(f) and not f.endswith(".md")} == {"crates/aspis-statement/src/pool_v1/pair_forest_accounts.rs", "crates/aspis-r1-cost-probe/tests/aspis_one_tx_statement_binding.rs"}
 PY
 
-# 4. PIN-6 chain: compiled-module manifest and PIN-5 hash literals (as in pin_check19, at the new paths)
-python3 -B - "$V/port5b/compiled.sha256" "$V/port5b/compiled6.sha256" <<'PY' && ok "compiled6.sha256 differs from compiled.sha256 in exactly the five PIN-6 emitted files and the four model files" || fail "compiled6.sha256 differences"
-import sys
-def rd(p):
-    d={}
-    for l in open(p):
-        if l.strip():
-            h,f=l.split(None,1); d[f.strip()]=h
-    return d
-a,b=rd(sys.argv[1]),rd(sys.argv[2])
-assert set(a)==set(b),(set(a)^set(b))
-diff=sorted(k for k in a if a[k]!=b[k])
-want=sorted(["AspisV2/Funs.lean","AspisV2/Types.lean","AspisV2/FunsExternal.lean","AspisV2Prover/Funs.lean","AspisV2Prover/Types.lean",
-             "P10/Public.lean","Priv/P15/NonVacuity.lean","d1inst/TClient.lean","d1inst/WClient.lean"])
-assert diff==sorted(want),(diff,want)
-PY
-CHAIN="funds10 funds11 funds12 complete compose compose4 compose5 compose6 couple12 coupling12 clientproof10 link10 keysproof unify10 expiry6 release1 replay"
-bad=""; for d in $CHAIN; do [[ -d $V/$d ]] || continue
-  bad="$bad $(grep -rlE '323ccaad|6dd16b61|5b6689ea|ba86a34a' "$V/$d" --include='*.py' --include='*.sh' --include='*.lean' 2>/dev/null | grep -v '/release1/results/')"; done
-bad=$(echo $bad)
-[[ -z $bad ]] && ok "no PIN-5 translation hash in the PIN-6 chain scripts" || fail "PIN-5 hash literal in: $bad"
-
-# 5. the V2-PIN-6 pin: sources rebuilt from the base commit, evidence gates, ELF and Lean hashes (development-layout checker, reads proofs/v2 through the alias)
-if bash "$V/pin_check18.sh" "$ROOT" "$@" >/tmp/pin_check_main.$$.log 2>&1; then ok "pin_check18: $(tail -n 1 /tmp/pin_check_main.$$.log)"
-else fail "pin_check18: $(tail -n 1 /tmp/pin_check_main.$$.log)"; grep '^FAIL' /tmp/pin_check_main.$$.log | head -5; fi
-rm -f /tmp/pin_check_main.$$.log
+# Compare the relocated sources and optional artefacts against the program pin.
+if python3 -I "$V/pin21/check.py" "$ROOT" "$@" && python3 -I "$V/pin21/audit.py"; then
+  ok "PIN-7 sources and requested artefacts"
+else
+  fail "PIN-7 sources or artefacts"
+fi
 echo "pin_check_main: $pass passed, $failn failed"
 [[ $failn -eq 0 ]]

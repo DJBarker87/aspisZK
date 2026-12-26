@@ -949,6 +949,7 @@ fn require_initialized_empty_vault(
     pool: &Pubkey,
     mint: &Pubkey,
     vault_account: &AccountInfo<'_>,
+    authority: Pubkey,
 ) -> ProgramResult {
     if *vault_account.key != pool_v1_vault_token_account_address(program_id, pool).0
         || *vault_account.owner != LEGACY_SPL_TOKEN_PROGRAM_ID
@@ -966,7 +967,7 @@ fn require_initialized_empty_vault(
         parse_legacy_token_account_v1(&data)?
     };
     if parsed.mint != *mint
-        || parsed.authority != pool_v1_vault_authority_address(program_id, pool).0
+        || parsed.authority != authority
         || parsed.amount != 0
         || parsed.has_delegate
         || parsed.is_native
@@ -989,6 +990,7 @@ fn require_initialized_empty_vault_copy_v1(
     mint: &Pubkey,
     vault_account: &AccountInfo<'_>,
     vault_copy: &AccountCopyV1,
+    authority: Pubkey,
 ) -> ProgramResult {
     if *vault_account.key != pool_v1_vault_token_account_address(program_id, pool).0
         || vault_copy.copied_owner != LEGACY_SPL_TOKEN_PROGRAM_ID
@@ -1000,7 +1002,7 @@ fn require_initialized_empty_vault_copy_v1(
     }
     let parsed = parse_legacy_token_account_v1(&vault_copy.copied_data)?;
     if parsed.mint != *mint
-        || parsed.authority != pool_v1_vault_authority_address(program_id, pool).0
+        || parsed.authority != authority
         || parsed.amount != 0
         || parsed.has_delegate
         || parsed.is_native
@@ -1116,6 +1118,7 @@ pub(crate) fn plan_vault_initialization(
     pool: &Pubkey,
     mint: &Pubkey,
     vault_account: &AccountInfo<'_>,
+    authority: Pubkey,
 ) -> Result<VaultPreparationV1, ProgramError> {
     if *vault_account.key != pool_v1_vault_token_account_address(program_id, pool).0
         || vault_account.executable
@@ -1127,7 +1130,7 @@ pub(crate) fn plan_vault_initialization(
     if *vault_account.owner == system_program::id() && vault_account.data_is_empty() {
         Ok(VaultPreparationV1::CreateAndInitialize)
     } else {
-        require_initialized_empty_vault(program_id, pool, mint, vault_account)?;
+        require_initialized_empty_vault(program_id, pool, mint, vault_account, authority)?;
         Ok(VaultPreparationV1::InitializedEmpty)
     }
 }
@@ -1148,6 +1151,7 @@ pub(crate) fn initialize_vault_account<'info, R: PoolCpiRuntimeV1>(
     payer_owner: &Pubkey,
     system_program_account: &AccountInfo<'info>,
     preparation: VaultPreparationV1,
+    authority: Pubkey,
 ) -> ProgramResult {
     if preparation == VaultPreparationV1::InitializedEmpty {
         return Ok(());
@@ -1166,7 +1170,6 @@ pub(crate) fn initialize_vault_account<'info, R: PoolCpiRuntimeV1>(
         seeds,
     )?;
 
-    let authority = pool_v1_vault_authority_address(program_id, pool).0;
     let mut data = Vec::with_capacity(33);
     data.push(SPL_TOKEN_INITIALIZE_ACCOUNT3_DISCRIMINANT);
     data.extend_from_slice(authority.as_ref());
@@ -1183,7 +1186,7 @@ pub(crate) fn initialize_vault_account<'info, R: PoolCpiRuntimeV1>(
         &[vault_account.clone(), mint.clone(), token_program.clone()],
         0,
     )?;
-    require_initialized_empty_vault_copy_v1(program_id, pool, mint.key, vault_account, &vault_copy)
+    require_initialized_empty_vault_copy_v1(program_id, pool, mint.key, vault_account, &vault_copy, authority)
 }
 
 /// Create the pair-forest (B1) marker at `create_with_seed(master, seed,
@@ -2361,9 +2364,9 @@ pub(crate) mod x2f_cpi_read_differential {
             let info = vault.info();
             let copy = crate::processor::account_copy_v1(&info).unwrap();
             let frozen = outcome(|| frozen_require_initialized_empty_vault(&program_id, &pool, &mint, &info));
-            assert_eq!(outcome(|| require_initialized_empty_vault(&program_id, &pool, &mint, &info)), frozen, "case {case}");
+            assert_eq!(outcome(|| require_initialized_empty_vault(&program_id, &pool, &mint, &info, pool_v1_vault_authority_address(&program_id, &pool).0)), frozen, "case {case}");
             assert_eq!(
-                outcome(|| require_initialized_empty_vault_copy_v1(&program_id, &pool, &mint, &info, &copy)),
+                outcome(|| require_initialized_empty_vault_copy_v1(&program_id, &pool, &mint, &info, &copy, pool_v1_vault_authority_address(&program_id, &pool).0)),
                 frozen,
                 "case {case}"
             );
@@ -2416,7 +2419,7 @@ pub(crate) mod x2f_cpi_read_differential {
                         let result = outcome(|| {
                             initialize_vault_account(
                                 &mut new_runtime, &program_id, &pool, &mint, &vault, &token, &payer, payer.owner, &system,
-                                preparation,
+                                preparation, pool_v1_vault_authority_address(&program_id, &pool).0,
                             )
                         });
                         (result, snapshot(&[payer, vault, system, mint, token]))

@@ -4,7 +4,7 @@ This page lists the results about Aspis in three groups, each item linked to its
 
 ## Proved in Lean
 
-All of the theorems below compiled in one replay from empty object directories at source revision `62bef030ef7` ([replay record](../proofs/v2/MAINCAND.md#lean-replay)), except the proximity and interactive soundness theorems, which the replay reads from the compiled BCHLink library.
+The [PIN-7 replay](../proofs/v2/PIN7CLOSE.md) covers the Pool and wallet results. The tables retain the earlier PIN-6 measurements with their original references.
 
 | Property | Lean | Statement |
 | :--- | :--- | :--- |
@@ -23,7 +23,7 @@ All of the theorems below compiled in one replay from empty object directories a
 
 Across all 181 audited declarations, `#print axioms` lists 86 names: Lean's three standard axioms and 83 external declarations of the translations ([list](../proofs/v2/release1/results-main/axioms-union.tsv)).
 
-## Tested
+## Tests on PIN-6
 
 Payments in the integration tests used the four pinned programs and 65,372-byte proofs. The devnet runs used expiry windows of 600 and 800 slots. Both wallets now default to 900 slots. LiteSVM runs use signed transactions and one transaction per payment for verification and settlement.
 
@@ -41,7 +41,7 @@ Payments in the integration tests used the four pinned programs and 65,372-byte 
 | Payment splitting in both wallets: two- and three-part transfers and withdrawals on a SOL and an SPL pool, a plan interrupted by a failed part or a killed process and then resumed | all pass; every part verifies in at most 1,265,556 CU | [WALLET13.md](../proofs/v2/WALLET13.md#tests) |
 | Devnet: eight-payment matrix, wallet runs and rejections | 8 of 8 settled; 8 replays, 2 wrong destinations, 2 altered proofs, 2 altered expiry slots, 2 expired payments and 14 calls to retired instructions rejected with state unchanged | [DEVNET6.md](../proofs/v2/DEVNET6.md) |
 
-## Measured
+## Measurements on PIN-6
 
 | Quantity | Value | Record |
 | :--- | :--- | :--- |
