@@ -1,0 +1,17 @@
+diff -ru src6/crates/aspis-statement/src/pool_v1/delivery_digest.rs src6c/crates/aspis-statement/src/pool_v1/delivery_digest.rs
+--- src6/crates/aspis-statement/src/pool_v1/delivery_digest.rs	2026-12-24 11:06:04.681734507 +0000
++++ src6c/crates/aspis-statement/src/pool_v1/delivery_digest.rs	2026-12-26 23:39:25.990458523 +0000
+@@ -41,10 +41,10 @@
+         + POOL_V2_DELIVERY_CHANGE_CIPHERTEXT_BYTES;
+ pub const POOL_V2_DELIVERY_WITHDRAWAL_CARRIER_BYTES: usize =
+     POOL_V2_DELIVERY_CARRIER_HEADER_BYTES + POOL_V2_DELIVERY_CHANGE_CIPHERTEXT_BYTES;
+-/// Immutable SPL Noop program id (`noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV`).
++/// EDGENET variant (not the proven V2-PIN-5 pin): carrier program id (`8S1SeaovDNeKLjb7TjbRmJPBsDhbLeobbLBsf8QjLwSu`).
+ pub const POOL_V1_DELIVERY_CARRIER_PROGRAM: [u8; 32] = [
+-    11, 188, 15, 192, 187, 71, 202, 47, 116, 196, 17, 46, 148, 171, 19, 207, 163, 198, 52, 229,
+-    220, 23, 234, 203, 3, 205, 26, 35, 205, 126, 120, 124,
++    110, 105, 212, 38, 185, 207, 46, 7, 7, 50, 81, 143, 209, 189, 69, 174, 11, 20, 48, 188, 140,
++    130, 243, 132, 247, 245, 209, 124, 241, 186, 63, 46,
+ ];
+ 
+ /// `HASH(DOMAIN || ciphertexts)`.
