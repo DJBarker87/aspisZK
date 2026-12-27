@@ -14,7 +14,7 @@ Inside the payment statement and the pool's Merkle forest, Aspis uses the 128-bi
 
 Wallet keys come from a single master seed through an HKDF-SHA256 key tree. The key-tree theorems assume that HKDF-Expand is a pseudorandom function in its key and HKDF-Extract is a dual pseudorandom function in its input keying material ([`HkdfPrf`](proofs/v2/keysproof/KeyTreePrf.lean#L172), with advantage `t/2^256 + (n(n-1)/2)/2^192 + ((t+n)(t+n-1)/2)/2^256` for `n` outputs at work `t`), following [RFC 5869](https://www.rfc-editor.org/rfc/rfc5869), Bellare (CRYPTO 2006) and Bellare and Lysyanskaya (CRYPTO 2015). The privacy theorems assume a fresh uniform 32-byte seed from platform entropy for each proof. Encrypted note payloads use X-Wing ([draft-connolly-cfrg-xwing-kem-11](https://datatracker.ietf.org/doc/draft-connolly-cfrg-xwing-kem/)) paired with ChaCha20-Poly1305 ([RFC 8439](https://www.rfc-editor.org/rfc/rfc8439)), and the wallet proofs assume that both primitives hide note contents and keys.
 
-For the proximity step of STARK soundness, I proved BCH+25 Theorem 4.6 directly in Lean from ArkLib over the decic challenge field `G` ([`v2_proximity`](proofs/v2/bchlink/BCHLink/Proximity.lean#L8-L10)), so the soundness bound assumes zero coding-theory conjectures.
+For the proximity step of STARK soundness, BCH+25 Theorem 4.6 comes from the [ArkLib](https://github.com/Verified-zkEVM/ArkLib) formalisation of Reed-Solomon proximity gaps, ported to the Aspis Lean toolchain and connected to the payment model over the decic challenge field `G` ([`v2_proximity`](proofs/v2/bchlink/BCHLink/Proximity.lean#L8-L10), [ARKLIB.md](proofs/v2/ARKLIB.md)), so the soundness bound assumes no coding-theory conjecture.
 
 ## Solana runtime contracts
 
