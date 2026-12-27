@@ -100,7 +100,7 @@ export async function createRpcBridge(endpoint, crypto, connected, run, onEvent,
         status = rpc('getSignatureStatuses', [[p.signature], {searchTransactionHistory:true}]).value[0];
         if (!seen && status?.confirmationStatus === 'confirmed') {seen = true; emit({t:'tx',id:stage,sig:p.signature,state:'confirmed'});}
         if (status?.confirmationStatus === 'finalized') break;
-        sleep(200);
+        sleep(100);
       }
       if (status?.confirmationStatus !== 'finalized') throw Error('unknown transaction outcome; retain keys');
       const metadata = rpc('getTransaction', [p.signature, {encoding:'json', commitment:'finalized', maxSupportedTransactionVersion:1}]);
@@ -115,10 +115,15 @@ export async function createRpcBridge(endpoint, crypto, connected, run, onEvent,
   function dispatch(v) {
     metrics.calls.push({op:v.op,method:v.method,transactions:v.wires?.length});
     switch(v.op){
-      case 'rpc':
+      case 'rpc': {
         if(!['getAccountInfo','getMultipleAccounts','getProgramAccounts','getMinimumBalanceForRentExemption','getLatestBlockhash','getBalance','getSlot','getFeeForMessage','getSignatureStatuses','getTransaction'].includes(v.method))throw Error('RPC method refused');
         if(bridge.rejectNextLane && (v.method==='getAccountInfo'||v.method==='getMultipleAccounts')){bridge.rejectNextLane=false;return {value:null};}
-        return rpc(v.method,v.params);
+        let params = v.params;
+        if(bridge.settleConfirmed && (v.method==='getProgramAccounts'||v.method==='getMultipleAccounts'||v.method==='getAccountInfo') && Array.isArray(params) && params[1] && typeof params[1]==='object' && params[1].commitment==='finalized'){
+          params = [params[0], {...params[1], commitment:'confirmed'}, ...params.slice(2)];
+        }
+        return rpc(v.method,params);
+      }
       case 'account_facts':
         if(typeof v.address!=='string')throw Error('invalid account facts request');
         return bridge.destinationFacts(v.address);
@@ -142,7 +147,7 @@ export async function createRpcBridge(endpoint, crypto, connected, run, onEvent,
   // Confirmed slot, read when a payment's expiry slot is chosen (client R12, expiry.js).
   bridge.currentSlot=()=>Number(rpc('getSlot',[{commitment:'confirmed'}]));
   // Destination account facts (RELAYDEST.md): the relayer answers, and the RPC provider is asked only on the user's opt-in.
-  bridge.relayerBase=null;bridge.rpcDestinationFallback=false;
+  bridge.relayerBase=null;bridge.rpcDestinationFallback=false;bridge.settleConfirmed=false;
   const xhrFactory=()=>new XMLHttpRequest();
   bridge.destinationFacts=address=>destinationFacts({address,relayerBase:bridge.relayerBase,fallback:bridge.rpcDestinationFallback,xhr:xhrFactory,rpc,base:self.location.href,base58});
   bridge.poolIndex=after=>{

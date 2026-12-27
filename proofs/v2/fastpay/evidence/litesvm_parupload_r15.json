@@ -1,0 +1,47 @@
+{
+  "pin7_elfs": {
+    "aspis_pool.so": "6e7e3627667acc831ab71718c669706d6221e4ab213eb3981ab302bc28ac2c1a",
+    "aspis_r1_cost_probe_program.so": "2c304c5deb4824ae083f724b0e9a217eb351b748664312ea2b3d79ca2a1b1660",
+    "aspis_registry.so": "0ff3ed91a16fe3b3a30e5a3a6eec09dba9f4d10827c04fc4ec0966d97d01c328",
+    "aspis_upload.so": "cd59a36ca0425310b96e25a7908f2bdd6bb848af65ac9b324bcea10c7ac7071f"
+  },
+  "scenarios": {
+    "sol_ooo_transfer": {
+      "verify_cu": 1246404,
+      "staging_seconds": 2.402361345,
+      "upload_seconds": 2.381592643,
+      "upload_sends": 19,
+      "peak_concurrency": 9,
+      "first_confirmed_chunk": 12,
+      "last_confirmed_chunk": 5
+    },
+    "sol_corrupt_readback_abort": {
+      "error": "staging read-back mismatch at offset 39617 (len 66220 vs 66220, actual_sha256=2a2ea6bdcb9c2bd8, expected_sha256=eaeffdfa3edc5ec5)",
+      "verify_sends": 0,
+      "closed_on_failure": true,
+      "swept_lamports": 515069720,
+      "orphan_base_files": 0
+    },
+    "sol_drop7_resend_withdrawal": {
+      "verify_cu": 1250919,
+      "staging_seconds": 25.708850062,
+      "upload_seconds": 25.687857623,
+      "upload_sends": 20,
+      "chunk7_attempt": 2
+    },
+    "spl_clean_transfer": {
+      "verify_cu": 1260498,
+      "staging_seconds": 1.7434144950000001,
+      "upload_seconds": 1.722835917,
+      "upload_sends": 19,
+      "peak_concurrency": 9
+    },
+    "spl_clean_withdrawal": {
+      "verify_cu": 1264837,
+      "staging_seconds": 0.434475812,
+      "upload_seconds": 0.413931403,
+      "upload_sends": 19,
+      "peak_concurrency": 19
+    }
+  }
+}

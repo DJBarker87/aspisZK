@@ -68,13 +68,14 @@ use solana_program::{
     pubkey::Pubkey,
 };
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashMap},
     env, fs,
-    io::Write,
+    io::{Read, Write},
+    net::TcpStream,
     path::{Path, PathBuf},
     process::{Command, Stdio},
     str::FromStr,
-    sync::{Arc, Mutex},
+    sync::{Arc, Mutex, OnceLock},
     thread,
     time::{Duration, Instant},
 };
@@ -552,6 +553,192 @@ fn resolve_rpc_arg(arg: &str) -> Result<String, String> {
     }
 }
 
+fn parse_http_url(url: &str) -> Option<(String, String)> {
+    let rest = url.strip_prefix("http://")?;
+    let (host_port, path) = match rest.find('/') {
+        Some(idx) => (&rest[..idx], &rest[idx..]),
+        None => (rest, "/"),
+    };
+    if host_port.is_empty() || host_port.contains('@') {
+        return None;
+    }
+    let addr = if host_port.contains(':') {
+        host_port.to_string()
+    } else {
+        format!("{host_port}:80")
+    };
+    Some((addr, path.to_string()))
+}
+
+fn cli_http_pool() -> &'static Mutex<HashMap<String, Vec<TcpStream>>> {
+    static POOL: OnceLock<Mutex<HashMap<String, Vec<TcpStream>>>> = OnceLock::new();
+    POOL.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn read_http_resp(stream: &mut TcpStream) -> Result<(u16, Vec<u8>, bool), String> {
+    let mut buf = Vec::with_capacity(4096);
+    let mut tmp = [0u8; 4096];
+    let header_end = loop {
+        if let Some(pos) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+            break pos + 4;
+        }
+        let n = stream.read(&mut tmp).map_err(|e| format!("http read: {e}"))?;
+        if n == 0 {
+            return Err("http eof".into());
+        }
+        buf.extend_from_slice(&tmp[..n]);
+        if buf.len() > 65_536 {
+            return Err("http headers too large".into());
+        }
+    };
+    let head = String::from_utf8_lossy(&buf[..header_end - 4]);
+    let status: u16 = head
+        .lines()
+        .next()
+        .and_then(|l| l.split_whitespace().nth(1))
+        .and_then(|s| s.parse().ok())
+        .ok_or("bad HTTP status")?;
+    let mut content_len: Option<usize> = None;
+    let mut chunked = false;
+    let mut conn_close = false;
+    for line in head.lines().skip(1) {
+        let low = line.to_ascii_lowercase();
+        if let Some(v) = low.strip_prefix("content-length:") {
+            content_len = v.trim().parse().ok();
+        } else if let Some(v) = low.strip_prefix("transfer-encoding:") {
+            if v.contains("chunked") {
+                chunked = true;
+            }
+        } else if let Some(v) = low.strip_prefix("connection:") {
+            if v.contains("close") {
+                conn_close = true;
+            }
+        }
+    }
+    let mut rest = buf[header_end..].to_vec();
+    let body = if chunked {
+        let mut out = Vec::new();
+        let mut cur = 0usize;
+        loop {
+            while rest[cur..].windows(2).position(|w| w == b"\r\n").is_none() {
+                let n = stream.read(&mut tmp).map_err(|e| format!("chunk: {e}"))?;
+                if n == 0 {
+                    return Err("eof in chunk".into());
+                }
+                rest.extend_from_slice(&tmp[..n]);
+            }
+            let rel = rest[cur..].windows(2).position(|w| w == b"\r\n").unwrap();
+            let sz_s = std::str::from_utf8(&rest[cur..cur + rel]).map_err(|_| "chunk utf8")?;
+            let sz = usize::from_str_radix(sz_s.split(';').next().unwrap_or("").trim(), 16)
+                .map_err(|_| "chunk size")?;
+            cur += rel + 2;
+            if sz == 0 {
+                break;
+            }
+            while rest.len() < cur + sz + 2 {
+                let n = stream.read(&mut tmp).map_err(|e| format!("chunk body: {e}"))?;
+                if n == 0 {
+                    return Err("eof in chunk body".into());
+                }
+                rest.extend_from_slice(&tmp[..n]);
+            }
+            out.extend_from_slice(&rest[cur..cur + sz]);
+            cur += sz + 2;
+        }
+        out
+    } else if let Some(len) = content_len {
+        while rest.len() < len {
+            let n = stream.read(&mut tmp).map_err(|e| format!("body: {e}"))?;
+            if n == 0 {
+                return Err("eof in body".into());
+            }
+            rest.extend_from_slice(&tmp[..n]);
+        }
+        rest.truncate(len);
+        rest
+    } else {
+        conn_close = true;
+        loop {
+            let n = stream.read(&mut tmp).map_err(|e| format!("body eof: {e}"))?;
+            if n == 0 {
+                break;
+            }
+            rest.extend_from_slice(&tmp[..n]);
+        }
+        rest
+    };
+    Ok((status, body, !conn_close))
+}
+
+fn http_keepalive_request(
+    addr: &str,
+    path: &str,
+    method: &str,
+    content_type: Option<&str>,
+    body: Option<&[u8]>,
+    timeout_secs: u64,
+) -> Result<(u16, Vec<u8>), String> {
+    let payload = body.unwrap_or(&[]);
+    let mut head = format!("{method} {path} HTTP/1.1\r\nHost: {addr}\r\nConnection: keep-alive\r\n");
+    if let Some(ct) = content_type {
+        head.push_str(&format!("Content-Type: {ct}\r\n"));
+    }
+    if body.is_some() || method == "POST" {
+        head.push_str(&format!("Content-Length: {}\r\n", payload.len()));
+    }
+    head.push_str("\r\n");
+    let mut pooled = cli_http_pool()
+        .lock()
+        .ok()
+        .and_then(|mut m| m.get_mut(addr).and_then(Vec::pop));
+    let timeout = Duration::from_secs(timeout_secs.max(1));
+    for attempt in 0..2 {
+        let (mut stream, reused) = if attempt == 0 {
+            if let Some(s) = pooled.take() {
+                let _ = s.set_read_timeout(Some(timeout));
+                let _ = s.set_write_timeout(Some(timeout));
+                (s, true)
+            } else {
+                let s = TcpStream::connect(addr).map_err(|_| "HTTP transport failed".to_string())?;
+                let _ = s.set_nodelay(true);
+                let _ = s.set_read_timeout(Some(timeout));
+                let _ = s.set_write_timeout(Some(timeout));
+                (s, false)
+            }
+        } else {
+            let s = TcpStream::connect(addr).map_err(|_| "HTTP transport failed".to_string())?;
+            let _ = s.set_nodelay(true);
+            let _ = s.set_read_timeout(Some(timeout));
+            let _ = s.set_write_timeout(Some(timeout));
+            (s, false)
+        };
+        if stream.write_all(head.as_bytes()).is_err()
+            || (!payload.is_empty() && stream.write_all(payload).is_err())
+        {
+            if reused {
+                continue;
+            }
+            return Err("HTTP transport failed".into());
+        }
+        match read_http_resp(&mut stream) {
+            Ok((status, resp, keep_alive)) => {
+                if keep_alive {
+                    if let Ok(mut m) = cli_http_pool().lock() {
+                        let slot = m.entry(addr.to_string()).or_default();
+                        if slot.len() < 8 {
+                            slot.push(stream);
+                        }
+                    }
+                }
+                return Ok((status, resp));
+            }
+            Err(_) if reused => continue,
+            Err(_) => return Err("HTTP transport failed".into()),
+        }
+    }
+    Err("HTTP transport failed".into())
+}
+
 fn curl_json(
     url: &str,
     method: &str,
@@ -559,6 +746,9 @@ fn curl_json(
     body: Option<&[u8]>,
     timeout_secs: u64,
 ) -> Result<(u16, Vec<u8>), String> {
+    if let Some((addr, path)) = parse_http_url(url) {
+        return http_keepalive_request(&addr, &path, method, content_type, body, timeout_secs);
+    }
     let mut cmd = Command::new("curl");
     cmd.args([
         "-sS",
@@ -606,11 +796,27 @@ fn curl_json(
 
 struct CliRpc {
     endpoint: String,
+    genesis_verified: bool,
+    confirmed_reads: bool,
+    cached_accounts: BTreeMap<(Pubkey, Pubkey), Vec<u8>>,
 }
 
 impl CliRpc {
     fn new(endpoint: String) -> Self {
-        Self { endpoint }
+        Self {
+            endpoint,
+            genesis_verified: false,
+            confirmed_reads: false,
+            cached_accounts: BTreeMap::new(),
+        }
+    }
+
+    fn commitment(&self) -> &'static str {
+        if self.confirmed_reads {
+            "confirmed"
+        } else {
+            "finalized"
+        }
     }
 
     fn call(&self, method: &str, params: Value) -> Result<Value, String> {
@@ -633,9 +839,15 @@ impl CliRpc {
 
 impl ReadRpc24 for CliRpc {
     fn read_owned(&mut self, address: Pubkey, owner: Pubkey) -> Result<Vec<u8>, String> {
+        if !self.confirmed_reads {
+            if let Some(hit) = self.cached_accounts.remove(&(address, owner)) {
+                return Ok(hit);
+            }
+        }
+        let commit = self.commitment();
         let v = self.call(
             "getAccountInfo",
-            json!([address.to_string(), {"encoding": "base64", "commitment": "finalized"}]),
+            json!([address.to_string(), {"encoding": "base64", "commitment": commit}]),
         )?;
         let val = &v["value"];
         if val.is_null() {
@@ -653,10 +865,22 @@ impl ReadRpc24 for CliRpc {
         addresses: &[Pubkey],
         owner: Pubkey,
     ) -> Vec<Result<Vec<u8>, String>> {
+        if !self.confirmed_reads
+            && !addresses.is_empty()
+            && addresses
+                .iter()
+                .all(|a| self.cached_accounts.contains_key(&(*a, owner)))
+        {
+            return addresses
+                .iter()
+                .map(|a| Ok(self.cached_accounts.remove(&(*a, owner)).unwrap()))
+                .collect();
+        }
+        let commit = self.commitment();
         let keys: Vec<String> = addresses.iter().map(|a| a.to_string()).collect();
         let Ok(v) = self.call(
             "getMultipleAccounts",
-            json!([keys, {"encoding": "base64", "commitment": "finalized"}]),
+            json!([keys, {"encoding": "base64", "commitment": commit}]),
         ) else {
             return addresses
                 .iter()
@@ -698,13 +922,14 @@ impl ReadRpc24 for CliRpc {
         memcmp_offset: usize,
         memcmp_b58: &str,
     ) -> Result<Vec<(Pubkey, Vec<u8>)>, String> {
+        let commit = self.commitment();
         let v = self.call(
             "getProgramAccounts",
             json!([
                 program.to_string(),
                 {
                     "encoding": "base64",
-                    "commitment": "finalized",
+                    "commitment": commit,
                     "filters": [
                         {"dataSize": data_size},
                         {"memcmp": {"offset": memcmp_offset, "bytes": memcmp_b58}}
@@ -728,9 +953,10 @@ impl ReadRpc24 for CliRpc {
     }
 
     fn balance(&mut self, address: Pubkey) -> Result<u64, String> {
+        let commit = self.commitment();
         let v = self.call(
             "getBalance",
-            json!([address.to_string(), {"commitment": "finalized"}]),
+            json!([address.to_string(), {"commitment": commit}]),
         )?;
         v["value"].as_u64().ok_or_else(|| "missing balance".into())
     }
@@ -850,7 +1076,10 @@ fn req_arg<'a>(args: &'a [String], flag: &str) -> Result<&'a str, String> {
     arg_val(args, flag).ok_or_else(|| format!("missing {flag}"))
 }
 
-fn verify_genesis(rpc: &CliRpc, store: &Value) -> Result<(), String> {
+fn verify_genesis(rpc: &mut CliRpc, store: &Value) -> Result<(), String> {
+    if rpc.genesis_verified {
+        return Ok(());
+    }
     if let Some(expected) = store.get("expected_genesis").and_then(Value::as_str) {
         if !expected.is_empty() {
             let actual = rpc.call("getGenesisHash", json!([]))?;
@@ -859,6 +1088,7 @@ fn verify_genesis(rpc: &CliRpc, store: &Value) -> Result<(), String> {
             }
         }
     }
+    rpc.genesis_verified = true;
     Ok(())
 }
 
@@ -1634,10 +1864,35 @@ fn spend_table(id: &WalletIdentity, store: &Value) -> OwnerTable {
     t
 }
 
-fn relayer_submit_and_poll(relayer_url: &str, body: &[u8]) -> Result<(Option<u64>, Value), String> {
+fn relayer_prepare(relayer_url: &str) -> Option<String> {
     let base = relayer_url.trim_end_matches('/');
     let (status, resp) = curl_json(
-        &format!("{base}/submit/async"),
+        &format!("{base}/prepare"),
+        "POST",
+        Some("application/json"),
+        Some(b"{}"),
+        5,
+    )
+    .ok()?;
+    if status != 200 {
+        return None;
+    }
+    let v: Value = serde_json::from_slice(&resp).ok()?;
+    v["session_id"].as_str().map(str::to_string)
+}
+
+fn relayer_submit_and_poll(
+    relayer_url: &str,
+    body: &[u8],
+    session_id: Option<&str>,
+) -> Result<(Option<u64>, Value), String> {
+    let base = relayer_url.trim_end_matches('/');
+    let submit_url = match session_id {
+        Some(sid) if !sid.is_empty() => format!("{base}/submit/async?session={sid}"),
+        _ => format!("{base}/submit/async"),
+    };
+    let (status, resp) = curl_json(
+        &submit_url,
         "POST",
         Some("application/octet-stream"),
         Some(body),
@@ -1656,8 +1911,11 @@ fn relayer_submit_and_poll(relayer_url: &str, body: &[u8]) -> Result<(Option<u64
         serde_json::from_slice(&resp).map_err(|_| "bad relayer submit JSON".to_string())?;
     let job_id = sub["id"].as_str().ok_or("missing relayer job id")?;
     let deadline = Instant::now() + Duration::from_secs(180);
+    let mut seen_txs: usize = 0;
     while Instant::now() < deadline {
-        let (st, sresp) = curl_json(&format!("{base}/status/{job_id}"), "GET", None, None, 30)?;
+        let poll_url = format!("{base}/status/{job_id}?wait_ms=10000&after_txs={seen_txs}");
+        let t_call = Instant::now();
+        let (st, sresp) = curl_json(&poll_url, "GET", None, None, 30)?;
         if st == 200 {
             let sv: Value =
                 serde_json::from_slice(&sresp).map_err(|_| "bad status JSON".to_string())?;
@@ -1673,8 +1931,14 @@ fn relayer_submit_and_poll(relayer_url: &str, body: &[u8]) -> Result<(Option<u64
             if state == "reprove" || state == "already_spent" || state == "failed" {
                 return Err(format!("relayer outcome: {state}"));
             }
+            if let Some(n) = sv["txs"].as_array().map(|a| a.len()) {
+                seen_txs = n;
+            }
         }
-        thread::sleep(Duration::from_millis(250));
+        // If the server ignored wait_ms and returned immediately without advancing, avoid tight spinning.
+        if t_call.elapsed() < Duration::from_millis(40) {
+            thread::sleep(Duration::from_millis(50));
+        }
     }
     Err("relayer status poll timed out".into())
 }
@@ -1846,23 +2110,24 @@ fn fetch_relayer_fees(
     Ok((payout, tr_fee, wd_fee, sponsor))
 }
 
-fn maybe_checkpoint(store: &Value, rpc: &CliRpc, keeper_opt: Option<&str>) -> Result<u64, String> {
+fn maybe_checkpoint(store: &Value, rpc: &mut CliRpc, keeper_opt: Option<&str>) -> Result<(u64, u64), String> {
     let pool = Pubkey::from_str(store["pool"].as_str().ok_or("pool")?).map_err(|e| e.to_string())?;
     let mint = Pubkey::from_str(store["mint"].as_str().ok_or("mint")?).map_err(|e| e.to_string())?;
     let master = aspis_pool::pool_v1_pair_forest_master_address(&pool, &mint).0;
     let mut keys = vec![master.to_string()];
+    let mut lane_pks = Vec::with_capacity(8);
     for i in 0..8u8 {
-        keys.push(
-            pool_v1_pair_forest_lane_address(&pool, &master, i)
-                .map_err(|_| "lane")?
-                .0
-                .to_string(),
-        );
+        let lpk = pool_v1_pair_forest_lane_address(&pool, &master, i)
+            .map_err(|_| "lane")?
+            .0;
+        lane_pks.push(lpk);
+        keys.push(lpk.to_string());
     }
     let v = rpc.call(
         "getMultipleAccounts",
-        json!([keys, {"encoding": "base64", "commitment": "finalized"}]),
+        json!([keys, {"encoding": "base64", "commitment": "confirmed"}]),
     )?;
+    let ctx_slot = v["context"]["slot"].as_u64().unwrap_or(0);
     let arr = v["value"].as_array().ok_or("master+lanes")?;
     let mraw = STANDARD
         .decode(arr[0]["data"][0].as_str().ok_or("master data")?)
@@ -1874,15 +2139,19 @@ fn maybe_checkpoint(store: &Value, rpc: &CliRpc, keeper_opt: Option<&str>) -> Re
     let has_cp = mraw[49] == 1;
     let mut last_seqs = [0u64; 8];
     let mut live_seqs = [0u64; 8];
+    rpc.cached_accounts.clear();
     for i in 0..8 {
         last_seqs[i] = u64::from_le_bytes(mraw[320 + i * 8..328 + i * 8].try_into().unwrap());
         let lraw = STANDARD
             .decode(arr[1 + i]["data"][0].as_str().ok_or("lane data")?)
             .map_err(|e| e.to_string())?;
         live_seqs[i] = u64::from_le_bytes(lraw[80..88].try_into().unwrap());
+        if arr[1 + i]["owner"].as_str() == Some(&pool.to_string()) {
+            rpc.cached_accounts.insert((lane_pks[i], pool), lraw);
+        }
     }
     if has_cp && live_seqs == last_seqs {
-        return Ok(next_seq - 1);
+        return Ok((next_seq - 1, ctx_slot));
     }
     if let Some(cfg_path) = keeper_opt {
         let parts: Vec<&str> = cfg_path.splitn(2, ':').collect();
@@ -1899,18 +2168,40 @@ fn maybe_checkpoint(store: &Value, rpc: &CliRpc, keeper_opt: Option<&str>) -> Re
         let line = String::from_utf8_lossy(&out.stdout);
         let parsed: Value = serde_json::from_str(line.trim().lines().last().unwrap_or("{}"))
             .map_err(|_| "bad keeper_v2 JSON".to_string())?;
-        return match parsed["outcome"].as_str() {
-            Some("finalized") => parsed["sequence"].as_u64().ok_or("keeper seq".into()),
+        let seq = match parsed["outcome"].as_str() {
+            Some("finalized") => parsed["sequence"].as_u64().ok_or("keeper seq")?,
             Some("no_progress") => {
                 let nxt = parsed["next_sequence"].as_u64().unwrap_or(0);
                 if nxt == 0 {
-                    Err("keeper no_progress at 0".into())
-                } else {
-                    Ok(nxt - 1)
+                    return Err("keeper no_progress at 0".into());
                 }
+                nxt - 1
             }
-            _ => Err("keeper returned non-final outcome".into()),
+            Some("superseded") => {
+                // Another keeper or load-balanced RPC tick already advanced master past our sequence.
+                let mv = rpc.call(
+                    "getAccountInfo",
+                    json!([master.to_string(), {"encoding": "base64", "commitment": "confirmed"}]),
+                )?;
+                let raw = STANDARD
+                    .decode(mv["value"]["data"][0].as_str().ok_or("master data")?)
+                    .map_err(|e| e.to_string())?;
+                if raw.len() != 384 || &raw[0..4] != b"ASM8" || raw[4] != 5 {
+                    return Err("invalid ASM8 v5 master".into());
+                }
+                let nxt = u64::from_le_bytes(raw[40..48].try_into().unwrap());
+                if nxt == 0 {
+                    return Err("keeper superseded at 0".into());
+                }
+                nxt - 1
+            }
+            _ => return Err("keeper returned non-final outcome".into()),
         };
+        let slot_now = rpc
+            .call("getSlot", json!([{"commitment": "confirmed"}]))?
+            .as_u64()
+            .unwrap_or(ctx_slot);
+        return Ok((seq, slot_now));
     }
     Err("lanes have uncheckpointed deposits; run keeper_v2 or pass --keeper <bin>:<cfg>".into())
 }
@@ -2422,7 +2713,7 @@ fn cmd_deposit(args: &[String]) -> Result<(), String> {
     let id = WalletIdentity::load_encrypted(&store_dir.join(IDENTITY_FILE), &secret)?;
     let mut store_doc = load_store(&store_dir, &id)?;
     let mut rpc = CliRpc::new(rpc_url);
-    verify_genesis(&rpc, &store_doc)?;
+    verify_genesis(&mut rpc, &store_doc)?;
 
     let pool = Pubkey::from_str(store_doc["pool"].as_str().ok_or("pool")?).map_err(|e| e.to_string())?;
     let mint = Pubkey::from_str(store_doc["mint"].as_str().ok_or("mint")?).map_err(|e| e.to_string())?;
@@ -2999,7 +3290,179 @@ fn split_stop(args: &[String], idx: usize, err: String) -> Result<(), String> {
     Err(format!("split payment stopped at part {}: {}", idx + 1, err))
 }
 
+fn apply_settled_spend_locally(
+    store_dir: &Path,
+    id: &WalletIdentity,
+    store: &mut Value,
+    req: &PairForestTerminalRequest24,
+    bump_hints: &[u8; W24_BUMP_HINTS_BYTES],
+    carrier: &[u8],
+    is_withdrawal: bool,
+    input_nf_hex: &str,
+    cfg: &Value,
+    verify_sig: &str,
+    verify_slot: u64,
+) -> Result<bool, String> {
+    let table = spend_table(id, store);
+    let (deliv, rcm_opt, ccm) = match req.payment {
+        PaymentPublic24::PrivateTransfer(p) => (p.delivery_digest, Some(p.recipient_commitment), p.change_commitment),
+        PaymentPublic24::Withdrawal(p) => (p.delivery_digest, None, p.change_commitment),
+    };
+    // Self-transfers also deliver a recipient note to our own wallet; let a full scan classify both.
+    if !is_withdrawal {
+        if let (Some(ro), Some(rs), Some(rv), Some(ra)) = (
+            cfg["recipient"]["owner"].as_str(),
+            cfg["recipient"]["salt"].as_str(),
+            cfg["recipient"]["value"].as_u64(),
+            cfg["recipient"]["asset"].as_u64(),
+        ) {
+            if let (Ok(ro_b), Ok(rs_b)) = (unhex_fixed::<DIGEST24_BYTES>(ro), unhex_fixed::<DIGEST24_BYTES>(rs)) {
+                if let Ok(op) = NoteOpening24::new(ro_b, rv as u32, ra as u32, rs_b) {
+                    if id.resolve_nk(&op, &table).is_some() {
+                        return Ok(false);
+                    }
+                }
+            }
+        }
+    }
+    let chg_owner_s = cfg["change"]["owner"].as_str().ok_or("chg owner")?;
+    let chg_salt_s = cfg["change"]["salt"].as_str().ok_or("chg salt")?;
+    let chg_val = cfg["change"]["value"].as_u64().ok_or("chg val")? as u32;
+    let chg_asset = cfg["change"]["asset"].as_u64().ok_or("chg asset")? as u32;
+    let chg_owner_b: [u8; DIGEST24_BYTES] = unhex_fixed(chg_owner_s)?;
+    let chg_salt_b: [u8; DIGEST24_BYTES] = unhex_fixed(chg_salt_s)?;
+    let chg_opening = NoteOpening24::new(chg_owner_b, chg_val, chg_asset, chg_salt_b)
+        .map_err(|e| format!("{e:?}"))?;
+    let Some((chg_key_ref, chg_nk)) = id.resolve_nk(&chg_opening, &table) else {
+        return Ok(false);
+    };
+    let chg_nf_bytes = encode_digest24_canonical(&derive_note_nullifier_24(&chg_nk, &chg_opening.salt()));
+    let chg_cm_bytes = encode_digest24_canonical(&ccm);
+    let lane = usize::from(req.output_lane);
+
+    // Build exact 433-byte ASQ24V01+bump_hints event matching cmd_scan_inner.
+    let mut ev_raw = req.encode().map_err(|e| format!("{e:?}"))?.to_vec();
+    ev_raw.extend_from_slice(bump_hints);
+    if ev_raw.len() != TERMINAL_REQUEST_24_BYTES + W24_BUMP_HINTS_BYTES {
+        return Ok(false);
+    }
+
+    let chg_env = decode_carrier_24(carrier, is_withdrawal, &deliv)
+        .ok()
+        .map(|(_, chg_ct)| chg_ct.to_vec());
+
+    // Update seen_signatures (do NOT advance last_signature so concurrent other-user txs still scan later).
+    let mut seen_sigs: BTreeSet<String> = store["seen_signatures"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|x| x.as_str().map(String::from))
+        .collect();
+    if !seen_sigs.insert(verify_sig.to_string()) {
+        return Ok(true);
+    }
+
+    let mut events: Vec<String> = store["events"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|x| x.as_str().map(String::from))
+        .collect();
+    events.push(hex(&ev_raw));
+
+    let mut counts = [0u64; 8];
+    if let Some(arr) = store["lane_sequences"].as_array() {
+        for (i, v) in arr.iter().take(8).enumerate() {
+            counts[i] = v.as_u64().unwrap_or(0);
+        }
+    }
+    counts[lane] += 1;
+
+    let mut spent: BTreeSet<[u8; DIGEST24_BYTES]> = store["spent_nullifiers"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|x| x.as_str().and_then(|s| unhex_fixed(s).ok()))
+        .collect();
+    spent.insert(unhex_fixed(input_nf_hex)?);
+
+    let mut stored_notes: Vec<Value> = store["recovered_notes"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    stored_notes.push(json!({
+        "owner": chg_owner_s,
+        "salt": chg_salt_s,
+        "value": chg_val,
+        "asset": chg_asset,
+        "commitment": hex(&chg_cm_bytes),
+        "nullifier": hex(&chg_nf_bytes),
+        "key_ref": chg_key_ref,
+        "lane": lane,
+        "slot": verify_slot,
+        "received_at": verify_slot,
+    }));
+
+    let mut spend_events_json: Vec<Value> = store["spend_events"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    spend_events_json.push(SpendEvent::from_request(verify_sig, verify_slot, req, chg_env.as_deref()).to_json());
+
+    let skipped_payloads: Vec<Value> = store["skipped_payloads"]
+        .as_array()
+        .cloned()
+        .unwrap_or_default();
+    let total_carriers = store["carriers"].as_u64().unwrap_or(0) + 1 + u64::from(rcm_opt.is_some());
+    let total_txs = store["transactions"].as_u64().unwrap_or(0) + 1;
+    let through_slot = store["through_slot"].as_u64().unwrap_or(0).max(verify_slot);
+
+    let mut dedup_seen = BTreeSet::new();
+    let mut entries = Vec::new();
+    for n in &stored_notes {
+        let cm_s = n["commitment"].as_str().unwrap_or("");
+        let slot = n["slot"].as_u64().unwrap_or(0);
+        if !dedup_seen.insert((cm_s.to_string(), slot)) {
+            continue;
+        }
+        let cm_b: [u8; DIGEST24_BYTES] = unhex_fixed(cm_s)?;
+        let nf_b: [u8; DIGEST24_BYTES] = unhex_fixed(n["nullifier"].as_str().ok_or("nf")?)?;
+        entries.push(ReceivedNoteEntry24 {
+            commitment: cm_b,
+            nullifier: nf_b,
+            value: n["value"].as_u64().ok_or("val")? as u32,
+            asset_id: n["asset"].as_u64().ok_or("asset")? as u32,
+            meta: n.clone(),
+        });
+    }
+    let summary = summarize_balance_24_with_skipped(
+        entries,
+        spent.clone(),
+        total_carriers as usize,
+        total_txs as usize,
+        skipped_payloads,
+    )
+    .map_err(|e| format!("{e}"))?;
+
+    store["through_slot"] = json!(through_slot);
+    store["lane_sequences"] = json!(counts.to_vec());
+    store["events"] = json!(events);
+    store["seen_signatures"] = json!(seen_sigs.into_iter().collect::<Vec<_>>());
+    store["recovered_notes"] = json!(stored_notes);
+    store["spend_events"] = json!(spend_events_json);
+    store["spent_nullifiers"] = json!(spent.iter().map(|nf| hex(nf)).collect::<Vec<_>>());
+    store["carriers"] = json!(total_carriers);
+    store["transactions"] = json!(total_txs);
+    store["last_display"] = summary["display"].clone();
+    save_store(store_dir, id, store)?;
+    Ok(true)
+}
+
 fn cmd_spend(args: &[String], is_withdrawal: bool) -> Result<(), String> {
+    let t_cmd_start = Instant::now();
     if arg_val(args, "--note-commitment").is_some() || args.iter().any(|a| a == "--no-split") {
         return cmd_spend_one(args, is_withdrawal);
     }
@@ -3014,9 +3477,11 @@ fn cmd_spend(args: &[String], is_withdrawal: bool) -> Result<(), String> {
     let secret = load_unlock_secret(args, "--passphrase-file", "--passphrase-env", "--store-key-file")?;
     let planned: Option<Value> = {
         let _lock = file_lock::LockGuard::acquire(&store_dir.join(".lock"))?;
+        let t_unlock = Instant::now();
         let id = WalletIdentity::load_encrypted(&store_dir.join(IDENTITY_FILE), &secret)?;
         id.require_spending()?;
         let mut store_doc = load_store(&store_dir, &id)?;
+        let unlock_ms = t_unlock.elapsed().as_millis() as u64;
         if store_doc["split_plan"].is_object() {
             return Err(format!(
                 "an earlier split payment is unfinished ({} still to send); run resume-split or abandon-split first",
@@ -3024,9 +3489,10 @@ fn cmd_spend(args: &[String], is_withdrawal: bool) -> Result<(), String> {
             ));
         }
         let mut rpc = CliRpc::new(rpc_url);
-        verify_genesis(&rpc, &store_doc)?;
+        let t_setup = Instant::now();
+        verify_genesis(&mut rpc, &store_doc)?;
         let asset_id = store_doc["asset_id"].as_u64().ok_or("asset_id")? as u32;
-        let (_payout, tr_fee, wd_fee, _sponsor) = fetch_relayer_fees(relayer_url, asset_id)?;
+        let (payout, tr_fee, wd_fee, _sponsor) = fetch_relayer_fees(relayer_url, asset_id)?;
         let fee = if is_withdrawal { wd_fee } else { tr_fee };
         if let Some(ef) = arg_val(args, "--expect-fee") {
             let ef: u32 = ef.parse().map_err(|_| "bad expect-fee")?;
@@ -3034,15 +3500,49 @@ fn cmd_spend(args: &[String], is_withdrawal: bool) -> Result<(), String> {
                 return Err(format!("fee mismatch: relayer {fee} != expected {ef}"));
             }
         }
+        let setup_ms = t_setup.elapsed().as_millis() as u64;
+        let t_scan = Instant::now();
         let _ = cmd_scan_inner(&store_dir, &id, &mut store_doc, &mut rpc)?;
         resolve_pending_spends(&store_dir, &id, &mut store_doc)?;
+        let scan_ms = t_scan.elapsed().as_millis() as u64;
         let notes = spendable_note_values(&store_doc, &id)?;
         let need = amount.checked_add(fee).ok_or("amount+fee overflow")?;
         if notes.iter().any(|(_, v)| *v >= need) {
-            None
+            // Fast path: reuse lock, unlocked identity, scanned store, verified genesis, fees, and RPC directly.
+            return cmd_spend_one_loaded(
+                args,
+                is_withdrawal,
+                &store_dir,
+                &id,
+                &mut store_doc,
+                &mut rpc,
+                relayer_url,
+                &payout,
+                fee,
+                t_cmd_start,
+                unlock_ms,
+                setup_ms,
+                scan_ms,
+            );
         } else {
             match plan_split(&notes, amount, fee, &mut random_below)? {
-                None => None,
+                None => {
+                    return cmd_spend_one_loaded(
+                        args,
+                        is_withdrawal,
+                        &store_dir,
+                        &id,
+                        &mut store_doc,
+                        &mut rpc,
+                        relayer_url,
+                        &payout,
+                        fee,
+                        t_cmd_start,
+                        unlock_ms,
+                        setup_ms,
+                        scan_ms,
+                    );
+                }
                 Some(parts) => {
                     let mut idb = [0u8; 8];
                     getrandom::fill(&mut idb).map_err(|_| "entropy failed".to_string())?;
@@ -3111,7 +3611,7 @@ fn cmd_resume_split(args: &[String]) -> Result<(), String> {
             return Err("no unfinished split payment".into());
         }
         let mut rpc = CliRpc::new(rpc_url);
-        verify_genesis(&rpc, &doc)?;
+        verify_genesis(&mut rpc, &doc)?;
         let _ = cmd_scan_inner(&store_dir, &id, &mut doc, &mut rpc)?;
         resolve_pending_spends(&store_dir, &id, &mut doc)?;
         let spent: BTreeSet<String> = doc["spent_nullifiers"]
@@ -3159,34 +3659,26 @@ fn cmd_resume_split(args: &[String]) -> Result<(), String> {
 
 
 fn cmd_spend_one(args: &[String], is_withdrawal: bool) -> Result<(), String> {
+    let t_cmd_start = Instant::now();
     let store_dir = PathBuf::from(req_arg(args, "--store")?);
     let rpc_url = resolve_rpc_arg(req_arg(args, "--rpc")?)?;
     let relayer_url = req_arg(args, "--relayer")?;
-    let to_str = req_arg(args, "--to")?;
     let secret = load_unlock_secret(args, "--passphrase-file", "--passphrase-env", "--store-key-file")?;
-    let amount: u32 = req_arg(args, "--amount")?.parse().map_err(|_| "bad amount")?;
-    if amount == 0 || amount >= (1u32 << 30) {
-        return Err("amount out of range".into());
-    }
     let expect_fee: Option<u32> = arg_val(args, "--expect-fee")
         .map(|s| s.parse().map_err(|_| "bad expect-fee"))
         .transpose()?;
-    let keeper_opt = arg_val(args, "--keeper");
 
     let _lock = file_lock::LockGuard::acquire(&store_dir.join(".lock"))?;
+    let t_unlock = Instant::now();
     let id = WalletIdentity::load_encrypted(&store_dir.join(IDENTITY_FILE), &secret)?;
     id.require_spending()?;
     let mut store_doc = load_store(&store_dir, &id)?;
+    let unlock_ms = t_unlock.elapsed().as_millis() as u64;
+
     let mut rpc = CliRpc::new(rpc_url);
-    verify_genesis(&rpc, &store_doc)?;
-
-    // Reopen and validate the durable nonce log (replaying any complete intent) before proving.
-    let nonce_store = Arc::new(Mutex::new(DurableNonceStore::open(&store_dir)?));
-
+    let t_setup = Instant::now();
+    verify_genesis(&mut rpc, &store_doc)?;
     let asset_id = store_doc["asset_id"].as_u64().ok_or("asset_id")? as u32;
-    let unit = store_doc["unit"].as_u64().ok_or("unit")?;
-    let pool = Pubkey::from_str(store_doc["pool"].as_str().ok_or("pool")?).map_err(|e| e.to_string())?;
-    let mint = Pubkey::from_str(store_doc["mint"].as_str().ok_or("mint")?).map_err(|e| e.to_string())?;
     let (payout, tr_fee, wd_fee, _sponsor) = fetch_relayer_fees(relayer_url, asset_id)?;
     let fee_amount = if is_withdrawal { wd_fee } else { tr_fee };
     if let Some(ef) = expect_fee {
@@ -3196,14 +3688,69 @@ fn cmd_spend_one(args: &[String], is_withdrawal: bool) -> Result<(), String> {
             ));
         }
     }
+    let setup_ms = t_setup.elapsed().as_millis() as u64;
 
+    let t_scan = Instant::now();
     let _ = cmd_scan_inner(&store_dir, &id, &mut store_doc, &mut rpc)?;
     // A previous submission whose outcome is unknown blocks new payments until the scan
     // shows its input nullifier spent, or its output lane advanced past the submission.
     resolve_pending_spends(&store_dir, &id, &mut store_doc)?;
-    let checkpoint_seq = maybe_checkpoint(&store_doc, &rpc, keeper_opt)?;
+    let scan_ms = t_scan.elapsed().as_millis() as u64;
+
+    cmd_spend_one_loaded(
+        args,
+        is_withdrawal,
+        &store_dir,
+        &id,
+        &mut store_doc,
+        &mut rpc,
+        relayer_url,
+        &payout,
+        fee_amount,
+        t_cmd_start,
+        unlock_ms,
+        setup_ms,
+        scan_ms,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+fn cmd_spend_one_loaded(
+    args: &[String],
+    is_withdrawal: bool,
+    store_dir: &Path,
+    id: &WalletIdentity,
+    store_doc: &mut Value,
+    rpc: &mut CliRpc,
+    relayer_url: &str,
+    payout: &str,
+    fee_amount: u32,
+    t_cmd_start: Instant,
+    unlock_ms: u64,
+    setup_ms: u64,
+    scan_ms: u64,
+) -> Result<(), String> {
+    let to_str = req_arg(args, "--to")?;
+    let amount: u32 = req_arg(args, "--amount")?.parse().map_err(|_| "bad amount")?;
+    if amount == 0 || amount >= (1u32 << 30) {
+        return Err("amount out of range".into());
+    }
+    let keeper_opt = arg_val(args, "--keeper");
+
+    // Reopen and validate the durable nonce log (replaying any complete intent) before proving.
+    let nonce_store = Arc::new(Mutex::new(DurableNonceStore::open(store_dir)?));
+
+    let asset_id = store_doc["asset_id"].as_u64().ok_or("asset_id")? as u32;
+    let unit = store_doc["unit"].as_u64().ok_or("unit")?;
+    let pool = Pubkey::from_str(store_doc["pool"].as_str().ok_or("pool")?).map_err(|e| e.to_string())?;
+    let mint = Pubkey::from_str(store_doc["mint"].as_str().ok_or("mint")?).map_err(|e| e.to_string())?;
+
+    let t_cp = Instant::now();
+    let (checkpoint_seq, cp_slot) = maybe_checkpoint(store_doc, rpc, keeper_opt)?;
+    let checkpoint_ms = t_cp.elapsed().as_millis() as u64;
+
     let need = amount.checked_add(fee_amount).ok_or("amount+fee overflow")?;
-    let input_note = pick_spendable_note(&store_doc, &id, need, arg_val(args, "--note-commitment"))?;
+    let input_note = pick_spendable_note(store_doc, id, need, arg_val(args, "--note-commitment"))?;
     let input_val = input_note["value"].as_u64().ok_or("input value")? as u32;
     let input_cm_hex = input_note["commitment"].as_str().ok_or("input cm")?.to_string();
     let input_salt_d = dg24(&input_note["salt"])?;
@@ -3214,13 +3761,20 @@ fn cmd_spend_one(args: &[String], is_withdrawal: bool) -> Result<(), String> {
     let change_val = input_val.checked_sub(need).ok_or("insufficient balance")?;
 
     // Expiry: the pool accepts the payment while its clock slot is <= expiry_slot. Default window 900 slots.
+    let t_prep = Instant::now();
     let expiry_window: u64 = arg_val(args, "--expiry-window")
         .map(|w| w.parse().map_err(|_| "bad expiry-window"))
         .transpose()?
         .unwrap_or(900);
-    let now_slot = rpc.call("getSlot", json!([{"commitment": "confirmed"}]))?.as_u64().ok_or("getSlot")?;
+    let now_slot = if cp_slot > 0 {
+        cp_slot
+    } else {
+        rpc.call("getSlot", json!([{"commitment": "confirmed"}]))?
+            .as_u64()
+            .ok_or("getSlot")?
+    };
     let expiry_slot = now_slot.saturating_add(expiry_window).min(u64::from(u32::MAX));
-    let mut cfg = deployment_from_store(&store_doc)?;
+    let mut cfg = deployment_from_store(store_doc)?;
     cfg["expiry_slot"] = json!(expiry_slot);
     cfg["checkpoint"] = json!(checkpoint_seq);
     cfg["events"] = store_doc["events"].clone();
@@ -3250,7 +3804,7 @@ fn cmd_spend_one(args: &[String], is_withdrawal: bool) -> Result<(), String> {
             return Err("cannot withdraw to relayer fee payout address".into());
         }
         let allow_rpc_dest = args.iter().any(|a| a == ALLOW_RPC_DESTINATION_FLAG);
-        let facts = destination_facts(relayer_url, &rpc, &dest, allow_rpc_dest)?;
+        let facts = destination_facts(relayer_url, rpc, &dest, allow_rpc_dest)?;
         let before: u64 = if mint == NATIVE_SOL_ASSET_MINT {
             if !facts["exists"].as_bool().unwrap_or(false) {
                 let rent = facts["rent_exempt_min_0"].as_u64().ok_or("rent minimum")?;
@@ -3280,7 +3834,7 @@ fn cmd_spend_one(args: &[String], is_withdrawal: bool) -> Result<(), String> {
             }
             facts["token"]["amount"].as_u64().ok_or("token amount")?
         };
-        let (chg_salt_hex, chg_owner_hex) = match load_pending_change(&store_doc, &id, &input_cm_hex)? {
+        let (chg_salt_hex, chg_owner_hex) = match load_pending_change(store_doc, id, &input_cm_hex)? {
             Some((v, s, a)) if v == change_val && a == asset_id => (s, chg_owner_default.clone()),
             _ => {
                 let chg =
@@ -3288,8 +3842,8 @@ fn cmd_spend_one(args: &[String], is_withdrawal: bool) -> Result<(), String> {
                         .map_err(|e| format!("{e:?}"))?;
                 let op = chg.opening();
                 let s_hex = hex(op.salt_bytes());
-                save_pending_change(&mut store_doc, &id, &input_cm_hex, change_val, &s_hex, asset_id)?;
-                save_store(&store_dir, &id, &store_doc)?;
+                save_pending_change(store_doc, id, &input_cm_hex, change_val, &s_hex, asset_id)?;
+                save_store(store_dir, id, store_doc)?;
                 (s_hex, hex(op.owner_key_bytes()))
             }
         };
@@ -3332,7 +3886,12 @@ fn cmd_spend_one(args: &[String], is_withdrawal: bool) -> Result<(), String> {
         cfg["recipient_address"] = json!(pq.encode());
     }
 
-    let prepared = prepare_24(&cfg, &mut rpc)?;
+    let prepared = prepare_24(&cfg, rpc)?;
+    let prep_ms = t_prep.elapsed().as_millis() as u64;
+    // Overlap relayer Stage 1 (staging-account funding) with STARK proving.
+    let prepare_url = relayer_url.to_string();
+    let prepare_handle = thread::spawn(move || relayer_prepare(&prepare_url));
+
     let reserve_err: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
     let ns_cb = Arc::clone(&nonce_store);
     let err_cb = Arc::clone(&reserve_err);
@@ -3388,41 +3947,122 @@ fn cmd_spend_one(args: &[String], is_withdrawal: bool) -> Result<(), String> {
         &prepared.carrier,
     )?;
     let input_nf_hex = input_note["nullifier"].as_str().ok_or("input nullifier")?.to_string();
-    record_pending_spend(&store_dir, &id, &mut store_doc, &input_nf_hex, &input_cm_hex)?;
-    let (verify_cu, _status) = match relayer_submit_and_poll(relayer_url, &body) {
+    record_pending_spend(store_dir, id, store_doc, &input_nf_hex, &input_cm_hex)?;
+    let session_id = prepare_handle.join().ok().flatten();
+    let t_relay = Instant::now();
+    let (verify_cu, status_val) = match relayer_submit_and_poll(relayer_url, &body, session_id.as_deref()) {
         Ok(v) => v,
         Err(e) => {
             if e.starts_with("relayer conflict (409)") || e.starts_with("relayer rate limited (429)") {
                 // Definite refusal: nothing was accepted, so nothing is pending.
-                clear_pending_spend(&store_dir, &id, &mut store_doc, &input_nf_hex)?;
+                clear_pending_spend(store_dir, id, store_doc, &input_nf_hex)?;
                 return Err(e);
             }
             return Err(format!("outcome unknown: {e}; new payments stay blocked until a scan shows this payment spent or its lane advanced"));
         }
     };
-    let settlement = verify_settlement_24(
-        &cfg,
-        &prepared.request,
-        &mut DestinationViaRelayer {
-            inner: &mut rpc,
-            relayer_url: relayer_url.to_string(),
-            allow_rpc: args.iter().any(|a| a == ALLOW_RPC_DESTINATION_FLAG),
-        },
-    )
-        .map_err(|e| format!("outcome unknown: settlement check failed: {e}"))?;
-    clear_pending_spend(&store_dir, &id, &mut store_doc, &input_nf_hex)?;
+    let relay_ms = t_relay.elapsed().as_millis() as u64;
+
+    // Verify settlement on chain at confirmed commitment (bounded retry for load-balanced RPC lag
+    // or finalized lag on withdrawal /account-facts). Always clear pre-settlement lane cache first.
+    let t_vset = Instant::now();
+    rpc.cached_accounts.clear();
+    rpc.confirmed_reads = true;
+    let allow_rpc_dest = args.iter().any(|a| a == ALLOW_RPC_DESTINATION_FLAG);
+    let max_vset_wait = if is_withdrawal { Duration::from_secs(20) } else { Duration::from_secs(6) };
+    let vset_deadline = Instant::now() + max_vset_wait;
+    let settlement = loop {
+        let res = verify_settlement_24(
+            &cfg,
+            &prepared.request,
+            &mut DestinationViaRelayer {
+                inner: rpc,
+                relayer_url: relayer_url.to_string(),
+                allow_rpc: allow_rpc_dest,
+            },
+        );
+        match res {
+            Ok(s) => break s,
+            Err(e) => {
+                let lag = e.contains("nullifier marker missing")
+                    || e.contains("output lane root or index mismatch")
+                    || e.contains("destination balance delta mismatch");
+                if lag && Instant::now() < vset_deadline {
+                    thread::sleep(Duration::from_millis(150));
+                    continue;
+                }
+                rpc.confirmed_reads = false;
+                return Err(format!("outcome unknown: settlement check failed: {e}"));
+            }
+        }
+    };
+    rpc.confirmed_reads = false;
+    let vset_ms = t_vset.elapsed().as_millis() as u64;
+
+    clear_pending_spend(store_dir, id, store_doc, &input_nf_hex)?;
 
     // Local sent record (payee text and amount), keyed by the spent note. A restored wallet
     // rebuilds it from the chain and a candidate list; this copy only names payees it cannot test.
     store_doc["sent_log"][input_cm_hex.as_str()] = json!({"to": to_str, "amount": amount, "fee": fee_amount});
     if is_withdrawal {
-        clear_pending_change(&mut store_doc, &input_cm_hex);
+        clear_pending_change(store_doc, &input_cm_hex);
     }
-    let _ = cmd_scan_inner(&store_dir, &id, &mut store_doc, &mut rpc)?;
+
+    let t_post = Instant::now();
+    let verify_tx = status_val["txs"]
+        .as_array()
+        .and_then(|arr| arr.iter().find(|t| t["stage"].as_str() == Some("verify")));
+    let verify_sig = verify_tx.and_then(|t| t["sig"].as_str());
+    let verify_slot = verify_tx.and_then(|t| t["slot"].as_u64());
+    let applied_locally = if let (Some(vsig), Some(vslot)) = (verify_sig, verify_slot) {
+        apply_settled_spend_locally(
+            store_dir,
+            id,
+            store_doc,
+            &prepared.request,
+            &prepared.bump_hints,
+            &prepared.carrier,
+            is_withdrawal,
+            &input_nf_hex,
+            &cfg,
+            vsig,
+            vslot,
+        )?
+    } else {
+        false
+    };
+    if !applied_locally {
+        let _ = cmd_scan_inner(store_dir, id, store_doc, rpc)?;
+    }
+    let post_ms = t_post.elapsed().as_millis() as u64;
+
     let nonce_count = nonce_store
         .lock()
         .map(|g| g.record_count())
         .unwrap_or(0);
+
+    if env::var("ASPIS_CLI_PROFILE").ok().as_deref() == Some("1") {
+        eprintln!(
+            "{}",
+            json!({
+                "cli_profile": {
+                    "kind": if is_withdrawal { "withdrawal" } else { "transfer" },
+                    "unlock_ms": unlock_ms,
+                    "setup_ms": setup_ms,
+                    "scan_ms": scan_ms,
+                    "checkpoint_ms": checkpoint_ms,
+                    "prep_ms": prep_ms,
+                    "prove_ms": (prove_s * 1000.0).round() as u64,
+                    "relay_ms": relay_ms,
+                    "vset_ms": vset_ms,
+                    "post_ms": post_ms,
+                    "local_update": applied_locally,
+                    "overlapped_prepare": session_id.is_some(),
+                    "total_ms": t_cmd_start.elapsed().as_millis() as u64,
+                }
+            })
+        );
+    }
 
     println!(
         "{}",

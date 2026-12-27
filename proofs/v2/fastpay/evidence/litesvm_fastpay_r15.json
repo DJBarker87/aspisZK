@@ -1,0 +1,61 @@
+{
+  "scenarios": {
+    "overlapped_transfer_and_withdrawal": {
+      "transfer_verify_cu": 1248691,
+      "transfer_profile": {
+        "checkpoint_ms": 38,
+        "kind": "transfer",
+        "local_update": true,
+        "overlapped_prepare": true,
+        "post_ms": 21,
+        "prep_ms": 2,
+        "prove_ms": 5870,
+        "relay_ms": 440,
+        "scan_ms": 13,
+        "setup_ms": 0,
+        "total_ms": 6453,
+        "unlock_ms": 35,
+        "vset_ms": 1
+      },
+      "withdrawal_verify_cu": 1252657,
+      "withdrawal_profile": {
+        "checkpoint_ms": 37,
+        "kind": "withdrawal",
+        "local_update": true,
+        "overlapped_prepare": true,
+        "post_ms": 20,
+        "prep_ms": 13,
+        "prove_ms": 5870,
+        "relay_ms": 442,
+        "scan_ms": 12,
+        "setup_ms": 0,
+        "total_ms": 6467,
+        "unlock_ms": 34,
+        "vset_ms": 0
+      },
+      "settled_long_poll_ms": 0.7,
+      "local_vs_scan_match": true
+    },
+    "client_crash_after_prepare_ttl_reap": {
+      "session_id": "5c87ae839da90e38",
+      "proof_closed": true,
+      "vcheck_closed": true,
+      "orphan_base_files": 0,
+      "net_fee_lamports": 20000
+    },
+    "preflight_fail_with_prepared_session": {
+      "http_status": 400,
+      "proof_closed": true,
+      "vcheck_closed": true,
+      "orphan_base_files": 0,
+      "net_fee_lamports": 20000
+    },
+    "relayer_sigkill_after_prepare_restart_sweep": {
+      "session_id": "6e1c453d0c622f6f",
+      "proof_closed": true,
+      "vcheck_closed": true,
+      "orphan_base_files": 0,
+      "net_fee_lamports": 20000
+    }
+  }
+}

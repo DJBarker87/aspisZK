@@ -21,7 +21,7 @@ use ed25519_dalek::{Signature as Ed25519Signature, Signer, SigningKey, Verifying
 use serde_json::{json, Value};
 use solana_program::pubkey::Pubkey;
 use std::{
-    collections::{BTreeMap, BTreeSet},
+    collections::{BTreeMap, BTreeSet, HashMap},
     fs,
     io::{ErrorKind, Read, Write},
     net::TcpStream,
@@ -29,8 +29,8 @@ use std::{
     path::{Path, PathBuf},
     process::{Command, Stdio},
     str::FromStr,
-    sync::Mutex,
-    time::{Duration, SystemTime, UNIX_EPOCH},
+    sync::{Mutex, OnceLock},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 pub const COMPUTE_BUDGET: &str = "ComputeBudget111111111111111111111111111111";
@@ -234,38 +234,255 @@ pub fn unix_time_ms() -> u64 {
         .as_millis() as u64
 }
 
+fn parse_plain_http_url(url: &str) -> Option<(String, String)> {
+    let rest = url.strip_prefix("http://")?;
+    let (host_port, path) = match rest.find('/') {
+        Some(idx) => (&rest[..idx], &rest[idx..]),
+        None => (rest, "/"),
+    };
+    if host_port.is_empty() || host_port.contains('@') {
+        return None;
+    }
+    let addr = if host_port.contains(':') {
+        host_port.to_string()
+    } else {
+        format!("{host_port}:80")
+    };
+    Some((addr, path.to_string()))
+}
+
+fn http_pool() -> &'static Mutex<HashMap<String, Vec<TcpStream>>> {
+    static POOL: OnceLock<Mutex<HashMap<String, Vec<TcpStream>>>> = OnceLock::new();
+    POOL.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn read_http_response(stream: &mut TcpStream) -> Result<(u16, Vec<u8>, bool), String> {
+    let mut buf = Vec::with_capacity(4096);
+    let mut tmp = [0u8; 4096];
+    let header_end = loop {
+        if let Some(pos) = buf.windows(4).position(|w| w == b"\r\n\r\n") {
+            break pos + 4;
+        }
+        let n = stream.read(&mut tmp).map_err(|e| format!("http read: {e}"))?;
+        if n == 0 {
+            return Err("http eof before headers".into());
+        }
+        buf.extend_from_slice(&tmp[..n]);
+        if buf.len() > 65_536 {
+            return Err("http headers too large".into());
+        }
+    };
+    let head = String::from_utf8_lossy(&buf[..header_end - 4]);
+    let status: u16 = head
+        .lines()
+        .next()
+        .and_then(|l| l.split_whitespace().nth(1))
+        .and_then(|s| s.parse().ok())
+        .ok_or_else(|| "bad http status line".to_string())?;
+    let mut content_len: Option<usize> = None;
+    let mut chunked = false;
+    let mut conn_close = false;
+    for line in head.lines().skip(1) {
+        let low = line.to_ascii_lowercase();
+        if let Some(v) = low.strip_prefix("content-length:") {
+            content_len = v.trim().parse().ok();
+        } else if let Some(v) = low.strip_prefix("transfer-encoding:") {
+            if v.contains("chunked") {
+                chunked = true;
+            }
+        } else if let Some(v) = low.strip_prefix("connection:") {
+            if v.contains("close") {
+                conn_close = true;
+            }
+        }
+    }
+    let mut rest = buf[header_end..].to_vec();
+    let body = if chunked {
+        let mut out = Vec::new();
+        let mut cursor = 0usize;
+        loop {
+            while rest[cursor..].windows(2).position(|w| w == b"\r\n").is_none() {
+                let n = stream.read(&mut tmp).map_err(|e| format!("chunk read: {e}"))?;
+                if n == 0 {
+                    return Err("eof in chunk size".into());
+                }
+                rest.extend_from_slice(&tmp[..n]);
+            }
+            let rel_end = rest[cursor..].windows(2).position(|w| w == b"\r\n").unwrap();
+            let size_line = std::str::from_utf8(&rest[cursor..cursor + rel_end])
+                .map_err(|_| "bad chunk size utf8")?;
+            let size_hex = size_line.split(';').next().unwrap_or("").trim();
+            let sz = usize::from_str_radix(size_hex, 16).map_err(|_| "bad chunk size")?;
+            cursor += rel_end + 2;
+            if sz == 0 {
+                // Consume trailing CRLF after 0-length terminator if buffered or present.
+                while rest.len() < cursor + 2 {
+                    let n = stream.read(&mut tmp).map_err(|e| format!("chunk end: {e}"))?;
+                    if n == 0 {
+                        break;
+                    }
+                    rest.extend_from_slice(&tmp[..n]);
+                }
+                break;
+            }
+            while rest.len() < cursor + sz + 2 {
+                let n = stream.read(&mut tmp).map_err(|e| format!("chunk data: {e}"))?;
+                if n == 0 {
+                    return Err("eof in chunk data".into());
+                }
+                rest.extend_from_slice(&tmp[..n]);
+            }
+            out.extend_from_slice(&rest[cursor..cursor + sz]);
+            cursor += sz + 2;
+        }
+        out
+    } else if let Some(len) = content_len {
+        while rest.len() < len {
+            let n = stream.read(&mut tmp).map_err(|e| format!("body read: {e}"))?;
+            if n == 0 {
+                return Err("eof in body".into());
+            }
+            rest.extend_from_slice(&tmp[..n]);
+        }
+        rest.truncate(len);
+        rest
+    } else {
+        conn_close = true;
+        loop {
+            let n = stream.read(&mut tmp).map_err(|e| format!("body eof read: {e}"))?;
+            if n == 0 {
+                break;
+            }
+            rest.extend_from_slice(&tmp[..n]);
+        }
+        rest
+    };
+    Ok((status, body, !conn_close))
+}
+
+fn http_post_json_keepalive(addr: &str, path: &str, body: &[u8]) -> Result<(u16, Vec<u8>), String> {
+    let req = format!(
+        "POST {path} HTTP/1.1\r\nHost: {addr}\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: keep-alive\r\n\r\n",
+        body.len()
+    );
+    let mut pooled = http_pool()
+        .lock()
+        .ok()
+        .and_then(|mut m| m.get_mut(addr).and_then(Vec::pop));
+    for attempt in 0..2 {
+        let (mut stream, reused) = if attempt == 0 {
+            if let Some(s) = pooled.take() {
+                (s, true)
+            } else {
+                let s = TcpStream::connect(addr).map_err(|e| format!("http connect {addr}: {e}"))?;
+                let _ = s.set_nodelay(true);
+                let _ = s.set_read_timeout(Some(Duration::from_secs(45)));
+                let _ = s.set_write_timeout(Some(Duration::from_secs(45)));
+                (s, false)
+            }
+        } else {
+            let s = TcpStream::connect(addr).map_err(|e| format!("http connect {addr}: {e}"))?;
+            let _ = s.set_nodelay(true);
+            let _ = s.set_read_timeout(Some(Duration::from_secs(45)));
+            let _ = s.set_write_timeout(Some(Duration::from_secs(45)));
+            (s, false)
+        };
+        if stream.write_all(req.as_bytes()).is_err() || stream.write_all(body).is_err() {
+            if reused {
+                continue;
+            }
+            return Err("http write failed".into());
+        }
+        match read_http_response(&mut stream) {
+            Ok((status, resp_body, keep_alive)) => {
+                if keep_alive {
+                    if let Ok(mut m) = http_pool().lock() {
+                        let slot = m.entry(addr.to_string()).or_default();
+                        if slot.len() < 32 {
+                            slot.push(stream);
+                        }
+                    }
+                }
+                return Ok((status, resp_body));
+            }
+            Err(_) if reused => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    Err("http keepalive exhausted".into())
+}
+
+const RENT_CACHE_TTL: Duration = Duration::from_secs(600);
+
+fn rent_cache() -> &'static Mutex<HashMap<(String, u64), (u64, Instant)>> {
+    static CACHE: OnceLock<Mutex<HashMap<(String, u64), (u64, Instant)>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+/// Cached `getMinimumBalanceForRentExemption(data_len)` per endpoint (10-minute TTL).
+pub fn cached_rent_min(endpoint: &str, data_len: u64) -> Result<u64, String> {
+    let key = (endpoint.to_string(), data_len);
+    if let Ok(guard) = rent_cache().lock() {
+        if let Some(&(val, at)) = guard.get(&key) {
+            if at.elapsed() < RENT_CACHE_TTL {
+                return Ok(val);
+            }
+        }
+    }
+    let val = rpc_call(
+        endpoint,
+        "getMinimumBalanceForRentExemption",
+        json!([data_len]),
+    )?
+    .as_u64()
+    .ok_or_else(|| format!("rent minimum({data_len}) missing"))?;
+    if let Ok(mut guard) = rent_cache().lock() {
+        guard.insert(key, (val, Instant::now()));
+    }
+    Ok(val)
+}
+
 pub fn rpc_call(endpoint: &str, method: &str, params: Value) -> Result<Value, String> {
     let body = json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).to_string();
-    let mut child = Command::new("curl")
-        .args([
-            "-sS",
-            "--max-time",
-            "45",
-            "-H",
-            "Content-Type: application/json",
-            "--data-binary",
-            "@-",
-            endpoint,
-        ])
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .map_err(|e| format!("curl: {e}"))?;
-    child
-        .stdin
-        .as_mut()
-        .unwrap()
-        .write_all(body.as_bytes())
-        .map_err(|e| format!("{e}"))?;
-    let out = child.wait_with_output().map_err(|e| format!("{e}"))?;
-    if !out.status.success() {
-        return Err(format!(
-            "curl failed: {}",
-            String::from_utf8_lossy(&out.stderr)
-        ));
-    }
-    let v: Value = serde_json::from_slice(&out.stdout).map_err(|e| format!("json: {e}"))?;
+    let raw_resp = if let Some((addr, path)) = parse_plain_http_url(endpoint) {
+        let (status, resp) = http_post_json_keepalive(&addr, &path, body.as_bytes())?;
+        if status != 200 {
+            return Err(format!("RPC {method} HTTP {status}"));
+        }
+        resp
+    } else {
+        let mut child = Command::new("curl")
+            .args([
+                "-sS",
+                "--max-time",
+                "45",
+                "-H",
+                "Content-Type: application/json",
+                "--data-binary",
+                "@-",
+                endpoint,
+            ])
+            .stdin(Stdio::piped())
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn()
+            .map_err(|e| format!("curl: {e}"))?;
+        child
+            .stdin
+            .as_mut()
+            .unwrap()
+            .write_all(body.as_bytes())
+            .map_err(|e| format!("{e}"))?;
+        let out = child.wait_with_output().map_err(|e| format!("{e}"))?;
+        if !out.status.success() {
+            return Err(format!(
+                "curl failed: {}",
+                String::from_utf8_lossy(&out.stderr)
+            ));
+        }
+        out.stdout
+    };
+    let v: Value = serde_json::from_slice(&raw_resp).map_err(|e| format!("json: {e}"))?;
     if !v["error"].is_null() {
         return Err(format!("RPC {method}: {}", v["error"]));
     }

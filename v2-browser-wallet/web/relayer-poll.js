@@ -5,7 +5,8 @@ export const DEFAULT_POLL_TIMEOUT_MS = 180_000;
 
 export async function pollRelayerStatus(relay, id, {
   timeoutMs = DEFAULT_POLL_TIMEOUT_MS,
-  intervalMs = 300,
+  intervalMs = 75,
+  longPollMs = 0,
   maxTransientErrors = 5,
   fetchImpl = globalThis.fetch,
   now = () => performance.now(),
@@ -15,15 +16,22 @@ export async function pollRelayerStatus(relay, id, {
 } = {}) {
   const stageOf = { fund: 'upload', upload: 'upload', verify: 'verify', close: 'settle' };
   const deadline = now() + timeoutMs;
-  let planSeen = 0, outcomeName = null, lastStatus = null, transientFails = 0;
+  let planSeen = 0, outcomeName = null, lastStatus = null, transientFails = 0, lastTxCount = 0, first = true;
   const seenState = new Map();
   while (!outcomeName) {
     if (now() >= deadline) throw Error('Outcome unknown; do not resend');
-    await sleep(intervalMs);
-    if (now() >= deadline) throw Error('Outcome unknown; do not resend');
+    if (longPollMs <= 0 || !first) {
+      await sleep(intervalMs);
+      if (now() >= deadline) throw Error('Outcome unknown; do not resend');
+    }
+    first = false;
+    const url = longPollMs > 0
+      ? `${relay}/status/${id}?wait_ms=${Math.min(10_000, Math.trunc(longPollMs))}&after_txs=${lastTxCount}`
+      : `${relay}/status/${id}`;
+    const callAt = now();
     let r;
     try {
-      r = await fetchImpl(`${relay}/status/${id}`, { cache: 'no-store' });
+      r = await fetchImpl(url, { cache: 'no-store' });
     } catch {
       if (++transientFails >= maxTransientErrors || now() >= deadline) {
         throw Error('Outcome unknown; do not resend');
@@ -48,6 +56,8 @@ export async function pollRelayerStatus(relay, id, {
     lastStatus = st;
     const planArr = Array.isArray(st.plan) ? st.plan : [];
     const txArr = Array.isArray(st.txs) ? st.txs : [];
+    const prevTxCount = lastTxCount;
+    lastTxCount = txArr.length;
     while (planSeen < planArr.length) {
       const p = planArr[planSeen++];
       onPlan({ id: stageOf[p.stage], add: p.n });
@@ -59,6 +69,10 @@ export async function pollRelayerStatus(relay, id, {
       }
     }
     outcomeName = st.outcome;
+    // If long-poll returned immediately because new txs arrived, re-enter immediately without sleeping.
+    if (!outcomeName && longPollMs > 0 && (txArr.length > prevTxCount || now() - callAt >= 40)) {
+      first = true;
+    }
   }
   return { outcomeName, lastStatus };
 }

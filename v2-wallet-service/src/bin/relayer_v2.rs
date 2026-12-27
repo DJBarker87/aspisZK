@@ -54,24 +54,24 @@ use solana_program::{
     sysvar,
 };
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, HashMap, HashSet},
     fs,
     net::{TcpListener, TcpStream},
     path::{Path, PathBuf},
     str::FromStr,
     sync::{
-        atomic::{AtomicUsize, Ordering},
-        Arc, Mutex,
+        atomic::{AtomicBool, AtomicUsize, Ordering},
+        Arc, Condvar, Mutex, OnceLock,
     },
     thread,
     time::{Duration, Instant},
 };
 use v2_wallet_service::{
-    serve_account_facts, FactsLimiter, FACTS_MAX_BODY_BYTES, FACTS_PER_MINUTE_DEFAULT,
-    durable_write, encode_base58, ensure_private_dir, handle_cosign_deposit, hex_decode_fixed, hex_encode,
-    load_key, p, pk_of, read_http_request, respond, rpc_call, unix_time_ms,
-    validate_envelope_header, CosignConfig, CosignLimiter, CHANGE_ENVELOPE_24_BYTES,
-    COMPUTE_BUDGET, RECIPIENT_ENVELOPE_24_BYTES, STRICT_CU_LIMIT,
+    cached_rent_min, serve_account_facts, FactsLimiter, FACTS_MAX_BODY_BYTES,
+    FACTS_PER_MINUTE_DEFAULT, durable_write, encode_base58, ensure_private_dir,
+    handle_cosign_deposit, hex_decode_fixed, hex_encode, load_key, p, pk_of, read_http_request,
+    respond, rpc_call, unix_time_ms, validate_envelope_header, CosignConfig, CosignLimiter,
+    CHANGE_ENVELOPE_24_BYTES, COMPUTE_BUDGET, RECIPIENT_ENVELOPE_24_BYTES, STRICT_CU_LIMIT,
 };
 
 const V2_RELAY_MAGIC: &[u8; 8] = b"AS2REL01";
@@ -79,10 +79,14 @@ const UPLOAD_WRITE_CHUNK: usize = 3600;
 const UPLOAD_MAX_CONCURRENCY: usize = 19;
 const UPLOAD_MAX_ROUNDS: usize = 4;
 const UPLOAD_ROUND_CONFIRM_TIMEOUT: Duration = Duration::from_secs(25);
-const UPLOAD_POLL_INTERVAL: Duration = Duration::from_millis(200);
-const UPLOAD_RETRY_BACKOFF: Duration = Duration::from_millis(300);
+const UPLOAD_POLL_INTERVAL: Duration = Duration::from_millis(75);
+const SEND_POLL_INTERVAL: Duration = Duration::from_millis(75);
+const UPLOAD_RETRY_BACKOFF: Duration = Duration::from_millis(200);
 const UPLOAD_READBACK_RETRIES: usize = 2;
-const UPLOAD_READBACK_RETRY_DELAY: Duration = Duration::from_millis(250);
+const UPLOAD_READBACK_RETRY_DELAY: Duration = Duration::from_millis(150);
+const BLOCKHASH_CACHE_TTL: Duration = Duration::from_secs(15);
+const PREPARED_SESSION_TTL_DEFAULT: Duration = Duration::from_secs(45);
+const STATUS_LONG_POLL_MAX_MS: u64 = 10_000;
 const ASC8_V2_HEADER_BYTES: usize = POOL_V2_DELIVERY_RANGE_START; // 208
 const ASC8_V2_SCHEME_W24_XWING: u8 = 0x03;
 const ASC8_V2_TRANSFER_CARRIER_24_BYTES: usize =
@@ -150,6 +154,34 @@ fn cu_budget_ixs(limit: u32) -> Vec<Instruction> {
     ]
 }
 
+fn blockhash_cache() -> &'static Mutex<HashMap<String, ([u8; 32], Instant)>> {
+    static CACHE: OnceLock<Mutex<HashMap<String, ([u8; 32], Instant)>>> = OnceLock::new();
+    CACHE.get_or_init(|| Mutex::new(HashMap::new()))
+}
+
+fn invalidate_blockhash(endpoint: &str) {
+    if let Ok(mut guard) = blockhash_cache().lock() {
+        guard.remove(endpoint);
+    }
+}
+
+fn get_blockhash_cached(endpoint: &str, force_fresh: bool) -> Result<[u8; 32], String> {
+    if !force_fresh {
+        if let Ok(guard) = blockhash_cache().lock() {
+            if let Some(&(bh, at)) = guard.get(endpoint) {
+                if at.elapsed() < BLOCKHASH_CACHE_TTL {
+                    return Ok(bh);
+                }
+            }
+        }
+    }
+    let bh = get_blockhash(endpoint)?;
+    if let Ok(mut guard) = blockhash_cache().lock() {
+        guard.insert(endpoint.to_string(), (bh, Instant::now()));
+    }
+    Ok(bh)
+}
+
 fn get_blockhash(endpoint: &str) -> Result<[u8; 32], String> {
     let s = rpc_call(
         endpoint,
@@ -163,32 +195,43 @@ fn get_blockhash(endpoint: &str) -> Result<[u8; 32], String> {
     Ok(h.to_bytes())
 }
 
-fn send_v1_tx(
+fn send_v1_tx_inner(
     endpoint: &str,
     ixs: &[Instruction],
     signers: &[&SigningKey],
     finalize: bool,
-) -> Result<(String, u64, Option<Vec<u8>>), String> {
+    fetch_meta: bool,
+) -> Result<(String, u64, Option<Vec<u8>>, Option<u64>), String> {
     let payer_pk = pk_of(signers[0]);
-    let bh = get_blockhash(endpoint)?;
-    let msg = aspis_wallet::transaction_v1::message(ixs, payer_pk, bh)
-        .map_err(|e| format!("v1 message: {e:?}"))?;
-    let raw_msg = msg.serialize();
-    let sigs: Vec<[u8; 64]> = signers
-        .iter()
-        .map(|s| s.sign(&raw_msg).to_bytes())
-        .collect();
-    let wire = aspis_wallet::transaction_v1::wire(msg, sigs)
-        .map_err(|e| format!("v1 wire: {e:?}"))?;
-    let encoded = STANDARD.encode(&wire);
-    let sig = rpc_call(
-        endpoint,
-        "sendTransaction",
-        json!([encoded, {"encoding":"base64","skipPreflight":false,"preflightCommitment":"confirmed","maxRetries":5}]),
-    )?
-    .as_str()
-    .ok_or("sig")?
-    .to_string();
+    let mut sig = String::new();
+    for attempt in 0..2 {
+        let bh = get_blockhash_cached(endpoint, attempt > 0)?;
+        let msg = aspis_wallet::transaction_v1::message(ixs, payer_pk, bh)
+            .map_err(|e| format!("v1 message: {e:?}"))?;
+        let raw_msg = msg.serialize();
+        let sigs: Vec<[u8; 64]> = signers
+            .iter()
+            .map(|s| s.sign(&raw_msg).to_bytes())
+            .collect();
+        let wire = aspis_wallet::transaction_v1::wire(msg, sigs)
+            .map_err(|e| format!("v1 wire: {e:?}"))?;
+        let encoded = STANDARD.encode(&wire);
+        match rpc_call(
+            endpoint,
+            "sendTransaction",
+            json!([encoded, {"encoding":"base64","skipPreflight":false,"preflightCommitment":"confirmed","maxRetries":5}]),
+        ) {
+            Ok(v) => {
+                sig = v.as_str().ok_or("sig")?.to_string();
+                break;
+            }
+            Err(e) if attempt == 0 && e.to_ascii_lowercase().contains("blockhash") => {
+                invalidate_blockhash(endpoint);
+                continue;
+            }
+            Err(e) => return Err(e),
+        }
+    }
     let target = if finalize { "finalized" } else { "confirmed" };
     let deadline = Instant::now() + Duration::from_secs(120);
     while Instant::now() < deadline {
@@ -204,24 +247,57 @@ fn send_v1_tx(
             }
             let cs = row["confirmationStatus"].as_str().unwrap_or("");
             if cs == "finalized" || (!finalize && cs == "confirmed") {
-                if !finalize {
-                    return Ok((sig, 0, None));
+                if !fetch_meta {
+                    return Ok((sig, 0, None, row["slot"].as_u64()));
                 }
-                let tx = rpc_call(
-                    endpoint,
-                    "getTransaction",
-                    json!([sig, {"encoding":"json","commitment":"finalized","maxSupportedTransactionVersion":1}]),
-                )?;
+                let tx_commit = if finalize { "finalized" } else { "confirmed" };
+                let mut tx = Value::Null;
+                for _ in 0..20 {
+                    tx = rpc_call(
+                        endpoint,
+                        "getTransaction",
+                        json!([sig, {"encoding":"json","commitment":tx_commit,"maxSupportedTransactionVersion":1}]),
+                    )?;
+                    if !tx.is_null() && !tx["meta"].is_null() {
+                        break;
+                    }
+                    thread::sleep(SEND_POLL_INTERVAL);
+                }
+                if tx.is_null() || tx["meta"].is_null() {
+                    return Err(format!("tx {sig} metadata unavailable at {tx_commit}"));
+                }
+                if !tx["meta"]["err"].is_null() {
+                    return Err(format!("tx {sig} meta err: {}", tx["meta"]["err"]));
+                }
                 let cu = tx["meta"]["computeUnitsConsumed"].as_u64().unwrap_or(0);
+                let slot = tx["slot"].as_u64().or_else(|| row["slot"].as_u64());
                 let ret = tx["meta"]["returnData"]["data"][0]
                     .as_str()
                     .and_then(|b64| STANDARD.decode(b64).ok());
-                return Ok((sig, cu, ret));
+                return Ok((sig, cu, ret, slot));
             }
         }
-        thread::sleep(Duration::from_millis(150));
+        thread::sleep(SEND_POLL_INTERVAL);
     }
     Err(format!("tx {sig} timed out waiting for {target}"))
+}
+
+fn send_v1_tx(
+    endpoint: &str,
+    ixs: &[Instruction],
+    signers: &[&SigningKey],
+    finalize: bool,
+) -> Result<(String, u64, Option<Vec<u8>>), String> {
+    let (sig, cu, ret, _) = send_v1_tx_inner(endpoint, ixs, signers, finalize, finalize)?;
+    Ok((sig, cu, ret))
+}
+
+fn send_v1_tx_confirmed_with_meta(
+    endpoint: &str,
+    ixs: &[Instruction],
+    signers: &[&SigningKey],
+) -> Result<(String, u64, Option<Vec<u8>>, Option<u64>), String> {
+    send_v1_tx_inner(endpoint, ixs, signers, false, true)
 }
 
 // ============================================================================
@@ -254,6 +330,7 @@ struct Config {
     spend_lamports_per_hour: u64,
     facts_per_minute: u32,
     test_upload_delay_ms: u64,
+    prepared_session_ttl: Duration,
 }
 
 const SUBMIT_WINDOW_HOUR_MS: u64 = 3_600_000;
@@ -471,6 +548,8 @@ impl Limiter {
     }
 
     /// Check in-flight deduplication (`W3`), rate/spend limits, and funding balance atomically.
+    /// When `prefetched_funding_bal` is provided and there are no other in-flight jobs, avoids
+    /// an extra `getMultipleAccounts` RPC round-trip.
     fn admit_submit(
         &self,
         rpc_url: &str,
@@ -479,6 +558,7 @@ impl Limiter {
         nullifier: [u8; 40],
         output_lane: u8,
         need: u64,
+        prefetched_funding_bal: Option<u64>,
     ) -> Result<(), (u16, Option<&'static str>, &'static str)> {
         let mut flights = self.flights.lock().map_err(|_| (503, None, "busy"))?;
         let mut w = self.window.lock().map_err(|_| (503, None, "busy"))?;
@@ -507,43 +587,67 @@ impl Limiter {
             return Err((503, None, "busy"));
         }
 
-        // Snapshot funding + in-flight accounts in one getMultipleAccounts (V1 bin/relayer.rs:807-832).
-        let mut keys = vec![funding_pk.to_string()];
-        for f in flights.iter() {
-            if let Some(accts) = &f.accounts {
-                keys.extend(accts.iter().map(ToString::to_string));
-            }
-        }
-        let snap = rpc_call(
-            rpc_url,
-            "getMultipleAccounts",
-            json!([keys, {"commitment": "confirmed", "encoding": "base64"}]),
-        )
-        .map_err(|_| (503, None, "balance unavailable"))?;
-        let vals = snap["value"]
-            .as_array()
-            .filter(|a| a.len() == keys.len())
-            .ok_or((503, None, "balance unavailable"))?;
-        let lamports = |i: usize| -> u64 {
-            if vals[i].is_null() {
-                0
+        let (funding_bal, held, outstanding) = if flights.is_empty() {
+            if let Some(bal) = prefetched_funding_bal {
+                (bal, 0u64, 0u64)
             } else {
-                vals[i]["lamports"].as_u64().unwrap_or(0)
+                let snap = rpc_call(
+                    rpc_url,
+                    "getMultipleAccounts",
+                    json!([[funding_pk.to_string()], {"commitment": "confirmed", "encoding": "base64"}]),
+                )
+                .map_err(|_| (503, None, "balance unavailable"))?;
+                let vals = snap["value"]
+                    .as_array()
+                    .filter(|a| a.len() == 1)
+                    .ok_or((503, None, "balance unavailable"))?;
+                let b = if vals[0].is_null() {
+                    0
+                } else {
+                    vals[0]["lamports"].as_u64().unwrap_or(0)
+                };
+                (b, 0u64, 0u64)
             }
-        };
-        let funding_bal = lamports(0);
-        let (mut held, mut outstanding, mut at) = (0u64, 0u64, 1usize);
-        for f in flights.iter() {
-            let mut h = 0u64;
-            if f.accounts.is_some() {
-                for i in at..at + 3 {
-                    h = h.saturating_add(lamports(i));
+        } else {
+            // Snapshot funding + in-flight accounts in one getMultipleAccounts (V1 bin/relayer.rs:807-832).
+            let mut keys = vec![funding_pk.to_string()];
+            for f in flights.iter() {
+                if let Some(accts) = &f.accounts {
+                    keys.extend(accts.iter().map(ToString::to_string));
                 }
-                at += 3;
             }
-            held = held.saturating_add(h);
-            outstanding = outstanding.saturating_add(need.saturating_sub(h));
-        }
+            let snap = rpc_call(
+                rpc_url,
+                "getMultipleAccounts",
+                json!([keys, {"commitment": "confirmed", "encoding": "base64"}]),
+            )
+            .map_err(|_| (503, None, "balance unavailable"))?;
+            let vals = snap["value"]
+                .as_array()
+                .filter(|a| a.len() == keys.len())
+                .ok_or((503, None, "balance unavailable"))?;
+            let lamports = |i: usize| -> u64 {
+                if vals[i].is_null() {
+                    0
+                } else {
+                    vals[i]["lamports"].as_u64().unwrap_or(0)
+                }
+            };
+            let fb = lamports(0);
+            let (mut h_total, mut out_total, mut at) = (0u64, 0u64, 1usize);
+            for f in flights.iter() {
+                let mut h = 0u64;
+                if f.accounts.is_some() {
+                    for i in at..at + 3 {
+                        h = h.saturating_add(lamports(i));
+                    }
+                    at += 3;
+                }
+                h_total = h_total.saturating_add(h);
+                out_total = out_total.saturating_add(need.saturating_sub(h));
+            }
+            (fb, h_total, out_total)
+        };
         let total = funding_bal.saturating_add(held);
         let start = *w.start_funding_total.get_or_insert(total);
         if start.saturating_sub(total) >= self.spend_lamports_per_hour {
@@ -563,6 +667,45 @@ impl Limiter {
             output_lane,
             accounts: None,
         });
+        Ok(())
+    }
+
+    /// Gate `POST /prepare` against the same hourly submit and spend caps so pre-staged
+    /// funding cannot bypass admission controls.
+    fn check_prepare_quota(
+        &self,
+        rpc_url: &str,
+        funding_pk: Pubkey,
+        need: u64,
+        active_prepared: usize,
+    ) -> Result<(), (u16, &'static str)> {
+        let flights = self.flights.lock().map_err(|_| (503, "busy"))?;
+        let mut w = self.window.lock().map_err(|_| (503, "busy"))?;
+        let _flock = self
+            .acquire_file_lock()
+            .map_err(|_| (503, "submit window lock unavailable"))?;
+        self.refresh_window_locked(&mut w, unix_time_ms())
+            .map_err(|_| (503, "submit window unavailable"))?;
+        if w.submits >= self.submit_per_hour {
+            return Err((429, "rate limit"));
+        }
+        if flights.len().saturating_add(active_prepared) >= self.max_in_flight {
+            return Err((503, "busy"));
+        }
+        let snap = rpc_call(
+            rpc_url,
+            "getBalance",
+            json!([funding_pk.to_string(), {"commitment": "confirmed"}]),
+        )
+        .map_err(|_| (503, "balance unavailable"))?;
+        let funding_bal = snap["value"].as_u64().unwrap_or(0);
+        let start = *w.start_funding_total.get_or_insert(funding_bal);
+        if start.saturating_sub(funding_bal) >= self.spend_lamports_per_hour {
+            return Err((429, "spend limit"));
+        }
+        if funding_bal < need {
+            return Err((503, "insufficient funding balance"));
+        }
         Ok(())
     }
 
@@ -686,8 +829,9 @@ impl Progress {
 
 fn finalized_verify_cu(txs: &[Value]) -> Option<Option<u64>> {
     txs.iter().find_map(|t| {
+        let state = t.get("state").and_then(Value::as_str);
         if t.get("stage").and_then(Value::as_str) == Some("verify")
-            && t.get("state").and_then(Value::as_str) == Some("finalized")
+            && (state == Some("finalized") || state == Some("confirmed"))
         {
             Some(t.get("cu").and_then(Value::as_u64))
         } else {
@@ -702,6 +846,7 @@ fn has_finalized_verify(txs: &[Value]) -> bool {
 
 struct BoardStore {
     map: Mutex<BTreeMap<String, Progress>>,
+    cv: Condvar,
     status_dir: PathBuf,
 }
 
@@ -724,7 +869,7 @@ impl BoardStore {
                     if let Ok(v) = serde_json::from_slice::<Value>(&raw) {
                         if let Some(mut prog) = Progress::from_json(&v) {
                             if prog.outcome.is_none() {
-                                // R3: If Stage-3 verify already finalised before crash, classify as settled.
+                                // R3: If Stage-3 verify already confirmed/finalised before crash, classify as settled.
                                 if let Some(cu_opt) = finalized_verify_cu(&prog.txs) {
                                     prog.outcome = Some("settled".into());
                                     if prog.verify_cu.is_none() {
@@ -746,6 +891,7 @@ impl BoardStore {
         }
         Self {
             map: Mutex::new(map),
+            cv: Condvar::new(),
             status_dir,
         }
     }
@@ -754,33 +900,342 @@ impl BoardStore {
         let j = prog.to_json().to_string();
         if let Ok(mut m) = self.map.lock() {
             m.insert(id.to_string(), prog);
+            self.cv.notify_all();
         }
         let _ = durable_write(&self.status_dir.join(format!("{id}.json")), j.as_bytes());
     }
 
     fn update(&self, id: &str, f: impl FnOnce(&mut Progress)) {
-        let j_opt = {
-            let Ok(mut m) = self.map.lock() else {
-                return;
-            };
-            if let Some(p) = m.get_mut(id) {
-                f(p);
-                Some(p.to_json().to_string())
-            } else {
-                None
-            }
+        let Ok(mut m) = self.map.lock() else {
+            return;
         };
-        if let Some(j) = j_opt {
+        if let Some(p) = m.get_mut(id) {
+            f(p);
+            let j = p.to_json().to_string();
+            // Persist to disk before exposing the update to readers or waking long-poll waiters.
             let _ = durable_write(&self.status_dir.join(format!("{id}.json")), j.as_bytes());
+            self.cv.notify_all();
         }
     }
 
     fn get(&self, id: &str) -> Option<Progress> {
         self.map.lock().ok()?.get(id).cloned()
     }
+
+    /// Long-poll wait until `outcome` is set, `txs.len() > after_txs`, or `wait` elapses.
+    fn wait_for_update(&self, id: &str, after_txs: Option<usize>, wait: Duration) -> Option<Progress> {
+        let mut guard = self.map.lock().ok()?;
+        let deadline = Instant::now() + wait;
+        loop {
+            let p = guard.get(id)?;
+            if p.outcome.is_some()
+                || after_txs.map_or(false, |n| p.txs.len() > n)
+                || Instant::now() >= deadline
+            {
+                return Some(p.clone());
+            }
+            let rem = deadline.saturating_duration_since(Instant::now());
+            let (g, _) = self.cv.wait_timeout(guard, rem).ok()?;
+            guard = g;
+        }
+    }
 }
 
 type Board = Arc<BoardStore>;
+
+// ============================================================================
+// Overlapped Stage-1 Pre-Staging Sessions (`POST /prepare` + TTL Reaper)
+// ============================================================================
+
+#[derive(Clone, Debug)]
+enum PreparedStage1 {
+    Running,
+    Ready { open_sig: String },
+    Failed(String),
+}
+
+struct PreparedSession {
+    session_id: String,
+    base_seed: [u8; 32],
+    base_pk: Pubkey,
+    seed_str: String,
+    proof_pk: Pubkey,
+    vcheck_pk: Pubkey,
+    recovery_file: PathBuf,
+    created_at: Instant,
+    claimed: AtomicBool,
+    stage1: Mutex<PreparedStage1>,
+    stage1_cv: Condvar,
+}
+
+impl PreparedSession {
+    fn set_stage1(&self, st: PreparedStage1) {
+        if let Ok(mut g) = self.stage1.lock() {
+            *g = st;
+            self.stage1_cv.notify_all();
+        }
+    }
+
+    fn wait_stage1(&self, timeout: Duration) -> Result<String, String> {
+        let mut g = self.stage1.lock().map_err(|_| "prepared lock poisoned".to_string())?;
+        let deadline = Instant::now() + timeout;
+        loop {
+            match &*g {
+                PreparedStage1::Ready { open_sig } => return Ok(open_sig.clone()),
+                PreparedStage1::Failed(e) => return Err(e.clone()),
+                PreparedStage1::Running => {
+                    let rem = deadline.saturating_duration_since(Instant::now());
+                    if rem.is_zero() {
+                        return Err("prepared Stage 1 timed out".into());
+                    }
+                    let (ng, _) = self
+                        .stage1_cv
+                        .wait_timeout(g, rem)
+                        .map_err(|_| "prepared wait failed".to_string())?;
+                    g = ng;
+                }
+            }
+        }
+    }
+}
+
+struct PreparedSessionStore {
+    sessions: Mutex<HashMap<String, Arc<PreparedSession>>>,
+    /// `base_pk`s currently claimed by an in-flight payment or cleanup thread; kept populated until
+    /// `PreparedLease` drops so `sweep_orphan_staging` can never race an active staging session.
+    in_use_bases: Mutex<HashSet<Pubkey>>,
+    ttl: Duration,
+}
+
+struct PreparedLease {
+    sess: Arc<PreparedSession>,
+    store: Arc<PreparedSessionStore>,
+}
+
+impl std::ops::Deref for PreparedLease {
+    type Target = PreparedSession;
+    fn deref(&self) -> &Self::Target {
+        &self.sess
+    }
+}
+
+impl Drop for PreparedLease {
+    fn drop(&mut self) {
+        if let Ok(mut g) = self.store.in_use_bases.lock() {
+            g.remove(&self.sess.base_pk);
+        }
+    }
+}
+
+impl PreparedSessionStore {
+    fn new(ttl: Duration) -> Arc<Self> {
+        Arc::new(Self {
+            sessions: Mutex::new(HashMap::new()),
+            in_use_bases: Mutex::new(HashSet::new()),
+            ttl,
+        })
+    }
+
+    fn len(&self) -> usize {
+        self.sessions.lock().map(|m| m.len()).unwrap_or(0)
+    }
+
+    fn insert(&self, sess: Arc<PreparedSession>) {
+        if let Ok(mut m) = self.sessions.lock() {
+            m.insert(sess.session_id.clone(), sess);
+        }
+    }
+
+    fn remove_unclaimed(&self, session_id: &str) {
+        if let Ok(mut m) = self.sessions.lock() {
+            m.remove(session_id);
+        }
+    }
+
+    fn take(self: &Arc<Self>, session_id: &str) -> Option<PreparedLease> {
+        let mut m = self.sessions.lock().ok()?;
+        let sess = m.remove(session_id)?;
+        if sess.claimed.swap(true, Ordering::AcqRel) {
+            return None;
+        }
+        if let Ok(mut u) = self.in_use_bases.lock() {
+            u.insert(sess.base_pk);
+        }
+        Some(PreparedLease {
+            sess,
+            store: Arc::clone(self),
+        })
+    }
+
+    fn contains_base_pk(&self, base_pk: &Pubkey) -> bool {
+        let in_sessions = self
+            .sessions
+            .lock()
+            .map(|m| m.values().any(|s| s.base_pk == *base_pk))
+            .unwrap_or(true);
+        if in_sessions {
+            return true;
+        }
+        self.in_use_bases
+            .lock()
+            .map(|u| u.contains(base_pk))
+            .unwrap_or(true)
+    }
+
+    fn take_expired(self: &Arc<Self>) -> Vec<PreparedLease> {
+        let mut expired = Vec::new();
+        if let Ok(mut m) = self.sessions.lock() {
+            let keys: Vec<String> = m
+                .iter()
+                .filter(|(_, s)| !s.claimed.load(Ordering::Acquire) && s.created_at.elapsed() >= self.ttl)
+                .map(|(k, _)| k.clone())
+                .collect();
+            for k in keys {
+                if let Some(s) = m.remove(&k) {
+                    if !s.claimed.swap(true, Ordering::AcqRel) {
+                        if let Ok(mut u) = self.in_use_bases.lock() {
+                            u.insert(s.base_pk);
+                        }
+                        expired.push(PreparedLease {
+                            sess: s,
+                            store: Arc::clone(self),
+                        });
+                    }
+                }
+            }
+        }
+        expired
+    }
+}
+
+fn cleanup_prepared_session(cfg: &Config, sess: &PreparedSession) -> (Option<String>, u64, bool) {
+    // Wait briefly if Stage 1 is still in flight so we close/sweep after funding lands.
+    let _ = sess.wait_stage1(Duration::from_secs(30));
+    let base_kp = SigningKey::from_bytes(&sess.base_seed);
+    cleanup_staging(
+        cfg,
+        &base_kp,
+        &sess.seed_str,
+        sess.proof_pk,
+        sess.vcheck_pk,
+        cfg.upload,
+        cfg.verifier,
+        &sess.recovery_file,
+    )
+}
+
+fn prepared_reaper_loop(cfg: Config, store: Arc<PreparedSessionStore>) {
+    loop {
+        thread::sleep(Duration::from_secs(1));
+        for lease in store.take_expired() {
+            let cfg_c = cfg.clone();
+            thread::spawn(move || {
+                let (_sig, swept, cleaned) = cleanup_prepared_session(&cfg_c, &lease);
+                eprintln!(
+                    "relayer_v2 prepared session {} expired without submit: swept={} cleaned={}",
+                    lease.session_id, swept, cleaned
+                );
+            });
+        }
+    }
+}
+
+fn start_prepared_session(
+    cfg: &Config,
+    limiter: &Limiter,
+    store: &Arc<PreparedSessionStore>,
+) -> Result<(String, Pubkey), (u16, String)> {
+    let blob_len = (TREE_STATE_24_BYTES + PROOF_BYTES) as u64;
+    let proof_rent = cached_rent_min(&cfg.rpc_url, blob_len).map_err(|e| (503, e))?;
+    let vcheck_rent = cached_rent_min(&cfg.rpc_url, 1768).map_err(|e| (503, e))?;
+    let marker_rent = cached_rent_min(&cfg.rpc_url, 48).map_err(|e| (503, e))?;
+    let page_rent = cached_rent_min(&cfg.rpc_url, 5184).map_err(|e| (503, e))?;
+    let need_lamports = proof_rent + vcheck_rent + marker_rent + page_rent + 2_000_000;
+
+    let funding_pk = pk_of(&cfg.funding);
+    limiter
+        .check_prepare_quota(&cfg.rpc_url, funding_pk, need_lamports, store.len())
+        .map_err(|(c, m)| (c, m.to_string()))?;
+
+    let mut sid_bytes = [0u8; 8];
+    getrandom::fill(&mut sid_bytes).unwrap();
+    let session_id = hex_encode(&sid_bytes);
+    let mut base_seed = [0u8; 32];
+    getrandom::fill(&mut base_seed).unwrap();
+    let base_kp = SigningKey::from_bytes(&base_seed);
+    let base_pk = pk_of(&base_kp);
+    let mut seed_rand = [0u8; 16];
+    getrandom::fill(&mut seed_rand).unwrap();
+    let seed_str = hex_encode(&seed_rand);
+    let proof_pk = Pubkey::create_with_seed(&base_pk, &seed_str, &cfg.upload).unwrap();
+    let vcheck_pk = Pubkey::create_with_seed(&base_pk, &seed_str, &cfg.verifier).unwrap();
+
+    // Register in `store` BEFORE persisting `{base_pk}.base` so `sweep_orphan_staging` can never
+    // mistake the brand-new recovery record for an orphan.
+    let recovery_file = cfg.recovery_dir.join(format!("{base_pk}.base"));
+    let sess = Arc::new(PreparedSession {
+        session_id: session_id.clone(),
+        base_seed,
+        base_pk,
+        seed_str: seed_str.clone(),
+        proof_pk,
+        vcheck_pk,
+        recovery_file: recovery_file.clone(),
+        created_at: Instant::now(),
+        claimed: AtomicBool::new(false),
+        stage1: Mutex::new(PreparedStage1::Running),
+        stage1_cv: Condvar::new(),
+    });
+    store.insert(Arc::clone(&sess));
+
+    // W2: Persist 0o600 fsynced recovery record BEFORE sending Stage 1 funding.
+    let rec = RecoveryRecord {
+        base_pk,
+        base_seed,
+        seed_str: seed_str.clone(),
+        proof_pk,
+        vcheck_pk,
+        upload: cfg.upload,
+        verifier: cfg.verifier,
+        job_id: None,
+    };
+    if let Err(e) = durable_write(&recovery_file, &rec.encode_json()) {
+        store.remove_unclaimed(&session_id);
+        return Err((503, format!("prepare recovery write failed: {e}")));
+    }
+
+    let cfg_bg = cfg.clone();
+    thread::spawn(move || {
+        #[allow(deprecated)]
+        let open_ixs = vec![
+            solana_program::system_instruction::transfer(&funding_pk, &base_pk, need_lamports),
+            solana_program::system_instruction::create_account_with_seed(
+                &base_pk,
+                &proof_pk,
+                &base_pk,
+                &seed_str,
+                proof_rent,
+                blob_len,
+                &cfg_bg.upload,
+            ),
+            solana_program::system_instruction::create_account_with_seed(
+                &base_pk,
+                &vcheck_pk,
+                &base_pk,
+                &seed_str,
+                vcheck_rent,
+                1768,
+                &cfg_bg.verifier,
+            ),
+        ];
+        match send_v1_tx(&cfg_bg.rpc_url, &open_ixs, &[&cfg_bg.funding, &base_kp], false) {
+            Ok((open_sig, _, _)) => sess.set_stage1(PreparedStage1::Ready { open_sig }),
+            Err(e) => sess.set_stage1(PreparedStage1::Failed(e)),
+        }
+    });
+
+    Ok((session_id, base_pk))
+}
 
 // ============================================================================
 // Recovery Record (Defect W2)
@@ -1084,6 +1539,7 @@ struct PreflightContext {
     need_lamports: u64,
     proof_rent: u64,
     vcheck_rent: u64,
+    funding_lamports: u64,
 }
 
 /// Pure helper validating withdrawal destination and vault bump hints (`W3`).
@@ -1245,12 +1701,15 @@ fn preflight_submission(
         (vpk, apk, ab, vb)
     };
 
-    // Build batch RPC account list: [marker, lane, ckpt, (vault), (dest)].
+    // Build batch RPC account list: [marker, lane, ckpt, funding_pk, (vault), (dest)].
+    let funding_pk = pk_of(&cfg.funding);
     let mut query_keys = vec![
         marker_pk.to_string(),
         lane_pk.to_string(),
         ckpt_pk.to_string(),
+        funding_pk.to_string(),
     ];
+    let funding_idx = 3usize;
     let vault_idx = if withdrawal || fee_amount > 0 {
         let i = query_keys.len();
         query_keys.push(vault_pk.to_string());
@@ -1276,6 +1735,11 @@ fn preflight_submission(
         .as_array()
         .filter(|a| a.len() == query_keys.len())
         .ok_or_else(|| PreflightError::BadState("getMultipleAccounts bad response".into()))?;
+    let funding_lamports = if vals[funding_idx].is_null() {
+        0
+    } else {
+        vals[funding_idx]["lamports"].as_u64().unwrap_or(0)
+    };
 
     // 1. Nullifier marker must NOT already be consumed on chain.
     if !vals[0].is_null() {
@@ -1393,10 +1857,7 @@ fn preflight_submission(
     // 6. W3: Validate withdrawal destination account layout/rent and vault balance before funding.
     if let Some(vi) = vault_idx {
         let rent_min_0 = if is_native {
-            rpc_call(&cfg.rpc_url, "getMinimumBalanceForRentExemption", json!([0]))
-                .map_err(PreflightError::BadState)?
-                .as_u64()
-                .ok_or_else(|| PreflightError::BadState("rent_min(0)".into()))?
+            cached_rent_min(&cfg.rpc_url, 0).map_err(PreflightError::BadState)?
         } else {
             0
         };
@@ -1435,28 +1896,12 @@ fn preflight_submission(
     verify_unobserved(&stmt, &sub.proof, Sha256Digest32)
         .map_err(|e| PreflightError::BadState(format!("host proof verification failed: {e:?}")))?;
 
-    let blob_len = TREE_STATE_24_BYTES + PROOF_BYTES;
-    let proof_rent = rpc_call(
-        &cfg.rpc_url,
-        "getMinimumBalanceForRentExemption",
-        json!([blob_len]),
-    )
-    .map_err(PreflightError::BadState)?
-    .as_u64()
-    .ok_or_else(|| PreflightError::BadState("proof rent".into()))?;
-    let vcheck_rent = rpc_call(&cfg.rpc_url, "getMinimumBalanceForRentExemption", json!([1768]))
-        .map_err(PreflightError::BadState)?
-        .as_u64()
-        .ok_or_else(|| PreflightError::BadState("vcheck rent".into()))?;
-    let marker_rent = rpc_call(&cfg.rpc_url, "getMinimumBalanceForRentExemption", json!([48]))
-        .map_err(PreflightError::BadState)?
-        .as_u64()
-        .ok_or_else(|| PreflightError::BadState("marker rent".into()))?;
+    let blob_len = (TREE_STATE_24_BYTES + PROOF_BYTES) as u64;
+    let proof_rent = cached_rent_min(&cfg.rpc_url, blob_len).map_err(PreflightError::BadState)?;
+    let vcheck_rent = cached_rent_min(&cfg.rpc_url, 1768).map_err(PreflightError::BadState)?;
+    let marker_rent = cached_rent_min(&cfg.rpc_url, 48).map_err(PreflightError::BadState)?;
     let page_rent = if is_rollover {
-        rpc_call(&cfg.rpc_url, "getMinimumBalanceForRentExemption", json!([5184]))
-            .map_err(PreflightError::BadState)?
-            .as_u64()
-            .ok_or_else(|| PreflightError::BadState("page rent".into()))?
+        cached_rent_min(&cfg.rpc_url, 5184).map_err(PreflightError::BadState)?
     } else {
         0
     };
@@ -1473,6 +1918,7 @@ fn preflight_submission(
         need_lamports,
         proof_rent,
         vcheck_rent,
+        funding_lamports,
     })
 }
 
@@ -1545,6 +1991,9 @@ struct PreparedChunk {
 
 trait UploadRpc: Sync {
     fn get_blockhash(&self) -> Result<[u8; 32], String>;
+    fn get_blockhash_for_round(&self, _round: usize) -> Result<[u8; 32], String> {
+        self.get_blockhash()
+    }
     fn send_tx(&self, encoded_b64: &str) -> Result<String, String>;
     fn get_signature_statuses(&self, sigs: &[String]) -> Result<Vec<Value>, String>;
     fn get_account_info(&self, pk: &Pubkey) -> Result<Value, String>;
@@ -1556,7 +2005,12 @@ struct EndpointUploadRpc<'a> {
 
 impl UploadRpc for EndpointUploadRpc<'_> {
     fn get_blockhash(&self) -> Result<[u8; 32], String> {
-        get_blockhash(self.endpoint)
+        get_blockhash_cached(self.endpoint, true)
+    }
+
+    fn get_blockhash_for_round(&self, round: usize) -> Result<[u8; 32], String> {
+        // Reuse cached blockhash on round 1; always fetch fresh on retry rounds.
+        get_blockhash_cached(self.endpoint, round > 1)
     }
 
     fn send_tx(&self, encoded_b64: &str) -> Result<String, String> {
@@ -1719,7 +2173,7 @@ where
         if pending_indices.is_empty() {
             break;
         }
-        let bh = match rpc.get_blockhash() {
+        let bh = match rpc.get_blockhash_for_round(round) {
             Ok(bh) => bh,
             Err(e) => {
                 last_err = format!("round {round} blockhash failed: {e}");
@@ -2020,7 +2474,12 @@ fn apply_sweep_status(p: &mut Progress, close_sig: Option<&str>, swept: u64, cle
 /// `cfg.recovery_dir`, closes any open `proof_pk` / `vcheck_pk` staging accounts, and sweeps
 /// residual lamports back to `funding_pk`. Returns the number of retained `.base` files that still
 /// need a retry (excluding records belonging to actively in-flight jobs if any).
-fn sweep_orphan_staging(cfg: &Config, board: &Board, limiter: &Limiter) -> usize {
+fn sweep_orphan_staging(
+    cfg: &Config,
+    board: &Board,
+    limiter: &Limiter,
+    prepared: Option<&Arc<PreparedSessionStore>>,
+) -> usize {
     let entries = match fs::read_dir(&cfg.recovery_dir) {
         Ok(e) => e,
         Err(e) => {
@@ -2083,7 +2542,12 @@ fn sweep_orphan_staging(cfg: &Config, board: &Board, limiter: &Limiter) -> usize
                 continue;
             }
         };
-        // Never race a currently active in-flight job owned by this process.
+        // Never race a currently active in-flight job or live prepared session owned by this process.
+        if let Some(ps) = prepared {
+            if ps.contains_base_pk(&rec.base_pk) {
+                continue;
+            }
+        }
         if let Some(ref jid) = rec.job_id {
             if limiter
                 .flights
@@ -2129,13 +2593,14 @@ fn orphan_sweep_loop(
     board: Board,
     limiter: Arc<Limiter>,
     retained_orphans: Arc<AtomicUsize>,
+    prepared: Arc<PreparedSessionStore>,
 ) {
     let mut backoff = Duration::from_secs(1);
     let max_backoff = Duration::from_secs(30);
     loop {
         thread::sleep(backoff);
         let prev = retained_orphans.load(Ordering::Acquire);
-        let now = sweep_orphan_staging(&cfg, &board, &limiter);
+        let now = sweep_orphan_staging(&cfg, &board, &limiter, Some(&prepared));
         retained_orphans.store(now, Ordering::Release);
         if now == 0 {
             backoff = Duration::from_secs(2);
@@ -2194,6 +2659,7 @@ fn process_payment(
     id: String,
     sub: ParsedSubmission,
     pf: PreflightContext,
+    prepared_sess: Option<PreparedLease>,
 ) {
     let set_plan = |stage: &str, n: usize| {
         board.update(&id, |p| p.plan.push((stage.to_string(), n)));
@@ -2217,40 +2683,98 @@ fn process_payment(
     )
     .0;
 
-    let mut base_seed = [0u8; 32];
-    getrandom::fill(&mut base_seed).unwrap();
-    let base_kp = SigningKey::from_bytes(&base_seed);
-    let base_pk = pk_of(&base_kp);
-    let mut seed_rand = [0u8; 16];
-    getrandom::fill(&mut seed_rand).unwrap();
-    let seed_str = hex_encode(&seed_rand);
-    let proof_pk = Pubkey::create_with_seed(&base_pk, &seed_str, &cfg.upload).unwrap();
-    let vcheck_pk = Pubkey::create_with_seed(&base_pk, &seed_str, &cfg.verifier).unwrap();
+    // If the client called `POST /prepare` before proving, try to reuse the already-funded
+    // staging session (Stage 1 overlapped with proving). Keep `_prepared_lease` alive across
+    // Stages 1-4 so `sweep_orphan_staging` can never touch this `base_pk` while in flight.
+    let mut reused_open_sig: Option<String> = None;
+    let mut _prepared_lease: Option<PreparedLease> = None;
+    let (base_seed, base_kp, base_pk, seed_str, proof_pk, vcheck_pk, base_recovery_file) =
+        if let Some(lease) = prepared_sess {
+            match lease.wait_stage1(Duration::from_secs(30)) {
+                Ok(open_sig) => {
+                    reused_open_sig = Some(open_sig);
+                    let rec = RecoveryRecord {
+                        base_pk: lease.base_pk,
+                        base_seed: lease.base_seed,
+                        seed_str: lease.seed_str.clone(),
+                        proof_pk: lease.proof_pk,
+                        vcheck_pk: lease.vcheck_pk,
+                        upload: cfg.upload,
+                        verifier: cfg.verifier,
+                        job_id: Some(id.clone()),
+                    };
+                    let _ = durable_write(&lease.recovery_file, &rec.encode_json());
+                    let kp = SigningKey::from_bytes(&lease.base_seed);
+                    let tuple = (
+                        lease.base_seed,
+                        kp,
+                        lease.base_pk,
+                        lease.seed_str.clone(),
+                        lease.proof_pk,
+                        lease.vcheck_pk,
+                        lease.recovery_file.clone(),
+                    );
+                    _prepared_lease = Some(lease);
+                    tuple
+                }
+                Err(e) => {
+                    eprintln!("relayer_v2 prepared session {} Stage 1 failed ({e}); falling back inline", lease.session_id);
+                    let cfg_c = cfg.clone();
+                    thread::spawn(move || {
+                        let _ = cleanup_prepared_session(&cfg_c, &lease);
+                    });
+                    let mut bs = [0u8; 32];
+                    getrandom::fill(&mut bs).unwrap();
+                    let kp = SigningKey::from_bytes(&bs);
+                    let bpk = pk_of(&kp);
+                    let mut sr = [0u8; 16];
+                    getrandom::fill(&mut sr).unwrap();
+                    let ss = hex_encode(&sr);
+                    let ppk = Pubkey::create_with_seed(&bpk, &ss, &cfg.upload).unwrap();
+                    let vpk = Pubkey::create_with_seed(&bpk, &ss, &cfg.verifier).unwrap();
+                    let rf = cfg.recovery_dir.join(format!("{bpk}.base"));
+                    (bs, kp, bpk, ss, ppk, vpk, rf)
+                }
+            }
+        } else {
+            let mut bs = [0u8; 32];
+            getrandom::fill(&mut bs).unwrap();
+            let kp = SigningKey::from_bytes(&bs);
+            let bpk = pk_of(&kp);
+            let mut sr = [0u8; 16];
+            getrandom::fill(&mut sr).unwrap();
+            let ss = hex_encode(&sr);
+            let ppk = Pubkey::create_with_seed(&bpk, &ss, &cfg.upload).unwrap();
+            let vpk = Pubkey::create_with_seed(&bpk, &ss, &cfg.verifier).unwrap();
+            let rf = cfg.recovery_dir.join(format!("{bpk}.base"));
+            (bs, kp, bpk, ss, ppk, vpk, rf)
+        };
 
-    // W2: Durably persist complete recovery record (including seed_str, proof_pk, vcheck_pk,
-    // upload, verifier, job_id) with mode 0o600 + file/dir fsync BEFORE Stage 1 funding.
-    let rec = RecoveryRecord {
-        base_pk,
-        base_seed,
-        seed_str: seed_str.clone(),
-        proof_pk,
-        vcheck_pk,
-        upload: cfg.upload,
-        verifier: cfg.verifier,
-        job_id: Some(id.clone()),
-    };
-    let base_recovery_file = cfg.recovery_dir.join(format!("{base_pk}.base"));
-    if let Err(e) = durable_write(&base_recovery_file, &rec.encode_json()) {
-        board.update(&id, |p| {
-            p.outcome = Some("unknown".into());
-            p.error = Some(format!("base recovery retention failed: {e}"));
-        });
-        limiter.release_flight(&id);
-        return;
+    if reused_open_sig.is_none() {
+        // W2: Durably persist complete recovery record (including seed_str, proof_pk, vcheck_pk,
+        // upload, verifier, job_id) with mode 0o600 + file/dir fsync BEFORE Stage 1 funding.
+        let rec = RecoveryRecord {
+            base_pk,
+            base_seed,
+            seed_str: seed_str.clone(),
+            proof_pk,
+            vcheck_pk,
+            upload: cfg.upload,
+            verifier: cfg.verifier,
+            job_id: Some(id.clone()),
+        };
+        if let Err(e) = durable_write(&base_recovery_file, &rec.encode_json()) {
+            board.update(&id, |p| {
+                p.outcome = Some("unknown".into());
+                p.error = Some(format!("base recovery retention failed: {e}"));
+            });
+            limiter.release_flight(&id);
+            return;
+        }
     }
     limiter.set_flight_accounts(&id, [base_pk, proof_pk, vcheck_pk]);
 
-    let mut funded = false;
+    let mut funded = reused_open_sig.is_some();
     let mut stage3_entered = false;
     let stage1_to_3 = (|| -> Result<(u64, String), String> {
         let mut blob = Vec::with_capacity(TREE_STATE_24_BYTES + PROOF_BYTES);
@@ -2260,31 +2784,36 @@ fn process_payment(
         let stage_started = Instant::now();
         // Stage 1: fund base + create proof_acct (66,220 B) + create vcheck (1,768 B)
         set_plan("fund", 1);
-        #[allow(deprecated)]
-        let open_ixs = vec![
-            solana_program::system_instruction::transfer(&funding_pk, &base_pk, pf.need_lamports),
-            solana_program::system_instruction::create_account_with_seed(
-                &base_pk,
-                &proof_pk,
-                &base_pk,
-                &seed_str,
-                pf.proof_rent,
-                blob.len() as u64,
-                &cfg.upload,
-            ),
-            solana_program::system_instruction::create_account_with_seed(
-                &base_pk,
-                &vcheck_pk,
-                &base_pk,
-                &seed_str,
-                pf.vcheck_rent,
-                1768,
-                &cfg.verifier,
-            ),
-        ];
-        funded = true;
-        let (open_sig, _, _) = send_v1_tx(&cfg.rpc_url, &open_ixs, &[&cfg.funding, &base_kp], false)?;
-        note_tx("fund", &open_sig, "confirmed", None);
+        if let Some(open_sig) = reused_open_sig {
+            note_tx("fund", &open_sig, "confirmed", None);
+        } else {
+            #[allow(deprecated)]
+            let open_ixs = vec![
+                solana_program::system_instruction::transfer(&funding_pk, &base_pk, pf.need_lamports),
+                solana_program::system_instruction::create_account_with_seed(
+                    &base_pk,
+                    &proof_pk,
+                    &base_pk,
+                    &seed_str,
+                    pf.proof_rent,
+                    blob.len() as u64,
+                    &cfg.upload,
+                ),
+                solana_program::system_instruction::create_account_with_seed(
+                    &base_pk,
+                    &vcheck_pk,
+                    &base_pk,
+                    &seed_str,
+                    pf.vcheck_rent,
+                    1768,
+                    &cfg.verifier,
+                ),
+            ];
+            funded = true;
+            let (open_sig, _, _) =
+                send_v1_tx(&cfg.rpc_url, &open_ixs, &[&cfg.funding, &base_kp], false)?;
+            note_tx("fund", &open_sig, "confirmed", None);
+        }
 
         // Stage 2: upload 66,220 B in 3,600 B chunks (19 txs) concurrently against one blockhash,
         // resend only failed/unconfirmed chunks with fresh blockhashes, and read back full account.
@@ -2394,8 +2923,8 @@ fn process_payment(
         terminal_ixs.push(carrier_ix);
         terminal_ixs.push(pool_ix);
 
-        let (verify_sig, verify_cu, ret_data_opt) =
-            send_v1_tx(&cfg.rpc_url, &terminal_ixs, &[&base_kp], true)?;
+        let (verify_sig, verify_cu, ret_data_opt, verify_slot) =
+            send_v1_tx_confirmed_with_meta(&cfg.rpc_url, &terminal_ixs, &[&base_kp])?;
         let ret_data = ret_data_opt.ok_or("missing ASR24V01 return data")?;
         if PairForestTerminalResult24::decode(&ret_data).is_err() {
             return Err(format!(
@@ -2404,13 +2933,14 @@ fn process_payment(
             ));
         }
         let ret_sha = hex_encode(&Sha256::digest(&ret_data));
-        // R3: Persist settled outcome immediately after Stage-3 finalisation before entering Stage 4.
+        // R3: Persist settled outcome immediately after Stage-3 confirmation before entering Stage 4.
         board.update(&id, |p| {
             p.txs.push(json!({
                 "stage": "verify",
                 "sig": verify_sig,
-                "state": "finalized",
+                "state": "confirmed",
                 "cu": verify_cu,
+                "slot": verify_slot,
             }));
             p.outcome = Some("settled".into());
             p.verify_cu = Some(verify_cu);
@@ -2474,22 +3004,39 @@ fn process_payment(
 // HTTP Server
 // ============================================================================
 
+fn parse_query_param<'a>(query: &'a str, key: &str) -> Option<&'a str> {
+    for part in query.split('&') {
+        if let Some((k, v)) = part.split_once('=') {
+            if k == key && !v.is_empty() {
+                return Some(v);
+            }
+        }
+    }
+    None
+}
+
 fn handle_client(
     mut stream: TcpStream,
     cfg: Config,
     board: Board,
     limiter: Arc<Limiter>,
     retained_orphans: Arc<AtomicUsize>,
+    prepared: Arc<PreparedSessionStore>,
     cosign_state: Option<(CosignConfig, Arc<CosignLimiter>)>,
 ) {
-    let Some((method, path, body)) = read_http_request(&mut stream, 75_000) else {
+    let Some((method, raw_path, body)) = read_http_request(&mut stream, 75_000) else {
         return;
+    };
+    let (path, query) = match raw_path.split_once('?') {
+        Some((p, q)) => (p, q),
+        None => (raw_path.as_str(), ""),
     };
 
     if method == "GET" && path == "/health" {
         let resp = json!({
             "status": "ok",
             "retained_orphans": retained_orphans.load(Ordering::Acquire),
+            "prepared_sessions": prepared.len(),
         })
         .to_string();
         respond(&mut stream, 200, "application/json", resp.as_bytes());
@@ -2508,6 +3055,28 @@ fn handle_client(
         }
         let body_str = resp.to_string();
         respond(&mut stream, 200, "application/json", body_str.as_bytes());
+        return;
+    }
+
+    if method == "POST" && path == "/prepare" {
+        if body.len() > 256 {
+            respond(&mut stream, 400, "application/json", br#"{"error":"request too large"}"#);
+            return;
+        }
+        match start_prepared_session(&cfg, &limiter, &prepared) {
+            Ok((session_id, base_pk)) => {
+                let resp = json!({
+                    "session_id": session_id,
+                    "base_pk": base_pk.to_string(),
+                })
+                .to_string();
+                respond(&mut stream, 200, "application/json", resp.as_bytes());
+            }
+            Err((code, why)) => {
+                let resp = json!({"error": why}).to_string();
+                respond(&mut stream, code, "application/json", resp.as_bytes());
+            }
+        }
         return;
     }
 
@@ -2536,6 +3105,11 @@ fn handle_client(
         } else {
             let rpc_url = cfg.rpc_url.clone();
             serve_account_facts(&limiter.facts, unix_time_ms(), &body, &move |m, pr| {
+                if m == "getMinimumBalanceForRentExemption" {
+                    if let Some(len) = pr.as_array().and_then(|a| a.first()).and_then(Value::as_u64) {
+                        return cached_rent_min(&rpc_url, len).map(|v| json!(v));
+                    }
+                }
                 rpc_call(&rpc_url, m, pr)
             })
         };
@@ -2546,7 +3120,18 @@ fn handle_client(
 
     if method == "GET" && path.starts_with("/status/") {
         let id = &path["/status/".len()..];
-        if let Some(p) = board.get(id) {
+        let wait_ms = parse_query_param(query, "wait_ms")
+            .and_then(|s| s.parse::<u64>().ok())
+            .unwrap_or(0)
+            .min(STATUS_LONG_POLL_MAX_MS);
+        let after_txs = parse_query_param(query, "after_txs")
+            .and_then(|s| s.parse::<usize>().ok());
+        let prog = if wait_ms > 0 {
+            board.wait_for_update(id, after_txs, Duration::from_millis(wait_ms))
+        } else {
+            board.get(id)
+        };
+        if let Some(p) = prog {
             let resp = p.to_json().to_string();
             respond(&mut stream, 200, "application/json", resp.as_bytes());
         } else {
@@ -2561,11 +3146,23 @@ fn handle_client(
     }
 
     if method == "POST" && (path == "/submit/async" || path == "/submit") {
+        let session_opt = parse_query_param(query, "session").map(str::to_string);
+        let drop_prepared = |sid_opt: &Option<String>| {
+            if let Some(sid) = sid_opt {
+                if let Some(sess) = prepared.take(sid) {
+                    let cfg_c = cfg.clone();
+                    thread::spawn(move || {
+                        let _ = cleanup_prepared_session(&cfg_c, &sess);
+                    });
+                }
+            }
+        };
         // R4: Enforce rate limit, in-flight limit, and bounded preflight concurrency BEFORE
         // parsing, RPC queries, or host STARK verification (`verify_unobserved`).
         let _pf_guard = match limiter.enter_preflight() {
             Ok(g) => g,
             Err((code, why)) => {
+                drop_prepared(&session_opt);
                 let body = json!({"error": why}).to_string();
                 respond(&mut stream, code, "application/json", body.as_bytes());
                 return;
@@ -2576,6 +3173,7 @@ fn handle_client(
         let sub = match parse_and_validate_submission(&body, &pol) {
             Ok(s) => s,
             Err(e) => {
+                drop_prepared(&session_opt);
                 let body = json!({"error": e}).to_string();
                 respond(&mut stream, 400, "application/json", body.as_bytes());
                 return;
@@ -2586,16 +3184,19 @@ fn handle_client(
         let pf = match preflight_submission(&cfg, &sub) {
             Ok(p) => p,
             Err(PreflightError::AlreadySpent(e)) => {
+                drop_prepared(&session_opt);
                 let body = json!({"outcome": "already_spent", "error": e}).to_string();
                 respond(&mut stream, 409, "application/json", body.as_bytes());
                 return;
             }
             Err(PreflightError::StaleLane(e)) => {
+                drop_prepared(&session_opt);
                 let body = json!({"outcome": "reprove", "error": e}).to_string();
                 respond(&mut stream, 409, "application/json", body.as_bytes());
                 return;
             }
             Err(PreflightError::BadState(e)) => {
+                drop_prepared(&session_opt);
                 let body = json!({"error": e}).to_string();
                 respond(&mut stream, 400, "application/json", body.as_bytes());
                 return;
@@ -2606,14 +3207,25 @@ fn handle_client(
         getrandom::fill(&mut id_bytes).unwrap();
         let id = hex_encode(&id_bytes);
 
+        let claimed_sess = session_opt.as_deref().and_then(|sid| prepared.take(sid));
+        // If reusing a prepared session, its Stage 1 lamports are already deducted from funding_pk;
+        // credit `pf.need_lamports` as already funded so `admit_submit` does not double-count it.
+        let effective_need = if claimed_sess.is_some() { 0 } else { pf.need_lamports };
         if let Err((code, outcome_opt, why)) = limiter.admit_submit(
             &cfg.rpc_url,
             pk_of(&cfg.funding),
             &id,
             sub.nullifier_bytes,
             sub.request.output_lane,
-            pf.need_lamports,
+            effective_need,
+            Some(pf.funding_lamports),
         ) {
+            if let Some(sess) = claimed_sess {
+                let cfg_c = cfg.clone();
+                thread::spawn(move || {
+                    let _ = cleanup_prepared_session(&cfg_c, &sess);
+                });
+            }
             let body = if let Some(outcome) = outcome_opt {
                 json!({"outcome": outcome, "error": why}).to_string()
             } else {
@@ -2628,7 +3240,7 @@ fn handle_client(
         let board2 = board.clone();
         let lim2 = limiter.clone();
         let id2 = id.clone();
-        thread::spawn(move || process_payment(cfg2, board2, lim2, id2, sub, pf));
+        thread::spawn(move || process_payment(cfg2, board2, lim2, id2, sub, pf, claimed_sess));
         let resp = json!({"id": id}).to_string();
         respond(&mut stream, 200, "application/json", resp.as_bytes());
         return;
@@ -2747,6 +3359,11 @@ fn main() {
         spend_lamports_per_hour: lim_u64("spend_lamports_per_hour", 10_000_000_000),
         facts_per_minute: lim_u64("facts_per_minute", u64::from(FACTS_PER_MINUTE_DEFAULT)).min(u64::from(u32::MAX)) as u32,
         test_upload_delay_ms,
+        prepared_session_ttl: Duration::from_millis(
+            v.get("prepared_session_ttl_ms")
+                .and_then(Value::as_u64)
+                .unwrap_or(PREPARED_SESSION_TTL_DEFAULT.as_millis() as u64),
+        ),
     };
 
     let cosign_state = cfg.deposit_sponsor.clone().map(|sp| {
@@ -2790,16 +3407,34 @@ fn main() {
     let limiter = Arc::new(
         Limiter::new_persistent(&cfg, submit_state_path).expect("init persistent submit limiter"),
     );
+    let prepared = PreparedSessionStore::new(cfg.prepared_session_ttl);
     // W2/R2: Close and sweep any orphaned staging accounts persisted before a crash/SIGKILL,
     // then retry any retained .base records in the background after RPC outages.
-    let initial_orphans = sweep_orphan_staging(&cfg, &board, &limiter);
+    let initial_orphans = sweep_orphan_staging(&cfg, &board, &limiter, Some(&prepared));
     let retained_orphans = Arc::new(AtomicUsize::new(initial_orphans));
     {
         let cfg_bg = cfg.clone();
         let board_bg = board.clone();
         let lim_bg = limiter.clone();
         let ret_bg = retained_orphans.clone();
-        thread::spawn(move || orphan_sweep_loop(cfg_bg, board_bg, lim_bg, ret_bg));
+        let prep_bg = prepared.clone();
+        thread::spawn(move || orphan_sweep_loop(cfg_bg, board_bg, lim_bg, ret_bg, prep_bg));
+    }
+    {
+        let cfg_bg = cfg.clone();
+        let prep_bg = prepared.clone();
+        thread::spawn(move || prepared_reaper_loop(cfg_bg, prep_bg));
+    }
+    {
+        // Best-effort warm-up of fixed rent minima and blockhash cache at startup.
+        let rpc_warm = cfg.rpc_url.clone();
+        thread::spawn(move || {
+            let blob_len = (TREE_STATE_24_BYTES + PROOF_BYTES) as u64;
+            for sz in [0u64, 48, 1768, 5184, blob_len] {
+                let _ = cached_rent_min(&rpc_warm, sz);
+            }
+            let _ = get_blockhash_cached(&rpc_warm, true);
+        });
     }
 
     let listener = TcpListener::bind(&cfg.listen).expect("bind");
@@ -2809,8 +3444,9 @@ fn main() {
         let b = board.clone();
         let l = limiter.clone();
         let r = retained_orphans.clone();
+        let p_store = prepared.clone();
         let cs = cosign_state.clone();
-        thread::spawn(move || handle_client(stream, c, b, l, r, cs));
+        thread::spawn(move || handle_client(stream, c, b, l, r, p_store, cs));
     }
 }
 
@@ -3466,6 +4102,7 @@ mod tests {
             spend_lamports_per_hour: 10_000_000_000,
             facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
             test_upload_delay_ms: 0,
+            prepared_session_ttl: PREPARED_SESSION_TTL_DEFAULT,
         };
         let lim = Limiter::new(&cfg);
         assert!(lim.check_dedup_for_test("j1", [1u8; 40], 2).is_ok());
@@ -3789,10 +4426,11 @@ mod tests {
             spend_lamports_per_hour: 10_000_000_000,
             facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
             test_upload_delay_ms: 0,
+            prepared_session_ttl: PREPARED_SESSION_TTL_DEFAULT,
         };
         let board: Board = Arc::new(BoardStore::load(&tmp));
         let lim = Limiter::new(&cfg);
-        let retained = sweep_orphan_staging(&cfg, &board, &lim);
+        let retained = sweep_orphan_staging(&cfg, &board, &lim, None);
         assert_eq!(retained, 1);
         assert!(rec_file.exists());
         let _ = fs::remove_dir_all(&tmp);
@@ -3887,6 +4525,7 @@ mod tests {
             spend_lamports_per_hour: 10_000_000_000,
             facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
             test_upload_delay_ms: 0,
+            prepared_session_ttl: PREPARED_SESSION_TTL_DEFAULT,
         };
         let lim = Limiter::new(&cfg);
         // Preflight cap is max(2, max_in_flight * 2) = 2.
@@ -4071,6 +4710,7 @@ mod tests {
             spend_lamports_per_hour: 10_000_000_000,
             facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
             test_upload_delay_ms: 0,
+            prepared_session_ttl: PREPARED_SESSION_TTL_DEFAULT,
         };
 
         let lim1 = Limiter::new_persistent(&cfg, state_path.clone()).unwrap();
@@ -4663,6 +5303,132 @@ mod tests {
             assert_eq!(rpc.bh_calls.load(Ordering::SeqCst), 3);
             assert_eq!(rpc.send_calls.load(Ordering::SeqCst), 21); // 19 + 1 + 1
             assert_eq!(rpc.state.lock().unwrap().readback_calls, 0);
+        }
+    }
+
+    mod fastpay_tests {
+        use super::*;
+
+        #[test]
+        fn status_long_poll_wakes_immediately_on_outcome() {
+            let dir = unique_temp_dir("fastpay-longpoll");
+            let board = Arc::new(BoardStore::load(&dir));
+            board.insert("job-lp", Progress::default());
+            let b2 = Arc::clone(&board);
+            let handle = thread::spawn(move || {
+                thread::sleep(Duration::from_millis(35));
+                b2.update("job-lp", |p| {
+                    p.txs.push(json!({"stage": "verify", "sig": "sig-lp", "state": "confirmed", "cu": 1240000}));
+                    p.outcome = Some("settled".into());
+                    p.verify_cu = Some(1240000);
+                });
+            });
+            let t0 = Instant::now();
+            let prog = board
+                .wait_for_update("job-lp", Some(0), Duration::from_secs(5))
+                .expect("job exists");
+            let elapsed = t0.elapsed();
+            handle.join().unwrap();
+            assert_eq!(prog.outcome.as_deref(), Some("settled"));
+            assert_eq!(prog.verify_cu, Some(1240000));
+            assert!(elapsed < Duration::from_secs(1), "long-poll did not wake promptly: {elapsed:?}");
+            let _ = fs::remove_dir_all(&dir);
+        }
+
+        #[test]
+        fn confirmed_verify_recovers_as_settled_after_restart() {
+            let dir = unique_temp_dir("fastpay-r3-confirmed");
+            {
+                let board = BoardStore::load(&dir);
+                board.insert("job-r3c", Progress::default());
+                board.update("job-r3c", |p| {
+                    p.txs.push(json!({"stage": "verify", "sig": "sig-c", "state": "confirmed", "cu": 1245678}));
+                });
+            }
+            let reloaded = BoardStore::load(&dir);
+            let p = reloaded.get("job-r3c").expect("reloaded job");
+            assert_eq!(p.outcome.as_deref(), Some("settled"));
+            assert_eq!(p.verify_cu, Some(1245678));
+            let _ = fs::remove_dir_all(&dir);
+        }
+
+        #[test]
+        fn prepared_session_store_claim_and_ttl_expiry() {
+            let dir = unique_temp_dir("fastpay-prep-store");
+            let store = PreparedSessionStore::new(Duration::from_millis(40));
+            let base_seed = [0x22u8; 32];
+            let base_kp = SigningKey::from_bytes(&base_seed);
+            let base_pk = pk_of(&base_kp);
+            let s1 = Arc::new(PreparedSession {
+                session_id: "sess1".into(),
+                base_seed,
+                base_pk,
+                seed_str: "aabbccdd".into(),
+                proof_pk: Pubkey::new_unique(),
+                vcheck_pk: Pubkey::new_unique(),
+                recovery_file: dir.join("sess1.base"),
+                created_at: Instant::now(),
+                claimed: AtomicBool::new(false),
+                stage1: Mutex::new(PreparedStage1::Ready { open_sig: "open1".into() }),
+                stage1_cv: Condvar::new(),
+            });
+            store.insert(Arc::clone(&s1));
+            assert!(store.contains_base_pk(&base_pk));
+            // Single-use claim succeeds once and refuses a second claim.
+            // While the `PreparedLease` is alive, `contains_base_pk` remains true so
+            // `sweep_orphan_staging` cannot race the in-flight payment or cleanup thread.
+            let taken = store.take("sess1").expect("first claim");
+            assert_eq!(taken.wait_stage1(Duration::from_millis(100)).unwrap(), "open1");
+            assert!(store.take("sess1").is_none());
+            assert!(store.contains_base_pk(&base_pk));
+            drop(taken);
+            assert!(!store.contains_base_pk(&base_pk));
+
+            // Unclaimed session (simulating client crash between /prepare and /submit/async) expires cleanly.
+            let base_pk2 = Pubkey::new_unique();
+            let s2 = Arc::new(PreparedSession {
+                session_id: "sess2".into(),
+                base_seed: [0x33u8; 32],
+                base_pk: base_pk2,
+                seed_str: "eeff0011".into(),
+                proof_pk: Pubkey::new_unique(),
+                vcheck_pk: Pubkey::new_unique(),
+                recovery_file: dir.join("sess2.base"),
+                created_at: Instant::now(),
+                claimed: AtomicBool::new(false),
+                stage1: Mutex::new(PreparedStage1::Ready { open_sig: "open2".into() }),
+                stage1_cv: Condvar::new(),
+            });
+            store.insert(s2);
+            assert!(store.take_expired().is_empty());
+            thread::sleep(Duration::from_millis(55));
+            let exp = store.take_expired();
+            assert_eq!(exp.len(), 1);
+            assert_eq!(exp[0].session_id, "sess2");
+            assert!(store.take("sess2").is_none());
+            let _ = fs::remove_dir_all(&dir);
+        }
+
+        #[test]
+        fn blockhash_cache_reuses_within_ttl_and_invalidates() {
+            let ep = "http://mock-bh-cache.local";
+            let bh1 = [0x77u8; 32];
+            {
+                let mut g = blockhash_cache().lock().unwrap();
+                g.insert(ep.to_string(), (bh1, Instant::now()));
+            }
+            assert_eq!(get_blockhash_cached(ep, false).unwrap(), bh1);
+            invalidate_blockhash(ep);
+            assert!(!blockhash_cache().lock().unwrap().contains_key(ep));
+        }
+
+        #[test]
+        fn parse_query_param_extracts_session_and_wait_ms() {
+            assert_eq!(parse_query_param("session=abcd1234", "session"), Some("abcd1234"));
+            assert_eq!(parse_query_param("wait_ms=5000&after_txs=3", "wait_ms"), Some("5000"));
+            assert_eq!(parse_query_param("wait_ms=5000&after_txs=3", "after_txs"), Some("3"));
+            assert_eq!(parse_query_param("session=", "session"), None);
+            assert_eq!(parse_query_param("", "session"), None);
         }
     }
 }

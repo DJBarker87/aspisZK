@@ -306,6 +306,7 @@ export async function handleFlow(data){
       }
       if(!held().some(n=>nid(n)===nid(depNotes.input)))setHeld([...held(),depNotes.input]);
       clearPendingDeposit();
+      try{fetch('warm-checkpoint',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{});}catch{}
       let deposit_cu=null;
       try{const tx=bridge.balanceRpc('getTransaction',[sig,{encoding:'json',commitment:'finalized',maxSupportedTransactionVersion:1}]);deposit_cu=tx?.meta?.computeUnitsConsumed??null;}catch{}
       outcome={signature:sig,commitment:built.commitment,value:built.value,lane:built.lane,index:built.index,format:'v0',compute_units:deposit_cu};
@@ -383,6 +384,14 @@ export async function handleFlow(data){
       }else throw Error('unknown step');
 
       postMessage({phase:'proving'});ui({t:'stage',id:'prove',state:'active'});
+      const relay=data.relayer;
+      // Overlap relayer Stage 1 (staging-account funding) with STARK proving.
+      const prepareP=relay
+       ? fetch(relay+'/prepare',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+          .then(r=>r.ok?r.json():null)
+          .then(j=>j&&typeof j.session_id==='string'?j.session_id:null)
+          .catch(()=>null)
+       : Promise.resolve(null);
       const proofStart=performance.now();
       const targetThreads=pickProverThreads(data.threads,data.force_single);
       let prover_mode='single-fallback',prover_threads=1,phase_ms=null;
@@ -405,53 +414,129 @@ export async function handleFlow(data){
       const proof_bytes=payment.proof_len(),attempt=payment.attempt();
       ui({t:'stage',id:'prove',state:'done',seconds:proof_seconds});
 
-      const body=payment.body(),relay=data.relayer,stageOf={fund:'upload',upload:'upload',verify:'verify',close:'settle'};
+      const body=payment.body(),stageOf={fund:'upload',upload:'upload',verify:'verify',close:'settle'};
       ui({t:'stage',id:'request',state:'active'});
       // Reserve the input note before anything leaves the device; cleared only when the outcome
       // is known (settled, or a definite refusal), so a second click cannot pay again.
       const pendingRec={owner:v.input.owner,salt:v.input.salt,t:Date.now(),id:null};
       if(part){markSubmitted(journal,data.split.index);saveJournal(journal);secretBridge.store(SPLIT_PROPOSED,null);}
       secretBridge.store(skey+'-pending-spend',pendingRec);
-      const sub=await fetch(relay+'/submit/async',{method:'POST',headers:{'Content-Type':'application/octet-stream'},body}).catch(()=>{throw Error('Outcome unknown; do not resend');});
+      const sessionId=await prepareP;
+      const tSubmit=performance.now();
+      const sub=await fetch(relay+'/submit/async'+(sessionId?`?session=${encodeURIComponent(sessionId)}`:''),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body}).catch(()=>{throw Error('Outcome unknown; do not resend');});
       if(sub.status===409){secretBridge.store(skey+'-pending-spend',null);throw Error('Try again');}
       if(sub.status===429){secretBridge.store(skey+'-pending-spend',null);throw Error('Too many payments right now; nothing was sent. Try again shortly');}
       if(!sub.ok)throw Error(`Outcome unknown (${sub.status}); do not resend`);
       const subJson=await sub.json().catch(()=>{throw Error('Outcome unknown; do not resend');});
       const id=subJson?.id;if(!id)throw Error('Outcome unknown; do not resend');
+      const submit_ms=Math.round(performance.now()-tSubmit);
       secretBridge.store(skey+'-pending-spend',{...pendingRec,id});
       ui({t:'stage',id:'request',state:'done'});postMessage({phase:'settling'});
       // Defect D5: bounded, r.ok-checked status polling so 404/non-JSON/stalls never crash or hold Web Lock.
+      const tPoll=performance.now();
       const pollTimeoutMs=Number(data.poll_timeout_ms)||DEFAULT_POLL_TIMEOUT_MS;
       const {outcomeName,lastStatus}=await pollRelayerStatus(relay,id,{
        timeoutMs:pollTimeoutMs,
+       intervalMs:50,
+       longPollMs:10_000,
        onPlan:p=>ui({t:'plan',...p}),
        onTx:t=>ui({t:'tx',...t}),
       });
+      const poll_ms=Math.round(performance.now()-tPoll);
       if(outcomeName==='reprove'){secretBridge.store(skey+'-pending-spend',null);throw Error('Try again');}
       if(outcomeName==='already_spent'){secretBridge.store(skey+'-pending-spend',null);throw Error('Note already spent');}
       if(outcomeName!=='settled')throw Error('Outcome unknown; do not resend');
       const verifyTx=(lastStatus?.txs||[]).find(t=>t.stage==='verify');
       secretBridge.store(skey+'-pending-spend',null);
-      const settled=JSON.parse(payment.settle());
+      const tSettle=performance.now();
+      const settleDeadline=performance.now()+(v.withdrawal?20_000:6_000);
+      let settled;
+      bridge.settleConfirmed=true;
+      try{
+       while(true){
+        try{
+         settled=JSON.parse(payment.settle());
+         break;
+        }catch(err){
+         const msg=String(err||'');
+         const lag=/nullifier marker missing|output lane root or index mismatch|destination balance delta mismatch/.test(msg);
+         if(lag&&performance.now()<settleDeadline){
+          await new Promise(r=>setTimeout(r,150));
+          continue;
+         }
+         throw err;
+        }
+       }
+      }finally{
+       bridge.settleConfirmed=false;
+      }
+      const settle_ms=Math.round(performance.now()-tSettle);
       // Defect D3: NEVER put change_salt or any secret opening/key into outcome, window globals, or receipts!
       // Expose only public settlement fields (including public change_commitment).
-       outcome={
-        settlement:settled.settlement,
-        proof_seconds,
-        proof_bytes,
-        attempt,
-        prover_mode,
-        prover_threads,
-        phase_ms,
-        closed:settled.closed,
-        verify_cu:verifyTx?.cu??lastStatus?.verify_cu??null,
-        verify_sig:verifyTx?.sig??null,
-       };
+      outcome={
+       settlement:settled.settlement,
+       proof_seconds,
+       proof_bytes,
+       attempt,
+       prover_mode,
+       prover_threads,
+       phase_ms,
+       closed:settled.closed,
+       verify_cu:verifyTx?.cu??lastStatus?.verify_cu??null,
+       verify_sig:verifyTx?.sig??null,
+       profile:{
+        prove_ms:Math.round(proof_seconds*1000),
+        submit_ms,
+        poll_ms,
+        settle_ms,
+        overlapped_prepare:!!sessionId,
+       },
+      };
       ui({t:'stage',id:'settle',state:'done'});
       if(data.step==='payment'||data.destination)spendHeld(stripSpendingKey(v.input),stripSpendingKey(v.change));
       if(part){markSettled(journal,data.split.index);saveJournal(journal);outcome.split={index:data.split.index,of:journal.parts.length,remaining:remainingAmount(journal)};}
       if(v.withdrawal)settleWithdrawChange(secretBridge,skey,v.input);
       if(data.step==='payment'){bridge.store(key+'-payment-complete',true);if(tree&&v.input?.commitment&&v.recipient_address){const sl=secretBridge.load(skey+'-sentlog')||{};sl[v.input.commitment]=v.recipient_address;secretBridge.store(skey+'-sentlog',sl);}}
+      // Update cached private/display balance in place instead of blocking on a full chain rescan
+      // (skip for self-transfers where the recipient note also belongs to this wallet).
+      const isSelfTransfer=data.step==='payment'&&((data.recipient?.owner||v.recipient_identity?.owner||identity.owner)===identity.owner);
+      const prevPriv=secretBridge.load(skey+'-balance-private');
+      if(!isSelfTransfer&&Array.isArray(prevPriv)){
+       const spentId=nid(v.input);
+       const nextPriv=prevPriv.map(n=>(nid(n)===spentId||(n.owner===v.input.owner&&n.salt===v.input.salt))?{...n,status:'spent',spent:true}:n);
+       if(v.change&&v.change.value>0){
+        const chgCm=settled.settlement?.change_commitment??v.change.commitment??null;
+        if(!chgCm||!nextPriv.some(n=>n.commitment===chgCm)){
+         nextPriv.push({
+          owner:v.change.owner,
+          salt:v.change.salt,
+          value:v.change.value,
+          asset:v.change.asset??assetId,
+          commitment:chgCm,
+          status:'unspent',
+          spent:false,
+         });
+        }
+       }
+       secretBridge.store(skey+'-balance-private',nextPriv);
+       const displayNotes=nextPriv.map(n=>{const {key:_k,owner:_o,salt:_s,nullifier:_nf,...rest}=n;return rest;});
+       const sumByAsset=new Map();
+       for(const n of nextPriv){
+        if(n.status==='unspent'&&!n.spent&&n.value>0){
+         const a=Number(n.asset??assetId);
+         sumByAsset.set(a,(sumByAsset.get(a)||0n)+BigInt(n.value));
+        }
+       }
+       const totals=Array.from(sumByAsset.entries()).sort((a,b)=>a[0]-b[0]).map(([asset,val])=>({asset,value:val.toString()}));
+       balance={
+        display:{totals,notes:displayNotes,warnings:[]},
+        private:nextPriv,
+        scan_seconds:0,
+        rpc_calls:[],
+        through_slot:verifyTx?.slot??null,
+        cursor:null,
+       };
+      }
      }
     }
     if(!balance&&data.step!=='identity'){try{await refresh();}catch(error){balance_error=String(error);}}
