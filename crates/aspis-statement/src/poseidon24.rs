@@ -417,3 +417,26 @@ pub fn pair_forest_global_root_24(lane_roots: &[Digest24; 8]) -> Digest24 {
     });
     merkle_node_compress_24(&l2[0], &l2[1])
 }
+
+/// Domain separator for split-key authentication digest `ak = H(AUTH_DOMAIN, sk)` (V2-PIN-8).
+pub const AUTH_DOMAIN: M31 = M31(0x4153_0009);
+/// Compression tweak for split-key owner `owner = P(nk || ak || 0 || 0 || 0 || OWNER_TWEAK)[0..10]` (V2-PIN-8).
+pub const OWNER_TWEAK: M31 = M31(0x4153_1007);
+
+/// Derive the 10-limb authentication digest `ak = H(AUTH_DOMAIN, sk)` (Aeneas-translatable).
+pub fn derive_auth_key_24(auth_secret: &Digest24) -> Digest24 {
+    hash_fields_24(AUTH_DOMAIN, auth_secret)
+}
+
+/// Derive the 10-limb split-key owner `P(nk || ak || 0 || 0 || 0 || OWNER_TWEAK)[0..10]` (Aeneas-translatable).
+pub fn split_owner(ak: &Digest24, nk: &Digest24) -> Digest24 {
+    let mut state = [M31::ZERO; 24];
+    state[..10].copy_from_slice(nk);
+    state[10..20].copy_from_slice(ak);
+    state[23] = OWNER_TWEAK;
+    permute24(&mut state);
+    [
+        state[0], state[1], state[2], state[3], state[4],
+        state[5], state[6], state[7], state[8], state[9],
+    ]
+}

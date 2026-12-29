@@ -14,7 +14,7 @@ pub const QUERIES: usize = 21;
 pub const TREE_ARITY: usize = 2;
 pub const TREE_LEVELS: usize = 21;
 pub const MAGIC: &[u8; 8] = b"ASPIS5F5";
-pub const DOMAIN_TAG: &[u8] = b"v2-f5h-a2t-gaff-b21-q21-fg5";
+pub const DOMAIN_TAG: &[u8] = b"v2-f5h-a2t-gaff-b21-q21-nk1";
 pub const SEM_ROUND_COEFFS: usize = 27;
 pub const FOLD_ROUND_COEFFS: usize = 6;
 

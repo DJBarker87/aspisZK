@@ -84,7 +84,7 @@ export async function scanBalance(bridge,config,identity,spending,scanState){
   if(scanState){
    // Key-tree account: the keys go in once; the scan returns its high-water mark and the
    // decrypted-but-unresolved openings for the next scan (scanState.after receives them).
-   const keys={...(scanState.ivk?{ivk:scanState.ivk}:{scheme:scanState.scheme,master:scanState.master}),high_water:scanState.high_water||0,unresolved:scanState.unresolved||[],payees:scanState.payees||[],sent:scanState.sent||{}};
+   const keys={...(scanState.vk?{vk:scanState.vk}:scanState.ivk?{ivk:scanState.ivk}:{scheme:scanState.scheme,master:scanState.master}),high_water:scanState.high_water||0,unresolved:scanState.unresolved||[],payees:scanState.payees||[],sent:scanState.sent||{}};
    recovered=JSON.parse(flow_balance_tree(JSON.stringify(config),JSON.stringify(keys),JSON.stringify(transactions),snapshot));
    scanState.after=recovered.scan;delete recovered.scan;
   }else{

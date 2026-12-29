@@ -626,3 +626,64 @@ fn sweep(phase: u8, packed: &[u8], salt: &[u8])
     -> Result<Vec<u8>, aspis_r1_cost_probe::verifier::Error> {
     sweep_phase_dispatch_24(&mut WasmSweepHost, phase, packed, salt)
 }
+
+
+#[cfg(feature = "bench-split")]
+#[wasm_bindgen]
+pub fn bench_split_prove(data: &[u8], parallel: bool) -> Result<Vec<u8>, JsValue> {
+    use aspis_core::field::M31;
+    use aspis_statement::pool_v1::f5w24_types::{
+        IncrementalMerkleTree24, PairLatePublicStatement24, PairLiveSnapshot24,
+        PairVerifiedAfterstate24, PaymentPublic24,
+    };
+    if data.len() != 2037 + 27 * 1024 * 4 {
+        return Err(js("bad bench input length"));
+    }
+    let (b, raw) = data.split_at(2037);
+    let payment = PaymentPublic24::decode(&b[8..324]).map_err(|_| js("payment decode"))?;
+    let live = IncrementalMerkleTree24::decode(&b[341..1189]).map_err(|_| js("live decode"))?;
+    let stmt = PairForestTerminalStatement24 {
+        payment,
+        transition: PairLatePublicStatement24 {
+            output_lane: b[324],
+            checkpoint_sequence: u64::from_le_bytes(b[325..333].try_into().unwrap()),
+            live_snapshot: PairLiveSnapshot24 {
+                pool: payment.pool(),
+                deployment_domain: payment.deployment_domain(),
+                sequence: u64::from_le_bytes(b[333..341].try_into().unwrap()),
+                next_pair_index: live.next_leaf_index,
+                current_root: live.root,
+                frontier: live.frontier,
+            },
+            candidate_afterstate: PairVerifiedAfterstate24::decode(&b[1189..])
+                .map_err(|_| js("afterstate decode"))?,
+        },
+    };
+    if stmt.encode_public_bytes().map_err(|_| js("stmt encode"))? != b {
+        return Err(js("statement public bytes mismatch"));
+    }
+    let mut trace = Trace24::zero();
+    let mut words = raw.chunks_exact(4);
+    for col in trace.state.iter_mut().chain(trace.aux.iter_mut()) {
+        for x in col {
+            *x = M31(u32::from_le_bytes(words.next().unwrap().try_into().unwrap()));
+        }
+    }
+    thread_local! {
+        static BENCH_USED: RefCell<std::collections::BTreeSet<([u8; 32], [u8; 32])>> =
+            const { RefCell::new(std::collections::BTreeSet::new()) };
+    }
+    let (mut proof, _, attempt) = prove_f5w24_with_nonce_store(
+        &stmt,
+        &trace,
+        Variant::S2,
+        |a, b| BENCH_USED.with(|set| set.borrow_mut().insert((*a, *b))),
+        if parallel { Some(sweep) } else { None },
+    )
+    .map_err(js)?;
+    if proof.len() != PROOF_BYTES {
+        return Err(js("unexpected proof length"));
+    }
+    proof.push(attempt);
+    Ok(proof)
+}

@@ -18,7 +18,7 @@ use aspis_statement::pool_v1::f5w24_types::{
     PairLiveSnapshot24, PrivateTransferPublic24, WithdrawalPublic24,
 };
 use aspis_statement::poseidon24::{
-    derive_nullifier_24, derive_owner_key_24, merkle_node_compress_24, note_commitment_24,
+    derive_nullifier_24, derive_auth_key_24, split_owner, merkle_node_compress_24, note_commitment_24,
     pair_forest_global_root_24, Digest24, PAIR_EMPTY_ROOTS_24,
 };
 use sha2::{Digest as _, Sha256};
@@ -87,7 +87,7 @@ fn main() {
     let domain = [0x55u8; 32];
     let asset_id = M31(77);
     let nk = rng.digest24();
-    let owner = derive_owner_key_24(&nk);
+    let owner = split_owner(&derive_auth_key_24(&nk), &nk);
     let in_salt = rng.digest24();
     let in_val = 1000u32;
     let in_cm = note_commitment_24(&owner, in_val, asset_id, &in_salt);
@@ -106,6 +106,7 @@ fn main() {
     let mem_sibs: [Digest24; 20] = core::array::from_fn(|l| PAIR_EMPTY_ROOTS_24[l]);
 
     let input_w = PairInputNoteWitness24 {
+        auth_secret: nk,
         nullifier_key: nk,
         value: in_val,
         salt: in_salt,

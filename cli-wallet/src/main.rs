@@ -91,10 +91,11 @@ use v2_browser_wallet::{
         scan_note_24_resilient, NoteContext24, ScanPayloadOutcome24,
     },
     keys_v2::{
-        argon2_stretch, decode_ivk, encode_ivk, generate_passphrase, master_from_signature_and_password,
-        master_to_mnemonic, mnemonic_to_master, passphrase_acceptable, pick_uniform_sufficient,
-        random_master, KeyScheme, KeyTree, NoteKeyRef, OwnerTable, ViewKeys, GAP_LIMIT,
-        IVK_DEFAULT_OWNERS, IVK_DEFAULT_ISSUE,
+        argon2_stretch, decode_ivk, decode_split_vk, encode_ivk, generate_passphrase,
+        master_from_signature_and_password, master_to_mnemonic, mnemonic_to_master,
+        passphrase_acceptable, pick_uniform_sufficient, random_master, KeyScheme, KeyTree,
+        NoteKeyRef, OwnerTable, SplitKeyTree, SplitViewKeys, ViewKeys, FVK2_PREFIX, GAP_LIMIT,
+        IVK2_PREFIX, IVK_DEFAULT_OWNERS, IVK_DEFAULT_ISSUE,
     },
     history_v2::{
         disclosure_package, outgoing_history, spent_inputs, verify_disclosure, Candidate, SpendEvent,
@@ -104,8 +105,9 @@ use v2_browser_wallet::{
         destination_amount_from_facts_24, verify_settlement_24, Deployment24, ReadRpc24, DEFAULT_DOMAIN,
     },
     note_format_v2::{
-        compute_note_commitment_24, construct_transfer_outputs_24, construct_withdrawal_change_24,
-        derive_deposit_salt_24, derive_note_nullifier_24,
+        compute_note_commitment_24, construct_transfer_outputs_24,
+        construct_transfer_outputs_split_24, construct_withdrawal_change_24,
+        construct_withdrawal_change_split_24, derive_deposit_salt_24, derive_note_nullifier_24,
         note_matches_spending_key_24, owner_key_from_nullifier_key_24, NoteOpening24,
         DIGEST24_BYTES,
     },
@@ -133,6 +135,10 @@ enum Keys {
     LegacyFixed { nk: Digest24 },
     /// Incoming viewing key: decrypts and shows received notes, cannot spend.
     Watch(ViewKeys),
+    /// V2-PIN-8 split-key spending tree scoped to `(pool_account, domain)`.
+    SplitTree(SplitKeyTree),
+    /// V2-PIN-8 split-key watch-only wallet (`aspisfvk2:` detects every spend by nullifier; `aspisivk2:` incoming only).
+    SplitWatch(SplitViewKeys),
 }
 
 #[derive(ZeroizeOnDrop)]
@@ -174,6 +180,14 @@ impl WalletIdentity {
                 v.change_note_key(),
                 *v.owners.first().ok_or("viewing key carries no owners")?,
             ),
+            Keys::SplitTree(t) => {
+                let (x, c) = t.viewing_keys();
+                (x, c, t.owner_deposit(0).map_err(|e| format!("{e:?}"))?)
+            }
+            Keys::SplitWatch(v) => {
+                let a0 = v.address_deposit(0).map_err(|e| format!("{e:?}"))?;
+                (v.xwing_sk(), v.local_seal_key(), *a0.owner_key())
+            }
         };
         let xw_pk = xw_sk.public_key();
         let pq_addr = PqAddressV2::new(owner_bytes, xw_pk).map_err(|e| format!("{e:?}"))?;
@@ -202,8 +216,54 @@ impl WalletIdentity {
         Self::from_keys(Keys::Tree(KeyTree::new(scheme, master)), mode, pool, mint)
     }
 
+    fn from_split_master(
+        master_seed: &[u8; 32],
+        pool_account: [u8; 32],
+        domain: [u8; 32],
+        mode: &str,
+        pool: &str,
+        mint: &str,
+    ) -> Result<Self, String> {
+        Self::from_keys(
+            Keys::SplitTree(SplitKeyTree::new(master_seed, pool_account, domain)),
+            mode,
+            pool,
+            mint,
+        )
+    }
+
     fn is_watch_only(&self) -> bool {
-        matches!(self.keys, Keys::Watch(_))
+        matches!(self.keys, Keys::Watch(_) | Keys::SplitWatch(_))
+    }
+
+    fn is_split_fvk_watch(&self) -> bool {
+        matches!(self.keys, Keys::SplitWatch(SplitViewKeys::Full(_)))
+    }
+
+    fn is_split_ivk_watch(&self) -> bool {
+        matches!(self.keys, Keys::SplitWatch(SplitViewKeys::Incoming(_)))
+    }
+
+    fn onchain_change_key(&self) -> Result<Option<ChangeNoteKey>, String> {
+        match &self.keys {
+            Keys::SplitWatch(v) => Ok(v.onchain_change_key()),
+            _ => Ok(Some(self.change_key()?)),
+        }
+    }
+
+    fn auth_secret(&self) -> Result<Digest24, String> {
+        match &self.keys {
+            Keys::SplitTree(t) => Ok(t.auth_secret()),
+            _ => Err("wallet does not hold a V2-PIN-8 split authentication secret".into()),
+        }
+    }
+
+    fn auth_key(&self) -> Result<Digest24, String> {
+        match &self.keys {
+            Keys::SplitTree(t) => Ok(t.auth_key()),
+            Keys::SplitWatch(SplitViewKeys::Full(f)) => Ok(f.ak_digest()),
+            _ => Err("wallet does not hold a V2-PIN-8 authentication key".into()),
+        }
     }
 
     fn require_spending(&self) -> Result<(), String> {
@@ -219,13 +279,16 @@ impl WalletIdentity {
             Keys::Tree(t) => t.scheme_tag(),
             Keys::LegacyFixed { .. } => "legacy-keys",
             Keys::Watch(_) => "watch",
+            Keys::SplitTree(_) => "split-v1",
+            Keys::SplitWatch(SplitViewKeys::Full(_)) => "split-watch-fvk",
+            Keys::SplitWatch(SplitViewKeys::Incoming(_)) => "split-watch-ivk",
         }
     }
 
     fn to_json_bytes(&self) -> Result<Zeroizing<Vec<u8>>, String> {
         let mut doc = json!({
-            "version": 3,
-            "note_format": "v2-pin5",
+            "version": 4,
+            "note_format": "v2-pin8",
             "scheme": self.scheme_tag(),
             "mode": self.mode,
             "pool": self.pool,
@@ -235,6 +298,14 @@ impl WalletIdentity {
             Keys::Tree(t) => doc["master"] = json!(hex(t.master_bytes())),
             Keys::Watch(v) => {
                 doc["ivk"] = json!(encode_ivk(v).map_err(|e| format!("{e:?}"))?);
+            }
+            Keys::SplitTree(t) => {
+                doc["master"] = json!(hex(t.account_bytes()));
+                doc["pool_account"] = json!(hex(t.pool()));
+                doc["domain"] = json!(hex(t.domain()));
+            }
+            Keys::SplitWatch(v) => {
+                doc["vk"] = json!(v.encode().map_err(|e| format!("{e:?}"))?);
             }
             Keys::LegacyFixed { .. } => return Err("legacy fixed identity is read-only".into()),
         }
@@ -260,6 +331,22 @@ impl WalletIdentity {
         let pool = s("pool")?;
         let mint = s("mint")?;
         match v.get("version").and_then(Value::as_u64) {
+            Some(4) => {
+                let mode = s("mode")?;
+                match s("scheme")?.as_str() {
+                    "split-v1" => {
+                        let master: [u8; 32] = unhex_fixed(&s("master")?)?;
+                        let pool_acct: [u8; 32] = unhex_fixed(&s("pool_account")?)?;
+                        let domain: [u8; 32] = unhex_fixed(&s("domain")?)?;
+                        Self::from_split_master(&master, pool_acct, domain, &mode, &pool, &mint)
+                    }
+                    "split-watch-fvk" | "split-watch-ivk" => {
+                        let vk = decode_split_vk(&s("vk")?).map_err(|e| format!("{e:?}"))?;
+                        Self::from_keys(Keys::SplitWatch(vk), &mode, &pool, &mint)
+                    }
+                    other => Err(format!("unsupported v4 identity scheme {other}")),
+                }
+            }
             Some(3) => {
                 let mode = s("mode")?;
                 match s("scheme")?.as_str() {
@@ -303,7 +390,7 @@ impl WalletIdentity {
 
     fn public_json(&self) -> Value {
         json!({
-            "note_format": "v2-pin5",
+            "note_format": "v2-pin8",
             "scheme": self.scheme_tag(),
             "mode": self.mode,
             "watch_only": self.is_watch_only(),
@@ -332,6 +419,8 @@ impl WalletIdentity {
         match &self.keys {
             Keys::Tree(t) => t.address(d).map_err(|e| format!("{e:?}")),
             Keys::Watch(v) => v.address(d as usize).map_err(|e| format!("{e:?}")),
+            Keys::SplitTree(t) => t.address_deposit(d).map_err(|e| format!("{e:?}")),
+            Keys::SplitWatch(v) => v.address_deposit(d).map_err(|e| format!("{e:?}")),
             Keys::LegacyFixed { .. } => {
                 if d == 0 {
                     PqAddressV2::decode(&self.address).map_err(|e| format!("{e:?}"))
@@ -347,13 +436,16 @@ impl WalletIdentity {
     }
 
     fn can_derive_more_addresses(&self) -> bool {
-        matches!(&self.keys, Keys::Tree(t) if t.scheme() == KeyScheme::TreeV1)
+        matches!(&self.keys, Keys::SplitTree(_)) || matches!(&self.keys, Keys::Tree(t) if t.scheme() == KeyScheme::TreeV1)
     }
 
     fn owner_table(&self) -> OwnerTable {
         match &self.keys {
             Keys::Tree(t) => t.owner_table(GAP_LIMIT + 1),
             Keys::Watch(v) => v.owner_table(),
+            Keys::SplitTree(t) => t.owner_table(GAP_LIMIT + 1),
+            Keys::SplitWatch(SplitViewKeys::Full(f)) => f.owner_table(GAP_LIMIT + 1, IVK_DEFAULT_ISSUE),
+            Keys::SplitWatch(SplitViewKeys::Incoming(i)) => i.owner_table(),
             Keys::LegacyFixed { .. } => {
                 let mut t = OwnerTable::default();
                 if let Ok(o) = unhex_fixed::<DIGEST24_BYTES>(&self.owner_hex) {
@@ -387,7 +479,25 @@ impl WalletIdentity {
                 let o = encode_digest24_canonical(&owner_key_from_nullifier_key_24(nk));
                 (o == *opening.owner_key_bytes()).then(|| ("legacy".to_string(), *nk))
             }
-            Keys::Watch(_) => None,
+            Keys::SplitTree(t) => t.resolve(opening, table).map(|(r, nk)| (
+                match r {
+                    NoteKeyRef::Address(d) => format!("addr:{d}"),
+                    NoteKeyRef::Issue(k) => format!("issue:{k}"),
+                    NoteKeyRef::Change => "chg".to_string(),
+                    NoteKeyRef::Legacy => "legacy".to_string(),
+                },
+                nk,
+            )),
+            Keys::SplitWatch(SplitViewKeys::Full(f)) => f.resolve(opening, table).map(|(r, nk)| (
+                match r {
+                    NoteKeyRef::Address(d) => format!("addr:{d}"),
+                    NoteKeyRef::Issue(k) => format!("issue:{k}"),
+                    NoteKeyRef::Change => "chg".to_string(),
+                    NoteKeyRef::Legacy => "legacy".to_string(),
+                },
+                nk,
+            )),
+            Keys::Watch(_) | Keys::SplitWatch(SplitViewKeys::Incoming(_)) => None,
         }
     }
 
@@ -408,12 +518,16 @@ impl WalletIdentity {
         match &self.keys {
             Keys::Tree(t) => Ok(t.change_nk_for_spend(input_nk, input_salt).0),
             Keys::LegacyFixed { nk } => Ok(*nk),
-            Keys::Watch(_) => Err("watch-only".into()),
+            Keys::SplitTree(t) => Ok(t.change_nk_for_spend(input_nk, input_salt).0),
+            Keys::Watch(_) | Keys::SplitWatch(_) => Err("watch-only".into()),
         }
     }
 
     fn export_ivk(&self, n_owners: u32) -> Result<String, String> {
         match &self.keys {
+            Keys::SplitTree(t) => t.export_ivk(n_owners, IVK_DEFAULT_ISSUE).map_err(|e| format!("{e:?}")),
+            Keys::SplitWatch(SplitViewKeys::Full(f)) => f.export_ivk(n_owners, IVK_DEFAULT_ISSUE).map_err(|e| format!("{e:?}")),
+            Keys::SplitWatch(SplitViewKeys::Incoming(i)) => i.encode().map_err(|e| format!("{e:?}")),
             Keys::Tree(t) => t.export_ivk(n_owners).map_err(|e| format!("{e:?}")),
             Keys::Watch(v) => {
                 let n = (n_owners as usize).min(v.owners.len());
@@ -446,6 +560,8 @@ impl WalletIdentity {
     /// wallets only (a pre-tree wallet writes untagged change envelopes).
     fn export_fvk(&self, n_owners: u32) -> Result<String, String> {
         match &self.keys {
+            Keys::SplitTree(t) => t.export_fvk().map_err(|e| format!("{e:?}")),
+            Keys::SplitWatch(SplitViewKeys::Full(f)) => f.encode().map_err(|e| format!("{e:?}")),
             Keys::Tree(t) if t.scheme() == KeyScheme::TreeV1 => {
                 t.export_fvk(n_owners).map_err(|e| format!("{e:?}"))
             }
@@ -1415,7 +1531,7 @@ fn cmd_scan_inner(
     let mut total_txs = store["transactions"].as_u64().unwrap_or(0) as usize;
 
     let xw_sk = id.xwing_sk()?;
-    let change_key = id.change_key()?;
+    let change_key = id.onchain_change_key()?;
     let mut new_events_count = 0usize;
     let mut spend_events: Vec<SpendEvent> = store["spend_events"]
         .as_array()
@@ -1594,7 +1710,7 @@ fn cmd_scan_inner(
                 total_carriers += 1;
                 let ctx = NoteContext24::new(master.to_bytes(), d.domain, note_index, cm_bytes)
                     .map_err(|e| format!("{e:?}"))?;
-                match scan_note_24_resilient(Some(&xw_sk), Some(&change_key), &ctx, &payload) {
+                match scan_note_24_resilient(Some(&xw_sk), change_key.as_ref(), &ctx, &payload) {
                     ScanPayloadOutcome24::Recovered(opening) => {
                         decoded.push(Decoded {
                             event_id,
@@ -1634,8 +1750,11 @@ fn cmd_scan_inner(
     // Owner resolution to a fixpoint over the receiving-address window (gap limit
     // `GAP_LIMIT` past the highest matched address), then classification inputs.
     let mut high_water = store["address_high_water"].as_u64().unwrap_or(0) as u32;
-    if let Keys::Tree(t) = &id.keys {
-        table.extend_for(t, high_water);
+    match &id.keys {
+        Keys::Tree(t) => table.extend_for(t, high_water),
+        Keys::SplitTree(t) => t.full_viewing_key().extend_deposit_table(&mut table, high_water),
+        Keys::SplitWatch(SplitViewKeys::Full(f)) => f.extend_deposit_table(&mut table, high_water),
+        _ => {}
     }
     let mut resolved_notes: Vec<Value> = Vec::new();
     let mut unresolved_out: Vec<Value> = Vec::new();
@@ -1648,8 +1767,8 @@ fn cmd_scan_inner(
             if !c.from_payload && found_events.contains(&c.event_id) {
                 continue;
             }
-            let (key_ref, nf_bytes): (String, [u8; DIGEST24_BYTES]) = if watch_only {
-                let ours = c.change_kind
+            let (key_ref, nf_bytes): (String, [u8; DIGEST24_BYTES]) = if watch_only && !id.is_split_fvk_watch() {
+                let ours = (!id.is_split_ivk_watch() && c.change_kind)
                     || table.index_of(c.opening.owner_key_bytes()).is_some()
                     || table.issue_index_of(c.opening.owner_key_bytes()).is_some();
                 if !ours {
@@ -1663,14 +1782,20 @@ fn cmd_scan_inner(
                 if let Some(rest) = kr.strip_prefix("addr:") {
                     let dd: u32 = rest.parse().unwrap_or(0);
                     high_water = high_water.max(dd);
-                    if let Keys::Tree(t) = &id.keys {
-                        table.extend_for(t, dd);
+                    match &id.keys {
+                        Keys::Tree(t) => table.extend_for(t, dd),
+                        Keys::SplitTree(t) => t.full_viewing_key().extend_deposit_table(&mut table, dd),
+                        Keys::SplitWatch(SplitViewKeys::Full(f)) => f.extend_deposit_table(&mut table, dd),
+                        _ => {}
                     }
                 }
                 if let Some(rest) = kr.strip_prefix("issue:") {
                     let kk: u32 = rest.parse().unwrap_or(0);
-                    if let Keys::Tree(t) = &id.keys {
-                        table.extend_issue_for(t, kk);
+                    match &id.keys {
+                        Keys::Tree(t) => table.extend_issue_for(t, kk),
+                        Keys::SplitTree(t) => t.full_viewing_key().extend_issue_table(&mut table, kk),
+                        Keys::SplitWatch(SplitViewKeys::Full(f)) => f.extend_issue_table(&mut table, kk),
+                        _ => {}
                     }
                 }
                 let nf = derive_note_nullifier_24(&nk, &c.opening.salt());
@@ -1793,7 +1918,9 @@ fn cmd_scan_inner(
 
     let mut out = summary["display"].clone();
     if watch_only {
-        out["spent_status"] = json!(if id.tag_key().is_some() {
+        out["spent_status"] = json!(if id.is_split_fvk_watch() {
+            "tracked by nullifier (full viewing key)"
+        } else if id.tag_key().is_some() {
             "tracked through spend tags (full viewing key)"
         } else {
             "unknown (incoming viewing key)"
@@ -1853,13 +1980,34 @@ fn pick_spendable_note(
 /// Receiving-address owner table covering the recorded gap window.
 fn spend_table(id: &WalletIdentity, store: &Value) -> OwnerTable {
     let mut t = id.owner_table();
-    if let Keys::Tree(tree) = &id.keys {
-        t.extend_for(tree, store["address_high_water"].as_u64().unwrap_or(0) as u32);
-        for n in store["recovered_notes"].as_array().into_iter().flatten() {
-            if let Some(k) = n["key_ref"].as_str().and_then(|k| k.strip_prefix("issue:")) {
-                t.extend_issue_for(tree, k.parse().unwrap_or(0));
+    let hw = store["address_high_water"].as_u64().unwrap_or(0) as u32;
+    match &id.keys {
+        Keys::Tree(tree) => {
+            t.extend_for(tree, hw);
+            for n in store["recovered_notes"].as_array().into_iter().flatten() {
+                if let Some(k) = n["key_ref"].as_str().and_then(|k| k.strip_prefix("issue:")) {
+                    t.extend_issue_for(tree, k.parse().unwrap_or(0));
+                }
             }
         }
+        Keys::SplitTree(tree) => {
+            let fvk = tree.full_viewing_key();
+            fvk.extend_deposit_table(&mut t, hw);
+            for n in store["recovered_notes"].as_array().into_iter().flatten() {
+                if let Some(k) = n["key_ref"].as_str().and_then(|k| k.strip_prefix("issue:")) {
+                    fvk.extend_issue_table(&mut t, k.parse().unwrap_or(0));
+                }
+            }
+        }
+        Keys::SplitWatch(SplitViewKeys::Full(fvk)) => {
+            fvk.extend_deposit_table(&mut t, hw);
+            for n in store["recovered_notes"].as_array().into_iter().flatten() {
+                if let Some(k) = n["key_ref"].as_str().and_then(|k| k.strip_prefix("issue:")) {
+                    fvk.extend_issue_table(&mut t, k.parse().unwrap_or(0));
+                }
+            }
+        }
+        _ => {}
     }
     t
 }
@@ -2356,9 +2504,22 @@ impl OpenOptionsExt0600 for fs::OpenOptions {
 /// - `--mode signature-only --key-file K` (also the default with `--key-file`): the key file
 ///   seed is the account seed of the pre-key-tree scheme (single address; migrate to leave it);
 /// - `--ivk-file F`: watch-only wallet from an exported incoming viewing key.
-fn build_identity(args: &[String], pool: &str, mint: &str) -> Result<WalletIdentity, String> {
-    if let Some(f) = arg_val(args, "--ivk-file") {
+fn build_identity(
+    args: &[String],
+    pool: &str,
+    mint: &str,
+    pool_account: [u8; 32],
+    domain: [u8; 32],
+) -> Result<WalletIdentity, String> {
+    if let Some(f) = arg_val(args, "--fvk-file").or_else(|| arg_val(args, "--ivk-file")) {
         let s = read_secret_file_trimmed(f)?;
+        if s.starts_with(FVK2_PREFIX) || s.starts_with(IVK2_PREFIX) {
+            let v = decode_split_vk(&s).map_err(|e| format!("bad split viewing key: {e:?}"))?;
+            if *v.pool() != pool_account || *v.domain() != domain {
+                return Err("viewing key pool/domain scope mismatch".into());
+            }
+            return WalletIdentity::from_keys(Keys::SplitWatch(v), "watch-only", pool, mint);
+        }
         let v = decode_ivk(&s).map_err(|e| format!("bad viewing key: {e:?}"))?;
         return WalletIdentity::from_keys(Keys::Watch(v), "watch-only", pool, mint);
     }
@@ -2376,12 +2537,12 @@ fn build_identity(args: &[String], pool: &str, mint: &str) -> Result<WalletIdent
             if let Some(pf) = phrase_file {
                 let phrase = read_secret_file_trimmed(pf)?;
                 let m = mnemonic_to_master(&phrase).map_err(|e| format!("bad backup phrase: {e:?}"))?;
-                WalletIdentity::from_master(KeyScheme::TreeV1, &m, "random", pool, mint)
+                WalletIdentity::from_split_master(&m, pool_account, domain, "random", pool, mint)
             } else {
                 let m = random_master().map_err(|e| format!("{e:?}"))?;
                 let phrase = Zeroizing::new(master_to_mnemonic(&m));
                 show_and_confirm_phrase(&phrase, args)?;
-                WalletIdentity::from_master(KeyScheme::TreeV1, &m, "random", pool, mint)
+                WalletIdentity::from_split_master(&m, pool_account, domain, "random", pool, mint)
             }
         }
         "solflare-password" => {
@@ -2392,13 +2553,13 @@ fn build_identity(args: &[String], pool: &str, mint: &str) -> Result<WalletIdent
             let sig = wallet_signature(&sk);
             let m = master_from_signature_and_password(&sig, &pw, &sk.verifying_key().to_bytes())
                 .map_err(|e| format!("password mode: {e:?}"))?;
-            WalletIdentity::from_master(KeyScheme::TreeV1, &m, "solflare-password", pool, mint)
+            WalletIdentity::from_split_master(&m, pool_account, domain, "solflare-password", pool, mint)
         }
         "signature-only" => {
             let kf = key_file.ok_or("signature-only mode needs --key-file")?;
             let sk = load_keypair_seed(Path::new(kf))?;
             let mut seed = sk.to_bytes();
-            let id = WalletIdentity::from_master(KeyScheme::Legacy, &seed, "signature-only", pool, mint);
+            let id = WalletIdentity::from_split_master(&seed, pool_account, domain, "signature-only", pool, mint);
             seed.zeroize();
             id
         }
@@ -2448,7 +2609,7 @@ fn cmd_init(args: &[String]) -> Result<(), String> {
     ensure_private_dir(&store_dir)?;
     let _lock = file_lock::LockGuard::acquire(&store_dir.join(".lock"))?;
 
-    let id = build_identity(args, &pool.to_string(), &mint.to_string())?;
+    let id = build_identity(args, &pool.to_string(), &mint.to_string(), master.to_bytes(), domain)?;
     id.save_encrypted(&store_dir.join(IDENTITY_FILE), &secret, kdf_rounds)?;
 
     let store_doc = json!({
@@ -2570,7 +2731,7 @@ fn cmd_balance(args: &[String]) -> Result<(), String> {
         "events_count": store_doc["events"].as_array().map(|a| a.len()).unwrap_or(0),
         "display": store_doc.get("last_display").cloned().unwrap_or(json!({"totals": [], "notes": [], "warnings": []})),
         "watch_only": id.is_watch_only(),
-        "spent_status": if id.is_watch_only() { if id.tag_key().is_some() { "tracked through spend tags (full viewing key)" } else { "unknown (incoming viewing key)" } } else { "tracked" },
+        "spent_status": if id.is_watch_only() { if id.is_split_fvk_watch() { "tracked by nullifier (full viewing key)" } else if id.tag_key().is_some() { "tracked through spend tags (full viewing key)" } else { "unknown (incoming viewing key)" } } else { "tracked" },
         "pending_spends": store_doc["pending_spends"].as_array().map(|a| a.len()).unwrap_or(0),
         "address_high_water": store_doc["address_high_water"],
     });
@@ -3755,9 +3916,12 @@ fn cmd_spend_one_loaded(
     let input_cm_hex = input_note["commitment"].as_str().ok_or("input cm")?.to_string();
     let input_salt_d = dg24(&input_note["salt"])?;
     let nk_d = dg24(&input_note["key"])?;
+    let auth_secret_d = id.auth_secret()?;
+    let ak_d = id.auth_key()?;
     let chg_nk = id.change_nk(&nk_d, &input_salt_d)?;
-    let chg_owner_default =
-        hex(&encode_digest24_canonical(&owner_key_from_nullifier_key_24(&chg_nk)));
+    let chg_owner_default = hex(&encode_digest24_canonical(
+        &aspis_statement::poseidon24::split_owner(&ak_d, &chg_nk),
+    ));
     let change_val = input_val.checked_sub(need).ok_or("insufficient balance")?;
 
     // Expiry: the pool accepts the payment while its clock slot is <= expiry_slot. Default window 900 slots.
@@ -3784,7 +3948,9 @@ fn cmd_spend_one_loaded(
     cfg["change_key"] = json!(id.change_key_hex);
     cfg["xwing_public"] = json!(id.xwing_public_hex);
     cfg["xwing_seed"] = json!(id.xwing_seed_hex);
-    cfg["input"] = input_note.clone();
+    let mut in_with_auth = input_note.clone();
+    in_with_auth["auth_secret"] = json!(hex(&encode_digest24_canonical(&auth_secret_d)));
+    cfg["input"] = in_with_auth;
     if let Some(tk) = id.tag_key() {
         cfg["spent_tag_key"] = json!(hex(&tk));
     }
@@ -3838,7 +4004,7 @@ fn cmd_spend_one_loaded(
             Some((v, s, a)) if v == change_val && a == asset_id => (s, chg_owner_default.clone()),
             _ => {
                 let chg =
-                    construct_withdrawal_change_24(&nk_d, &input_salt_d, &chg_nk, change_val, asset_id)
+                    construct_withdrawal_change_split_24(&nk_d, &input_salt_d, &ak_d, &chg_nk, change_val, asset_id)
                         .map_err(|e| format!("{e:?}"))?;
                 let op = chg.opening();
                 let s_hex = hex(op.salt_bytes());
@@ -3859,11 +4025,12 @@ fn cmd_spend_one_loaded(
         let pq = PqAddressV2::decode(to_str).map_err(|e| format!("invalid aspis1 address: {e:?}"))?;
         let rcp_owner_d =
             decode_digest24_canonical(pq.owner_key()).map_err(|_| "bad recipient owner")?;
-        let (rcp, chg) = construct_transfer_outputs_24(
+        let (rcp, chg) = construct_transfer_outputs_split_24(
             &nk_d,
             &input_salt_d,
             &rcp_owner_d,
             amount,
+            &ak_d,
             &chg_nk,
             change_val,
             asset_id,
@@ -4150,14 +4317,17 @@ fn cmd_issue_address(args: &[String]) -> Result<(), String> {
     let secret = load_unlock_secret(args, "--passphrase-file", "--passphrase-env", "--store-key-file")?;
     let _lock = file_lock::LockGuard::acquire(&store_dir.join(".lock"))?;
     let id = WalletIdentity::load_encrypted(&store_dir.join(IDENTITY_FILE), &secret)?;
-    let Keys::Watch(v) = &id.keys else {
-        return Err("issue-address is for watch-only wallets; a spending wallet uses new-address".into());
-    };
     let mut store_doc = load_store(&store_dir, &id)?;
-    let k = store_doc["next_issue"].as_u64().unwrap_or(0) as usize;
-    let a = v
-        .issue_address(k)
-        .map_err(|_| format!("issue range exhausted after {k} addresses; export a fresh viewing key from the spending wallet"))?;
+    let k = store_doc["next_issue"].as_u64().unwrap_or(0) as u32;
+    let a = match &id.keys {
+        Keys::SplitWatch(v) => v
+            .address_issue(k)
+            .map_err(|_| format!("issue range exhausted after {k} addresses; export a fresh viewing key from the spending wallet"))?,
+        Keys::Watch(v) => v
+            .issue_address(k as usize)
+            .map_err(|_| format!("issue range exhausted after {k} addresses; export a fresh viewing key from the spending wallet"))?,
+        _ => return Err("issue-address is for watch-only wallets; a spending wallet uses new-address".into()),
+    };
     store_doc["next_issue"] = json!(k + 1);
     save_store(&store_dir, &id, &store_doc)?;
     println!(

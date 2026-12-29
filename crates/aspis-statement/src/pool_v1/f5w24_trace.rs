@@ -275,12 +275,24 @@ fn build_common_24(
     input: &PairInputNoteWitness24,
     asset: M31,
 ) -> Result<(Digest24, Digest24, Digest24, [M31; 24]), ()> {
-    let owner = write_sponge_24(trace, 0, DOMAIN_OWNER_KEY, &input.nullifier_key);
+    if !crate::poseidon24::digest24_canonical(&input.auth_secret)
+        || !crate::poseidon24::digest24_canonical(&input.nullifier_key)
+    {
+        return Err(());
+    }
+    let ak = write_sponge_24(trace, 3, crate::poseidon24::AUTH_DOMAIN, &input.auth_secret);
+    let mut pre = [M31::ZERO; 24];
+    pre[10..20].copy_from_slice(&ak);
+    pre[23] = crate::poseidon24::OWNER_TWEAK;
+    let mut absorb = [M31::ZERO; POSEIDON24_RATE];
+    absorb[..10].copy_from_slice(&input.nullifier_key);
+    let out = write_permutation_24(trace, 0, pre, absorb);
+    let owner: Digest24 = [
+        out[0], out[1], out[2], out[3], out[4],
+        out[5], out[6], out[7], out[8], out[9],
+    ];
     let inp = note_input_24(&owner, &input.salt, input.value, asset);
     let input_leaf = write_sponge_24(trace, 1, DOMAIN_NOTE, &inp);
-    // Block 3 is canonical zero-input permutation (unused 3rd block slot).
-    let _ = write_permutation_24(trace, 3, [M31::ZERO; 24], [M31::ZERO; POSEIDON24_RATE]);
-
     if input.selected_second && input.pair_leaf.second_occupied == M31::ZERO {
         return Err(());
     }

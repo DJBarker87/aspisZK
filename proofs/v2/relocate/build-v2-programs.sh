@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the four V2-PIN-7 programs (SBF v3) from the main tree and compare them with the pinned hashes.
+# Build the four V2-PIN-8 programs (SBF v3) from the main tree and compare them with the pinned hashes.
 #
 #   build/programs/build-v2-programs.sh WORK_DIR [REPO_ROOT]
 #
@@ -9,7 +9,7 @@
 # is not edited.  Every build runs in its own systemd scope (MemoryHigh 6G, MemoryMax 8G, MemorySwapMax 0, -j3)
 # with a fresh target directory that is removed afterwards.  Requires cargo-build-sbf with platform tools v1.57.
 # Output: WORK_DIR/elf/*.so, WORK_DIR/elf/build.tsv, and an exit status of 0 only if all four hashes equal
-# proofs/v2/pin21/pin21-elf.tsv.
+# proofs/v2/pin24/receipts/pin24-elf.tsv.
 set -euo pipefail
 W=$(mkdir -p "${1:?work directory}" && cd "$1" && pwd)
 ROOT=$(cd "${2:-$(dirname "$0")/../..}" && pwd)
@@ -50,5 +50,5 @@ while IFS=$'\t' read -r name bytes sha _; do
   got=$(sha256sum "$W/elf/$name" | cut -d' ' -f1); size=$(stat -c %s "$W/elf/$name")
   printf '%s\t%s\t%s\n' "$name" "$size" "$got" >>"$W/elf/build.tsv"
   if [[ $got == "$sha" && $size == "$bytes" ]]; then echo "MATCH $name $size $got"; else echo "DIFFER $name $size $got (pinned $sha)"; rc=1; fi
-done <"$ROOT/proofs/v2/pin21/pin21-elf.tsv"
+done <"$ROOT/proofs/v2/pin24/receipts/pin24-elf.tsv"
 exit $rc

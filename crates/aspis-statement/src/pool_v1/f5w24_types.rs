@@ -796,6 +796,7 @@ pub fn pair_forest_output_lane_24(nullifier: &Digest24) -> Result<u8, ()> {
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PairInputNoteWitness24 {
+    pub auth_secret: Digest24,
     pub nullifier_key: Digest24,
     pub value: u32,
     pub salt: Digest24,

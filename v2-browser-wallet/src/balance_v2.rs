@@ -11,7 +11,7 @@
 
 use crate::balance_summary_v2::summarize_balance_24_with_skipped;
 use crate::history_v2::{outgoing_history, spent_inputs, Candidate, SpendEvent};
-use crate::keys_v2::{decode_ivk, KeyScheme, KeyTree};
+use crate::keys_v2::{decode_ivk, decode_split_vk, KeyScheme, KeyTree, SplitKeyTree, FVK2_PREFIX, IVK2_PREFIX};
 use crate::scan_resolve_v2::{resolve_decoded, Decoded24, Resolver};
 use crate::envelope_v2::{
     decode_carrier_24, scan_note_24_resilient, NoteContext24, ScanPayloadOutcome24,
@@ -160,13 +160,32 @@ pub fn flow_balance_tree(
             cands.push(Candidate { label: to.clone(), owner: *pq.owner_key() });
         }
     }
-    let mut out = if let Some(ivk) = k["ivk"].as_str() {
+    let mut out = if let Some(vk_str) = k["vk"].as_str().or_else(|| {
+        k["ivk"].as_str().filter(|s| s.starts_with(FVK2_PREFIX) || s.starts_with(IVK2_PREFIX))
+    }) {
+        let dep = deployment24(&v).map_err(err)?;
+        let vk = decode_split_vk(vk_str).map_err(err)?;
+        if *vk.pool() != dep.master().to_bytes() || *vk.domain() != dep.domain {
+            return Err(err("viewing key pool/domain scope mismatch"));
+        }
+        balance_inner_with(
+            &v, Some(vk.xwing_sk()), vk.onchain_change_key(), Resolver::SplitWatch(&vk),
+            high_water, &carried, &cands, &sent, txs, snapshot_rows,
+        )?
+    } else if let Some(ivk) = k["ivk"].as_str() {
         let vk = decode_ivk(ivk).map_err(err)?;
-        let out = balance_inner_with(
+        balance_inner_with(
             &v, Some(vk.xwing_sk()), Some(vk.change_note_key()), Resolver::Watch(&vk),
             high_water, &carried, &cands, &sent, txs, snapshot_rows,
-        )?;
-        out
+        )?
+    } else if k["scheme"].as_str() == Some("split-v1") {
+        let dep = deployment24(&v).map_err(err)?;
+        let master: [u8; 32] = unhex_fixed(k["master"].as_str().ok_or_else(|| err("master"))?).map_err(err)?;
+        let tree = SplitKeyTree::new(&master, dep.master().to_bytes(), dep.domain);
+        let (xw, ck) = tree.viewing_keys();
+        balance_inner_with(
+            &v, Some(xw), Some(ck), Resolver::SplitTree(&tree), high_water, &carried, &cands, &sent, txs, snapshot_rows,
+        )?
     } else {
         let scheme = match k["scheme"].as_str() {
             Some("legacy") => KeyScheme::Legacy,

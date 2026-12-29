@@ -1,4 +1,4 @@
-import init,{native_vault_address,spl_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,flow_identity,flow_notes_keyed,flow_change_keyed,flow_deposit,keys_note_nk,keys_tag_key,keys_change_nk,keys_pick_uniform,keys_owner_table,opfs_seal,opfs_open,BrowserPayment,c1_subtrees_range,c2_subtrees_range,folded_subtrees_range} from './pkg/v2_browser_wallet.js';
+import init,{native_vault_address,spl_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,flow_identity,flow_notes_split,flow_change_split,flow_deposit,keys_auth_secret_split,keys_note_nk_split,keys_change_nk_split,keys_pick_uniform,keys_owner_table_split,opfs_seal,opfs_open,BrowserPayment,c1_subtrees_range,c2_subtrees_range,folded_subtrees_range} from './pkg/v2_browser_wallet.js';
 import {scanBalance} from './balance.js';
 import {expirySlot} from './expiry.js';
 import {planSplit,maxPayable,newJournal,journalView,journalDone,remainingAmount,settledParts,unknownParts,checkPart,markSubmitted,markSettled,revertSubmitted,reconcile} from './split.js';
@@ -35,7 +35,7 @@ function pickProverThreads(requested,forceSingle){
  const target=Number.isFinite(requested)&&requested>0?Math.trunc(requested):Math.min(8,hw);
  return Math.max(1,Math.min(16,target));
 }
-export const WASM_INTEGRITY='sha256-txfvMEmew0faQuxxs4T7m4ppXLzwyHhIb8C2rVtpUS8=';
+export const WASM_INTEGRITY='sha256-nGoSvFeL1+H0sCdaQY6h/x+LOlapYuMbOEvkkBmAEjE=';
 export async function getWasmModule(){
  if(!cachedWasmModule){
   cachedWasmModule=fetch('./pkg/v2_browser_wallet_bg.wasm',{integrity:WASM_INTEGRITY}).then(r=>{if(!r.ok)throw Error(`wasm fetch ${r.status}`);return r.arrayBuffer();}).then(b=>WebAssembly.compile(b));
@@ -126,7 +126,7 @@ function stripSpendingKey(obj){
  if(Array.isArray(obj))return obj.map(stripSpendingKey);
  const out={};
  for(const [k,v] of Object.entries(obj)){
-  if(k==='key')continue;
+  if(k==='key'||k==='auth_secret')continue;
   out[k]=stripSpendingKey(v);
  }
  return out;
@@ -173,8 +173,11 @@ export async function handleFlow(data){
     const scanSaved=()=>secretBridge.load(skey+'-scan')||{high_water:0,unresolved:[]};
     const nextAddress=()=>Number(secretBridge.load(skey+'-next-address'))||1;
     const windowTop=()=>Math.max(scanSaved().high_water||0,nextAddress());
-    const nkFor=note=>tree?keys_note_nk(identity.master,identity.scheme,JSON.stringify(note),windowTop()):identity.key;
-    const changeNkFor=(nk,salt)=>tree?keys_change_nk(identity.master,identity.scheme,nk,salt):identity.key;
+    const splitPool=identity.pool_account||d.pool_account;
+    const splitDom=identity.domain||d.domain;
+    const authSecretFor=()=>keys_auth_secret_split(identity.master,splitPool,splitDom);
+    const nkFor=note=>keys_note_nk_split(identity.master,splitPool,splitDom,JSON.stringify(note),windowTop());
+    const changeNkFor=(nk,salt)=>JSON.parse(keys_change_nk_split(identity.master,splitPool,splitDom,nk,salt)).nk;
     // Uniform random choice among the notes that cover `need` (CSPRNG in wasm); the largest note
     // is returned only to produce the usual "Max" message when none is sufficient.
     const pick=(need=0)=>{
@@ -219,7 +222,7 @@ export async function handleFlow(data){
      try{
       const notes=secretBridge.load(skey+'-notes');
       let scanState=null;
-      if(tree){const sv=scanSaved();scanState=identity.watch_only?{ivk:identity.ivk,high_water:sv.high_water,unresolved:sv.unresolved}:{scheme:identity.scheme,master:identity.master,high_water:sv.high_water,unresolved:sv.unresolved,payees:secretBridge.load(skey+'-payees')||[],sent:secretBridge.load(skey+'-sentlog')||{}};}
+      if(tree){const sv=scanSaved();scanState=identity.watch_only?{vk:identity.vk||identity.ivk,high_water:sv.high_water,unresolved:sv.unresolved}:{scheme:'split-v1',master:identity.master,high_water:sv.high_water,unresolved:sv.unresolved,payees:secretBridge.load(skey+'-payees')||[],sent:secretBridge.load(skey+'-sentlog')||{}};}
       balance=await scanBalance(bridge,data.config,identity,[notes?.input,notes?.change,...storedWithdrawChanges(secretBridge,skey)].filter(Boolean),scanState);
       if(scanState?.after?.history){lastHistory=scanState.after.history;secretBridge.store(skey+'-history',lastHistory);}
       if(scanState?.after)secretBridge.store(skey+'-scan',{high_water:Math.max(scanState.after.high_water||0,scanSaved().high_water||0),unresolved:scanState.after.unresolved||[]});
@@ -270,7 +273,6 @@ export async function handleFlow(data){
      outcome={owner:identity.owner,view_public:identity.view_public,xwing_public:identity.xwing_public,address:identity.address,fingerprint:identity.fingerprint,note_format:identity.note_format,stage:bridge.load(key+'-payment-complete')?4:bridge.load(key+'-deposit-submitted')?3:data.role==='recipient'?4:2};
     }else{
      const v={...data.config,connected:data.connected,view:identity.view,view_public:identity.view_public,change_key:identity.change_key,xwing_seed:identity.xwing_seed,xwing_public:identity.xwing_public};
-     if(tree&&!watch&&['payment','withdrawal'].includes(data.step)){const tk=keys_tag_key(identity.master,identity.scheme);if(tk)v.spent_tag_key=tk;}
      if(data.step==='deposit'){
       reconcileDeposit();
       if(!amountOk(data.amount))throw Error('invalid deposit amount');
@@ -280,7 +282,7 @@ export async function handleFlow(data){
        // counter is stored before the deposit is built so a retry never reuses an address.
        const d=Math.max(1,nextAddress(),(scanSaved().high_water||0)+1);
        secretBridge.store(skey+'-next-address',d+1);
-       depOwner=JSON.parse(keys_owner_table(identity.master,identity.scheme,d+1))[d];
+       depOwner=JSON.parse(keys_owner_table_split(identity.master,splitPool,splitDom,d+1))[d];
       }
       Object.assign(v,{amount:data.amount,input:{owner:depOwner,value:data.amount,asset:assetId}});
       if(data.lane_id!==undefined)v.lane_id=data.lane_id;
@@ -340,8 +342,9 @@ export async function handleFlow(data){
        const own=part?plannedNote():pick(data.amount+fee.amount);if(!own)throw Error('no private balance to send');
        if(!amountOk(data.amount)||data.amount+fee.amount>own.value)throw Error(`Max ${Math.max(0,own.value-fee.amount)}`);
        const nk=nkFor(own);
-       const fresh=JSON.parse(flow_notes_keyed((data.recipient||v.recipient_identity||identity).owner,own.value,data.amount,fee.amount,nk,own.salt,changeNkFor(nk,own.salt),assetId));
-       Object.assign(v,{input:{...own,key:nk},recipient:fresh.recipient,change:fresh.change});
+       const sk=authSecretFor();
+       const fresh=JSON.parse(flow_notes_split((data.recipient||v.recipient_identity||identity).owner,own.value,data.amount,fee.amount,nk,own.salt,identity.ak,changeNkFor(nk,own.salt),assetId));
+       Object.assign(v,{input:{...own,key:nk,auth_secret:sk},recipient:fresh.recipient,change:fresh.change});
        const rcp=data.recipient||v.recipient_identity||identity;
        v.recipient_view=rcp.view_public;v.recipient_xwing=rcp.xwing_public;v.recipient_address=rcp.address;
       }else if(data.step==='withdrawal'){
@@ -379,8 +382,9 @@ export async function handleFlow(data){
        // Faerie Gold V2-PIN-5 (Option D1 + Option B3): change_salt is derived via Block 29 squeeze (DOMAIN_CHANGE_SALT) from derive_nullifier_state_24(nk, note.salt);
        // keyed per input note (commit a323335c43d) so retries reuse the same change note.
        const wnk=nkFor(note);
-       const change=withdrawChangeFor(secretBridge,skey,note,changeValue,()=>JSON.parse(flow_change_keyed(changeValue,wnk,note.salt,changeNkFor(wnk,note.salt),assetId)));
-       Object.assign(v,{input:{...note,key:wnk},recipient:note,change,withdrawal:true,amount:data.amount});
+       const wsk=authSecretFor();
+       const change=withdrawChangeFor(secretBridge,skey,note,changeValue,()=>JSON.parse(flow_change_split(changeValue,wnk,note.salt,identity.ak,changeNkFor(wnk,note.salt),assetId)));
+       Object.assign(v,{input:{...note,key:wnk,auth_secret:wsk},recipient:note,change,withdrawal:true,amount:data.amount});
       }else throw Error('unknown step');
 
       postMessage({phase:'proving'});ui({t:'stage',id:'prove',state:'active'});

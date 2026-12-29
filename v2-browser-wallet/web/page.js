@@ -1,4 +1,4 @@
-import init,{bridge_verify,bridge_public,flow_identity_from_seed,native_vault_address,spl_vault_address,keys_identity,keys_identity_watch,keys_account_master,keys_export_ivk,keys_export_fvk,keys_issue_address,disclosure_context,disclosure_build,disclosure_verify,keys_phrase_from_master,keys_new_master} from './pkg/v2_browser_wallet.js';
+import init,{bridge_verify,bridge_public,flow_identity_from_seed,native_vault_address,spl_vault_address,keys_identity_split,keys_identity_watch_split,keys_account_master,keys_export_ivk_split,keys_export_fvk_split,keys_issue_address_split,disclosure_context,disclosure_build,disclosure_verify,keys_phrase_from_master,keys_new_master} from './pkg/v2_browser_wallet.js';
 import {chooseKeyMode} from './modes.js';
 import {saveMaster} from './seedstore.js';
 import {getWasmModule} from './flow-worker.js';
@@ -127,12 +127,13 @@ const accountCount=()=>{try{return Math.max(3,Number(localStorage.getItem(COUNT_
 async function deriveAccount(n){
  if(keyState.mode==='signature')return {identity:JSON.parse(flow_identity_from_seed(await hkdf(sig,`account/${n}`))),sol:n?bridge_public(await hkdf(sig,`solana/${n}`)):null};
  const am=keys_account_master(keyState.master,n);
- return {identity:JSON.parse(keys_identity(am,'tree-v1',0)),sol:n?bridge_public(unhex(keys_account_master(keyState.master,1000000+n))):null};
+ const d=config.deployment;
+ return {identity:JSON.parse(keys_identity_split(am,d.pool_account,d.domain,0)),sol:n?bridge_public(unhex(keys_account_master(keyState.master,1000000+n))):null};
 }
 const publicAccounts=()=>accounts.map(a=>({owner:a.owner,address:a.address,fingerprint:a.fingerprint,xwing_public:a.xwing_public}));
 async function deriveAccounts(){
  await init({module_or_path:await getWasmModule()});accounts=[];sol=[];
- if(keyState.mode==='watch'){accounts.push(JSON.parse(keys_identity_watch(keyState.ivk,0)));sol.push(null);window.v2Accounts=publicAccounts();return;}
+ if(keyState.mode==='watch'){const d=config.deployment;accounts.push(JSON.parse(keys_identity_watch_split(keyState.ivk,d.pool_account,d.domain,0)));sol.push(null);window.v2Accounts=publicAccounts();return;}
  for(let n=0;n<accountCount();n++){const r=await deriveAccount(n);accounts.push(r.identity);sol.push(r.sol);}
  window.v2Accounts=publicAccounts();
 }
@@ -244,12 +245,12 @@ function setupKeyTools(){
  for(const id of ['#open-shield','#open-send'])$(id).hidden=mode==='watch';
  note.textContent={phrase:'Your recovery phrase restores this wallet on any device.',password:'This wallet is protected by your password if your Solana key is ever exposed. To restore it you need your Solana wallet and the same password.',signature:'This wallet comes from your Solana signature alone. Moving to a wallet with a recovery phrase protects it if that signature is ever exposed.',watch:'Watch-only: this wallet cannot send or deposit.'}[mode];
  $('#show-phrase').onclick=()=>{out.value=keys_phrase_from_master(keyState.master);out.hidden=false;};
- $('#export-ivk').onclick=()=>{out.value=keys_export_ivk(accounts[0].master,'tree-v1',64);out.hidden=false;note.textContent='This viewing key shows what this wallet receives. It cannot spend. Anyone who has it can see your incoming payments.';};
+ $('#export-ivk').onclick=()=>{const d=config.deployment;out.value=keys_export_ivk_split(accounts[0].master,d.pool_account,d.domain,64,64);out.hidden=false;note.textContent='This incoming viewing key (aspisivk2:) shows incoming payments at the listed addresses. It cannot spend or detect spends.';};
  $('#migrate').onclick=()=>migrateToNewWallet();
- $('#export-fvk').onclick=()=>{out.value=keys_export_fvk(accounts[0].master,'tree-v1',64);out.hidden=false;note.textContent='This full viewing key shows what this wallet receives and sends, with amounts. It cannot spend and does not show who was paid. Anyone who has it can see your balance and activity.';};
+ $('#export-fvk').onclick=()=>{const d=config.deployment;out.value=keys_export_fvk_split(accounts[0].master,d.pool_account,d.domain);out.hidden=false;note.textContent='This full viewing key (aspisfvk2:) detects every incoming payment and every spend by nullifier and can issue receiving addresses. It cannot spend.';};
  $('#issue-address').onclick=()=>{
-  const slot='v2-issue-'+accounts[0].owner.slice(0,16);let k=Number(localStorage.getItem(slot)||0);
-  try{const a=JSON.parse(keys_issue_address(keyState.ivk,k));localStorage.setItem(slot,String(k+1));out.value=a.address;out.hidden=false;window.v2Issued=[...(window.v2Issued||[]),a];note.textContent=`Receiving address ${k+1} (${a.remaining} left in this viewing key). The wallet that owns this key finds payments sent to it.`;}
+  const d=config.deployment,slot='v2-issue-'+accounts[0].owner.slice(0,16);let k=Number(localStorage.getItem(slot)||0);
+  try{const a=JSON.parse(keys_issue_address_split(keyState.ivk,d.pool_account,d.domain,k));localStorage.setItem(slot,String(k+1));out.value=a.address;out.hidden=false;window.v2Issued=[...(window.v2Issued||[]),a];note.textContent=`Receiving address ${k+1} (${a.remaining} left in this viewing key). The wallet that owns this key finds payments sent to it.`;}
   catch(e){note.textContent=String(e).replace(/^"|"$/g,'');}
  };
  $('#payee-add').onclick=async()=>{const a=$('#payee-address').value.trim(),l=$('#payee-label').value.trim();if(!/^aspis1/.test(a)){$('#disclosure-msg').textContent='Enter an Aspis address';return;}$('#payee-address').value='';$('#payee-label').value='';await step('balance',{background:true,payees:[{address:a,label:l||a}]});};
@@ -261,7 +262,7 @@ async function migrateToNewWallet(){
  const out=$('#keys-out');out.value=words;out.hidden=false;
  if(params.get('provider')!=='test'&&!confirm('Write down the 24 words shown in the box, then press OK. The wallet is only saved after you confirm.'))return;
  await saveMaster(master);
- const idn=JSON.parse(keys_identity(master,'tree-v1',0));
+ const idn=JSON.parse(keys_identity_split(master,config.deployment.pool_account,config.deployment.domain,0));
  const rcp={owner:idn.owner,view_public:idn.view_public,xwing_public:idn.xwing_public,address:idn.address};
  window.v2Migration={recovery_phrase_shown:true,payments:0,new_address:idn.address};
  for(let guard=0;guard<64;guard++){

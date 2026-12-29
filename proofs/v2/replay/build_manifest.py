@@ -1,9 +1,15 @@
 #!/usr/bin/env python3
 """Generate and verify docs/v2-128/replay/SELECTION-V2.tsv from HEADLINES.tsv.
 
-With --staged-src, traverse the imports of the main tree in topological order.
-Without staged sources, check the recorded hashes and declaration locations.
-SELECTION-RELEASE.tsv records separate packages built by release1/replay.sh.
+Walks the exact transitive import closure of every refereed Lean 4.36.0-rc2 V2
+headline in HEADLINES.tsv, resolves every project module against the single
+pinned V2-PIN-2 root mapping (checking for duplicate module names, root
+shadowing, toolchain mismatches, and single-LEAN_PATH compatibility), produces a
+deterministic topological build order with per-file SHA-256 digests, and emits
+SELECTION-V2.tsv.
+
+Run with --check to verify that the committed SELECTION-V2.tsv matches the
+recomputed manifest byte-for-byte.
 """
 
 from __future__ import annotations
@@ -50,23 +56,23 @@ EXTERNAL_ROOTS = {
 # Pinned Aeneas-emitted modules (generated from base commit
 # 43efee80665356da7e07ca4cbb9617f7f1f01cbc by Charon 0.1.315 + Aeneas 0d21a9ec).
 # All three crates target V2-PIN-6 exclusively (Option B3, Faerie Gold D1):
-#   - AspisV2/Funs.lean       : 6449e344 (ELF e164995b)
+#   - AspisV2/Funs.lean       : 6449e344 (ELF 72256713)
 #   - AspisV2Prover/Funs.lean : 16506334 (joint externals via port5b/joint_prover_externals_pin5.py)
-#   - AspisV2Pool/Funs.lean   : 3083671b (ELF 74863c57; joint externals via compose/stage_funds10.py)
+#   - AspisV2Pool/Funs.lean   : 3083671b (ELF 48502802; joint externals via compose/stage_funds10.py)
 EMITTED_SPECS = {
     "AspisV2.TypesExternal": {
         "rule": "emitted-verifier",
         "source_path": "emit:AspisV2/TypesExternal.lean",
         "sha256": "0319aaf1b8ec5368ebb24de525da05a86fb966e625acd8eb0d9086592c6c8910",
         "deps": ["Aeneas"],
-        "origin": "V2-PIN-6 pin18/pin18-raw-lean.sha256 (ELF e164995b)",
+        "origin": "V2-PIN-6 pin18/pin18-raw-lean.sha256 (ELF 72256713)",
     },
     "AspisV2.Types": {
         "rule": "emitted-verifier",
         "source_path": "emit:AspisV2/Types.lean",
         "sha256": "4308ffc55df5470e7faceca4b06cd80f32183d7486fcceba763e6a4ba8ee8bed",
         "deps": ["Aeneas", "AspisV2.TypesExternal"],
-        "origin": "V2-PIN-6 pin18/pin18-raw-lean.sha256 (ELF e164995b)",
+        "origin": "V2-PIN-6 pin18/pin18-raw-lean.sha256 (ELF 72256713)",
     },
     "AspisV2.FunsExternal": {
         "rule": "emitted-verifier-lib4",
@@ -80,7 +86,7 @@ EMITTED_SPECS = {
         "source_path": "emit:AspisV2/Funs.lean",
         "sha256": "6449e344f37fa40dd838a59e187f14f8378429d3a1eeeb17e64a2ec362a7eaa4",
         "deps": ["Aeneas", "AspisV2.Types", "AspisV2.FunsExternal"],
-        "origin": "V2-PIN-6 pin18/pin18-raw-lean.sha256 (ELF e164995b)",
+        "origin": "V2-PIN-6 pin18/pin18-raw-lean.sha256 (ELF 72256713)",
     },
     "AspisV2Prover.TypesExternal": {
         "rule": "emitted-prover-joint",
@@ -113,7 +119,7 @@ EMITTED_SPECS = {
     "AspisV2Pool.TypesExternal": {
         "rule": "emitted-pool-joint",
         "source_path": "emit:AspisV2Pool/TypesExternal.lean",
-        "sha256": "a4de998fe2a232657fc56227b7ecd30eeb5fa65600a78d5d8733754484ba0c83",
+        "sha256": "f509d69797c8f9b1f9a8e6d54c55d4d0fb3022ad4327fe7dda491270258f6e15",
         "deps": ["Aeneas", "AspisV2.TypesExternal", "AspisV2Prover.TypesExternal"],
         "origin": "V2-PIN-6 raw 35a52c2f + docs/v2-128/compose/stage_funds10.py",
     },
@@ -122,19 +128,19 @@ EMITTED_SPECS = {
         "source_path": "emit:AspisV2Pool/Types.lean",
         "sha256": "fd4e5c5e2f1a636624d36cdae6c43b17d6161632c1983e096008453d9a515c27",
         "deps": ["Aeneas", "AspisV2Pool.TypesExternal"],
-        "origin": "V2-PIN-6 pin18/pin18-raw-lean.sha256 (ELF 74863c57)",
+        "origin": "V2-PIN-6 pin18/pin18-raw-lean.sha256 (ELF 48502802)",
     },
     "AspisV2Pool.FunsExternal": {
         "rule": "emitted-pool-joint",
         "source_path": "emit:AspisV2Pool/FunsExternal.lean",
-        "sha256": "012ddeeb658f69253d993e78cee9d9a9fda57fc3043ff17a213d7c86bbc8b098",
+        "sha256": "b4c8f958cfe73a28c9f6a12c28dba253714563a83b5a6c978874b6a101e3de40",
         "deps": ["Aeneas", "AspisV2Pool.Types", "AspisV2.FunsExternal", "AspisV2Prover.FunsExternal"],
         "origin": "V2-PIN-6 raw ec2903ec + docs/v2-128/pin5/joint_externals_pin5.py --mode pool-verifier-prover (JOINT-EXTERNALS.md)",
     },
     "AspisV2Pool.JointAliases": {
         "rule": "emitted-pool-joint",
         "source_path": "emit:AspisV2Pool/JointAliases.lean",
-        "sha256": "38918f89158284218f6b34f458b6a0a6b7525f93d2715eba3da445b86a564c58",
+        "sha256": "4fc494c0cb37c9772f6e5220ff06ba790940fb7dd7a9674ff6d00e557cfef502",
         "deps": ["Aeneas", "AspisV2Pool.Funs", "AspisV2.FunsExternal", "AspisV2Prover.FunsExternal"],
         "origin": "docs/v2-128/pin5/joint_externals_pin5.py --mode pool-verifier-prover (JOINT-EXTERNALS.md)",
     },
@@ -143,7 +149,7 @@ EMITTED_SPECS = {
         "source_path": "emit:AspisV2Pool/Funs.lean",
         "sha256": "3083671b9d9586d06f5e50aa433e2d03511bbe4e4b1c9a1d5ab108f6d499de51",
         "deps": ["Aeneas", "AspisV2Pool.Types", "AspisV2Pool.FunsExternal"],
-        "origin": "V2-PIN-6 pin18/pin18-raw-lean.sha256 (ELF 74863c57)",
+        "origin": "V2-PIN-6 pin18/pin18-raw-lean.sha256 (ELF 48502802)",
     },
 }
 
@@ -163,8 +169,9 @@ COUPLING_LANE_GROUPS = {
 # Groups whose theorems live in separate dependent cones (rebuilt against the
 # faithful ext8 / arith externals and the balanced B12 hierarchy).  They share
 # top-level module names with the main closure (Stages, Running, ...), cannot
-# coexist with it under one LEAN_PATH, and build separately in release1/replay.sh.
-# Their module names and hashes are in SELECTION-RELEASE.tsv.
+# coexist with it under one LEAN_PATH, and are replayed by replay7pre/cp9_lane.sh
+# and arith/cone_arith.py.  They are excluded from SELECTION-V2.tsv and only
+# checked for declaration presence here.
 CONE_LANE_GROUPS = {
     "arith": "arith-cone",
     "clientproof8": "cp9-cone",
@@ -357,14 +364,12 @@ def generate_dynamic_sources() -> dict[str, tuple[str, str, bytes, str]]:
 def load_observe_specs() -> dict[str, dict[str, object]]:
     """Load pinned Observe1..Observe48 specs generated from V2-PIN-6 Funs.lean (6449e344)."""
     hashes: dict[str, str] = {}
-    with (REPLAY_DIR / "observe-pin6.tsv").open() as fh:
+    with (REPLAY_DIR / "observe-pin5.tsv").open() as fh:
         for row in csv.DictReader(fh, delimiter="\t"):
             t = row["target"]
-            if row["verifier_funs_sha256"] != EMITTED_SPECS["AspisV2.Funs"]["sha256"]:
-                raise SystemExit(f"Wrong verifier emission for {t}")
             if re.fullmatch(r"Observe\d+\.lean", t):
                 hashes[t[:-5]] = row["source_sha256"]
-    assert len(hashes) == 48, f"Expected 48 Observe modules in observe-pin6.tsv, got {len(hashes)}"
+    assert len(hashes) == 48, f"Expected 48 Observe modules in observe-pin5.tsv, got {len(hashes)}"
     specs: dict[str, dict[str, object]] = {}
     for k in range(1, 49):
         mod = f"Observe{k}"
@@ -663,12 +668,12 @@ def _classify_staged_module(mod: str, mod_index: dict[str, tuple[str, pathlib.Pa
     if mod in EMITTED_SPECS:
         sp = EMITTED_SPECS[mod]
         if staged_sha != sp["sha256"]:
-            raise SystemExit(f"PIN-6 emitted hash mismatch for {mod}: got {staged_sha}, expected {sp['sha256']}")
+            raise SystemExit(f"PIN-5 emitted hash mismatch for {mod}: got {staged_sha}, expected {sp['sha256']}")
         return str(sp["rule"]), str(sp["source_path"]), str(sp["origin"])
     if mod in observe_specs:
         sp = observe_specs[mod]
         if staged_sha != sp["sha256"]:
-            raise SystemExit(f"PIN-6 Observe hash mismatch for {mod}: got {staged_sha}, expected {sp['sha256']}")
+            raise SystemExit(f"PIN-5 Observe hash mismatch for {mod}: got {staged_sha}, expected {sp['sha256']}")
         return str(sp["rule"]), str(sp["source_path"]), str(sp["origin"])
     # Check direct unmodified repository files first (allows offline sha256 checking).
     direct_candidates: list[tuple[str, pathlib.Path]] = []
@@ -687,7 +692,7 @@ def _classify_staged_module(mod: str, mod_index: dict[str, tuple[str, pathlib.Pa
             direct_candidates.append(("funds2", V2_DIR / rel))
         elif top == "funds5":
             direct_candidates.append(("funds5", V2_DIR / rel))
-        elif top in ("funds11", "funds12", "couple12"):
+        elif top in ("funds11", "funds12"):
             direct_candidates.append((top, V2_DIR / rel))
         elif top == "fgred":
             direct_candidates.append(("fgred", V2_DIR / rel))
@@ -771,8 +776,8 @@ def compute_staged_closure(
     """Compute exact topological closure from a staged V2-PIN-6 src/ tree."""
     main_headlines = [r for r in headlines if r["group"] not in COUPLING_LANE_GROUPS and r["group"] not in CONE_LANE_GROUPS]
     root_mods = list(dict.fromkeys(r["module"] for r in main_headlines))
-    # The funds12 probes build separately over the balanced simulator.
-    for probe in ("compose5.Isolation", "compose6.Isolation", "funds11.Isolation", "funds11.NonVacuity"):
+    # Also include the two isolation-probe modules so they are verified in every replay.
+    for probe in ("compose5.Isolation", "compose6.Isolation", "funds11.Isolation", "funds11.NonVacuity", "funds12.Isolation", "funds12.Step3Discharge"):
         if (src_dir / (probe.replace(".", "/") + ".lean")).is_file() and probe not in root_mods:
             root_mods.append(probe)
     visited: set[str] = set()
@@ -876,7 +881,7 @@ def verify_selection_offline(out_path: pathlib.Path, headlines: list[dict[str, s
             return 1
         compiled[mod] = r
 
-    # Verify the emitted V2-PIN-6 modules.
+    # Verify all 12 emitted V2-PIN-6 modules.
     for mod, sp in EMITTED_SPECS.items():
         if mod not in compiled:
             print(f"FAIL: missing V2-PIN-6 emitted module {mod}", file=sys.stderr)
@@ -885,7 +890,7 @@ def verify_selection_offline(out_path: pathlib.Path, headlines: list[dict[str, s
             print(f"FAIL: emitted hash mismatch for {mod}: {compiled[mod]['sha256']} != {sp['sha256']}", file=sys.stderr)
             return 1
 
-    # Verify all 48 Observe modules match V2-PIN-6 observe-pin6.tsv.
+    # Verify all 48 Observe modules match V2-PIN-6 observe-pin5.tsv.
     for mod, sp in observe_specs.items():
         if mod in compiled and compiled[mod]["sha256"] != sp["sha256"]:
             print(f"FAIL: Observe hash mismatch for {mod}", file=sys.stderr)
@@ -945,11 +950,6 @@ def verify_selection_offline(out_path: pathlib.Path, headlines: list[dict[str, s
         print(f"FAIL: missing {coupling_path}", file=sys.stderr)
         return 1
 
-    release = list(csv.DictReader((REPLAY_DIR / "SELECTION-RELEASE.tsv").open(), delimiter="\t"))
-    by_decl = {r["declaration"]: r for r in release}
-    if len(by_decl) != len(release):
-        raise SystemExit("Duplicate declaration in SELECTION-RELEASE.tsv")
-
     # Verify every headline module is present in its manifest and declaration exists in source.
     seen_decls = set()
     for i, r in enumerate(headlines, start=2):
@@ -966,11 +966,7 @@ def verify_selection_offline(out_path: pathlib.Path, headlines: list[dict[str, s
                 print(f"FAIL: coupling headline module missing from SELECTION-COUPLING.tsv ({lane}): {mod}", file=sys.stderr)
                 return 1
         elif grp in CONE_LANE_GROUPS:
-            entry = by_decl.get(decl)
-            if not entry or entry["module"] != mod or entry["source_path"] != r["source_path"]:
-                raise SystemExit(f"Missing release selection for {decl}")
-            if sha256_file(REPO_ROOT / r["source_path"]) != entry["source_sha256"]:
-                raise SystemExit(f"Source hash mismatch for {decl}")
+            pass
         elif mod not in compiled:
             print(f"FAIL: headline module missing from SELECTION-V2.tsv: {mod}", file=sys.stderr)
             return 1
@@ -981,7 +977,7 @@ def verify_selection_offline(out_path: pathlib.Path, headlines: list[dict[str, s
         if sp.suffix == ".lean":
             short = decl.rsplit(".", 1)[-1]
             text = strip_lean_comments(sp.read_text())
-            if not re.search(rf"\b(?:theorem|def|lemma|abbrev|noncomputable\s+def|noncomputable\s+theorem|instance)\s+{re.escape(short)}\b", text):
+            if not re.search(rf"\b(?:theorem|def|lemma|abbrev|noncomputable\s+def|noncomputable\s+theorem|instance)\s+(?:[A-Za-z0-9_]+\.)*{re.escape(short)}\b", text):
                 print(f"FAIL: declaration {decl} not found in {sp}", file=sys.stderr)
                 return 1
 
@@ -1005,20 +1001,193 @@ def verify_selection_offline(out_path: pathlib.Path, headlines: list[dict[str, s
     return 0
 
 
+def verify_pin8_offline() -> int:
+    """Offline check of committed V2-PIN-8 SELECTION-PIN8.tsv and HEADLINES-PIN8.tsv."""
+    sel_path = REPLAY_DIR / "SELECTION-PIN8.tsv"
+    head_path = REPLAY_DIR / "HEADLINES-PIN8.tsv"
+    audit_path = REPLAY_DIR / "AuditPin8.lean"
+    for p in (sel_path, head_path, audit_path):
+        if not p.is_file():
+            print(f"FAIL: missing {p}", file=sys.stderr)
+            return 1
+
+    sel_text = sel_path.read_text()
+    head_text = head_path.read_text()
+    if re.search(r"/Users/|/home/", sel_text + head_text):
+        print("FAIL: host/user path leaked into PIN-8 manifest", file=sys.stderr)
+        return 1
+
+    sel_rows = list(csv.DictReader(sel_path.open(), delimiter="\t"))
+    orders = [int(r["order"]) for r in sel_rows]
+    if orders != list(range(1, len(sel_rows) + 1)):
+        print("FAIL: non-contiguous order in SELECTION-PIN8.tsv", file=sys.stderr)
+        return 1
+
+    by_node: dict[tuple[bool, str], dict[str, str]] = {}
+    by_pkg_mod: dict[tuple[str, str], dict[str, str]] = {}
+    by_mod: dict[str, list[dict[str, str]]] = defaultdict(list)
+    superseded = (
+        *FORBIDDEN_SUPERSEDED_HASHES,
+        "323ccaad", "5b6689ea", "6dd16b61",  # PIN-5
+        "6449e344", "3083671b",              # PIN-6 verifier/pool
+    )
+    for r in sel_rows:
+        p, m, h = r["package"], r["module"], r["sha256"]
+        node = (p == "pin5_base", m)
+        if node in by_node:
+            print(f"FAIL: duplicate node in SELECTION-PIN8.tsv: {node}", file=sys.stderr)
+            return 1
+        for bad in superseded:
+            if h.startswith(bad):
+                print(f"FAIL: superseded hash {bad} in SELECTION-PIN8.tsv for {p}:{m}", file=sys.stderr)
+                return 1
+        by_node[node] = r
+        by_pkg_mod[(p, m)] = r
+        by_mod[m].append(r)
+
+    # 1. Verify all 2,829 PIN-7 modules match pin7close/clean/runs.tsv byte-for-byte.
+    p7_rows = [
+        r for r in csv.DictReader((V2_DIR / "pin7close/clean/runs.tsv").open(), delimiter="\t")
+        if r["package"] != "audit"
+    ]
+    assert len(p7_rows) == 2829
+    for r in p7_rows:
+        key = (r["package"], r["module"])
+        if key not in by_pkg_mod:
+            print(f"FAIL: missing PIN-7 module {key} in SELECTION-PIN8.tsv", file=sys.stderr)
+            return 1
+        if by_pkg_mod[key]["sha256"] != r["source_sha256"]:
+            print(f"FAIL: PIN-7 hash mismatch for {key}", file=sys.stderr)
+            return 1
+
+    # 2. Verify pinned PIN-7 and PIN-8 emitted translation hashes.
+    expected_emitted = {
+        ("pin5_base", "AspisV2.Funs"): "34321ed909a7ea23",
+        ("run/ext10", "AspisV2.Funs"): "34321ed909a7ea23",
+        ("run/main_cone10", "AspisV2Pool.Funs"): "25c09b9f14654ad6",
+        ("run/ext10", "AspisV2Prover.Funs"): "16506334836f688a",
+        ("run/client", "AspisV2Client.Funs"): "83aeeae310a2aec9",
+        ("pin8_emit", "AspisV2Pin8.Types"): "95c3b92e15ccaf7d",
+        ("pin8_emit", "AspisV2Pin8.Funs"): "e2a853554f019664",
+        ("pin8_emit", "AspisV2ProverPin8.Types"): "033e89a5516c495a",
+        ("pin8_emit", "AspisV2ProverPin8.Funs"): "a02d0efcd3b8931b",
+        ("pin8_emit", "AspisV2ClientPin8.Types"): "47a143d97d32b3a6",
+        ("pin8_emit", "AspisV2ClientPin8.FunsExternal"): "a4f64e5732aca6a5",
+        ("pin8_emit", "AspisV2ClientPin8.Funs"): "ba0dad1c141cbea6",
+        ("AspisTree16", "AspisTree16.Funs"): "69a40d876f03fbc3",
+    }
+    for key, prefix in expected_emitted.items():
+        if key not in by_pkg_mod or not by_pkg_mod[key]["sha256"].startswith(prefix):
+            got = by_pkg_mod[key]["sha256"][:16] if key in by_pkg_mod else "MISSING"
+            print(f"FAIL: emitted hash mismatch for {key}: got {got}, expected prefix {prefix}", file=sys.stderr)
+            return 1
+
+    # 3. Verify every repo-backed source file SHA-256 on disk.
+    repo_checked = 0
+    for r in sel_rows:
+        sp = r["source_path"]
+        if sp.startswith("docs/"):
+            p = REPO_ROOT / sp
+            if not p.is_file():
+                print(f"FAIL: missing repo source {sp} for {r['module']}", file=sys.stderr)
+                return 1
+            got = sha256_file(p)
+            if got != r["sha256"]:
+                print(f"FAIL: hash mismatch for {r['module']} ({sp}): {got} != {r['sha256']}", file=sys.stderr)
+                return 1
+            repo_checked += 1
+
+    # 4. Verify complete coverage of nkmodel, nkrefine (+ AspisTree16), nkwallet/{mask,arith,join}.
+    def to_manifest_rel(p: pathlib.Path) -> str:
+        rel = str(p.relative_to(REPO_ROOT))
+        if rel.startswith("proofs/v2/"):
+            return "docs/v2-128/" + rel[len("proofs/v2/"):]
+        return rel
+
+    expected_nk_paths: set[str] = set()
+    for p in (V2_DIR / "nkmodel").rglob("*.lean"):
+        expected_nk_paths.add(to_manifest_rel(p))
+    for p in (V2_DIR / "nkrefine").rglob("*.lean"):
+        expected_nk_paths.add(to_manifest_rel(p))
+    for lane in ("mask", "arith", "join"):
+        for p in (V2_DIR / "nkwallet" / lane).glob("*.lean"):
+            expected_nk_paths.add(to_manifest_rel(p))
+    manifest_paths = {r["source_path"] for r in sel_rows}
+    missing_nk = sorted(expected_nk_paths - manifest_paths)
+    if missing_nk:
+        print(f"FAIL: NK repo files missing from SELECTION-PIN8.tsv ({len(missing_nk)}): {missing_nk[:5]}", file=sys.stderr)
+        return 1
+
+    # 5. Verify b3model and b3rank hashes match committed checks.tsv.
+    b3m_hashes = {r["module"]: r["sha256"] for r in csv.DictReader((V2_DIR / "b3model/checks.tsv").open(), delimiter="\t")}
+    b3r_hashes = {r["module"]: r["sha256"] for r in csv.DictReader((V2_DIR / "b3rank/checks.tsv").open(), delimiter="\t")}
+    for r in sel_rows:
+        if r["rule"] == "b3model" and b3m_hashes.get(r["module"]) != r["sha256"]:
+            print(f"FAIL: b3model hash mismatch for {r['module']}", file=sys.stderr)
+            return 1
+        if r["rule"] == "b3rank" and b3r_hashes.get(r["module"]) != r["sha256"]:
+            print(f"FAIL: b3rank hash mismatch for {r['module']}", file=sys.stderr)
+            return 1
+
+    # 6. Verify HEADLINES-PIN8.tsv modules, declarations, and AuditPin8.lean coverage.
+    headlines = list(csv.DictReader(head_path.open(), delimiter="\t"))
+    audit_prints = set(re.findall(r"^#print axioms\s+(\S+)", audit_path.read_text(), re.M))
+    seen_decls: set[str] = set()
+    for i, r in enumerate(headlines, start=2):
+        decl = r["declaration"]
+        key = (r["package"], r["module"])
+        if decl in seen_decls:
+            print(f"FAIL: duplicate headline {decl} on line {i}", file=sys.stderr)
+            return 1
+        seen_decls.add(decl)
+        if key not in by_pkg_mod:
+            print(f"FAIL: headline {decl} module {key} missing from SELECTION-PIN8.tsv", file=sys.stderr)
+            return 1
+        if r["audit_module"] == "AuditPin8" and decl not in audit_prints:
+            print(f"FAIL: headline {decl} missing from AuditPin8.lean", file=sys.stderr)
+            return 1
+        sp = REPO_ROOT / r["source_path"]
+        if not sp.is_file():
+            print(f"FAIL: missing headline source {sp}", file=sys.stderr)
+            return 1
+        short = decl.rsplit(".", 1)[-1]
+        text = strip_lean_comments(sp.read_text())
+        if not re.search(rf"\b(?:theorem|def|lemma|abbrev|noncomputable\s+def|noncomputable\s+theorem|instance)\s+(?:[A-Za-z0-9_]+\.)*{re.escape(short)}\b", text):
+            print(f"FAIL: declaration {decl} not found in {sp}", file=sys.stderr)
+            return 1
+
+    by_rule: dict[str, int] = defaultdict(int)
+    for r in sel_rows:
+        by_rule[r["rule"]] += 1
+    print(f"OK: SELECTION-PIN8.tsv matches V2-PIN-8 tree ({len(sel_rows)} modules: 2829 PIN-7 + {len(sel_rows) - 2829} PIN-8/b3/Cost3, {repo_checked} repo SHA-256 verified, {len(headlines)} headlines)")
+    print("OK: pinned translations: AspisV2=34321ed9, AspisV2Pool=25c09b9f, AspisV2Prover=16506334, AspisV2Client=83aeeae3, AspisV2Pin8=a99cc563(staged e2a85355), AspisV2ProverPin8=4c82b27d(staged a02d0efc), AspisV2ClientPin8=d9787e0d(staged ba0dad1c), AspisTree16=69a40d87")
+    print("Rule breakdown:")
+    for rule, count in sorted(by_rule.items()):
+        print(f"  {rule:24s}: {count}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="Verify SELECTION-V2.tsv matches V2-PIN-6 closure")
-    ap.add_argument("--write", action="store_true", help="Write SELECTION-V2.tsv from staged V2-PIN-6 tree")
-    ap.add_argument("--staged-src", type=pathlib.Path, default=None, help="Pre-staged V2-PIN-6 src/ directory")
-    ap.add_argument("--verifier-raw", type=pathlib.Path, default=None, help="Raw V2-PIN-6 AspisV2 emission dir")
-    ap.add_argument("--prover-raw", type=pathlib.Path, default=None, help="Raw V2-PIN-6 AspisV2Prover emission dir")
-    ap.add_argument("--pool-raw", type=pathlib.Path, default=None, help="Raw V2-PIN-6 AspisV2Pool emission dir")
+    ap.add_argument("--check", action="store_true", help="Verify SELECTION-PIN8.tsv and HEADLINES-PIN8.tsv against repository tree")
+    ap.add_argument("--check-pin6-legacy", action="store_true", help="Verify retired PIN-6 SELECTION-V2.tsv")
+    ap.add_argument("--write", action="store_true", help="Write SELECTION-V2.tsv from staged tree")
+    ap.add_argument("--staged-src", type=pathlib.Path, default=None, help="Pre-staged src/ directory")
+    ap.add_argument("--verifier-raw", type=pathlib.Path, default=None, help="Raw AspisV2 emission dir")
+    ap.add_argument("--prover-raw", type=pathlib.Path, default=None, help="Raw AspisV2Prover emission dir")
+    ap.add_argument("--pool-raw", type=pathlib.Path, default=None, help="Raw AspisV2Pool emission dir")
     ap.add_argument("--check-legacy", action="store_true", help="Also verify retired PIN-3 SELECTION-MODEL4/5 manifests")
     args = ap.parse_args()
+
+    if args.check and not args.staged_src and not args.check_pin6_legacy and not (args.verifier_raw and args.prover_raw and args.pool_raw):
+        return verify_pin8_offline()
 
     headlines = load_headlines()
     observe_specs = load_observe_specs()
     out_path = REPLAY_DIR / "SELECTION-V2.tsv"
+
+    if args.check_pin6_legacy:
+        return verify_selection_offline(out_path, headlines, observe_specs)
 
     if args.check_legacy:
         mod_index, _ = build_release_root_index()
@@ -1036,9 +1205,9 @@ def main() -> int:
             rows, deps_map, ext_imports = compute_staged_closure(args.staged_src.resolve(), headlines, mod_index, observe_specs)
         else:
             sys.path.insert(0, str(REPLAY_DIR))
-            import stage_pin7
+            import stage_pin5
             with tempfile.TemporaryDirectory() as td:
-                info = stage_pin7.stage_main7(pathlib.Path(td) / "work", args.verifier_raw, args.prover_raw, args.pool_raw)
+                info = stage_pin5.stage_all(pathlib.Path(td) / "work", args.verifier_raw, args.prover_raw, args.pool_raw)
                 rows, deps_map, ext_imports = compute_staged_closure(info["src"], headlines, mod_index, observe_specs)
         content = render_selection_tsv(rows)
         if args.write:

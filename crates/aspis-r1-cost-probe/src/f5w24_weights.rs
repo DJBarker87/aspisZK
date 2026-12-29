@@ -13,8 +13,8 @@ use crate::transport::{Variant, TAU};
 use crate::verifier::Error;
 use crate::weights::{PERM, QUARTER};
 
-pub const S2_INACTIVE_GROUPS: [u8; 64] = [0, 1, 2, 3, 4, 5, 5, 6, 4, 5, 5, 5, 7, 7, 7, 7, 7, 7, 7, 4, 4, 5, 5, 6, 4, 5, 5, 5, 7, 7, 7, 4, 7, 7, 7, 7, 4, 5, 5, 5, 4, 5, 5, 6, 8, 9, 8, 10, 11, 2, 8, 10, 4, 5, 5, 6, 4, 5, 5, 6, 7, 7, 7, 7];
-pub const S2_INACTIVE_MASKS: [u16; 12] = [32769, 49217, 49280, 16449, 32767, 16383, 49151, 65535, 49152, 57344, 49153, 33024];
+pub const S2_INACTIVE_GROUPS: [u8; 64] = [0, 1, 2, 3, 4, 5, 5, 6, 4, 5, 5, 5, 7, 7, 7, 7, 7, 7, 7, 4, 4, 5, 5, 6, 4, 5, 5, 5, 7, 7, 7, 4, 7, 7, 7, 7, 4, 5, 5, 5, 4, 5, 5, 6, 8, 9, 8, 8, 10, 2, 8, 11, 4, 5, 5, 6, 4, 5, 5, 6, 7, 7, 7, 7];
+pub const S2_INACTIVE_MASKS: [u16; 12] = [32768, 49217, 49280, 16449, 32767, 16383, 49151, 65535, 49152, 57344, 33024, 49153];
 
 #[inline(always)]
 pub fn powers_f<const N: usize>(x: F) -> [F; N] {
@@ -105,13 +105,13 @@ fn inactive_groups_f(eq: &[F; 64]) -> [F; 12] {
 #[inline(never)]
 fn accum_inactive_and_mask_f(m: &mut [[F; 4]; 4], point: &[F; 10], eq: &[F; 64], k4: F) {
     let groups = inactive_groups_f(eq);
-    let s0 = groups[0].add(groups[1]).add(groups[3]).add(groups[4]).add(groups[5]).add(groups[6]).add(groups[7]).add(groups[10]);
+    let s0 = groups[1].add(groups[3]).add(groups[4]).add(groups[5]).add(groups[6]).add(groups[7]).add(groups[11]);
     let s1 = groups[4].add(groups[5]).add(groups[6]).add(groups[7]);
     let s2 = groups[1].add(groups[3]).add(groups[4]).add(groups[5]).add(groups[6]).add(groups[7]);
     let s3 = groups[2].add(groups[4]).add(groups[5]).add(groups[6]).add(groups[7]);
-    let s4 = groups[4].add(groups[5]).add(groups[6]).add(groups[7]).add(groups[11]);
+    let s4 = groups[4].add(groups[5]).add(groups[6]).add(groups[7]).add(groups[10]);
     let s5 = groups[4].add(groups[5]).add(groups[6]).add(groups[7]).add(groups[9]);
-    let s6 = groups[1].add(groups[2]).add(groups[3]).add(groups[4]).add(groups[7]).add(groups[8]).add(groups[9]).add(groups[10]);
+    let s6 = groups[1].add(groups[2]).add(groups[3]).add(groups[4]).add(groups[7]).add(groups[8]).add(groups[9]).add(groups[11]);
     let s7 = groups[0].add(groups[1]).add(groups[2]).add(groups[6]).add(groups[7]).add(groups[8]).add(groups[9]).add(groups[10]).add(groups[11]);
     m[0][0] = s0;
     m[1][0] = s1;

@@ -7,7 +7,10 @@
 //! extends the window. Decrypted openings that no key explains are returned as `unresolved`
 //! and are retried by the next scan (the caller stores them).
 
-use crate::keys_v2::{KeyScheme, KeyTree, NoteKeyRef, OwnerTable, ViewKeys};
+use crate::keys_v2::{
+    KeyScheme, KeyTree, NoteKeyRef, OwnerTable, SplitKeyTree, SplitViewKeys, ViewKeys,
+    IVK_DEFAULT_ISSUE,
+};
 use crate::local_payment_v2::{hex, unhex_fixed};
 use crate::note_format_v2::{
     derive_note_nullifier_24, note_matches_spending_key_24, NoteOpening24, DIGEST24_BYTES,
@@ -81,6 +84,10 @@ pub enum Resolver<'a> {
     Watch(&'a ViewKeys),
     /// Explicit spending keys (version-2 identity files, legacy browser accounts).
     Fixed(Vec<Digest24>),
+    /// V2-PIN-8 split-key spending wallet (`SplitKeyTree`).
+    SplitTree(&'a SplitKeyTree),
+    /// V2-PIN-8 split-key watch-only wallet (`aspisfvk2:` recomputes exact `nf`; `aspisivk2:` incoming only).
+    SplitWatch(&'a SplitViewKeys),
 }
 
 pub struct Resolved {
@@ -110,9 +117,15 @@ pub fn resolve_decoded(decoded: &[Decoded24], resolver: &Resolver, high_water: u
         Resolver::Tree(t) => t.owner_table(1),
         Resolver::Watch(v) => v.owner_table(),
         Resolver::Fixed(_) => OwnerTable::default(),
+        Resolver::SplitTree(t) => t.owner_table(1),
+        Resolver::SplitWatch(SplitViewKeys::Full(f)) => f.owner_table(1, IVK_DEFAULT_ISSUE),
+        Resolver::SplitWatch(SplitViewKeys::Incoming(i)) => i.owner_table(),
     };
-    if let Resolver::Tree(t) = resolver {
-        table.extend_for(t, high);
+    match resolver {
+        Resolver::Tree(t) => table.extend_for(t, high),
+        Resolver::SplitTree(t) => t.full_viewing_key().extend_deposit_table(&mut table, high),
+        Resolver::SplitWatch(SplitViewKeys::Full(f)) => f.extend_deposit_table(&mut table, high),
+        _ => {}
     }
     loop {
         let before = table.total_len();
@@ -164,6 +177,57 @@ pub fn resolve_decoded(decoded: &[Decoded24], resolver: &Resolver, high_water: u
                         _ => None,
                     }
                 }),
+                Resolver::SplitTree(t) => {
+                    let fvk = t.full_viewing_key();
+                    fvk.resolve(&c.opening, &table).map(|(r, nk)| {
+                        let kr = match r {
+                            NoteKeyRef::Address(d) => {
+                                high = high.max(d);
+                                fvk.extend_deposit_table(&mut table, d);
+                                format!("addr:{d}")
+                            }
+                            NoteKeyRef::Issue(k) => {
+                                fvk.extend_issue_table(&mut table, k);
+                                format!("issue:{k}")
+                            }
+                            NoteKeyRef::Change => "chg".to_string(),
+                            NoteKeyRef::Legacy => "legacy".to_string(),
+                        };
+                        let nf = derive_note_nullifier_24(&nk, &c.opening.salt());
+                        (kr, encode_digest24_canonical(&nf))
+                    })
+                }
+                Resolver::SplitWatch(SplitViewKeys::Full(fvk)) => {
+                    fvk.resolve(&c.opening, &table).map(|(r, nk)| {
+                        let kr = match r {
+                            NoteKeyRef::Address(d) => {
+                                high = high.max(d);
+                                fvk.extend_deposit_table(&mut table, d);
+                                format!("addr:{d}")
+                            }
+                            NoteKeyRef::Issue(k) => {
+                                fvk.extend_issue_table(&mut table, k);
+                                format!("issue:{k}")
+                            }
+                            NoteKeyRef::Change => "chg".to_string(),
+                            NoteKeyRef::Legacy => "legacy".to_string(),
+                        };
+                        let nf = derive_note_nullifier_24(&nk, &c.opening.salt());
+                        (kr, encode_digest24_canonical(&nf))
+                    })
+                }
+                Resolver::SplitWatch(SplitViewKeys::Incoming(_)) => {
+                    let idx = table.index_of(c.opening.owner_key_bytes());
+                    let issued = table.issue_index_of(c.opening.owner_key_bytes());
+                    if idx.is_some() || issued.is_some() {
+                        if let Some(i) = idx {
+                            high = high.max(i);
+                        }
+                        Some(("watch-ivk".to_string(), c.cm))
+                    } else {
+                        None
+                    }
+                }
             };
             match hit {
                 Some((kr, nf)) => {
@@ -200,10 +264,15 @@ pub fn nk_for_note_json(
     let d = Decoded24::from_json(0, note)?;
     let mut table = match resolver {
         Resolver::Tree(t) => t.owner_table(1),
+        Resolver::SplitTree(t) => t.owner_table(1),
+        Resolver::SplitWatch(SplitViewKeys::Full(f)) => f.owner_table(1, IVK_DEFAULT_ISSUE),
         _ => OwnerTable::default(),
     };
-    if let Resolver::Tree(t) = resolver {
-        table.extend_for(t, high_water);
+    match resolver {
+        Resolver::Tree(t) => table.extend_for(t, high_water),
+        Resolver::SplitTree(t) => t.full_viewing_key().extend_deposit_table(&mut table, high_water),
+        Resolver::SplitWatch(SplitViewKeys::Full(f)) => f.extend_deposit_table(&mut table, high_water),
+        _ => {}
     }
     match resolver {
         Resolver::Tree(t) => {
@@ -230,7 +299,36 @@ pub fn nk_for_note_json(
             }
             Err("no spending key for this note".into())
         }
-        Resolver::Watch(_) => Err("watch-only identity has no spending key".into()),
+        Resolver::SplitTree(t) => {
+            let fvk = t.full_viewing_key();
+            if let Some(d_idx) = note["key_ref"].as_str().and_then(|k| k.strip_prefix("addr:")) {
+                let di: u32 = d_idx.parse().map_err(|_| "key_ref")?;
+                fvk.extend_deposit_table(&mut table, di);
+            }
+            if let Some(k_idx) = note["key_ref"].as_str().and_then(|k| k.strip_prefix("issue:")) {
+                let ki: u32 = k_idx.parse().map_err(|_| "key_ref")?;
+                fvk.extend_issue_table(&mut table, ki);
+            }
+            fvk.resolve(&d.opening, &table)
+                .map(|(_, nk)| nk)
+                .ok_or_else(|| "no nullifier key for this note".to_string())
+        }
+        Resolver::SplitWatch(SplitViewKeys::Full(fvk)) => {
+            if let Some(d_idx) = note["key_ref"].as_str().and_then(|k| k.strip_prefix("addr:")) {
+                let di: u32 = d_idx.parse().map_err(|_| "key_ref")?;
+                fvk.extend_deposit_table(&mut table, di);
+            }
+            if let Some(k_idx) = note["key_ref"].as_str().and_then(|k| k.strip_prefix("issue:")) {
+                let ki: u32 = k_idx.parse().map_err(|_| "key_ref")?;
+                fvk.extend_issue_table(&mut table, ki);
+            }
+            fvk.resolve(&d.opening, &table)
+                .map(|(_, nk)| nk)
+                .ok_or_else(|| "no nullifier key for this note".to_string())
+        }
+        Resolver::Watch(_) | Resolver::SplitWatch(SplitViewKeys::Incoming(_)) => {
+            Err("watch-only identity has no nullifier key".into())
+        }
     }
 }
 
@@ -341,4 +439,89 @@ mod tests {
         let r = resolve_decoded(&[dec(&t, owner, salt(6), 1, true)], &Resolver::Fixed(vec![nk]), 0);
         assert_eq!(r.notes.len(), 1);
     }
+
+    #[test]
+    fn split_fvk_watch_only_recomputes_exact_nullifier_without_spend_tag() {
+        use crate::keys_v2::{decode_split_vk, SplitKeyTree, SplitViewKeys};
+        use crate::note_format_v2::derive_note_nullifier_24;
+        use aspis_statement::poseidon24::encode_digest24_canonical;
+
+        let pool = [0x41u8; 32];
+        let domain = [0x88u8; 32];
+        let tree = SplitKeyTree::new(&[0x5au8; 32], pool, domain);
+        let fvk_str = tree.export_fvk().unwrap();
+        let ivk_str = tree.export_ivk(4, 4).unwrap();
+        let fvk_vk = decode_split_vk(&fvk_str).unwrap();
+        let ivk_vk = decode_split_vk(&ivk_str).unwrap();
+        assert!(matches!(fvk_vk, SplitViewKeys::Full(_)));
+        assert!(matches!(ivk_vk, SplitViewKeys::Incoming(_)));
+
+        // Deposit note at index 2, issued note at index 3, and change note from spending deposit 2.
+        let dep_salt = [0x11u8; 40];
+        let dep_owner = tree.owner_deposit(2).unwrap();
+        let dep_op = NoteOpening24::new(dep_owner, 500, 1, dep_salt).unwrap();
+        let dep_nk = tree.nk_deposit(2).unwrap();
+        let dep_nf = encode_digest24_canonical(&derive_note_nullifier_24(&dep_nk, &dep_op.salt()));
+
+        let iss_salt = [0x22u8; 40];
+        let iss_owner = tree.owner_issue(3).unwrap();
+        let iss_op = NoteOpening24::new(iss_owner, 300, 1, iss_salt).unwrap();
+        let iss_nk = tree.nk_issue(3).unwrap();
+        let iss_nf = encode_digest24_canonical(&derive_note_nullifier_24(&iss_nk, &iss_op.salt()));
+
+        let (chg_nk, chg_salt_d) = tree.change_nk_for_spend(&dep_nk, &dep_op.salt());
+        let chg_owner = tree.owner_change(&chg_salt_d);
+        let chg_salt = encode_digest24_canonical(&chg_salt_d);
+        let chg_op = NoteOpening24::new(chg_owner, 120, 1, chg_salt).unwrap();
+        let chg_nf = encode_digest24_canonical(&derive_note_nullifier_24(&chg_nk, &chg_salt_d));
+
+        let decoded = vec![
+            Decoded24 {
+                event_id: 1,
+                cm: dep_op.commitment_bytes(),
+                opening: dep_op,
+                from_payload: true,
+                change_kind: false,
+                meta: json!({}),
+            },
+            Decoded24 {
+                event_id: 2,
+                cm: iss_op.commitment_bytes(),
+                opening: iss_op,
+                from_payload: true,
+                change_kind: false,
+                meta: json!({}),
+            },
+            Decoded24 {
+                event_id: 3,
+                cm: chg_op.commitment_bytes(),
+                opening: chg_op,
+                from_payload: true,
+                change_kind: true,
+                meta: json!({}),
+            },
+        ];
+
+        let r_spend = resolve_decoded(&decoded, &Resolver::SplitTree(&tree), 0);
+        let r_fvk = resolve_decoded(&decoded, &Resolver::SplitWatch(&fvk_vk), 0);
+        let r_ivk = resolve_decoded(&decoded, &Resolver::SplitWatch(&ivk_vk), 0);
+
+        assert_eq!(r_spend.notes.len(), 3);
+        assert_eq!(r_fvk.notes.len(), 3);
+        // FVK watch-only recomputes the EXACT same on-chain nullifier as the spending wallet
+        // for deposit, issued, and change notes (detects every spend via nullifier markers alone).
+        assert_eq!(r_fvk.notes[0].nullifier, dep_nf);
+        assert_eq!(r_fvk.notes[1].nullifier, iss_nf);
+        assert_eq!(r_fvk.notes[2].nullifier, chg_nf);
+        for i in 0..3 {
+            assert_eq!(r_fvk.notes[i].nullifier, r_spend.notes[i].nullifier);
+        }
+
+        // IVK watch-only recognises deposit + issued notes only, does not recognise change,
+        // and cannot compute real nullifiers (commitment stands in).
+        assert_eq!(r_ivk.notes.len(), 2);
+        assert_ne!(r_ivk.notes[0].nullifier, dep_nf);
+        assert_eq!(r_ivk.notes[0].nullifier, r_ivk.notes[0].commitment);
+    }
+
 }

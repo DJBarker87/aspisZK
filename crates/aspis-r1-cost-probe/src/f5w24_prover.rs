@@ -3076,7 +3076,7 @@ pub fn live_matches(tree: &IncrementalMerkleTree24, leaves: &[PairLeafWitness24]
 pub fn prepare_24(
     anchor_leaves: &Forest, ckpt: &PairForestCheckpoint24, ckpt_seq: u64,
     input_lane: usize, leaf_idx: usize, selected_second: bool,
-    nk: Digest24, in_val: u32, salt: Digest24,
+    auth_secret: Digest24, nk: Digest24, in_val: u32, salt: Digest24,
     master: [u8; 32], domain: [u8; 32], live_lane: &PairForestLaneState24,
 ) -> Result<(PairInputNoteWitness24, PairLiveSnapshot24), ()> {
     let mut anchor_roots = [[M31::ZERO; 10]; 8];
@@ -3090,6 +3090,7 @@ pub fn prepare_24(
     let (_, mem_sibs) = root_and_path_24(&anchor_leaves[input_lane], leaf_idx);
     let super_sibs = super_root_siblings_24(&anchor_roots, input_lane);
     let input_w = PairInputNoteWitness24 {
+        auth_secret,
         nullifier_key: nk,
         value: in_val,
         salt,
@@ -3113,8 +3114,9 @@ pub fn prepare_24(
     Ok((input_w, snapshot))
 }
 
-pub fn owner_matches(nk: &Digest24, owner: Digest24) -> bool {
-    derive_owner_key_24(nk) == owner
+pub fn owner_matches(auth_secret: &Digest24, nk: &Digest24, owner: Digest24) -> bool {
+    let ak = derive_auth_key_24(auth_secret);
+    split_owner(&ak, nk) == owner
 }
 
 pub fn locate(anchor: &Forest, owner: &Digest24, value: u32, asset: u32, salt: &Digest24)

@@ -145,7 +145,7 @@ fn eliminate_groups_flat_f5(
 }
 
 /// At 21 queries the matrix has 600 rows and 3,072 columns.
-/// Group sizes in elimination order are 744, 280, 1,622 and 426.
+/// Group sizes in elimination order are 744, 280, 1,618 and 430.
 pub fn ranks_joint_g(
     w: &PointWeightsF5W24,
     relation_weights: &[F],
@@ -162,7 +162,7 @@ pub fn ranks_joint_g(
         if active[j] { na += 1; }
         if selected(j) { ns += 1; }
     }
-    assert!(na == 213 && ns == 280);
+    assert!(na == 215 && ns == 280);
     for j in 0..1024 { assert!(!selected(j) || !active[j]); }
 
     const ROWS: usize = 180 + 20 * QUERIES;

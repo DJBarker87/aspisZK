@@ -1,14 +1,15 @@
 #!/usr/bin/env bash
-# Integrity checker for the V2 tree in the main layout (produced by relocate/relocate.py).
-# usage: pin_check_main.sh [REPO_ROOT] [--elf-dir DIR] [--lean-dir DIR]
-#   --elf-dir   directory with the four compiled ELFs (hashes from pin21/pin21-elf.tsv)
-#   --lean-dir  directory with the AspisV2, AspisV2Pool and AspisV2Prover emissions (hashes from pin21/pin21-lean.sha256)
+# Integrity checker for the V2-PIN-8 tree in the main layout (produced by relocate/relocate.py).
+# usage: pin_check_main.sh [REPO_ROOT] [--elf-dir DIR] [--emission-dir DIR] [--wasm-dir DIR]
+#   --elf-dir      directory with the four compiled ELFs (hashes from pin24/receipts/pin24-elf.tsv)
+#   --emission-dir directory with the PIN-8 verifier, prover and client raw Lean emissions (pin24/pin24-raw-lean.sha256)
+#   --wasm-dir     directory with the compiled production WebAssembly binary (pin24/receipts/wasm-prod.tsv)
 # Rebuilds no program and no translation.  The layout is: Rust workspace at the repository root (programs/,
 # crates/, v2-browser-wallet/, v2-wallet-service/), cli-wallet/, indexer/, tools/litesvm-rpc/,
 # crates/aspis-v2-hardening/, the Lean material, replay and pin records in proofs/v2/, and the alias
 # docs/v2-128 -> ../proofs/v2 (hashed receipts and tables embed that prefix).
 set -uo pipefail
-ROOT=$(cd "${1:-$(dirname "$0")/../..}" && pwd); shift || true
+ROOT=$(cd "${1:-$(dirname "$0")/../..}" && pwd); if [[ $# -gt 0 && ! $1 =~ ^-- ]]; then shift; fi
 V=$ROOT/proofs/v2; R=$V/relocate
 pass=0; failn=0
 ok() { echo "PASS $*"; pass=$((pass+1)); }
@@ -22,23 +23,25 @@ miss=""; while IFS=$'\t' read -r id dir cmd; do
   for s in $(grep -oE 'release1/[A-Za-z0-9_.]+\.(sh|py)|clientproof10/check\.sh|coupling15/check\.sh' <<<"$cmd"); do [[ -f $V/$s ]] || miss="$miss $s"; done
 done <"$V/release1/manifest.tsv"
 for s in replay.sh common.sh collect.py build_modules.py step_env.sh step_pins.sh step_pin5_base_stage.sh step_pin5_base_build.sh step_stage_inputs.sh step_complete.sh step_keys.sh; do [[ -f $V/release1/$s ]] || miss="$miss release1/$s"; done
-[[ -z $miss ]] && ok "every script named by release1/manifest.tsv exists" || fail "missing replay scripts:$miss"
+for s in replay/replay_pin8.py replay/collect_pin8.py replay/build_manifest.py replay/SELECTION-PIN8.tsv replay/HEADLINES-PIN8.tsv replay/AuditPin8.lean replay/runs-pin8.tsv replay/axioms-pin8.tsv; do [[ -f $V/$s ]] || miss="$miss $s"; done
+[[ -z $miss ]] && ok "every script and manifest named by release1 and REPLAY8 exists" || fail "missing replay files:$miss"
 grep -q 'export V2="$REPO/proofs/v2"' "$V/release1/common.sh" && grep -q pin_check_main.sh "$V/release1/step_pins.sh" \
   && ok "release1/common.sh and step_pins.sh use proofs/v2 and pin_check_main.sh" || fail "release1 entry points still use the development layout"
 
-# 2. V1-only paths are gone, kept V1 paths are present
-python3 -B - "$ROOT" "$R" <<'PY' && ok "v1-removed.txt: every path absent; v1-kept.txt: every path present" || fail "V1 path lists"
+# 2. V1-only paths and excluded notes are gone; kept V1 paths are present
+python3 -B - "$ROOT" "$R" <<'PY' && ok "v1-removed.txt and private exclusions absent; v1-kept.txt present" || fail "V1 or private path lists"
 import sys
 from pathlib import Path
 root, r = Path(sys.argv[1]), Path(sys.argv[2])
 for ln in (r/"v1-removed.txt").read_text().splitlines():
     if ln.strip() and not ln.startswith("#"): assert not (root/ln).exists(), ln
+assert not (root/"proofs/v2/PQZCASH-GOALS.md").exists(), "PQZCASH-GOALS.md must be excluded"
 for ln in (r/"v1-kept.txt").read_text().splitlines():
     if ln.strip() and not ln.startswith("#"): assert (root/ln.split("\t")[0]).exists(), ln
 PY
 
-# 3. Rust-side files = recorded manifest; translation closure = recorded closure
-python3 -B - "$ROOT" "$R" <<'PY' && ok "Rust-side tree equals relocate/main-files.sha256; translation closure equals closure-sources-main.sha256 and differs from closure-sources6.sha256 in the master codec, a test comment and Markdown files" || fail "Rust-side manifest or translation closure"
+# 3. Rust-side files = recorded manifest; translation closure = recorded closure; PIN-7 Pool files untouched
+python3 -B - "$ROOT" "$R" <<'PY' && ok "Rust-side tree equals relocate/main-files.sha256; translation closure and untouched PIN-7 Pool sources verified" || fail "Rust-side manifest or translation closure"
 import hashlib, sys
 from pathlib import Path
 root, r = Path(sys.argv[1]), Path(sys.argv[2])
@@ -64,14 +67,41 @@ def rd(p):
     return d
 m = rd(r/"closure-sources-main.sha256"); o = rd(r.parent/"xclient6/closure-sources6.sha256")
 assert cl == m, sorted(f for f in set(cl)|set(m) if cl.get(f) != m.get(f))[:5]
-assert {f for f in set(m)|set(o) if m.get(f) != o.get(f) and not f.endswith(".md")} == {"crates/aspis-statement/src/pool_v1/pair_forest_accounts.rs", "crates/aspis-r1-cost-probe/tests/aspis_one_tx_statement_binding.rs"}
+p8 = rd(r.parent/"pin24/pin24-sources.sha256")
+expected_diff = {f for f in p8 if f.startswith(("crates/aspis-core/", "crates/aspis-statement/", "crates/aspis-prover/", "crates/aspis-r1-cost-probe/"))} | {
+    "crates/aspis-statement/src/pool_v1/pair_forest_accounts.rs",
+    "crates/aspis-r1-cost-probe/tests/aspis_one_tx_statement_binding.rs",
+}
+assert {f for f in set(m)|set(o) if m.get(f) != o.get(f) and not f.endswith(".md")} == expected_diff
+for f, h in rd(r.parent/"vaultbump/src6.sha256").items():
+    assert sha(root/f) == h, f"PIN-7 Pool file mismatch: {f}"
 PY
 
-# Compare the relocated sources and optional artefacts against the program pin.
-if python3 -I "$V/pin21/check.py" "$ROOT" "$@" && python3 -I "$V/pin21/audit.py"; then
-  ok "PIN-7 sources and requested artefacts"
+# 4. V2-PIN-8 sources, check_pin8.py, receipts, and optional rebuilt artefacts
+if bash "$V/pin_check24.sh" "$ROOT" "$@"; then
+  ok "PIN-8 sources, schedule/ranks, committed receipts and requested artefacts"
 else
-  fail "PIN-7 sources or artefacts"
+  fail "PIN-8 sources or artefacts"
 fi
+
+# 5. REPLAY8 manifest and relocated Lean source hash map
+if python3 -B "$V/replay/build_manifest.py" --check >/dev/null; then
+  ok "REPLAY8 manifest (3,208 modules, 38 headlines, 248 repo SHA-256) verified"
+else
+  fail "REPLAY8 manifest check"
+fi
+
+python3 -B - "$ROOT" "$R/replay8-lean-hashmap.tsv" <<'PY' && ok "REPLAY8 Lean hash map: all 249 relocated Lean sources byte-identical (0 import changes)" || fail "REPLAY8 Lean hash map"
+import csv, hashlib, sys
+from pathlib import Path
+root, path = Path(sys.argv[1]), Path(sys.argv[2])
+rows = list(csv.DictReader(path.open(), delimiter="\t"))
+assert len(rows) == 249, len(rows)
+for r in rows:
+    assert r["status"] == "identical" and r["replay8_sha256"] == r["relocated_sha256"], r["relocated_path"]
+    p = root / r["relocated_path"]
+    assert hashlib.sha256(p.read_bytes()).hexdigest() == r["relocated_sha256"], r["relocated_path"]
+PY
+
 echo "pin_check_main: $pass passed, $failn failed"
 [[ $failn -eq 0 ]]

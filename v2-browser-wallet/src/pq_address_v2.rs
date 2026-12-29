@@ -19,7 +19,7 @@ use serde_json::json;
 use sha2::{Digest as _, Sha256};
 
 pub const PQ_ADDRESS_V2_PREFIX: &str = "aspis1";
-pub const PQ_ADDRESS_V2_VERSION: u8 = 0x03;
+pub const PQ_ADDRESS_V2_VERSION: u8 = 0x04;
 pub const PQ_ADDRESS_V2_CHECKSUM_BYTES: usize = 4;
 pub const PQ_ADDRESS_V2_RAW_BYTES: usize =
     1 + DIGEST24_BYTES + XWING_PUBLIC_KEY_BYTES + PQ_ADDRESS_V2_CHECKSUM_BYTES; // 1261
@@ -314,7 +314,12 @@ mod tests {
             let v: Value = serde_json::from_str(&inspect_pq_address_v2_json(s)).unwrap();
             assert_eq!(v["ok"], true);
             assert_eq!(v["canonical"], canonical);
-            assert_eq!(v["version"], 3);
+            assert_eq!(v["version"], 4);
+        // PIN-7 (0x03) addresses must be rejected as unsupported_version.
+        let mut raw_v3 = addr.to_raw_bytes();
+        raw_v3[0] = 0x03;
+        recompute_cksum(&mut raw_v3);
+        assert!(matches!(PqAddressV2::decode(&encode_raw(&raw_v3)), Err(AddressV2Error::UnsupportedVersion(0x03))));
             assert_eq!(v["fingerprint"], addr.fingerprint_grouped());
             assert_eq!(v["owner"], hex(addr.owner_key()));
         }

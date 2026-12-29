@@ -75,8 +75,8 @@ function passwordFlow(panel,provider,connected,signIn,verify,pubkeyBytes,test){
 }
 function watchFlow(panel){
   return new Promise(resolve=>{
-    const ta=el('textarea',{rows:3,autocomplete:'off',spellcheck:false,placeholder:'aspisivk1:…'}),msg=el('p',{className:'line',role:'status'});
-    panel.replaceChildren(el('h3',{textContent:'Watch-only'}),el('p',{className:'line',textContent:'Paste an incoming viewing key. This wallet shows payments received at the listed addresses. It cannot send, and it cannot tell which of them were already spent.'}),ta,msg,btn('Open',()=>{const v=ta.value.trim();if(!/^aspisivk1:/.test(v)){msg.textContent='That is not an incoming viewing key.';return;}resolve({mode:'watch',ivk:v});}));
+    const ta=el('textarea',{rows:3,autocomplete:'off',spellcheck:false,placeholder:'aspisfvk2:… or aspisivk2:…'}),msg=el('p',{className:'line',role:'status'});
+    panel.replaceChildren(el('h3',{textContent:'Watch-only'}),el('p',{className:'line',textContent:'Paste a full viewing key (aspisfvk2:) to track all incoming payments and spends by nullifier and issue addresses, or an incoming viewing key (aspisivk2:) to track incoming payments only. Watch-only wallets cannot send.'}),ta,msg,btn('Open',()=>{const v=ta.value.trim();if(!/^(aspisfvk2|aspisivk2):/.test(v)){msg.textContent='Enter a V2-PIN-8 viewing key (aspisfvk2: or aspisivk2:).';return;}resolve({mode:'watch',ivk:v});}));
   });
 }
 

@@ -36,8 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import finalize
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pin7close"))
-import layout
+import layout_pin8 as layout
 
 HERE = Path(__file__).resolve().parent                     # docs/v2-128/relocate
 REPO = Path(subprocess.check_output(["git", "-C", str(HERE), "rev-parse", "--show-toplevel"], text=True).strip())
@@ -61,7 +60,30 @@ FROZEN_READS = [
      "                       cwd=HERE, text=True)\n",
      "    src = (HERE / 'frozen' / 'unlink-{rev}' / f'{{name}}.lean').read_text()\n"),
 ]
-CLOSURE_ALLOWED_DIFF = {"crates/aspis-statement/src/pool_v1/pair_forest_accounts.rs", "crates/aspis-r1-cost-probe/tests/aspis_one_tx_statement_binding.rs"}
+CLOSURE_ALLOWED_DIFF = {
+    "crates/aspis-r1-cost-probe/examples/arity_fixture.rs",
+    "crates/aspis-r1-cost-probe/examples/bincu_fixture.rs",
+    "crates/aspis-r1-cost-probe/examples/f5h_diff.rs",
+    "crates/aspis-r1-cost-probe/examples/f5h_fixture.rs",
+    "crates/aspis-r1-cost-probe/examples/f5w24_diff.rs",
+    "crates/aspis-r1-cost-probe/examples/f5w24_fixture.rs",
+    "crates/aspis-r1-cost-probe/examples/ram_prover_bench.rs",
+    "crates/aspis-r1-cost-probe/examples/ram_prover_profile.rs",
+    "crates/aspis-r1-cost-probe/examples/speed_bench.rs",
+    "crates/aspis-r1-cost-probe/examples/v2_record_fixture.rs",
+    "crates/aspis-r1-cost-probe/examples/v2_zkfix_tests.rs",
+    "crates/aspis-r1-cost-probe/src/f5w24_format.rs",
+    "crates/aspis-r1-cost-probe/src/f5w24_prover.rs",
+    "crates/aspis-r1-cost-probe/src/f5w24_rank.rs",
+    "crates/aspis-r1-cost-probe/src/f5w24_weights.rs",
+    "crates/aspis-r1-cost-probe/tests/aspis_one_tx_statement_binding.rs",
+    "crates/aspis-statement/src/pool_v1/f5w24_copy.rs",
+    "crates/aspis-statement/src/pool_v1/f5w24_terminal.rs",
+    "crates/aspis-statement/src/pool_v1/f5w24_trace.rs",
+    "crates/aspis-statement/src/pool_v1/f5w24_types.rs",
+    "crates/aspis-statement/src/pool_v1/pair_forest_accounts.rs",
+    "crates/aspis-statement/src/poseidon24.rs",
+}
 # Markdown files inside the four closure crates may differ too: step 9 repairs their broken relative links, and Charon reads no Markdown
 CLOSURE_ALLOWED_SUFFIX = ".md"
 
@@ -130,7 +152,7 @@ def include_lint(out: Path) -> list[tuple[str, str]]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--origin", default=layout.PUBLIC + "^")
+    ap.add_argument("--origin", default=layout.ORIGIN_PRE_V2)
     ap.add_argument("--v2", default="HEAD")
     ap.add_argument("--wasm-integrity", default=None)
     ap.add_argument("--record", action="store_true", help="write the manifests into relocate/ of the working tree")
@@ -166,8 +188,9 @@ def main() -> int:
     # 4. overlays on the development layout
     with tempfile.TemporaryDirectory() as tmp:
         for i, (script, args) in enumerate(rows(HERE / "overlays.tsv")):
-            # the overlay's whole directory is exported: R13 reads its file lists and replacement files beside it
-            export_tree(v2, Path(tmp) / f"overlay{i}", [str(Path(script).parent)])
+            # export the overlay directory and pin5 (imported by pin24/overlay.py)
+            dirs = sorted({str(Path(script).parent), "docs/v2-128/pin5"})
+            export_tree(v2, Path(tmp) / f"overlay{i}", dirs)
             f = Path(tmp) / f"overlay{i}" / script
             argv = [sys.executable, "-B", str(f), *args.format(tree=str(out), sri=sri).split()]
             r = subprocess.run(argv, capture_output=True, text=True)
@@ -242,11 +265,15 @@ def main() -> int:
     lint = [m for m in include_lint(out) if m not in INCLUDE_BASELINE_MISSING]
     if lint:
         raise SystemExit("include targets missing from the result: " + repr(lint[:10]))
-    for file in ("vaultbump/src6.sha256", "pin21/client-delta.sha256"):
+    for file in ("vaultbump/src6.sha256", "pin24/pin24-sources.sha256"):
         for line in (out / "proofs/v2" / file).read_text().splitlines():
+            if not line.strip():
+                continue
             digest, name = line.split()
             if sha(out / finalize.dev_to_main(name)) != digest:
-                raise SystemExit("PIN-7 source mismatch: " + name)
+                raise SystemExit(f"PIN-8 source mismatch ({file}): {name}")
+    if (out / "proofs/v2/PQZCASH-GOALS.md").exists():
+        raise SystemExit("PQZCASH-GOALS.md must not exist in the relocated tree")
     print("include lint: every #[path] / include* target of the kept Rust sources exists")
     files = []
     for root in RUST_ROOTS:
@@ -268,12 +295,37 @@ def main() -> int:
         raise SystemExit("translation closure differs from the pinned manifest outside the codec, test and Markdown changes")
     closure_text = "".join(f"{h}  {f}\n" for f, h in sorted(closure.items()))
     print(f"rust-side files hashed: {len(manifest.splitlines())}")
+    import csv
+    sel_rows = list(csv.DictReader((out / "proofs/v2/replay/SELECTION-PIN8.tsv").open(), delimiter="\t"))
+    hmap_lines = ["package\tmodule\treplay8_path\trelocated_path\treplay8_sha256\trelocated_sha256\tstatus\n"]
+    seen_lean = set()
+    for r in sel_rows:
+        sp = r["source_path"]
+        if sp.startswith("docs/v2-128/"):
+            rel_p = "proofs/v2/" + sp[len("docs/v2-128/"):]
+            got_h = sha(out / rel_p)
+            status = "identical" if got_h == r["sha256"] else "changed"
+            if status != "identical":
+                raise SystemExit(f"REPLAY8 Lean source changed during relocation: {rel_p}")
+            hmap_lines.append(f"{r['package']}\t{r['module']}\t{sp}\t{rel_p}\t{r['sha256']}\t{got_h}\t{status}\n")
+            seen_lean.add(rel_p)
+    audit_sp = "docs/v2-128/replay/AuditPin8.lean"
+    audit_rel = "proofs/v2/replay/AuditPin8.lean"
+    audit_want = hashlib.sha256(git("show", f"{v2}:{audit_sp}", text=False)).hexdigest()
+    audit_got = sha(out / audit_rel)
+    if audit_got != audit_want:
+        raise SystemExit(f"REPLAY8 AuditPin8.lean changed during relocation")
+    hmap_lines.append(f"audit\tAuditPin8\t{audit_sp}\t{audit_rel}\t{audit_want}\t{audit_got}\tidentical\n")
+    hmap_text = "".join(hmap_lines)
+    print(f"REPLAY8 Lean hash map: {len(hmap_lines) - 1} repo-backed Lean files verified byte-identical (0 import changes)")
     if a.record:
         (HERE / "main-files.sha256").write_text(manifest)
         (HERE / "closure-sources-main.sha256").write_text(closure_text)
+        (HERE / "replay8-lean-hashmap.tsv").write_text(hmap_text)
         print("manifests recorded in", HERE)
     (out / "proofs/v2/relocate/main-files.sha256").write_text(manifest)
     (out / "proofs/v2/relocate/closure-sources-main.sha256").write_text(closure_text)
+    (out / "proofs/v2/relocate/replay8-lean-hashmap.tsv").write_text(hmap_text)
     print("done:", out)
     return 0
 

@@ -79,7 +79,7 @@ use v2_browser_wallet::{
         destination_amount_from_facts_24, verify_settlement_24, Deployment24, ReadRpc24, DEFAULT_DOMAIN,
     },
     note_format_v2::{
-        compute_note_commitment_24, construct_transfer_outputs_24, construct_withdrawal_change_24,
+        compute_note_commitment_24, construct_transfer_outputs_split_24, construct_withdrawal_change_split_24,
         derive_deposit_salt_24, derive_identity_key_24, derive_note_nullifier_24,
         note_matches_spending_key_24, owner_key_from_nullifier_key_24, NoteOpening24,
         DIGEST24_BYTES,
@@ -1864,7 +1864,9 @@ fn cmd_spend(args: &[String], is_withdrawal: bool) -> Result<(), String> {
     cfg["change_key"] = json!(id.change_key_hex);
     cfg["xwing_public"] = json!(id.xwing_public_hex);
     cfg["xwing_seed"] = json!(id.xwing_seed_hex);
-    cfg["input"] = input_note.clone();
+    let mut in_with_auth = input_note.clone();
+    in_with_auth["auth_secret"] = in_with_auth["key"].clone();
+    cfg["input"] = in_with_auth;
 
     if is_withdrawal {
         let dest = Pubkey::from_str(to_str).map_err(|_| "invalid destination pubkey".to_string())?;
@@ -1914,7 +1916,8 @@ fn cmd_spend(args: &[String], is_withdrawal: bool) -> Result<(), String> {
         let (chg_salt_hex, chg_owner_hex) = match load_pending_change(&store, &id, &input_cm_hex)? {
             Some((v, s, a)) if v == change_val && a == asset_id => (s, id.owner_hex.clone()),
             _ => {
-                let chg = construct_withdrawal_change_24(&nk_d, &input_salt_d, &nk_d, change_val, asset_id)
+                let ak_d = aspis_statement::poseidon24::derive_auth_key_24(&nk_d);
+                let chg = construct_withdrawal_change_split_24(&nk_d, &input_salt_d, &ak_d, &nk_d, change_val, asset_id)
                     .map_err(|e| format!("{e:?}"))?;
                 let op = chg.opening();
                 let s_hex = hex(op.salt_bytes());
@@ -1934,7 +1937,8 @@ fn cmd_spend(args: &[String], is_withdrawal: bool) -> Result<(), String> {
     } else {
         let pq = PqAddressV2::decode(to_str).map_err(|e| format!("invalid aspis1 address: {e:?}"))?;
         let rcp_owner_d = decode_digest24_canonical(pq.owner_key()).map_err(|_| "bad recipient owner")?;
-        let (rcp, chg) = construct_transfer_outputs_24(&nk_d, &input_salt_d, &rcp_owner_d, amount, &nk_d, change_val, asset_id)
+        let ak_d = aspis_statement::poseidon24::derive_auth_key_24(&nk_d);
+        let (rcp, chg) = construct_transfer_outputs_split_24(&nk_d, &input_salt_d, &rcp_owner_d, amount, &ak_d, &nk_d, change_val, asset_id)
             .map_err(|e| format!("{e:?}"))?;
         let chg_op = chg.opening();
         cfg["recipient"] = json!({

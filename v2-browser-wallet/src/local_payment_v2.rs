@@ -45,14 +45,17 @@ use serde_json::{json, Value};
 use solana_program::pubkey::Pubkey;
 use std::str::FromStr;
 
-pub const DEFAULT_DOMAIN: [u8; 32] = [0x55; 32];
+pub const DEFAULT_DOMAIN: [u8; 32] = [
+    0x82, 0x00, 0xb5, 0xa3, 0x70, 0x70, 0xe6, 0x62, 0x83, 0xf8, 0xe0, 0x51, 0x97, 0x53, 0x42, 0x57,
+    0xec, 0x9a, 0xbe, 0x2c, 0x80, 0xb7, 0x61, 0xbb, 0x1b, 0x61, 0x67, 0xe6, 0x81, 0xed, 0x9d, 0x64,
+];
 pub const DEFAULT_PROFILE: [u8; 32] = [
-    0xdb, 0x47, 0xc8, 0xa2, 0x3d, 0x29, 0x1b, 0x4f, 0x0e, 0x32, 0x1a, 0xf8, 0x2f, 0xe5, 0x66, 0xee,
-    0xe7, 0x98, 0x68, 0xe5, 0x79, 0x13, 0x55, 0xe6, 0x53, 0x78, 0x79, 0x52, 0x97, 0x05, 0x19, 0xef,
+    0x3d, 0xc8, 0xbb, 0x7e, 0x74, 0x1c, 0x66, 0xa8, 0xde, 0x29, 0x68, 0x84, 0xaf, 0x45, 0x49, 0x2f,
+    0x4b, 0x9b, 0x70, 0x5d, 0x64, 0x81, 0x20, 0xc2, 0x09, 0x56, 0x7a, 0x36, 0x3f, 0x89, 0x6a, 0xe0,
 ];
 pub const DEFAULT_RELEASE: [u8; 32] = [
-    0x84, 0x7c, 0x81, 0xe2, 0xb6, 0xaa, 0xc3, 0xb1, 0x4f, 0x50, 0x58, 0xb7, 0xb9, 0x77, 0xf4, 0x44,
-    0x43, 0x14, 0x62, 0xa4, 0xc2, 0xae, 0x07, 0xc5, 0x87, 0x62, 0xe8, 0x53, 0x76, 0xf1, 0x3b, 0x14,
+    0x2f, 0x80, 0xee, 0xbe, 0x3f, 0xf5, 0x6b, 0x5a, 0x82, 0x39, 0x93, 0xba, 0x99, 0x17, 0xac, 0x75,
+    0xa0, 0xa1, 0x67, 0xcc, 0x9f, 0xb7, 0xc5, 0xd4, 0x63, 0xba, 0xa6, 0x68, 0x81, 0xc2, 0xeb, 0x86,
 ];
 
 #[derive(Clone, Debug)]
@@ -1326,6 +1329,7 @@ pub struct PrepareInput24 {
     pub asset_id: u32,
     pub is_native_sol: bool,
     pub ckpt_seq: u64,
+    pub auth_secret: Digest24,
     pub nk: Digest24,
     pub owner: Digest24,
     pub in_salt: Digest24,
@@ -1383,7 +1387,7 @@ pub fn prepare_payment_core_24_with_digest<
     trace_builder: &mut CanonicalTraceBuilderCore24<R>,
     digest: D,
 ) -> Result<PreparedCore24, PrepareCoreError24> {
-    if !pure::owner_matches(&input.nk, input.owner) {
+    if !pure::owner_matches(&input.auth_secret, &input.nk, input.owner) {
         return Err(PrepareCoreError24::OwnerKeyMismatch);
     }
     let (input_lane, leaf_idx, selected_second) = match pure::locate(
@@ -1427,6 +1431,7 @@ pub fn prepare_payment_core_24_with_digest<
         input_lane,
         leaf_idx,
         selected_second,
+        input.auth_secret,
         input.nk,
         input.in_val,
         input.in_salt,
@@ -1852,6 +1857,7 @@ pub(crate) fn parse_payment_24(v: &Value) -> Result<ParsedPayment24, String> {
 
     let input_v = &v["input"];
     let nk = dg24(&input_v["key"])?;
+    let auth_secret = dg24(&input_v["auth_secret"])?;
     let owner = dg24(&input_v["owner"])?;
     let in_salt = dg24(&input_v["salt"])?;
     let in_val = parse_u32_value(&input_v["value"], "input.value")?;
@@ -1932,6 +1938,7 @@ pub(crate) fn parse_payment_24(v: &Value) -> Result<ParsedPayment24, String> {
         asset_id: d.asset_id,
         is_native_sol: d.is_native_sol(),
         ckpt_seq,
+        auth_secret,
         nk,
         owner,
         in_salt,
@@ -2247,6 +2254,7 @@ pub fn check_pair_leaf_canonical(leaf: &PairLeafWitness24, label: &str) -> Resul
 }
 
 pub fn check_input_witness_canonical(input: &PairInputNoteWitness24) -> Result<(), String> {
+    check_digest24_canonical(&input.auth_secret, "input.auth_secret")?;
     check_digest24_canonical(&input.nullifier_key, "input.nullifier_key")?;
     if input.value >= aspis_statement::VALUE_LIMIT {
         return Err(format!("input.value out of range: {}", input.value));
@@ -2550,18 +2558,22 @@ mod tests {
         u8,
     ) {
         use aspis_statement::pool_v1::f5w24_types::IncrementalMerkleTree24;
-        use aspis_statement::poseidon24::{derive_owner_key_24, note_commitment_24};
+        use aspis_statement::poseidon24::{derive_auth_key_24, note_commitment_24, split_owner};
         let mut nk = [M31(17); 10];
         nk[0] = M31(nk0);
+        let mut sk = [M31(29); 10];
+        sk[0] = M31((nk0.wrapping_add(7)) % aspis_core::field::P);
+        let ak = derive_auth_key_24(&sk);
         let salt = derive_deposit_salt_24(0, 0).unwrap();
         let asset_id = M31(77);
-        let cm = note_commitment_24(&derive_owner_key_24(&nk), 1000, asset_id, &salt);
+        let cm = note_commitment_24(&split_owner(&ak, &nk), 1000, asset_id, &salt);
         let leaf = PairLeafWitness24::single_output(cm).unwrap();
         let tree = IncrementalMerkleTree24::empty();
         let mut roots = [tree.root; 8];
         roots[0] = tree.append_one(leaf.leaf_digest()).unwrap().0.root;
         let pair = merkle_node_compress_24(&roots[2], &roots[3]);
         let input = PairInputNoteWitness24 {
+            auth_secret: sk,
             nullifier_key: nk,
             value: 1000,
             salt,
@@ -2578,7 +2590,7 @@ mod tests {
             value: 600,
         };
         let chg = OutputNoteWitness24 {
-            owner_key: derive_owner_key_24(&nk),
+            owner_key: split_owner(&ak, &nk),
             value: 363,
         };
         let public = PrivateTransferPublic24 { expiry_slot: u32::MAX,

@@ -47,7 +47,7 @@ impl Digest32 for HostDigest24 {
 }
 
 /// Active note-format profile identifier.
-pub const NOTE_FORMAT_VERSION: &str = "v2-pin5";
+pub const NOTE_FORMAT_VERSION: &str = "v2-pin8";
 
 /// Width-24 canonical digest byte length (`10` M31 limbs, little-endian).
 pub const DIGEST24_BYTES: usize = POSEIDON24_DIGEST_BYTES; // 40
@@ -524,6 +524,140 @@ pub fn construct_withdrawal_change_24(
     )
 }
 
+
+/// Check whether `opening` belongs to split-key `(ak, nk)` (`split_owner(ak, nk) == owner_key`).
+pub fn note_matches_split_key_24(
+    opening: &NoteOpening24,
+    ak: &Digest24,
+    nk: &Digest24,
+) -> bool {
+    let expected = encode_digest24_canonical(&aspis_statement::poseidon24::split_owner(ak, nk));
+    expected == *opening.owner_key_bytes()
+}
+
+/// Construct the `(recipient, change)` output notes for a V2-PIN-8 split-key transfer.
+pub fn construct_transfer_outputs_split_24_with_digest<D: Digest32>(
+    input_nullifier_key: &Digest24,
+    input_salt: &Digest24,
+    recipient_owner_key: &Digest24,
+    recipient_value: u32,
+    change_auth_key: &Digest24,
+    change_nullifier_key: &Digest24,
+    change_value: u32,
+    asset_id: u32,
+    digest: D,
+) -> Result<(NoteOpening24, OwnedNote24), NoteFormatError> {
+    if recipient_value == 0 {
+        return Err(NoteFormatError::ZeroValueNotAllowed);
+    }
+    if recipient_value >= VALUE_LIMIT || change_value >= VALUE_LIMIT {
+        return Err(NoteFormatError::InvalidValue);
+    }
+    if asset_id >= P {
+        return Err(NoteFormatError::InvalidAssetId);
+    }
+    let (change_salt, recipient_salt) = derive_output_salts_24(input_nullifier_key, input_salt);
+    let recipient =
+        NoteOpening24::from_digests(recipient_owner_key, recipient_value, asset_id, &recipient_salt)?;
+
+    let (change_nk, change_owner) = if change_value == 0 {
+        let nk = sample_uniform_key_24_with_digest(digest)?;
+        let owner = aspis_statement::poseidon24::split_owner(change_auth_key, &nk);
+        (nk, owner)
+    } else {
+        (
+            *change_nullifier_key,
+            aspis_statement::poseidon24::split_owner(change_auth_key, change_nullifier_key),
+        )
+    };
+    let change_opening =
+        NoteOpening24::from_digests(&change_owner, change_value, asset_id, &change_salt)?;
+    Ok((
+        recipient,
+        OwnedNote24 {
+            nullifier_key: change_nk,
+            opening: change_opening,
+        },
+    ))
+}
+
+pub fn construct_transfer_outputs_split_24(
+    input_nullifier_key: &Digest24,
+    input_salt: &Digest24,
+    recipient_owner_key: &Digest24,
+    recipient_value: u32,
+    change_auth_key: &Digest24,
+    change_nullifier_key: &Digest24,
+    change_value: u32,
+    asset_id: u32,
+) -> Result<(NoteOpening24, OwnedNote24), NoteFormatError> {
+    construct_transfer_outputs_split_24_with_digest(
+        input_nullifier_key,
+        input_salt,
+        recipient_owner_key,
+        recipient_value,
+        change_auth_key,
+        change_nullifier_key,
+        change_value,
+        asset_id,
+        HostDigest24,
+    )
+}
+
+/// Construct the change note (`value >= 0`) for a V2-PIN-8 split-key withdrawal.
+pub fn construct_withdrawal_change_split_24_with_digest<D: Digest32>(
+    input_nullifier_key: &Digest24,
+    input_salt: &Digest24,
+    change_auth_key: &Digest24,
+    change_nullifier_key: &Digest24,
+    change_value: u32,
+    asset_id: u32,
+    digest: D,
+) -> Result<OwnedNote24, NoteFormatError> {
+    if change_value >= VALUE_LIMIT {
+        return Err(NoteFormatError::InvalidValue);
+    }
+    if asset_id >= P {
+        return Err(NoteFormatError::InvalidAssetId);
+    }
+    let (change_salt, _) = derive_output_salts_24(input_nullifier_key, input_salt);
+    let (change_nk, change_owner) = if change_value == 0 {
+        let nk = sample_uniform_key_24_with_digest(digest)?;
+        let owner = aspis_statement::poseidon24::split_owner(change_auth_key, &nk);
+        (nk, owner)
+    } else {
+        (
+            *change_nullifier_key,
+            aspis_statement::poseidon24::split_owner(change_auth_key, change_nullifier_key),
+        )
+    };
+    let change_opening =
+        NoteOpening24::from_digests(&change_owner, change_value, asset_id, &change_salt)?;
+    Ok(OwnedNote24 {
+        nullifier_key: change_nk,
+        opening: change_opening,
+    })
+}
+
+pub fn construct_withdrawal_change_split_24(
+    input_nullifier_key: &Digest24,
+    input_salt: &Digest24,
+    change_auth_key: &Digest24,
+    change_nullifier_key: &Digest24,
+    change_value: u32,
+    asset_id: u32,
+) -> Result<OwnedNote24, NoteFormatError> {
+    construct_withdrawal_change_split_24_with_digest(
+        input_nullifier_key,
+        input_salt,
+        change_auth_key,
+        change_nullifier_key,
+        change_value,
+        asset_id,
+        HostDigest24,
+    )
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -537,7 +671,7 @@ mod tests {
 
     #[test]
     fn identity_derivation_is_deterministic_and_canonical() {
-        assert_eq!(NOTE_FORMAT_VERSION, "v2-pin5");
+        assert_eq!(NOTE_FORMAT_VERSION, "v2-pin8");
         assert_eq!(DOMAIN_DEPOSIT_SALT, M31(0x4153_0006));
         assert_eq!(DOMAIN_CHANGE_SALT, M31(0x4153_0007));
         assert_eq!(DOMAIN_RECIPIENT_SALT, M31(0x4153_0008));

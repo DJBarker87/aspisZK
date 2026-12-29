@@ -142,7 +142,7 @@ fn add_schedule_lanes_24(
     sel: &Selectors24,
 ) {
     let nodes = sum_high(sel, &[4..25, 33..57]);
-    let first_common = sel.high[0]
+    let first_common = sel.high[3]
         .add(sel.high[1])
         .add(sel.high[25])
         .add(sel.high[30]);
@@ -151,15 +151,14 @@ fn add_schedule_lanes_24(
     let (transfer_first, fixed, rec_salt_blk, chunk_eight_transfer, chunk_fourteen_transfer) = match variant {
         Variant24::PrivateTransfer => (
             sel.high[27],
-            sel.high[3],
+            QM31::ZERO,
             sel.high[32],
             sel.high[28],
             sel.high[27],
         ),
         Variant24::Withdrawal => (
             QM31::ZERO,
-            sel.high[3]
-                .add(sel.high[27])
+            sel.high[27]
                 .add(sel.high[28])
                 .add(sel.high[32]),
             QM31::ZERO,
@@ -175,6 +174,7 @@ fn add_schedule_lanes_24(
     // Block 33 lanes 10..20 are pinned to 0 on Withdrawal.
     let p_low0 = Prepared::new(sel.low[0]);
     let full_init_sel = p_low0.mul(first_common.add(transfer_first).add(fixed));
+    let owner_init = p_low0.mul(sel.high[0]);
     let node_init_sel = p_low0.mul(nodes);
     let in_leaf_init = p_low0.mul(sel.high[4]);
     let out_leaf_init = p_low0.mul(sel.high[33]);
@@ -183,14 +183,14 @@ fn add_schedule_lanes_24(
         Variant24::PrivateTransfer => (Prepared::new(full_init_sel), out_leaf_init),
         Variant24::Withdrawal => (Prepared::new(full_init_sel.add(out_leaf_init)), QM31::ZERO),
     };
-    let p_full_node = Prepared::new(full_init_sel.add(node_init_sel));
+    let p_full_node = Prepared::new(full_init_sel.add(node_init_sel).add(owner_init));
 
     let note_first = sel.high[1].add(sel.high[30]).add(transfer_first);
-    let domain = sel.high[0]
-        .mul_m31(DOMAIN_OWNER_KEY)
+    let domain = sel.high[3]
+        .mul_m31(crate::poseidon24::AUTH_DOMAIN)
         .add(note_first.mul_m31(DOMAIN_NOTE))
         .add(sel.high[25].mul_m31(DOMAIN_NULLIFIER));
-    let length = sel.high[0]
+    let length = sel.high[3]
         .mul_m31(M31(10))
         .add(note_first.mul_m31(M31(22)))
         .add(sel.high[25].mul_m31(M31(20)));
@@ -199,7 +199,8 @@ fn add_schedule_lanes_24(
     let lane22_adj = in_leaf_init.mul(z[22]).add(out_leaf_occ);
     let lane23_tweak = node_init_sel
         .mul_m31(MERKLE_NODE_COMPRESSION_V3_TWEAK)
-        .add(pair_leaf_init);
+        .add(pair_leaf_init)
+        .add(owner_init.mul_m31(crate::poseidon24::OWNER_TWEAK));
 
     // Pack 24 initial lanes into packed[0..6] before multiplying.
     packed[0] = packed[0].add(p_full_node.mul(qm31_pack_base4(&z[0..4])));
@@ -218,7 +219,7 @@ fn add_schedule_lanes_24(
     // Absorption row (low[12]): 5 lane thresholds (0, 6, 8, 10, 14) -> 9 muls instead of 24.
     let chunk_six = sel.high[26];
     let chunk_eight = sel.high[2].add(sel.high[31]).add(chunk_eight_transfer);
-    let chunk_ten = sel.high[0].add(nodes);
+    let chunk_ten = sel.high[0].add(sel.high[3]).add(nodes);
     let chunk_fourteen = sel.high[1]
         .add(sel.high[25])
         .add(sel.high[30])
