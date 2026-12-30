@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the four V2-PIN-8 programs (SBF v3) from the main tree and compare them with the pinned hashes.
+# Build the four V2-PIN-9 programs (SBF v3) from the main tree and compare them with the pinned hashes.
 #
 #   build/programs/build-v2-programs.sh WORK_DIR [REPO_ROOT]
 #
@@ -8,8 +8,8 @@
 # the profile is set through CARGO_PROFILE_RELEASE_* (fat LTO, one codegen unit, opt-level 2).  The tree itself
 # is not edited.  Every build runs in its own systemd scope (MemoryHigh 6G, MemoryMax 8G, MemorySwapMax 0, -j3)
 # with a fresh target directory that is removed afterwards.  Requires cargo-build-sbf with platform tools v1.57.
-# Output: WORK_DIR/elf/*.so, WORK_DIR/elf/build.tsv, and an exit status of 0 only if all four hashes equal
-# proofs/v2/pin24/receipts/pin24-elf.tsv.
+# Output: WORK_DIR/elf/*.so, WORK_DIR/elf/build.tsv, and an exit status of 0 only if all four canonical hashes equal
+# proofs/v2/pin9/receipts/pin9-elf.tsv.
 set -euo pipefail
 W=$(mkdir -p "${1:?work directory}" && cd "$1" && pwd)
 ROOT=$(cd "${2:-$(dirname "$0")/../..}" && pwd)
@@ -46,9 +46,9 @@ build upload   "$W/srcN" programs/aspis-upload "" fat 1 2
 rc=0
 printf 'artifact\tbytes\tsha256\n' >"$W/elf/build.tsv"
 while IFS=$'\t' read -r name bytes sha _; do
-  [[ $name == artifact ]] && continue
+  [[ $name == artifact || $name == *_idbound.so ]] && continue
   got=$(sha256sum "$W/elf/$name" | cut -d' ' -f1); size=$(stat -c %s "$W/elf/$name")
   printf '%s\t%s\t%s\n' "$name" "$size" "$got" >>"$W/elf/build.tsv"
   if [[ $got == "$sha" && $size == "$bytes" ]]; then echo "MATCH $name $size $got"; else echo "DIFFER $name $size $got (pinned $sha)"; rc=1; fi
-done <"$ROOT/proofs/v2/pin24/receipts/pin24-elf.tsv"
+done <"$ROOT/proofs/v2/pin9/receipts/pin9-elf.tsv"
 exit $rc

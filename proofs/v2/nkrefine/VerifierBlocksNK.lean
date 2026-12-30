@@ -90,19 +90,19 @@ theorem pin8_owner_tweak_cast :
 
 theorem pin8_profile_binding_bytes :
     AspisV2Pin8.r1_pool_adapter_w24.PROFILE_BINDING.val =
-      [61#u8, 200#u8, 187#u8, 126#u8, 116#u8, 28#u8, 102#u8, 168#u8,
-       222#u8, 41#u8, 104#u8, 132#u8, 175#u8, 69#u8, 73#u8, 47#u8,
-       75#u8, 155#u8, 112#u8, 93#u8, 100#u8, 129#u8, 32#u8, 194#u8,
-       9#u8, 86#u8, 122#u8, 54#u8, 63#u8, 137#u8, 106#u8, 224#u8] := by
+      [172#u8, 21#u8, 68#u8, 194#u8, 186#u8, 94#u8, 152#u8, 59#u8,
+       139#u8, 153#u8, 63#u8, 126#u8, 87#u8, 182#u8, 45#u8, 9#u8,
+       241#u8, 39#u8, 45#u8, 85#u8, 106#u8, 43#u8, 210#u8, 147#u8,
+       84#u8, 102#u8, 73#u8, 197#u8, 167#u8, 108#u8, 138#u8, 111#u8] := by
   unfold AspisV2Pin8.r1_pool_adapter_w24.PROFILE_BINDING
   rfl
 
 theorem pin8_release_binding_bytes :
     AspisV2Pin8.r1_pool_adapter_w24.RELEASE_BINDING.val =
-      [47#u8, 128#u8, 238#u8, 190#u8, 63#u8, 245#u8, 107#u8, 90#u8,
-       130#u8, 57#u8, 147#u8, 186#u8, 153#u8, 23#u8, 172#u8, 117#u8,
-       160#u8, 161#u8, 103#u8, 204#u8, 159#u8, 183#u8, 197#u8, 212#u8,
-       99#u8, 186#u8, 166#u8, 104#u8, 129#u8, 194#u8, 235#u8, 134#u8] := by
+      [155#u8, 34#u8, 224#u8, 255#u8, 102#u8, 64#u8, 216#u8, 120#u8,
+       133#u8, 167#u8, 31#u8, 147#u8, 158#u8, 170#u8, 94#u8, 192#u8,
+       66#u8, 58#u8, 61#u8, 56#u8, 159#u8, 143#u8, 142#u8, 81#u8,
+       74#u8, 184#u8, 213#u8, 156#u8, 237#u8, 98#u8, 182#u8, 247#u8] := by
   unfold AspisV2Pin8.r1_pool_adapter_w24.RELEASE_BINDING
   rfl
 
@@ -645,6 +645,29 @@ theorem at_table_g_nk_refines (hMapF : ArrayMapFactor)
       AspisV2Pin8.aspis_r1_cost_probe.f5w24_weights.PointWeightsF5W24.at_table_g.closure_1.Insts.CoreOpsFunctionFnMutTupleQuinticQuintic =
       AspisV2.aspis_r1_cost_probe.f5w24_weights.PointWeightsF5W24.at_table_g.closure_1.Insts.CoreOpsFunctionFnMutTupleQuinticQuintic :=
     eq_aspis_r1_cost_probe_f5w24_weights_PointWeightsF5W24_at_table_g_closure_1_Insts_CoreOpsFunctionFnMutTupleQuinticQuintic
+  have hscale_g_pin9 : AspisV2Pin8.aspis_core.field.decic.Decic.mul_m31 tot1 m3 = Result.ok out := by
+    have hcanonF : ∀ (q : AspisV2.aspis_core.field.quintic.Quintic), CanonF q → ∀ k < 5, (q.val[k]?.getD 0#u32).val < 2147483647 := by
+      intro q cq k hk
+      rcases k with _ | _ | _ | _ | _ | k
+      · exact cq.1
+      · exact cq.2.1
+      · exact cq.2.2.1
+      · exact cq.2.2.2.1
+      · exact cq.2.2.2.2
+      · omega
+    have hm3_lt : m3.val < 2147483647 := cm3
+    have h0 : ∀ k < 5, (tot1.lo.val[k]?.getD 0#u32).val * m3.val < 2147483647 * 2147483648 := by
+      intro k hk
+      calc (tot1.lo.val[k]?.getD 0#u32).val * m3.val
+          ≤ 2147483647 * 2147483647 := Nat.mul_le_mul (Nat.le_of_lt (hcanonF tot1.lo ctot1.1 k hk)) (Nat.le_of_lt hm3_lt)
+        _ < 2147483647 * 2147483648 := by decide
+    have h1 : ∀ k < 5, (tot1.hi.val[k]?.getD 0#u32).val * m3.val < 2147483647 * 2147483648 := by
+      intro k hk
+      calc (tot1.hi.val[k]?.getD 0#u32).val * m3.val
+          ≤ 2147483647 * 2147483647 := Nat.mul_le_mul (Nat.le_of_lt (hcanonF tot1.hi ctot1.2 k hk)) (Nat.le_of_lt hm3_lt)
+        _ < 2147483647 * 2147483648 := by decide
+    rw [V2.NKRefine.Pin9VerifierArith.Decic_mul_m31_eq_of_lt tot1 m3 h0 h1]
+    exact eout
   refine ⟨out, ?_, cout, ?_⟩
   · unfold AspisV2Pin8.aspis_r1_cost_probe.f5w24_weights.PointWeightsF5W24.at_table_g
     dsimp only [mat0] at em1
@@ -662,7 +685,6 @@ theorem at_table_g_nk_refines (hMapF : ArrayMapFactor)
       eq_aspis_r1_cost_probe_f5w24_weights_PointWeightsF5W24_at_table_g_loop2,
       eq_aspis_r1_cost_probe_weights_QUARTER,
       eq_aspis_core_field_M31_mul,
-      eq_aspis_core_field_decic_Decic_mul_m31,
       ekpow, array_index_of_getElem? self.points 0#usize hpt0,
       array_index_of_getElem? kpow 4#usize hk4, em1, em2, hfold0, epa, hfold1, epb,
       hperm1, hperm2, hperm3,
@@ -672,7 +694,7 @@ theorem at_table_g_nk_refines (hMapF : ArrayMapFactor)
       array_index_of_getElem? r_row 2#usize hrr2, array_index_of_getElem? r_row 3#usize hrr3,
       array_index_of_getElem? pb 3#usize hpb3, array_index_of_getElem? pb 2#usize hpb2,
       array_index_of_getElem? pb 1#usize hpb1, ed5, ed6, ed9, ed10, ed13, etot0,
-      efactors, etot1, em3, eout, bind_ok]
+      efactors, etot1, em3, hscale_g_pin9, bind_ok]
   · have hq_inv : algebraMap F G (algebraMap M F (absM31 AspisV2.aspis_r1_cost_probe.weights.QUARTER)) = (4 : G)⁻¹ := by
       have h4 : (4 : G) * algebraMap F G (algebraMap M F (absM31 AspisV2.aspis_r1_cost_probe.weights.QUARTER)) = 1 := by
         have hm : (4 : M) * absM31 AspisV2.aspis_r1_cost_probe.weights.QUARTER = 1 := by
@@ -1862,30 +1884,49 @@ private theorem add_schedule_lanes_24_nk_refines
   obtain ⟨fnSum0, efnSum0, cfnSum0, vfnSum0⟩ := f_add fullInit nodeInit cfullInit cnodeInit
   obtain ⟨fnSum, efnSum, cfnSum, vfnSum⟩ := f_add fnSum0 ownerInit cfnSum0 cownerInit
   obtain ⟨pFullNode, epFullNode, hpFullNode_v, hpFullNode_b⟩ := build_multiplier fnSum cfnSum
+  have scale_pin9 : ∀ (a : AspisV2.aspis_core.field.quintic.Quintic) (m : AspisV2.aspis_core.field.M31),
+      CanonF a → CanonM31 m →
+      ∃ r, AspisV2Pin8.aspis_core.field.quintic.Quintic.mul_m31 a m = Result.ok r ∧
+        CanonF r ∧ absF r = absF a * algebraMap M F (absM31 m) := by
+    intro a m ca cm
+    obtain ⟨r, er, cr, vr⟩ := scale a m ca cm
+    refine ⟨r, ?_, cr, vr⟩
+    have hm_lt : m.val < 2147483647 := cm
+    rw [V2.NKRefine.Pin9VerifierArith.Quintic_mul_m31_eq_of_lt a m (fun k hk => by
+      have ha : (a.val[k]?.getD 0#u32).val < 2147483647 := by
+        rcases k with _ | _ | _ | _ | _ | k
+        · exact ca.1
+        · exact ca.2.1
+        · exact ca.2.2.1
+        · exact ca.2.2.2.1
+        · exact ca.2.2.2.2
+        · omega
+      exact Nat.lt_of_le_of_lt (Nat.mul_le_mul (Nat.le_of_lt ha) (Nat.le_of_lt hm_lt)) (by decide))]
+    exact er
   obtain ⟨q14, eq14, cq14, vq14⟩ := f_add h1 h30 ch1 ch30
   obtain ⟨noteFirst, enoteFirst, cnoteFirst, vnoteFirst⟩ := f_add q14 tFirst cq14 ctFirst
-  obtain ⟨q15, eq15, cq15, vq15⟩ := scale h3 AspisV2Pin8.aspis_statement.poseidon24.AUTH_DOMAIN ch3 pin8_auth_domain_canon
-  obtain ⟨q16, eq16, cq16, vq16⟩ := scale noteFirst AspisV2.aspis_statement.spend.DOMAIN_NOTE cnoteFirst
+  obtain ⟨q15, eq15, cq15, vq15⟩ := scale_pin9 h3 AspisV2Pin8.aspis_statement.poseidon24.AUTH_DOMAIN ch3 pin8_auth_domain_canon
+  obtain ⟨q16, eq16, cq16, vq16⟩ := scale_pin9 noteFirst AspisV2.aspis_statement.spend.DOMAIN_NOTE cnoteFirst
     (by unfold CanonM31 AspisV2.aspis_statement.spend.DOMAIN_NOTE V2.Sound.p; decide)
   obtain ⟨q17, eq17, cq17, vq17⟩ := f_add q15 q16 cq15 cq16
-  obtain ⟨q18, eq18, cq18, vq18⟩ := scale h25 AspisV2.aspis_statement.spend.DOMAIN_NULLIFIER ch25
+  obtain ⟨q18, eq18, cq18, vq18⟩ := scale_pin9 h25 AspisV2.aspis_statement.spend.DOMAIN_NULLIFIER ch25
     (by unfold CanonM31 AspisV2.aspis_statement.spend.DOMAIN_NULLIFIER V2.Sound.p; decide)
   obtain ⟨domQ, edomQ, cdomQ, vdomQ⟩ := f_add q17 q18 cq17 cq18
-  obtain ⟨q19, eq19, cq19, vq19⟩ := scale h3 10#u32 ch3 (by unfold CanonM31 V2.Sound.p; decide)
-  obtain ⟨q20, eq20, cq20, vq20⟩ := scale noteFirst 22#u32 cnoteFirst (by unfold CanonM31 V2.Sound.p; decide)
+  obtain ⟨q19, eq19, cq19, vq19⟩ := scale_pin9 h3 10#u32 ch3 (by unfold CanonM31 V2.Sound.p; decide)
+  obtain ⟨q20, eq20, cq20, vq20⟩ := scale_pin9 noteFirst 22#u32 cnoteFirst (by unfold CanonM31 V2.Sound.p; decide)
   obtain ⟨q21, eq21, cq21, vq21⟩ := f_add q19 q20 cq19 cq20
-  obtain ⟨q22, eq22, cq22, vq22⟩ := scale h25 20#u32 ch25 (by unfold CanonM31 V2.Sound.p; decide)
+  obtain ⟨q22, eq22, cq22, vq22⟩ := scale_pin9 h25 20#u32 ch25 (by unfold CanonM31 V2.Sound.p; decide)
   obtain ⟨lenQ, elenQ, clenQ, vlenQ⟩ := f_add q21 q22 cq21 cq22
   obtain ⟨low0Dom, elow0Dom, clow0Dom, vlow0Dom⟩ := prepared_mul pLow0 domQ hpLow0_b cdomQ
   obtain ⟨low0Len, elow0Len, clow0Len, vlow0Len⟩ := prepared_mul pLow0 lenQ hpLow0_b clenQ
   obtain ⟨z22, ez22, cz22, vz22⟩ := rz 22#usize (by decide)
   obtain ⟨q24, eq24, cq24, vq24⟩ := f_mul inLeaf z22 cinLeaf cz22
   obtain ⟨lane22Adj, elane22Adj, clane22Adj, vlane22Adj⟩ := f_add q24 outLeafOcc cq24 coutLeafOcc
-  obtain ⟨q25, eq25, cq25, vq25⟩ := scale nodeInit
+  obtain ⟨q25, eq25, cq25, vq25⟩ := scale_pin9 nodeInit
     AspisV2.aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK cnodeInit
     (by unfold CanonM31 AspisV2.aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK V2.Sound.p; decide)
   obtain ⟨q26, eq26, cq26, vq26⟩ := f_add q25 pairLeaf cq25 cpairLeaf
-  obtain ⟨q27, eq27, cq27, vq27⟩ := scale ownerInit AspisV2Pin8.aspis_statement.poseidon24.OWNER_TWEAK cownerInit pin8_owner_tweak_canon
+  obtain ⟨q27, eq27, cq27, vq27⟩ := scale_pin9 ownerInit AspisV2Pin8.aspis_statement.poseidon24.OWNER_TWEAK cownerInit pin8_owner_tweak_canon
   obtain ⟨lane23Tweak, elane23Tweak, clane23Tweak, vlane23Tweak⟩ := f_add q26 q27 cq26 cq27
   -- Groups 0..5
   obtain ⟨p0old, hp0old, cp0old, vp0old⟩ := hpack ⟨0, by decide⟩
@@ -1963,9 +2004,9 @@ private theorem add_schedule_lanes_24_nk_refines
   obtain ⟨s31, es31, cs31, vs31⟩ := prepared_mul pl12 b10 hpl12_b cb10
   obtain ⟨q72, eq72, cq72, vq72⟩ := prepared_mul pl12 b14 hpl12_b cb14
   obtain ⟨s41, es41, hs41_v, hs41_b⟩ := build_multiplier q72 cq72
-  obtain ⟨q73, eq73, cq73, vq73⟩ := scale h29 AspisV2.aspis_statement.poseidon24.DOMAIN_CHANGE_SALT ch29
+  obtain ⟨q73, eq73, cq73, vq73⟩ := scale_pin9 h29 AspisV2.aspis_statement.poseidon24.DOMAIN_CHANGE_SALT ch29
     (by unfold CanonM31 AspisV2.aspis_statement.poseidon24.DOMAIN_CHANGE_SALT V2.Sound.p; decide)
-  obtain ⟨q74, eq74, cq74, vq74⟩ := scale recSaltBlk AspisV2.aspis_statement.poseidon24.DOMAIN_RECIPIENT_SALT crecSaltBlk
+  obtain ⟨q74, eq74, cq74, vq74⟩ := scale_pin9 recSaltBlk AspisV2.aspis_statement.poseidon24.DOMAIN_RECIPIENT_SALT crecSaltBlk
     (by unfold CanonM31 AspisV2.aspis_statement.poseidon24.DOMAIN_RECIPIENT_SALT V2.Sound.p; decide)
   obtain ⟨saltDom, esaltDom, csaltDom, vsaltDom⟩ := f_add q73 q74 cq73 cq74
   obtain ⟨low12SaltDom, elow12SaltDom, clow12SaltDom, vlow12SaltDom⟩ := prepared_mul pl12 saltDom hpl12_b csaltDom
@@ -2056,7 +2097,6 @@ private theorem add_schedule_lanes_24_nk_refines
       eq_aspis_core_field_quintic_Quintic_add,
       eq_aspis_core_field_quintic_Quintic_sub,
       eq_aspis_core_field_quintic_Quintic_mul,
-      eq_aspis_core_field_quintic_Quintic_mul_m31,
       eq_aspis_core_field_quintic_Quintic_ZERO,
       eq_aspis_core_field_quintic_Prepared_new,
       eq_aspis_core_field_quintic_Prepared_mul,

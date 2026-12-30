@@ -1,4 +1,5 @@
 import nkwallet.arith.ArithNoiseNK
+import nkwallet.arith.Pin9ProverHelpers
 import nkmodel.Copy
 import CopyHelperRefine5
 
@@ -815,54 +816,76 @@ private theorem copy_helper_loop1_refines
       dsimp only
       have hbody : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24_loop1.body trace_state append_index
           (rustVariantOf s) chi powers helper idx = Result.ok (ControlFlow.cont (helper2, idx1)) := by
+        have hpow_cq : ∀ q ∈ powers.val, Pin9ProverHelpers.CanonQ q := by
+          intro q hq
+          obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hq
+          have hk24 : k < 24 := by rw [len_24] at hk; exact hk
+          have cf := (hpow k hk24).1
+          unfold CanonF CanonM31 limb at cf
+          intro i hi
+          match i, hi with
+          | 0, _ => exact cf.1
+          | 1, _ => exact cf.2.1
+          | 2, _ => exact cf.2.2.1
+          | 3, _ => exact cf.2.2.2.1
+          | 4, _ => exact cf.2.2.2.2
+        have htr_lt : ∀ col ∈ trace_state.val, ∀ m ∈ col.val, m.val < 2147483648 := by
+          intro col hcol m hm
+          obtain ⟨c, hc, rfl⟩ := List.mem_iff_getElem.mp hcol
+          obtain ⟨r', hr', rfl⟩ := List.mem_iff_getElem.mp hm
+          have hc24 : c < 24 := by rw [trace_state.property] at hc; exact hc
+          obtain ⟨hlen, hrow⟩ := htr c hc24
+          have hr1024 : r' < 1024 := by rw [← hlen]; exact hr'
+          have cm := (hrow r' hr1024).1
+          unfold CanonM31 at cm; change _ < 2147483647 at cm; omega
         unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24_loop1.body
         rw [ite_eq_left hlt_c, hidx_lk, bind_ok,
           eq_aspis_statement_pool_v1_f5w24_copy_link_weight_24,
           eq_aspis_core_field_quintic_Quintic_from_m31,
-          eq_aspis_statement_pool_v1_f5w24_copy_build_copy_helper_f5w24_slice_sum,
-          eq_aspis_core_field_quintic_Quintic_mul_m31,
           eq_aspis_core_field_quintic_Quintic_add,
           eq_aspis_core_field_quintic_Quintic_sub,
           eq_aspis_core_field_quintic_Quintic_Insts_CoreCmpPartialEqQuintic,
           eq_aspis_core_field_quintic_Quintic_ZERO,
           eq_aspis_core_field_quintic_Quintic_try_inv]
-        change (do
-          let b ← link_weight_24 lk.wk lk.wl append_index (rustVariantOf s)
-          let helper1 ← (if b then do
-            let tag1 ← Quintic.from_m31 lk.tag
-            let prow1 ← lift (core.convert.num.FromUsizeU16.from lk.p_row)
-            let crow1 ← lift (core.convert.num.FromUsizeU16.from lk.c_row)
-            let q' ← copyPatEval trace_state powers prow1 lk.p_pat
-            let q1' ← copyPatEval trace_state powers crow1 lk.c_pat
-            let p_ep1 ← Quintic.add tag1 q'
-            let c_ep1 ← Quintic.add tag1 q1'
-            let pd1 ← Quintic.sub chi p_ep1
-            let cd1 ← Quintic.sub chi c_ep1
-            let b1 ← core.cmp.PartialEq.ne.trait_default Quintic.Insts.CoreCmpPartialEqQuintic pd1 Quintic.ZERO
-            let h1 ← (if b1 then do
-              let q2 ← Array.index_usize helper prow1
-              let o1 ← Quintic.try_inv pd1
-              let q3 ← core.option.Option.unwrap o1
-              let q4 ← Quintic.add q2 q3
-              Array.update helper prow1 q4
-            else Result.ok helper)
-            let b2 ← core.cmp.PartialEq.ne.trait_default Quintic.Insts.CoreCmpPartialEqQuintic cd1 Quintic.ZERO
-            if b2 then do
-              let q2 ← Array.index_usize h1 crow1
-              let o1 ← Quintic.try_inv cd1
-              let q3 ← core.option.Option.unwrap o1
-              let q4 ← Quintic.sub q2 q3
-              Array.update h1 crow1 q4
-            else Result.ok h1
-          else Result.ok helper)
-          let i1 ← lift (Usize.wrapping_add idx 1#usize)
-          Result.ok (ControlFlow.cont (helper1, i1))) = _
-        dsimp only [prow, crow] at hq_eq hq1_eq hstep1_eq hstep2_eq
-        rw [hwt, rbind_ok]
-        simp only [↓reduceIte, htag_eq, hq_eq, hq1_eq, hp_ep_eq, hc_ep_eq,
-          hpd_eq, hcd_eq, f_ne_zero pd hpd_c, hstep1_eq, f_ne_zero cd hcd_c, hstep2_eq,
-          bind_ok, bind_lift]
-        rw [rbind_ok, rbind_lift]
+        have hss : ∀ row start len,
+            AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum
+              trace_state powers row start len =
+            AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum
+              trace_state powers row start len :=
+          fun row start len =>
+            Pin9ProverHelpers.slice_sum_eq_of_canon trace_state powers row start len hpow_cq htr_lt
+        have hsc : ∀ col row,
+            (do
+              let q ← Array.index_usize powers 0#usize
+              let v ← Array.index_usize trace_state col
+              let m ← alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice M31) v row
+              AspisV2ProverPin8.aspis_core.field.quintic.Quintic.mul_m31 q m) =
+            (do
+              let q ← Array.index_usize powers 0#usize
+              let v ← Array.index_usize trace_state col
+              let m ← alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice M31) v row
+              Quintic.mul_m31 q m) :=
+          fun col row =>
+            Pin9ProverHelpers.single_cell_mul_m31_eq_of_canon trace_state powers col row hpow_cq htr_lt
+        have hbind_step : ∀ {α β : Type} {m : Result α} {a : α} {k : α → Result β} {res : Result β},
+            m = Result.ok a → k a = res → Aeneas.Std.bind m k = res := by
+          intro α β m a k res hm hk; rw [hm, bind_ok, hk]
+        rw [hwt, bind_ok, ite_eq_left (rfl : (true : Bool) = true),
+          htag_eq, bind_ok, bind_lift, bind_lift]
+        dsimp only [prow, crow, lk] at hq_eq hq1_eq hstep1_eq hstep2_eq
+        apply hbind_step (a := helper2)
+        · apply hbind_step (a := q)
+          · rw [← hq_eq]; unfold copyPatEval
+            rcases u8_cases_lt12 lk.p_pat hp.p_pat_lt with h | h | h | h | h | h | h | h | h | h | h | h <;>
+              (dsimp only [lk] at h; rw [h]; first | exact hss _ _ _ | exact hsc _ _)
+          · apply hbind_step (a := q1)
+            · rw [← hq1_eq]; unfold copyPatEval
+              rcases u8_cases_lt12 lk.c_pat hp.c_pat_lt with h | h | h | h | h | h | h | h | h | h | h | h <;>
+                (dsimp only [lk] at h; rw [h]; first | exact hss _ _ _ | exact hsc _ _)
+            · rw [hp_ep_eq, bind_ok, hc_ep_eq, bind_ok, hpd_eq, bind_ok, hcd_eq, bind_ok,
+                f_ne_zero pd hpd_c, bind_ok, hstep1_eq, bind_ok,
+                f_ne_zero cd hcd_c, bind_ok, hstep2_eq]
+        · rw [bind_lift]
       rw [hbody, bind_ok]
       exact hloop
     · have hfalse : Payment.enabledNK s i0 = false := by
@@ -891,15 +914,7 @@ private theorem copy_helper_loop1_refines
           (rustVariantOf s) chi powers helper idx = Result.ok (ControlFlow.cont (helper, idx1)) := by
         unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24_loop1.body
         rw [ite_eq_left hlt_c, hidx_lk, bind_ok,
-          eq_aspis_statement_pool_v1_f5w24_copy_link_weight_24,
-          eq_aspis_core_field_quintic_Quintic_from_m31,
-          eq_aspis_statement_pool_v1_f5w24_copy_build_copy_helper_f5w24_slice_sum,
-          eq_aspis_core_field_quintic_Quintic_mul_m31,
-          eq_aspis_core_field_quintic_Quintic_add,
-          eq_aspis_core_field_quintic_Quintic_sub,
-          eq_aspis_core_field_quintic_Quintic_Insts_CoreCmpPartialEqQuintic,
-          eq_aspis_core_field_quintic_Quintic_ZERO,
-          eq_aspis_core_field_quintic_Quintic_try_inv]
+          eq_aspis_statement_pool_v1_f5w24_copy_link_weight_24]
         change (do
           let b ← link_weight_24 lk.wk lk.wl append_index (rustVariantOf s)
           let helper1 ← (if b then _ else Result.ok helper)

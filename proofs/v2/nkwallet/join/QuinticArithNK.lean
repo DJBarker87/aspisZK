@@ -147,33 +147,24 @@ private theorem fold_val (x : U64) : (fold64 x).val = mersenneFold x.val := by
   rw [u64_add_no_wrap _ _ (by rw [u64_maskP_value, u64_shr31_value]; unfold mersenneFold at hb; omega),
     u64_maskP_value, u64_shr31_value]; rfl
 
-private theorem red1_refines (x : U64) (h : x.val ≤ 4611686009837453316) :
+private theorem red1_refines (x : U64) (_h : x.val ≤ 4611686009837453316) :
     ∃ z, red1 x = Result.ok z ∧ CanonM31 z ∧ absM31 z = (x.val : M) := by
-  let v := fold64 x
-  have hv : v.val < 2 * p := by
-    rw [show v = fold64 x from rfl, fold_val, mersenneFold]; change _ < 4294967294; omega
-  have he : (v.val : M) = (x.val : M) := by
-    rw [show v = fold64 x from rfl, fold_val, mersenneFold_residue]
   have hp : P_U64.val = p := by rw [P_U64]; rfl
-  by_cases hg : v ≥ P_U64
-  · have hl : p ≤ v.val := hp ▸ (show P_U64.val ≤ v.val from hg)
-    let w := U64.wrapping_sub v P_U64
-    have hw : w.val = v.val - p := by rw [show w = _ from rfl, u64_sub_no_wrap _ _ hg, hp]
-    have hc : w.val < p := by omega
-    have hn : w.val < 2 ^ UScalarTy.U32.numBits := by
-      change w.val < 4294967296; change w.val < 2147483647 at hc; omega
-    refine ⟨UScalar.cast .U32 w, ?_, ?_, ?_⟩
-    · simp only [red1, fold_eq, bind_ok]; rw [ite_eq_left (show fold64 x ≥ P_U64 from hg), bind_ok]
-    · rw [CanonM31, UScalar.cast_val_mod_pow_of_inBounds_eq _ _ hn]; exact hc
-    · rw [absM31, UScalar.cast_val_mod_pow_of_inBounds_eq _ _ hn, hw,
-        Nat.cast_sub hl, ZMod.natCast_self, sub_zero, he]
-  · have hc : v.val < p := by rw [← hp]; exact lt_of_not_ge hg
-    have hn : v.val < 2 ^ UScalarTy.U32.numBits := by
-      change v.val < 4294967296; change v.val < 2147483647 at hc; omega
-    refine ⟨UScalar.cast .U32 v, ?_, ?_, ?_⟩
-    · simp only [red1, fold_eq, bind_ok]; rw [ite_eq_right (show ¬ fold64 x ≥ P_U64 from hg), bind_ok]
-    · rw [CanonM31, UScalar.cast_val_mod_pow_of_inBounds_eq _ _ hn]; exact hc
-    · rw [absM31, UScalar.cast_val_mod_pow_of_inBounds_eq _ _ hn, he]
+  have hp_pos : 0 < P_U64.val := by rw [hp]; decide
+  have hmod : x % P_U64 = Result.ok (UScalar.ofNatCore (x.val % P_U64.val)
+      (Nat.lt_trans (Nat.mod_lt _ hp_pos) P_U64.hBounds)) := by
+    simp only [HMod.hMod, UScalar.rem]
+    rw [ite_eq_left (by simp [hp]; decide)]
+    rfl
+  set w := UScalar.ofNatCore (x.val % P_U64.val) (Nat.lt_trans (Nat.mod_lt _ hp_pos) P_U64.hBounds)
+  have hw : w.val = x.val % p := by simp [w, hp]
+  have hc : w.val < p := by rw [hw]; exact Nat.mod_lt _ (by decide)
+  have hn : w.val < 2 ^ UScalarTy.U32.numBits := by
+    change w.val < 4294967296; change w.val < 2147483647 at hc; omega
+  refine ⟨UScalar.cast .U32 w, ?_, ?_, ?_⟩
+  · simp only [red1, hmod, bind_ok]
+  · rw [CanonM31, UScalar.cast_val_mod_pow_of_inBounds_eq _ _ hn]; exact hc
+  · rw [absM31, UScalar.cast_val_mod_pow_of_inBounds_eq _ _ hn, hw, ZMod.natCast_mod]
 
 private theorem fast_mul (x y : U32) (hx : CanonM31 x) (hy : CanonM31 y) :
     ∃ z, m31_mul_fast x y = Result.ok z ∧ CanonM31 z ∧ absM31 z = absM31 x * absM31 y := by

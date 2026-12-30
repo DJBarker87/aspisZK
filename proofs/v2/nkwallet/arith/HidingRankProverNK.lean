@@ -1,4 +1,5 @@
 import nkwallet.arith.PointWeightsProverNK
+import nkwallet.arith.Pin9ProverHelpers
 import HidingRankRefine
 
 /-!
@@ -1939,7 +1940,7 @@ theorem ranks_joint_g_nk_refines (hclr : VecClearSpec) (hrc : RangeContainsUsize
     eq_f5w24_rank_ranks_joint_g_ROWS, eq_f5w24_rank_ranks_joint_g_NCOLS,
     eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_decic_Decic_ZERO,
     eq_f5w24_weights_powers_g, eq_f5w24_rank_ranks_joint_g_loop3,
-    eq_f5w24_rank_ranks_joint_g_loop4, eq_f5w24_rank_ranks_joint_g_loop5,
+    eq_f5w24_rank_ranks_joint_g_loop4,
     eq_f5w24_rank_fold_f_to_g_dual, eq_f5w24_rank_ranks_joint_g_loop6,
     eq_f5w24_rank_ranks_joint_g_loop7, eq_f5w24_rank_eliminate_groups_flat_f5]
   have hqlen_eq : Slice.len queries = AspisV2Prover.f5w24_format.QUERIES := UScalar.val_eq_imp _ _ (by rw [AspisV2Prover.f5w24_format.QUERIES]; exact hqlen)
@@ -1962,7 +1963,7 @@ theorem ranks_joint_g_nk_refines (hclr : VecClearSpec) (hrc : RangeContainsUsize
              let (m1, row_idx, buf_f1) ← AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop2 { start := 0#usize, «end» := 8#usize } w m 0#usize (Array.repeat 1024#usize Quintic.ZERO)
              let (m2, row_idx1, buf_f2) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop3 { start := 0#usize, «end» := queries.len } queries m1 row_idx buf_f1
              let (m3, row_idx2, buf_g1) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop4 { start := 0#usize, «end» := 64#usize } g_ext m2 row_idx1 (Array.repeat 1024#usize Decic.ZERO) a b
-             let (m4, row_idx3, buf_g2) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop5 { start := 0#usize, «end» := queries.len } g_ext queries m3 row_idx2 buf_g1 a
+             let (m4, row_idx3, buf_g2) ← AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5 { start := 0#usize, «end» := queries.len } g_ext queries m3 row_idx2 buf_g1 a
              let d2 ← alpha.index_usize 0#usize
              let next ← AspisV2Prover.f5w24_rank.fold_f_to_g_dual relation_weights d2
              let (m5, row_idx4) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop6 { start := 0#usize, «end» := 7#usize } relation_weights g_ext m4 row_idx3 buf_f2 buf_g2 a next
@@ -1984,7 +1985,7 @@ theorem ranks_joint_g_nk_refines (hclr : VecClearSpec) (hrc : RangeContainsUsize
   rw [hpa_ok', bind_ok, hga1, bind_ok, hpb_ok', bind_ok, hloop2_ok, prod_bind_ok]
   change (do let (m2, row_idx1, buf_f2) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop3 { start := 0#usize, «end» := queries.len } queries m1 24#usize bf1
              let (m3, row_idx2, buf_g1) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop4 { start := 0#usize, «end» := 64#usize } g_ext m2 row_idx1 (Array.repeat 1024#usize Decic.ZERO) pa pb
-             let (m4, row_idx3, buf_g2) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop5 { start := 0#usize, «end» := queries.len } g_ext queries m3 row_idx2 buf_g1 pa
+             let (m4, row_idx3, buf_g2) ← AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5 { start := 0#usize, «end» := queries.len } g_ext queries m3 row_idx2 buf_g1 pa
              let d2 ← Result.ok (alpha.val[(0#usize).val]'(by rw [alpha.property]; decide))
              let next ← AspisV2Prover.f5w24_rank.fold_f_to_g_dual relation_weights d2
              let (m5, row_idx4) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop6 { start := 0#usize, «end» := 7#usize } relation_weights g_ext m4 row_idx3 buf_f2 buf_g2 pa next
@@ -2000,7 +2001,7 @@ theorem ranks_joint_g_nk_refines (hclr : VecClearSpec) (hrc : RangeContainsUsize
              Result.ok (Array.make 4#usize [i5, i6, i7, i8] rfl)) = Result.ok r_arr
   rw [hloop3_ok, prod_bind_ok]
   change (do let (m3, row_idx2, buf_g1) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop4 { start := 0#usize, «end» := 64#usize } g_ext m2 276#usize (Array.repeat 1024#usize Decic.ZERO) pa pb
-             let (m4, row_idx3, buf_g2) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop5 { start := 0#usize, «end» := queries.len } g_ext queries m3 row_idx2 buf_g1 pa
+             let (m4, row_idx3, buf_g2) ← AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5 { start := 0#usize, «end» := queries.len } g_ext queries m3 row_idx2 buf_g1 pa
              let d2 ← Result.ok (alpha.val[(0#usize).val]'(by rw [alpha.property]; decide))
              let next ← AspisV2Prover.f5w24_rank.fold_f_to_g_dual relation_weights d2
              let (m5, row_idx4) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop6 { start := 0#usize, «end» := 7#usize } relation_weights g_ext m4 row_idx3 bf2 buf_g2 pa next
@@ -2015,7 +2016,28 @@ theorem ranks_joint_g_nk_refines (hclr : VecClearSpec) (hrc : RangeContainsUsize
              let i8 ← alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Usize) res 3#usize
              Result.ok (Array.make 4#usize [i5, i6, i7, i8] rfl)) = Result.ok r_arr
   rw [hloop4_ok, prod_bind_ok]
-  change (do let (m4, row_idx3, buf_g2) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop5 { start := 0#usize, «end» := queries.len } g_ext queries m3 404#usize bg1 pa
+  have hpa_cd : ∀ d ∈ pa.val, Pin9ProverHelpers.CanonD d := by
+    intro d hd
+    obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hd
+    have hk4 : k < 4 := by rw [pa.property] at hk; exact hk
+    have cg := hpa_c ⟨k, hk4⟩
+    unfold CanonG CanonF CanonM31 limb at cg
+    constructor
+    · intro i hi
+      match i, hi with
+      | 0, _ => exact cg.1.1
+      | 1, _ => exact cg.1.2.1
+      | 2, _ => exact cg.1.2.2.1
+      | 3, _ => exact cg.1.2.2.2.1
+      | 4, _ => exact cg.1.2.2.2.2
+    · intro i hi
+      match i, hi with
+      | 0, _ => exact cg.2.1
+      | 1, _ => exact cg.2.2.1
+      | 2, _ => exact cg.2.2.2.1
+      | 3, _ => exact cg.2.2.2.2.1
+      | 4, _ => exact cg.2.2.2.2.2
+  change (do let (m4, row_idx3, buf_g2) ← AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5 { start := 0#usize, «end» := queries.len } g_ext queries m3 404#usize bg1 pa
              let d2 ← Result.ok (alpha.val[(0#usize).val]'(by rw [alpha.property]; decide))
              let next ← AspisV2Prover.f5w24_rank.fold_f_to_g_dual relation_weights d2
              let (m5, row_idx4) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop6 { start := 0#usize, «end» := 7#usize } relation_weights g_ext m4 row_idx3 bf2 buf_g2 pa next
@@ -2029,7 +2051,7 @@ theorem ranks_joint_g_nk_refines (hclr : VecClearSpec) (hrc : RangeContainsUsize
              let i7 ← alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Usize) res 2#usize
              let i8 ← alloc.vec.Vec.index (core.slice.index.SliceIndexUsizeSlice Usize) res 3#usize
              Result.ok (Array.make 4#usize [i5, i6, i7, i8] rfl)) = Result.ok r_arr
-  rw [hloop5_ok, prod_bind_ok]
+  rw [Pin9ProverHelpers.ranks_joint_g_loop5_eq_of_canon _ _ _ _ _ _ pa hpa_cd, hloop5_ok, prod_bind_ok]
   change (do let d2 ← Result.ok (alpha.val[(0#usize).val]'(by rw [alpha.property]; decide))
              let next ← AspisV2Prover.f5w24_rank.fold_f_to_g_dual relation_weights d2
              let (m5, row_idx4) ← AspisV2Prover.f5w24_rank.ranks_joint_g_loop6 { start := 0#usize, «end» := 7#usize } relation_weights g_ext m4 572#usize bf2 bg2 pa next

@@ -1,4 +1,5 @@
 import nkwallet.arith.PointWeightsProverNK
+import nkwallet.arith.Pin9ProverHelpers
 import WireAssemblyPart1
 
 /-!
@@ -61,6 +62,7 @@ structure VerifierReplaySpecNK {H : Type}
           alloc.vec.Vec.index (core.slice.index.SliceIndexRangeUsizeSlice U8) buf2
             { start := UScalar.ofNatCore 12952 (usize_lt_pow_big _ (by decide)),
               «end» := UScalar.ofNatCore 32440 (usize_lt_pow_big _ (by decide)) } = Result.ok openings ∧
+          Pin9ProverScan.FoldedLeavesCanon openings ∧
           AspisV2Prover.f5w24_one_tx.projected_f5 w geo = Result.ok (core.result.Result.Ok proj) ∧
           AspisV2Prover.f5w24_one_tx.joint_base_g openings g1 proj.circle = Result.ok (core.result.Result.Ok merged) ∧
           AspisV2Prover.f5w24_one_tx.line_sums_and_cubic_g openings queries geo w (alloc.vec.Vec.deref proj.line)
@@ -154,7 +156,7 @@ theorem build_certificate_and_hints_f5_nk_refines {H : Type}
   obtain ⟨val, g1, hfp_ok, hvq, hvr, hva, hvpa, hvz, hvk, hvs, _, hgeo_all⟩ := hrep.from_proof_ok buf2 hb2_eq
   obtain ⟨hints, hhints_ok, hhints_l, hhints_b⟩ := compute_geometry_hints_f5_refines hie queries is his
   obtain ⟨geo, proj, merged, lhs1, rhs1, w21, openings, r0_sl, r1_sl, c_mid,
-    hgeo_ok, ⟨hgeo_lz_l, hgeo_lz_c, hgeo_lz_v⟩, hw21_ok, hop_ok, hproj_ok, hjb_ok, hls_ok,
+    hgeo_ok, ⟨hgeo_lz_l, hgeo_lz_c, hgeo_lz_v⟩, hw21_ok, hop_ok, hop_fc, hproj_ok, hjb_ok, hls_ok,
     hne_ok, hr0_ok, hfr0_ok, hr1_ok, hfr1_ok⟩ := hgeo_all hints hhints_ok
   -- Also characterize w21 via powers_f_refines
   obtain ⟨w21', hw21'_ok, hw21'_c, hw21'_v⟩ := powers_f_refines 21#usize (by decide) (by decide) rho hrho_c
@@ -763,9 +765,23 @@ theorem build_certificate_and_hints_f5_nk_refines {H : Type}
     rw [eq_f5w24_one_tx_checked_geometry_f5, hgeo_ok, bind_ok, hbr_ok, bind_ok]; dsimp only
     rw [hvr, eq_f5w24_weights_powers_f, hw21_ok, bind_ok, eq_f5w24_format_OFF_OPENINGS, fmt_off_openings, bind_ok,
         eq_f5w24_format_OFF_NODES, fmt_off_nodes, bind_ok, hop_ok, bind_ok]
-    rw [eq_f5w24_one_tx_projected_f5, hproj_ok, bind_ok, hbr_ok, bind_ok]; dsimp only
+    have hgeo_inv_c : Pin9ProverScan.InversesCanon geo :=
+      Pin9ProverScan.checked_geometry_f5_inverses_canon _ _ geo hgeo_ok
+    have hw21_cq : ∀ q ∈ w21.val, Pin9ProverHelpers.CanonQ q := by
+      intro q hq
+      obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hq
+      have hf := hw21'_c ⟨k, by rw [← w21.property]; exact hk⟩
+      intro j hj; unfold CanonF limb at hf
+      match j, hj with
+      | 0, _ => exact hf.1
+      | 1, _ => exact hf.2.1
+      | 2, _ => exact hf.2.2.1
+      | 3, _ => exact hf.2.2.2.1
+      | 4, _ => exact hf.2.2.2.2
+    rw [Pin9ProverScan.projected_f5_eq_of_inverses_canon w21 geo hgeo_inv_c, hproj_ok, bind_ok, hbr_ok, bind_ok]; dsimp only
     rw [eq_f5w24_one_tx_joint_base_g, hjb_ok, bind_ok, hbr_ok, bind_ok]; dsimp only
-    rw [hva, eq_f5w24_one_tx_line_sums_and_cubic_g, hls_ok, prod_bind_ok]
+    rw [hva, Pin9ProverHelpers.line_sums_and_cubic_g_eq_of_canon openings queries geo w21
+      (alloc.vec.Vec.deref proj.line) alpha_g merged hop_fc hgeo_inv_c, hls_ok, prod_bind_ok]
     have hq_tail : ∀ (x y : Decic), x = rhs1 → y = query_claim →
         (let (rhs1, rhs2) := (x, y)
          do let b ← core.cmp.PartialEq.ne.trait_default AspisV2ProverPin8.aspis_core.field.decic.Decic.Insts.CoreCmpPartialEqDecic lhs1 rhs1
@@ -831,13 +847,14 @@ theorem build_certificate_and_hints_f5_nk_refines {H : Type}
       rw [hvk, hkp_ok, bind_ok, hfm_sl_ok, bind_ok,
           eq_f5w24_one_tx_build_certificate_and_hints_f5_loop0, hf1_ok, bind_ok, hrel1_ok, bind_ok,
           eq_aspis_core_field_quintic_Quintic_Insts_CoreCloneClone, eq_aspis_core_field_quintic_Quintic_ZERO, hfe_q, bind_ok,
-          eq_f5w24_one_tx_build_certificate_and_hints_f5_loop2, eq_f5w24_format_QUERIES, hqry1_ok, bind_ok,
+          eq_f5w24_format_QUERIES,
+          Pin9ProverHelpers.build_certificate_and_hints_f5_loop2_eq_of_canon _ geo w21 _ hw21_cq, hqry1_ok, bind_ok,
           hvs, eq_f5w24_verify_TranscriptF5_resume, AspisV2Prover.f5w24_verify.TranscriptF5.resume, bind_ok,
           eq_f5w24_one_tx_claims_bytes_g, hcl_ok, bind_ok, bind_lift,
           eq_f5w24_verify_TranscriptF5_scalar_f, eq_f5w24_one_tx_ROW_CLAIMS, hlam_ok, prod_bind_ok, hst_cl_eq,
           eq_f5w24_one_tx_build_certificate_and_hints_f5_loop3, hu1_ok, bind_ok, bind_lift,
           eq_f5w24_format_CERTIFICATE_BYTES, fmt_certificate_bytes, bind_ok,
-          eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4, hcert1_ok, bind_ok,
+          Pin9ProverHelpers.build_certificate_and_hints_f5_loop4_eq_of_inv_lt inst _ _ _ _ _ _ (by decide), hcert1_ok, bind_ok,
           eq_f5w24_format_OFF_GEOMETRY, fmt_off_geometry, bind_ok, hs6_ok, prod_bind_ok, hcp_c, bind_ok]
       dsimp only [buf3] at hs9_ok
       rw [hs9_ok, prod_bind_ok, hcp_h, bind_ok]

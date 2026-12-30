@@ -1,0 +1,7 @@
+step	scope_mem_high	scope_mem_max	swap_max	exit	wall_s	peak_rss_kib	swaps	notes
+build_harness_tracing	6G	8G	0	0	63.97	546516	0	Compile PIN-8 harness with LiteSVM register-tracing (-j2 release)
+m241v2_matrix_traced	6G	8G	0	0	22.65	155332	0	PIN-8 lifecycle matrix (bump 241, V2 registry) traced for CFG profiling
+m254v1_matrix	6G	8G	0	0	0.10	26648	0	PIN-8 lifecycle matrix (bump 254, V1 registry) for V1/V2 comparison
+build_v2_pin8_cuceil	6G	8G	0	0	1.42	302284	0	Compile v2_pin8_cuceil probe binary (-j2 release)
+run_v2_pin8_cuceil	6G	8G	0	0	173.01	142464	0	28 traced signed LiteSVM cases + 4M/2M adversarial worst-case searches
+analyze_cuceil8	6G	8G	0	0	7.06	246692	0	Reconcile all 28 traces to 0 CU error and compute static ELF bounds

@@ -1,4 +1,5 @@
 import nkrefine.VerifierCopyNK
+import nkrefine.Pin9VerifierScan
 import fwd8.TopForward8
 import nkmodel.BookNK
 
@@ -1109,6 +1110,56 @@ theorem back_PreparedF5W24_from_proof_with_slices_nk : ∀ pub slices proof hash
   all_goals expandBranches
   all_goals try simp only [Option.casesOn, core.result.Result.casesOn, core.ops.control_flow.ControlFlow.casesOn]
 
+private theorem bind_congr_mem_obs {α β : Type} (m : Result α) {k₁ k₂ : α → Result β}
+    (h : ∀ x, m = Result.ok x → k₁ x = k₂ x) : (m >>= k₁) = (m >>= k₂) := by
+  cases hm : m with
+  | vis e k => simp only [Bind.bind, Aeneas.Std.bind_vis]; congr 1; funext r; exact PEmpty.elim r
+  | div => simp only [Bind.bind, Aeneas.Std.bind_div]
+  | ret x => simp only [Bind.bind, Aeneas.Std.bind_ok]; exact h x hm
+
+private theorem line_sums_half_g_eq_of_canon
+    (openings : Slice Std.U8) (queries : Array Std.U32 21#usize)
+    (geo : aspis_r1_cost_probe.f5w24_one_tx.QueryGeometryF5)
+    (w : Array aspis_core.field.quintic.Quintic 21#usize)
+    (line : Slice (Array aspis_core.field.quintic.Quintic 2#usize))
+    (half_idx : Std.Usize)
+    (hopen : V2.NKRefine.Pin9VerifierScan.FoldedLeavesCanon openings)
+    (hgeo : V2.NKRefine.Pin9VerifierScan.InversesCanon geo) :
+    AspisV2Pin8.aspis_r1_cost_probe.f5w24_one_tx.line_sums_half_g openings queries geo w line half_idx =
+      aspis_r1_cost_probe.f5w24_one_tx.line_sums_half_g openings queries geo w line half_idx := by
+  unfold AspisV2Pin8.aspis_r1_cost_probe.f5w24_one_tx.line_sums_half_g
+    aspis_r1_cost_probe.f5w24_one_tx.line_sums_half_g
+  simp only [
+    eq_aspis_core_field_quintic_Quintic_ZERO,
+    V2.NKRefine.Pin9VerifierScan.line_sums_half_g_loop0_eq_of_canon openings queries geo half_idx hopen hgeo,
+    eq_aspis_core_field_quintic_DenseDot_new,
+    eq_aspis_r1_cost_probe_f5w24_format_QUERIES,
+    eq_aspis_r1_cost_probe_f5w24_one_tx_line_sums_half_g_loop1,
+    eq_aspis_r1_cost_probe_f5w24_one_tx_line_sums_half_g_loop2,
+    eq_aspis_r1_cost_probe_f5w24_one_tx_line_sums_half_g_loop3,
+    eq_aspis_r1_cost_probe_f5w24_one_tx_line_sums_half_g_loop4,
+    eq_aspis_r1_cost_probe_f5w24_one_tx_line_sums_half_g_loop5,
+    eq_aspis_core_field_quintic_DenseDot_finish]
+
+private theorem line_sums_and_cubic_g_eq_of_canon
+    (openings : Slice Std.U8) (queries : Array Std.U32 21#usize)
+    (geo : aspis_r1_cost_probe.f5w24_one_tx.QueryGeometryF5)
+    (w : Array aspis_core.field.quintic.Quintic 21#usize)
+    (line : Slice (Array aspis_core.field.quintic.Quintic 2#usize))
+    (alpha : Array aspis_core.field.decic.Decic 2#usize)
+    (merged : Array aspis_core.field.decic.Decic 4#usize)
+    (hopen : V2.NKRefine.Pin9VerifierScan.FoldedLeavesCanon openings)
+    (hgeo : V2.NKRefine.Pin9VerifierScan.InversesCanon geo) :
+    AspisV2Pin8.aspis_r1_cost_probe.f5w24_one_tx.line_sums_and_cubic_g openings queries geo w line alpha merged =
+      aspis_r1_cost_probe.f5w24_one_tx.line_sums_and_cubic_g openings queries geo w line alpha merged := by
+  unfold AspisV2Pin8.aspis_r1_cost_probe.f5w24_one_tx.line_sums_and_cubic_g
+    aspis_r1_cost_probe.f5w24_one_tx.line_sums_and_cubic_g
+  simp only [
+    eq_aspis_r1_cost_probe_f5w24_one_tx_cubic_g,
+    line_sums_half_g_eq_of_canon openings queries geo w line 0#usize hopen hgeo,
+    line_sums_half_g_eq_of_canon openings queries geo w line 1#usize hopen hgeo,
+    eq_aspis_core_field_decic_Decic_new]
+
 theorem back_verify_unobserved_with_slices_nk : ∀ pub slices proof hash,
     (plan_verify_nk pub slices proof hash).erase =
       AspisV2Pin8.aspis_r1_cost_probe.f5w24_one_tx.verify_unobserved_with_slices sha pub slices proof hash := by
@@ -1124,9 +1175,7 @@ theorem back_verify_unobserved_with_slices_nk : ∀ pub slices proof hash,
     eq_aspis_r1_cost_probe_f5w24_weights_powers_f,
     eq_aspis_r1_cost_probe_f5w24_format_OFF_OPENINGS,
     eq_aspis_r1_cost_probe_f5w24_format_OFF_NODES,
-    eq_aspis_r1_cost_probe_f5w24_one_tx_projected_f5,
     eq_aspis_r1_cost_probe_f5w24_one_tx_joint_base_g,
-    eq_aspis_r1_cost_probe_f5w24_one_tx_line_sums_and_cubic_g,
     eq_aspis_core_field_decic_Decic_Insts_CoreCmpPartialEqDecic,
     eq_aspis_r1_cost_probe_f5w24_format_OFF_ROUND0,
     eq_aspis_r1_cost_probe_f5w24_format_OFF_FOLDED_ROOT,
@@ -1142,8 +1191,49 @@ theorem back_verify_unobserved_with_slices_nk : ∀ pub slices proof hash,
     back_final_sumcheck_checks_f5_nk, Observed.back_merged_merkle_f5,
     erase_uncurry, erase_tuple, erase_option, erase_result, erase_branch,
     branch_bind, Aeneas.Std.bind_assoc]
-  all_goals expandBranches
-  all_goals try simp only [Option.casesOn, core.result.Result.casesOn, core.ops.control_flow.ControlFlow.casesOn]
+  apply bind_congr_mem_obs; intro r _
+  cases r with
+  | Err _ => simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.bind_ok]
+  | Ok _ =>
+    simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.bind_ok]
+    apply bind_congr_mem_obs; intro r1 hr1
+    cases r1 with
+    | Err _ => simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.bind_ok]
+    | Ok u =>
+      cases u
+      simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.bind_ok]
+      apply bind_congr_mem_obs; intro p _; rcases p with ⟨r2, g1⟩
+      cases r2 with
+      | Err _ => simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.bind_ok]
+      | Ok val =>
+        simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.bind_ok]
+        apply bind_congr_mem_obs; intro i _
+        apply bind_congr_mem_obs; intro s _
+        apply bind_congr_mem_obs; intro r3 hr3
+        cases r3 with
+        | Err _ => simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.bind_ok]
+        | Ok val1 =>
+          simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.bind_ok]
+          have hinv := V2.NKRefine.Pin9VerifierScan.checked_geometry_f5_inverses_canon val.queries s val1 hr3
+          apply bind_congr_mem_obs; intro w _
+          apply bind_congr_mem_obs; intro i1 ho
+          apply bind_congr_mem_obs; intro i2 hn
+          apply bind_congr_mem_obs; intro openings hsub
+          have hopen := V2.NKRefine.Pin9VerifierScan.canonical_scan_f5_folded_canon proof openings i1 i2 ho hn hsub hr1
+          rw [V2.NKRefine.Pin9VerifierScan.projected_f5_eq_of_inverses_canon w val1 hinv]
+          apply bind_congr_mem_obs; intro r4 _
+          cases r4 with
+          | Err _ => simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.bind_ok]
+          | Ok val2 =>
+            simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.bind_ok]
+            apply bind_congr_mem_obs; intro r5 _
+            cases r5 with
+            | Err _ => simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.bind_ok]
+            | Ok val3 =>
+              simp only [core.result.Result.Insts.CoreOpsTry.branch, Aeneas.Std.bind_ok]
+              rw [line_sums_and_cubic_g_eq_of_canon openings val.queries val1 w _ val.alpha val3 hopen hinv]
+              all_goals expandBranches
+              all_goals try simp only [Option.casesOn, core.result.Result.casesOn, core.ops.control_flow.ControlFlow.casesOn]
 
 /-- Direct operational bridge from `AspisV2Pin8.verify_unobserved_with_slices = .ok (.Ok ())`
 to `Returns H (plan_verify_nk pub slices proof s) (.Ok ()) (RequestsNK pub slices proof s H)`. -/

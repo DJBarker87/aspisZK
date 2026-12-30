@@ -36,7 +36,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import finalize
-import layout_pin8 as layout
+import layout_pin9 as layout
 
 HERE = Path(__file__).resolve().parent                     # docs/v2-128/relocate
 REPO = Path(subprocess.check_output(["git", "-C", str(HERE), "rev-parse", "--show-toplevel"], text=True).strip())
@@ -61,6 +61,7 @@ FROZEN_READS = [
      "    src = (HERE / 'frozen' / 'unlink-{rev}' / f'{{name}}.lean').read_text()\n"),
 ]
 CLOSURE_ALLOWED_DIFF = {
+    "crates/aspis-core/src/field/quintic.rs",
     "crates/aspis-r1-cost-probe/examples/arity_fixture.rs",
     "crates/aspis-r1-cost-probe/examples/bincu_fixture.rs",
     "crates/aspis-r1-cost-probe/examples/f5h_diff.rs",
@@ -188,8 +189,8 @@ def main() -> int:
     # 4. overlays on the development layout
     with tempfile.TemporaryDirectory() as tmp:
         for i, (script, args) in enumerate(rows(HERE / "overlays.tsv")):
-            # export the overlay directory and pin5 (imported by pin24/overlay.py)
-            dirs = sorted({str(Path(script).parent), "docs/v2-128/pin5"})
+            # export the overlay directory, pin5 (imported by pin24/overlay.py) and pin24 (imported by pin9/overlay_pin9.py)
+            dirs = sorted({str(Path(script).parent), "docs/v2-128/pin5", "docs/v2-128/pin24"})
             export_tree(v2, Path(tmp) / f"overlay{i}", dirs)
             f = Path(tmp) / f"overlay{i}" / script
             argv = [sys.executable, "-B", str(f), *args.format(tree=str(out), sri=sri).split()]
@@ -265,13 +266,13 @@ def main() -> int:
     lint = [m for m in include_lint(out) if m not in INCLUDE_BASELINE_MISSING]
     if lint:
         raise SystemExit("include targets missing from the result: " + repr(lint[:10]))
-    for file in ("vaultbump/src6.sha256", "pin24/pin24-sources.sha256"):
+    for file in ("vaultbump/src6.sha256", "pin9/pin9-sources.sha256"):
         for line in (out / "proofs/v2" / file).read_text().splitlines():
             if not line.strip():
                 continue
             digest, name = line.split()
             if sha(out / finalize.dev_to_main(name)) != digest:
-                raise SystemExit(f"PIN-8 source mismatch ({file}): {name}")
+                raise SystemExit(f"PIN-9 source mismatch ({file}): {name}")
     if (out / "proofs/v2/PQZCASH-GOALS.md").exists():
         raise SystemExit("PQZCASH-GOALS.md must not exist in the relocated tree")
     print("include lint: every #[path] / include* target of the kept Rust sources exists")
@@ -296,8 +297,8 @@ def main() -> int:
     closure_text = "".join(f"{h}  {f}\n" for f, h in sorted(closure.items()))
     print(f"rust-side files hashed: {len(manifest.splitlines())}")
     import csv
-    sel_rows = list(csv.DictReader((out / "proofs/v2/replay/SELECTION-PIN8.tsv").open(), delimiter="\t"))
-    hmap_lines = ["package\tmodule\treplay8_path\trelocated_path\treplay8_sha256\trelocated_sha256\tstatus\n"]
+    sel_rows = list(csv.DictReader((out / "proofs/v2/replay/SELECTION-PIN9.tsv").open(), delimiter="\t"))
+    hmap_lines = ["package\tmodule\treplay9_path\trelocated_path\treplay9_sha256\trelocated_sha256\tstatus\n"]
     seen_lean = set()
     for r in sel_rows:
         sp = r["source_path"]
@@ -306,26 +307,26 @@ def main() -> int:
             got_h = sha(out / rel_p)
             status = "identical" if got_h == r["sha256"] else "changed"
             if status != "identical":
-                raise SystemExit(f"REPLAY8 Lean source changed during relocation: {rel_p}")
+                raise SystemExit(f"REPLAY9 Lean source changed during relocation: {rel_p}")
             hmap_lines.append(f"{r['package']}\t{r['module']}\t{sp}\t{rel_p}\t{r['sha256']}\t{got_h}\t{status}\n")
             seen_lean.add(rel_p)
-    audit_sp = "docs/v2-128/replay/AuditPin8.lean"
-    audit_rel = "proofs/v2/replay/AuditPin8.lean"
+    audit_sp = "docs/v2-128/replay/AuditPin9.lean"
+    audit_rel = "proofs/v2/replay/AuditPin9.lean"
     audit_want = hashlib.sha256(git("show", f"{v2}:{audit_sp}", text=False)).hexdigest()
     audit_got = sha(out / audit_rel)
     if audit_got != audit_want:
-        raise SystemExit(f"REPLAY8 AuditPin8.lean changed during relocation")
-    hmap_lines.append(f"audit\tAuditPin8\t{audit_sp}\t{audit_rel}\t{audit_want}\t{audit_got}\tidentical\n")
+        raise SystemExit(f"REPLAY9 AuditPin9.lean changed during relocation")
+    hmap_lines.append(f"audit\tAuditPin9\t{audit_sp}\t{audit_rel}\t{audit_want}\t{audit_got}\tidentical\n")
     hmap_text = "".join(hmap_lines)
-    print(f"REPLAY8 Lean hash map: {len(hmap_lines) - 1} repo-backed Lean files verified byte-identical (0 import changes)")
+    print(f"REPLAY9 Lean hash map: {len(hmap_lines) - 1} repo-backed Lean files verified byte-identical (0 import changes)")
     if a.record:
         (HERE / "main-files.sha256").write_text(manifest)
         (HERE / "closure-sources-main.sha256").write_text(closure_text)
-        (HERE / "replay8-lean-hashmap.tsv").write_text(hmap_text)
+        (HERE / "replay9-lean-hashmap.tsv").write_text(hmap_text)
         print("manifests recorded in", HERE)
     (out / "proofs/v2/relocate/main-files.sha256").write_text(manifest)
     (out / "proofs/v2/relocate/closure-sources-main.sha256").write_text(closure_text)
-    (out / "proofs/v2/relocate/replay8-lean-hashmap.tsv").write_text(hmap_text)
+    (out / "proofs/v2/relocate/replay9-lean-hashmap.tsv").write_text(hmap_text)
     print("done:", out)
     return 0
 

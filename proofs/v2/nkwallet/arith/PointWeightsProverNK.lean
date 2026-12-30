@@ -497,13 +497,36 @@ theorem point_weights_dual_raw_g_nk_refines (alpha : Fin 10 → F) (zs : Fin 3 �
   obtain ⟨sum, hsum_ok, csum, asum⟩ := hloop 16 0#usize (by decide) Decic.ZERO g_zero_canon
   obtain ⟨m, hm_ok, cm, am⟩ := m31_mul_refines AspisV2Prover.weights.QUARTER AspisV2Prover.weights.QUARTER hqtr_c hqtr_c
   obtain ⟨res, hres_ok, cres, ares⟩ := g_mul_m31 sum m csum cm
+  have hres_pin9 : AspisV2ProverPin8.aspis_core.field.decic.Decic.mul_m31 sum m = Result.ok res := by
+    have hcanonF : ∀ (q : AspisV2Prover.aspis_core.field.quintic.Quintic), CanonF q → ∀ k < 5, (q.val[k]?.getD 0#u32).val < 2147483647 := by
+      intro q cq k hk
+      rcases k with _ | _ | _ | _ | _ | k
+      · exact cq.1
+      · exact cq.2.1
+      · exact cq.2.2.1
+      · exact cq.2.2.2.1
+      · exact cq.2.2.2.2
+      · omega
+    have hm_lt : m.val < 2147483647 := cm
+    have h0 : ∀ k < 5, (sum.lo.val[k]?.getD 0#u32).val * m.val < 2147483647 * 2147483648 := by
+      intro k hk
+      calc (sum.lo.val[k]?.getD 0#u32).val * m.val
+          ≤ 2147483647 * 2147483647 := Nat.mul_le_mul (Nat.le_of_lt (hcanonF sum.lo csum.1 k hk)) (Nat.le_of_lt hm_lt)
+        _ < 2147483647 * 2147483648 := by decide
+    have h1 : ∀ k < 5, (sum.hi.val[k]?.getD 0#u32).val * m.val < 2147483647 * 2147483648 := by
+      intro k hk
+      calc (sum.hi.val[k]?.getD 0#u32).val * m.val
+          ≤ 2147483647 * 2147483647 := Nat.mul_le_mul (Nat.le_of_lt (hcanonF sum.hi csum.2 k hk)) (Nat.le_of_lt hm_lt)
+        _ < 2147483647 * 2147483648 := by decide
+    rw [V2.NKWallet.Arith.Pin9ProverArith.Decic_mul_m31_eq_of_lt sum m h0 h1]
+    exact hres_ok
   refine ⟨res, ?_, cres, ?_⟩
   · unfold AspisV2ProverPin8.f5w24_weights.PointWeightsF5W24.dual_raw_g
     rw [eq_f5w24_weights_powers_g, eq_aspis_core_field_decic_Decic_ZERO,
-      eq_weights_QUARTER, eq_aspis_core_field_M31_mul, eq_aspis_core_field_decic_Decic_mul_m31]
+      eq_weights_QUARTER, eq_aspis_core_field_M31_mul]
     have hpa' : AspisV2Prover.f5w24_weights.powers_g 4#usize (fold.val[(0#usize).val]'(by rw [fold.property]; decide)) = Result.ok pa := hpa_ok
     have hpb' : AspisV2Prover.f5w24_weights.powers_g 4#usize (fold.val[(1#usize).val]'(by rw [fold.property]; decide)) = Result.ok pb := hpb_ok
-    rw [hg0, bind_ok, hpa', bind_ok, hg1, bind_ok, hpb', bind_ok, hsum_ok, bind_ok, hm_ok, bind_ok, hres_ok]
+    rw [hg0, bind_ok, hpa', bind_ok, hg1, bind_ok, hpb', bind_ok, hsum_ok, bind_ok, hm_ok, bind_ok, hres_pin9]
   · rw [ares, am, map_mul, map_mul, ← IsScalarTower.algebraMap_apply M F G, hqtr_g, asum, g_zero_abs, zero_add,
       dualRawWeightGNK, ← Fin.sum_univ_eq_sum_range]
     have h16 : (4⁻¹ : G) * (4⁻¹ : G) = (1 / 16 : G) := by rw [← mul_inv]; norm_num

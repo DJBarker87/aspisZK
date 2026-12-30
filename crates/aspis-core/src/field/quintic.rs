@@ -15,18 +15,16 @@ pub const fn fold_m31(x: u64) -> u64 {
     (x & P_U64) + (x >> 31u32)
 }
 
-/// Exact single-fold reduction for any `x < P * 2^31` (holds for all raw outputs < 500 * P).
+/// Constant-instruction remainder reduction (`mod64` on sBPF v3) for any `x: u64`.
 #[inline(always)]
 pub const fn red1(x: u64) -> u32 {
-    let v = fold_m31(x);
-    (if v >= P_U64 { v - P_U64 } else { v }) as u32
+    (x % P_U64) as u32
 }
 
-/// Exact reduction for any `x: u64`.
+/// Constant-instruction remainder reduction (`mod64` on sBPF v3) for any `x: u64`.
 #[inline(always)]
 pub const fn red_u64(x: u64) -> u32 {
-    let v = fold_m31(fold_m31(x));
-    (if v >= P_U64 { v - P_U64 } else { v }) as u32
+    (x % P_U64) as u32
 }
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]

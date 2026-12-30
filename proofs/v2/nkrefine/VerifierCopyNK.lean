@@ -800,7 +800,7 @@ private def ScratchOK (v : alloc.vec.Vec Quintic) (s : Payment.Statement) (x : F
 private theorem loop1_refines (sr : alloc.vec.Vec (Array U64 5#usize)) (s : Payment.Statement)
     (x : Fin 10 → F) (hsr : ScratchRawOK sr s x 139)
     (sc : alloc.vec.Vec Quintic) (k : Usize) (hk : k.val ≤ 74) (hsc : ScratchOK sc s x k.val) :
-    ∃ sc', evaluate_pair_with_selectors_24_loop1 sr sc k = Result.ok sc' ∧
+    ∃ sc', AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1 sr sc k = Result.ok sc' ∧
       ScratchOK sc' s x 74 := by
   have hS := usize_size_ge
   obtain ⟨_, hNscr, _⟩ := tables_basic_ok
@@ -809,8 +809,9 @@ private theorem loop1_refines (sr : alloc.vec.Vec (Array U64 5#usize)) (s : Paym
     have h74 : k.val = 74 := by omega
     have hstop : ¬ (k < N_SCRATCH) := by rw [hNscr]; change ¬ (k.val < 74); omega
     refine ⟨sc, ?_, by rw [h74] at hsc; exact hsc⟩
-    unfold evaluate_pair_with_selectors_24_loop1; rw [loop]
-    simp [evaluate_pair_with_selectors_24_loop1.body, hstop]
+    unfold AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1; rw [loop]
+    simp [AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1.body,
+      eq_aspis_statement_pool_v1_f5w24_copy_N_SCRATCH, hstop]
   | succ rem ih =>
     have hklt : k.val < 74 := by omega
     have hcond : k < N_SCRATCH := by rw [hNscr]; exact hklt
@@ -823,6 +824,16 @@ private theorem loop1_refines (sr : alloc.vec.Vec (Array U64 5#usize)) (s : Paym
     obtain ⟨i5, ei5, ci5, vi5⟩ := red1_refines (limb r 2) (hbd 2 (by decide))
     obtain ⟨i7, ei7, ci7, vi7⟩ := red1_refines (limb r 3) (hbd 3 (by decide))
     obtain ⟨i9, ei9, ci9, vi9⟩ := red1_refines (limb r 4) (hbd 4 (by decide))
+    have ei1_9 : AspisV2Pin8.aspis_core.field.quintic.red1 (limb r 0) = Result.ok i1 := by
+      rw [V2.NKRefine.Pin9VerifierArith.red1_eq_of_lt _ (lt_of_le_of_lt (hbd 0 (by decide)) (by decide))]; exact ei1
+    have ei3_9 : AspisV2Pin8.aspis_core.field.quintic.red1 (limb r 1) = Result.ok i3 := by
+      rw [V2.NKRefine.Pin9VerifierArith.red1_eq_of_lt _ (lt_of_le_of_lt (hbd 1 (by decide)) (by decide))]; exact ei3
+    have ei5_9 : AspisV2Pin8.aspis_core.field.quintic.red1 (limb r 2) = Result.ok i5 := by
+      rw [V2.NKRefine.Pin9VerifierArith.red1_eq_of_lt _ (lt_of_le_of_lt (hbd 2 (by decide)) (by decide))]; exact ei5
+    have ei7_9 : AspisV2Pin8.aspis_core.field.quintic.red1 (limb r 3) = Result.ok i7 := by
+      rw [V2.NKRefine.Pin9VerifierArith.red1_eq_of_lt _ (lt_of_le_of_lt (hbd 3 (by decide)) (by decide))]; exact ei7
+    have ei9_9 : AspisV2Pin8.aspis_core.field.quintic.red1 (limb r 4) = Result.ok i9 := by
+      rw [V2.NKRefine.Pin9VerifierArith.red1_eq_of_lt _ (lt_of_le_of_lt (hbd 4 (by decide)) (by decide))]; exact ei9
     have hsc_lt : k.val < sc.val.length := by rw [hsc.1]; exact hklt
     obtain ⟨back, eback, hlen, heq, hne⟩ := vec_index_mut_of_getElem? sc k (List.getElem?_eq_getElem hsc_lt)
     let q : Quintic := Array.make 5#usize [i1, i3, i5, i7, i9]
@@ -840,17 +851,18 @@ private theorem loop1_refines (sr : alloc.vec.Vec (Array U64 5#usize)) (s : Paym
       · rw [hne q j hje]; exact hsc.2 j (by omega)
     obtain ⟨sc', esc', hsc'⟩ := ih (back q) (Usize.wrapping_add k 1#usize) (by omega) hsc1 (by omega)
     refine ⟨sc', ?_, hsc'⟩
-    have hbody : evaluate_pair_with_selectors_24_loop1.body sr sc k =
+    have hbody : AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1.body sr sc k =
         Result.ok (ControlFlow.cont (back q, Usize.wrapping_add k 1#usize)) := by
       have rd (j : Usize) (hj : j.val < 5) : Array.index_usize r j = Result.ok (limb r j.val) := by
         have hlt : j.val < r.val.length := by rw [r.property]; exact hj
         exact array_index_of_getElem? r j (by simp [limb, List.getElem?_eq_getElem hlt])
-      unfold evaluate_pair_with_selectors_24_loop1.body
-      simp only [hcond, ↓reduceIte, er_r, rd 0#usize (by decide), rd 1#usize (by decide),
+      unfold AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1.body
+      simp only [eq_aspis_statement_pool_v1_f5w24_copy_N_SCRATCH, hcond, ↓reduceIte, er_r,
+        rd 0#usize (by decide), rd 1#usize (by decide),
         rd 2#usize (by decide), rd 3#usize (by decide), rd 4#usize (by decide),
-        UScalar.ofNatCore_val_eq, ei1, ei3, ei5, ei7, ei9, eback, bind_lift, bind_ok,
+        UScalar.ofNatCore_val_eq, ei1_9, ei3_9, ei5_9, ei7_9, ei9_9, eback, bind_lift, bind_ok,
         Aeneas.Std.uncurry, q]
-    unfold evaluate_pair_with_selectors_24_loop1; rw [loop]; simp only [hbody, bind_ok]; exact esc'
+    unfold AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1; rw [loop]; simp only [hbody, bind_ok]; exact esc'
 
 /-! ## Section 5: Loop 2 (per-group weights, tags, and pattern sums) -/
 
@@ -1395,7 +1407,7 @@ private theorem loop2_loop2_refines
     (hd1 : DenseVal d1 n1 v1) (hd2 : DenseVal d2 n2 v2)
     (p_idx : Usize) (hp_le : p_idx.val ≤ 12) (hn1 : n1 + (12 - p_idx.val) ≤ 16) (hn2 : n2 + (12 - p_idx.val) ≤ 16) :
     ∃ d1' d2' n1' n2',
-      evaluate_pair_with_selectors_24_loop2_loop2 pat1 pat2 pat_sel mask d1 d2 p_idx = Result.ok (d1', d2') ∧
+      AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2 pat1 pat2 pat_sel mask d1 d2 p_idx = Result.ok (d1', d2') ∧
       DenseVal d1' n1' (v1 + ∑ p ∈ Finset.Ico p_idx.val 12, vals p * pf1 p) ∧
       DenseVal d2' n2' (v2 + ∑ p ∈ Finset.Ico p_idx.val 12, vals p * pf2 p) := by
   have hS := usize_size_ge
@@ -1407,8 +1419,9 @@ private theorem loop2_loop2_refines
     refine ⟨d1, d2, n1, n2, ?_,
       by rw [h12, Finset.Ico_self, Finset.sum_empty, add_zero]; exact hd1,
       by rw [h12, Finset.Ico_self, Finset.sum_empty, add_zero]; exact hd2⟩
-    unfold evaluate_pair_with_selectors_24_loop2_loop2; rw [loop]
-    simp [evaluate_pair_with_selectors_24_loop2_loop2.body, hstop]
+    unfold AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2; rw [loop]
+    simp [AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body,
+      eq_aspis_statement_pool_v1_f5w24_copy_COPY_PATTERNS_24_COUNT, hstop]
   | succ rem ih =>
     have hplt : p_idx.val < 12 := by omega
     have hcond : p_idx < COPY_PATTERNS_24_COUNT := by rw [hPcnt]; exact hplt
@@ -1442,11 +1455,12 @@ private theorem loop2_loop2_refines
       obtain ⟨d1', d2', n1', n2', erun, hd1', hd2'⟩ :=
         ih d1 d2 n1 n2 v1 v2 hd1 hd2 (Usize.wrapping_add p_idx 1#usize) (by omega) (by omega) (by omega) (by omega)
       refine ⟨d1', d2', n1', n2', ?_, ?_, ?_⟩
-      · have hbody : evaluate_pair_with_selectors_24_loop2_loop2.body pat1 pat2 pat_sel mask d1 d2 p_idx =
+      · have hbody : AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body pat1 pat2 pat_sel mask d1 d2 p_idx =
             Result.ok (ControlFlow.cont (d1, d2, Usize.wrapping_add p_idx 1#usize)) := by
-          unfold evaluate_pair_with_selectors_24_loop2_loop2.body
-          simp only [hcond, ↓reduceIte, bind_lift, hzero_bit, bne_self_eq_false, Bool.false_eq_true, bind_ok, Aeneas.Std.uncurry]
-        unfold evaluate_pair_with_selectors_24_loop2_loop2; rw [loop]; simp only [hbody, bind_ok]; exact erun
+          unfold AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body
+          simp only [eq_aspis_statement_pool_v1_f5w24_copy_COPY_PATTERNS_24_COUNT, hcond, ↓reduceIte,
+            bind_lift, hzero_bit, bne_self_eq_false, Bool.false_eq_true, bind_ok, Aeneas.Std.uncurry]
+        unfold AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2; rw [loop]; simp only [hbody, bind_ok]; exact erun
       · rw [Finset.sum_eq_sum_Ico_succ_bot hplt, hv0, zero_mul, zero_add]; simpa only [hp1] using hd1'
       · rw [Finset.sum_eq_sum_Ico_succ_bot hplt, hv0, zero_mul, zero_add]; simpa only [hp1] using hd2'
     · have hne0 : ((U16.wrapping_shr mask (UScalar.cast .U32 p_idx)) &&& 1#u16) != 0#u16 := by
@@ -1459,6 +1473,16 @@ private theorem loop2_loop2_refines
       obtain ⟨i8, ei8, ci8, vi8⟩ := red1_refines (limb r 2) (hbd 2 (by decide))
       obtain ⟨i10, ei10, ci10, vi10⟩ := red1_refines (limb r 3) (hbd 3 (by decide))
       obtain ⟨i12, ei12, ci12, vi12⟩ := red1_refines (limb r 4) (hbd 4 (by decide))
+      have ei4_9 : AspisV2Pin8.aspis_core.field.quintic.red1 (limb r 0) = Result.ok i4 := by
+        rw [V2.NKRefine.Pin9VerifierArith.red1_eq_of_lt _ (lt_of_le_of_lt (hbd 0 (by decide)) (by decide))]; exact ei4
+      have ei6_9 : AspisV2Pin8.aspis_core.field.quintic.red1 (limb r 1) = Result.ok i6 := by
+        rw [V2.NKRefine.Pin9VerifierArith.red1_eq_of_lt _ (lt_of_le_of_lt (hbd 1 (by decide)) (by decide))]; exact ei6
+      have ei8_9 : AspisV2Pin8.aspis_core.field.quintic.red1 (limb r 2) = Result.ok i8 := by
+        rw [V2.NKRefine.Pin9VerifierArith.red1_eq_of_lt _ (lt_of_le_of_lt (hbd 2 (by decide)) (by decide))]; exact ei8
+      have ei10_9 : AspisV2Pin8.aspis_core.field.quintic.red1 (limb r 3) = Result.ok i10 := by
+        rw [V2.NKRefine.Pin9VerifierArith.red1_eq_of_lt _ (lt_of_le_of_lt (hbd 3 (by decide)) (by decide))]; exact ei10
+      have ei12_9 : AspisV2Pin8.aspis_core.field.quintic.red1 (limb r 4) = Result.ok i12 := by
+        rw [V2.NKRefine.Pin9VerifierArith.red1_eq_of_lt _ (lt_of_le_of_lt (hbd 4 (by decide)) (by decide))]; exact ei12
       let rq : Quintic := Array.make 5#usize [i4, i6, i8, i10, i12]
       have crq : CanonF rq := ⟨ci4, ci6, ci8, ci10, ci12⟩
       have vrq : absF rq = vals p_idx.val := by
@@ -1472,20 +1496,22 @@ private theorem loop2_loop2_refines
         ih d1_1 d2_1 (n1 + 1) (n2 + 1) _ _ hd1_1 hd2_1 (Usize.wrapping_add p_idx 1#usize)
           (by omega) (by omega) (by omega) (by omega)
       refine ⟨d1', d2', n1', n2', ?_, ?_, ?_⟩
-      · have hbody : evaluate_pair_with_selectors_24_loop2_loop2.body pat1 pat2 pat_sel mask d1 d2 p_idx =
+      · have hbody : AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body pat1 pat2 pat_sel mask d1 d2 p_idx =
             Result.ok (ControlFlow.cont (d1_1, d2_1, Usize.wrapping_add p_idx 1#usize)) := by
           have rd5 (j : Usize) (hj : j.val < 5) : Array.index_usize r j = Result.ok (limb r j.val) := by
             have hlt : j.val < r.val.length := by rw [r.property]; exact hj
             exact array_index_of_getElem? r j (by simp [limb, List.getElem?_eq_getElem hlt])
-          unfold evaluate_pair_with_selectors_24_loop2_loop2.body
-          simp only [hcond, ↓reduceIte, bind_lift, hne0, array_index_of_getElem? pat_sel p_idx hr,
+          unfold AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body
+          simp only [eq_aspis_statement_pool_v1_f5w24_copy_COPY_PATTERNS_24_COUNT,
+            eq_aspis_core_field_quintic_DenseDot_push,
+            hcond, ↓reduceIte, bind_lift, hne0, array_index_of_getElem? pat_sel p_idx hr,
             rd5 0#usize (by decide), rd5 1#usize (by decide), rd5 2#usize (by decide),
             rd5 3#usize (by decide), rd5 4#usize (by decide), UScalar.ofNatCore_val_eq,
-            ei4, ei6, ei8, ei10, ei12,
+            ei4_9, ei6_9, ei8_9, ei10_9, ei12_9,
             array_index_of_getElem? pat1 p_idx hq1, array_index_of_getElem? pat2 p_idx hq2,
             show Array.make 5#usize [i4, i6, i8, i10, i12] = rq from rfl,
             ed1_1, ed2_1, bind_ok, Aeneas.Std.uncurry]
-        unfold evaluate_pair_with_selectors_24_loop2_loop2; rw [loop]; simp only [hbody, bind_ok]; exact erun
+        unfold AspisV2Pin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2; rw [loop]; simp only [hbody, bind_ok]; exact erun
       · rw [Finset.sum_eq_sum_Ico_succ_bot hplt, ← add_assoc]; simpa only [vrq, vq1, hp1] using hd1'
       · rw [Finset.sum_eq_sum_Ico_succ_bot hplt, ← add_assoc]; simpa only [vrq, vq2, hp1] using hd2'
 
@@ -1959,7 +1985,6 @@ private theorem loop2_refines (sel : Selectors24) (x : Fin 10 → F) (hsel : Sel
         eq_aspis_core_field_quintic_DenseDot_finish,
         eq_aspis_statement_pool_v1_f5w24_copy_GPL_OFFSETS,
         eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_loop2_loop1,
-        eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_loop2_loop2,
         eq_aspis_core_field_quintic_Quintic_add]
       simp only [hcond, ↓reduceIte, ewt0, er_c0, bind_lift, er_c1, eloop0, ewq, eweights1,
         etagAcc, er_pc0, er_pc1,
@@ -2034,7 +2059,6 @@ theorem evaluate_pair_with_selectors_24_nk_refines
   simp only [eq_aspis_statement_pool_v1_f5w24_copy_N_SCRATCH,
     eq_aspis_core_field_quintic_Quintic_ZERO,
     eq_aspis_core_field_quintic_Quintic_Insts_CoreCloneClone,
-    eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_loop1,
     eq_aspis_statement_pool_v1_f5w24_copy_pattern_values_windowed_24,
     eq_aspis_statement_pool_v1_f5w24_copy_copy_residual_24,
     eq_aspis_core_field_quintic_Quintic_mul] at hrun

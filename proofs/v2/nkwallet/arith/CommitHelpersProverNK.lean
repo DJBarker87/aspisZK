@@ -2,6 +2,7 @@ import nkwallet.arith.CheckpointsNK
 import nkwallet.arith.CopyHelperProverNK
 import nkwallet.arith.SumcheckDriverProverNK
 import nkwallet.arith.ArithNoiseNK
+import nkwallet.arith.Pin9ProverHelpers
 import CommitHelpersRefine
 
 /-!
@@ -632,6 +633,28 @@ theorem commit_helpers_nk_refines_to_prove_opening {H : Type}
   have hchi2_ok' : f5w24_prover.commit_helpers.absorb_sample inst hash 3#u8 empty_sl st3 sem4 =
       Result.ok (core.result.Result.Ok q_chi2, st4, sem5) := by
     rw [hchi2_ok, hst4_eq]
+  have hbase_r_lt : ∀ col ∈ base_rows.val, ∀ m ∈ col.val, m.val < 2147483648 := by
+    intro col hcol m hm
+    obtain ⟨l, hl, rfl⟩ := List.getElem_of_mem hcol
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hm
+    have hcm := hbase_r ⟨l, by rw [base_rows.property] at hl; exact hl⟩
+      ⟨j, by rw [(base_rows.val[l]'hl).property] at hj; exact hj⟩
+    unfold CanonM31 at hcm; exact Nat.lt_trans hcm (by decide)
+  have hbase_c_lt : ∀ col ∈ base_coeffs.val, ∀ m ∈ col.val, m.val < 2147483648 := by
+    intro col hcol m hm
+    obtain ⟨l, hl, rfl⟩ := List.getElem_of_mem hcol
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hm
+    have hcm := hbase_c ⟨l, by rw [base_coeffs.property] at hl; exact hl⟩
+      ⟨j, by rw [(base_coeffs.val[l]'hl).property] at hj; exact hj⟩
+    unfold CanonM31 at hcm; exact Nat.lt_trans hcm (by decide)
+  have hpc_pin9_eq : ∀ h1 h2 d a,
+      AspisV2ProverPin8.f5w24_prover.point_claims_f5 { base := base_rows, h1 := h1, h2 := h2, d := d } a =
+        f5w24_prover.point_claims_f5 { base := base_rows, h1 := h1, h2 := h2, d := d } a :=
+    fun h1 h2 d a => Pin9ProverHelpers.point_claims_f5_eq_of_base_canon { base := base_rows, h1 := h1, h2 := h2, d := d } a hbase_r_lt
+  have hcp_pin9_eq : ∀ h1 h2 d a cl,
+      AspisV2ProverPin8.f5w24_prover.claim_payload base_coeffs h1 h2 d a cl =
+        f5w24_prover.claim_payload base_coeffs h1 h2 d a cl :=
+    fun h1 h2 d a cl => Pin9ProverHelpers.claim_payload_eq_of_base_canon base_coeffs h1 h2 d a cl hbase_c_lt
   have hsum_call : AspisV2ProverPin8.beforeSumNK inst pub hash true shared1024 shared256
       c1_salt_seed c2_salt_seed folded_salt_seed c1_tree base_coeffs d_coeffs
       public_bytes noised base_rows d_rows h1_pad_rows h2_pad_rows =
@@ -643,11 +666,11 @@ theorem commit_helpers_nk_refines_to_prove_opening {H : Type}
       eq_aspis_core_field_quintic_Quintic_mul, eq_aspis_core_field_quintic_Quintic_to_le_bytes,
       eq_f5w24_format_SEMANTIC_BYTES, eq_f5w24_format_encode_record_f5,
       eq_f5w24_prover_PrunedArityTree_root, eq_f5w24_prover_add_padding,
-      eq_f5w24_prover_claim_payload, eq_f5w24_prover_commit_c2_f5,
+      hcp_pin9_eq, eq_f5w24_prover_commit_c2_f5,
       eq_f5w24_prover_commit_helpers_absorb_sample,
       eq_f5w24_prover_commit_helpers_closure_Insts_CoreOpsFunctionFnOnceTupleTupleError,
       eq_f5w24_prover_commit_helpers_empty_rows, eq_f5w24_prover_cube_sum_f,
-      eq_f5w24_prover_mask_at, eq_f5w24_prover_point_claims_f5,
+      eq_f5w24_prover_mask_at, hpc_pin9_eq,
       eq_f5w24_verify_sample_ood_f_simul, eq_r1_wire_DOMAIN, eq_transport_Variant_coefficients]
     refine bind_step hc1_root ?_
     refine bind_step semantic_bytes_eq ?_
@@ -807,11 +830,11 @@ theorem commit_helpers_nk_refines_to_prove_opening {H : Type}
       eq_aspis_core_field_quintic_Quintic_mul, eq_aspis_core_field_quintic_Quintic_to_le_bytes,
       eq_f5w24_format_SEMANTIC_BYTES, eq_f5w24_format_encode_record_f5,
       eq_f5w24_prover_PrunedArityTree_root, eq_f5w24_prover_add_padding,
-      eq_f5w24_prover_claim_payload, eq_f5w24_prover_commit_c2_f5,
+      hcp_pin9_eq, eq_f5w24_prover_commit_c2_f5,
       eq_f5w24_prover_commit_helpers_absorb_sample,
       eq_f5w24_prover_commit_helpers_closure_Insts_CoreOpsFunctionFnOnceTupleTupleError,
       eq_f5w24_prover_commit_helpers_empty_rows, eq_f5w24_prover_cube_sum_f,
-      eq_f5w24_prover_mask_at, eq_f5w24_prover_point_claims_f5,
+      eq_f5w24_prover_mask_at, hpc_pin9_eq,
       eq_f5w24_verify_sample_ood_f_simul, eq_r1_wire_DOMAIN, eq_transport_Variant_coefficients]
     all_goals
       refine bind_step hc1_root ?_

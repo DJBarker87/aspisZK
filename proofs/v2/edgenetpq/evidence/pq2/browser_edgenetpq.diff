@@ -1,0 +1,957 @@
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/Cargo.toml b/v2-browser-wallet/Cargo.toml
+--- a/v2-browser-wallet/Cargo.toml	2026-12-30 07:55:58.191380864 +0000
++++ b/v2-browser-wallet/Cargo.toml	2026-12-30 08:07:18.826703560 +0000
+@@ -16,6 +16,9 @@
+ aspis-statement = { path = "../crates/aspis-statement", features = ["r0", "pool-v1-kernel"] }
+ argon2 = { version = "=0.5.3", default-features = false, features = ["alloc"] }
+ base64 = "0.22"
++blake3 = "1.8"
++curve25519-dalek = "4"
++fips204 = { version = "0.5.2", default-features = false, features = ["ml-dsa-44"] }
+ chacha20poly1305 = { version = "=0.11.0", default-features = false, features = ["alloc", "zeroize"] }
+ ed25519-dalek = "=2.2.0"
+ getrandom = "=0.3.4"
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/demo_server_v2.py b/v2-browser-wallet/demo_server_v2.py
+--- a/v2-browser-wallet/demo_server_v2.py	2026-12-30 07:55:58.123215457 +0000
++++ b/v2-browser-wallet/demo_server_v2.py	2026-12-30 08:12:50.510136957 +0000
+@@ -8,7 +8,20 @@
+ """
+ import base64, gzip, hashlib, hmac, http.client, http.server, json, os, pathlib, ssl, struct, subprocess, sys, threading, time, urllib.parse, urllib.request
+ from collections import defaultdict, deque
+-from solders.pubkey import Pubkey
++class Pubkey:
++    def __init__(self, s: str):
++        raw = un58(s)
++        if len(raw) != 32:
++            raise ValueError("bad pubkey")
++        self._s = s
++        self._b = raw
++    @classmethod
++    def from_string(cls, s: str):
++        return cls(s)
++    def __bytes__(self):
++        return self._b
++    def __str__(self):
++        return self._s
+ 
+ C = json.loads(pathlib.Path(sys.argv[1]).read_text())
+ WEB = pathlib.Path(C['web']).resolve()
+@@ -152,7 +165,7 @@
+             if sig in events_seen:
+                 continue
+             if sig not in tx_cache:
+-                t = rpc('getTransaction', [sig, dict(encoding='json', commitment='confirmed', maxSupportedTransactionVersion=1)])
++                t = rpc('getTransaction', [sig, dict(encoding='json', commitment='confirmed', maxSupportedTransactionVersion=2)])
+                 if t is None:
+                     continue
+                 m = t['transaction']['message']; keys = list(m['accountKeys'])
+@@ -172,7 +185,7 @@
+         return list(events_list), events_created
+ 
+ idx_lock = threading.RLock(); idx_sigs = []; idx_json = {}; idx_creation = {}; idx_state = {'at': 0.0}
+-TXOPTS = dict(encoding='json', commitment='finalized', maxSupportedTransactionVersion=1)
++TXOPTS = dict(encoding='json', commitment='finalized', maxSupportedTransactionVersion=2)
+ CREATED = []
+ def created_sig():
+     if not CREATED: CREATED.append(pool_events()[1])
+@@ -244,6 +257,7 @@
+         journal_path = priv / f'keeper-{MASTER[:8]}-journal.json'
+         cfg = {
+             'rpc_url': RPC,
++            'allow_loopback_http': True,
+             'pool': POOL,
+             'mint': MINT,
+             'payer_key_path': str(priv / 'payer.key'),
+@@ -400,7 +414,7 @@
+                 d = dict(
+                     pool=POOL, mint=MINT, token_program=DEMO['token_program'], vault=DEMO['vault'],
+                     registry_program=DEMO['registry'], verifier=DEMO['verifier'], upload=DEMO['upload'],
+-                    pool_account=MASTER, pool_creation_signature=created,
++                    pool_account=MASTER, pool_creation_signature=created, lanes=LANES,
+                     asset_id=DEMO['asset_id'], unit=DEMO['unit'], domain=DEMO['domain'],
+                 )
+                 if DEMO.get('source_token_account'):
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/src/balance_v2.rs b/v2-browser-wallet/src/balance_v2.rs
+--- a/v2-browser-wallet/src/balance_v2.rs	2026-12-30 07:55:58.190231042 +0000
++++ b/v2-browser-wallet/src/balance_v2.rs	2026-12-30 08:07:18.827703577 +0000
+@@ -40,7 +40,7 @@
+ use std::collections::{BTreeMap, BTreeSet};
+ use wasm_bindgen::prelude::*;
+ 
+-const NOOP_PROGRAM: &str = "noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV";
++const NOOP_PROGRAM: &str = "BnhsW8pPs7ueDwo3z2dKvPyUxSDyuzn1bD326F2Tdrh1";
+ 
+ fn err(e: impl std::fmt::Debug) -> JsValue {
+     JsValue::from_str(&format!("{e:?}"))
+@@ -387,6 +387,7 @@
+                 if req.pool != d.pool.to_bytes() {
+                     return Err(err("terminal pool program mismatch"));
+                 }
++                spent.insert(encode_digest24_canonical(&req.payment.nullifier()));
+                 lane = usize::from(
+                     pair_forest_output_lane_24(&req.payment.nullifier()).map_err(err)?,
+                 );
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/src/bin/wallet_v2.rs b/v2-browser-wallet/src/bin/wallet_v2.rs
+--- a/v2-browser-wallet/src/bin/wallet_v2.rs	2026-12-30 07:55:58.191618846 +0000
++++ b/v2-browser-wallet/src/bin/wallet_v2.rs	2026-12-30 08:07:18.796703068 +0000
+@@ -100,7 +100,7 @@
+ 
+ const V2_RELAY_MAGIC: &[u8; 8] = b"AS2REL01";
+ const COMPUTE_BUDGET: &str = "ComputeBudget111111111111111111111111111111";
+-const NOOP_PROGRAM: &str = "noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV";
++const NOOP_PROGRAM: &str = "BnhsW8pPs7ueDwo3z2dKvPyUxSDyuzn1bD326F2Tdrh1";
+ const STRICT_CU_LIMIT: u32 = 1_299_999;
+ 
+ // ============================================================================
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/src/browser_flow_v2.rs b/v2-browser-wallet/src/browser_flow_v2.rs
+--- a/v2-browser-wallet/src/browser_flow_v2.rs	2026-12-30 07:02:16.636532599 +0000
++++ b/v2-browser-wallet/src/browser_flow_v2.rs	2026-12-30 08:07:18.826703560 +0000
+@@ -328,15 +328,17 @@
+     let hash = Hash::from_str(hash_str).map_err(js)?;
+     let last_valid_block_height = block["value"]["lastValidBlockHeight"].as_u64();
+     let ixs = vec![compute_budget_limit(1_299_999), deposit_ix.clone()];
+-    let message =
+-        VersionedMessage::V0(v0::Message::try_compile(&fee_payer, &ixs, &[], hash).map_err(js)?);
++    let (raw_msg, _keys, _nreq) =
++        crate::pq_v2::compile_v2_message(&ixs, fee_payer, hash.to_bytes()).map_err(js)?;
++    let txid = crate::pq_v2::txid_hex(&raw_msg);
+     Ok(json!({
+-        "message": hex(&message.serialize()),
++        "message": hex(&raw_msg),
++        "txid": txid,
+         "fee_payer": fee_payer.to_string(),
+         "event": hex(&deposit_ix.data),
+         "commitment": hex(&encode_digest24_canonical(&cm)),
+         "value": opening.value(),
+-        "format": "v0",
++        "format": "v2",
+         "source": source_str,
+         "connected": connected.to_string(),
+         "lane": lane_id,
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/src/browser_payment_v2.rs b/v2-browser-wallet/src/browser_payment_v2.rs
+--- a/v2-browser-wallet/src/browser_payment_v2.rs	2026-12-30 07:55:58.191299356 +0000
++++ b/v2-browser-wallet/src/browser_payment_v2.rs	2026-12-30 08:07:18.826703560 +0000
+@@ -597,6 +597,15 @@
+     }
+ 
+     pub fn settle(&mut self) -> Result<String, JsValue> {
++        let d = crate::local_payment_v2::deployment24(&self.config).map_err(js)?;
++        let nf = aspis_statement::poseidon24::encode_digest24_canonical(&self.request.payment.nullifier());
++        let (marker_pk, _) = aspis_pool::pair_forest_w24::pool_v1_pair_forest_nullifier_marker_24_address(
++            &d.pool,
++            &d.master(),
++            &nf,
++        )
++        .map_err(js)?;
++        self.rpc.marker_hint = Some(marker_pk);
+         let settlement = verify_settlement_24(&self.config, &self.request, &mut self.rpc).map_err(js)?;
+         Ok(json!({
+             "request": self.request_hex()?,
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/src/lib.rs b/v2-browser-wallet/src/lib.rs
+--- a/v2-browser-wallet/src/lib.rs	2026-12-30 07:02:16.637203058 +0000
++++ b/v2-browser-wallet/src/lib.rs	2026-12-30 08:07:18.826703560 +0000
+@@ -14,6 +14,7 @@
+ pub mod local_payment_v2;
+ pub mod note_format_v2;
+ pub mod pq_address_v2;
++pub mod pq_v2;
+ pub mod received_v2;
+ pub mod scan_resolve_v2;
+ 
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/src/pq_v2.rs b/v2-browser-wallet/src/pq_v2.rs
+--- a/v2-browser-wallet/src/pq_v2.rs	1970-01-01 00:00:00.000000000 +0000
++++ b/v2-browser-wallet/src/pq_v2.rs	2026-12-30 08:07:18.826703560 +0000
+@@ -0,0 +1,385 @@
++//! Solana v2 transaction builder and ML-DSA-44 typed signer for the browser WASM wallet
++//! (SIMD-0759 scheme 0x01, SIMD-0385 split layout, FIPS 204 ML-DSA-44).
++
++use curve25519_dalek::edwards::CompressedEdwardsY;
++use fips204::ml_dsa_44;
++use fips204::traits::{KeyGen, SerDes, Signer, Verifier};
++use sha2::{Digest, Sha256};
++use solana_program::{
++    instruction::{AccountMeta, Instruction},
++    pubkey::Pubkey,
++};
++
++pub const TX_VERSION_V2: u8 = 0x82;
++pub const SCHEME_ED25519: u8 = 0x00;
++pub const SCHEME_ML_DSA_44: u8 = 0x01;
++pub const ML_DSA_44_PK_LEN: usize = ml_dsa_44::PK_LEN; // 1312
++pub const ML_DSA_44_SIG_LEN: usize = ml_dsa_44::SIG_LEN; // 2420
++pub const ML_DSA_44_TYPED_SIG_LEN: usize = 1 + 1 + ML_DSA_44_PK_LEN + ML_DSA_44_SIG_LEN; // 3734
++pub const MAX_V2_WIRE_BYTES: usize = 8_192;
++pub const DEFAULT_LOADED_ACCOUNTS_DATA_SIZE_LIMIT: u32 = 8 * 1024 * 1024;
++pub const DEFAULT_CU_LIMIT: u32 = 1_400_000;
++pub const DEFAULT_HEAP_BYTES: u32 = 256 * 1024;
++pub const UPLOAD_WRITE_CHUNK_V2: usize = 4_200;
++
++const COMPUTE_BUDGET_ID: Pubkey =
++    solana_program::pubkey!("ComputeBudget111111111111111111111111111111");
++const SYSTEM_PROGRAM_BYTES: [u8; 32] = [0u8; 32];
++
++#[derive(Clone)]
++pub struct MlDsa44Key {
++    pk: ml_dsa_44::PublicKey,
++    sk: ml_dsa_44::PrivateKey,
++    pk_bytes: [u8; ML_DSA_44_PK_LEN],
++    address: Pubkey,
++    bump: u8,
++}
++
++fn is_on_curve(bytes: &[u8; 32]) -> bool {
++    CompressedEdwardsY(*bytes).decompress().is_some()
++}
++
++pub fn typed_signer_address_at_bump(
++    pk_bytes: &[u8; ML_DSA_44_PK_LEN],
++    bump: u8,
++) -> Result<Pubkey, String> {
++    let pk_hash: [u8; 32] = Sha256::digest(pk_bytes).into();
++    let mut h = Sha256::new();
++    h.update(b"typed-signer");
++    h.update([SCHEME_ML_DSA_44]);
++    h.update(pk_hash);
++    h.update([bump]);
++    h.update(SYSTEM_PROGRAM_BYTES);
++    h.update(b"ProgramDerivedAddress");
++    let cand: [u8; 32] = h.finalize().into();
++    if is_on_curve(&cand) {
++        return Err("derived typed-signer address lies on Ed25519 curve".into());
++    }
++    Ok(Pubkey::new_from_array(cand))
++}
++
++pub fn find_typed_signer_address(pk_bytes: &[u8; ML_DSA_44_PK_LEN]) -> (Pubkey, u8) {
++    for bump in (0u8..=255u8).rev() {
++        if let Ok(addr) = typed_signer_address_at_bump(pk_bytes, bump) {
++            return (addr, bump);
++        }
++    }
++    panic!("no off-curve typed-signer bump found");
++}
++
++impl MlDsa44Key {
++    /// SIMD-0759 deterministic key derivation from a 32-byte seed:
++    /// xi = SHA-256("solana-ml-dsa-44-key-derive-v1" || seed)
++    /// (pk, sk) = ML-DSA-44.KeyGen_internal(xi)
++    pub fn from_bytes(seed: &[u8; 32]) -> Self {
++        let mut h = Sha256::new();
++        h.update(b"solana-ml-dsa-44-key-derive-v1");
++        h.update(seed);
++        let xi: [u8; 32] = h.finalize().into();
++        let (pk, sk) = ml_dsa_44::KG::keygen_from_seed(&xi);
++        let pk_bytes = pk.clone().into_bytes();
++        let (address, bump) = find_typed_signer_address(&pk_bytes);
++        Self {
++            pk,
++            sk,
++            pk_bytes,
++            address,
++            bump,
++        }
++    }
++
++    pub fn pubkey(&self) -> Pubkey {
++        self.address
++    }
++
++    pub fn bump(&self) -> u8 {
++        self.bump
++    }
++
++    /// Hedged FIPS 204 ML-DSA-44 signing using platform CSPRNG (`getrandom` / WebCrypto)
++    /// with the 32-byte signer address as explicit context `ctx`.
++    pub fn sign_typed(&self, message: &[u8]) -> Result<Vec<u8>, String> {
++        let mut rnd = [0u8; 32];
++        getrandom::fill(&mut rnd).map_err(|e| format!("CSPRNG failed: {e:?}"))?;
++        let ctx = self.address.to_bytes();
++        let sig = self
++            .sk
++            .try_sign_with_seed(&rnd, message, &ctx)
++            .map_err(|e| format!("ML-DSA-44 sign failed: {e}"))?;
++        if !self.pk.verify(message, &sig, &ctx) {
++            return Err("ML-DSA-44 local verify failed".into());
++        }
++        let mut out = Vec::with_capacity(ML_DSA_44_TYPED_SIG_LEN);
++        out.push(SCHEME_ML_DSA_44);
++        out.push(self.bump);
++        out.extend_from_slice(&self.pk_bytes);
++        out.extend_from_slice(&sig);
++        Ok(out)
++    }
++}
++
++pub fn verify_typed_sig(
++    expected_addr: &Pubkey,
++    message: &[u8],
++    typed_sig: &[u8],
++) -> Result<(), String> {
++    if typed_sig.len() != ML_DSA_44_TYPED_SIG_LEN {
++        return Err(format!(
++            "typed signature length {} != {}",
++            typed_sig.len(),
++            ML_DSA_44_TYPED_SIG_LEN
++        ));
++    }
++    if typed_sig[0] != SCHEME_ML_DSA_44 {
++        return Err(format!("unsupported signer scheme 0x{:02x}", typed_sig[0]));
++    }
++    let bump = typed_sig[1];
++    let pk_bytes: [u8; ML_DSA_44_PK_LEN] = typed_sig[2..2 + ML_DSA_44_PK_LEN]
++        .try_into()
++        .map_err(|_| "pk slice")?;
++    let sig_bytes: [u8; ML_DSA_44_SIG_LEN] = typed_sig[2 + ML_DSA_44_PK_LEN..]
++        .try_into()
++        .map_err(|_| "sig slice")?;
++    let derived = typed_signer_address_at_bump(&pk_bytes, bump)?;
++    if derived != *expected_addr {
++        return Err("typed-signer PDA does not match expected address".into());
++    }
++    let pk = ml_dsa_44::PublicKey::try_from_bytes(pk_bytes)
++        .map_err(|e| format!("invalid ML-DSA-44 public key: {e}"))?;
++    let ctx = expected_addr.to_bytes();
++    if !pk.verify(message, &sig_bytes, &ctx) {
++        return Err("ML-DSA-44 signature verification failed".into());
++    }
++    Ok(())
++}
++
++pub fn txid_bytes(message: &[u8]) -> [u8; 32] {
++    let mut h = blake3::Hasher::new();
++    h.update(b"solana-tx-message-v1");
++    h.update(message);
++    *blake3::Hasher::finalize(&h).as_bytes()
++}
++
++pub fn txid_hex(message: &[u8]) -> String {
++    let b = txid_bytes(message);
++    b.iter().map(|x| format!("{x:02x}")).collect()
++}
++
++/// Compile a SIMD-0385 / SIMD-0759 v2 message (version byte 0x82).
++/// ComputeBudget instructions are converted into config_mask fields and stripped
++/// from the instruction list.
++pub fn compile_v2_message(
++    ixs: &[Instruction],
++    payer: Pubkey,
++    blockhash: [u8; 32],
++) -> Result<(Vec<u8>, Vec<Pubkey>, u8), String> {
++    let mut cu_limit: u32 = DEFAULT_CU_LIMIT;
++    let mut heap_size: Option<u32> = None;
++    let mut priority_fee: Option<u64> = None;
++    let mut body: Vec<&Instruction> = Vec::with_capacity(ixs.len());
++
++    for ix in ixs {
++        if ix.program_id == COMPUTE_BUDGET_ID {
++            match ix.data.first().copied() {
++                Some(1) if ix.data.len() == 5 => {
++                    heap_size = Some(u32::from_le_bytes(ix.data[1..5].try_into().unwrap()));
++                }
++                Some(2) if ix.data.len() == 5 => {
++                    cu_limit = u32::from_le_bytes(ix.data[1..5].try_into().unwrap());
++                }
++                Some(3) if ix.data.len() == 9 => {
++                    let price = u64::from_le_bytes(ix.data[1..9].try_into().unwrap());
++                    if price > 0 {
++                        priority_fee = Some(price);
++                    }
++                }
++                _ => return Err("unsupported ComputeBudget instruction for v2".into()),
++            }
++        } else {
++            body.push(ix);
++        }
++    }
++    if body.is_empty() || body.len() > 255 {
++        return Err("v2 instruction count out of range".into());
++    }
++
++    let mut map: Vec<(Pubkey, bool, bool)> = vec![(payer, true, true)];
++    let mut upsert = |k: Pubkey, is_signer: bool, is_writable: bool| {
++        if let Some(entry) = map.iter_mut().find(|e| e.0 == k) {
++            entry.1 |= is_signer;
++            entry.2 |= is_writable;
++        } else {
++            map.push((k, is_signer, is_writable));
++        }
++    };
++    for ix in &body {
++        for acc in &ix.accounts {
++            upsert(acc.pubkey, acc.is_signer, acc.is_writable);
++        }
++        upsert(ix.program_id, false, false);
++    }
++
++    let rest = map.split_off(1);
++    let mut ws = Vec::new();
++    let mut rs = Vec::new();
++    let mut wn = Vec::new();
++    let mut rn = Vec::new();
++    for e in rest {
++        match (e.1, e.2) {
++            (true, true) => ws.push(e),
++            (true, false) => rs.push(e),
++            (false, true) => wn.push(e),
++            (false, false) => rn.push(e),
++        }
++    }
++    let num_req = (1 + ws.len() + rs.len()) as u8;
++    let num_ro_s = rs.len() as u8;
++    let num_ro_u = rn.len() as u8;
++    map.extend(ws);
++    map.extend(rs);
++    map.extend(wn);
++    map.extend(rn);
++    if map.len() > 255 {
++        return Err("too many static accounts for v2".into());
++    }
++    let keys: Vec<Pubkey> = map.iter().map(|e| e.0).collect();
++    let idx_of = |k: &Pubkey| -> u8 { keys.iter().position(|x| x == k).unwrap() as u8 };
++
++    if heap_size.is_none() && num_req == 1 {
++        heap_size = Some(DEFAULT_HEAP_BYTES);
++    }
++
++    let mut mask: u32 = 0x04 | 0x08;
++    if priority_fee.is_some() {
++        mask |= 0x03;
++    }
++    if heap_size.is_some() {
++        mask |= 0x10;
++    }
++
++    let mut msg = Vec::with_capacity(64 + keys.len() * 32 + body.len() * 64);
++    msg.push(TX_VERSION_V2);
++    msg.push(num_req);
++    msg.push(num_ro_s);
++    msg.push(num_ro_u);
++    msg.extend_from_slice(&mask.to_le_bytes());
++    msg.extend_from_slice(&blockhash);
++    msg.push(body.len() as u8);
++    msg.push(keys.len() as u8);
++    for k in &keys {
++        msg.extend_from_slice(k.as_ref());
++    }
++    if let Some(pf) = priority_fee {
++        msg.extend_from_slice(&pf.to_le_bytes());
++    }
++    msg.extend_from_slice(&cu_limit.to_le_bytes());
++    msg.extend_from_slice(&DEFAULT_LOADED_ACCOUNTS_DATA_SIZE_LIMIT.to_le_bytes());
++    if let Some(hs) = heap_size {
++        msg.extend_from_slice(&hs.to_le_bytes());
++    }
++    for ix in &body {
++        let dlen = u16::try_from(ix.data.len()).map_err(|_| "ix data > 65535")?;
++        msg.push(idx_of(&ix.program_id));
++        msg.push(ix.accounts.len() as u8);
++        msg.extend_from_slice(&dlen.to_le_bytes());
++    }
++    for ix in &body {
++        for acc in &ix.accounts {
++            msg.push(idx_of(&acc.pubkey));
++        }
++        msg.extend_from_slice(&ix.data);
++    }
++    Ok((msg, keys, num_req))
++}
++
++pub fn build_signed_v2_wire(
++    ixs: &[Instruction],
++    signers: &[&MlDsa44Key],
++    blockhash: [u8; 32],
++) -> Result<(Vec<u8>, Vec<u8>, String), String> {
++    if signers.is_empty() {
++        return Err("at least one signer required".into());
++    }
++    let payer = signers[0].pubkey();
++    let (msg, keys, num_req) = compile_v2_message(ixs, payer, blockhash)?;
++    let mut wire = Vec::with_capacity(msg.len() + usize::from(num_req) * ML_DSA_44_TYPED_SIG_LEN);
++    wire.extend_from_slice(&msg);
++    for k in keys.iter().take(usize::from(num_req)) {
++        let sk = signers
++            .iter()
++            .find(|s| s.pubkey() == *k)
++            .ok_or_else(|| format!("missing ML-DSA-44 signer for {k}"))?;
++        wire.extend_from_slice(&sk.sign_typed(&msg)?);
++    }
++    if wire.len() > MAX_V2_WIRE_BYTES {
++        return Err(format!(
++            "v2 wire packet {} bytes exceeds {MAX_V2_WIRE_BYTES}-byte cap",
++            wire.len()
++        ));
++    }
++    let txid = txid_hex(&msg);
++    Ok((wire, msg, txid))
++}
++
++/// Build and ML-DSA-44 sign one 8 KB v2 proof-staging upload write transaction (`upload_write_ix`).
++/// Supports up to 4,200-byte chunks (total wire <= 8,128 bytes <= 8,192-byte v2 packet cap).
++pub fn build_upload_write_v2_wire(
++    signer: &MlDsa44Key,
++    upload_program: Pubkey,
++    proof_account: Pubkey,
++    seed32: &[u8; 32],
++    offset: u32,
++    chunk: &[u8],
++    blockhash: [u8; 32],
++) -> Result<(Vec<u8>, Vec<u8>, String), String> {
++    if chunk.len() > UPLOAD_WRITE_CHUNK_V2 {
++        return Err(format!(
++            "staging chunk {} > {UPLOAD_WRITE_CHUNK_V2}",
++            chunk.len()
++        ));
++    }
++    let mut data = Vec::with_capacity(38 + chunk.len());
++    data.push(1u8); // upload write tag
++    data.push(32u8); // seed_len
++    data.extend_from_slice(seed32);
++    data.extend_from_slice(&offset.to_le_bytes());
++    data.extend_from_slice(chunk);
++    let ix = Instruction {
++        program_id: upload_program,
++        accounts: vec![
++            AccountMeta::new_readonly(signer.pubkey(), true),
++            AccountMeta::new(proof_account, false),
++        ],
++        data,
++    };
++    build_signed_v2_wire(&[ix], &[signer], blockhash)
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++
++    #[test]
++    fn mldsa44_v2_staging_chunk_4200_fits_8kb_and_verifies() {
++        let signer = MlDsa44Key::from_bytes(&[0x42; 32]);
++        let upload_prog = Pubkey::new_from_array([0x11; 32]);
++        let proof_acc = Pubkey::new_from_array([0x22; 32]);
++        let seed32 = [0x33; 32];
++        let chunk = vec![0xab; UPLOAD_WRITE_CHUNK_V2];
++        let (wire, msg, txid) = build_upload_write_v2_wire(
++            &signer,
++            upload_prog,
++            proof_acc,
++            &seed32,
++            0,
++            &chunk,
++            [0x55; 32],
++        )
++        .expect("build staging v2 tx");
++        assert_eq!(msg[0], TX_VERSION_V2);
++        assert_eq!(txid.len(), 64);
++        assert!(wire.len() <= MAX_V2_WIRE_BYTES);
++        assert_eq!(wire.len(), msg.len() + ML_DSA_44_TYPED_SIG_LEN);
++        verify_typed_sig(&signer.pubkey(), &msg, &wire[msg.len()..]).expect("verify sig");
++    }
++}
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/src/rpc_bridge.rs b/v2-browser-wallet/src/rpc_bridge.rs
+--- a/v2-browser-wallet/src/rpc_bridge.rs	2026-12-30 07:02:16.637700516 +0000
++++ b/v2-browser-wallet/src/rpc_bridge.rs	2026-12-30 08:07:18.826703560 +0000
+@@ -19,11 +19,13 @@
+     fn bridge_call(request: &str) -> Result<String, JsValue>;
+ }
+ 
+-pub struct Bridge24;
++pub struct Bridge24 {
++    pub marker_hint: Option<Pubkey>,
++}
+ 
+ impl Bridge24 {
+     pub fn new() -> Self {
+-        Self
++        Self { marker_hint: None }
+     }
+ 
+     pub fn call(&mut self, q: Value) -> Result<Value, String> {
+@@ -83,29 +85,21 @@
+         memcmp_offset: usize,
+         memcmp_b58: &str,
+     ) -> Result<Vec<(Pubkey, Vec<u8>)>, String> {
+-        let resp = self.rpc(
+-            "getProgramAccounts",
+-            json!([
+-                program.to_string(),
+-                {
+-                    "encoding": "base64",
+-                    "commitment": "finalized",
+-                    "filters": [
+-                        {"dataSize": data_size},
+-                        {"memcmp": {"offset": memcmp_offset, "bytes": memcmp_b58}}
+-                    ]
+-                }
+-            ]),
++        let _ = (memcmp_offset, memcmp_b58);
++        let Some(hint) = self.marker_hint else {
++            return Err("getProgramAccounts unavailable on Edgenet without marker_hint".into());
++        };
++        if data_size != aspis_pool::pair_forest_w24::NULLIFIER_MARKER_24_BYTES as u64 {
++            return Err("only nullifier-marker lookup is emulated on Edgenet".into());
++        }
++        let a = self.rpc(
++            "getAccountInfo",
++            json!([hint.to_string(), {"encoding": "base64", "commitment": "finalized"}]),
+         )?;
+-        let rows = resp
+-            .as_array()
+-            .ok_or_else(|| "getProgramAccounts expected array".to_string())?;
+-        let mut out = Vec::with_capacity(rows.len());
+-        for row in rows {
+-            let pk_s = row["pubkey"].as_str().ok_or("missing pubkey")?;
+-            let pk = Pubkey::from_str(pk_s).map_err(|_| "bad pubkey")?;
+-            let data = decode_owned_value(&row["account"], pk, program)?;
+-            out.push((pk, data));
++        let mut out = Vec::new();
++        if !a["value"].is_null() {
++            let data = decode_owned_value(&a["value"], hint, program)?;
++            out.push((hint, data));
+         }
+         Ok(out)
+     }
+@@ -209,36 +203,66 @@
+     let bytes: [u8; 32] = seed
+         .try_into()
+         .map_err(|_| JsValue::from_str("invalid seed"))?;
+-    Ok(
+-        Pubkey::new_from_array(
+-            ed25519_dalek::SigningKey::from_bytes(&bytes)
+-                .verifying_key()
+-                .to_bytes(),
+-        )
+-        .to_string(),
+-    )
++    Ok(crate::pq_v2::MlDsa44Key::from_bytes(&bytes).pubkey().to_string())
+ }
+ 
+ #[wasm_bindgen]
+ pub fn bridge_sign(seed: &[u8], message: &[u8]) -> Result<Vec<u8>, JsValue> {
+-    use ed25519_dalek::Signer;
+     let bytes: [u8; 32] = seed
+         .try_into()
+         .map_err(|_| JsValue::from_str("invalid seed"))?;
+-    Ok(ed25519_dalek::SigningKey::from_bytes(&bytes)
+-        .sign(message)
+-        .to_bytes()
+-        .to_vec())
++    crate::pq_v2::MlDsa44Key::from_bytes(&bytes)
++        .sign_typed(message)
++        .map_err(|e| JsValue::from_str(&e))
+ }
+ 
+ #[wasm_bindgen]
+ pub fn bridge_verify(public: &str, message: &[u8], signature: &[u8]) -> Result<bool, JsValue> {
+     let key = Pubkey::from_str(public).map_err(|_| JsValue::from_str("public key"))?;
+-    let key = ed25519_dalek::VerifyingKey::from_bytes(&key.to_bytes())
+-        .map_err(|_| JsValue::from_str("key"))?;
+-    let sig = ed25519_dalek::Signature::from_slice(signature)
+-        .map_err(|_| JsValue::from_str("signature"))?;
+-    Ok(key.verify_strict(message, &sig).is_ok())
++    Ok(crate::pq_v2::verify_typed_sig(&key, message, signature).is_ok())
++}
++
++#[wasm_bindgen]
++pub fn bridge_txid(message: &[u8]) -> String {
++    crate::pq_v2::txid_hex(message)
++}
++
++#[wasm_bindgen]
++pub fn bridge_sign_staging_chunk(
++    seed: &[u8],
++    upload_program: &str,
++    proof_account: &str,
++    proof_seed32: &[u8],
++    offset: u32,
++    chunk: &[u8],
++    blockhash_b58: &str,
++) -> Result<String, JsValue> {
++    let seed_arr: [u8; 32] = seed
++        .try_into()
++        .map_err(|_| JsValue::from_str("invalid signer seed"))?;
++    let pseed_arr: [u8; 32] = proof_seed32
++        .try_into()
++        .map_err(|_| JsValue::from_str("invalid proof seed"))?;
++    let upload_pk = Pubkey::from_str(upload_program).map_err(|_| JsValue::from_str("upload_program"))?;
++    let proof_pk = Pubkey::from_str(proof_account).map_err(|_| JsValue::from_str("proof_account"))?;
++    let bh = solana_program::hash::Hash::from_str(blockhash_b58)
++        .map_err(|_| JsValue::from_str("blockhash"))?
++        .to_bytes();
++    let signer = crate::pq_v2::MlDsa44Key::from_bytes(&seed_arr);
++    let (wire, msg, txid) = crate::pq_v2::build_upload_write_v2_wire(
++        &signer, upload_pk, proof_pk, &pseed_arr, offset, chunk, bh,
++    )
++    .map_err(|e| JsValue::from_str(&e))?;
++    Ok(json!({
++        "wire": hex(&wire),
++        "txid": txid,
++        "wire_bytes": wire.len(),
++        "message_bytes": msg.len(),
++        "signature_bytes": crate::pq_v2::ML_DSA_44_TYPED_SIG_LEN,
++        "signer": signer.pubkey().to_string(),
++        "scheme": "ML-DSA-44",
++    })
++    .to_string())
+ }
+ 
+ #[wasm_bindgen]
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/web/balance.js b/v2-browser-wallet/web/balance.js
+--- a/v2-browser-wallet/web/balance.js	2026-12-30 07:55:58.194907379 +0000
++++ b/v2-browser-wallet/web/balance.js	2026-12-30 08:17:04.278290391 +0000
+@@ -10,7 +10,7 @@
+ 
+ export function creationSlot(tx,config){
+  const d=config.deployment,keys=tx?.transaction?.message?.accountKeys;
+- if(!keys || tx.meta?.err!==null || !Number.isSafeInteger(tx.slot) || tx.slot<0 || tx.transaction.signatures[0]!==d.pool_creation_signature)throw Error('Pool creation transaction unavailable');
++ if(!keys || tx.meta?.err!==null || !Number.isSafeInteger(tx.slot) || tx.slot<0 || (tx.version!==2 && tx.transaction.signatures[0]!==d.pool_creation_signature))throw Error('Pool creation transaction unavailable');
+  const index=keys.indexOf(d.pool_account);
+  const initialized=tx.transaction.message.instructions.some(ix=>{
+   const raw=un58(ix.data);
+@@ -30,15 +30,16 @@
+  let cache=bridge.load(key)||{transactions:[],cursor:null};
+  if(cache.creation_slot===undefined){
+   progress('Verifying the public V2 Pool creation transaction…');
+-  cache.creation_slot=creationSlot(rpc('getTransaction',[d.pool_creation_signature,{encoding:'json',commitment:'finalized',maxSupportedTransactionVersion:1}]),config);
++  cache.creation_slot=creationSlot(rpc('getTransaction',[d.pool_creation_signature,{encoding:'json',commitment:'finalized',maxSupportedTransactionVersion:2}]),config);
+   bridge.store(key,cache);
+  }
+  const lower=cache.creation_slot;
+  progress(`Fetching this V2 Pool’s eight width-24 lanes and all B1 nullifier markers · from slot ${lower}…`);
+- const lanes=rpc('getProgramAccounts',[d.pool,{encoding:'base64',commitment:'finalized',withContext:true,filters:[{dataSize:LANE_24_BYTES},{memcmp:{offset:40,bytes:d.pool_account}}]}]);
++ const gma=rpc('getMultipleAccounts',[d.lanes,{encoding:'base64',commitment:'finalized'}]);
++ const lanes={context:gma.context,value:gma.value.map((account,i)=>account?{pubkey:d.lanes[i],account}:null).filter(Boolean)};
+  const through=lanes.context.slot;
+- // Fetch all Pool-owned ASNF24V1 markers at >= lane snapshot slot; worker authenticates each marker's B1 address against master.
+- const markers=rpc('getProgramAccounts',[d.pool,{encoding:'base64',commitment:'finalized',withContext:true,minContextSlot:through,filters:[{dataSize:MARKER_24_BYTES},{memcmp:{offset:0,bytes:MARKER_24_MAGIC_B58}}]}]);
++ // Edgenet omits getProgramAccounts (-32601); spent nullifiers are derived from finalized ASQ2 transactions in balance_v2.rs.
++ const markers={value:[]};
+  if(cache.pending && cache.pending_complete===undefined)cache={transactions:cache.transactions,cursor:cache.cursor,creation_slot:lower};
+  let pending=cache.pending||[],before=cache.before,newest=cache.newest||null;
+  let base=cache.cursor;
+@@ -49,7 +50,7 @@
+    const ix=bridge.poolIndex(base||'');
+    if(ix.found!==false){
+     const fresh=ix.txs.filter(t=>t&&Number.isSafeInteger(t.slot)&&t.slot>=lower&&t.slot<=through&&t.meta&&t.transaction?.signatures?.[0]);
+-    if(fresh.length){cache={...cache,transactions:[...cache.transactions,...fresh],cursor:fresh.at(-1).transaction.signatures[0]};base=cache.cursor;}
++    if(fresh.length){cache={...cache,transactions:[...cache.transactions,...fresh],cursor:ix.newest||fresh.at(-1).transaction.signatures[0]};base=cache.cursor;}
+    }
+   }catch(error){progress('Index unavailable; scanning the chain directly…');}
+  }
+@@ -61,7 +62,7 @@
+   for(const row of page){
+    if(row.slot>through || row.slot<lower)continue;
+    if(!newest)newest=row.signature;
+-   const tx=rpc('getTransaction',[row.signature,{encoding:'json',commitment:'finalized',maxSupportedTransactionVersion:1}]);
++   const tx=rpc('getTransaction',[row.signature,{encoding:'json',commitment:'finalized',maxSupportedTransactionVersion:2}]);
+    if(!tx)throw Error('Pool history unavailable. Keep the profile and retry the bulk scan.');
+    pending.push(tx);
+    if(pending.length%25===0){
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/web/flow-worker.js b/v2-browser-wallet/web/flow-worker.js
+--- a/v2-browser-wallet/web/flow-worker.js	2026-12-30 07:55:58.195555735 +0000
++++ b/v2-browser-wallet/web/flow-worker.js	2026-12-30 08:08:51.836227905 +0000
+@@ -1,4 +1,4 @@
+-import init,{native_vault_address,spl_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,flow_identity,flow_notes_split,flow_change_split,flow_deposit,keys_auth_secret_split,keys_note_nk_split,keys_change_nk_split,keys_pick_uniform,keys_owner_table_split,opfs_seal,opfs_open,BrowserPayment,c1_subtrees_range,c2_subtrees_range,folded_subtrees_range} from './pkg/v2_browser_wallet.js';
++import init,{native_vault_address,spl_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,bridge_txid,flow_identity,flow_notes_split,flow_change_split,flow_deposit,keys_auth_secret_split,keys_note_nk_split,keys_change_nk_split,keys_pick_uniform,keys_owner_table_split,opfs_seal,opfs_open,BrowserPayment,c1_subtrees_range,c2_subtrees_range,folded_subtrees_range} from './pkg/v2_browser_wallet.js';
+ import {scanBalance} from './balance.js';
+ import {expirySlot} from './expiry.js';
+ import {planSplit,maxPayable,newJournal,journalView,journalDone,remainingAmount,settledParts,unknownParts,checkPart,markSubmitted,markSettled,revertSubmitted,reconcile} from './split.js';
+@@ -35,7 +35,7 @@
+  const target=Number.isFinite(requested)&&requested>0?Math.trunc(requested):Math.min(8,hw);
+  return Math.max(1,Math.min(16,target));
+ }
+-export const WASM_INTEGRITY='sha256-nGoSvFeL1+H0sCdaQY6h/x+LOlapYuMbOEvkkBmAEjE=';
++export const WASM_INTEGRITY='sha256-0OSIJLf9nDFK/7odnX/FbUOD1xbkR2Xfcfitmv7wqhk=';
+ export async function getWasmModule(){
+  if(!cachedWasmModule){
+   cachedWasmModule=fetch('./pkg/v2_browser_wallet_bg.wasm',{integrity:WASM_INTEGRITY}).then(r=>{if(!r.ok)throw Error(`wasm fetch ${r.status}`);return r.arrayBuffer();}).then(b=>WebAssembly.compile(b));
+@@ -143,7 +143,7 @@
+     seal:(k,pt)=>opfs_seal(identity.change_key,k,pt),
+     open:(k,ct)=>opfs_open(identity.change_key,k,ct),
+    }:null;
+-   const bridge=await createRpcBridge(data.endpoint,{publicKey:bridge_public,sign:bridge_sign,verify:bridge_verify,hash:bridge_hash},data.connected,`v2-${data.run}-${SPLIT_STEPS.includes(data.step)?'balance':data.step}`,ui,secretBox);
++   const bridge=await createRpcBridge(data.endpoint,{publicKey:bridge_public,sign:bridge_sign,verify:bridge_verify,hash:bridge_hash,txid:bridge_txid},data.connected,`v2-${data.run}-${SPLIT_STEPS.includes(data.step)?'balance':data.step}`,ui,secretBox);
+    globalThis.demoRpcBridge=bridge;
+    bridge.relayerBase=data.relayer||null;bridge.rpcDestinationFallback=data.rpc_destination_fallback===true;
+    let outcome,payment,balance,balance_error,lastHistory=null;
+@@ -296,7 +296,7 @@
+        const coRes=await fetch(data.relayer+'/cosign-deposit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:signed.message,user_signature:signed.user_signature})});
+        if(!coRes.ok){secretBridge.store(skey+'-notes',null);throw Error(`deposit sponsor refused (${coRes.status})`);}
+        const co=await coRes.json();
+-       const txSig=base58(Uint8Array.from(co.signature.match(/../g),h=>parseInt(h,16)));
++       const txSig=bridge_txid(Uint8Array.from(signed.message.match(/../g),h=>parseInt(h,16)));
+        bridge.store(key+'-deposit-pending',{sig:txSig,blockhash:built.blockhash??null,lastValidBlockHeight:built.last_valid_block_height??null});
+        bridge.store(key+'-deposit-submitted',txSig);
+        try{sig=bridge.submitSponsored(signed,co.signature,built.fee_payer,built.message);}catch(error){if(shouldClearDepositOnError(error))clearPendingDeposit();throw error;}
+@@ -310,8 +310,8 @@
+       clearPendingDeposit();
+       try{fetch('warm-checkpoint',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(()=>{});}catch{}
+       let deposit_cu=null;
+-      try{const tx=bridge.balanceRpc('getTransaction',[sig,{encoding:'json',commitment:'finalized',maxSupportedTransactionVersion:1}]);deposit_cu=tx?.meta?.computeUnitsConsumed??null;}catch{}
+-      outcome={signature:sig,commitment:built.commitment,value:built.value,lane:built.lane,index:built.index,format:'v0',compute_units:deposit_cu};
++      try{const tx=bridge.balanceRpc('getTransaction',[sig,{encoding:'json',commitment:'finalized',maxSupportedTransactionVersion:2}]);deposit_cu=tx?.meta?.computeUnitsConsumed??null;}catch{}
++      outcome={signature:sig,commitment:built.commitment,value:built.value,lane:built.lane,index:built.index,format:'v2',wire_bytes:(built.message.length/2)+(built.fee_payer&&built.fee_payer!==data.connected?7468:3734),compute_units:deposit_cu};
+      }else if(data.step==='scan'){
+       await refresh();
+       const note=pickReceivedNote(balance.private,mine);
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/web/ordinary.js b/v2-browser-wallet/web/ordinary.js
+--- a/v2-browser-wallet/web/ordinary.js	2026-12-30 07:02:16.639647935 +0000
++++ b/v2-browser-wallet/web/ordinary.js	2026-12-30 08:07:18.827703577 +0000
+@@ -19,9 +19,14 @@
+ }
+ export function le(value, size) {let n=BigInt(value);const out=[];for(let i=0;i<size;i++){out.push(Number(n&255n));n>>=8n;}if(n)throw Error('integer overflow');return Uint8Array.from(out);}
+ export function publicKey(value) {return {toBase58:()=>value,toString:()=>value,toBytes:()=>un58(value),toBuffer:()=>un58(value),equals:other=>other.toString()===value};}
++export const ML_DSA_44_TYPED_SIG_LEN = 3734;
++export const MAX_V2_WIRE_BYTES = 8192;
+ export function transaction(message) {
+-  // Matches the VersionedTransaction serialization surface consumed by providers.
+   const bytes=message.slice();
++  if(bytes[0]===0x82){
++    return {version:2,message:{version:2,serialize:()=>bytes.slice()},signatures:Array.from({length:bytes[1]},()=>new Uint8Array(ML_DSA_44_TYPED_SIG_LEN)),
++      serialize(){return concat(this.message.serialize(),...this.signatures);}};
++  }
+   return {version:0,message:{version:0,serialize:()=>bytes.slice()},signatures:Array.from({length:bytes[1]},()=>new Uint8Array(64)),
+     serialize(){return concat([this.signatures.length],...this.signatures,this.message.serialize());}};
+ }
+@@ -34,11 +39,17 @@
+   if(mem&&mem.length!==64)throw Error('memo digest length');
+   return concat([128,1,0,keys.length-2,keys.length],...addresses,un58(blockhash),[memo?2:1],transfer,...(mem?[[3,1,0,mem.length],mem]:[]),[0]);
+ }
+-export function checkedSigned(signed, expected, payer, verify) {
++export function checkedSigned(signed, expected, payer, verify, txidFn) {
+   const actual=signed.message?.serialize?.() || signed.serializeMessage?.();
+   if(!actual||hex(actual)!==hex(expected))throw Error('provider changed the approved message');
+   const sig=signed.signatures?.[0];
+   const signature=sig instanceof Uint8Array?sig:sig?.signature;
++  if(actual[0]===0x82){
++    if(!signature||signature.length!==ML_DSA_44_TYPED_SIG_LEN||signature[0]!==0x01||!verify(payer,expected,signature))throw Error('provider ML-DSA-44 signature invalid');
++    const wire=signed.serialize();
++    if(wire.length>MAX_V2_WIRE_BYTES||hex(wire)!==hex(concat(expected,signature)))throw Error('provider v2 wire changed');
++    return {wire:hex(wire),signature:txidFn(expected),wire_bytes:wire.length};
++  }
+   if(!signature||signature.length!==64||!verify(payer,expected,signature))throw Error('provider signature invalid');
+   const wire=signed.serialize();
+   if(hex(wire)!==hex(concat([1],signature,expected)))throw Error('provider wire changed');
+@@ -93,15 +104,21 @@
+     if(little(prices[0].data.slice(2))*little(limits[0].data.slice(2))>cap*1_000_000n)changed('priority fee too high');
+   }
+ }
+-export function checkedDeposit(signed, expected, payer, verify) {
++export function checkedDeposit(signed, expected, payer, verify, txidFn) {
+   const actual=signed.message?.serialize?.() || signed.serializeMessage?.();
+   if(!actual)throw Error('provider returned no message');
+   sameDeposit(actual,expected);
++  if(actual[0]===0x82&&actual[1]===2){
++    const s1=signed.signatures?.[1];
++    const sig1=s1 instanceof Uint8Array?s1:s1?.signature;
++    if(!sig1||sig1.length!==ML_DSA_44_TYPED_SIG_LEN||sig1[0]!==0x01||!verify(payer,actual,sig1))throw Error('provider sponsored ML-DSA-44 signature invalid');
++    return {wire:hex(signed.serialize()),signature:txidFn(actual),user_signature:hex(sig1),message:hex(actual),sponsored:true};
++  }
+   if(actual[0]===128&&actual[1]===2){
+     const s1=signed.signatures?.[1];
+     const sig1=s1 instanceof Uint8Array?s1:s1?.signature;
+     if(!sig1||sig1.length!==64||!verify(payer,actual,sig1))throw Error('provider sponsored signature invalid');
+     return {wire:hex(signed.serialize()),signature:base58(sig1),user_signature:hex(sig1),message:hex(actual),sponsored:true};
+   }
+-  return {...checkedSigned(signed,actual,payer,verify),message:hex(actual)};
++  return {...checkedSigned(signed,actual,payer,verify,txidFn),message:hex(actual)};
+ }
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/web/page.js b/v2-browser-wallet/web/page.js
+--- a/v2-browser-wallet/web/page.js	2026-12-30 07:55:58.195166905 +0000
++++ b/v2-browser-wallet/web/page.js	2026-12-30 08:07:18.827703577 +0000
+@@ -1,4 +1,4 @@
+-import init,{bridge_verify,bridge_public,flow_identity_from_seed,native_vault_address,spl_vault_address,keys_identity_split,keys_identity_watch_split,keys_account_master,keys_export_ivk_split,keys_export_fvk_split,keys_issue_address_split,disclosure_context,disclosure_build,disclosure_verify,keys_phrase_from_master,keys_new_master} from './pkg/v2_browser_wallet.js';
++import init,{bridge_verify,bridge_public,bridge_txid,flow_identity_from_seed,native_vault_address,spl_vault_address,keys_identity_split,keys_identity_watch_split,keys_account_master,keys_export_ivk_split,keys_export_fvk_split,keys_issue_address_split,disclosure_context,disclosure_build,disclosure_verify,keys_phrase_from_master,keys_new_master} from './pkg/v2_browser_wallet.js';
+ import {chooseKeyMode} from './modes.js';
+ import {saveMaster} from './seedstore.js';
+ import {getWasmModule} from './flow-worker.js';
+@@ -318,7 +318,7 @@
+  try{
+   const pkg=JSON.parse($('#verify-in').value);
+   const rpcCall=async(method,params)=>{const r=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});return (await r.json()).result;};
+-  const tx=await rpcCall('getTransaction',[pkg.signature,{encoding:'json',commitment:'finalized',maxSupportedTransactionVersion:1}]);
++  const tx=await rpcCall('getTransaction',[pkg.signature,{encoding:'json',commitment:'finalized',maxSupportedTransactionVersion:2}]);
+   const ctx=JSON.parse(disclosure_context(JSON.stringify(config)));
+   const v=JSON.parse(disclosure_verify(JSON.stringify(pkg),JSON.stringify(tx),ctx.pool_program));
+   window.v2Verified=v;
+@@ -539,12 +539,12 @@
+       await init({module_or_path:await getWasmModule()});const a=data.approval;if(a.connected!==connected||provider.publicKey?.toBase58()!==connected)throw Error('wallet account changed');
+       const expected=unhex(a.message);
+       const expectedSource=settings.source_token_account||settings.source;
+-      if(a.kind!=='deposit'||a.value!==amount||a.source!==expectedSource||a.format!=='v0')throw Error('deposit terms changed');
++      if(a.kind!=='deposit'||a.value!==amount||a.source!==expectedSource||a.format!=='v2')throw Error('deposit terms changed');
+       if(++signatures!==1)throw Error('second provider signature refused');
+       ui.dispatch({t:'stage',id:'sign',state:'active',note:'Waiting for your signature'});
+       const tx=transaction(expected);
+       const signed=await provider.signTransaction(tx);ui.dispatch({t:'stage',id:'sign',state:'done'});if(provider.publicKey?.toBase58()!==connected)throw Error('wallet account changed');
+-      worker.postMessage({op:'signed-approval',...checkedDeposit(signed,expected,connected,bridge_verify),provider_signatures:signatures});
++      worker.postMessage({op:'signed-approval',...checkedDeposit(signed,expected,connected,bridge_verify,bridge_txid),provider_signatures:signatures});
+      }catch(error){worker.postMessage({op:'signed-approval',error:String(error)});}return;
+     }
+     if(data.ui){ui.dispatch(data.ui);return;}
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/web/provider-test.js b/v2-browser-wallet/web/provider-test.js
+--- a/v2-browser-wallet/web/provider-test.js	2026-12-30 07:02:16.640163935 +0000
++++ b/v2-browser-wallet/web/provider-test.js	2026-12-30 08:07:18.827703577 +0000
+@@ -8,7 +8,7 @@
+   if(!response.ok)throw Error('test provider was not explicitly enabled');
+   const seed=unhex((await response.json()).seed);
+   let signatures=0;
+-  return {publicKey:publicKey(bridge_public(seed)),supportedTransactionVersions:new Set([0]),get signatureCount(){return signatures;},
++  return {publicKey:publicKey(bridge_public(seed)),supportedTransactionVersions:new Set([0,2]),get signatureCount(){return signatures;},
+     async connect(){return {publicKey:this.publicKey};},
+     async signMessage(message){return {signature:bridge_sign(seed,message)};},
+     async signTransaction(tx){if(++signatures>maxSignatures)throw Error('second provider signature refused');const message=tx.message.serialize();const index=tx.signatures.length===2?1:0;tx.signatures[index]=bridge_sign(seed,message);return tx;}};
+diff -ruN '--exclude=pkg' '--exclude=Cargo.lock' a/v2-browser-wallet/web/rpc_bridge.js b/v2-browser-wallet/web/rpc_bridge.js
+--- a/v2-browser-wallet/web/rpc_bridge.js	2026-12-30 07:55:58.125195652 +0000
++++ b/v2-browser-wallet/web/rpc_bridge.js	2026-12-30 08:07:18.827703577 +0000
+@@ -7,7 +7,7 @@
+ // - Encrypts sensitive cached note data (`storeSecret`/`loadSecret`) via ChaCha20-Poly1305 under
+ //   the RAM-only `change_key` before writing `ledger.jsonl`, and strips `nullifier_key` (`"key"`)
+ //   so neither spending keys nor plaintext note salts are persisted in OPFS (Defect D6).
+-import {hex,unhex,concat,le,base58,validateEndpoint,sameDeposit} from './ordinary.js';
++import {hex,unhex,concat,le,base58,validateEndpoint,sameDeposit,ML_DSA_44_TYPED_SIG_LEN,MAX_V2_WIRE_BYTES} from './ordinary.js';
+ const sleep=ms=>{const end=performance.now()+ms;while(performance.now()<end){}};
+ import {openNonces} from './nonce.js';
+ import {destinationFacts} from './dest-facts.js';
+@@ -103,7 +103,7 @@
+         sleep(100);
+       }
+       if (status?.confirmationStatus !== 'finalized') throw Error('unknown transaction outcome; retain keys');
+-      const metadata = rpc('getTransaction', [p.signature, {encoding:'json', commitment:'finalized', maxSupportedTransactionVersion:1}]);
++      const metadata = rpc('getTransaction', [p.signature, {encoding:'json', commitment:'finalized', maxSupportedTransactionVersion:2}]);
+       if (!metadata?.meta) throw Error('finalized metadata unavailable; retain keys');
+       durable({...p.row, outcome:status.err === null ? 'finalized' : 'rejected', slot:metadata.slot, fee:metadata.meta.fee, compute_units:metadata.meta.computeUnitsConsumed, metadata});
+       if (status.err !== null) throw Error('finalized transaction rejected; retain keys');
+@@ -170,21 +170,25 @@
+     if(!secretBox?.open)throw Error('secretBox open unavailable');
+     try{return JSON.parse(secretBox.open(key,ct));}catch{return undefined;}
+   };
+-  bridge.direct=message=>{const block=unhex(message);if(block[0]!==128||block[1]!==1)throw Error('deposit requires one wallet signer');durable({kind:'deposit-built',message,fee_payer:connected});return {message,connected,format:'v0'};};
++  bridge.direct=message=>{const block=unhex(message);if(block[0]!==0x82||block[1]!==1)throw Error('deposit requires one v2 ML-DSA-44 wallet signer');durable({kind:'deposit-built',message,fee_payer:connected});return {message,connected,format:'v2'};};
+   bridge.submitDirect=(signed,expected)=>{
+-    const wire=unhex(signed.wire),user=wire.subarray(1,65);
+-    const sent=unhex(signed.message);sameDeposit(sent,unhex(expected));
+-    if(signed.provider_signatures!==1||!crypto.verify(connected,sent,user)||signed.wire!==hex(concat([1],user,sent))||signed.signature!==base58(user))throw Error('deposit signature mismatch');
++    const wire=unhex(signed.wire),sent=unhex(signed.message);
++    sameDeposit(sent,unhex(expected));
++    const user=wire.subarray(sent.length);
++    if(signed.provider_signatures!==1||wire.length>MAX_V2_WIRE_BYTES||user.length!==ML_DSA_44_TYPED_SIG_LEN||user[0]!==0x01)throw Error('v2 ML-DSA-44 deposit wire mismatch');
++    if(!crypto.verify(connected,sent,user)||signed.wire!==hex(concat(sent,user))||signed.signature!==crypto.txid(sent))throw Error('v2 ML-DSA-44 deposit signature mismatch');
+     metrics.provider_signatures=1;metrics.approved=performance.now();
+     sendMany([signed.wire],'browser-deposit',false,[signed.signature]);return signed.signature;
+   };
+-  bridge.directSponsored=(message,feePayer)=>{const block=unhex(message);if(block[0]!==128||block[1]!==2)throw Error('sponsored deposit requires two signers');durable({kind:'deposit-built',message,fee_payer:feePayer});return {message,connected,fee_payer:feePayer,format:'v0'};};
++  bridge.directSponsored=(message,feePayer)=>{const block=unhex(message);if(block[0]!==0x82||block[1]!==2)throw Error('sponsored deposit requires two v2 ML-DSA-44 signers');durable({kind:'deposit-built',message,fee_payer:feePayer});return {message,connected,fee_payer:feePayer,format:'v2'};};
+   bridge.submitSponsored=(signed,sponsorSigHex,feePayer,expected)=>{
+     const sent=unhex(signed.message),spSig=unhex(sponsorSigHex),uSig=unhex(signed.user_signature);
+     sameDeposit(sent,unhex(expected));
+-    if(signed.provider_signatures!==1||spSig.length!==64||uSig.length!==64)throw Error('sponsored deposit mismatch');
+-    if(!crypto.verify(feePayer,sent,spSig)||!crypto.verify(connected,sent,uSig))throw Error('sponsored deposit signature invalid');
+-    const wire=hex(concat([2],spSig,uSig,sent)),txSig=base58(spSig);
++    if(signed.provider_signatures!==1||spSig.length!==ML_DSA_44_TYPED_SIG_LEN||uSig.length!==ML_DSA_44_TYPED_SIG_LEN||spSig[0]!==0x01||uSig[0]!==0x01)throw Error('v2 ML-DSA-44 sponsored deposit mismatch');
++    if(!crypto.verify(feePayer,sent,spSig)||!crypto.verify(connected,sent,uSig))throw Error('v2 ML-DSA-44 sponsored deposit signature invalid');
++    const rawWire=concat(sent,spSig,uSig);
++    if(rawWire.length>MAX_V2_WIRE_BYTES)throw Error('v2 sponsored deposit exceeds 8192 bytes');
++    const wire=hex(rawWire),txSig=crypto.txid(sent);
+     metrics.provider_signatures=1;metrics.approved=performance.now();
+     sendMany([wire],'browser-deposit',false,[txSig]);return txSig;
+   };

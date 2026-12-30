@@ -60,20 +60,27 @@ def check_audits():
         pin8[r["theorem"]] = {a.strip() for a in r["axioms"].split(",") if a.strip()}
     require(len(pin8) == 228 and set.union(*pin8.values()) == expected, "PIN-8 axiom audit mismatch")
     require(ref.items() <= pin8.items() and audited.items() <= pin8.items(), "PIN-8 reference mismatch")
+    pin9 = {}
+    for r in rows(HERE / "axioms-pin9.tsv"):
+        require(r["theorem"] not in pin9, f"Duplicate PIN-9 audit entry for {r['theorem']}")
+        pin9[r["theorem"]] = {a.strip() for a in r["axioms"].split(",") if a.strip()}
+    require(len(pin9) == 236 and set.union(*pin9.values()) == expected, "PIN-9 axiom audit mismatch")
+    require(ref.items() <= pin9.items() and audited.items() <= pin9.items(), "PIN-9 reference mismatch")
     print(f"{len(ref)} reference rows, {len(audited)} base replay declarations, "
-          f"{len(extra)} focused declarations, {len(pin8)} PIN-8 audited declarations, {len(expected)} names")
-    return extra, pin8
+          f"{len(extra)} focused declarations, {len(pin8)} PIN-8 and {len(pin9)} PIN-9 audited declarations, {len(expected)} names")
+    return extra, pin9
 
 
-def check_links(headlines, focused, pin8):
+def check_links(headlines, focused, pin9):
     by_source = {}
     for r in headlines:
         key = (ROOT / r["source_path"]).resolve().as_posix()
         by_source.setdefault(key, {})[r["declaration"].split(".")[-1]] = r["declaration"]
-    for r in rows(HERE / "HEADLINES-PIN8.tsv"):
-        key = (ROOT / r["source_path"]).resolve().as_posix()
-        by_source.setdefault(key, {})[r["declaration"].split(".")[-1]] = r["declaration"]
-    allowed = set(focused) | set(pin8)
+    for hfile in ("HEADLINES-PIN8.tsv", "HEADLINES-PIN9.tsv"):
+        for r in rows(HERE / hfile):
+            key = (ROOT / r["source_path"]).resolve().as_posix()
+            by_source.setdefault(key, {})[r["declaration"].split(".")[-1]] = r["declaration"]
+    allowed = set(focused) | set(pin9)
     for doc in ("README.md", "REVIEWERS.md", "TRUST.md", "docs/COVERAGE.md"):
         page = ROOT / doc
         for target, start, end in re.findall(r"\]\(([^)]+?\.lean)#L(\d+)(?:-L(\d+))?\)", page.read_text()):
@@ -125,9 +132,9 @@ def main():
     parser.add_argument("--logs", type=Path, help="compare three fresh Lean logs with the recorded sets")
     args = parser.parse_args()
     headlines = manifest.load_headlines()
-    focused, pin8 = check_audits()
+    focused, pin9 = check_audits()
     require(focused.keys() <= {r["declaration"] for r in headlines}, "Missing focused headline")
-    check_links(headlines, focused, pin8)
+    check_links(headlines, focused, pin9)
     data = selection(headlines, focused)
     output = HERE / "SELECTION-RELEASE.tsv"
     if args.logs:

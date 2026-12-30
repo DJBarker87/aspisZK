@@ -1,5 +1,7 @@
 import AspisV2Prover.Funs
 import AspisV2ProverPin8.Funs
+import nkwallet.arith.Pin9ProverArith
+import nkwallet.arith.Pin9ProverLoops
 
 /-!
 # Unchanged V2-PIN-8 Prover Leaf Equalities (`ProverLeafNK`)
@@ -10,7 +12,67 @@ Each proof unfolds only the target definition and rewrites using its direct call
 -/
 
 namespace V2.NKWallet.Arith.ProverLeaf
-open Aeneas Aeneas.Std AspisV2Prover
+open Aeneas Aeneas.Std AspisV2Prover V2.NKWallet.Arith.Pin9ProverArith V2.NKWallet.Arith.Pin9ProverLoops
+
+private theorem bind_vis_eq {α β : Type} (e : Aeneas.Std.RustEffect.Input) (k : PEmpty → Result α) (f g : α → Result β) :
+    (Result.vis e k >>= f) = (Result.vis e k >>= g) := by
+  simp only [Bind.bind, Aeneas.Std.bind_vis]
+  congr 1; funext r; exact PEmpty.elim r
+
+private theorem bind_congr_right {α β : Type} (m : Result α) {f g : α → Result β}
+    (h : ∀ x, f x = g x) : (m >>= f) = (m >>= g) := by
+  cases m with
+  | ret a => simp only [Bind.bind, Aeneas.Std.bind_ok]; exact h a
+  | div => simp only [Bind.bind, Aeneas.Std.bind_div]
+  | vis e k => exact bind_vis_eq e k f g
+
+private theorem bind_congr_both {α β : Type} {m₁ m₂ : Result α} {f₁ f₂ : α → Result β}
+    (hm : m₁ = m₂) (hf : ∀ x, f₁ x = f₂ x) : (m₁ >>= f₁) = (m₂ >>= f₂) := by
+  rw [hm]; exact bind_congr_right m₂ hf
+
+private theorem pin9_pow5_internal_linear_bind {β : Type}
+    (st : Array AspisV2Prover.aspis_core.field.quintic.Quintic 24#usize)
+    (q1 : AspisV2Prover.aspis_core.field.quintic.Quintic)
+    (k₁ k₂ : Array AspisV2Prover.aspis_core.field.quintic.Quintic 24#usize → Result β)
+    (hk : ∀ z2, k₁ z2 = k₂ z2) :
+    (do
+      let q2 ← AspisV2Prover.aspis_core.field.quintic.Quintic.pow5 q1
+      let z1 ← Array.update st 0#usize q2
+      let z2 ← AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f z1
+      k₁ z2) =
+    (do
+      let q2 ← AspisV2Prover.aspis_core.field.quintic.Quintic.pow5 q1
+      let z1 ← Array.update st 0#usize q2
+      let z2 ← AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f z1
+      k₂ z2) := by
+  cases hq2 : AspisV2Prover.aspis_core.field.quintic.Quintic.pow5 q1 with
+  | vis e k => exact bind_vis_eq e k _ _
+  | div => simp only [Bind.bind, Aeneas.Std.bind_div]
+  | ret q2 =>
+    simp only [Bind.bind, Aeneas.Std.bind_ok]
+    cases hz1 : Array.update st 0#usize q2 with
+    | vis e k => exact bind_vis_eq e k _ _
+    | div => simp only [Bind.bind, Aeneas.Std.bind_div]
+    | ret z1 =>
+      simp only [Bind.bind, Aeneas.Std.bind_ok]
+      have hlin : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f z1 =
+          AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f z1 := by
+        apply internal_linear_lazy_24_f_eq_of_lane0_lt z1
+        intro q0 hq0
+        have hget0 : z1.val[0]? = some q2 := by
+          have hlt : 0 < st.val.length := by rw [st.property]; decide
+          cases hst0 : st[0#usize]? with
+          | none => simp [Array.update, hst0] at hz1
+          | some _ =>
+            simp only [Array.update, hst0, Result.ok.injEq] at hz1
+            subst hz1
+            simp [Array.from_val, List.getElem?_set_self hlt]
+        rw [hget0] at hq0; cases hq0
+        rcases Quintic_pow5_canon q1 with ⟨q', hq', hcanon⟩
+        rw [hq2, Result.ok.injEq] at hq'; subst hq'
+        exact hcanon
+      rw [hlin]
+      exact bind_congr_right _ hk
 set_option autoImplicit false
 set_option maxRecDepth 4096
 set_option maxHeartbeats 1200000
@@ -435,15 +497,8 @@ theorem eq_aspis_core_field_quintic_Quintic_mul_raw : AspisV2ProverPin8.aspis_co
   try simp only [eq_aspis_core_field_quintic_fold_m31]
   try rfl
 
-theorem eq_aspis_core_field_quintic_red1 : AspisV2ProverPin8.aspis_core.field.quintic.red1 = AspisV2Prover.aspis_core.field.quintic.red1 := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.red1 AspisV2Prover.aspis_core.field.quintic.red1
-  try simp only [eq_aspis_core_field_quintic_P_U64, eq_aspis_core_field_quintic_fold_m31]
-  try rfl
-
-theorem eq_aspis_core_field_decic_Decic_mul : AspisV2ProverPin8.aspis_core.field.decic.Decic.mul = AspisV2Prover.aspis_core.field.decic.Decic.mul := by
-  unfold AspisV2ProverPin8.aspis_core.field.decic.Decic.mul AspisV2Prover.aspis_core.field.decic.Decic.mul
-  try simp only [eq_aspis_core_field_decic_Decic_mul_OFF128, eq_aspis_core_field_decic_Decic_mul_OFF64, eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul_raw, eq_aspis_core_field_quintic_red1]
-  try rfl
+theorem eq_aspis_core_field_decic_Decic_mul : AspisV2ProverPin8.aspis_core.field.decic.Decic.mul = AspisV2Prover.aspis_core.field.decic.Decic.mul :=
+  eq_pin9_Decic_mul
 
 theorem eq_aspis_core_field_decic_Decic_mul_add_OFF128 : AspisV2ProverPin8.aspis_core.field.decic.Decic.mul_add.OFF128 = AspisV2Prover.aspis_core.field.decic.Decic.mul_add.OFF128 := by
   unfold AspisV2ProverPin8.aspis_core.field.decic.Decic.mul_add.OFF128 AspisV2Prover.aspis_core.field.decic.Decic.mul_add.OFF128
@@ -455,39 +510,23 @@ theorem eq_aspis_core_field_decic_Decic_mul_add_OFF64 : AspisV2ProverPin8.aspis_
   try simp only [eq_aspis_core_field_quintic_P_U64]
   try rfl
 
-theorem eq_aspis_core_field_decic_Decic_mul_add : AspisV2ProverPin8.aspis_core.field.decic.Decic.mul_add = AspisV2Prover.aspis_core.field.decic.Decic.mul_add := by
-  unfold AspisV2ProverPin8.aspis_core.field.decic.Decic.mul_add AspisV2Prover.aspis_core.field.decic.Decic.mul_add
-  try simp only [eq_aspis_core_field_decic_Decic_mul_add_OFF128, eq_aspis_core_field_decic_Decic_mul_add_OFF64, eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul_raw, eq_aspis_core_field_quintic_red1]
-  try rfl
+theorem eq_aspis_core_field_decic_Decic_mul_add : AspisV2ProverPin8.aspis_core.field.decic.Decic.mul_add = AspisV2Prover.aspis_core.field.decic.Decic.mul_add :=
+  eq_pin9_Decic_mul_add
 
-theorem eq_aspis_core_field_quintic_Quintic_mul : AspisV2ProverPin8.aspis_core.field.quintic.Quintic.mul = AspisV2Prover.aspis_core.field.quintic.Quintic.mul := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.Quintic.mul AspisV2Prover.aspis_core.field.quintic.Quintic.mul
-  try simp only [eq_aspis_core_field_quintic_Quintic_mul_raw, eq_aspis_core_field_quintic_red1]
-  try rfl
+theorem eq_aspis_core_field_quintic_Quintic_mul : AspisV2ProverPin8.aspis_core.field.quintic.Quintic.mul = AspisV2Prover.aspis_core.field.quintic.Quintic.mul :=
+  eq_pin9_Quintic_mul
 
 theorem eq_aspis_core_field_decic_Decic_mul_f : AspisV2ProverPin8.aspis_core.field.decic.Decic.mul_f = AspisV2Prover.aspis_core.field.decic.Decic.mul_f := by
   unfold AspisV2ProverPin8.aspis_core.field.decic.Decic.mul_f AspisV2Prover.aspis_core.field.decic.Decic.mul_f
   try simp only [eq_aspis_core_field_quintic_Quintic_mul]
   try rfl
 
-theorem eq_aspis_core_field_quintic_Quintic_mul_add : AspisV2ProverPin8.aspis_core.field.quintic.Quintic.mul_add = AspisV2Prover.aspis_core.field.quintic.Quintic.mul_add := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.Quintic.mul_add AspisV2Prover.aspis_core.field.quintic.Quintic.mul_add
-  try simp only [eq_aspis_core_field_quintic_Quintic_mul_raw, eq_aspis_core_field_quintic_red1]
-  try rfl
+theorem eq_aspis_core_field_quintic_Quintic_mul_add : AspisV2ProverPin8.aspis_core.field.quintic.Quintic.mul_add = AspisV2Prover.aspis_core.field.quintic.Quintic.mul_add :=
+  eq_pin9_Quintic_mul_add
 
 theorem eq_aspis_core_field_decic_Decic_mul_f_add : AspisV2ProverPin8.aspis_core.field.decic.Decic.mul_f_add = AspisV2Prover.aspis_core.field.decic.Decic.mul_f_add := by
   unfold AspisV2ProverPin8.aspis_core.field.decic.Decic.mul_f_add AspisV2Prover.aspis_core.field.decic.Decic.mul_f_add
   try simp only [eq_aspis_core_field_quintic_Quintic_mul_add]
-  try rfl
-
-theorem eq_aspis_core_field_quintic_Quintic_mul_m31 : AspisV2ProverPin8.aspis_core.field.quintic.Quintic.mul_m31 = AspisV2Prover.aspis_core.field.quintic.Quintic.mul_m31 := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.Quintic.mul_m31 AspisV2Prover.aspis_core.field.quintic.Quintic.mul_m31
-  try simp only [eq_aspis_core_field_quintic_red1]
-  try rfl
-
-theorem eq_aspis_core_field_decic_Decic_mul_m31 : AspisV2ProverPin8.aspis_core.field.decic.Decic.mul_m31 = AspisV2Prover.aspis_core.field.decic.Decic.mul_m31 := by
-  unfold AspisV2ProverPin8.aspis_core.field.decic.Decic.mul_m31 AspisV2Prover.aspis_core.field.decic.Decic.mul_m31
-  try simp only [eq_aspis_core_field_quintic_Quintic_mul_m31]
   try rfl
 
 theorem eq_aspis_core_field_decic_Decic_new : AspisV2ProverPin8.aspis_core.field.decic.Decic.new = AspisV2Prover.aspis_core.field.decic.Decic.new := by
@@ -576,10 +615,8 @@ theorem eq_aspis_core_field_decic_ordinary_sample_g : AspisV2ProverPin8.aspis_co
   try simp only [eq_aspis_core_field_quintic_ordinary_sample_f]
   try rfl
 
-theorem eq_aspis_core_field_quintic_red_u64 : AspisV2ProverPin8.aspis_core.field.quintic.red_u64 = AspisV2Prover.aspis_core.field.quintic.red_u64 := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.red_u64 AspisV2Prover.aspis_core.field.quintic.red_u64
-  try simp only [eq_aspis_core_field_quintic_P_U64, eq_aspis_core_field_quintic_fold_m31]
-  try rfl
+theorem eq_aspis_core_field_quintic_red_u64 : AspisV2ProverPin8.aspis_core.field.quintic.red_u64 = AspisV2Prover.aspis_core.field.quintic.red_u64 :=
+  eq_pin9_red_u64
 
 theorem eq_aspis_core_field_quintic_DenseDot_finish : AspisV2ProverPin8.aspis_core.field.quintic.DenseDot.finish = AspisV2Prover.aspis_core.field.quintic.DenseDot.finish := by
   unfold AspisV2ProverPin8.aspis_core.field.quintic.DenseDot.finish AspisV2Prover.aspis_core.field.quintic.DenseDot.finish
@@ -603,20 +640,14 @@ theorem eq_aspis_core_field_quintic_FROB2 : AspisV2ProverPin8.aspis_core.field.q
   unfold AspisV2ProverPin8.aspis_core.field.quintic.FROB2 AspisV2Prover.aspis_core.field.quintic.FROB2
   rfl
 
-theorem eq_aspis_core_field_quintic_Prepared_mul : AspisV2ProverPin8.aspis_core.field.quintic.Prepared.mul = AspisV2Prover.aspis_core.field.quintic.Prepared.mul := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.Prepared.mul AspisV2Prover.aspis_core.field.quintic.Prepared.mul
-  try simp only [eq_aspis_core_field_quintic_fold_m31, eq_aspis_core_field_quintic_red1]
-  try rfl
+theorem eq_aspis_core_field_quintic_Prepared_mul : AspisV2ProverPin8.aspis_core.field.quintic.Prepared.mul = AspisV2Prover.aspis_core.field.quintic.Prepared.mul :=
+  eq_pin9_Prepared_mul
 
-theorem eq_aspis_core_field_quintic_Prepared_mul_add : AspisV2ProverPin8.aspis_core.field.quintic.Prepared.mul_add = AspisV2Prover.aspis_core.field.quintic.Prepared.mul_add := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.Prepared.mul_add AspisV2Prover.aspis_core.field.quintic.Prepared.mul_add
-  try simp only [eq_aspis_core_field_quintic_fold_m31, eq_aspis_core_field_quintic_red1]
-  try rfl
+theorem eq_aspis_core_field_quintic_Prepared_mul_add : AspisV2ProverPin8.aspis_core.field.quintic.Prepared.mul_add = AspisV2Prover.aspis_core.field.quintic.Prepared.mul_add :=
+  eq_pin9_Prepared_mul_add
 
-theorem eq_aspis_core_field_quintic_Prepared_new : AspisV2ProverPin8.aspis_core.field.quintic.Prepared.new = AspisV2Prover.aspis_core.field.quintic.Prepared.new := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.Prepared.new AspisV2Prover.aspis_core.field.quintic.Prepared.new
-  try simp only [eq_aspis_core_field_quintic_red1]
-  try rfl
+theorem eq_aspis_core_field_quintic_Prepared_new : AspisV2ProverPin8.aspis_core.field.quintic.Prepared.new = AspisV2Prover.aspis_core.field.quintic.Prepared.new :=
+  eq_pin9_Prepared_new
 
 theorem eq_aspis_core_field_quintic_Quintic_Insts_Aspis_coreR0ScalarCodeField_ONE : AspisV2ProverPin8.aspis_core.field.quintic.Quintic.Insts.Aspis_coreR0ScalarCodeField.ONE = AspisV2Prover.aspis_core.field.quintic.Quintic.Insts.Aspis_coreR0ScalarCodeField.ONE := by
   unfold AspisV2ProverPin8.aspis_core.field.quintic.Quintic.Insts.Aspis_coreR0ScalarCodeField.ONE AspisV2Prover.aspis_core.field.quintic.Quintic.Insts.Aspis_coreR0ScalarCodeField.ONE
@@ -668,40 +699,11 @@ theorem eq_aspis_core_field_quintic_Quintic_Insts_Aspis_coreR0ScalarCodeField_su
   try simp only [eq_aspis_core_field_quintic_Quintic_sub]
   try rfl
 
-theorem eq_aspis_core_field_quintic_frob_apply : AspisV2ProverPin8.aspis_core.field.quintic.frob_apply = AspisV2Prover.aspis_core.field.quintic.frob_apply := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.frob_apply AspisV2Prover.aspis_core.field.quintic.frob_apply
-  try simp only [eq_aspis_core_field_quintic_fold_m31, eq_aspis_core_field_quintic_red1]
-  try rfl
+theorem eq_aspis_core_field_quintic_frob_apply : AspisV2ProverPin8.aspis_core.field.quintic.frob_apply = AspisV2Prover.aspis_core.field.quintic.frob_apply :=
+  eq_pin9_frob_apply
 
-theorem eq_aspis_core_field_quintic_m31_mul_fast : AspisV2ProverPin8.aspis_core.field.quintic.m31_mul_fast = AspisV2Prover.aspis_core.field.quintic.m31_mul_fast := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.m31_mul_fast AspisV2Prover.aspis_core.field.quintic.m31_mul_fast
-  try simp only [eq_aspis_core_field_quintic_red1]
-  try rfl
-
-theorem eq_aspis_core_field_quintic_m31_sqn_loop_body : AspisV2ProverPin8.aspis_core.field.quintic.m31_sqn_loop.body = AspisV2Prover.aspis_core.field.quintic.m31_sqn_loop.body := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.m31_sqn_loop.body AspisV2Prover.aspis_core.field.quintic.m31_sqn_loop.body
-  try simp only [eq_aspis_core_field_quintic_m31_mul_fast]
-  try rfl
-
-theorem eq_aspis_core_field_quintic_m31_sqn_loop : AspisV2ProverPin8.aspis_core.field.quintic.m31_sqn_loop = AspisV2Prover.aspis_core.field.quintic.m31_sqn_loop := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.m31_sqn_loop AspisV2Prover.aspis_core.field.quintic.m31_sqn_loop
-  try simp only [eq_aspis_core_field_quintic_m31_sqn_loop_body]
-  try rfl
-
-theorem eq_aspis_core_field_quintic_m31_sqn : AspisV2ProverPin8.aspis_core.field.quintic.m31_sqn = AspisV2Prover.aspis_core.field.quintic.m31_sqn := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.m31_sqn AspisV2Prover.aspis_core.field.quintic.m31_sqn
-  try simp only [eq_aspis_core_field_quintic_m31_sqn_loop]
-  try rfl
-
-theorem eq_aspis_core_field_quintic_m31_inv : AspisV2ProverPin8.aspis_core.field.quintic.m31_inv = AspisV2Prover.aspis_core.field.quintic.m31_inv := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.m31_inv AspisV2Prover.aspis_core.field.quintic.m31_inv
-  try simp only [eq_aspis_core_field_quintic_m31_mul_fast, eq_aspis_core_field_quintic_m31_sqn]
-  try rfl
-
-theorem eq_aspis_core_field_quintic_inv_f : AspisV2ProverPin8.aspis_core.field.quintic.inv_f = AspisV2Prover.aspis_core.field.quintic.inv_f := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.inv_f AspisV2Prover.aspis_core.field.quintic.inv_f
-  try simp only [eq_aspis_core_field_quintic_FROB1, eq_aspis_core_field_quintic_FROB2, eq_aspis_core_field_quintic_Quintic_Insts_CoreCmpPartialEqQuintic_eq, eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_mul, eq_aspis_core_field_quintic_Quintic_mul_m31, eq_aspis_core_field_quintic_fold_m31, eq_aspis_core_field_quintic_frob_apply, eq_aspis_core_field_quintic_m31_inv, eq_aspis_core_field_quintic_red1]
-  try rfl
+theorem eq_aspis_core_field_quintic_inv_f : AspisV2ProverPin8.aspis_core.field.quintic.inv_f = AspisV2Prover.aspis_core.field.quintic.inv_f :=
+  eq_pin9_inv_f
 
 theorem eq_aspis_core_field_quintic_Quintic_try_inv : AspisV2ProverPin8.aspis_core.field.quintic.Quintic.try_inv = AspisV2Prover.aspis_core.field.quintic.Quintic.try_inv := by
   unfold AspisV2ProverPin8.aspis_core.field.quintic.Quintic.try_inv AspisV2Prover.aspis_core.field.quintic.Quintic.try_inv
@@ -751,10 +753,8 @@ theorem eq_aspis_core_field_quintic_Quintic_add_m31 : AspisV2ProverPin8.aspis_co
   try simp only [eq_aspis_core_field_quintic_P_U32]
   try rfl
 
-theorem eq_aspis_core_field_quintic_Quintic_square : AspisV2ProverPin8.aspis_core.field.quintic.Quintic.square = AspisV2Prover.aspis_core.field.quintic.Quintic.square := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.Quintic.square AspisV2Prover.aspis_core.field.quintic.Quintic.square
-  try simp only [eq_aspis_core_field_quintic_fold_m31, eq_aspis_core_field_quintic_red1]
-  try rfl
+theorem eq_aspis_core_field_quintic_Quintic_square : AspisV2ProverPin8.aspis_core.field.quintic.Quintic.square = AspisV2Prover.aspis_core.field.quintic.Quintic.square :=
+  eq_pin9_Quintic_square
 
 theorem eq_aspis_core_field_quintic_Quintic_pow_loop_body : AspisV2ProverPin8.aspis_core.field.quintic.Quintic.pow_loop.body = AspisV2Prover.aspis_core.field.quintic.Quintic.pow_loop.body := by
   unfold AspisV2ProverPin8.aspis_core.field.quintic.Quintic.pow_loop.body AspisV2Prover.aspis_core.field.quintic.Quintic.pow_loop.body
@@ -820,10 +820,8 @@ theorem eq_aspis_core_field_quintic_m31_dot : AspisV2ProverPin8.aspis_core.field
   try simp only [eq_aspis_core_field_quintic_ScalarDot_finish, eq_aspis_core_field_quintic_ScalarDot_new, eq_aspis_core_field_quintic_m31_dot_loop]
   try rfl
 
-theorem eq_aspis_core_field_quintic_pack_base4 : AspisV2ProverPin8.aspis_core.field.quintic.pack_base4 = AspisV2Prover.aspis_core.field.quintic.pack_base4 := by
-  unfold AspisV2ProverPin8.aspis_core.field.quintic.pack_base4 AspisV2Prover.aspis_core.field.quintic.pack_base4
-  try simp only [eq_aspis_core_field_quintic_red1]
-  try rfl
+theorem eq_aspis_core_field_quintic_pack_base4 : AspisV2ProverPin8.aspis_core.field.quintic.pack_base4 = AspisV2Prover.aspis_core.field.quintic.pack_base4 :=
+  eq_pin9_pack_base4
 
 theorem eq_aspis_core_field_quintic_sum_products4 : AspisV2ProverPin8.aspis_core.field.quintic.sum_products4 = AspisV2Prover.aspis_core.field.quintic.sum_products4 := by
   unfold AspisV2ProverPin8.aspis_core.field.quintic.sum_products4 AspisV2Prover.aspis_core.field.quintic.sum_products4
@@ -1677,21 +1675,6 @@ theorem eq_aspis_statement_pool_v1_f5w24_copy_Selectors24_row : AspisV2ProverPin
   try simp only [eq_aspis_core_field_quintic_Quintic_mul]
   try rfl
 
-theorem eq_aspis_statement_pool_v1_f5w24_copy_build_copy_helper_f5w24_slice_sum_loop_body : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum_loop.body = AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum_loop.body := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum_loop.body AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum_loop.body
-  try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul_m31]
-  try rfl
-
-theorem eq_aspis_statement_pool_v1_f5w24_copy_build_copy_helper_f5w24_slice_sum_loop : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum_loop = AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum_loop := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum_loop AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum_loop
-  try simp only [eq_aspis_statement_pool_v1_f5w24_copy_build_copy_helper_f5w24_slice_sum_loop_body]
-  try rfl
-
-theorem eq_aspis_statement_pool_v1_f5w24_copy_build_copy_helper_f5w24_slice_sum : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum = AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24.slice_sum
-  try simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_statement_pool_v1_f5w24_copy_build_copy_helper_f5w24_slice_sum_loop]
-  try rfl
-
 theorem eq_aspis_statement_pool_v1_f5w24_copy_build_copy_helper_f5w24_loop0_body : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24_loop0.body = AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24_loop0.body := by
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24_loop0.body AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.build_copy_helper_f5w24_loop0.body
   try simp only [eq_aspis_core_field_quintic_Quintic_mul]
@@ -1711,16 +1694,6 @@ theorem eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_TA
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24.TAG_BASE AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24.TAG_BASE
   rfl
 
-theorem eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_loop1_body : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1.body = AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1.body := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1.body AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1.body
-  try simp only [eq_aspis_core_field_quintic_red1, eq_aspis_statement_pool_v1_f5w24_copy_N_SCRATCH]
-  try rfl
-
-theorem eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_loop1 : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1 = AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1 := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1 AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1
-  try simp only [eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_loop1_body]
-  try rfl
-
 theorem eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_loop2_loop1_body : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop1.body = AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop1.body := by
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop1.body AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop1.body
   try simp only [eq_aspis_core_field_quintic_Quintic_mul_raw, eq_aspis_statement_pool_v1_f5w24_copy_GPL_LOCALS, eq_aspis_statement_pool_v1_f5w24_copy_GPL_PATS, eq_aspis_statement_pool_v1_f5w24_copy_N_GL]
@@ -1729,16 +1702,6 @@ theorem eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_lo
 theorem eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_loop2_loop1 : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop1 = AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop1 := by
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop1 AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop1
   try simp only [eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_loop2_loop1_body]
-  try rfl
-
-theorem eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_loop2_loop2_body : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body = AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body
-  try simp only [eq_aspis_core_field_quintic_DenseDot_push, eq_aspis_core_field_quintic_red1, eq_aspis_statement_pool_v1_f5w24_copy_COPY_PATTERNS_24_COUNT]
-  try rfl
-
-theorem eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_loop2_loop2 : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2 = AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2 := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2 AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2
-  try simp only [eq_aspis_statement_pool_v1_f5w24_copy_evaluate_pair_with_selectors_24_loop2_loop2_body]
   try rfl
 
 theorem eq_aspis_statement_pool_v1_f5w24_copy_link_weight_24 : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.link_weight_24 = AspisV2Prover.aspis_statement.pool_v1.f5w24_copy.link_weight_24 := by
@@ -1785,42 +1748,22 @@ theorem eq_aspis_statement_pool_v1_f5w24_poseidon_eval_double_24_f_closure_Insts
   try simp only [eq_aspis_statement_pool_v1_f5w24_poseidon_eval_double_24_f_closure_Insts_CoreOpsFunctionFnMutTupleUsizeQuintic_call_mut, eq_aspis_statement_pool_v1_f5w24_poseidon_eval_double_24_f_closure_Insts_CoreOpsFunctionFnOnceTupleUsizeQuintic]
   try rfl
 
-theorem eq_aspis_statement_pool_v1_f5w24_poseidon_internal_linear_lazy_24_f_loop0_body : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop0.body = AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop0.body := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop0.body AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop0.body
-  rfl
-
-theorem eq_aspis_statement_pool_v1_f5w24_poseidon_internal_linear_lazy_24_f_loop0 : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop0 = AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop0 := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop0 AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop0
-  try simp only [eq_aspis_statement_pool_v1_f5w24_poseidon_internal_linear_lazy_24_f_loop0_body]
-  try rfl
-
 theorem eq_aspis_statement_poseidon24_INTERNAL_SHIFTS_24 : AspisV2ProverPin8.aspis_statement.poseidon24.INTERNAL_SHIFTS_24 = AspisV2Prover.aspis_statement.poseidon24.INTERNAL_SHIFTS_24 := by
   unfold AspisV2ProverPin8.aspis_statement.poseidon24.INTERNAL_SHIFTS_24 AspisV2Prover.aspis_statement.poseidon24.INTERNAL_SHIFTS_24
   rfl
-
-theorem eq_aspis_statement_pool_v1_f5w24_poseidon_internal_linear_lazy_24_f_loop1_body : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop1.body = AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop1.body := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop1.body AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop1.body
-  try simp only [eq_aspis_core_field_quintic_red1, eq_aspis_statement_poseidon24_INTERNAL_SHIFTS_24]
-  try rfl
-
-theorem eq_aspis_statement_pool_v1_f5w24_poseidon_internal_linear_lazy_24_f_loop1 : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop1 = AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop1 := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop1 AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f_loop1
-  try simp only [eq_aspis_statement_pool_v1_f5w24_poseidon_internal_linear_lazy_24_f_loop1_body]
-  try rfl
-
-theorem eq_aspis_statement_pool_v1_f5w24_poseidon_internal_linear_lazy_24_f : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f = AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.internal_linear_lazy_24_f
-  try simp only [eq_aspis_core_field_quintic_P_U64, eq_aspis_core_field_quintic_red1, eq_aspis_statement_pool_v1_f5w24_poseidon_internal_linear_lazy_24_f_loop0, eq_aspis_statement_pool_v1_f5w24_poseidon_internal_linear_lazy_24_f_loop1]
-  try rfl
 
 theorem eq_aspis_statement_poseidon24_INTERNAL_24 : AspisV2ProverPin8.aspis_statement.poseidon24.INTERNAL_24 = AspisV2Prover.aspis_statement.poseidon24.INTERNAL_24 := by
   unfold AspisV2ProverPin8.aspis_statement.poseidon24.INTERNAL_24 AspisV2Prover.aspis_statement.poseidon24.INTERNAL_24
   rfl
 
 theorem eq_aspis_statement_pool_v1_f5w24_poseidon_eval_double_24_f : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.eval_double_24_f = AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.eval_double_24_f := by
+  funext z double_w
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.eval_double_24_f AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.eval_double_24_f
-  try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_pow5, eq_aspis_core_field_quintic_m31_dot, eq_aspis_statement_pool_v1_f5w24_poseidon_eval_double_24_f_closure_Insts_CoreOpsFunctionFnMutTupleUsizeQuintic, eq_aspis_statement_pool_v1_f5w24_poseidon_internal_linear_lazy_24_f, eq_aspis_statement_poseidon24_INTERNAL_24]
-  try rfl
+  rw [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_pow5, eq_aspis_core_field_quintic_m31_dot,
+      eq_aspis_statement_pool_v1_f5w24_poseidon_eval_double_24_f_closure_Insts_CoreOpsFunctionFnMutTupleUsizeQuintic,
+      eq_aspis_statement_poseidon24_INTERNAL_24]
+  repeat (first | (apply pin9_pow5_internal_linear_bind; intro _) | (apply bind_congr_right; intro _))
+  rfl
 
 theorem eq_aspis_statement_poseidon24_EXTERNAL_FINAL_24 : AspisV2ProverPin8.aspis_statement.poseidon24.EXTERNAL_FINAL_24 = AspisV2Prover.aspis_statement.poseidon24.EXTERNAL_FINAL_24 := by
   unfold AspisV2ProverPin8.aspis_statement.poseidon24.EXTERNAL_FINAL_24 AspisV2Prover.aspis_statement.poseidon24.EXTERNAL_FINAL_24
@@ -1869,20 +1812,13 @@ theorem eq_aspis_statement_pool_v1_f5w24_poseidon_external_linear_lazy_24_f_loop
   try simp only [eq_aspis_statement_pool_v1_f5w24_poseidon_external_linear_lazy_24_f_loop0_body]
   try rfl
 
-theorem eq_aspis_statement_pool_v1_f5w24_poseidon_external_linear_lazy_24_f_loop1_body : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.external_linear_lazy_24_f_loop1.body = AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.external_linear_lazy_24_f_loop1.body := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.external_linear_lazy_24_f_loop1.body AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.external_linear_lazy_24_f_loop1.body
-  try simp only [eq_aspis_core_field_quintic_red1]
-  try rfl
-
-theorem eq_aspis_statement_pool_v1_f5w24_poseidon_external_linear_lazy_24_f_loop1 : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.external_linear_lazy_24_f_loop1 = AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.external_linear_lazy_24_f_loop1 := by
-  unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.external_linear_lazy_24_f_loop1 AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.external_linear_lazy_24_f_loop1
-  try simp only [eq_aspis_statement_pool_v1_f5w24_poseidon_external_linear_lazy_24_f_loop1_body]
-  try rfl
-
 theorem eq_aspis_statement_pool_v1_f5w24_poseidon_external_linear_lazy_24_f : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.external_linear_lazy_24_f = AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.external_linear_lazy_24_f := by
+  funext state
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.external_linear_lazy_24_f AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.external_linear_lazy_24_f
-  try simp only [eq_aspis_statement_pool_v1_f5w24_poseidon_external_linear_lazy_24_f_loop0, eq_aspis_statement_pool_v1_f5w24_poseidon_external_linear_lazy_24_f_loop1]
-  try rfl
+  rw [eq_aspis_statement_pool_v1_f5w24_poseidon_external_linear_lazy_24_f_loop0]
+  obtain ⟨raw1, sums1, h0, hbd1, hbd2⟩ := external_linear_lazy_24_f_loop0_bound state
+  simp only [h0, Aeneas.Std.bind_ok, Aeneas.Std.uncurry]
+  exact external_linear_lazy_24_f_loop1_eq_of_bound raw1 sums1 hbd1 hbd2 state 0#usize
 
 theorem eq_aspis_statement_pool_v1_f5w24_poseidon_external_linear_packed_24_f_closure_Insts_CoreOpsFunctionFnMutTupleUsizeQuintic_call_mut : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.external_linear_packed_24_f.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic.call_mut = AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.external_linear_packed_24_f.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic.call_mut := by
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.external_linear_packed_24_f.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic.call_mut AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.external_linear_packed_24_f.closure.Insts.CoreOpsFunctionFnMutTupleUsizeQuintic.call_mut
@@ -1974,9 +1910,14 @@ theorem eq_aspis_statement_pool_v1_f5w24_poseidon_eval_quad_24_f_closure_Insts_C
   try rfl
 
 theorem eq_aspis_statement_pool_v1_f5w24_poseidon_eval_quad_24_f : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.eval_quad_24_f = AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.eval_quad_24_f := by
+  funext z aux quad_w
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.eval_quad_24_f AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.eval_quad_24_f
-  try simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_pow5, eq_aspis_core_field_quintic_Quintic_sub, eq_aspis_core_field_quintic_m31_dot, eq_aspis_core_field_quintic_pack_base4, eq_aspis_statement_pool_v1_f5w24_poseidon_eval_quad_24_f_closure_Insts_CoreOpsFunctionFnMutTupleUsizeQuintic, eq_aspis_statement_pool_v1_f5w24_poseidon_internal_linear_lazy_24_f, eq_aspis_statement_poseidon24_INTERNAL_24]
-  try rfl
+  rw [eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_pow5,
+      eq_aspis_core_field_quintic_Quintic_sub, eq_aspis_core_field_quintic_m31_dot, eq_aspis_core_field_quintic_pack_base4,
+      eq_aspis_statement_pool_v1_f5w24_poseidon_eval_quad_24_f_closure_Insts_CoreOpsFunctionFnMutTupleUsizeQuintic,
+      eq_aspis_statement_poseidon24_INTERNAL_24]
+  repeat (first | (apply pin9_pow5_internal_linear_bind; intro _) | (apply bind_congr_right; intro _))
+  rfl
 
 theorem eq_aspis_statement_pool_v1_f5w24_poseidon_evaluate_poseidon24_quad_f_loop_body : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.evaluate_poseidon24_quad_f_loop.body = AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.evaluate_poseidon24_quad_f_loop.body := by
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_poseidon.evaluate_poseidon24_quad_f_loop.body AspisV2Prover.aspis_statement.pool_v1.f5w24_poseidon.evaluate_poseidon24_quad_f_loop.body
@@ -2251,9 +2192,24 @@ theorem eq_aspis_statement_pool_v1_f5w24_terminal_add_value_lanes_24_loop0 : Asp
   try rfl
 
 theorem eq_aspis_statement_pool_v1_f5w24_terminal_add_value_lanes_24_loop1_body : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_terminal.add_value_lanes_24_loop1.body = AspisV2Prover.aspis_statement.pool_v1.f5w24_terminal.add_value_lanes_24_loop1.body := by
+  funext a a1 range partial_arr prec bit
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_terminal.add_value_lanes_24_loop1.body AspisV2Prover.aspis_statement.pool_v1.f5w24_terminal.add_value_lanes_24_loop1.body
-  try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul_m31, eq_aspis_core_field_quintic_Quintic_square, eq_aspis_core_field_quintic_Quintic_sub]
-  try rfl
+  rw [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_square, eq_aspis_core_field_quintic_Quintic_sub]
+  by_cases hlt : bit < 30#usize
+  · rw [ite_eq_left_iff.mpr (fun h => absurd hlt h), ite_eq_left_iff.mpr (fun h => absurd hlt h)]
+    have hsh : (Std.U32.wrapping_shl 1#u32 (UScalar.cast .U32 bit)).val ≤ 1073741823 := by
+      have hbv : (UScalar.cast .U32 bit).val = bit.val :=
+        UScalar.cast_val_mod_pow_of_inBounds_eq .U32 bit (by change bit.val < 4294967296; change bit.val < 30 at hlt; omega)
+      change ((1#u32).bv <<< ((UScalar.cast .U32 bit).val % 32)).toNat ≤ 1073741823
+      rw [BitVec.toNat_shiftLeft, hbv, show bit.val % 32 = bit.val from Nat.mod_eq_of_lt (by change bit.val < 30 at hlt; omega), Nat.shiftLeft_eq]
+      have hpow : 2 ^ bit.val ≤ 2 ^ 29 := Nat.pow_le_pow_right (by decide) (by change bit.val < 30 at hlt; omega)
+      exact le_trans (Nat.mod_le _ _) (by change 1 * 2 ^ bit.val ≤ 1073741823; omega)
+    apply bind_congr_right; intro p; rcases p with ⟨val, sq_sub⟩
+    simp only [Aeneas.Std.uncurry]
+    apply bind_congr_right; intro _
+    simp only [Aeneas.Std.lift, Aeneas.Std.bind_ok]
+    rw [Quintic_mul_m31_eq_of_rhs_lt val _ hsh]
+  · rw [ite_eq_right_iff.mpr (fun h => absurd h hlt), ite_eq_right_iff.mpr (fun h => absurd h hlt)]
 
 theorem eq_aspis_statement_pool_v1_f5w24_terminal_add_value_lanes_24_loop1 : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_terminal.add_value_lanes_24_loop1 = AspisV2Prover.aspis_statement.pool_v1.f5w24_terminal.add_value_lanes_24_loop1 := by
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_terminal.add_value_lanes_24_loop1 AspisV2Prover.aspis_statement.pool_v1.f5w24_terminal.add_value_lanes_24_loop1
@@ -2281,9 +2237,21 @@ theorem eq_aspis_statement_pool_v1_f5w24_terminal_reconstruct_10_24 : AspisV2Pro
   try rfl
 
 theorem eq_aspis_statement_pool_v1_f5w24_terminal_add_value_lanes_24 : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_terminal.add_value_lanes_24 = AspisV2Prover.aspis_statement.pool_v1.f5w24_terminal.add_value_lanes_24 := by
+  funext sel openings weight_eval packed
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_terminal.add_value_lanes_24 AspisV2Prover.aspis_statement.pool_v1.f5w24_terminal.add_value_lanes_24
-  try simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul, eq_aspis_core_field_quintic_Quintic_mul_m31, eq_aspis_core_field_quintic_Quintic_sub, eq_aspis_statement_pool_v1_f5w24_copy_Selectors24_row, eq_aspis_statement_pool_v1_f5w24_terminal_VALUE_AUX_BLOCK, eq_aspis_statement_pool_v1_f5w24_terminal_add_preweighted, eq_aspis_statement_pool_v1_f5w24_terminal_add_preweighted_shared, eq_aspis_statement_pool_v1_f5w24_terminal_add_value_lanes_24_loop0, eq_aspis_statement_pool_v1_f5w24_terminal_add_value_lanes_24_loop1, eq_aspis_statement_pool_v1_f5w24_terminal_lift_m31, eq_aspis_statement_pool_v1_f5w24_terminal_reconstruct_10_24]
-  try rfl
+  rw [eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul,
+      eq_aspis_core_field_quintic_Quintic_sub, eq_aspis_statement_pool_v1_f5w24_copy_Selectors24_row,
+      eq_aspis_statement_pool_v1_f5w24_terminal_VALUE_AUX_BLOCK, eq_aspis_statement_pool_v1_f5w24_terminal_add_preweighted,
+      eq_aspis_statement_pool_v1_f5w24_terminal_add_preweighted_shared, eq_aspis_statement_pool_v1_f5w24_terminal_add_value_lanes_24_loop0,
+      eq_aspis_statement_pool_v1_f5w24_terminal_add_value_lanes_24_loop1, eq_aspis_statement_pool_v1_f5w24_terminal_lift_m31,
+      eq_aspis_statement_pool_v1_f5w24_terminal_reconstruct_10_24]
+  have h10 : (Std.U32.wrapping_shl 1#u32 10#u32).val ≤ 1073741823 := by decide
+  have h20 : (Std.U32.wrapping_shl 1#u32 20#u32).val ≤ 1073741823 := by decide
+  simp only [Aeneas.Std.lift, Aeneas.Std.bind_ok]
+  repeat (apply bind_congr_right; intro _)
+  rw [Quintic_mul_m31_eq_of_rhs_lt _ _ h10]
+  repeat (apply bind_congr_right; intro _)
+  rw [Quintic_mul_m31_eq_of_rhs_lt _ _ h20]
 
 theorem eq_aspis_statement_pool_v1_f5w24_terminal_equality_value_24_loop_body : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_terminal.equality_value_24_loop.body = AspisV2Prover.aspis_statement.pool_v1.f5w24_terminal.equality_value_24_loop.body := by
   unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_terminal.equality_value_24_loop.body AspisV2Prover.aspis_statement.pool_v1.f5w24_terminal.equality_value_24_loop.body
@@ -3001,26 +2969,6 @@ theorem eq_f5w24_one_tx_build_certificate_and_hints_f5_loop2_loop0 : AspisV2Prov
   try simp only [eq_f5w24_one_tx_build_certificate_and_hints_f5_loop2_loop0_body]
   try rfl
 
-theorem eq_f5w24_one_tx_build_certificate_and_hints_f5_loop2_loop1_body : AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop2_loop1.body = AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop2_loop1.body := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop2_loop1.body AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop2_loop1.body
-  try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul_m31]
-  try rfl
-
-theorem eq_f5w24_one_tx_build_certificate_and_hints_f5_loop2_loop1 : AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop2_loop1 = AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop2_loop1 := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop2_loop1 AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop2_loop1
-  try simp only [eq_f5w24_one_tx_build_certificate_and_hints_f5_loop2_loop1_body]
-  try rfl
-
-theorem eq_f5w24_one_tx_build_certificate_and_hints_f5_loop2_body : AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop2.body = AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop2.body := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop2.body AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop2.body
-  try simp only [eq_aspis_core_field_M31_ONE, eq_aspis_core_field_M31_double, eq_aspis_core_field_M31_mul, eq_aspis_core_field_M31_sub, eq_f5w24_one_tx_build_certificate_and_hints_f5_loop2_loop0, eq_f5w24_one_tx_build_certificate_and_hints_f5_loop2_loop1]
-  try rfl
-
-theorem eq_f5w24_one_tx_build_certificate_and_hints_f5_loop2 : AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop2 = AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop2 := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop2 AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop2
-  try simp only [eq_f5w24_one_tx_build_certificate_and_hints_f5_loop2_body]
-  try rfl
-
 theorem eq_f5w24_one_tx_build_certificate_and_hints_f5_loop3_body : AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop3.body = AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop3.body := by
   unfold AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop3.body AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop3.body
   try simp only [eq_aspis_core_field_decic_Decic_add_f, eq_aspis_core_field_quintic_Quintic_mul]
@@ -3080,20 +3028,6 @@ theorem eq_f5w24_verify_TranscriptF5_scalar_f {H : Type _} : @AspisV2ProverPin8.
   try rfl
 private theorem eq_f5w24_verify_TranscriptF5_scalar_f_app {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) (self : f5w24_verify.TranscriptF5 H) (row : Std.U8) (payload : Slice Std.U8) (nonzero : Bool) : @AspisV2ProverPin8.f5w24_verify.TranscriptF5.scalar_f H aspis_coredigestDigest32Inst self row payload nonzero = @AspisV2Prover.f5w24_verify.TranscriptF5.scalar_f H aspis_coredigestDigest32Inst self row payload nonzero := congrFun (congrFun (congrFun (congrFun (congrFun ((@eq_f5w24_verify_TranscriptF5_scalar_f H)) aspis_coredigestDigest32Inst) self) row) payload) nonzero
 private theorem eq_f5w24_verify_TranscriptF5_scalar_f_app1 {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) : @AspisV2ProverPin8.f5w24_verify.TranscriptF5.scalar_f H aspis_coredigestDigest32Inst = @AspisV2Prover.f5w24_verify.TranscriptF5.scalar_f H aspis_coredigestDigest32Inst := congrFun (@eq_f5w24_verify_TranscriptF5_scalar_f H) aspis_coredigestDigest32Inst
-
-theorem eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4_body {H : Type _} : @AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop4.body H = @AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop4.body H := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop4.body AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop4.body
-  try simp only [eq_aspis_core_field_decic_Decic_ZERO, eq_aspis_core_field_decic_Decic_add, eq_aspis_core_field_decic_Decic_mul_m31, eq_aspis_core_field_decic_Decic_sub, eq_aspis_core_field_decic_Decic_to_le_bytes, eq_f5w24_one_tx_ROW_ROUND, eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4_loop0, eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4_loop1, eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4_loop2, eq_f5w24_verify_TranscriptF5_scalar_f_app, eq_f5w24_verify_TranscriptF5_scalar_f_app1]
-  try rfl
-private theorem eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4_body_app {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) (i : Std.U32) (iter : core.ops.range.Range Std.Usize) (f : alloc.vec.Vec aspis_core.field.decic.Decic) (t : f5w24_verify.TranscriptF5 H) (u : alloc.vec.Vec aspis_core.field.decic.Decic) (cert : alloc.vec.Vec Std.U8) : @AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop4.body H aspis_coredigestDigest32Inst i iter f t u cert = @AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop4.body H aspis_coredigestDigest32Inst i iter f t u cert := congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun ((@eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4_body H)) aspis_coredigestDigest32Inst) i) iter) f) t) u) cert
-private theorem eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4_body_app1 {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) : @AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop4.body H aspis_coredigestDigest32Inst = @AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop4.body H aspis_coredigestDigest32Inst := congrFun (@eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4_body H) aspis_coredigestDigest32Inst
-
-theorem eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4 {H : Type _} : @AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop4 H = @AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop4 H := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop4 AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop4
-  try simp only [eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4_body_app, eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4_body_app1]
-  try rfl
-private theorem eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4_app {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) (iter : core.ops.range.Range Std.Usize) (f : alloc.vec.Vec aspis_core.field.decic.Decic) (t : f5w24_verify.TranscriptF5 H) (u : alloc.vec.Vec aspis_core.field.decic.Decic) (i : Std.U32) (cert : alloc.vec.Vec Std.U8) : @AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop4 H aspis_coredigestDigest32Inst iter f t u i cert = @AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop4 H aspis_coredigestDigest32Inst iter f t u i cert := congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun ((@eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4 H)) aspis_coredigestDigest32Inst) iter) f) t) u) i) cert
-private theorem eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4_app1 {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) : @AspisV2ProverPin8.f5w24_one_tx.build_certificate_and_hints_f5_loop4 H aspis_coredigestDigest32Inst = @AspisV2Prover.f5w24_one_tx.build_certificate_and_hints_f5_loop4 H aspis_coredigestDigest32Inst := congrFun (@eq_f5w24_one_tx_build_certificate_and_hints_f5_loop4 H) aspis_coredigestDigest32Inst
 
 theorem eq_f5w24_one_tx_checked_geometry_f5_closure_Insts_CoreOpsFunctionFnOnceTupleErrorError_call_once : AspisV2ProverPin8.f5w24_one_tx.checked_geometry_f5.closure.Insts.CoreOpsFunctionFnOnceTupleErrorError.call_once = AspisV2Prover.f5w24_one_tx.checked_geometry_f5.closure.Insts.CoreOpsFunctionFnOnceTupleErrorError.call_once := by
   unfold AspisV2ProverPin8.f5w24_one_tx.checked_geometry_f5.closure.Insts.CoreOpsFunctionFnOnceTupleErrorError.call_once AspisV2Prover.f5w24_one_tx.checked_geometry_f5.closure.Insts.CoreOpsFunctionFnOnceTupleErrorError.call_once
@@ -3285,29 +3219,31 @@ theorem eq_f5w24_one_tx_ext_col_vals_f_loop0 : AspisV2ProverPin8.f5w24_one_tx.ex
   try simp only [eq_f5w24_one_tx_ext_col_vals_f_loop0_body]
   try rfl
 
-theorem eq_f5w24_one_tx_ext_col_vals_f_loop1_body : AspisV2ProverPin8.f5w24_one_tx.ext_col_vals_f_loop1.body = AspisV2Prover.f5w24_one_tx.ext_col_vals_f_loop1.body := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.ext_col_vals_f_loop1.body AspisV2Prover.f5w24_one_tx.ext_col_vals_f_loop1.body
-  try simp only [eq_aspis_core_field_quintic_red1]
-  try rfl
-
-theorem eq_f5w24_one_tx_ext_col_vals_f_loop1 : AspisV2ProverPin8.f5w24_one_tx.ext_col_vals_f_loop1 = AspisV2Prover.f5w24_one_tx.ext_col_vals_f_loop1 := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.ext_col_vals_f_loop1 AspisV2Prover.f5w24_one_tx.ext_col_vals_f_loop1
-  try simp only [eq_f5w24_one_tx_ext_col_vals_f_loop1_body]
-  try rfl
-
 theorem eq_f5w24_one_tx_ext_col_vals_f : AspisV2ProverPin8.f5w24_one_tx.ext_col_vals_f = AspisV2Prover.f5w24_one_tx.ext_col_vals_f := by
+  funext STRIDE openings base_at circle
   unfold AspisV2ProverPin8.f5w24_one_tx.ext_col_vals_f AspisV2Prover.f5w24_one_tx.ext_col_vals_f
-  try simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_f5w24_one_tx_ext_col_vals_f_loop0, eq_f5w24_one_tx_ext_col_vals_f_loop1]
-  try rfl
+  rw [eq_aspis_core_field_quintic_Quintic_ZERO, eq_f5w24_one_tx_ext_col_vals_f_loop0]
+  dsimp only
+  cases h0 : AspisV2Prover.f5w24_one_tx.ext_col_vals_f_loop0 STRIDE openings base_at circle (Array.repeat 4#usize (Array.repeat 9#usize 0#u64)) 0#usize with
+  | vis e k => exact bind_vis_eq e k _ _
+  | div => simp only [Bind.bind, Aeneas.Std.bind_div]
+  | ret c1 =>
+    simp only [Aeneas.Std.bind_ok]
+    exact ext_col_vals_f_loop1_eq_of_bound c1
+      (ext_col_vals_f_loop0_bound STRIDE openings base_at circle c1 h0) _ 0#usize
 
 theorem eq_weights_QUARTER : AspisV2ProverPin8.weights.QUARTER = AspisV2Prover.weights.QUARTER := by
   unfold AspisV2ProverPin8.weights.QUARTER AspisV2Prover.weights.QUARTER
   rfl
 
 theorem eq_f5w24_one_tx_finish_relation_round_g : AspisV2ProverPin8.f5w24_one_tx.finish_relation_round_g = AspisV2Prover.f5w24_one_tx.finish_relation_round_g := by
+  funext round_bytes alpha claim
   unfold AspisV2ProverPin8.f5w24_one_tx.finish_relation_round_g AspisV2Prover.f5w24_one_tx.finish_relation_round_g
-  try simp only [eq_aspis_core_field_decic_Decic_mul_add, eq_aspis_core_field_decic_Decic_mul_m31, eq_aspis_core_field_decic_Decic_sub, eq_f5w24_weights_field_g, eq_weights_QUARTER]
-  try rfl
+  rw [eq_f5w24_weights_field_g, eq_weights_QUARTER,
+      eq_aspis_core_field_decic_Decic_sub, eq_aspis_core_field_decic_Decic_mul_add]
+  have hq : AspisV2Prover.weights.QUARTER.val ≤ 1073741823 := by
+    unfold AspisV2Prover.weights.QUARTER; decide
+  rw [Decic_mul_m31_eq_of_rhs_lt claim _ hq]
 
 theorem eq_f5w24_one_tx_joint_base_g_loop0_loop0_body : AspisV2ProverPin8.f5w24_one_tx.joint_base_g_loop0_loop0.body = AspisV2Prover.f5w24_one_tx.joint_base_g_loop0_loop0.body := by
   unfold AspisV2ProverPin8.f5w24_one_tx.joint_base_g_loop0_loop0.body AspisV2Prover.f5w24_one_tx.joint_base_g_loop0_loop0.body
@@ -3359,26 +3295,6 @@ theorem eq_f5w24_one_tx_line_sums_half_g_FOLDED_OFF : AspisV2ProverPin8.f5w24_on
   try simp only [eq_f5w24_format_C1_LEAF_BYTES, eq_f5w24_format_C2_LEAF_BYTES]
   try rfl
 
-theorem eq_f5w24_one_tx_line_sums_half_g_loop0_loop0_body : AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g_loop0_loop0.body = AspisV2Prover.f5w24_one_tx.line_sums_half_g_loop0_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g_loop0_loop0.body AspisV2Prover.f5w24_one_tx.line_sums_half_g_loop0_loop0.body
-  try simp only [eq_aspis_core_field_quintic_P_U64, eq_aspis_core_field_quintic_fold_m31, eq_aspis_core_field_quintic_red1]
-  try rfl
-
-theorem eq_f5w24_one_tx_line_sums_half_g_loop0_loop0 : AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g_loop0_loop0 = AspisV2Prover.f5w24_one_tx.line_sums_half_g_loop0_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g_loop0_loop0 AspisV2Prover.f5w24_one_tx.line_sums_half_g_loop0_loop0
-  try simp only [eq_f5w24_one_tx_line_sums_half_g_loop0_loop0_body]
-  try rfl
-
-theorem eq_f5w24_one_tx_line_sums_half_g_loop0_body : AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g_loop0.body = AspisV2Prover.f5w24_one_tx.line_sums_half_g_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g_loop0.body AspisV2Prover.f5w24_one_tx.line_sums_half_g_loop0.body
-  try simp only [eq_f5w24_format_FOLDED_LEAF_BYTES, eq_f5w24_format_OPENING_BYTES, eq_f5w24_format_QUERIES, eq_f5w24_one_tx_line_sums_half_g_FOLDED_OFF, eq_f5w24_one_tx_line_sums_half_g_loop0_loop0, eq_f5w24_weights_field_f]
-  try rfl
-
-theorem eq_f5w24_one_tx_line_sums_half_g_loop0 : AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g_loop0 = AspisV2Prover.f5w24_one_tx.line_sums_half_g_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g_loop0 AspisV2Prover.f5w24_one_tx.line_sums_half_g_loop0
-  try simp only [eq_f5w24_one_tx_line_sums_half_g_loop0_body]
-  try rfl
-
 theorem eq_f5w24_one_tx_line_sums_half_g_loop1_body : AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g_loop1.body = AspisV2Prover.f5w24_one_tx.line_sums_half_g_loop1.body := by
   unfold AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g_loop1.body AspisV2Prover.f5w24_one_tx.line_sums_half_g_loop1.body
   try simp only [eq_aspis_core_field_quintic_DenseDot_push]
@@ -3427,31 +3343,6 @@ theorem eq_f5w24_one_tx_line_sums_half_g_loop5_body : AspisV2ProverPin8.f5w24_on
 theorem eq_f5w24_one_tx_line_sums_half_g_loop5 : AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g_loop5 = AspisV2Prover.f5w24_one_tx.line_sums_half_g_loop5 := by
   unfold AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g_loop5 AspisV2Prover.f5w24_one_tx.line_sums_half_g_loop5
   try simp only [eq_f5w24_one_tx_line_sums_half_g_loop5_body]
-  try rfl
-
-theorem eq_f5w24_one_tx_line_sums_half_g : AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g = AspisV2Prover.f5w24_one_tx.line_sums_half_g := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.line_sums_half_g AspisV2Prover.f5w24_one_tx.line_sums_half_g
-  try simp only [eq_aspis_core_field_quintic_DenseDot_finish, eq_aspis_core_field_quintic_DenseDot_new, eq_aspis_core_field_quintic_Quintic_ZERO, eq_f5w24_format_QUERIES, eq_f5w24_one_tx_line_sums_half_g_loop0, eq_f5w24_one_tx_line_sums_half_g_loop1, eq_f5w24_one_tx_line_sums_half_g_loop2, eq_f5w24_one_tx_line_sums_half_g_loop3, eq_f5w24_one_tx_line_sums_half_g_loop4, eq_f5w24_one_tx_line_sums_half_g_loop5]
-  try rfl
-
-theorem eq_f5w24_one_tx_line_sums_and_cubic_g : AspisV2ProverPin8.f5w24_one_tx.line_sums_and_cubic_g = AspisV2Prover.f5w24_one_tx.line_sums_and_cubic_g := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.line_sums_and_cubic_g AspisV2Prover.f5w24_one_tx.line_sums_and_cubic_g
-  try simp only [eq_aspis_core_field_decic_Decic_new, eq_f5w24_one_tx_cubic_g, eq_f5w24_one_tx_line_sums_half_g]
-  try rfl
-
-theorem eq_f5w24_one_tx_projected_f5_loop_body : AspisV2ProverPin8.f5w24_one_tx.projected_f5_loop.body = AspisV2Prover.f5w24_one_tx.projected_f5_loop.body := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.projected_f5_loop.body AspisV2Prover.f5w24_one_tx.projected_f5_loop.body
-  try simp only [eq_aspis_core_field_M31_mul, eq_aspis_core_field_quintic_Quintic_mul_m31, eq_weights_QUARTER]
-  try rfl
-
-theorem eq_f5w24_one_tx_projected_f5_loop : AspisV2ProverPin8.f5w24_one_tx.projected_f5_loop = AspisV2Prover.f5w24_one_tx.projected_f5_loop := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.projected_f5_loop AspisV2Prover.f5w24_one_tx.projected_f5_loop
-  try simp only [eq_f5w24_one_tx_projected_f5_loop_body]
-  try rfl
-
-theorem eq_f5w24_one_tx_projected_f5 : AspisV2ProverPin8.f5w24_one_tx.projected_f5 = AspisV2Prover.f5w24_one_tx.projected_f5 := by
-  unfold AspisV2ProverPin8.f5w24_one_tx.projected_f5 AspisV2Prover.f5w24_one_tx.projected_f5
-  try simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_f5w24_format_QUERIES, eq_f5w24_one_tx_projected_f5_loop]
   try rfl
 
 theorem eq_speed_kernels_P_M31 : AspisV2ProverPin8.speed_kernels.P_M31 = AspisV2Prover.speed_kernels.P_M31 := by
@@ -4028,56 +3919,6 @@ theorem eq_f5w24_prover_eval_q1_at_g_loop0 : AspisV2ProverPin8.f5w24_prover.eval
   try simp only [eq_f5w24_prover_eval_q1_at_g_loop0_body]
   try rfl
 
-theorem eq_f5w24_prover_eval_q1_at_g_loop1_body : AspisV2ProverPin8.f5w24_prover.eval_q1_at_g_loop1.body = AspisV2Prover.f5w24_prover.eval_q1_at_g_loop1.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.eval_q1_at_g_loop1.body AspisV2Prover.f5w24_prover.eval_q1_at_g_loop1.body
-  try simp only [eq_aspis_core_field_decic_Decic_add, eq_aspis_core_field_decic_Decic_mul_m31]
-  try rfl
-
-theorem eq_f5w24_prover_eval_q1_at_g_loop1 : AspisV2ProverPin8.f5w24_prover.eval_q1_at_g_loop1 = AspisV2Prover.f5w24_prover.eval_q1_at_g_loop1 := by
-  unfold AspisV2ProverPin8.f5w24_prover.eval_q1_at_g_loop1 AspisV2Prover.f5w24_prover.eval_q1_at_g_loop1
-  try simp only [eq_f5w24_prover_eval_q1_at_g_loop1_body]
-  try rfl
-
-theorem eq_f5w24_prover_eval_q1_at_g : AspisV2ProverPin8.f5w24_prover.eval_q1_at_g = AspisV2Prover.f5w24_prover.eval_q1_at_g := by
-  unfold AspisV2ProverPin8.f5w24_prover.eval_q1_at_g AspisV2Prover.f5w24_prover.eval_q1_at_g
-  try simp only [eq_aspis_core_field_M31_ONE, eq_aspis_core_field_decic_Decic_ZERO, eq_aspis_core_r0_Error_Insts_CoreFmtDebug, eq_aspis_core_r0_domain_FibreIndex_new, eq_f5w24_prover_eval_q1_at_g_loop0, eq_f5w24_prover_eval_q1_at_g_loop1, eq_fast_domain_line_node]
-  try rfl
-
-theorem eq_f5w24_prover_append_openings_loop0_loop0_body : AspisV2ProverPin8.f5w24_prover.append_openings_loop0_loop0.body = AspisV2Prover.f5w24_prover.append_openings_loop0_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.append_openings_loop0_loop0.body AspisV2Prover.f5w24_prover.append_openings_loop0_loop0.body
-  try simp only [eq_aspis_core_field_decic_Decic_to_le_bytes, eq_f5w24_prover_eval_q1_at_g]
-  try rfl
-
-theorem eq_f5w24_prover_append_openings_loop0_loop0 : AspisV2ProverPin8.f5w24_prover.append_openings_loop0_loop0 = AspisV2Prover.f5w24_prover.append_openings_loop0_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.append_openings_loop0_loop0 AspisV2Prover.f5w24_prover.append_openings_loop0_loop0
-  try simp only [eq_f5w24_prover_append_openings_loop0_loop0_body]
-  try rfl
-
-theorem eq_f5w24_prover_open_fibre_f5_eval_f_col_loop0_loop0_body : AspisV2ProverPin8.f5w24_prover.open_fibre_f5.eval_f_col_loop0_loop0.body = AspisV2Prover.f5w24_prover.open_fibre_f5.eval_f_col_loop0_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.open_fibre_f5.eval_f_col_loop0_loop0.body AspisV2Prover.f5w24_prover.open_fibre_f5.eval_f_col_loop0_loop0.body
-  try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul_m31]
-  try rfl
-
-theorem eq_f5w24_prover_open_fibre_f5_eval_f_col_loop0_loop0 : AspisV2ProverPin8.f5w24_prover.open_fibre_f5.eval_f_col_loop0_loop0 = AspisV2Prover.f5w24_prover.open_fibre_f5.eval_f_col_loop0_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.open_fibre_f5.eval_f_col_loop0_loop0 AspisV2Prover.f5w24_prover.open_fibre_f5.eval_f_col_loop0_loop0
-  try simp only [eq_f5w24_prover_open_fibre_f5_eval_f_col_loop0_loop0_body]
-  try rfl
-
-theorem eq_f5w24_prover_open_fibre_f5_eval_f_col_loop0_body : AspisV2ProverPin8.f5w24_prover.open_fibre_f5.eval_f_col_loop0.body = AspisV2Prover.f5w24_prover.open_fibre_f5.eval_f_col_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.open_fibre_f5.eval_f_col_loop0.body AspisV2Prover.f5w24_prover.open_fibre_f5.eval_f_col_loop0.body
-  try simp only [eq_f5w24_prover_open_fibre_f5_eval_f_col_loop0_loop0]
-  try rfl
-
-theorem eq_f5w24_prover_open_fibre_f5_eval_f_col_loop0 : AspisV2ProverPin8.f5w24_prover.open_fibre_f5.eval_f_col_loop0 = AspisV2Prover.f5w24_prover.open_fibre_f5.eval_f_col_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.open_fibre_f5.eval_f_col_loop0 AspisV2Prover.f5w24_prover.open_fibre_f5.eval_f_col_loop0
-  try simp only [eq_f5w24_prover_open_fibre_f5_eval_f_col_loop0_body]
-  try rfl
-
-theorem eq_f5w24_prover_open_fibre_f5_eval_f_col : AspisV2ProverPin8.f5w24_prover.open_fibre_f5.eval_f_col = AspisV2Prover.f5w24_prover.open_fibre_f5.eval_f_col := by
-  unfold AspisV2ProverPin8.f5w24_prover.open_fibre_f5.eval_f_col AspisV2Prover.f5w24_prover.open_fibre_f5.eval_f_col
-  try simp only [eq_aspis_core_field_quintic_Quintic_Insts_Aspis_coreR0ScalarCodeField, eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_from_m31, eq_aspis_core_r0_fold_phi_inverse_app, eq_aspis_core_r0_fold_phi_inverse_app1, eq_f5w24_prover_open_fibre_f5_eval_f_col_loop0]
-  try rfl
-
 theorem eq_f5w24_prover_open_fibre_f5_loop0_loop0_body : AspisV2ProverPin8.f5w24_prover.open_fibre_f5_loop0_loop0.body = AspisV2Prover.f5w24_prover.open_fibre_f5_loop0_loop0.body := by
   unfold AspisV2ProverPin8.f5w24_prover.open_fibre_f5_loop0_loop0.body AspisV2Prover.f5w24_prover.open_fibre_f5_loop0_loop0.body
   try simp only [eq_aspis_core_field_M31_mul]
@@ -4158,37 +3999,11 @@ theorem eq_f5w24_prover_open_fibre_f5_loop3 : AspisV2ProverPin8.f5w24_prover.ope
   try simp only [eq_f5w24_prover_open_fibre_f5_loop3_body]
   try rfl
 
-theorem eq_f5w24_prover_open_fibre_f5 : AspisV2ProverPin8.f5w24_prover.open_fibre_f5 = AspisV2Prover.f5w24_prover.open_fibre_f5 := by
-  unfold AspisV2ProverPin8.f5w24_prover.open_fibre_f5 AspisV2Prover.f5w24_prover.open_fibre_f5
-  try simp only [eq_aspis_core_field_M31_Insts_Aspis_coreR0ScalarCodeField, eq_aspis_core_field_M31_ONE, eq_aspis_core_field_M31_double, eq_aspis_core_field_M31_mul, eq_aspis_core_field_M31_sub, eq_aspis_core_r0_domain_fibre_point_app, eq_aspis_core_r0_domain_fibre_point_app1, eq_f5w24_prover_open_fibre_f5_eval_f_col, eq_f5w24_prover_open_fibre_f5_loop0, eq_f5w24_prover_open_fibre_f5_loop1, eq_f5w24_prover_open_fibre_f5_loop2, eq_f5w24_prover_open_fibre_f5_loop3]
-  try rfl
-
 theorem eq_f5w24_prover_salt_at {H : Type _} : @AspisV2ProverPin8.f5w24_prover.salt_at H = @AspisV2Prover.f5w24_prover.salt_at H := by
   unfold AspisV2ProverPin8.f5w24_prover.salt_at AspisV2Prover.f5w24_prover.salt_at
   rfl
 private theorem eq_f5w24_prover_salt_at_app {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) (hash : H) (seed : Array Std.U8 32#usize) (u : Std.Usize) : @AspisV2ProverPin8.f5w24_prover.salt_at H aspis_coredigestDigest32Inst hash seed u = @AspisV2Prover.f5w24_prover.salt_at H aspis_coredigestDigest32Inst hash seed u := congrFun (congrFun (congrFun (congrFun ((@eq_f5w24_prover_salt_at H)) aspis_coredigestDigest32Inst) hash) seed) u
 private theorem eq_f5w24_prover_salt_at_app1 {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) : @AspisV2ProverPin8.f5w24_prover.salt_at H aspis_coredigestDigest32Inst = @AspisV2Prover.f5w24_prover.salt_at H aspis_coredigestDigest32Inst := congrFun (@eq_f5w24_prover_salt_at H) aspis_coredigestDigest32Inst
-
-theorem eq_f5w24_prover_append_openings_loop0_body {H : Type _} : @AspisV2ProverPin8.f5w24_prover.append_openings_loop0.body H = @AspisV2Prover.f5w24_prover.append_openings_loop0.body H := by
-  unfold AspisV2ProverPin8.f5w24_prover.append_openings_loop0.body AspisV2Prover.f5w24_prover.append_openings_loop0.body
-  try simp only [eq_aspis_core_r0_domain_FibreIndex_get, eq_aspis_core_r0_domain_FibreIndex_new, eq_f5w24_format_QUERIES, eq_f5w24_prover_append_openings_loop0_loop0, eq_f5w24_prover_open_fibre_f5, eq_f5w24_prover_salt_at_app, eq_f5w24_prover_salt_at_app1]
-  try rfl
-private theorem eq_f5w24_prover_append_openings_loop0_body_app {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) (hash : H) (queries : Array Std.U32 21#usize) (base_coeffs : Array (Array aspis_core.field.M31 1024#usize) 27#usize) (h1_coeffs : Array aspis_core.field.quintic.Quintic 1024#usize) (h2_coeffs : Array aspis_core.field.quintic.Quintic 1024#usize) (d_coeffs : Array aspis_core.field.quintic.Quintic 1024#usize) (q1 : Slice aspis_core.field.decic.Decic) (c1_salt_seed : Array Std.U8 32#usize) (c2_salt_seed : Array Std.U8 32#usize) (folded_salt_seed : Array Std.U8 32#usize) («prefix» : alloc.vec.Vec Std.U8) (qi : Std.Usize) : @AspisV2ProverPin8.f5w24_prover.append_openings_loop0.body H aspis_coredigestDigest32Inst hash queries base_coeffs h1_coeffs h2_coeffs d_coeffs q1 c1_salt_seed c2_salt_seed folded_salt_seed «prefix» qi = @AspisV2Prover.f5w24_prover.append_openings_loop0.body H aspis_coredigestDigest32Inst hash queries base_coeffs h1_coeffs h2_coeffs d_coeffs q1 c1_salt_seed c2_salt_seed folded_salt_seed «prefix» qi := congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun ((@eq_f5w24_prover_append_openings_loop0_body H)) aspis_coredigestDigest32Inst) hash) queries) base_coeffs) h1_coeffs) h2_coeffs) d_coeffs) q1) c1_salt_seed) c2_salt_seed) folded_salt_seed) «prefix») qi
-private theorem eq_f5w24_prover_append_openings_loop0_body_app1 {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) : @AspisV2ProverPin8.f5w24_prover.append_openings_loop0.body H aspis_coredigestDigest32Inst = @AspisV2Prover.f5w24_prover.append_openings_loop0.body H aspis_coredigestDigest32Inst := congrFun (@eq_f5w24_prover_append_openings_loop0_body H) aspis_coredigestDigest32Inst
-
-theorem eq_f5w24_prover_append_openings_loop0 {H : Type _} : @AspisV2ProverPin8.f5w24_prover.append_openings_loop0 H = @AspisV2Prover.f5w24_prover.append_openings_loop0 H := by
-  unfold AspisV2ProverPin8.f5w24_prover.append_openings_loop0 AspisV2Prover.f5w24_prover.append_openings_loop0
-  try simp only [eq_f5w24_prover_append_openings_loop0_body_app, eq_f5w24_prover_append_openings_loop0_body_app1]
-  try rfl
-private theorem eq_f5w24_prover_append_openings_loop0_app {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) (hash : H) («prefix» : alloc.vec.Vec Std.U8) (queries : Array Std.U32 21#usize) (base_coeffs : Array (Array aspis_core.field.M31 1024#usize) 27#usize) (h1_coeffs : Array aspis_core.field.quintic.Quintic 1024#usize) (h2_coeffs : Array aspis_core.field.quintic.Quintic 1024#usize) (d_coeffs : Array aspis_core.field.quintic.Quintic 1024#usize) (q1 : Slice aspis_core.field.decic.Decic) (c1_salt_seed : Array Std.U8 32#usize) (c2_salt_seed : Array Std.U8 32#usize) (folded_salt_seed : Array Std.U8 32#usize) (qi : Std.Usize) : @AspisV2ProverPin8.f5w24_prover.append_openings_loop0 H aspis_coredigestDigest32Inst hash «prefix» queries base_coeffs h1_coeffs h2_coeffs d_coeffs q1 c1_salt_seed c2_salt_seed folded_salt_seed qi = @AspisV2Prover.f5w24_prover.append_openings_loop0 H aspis_coredigestDigest32Inst hash «prefix» queries base_coeffs h1_coeffs h2_coeffs d_coeffs q1 c1_salt_seed c2_salt_seed folded_salt_seed qi := congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun ((@eq_f5w24_prover_append_openings_loop0 H)) aspis_coredigestDigest32Inst) hash) «prefix») queries) base_coeffs) h1_coeffs) h2_coeffs) d_coeffs) q1) c1_salt_seed) c2_salt_seed) folded_salt_seed) qi
-private theorem eq_f5w24_prover_append_openings_loop0_app1 {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) : @AspisV2ProverPin8.f5w24_prover.append_openings_loop0 H aspis_coredigestDigest32Inst = @AspisV2Prover.f5w24_prover.append_openings_loop0 H aspis_coredigestDigest32Inst := congrFun (@eq_f5w24_prover_append_openings_loop0 H) aspis_coredigestDigest32Inst
-
-theorem eq_f5w24_prover_append_openings {H : Type _} : @AspisV2ProverPin8.f5w24_prover.append_openings H = @AspisV2Prover.f5w24_prover.append_openings H := by
-  unfold AspisV2ProverPin8.f5w24_prover.append_openings AspisV2Prover.f5w24_prover.append_openings
-  try simp only [eq_f5w24_format_QUERIES, eq_f5w24_prover_append_openings_loop0_app, eq_f5w24_prover_append_openings_loop0_app1]
-  try rfl
-private theorem eq_f5w24_prover_append_openings_app {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) (hash : H) («prefix» : alloc.vec.Vec Std.U8) (queries : Array Std.U32 21#usize) (base_coeffs : Array (Array aspis_core.field.M31 1024#usize) 27#usize) (h1_coeffs : Array aspis_core.field.quintic.Quintic 1024#usize) (h2_coeffs : Array aspis_core.field.quintic.Quintic 1024#usize) (d_coeffs : Array aspis_core.field.quintic.Quintic 1024#usize) (q1 : Slice aspis_core.field.decic.Decic) (c1_salt_seed : Array Std.U8 32#usize) (c2_salt_seed : Array Std.U8 32#usize) (folded_salt_seed : Array Std.U8 32#usize) : @AspisV2ProverPin8.f5w24_prover.append_openings H aspis_coredigestDigest32Inst hash «prefix» queries base_coeffs h1_coeffs h2_coeffs d_coeffs q1 c1_salt_seed c2_salt_seed folded_salt_seed = @AspisV2Prover.f5w24_prover.append_openings H aspis_coredigestDigest32Inst hash «prefix» queries base_coeffs h1_coeffs h2_coeffs d_coeffs q1 c1_salt_seed c2_salt_seed folded_salt_seed := congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun (congrFun ((@eq_f5w24_prover_append_openings H)) aspis_coredigestDigest32Inst) hash) «prefix») queries) base_coeffs) h1_coeffs) h2_coeffs) d_coeffs) q1) c1_salt_seed) c2_salt_seed) folded_salt_seed
-private theorem eq_f5w24_prover_append_openings_app1 {H : Type _} (aspis_coredigestDigest32Inst : aspis_core.digest.Digest32 H) : @AspisV2ProverPin8.f5w24_prover.append_openings H aspis_coredigestDigest32Inst = @AspisV2Prover.f5w24_prover.append_openings H aspis_coredigestDigest32Inst := congrFun (@eq_f5w24_prover_append_openings H) aspis_coredigestDigest32Inst
 
 theorem eq_f5w24_prover_append_paths_append_slot : AspisV2ProverPin8.f5w24_prover.append_paths.append_slot = AspisV2Prover.f5w24_prover.append_paths.append_slot := by
   unfold AspisV2ProverPin8.f5w24_prover.append_paths.append_slot AspisV2Prover.f5w24_prover.append_paths.append_slot
@@ -4942,31 +4757,6 @@ theorem eq_f5w24_prover_carried_claims_f5_loop2 : AspisV2ProverPin8.f5w24_prover
   try simp only [eq_f5w24_prover_carried_claims_f5_loop2_body]
   try rfl
 
-theorem eq_f5w24_prover_carried_claims_f5_loop3_loop0_body : AspisV2ProverPin8.f5w24_prover.carried_claims_f5_loop3_loop0.body = AspisV2Prover.f5w24_prover.carried_claims_f5_loop3_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.carried_claims_f5_loop3_loop0.body AspisV2Prover.f5w24_prover.carried_claims_f5_loop3_loop0.body
-  try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul, eq_aspis_core_field_quintic_Quintic_mul_m31, eq_f5w24_prover_ColumnsRef_get]
-  try rfl
-
-theorem eq_f5w24_prover_carried_claims_f5_loop3_loop0 : AspisV2ProverPin8.f5w24_prover.carried_claims_f5_loop3_loop0 = AspisV2Prover.f5w24_prover.carried_claims_f5_loop3_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.carried_claims_f5_loop3_loop0 AspisV2Prover.f5w24_prover.carried_claims_f5_loop3_loop0
-  try simp only [eq_f5w24_prover_carried_claims_f5_loop3_loop0_body]
-  try rfl
-
-theorem eq_f5w24_prover_carried_claims_f5_loop3_body : AspisV2ProverPin8.f5w24_prover.carried_claims_f5_loop3.body = AspisV2Prover.f5w24_prover.carried_claims_f5_loop3.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.carried_claims_f5_loop3.body AspisV2Prover.f5w24_prover.carried_claims_f5_loop3.body
-  try simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_f5w24_prover_carried_claims_f5_loop3_loop0]
-  try rfl
-
-theorem eq_f5w24_prover_carried_claims_f5_loop3 : AspisV2ProverPin8.f5w24_prover.carried_claims_f5_loop3 = AspisV2Prover.f5w24_prover.carried_claims_f5_loop3 := by
-  unfold AspisV2ProverPin8.f5w24_prover.carried_claims_f5_loop3 AspisV2Prover.f5w24_prover.carried_claims_f5_loop3
-  try simp only [eq_f5w24_prover_carried_claims_f5_loop3_body]
-  try rfl
-
-theorem eq_f5w24_prover_carried_claims_f5 : AspisV2ProverPin8.f5w24_prover.carried_claims_f5 = AspisV2Prover.f5w24_prover.carried_claims_f5 := by
-  unfold AspisV2ProverPin8.f5w24_prover.carried_claims_f5 AspisV2Prover.f5w24_prover.carried_claims_f5
-  try simp only [eq_aspis_core_field_quintic_Quintic_ONE, eq_aspis_core_field_quintic_Quintic_ZERO, eq_f5w24_format_COLS, eq_f5w24_prover_carried_claims_f5_loop0, eq_f5w24_prover_carried_claims_f5_loop1, eq_f5w24_prover_carried_claims_f5_loop2, eq_f5w24_prover_carried_claims_f5_loop3]
-  try rfl
-
 theorem eq_f5w24_prover_claim_payload_loop0_loop0_body : AspisV2ProverPin8.f5w24_prover.claim_payload_loop0_loop0.body = AspisV2Prover.f5w24_prover.claim_payload_loop0_loop0.body := by
   unfold AspisV2ProverPin8.f5w24_prover.claim_payload_loop0_loop0.body AspisV2Prover.f5w24_prover.claim_payload_loop0_loop0.body
   try simp only [eq_aspis_core_field_quintic_Quintic_mul]
@@ -4987,26 +4777,6 @@ theorem eq_f5w24_prover_claim_payload_loop0 : AspisV2ProverPin8.f5w24_prover.cla
   try simp only [eq_f5w24_prover_claim_payload_loop0_body]
   try rfl
 
-theorem eq_f5w24_prover_claim_payload_loop1_loop0_loop0_body : AspisV2ProverPin8.f5w24_prover.claim_payload_loop1_loop0_loop0.body = AspisV2Prover.f5w24_prover.claim_payload_loop1_loop0_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.claim_payload_loop1_loop0_loop0.body AspisV2Prover.f5w24_prover.claim_payload_loop1_loop0_loop0.body
-  try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul_m31]
-  try rfl
-
-theorem eq_f5w24_prover_claim_payload_loop1_loop0_loop0 : AspisV2ProverPin8.f5w24_prover.claim_payload_loop1_loop0_loop0 = AspisV2Prover.f5w24_prover.claim_payload_loop1_loop0_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.claim_payload_loop1_loop0_loop0 AspisV2Prover.f5w24_prover.claim_payload_loop1_loop0_loop0
-  try simp only [eq_f5w24_prover_claim_payload_loop1_loop0_loop0_body]
-  try rfl
-
-theorem eq_f5w24_prover_claim_payload_loop1_loop0_body : AspisV2ProverPin8.f5w24_prover.claim_payload_loop1_loop0.body = AspisV2Prover.f5w24_prover.claim_payload_loop1_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.claim_payload_loop1_loop0.body AspisV2Prover.f5w24_prover.claim_payload_loop1_loop0.body
-  try simp only [eq_f5w24_prover_claim_payload_loop1_loop0_loop0]
-  try rfl
-
-theorem eq_f5w24_prover_claim_payload_loop1_loop0 : AspisV2ProverPin8.f5w24_prover.claim_payload_loop1_loop0 = AspisV2Prover.f5w24_prover.claim_payload_loop1_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.claim_payload_loop1_loop0 AspisV2Prover.f5w24_prover.claim_payload_loop1_loop0
-  try simp only [eq_f5w24_prover_claim_payload_loop1_loop0_body]
-  try rfl
-
 theorem eq_f5w24_prover_claim_payload_loop1_loop1_loop0_body : AspisV2ProverPin8.f5w24_prover.claim_payload_loop1_loop1_loop0.body = AspisV2Prover.f5w24_prover.claim_payload_loop1_loop1_loop0.body := by
   unfold AspisV2ProverPin8.f5w24_prover.claim_payload_loop1_loop1_loop0.body AspisV2Prover.f5w24_prover.claim_payload_loop1_loop1_loop0.body
   try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul]
@@ -5025,16 +4795,6 @@ theorem eq_f5w24_prover_claim_payload_loop1_loop1_body : AspisV2ProverPin8.f5w24
 theorem eq_f5w24_prover_claim_payload_loop1_loop1 : AspisV2ProverPin8.f5w24_prover.claim_payload_loop1_loop1 = AspisV2Prover.f5w24_prover.claim_payload_loop1_loop1 := by
   unfold AspisV2ProverPin8.f5w24_prover.claim_payload_loop1_loop1 AspisV2Prover.f5w24_prover.claim_payload_loop1_loop1
   try simp only [eq_f5w24_prover_claim_payload_loop1_loop1_body]
-  try rfl
-
-theorem eq_f5w24_prover_claim_payload_loop1_body : AspisV2ProverPin8.f5w24_prover.claim_payload_loop1.body = AspisV2Prover.f5w24_prover.claim_payload_loop1.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.claim_payload_loop1.body AspisV2Prover.f5w24_prover.claim_payload_loop1.body
-  try simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_f5w24_prover_claim_payload_loop1_loop0, eq_f5w24_prover_claim_payload_loop1_loop1]
-  try rfl
-
-theorem eq_f5w24_prover_claim_payload_loop1 : AspisV2ProverPin8.f5w24_prover.claim_payload_loop1 = AspisV2Prover.f5w24_prover.claim_payload_loop1 := by
-  unfold AspisV2ProverPin8.f5w24_prover.claim_payload_loop1 AspisV2Prover.f5w24_prover.claim_payload_loop1
-  try simp only [eq_f5w24_prover_claim_payload_loop1_body]
   try rfl
 
 theorem eq_f5w24_prover_claim_payload_loop2_loop0_body : AspisV2ProverPin8.f5w24_prover.claim_payload_loop2_loop0.body = AspisV2Prover.f5w24_prover.claim_payload_loop2_loop0.body := by
@@ -5065,36 +4825,6 @@ theorem eq_f5w24_prover_claim_payload_loop3_body : AspisV2ProverPin8.f5w24_prove
 theorem eq_f5w24_prover_claim_payload_loop3 : AspisV2ProverPin8.f5w24_prover.claim_payload_loop3 = AspisV2Prover.f5w24_prover.claim_payload_loop3 := by
   unfold AspisV2ProverPin8.f5w24_prover.claim_payload_loop3 AspisV2Prover.f5w24_prover.claim_payload_loop3
   try simp only [eq_f5w24_prover_claim_payload_loop3_body]
-  try rfl
-
-theorem eq_f5w24_prover_claim_payload : AspisV2ProverPin8.f5w24_prover.claim_payload = AspisV2Prover.f5w24_prover.claim_payload := by
-  unfold AspisV2ProverPin8.f5w24_prover.claim_payload AspisV2Prover.f5w24_prover.claim_payload
-  try simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_f5w24_format_COLS, eq_f5w24_format_F_BYTES, eq_f5w24_prover_claim_payload_loop0, eq_f5w24_prover_claim_payload_loop1, eq_f5w24_prover_claim_payload_loop2, eq_f5w24_prover_claim_payload_loop3]
-  try rfl
-
-theorem eq_f5w24_prover_combine_loop0_loop0_body : AspisV2ProverPin8.f5w24_prover.combine_loop0_loop0.body = AspisV2Prover.f5w24_prover.combine_loop0_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.combine_loop0_loop0.body AspisV2Prover.f5w24_prover.combine_loop0_loop0.body
-  try simp only [eq_aspis_core_field_decic_Decic_add, eq_aspis_core_field_decic_Decic_mul_m31]
-  try rfl
-
-theorem eq_f5w24_prover_combine_loop0_loop0 : AspisV2ProverPin8.f5w24_prover.combine_loop0_loop0 = AspisV2Prover.f5w24_prover.combine_loop0_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.combine_loop0_loop0 AspisV2Prover.f5w24_prover.combine_loop0_loop0
-  try simp only [eq_f5w24_prover_combine_loop0_loop0_body]
-  try rfl
-
-theorem eq_f5w24_prover_combine_loop0_body : AspisV2ProverPin8.f5w24_prover.combine_loop0.body = AspisV2Prover.f5w24_prover.combine_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.combine_loop0.body AspisV2Prover.f5w24_prover.combine_loop0.body
-  try simp only [eq_aspis_core_field_decic_Decic_add, eq_aspis_core_field_decic_Decic_from_m31, eq_aspis_core_field_decic_Decic_mul_f, eq_f5w24_prover_combine_loop0_loop0]
-  try rfl
-
-theorem eq_f5w24_prover_combine_loop0 : AspisV2ProverPin8.f5w24_prover.combine_loop0 = AspisV2Prover.f5w24_prover.combine_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.combine_loop0 AspisV2Prover.f5w24_prover.combine_loop0
-  try simp only [eq_f5w24_prover_combine_loop0_body]
-  try rfl
-
-theorem eq_f5w24_prover_combine : AspisV2ProverPin8.f5w24_prover.combine = AspisV2Prover.f5w24_prover.combine := by
-  unfold AspisV2ProverPin8.f5w24_prover.combine AspisV2Prover.f5w24_prover.combine
-  try simp only [eq_aspis_core_field_decic_Decic_Insts_CoreCloneClone, eq_aspis_core_field_decic_Decic_ZERO, eq_f5w24_prover_combine_loop0]
   try rfl
 
 theorem eq_f5w24_prover_commit_c1_f5_closure_closure_Insts_CoreOpsFunctionFnMutTupleUsizeArrayM31x4256_call_mut {H : Type _} : @AspisV2ProverPin8.f5w24_prover.commit_c1_f5.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayM31x4256.call_mut H = @AspisV2Prover.f5w24_prover.commit_c1_f5.closure.closure.Insts.CoreOpsFunctionFnMutTupleUsizeArrayM31x4256.call_mut H := by
@@ -5501,9 +5231,11 @@ theorem eq_f5w24_prover_cube_sum_f_loop0 : AspisV2ProverPin8.f5w24_prover.cube_s
   try rfl
 
 theorem eq_f5w24_prover_cube_sum_f : AspisV2ProverPin8.f5w24_prover.cube_sum_f = AspisV2Prover.f5w24_prover.cube_sum_f := by
+  funext coeffs
   unfold AspisV2ProverPin8.f5w24_prover.cube_sum_f AspisV2Prover.f5w24_prover.cube_sum_f
-  try simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_mul_m31, eq_f5w24_prover_cube_sum_f_loop0]
-  try rfl
+  rw [eq_aspis_core_field_quintic_Quintic_ZERO, eq_f5w24_prover_cube_sum_f_loop0]
+  apply bind_congr_right; intro sum
+  exact Quintic_mul_m31_eq_of_rhs_lt sum 512#u32 (by decide)
 
 theorem eq_f5w24_rank_selected : AspisV2ProverPin8.f5w24_rank.selected = AspisV2Prover.f5w24_rank.selected := by
   unfold AspisV2ProverPin8.f5w24_rank.selected AspisV2Prover.f5w24_rank.selected
@@ -5684,16 +5416,6 @@ theorem eq_f5w24_prover_eval_at_ood_loop0 : AspisV2ProverPin8.f5w24_prover.eval_
   try simp only [eq_f5w24_prover_eval_at_ood_loop0_body]
   try rfl
 
-theorem eq_f5w24_prover_eval_at_ood_loop1_loop0_body : AspisV2ProverPin8.f5w24_prover.eval_at_ood_loop1_loop0.body = AspisV2Prover.f5w24_prover.eval_at_ood_loop1_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.eval_at_ood_loop1_loop0.body AspisV2Prover.f5w24_prover.eval_at_ood_loop1_loop0.body
-  try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul_m31]
-  try rfl
-
-theorem eq_f5w24_prover_eval_at_ood_loop1_loop0 : AspisV2ProverPin8.f5w24_prover.eval_at_ood_loop1_loop0 = AspisV2Prover.f5w24_prover.eval_at_ood_loop1_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.eval_at_ood_loop1_loop0 AspisV2Prover.f5w24_prover.eval_at_ood_loop1_loop0
-  try simp only [eq_f5w24_prover_eval_at_ood_loop1_loop0_body]
-  try rfl
-
 theorem eq_f5w24_prover_eval_at_ood_loop1_loop1_body : AspisV2ProverPin8.f5w24_prover.eval_at_ood_loop1_loop1.body = AspisV2Prover.f5w24_prover.eval_at_ood_loop1_loop1.body := by
   unfold AspisV2ProverPin8.f5w24_prover.eval_at_ood_loop1_loop1.body AspisV2Prover.f5w24_prover.eval_at_ood_loop1_loop1.body
   try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul]
@@ -5702,21 +5424,6 @@ theorem eq_f5w24_prover_eval_at_ood_loop1_loop1_body : AspisV2ProverPin8.f5w24_p
 theorem eq_f5w24_prover_eval_at_ood_loop1_loop1 : AspisV2ProverPin8.f5w24_prover.eval_at_ood_loop1_loop1 = AspisV2Prover.f5w24_prover.eval_at_ood_loop1_loop1 := by
   unfold AspisV2ProverPin8.f5w24_prover.eval_at_ood_loop1_loop1 AspisV2Prover.f5w24_prover.eval_at_ood_loop1_loop1
   try simp only [eq_f5w24_prover_eval_at_ood_loop1_loop1_body]
-  try rfl
-
-theorem eq_f5w24_prover_eval_at_ood_loop1_body : AspisV2ProverPin8.f5w24_prover.eval_at_ood_loop1.body = AspisV2Prover.f5w24_prover.eval_at_ood_loop1.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.eval_at_ood_loop1.body AspisV2Prover.f5w24_prover.eval_at_ood_loop1.body
-  try simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul, eq_f5w24_prover_eval_at_ood_loop1_loop0, eq_f5w24_prover_eval_at_ood_loop1_loop1]
-  try rfl
-
-theorem eq_f5w24_prover_eval_at_ood_loop1 : AspisV2ProverPin8.f5w24_prover.eval_at_ood_loop1 = AspisV2Prover.f5w24_prover.eval_at_ood_loop1 := by
-  unfold AspisV2ProverPin8.f5w24_prover.eval_at_ood_loop1 AspisV2Prover.f5w24_prover.eval_at_ood_loop1
-  try simp only [eq_f5w24_prover_eval_at_ood_loop1_body]
-  try rfl
-
-theorem eq_f5w24_prover_eval_at_ood : AspisV2ProverPin8.f5w24_prover.eval_at_ood = AspisV2Prover.f5w24_prover.eval_at_ood := by
-  unfold AspisV2ProverPin8.f5w24_prover.eval_at_ood AspisV2Prover.f5w24_prover.eval_at_ood
-  try simp only [eq_aspis_core_field_quintic_Quintic_ONE, eq_aspis_core_field_quintic_Quintic_ZERO, eq_f5w24_format_COLS, eq_f5w24_prover_eval_at_ood_loop0, eq_f5w24_prover_eval_at_ood_loop1]
   try rfl
 
 theorem eq_f5w24_prover_eval_poly_28_f_loop_body : AspisV2ProverPin8.f5w24_prover.eval_poly_28_f_loop.body = AspisV2Prover.f5w24_prover.eval_poly_28_f_loop.body := by
@@ -5758,26 +5465,6 @@ theorem eq_f5w24_prover_gather_lane_claims_f5 : AspisV2ProverPin8.f5w24_prover.g
   try simp only [eq_f5w24_prover_gather_lane_claims_f5_closure_Insts_CoreOpsFunctionFnMutTupleUsizeQuintic]
   try rfl
 
-theorem eq_f5w24_prover_interpolate_28_f_loop0_loop0_loop0_body : AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0_loop0_loop0.body = AspisV2Prover.f5w24_prover.interpolate_28_f_loop0_loop0_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0_loop0_loop0.body AspisV2Prover.f5w24_prover.interpolate_28_f_loop0_loop0_loop0.body
-  try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul_m31]
-  try rfl
-
-theorem eq_f5w24_prover_interpolate_28_f_loop0_loop0_loop0 : AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0_loop0_loop0 = AspisV2Prover.f5w24_prover.interpolate_28_f_loop0_loop0_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0_loop0_loop0 AspisV2Prover.f5w24_prover.interpolate_28_f_loop0_loop0_loop0
-  try simp only [eq_f5w24_prover_interpolate_28_f_loop0_loop0_loop0_body]
-  try rfl
-
-theorem eq_f5w24_prover_interpolate_28_f_loop0_loop0_body : AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0_loop0.body = AspisV2Prover.f5w24_prover.interpolate_28_f_loop0_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0_loop0.body AspisV2Prover.f5w24_prover.interpolate_28_f_loop0_loop0.body
-  try simp only [eq_aspis_core_field_M31_ZERO, eq_aspis_core_field_M31_mul, eq_aspis_core_field_P, eq_f5w24_prover_interpolate_28_f_loop0_loop0_loop0]
-  try rfl
-
-theorem eq_f5w24_prover_interpolate_28_f_loop0_loop0 : AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0_loop0 = AspisV2Prover.f5w24_prover.interpolate_28_f_loop0_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0_loop0 AspisV2Prover.f5w24_prover.interpolate_28_f_loop0_loop0
-  try simp only [eq_f5w24_prover_interpolate_28_f_loop0_loop0_body]
-  try rfl
-
 theorem eq_f5w24_prover_interpolate_28_f_loop0_loop1_body : AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0_loop1.body = AspisV2Prover.f5w24_prover.interpolate_28_f_loop0_loop1.body := by
   unfold AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0_loop1.body AspisV2Prover.f5w24_prover.interpolate_28_f_loop0_loop1.body
   try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul]
@@ -5786,46 +5473,6 @@ theorem eq_f5w24_prover_interpolate_28_f_loop0_loop1_body : AspisV2ProverPin8.f5
 theorem eq_f5w24_prover_interpolate_28_f_loop0_loop1 : AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0_loop1 = AspisV2Prover.f5w24_prover.interpolate_28_f_loop0_loop1 := by
   unfold AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0_loop1 AspisV2Prover.f5w24_prover.interpolate_28_f_loop0_loop1
   try simp only [eq_f5w24_prover_interpolate_28_f_loop0_loop1_body]
-  try rfl
-
-theorem eq_f5w24_prover_interpolate_28_f_loop0_body : AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0.body = AspisV2Prover.f5w24_prover.interpolate_28_f_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0.body AspisV2Prover.f5w24_prover.interpolate_28_f_loop0.body
-  try simp only [eq_aspis_core_field_M31_Insts_Aspis_coreR0ScalarCodeField_try_inv, eq_aspis_core_field_M31_ONE, eq_aspis_core_field_quintic_Quintic_ONE, eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_mul_m31, eq_f5w24_prover_interpolate_28_f_loop0_loop0, eq_f5w24_prover_interpolate_28_f_loop0_loop1]
-  try rfl
-
-theorem eq_f5w24_prover_interpolate_28_f_loop0 : AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0 = AspisV2Prover.f5w24_prover.interpolate_28_f_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.interpolate_28_f_loop0 AspisV2Prover.f5w24_prover.interpolate_28_f_loop0
-  try simp only [eq_f5w24_prover_interpolate_28_f_loop0_body]
-  try rfl
-
-theorem eq_f5w24_prover_interpolate_28_f : AspisV2ProverPin8.f5w24_prover.interpolate_28_f = AspisV2Prover.f5w24_prover.interpolate_28_f := by
-  unfold AspisV2ProverPin8.f5w24_prover.interpolate_28_f AspisV2Prover.f5w24_prover.interpolate_28_f
-  try simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_f5w24_prover_interpolate_28_f_loop0]
-  try rfl
-
-theorem eq_f5w24_prover_line_values_into_f5_loop0_loop0_body : AspisV2ProverPin8.f5w24_prover.line_values_into_f5_loop0_loop0.body = AspisV2Prover.f5w24_prover.line_values_into_f5_loop0_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.line_values_into_f5_loop0_loop0.body AspisV2Prover.f5w24_prover.line_values_into_f5_loop0_loop0.body
-  try simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul_m31, eq_aspis_core_field_quintic_Quintic_sub]
-  try rfl
-
-theorem eq_f5w24_prover_line_values_into_f5_loop0_loop0 : AspisV2ProverPin8.f5w24_prover.line_values_into_f5_loop0_loop0 = AspisV2Prover.f5w24_prover.line_values_into_f5_loop0_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.line_values_into_f5_loop0_loop0 AspisV2Prover.f5w24_prover.line_values_into_f5_loop0_loop0
-  try simp only [eq_f5w24_prover_line_values_into_f5_loop0_loop0_body]
-  try rfl
-
-theorem eq_f5w24_prover_line_values_into_f5_loop0_body : AspisV2ProverPin8.f5w24_prover.line_values_into_f5_loop0.body = AspisV2Prover.f5w24_prover.line_values_into_f5_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_prover.line_values_into_f5_loop0.body AspisV2Prover.f5w24_prover.line_values_into_f5_loop0.body
-  try simp only [eq_f5w24_prover_line_values_into_f5_loop0_loop0]
-  try rfl
-
-theorem eq_f5w24_prover_line_values_into_f5_loop0 : AspisV2ProverPin8.f5w24_prover.line_values_into_f5_loop0 = AspisV2Prover.f5w24_prover.line_values_into_f5_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_prover.line_values_into_f5_loop0 AspisV2Prover.f5w24_prover.line_values_into_f5_loop0
-  try simp only [eq_f5w24_prover_line_values_into_f5_loop0_body]
-  try rfl
-
-theorem eq_f5w24_prover_line_values_into_f5 : AspisV2ProverPin8.f5w24_prover.line_values_into_f5 = AspisV2Prover.f5w24_prover.line_values_into_f5 := by
-  unfold AspisV2ProverPin8.f5w24_prover.line_values_into_f5 AspisV2Prover.f5w24_prover.line_values_into_f5
-  try simp only [eq_f5w24_format_COLS, eq_f5w24_prover_line_values_into_f5_loop0]
   try rfl
 
 theorem eq_f5w24_prover_mask_at_loop0_loop0_body : AspisV2ProverPin8.f5w24_prover.mask_at_loop0_loop0.body = AspisV2Prover.f5w24_prover.mask_at_loop0_loop0.body := by
@@ -5851,11 +5498,6 @@ theorem eq_f5w24_prover_mask_at_loop0 : AspisV2ProverPin8.f5w24_prover.mask_at_l
 theorem eq_f5w24_prover_mask_at : AspisV2ProverPin8.f5w24_prover.mask_at = AspisV2Prover.f5w24_prover.mask_at := by
   unfold AspisV2ProverPin8.f5w24_prover.mask_at AspisV2Prover.f5w24_prover.mask_at
   try simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_f5w24_prover_mask_at_loop0]
-  try rfl
-
-theorem eq_f5w24_prover_point_claims_f5 : AspisV2ProverPin8.f5w24_prover.point_claims_f5 = AspisV2Prover.f5w24_prover.point_claims_f5 := by
-  unfold AspisV2ProverPin8.f5w24_prover.point_claims_f5 AspisV2Prover.f5w24_prover.point_claims_f5
-  try simp only [eq_aspis_statement_pool_v1_f5_poseidon_successor_point_f, eq_aspis_statement_pool_v1_f5_poseidon_xor12_point_f, eq_f5w24_prover_carried_claims_f5]
   try rfl
 
 theorem eq_f5w24_prover_prove_f5w24_attempt_closure_Insts_CoreOpsFunctionFnOnceTupleTupleError_call_once {H : Type _} : @AspisV2ProverPin8.f5w24_prover.prove_f5w24_attempt.closure.Insts.CoreOpsFunctionFnOnceTupleTupleError.call_once H = @AspisV2Prover.f5w24_prover.prove_f5w24_attempt.closure.Insts.CoreOpsFunctionFnOnceTupleTupleError.call_once H := by
@@ -6036,9 +5678,16 @@ theorem eq_f5w24_prover_round_poly_gf_loop0 : AspisV2ProverPin8.f5w24_prover.rou
   try rfl
 
 theorem eq_f5w24_prover_round_poly_gf_loop1_body : AspisV2ProverPin8.f5w24_prover.round_poly_gf_loop1.body = AspisV2Prover.f5w24_prover.round_poly_gf_loop1.body := by
+  funext iter back
   unfold AspisV2ProverPin8.f5w24_prover.round_poly_gf_loop1.body AspisV2Prover.f5w24_prover.round_poly_gf_loop1.body
-  try simp only [eq_aspis_core_field_decic_Decic_mul_m31, eq_weights_QUARTER]
-  try rfl
+  rw [eq_weights_QUARTER]
+  have hq : AspisV2Prover.weights.QUARTER.val ≤ 1073741823 := by
+    unfold AspisV2Prover.weights.QUARTER; decide
+  apply bind_congr_right; intro p; rcases p with ⟨o, iter1, next_back⟩
+  simp only [Aeneas.Std.uncurry]
+  cases o with
+  | none => rfl
+  | some x => dsimp only; rw [Decic_mul_m31_eq_of_rhs_lt x _ hq]
 
 theorem eq_f5w24_prover_round_poly_gf_loop1 : AspisV2ProverPin8.f5w24_prover.round_poly_gf_loop1 = AspisV2Prover.f5w24_prover.round_poly_gf_loop1 := by
   unfold AspisV2ProverPin8.f5w24_prover.round_poly_gf_loop1 AspisV2Prover.f5w24_prover.round_poly_gf_loop1
@@ -6081,9 +5730,16 @@ theorem eq_f5w24_prover_round_poly_gg_loop0 : AspisV2ProverPin8.f5w24_prover.rou
   try rfl
 
 theorem eq_f5w24_prover_round_poly_gg_loop1_body : AspisV2ProverPin8.f5w24_prover.round_poly_gg_loop1.body = AspisV2Prover.f5w24_prover.round_poly_gg_loop1.body := by
+  funext iter back
   unfold AspisV2ProverPin8.f5w24_prover.round_poly_gg_loop1.body AspisV2Prover.f5w24_prover.round_poly_gg_loop1.body
-  try simp only [eq_aspis_core_field_decic_Decic_mul_m31, eq_weights_QUARTER]
-  try rfl
+  rw [eq_weights_QUARTER]
+  have hq : AspisV2Prover.weights.QUARTER.val ≤ 1073741823 := by
+    unfold AspisV2Prover.weights.QUARTER; decide
+  apply bind_congr_right; intro p; rcases p with ⟨o, iter1, next_back⟩
+  simp only [Aeneas.Std.uncurry]
+  cases o with
+  | none => rfl
+  | some x => dsimp only; rw [Decic_mul_m31_eq_of_rhs_lt x _ hq]
 
 theorem eq_f5w24_prover_round_poly_gg_loop1 : AspisV2ProverPin8.f5w24_prover.round_poly_gg_loop1 = AspisV2Prover.f5w24_prover.round_poly_gg_loop1 := by
   unfold AspisV2ProverPin8.f5w24_prover.round_poly_gg_loop1 AspisV2Prover.f5w24_prover.round_poly_gg_loop1
@@ -6220,9 +5876,20 @@ theorem eq_f5w24_rank_eliminate_groups_flat_f5 : AspisV2ProverPin8.f5w24_rank.el
   try rfl
 
 theorem eq_f5w24_rank_fold_f_to_g_dual_loop_body : AspisV2ProverPin8.f5w24_rank.fold_f_to_g_dual_loop.body = AspisV2Prover.f5w24_rank.fold_f_to_g_dual_loop.body := by
+  funext q alpha iter out
   unfold AspisV2ProverPin8.f5w24_rank.fold_f_to_g_dual_loop.body AspisV2Prover.f5w24_rank.fold_f_to_g_dual_loop.body
-  try simp only [eq_aspis_core_field_decic_Decic_add_f, eq_aspis_core_field_decic_Decic_mul, eq_aspis_core_field_decic_Decic_mul_f, eq_aspis_core_field_decic_Decic_mul_m31, eq_weights_QUARTER]
-  try rfl
+  rw [eq_aspis_core_field_decic_Decic_add_f, eq_aspis_core_field_decic_Decic_mul,
+      eq_aspis_core_field_decic_Decic_mul_f, eq_weights_QUARTER]
+  have hq : AspisV2Prover.weights.QUARTER.val ≤ 1073741823 := by
+    unfold AspisV2Prover.weights.QUARTER; decide
+  apply bind_congr_right; intro p; rcases p with ⟨o, iter1⟩
+  simp only [Aeneas.Std.uncurry]
+  cases o with
+  | none => rfl
+  | some i =>
+    dsimp only
+    repeat (apply bind_congr_right; intro _)
+    rw [Decic_mul_m31_eq_of_rhs_lt _ _ hq]
 
 theorem eq_f5w24_rank_fold_f_to_g_dual_loop : AspisV2ProverPin8.f5w24_rank.fold_f_to_g_dual_loop = AspisV2Prover.f5w24_rank.fold_f_to_g_dual_loop := by
   unfold AspisV2ProverPin8.f5w24_rank.fold_f_to_g_dual_loop AspisV2Prover.f5w24_rank.fold_f_to_g_dual_loop
@@ -6235,9 +5902,26 @@ theorem eq_f5w24_rank_fold_f_to_g_dual : AspisV2ProverPin8.f5w24_rank.fold_f_to_
   try rfl
 
 theorem eq_f5w24_rank_fold_g_loop_body : AspisV2ProverPin8.f5w24_rank.fold_g_loop.body = AspisV2Prover.f5w24_rank.fold_g_loop.body := by
+  funext q alpha dual iter out
   unfold AspisV2ProverPin8.f5w24_rank.fold_g_loop.body AspisV2Prover.f5w24_rank.fold_g_loop.body
-  try simp only [eq_aspis_core_field_decic_Decic_add, eq_aspis_core_field_decic_Decic_mul, eq_aspis_core_field_decic_Decic_mul_m31, eq_weights_QUARTER]
-  try rfl
+  rw [eq_aspis_core_field_decic_Decic_add, eq_aspis_core_field_decic_Decic_mul, eq_weights_QUARTER]
+  have hq : AspisV2Prover.weights.QUARTER.val ≤ 1073741823 := by
+    unfold AspisV2Prover.weights.QUARTER; decide
+  apply bind_congr_right; intro p; rcases p with ⟨o, iter1⟩
+  simp only [Aeneas.Std.uncurry]
+  cases o with
+  | none => rfl
+  | some i =>
+    dsimp only
+    apply bind_congr_right; intro _
+    cases dual with
+    | false =>
+      rw [ite_cond_eq_false _ _ (eq_false Bool.false_ne_true), ite_cond_eq_false _ _ (eq_false Bool.false_ne_true)]
+    | true =>
+      rw [ite_cond_eq_true _ _ (eq_true rfl), ite_cond_eq_true _ _ (eq_true rfl)]
+      apply bind_congr_both _ (fun _ => rfl)
+      repeat (apply bind_congr_right; intro _)
+      exact Decic_mul_m31_eq_of_rhs_lt _ _ hq
 
 theorem eq_f5w24_rank_fold_g_loop : AspisV2ProverPin8.f5w24_rank.fold_g_loop = AspisV2Prover.f5w24_rank.fold_g_loop := by
   unfold AspisV2ProverPin8.f5w24_rank.fold_g_loop AspisV2Prover.f5w24_rank.fold_g_loop
@@ -6422,46 +6106,6 @@ theorem eq_f5w24_rank_ranks_joint_g_loop4_body : AspisV2ProverPin8.f5w24_rank.ra
 theorem eq_f5w24_rank_ranks_joint_g_loop4 : AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop4 = AspisV2Prover.f5w24_rank.ranks_joint_g_loop4 := by
   unfold AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop4 AspisV2Prover.f5w24_rank.ranks_joint_g_loop4
   try simp only [eq_f5w24_rank_ranks_joint_g_loop4_body]
-  try rfl
-
-theorem eq_f5w24_rank_ranks_joint_g_loop5_loop0_loop0_loop0_body : AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5_loop0_loop0_loop0.body = AspisV2Prover.f5w24_rank.ranks_joint_g_loop5_loop0_loop0_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5_loop0_loop0_loop0.body AspisV2Prover.f5w24_rank.ranks_joint_g_loop5_loop0_loop0_loop0.body
-  try simp only [eq_aspis_core_field_decic_Decic_mul_m31]
-  try rfl
-
-theorem eq_f5w24_rank_ranks_joint_g_loop5_loop0_loop0_loop0 : AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5_loop0_loop0_loop0 = AspisV2Prover.f5w24_rank.ranks_joint_g_loop5_loop0_loop0_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5_loop0_loop0_loop0 AspisV2Prover.f5w24_rank.ranks_joint_g_loop5_loop0_loop0_loop0
-  try simp only [eq_f5w24_rank_ranks_joint_g_loop5_loop0_loop0_loop0_body]
-  try rfl
-
-theorem eq_f5w24_rank_ranks_joint_g_loop5_loop0_loop0_body : AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5_loop0_loop0.body = AspisV2Prover.f5w24_rank.ranks_joint_g_loop5_loop0_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5_loop0_loop0.body AspisV2Prover.f5w24_rank.ranks_joint_g_loop5_loop0_loop0.body
-  try simp only [eq_f5w24_rank_ranks_joint_g_loop5_loop0_loop0_loop0]
-  try rfl
-
-theorem eq_f5w24_rank_ranks_joint_g_loop5_loop0_loop0 : AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5_loop0_loop0 = AspisV2Prover.f5w24_rank.ranks_joint_g_loop5_loop0_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5_loop0_loop0 AspisV2Prover.f5w24_rank.ranks_joint_g_loop5_loop0_loop0
-  try simp only [eq_f5w24_rank_ranks_joint_g_loop5_loop0_loop0_body]
-  try rfl
-
-theorem eq_f5w24_rank_ranks_joint_g_loop5_loop0_body : AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5_loop0.body = AspisV2Prover.f5w24_rank.ranks_joint_g_loop5_loop0.body := by
-  unfold AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5_loop0.body AspisV2Prover.f5w24_rank.ranks_joint_g_loop5_loop0.body
-  try simp only [eq_aspis_core_field_decic_Decic_Insts_CoreCloneClone, eq_aspis_core_field_decic_Decic_ZERO, eq_f5w24_rank_ranks_joint_g_push_batch_g, eq_f5w24_rank_ranks_joint_g_loop5_loop0_loop0]
-  try rfl
-
-theorem eq_f5w24_rank_ranks_joint_g_loop5_loop0 : AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5_loop0 = AspisV2Prover.f5w24_rank.ranks_joint_g_loop5_loop0 := by
-  unfold AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5_loop0 AspisV2Prover.f5w24_rank.ranks_joint_g_loop5_loop0
-  try simp only [eq_f5w24_rank_ranks_joint_g_loop5_loop0_body]
-  try rfl
-
-theorem eq_f5w24_rank_ranks_joint_g_loop5_body : AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5.body = AspisV2Prover.f5w24_rank.ranks_joint_g_loop5.body := by
-  unfold AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5.body AspisV2Prover.f5w24_rank.ranks_joint_g_loop5.body
-  try simp only [eq_aspis_core_r0_Error_Insts_CoreFmtDebug, eq_aspis_core_r0_domain_FibreIndex_new, eq_f5w24_rank_basis_m31, eq_f5w24_rank_ranks_joint_g_loop5_loop0, eq_fast_domain_line_node]
-  try rfl
-
-theorem eq_f5w24_rank_ranks_joint_g_loop5 : AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5 = AspisV2Prover.f5w24_rank.ranks_joint_g_loop5 := by
-  unfold AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop5 AspisV2Prover.f5w24_rank.ranks_joint_g_loop5
-  try simp only [eq_f5w24_rank_ranks_joint_g_loop5_body]
   try rfl
 
 theorem eq_f5w24_rank_ranks_joint_g_loop6_loop0_loop0_body : AspisV2ProverPin8.f5w24_rank.ranks_joint_g_loop6_loop0_loop0.body = AspisV2Prover.f5w24_rank.ranks_joint_g_loop6_loop0_loop0.body := by

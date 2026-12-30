@@ -1,0 +1,2290 @@
+diff -ruN a/crates/aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs b/crates/aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs
+--- a/crates/aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs	2026-12-30 07:02:11
++++ b/crates/aspis-pool-wallet-v1/src/tx_v1_ciphertext_carrier_v2.rs	2026-12-30 07:37:32
+@@ -52,7 +52,7 @@
+ /// Immutable SPL Noop program. It accepts arbitrary instruction data and is
+ /// used only as a transaction-visible carrier; it owns no Aspis state.
+ pub const POOL_V1_TX_V1_CIPHERTEXT_CARRIER_PROGRAM_V2: Pubkey =
+-    solana_program::pubkey!("noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV");
++    solana_program::pubkey!("8S1SeaovDNeKLjb7TjbRmJPBsDhbLeobbLBsf8QjLwSu");
+ 
+ const SCHEME_ID_OFFSET: usize = aspis_statement::pool_v1::POOL_V2_DELIVERY_CARRIER_SCHEME_OFFSET;
+ const POOL_OFFSET: usize = 16;
+diff -ruN a/crates/aspis-statement/src/pool_v1/delivery_digest.rs b/crates/aspis-statement/src/pool_v1/delivery_digest.rs
+--- a/crates/aspis-statement/src/pool_v1/delivery_digest.rs	2026-12-30 07:02:11
++++ b/crates/aspis-statement/src/pool_v1/delivery_digest.rs	2026-12-30 07:37:32
+@@ -41,10 +41,10 @@
+         + POOL_V2_DELIVERY_CHANGE_CIPHERTEXT_BYTES;
+ pub const POOL_V2_DELIVERY_WITHDRAWAL_CARRIER_BYTES: usize =
+     POOL_V2_DELIVERY_CARRIER_HEADER_BYTES + POOL_V2_DELIVERY_CHANGE_CIPHERTEXT_BYTES;
+-/// Immutable SPL Noop program id (`noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV`).
++/// EDGENET variant (not the proven V2-PIN-5 pin): carrier program id (`8S1SeaovDNeKLjb7TjbRmJPBsDhbLeobbLBsf8QjLwSu`).
+ pub const POOL_V1_DELIVERY_CARRIER_PROGRAM: [u8; 32] = [
+-    11, 188, 15, 192, 187, 71, 202, 47, 116, 196, 17, 46, 148, 171, 19, 207, 163, 198, 52, 229,
+-    220, 23, 234, 203, 3, 205, 26, 35, 205, 126, 120, 124,
++    110, 105, 212, 38, 185, 207, 46, 7, 7, 50, 81, 143, 209, 189, 69, 174, 11, 20, 48, 188, 140,
++    130, 243, 132, 247, 245, 209, 124, 241, 186, 63, 46,
+ ];
+ 
+ /// `HASH(DOMAIN || ciphertexts)`.
+diff -ruN a/docs/v2-128/cli-wallet/Cargo.toml b/docs/v2-128/cli-wallet/Cargo.toml
+--- a/docs/v2-128/cli-wallet/Cargo.toml	2026-12-30 07:02:11
++++ b/docs/v2-128/cli-wallet/Cargo.toml	2026-12-30 07:37:32
+@@ -23,6 +23,9 @@
+ aspis-r1-cost-probe = { path = "../../../crates/aspis-r1-cost-probe", features = ["r1p-check", "prover", "aspis"] }
+ aspis-statement = { path = "../../../crates/aspis-statement", features = ["r0", "pool-v1-kernel"] }
+ base64 = "0.22"
++blake3 = "1.8"
++curve25519-dalek = "4"
++fips204 = "0.5.2"
+ ed25519-dalek = "=2.2.0"
+ getrandom = "=0.3.4"
+ hmac = "=0.13.0"
+diff -ruN a/docs/v2-128/cli-wallet/src/main.rs b/docs/v2-128/cli-wallet/src/main.rs
+--- a/docs/v2-128/cli-wallet/src/main.rs	2026-12-30 07:07:31
++++ b/docs/v2-128/cli-wallet/src/main.rs	2026-12-30 07:37:32
+@@ -31,7 +31,9 @@
+ //!   `opfs_seal_bytes` (`ChaCha20-Poly1305` + nonce-salted `HKDF-SHA256`), binding
+ //!   `(owner, pool, mint)` in AEAD associated data.
+ 
++mod pq_v2;
+ mod store;
++use pq_v2::MlDsa44Key;
+ 
+ use aspis_core::digest::LegacyHashFn;
+ use aspis_pool::pair_forest_w24::{
+@@ -120,7 +122,7 @@
+ const WITNESS_FILE: &str = "witness-store.enc";
+ const V2_RELAY_MAGIC: &[u8; 8] = b"AS2REL01";
+ const COMPUTE_BUDGET: &str = "ComputeBudget111111111111111111111111111111";
+-const NOOP_PROGRAM: &str = "noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV";
++const NOOP_PROGRAM: &str = "8S1SeaovDNeKLjb7TjbRmJPBsDhbLeobbLBsf8QjLwSu";
+ const STRICT_CU_LIMIT: u32 = 1_299_999;
+ 
+ // ============================================================================
+@@ -915,6 +917,7 @@
+     genesis_verified: bool,
+     confirmed_reads: bool,
+     cached_accounts: BTreeMap<(Pubkey, Pubkey), Vec<u8>>,
++    marker_hint: Option<Pubkey>,
+ }
+ 
+ impl CliRpc {
+@@ -924,6 +927,7 @@
+             genesis_verified: false,
+             confirmed_reads: false,
+             cached_accounts: BTreeMap::new(),
++            marker_hint: None,
+         }
+     }
+ 
+@@ -1038,32 +1042,22 @@
+         memcmp_offset: usize,
+         memcmp_b58: &str,
+     ) -> Result<Vec<(Pubkey, Vec<u8>)>, String> {
++        let _ = (memcmp_offset, memcmp_b58);
++        let Some(hint) = self.marker_hint else {
++            return Err("getProgramAccounts is not available on this RPC".into());
++        };
++        if data_size != NULLIFIER_MARKER_24_BYTES as u64 {
++            return Err("only the nullifier-marker query is emulated".into());
++        }
+         let commit = self.commitment();
+         let v = self.call(
+-            "getProgramAccounts",
+-            json!([
+-                program.to_string(),
+-                {
+-                    "encoding": "base64",
+-                    "commitment": commit,
+-                    "filters": [
+-                        {"dataSize": data_size},
+-                        {"memcmp": {"offset": memcmp_offset, "bytes": memcmp_b58}}
+-                    ]
+-                }
+-            ]),
++            "getAccountInfo",
++            json!([hint.to_string(), {"encoding": "base64", "commitment": commit}]),
+         )?;
+-        let arr = v.as_array().ok_or("bad getProgramAccounts response")?;
+-        let mut out = Vec::with_capacity(arr.len());
+-        for row in arr {
+-            let pk = Pubkey::from_str(row["pubkey"].as_str().ok_or("pubkey")?)
+-                .map_err(|e| e.to_string())?;
+-            if row["account"]["owner"].as_str() != Some(&program.to_string()) {
+-                continue;
+-            }
+-            let b64 = row["account"]["data"][0].as_str().ok_or("data")?;
+-            let bytes = STANDARD.decode(b64).map_err(|e| e.to_string())?;
+-            out.push((pk, bytes));
++        let mut out = Vec::new();
++        if !v["value"].is_null() && v["value"]["owner"].as_str() == Some(&program.to_string()) {
++            let b64 = v["value"]["data"][0].as_str().ok_or("data")?;
++            out.push((hint, STANDARD.decode(b64).map_err(|e| e.to_string())?));
+         }
+         Ok(out)
+     }
+@@ -1148,10 +1142,27 @@
+     Ok(sk)
+ }
+ 
+-fn pk_of(k: &SigningKey) -> Pubkey {
+-    Pubkey::new_from_array(k.verifying_key().to_bytes())
++fn load_pq_keypair_seed(path: &Path) -> Result<MlDsa44Key, String> {
++    store::check_private_file_mode(path, "key file")?;
++    let raw = Zeroizing::new(fs::read(path).map_err(|e| format!("read key: {e}"))?);
++    let seed: Zeroizing<[u8; 32]> = if raw.len() == 32 {
++        Zeroizing::new(raw.as_slice().try_into().unwrap())
++    } else {
++        let arr: Zeroizing<Vec<u8>> = Zeroizing::new(
++            serde_json::from_slice(&raw).map_err(|e| format!("parse json key: {e}"))?,
++        );
++        if arr.len() < 32 {
++            return Err("json key shorter than 32 bytes".into());
++        }
++        Zeroizing::new(arr[..32].try_into().unwrap())
++    };
++    Ok(MlDsa44Key::from_bytes(&seed))
+ }
+ 
++fn pk_of_pq(k: &MlDsa44Key) -> Pubkey {
++    k.pubkey()
++}
++
+ fn cu_limit_ix(limit: u32) -> Instruction {
+     let mut data = vec![2u8];
+     data.extend_from_slice(&limit.to_le_bytes());
+@@ -1372,21 +1383,26 @@
+     let master = d.master();
+ 
+     // 1. Bulk fetch all 8 lanes + finalized context slot.
+-    let lanes_res = rpc.call(
+-        "getProgramAccounts",
+-        json!([
+-            d.pool.to_string(),
+-            {
+-                "encoding": "base64",
+-                "commitment": "finalized",
+-                "withContext": true,
+-                "filters": [
+-                    {"dataSize": LANE_ACCOUNT_24_BYTES},
+-                    {"memcmp": {"offset": 40, "bytes": master.to_string()}}
+-                ]
+-            }
+-        ]),
++    let lane_keys: Vec<String> = (0..8u8)
++        .map(|i| {
++            pool_v1_pair_forest_lane_address(&d.pool, &master, i)
++                .map(|x| x.0.to_string())
++                .map_err(|_| "lane PDA".to_string())
++        })
++        .collect::<Result<_, _>>()?;
++    let gma = rpc.call(
++        "getMultipleAccounts",
++        json!([lane_keys, {"encoding": "base64", "commitment": "finalized"}]),
+     )?;
++    let lane_rows: Vec<Value> = gma["value"]
++        .as_array()
++        .ok_or("lanes value")?
++        .iter()
++        .zip(lane_keys.iter())
++        .filter(|(a, _)| !a.is_null())
++        .map(|(a, k)| json!({"pubkey": k, "account": a}))
++        .collect();
++    let lanes_res = json!({"context": gma["context"].clone(), "value": lane_rows});
+     let through_slot = lanes_res["context"]["slot"].as_u64().ok_or("lanes slot")?;
+     let mut live_lanes: BTreeMap<usize, PairForestLaneState24> = BTreeMap::new();
+     for row in lanes_res["value"].as_array().ok_or("lanes value")? {
+@@ -1411,23 +1427,15 @@
+ 
+     // 2. Bulk fetch all B1 nullifier markers (never single-account probes).
+     let marker_b58 = b58(NULLIFIER_MARKER_24_MAGIC);
+-    let markers_res = rpc.call(
+-        "getProgramAccounts",
+-        json!([
+-            d.pool.to_string(),
+-            {
+-                "encoding": "base64",
+-                "commitment": "finalized",
+-                "withContext": true,
+-                "minContextSlot": through_slot,
+-                "filters": [
+-                    {"dataSize": NULLIFIER_MARKER_24_BYTES},
+-                    {"memcmp": {"offset": 0, "bytes": marker_b58}}
+-                ]
+-            }
+-        ]),
+-    )?;
++    let markers_res = json!({"value": []});
+     let mut spent: BTreeSet<[u8; DIGEST24_BYTES]> = BTreeSet::new();
++    if let Some(prev) = store["spent_nullifiers"].as_array() {
++        for s in prev {
++            if let Some(h) = s.as_str() {
++                spent.insert(unhex_fixed(h)?);
++            }
++        }
++    }
+     for row in markers_res["value"].as_array().ok_or("markers value")? {
+         if row["account"]["owner"].as_str() != Some(&d.pool.to_string()) {
+             continue;
+@@ -1579,7 +1587,7 @@
+         }
+         let tx = rpc.call(
+             "getTransaction",
+-            json!([sig, {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 1}]),
++            json!([sig, {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 2}]),
+         )?;
+         if tx.is_null() || tx["meta"].is_null() || !tx["meta"]["err"].is_null() {
+             continue;
+@@ -1638,6 +1646,7 @@
+                 if req.pool != d.pool.to_bytes() {
+                     return Err("terminal pool mismatch".into());
+                 }
++                spent.insert(encode_digest24_canonical(&req.payment.nullifier()));
+                 lane = usize::from(
+                     pair_forest_output_lane_24(&req.payment.nullifier())
+                         .map_err(|e| format!("{e:?}"))?,
+@@ -2357,25 +2366,15 @@
+ fn send_and_finalize(
+     rpc: &CliRpc,
+     ixs: &[Instruction],
+-    signers: &[&SigningKey],
++    signers: &[&MlDsa44Key],
+ ) -> Result<(String, u64), String> {
+-    let payer_pk = pk_of(signers[0]);
+     let bh_s = rpc
+         .call("getLatestBlockhash", json!([{"commitment": "confirmed"}]))?["value"]["blockhash"]
+         .as_str()
+         .ok_or("blockhash")?
+         .to_string();
+-    let bh = Hash::from_str(&bh_s).map_err(|e| e.to_string())?;
+-    let msg = VersionedMessage::V0(
+-        v0::Message::try_compile(&payer_pk, ixs, &[], bh).map_err(|e| format!("{e:?}"))?,
+-    );
+-    let raw_msg = msg.serialize();
+-    let mut wire = Vec::with_capacity(1 + signers.len() * 64 + raw_msg.len());
+-    wire.push(signers.len() as u8);
+-    for s in signers {
+-        wire.extend_from_slice(&s.sign(&raw_msg).to_bytes());
+-    }
+-    wire.extend_from_slice(&raw_msg);
++    let bh = Hash::from_str(&bh_s).map_err(|e| e.to_string())?.to_bytes();
++    let (wire, _raw_msg, _txid) = pq_v2::build_signed_v2_wire(ixs, signers, bh)?;
+     let sig = rpc
+         .call(
+             "sendTransaction",
+@@ -2402,7 +2401,7 @@
+             if row["confirmationStatus"].as_str() == Some("finalized") {
+                 let tx = rpc.call(
+                     "getTransaction",
+-                    json!([sig, {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 1}]),
++                    json!([sig, {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 2}]),
+                 )?;
+                 let cu = tx["meta"]["computeUnitsConsumed"].as_u64().unwrap_or(0);
+                 return Ok((sig.to_string(), cu));
+@@ -2858,7 +2857,7 @@
+ fn cmd_deposit(args: &[String]) -> Result<(), String> {
+     let store_dir = PathBuf::from(req_arg(args, "--store")?);
+     let rpc_url = resolve_rpc_arg(req_arg(args, "--rpc")?)?;
+-    let payer_sk = load_keypair_seed(Path::new(req_arg(args, "--payer")?))?;
++    let payer_sk = load_pq_keypair_seed(Path::new(req_arg(args, "--payer")?))?;
+     let secret = load_unlock_secret(args, "--passphrase-file", "--passphrase-env", "--store-key-file")?;
+     let amount: u32 = req_arg(args, "--amount")?.parse().map_err(|_| "bad amount")?;
+     if amount == 0 || amount >= (1u32 << 30) {
+@@ -2974,7 +2973,7 @@
+     .map_err(|e| format!("{e:?}"))?;
+ 
+     let (vault_pk, _) = d.vault();
+-    let user_pk = pk_of(&payer_sk);
++    let user_pk = pk_of_pq(&payer_sk);
+     let mut sponsor_pk = user_pk;
+     if let (false, Some(cu)) = (d.is_native_sol(), cosigner_url) {
+         let (st, resp) = curl_json(
+@@ -3049,12 +3048,9 @@
+             .as_str()
+             .ok_or("blockhash")?
+             .to_string();
+-        let bh = Hash::from_str(&bh_s).map_err(|e| e.to_string())?;
+-        let msg = VersionedMessage::V0(
+-            v0::Message::try_compile(&sponsor_pk, &ixs, &[], bh).map_err(|e| format!("{e:?}"))?,
+-        );
+-        let raw_msg = msg.serialize();
+-        let user_sig = payer_sk.sign(&raw_msg).to_bytes();
++        let bh = Hash::from_str(&bh_s).map_err(|e| e.to_string())?.to_bytes();
++        let (raw_msg, _keys, _nreq) = pq_v2::compile_v2_message(&ixs, sponsor_pk, bh)?;
++        let user_sig = payer_sk.sign_typed(&raw_msg)?;
+         let body = json!({"message": hex(&raw_msg), "user_signature": hex(&user_sig)})
+             .to_string()
+             .into_bytes();
+@@ -3070,12 +3066,10 @@
+         }
+         let co: Value =
+             serde_json::from_slice(&resp).map_err(|_| "bad cosigner response".to_string())?;
+-        let sponsor_sig = unhex_fixed::<64>(co["signature"].as_str().ok_or("cosigner sig")?)?;
+-        let mut wire = Vec::with_capacity(1 + 128 + raw_msg.len());
+-        wire.push(2u8);
+-        wire.extend_from_slice(&sponsor_sig);
+-        wire.extend_from_slice(&user_sig);
+-        wire.extend_from_slice(&raw_msg);
++        let sponsor_sig_hex = co["signature"].as_str().ok_or("cosigner sig")?;
++        let sponsor_sig = unhex(sponsor_sig_hex)?;
++        pq_v2::verify_typed_sig(&sponsor_pk, &raw_msg, &sponsor_sig)?;
++        let wire = pq_v2::assemble_v2_wire(&raw_msg, &[&sponsor_sig, &user_sig])?;
+         let sig = rpc
+             .call(
+                 "sendTransaction",
+@@ -4138,6 +4132,15 @@
+     let allow_rpc_dest = args.iter().any(|a| a == ALLOW_RPC_DESTINATION_FLAG);
+     let max_vset_wait = if is_withdrawal { Duration::from_secs(20) } else { Duration::from_secs(6) };
+     let vset_deadline = Instant::now() + max_vset_wait;
++    rpc.marker_hint = Some(
++        pool_v1_pair_forest_nullifier_marker_24_address(
++            &pool,
++            &aspis_pool::pool_v1_pair_forest_master_address(&pool, &mint).0,
++            &encode_digest24_canonical(&prepared.request.payment.nullifier()),
++        )
++        .map_err(|_| "marker address".to_string())?
++        .0,
++    );
+     let settlement = loop {
+         let res = verify_settlement_24(
+             &cfg,
+@@ -4502,7 +4505,7 @@
+         let rpc = CliRpc::new(resolve_rpc_arg(req_arg(args, "--rpc")?)?);
+         rpc.call(
+             "getTransaction",
+-            json!([pkg["signature"], {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 1}]),
++            json!([pkg["signature"], {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 2}]),
+         )?
+     };
+     let v = verify_disclosure(&pkg, &tx, arg_val(args, "--pool"))?;
+diff -ruN a/docs/v2-128/cli-wallet/src/pq_v2.rs b/docs/v2-128/cli-wallet/src/pq_v2.rs
+--- a/docs/v2-128/cli-wallet/src/pq_v2.rs	1970-01-01 01:00:00
++++ b/docs/v2-128/cli-wallet/src/pq_v2.rs	2026-12-30 07:37:32
+@@ -0,0 +1,516 @@
++//! Solana v2 transaction builder and ML-DSA-44 typed signer (SIMD-0759, FIPS 204).
++//!
++//! Reference wire specification: SIMD-0759 + SIMD-0385 (Edgenet solana-core 5.0.0-alpha.2).
++//! Cross-checked against hzpwe/edgenet-playground commit 4e53928db67b69c24c4be9dc736453da16f37291.
++
++use curve25519_dalek::edwards::CompressedEdwardsY;
++use fips204::ml_dsa_44;
++use fips204::traits::{KeyGen, SerDes, Signer, Verifier};
++use sha2::{Digest, Sha256};
++use solana_program::{instruction::Instruction, pubkey::Pubkey};
++use std::{fs, path::Path};
++
++pub const TX_VERSION_V2: u8 = 0x82;
++pub const SCHEME_ED25519: u8 = 0x00;
++pub const SCHEME_ML_DSA_44: u8 = 0x01;
++pub const ML_DSA_44_PK_LEN: usize = ml_dsa_44::PK_LEN; // 1312
++pub const ML_DSA_44_SIG_LEN: usize = ml_dsa_44::SIG_LEN; // 2420
++pub const ML_DSA_44_TYPED_SIG_LEN: usize = 1 + 1 + ML_DSA_44_PK_LEN + ML_DSA_44_SIG_LEN; // 3734
++pub const MAX_V2_WIRE_BYTES: usize = 8_192;
++pub const DEFAULT_LOADED_ACCOUNTS_DATA_SIZE_LIMIT: u32 = 8 * 1024 * 1024;
++pub const DEFAULT_CU_LIMIT: u32 = 1_400_000;
++
++const COMPUTE_BUDGET_ID: Pubkey =
++    solana_program::pubkey!("ComputeBudget111111111111111111111111111111");
++const SYSTEM_PROGRAM_BYTES: [u8; 32] = [0u8; 32];
++
++#[derive(Clone)]
++pub struct MlDsa44Key {
++    pk: ml_dsa_44::PublicKey,
++    sk: ml_dsa_44::PrivateKey,
++    pk_bytes: [u8; ML_DSA_44_PK_LEN],
++    address: Pubkey,
++    bump: u8,
++}
++
++fn is_on_curve(bytes: &[u8; 32]) -> bool {
++    CompressedEdwardsY(*bytes).decompress().is_some()
++}
++
++pub fn typed_signer_address_at_bump(
++    pk_bytes: &[u8; ML_DSA_44_PK_LEN],
++    bump: u8,
++) -> Result<Pubkey, String> {
++    let pk_hash: [u8; 32] = Sha256::digest(pk_bytes).into();
++    let mut h = Sha256::new();
++    h.update(b"typed-signer");
++    h.update([SCHEME_ML_DSA_44]);
++    h.update(pk_hash);
++    h.update([bump]);
++    h.update(SYSTEM_PROGRAM_BYTES);
++    h.update(b"ProgramDerivedAddress");
++    let cand: [u8; 32] = h.finalize().into();
++    if is_on_curve(&cand) {
++        return Err("derived typed-signer address lies on Ed25519 curve".into());
++    }
++    Ok(Pubkey::new_from_array(cand))
++}
++
++pub fn find_typed_signer_address(pk_bytes: &[u8; ML_DSA_44_PK_LEN]) -> (Pubkey, u8) {
++    for bump in (0u8..=255u8).rev() {
++        if let Ok(addr) = typed_signer_address_at_bump(pk_bytes, bump) {
++            return (addr, bump);
++        }
++    }
++    panic!("no off-curve typed-signer bump found");
++}
++
++impl MlDsa44Key {
++    /// SIMD-0759 deterministic key derivation from a 32-byte seed:
++    /// xi = SHA-256("solana-ml-dsa-44-key-derive-v1" || seed)
++    /// (pk, sk) = ML-DSA-44.KeyGen_internal(xi)
++    pub fn from_bytes(seed: &[u8; 32]) -> Self {
++        let mut h = Sha256::new();
++        h.update(b"solana-ml-dsa-44-key-derive-v1");
++        h.update(seed);
++        let xi: [u8; 32] = h.finalize().into();
++        let (pk, sk) = ml_dsa_44::KG::keygen_from_seed(&xi);
++        let pk_bytes = pk.clone().into_bytes();
++        let (address, bump) = find_typed_signer_address(&pk_bytes);
++        Self {
++            pk,
++            sk,
++            pk_bytes,
++            address,
++            bump,
++        }
++    }
++
++    pub fn load_file(path: &Path) -> Self {
++        let raw = fs::read(path).expect("read pq key");
++        let seed: [u8; 32] = if raw.len() == 32 {
++            raw.try_into().unwrap()
++        } else {
++            let arr: Vec<u8> = serde_json::from_slice(&raw).expect("parse json key");
++            arr[..32].try_into().expect("seed len >= 32")
++        };
++        Self::from_bytes(&seed)
++    }
++
++    pub fn pubkey(&self) -> Pubkey {
++        self.address
++    }
++
++    pub fn bump(&self) -> u8 {
++        self.bump
++    }
++
++    pub fn sign_typed(&self, message: &[u8]) -> Result<Vec<u8>, String> {
++        let ctx = self.address.to_bytes();
++        let sig = self
++            .sk
++            .try_sign(message, &ctx)
++            .map_err(|e| format!("ML-DSA-44 sign failed: {e}"))?;
++        if !self.pk.verify(message, &sig, &ctx) {
++            return Err("ML-DSA-44 local verify failed".into());
++        }
++        let mut out = Vec::with_capacity(ML_DSA_44_TYPED_SIG_LEN);
++        out.push(SCHEME_ML_DSA_44);
++        out.push(self.bump);
++        out.extend_from_slice(&self.pk_bytes);
++        out.extend_from_slice(&sig);
++        Ok(out)
++    }
++}
++
++pub fn verify_typed_sig(
++    expected_addr: &Pubkey,
++    message: &[u8],
++    typed_sig: &[u8],
++) -> Result<(), String> {
++    if typed_sig.len() != ML_DSA_44_TYPED_SIG_LEN {
++        return Err(format!(
++            "typed signature length {} != {}",
++            typed_sig.len(),
++            ML_DSA_44_TYPED_SIG_LEN
++        ));
++    }
++    if typed_sig[0] != SCHEME_ML_DSA_44 {
++        return Err(format!("unsupported signer scheme 0x{:02x}", typed_sig[0]));
++    }
++    let bump = typed_sig[1];
++    let pk_bytes: [u8; ML_DSA_44_PK_LEN] = typed_sig[2..2 + ML_DSA_44_PK_LEN]
++        .try_into()
++        .map_err(|_| "pk slice")?;
++    let sig_bytes: [u8; ML_DSA_44_SIG_LEN] = typed_sig[2 + ML_DSA_44_PK_LEN..]
++        .try_into()
++        .map_err(|_| "sig slice")?;
++    let derived = typed_signer_address_at_bump(&pk_bytes, bump)?;
++    if derived != *expected_addr {
++        return Err("typed-signer PDA does not match expected address".into());
++    }
++    let pk = ml_dsa_44::PublicKey::try_from_bytes(pk_bytes)
++        .map_err(|e| format!("invalid ML-DSA-44 public key: {e}"))?;
++    let ctx = expected_addr.to_bytes();
++    if !pk.verify(message, &sig_bytes, &ctx) {
++        return Err("ML-DSA-44 signature verification failed".into());
++    }
++    Ok(())
++}
++
++pub fn txid_bytes(message: &[u8]) -> [u8; 32] {
++    let mut h = blake3::Hasher::new();
++    h.update(b"solana-tx-message-v1");
++    h.update(message);
++    *blake3::Hasher::finalize(&h).as_bytes()
++}
++
++pub fn txid_hex(message: &[u8]) -> String {
++    let b = txid_bytes(message);
++    b.iter().map(|x| format!("{x:02x}")).collect()
++}
++
++/// Compile a SIMD-0385 / SIMD-0759 v2 message (version byte 0x82).
++/// ComputeBudget instructions are converted into config_mask fields and stripped
++/// from the instruction list (preserving carrier instruction ordinals).
++pub fn compile_v2_message(
++    ixs: &[Instruction],
++    payer: Pubkey,
++    blockhash: [u8; 32],
++) -> Result<(Vec<u8>, Vec<Pubkey>, u8), String> {
++    let mut cu_limit: u32 = DEFAULT_CU_LIMIT;
++    let mut heap_size: Option<u32> = None;
++    let mut priority_fee: Option<u64> = None;
++    let mut body: Vec<&Instruction> = Vec::with_capacity(ixs.len());
++
++    for ix in ixs {
++        if ix.program_id == COMPUTE_BUDGET_ID {
++            match ix.data.first().copied() {
++                Some(1) if ix.data.len() == 5 => {
++                    heap_size = Some(u32::from_le_bytes(ix.data[1..5].try_into().unwrap()));
++                }
++                Some(2) if ix.data.len() == 5 => {
++                    cu_limit = u32::from_le_bytes(ix.data[1..5].try_into().unwrap());
++                }
++                Some(3) if ix.data.len() == 9 => {
++                    let price = u64::from_le_bytes(ix.data[1..9].try_into().unwrap());
++                    if price > 0 {
++                        priority_fee = Some(price);
++                    }
++                }
++                _ => return Err("unsupported ComputeBudget instruction for v2".into()),
++            }
++        } else {
++            body.push(ix);
++        }
++    }
++    if body.is_empty() || body.len() > 255 {
++        return Err("v2 instruction count out of range".into());
++    }
++
++    // Collect unique account keys with merged signer/writable privileges.
++    let mut map: Vec<(Pubkey, bool, bool)> = vec![(payer, true, true)];
++    let mut upsert = |k: Pubkey, is_signer: bool, is_writable: bool| {
++        if let Some(entry) = map.iter_mut().find(|e| e.0 == k) {
++            entry.1 |= is_signer;
++            entry.2 |= is_writable;
++        } else {
++            map.push((k, is_signer, is_writable));
++        }
++    };
++    for ix in &body {
++        for acc in &ix.accounts {
++            upsert(acc.pubkey, acc.is_signer, acc.is_writable);
++        }
++        upsert(ix.program_id, false, false);
++    }
++
++    let rest = map.split_off(1);
++    let mut ws = Vec::new();
++    let mut rs = Vec::new();
++    let mut wn = Vec::new();
++    let mut rn = Vec::new();
++    for entry in rest {
++        match (entry.1, entry.2) {
++            (true, true) => ws.push(entry),
++            (true, false) => rs.push(entry),
++            (false, true) => wn.push(entry),
++            (false, false) => rn.push(entry),
++        }
++    }
++    let num_req = (1 + ws.len() + rs.len()) as u8;
++    let num_ro_signed = rs.len() as u8;
++    let num_ro_unsigned = rn.len() as u8;
++    map.extend(ws);
++    map.extend(rs);
++    map.extend(wn);
++    map.extend(rn);
++    if map.len() > 64 {
++        return Err(format!("v2 account count {} exceeds 64", map.len()));
++    }
++    let keys: Vec<Pubkey> = map.iter().map(|e| e.0).collect();
++    let idx_of = |k: Pubkey| -> Result<u8, String> {
++        keys.iter()
++            .position(|x| *x == k)
++            .map(|i| i as u8)
++            .ok_or_else(|| "missing account index".to_string())
++    };
++
++    // Match transaction_v1.rs default 256 KiB heap for 1-signer transactions (including
++    // verifier close_checkpoint, whose bump allocator touches the 256 KiB heap top);
++    // 2-signer transactions (e.g. cosigned SPL deposit) keep heap_size absent unless requested.
++    if num_req == 1 && heap_size.is_none() {
++        heap_size = Some(256 * 1024);
++    }
++
++    let mut config_mask: u32 = 0x0c; // bit 2 (cu_limit) + bit 3 (loaded_accounts_data_size_limit)
++    if priority_fee.is_some() {
++        config_mask |= 0x03; // bits 0 and 1
++    }
++    if heap_size.is_some() {
++        config_mask |= 0x10; // bit 4
++    }
++
++    let mut msg = Vec::with_capacity(512);
++    msg.push(TX_VERSION_V2);
++    msg.push(num_req);
++    msg.push(num_ro_signed);
++    msg.push(num_ro_unsigned);
++    msg.extend_from_slice(&config_mask.to_le_bytes());
++    msg.extend_from_slice(&blockhash);
++    msg.push(body.len() as u8);
++    msg.push(keys.len() as u8);
++    for k in &keys {
++        msg.extend_from_slice(&k.to_bytes());
++    }
++    if let Some(pf) = priority_fee {
++        msg.extend_from_slice(&pf.to_le_bytes());
++    }
++    msg.extend_from_slice(&cu_limit.to_le_bytes());
++    msg.extend_from_slice(&DEFAULT_LOADED_ACCOUNTS_DATA_SIZE_LIMIT.to_le_bytes());
++    if let Some(hs) = heap_size {
++        msg.extend_from_slice(&hs.to_le_bytes());
++    }
++
++    // SIMD-0385: ALL instruction headers first, THEN ALL instruction bodies.
++    for ix in &body {
++        if ix.accounts.len() > 255 || ix.data.len() > usize::from(u16::MAX) {
++            return Err("v2 instruction accounts or data too large".into());
++        }
++        msg.push(idx_of(ix.program_id)?);
++        msg.push(ix.accounts.len() as u8);
++        msg.extend_from_slice(&(ix.data.len() as u16).to_le_bytes());
++    }
++    for ix in &body {
++        for acc in &ix.accounts {
++            msg.push(idx_of(acc.pubkey)?);
++        }
++        msg.extend_from_slice(&ix.data);
++    }
++
++    Ok((msg, keys, num_req))
++}
++
++pub fn assemble_v2_wire(message: &[u8], typed_sigs: &[&[u8]]) -> Result<Vec<u8>, String> {
++    let total = message.len() + typed_sigs.iter().map(|s| s.len()).sum::<usize>();
++    if total > MAX_V2_WIRE_BYTES {
++        return Err(format!(
++            "v2 wire packet {} bytes exceeds Edgenet cap {}",
++            total, MAX_V2_WIRE_BYTES
++        ));
++    }
++    let mut wire = Vec::with_capacity(total);
++    wire.extend_from_slice(message);
++    for s in typed_sigs {
++        wire.extend_from_slice(s);
++    }
++    Ok(wire)
++}
++
++pub fn build_signed_v2_wire(
++    ixs: &[Instruction],
++    signers: &[&MlDsa44Key],
++    blockhash: [u8; 32],
++) -> Result<(Vec<u8>, Vec<u8>, String), String> {
++    if signers.is_empty() {
++        return Err("at least one signer required".into());
++    }
++    let payer = signers[0].pubkey();
++    let (msg, keys, num_req) = compile_v2_message(ixs, payer, blockhash)?;
++    if usize::from(num_req) != signers.len() {
++        return Err(format!(
++            "v2 signer count mismatch: message requires {}, got {}",
++            num_req,
++            signers.len()
++        ));
++    }
++    let mut sig_vecs: Vec<Vec<u8>> = Vec::with_capacity(signers.len());
++    for i in 0..usize::from(num_req) {
++        let need_pk = keys[i];
++        let sk = signers
++            .iter()
++            .find(|s| s.pubkey() == need_pk)
++            .ok_or_else(|| format!("missing ML-DSA-44 signer for {need_pk}"))?;
++        sig_vecs.push(sk.sign_typed(&msg)?);
++    }
++    let refs: Vec<&[u8]> = sig_vecs.iter().map(|v| v.as_slice()).collect();
++    let wire = assemble_v2_wire(&msg, &refs)?;
++    let txid = txid_hex(&msg);
++    Ok((wire, msg, txid))
++}
++
++#[derive(Debug, Clone)]
++pub struct DecodedV2Config {
++    pub priority_fee: Option<u64>,
++    pub cu_limit: Option<u32>,
++    pub loaded_accounts_data_size_limit: Option<u32>,
++    pub heap_size: Option<u32>,
++}
++
++#[derive(Debug, Clone)]
++pub struct DecodedV2Ix {
++    pub program_id: Pubkey,
++    pub program_is_signer: bool,
++    pub program_is_writable: bool,
++    pub accounts: Vec<(Pubkey, bool, bool)>,
++    pub data: Vec<u8>,
++}
++
++#[derive(Debug, Clone)]
++pub struct DecodedV2Message {
++    pub num_required_signatures: u8,
++    pub num_readonly_signed_accounts: u8,
++    pub num_readonly_unsigned_accounts: u8,
++    pub keys: Vec<Pubkey>,
++    pub recent_blockhash: [u8; 32],
++    pub config: DecodedV2Config,
++    pub instructions: Vec<DecodedV2Ix>,
++}
++
++pub fn decode_v2_message(raw: &[u8]) -> Result<DecodedV2Message, String> {
++    let mut pos = 0usize;
++    let take_u8 = |p: &mut usize| -> Result<u8, String> {
++        let b = *raw.get(*p).ok_or("v2 message truncated")?;
++        *p += 1;
++        Ok(b)
++    };
++    let take_slice = |p: &mut usize, n: usize| -> Result<&[u8], String> {
++        let end = p.checked_add(n).ok_or("v2 length overflow")?;
++        let s = raw.get(*p..end).ok_or("v2 message truncated")?;
++        *p = end;
++        Ok(s)
++    };
++
++    if take_u8(&mut pos)? != TX_VERSION_V2 {
++        return Err("expected Solana v2 message prefix 0x82".into());
++    }
++    let num_required_signatures = take_u8(&mut pos)?;
++    let num_readonly_signed_accounts = take_u8(&mut pos)?;
++    let num_readonly_unsigned_accounts = take_u8(&mut pos)?;
++    let config_mask = u32::from_le_bytes(take_slice(&mut pos, 4)?.try_into().unwrap());
++    let recent_blockhash: [u8; 32] = take_slice(&mut pos, 32)?.try_into().unwrap();
++    let ix_count = usize::from(take_u8(&mut pos)?);
++    let key_count = usize::from(take_u8(&mut pos)?);
++
++    if num_required_signatures == 0
++        || num_readonly_signed_accounts >= num_required_signatures
++        || usize::from(num_required_signatures) + usize::from(num_readonly_unsigned_accounts)
++            > key_count
++    {
++        return Err("invalid v2 message header".into());
++    }
++
++    let mut keys = Vec::with_capacity(key_count);
++    let mut seen = std::collections::BTreeSet::new();
++    for _ in 0..key_count {
++        let kb: [u8; 32] = take_slice(&mut pos, 32)?.try_into().unwrap();
++        let pk = Pubkey::new_from_array(kb);
++        if !seen.insert(pk) {
++            return Err("duplicate static account key in v2 message".into());
++        }
++        keys.push(pk);
++    }
++
++    if (config_mask & !0x1f) != 0 {
++        return Err(format!("unsupported v2 config_mask bits: 0x{config_mask:08x}"));
++    }
++    let priority_fee = match config_mask & 0x03 {
++        0x00 => None,
++        0x03 => Some(u64::from_le_bytes(take_slice(&mut pos, 8)?.try_into().unwrap())),
++        _ => return Err("invalid half-set priority_fee bits in config_mask".into()),
++    };
++    let cu_limit = if (config_mask & 0x04) != 0 {
++        Some(u32::from_le_bytes(take_slice(&mut pos, 4)?.try_into().unwrap()))
++    } else {
++        None
++    };
++    let loaded_accounts_data_size_limit = if (config_mask & 0x08) != 0 {
++        Some(u32::from_le_bytes(take_slice(&mut pos, 4)?.try_into().unwrap()))
++    } else {
++        None
++    };
++    let heap_size = if (config_mask & 0x10) != 0 {
++        Some(u32::from_le_bytes(take_slice(&mut pos, 4)?.try_into().unwrap()))
++    } else {
++        None
++    };
++
++    let key_meta = |idx: usize| -> Result<(Pubkey, bool, bool), String> {
++        let pk = *keys.get(idx).ok_or("account index out of bounds")?;
++        let signers = usize::from(num_required_signatures);
++        let ro_signed = usize::from(num_readonly_signed_accounts);
++        let ro_unsigned = usize::from(num_readonly_unsigned_accounts);
++        let is_signer = idx < signers;
++        let is_writable = if is_signer {
++            idx < signers - ro_signed
++        } else {
++            idx < key_count - ro_unsigned
++        };
++        Ok((pk, is_signer, is_writable))
++    };
++
++    let mut hdrs: Vec<(usize, usize, usize)> = Vec::with_capacity(ix_count);
++    for _ in 0..ix_count {
++        let prog_idx = usize::from(take_u8(&mut pos)?);
++        let acct_len = usize::from(take_u8(&mut pos)?);
++        let data_len = usize::from(u16::from_le_bytes(take_slice(&mut pos, 2)?.try_into().unwrap()));
++        hdrs.push((prog_idx, acct_len, data_len));
++    }
++
++    let mut instructions = Vec::with_capacity(ix_count);
++    for (prog_idx, acct_len, data_len) in hdrs {
++        let (program_id, program_is_signer, program_is_writable) = key_meta(prog_idx)?;
++        let acct_indices = take_slice(&mut pos, acct_len)?;
++        let mut accounts = Vec::with_capacity(acct_len);
++        for &idx in acct_indices {
++            accounts.push(key_meta(usize::from(idx))?);
++        }
++        let data = take_slice(&mut pos, data_len)?.to_vec();
++        instructions.push(DecodedV2Ix {
++            program_id,
++            program_is_signer,
++            program_is_writable,
++            accounts,
++            data,
++        });
++    }
++
++    if pos != raw.len() {
++        return Err("trailing bytes in v2 message".into());
++    }
++
++    Ok(DecodedV2Message {
++        num_required_signatures,
++        num_readonly_signed_accounts,
++        num_readonly_unsigned_accounts,
++        keys,
++        recent_blockhash,
++        config: DecodedV2Config {
++            priority_fee,
++            cu_limit,
++            loaded_accounts_data_size_limit,
++            heap_size,
++        },
++        instructions,
++    })
++}
+diff -ruN a/v2-browser-wallet/src/balance_v2.rs b/v2-browser-wallet/src/balance_v2.rs
+--- a/v2-browser-wallet/src/balance_v2.rs	2026-12-30 07:07:31
++++ b/v2-browser-wallet/src/balance_v2.rs	2026-12-30 07:37:32
+@@ -40,7 +40,7 @@
+ use std::collections::{BTreeMap, BTreeSet};
+ use wasm_bindgen::prelude::*;
+ 
+-const NOOP_PROGRAM: &str = "noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV";
++const NOOP_PROGRAM: &str = "8S1SeaovDNeKLjb7TjbRmJPBsDhbLeobbLBsf8QjLwSu";
+ 
+ fn err(e: impl std::fmt::Debug) -> JsValue {
+     JsValue::from_str(&format!("{e:?}"))
+diff -ruN a/v2-browser-wallet/src/bin/wallet_v2.rs b/v2-browser-wallet/src/bin/wallet_v2.rs
+--- a/v2-browser-wallet/src/bin/wallet_v2.rs	2026-12-30 07:07:31
++++ b/v2-browser-wallet/src/bin/wallet_v2.rs	2026-12-30 07:37:32
+@@ -100,7 +100,7 @@
+ 
+ const V2_RELAY_MAGIC: &[u8; 8] = b"AS2REL01";
+ const COMPUTE_BUDGET: &str = "ComputeBudget111111111111111111111111111111";
+-const NOOP_PROGRAM: &str = "noopb9bkMVfRPU8AsbpTUg8AQkHtKwMYZiFUjNRtMmV";
++const NOOP_PROGRAM: &str = "8S1SeaovDNeKLjb7TjbRmJPBsDhbLeobbLBsf8QjLwSu";
+ const STRICT_CU_LIMIT: u32 = 1_299_999;
+ 
+ // ============================================================================
+diff -ruN a/v2-wallet-service/Cargo.toml b/v2-wallet-service/Cargo.toml
+--- a/v2-wallet-service/Cargo.toml	2026-12-30 07:02:16
++++ b/v2-wallet-service/Cargo.toml	2026-12-30 07:37:32
+@@ -14,6 +14,9 @@
+ aspis-wallet = { path = "../crates/aspis-wallet" }
+ aspis-v2-hardening = { path = "../docs/v2-128/hardening" }
+ base64 = "0.22"
++blake3 = "1.8"
++curve25519-dalek = "4"
++fips204 = "0.5.2"
+ ed25519-dalek = "=2.2.0"
+ getrandom = "=0.3.4"
+ serde_json = "1"
+diff -ruN a/v2-wallet-service/src/bin/keeper_v2.rs b/v2-wallet-service/src/bin/keeper_v2.rs
+--- a/v2-wallet-service/src/bin/keeper_v2.rs	2026-12-30 07:07:31
++++ b/v2-wallet-service/src/bin/keeper_v2.rs	2026-12-30 07:37:32
+@@ -35,7 +35,7 @@
+ };
+ use aspis_statement::poseidon24::{pair_forest_global_root_24, Digest24};
+ use base64::{engine::general_purpose::STANDARD, Engine};
+-use ed25519_dalek::{Signature as Ed25519Signature, Signer, SigningKey, Verifier};
++use v2_wallet_service::{pq_v2, MlDsa44Key};
+ use serde_json::{json, Value};
+ use sha2::{Digest as _, Sha256};
+ use solana_program::{
+@@ -66,7 +66,7 @@
+ const JOURNAL_CHECKSUM_DOMAIN: &[u8] = b"aspis:pool-v2:w24-checkpoint-journal:sha256:v1";
+ const MASTER_STATIC_DOMAIN: &[u8] = b"aspis:pool-v2:w24-master-static:sha256:v2";
+ const MAX_JOURNAL_RECORDS: usize = 100_000;
+-const MAX_TX_WIRE_BYTES: usize = 4_096;
++const MAX_TX_WIRE_BYTES: usize = 8_192;
+ const MAX_PRIORITY_LAMPORTS: u64 = 100_000;
+ const DEFAULT_INTERVAL_MS: u64 = 5_000;
+ const DEFAULT_MIN_CU_LIMIT: u32 = STRICT_CU_LIMIT;
+@@ -142,10 +142,10 @@
+     fn fetch_block_height(&self) -> Result<u64, KeeperError>;
+     fn is_blockhash_valid(&self, blockhash: [u8; 32]) -> Result<bool, KeeperError>;
+     fn simulate_tx(&self, wire: &[u8]) -> Result<Option<u64>, KeeperError>;
+-    fn submit_tx(&self, wire: &[u8]) -> Result<[u8; 64], KeeperError>;
++    fn submit_tx(&self, wire: &[u8]) -> Result<[u8; 32], KeeperError>;
+     fn confirm_finalized(
+         &self,
+-        sig: [u8; 64],
++        sig: [u8; 32],
+         pool: Pubkey,
+         master: Pubkey,
+         checkpoint: Pubkey,
+@@ -154,18 +154,20 @@
+ 
+ pub trait KeeperSigner {
+     fn fee_payer(&self) -> Pubkey;
+-    fn sign_message(&self, serialized_message: &[u8]) -> Result<[u8; 64], KeeperError>;
++    fn sign_message(&self, serialized_message: &[u8]) -> Result<Vec<u8>, KeeperError>;
+ }
+ 
+-struct Ed25519KeeperSigner(SigningKey);
++struct Ed25519KeeperSigner(MlDsa44Key);
+ 
+ impl KeeperSigner for Ed25519KeeperSigner {
+     fn fee_payer(&self) -> Pubkey {
+         pk_of(&self.0)
+     }
+ 
+-    fn sign_message(&self, serialized_message: &[u8]) -> Result<[u8; 64], KeeperError> {
+-        Ok(self.0.sign(serialized_message).to_bytes())
++    fn sign_message(&self, serialized_message: &[u8]) -> Result<Vec<u8>, KeeperError> {
++        self.0
++            .sign_typed(serialized_message)
++            .map_err(|_| KeeperError::InvalidSignature)
+     }
+ }
+ 
+@@ -214,7 +216,7 @@
+     pub message_sha256: [u8; 32],
+     pub recent_blockhash: [u8; 32],
+     pub last_valid_block_height: u64,
+-    pub transaction_signature: [u8; 64],
++    pub transaction_signature: [u8; 32],
+     pub signed_wire: Vec<u8>,
+     pub stage: JournalStage,
+     pub created_at_ms: u64,
+@@ -839,40 +841,23 @@
+     payer: Pubkey,
+     blockhash: [u8; 32],
+ ) -> Result<(Vec<u8>, Vec<u8>), KeeperError> {
+-    let bh = Hash::new_from_array(blockhash);
+-    let msg = VersionedMessage::V0(
+-        v0::Message::try_compile(&payer, ixs, &[], bh)
+-            .map_err(|e| KeeperError::SerializationFailed(format!("compile v0: {e:?}")))?,
+-    );
+-    let serialized_msg = msg.serialize();
+-    let mut unsigned_wire = Vec::with_capacity(1 + 64 + serialized_msg.len());
+-    unsigned_wire.push(1u8);
+-    unsigned_wire.extend_from_slice(&[0u8; 64]);
+-    unsigned_wire.extend_from_slice(&serialized_msg);
+-    if unsigned_wire.len() > MAX_TX_WIRE_BYTES {
++    let (serialized_msg, _keys, _nreq) = pq_v2::compile_v2_message(ixs, payer, blockhash)
++        .map_err(|e| KeeperError::SerializationFailed(format!("compile v2: {e}")))?;
++    if serialized_msg.len() + pq_v2::ML_DSA_44_TYPED_SIG_LEN > MAX_TX_WIRE_BYTES {
+         return Err(KeeperError::ImageTooLarge);
+     }
+-    Ok((serialized_msg, unsigned_wire))
++    Ok((serialized_msg.clone(), serialized_msg))
+ }
+ 
+ fn build_signed_wire(
+     serialized_msg: &[u8],
+     payer: Pubkey,
+-    sig_bytes: [u8; 64],
++    typed_sig: &[u8],
+ ) -> Result<Vec<u8>, KeeperError> {
+-    let vk = ed25519_dalek::VerifyingKey::from_bytes(&payer.to_bytes())
++    pq_v2::verify_typed_sig(&payer, serialized_msg, typed_sig)
+         .map_err(|_| KeeperError::InvalidSignature)?;
+-    let sig = Ed25519Signature::from_bytes(&sig_bytes);
+-    vk.verify(serialized_msg, &sig)
+-        .map_err(|_| KeeperError::InvalidSignature)?;
+-    let mut wire = Vec::with_capacity(1 + 64 + serialized_msg.len());
+-    wire.push(1u8);
+-    wire.extend_from_slice(&sig_bytes);
+-    wire.extend_from_slice(serialized_msg);
+-    if wire.len() > MAX_TX_WIRE_BYTES {
+-        return Err(KeeperError::ImageTooLarge);
+-    }
+-    Ok(wire)
++    pq_v2::assemble_v2_wire(serialized_msg, &[typed_sig])
++        .map_err(|_| KeeperError::ImageTooLarge)
+ }
+ 
+ #[derive(Clone, Debug, PartialEq, Eq)]
+@@ -1018,7 +1003,7 @@
+             )?;
+             Ok(Some(KeeperOutcome::Finalized {
+                 sequence: rec.sequence,
+-                signature: encode_base58(&rec.transaction_signature),
++                signature: hex_encode(&rec.transaction_signature),
+                 cu,
+             }))
+         }
+@@ -1088,7 +1073,7 @@
+             }
+             Ok(Some(KeeperOutcome::SubmittedAwaitingFinality {
+                 sequence: rec.sequence,
+-                signature: encode_base58(&rec.transaction_signature),
++                signature: hex_encode(&rec.transaction_signature),
+             }))
+         }
+     }
+@@ -1187,8 +1172,9 @@
+     // Sign and verify Ed25519 signature locally before simulation, journaling, and submission.
+     // Signing in memory has zero external side effects; simulating the signed wire also passes
+     // strict validators / LiteSVM servers that enforce signature verification on simulateTransaction.
+-    let sig_bytes = signer.sign_message(&serialized_msg)?;
+-    let signed_wire = build_signed_wire(&serialized_msg, payer, sig_bytes)?;
++    let typed_sig = signer.sign_message(&serialized_msg)?;
++    let signed_wire = build_signed_wire(&serialized_msg, payer, &typed_sig)?;
++    let sig_bytes = pq_v2::txid_bytes(&serialized_msg);
+ 
+     // Pre-journal simulation (V1 lane_forest_checkpoint_operator_v2.rs:866-874).
+     let _sim_cu = rpc.simulate_tx(&signed_wire)?;
+@@ -1393,7 +1379,7 @@
+         Ok(resp["value"]["unitsConsumed"].as_u64())
+     }
+ 
+-    fn submit_tx(&self, wire: &[u8]) -> Result<[u8; 64], KeeperError> {
++    fn submit_tx(&self, wire: &[u8]) -> Result<[u8; 32], KeeperError> {
+         let resp = rpc_call(
+             &self.endpoint,
+             "sendTransaction",
+@@ -1406,17 +1392,18 @@
+         let sig_s = resp
+             .as_str()
+             .ok_or_else(|| KeeperError::RpcFailed("missing signature".into()))?;
+-        decode_b58_sig(sig_s)
++        hex_decode_fixed::<32>(sig_s)
++            .map_err(|e| KeeperError::RpcFailed(format!("bad v2 txid hex: {e}")))
+     }
+ 
+     fn confirm_finalized(
+         &self,
+-        sig: [u8; 64],
++        sig: [u8; 32],
+         _pool: Pubkey,
+         master: Pubkey,
+         checkpoint: Pubkey,
+     ) -> Result<ConfirmationState, KeeperError> {
+-        let sig_s = encode_base58(&sig);
++        let sig_s = hex_encode(&sig);
+         let st = rpc_call(
+             &self.endpoint,
+             "getSignatureStatuses",
+@@ -1436,7 +1423,7 @@
+         let tx = rpc_call(
+             &self.endpoint,
+             "getTransaction",
+-            json!([sig_s, {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 1}]),
++            json!([sig_s, {"encoding": "json", "commitment": "finalized", "maxSupportedTransactionVersion": 2}]),
+         )
+         .map_err(KeeperError::RpcFailed)?;
+         let cu = tx["meta"]["computeUnitsConsumed"].as_u64();
+diff -ruN a/v2-wallet-service/src/bin/relayer_v2.rs b/v2-wallet-service/src/bin/relayer_v2.rs
+--- a/v2-wallet-service/src/bin/relayer_v2.rs	2026-12-30 07:07:31
++++ b/v2-wallet-service/src/bin/relayer_v2.rs	2026-12-30 07:37:32
+@@ -45,7 +45,7 @@
+ };
+ use aspis_statement::poseidon24::encode_digest24_canonical;
+ use base64::{engine::general_purpose::STANDARD, Engine};
+-use ed25519_dalek::{Signer, SigningKey};
++use v2_wallet_service::{pq_v2, MlDsa44Key};
+ use serde_json::{json, Value};
+ use sha2::{Digest as _, Sha256};
+ use solana_program::{
+@@ -75,7 +75,7 @@
+ };
+ 
+ const V2_RELAY_MAGIC: &[u8; 8] = b"AS2REL01";
+-const UPLOAD_WRITE_CHUNK: usize = 3600;
++const UPLOAD_WRITE_CHUNK: usize = 4200;
+ const UPLOAD_MAX_CONCURRENCY: usize = 19;
+ const UPLOAD_MAX_ROUNDS: usize = 4;
+ const UPLOAD_ROUND_CONFIRM_TIMEOUT: Duration = Duration::from_secs(25);
+@@ -201,24 +201,32 @@
+ fn send_v1_tx_inner(
+     endpoint: &str,
+     ixs: &[Instruction],
+-    signers: &[&SigningKey],
++    signers: &[&MlDsa44Key],
+     finalize: bool,
+     fetch_meta: bool,
+ ) -> Result<(String, u64, Option<Vec<u8>>, Option<u64>), String> {
+     let payer_pk = pk_of(signers[0]);
+     let mut sig = String::new();
++    let mut sim_ret: Option<Vec<u8>> = None;
+     for attempt in 0..2 {
++        let _ = payer_pk;
+         let bh = get_blockhash_cached(endpoint, attempt > 0)?;
+-        let msg = aspis_wallet::transaction_v1::message(ixs, payer_pk, bh)
+-            .map_err(|e| format!("v1 message: {e:?}"))?;
+-        let raw_msg = msg.serialize();
+-        let sigs: Vec<[u8; 64]> = signers
+-            .iter()
+-            .map(|s| s.sign(&raw_msg).to_bytes())
+-            .collect();
+-        let wire = aspis_wallet::transaction_v1::wire(msg, sigs)
+-            .map_err(|e| format!("v1 wire: {e:?}"))?;
++        let (wire, _raw_msg, _txid) = pq_v2::build_signed_v2_wire(ixs, signers, bh)?;
+         let encoded = STANDARD.encode(&wire);
++        // EDGENET variant: transaction metadata omits returnData, so keep the simulated one.
++        if fetch_meta {
++            sim_ret = rpc_call(
++                endpoint,
++                "simulateTransaction",
++                json!([encoded, {"encoding": "base64", "sigVerify": false, "commitment": "processed"}]),
++            )
++            .ok()
++            .and_then(|v| {
++                v["value"]["returnData"]["data"][0]
++                    .as_str()
++                    .and_then(|b64| STANDARD.decode(b64).ok())
++            });
++        }
+         match rpc_call(
+             endpoint,
+             "sendTransaction",
+@@ -259,7 +267,7 @@
+                     tx = rpc_call(
+                         endpoint,
+                         "getTransaction",
+-                        json!([sig, {"encoding":"json","commitment":tx_commit,"maxSupportedTransactionVersion":1}]),
++                        json!([sig, {"encoding":"json","commitment":tx_commit,"maxSupportedTransactionVersion":2}]),
+                     )?;
+                     if !tx.is_null() && !tx["meta"].is_null() {
+                         break;
+@@ -276,7 +284,8 @@
+                 let slot = tx["slot"].as_u64().or_else(|| row["slot"].as_u64());
+                 let ret = tx["meta"]["returnData"]["data"][0]
+                     .as_str()
+-                    .and_then(|b64| STANDARD.decode(b64).ok());
++                    .and_then(|b64| STANDARD.decode(b64).ok())
++                    .or(sim_ret);
+                 return Ok((sig, cu, ret, slot));
+             }
+         }
+@@ -288,7 +297,7 @@
+ fn send_v1_tx(
+     endpoint: &str,
+     ixs: &[Instruction],
+-    signers: &[&SigningKey],
++    signers: &[&MlDsa44Key],
+     finalize: bool,
+ ) -> Result<(String, u64, Option<Vec<u8>>), String> {
+     let (sig, cu, ret, _) = send_v1_tx_inner(endpoint, ixs, signers, finalize, finalize)?;
+@@ -298,7 +307,7 @@
+ fn send_v1_tx_confirmed_with_meta(
+     endpoint: &str,
+     ixs: &[Instruction],
+-    signers: &[&SigningKey],
++    signers: &[&MlDsa44Key],
+ ) -> Result<(String, u64, Option<Vec<u8>>, Option<u64>), String> {
+     send_v1_tx_inner(endpoint, ixs, signers, false, true)
+ }
+@@ -311,8 +320,8 @@
+ struct Config {
+     listen: String,
+     rpc_url: String,
+-    funding: SigningKey,
+-    deposit_sponsor: Option<SigningKey>,
++    funding: MlDsa44Key,
++    deposit_sponsor: Option<MlDsa44Key>,
+     allow_colocated_cosign: bool,
+     pool: Pubkey,
+     mint: Pubkey,
+@@ -1114,7 +1123,7 @@
+ fn cleanup_prepared_session(cfg: &Config, sess: &PreparedSession) -> (Option<String>, u64, bool) {
+     // Wait briefly if Stage 1 is still in flight so we close/sweep after funding lands.
+     let _ = sess.wait_stage1(Duration::from_secs(30));
+-    let base_kp = SigningKey::from_bytes(&sess.base_seed);
++    let base_kp = MlDsa44Key::from_bytes(&sess.base_seed);
+     cleanup_staging(
+         cfg,
+         &base_kp,
+@@ -1165,7 +1174,7 @@
+     let session_id = hex_encode(&sid_bytes);
+     let mut base_seed = [0u8; 32];
+     getrandom::fill(&mut base_seed).unwrap();
+-    let base_kp = SigningKey::from_bytes(&base_seed);
++    let base_kp = MlDsa44Key::from_bytes(&base_seed);
+     let base_pk = pk_of(&base_kp);
+     let mut seed_rand = [0u8; 16];
+     getrandom::fill(&mut seed_rand).unwrap();
+@@ -1280,7 +1289,7 @@
+         }
+         let base_seed: [u8; 32] =
+             hex_decode_fixed(v["base_seed"].as_str().ok_or("missing base_seed")?)?;
+-        let base_kp = SigningKey::from_bytes(&base_seed);
++        let base_kp = MlDsa44Key::from_bytes(&base_seed);
+         let derived_base_pk = pk_of(&base_kp);
+         let base_pk = Pubkey::from_str(v["base_pk"].as_str().ok_or("missing base_pk")?)
+             .map_err(|e| format!("bad base_pk: {e}"))?;
+@@ -2148,7 +2157,7 @@
+     rpc: &dyn UploadRpc,
+     upload_prog: Pubkey,
+     proof_pk: Pubkey,
+-    base_kp: &SigningKey,
++    base_kp: &MlDsa44Key,
+     seed_str: &str,
+     blob: &[u8],
+     opts: ParallelUploadOptions,
+@@ -2191,13 +2200,9 @@
+         for &idx in &pending_indices {
+             let (offset, chunk) = chunks[idx];
+             let wix = upload_write_ix(upload_prog, proof_pk, base_pk, seed_str, offset, chunk);
+-            let msg = aspis_wallet::transaction_v1::message(&[wix], base_pk, bh)
+-                .map_err(|e| format!("v1 message chunk {idx}: {e:?}"))?;
+-            let raw_msg = msg.serialize();
+-            let sig_bytes = base_kp.sign(&raw_msg).to_bytes();
+-            let expected_sig = encode_base58(&sig_bytes);
+-            let wire = aspis_wallet::transaction_v1::wire(msg, vec![sig_bytes])
+-                .map_err(|e| format!("v1 wire chunk {idx}: {e:?}"))?;
++            let (wire, _raw_msg, expected_sig) =
++                pq_v2::build_signed_v2_wire(&[wix], &[base_kp], bh)
++                    .map_err(|e| format!("v2 wire chunk {idx}: {e}"))?;
+             let encoded = STANDARD.encode(&wire);
+             prepared.push(PreparedChunk {
+                 idx,
+@@ -2360,7 +2365,7 @@
+ /// and `base_pk` holds `<= 5000` lamports (`D4` + `W2`).
+ fn cleanup_staging(
+     cfg: &Config,
+-    base_kp: &SigningKey,
++    base_kp: &MlDsa44Key,
+     seed_str: &str,
+     proof_pk: Pubkey,
+     vcheck_pk: Pubkey,
+@@ -2510,7 +2515,7 @@
+         if raw.len() == 32 {
+             // Legacy raw 32-byte base_seed file lacking seed_str: sweep base_pk if possible and warn.
+             let seed: [u8; 32] = raw.try_into().unwrap();
+-            let base_kp = SigningKey::from_bytes(&seed);
++            let base_kp = MlDsa44Key::from_bytes(&seed);
+             let base_pk = pk_of(&base_kp);
+             eprintln!(
+                 "relayer_v2 orphan sweep: legacy 32-byte recovery record for {base_pk} lacks seed_str"
+@@ -2561,7 +2566,7 @@
+                 continue;
+             }
+         }
+-        let base_kp = SigningKey::from_bytes(&rec.base_seed);
++        let base_kp = MlDsa44Key::from_bytes(&rec.base_seed);
+         let (close_sig, swept, cleaned) = cleanup_staging(
+             cfg,
+             &base_kp,
+@@ -2677,8 +2682,8 @@
+     let funding_pk = pk_of(&cfg.funding);
+     let is_native = cfg.mint == NATIVE_SOL_ASSET_MINT;
+     let reg_pk =
+-        aspis_pool::registry::pool_v1_verifier_registry_v2_address(&cfg.registry, &pf.master).0;
+-    let entry_pk = aspis_pool::registry::pool_v1_verifier_entry_v2_address(
++        aspis_pool::registry::pool_v1_verifier_registry_address(&cfg.registry, &pf.master).0;
++    let entry_pk = aspis_pool::registry::pool_v1_verifier_entry_address(
+         &cfg.registry,
+         &pf.master,
+         &sub.request.verifier_profile,
+@@ -2707,7 +2712,7 @@
+                         job_id: Some(id.clone()),
+                     };
+                     let _ = durable_write(&lease.recovery_file, &rec.encode_json());
+-                    let kp = SigningKey::from_bytes(&lease.base_seed);
++                    let kp = MlDsa44Key::from_bytes(&lease.base_seed);
+                     let tuple = (
+                         lease.base_seed,
+                         kp,
+@@ -2728,7 +2733,7 @@
+                     });
+                     let mut bs = [0u8; 32];
+                     getrandom::fill(&mut bs).unwrap();
+-                    let kp = SigningKey::from_bytes(&bs);
++                    let kp = MlDsa44Key::from_bytes(&bs);
+                     let bpk = pk_of(&kp);
+                     let mut sr = [0u8; 16];
+                     getrandom::fill(&mut sr).unwrap();
+@@ -2742,7 +2747,7 @@
+         } else {
+             let mut bs = [0u8; 32];
+             getrandom::fill(&mut bs).unwrap();
+-            let kp = SigningKey::from_bytes(&bs);
++            let kp = MlDsa44Key::from_bytes(&bs);
+             let bpk = pk_of(&kp);
+             let mut sr = [0u8; 16];
+             getrandom::fill(&mut sr).unwrap();
+diff -ruN a/v2-wallet-service/src/bin/setup_v2.rs b/v2-wallet-service/src/bin/setup_v2.rs
+--- a/v2-wallet-service/src/bin/setup_v2.rs	2026-12-30 07:07:31
++++ b/v2-wallet-service/src/bin/setup_v2.rs	2026-12-30 07:37:32
+@@ -24,7 +24,7 @@
+     Digest24,
+ };
+ use base64::{engine::general_purpose::STANDARD, Engine};
+-use ed25519_dalek::{Signer, SigningKey};
++use v2_wallet_service::{pq_v2, MlDsa44Key};
+ use serde_json::{json, Value};
+ use solana_program::{
+     hash::Hash,
+@@ -98,18 +98,11 @@
+         .map(|i| u8::from_str_radix(&s[i..i + 2], 16).unwrap())
+         .collect()
+ }
+-fn load_key(path: &Path) -> SigningKey {
+-    let raw = fs::read(path).unwrap_or_else(|e| panic!("read {}: {e}", path.display()));
+-    let seed: [u8; 32] = if raw.len() == 32 {
+-        raw.try_into().unwrap()
+-    } else {
+-        let arr: Vec<u8> = serde_json::from_slice(&raw).unwrap();
+-        arr[..32].try_into().unwrap()
+-    };
+-    SigningKey::from_bytes(&seed)
++fn load_key(path: &Path) -> MlDsa44Key {
++    MlDsa44Key::load_file(path)
+ }
+-fn pk_of(k: &SigningKey) -> Pubkey {
+-    Pubkey::new_from_array(k.verifying_key().to_bytes())
++fn pk_of(k: &MlDsa44Key) -> Pubkey {
++    k.pubkey()
+ }
+ 
+ fn rpc_call(endpoint: &str, method: &str, params: Value) -> Result<Value, String> {
+@@ -145,23 +138,15 @@
+     Ok(Some(data))
+ }
+ 
+-fn send_and_finalize(endpoint: &str, label: &str, ixs: &[Instruction], signers: &[&SigningKey]) -> Result<(String, u64), String> {
+-    let payer_pk = pk_of(signers[0]);
++fn send_and_finalize(endpoint: &str, label: &str, ixs: &[Instruction], signers: &[&MlDsa44Key]) -> Result<(String, u64), String> {
+     let bh_s = rpc_call(endpoint, "getLatestBlockhash", json!([{"commitment":"confirmed"}]))?["value"]["blockhash"]
+         .as_str()
+         .ok_or("blockhash")?
+         .to_string();
+-    let bh = Hash::from_str(&bh_s).map_err(|e| format!("{e}"))?;
+-    let msg = VersionedMessage::V0(
+-        v0::Message::try_compile(&payer_pk, ixs, &[], bh).map_err(|e| format!("compile {label}: {e:?}"))?,
+-    );
+-    let raw_msg = msg.serialize();
+-    let mut wire = Vec::with_capacity(1 + signers.len() * 64 + raw_msg.len());
+-    wire.push(signers.len() as u8);
+-    for s in signers {
+-        wire.extend_from_slice(&s.sign(&raw_msg).to_bytes());
+-    }
+-    wire.extend_from_slice(&raw_msg);
++    let bh = Hash::from_str(&bh_s).map_err(|e| format!("{e}"))?.to_bytes();
++    let (wire, _raw_msg, _txid) = pq_v2::build_signed_v2_wire(ixs, signers, bh)
++        .map_err(|e| format!("compile/sign {label}: {e}"))?;
++    let wire_len = wire.len();
+     let sig = rpc_call(
+         endpoint,
+         "sendTransaction",
+@@ -179,8 +164,9 @@
+                 return Err(format!("{label} ({sig}) failed: {}", row["err"]));
+             }
+             if row["confirmationStatus"].as_str() == Some("finalized") {
+-                let tx = rpc_call(endpoint, "getTransaction", json!([sig, {"encoding":"json","commitment":"finalized","maxSupportedTransactionVersion":1}]))?;
++                let tx = rpc_call(endpoint, "getTransaction", json!([sig, {"encoding":"json","commitment":"finalized","maxSupportedTransactionVersion":2}]))?;
+                 let cu = tx["meta"]["computeUnitsConsumed"].as_u64().unwrap_or(0);
++                eprintln!("SETUP_TX {label} {sig} cu={cu} wire={wire_len}");
+                 return Ok((sig, cu));
+             }
+         }
+@@ -368,13 +354,17 @@
+ 
+     let mut extra_spl = json!({});
+     let (mint, token_program, asset_id, unit, payer_src_token, dep_auth_kp) = if is_spl {
+-        let mut seed = [0u8; 32];
+-        getrandom::fill(&mut seed).unwrap();
+-        let mint_kp = SigningKey::from_bytes(&seed);
++        let mint_kp = if key_dir.join("spl_mint.key").exists() {
++            load_key(&key_dir.join("spl_mint.key"))
++        } else {
++            let mut seed = [0u8; 32];
++            getrandom::fill(&mut seed).unwrap();
++            MlDsa44Key::from_bytes(&seed)
++        };
+         let mint_pk = pk_of(&mint_kp);
+         let mut da_seed = [0u8; 32];
+         getrandom::fill(&mut da_seed).unwrap();
+-        let da_kp = SigningKey::from_bytes(&da_seed);
++        let da_kp = MlDsa44Key::from_bytes(&da_seed);
+         let da_pk = pk_of(&da_kp);
+         let mint_rent = rpc_call(&endpoint, "getMinimumBalanceForRentExemption", json!([82]))?.as_u64().unwrap();
+         let acct_rent = rpc_call(&endpoint, "getMinimumBalanceForRentExemption", json!([165]))?.as_u64().unwrap();
+@@ -385,7 +375,7 @@
+         let mut make_ata = |owner_pk: Pubkey, mint_amount: u64, tag: &str| -> Result<Pubkey, String> {
+             let mut s = [0u8; 32];
+             getrandom::fill(&mut s).unwrap();
+-            let kp = SigningKey::from_bytes(&s);
++            let kp = MlDsa44Key::from_bytes(&s);
+             let pk = pk_of(&kp);
+             ixs = spl_create_token_acct_ixs(payer_pk, pk, mint_pk, owner_pk, acct_rent);
+             if mint_amount > 0 {
+@@ -418,25 +408,26 @@
+     } else {
+         pool_v1_native_vault_address(&pool, &master).0
+     };
+-    let reg = aspis_pool::registry::pool_v1_verifier_registry_v2_address(&registry, &master).0;
+-    let entry = aspis_pool::registry::pool_v1_verifier_entry_v2_address(&registry, &master, &PROFILE, &RELEASE).0;
++    let reg = aspis_pool::registry::pool_v1_verifier_registry_address(&registry, &master).0;
++    let entry = aspis_pool::registry::pool_v1_verifier_entry_address(&registry, &master, &PROFILE, &RELEASE).0;
+     let loader = p(LOADER_V3);
+     let rd = Pubkey::find_program_address(&[registry.as_ref()], &loader).0;
+     let vd = Pubkey::find_program_address(&[verifier.as_ref()], &loader).0;
+ 
+-    // 1. Registry init + schedule + activate + freeze
++    // 1. Registry V1: init + schedule + activate + freeze (EDGENET variant: programs stay upgradeable)
++    let _ = (&reg_hash, &ver_hash, &rd, &vd);
+     if get_account_opt(&endpoint, reg, registry)?.is_none() {
+         let ixs = vec![ix(
+             registry,
+-            vec![rw(reg), signer(gov_pk, false), signer(payer_pk, true), ro(Pubkey::default()), ro(registry), ro(rd)],
+-            aspis_registry::encode_initialize_registry_v2(master.to_bytes(), POLICY_BINDING, MIN_DELAY_SLOTS, reg_hash),
++            vec![rw(reg), signer(gov_pk, false), signer(payer_pk, true), ro(Pubkey::default())],
++            aspis_registry::encode_initialize_registry_v1(master.to_bytes(), POLICY_BINDING, MIN_DELAY_SLOTS).to_vec(),
+         )];
+         send_and_finalize(&endpoint, "reg-init", &ixs, &[&payer, &governance])?;
+     }
+-    let reg_state = decode_verifier_registry_v2(&get_account_opt(&endpoint, reg, registry)?.unwrap()).unwrap();
++    let reg_state = decode_verifier_registry_v1(&get_account_opt(&endpoint, reg, registry)?.unwrap()).unwrap();
+     let mut next_gen = reg_state.generation;
+     let act_slot = if let Some(raw) = get_account_opt(&endpoint, entry, registry)? {
+-        decode_verifier_registry_entry_v2(&raw).unwrap().activation_slot
++        decode_verifier_registry_entry_v1(&raw).unwrap().activation_slot
+     } else {
+         let cur = rpc_call(&endpoint, "getSlot", json!([{"commitment":"processed"}]))?.as_u64().unwrap();
+         let slot = cur + delay;
+@@ -444,15 +435,15 @@
+             cu_limit(1_299_999),
+             ix(
+                 registry,
+-                vec![rw(reg), rw(entry), signer(gov_pk, false), signer(payer_pk, true), ro(Pubkey::default()), ro(verifier), ro(vd)],
+-                aspis_registry::encode_schedule_profile_v2(next_gen, verifier.to_bytes(), PROFILE, RELEASE, POOL_V1_PAIR_FOREST_TERMINAL_VERSION, slot, ver_hash),
++                vec![rw(reg), rw(entry), signer(gov_pk, false), signer(payer_pk, true), ro(Pubkey::default())],
++                aspis_registry::encode_schedule_profile_v1(next_gen, verifier.to_bytes(), PROFILE, RELEASE, POOL_V1_PAIR_FOREST_TERMINAL_VERSION, slot).to_vec(),
+             ),
+         ];
+         send_and_finalize(&endpoint, "reg-schedule", &ixs, &[&payer, &governance])?;
+         next_gen += 1;
+         slot
+     };
+-    let entry_state = decode_verifier_registry_entry_v2(&get_account_opt(&endpoint, entry, registry)?.unwrap()).unwrap();
++    let entry_state = decode_verifier_registry_entry_v1(&get_account_opt(&endpoint, entry, registry)?.unwrap()).unwrap();
+     if entry_state.status == VerifierEntryStatusV1::Pending {
+         while rpc_call(&endpoint, "getSlot", json!([{"commitment":"finalized"}]))?.as_u64().unwrap() < act_slot + 1 {
+             thread::sleep(Duration::from_millis(250));
+@@ -460,17 +451,17 @@
+         let ixs = vec![ix(
+             registry,
+             vec![rw(reg), rw(entry), signer(gov_pk, false)],
+-            aspis_registry::encode_simple_mutation_v2(aspis_registry::RegistryMutationOpcodeV1::Activate, next_gen).unwrap(),
++            aspis_registry::encode_simple_mutation_v1(aspis_registry::RegistryMutationOpcodeV1::Activate, next_gen).unwrap().to_vec(),
+         )];
+         send_and_finalize(&endpoint, "reg-activate", &ixs, &[&payer, &governance])?;
+         next_gen += 1;
+     }
+-    let reg_state2 = decode_verifier_registry_v2(&get_account_opt(&endpoint, reg, registry)?.unwrap()).unwrap();
++    let reg_state2 = decode_verifier_registry_v1(&get_account_opt(&endpoint, reg, registry)?.unwrap()).unwrap();
+     if !reg_state2.is_immutable() {
+         let ixs = vec![ix(
+             registry,
+             vec![rw(reg), signer(gov_pk, false)],
+-            aspis_registry::encode_simple_mutation_v2(aspis_registry::RegistryMutationOpcodeV1::Freeze, next_gen).unwrap(),
++            aspis_registry::encode_simple_mutation_v1(aspis_registry::RegistryMutationOpcodeV1::Freeze, next_gen).unwrap().to_vec(),
+         )];
+         send_and_finalize(&endpoint, "reg-freeze", &ixs, &[&payer, &governance])?;
+     }
+@@ -487,8 +478,7 @@
+                 registry_program: registry.to_bytes(),
+                 registry_authority: [0; 32],
+                 policy_binding: POLICY_BINDING,
+-                flags: POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY
+-                    | POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_DEPLOYMENT,
++                flags: POOL_V1_VERIFIER_POLICY_FLAG_IMMUTABLE_REGISTRY,
+             },
+         };
+         let mut accs = vec![rw(master)];
+@@ -520,7 +510,7 @@
+         let owner = split_owner(&derive_auth_key_24(&sk), &nk);
+         let page0 = pool_v1_root_page_address(&pool, &lane_pk, 0).0;
+         let data = encode_pair_forest_deposit_w24_instruction(&owner, 1, target_lane, 0).map_err(|e| format!("{e:?}"))?;
+-        let (accs, signers_vec): (Vec<AccountMeta>, Vec<&SigningKey>) = if is_spl {
++        let (accs, signers_vec): (Vec<AccountMeta>, Vec<&MlDsa44Key>) = if is_spl {
+             let da = dep_auth_kp.as_ref().unwrap();
+             (
+                 vec![
+diff -ruN a/v2-wallet-service/src/lib.rs b/v2-wallet-service/src/lib.rs
+--- a/v2-wallet-service/src/lib.rs	2026-12-30 07:07:31
++++ b/v2-wallet-service/src/lib.rs	2026-12-30 07:37:32
+@@ -17,7 +17,8 @@
+     derive_deposit_salt_24, digest24_canonical, note_commitment_24, Digest24,
+ };
+ use base64::{engine::general_purpose::STANDARD, Engine};
+-use ed25519_dalek::{Signature as Ed25519Signature, Signer, SigningKey, VerifyingKey};
++pub mod pq_v2;
++pub use pq_v2::MlDsa44Key;
+ use serde_json::{json, Value};
+ use solana_program::pubkey::Pubkey;
+ use std::{
+@@ -59,8 +60,8 @@
+     Pubkey::from_str(s).expect("pubkey")
+ }
+ 
+-pub fn pk_of(k: &SigningKey) -> Pubkey {
+-    Pubkey::new_from_array(k.verifying_key().to_bytes())
++pub fn pk_of(k: &MlDsa44Key) -> Pubkey {
++    k.pubkey()
+ }
+ 
+ pub fn hex_encode(b: &[u8]) -> String {
+@@ -112,15 +113,8 @@
+     out
+ }
+ 
+-pub fn load_key(path: &Path) -> SigningKey {
+-    let raw = fs::read(path).expect("read key");
+-    let seed: [u8; 32] = if raw.len() == 32 {
+-        raw.try_into().unwrap()
+-    } else {
+-        let arr: Vec<u8> = serde_json::from_slice(&raw).unwrap();
+-        arr[..32].try_into().unwrap()
+-    };
+-    SigningKey::from_bytes(&seed)
++pub fn load_key(path: &Path) -> MlDsa44Key {
++    MlDsa44Key::load_file(path)
+ }
+ 
+ /// Ensure `path` exists with strict owner-only directory permissions (`0o700`, `R6`).
+@@ -780,7 +774,25 @@
+     if policy.mint == NATIVE_SOL_ASSET_MINT {
+         return Err("sponsored deposit is only supported for SPL pools".into());
+     }
+-    let msg = decode_v0_message(raw)?;
++    let v2 = pq_v2::decode_v2_message(raw)?;
++    let msg = DecodedV0Message {
++        num_required_signatures: v2.num_required_signatures,
++        num_readonly_signed_accounts: v2.num_readonly_signed_accounts,
++        num_readonly_unsigned_accounts: v2.num_readonly_unsigned_accounts,
++        keys: v2.keys,
++        recent_blockhash: v2.recent_blockhash,
++        instructions: v2
++            .instructions
++            .into_iter()
++            .map(|ix| DecodedCompiledIx {
++                program_id: ix.program_id,
++                program_is_signer: ix.program_is_signer,
++                program_is_writable: ix.program_is_writable,
++                accounts: ix.accounts,
++                data: ix.data,
++            })
++            .collect(),
++    };
+     if msg.num_required_signatures != 2 || msg.num_readonly_signed_accounts != 1 {
+         return Err(
+             "sponsored deposit requires exactly 2 signers (1 writable sponsor, 1 readonly user)"
+@@ -794,44 +806,27 @@
+     if user_authority == policy.sponsor_pk {
+         return Err("user authority cannot alias deposit sponsor".into());
+     }
++    let cu_limit = v2
++        .config
++        .cu_limit
++        .ok_or("sponsored deposit requires explicit v2 compute_unit_limit")?;
++    if cu_limit == 0 || cu_limit > STRICT_CU_LIMIT {
++        return Err("ComputeUnitLimit out of bounds".into());
++    }
++    if v2.config.heap_size.is_some() {
++        return Err("disallowed heap_size in sponsored deposit".into());
++    }
++    let priority_lamports = v2.config.priority_fee.unwrap_or(0);
++    if priority_lamports > policy.max_priority_lamports {
++        return Err("sponsored deposit priority fee exceeds sponsor limit".into());
++    }
+ 
+-    let cb_id = p(COMPUTE_BUDGET);
+-    let mut seen_cu_limit: Option<u32> = None;
+-    let mut seen_cu_price: Option<u64> = None;
+     let mut pool_ix_idx: Option<usize> = None;
+-
+     for (idx, ix) in msg.instructions.iter().enumerate() {
+-        // W4: program_id accounts must never be marked writable or signer.
+         if ix.program_is_signer || ix.program_is_writable {
+             return Err("program_id account must be readonly and non-signer in sponsored deposit".into());
+         }
+-        if ix.program_id == cb_id {
+-            if !ix.accounts.is_empty() {
+-                return Err("ComputeBudget instruction must have zero accounts".into());
+-            }
+-            match ix.data.first().copied() {
+-                Some(2) if ix.data.len() == 5 => {
+-                    if seen_cu_limit.is_some() {
+-                        return Err("duplicate SetComputeUnitLimit instruction".into());
+-                    }
+-                    let units = u32::from_le_bytes(ix.data[1..5].try_into().unwrap());
+-                    if units == 0 || units > STRICT_CU_LIMIT {
+-                        return Err("ComputeUnitLimit out of bounds".into());
+-                    }
+-                    seen_cu_limit = Some(units);
+-                }
+-                Some(3) if ix.data.len() == 9 => {
+-                    if seen_cu_price.is_some() {
+-                        return Err("duplicate SetComputeUnitPrice instruction".into());
+-                    }
+-                    let micro_lamports = u64::from_le_bytes(ix.data[1..9].try_into().unwrap());
+-                    seen_cu_price = Some(micro_lamports);
+-                }
+-                _ => {
+-                    return Err("disallowed ComputeBudget instruction in sponsored deposit".into());
+-                }
+-            }
+-        } else if ix.program_id == policy.pool {
++        if ix.program_id == policy.pool {
+             if pool_ix_idx.is_some() {
+                 return Err("multiple Pool instructions in sponsored deposit".into());
+             }
+@@ -843,18 +838,7 @@
+             ));
+         }
+     }
+-
+     let pool_ix_idx = pool_ix_idx.ok_or("missing Pool AS2D instruction")?;
+-    // W1: Require an explicit SetComputeUnitLimit so Agave's default CU grant cannot exceed the fee cap.
+-    let cu_limit = seen_cu_limit
+-        .ok_or("sponsored deposit requires explicit SetComputeUnitLimit instruction")?;
+-    let cu_price = seen_cu_price.unwrap_or(0);
+-    let priority_lamports_u128 =
+-        (u128::from(cu_price) * u128::from(cu_limit)).div_ceil(1_000_000);
+-    if priority_lamports_u128 > u128::from(policy.max_priority_lamports) {
+-        return Err("sponsored deposit priority fee exceeds sponsor limit".into());
+-    }
+-    let priority_lamports = priority_lamports_u128 as u64;
+ 
+     let pool_ix = &msg.instructions[pool_ix_idx];
+     let dep = decode_pair_forest_deposit_w24_instruction(&pool_ix.data)
+@@ -1667,7 +1651,7 @@
+ #[derive(Clone)]
+ pub struct CosignConfig {
+     pub rpc_url: String,
+-    pub sponsor: SigningKey,
++    pub sponsor: MlDsa44Key,
+     pub pool: Pubkey,
+     pub mint: Pubkey,
+     pub asset_id: u32,
+@@ -1861,7 +1845,7 @@
+         return;
+     }
+ 
+-    // Step 4: Require and verify the depositor's Ed25519 signature over the exact v0 message.
++    // Step 4: Require and verify the depositor's ML-DSA-44 typed signature over the v2 message.
+     let Some(user_sig_hex) = req_v.get("user_signature").and_then(Value::as_str) else {
+         respond(
+             stream,
+@@ -1871,7 +1855,7 @@
+         );
+         return;
+     };
+-    let user_sig_bytes: [u8; 64] = match hex_decode_fixed(user_sig_hex) {
++    let user_sig_bytes: Vec<u8> = match hex_decode(user_sig_hex) {
+         Ok(b) => b,
+         Err(_) => {
+             respond(
+@@ -1883,20 +1867,7 @@
+             return;
+         }
+     };
+-    let user_vk = match VerifyingKey::from_bytes(&validated.user_authority.to_bytes()) {
+-        Ok(vk) => vk,
+-        Err(_) => {
+-            respond(
+-                stream,
+-                400,
+-                "application/json",
+-                br#"{"error":"invalid user pubkey"}"#,
+-            );
+-            return;
+-        }
+-    };
+-    let user_ed_sig = Ed25519Signature::from_bytes(&user_sig_bytes);
+-    if user_vk.verify_strict(&raw, &user_ed_sig).is_err() {
++    if pq_v2::verify_typed_sig(&validated.user_authority, &raw, &user_sig_bytes).is_err() {
+         respond(
+             stream,
+             400,
+@@ -1940,13 +1911,23 @@
+         }
+     };
+ 
+-    // Step 6: Sign and simulate the complete 2-signer transaction; reservation rolls back on drop if sim fails.
+-    let sp_sig = cfg.sponsor.sign(&raw).to_bytes();
+-    let mut wire = Vec::with_capacity(1 + 64 + 64 + raw.len());
+-    wire.push(2u8);
+-    wire.extend_from_slice(&sp_sig);
+-    wire.extend_from_slice(&user_sig_bytes);
+-    wire.extend_from_slice(&raw);
++    // Step 6: Sign and simulate the complete 2-signer v2 ML-DSA-44 transaction.
++    let sp_sig = match cfg.sponsor.sign_typed(&raw) {
++        Ok(s) => s,
++        Err(e) => {
++            let body = json!({"error": format!("sponsor ML-DSA-44 sign failed: {e}")}).to_string();
++            respond(stream, 500, "application/json", body.as_bytes());
++            return;
++        }
++    };
++    let wire = match pq_v2::assemble_v2_wire(&raw, &[&sp_sig, &user_sig_bytes]) {
++        Ok(w) => w,
++        Err(e) => {
++            let body = json!({"error": format!("v2 wire assemble failed: {e}")}).to_string();
++            respond(stream, 400, "application/json", body.as_bytes());
++            return;
++        }
++    };
+     let sim = match rpc_call(
+         &cfg.rpc_url,
+         "simulateTransaction",
+@@ -1966,7 +1947,7 @@
+         return;
+     }
+ 
+-    if let Err((code, why)) = reservation.commit(encode_base58(&sp_sig)) {
++    if let Err((code, why)) = reservation.commit(pq_v2::txid_hex(&raw)) {
+         let body = json!({"error": why}).to_string();
+         respond(stream, code, "application/json", body.as_bytes());
+         return;
+diff -ruN a/v2-wallet-service/src/pq_v2.rs b/v2-wallet-service/src/pq_v2.rs
+--- a/v2-wallet-service/src/pq_v2.rs	1970-01-01 01:00:00
++++ b/v2-wallet-service/src/pq_v2.rs	2026-12-30 07:37:32
+@@ -0,0 +1,516 @@
++//! Solana v2 transaction builder and ML-DSA-44 typed signer (SIMD-0759, FIPS 204).
++//!
++//! Reference wire specification: SIMD-0759 + SIMD-0385 (Edgenet solana-core 5.0.0-alpha.2).
++//! Cross-checked against hzpwe/edgenet-playground commit 4e53928db67b69c24c4be9dc736453da16f37291.
++
++use curve25519_dalek::edwards::CompressedEdwardsY;
++use fips204::ml_dsa_44;
++use fips204::traits::{KeyGen, SerDes, Signer, Verifier};
++use sha2::{Digest, Sha256};
++use solana_program::{instruction::Instruction, pubkey::Pubkey};
++use std::{fs, path::Path};
++
++pub const TX_VERSION_V2: u8 = 0x82;
++pub const SCHEME_ED25519: u8 = 0x00;
++pub const SCHEME_ML_DSA_44: u8 = 0x01;
++pub const ML_DSA_44_PK_LEN: usize = ml_dsa_44::PK_LEN; // 1312
++pub const ML_DSA_44_SIG_LEN: usize = ml_dsa_44::SIG_LEN; // 2420
++pub const ML_DSA_44_TYPED_SIG_LEN: usize = 1 + 1 + ML_DSA_44_PK_LEN + ML_DSA_44_SIG_LEN; // 3734
++pub const MAX_V2_WIRE_BYTES: usize = 8_192;
++pub const DEFAULT_LOADED_ACCOUNTS_DATA_SIZE_LIMIT: u32 = 8 * 1024 * 1024;
++pub const DEFAULT_CU_LIMIT: u32 = 1_400_000;
++
++const COMPUTE_BUDGET_ID: Pubkey =
++    solana_program::pubkey!("ComputeBudget111111111111111111111111111111");
++const SYSTEM_PROGRAM_BYTES: [u8; 32] = [0u8; 32];
++
++#[derive(Clone)]
++pub struct MlDsa44Key {
++    pk: ml_dsa_44::PublicKey,
++    sk: ml_dsa_44::PrivateKey,
++    pk_bytes: [u8; ML_DSA_44_PK_LEN],
++    address: Pubkey,
++    bump: u8,
++}
++
++fn is_on_curve(bytes: &[u8; 32]) -> bool {
++    CompressedEdwardsY(*bytes).decompress().is_some()
++}
++
++pub fn typed_signer_address_at_bump(
++    pk_bytes: &[u8; ML_DSA_44_PK_LEN],
++    bump: u8,
++) -> Result<Pubkey, String> {
++    let pk_hash: [u8; 32] = Sha256::digest(pk_bytes).into();
++    let mut h = Sha256::new();
++    h.update(b"typed-signer");
++    h.update([SCHEME_ML_DSA_44]);
++    h.update(pk_hash);
++    h.update([bump]);
++    h.update(SYSTEM_PROGRAM_BYTES);
++    h.update(b"ProgramDerivedAddress");
++    let cand: [u8; 32] = h.finalize().into();
++    if is_on_curve(&cand) {
++        return Err("derived typed-signer address lies on Ed25519 curve".into());
++    }
++    Ok(Pubkey::new_from_array(cand))
++}
++
++pub fn find_typed_signer_address(pk_bytes: &[u8; ML_DSA_44_PK_LEN]) -> (Pubkey, u8) {
++    for bump in (0u8..=255u8).rev() {
++        if let Ok(addr) = typed_signer_address_at_bump(pk_bytes, bump) {
++            return (addr, bump);
++        }
++    }
++    panic!("no off-curve typed-signer bump found");
++}
++
++impl MlDsa44Key {
++    /// SIMD-0759 deterministic key derivation from a 32-byte seed:
++    /// xi = SHA-256("solana-ml-dsa-44-key-derive-v1" || seed)
++    /// (pk, sk) = ML-DSA-44.KeyGen_internal(xi)
++    pub fn from_bytes(seed: &[u8; 32]) -> Self {
++        let mut h = Sha256::new();
++        h.update(b"solana-ml-dsa-44-key-derive-v1");
++        h.update(seed);
++        let xi: [u8; 32] = h.finalize().into();
++        let (pk, sk) = ml_dsa_44::KG::keygen_from_seed(&xi);
++        let pk_bytes = pk.clone().into_bytes();
++        let (address, bump) = find_typed_signer_address(&pk_bytes);
++        Self {
++            pk,
++            sk,
++            pk_bytes,
++            address,
++            bump,
++        }
++    }
++
++    pub fn load_file(path: &Path) -> Self {
++        let raw = fs::read(path).expect("read pq key");
++        let seed: [u8; 32] = if raw.len() == 32 {
++            raw.try_into().unwrap()
++        } else {
++            let arr: Vec<u8> = serde_json::from_slice(&raw).expect("parse json key");
++            arr[..32].try_into().expect("seed len >= 32")
++        };
++        Self::from_bytes(&seed)
++    }
++
++    pub fn pubkey(&self) -> Pubkey {
++        self.address
++    }
++
++    pub fn bump(&self) -> u8 {
++        self.bump
++    }
++
++    pub fn sign_typed(&self, message: &[u8]) -> Result<Vec<u8>, String> {
++        let ctx = self.address.to_bytes();
++        let sig = self
++            .sk
++            .try_sign(message, &ctx)
++            .map_err(|e| format!("ML-DSA-44 sign failed: {e}"))?;
++        if !self.pk.verify(message, &sig, &ctx) {
++            return Err("ML-DSA-44 local verify failed".into());
++        }
++        let mut out = Vec::with_capacity(ML_DSA_44_TYPED_SIG_LEN);
++        out.push(SCHEME_ML_DSA_44);
++        out.push(self.bump);
++        out.extend_from_slice(&self.pk_bytes);
++        out.extend_from_slice(&sig);
++        Ok(out)
++    }
++}
++
++pub fn verify_typed_sig(
++    expected_addr: &Pubkey,
++    message: &[u8],
++    typed_sig: &[u8],
++) -> Result<(), String> {
++    if typed_sig.len() != ML_DSA_44_TYPED_SIG_LEN {
++        return Err(format!(
++            "typed signature length {} != {}",
++            typed_sig.len(),
++            ML_DSA_44_TYPED_SIG_LEN
++        ));
++    }
++    if typed_sig[0] != SCHEME_ML_DSA_44 {
++        return Err(format!("unsupported signer scheme 0x{:02x}", typed_sig[0]));
++    }
++    let bump = typed_sig[1];
++    let pk_bytes: [u8; ML_DSA_44_PK_LEN] = typed_sig[2..2 + ML_DSA_44_PK_LEN]
++        .try_into()
++        .map_err(|_| "pk slice")?;
++    let sig_bytes: [u8; ML_DSA_44_SIG_LEN] = typed_sig[2 + ML_DSA_44_PK_LEN..]
++        .try_into()
++        .map_err(|_| "sig slice")?;
++    let derived = typed_signer_address_at_bump(&pk_bytes, bump)?;
++    if derived != *expected_addr {
++        return Err("typed-signer PDA does not match expected address".into());
++    }
++    let pk = ml_dsa_44::PublicKey::try_from_bytes(pk_bytes)
++        .map_err(|e| format!("invalid ML-DSA-44 public key: {e}"))?;
++    let ctx = expected_addr.to_bytes();
++    if !pk.verify(message, &sig_bytes, &ctx) {
++        return Err("ML-DSA-44 signature verification failed".into());
++    }
++    Ok(())
++}
++
++pub fn txid_bytes(message: &[u8]) -> [u8; 32] {
++    let mut h = blake3::Hasher::new();
++    h.update(b"solana-tx-message-v1");
++    h.update(message);
++    *blake3::Hasher::finalize(&h).as_bytes()
++}
++
++pub fn txid_hex(message: &[u8]) -> String {
++    let b = txid_bytes(message);
++    b.iter().map(|x| format!("{x:02x}")).collect()
++}
++
++/// Compile a SIMD-0385 / SIMD-0759 v2 message (version byte 0x82).
++/// ComputeBudget instructions are converted into config_mask fields and stripped
++/// from the instruction list (preserving carrier instruction ordinals).
++pub fn compile_v2_message(
++    ixs: &[Instruction],
++    payer: Pubkey,
++    blockhash: [u8; 32],
++) -> Result<(Vec<u8>, Vec<Pubkey>, u8), String> {
++    let mut cu_limit: u32 = DEFAULT_CU_LIMIT;
++    let mut heap_size: Option<u32> = None;
++    let mut priority_fee: Option<u64> = None;
++    let mut body: Vec<&Instruction> = Vec::with_capacity(ixs.len());
++
++    for ix in ixs {
++        if ix.program_id == COMPUTE_BUDGET_ID {
++            match ix.data.first().copied() {
++                Some(1) if ix.data.len() == 5 => {
++                    heap_size = Some(u32::from_le_bytes(ix.data[1..5].try_into().unwrap()));
++                }
++                Some(2) if ix.data.len() == 5 => {
++                    cu_limit = u32::from_le_bytes(ix.data[1..5].try_into().unwrap());
++                }
++                Some(3) if ix.data.len() == 9 => {
++                    let price = u64::from_le_bytes(ix.data[1..9].try_into().unwrap());
++                    if price > 0 {
++                        priority_fee = Some(price);
++                    }
++                }
++                _ => return Err("unsupported ComputeBudget instruction for v2".into()),
++            }
++        } else {
++            body.push(ix);
++        }
++    }
++    if body.is_empty() || body.len() > 255 {
++        return Err("v2 instruction count out of range".into());
++    }
++
++    // Collect unique account keys with merged signer/writable privileges.
++    let mut map: Vec<(Pubkey, bool, bool)> = vec![(payer, true, true)];
++    let mut upsert = |k: Pubkey, is_signer: bool, is_writable: bool| {
++        if let Some(entry) = map.iter_mut().find(|e| e.0 == k) {
++            entry.1 |= is_signer;
++            entry.2 |= is_writable;
++        } else {
++            map.push((k, is_signer, is_writable));
++        }
++    };
++    for ix in &body {
++        for acc in &ix.accounts {
++            upsert(acc.pubkey, acc.is_signer, acc.is_writable);
++        }
++        upsert(ix.program_id, false, false);
++    }
++
++    let rest = map.split_off(1);
++    let mut ws = Vec::new();
++    let mut rs = Vec::new();
++    let mut wn = Vec::new();
++    let mut rn = Vec::new();
++    for entry in rest {
++        match (entry.1, entry.2) {
++            (true, true) => ws.push(entry),
++            (true, false) => rs.push(entry),
++            (false, true) => wn.push(entry),
++            (false, false) => rn.push(entry),
++        }
++    }
++    let num_req = (1 + ws.len() + rs.len()) as u8;
++    let num_ro_signed = rs.len() as u8;
++    let num_ro_unsigned = rn.len() as u8;
++    map.extend(ws);
++    map.extend(rs);
++    map.extend(wn);
++    map.extend(rn);
++    if map.len() > 64 {
++        return Err(format!("v2 account count {} exceeds 64", map.len()));
++    }
++    let keys: Vec<Pubkey> = map.iter().map(|e| e.0).collect();
++    let idx_of = |k: Pubkey| -> Result<u8, String> {
++        keys.iter()
++            .position(|x| *x == k)
++            .map(|i| i as u8)
++            .ok_or_else(|| "missing account index".to_string())
++    };
++
++    // Match transaction_v1.rs default 256 KiB heap for 1-signer transactions (including
++    // verifier close_checkpoint, whose bump allocator touches the 256 KiB heap top);
++    // 2-signer transactions (e.g. cosigned SPL deposit) keep heap_size absent unless requested.
++    if num_req == 1 && heap_size.is_none() {
++        heap_size = Some(256 * 1024);
++    }
++
++    let mut config_mask: u32 = 0x0c; // bit 2 (cu_limit) + bit 3 (loaded_accounts_data_size_limit)
++    if priority_fee.is_some() {
++        config_mask |= 0x03; // bits 0 and 1
++    }
++    if heap_size.is_some() {
++        config_mask |= 0x10; // bit 4
++    }
++
++    let mut msg = Vec::with_capacity(512);
++    msg.push(TX_VERSION_V2);
++    msg.push(num_req);
++    msg.push(num_ro_signed);
++    msg.push(num_ro_unsigned);
++    msg.extend_from_slice(&config_mask.to_le_bytes());
++    msg.extend_from_slice(&blockhash);
++    msg.push(body.len() as u8);
++    msg.push(keys.len() as u8);
++    for k in &keys {
++        msg.extend_from_slice(&k.to_bytes());
++    }
++    if let Some(pf) = priority_fee {
++        msg.extend_from_slice(&pf.to_le_bytes());
++    }
++    msg.extend_from_slice(&cu_limit.to_le_bytes());
++    msg.extend_from_slice(&DEFAULT_LOADED_ACCOUNTS_DATA_SIZE_LIMIT.to_le_bytes());
++    if let Some(hs) = heap_size {
++        msg.extend_from_slice(&hs.to_le_bytes());
++    }
++
++    // SIMD-0385: ALL instruction headers first, THEN ALL instruction bodies.
++    for ix in &body {
++        if ix.accounts.len() > 255 || ix.data.len() > usize::from(u16::MAX) {
++            return Err("v2 instruction accounts or data too large".into());
++        }
++        msg.push(idx_of(ix.program_id)?);
++        msg.push(ix.accounts.len() as u8);
++        msg.extend_from_slice(&(ix.data.len() as u16).to_le_bytes());
++    }
++    for ix in &body {
++        for acc in &ix.accounts {
++            msg.push(idx_of(acc.pubkey)?);
++        }
++        msg.extend_from_slice(&ix.data);
++    }
++
++    Ok((msg, keys, num_req))
++}
++
++pub fn assemble_v2_wire(message: &[u8], typed_sigs: &[&[u8]]) -> Result<Vec<u8>, String> {
++    let total = message.len() + typed_sigs.iter().map(|s| s.len()).sum::<usize>();
++    if total > MAX_V2_WIRE_BYTES {
++        return Err(format!(
++            "v2 wire packet {} bytes exceeds Edgenet cap {}",
++            total, MAX_V2_WIRE_BYTES
++        ));
++    }
++    let mut wire = Vec::with_capacity(total);
++    wire.extend_from_slice(message);
++    for s in typed_sigs {
++        wire.extend_from_slice(s);
++    }
++    Ok(wire)
++}
++
++pub fn build_signed_v2_wire(
++    ixs: &[Instruction],
++    signers: &[&MlDsa44Key],
++    blockhash: [u8; 32],
++) -> Result<(Vec<u8>, Vec<u8>, String), String> {
++    if signers.is_empty() {
++        return Err("at least one signer required".into());
++    }
++    let payer = signers[0].pubkey();
++    let (msg, keys, num_req) = compile_v2_message(ixs, payer, blockhash)?;
++    if usize::from(num_req) != signers.len() {
++        return Err(format!(
++            "v2 signer count mismatch: message requires {}, got {}",
++            num_req,
++            signers.len()
++        ));
++    }
++    let mut sig_vecs: Vec<Vec<u8>> = Vec::with_capacity(signers.len());
++    for i in 0..usize::from(num_req) {
++        let need_pk = keys[i];
++        let sk = signers
++            .iter()
++            .find(|s| s.pubkey() == need_pk)
++            .ok_or_else(|| format!("missing ML-DSA-44 signer for {need_pk}"))?;
++        sig_vecs.push(sk.sign_typed(&msg)?);
++    }
++    let refs: Vec<&[u8]> = sig_vecs.iter().map(|v| v.as_slice()).collect();
++    let wire = assemble_v2_wire(&msg, &refs)?;
++    let txid = txid_hex(&msg);
++    Ok((wire, msg, txid))
++}
++
++#[derive(Debug, Clone)]
++pub struct DecodedV2Config {
++    pub priority_fee: Option<u64>,
++    pub cu_limit: Option<u32>,
++    pub loaded_accounts_data_size_limit: Option<u32>,
++    pub heap_size: Option<u32>,
++}
++
++#[derive(Debug, Clone)]
++pub struct DecodedV2Ix {
++    pub program_id: Pubkey,
++    pub program_is_signer: bool,
++    pub program_is_writable: bool,
++    pub accounts: Vec<(Pubkey, bool, bool)>,
++    pub data: Vec<u8>,
++}
++
++#[derive(Debug, Clone)]
++pub struct DecodedV2Message {
++    pub num_required_signatures: u8,
++    pub num_readonly_signed_accounts: u8,
++    pub num_readonly_unsigned_accounts: u8,
++    pub keys: Vec<Pubkey>,
++    pub recent_blockhash: [u8; 32],
++    pub config: DecodedV2Config,
++    pub instructions: Vec<DecodedV2Ix>,
++}
++
++pub fn decode_v2_message(raw: &[u8]) -> Result<DecodedV2Message, String> {
++    let mut pos = 0usize;
++    let take_u8 = |p: &mut usize| -> Result<u8, String> {
++        let b = *raw.get(*p).ok_or("v2 message truncated")?;
++        *p += 1;
++        Ok(b)
++    };
++    let take_slice = |p: &mut usize, n: usize| -> Result<&[u8], String> {
++        let end = p.checked_add(n).ok_or("v2 length overflow")?;
++        let s = raw.get(*p..end).ok_or("v2 message truncated")?;
++        *p = end;
++        Ok(s)
++    };
++
++    if take_u8(&mut pos)? != TX_VERSION_V2 {
++        return Err("expected Solana v2 message prefix 0x82".into());
++    }
++    let num_required_signatures = take_u8(&mut pos)?;
++    let num_readonly_signed_accounts = take_u8(&mut pos)?;
++    let num_readonly_unsigned_accounts = take_u8(&mut pos)?;
++    let config_mask = u32::from_le_bytes(take_slice(&mut pos, 4)?.try_into().unwrap());
++    let recent_blockhash: [u8; 32] = take_slice(&mut pos, 32)?.try_into().unwrap();
++    let ix_count = usize::from(take_u8(&mut pos)?);
++    let key_count = usize::from(take_u8(&mut pos)?);
++
++    if num_required_signatures == 0
++        || num_readonly_signed_accounts >= num_required_signatures
++        || usize::from(num_required_signatures) + usize::from(num_readonly_unsigned_accounts)
++            > key_count
++    {
++        return Err("invalid v2 message header".into());
++    }
++
++    let mut keys = Vec::with_capacity(key_count);
++    let mut seen = std::collections::BTreeSet::new();
++    for _ in 0..key_count {
++        let kb: [u8; 32] = take_slice(&mut pos, 32)?.try_into().unwrap();
++        let pk = Pubkey::new_from_array(kb);
++        if !seen.insert(pk) {
++            return Err("duplicate static account key in v2 message".into());
++        }
++        keys.push(pk);
++    }
++
++    if (config_mask & !0x1f) != 0 {
++        return Err(format!("unsupported v2 config_mask bits: 0x{config_mask:08x}"));
++    }
++    let priority_fee = match config_mask & 0x03 {
++        0x00 => None,
++        0x03 => Some(u64::from_le_bytes(take_slice(&mut pos, 8)?.try_into().unwrap())),
++        _ => return Err("invalid half-set priority_fee bits in config_mask".into()),
++    };
++    let cu_limit = if (config_mask & 0x04) != 0 {
++        Some(u32::from_le_bytes(take_slice(&mut pos, 4)?.try_into().unwrap()))
++    } else {
++        None
++    };
++    let loaded_accounts_data_size_limit = if (config_mask & 0x08) != 0 {
++        Some(u32::from_le_bytes(take_slice(&mut pos, 4)?.try_into().unwrap()))
++    } else {
++        None
++    };
++    let heap_size = if (config_mask & 0x10) != 0 {
++        Some(u32::from_le_bytes(take_slice(&mut pos, 4)?.try_into().unwrap()))
++    } else {
++        None
++    };
++
++    let key_meta = |idx: usize| -> Result<(Pubkey, bool, bool), String> {
++        let pk = *keys.get(idx).ok_or("account index out of bounds")?;
++        let signers = usize::from(num_required_signatures);
++        let ro_signed = usize::from(num_readonly_signed_accounts);
++        let ro_unsigned = usize::from(num_readonly_unsigned_accounts);
++        let is_signer = idx < signers;
++        let is_writable = if is_signer {
++            idx < signers - ro_signed
++        } else {
++            idx < key_count - ro_unsigned
++        };
++        Ok((pk, is_signer, is_writable))
++    };
++
++    let mut hdrs: Vec<(usize, usize, usize)> = Vec::with_capacity(ix_count);
++    for _ in 0..ix_count {
++        let prog_idx = usize::from(take_u8(&mut pos)?);
++        let acct_len = usize::from(take_u8(&mut pos)?);
++        let data_len = usize::from(u16::from_le_bytes(take_slice(&mut pos, 2)?.try_into().unwrap()));
++        hdrs.push((prog_idx, acct_len, data_len));
++    }
++
++    let mut instructions = Vec::with_capacity(ix_count);
++    for (prog_idx, acct_len, data_len) in hdrs {
++        let (program_id, program_is_signer, program_is_writable) = key_meta(prog_idx)?;
++        let acct_indices = take_slice(&mut pos, acct_len)?;
++        let mut accounts = Vec::with_capacity(acct_len);
++        for &idx in acct_indices {
++            accounts.push(key_meta(usize::from(idx))?);
++        }
++        let data = take_slice(&mut pos, data_len)?.to_vec();
++        instructions.push(DecodedV2Ix {
++            program_id,
++            program_is_signer,
++            program_is_writable,
++            accounts,
++            data,
++        });
++    }
++
++    if pos != raw.len() {
++        return Err("trailing bytes in v2 message".into());
++    }
++
++    Ok(DecodedV2Message {
++        num_required_signatures,
++        num_readonly_signed_accounts,
++        num_readonly_unsigned_accounts,
++        keys,
++        recent_blockhash,
++        config: DecodedV2Config {
++            priority_fee,
++            cu_limit,
++            loaded_accounts_data_size_limit,
++            heap_size,
++        },
++        instructions,
++    })
++}

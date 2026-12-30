@@ -93,6 +93,12 @@ private theorem red1_total (x : U64) : ∃ y, red1 x = Result.ok y := by
   unfold red1; obtain ⟨v, hv⟩ := fold_m31_total x; rw [hv, bind_ok]
   split_ifs <;> simp only [bind_ok] <;> exact ⟨_, rfl⟩
 
+private theorem red1_pin9_total (x : U64) :
+    ∃ y, AspisV2ProverPin8.aspis_core.field.quintic.red1 x = Result.ok y := by
+  unfold AspisV2ProverPin8.aspis_core.field.quintic.red1
+  obtain ⟨r, hr, _⟩ := V2.NKWallet.Arith.Pin9ProverArith.rem_p_u64_ok x
+  rw [hr, bind_ok]; exact ⟨_, rfl⟩
+
 private theorem red_u64_total (x : U64) : ∃ y, red_u64 x = Result.ok y := by
   unfold red_u64
   obtain ⟨v0, hv0⟩ := fold_m31_total x; rw [hv0, bind_ok]
@@ -600,7 +606,7 @@ private theorem copy_loop1_total (sr : alloc.vec.Vec (Array U64 5#usize)) (hsr :
     have hstop : ¬ k < N_SCRATCH := by rw [copy_tables_bounds.2.1]; change ¬ k.val < 74; omega
     refine ⟨sc, ?_, hlen⟩
     unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1; rw [loop]
-    simp only [AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1.body, eq_aspis_statement_pool_v1_f5w24_copy_N_SCRATCH, eq_aspis_core_field_quintic_red1, hstop, ↓reduceIte, bind_ok]
+    simp only [AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1.body, eq_aspis_statement_pool_v1_f5w24_copy_N_SCRATCH, hstop, ↓reduceIte, bind_ok]
   | succ rem' ih =>
     intro k sc hsum hlen
     have hklt : k.val < 74 := by omega
@@ -611,11 +617,11 @@ private theorem copy_loop1_total (sr : alloc.vec.Vec (Array U64 5#usize)) (hsr :
     obtain ⟨r2, hr2, _⟩ := array_idx_ok r 2#usize (by decide)
     obtain ⟨r3, hr3, _⟩ := array_idx_ok r 3#usize (by decide)
     obtain ⟨r4, hr4, _⟩ := array_idx_ok r 4#usize (by decide)
-    obtain ⟨u0, hu0⟩ := red1_total r0
-    obtain ⟨u1, hu1⟩ := red1_total r1
-    obtain ⟨u2, hu2⟩ := red1_total r2
-    obtain ⟨u3, hu3⟩ := red1_total r3
-    obtain ⟨u4, hu4⟩ := red1_total r4
+    obtain ⟨u0, hu0⟩ := red1_pin9_total r0
+    obtain ⟨u1, hu1⟩ := red1_pin9_total r1
+    obtain ⟨u2, hu2⟩ := red1_pin9_total r2
+    obtain ⟨u3, hu3⟩ := red1_pin9_total r3
+    obtain ⟨u4, hu4⟩ := red1_pin9_total r4
     obtain ⟨_, back, hmut, hblen⟩ := vec_idx_mut_ok sc k (by omega)
     have hS : 84 < UScalar.size .Usize := UScalar.hSize 84#usize
     have hk1 : (Usize.wrapping_add k 1#usize).val = k.val + 1 := by
@@ -625,7 +631,7 @@ private theorem copy_loop1_total (sr : alloc.vec.Vec (Array U64 5#usize)) (hsr :
     refine ⟨sc', ?_, hlen'⟩
     have hbody : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1.body sr sc k =
         Result.ok (.cont (sc1, Usize.wrapping_add k 1#usize)) := by
-      simp only [AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1.body, eq_aspis_statement_pool_v1_f5w24_copy_N_SCRATCH, eq_aspis_core_field_quintic_red1, hcond, ↓reduceIte, hr,
+      simp only [AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1.body, eq_aspis_statement_pool_v1_f5w24_copy_N_SCRATCH, hcond, ↓reduceIte, hr,
         hr0, hr1, hr2, hr3, hr4, hu0, hu1, hu2, hu3, hu4, hmut, bind_lift, bind_ok, Aeneas.Std.uncurry]
       rfl
     unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop1; rw [loop]; simp only [hbody, bind_ok]
@@ -829,7 +835,7 @@ private theorem copy_loop2_loop2_total (pat1 pat2 : Array Quintic 12#usize)
       rw [copy_tables_bounds.2.2.2.1]; change ¬ p_idx.val < 12; omega
     refine ⟨d1, d2, ?_⟩
     unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2; rw [loop]
-    simp only [AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body, eq_aspis_statement_pool_v1_f5w24_copy_COPY_PATTERNS_24_COUNT, eq_aspis_core_field_quintic_red1, eq_aspis_core_field_quintic_DenseDot_push, hstop, ↓reduceIte, bind_ok]
+    simp only [AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body, eq_aspis_statement_pool_v1_f5w24_copy_COPY_PATTERNS_24_COUNT, eq_aspis_core_field_quintic_DenseDot_push, hstop, ↓reduceIte, bind_ok]
   | succ rem' ih =>
     intro p_idx d1 d2 hsum
     have hplt : p_idx.val < 12 := by omega
@@ -840,11 +846,11 @@ private theorem copy_loop2_loop2_total (pat1 pat2 : Array Quintic 12#usize)
     have hbranch : ∃ d11 d21,
         (if ((U16.wrapping_shr pm (UScalar.cast .U32 p_idx)) &&& 1#u16) != 0#u16 then do
           let r ← Array.index_usize ps p_idx
-          let i3 ← Array.index_usize r 0#usize; let i4 ← red1 i3
-          let i5 ← Array.index_usize r 1#usize; let i6 ← red1 i5
-          let i7 ← Array.index_usize r 2#usize; let i8 ← red1 i7
-          let i9 ← Array.index_usize r 3#usize; let i10 ← red1 i9
-          let i11 ← Array.index_usize r 4#usize; let i12 ← red1 i11
+          let i3 ← Array.index_usize r 0#usize; let i4 ← AspisV2ProverPin8.aspis_core.field.quintic.red1 i3
+          let i5 ← Array.index_usize r 1#usize; let i6 ← AspisV2ProverPin8.aspis_core.field.quintic.red1 i5
+          let i7 ← Array.index_usize r 2#usize; let i8 ← AspisV2ProverPin8.aspis_core.field.quintic.red1 i7
+          let i9 ← Array.index_usize r 3#usize; let i10 ← AspisV2ProverPin8.aspis_core.field.quintic.red1 i9
+          let i11 ← Array.index_usize r 4#usize; let i12 ← AspisV2ProverPin8.aspis_core.field.quintic.red1 i11
           let q ← Array.index_usize pat1 p_idx
           let d12 ← DenseDot.push d1 (Array.make 5#usize [i4, i6, i8, i10, i12]) q
           let q1 ← Array.index_usize pat2 p_idx
@@ -853,11 +859,11 @@ private theorem copy_loop2_loop2_total (pat1 pat2 : Array Quintic 12#usize)
         else Result.ok (d1, d2)) = Result.ok (d11, d21) := by
       split_ifs
       · obtain ⟨r, hr, _⟩ := array_idx_ok ps p_idx hplt
-        obtain ⟨r0, hr0, _⟩ := array_idx_ok r 0#usize (by decide); obtain ⟨u0, hu0⟩ := red1_total r0
-        obtain ⟨r1, hr1, _⟩ := array_idx_ok r 1#usize (by decide); obtain ⟨u1, hu1⟩ := red1_total r1
-        obtain ⟨r2, hr2, _⟩ := array_idx_ok r 2#usize (by decide); obtain ⟨u2, hu2⟩ := red1_total r2
-        obtain ⟨r3, hr3, _⟩ := array_idx_ok r 3#usize (by decide); obtain ⟨u3, hu3⟩ := red1_total r3
-        obtain ⟨r4, hr4, _⟩ := array_idx_ok r 4#usize (by decide); obtain ⟨u4, hu4⟩ := red1_total r4
+        obtain ⟨r0, hr0, _⟩ := array_idx_ok r 0#usize (by decide); obtain ⟨u0, hu0⟩ := red1_pin9_total r0
+        obtain ⟨r1, hr1, _⟩ := array_idx_ok r 1#usize (by decide); obtain ⟨u1, hu1⟩ := red1_pin9_total r1
+        obtain ⟨r2, hr2, _⟩ := array_idx_ok r 2#usize (by decide); obtain ⟨u2, hu2⟩ := red1_pin9_total r2
+        obtain ⟨r3, hr3, _⟩ := array_idx_ok r 3#usize (by decide); obtain ⟨u3, hu3⟩ := red1_pin9_total r3
+        obtain ⟨r4, hr4, _⟩ := array_idx_ok r 4#usize (by decide); obtain ⟨u4, hu4⟩ := red1_pin9_total r4
         obtain ⟨q, hq, _⟩ := array_idx_ok pat1 p_idx hplt
         obtain ⟨d12, hd12⟩ := dense_push_total d1 (Array.make 5#usize [u0, u1, u2, u3, u4]) q
         obtain ⟨q1, hq1, _⟩ := array_idx_ok pat2 p_idx hplt
@@ -870,7 +876,7 @@ private theorem copy_loop2_loop2_total (pat1 pat2 : Array Quintic 12#usize)
     refine ⟨d1', d2', ?_⟩
     have hbody : AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body pat1 pat2 ps pm d1 d2 p_idx =
         Result.ok (.cont (d11, d21, Usize.wrapping_add p_idx 1#usize)) := by
-      simp only [AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body, eq_aspis_statement_pool_v1_f5w24_copy_COPY_PATTERNS_24_COUNT, eq_aspis_core_field_quintic_red1, eq_aspis_core_field_quintic_DenseDot_push, hcond, ↓reduceIte, bind_lift]
+      simp only [AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2.body, eq_aspis_statement_pool_v1_f5w24_copy_COPY_PATTERNS_24_COUNT, eq_aspis_core_field_quintic_DenseDot_push, hcond, ↓reduceIte, bind_lift]
       rw [hbr, bind_ok]; rfl
     unfold AspisV2ProverPin8.aspis_statement.pool_v1.f5w24_copy.evaluate_pair_with_selectors_24_loop2_loop2; rw [loop]; simp only [hbody, bind_ok]
     exact hout

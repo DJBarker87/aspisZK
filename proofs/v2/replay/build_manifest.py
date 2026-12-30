@@ -1167,9 +1167,170 @@ def verify_pin8_offline() -> int:
     return 0
 
 
+def verify_pin9_offline() -> int:
+    """Verify SELECTION-PIN9.tsv and HEADLINES-PIN9.tsv against the repository tree."""
+    sel_path = REPLAY_DIR / "SELECTION-PIN9.tsv"
+    head_path = REPLAY_DIR / "HEADLINES-PIN9.tsv"
+    audit_path = REPLAY_DIR / "AuditPin9.lean"
+    for p in (sel_path, head_path, audit_path):
+        if not p.is_file():
+            print(f"FAIL: missing {p}", file=sys.stderr)
+            return 1
+
+    sel_rows = list(csv.DictReader(sel_path.open(), delimiter="\t"))
+    orders = [int(r["order"]) for r in sel_rows]
+    if orders != list(range(1, len(sel_rows) + 1)):
+        print("FAIL: non-contiguous order in SELECTION-PIN9.tsv", file=sys.stderr)
+        return 1
+
+    by_node: dict[tuple[bool, str], dict[str, str]] = {}
+    by_pkg_mod: dict[tuple[str, str], dict[str, str]] = {}
+    superseded = (
+        *FORBIDDEN_SUPERSEDED_HASHES,
+        "323ccaad", "5b6689ea", "6dd16b61",  # PIN-5
+        "6449e344", "3083671b",              # PIN-6 verifier/pool
+        "a99cc563", "e2a85355",              # PIN-8 verifier
+        "4c82b27d", "a02d0efc",              # PIN-8 prover
+        "d9787e0d", "ba0dad1c",              # PIN-8 client
+    )
+    for r in sel_rows:
+        p, m, h = r["package"], r["module"], r["sha256"]
+        node = (p == "pin5_base", m)
+        if node in by_node:
+            print(f"FAIL: duplicate node in SELECTION-PIN9.tsv: {node}", file=sys.stderr)
+            return 1
+        for bad in superseded:
+            if h.startswith(bad):
+                print(f"FAIL: superseded hash {bad} in SELECTION-PIN9.tsv for {p}:{m}", file=sys.stderr)
+                return 1
+        by_node[node] = r
+        by_pkg_mod[(p, m)] = r
+
+    # 1. Verify all 2,829 PIN-7 modules match pin7close/clean/runs.tsv byte-for-byte.
+    p7_rows = [
+        r for r in csv.DictReader((V2_DIR / "pin7close/clean/runs.tsv").open(), delimiter="\t")
+        if r["package"] != "audit"
+    ]
+    assert len(p7_rows) == 2829
+    for r in p7_rows:
+        key = (r["package"], r["module"])
+        if key not in by_pkg_mod:
+            print(f"FAIL: missing PIN-7 module {key} in SELECTION-PIN9.tsv", file=sys.stderr)
+            return 1
+        if by_pkg_mod[key]["sha256"] != r["source_sha256"]:
+            print(f"FAIL: PIN-7 hash mismatch for {key}", file=sys.stderr)
+            return 1
+
+    # 2. Verify pinned PIN-7 and PIN-9 emitted translation hashes.
+    expected_emitted = {
+        ("pin5_base", "AspisV2.Funs"): "34321ed909a7ea23",
+        ("run/ext10", "AspisV2.Funs"): "34321ed909a7ea23",
+        ("run/main_cone10", "AspisV2Pool.Funs"): "25c09b9f14654ad6",
+        ("run/ext10", "AspisV2Prover.Funs"): "16506334836f688a",
+        ("run/client", "AspisV2Client.Funs"): "83aeeae310a2aec9",
+        ("pin9_emit", "AspisV2Pin8.Types"): "95c3b92e15ccaf7d",
+        ("pin9_emit", "AspisV2Pin8.Funs"): "2242cb7cd0c18d8d",
+        ("pin9_emit", "AspisV2ProverPin8.Types"): "033e89a5516c495a",
+        ("pin9_emit", "AspisV2ProverPin8.Funs"): "0d55bb20b71fb15a",
+        ("pin9_emit", "AspisV2ClientPin8.Types"): "47a143d97d32b3a6",
+        ("pin9_emit", "AspisV2ClientPin8.FunsExternal"): "a4f64e5732aca6a5",
+        ("pin9_emit", "AspisV2ClientPin8.Funs"): "6c28aeaaf4be3c2d",
+        ("AspisTree16", "AspisTree16.Funs"): "69a40d876f03fbc3",
+    }
+    for key, prefix in expected_emitted.items():
+        if key not in by_pkg_mod or not by_pkg_mod[key]["sha256"].startswith(prefix):
+            got = by_pkg_mod[key]["sha256"][:16] if key in by_pkg_mod else "MISSING"
+            print(f"FAIL: emitted hash mismatch for {key}: got {got}, expected prefix {prefix}", file=sys.stderr)
+            return 1
+
+    # 3. Verify every repo-backed source file SHA-256 on disk.
+    repo_checked = 0
+    for r in sel_rows:
+        sp = r["source_path"]
+        if sp.startswith("docs/"):
+            p = REPO_ROOT / sp
+            if not p.is_file():
+                print(f"FAIL: missing repo source {sp} for {r['module']}", file=sys.stderr)
+                return 1
+            got = sha256_file(p)
+            if got != r["sha256"]:
+                print(f"FAIL: hash mismatch for {r['module']} ({sp}): {got} != {r['sha256']}", file=sys.stderr)
+                return 1
+            repo_checked += 1
+
+    # 4. Verify complete coverage of nkmodel, nkrefine (+ AspisTree16), nkwallet/{mask,arith,join} and complete9.
+    def to_manifest_rel(p: pathlib.Path) -> str:
+        rel = str(p.relative_to(REPO_ROOT))
+        if rel.startswith("proofs/v2/"):
+            return "docs/v2-128/" + rel[len("proofs/v2/"):]
+        return rel
+
+    expected_paths: set[str] = set()
+    for d in ("nkmodel", "nkrefine", "complete9"):
+        for p in (V2_DIR / d).rglob("*.lean"):
+            expected_paths.add(to_manifest_rel(p))
+    for lane in ("mask", "arith", "join"):
+        for p in (V2_DIR / "nkwallet" / lane).glob("*.lean"):
+            expected_paths.add(to_manifest_rel(p))
+    manifest_paths = {r["source_path"] for r in sel_rows}
+    missing = sorted(expected_paths - manifest_paths)
+    if missing:
+        print(f"FAIL: PIN-9 repo files missing from SELECTION-PIN9.tsv ({len(missing)}): {missing[:5]}", file=sys.stderr)
+        return 1
+
+    # 5. Verify b3model and b3rank hashes match committed checks.tsv.
+    b3m_hashes = {r["module"]: r["sha256"] for r in csv.DictReader((V2_DIR / "b3model/checks.tsv").open(), delimiter="\t")}
+    b3r_hashes = {r["module"]: r["sha256"] for r in csv.DictReader((V2_DIR / "b3rank/checks.tsv").open(), delimiter="\t")}
+    for r in sel_rows:
+        if r["rule"] == "b3model" and b3m_hashes.get(r["module"]) != r["sha256"]:
+            print(f"FAIL: b3model hash mismatch for {r['module']}", file=sys.stderr)
+            return 1
+        if r["rule"] == "b3rank" and b3r_hashes.get(r["module"]) != r["sha256"]:
+            print(f"FAIL: b3rank hash mismatch for {r['module']}", file=sys.stderr)
+            return 1
+
+    # 6. Verify HEADLINES-PIN9.tsv modules, declarations, and AuditPin9.lean coverage.
+    headlines = list(csv.DictReader(head_path.open(), delimiter="\t"))
+    audit_prints = set(re.findall(r"^#print axioms\s+(\S+)", audit_path.read_text(), re.M))
+    seen_decls: set[str] = set()
+    for i, r in enumerate(headlines, start=2):
+        decl = r["declaration"]
+        key = (r["package"], r["module"])
+        if decl in seen_decls:
+            print(f"FAIL: duplicate headline {decl} on line {i}", file=sys.stderr)
+            return 1
+        seen_decls.add(decl)
+        if key not in by_pkg_mod:
+            print(f"FAIL: headline {decl} module {key} missing from SELECTION-PIN9.tsv", file=sys.stderr)
+            return 1
+        if r["audit_module"] == "AuditPin9" and decl not in audit_prints:
+            print(f"FAIL: headline {decl} missing from AuditPin9.lean", file=sys.stderr)
+            return 1
+        sp = REPO_ROOT / r["source_path"]
+        if not sp.is_file():
+            print(f"FAIL: missing headline source {sp}", file=sys.stderr)
+            return 1
+        short = decl.rsplit(".", 1)[-1]
+        text = strip_lean_comments(sp.read_text())
+        if not re.search(rf"\b(?:theorem|def|lemma|abbrev|noncomputable\s+def|noncomputable\s+theorem|instance)\s+(?:[A-Za-z0-9_]+\.)*{re.escape(short)}\b", text):
+            print(f"FAIL: declaration {decl} not found in {sp}", file=sys.stderr)
+            return 1
+
+    by_rule: dict[str, int] = defaultdict(int)
+    for r in sel_rows:
+        by_rule[r["rule"]] += 1
+    print(f"OK: SELECTION-PIN9.tsv matches V2-PIN-9 tree ({len(sel_rows)} modules: 2829 PIN-7 + {len(sel_rows) - 2829} PIN-9/complete9/b3/Cost3, {repo_checked} repo SHA-256 verified, {len(headlines)} headlines)")
+    print("OK: pinned translations: AspisV2=34321ed9, AspisV2Pool=25c09b9f, AspisV2Prover=16506334, AspisV2Client=83aeeae3, AspisV2Pin8=3d002b03(staged 2242cb7c), AspisV2ProverPin8=1e91640d(staged 0d55bb20), AspisV2ClientPin8=86239948(staged 6c28aeaa), AspisTree16=69a40d87")
+    print("Rule breakdown:")
+    for rule, count in sorted(by_rule.items()):
+        print(f"  {rule:24s}: {count}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--check", action="store_true", help="Verify SELECTION-PIN8.tsv and HEADLINES-PIN8.tsv against repository tree")
+    ap.add_argument("--check", action="store_true", help="Verify SELECTION-PIN9.tsv and HEADLINES-PIN9.tsv against repository tree")
+    ap.add_argument("--check-pin8-legacy", action="store_true", help="Verify retired PIN-8 SELECTION-PIN8.tsv")
     ap.add_argument("--check-pin6-legacy", action="store_true", help="Verify retired PIN-6 SELECTION-V2.tsv")
     ap.add_argument("--write", action="store_true", help="Write SELECTION-V2.tsv from staged tree")
     ap.add_argument("--staged-src", type=pathlib.Path, default=None, help="Pre-staged src/ directory")
@@ -1179,8 +1340,11 @@ def main() -> int:
     ap.add_argument("--check-legacy", action="store_true", help="Also verify retired PIN-3 SELECTION-MODEL4/5 manifests")
     args = ap.parse_args()
 
-    if args.check and not args.staged_src and not args.check_pin6_legacy and not (args.verifier_raw and args.prover_raw and args.pool_raw):
+    if args.check_pin8_legacy:
         return verify_pin8_offline()
+
+    if args.check and not args.staged_src and not args.check_pin6_legacy and not (args.verifier_raw and args.prover_raw and args.pool_raw):
+        return verify_pin9_offline()
 
     headlines = load_headlines()
     observe_specs = load_observe_specs()

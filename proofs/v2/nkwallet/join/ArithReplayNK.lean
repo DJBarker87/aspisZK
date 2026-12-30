@@ -902,6 +902,96 @@ private theorem rel_claim_eq_model_nk
     rw [hpts3_eq] at hfm
     rw [foldGVal_dualWeightNK_twice_eq_relationWeightNK pts5 j, hfm]
 
+private theorem foldedLeavesCanon_of_wordsOK
+    (op_sl0 : Slice U8) (hop_l : op_sl0.val.length = 19488)
+    (hop_w_fl : ∀ j : Fin 21, wordsOK (slice (ProverRefine2.bytes op_sl0.val) (928 * j.val + 736) 160) 160) :
+    Pin9ProverScan.FoldedLeavesCanon op_sl0 := by
+  intro i hi s1 hs1 k v hv l hl
+  have hnb : 32 ≤ UScalarTy.Usize.numBits := by
+    cases System.Platform.numBits_eq <;> simp_all [UScalarTy.numBits]
+  have hpow : 4294967296 ≤ 2 ^ UScalarTy.Usize.numBits :=
+    le_trans (by decide) (Nat.pow_le_pow_right (by decide) hnb)
+  have hmul928 : (Usize.wrapping_mul i 928#usize).val = i.val * 928 := by
+    rw [Usize.wrapping_mul_val_eq, UScalar.size_def]
+    have h928 : (928#usize).val = 928 := rfl
+    rw [h928]; exact Nat.mod_eq_of_lt (by omega)
+  have hst : (Usize.wrapping_add (Usize.wrapping_mul i 928#usize) 736#usize).val = 928 * i.val + 736 := by
+    rw [Usize.wrapping_add_val_eq, UScalar.size_def, hmul928]
+    have h736 : (736#usize).val = 736 := rfl
+    rw [h736]; rw [Nat.mod_eq_of_lt (by omega)]; ring
+  have hed : (Usize.wrapping_add (Usize.wrapping_add (Usize.wrapping_mul i 928#usize) 736#usize) 160#usize).val =
+      928 * i.val + 736 + 160 := by
+    rw [Usize.wrapping_add_val_eq, UScalar.size_def, hst]
+    have h160 : (160#usize).val = 160 := rfl
+    rw [h160]; exact Nat.mod_eq_of_lt (by omega)
+  have hs1_val : s1.val = (op_sl0.val.drop (928 * i.val + 736)).take 160 := by
+    obtain ⟨s1', hs1', hs1'_v, _⟩ := slice_range_ok_nk' op_sl0
+      (Usize.wrapping_add (Usize.wrapping_mul i 928#usize) 736#usize)
+      (Usize.wrapping_add (Usize.wrapping_add (Usize.wrapping_mul i 928#usize) 736#usize) 160#usize)
+      (by omega) (by rw [hop_l]; omega)
+    rw [hs1', Result.ok.injEq] at hs1; subst hs1
+    rw [hs1'_v, hst, hed]; simp
+  have hs1_len : s1.val.length = 160 := by
+    rw [hs1_val, List.length_take, List.length_drop, hop_l]; omega
+  have hs1_bytes : ProverRefine2.bytes s1.val = slice (ProverRefine2.bytes op_sl0.val) (928 * i.val + 736) 160 := by
+    rw [hs1_val]; unfold ProverRefine2.bytes slice; simp [List.map_take, List.map_drop]
+  unfold AspisV2Prover.f5w24_weights.field_f at hv
+  simp only [Aeneas.Std.lift, Aeneas.Std.bind_ok] at hv
+  obtain ⟨b, hb_ok, hv'⟩ := Pin9ProverHelpers.bind_ok_iff hv
+  set off := Usize.wrapping_mul 20#usize k
+  set off20 := Usize.wrapping_add off 20#usize
+  have hoff_div4 : off.val % 4 = 0 := by
+    rw [show off = Usize.wrapping_mul 20#usize k from rfl, Usize.wrapping_mul_val_eq, UScalar.size_def]
+    have h20 : (20#usize).val = 20 := rfl
+    have h4pow : 4 ∣ 2 ^ UScalarTy.Usize.numBits := by
+      cases System.Platform.numBits_eq <;> simp_all [UScalarTy.numBits] <;> decide
+    obtain ⟨q, hq⟩ := h4pow
+    rw [h20, hq, show 20 * k.val = 4 * (5 * k.val) by omega, Nat.mul_mod_mul_left]
+    omega
+  have hb_bounds : off.val ≤ off20.val ∧ off20.val ≤ 160 ∧ b.val = (s1.val.drop off.val).take (off20.val - off.val) := by
+    simp only [core.slice.index.Slice.index, core.slice.index.SliceIndexRangeUsizeSlice.index] at hb_ok
+    split_ifs at hb_ok with h1
+    · rw [Result.ok.injEq] at hb_ok; subst hb_ok
+      refine ⟨h1.1, by rw [← hs1_len]; exact h1.2, ?_⟩
+      simp [List.slice]
+    · exact absurd hb_ok (Ne.symm Aeneas.Std.ok_not_vis)
+  have hoff20_eq : off20.val = off.val + 20 := by
+    have h20 : (20#usize).val = 20 := rfl
+    rw [show off20 = Usize.wrapping_add off 20#usize from rfl, Usize.wrapping_add_val_eq, UScalar.size_def, h20]
+    exact Nat.mod_eq_of_lt (by omega)
+  have hb_len : b.val.length = 20 := by
+    rw [hb_bounds.2.2, hoff20_eq, List.length_take, List.length_drop, hs1_len]; omega
+  have hsi : ∀ (m : Usize) (hm : m.val < 20), Slice.index_usize b m = Result.ok (V2.Refine.atByte b m.val) :=
+    fun m hm => V2.Refine.slice_at b m (by rw [hb_len]; exact hm)
+  rw [hsi 0#usize (by decide), bind_ok, hsi 1#usize (by decide), bind_ok,
+      hsi 2#usize (by decide), bind_ok, hsi 3#usize (by decide), bind_ok,
+      hsi 4#usize (by decide), bind_ok, hsi 5#usize (by decide), bind_ok,
+      hsi 6#usize (by decide), bind_ok, hsi 7#usize (by decide), bind_ok,
+      hsi 8#usize (by decide), bind_ok, hsi 9#usize (by decide), bind_ok,
+      hsi 10#usize (by decide), bind_ok, hsi 11#usize (by decide), bind_ok,
+      hsi 12#usize (by decide), bind_ok, hsi 13#usize (by decide), bind_ok,
+      hsi 14#usize (by decide), bind_ok, hsi 15#usize (by decide), bind_ok,
+      hsi 16#usize (by decide), bind_ok, hsi 17#usize (by decide), bind_ok,
+      hsi 18#usize (by decide), bind_ok, hsi 19#usize (by decide), bind_ok,
+      Result.ok.injEq] at hv'
+  subst hv'
+  have hb_bytes : V2.Refine.bytes b.val = slice (ProverRefine2.bytes s1.val) off.val 20 := by
+    rw [hb_bounds.2.2, hoff20_eq, show off.val + 20 - off.val = 20 by omega]
+    unfold V2.Refine.bytes ProverRefine2.bytes slice; simp [List.map_take, List.map_drop]
+    rfl
+  have hword : ∀ (m : ℕ), m < 5 → (V2.Refine.chunk b (4 * m)).val < 2147483647 := by
+    intro m hm
+    rw [V2.Refine.chunk_val, hb_bytes, V2.Refine.slice_word _ _ _ _ (by omega), hs1_bytes]
+    have hidx : off.val + 4 * m = 4 * (off.val / 4 + m) := by omega
+    rw [hidx]
+    exact (hop_w_fl ⟨i.val, hi⟩).2 (off.val / 4 + m) (by omega)
+  match l, hl with
+  | 0, _ => exact hword 0 (by decide)
+  | 1, _ => exact hword 1 (by decide)
+  | 2, _ => exact hword 2 (by decide)
+  | 3, _ => exact hword 3 (by decide)
+  | 4, _ => exact hword 4 (by decide)
+
 private theorem query_claim_and_check_eq_model_nk
     (hie : ResultIsErrSpec) (O : Bytes → Block)
     (salt1 salt2 salt3 : Block)
@@ -948,6 +1038,7 @@ private theorem query_claim_and_check_eq_model_nk
       GeoValid lines geo0 ∧
       f5w24_weights.powers_f 21#usize rho = Result.ok w21 ∧
       f5w24_one_tx.projected_f5 w21 geo0 = Result.ok (.Ok proj0) ∧
+      Pin9ProverScan.FoldedLeavesCanon op_sl0 ∧
       f5w24_one_tx.joint_base_g op_sl0 g1 proj0.circle = Result.ok (.Ok merged0) ∧
       f5w24_one_tx.line_sums_and_cubic_g op_sl0 queries geo0 w21 (alloc.vec.Vec.deref proj0.line) alpha_g merged0 =
         Result.ok (lhs1, rhs1, query_claim) ∧
@@ -1135,7 +1226,9 @@ private theorem query_claim_and_check_eq_model_nk
     simp_rw [hfm_k] at hlc
     rw [← hlc, ← hli.1, ← hli.2.1, ← hli.2.2.1, ← hli.2.2.2]
   exact ⟨hints0, geo0, w21, proj0, merged0, lhs1, rhs1, query_claim,
-    hhints0_ok, hgeo0_ok, hgeo0_v, hw21_ok, hproj0_ok, hjb_ok, hls_ok, hne_false, cqry, hqry_eq⟩
+    hhints0_ok, hgeo0_ok, hgeo0_v, hw21_ok, hproj0_ok,
+    foldedLeavesCanon_of_wordsOK op_sl0 hop_l hop_w_fl,
+    hjb_ok, hls_ok, hne_false, cqry, hqry_eq⟩
 
 /-! ### 5. Headline Stage-4 exact refinement (`materials15_exact_nk`) -/
 
@@ -1538,7 +1631,7 @@ theorem materials15_exact_nk {H_t : Type}
     rel_claim_eq_model_nk rawP batch r0_sl0 r1_sl0 hr0_sl0_l hr1_sl0_l c0_6 c1_6 hr0_sl0_b hr1_sl0_b
       hc0_c hc0_v hc1_c hc1_v alpha0 alpha1 claim0 ha0_c ha1_c hcl0_c ha0_v5 ha1_v5 hcl0_v'
   obtain ⟨hints0, geo0, w21, proj0, merged0, lhs1, rhs1, query_claim,
-    hhints0_ok, hgeo0_ok, hgeo0_v, hw21_ok, hproj0_ok, hjb_ok, hls_ok, hne_false, cqry, hqry_eq⟩ :=
+    hhints0_ok, hgeo0_ok, hgeo0_v, hw21_ok, hproj0_ok, hop_fc, hjb_ok, hls_ok, hne_false, cqry, hqry_eq⟩ :=
     query_claim_and_check_eq_model_nk hie O (rowBlk H a.bytes s i 7) (rowBlk H a.bytes s i 8) (rowBlk H a.bytes s i 9)
       rawP lines (fun _ => rfl) w_base v_joint base_coeffs h1_coeffs h2_coeffs d_coeffs
       hbase_v hh1_v hh2_v hd_v op_sl0 hop_sl0_l (hop_sl0_b.trans hop_flat)
@@ -1597,7 +1690,7 @@ theorem materials15_exact_nk {H_t : Type}
       simpa using h1
     subst hhints_eq
     refine ⟨geo0, proj0, merged0, lhs1, rhs1, w21, op_sl0, r0_sl0, r1_sl0, c_mid,
-      hgeo0_ok, ?_, hw21_ok, hop_v_ok, hproj0_ok, hjb_ok, hls_ok, hne_false, hr0_v_ok, hfr0_ok, hr1_v_ok, hfr1_ok⟩
+      hgeo0_ok, ?_, hw21_ok, hop_v_ok, hop_fc, hproj0_ok, hjb_ok, hls_ok, hne_false, hr0_v_ok, hfr0_ok, hr1_v_ok, hfr1_ok⟩
     have hgv := hgeo0_v
     unfold GeoValid at hgv
     refine ⟨hgv.2.1, fun k => ?_, fun k => ?_⟩

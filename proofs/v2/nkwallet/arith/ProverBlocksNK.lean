@@ -1222,30 +1222,49 @@ private theorem add_schedule_lanes_24_nk_refines
   obtain ⟨fnSum0, efnSum0, cfnSum0, vfnSum0⟩ := f_add fullInit nodeInit cfullInit cnodeInit
   obtain ⟨fnSum, efnSum, cfnSum, vfnSum⟩ := f_add fnSum0 ownerInit cfnSum0 cownerInit
   obtain ⟨pFullNode, epFullNode, hpFullNode_v, hpFullNode_b⟩ := build_multiplier fnSum cfnSum
+  have scale_pin9 : ∀ (a : AspisV2Prover.aspis_core.field.quintic.Quintic) (m : AspisV2Prover.aspis_core.field.M31),
+      CanonF a → CanonM31 m →
+      ∃ r, AspisV2ProverPin8.aspis_core.field.quintic.Quintic.mul_m31 a m = Result.ok r ∧
+        CanonF r ∧ absF r = absF a * algebraMap M F (absM31 m) := by
+    intro a m ca cm
+    obtain ⟨r, er, cr, vr⟩ := scale a m ca cm
+    refine ⟨r, ?_, cr, vr⟩
+    have hm_lt : m.val < 2147483647 := cm
+    rw [V2.NKWallet.Arith.Pin9ProverArith.Quintic_mul_m31_eq_of_lt a m (fun k hk => by
+      have ha : (a.val[k]?.getD 0#u32).val < 2147483647 := by
+        rcases k with _ | _ | _ | _ | _ | k
+        · exact ca.1
+        · exact ca.2.1
+        · exact ca.2.2.1
+        · exact ca.2.2.2.1
+        · exact ca.2.2.2.2
+        · omega
+      exact Nat.lt_of_le_of_lt (Nat.mul_le_mul (Nat.le_of_lt ha) (Nat.le_of_lt hm_lt)) (by decide))]
+    exact er
   obtain ⟨q14, eq14, cq14, vq14⟩ := f_add h1 h30 ch1 ch30
   obtain ⟨noteFirst, enoteFirst, cnoteFirst, vnoteFirst⟩ := f_add q14 tFirst cq14 ctFirst
-  obtain ⟨q15, eq15, cq15, vq15⟩ := scale h3 AspisV2ProverPin8.aspis_statement.poseidon24.AUTH_DOMAIN ch3 pin8_auth_domain_canon
-  obtain ⟨q16, eq16, cq16, vq16⟩ := scale noteFirst AspisV2Prover.aspis_statement.spend.DOMAIN_NOTE cnoteFirst
+  obtain ⟨q15, eq15, cq15, vq15⟩ := scale_pin9 h3 AspisV2ProverPin8.aspis_statement.poseidon24.AUTH_DOMAIN ch3 pin8_auth_domain_canon
+  obtain ⟨q16, eq16, cq16, vq16⟩ := scale_pin9 noteFirst AspisV2Prover.aspis_statement.spend.DOMAIN_NOTE cnoteFirst
     (by unfold CanonM31 AspisV2Prover.aspis_statement.spend.DOMAIN_NOTE V2.Sound.p; decide)
   obtain ⟨q17, eq17, cq17, vq17⟩ := f_add q15 q16 cq15 cq16
-  obtain ⟨q18, eq18, cq18, vq18⟩ := scale h25 AspisV2Prover.aspis_statement.spend.DOMAIN_NULLIFIER ch25
+  obtain ⟨q18, eq18, cq18, vq18⟩ := scale_pin9 h25 AspisV2Prover.aspis_statement.spend.DOMAIN_NULLIFIER ch25
     (by unfold CanonM31 AspisV2Prover.aspis_statement.spend.DOMAIN_NULLIFIER V2.Sound.p; decide)
   obtain ⟨domQ, edomQ, cdomQ, vdomQ⟩ := f_add q17 q18 cq17 cq18
-  obtain ⟨q19, eq19, cq19, vq19⟩ := scale h3 10#u32 ch3 (by unfold CanonM31 V2.Sound.p; decide)
-  obtain ⟨q20, eq20, cq20, vq20⟩ := scale noteFirst 22#u32 cnoteFirst (by unfold CanonM31 V2.Sound.p; decide)
+  obtain ⟨q19, eq19, cq19, vq19⟩ := scale_pin9 h3 10#u32 ch3 (by unfold CanonM31 V2.Sound.p; decide)
+  obtain ⟨q20, eq20, cq20, vq20⟩ := scale_pin9 noteFirst 22#u32 cnoteFirst (by unfold CanonM31 V2.Sound.p; decide)
   obtain ⟨q21, eq21, cq21, vq21⟩ := f_add q19 q20 cq19 cq20
-  obtain ⟨q22, eq22, cq22, vq22⟩ := scale h25 20#u32 ch25 (by unfold CanonM31 V2.Sound.p; decide)
+  obtain ⟨q22, eq22, cq22, vq22⟩ := scale_pin9 h25 20#u32 ch25 (by unfold CanonM31 V2.Sound.p; decide)
   obtain ⟨lenQ, elenQ, clenQ, vlenQ⟩ := f_add q21 q22 cq21 cq22
   obtain ⟨low0Dom, elow0Dom, clow0Dom, vlow0Dom⟩ := prepared_mul pLow0 domQ hpLow0_b cdomQ
   obtain ⟨low0Len, elow0Len, clow0Len, vlow0Len⟩ := prepared_mul pLow0 lenQ hpLow0_b clenQ
   obtain ⟨z22, ez22, cz22, vz22⟩ := rz 22#usize (by decide)
   obtain ⟨q24, eq24, cq24, vq24⟩ := f_mul inLeaf z22 cinLeaf cz22
   obtain ⟨lane22Adj, elane22Adj, clane22Adj, vlane22Adj⟩ := f_add q24 outLeafOcc cq24 coutLeafOcc
-  obtain ⟨q25, eq25, cq25, vq25⟩ := scale nodeInit
+  obtain ⟨q25, eq25, cq25, vq25⟩ := scale_pin9 nodeInit
     AspisV2Prover.aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK cnodeInit
     (by unfold CanonM31 AspisV2Prover.aspis_statement.poseidon2.MERKLE_NODE_COMPRESSION_V3_TWEAK V2.Sound.p; decide)
   obtain ⟨q26, eq26, cq26, vq26⟩ := f_add q25 pairLeaf cq25 cpairLeaf
-  obtain ⟨q27, eq27, cq27, vq27⟩ := scale ownerInit AspisV2ProverPin8.aspis_statement.poseidon24.OWNER_TWEAK cownerInit pin8_owner_tweak_canon
+  obtain ⟨q27, eq27, cq27, vq27⟩ := scale_pin9 ownerInit AspisV2ProverPin8.aspis_statement.poseidon24.OWNER_TWEAK cownerInit pin8_owner_tweak_canon
   obtain ⟨lane23Tweak, elane23Tweak, clane23Tweak, vlane23Tweak⟩ := f_add q26 q27 cq26 cq27
   -- Groups 0..5
   obtain ⟨p0old, hp0old, cp0old, vp0old⟩ := hpack ⟨0, by decide⟩
@@ -1323,9 +1342,9 @@ private theorem add_schedule_lanes_24_nk_refines
   obtain ⟨s31, es31, cs31, vs31⟩ := prepared_mul pl12 b10 hpl12_b cb10
   obtain ⟨q72, eq72, cq72, vq72⟩ := prepared_mul pl12 b14 hpl12_b cb14
   obtain ⟨s41, es41, hs41_v, hs41_b⟩ := build_multiplier q72 cq72
-  obtain ⟨q73, eq73, cq73, vq73⟩ := scale h29 AspisV2Prover.aspis_statement.poseidon24.DOMAIN_CHANGE_SALT ch29
+  obtain ⟨q73, eq73, cq73, vq73⟩ := scale_pin9 h29 AspisV2Prover.aspis_statement.poseidon24.DOMAIN_CHANGE_SALT ch29
     (by unfold CanonM31 AspisV2Prover.aspis_statement.poseidon24.DOMAIN_CHANGE_SALT V2.Sound.p; decide)
-  obtain ⟨q74, eq74, cq74, vq74⟩ := scale recSaltBlk AspisV2Prover.aspis_statement.poseidon24.DOMAIN_RECIPIENT_SALT crecSaltBlk
+  obtain ⟨q74, eq74, cq74, vq74⟩ := scale_pin9 recSaltBlk AspisV2Prover.aspis_statement.poseidon24.DOMAIN_RECIPIENT_SALT crecSaltBlk
     (by unfold CanonM31 AspisV2Prover.aspis_statement.poseidon24.DOMAIN_RECIPIENT_SALT V2.Sound.p; decide)
   obtain ⟨saltDom, esaltDom, csaltDom, vsaltDom⟩ := f_add q73 q74 cq73 cq74
   obtain ⟨low12SaltDom, elow12SaltDom, clow12SaltDom, vlow12SaltDom⟩ := prepared_mul pl12 saltDom hpl12_b csaltDom
@@ -1416,7 +1435,6 @@ private theorem add_schedule_lanes_24_nk_refines
       eq_aspis_core_field_quintic_Quintic_add,
       eq_aspis_core_field_quintic_Quintic_sub,
       eq_aspis_core_field_quintic_Quintic_mul,
-      eq_aspis_core_field_quintic_Quintic_mul_m31,
       eq_aspis_core_field_quintic_Quintic_ZERO,
       eq_aspis_core_field_quintic_Prepared_new,
       eq_aspis_core_field_quintic_Prepared_mul,

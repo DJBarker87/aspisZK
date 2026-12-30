@@ -35,7 +35,7 @@ function pickProverThreads(requested,forceSingle){
  const target=Number.isFinite(requested)&&requested>0?Math.trunc(requested):Math.min(8,hw);
  return Math.max(1,Math.min(16,target));
 }
-export const WASM_INTEGRITY='sha256-nGoSvFeL1+H0sCdaQY6h/x+LOlapYuMbOEvkkBmAEjE=';
+export const WASM_INTEGRITY='sha256-5T6DuFNRK1nFaF2X22n04ZJ32EVxsTEgvOofSOBToLM=';
 export async function getWasmModule(){
  if(!cachedWasmModule){
   cachedWasmModule=fetch('./pkg/v2_browser_wallet_bg.wasm',{integrity:WASM_INTEGRITY}).then(r=>{if(!r.ok)throw Error(`wasm fetch ${r.status}`);return r.arrayBuffer();}).then(b=>WebAssembly.compile(b));

@@ -1,0 +1,28 @@
+step	scope_mem_high	scope_mem_max	swap_max	exit	wall_s	peak_rss_kib	swaps	notes
+build_harness_cold	6G	8G	0	0	150.31	639428	0	Compile v2_pin8_cuceil harness from empty target with LiteSVM register-tracing (-j2 release)
+build_harness_cache	6G	8G	0	0	15.85	429772	0	Incremental rebuild after matching CUCEIL8 sort key and adding proof cache
+run_baseline	6G	8G	0	0	181.94	142676	0	Baseline PIN-8 ELF 28-case traced LiteSVM + 4M/2M search populating 28-proof cache
+build_mask_u64	6G	8G	0	0	44.84	650400	0	Clean SBF v3 profile-N verifier ELF (980328 B, 0 frame diagnostics)
+run_mask_u64	6G	8G	0	0	17.85	140808	0	28-case traced LiteSVM on mask_u64 ELF
+ana_mask_u64	4G	6G	0	0	8.00	239816	0	0-CU-error trace reconciliation and static ELF CFG sum for mask_u64
+build_mask_both	6G	8G	0	0	45.54	649636	0	Clean SBF v3 profile-N verifier ELF (993128 B, 0 frame diagnostics)
+run_mask_both	6G	8G	0	0	31.76	141300	0	28-case traced LiteSVM on mask_both ELF (exceeds 1.3M CU strict limit)
+ana_mask_both	4G	6G	0	0	6.74	237896	0	0-CU-error trace reconciliation and static ELF CFG sum for mask_both
+build_mod_u64	6G	8G	0	0	45.63	649356	0	Clean SBF v3 profile-N verifier ELF (951144 B, 0 frame diagnostics)
+run_mod_u64	6G	8G	0	0	21.50	138264	0	28-case traced LiteSVM on mod_u64 ELF
+ana_mod_u64	4G	6G	0	0	7.31	241000	0	0-CU-error trace reconciliation and static ELF CFG sum for mod_u64
+build_mod_u64_ood2	6G	8G	0	0	45.89	649292	0	Clean SBF v3 profile-N verifier ELF (951160 B, 0 frame diagnostics)
+run_mod_u64_ood2	6G	8G	0	0	17.19	138836	0	28-case traced LiteSVM on mod_u64_ood2 ELF
+ana_mod_u64_ood2	4G	6G	0	0	7.12	239996	0	0-CU-error trace reconciliation and static ELF CFG sum for mod_u64_ood2
+build_mod_u64_ood1	6G	8G	0	0	45.90	649176	0	Clean SBF v3 profile-N verifier ELF (951064 B, 0 frame diagnostics)
+run_mod_u64_ood1	6G	8G	0	0	18.72	138428	0	28-case traced LiteSVM on mod_u64_ood1 ELF
+ana_mod_u64_ood1	4G	6G	0	0	6.84	238164	0	0-CU-error trace reconciliation and static ELF CFG sum for mod_u64_ood1
+build_mod_both	6G	8G	0	0	43.75	649224	0	Clean SBF v3 profile-N verifier ELF (857224 B, 0 frame diagnostics)
+run_mod_both	6G	8G	0	0	19.13	131488	0	28-case traced LiteSVM on mod_both ELF
+ana_mod_both	4G	6G	0	0	6.33	215664	0	0-CU-error trace reconciliation and static ELF CFG sum for mod_both
+build_mod_both_ood2	6G	8G	0	0	43.90	648496	0	Clean SBF v3 profile-N verifier ELF (857240 B, 0 frame diagnostics)
+run_mod_both_ood2	6G	8G	0	0	16.44	131624	0	28-case traced LiteSVM on mod_both_ood2 ELF
+ana_mod_both_ood2	4G	6G	0	0	5.90	215232	0	0-CU-error trace reconciliation and static ELF CFG sum for mod_both_ood2
+build_mod_both_ood1	6G	8G	0	0	42.07	648512	0	Clean SBF v3 profile-N verifier ELF (857144 B, 0 frame diagnostics)
+run_mod_both_ood1	6G	8G	0	0	16.92	131768	0	28-case traced LiteSVM on mod_both_ood1 ELF
+ana_mod_both_ood1	4G	6G	0	0	6.13	215932	0	0-CU-error trace reconciliation and static ELF CFG sum for mod_both_ood1

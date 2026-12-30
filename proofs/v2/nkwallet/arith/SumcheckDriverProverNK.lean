@@ -1,4 +1,5 @@
 import nkwallet.arith.ProverCopyNK
+import nkwallet.arith.Pin9ProverHelpers
 import SumcheckDriverRefine
 
 /-!
@@ -808,7 +809,7 @@ theorem prove_sumcheck_f5_nk_refines {H : Type}
       refine ⟨pt, run, cur_bs, ?_, hpt_c, ?_, hrun_c, ?_, ?_⟩
       · rw [hre]
         unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0; rw [loop]; dsimp only
-        unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0.body; simp only [eq_aspis_core_field_quintic_Quintic_Insts_CoreCmpPartialEqQuintic, eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_to_le_bytes, eq_aspis_core_field_quintic_ordinary_sample_f, eq_f5w24_format_F_BYTES, eq_f5w24_format_encode_record_f5, eq_f5w24_prover_FoldedF5_fold, eq_f5w24_prover_boundary_sum_28_f, eq_f5w24_prover_eval_poly_28_f, eq_f5w24_prover_interpolate_28_f, eq_f5w24_prover_prove_sumcheck_f5_loop0_loop1]
+        unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0.body; simp only [eq_aspis_core_field_quintic_Quintic_Insts_CoreCmpPartialEqQuintic, eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_to_le_bytes, eq_aspis_core_field_quintic_ordinary_sample_f, eq_f5w24_format_F_BYTES, eq_f5w24_format_encode_record_f5, eq_f5w24_prover_FoldedF5_fold, eq_f5w24_prover_boundary_sum_28_f, eq_f5w24_prover_eval_poly_28_f, eq_f5w24_prover_prove_sumcheck_f5_loop0_loop1]
         rw [u32_range_next_eq', prod_bind_ok, bind_ok]; dsimp only
         rw [htrace, htr10.1]
       · intro i
@@ -888,7 +889,7 @@ theorem prove_sumcheck_f5_nk_refines {H : Type}
           subst hse
           refine ⟨lp_c, la_c, pt_c, vals_c, ?_, hptc_c, hptc_p, hvc_c, fun k => hvc_v k (by omega)⟩
           unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0_loop0; rw [loop]; dsimp only
-          unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0_loop0.body; simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_from_m31, eq_f5w24_prover_line_values_into_f5]; rw [u32_range_next_eq', prod_bind_ok, bind_ok]
+          unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0_loop0.body; simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_from_m31]; rw [u32_range_next_eq', prod_bind_ok, bind_ok]
         | succ rs ihs =>
           intro samp hsamp lp_c la_c pt_c vals_c hptc_c hptc_p hvc_c hvc_v
           have hslt : samp.val < 28 := by omega
@@ -1046,7 +1047,7 @@ theorem prove_sumcheck_f5_nk_refines {H : Type}
               subst hae
               refine ⟨pt_b, acc, ?_, hptb_c, hptb_p, hacc_c, by simp⟩
               unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0_loop0_loop0; rw [loop]; dsimp only
-              unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0_loop0_loop0.body; simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul, eq_aspis_statement_pool_v1_f5_poseidon_successor_point_f, eq_f5w24_prover_carried_claims_f5, eq_f5w24_prover_gather_lane_claims_f5, eq_f5w24_prover_mask_at, eq_f5w24_prover_prove_sumcheck_f5_loop0_loop0_loop0_loop0]
+              unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0_loop0_loop0.body; simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul, eq_aspis_statement_pool_v1_f5_poseidon_successor_point_f, eq_f5w24_prover_gather_lane_claims_f5, eq_f5w24_prover_mask_at, eq_f5w24_prover_prove_sumcheck_f5_loop0_loop0_loop0_loop0]
               rw [usize_range_next_eq', prod_bind_ok, bind_ok]
             | succ ra iha =>
               intro a ha pt_b acc hptb_c hptb_p hacc_c
@@ -1169,7 +1170,20 @@ theorem prove_sumcheck_f5_nk_refines {H : Type}
               · have hbody_a : AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0_loop0_loop0.body cols pub wide d_coeffs
                     lp1 la1 none r remaining half flips distinct_abs { start := a, «end» := half } pt_b acc =
                     Result.ok (ControlFlow.cont ({ start := a1, «end» := half }, pt1, acc1)) := by
-                  unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0_loop0_loop0.body; simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul, eq_aspis_statement_pool_v1_f5_poseidon_successor_point_f, eq_f5w24_prover_carried_claims_f5, eq_f5w24_prover_gather_lane_claims_f5, eq_f5w24_prover_mask_at, eq_f5w24_prover_prove_sumcheck_f5_loop0_loop0_loop0_loop0]
+                  have hcols_base : ∀ col ∈ cols.base.val, ∀ m ∈ col.val, m.val < 2147483648 := by
+                    intro col hcol m hm
+                    obtain ⟨l, hl, rfl⟩ := List.mem_iff_getElem.mp hcol
+                    obtain ⟨r', hr', rfl⟩ := List.mem_iff_getElem.mp hm
+                    have hl27 : l < 27 := by rw [cols.base.property] at hl; exact hl
+                    have hr1024 : r' < 1024 := by rw [array1024_len] at hr'; exact hr'
+                    have hc : ((cols.base.val[l]'hl).val[r']'hr').val < 2147483647 := hcols.1 ⟨l, hl27⟩ ⟨r', hr1024⟩
+                    omega
+                  unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0_loop0_loop0.body
+                  simp only [eq_aspis_core_field_quintic_Quintic_add, eq_aspis_core_field_quintic_Quintic_mul,
+                    eq_aspis_statement_pool_v1_f5_poseidon_successor_point_f,
+                    Pin9ProverHelpers.carried_claims_f5_eq_of_base_canon cols _ hcols_base,
+                    eq_f5w24_prover_gather_lane_claims_f5, eq_f5w24_prover_mask_at,
+                    eq_f5w24_prover_prove_sumcheck_f5_loop0_loop0_loop0_loop0]
                   rw [hnext_a, prod_bind_ok]; dsimp only
                   rw [hpt1_ok, bind_ok, bind_lift]
                   have hcl1_ok' : (if Usize.wrapping_add a 1#usize < half then
@@ -1256,11 +1270,17 @@ theorem prove_sumcheck_f5_nk_refines {H : Type}
               r remaining half flips flip_here distinct_abs { start := samp, «end» := b28 }
               tables lp_c la_c pt_c none vals_c =
               Result.ok (ControlFlow.cont ({ start := samp1, «end» := b28 }, tables, lp1, la1, pt1, none, vals1)) := by
-            unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0_loop0.body; simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_from_m31, eq_f5w24_prover_line_values_into_f5]
+            unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0_loop0.body
+            simp only [eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_from_m31]
             refine bind_step hnext_s ?_
             refine bind_step hqs ?_
             refine lift_step ?_
             refine bind_step hup_pt ?_
+            have hlv : ∀ (s : Slice Quintic) (sz : Usize) (fl : Bool) (out : alloc.vec.Vec Quintic),
+                AspisV2ProverPin8.f5w24_prover.line_values_into_f5 s sz samp fl out =
+                AspisV2Prover.f5w24_prover.line_values_into_f5 s sz samp fl out :=
+              fun s sz fl out => Pin9ProverHelpers.line_values_into_f5_eq_of_sample_le s sz samp fl out (by omega)
+            simp only [hlv]
             refine bind_step hlp1_ok ?_
             refine bind_step (hla1_step { start := samp1, «end» := b28 }) ?_
             refine bind_step hloop2_ok ?_
@@ -1420,7 +1440,27 @@ theorem prove_sumcheck_f5_nk_refines {H : Type}
         have hd3 : inst.digest hash (Array.to_slice (Array.make 2#usize [Array.to_slice absorbed, Array.to_slice (Array.make 1#usize [2#u8])])) =
             Result.ok st1 := by
           rw [hO.1, key_two, Array.val_to_slice, Array.val_to_slice]; dsimp only [st1]; rw [octets_value]; rfl
-        unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0.body; simp only [eq_aspis_core_field_quintic_Quintic_Insts_CoreCmpPartialEqQuintic, eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_to_le_bytes, eq_aspis_core_field_quintic_ordinary_sample_f, eq_f5w24_format_F_BYTES, eq_f5w24_format_encode_record_f5, eq_f5w24_prover_FoldedF5_fold, eq_f5w24_prover_boundary_sum_28_f, eq_f5w24_prover_eval_poly_28_f, eq_f5w24_prover_interpolate_28_f, eq_f5w24_prover_prove_sumcheck_f5_loop0_loop1]
+        have hvals1_cq : ∀ q ∈ vals1.val, Pin9ProverHelpers.CanonQ q := by
+          intro q hq
+          obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hq
+          have hk28 : k < 28 := by rw [array28_len] at hk; exact hk
+          have cf := hvals1_c ⟨k, hk28⟩
+          intro i hi
+          have hlen : i < (vals1.val[k]'hk).val.length := by rw [(vals1.val[k]'hk).property]; exact hi
+          rw [List.getElem?_eq_getElem hlen]; dsimp only [Option.getD_some]
+          match i, hi with
+          | 0, _ => simpa [CanonM31, limb, p] using cf.1
+          | 1, _ => simpa [CanonM31, limb, p] using cf.2.1
+          | 2, _ => simpa [CanonM31, limb, p] using cf.2.2.1
+          | 3, _ => simpa [CanonM31, limb, p] using cf.2.2.2.1
+          | 4, _ => simpa [CanonM31, limb, p] using cf.2.2.2.2
+        unfold AspisV2ProverPin8.f5w24_prover.prove_sumcheck_f5_loop0.body
+        simp only [eq_aspis_core_field_quintic_Quintic_Insts_CoreCmpPartialEqQuintic,
+          eq_aspis_core_field_quintic_Quintic_ZERO, eq_aspis_core_field_quintic_Quintic_to_le_bytes,
+          eq_aspis_core_field_quintic_ordinary_sample_f, eq_f5w24_format_F_BYTES,
+          eq_f5w24_format_encode_record_f5, eq_f5w24_prover_FoldedF5_fold,
+          eq_f5w24_prover_boundary_sum_28_f, eq_f5w24_prover_eval_poly_28_f,
+          eq_f5w24_prover_prove_sumcheck_f5_loop0_loop1]
         refine bind_step hnext ?_
         refine lift_step ?_
         refine lift_step ?_
@@ -1429,6 +1469,8 @@ theorem prove_sumcheck_f5_nk_refines {H : Type}
         refine bind_step (flip_here_match r) ?_
         refine bind_step hda ?_
         refine bind_step hloop1_ok ?_
+        simp only [Aeneas.Std.uncurry]
+        rw [Pin9ProverHelpers.interpolate_28_f_eq_of_canon vals1 hvals1_cq]
         refine bind_step hpoly_ok ?_
         refine bind_step hbsum_ok ?_
         refine bind_step hne_false ?_

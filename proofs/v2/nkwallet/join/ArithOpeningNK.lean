@@ -747,6 +747,48 @@ theorem prove_openingGate_exact_nk {H_t : Type}
       hd_q_eq.trans hr34.1.symm
     rw [hd_eq]
   -- Reduce AspisV2ProverPin8.prove_openingGate up to `match cf2`
+  have hcanonQ : ∀ {q : Quintic}, CanonF q → Pin9ProverHelpers.CanonQ q := fun hq i hi => by
+    unfold CanonF CanonM31 V2.ProverRefine2.limb at hq
+    match i, hi with
+    | 0, _ => exact hq.1
+    | 1, _ => exact hq.2.1
+    | 2, _ => exact hq.2.2.1
+    | 3, _ => exact hq.2.2.2.1
+    | 4, _ => exact hq.2.2.2.2
+  have hbase_lt : ∀ col ∈ base_coeffs.val, ∀ m ∈ col.val, m.val < 2147483648 := by
+    intro col hcol m hm
+    obtain ⟨c, hc, rfl⟩ := List.getElem_of_mem hcol
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hm
+    have hcm := hbase_c ⟨c, by rw [base_coeffs.property] at hc; exact hc⟩
+      ⟨j, by rw [(base_coeffs.val[c]'hc).property] at hj; exact hj⟩
+    unfold CanonM31 at hcm; exact Nat.lt_trans hcm (by decide)
+  have hgp_cd : ∀ d ∈ gp.val, Pin9ProverHelpers.CanonD d := by
+    intro d hd_m
+    obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hd_m
+    have hg := hgp_c ⟨k, by rw [gp.property] at hk; exact hk⟩
+    exact ⟨hcanonQ hg.1, hcanonQ hg.2⟩
+  have ha1_cq : ∀ q ∈ a1.val, Pin9ProverHelpers.CanonQ q := by
+    intro q hqm; obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hqm
+    exact hcanonQ (ha1_c ⟨j, by rw [a1.property] at hj; exact hj⟩)
+  have ha2_cq : ∀ q ∈ a2.val, Pin9ProverHelpers.CanonQ q := by
+    intro q hqm; obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hqm
+    exact hcanonQ (ha2_c ⟨j, by rw [a2.property] at hj; exact hj⟩)
+  have hd_cq : ∀ q ∈ d_coeffs.val, Pin9ProverHelpers.CanonQ q := by
+    intro q hqm; obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hqm
+    exact hcanonQ (hd_c ⟨j, by rw [d_coeffs.property] at hj; exact hj⟩)
+  have hq1_cd : ∀ d ∈ (alloc.vec.Vec.deref q1).val, Pin9ProverHelpers.CanonD d := by
+    intro d hdm; rw [V2.ProverRefine4.vec_deref_val_w] at hdm
+    obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hdm
+    have hg := hq1_c j (by rw [← hq1_l]; exact hj)
+    exact ⟨hcanonQ hg.1, hcanonQ hg.2⟩
+  have hap_pin9_eq : ∀ pref10 val2,
+      AspisV2ProverPin8.f5w24_prover.append_openings inst hash pref10 val2 base_coeffs a1 a2 d_coeffs
+        (alloc.vec.Vec.deref q1) (rowBlk H a.bytes s i 7) (rowBlk H a.bytes s i 8) (rowBlk H a.bytes s i 9) =
+      f5w24_prover.append_openings inst hash pref10 val2 base_coeffs a1 a2 d_coeffs
+        (alloc.vec.Vec.deref q1) (rowBlk H a.bytes s i 7) (rowBlk H a.bytes s i 8) (rowBlk H a.bytes s i 9) :=
+    fun pref10 val2 => Pin9ProverHelpers.append_openings_eq_of_canon inst hash pref10 val2 base_coeffs a1 a2 d_coeffs
+      (alloc.vec.Vec.deref q1) (rowBlk H a.bytes s i 7) (rowBlk H a.bytes s i 8) (rowBlk H a.bytes s i 9)
+      ha1_cq ha2_cq hd_cq hq1_cd
   have hgate_to_cf2 : run =
       (do
         let cf2 ← core.result.Result.Insts.CoreOpsTry.branch (queryResult u_q v_q)
@@ -801,14 +843,16 @@ theorem prove_openingGate_exact_nk {H_t : Type}
           core.result.Result.Insts.CoreOpsTry_traitFromResidualResult.from_residual
             AspisV2ProverPin8.Gate15 (core.convert.FromSame verifier.Error) res) := by
     unfold run AspisV2ProverPin8.prove_openingGate
-    rw [eq_f5w24_prover_eval_at_ood, hep0_ok, bind_ok, hep1_ok, bind_ok, hep2_ok, bind_ok,
+    rw [Pin9ProverHelpers.eval_at_ood_eq_of_base_canon base_coeffs a1 a2 d_coeffs z0 hbase_lt, hep0_ok, bind_ok,
+        Pin9ProverHelpers.eval_at_ood_eq_of_base_canon base_coeffs a1 a2 d_coeffs z1 hbase_lt, hep1_ok, bind_ok,
+        Pin9ProverHelpers.eval_at_ood_eq_of_base_canon base_coeffs a1 a2 d_coeffs z2 hbase_lt, hep2_ok, bind_ok,
         eq_f5w24_format_OOD_ENDPOINTS_BYTES, fmt_ood_endpoints_bytes, bind_ok,
         bind_lift, eq_f5w24_prover_encode_f_slice, hv0_ok, bind_ok]
     dsimp only [ob0] at hob1_ext
     simp only [hob1_ext, bind_ok, bind_lift, hv1_ok, hob2_ext, hv2_ok, hob3_ext]
     rw [eq_f5w24_verify_TranscriptF5_new, ht0, bind_ok,
         eq_f5w24_verify_TranscriptF5_sample_affine_g, hgp_ok, prod_bind_ok,
-        eq_f5w24_prover_combine, hq_ok, bind_ok]
+        Pin9ProverHelpers.combine_eq_of_canon base_coeffs a1 a2 d_coeffs gp hbase_lt hgp_cd, hq_ok, bind_ok]
     dsimp only [z_arr] at hpw_ok
     rw [eq_f5w24_weights_PointWeightsF5W24_new, hpw_ok, bind_ok, hbr_ok, bind_ok]; dsimp only
     rw [hinact_ok, bind_ok, eq_aspis_core_field_decic_Decic_to_le_bytes, hinact_b_ok, bind_ok]
@@ -842,7 +886,7 @@ theorem prove_openingGate_exact_nk {H_t : Type}
     rw [hp33_1_ext, bind_ok, hp33_2_ext, bind_ok, ha1_ok, prod_bind_ok]
     rw [hfm_ok, bind_ok, hfm_b_ok, bind_ok, eq_f5w24_verify_TranscriptF5_queries, hq_scan_ok, prod_bind_ok]
     simp only [eq_f5w24_format_OFF_CERTIFICATE, eq_f5w24_format_MAGIC,
-      eq_transport_Variant_tag, eq_f5w24_prover_append_openings]
+      eq_transport_Variant_tag, hap_pin9_eq]
     rfl
   constructor
   · -- Branch 1: chooseSet = none -> v_q < 21 -> Err Transcript
