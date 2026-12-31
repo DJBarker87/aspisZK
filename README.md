@@ -6,7 +6,7 @@ On 30 December 2026, the NSA, CISA and NIST warned that elliptic-curve pairing-b
 
 | Property | Figure | Source |
 |:---|:---|:---|
-| **Static compute ceiling** | **1,225,810 CU** (analytical; 1,300,000 CU one-tx limit) | [V2-PIN-9.md](proofs/v2/V2-PIN-9.md#compute-ceiling-and-signed-litesvm-measurements) |
+| **Static compute ceiling** | **1,225,810 CU** (analytical; Solana limit 1,400,000 CU) | [V2-PIN-9.md](proofs/v2/V2-PIN-9.md#compute-ceiling-and-signed-litesvm-measurements) |
 | **Adversarial LiteSVM peak** | **1,194,118 CU** (measured worst case) | [V2-PIN-9.md](proofs/v2/V2-PIN-9.md#compute-ceiling-and-signed-litesvm-measurements) |
 | **Live devnet peak** | **1,172,966 CU** (measured, CLI wallet) | [DEVNET9.md](proofs/v2/DEVNET9.md#5-cli-wallet-matrix-and-watch-only-checks-v2-pin-9-client-r16-cli_wallet_v2) |
 | **Live Edgenet peak** | **1,174,120 CU** (measured, ML-DSA-44) | [EDGENET9.md](proofs/v2/EDGENET9.md#2-eight-payment-matrix-watch-only-fvk-checks-and-wire-audit) |
