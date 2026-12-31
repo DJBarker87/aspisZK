@@ -52,4 +52,4 @@ The following formal and deployment obligations remain open:
 
 - Discharging the runtime execution and syscall-staging hypotheses ([TRUST.md](../TRUST.md#links-between-the-experiment-and-an-execution)) against an executable Solana runtime model, constructing a result-dependent joint spending witness and verifying parsed stage counts across all oracle schedules ([CLOSEOUT8.md](../proofs/v2/CLOSEOUT8.md#remaining-obligations), [COMPLETE9.md](../proofs/v2/COMPLETE9.md#what-remains-open)).
 - Formalising the analytical 1,225,810 CU sBPF control-flow ceiling in Lean and supplying concrete bounds for the work-metered Poseidon2 and HKDF games alongside unified work-meter accounting.
-- Completing an independent external security audit and revoking or locking upgrade authorities before mainnet deployment with real funds.
+- Revoking or locking upgrade authorities before mainnet deployment with real funds.
