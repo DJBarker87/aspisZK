@@ -1,30 +1,33 @@
-# Proofs, records and replay for Aspis V2
+# Aspis V2 proofs, evidence and replay
 
-The `proofs/v2` directory holds the Lean 4 proofs for Aspis V2, the Charon and Aeneas translations of the Rust verifier, pool program, prover, wallet client and R16 key tree, the release pin records tying the proofs to the compiled binaries, the signed LiteSVM, devnet, relayer and post-quantum Edgenet evidence, and the scripts that replay all 3,251 Lean closure modules plus 4 standalone audit modules. A symlink at `docs/v2-128` points here so paths embedded in recorded hashes and receipts continue to resolve.
+`proofs/v2` contains the Lean 4 proofs for Aspis V2, the Charon and Aeneas translations of the Rust programs and wallets, the V2-PIN-9 release pin manifests, the LiteSVM, devnet and post-quantum Edgenet receipts, and the scripts that replay all 3,255 Lean compilations from scratch. A symlink at `docs/v2-128` points here so paths embedded in recorded digests and receipts continue to resolve ([RELOCATE.md](RELOCATE.md)).
 
-The current release pin is V2-PIN-9 with client R16, recorded in [V2-PIN-9.md](V2-PIN-9.md) (single-instruction `mod64` field reduction on sBPF v3, shrinking the verifier ELF to 857,224 bytes and bringing the unconditional static compute ceiling to 1,225,810 CU on top of V2-PIN-8's split nullifier key and version 5 master account). [RELOCATE.md](RELOCATE.md) records how the main repository layout was produced and confirms all 292 repository-backed Lean sources match REPLAY9 byte for byte; [COMPLETE9.md](COMPLETE9.md) documents completeness from any reachable honest wallet state; [NKMODEL.md](NKMODEL.md) and [CLOSEOUT8.md](CLOSEOUT8.md) document the split-key model and code-level Pool theorems; [REPLAY9.md](REPLAY9.md) records the clean-room 3,255-compilation Lean replay (6,958.47 seconds elapsed, 86 axioms, zero `sorry`); [DEVNET9.md](DEVNET9.md) and [EDGENET9.md](EDGENET9.md) record the live Solana devnet and all-ML-DSA-44 post-quantum Edgenet deployments; and [RELAYFACTS.md](RELAYFACTS.md) records devnet self-submission, third-party relayers, relayer non-custody and stock Kora v3.1.0 measurements. For a guided overview of assumptions, theorems and verification steps, start from [TRUST.md](../../TRUST.md), [REVIEWERS.md](../../REVIEWERS.md) and [docs/COVERAGE.md](../../docs/COVERAGE.md).
+For assumptions, headline theorem signatures and verification steps, start with [TRUST.md](../../TRUST.md), [REVIEWERS.md](../../REVIEWERS.md) and [docs/COVERAGE.md](../../docs/COVERAGE.md).
 
-## Records of the current release
+## Current release records (V2-PIN-9, client R16)
 
-| Subject | Record |
+| Area | Records |
 | :--- | :--- |
-| V2-PIN-9 programs, single-instruction `mod64` reduction, static compute ceiling (1,225,810 CU) and signed LiteSVM suites | [V2-PIN-9.md](V2-PIN-9.md), [REDBL.md](REDBL.md), [CUCEIL8.md](CUCEIL8.md), [V2-PIN-8.md](V2-PIN-8.md), [NKSPLIT.md](NKSPLIT.md), [V2-PIN-7.md](V2-PIN-7.md), [VAULTBUMP.md](VAULTBUMP.md), [CUBUDGET.md](CUBUDGET.md), [ELFSIZE.md](ELFSIZE.md) |
-| Reachable-state completeness, split-key model proofs, code-level Pool theorems and clean-room REPLAY9 | [COMPLETE9.md](COMPLETE9.md), [NKMODEL.md](NKMODEL.md), [CLOSEOUT8.md](CLOSEOUT8.md), [REPLAY9.md](REPLAY9.md) |
-| Live V2-PIN-9 devnet deployment, all-ML-DSA-44 post-quantum Edgenet deployment and relayer/self-submit/Kora facts | [DEVNET9.md](DEVNET9.md), [EDGENET9.md](EDGENET9.md), [EDGENETPQ.md](EDGENETPQ.md), [RELAYFACTS.md](RELAYFACTS.md) |
-| Soundness of the two folds and ArkLib BCH+25 Theorem 4.6 proximity proof | [PROOF128.md](PROOF128.md), [BCHLINK.md](BCHLINK.md), [ARKLIB.md](ARKLIB.md) |
-| Privacy of the payment proof and unique note salts | [ZK128.md](ZK128.md), [FGRED.md](FGRED.md) |
-| Wallet key tree, base completeness and real-wallet coupling | [KEYSPROOF.md](KEYSPROOF.md), [COMPLETE.md](COMPLETE.md), [CLIENTPROOF10.md](CLIENTPROOF10.md) |
-| Pool custody, note conservation, nullifiers and expiry | [FUNDS12.md](FUNDS12.md), [COMPOSE.md](COMPOSE.md), [UNIFY10.md](UNIFY10.md), [CLOSEOUT7.md](CLOSEOUT7.md), [JOINTWIT.md](JOINTWIT.md) |
-| Verifier equivalence | [REFINE8.md](REFINE8.md) |
-| Payment speed, parallel proof staging, 900-slot expiry and payment splitting | [FASTPAY.md](FASTPAY.md), [PARUPLOAD.md](PARUPLOAD.md), [WALLET13.md](WALLET13.md), [CLIWALLET.md](CLIWALLET.md) |
-| Relayer and withdrawal destination metadata | [RELAYDEST.md](RELAYDEST.md) |
-| Headline statement audit and historical base gates | [AUDITFIX.md](AUDITFIX.md), [GATES6.md](GATES6.md), [FUZZ6.md](FUZZ6.md) |
-| Two-input spend design note | [TWOIN.md](TWOIN.md) |
+| **Release pin, `mod64` reduction and static compute ceiling (1,225,810 CU)** | [V2-PIN-9.md](V2-PIN-9.md), [REDBL.md](REDBL.md), [CUCEIL8.md](CUCEIL8.md), [V2-PIN-8.md](V2-PIN-8.md), [NKSPLIT.md](NKSPLIT.md), [V2-PIN-7.md](V2-PIN-7.md), [VAULTBUMP.md](VAULTBUMP.md), [CUBUDGET.md](CUBUDGET.md), [ELFSIZE.md](ELFSIZE.md) |
+| **Clean-room Lean replay (3,255 targets), split-key model and completeness** | [REPLAY9.md](REPLAY9.md), [COMPLETE9.md](COMPLETE9.md), [NKMODEL.md](NKMODEL.md), [CLOSEOUT8.md](CLOSEOUT8.md) |
+| **Live devnet, post-quantum Edgenet (ML-DSA-44) and relayer-free runs** | [DEVNET9.md](DEVNET9.md), [EDGENET9.md](EDGENET9.md), [EDGENETPQ.md](EDGENETPQ.md), [RELAYFACTS.md](RELAYFACTS.md), [RELAYDEST.md](RELAYDEST.md) |
+| **STARK soundness and ArkLib BCH+25 Theorem 4.6 proximity** | [PROOF128.md](PROOF128.md), [BCHLINK.md](BCHLINK.md), [ARKLIB.md](ARKLIB.md) |
+| **Wallet privacy, unique note salts and key-tree proofs** | [ZK128.md](ZK128.md), [FGRED.md](FGRED.md), [KEYSPROOF.md](KEYSPROOF.md), [COMPLETE.md](COMPLETE.md), [CLIENTPROOF10.md](CLIENTPROOF10.md) |
+| **Pool custody, note conservation, verifier equivalence and witnesses** | [FUNDS12.md](FUNDS12.md), [COMPOSE.md](COMPOSE.md), [UNIFY10.md](UNIFY10.md), [CLOSEOUT7.md](CLOSEOUT7.md), [REFINE8.md](REFINE8.md), [JOINTWIT.md](JOINTWIT.md) |
+| **Wallets, parallel proof staging, payment splitting and audits** | [FASTPAY.md](FASTPAY.md), [PARUPLOAD.md](PARUPLOAD.md), [WALLET13.md](WALLET13.md), [CLIWALLET.md](CLIWALLET.md), [AUDITFIX.md](AUDITFIX.md), [GATES6.md](GATES6.md), [FUZZ6.md](FUZZ6.md), [TWOIN.md](TWOIN.md) |
 
-## Reproduction
+## Verification and replay
 
-From the repository root, run `bash proofs/v2/pin_check_main.sh .` to verify all 794 Rust-side files against their recorded digests, check all 39 V2-PIN-9 source files and seven untouched PIN-7 pool files, verify the copy schedule, numerical ranks and committed receipts via `pin_check9.sh`, verify the REPLAY9 manifest and confirm all 292 relocated repository-backed Lean sources match REPLAY9 byte for byte; run `python3 -B proofs/v2/replay/build_manifest.py --check` and `python3 -B proofs/v2/replay/check_main.py` to cross-check public `.lean` theorem links and base, V2-PIN-8 and V2-PIN-9 axiom audits ([replay/README.md](replay/README.md)). Running `bash build/programs/build-v2-programs.sh WORKDIR .` rebuilds all four canonical sBPF v3 programs and checks their SHA-256 digests against [pin9/receipts/pin9-elf.tsv](pin9/receipts/pin9-elf.tsv). The full V2-PIN-9 Lean replay driver is `replay/replay_pin9.py`, documented in [REPLAY9.md](REPLAY9.md) and [REVIEWERS.md](../../REVIEWERS.md#replaying-the-lean-proofs), with all recorded logs and audit tables under [replay](replay/).
+Run from the repository root to check all 794 pinned Rust files, the 39 V2-PIN-9 sources, copy schedules, rank certificates, committed receipts, the 292 relocated Lean sources, the 3,251-module manifest and all public theorem links ([replay/README.md](replay/README.md)):
 
-## Directory contents
+```sh
+bash proofs/v2/pin_check_main.sh .
+python3 -B proofs/v2/replay/build_manifest.py --check
+python3 -B proofs/v2/replay/check_main.py
+```
 
-The Lean proof packages are organised in `complete9`, `nkmodel`, `nkwallet`, `nkrefine`, `lean436`, `lean`, `refine`, `compose`, `funds10` through `funds12`, `complete`, `clientproof10`, `keysproof`, `fgred`, `expiry6`, `arith`, `bchlink`, `extract6`, `closeout7`, `jointwit` and the supporting directories listed in [replay/SELECTION-PIN9.tsv](replay/SELECTION-PIN9.tsv). Release pin overlays and hash manifests are in `pin9`, `pin18`, `pin20`, `pin21`, `pin22`, `pin23` and `pin24`; signed LiteSVM, compute-ceiling, wallet, relayer, devnet and post-quantum Edgenet evidence logs are in `pin9/receipts`, `cuceil8`, `redbl`, `devnet9`, `edgenet9`, `edgenetpq`, `relayfacts`, `pin24/receipts`, `devnet8`, `fastpay`, `vaultbump`, `wallet13-evidence`, `devnet7`, `edgenet7`, `edgenet8` and `pin7close`; and layout manifests and the REPLAY9 Lean hash map are in `relocate`. Earlier engineering pins and deployment records (including [REPLAY8.md](REPLAY8.md), [DEVNET8.md](DEVNET8.md), [PIN7CLOSE.md](PIN7CLOSE.md), [DEVNET7.md](DEVNET7.md), [EDGENET7.md](EDGENET7.md), [EDGENET8.md](EDGENET8.md), [V2-PIN-6.md](V2-PIN-6.md) and [DEVNET6.md](DEVNET6.md)) remain alongside their directories as history.
+Rebuild the four canonical sBPF v3 programs against [pin9/receipts/pin9-elf.tsv](pin9/receipts/pin9-elf.tsv) with `bash build/programs/build-v2-programs.sh WORKDIR .`. Full clean-room Lean replay instructions (`replay/replay_pin9.py`) are in [REVIEWERS.md](../../REVIEWERS.md#replaying-the-lean-proofs) and [REPLAY9.md](REPLAY9.md).
+
+## Layout
+
+Lean packages are in `complete9`, `nkmodel`, `nkwallet`, `nkrefine`, `lean436`, `lean`, `refine`, `compose`, `funds10` to `funds12`, `complete`, `clientproof10`, `keysproof`, `fgred`, `expiry6`, `arith`, `bchlink`, `extract6`, `closeout7`, `jointwit` and supporting folders listed in [replay/SELECTION-PIN9.tsv](replay/SELECTION-PIN9.tsv). Pin overlays and receipts are in `pin9` (with earlier milestones in `pin18` to `pin24`), cluster and benchmark receipts in `devnet9`, `edgenet9`, `edgenetpq`, `relayfacts`, `cuceil8` and `redbl`, and main-branch relocation manifests in `relocate`.
