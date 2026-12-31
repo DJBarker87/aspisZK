@@ -37,20 +37,35 @@ trap 'rm -rf "$T"' EXIT
 
 SRI_R15="sha256-txfvMEmew0faQuxxs4T7m4ppXLzwyHhIb8C2rVtpUS8="
 SRI_PIN9="sha256-5T6DuFNRK1nFaF2X22n04ZJ32EVxsTEgvOofSOBToLM="
+SRI_R17="sha256-9eIE1w1dlO6ax51sg5KsnSsSHYaeYK4ze9q3NeR0fy0="
+WANT_SRI="$SRI_PIN9"
 
 if [[ -L "$ROOT/docs/v2-128" && -d "$ROOT/proofs/v2" && -d "$ROOT/cli-wallet" ]]; then
     # Relocated main layout: overlays are already applied and cli-wallet sits at repo root.
     CHECK_TREE="$ROOT"
-    python3 -B - "$ROOT" "$P9/pin9-sources.sha256" <<'PY' && ok "pin9-sources.sha256: all 39 V2-PIN-9 source files match SHA-256 (main layout)" || fail "pin9-sources.sha256 mismatch (main layout)"
+    if [[ -f "$V/r17/r17-sources.sha256" ]]; then
+        WANT_SRI="$SRI_R17"
+    fi
+    python3 -B - "$ROOT" "$P9/pin9-sources.sha256" "$V/r17/r17-sources.sha256" <<'PY' && ok "pin9-sources.sha256: all V2-PIN-9 source files (and Client R17 client overlays) match SHA-256 (main layout)" || fail "pin9-sources.sha256 mismatch (main layout)"
 import hashlib, sys
 from pathlib import Path
-root, manifest = Path(sys.argv[1]), Path(sys.argv[2])
+root, manifest, r17_manifest = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+def norm(rel: str) -> str:
+    return "cli-wallet/" + rel[len("docs/v2-128/cli-wallet/"):] if rel.startswith("docs/v2-128/cli-wallet/") else rel
+r17 = {}
+if r17_manifest.is_file():
+    for line in r17_manifest.read_text().splitlines():
+        if line.strip():
+            h, rel = line.split(maxsplit=1)
+            assert not rel.startswith(("crates/", "programs/")), f"R17 must not touch on-chain/core path {rel}"
+            r17[norm(rel)] = h
 for line in manifest.read_text().splitlines():
     if not line.strip():
         continue
     want, rel = line.split(maxsplit=1)
-    if rel.startswith("docs/v2-128/cli-wallet/"):
-        rel = "cli-wallet/" + rel[len("docs/v2-128/cli-wallet/"):]
+    rel = norm(rel)
+    if rel in r17:
+        want = r17[rel]
     p = root / rel
     assert p.is_file(), f"missing {rel}"
     got = hashlib.sha256(p.read_bytes()).hexdigest()
@@ -89,8 +104,8 @@ PY
     fi
 fi
 
-if grep -q "WASM_INTEGRITY='$SRI_PIN9'" "$CHECK_TREE/v2-browser-wallet/web/flow-worker.js"; then
-    ok "flow-worker.js embeds pinned V2-PIN-9 WASM_INTEGRITY SRI"
+if grep -q "WASM_INTEGRITY='$WANT_SRI'" "$CHECK_TREE/v2-browser-wallet/web/flow-worker.js"; then
+    ok "flow-worker.js embeds pinned WASM_INTEGRITY SRI ($WANT_SRI)"
 else
     fail "flow-worker.js WASM_INTEGRITY mismatch"
 fi
@@ -253,7 +268,11 @@ PY
 fi
 
 if [[ -n "$WASM_DIR" ]]; then
-    python3 -B - "$P9/receipts/wasm-prod.tsv" "$WASM_DIR" <<'PY' && ok "WASM directory matches wasm-prod.tsv" || fail "WASM directory mismatch"
+    WASM_TSV="$P9/receipts/wasm-prod.tsv"
+    if [[ "$WANT_SRI" == "$SRI_R17" && -f "$V/r17/evidence/wasm-prod-r17.tsv" ]]; then
+        WASM_TSV="$V/r17/evidence/wasm-prod-r17.tsv"
+    fi
+    python3 -B - "$WASM_TSV" "$WASM_DIR" <<'PY' && ok "WASM directory matches $(basename "$WASM_TSV")" || fail "WASM directory mismatch"
 import hashlib, sys
 from pathlib import Path
 name, nbytes, want, _sri = Path(sys.argv[1]).read_text().strip().split("\t")

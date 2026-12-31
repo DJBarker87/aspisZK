@@ -70,7 +70,7 @@ use v2_wallet_service::{
     cached_rent_min, serve_account_facts, FactsLimiter, FACTS_MAX_BODY_BYTES,
     FACTS_PER_MINUTE_DEFAULT, durable_write, encode_base58, ensure_private_dir,
     handle_cosign_deposit, hex_decode_fixed, hex_encode, load_key, p, pk_of, read_http_request,
-    respond, rpc_call, unix_time_ms, validate_envelope_header, CosignConfig, CosignLimiter,
+    respond, respond_with_cors, rpc_call, unix_time_ms, validate_envelope_header, CosignConfig, CosignLimiter,
     CHANGE_ENVELOPE_24_BYTES, COMPUTE_BUDGET, RECIPIENT_ENVELOPE_24_BYTES, STRICT_CU_LIMIT,
 };
 
@@ -334,6 +334,8 @@ struct Config {
     facts_per_minute: u32,
     test_upload_delay_ms: u64,
     prepared_session_ttl: Duration,
+    use_registry_v1: bool,
+    cors_allow_origin: Option<String>,
 }
 
 const SUBMIT_WINDOW_HOUR_MS: u64 = 3_600_000;
@@ -2676,15 +2678,29 @@ fn process_payment(
 
     let funding_pk = pk_of(&cfg.funding);
     let is_native = cfg.mint == NATIVE_SOL_ASSET_MINT;
-    let reg_pk =
-        aspis_pool::registry::pool_v1_verifier_registry_v2_address(&cfg.registry, &pf.master).0;
-    let entry_pk = aspis_pool::registry::pool_v1_verifier_entry_v2_address(
-        &cfg.registry,
-        &pf.master,
-        &sub.request.verifier_profile,
-        &sub.request.verifier_release,
-    )
-    .0;
+    let (reg_pk, entry_pk) = if cfg.use_registry_v1 {
+        (
+            aspis_pool::registry::pool_v1_verifier_registry_address(&cfg.registry, &pf.master).0,
+            aspis_pool::registry::pool_v1_verifier_entry_address(
+                &cfg.registry,
+                &pf.master,
+                &sub.request.verifier_profile,
+                &sub.request.verifier_release,
+            )
+            .0,
+        )
+    } else {
+        (
+            aspis_pool::registry::pool_v1_verifier_registry_v2_address(&cfg.registry, &pf.master).0,
+            aspis_pool::registry::pool_v1_verifier_entry_v2_address(
+                &cfg.registry,
+                &pf.master,
+                &sub.request.verifier_profile,
+                &sub.request.verifier_release,
+            )
+            .0,
+        )
+    };
 
     // If the client called `POST /prepare` before proving, try to reuse the already-funded
     // staging session (Stage 1 overlapped with proving). Keep `_prepared_lease` alive across
@@ -3034,6 +3050,18 @@ fn handle_client(
         Some((p, q)) => (p, q),
         None => (raw_path.as_str(), ""),
     };
+    let cors = cfg.cors_allow_origin.as_deref();
+    let reply = |s: &mut TcpStream, status: u16, ctype: &str, body: &[u8]| {
+        respond_with_cors(s, status, ctype, body, cors);
+    };
+    if method == "OPTIONS" {
+        if cors.is_some() {
+            reply(&mut stream, 204, "text/plain", b"");
+        } else {
+            reply(&mut stream, 404, "application/json", br#"{"error":"not found"}"#);
+        }
+        return;
+    }
 
     if method == "GET" && path == "/health" {
         let resp = json!({
@@ -3042,7 +3070,7 @@ fn handle_client(
             "prepared_sessions": prepared.len(),
         })
         .to_string();
-        respond(&mut stream, 200, "application/json", resp.as_bytes());
+        reply(&mut stream, 200, "application/json", resp.as_bytes());
         return;
     }
 
@@ -3057,13 +3085,13 @@ fn handle_client(
             }
         }
         let body_str = resp.to_string();
-        respond(&mut stream, 200, "application/json", body_str.as_bytes());
+        reply(&mut stream, 200, "application/json", body_str.as_bytes());
         return;
     }
 
     if method == "POST" && path == "/prepare" {
         if body.len() > 256 {
-            respond(&mut stream, 400, "application/json", br#"{"error":"request too large"}"#);
+            reply(&mut stream, 400, "application/json", br#"{"error":"request too large"}"#);
             return;
         }
         match start_prepared_session(&cfg, &limiter, &prepared) {
@@ -3073,11 +3101,11 @@ fn handle_client(
                     "base_pk": base_pk.to_string(),
                 })
                 .to_string();
-                respond(&mut stream, 200, "application/json", resp.as_bytes());
+                reply(&mut stream, 200, "application/json", resp.as_bytes());
             }
             Err((code, why)) => {
                 let resp = json!({"error": why}).to_string();
-                respond(&mut stream, code, "application/json", resp.as_bytes());
+                reply(&mut stream, code, "application/json", resp.as_bytes());
             }
         }
         return;
@@ -3116,7 +3144,7 @@ fn handle_client(
                 rpc_call(&rpc_url, m, pr)
             })
         };
-        respond(&mut stream, code, "application/json", out.to_string().as_bytes());
+        reply(&mut stream, code, "application/json", out.to_string().as_bytes());
         return;
         // END account-facts
     }
@@ -3136,7 +3164,7 @@ fn handle_client(
         };
         if let Some(p) = prog {
             let resp = p.to_json().to_string();
-            respond(&mut stream, 200, "application/json", resp.as_bytes());
+            reply(&mut stream, 200, "application/json", resp.as_bytes());
         } else {
             respond(
                 &mut stream,
@@ -3167,7 +3195,7 @@ fn handle_client(
             Err((code, why)) => {
                 drop_prepared(&session_opt);
                 let body = json!({"error": why}).to_string();
-                respond(&mut stream, code, "application/json", body.as_bytes());
+                reply(&mut stream, code, "application/json", body.as_bytes());
                 return;
             }
         };
@@ -3178,7 +3206,7 @@ fn handle_client(
             Err(e) => {
                 drop_prepared(&session_opt);
                 let body = json!({"error": e}).to_string();
-                respond(&mut stream, 400, "application/json", body.as_bytes());
+                reply(&mut stream, 400, "application/json", body.as_bytes());
                 return;
             }
         };
@@ -3189,19 +3217,19 @@ fn handle_client(
             Err(PreflightError::AlreadySpent(e)) => {
                 drop_prepared(&session_opt);
                 let body = json!({"outcome": "already_spent", "error": e}).to_string();
-                respond(&mut stream, 409, "application/json", body.as_bytes());
+                reply(&mut stream, 409, "application/json", body.as_bytes());
                 return;
             }
             Err(PreflightError::StaleLane(e)) => {
                 drop_prepared(&session_opt);
                 let body = json!({"outcome": "reprove", "error": e}).to_string();
-                respond(&mut stream, 409, "application/json", body.as_bytes());
+                reply(&mut stream, 409, "application/json", body.as_bytes());
                 return;
             }
             Err(PreflightError::BadState(e)) => {
                 drop_prepared(&session_opt);
                 let body = json!({"error": e}).to_string();
-                respond(&mut stream, 400, "application/json", body.as_bytes());
+                reply(&mut stream, 400, "application/json", body.as_bytes());
                 return;
             }
         };
@@ -3234,7 +3262,7 @@ fn handle_client(
             } else {
                 json!({"error": why}).to_string()
             };
-            respond(&mut stream, code, "application/json", body.as_bytes());
+            reply(&mut stream, code, "application/json", body.as_bytes());
             return;
         }
 
@@ -3245,7 +3273,7 @@ fn handle_client(
         let id2 = id.clone();
         thread::spawn(move || process_payment(cfg2, board2, lim2, id2, sub, pf, claimed_sess));
         let resp = json!({"id": id}).to_string();
-        respond(&mut stream, 200, "application/json", resp.as_bytes());
+        reply(&mut stream, 200, "application/json", resp.as_bytes());
         return;
     }
 
@@ -3367,6 +3395,32 @@ fn main() {
                 .and_then(Value::as_u64)
                 .unwrap_or(PREPARED_SESSION_TTL_DEFAULT.as_millis() as u64),
         ),
+        use_registry_v1: {
+            let reg_mode = v.get("registry_version").and_then(Value::as_str).unwrap_or("auto");
+            match reg_mode {
+                "v1" | "V1" => true,
+                "v2" | "V2" => false,
+                _ => {
+                    let pool_pk = p(v["pool"].as_str().unwrap());
+                    let reg_prog = p(v["registry_program"].as_str().unwrap());
+                    let master_pk = pool_v1_pair_forest_master_address(&pool_pk, &mint).0;
+                    let v2_pda = aspis_pool::registry::pool_v1_verifier_registry_v2_address(&reg_prog, &master_pk).0;
+                    let rpc_u = v2_wallet_service::validate_service_rpc_url(
+                        v["rpc_url"].as_str().unwrap(),
+                        v.get("allow_loopback_http").and_then(Value::as_bool).unwrap_or(false),
+                    ).expect("validate relayer rpc_url").as_str().to_string();
+                    match rpc_call(&rpc_u, "getAccountInfo", json!([v2_pda.to_string(), {"encoding":"base64","commitment":"confirmed"}])) {
+                        Ok(info) => info["value"].is_null(),
+                        Err(_) => false,
+                    }
+                }
+            }
+        },
+        cors_allow_origin: v
+            .get("cors_allow_origin")
+            .and_then(Value::as_str)
+            .map(|s| s.trim().to_string())
+            .filter(|s| !s.is_empty()),
     };
 
     let cosign_state = cfg.deposit_sponsor.clone().map(|sp| {
@@ -4106,6 +4160,8 @@ mod tests {
             facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
             test_upload_delay_ms: 0,
             prepared_session_ttl: PREPARED_SESSION_TTL_DEFAULT,
+            use_registry_v1: false,
+            cors_allow_origin: None,
         };
         let lim = Limiter::new(&cfg);
         assert!(lim.check_dedup_for_test("j1", [1u8; 40], 2).is_ok());
@@ -4430,6 +4486,8 @@ mod tests {
             facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
             test_upload_delay_ms: 0,
             prepared_session_ttl: PREPARED_SESSION_TTL_DEFAULT,
+            use_registry_v1: false,
+            cors_allow_origin: None,
         };
         let board: Board = Arc::new(BoardStore::load(&tmp));
         let lim = Limiter::new(&cfg);
@@ -4529,6 +4587,8 @@ mod tests {
             facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
             test_upload_delay_ms: 0,
             prepared_session_ttl: PREPARED_SESSION_TTL_DEFAULT,
+            use_registry_v1: false,
+            cors_allow_origin: None,
         };
         let lim = Limiter::new(&cfg);
         // Preflight cap is max(2, max_in_flight * 2) = 2.
@@ -4714,6 +4774,8 @@ mod tests {
             facts_per_minute: FACTS_PER_MINUTE_DEFAULT,
             test_upload_delay_ms: 0,
             prepared_session_ttl: PREPARED_SESSION_TTL_DEFAULT,
+            use_registry_v1: false,
+            cors_allow_origin: None,
         };
 
         let lim1 = Limiter::new_persistent(&cfg, state_path.clone()).unwrap();
@@ -5433,5 +5495,36 @@ mod tests {
             assert_eq!(parse_query_param("session=", "session"), None);
             assert_eq!(parse_query_param("", "session"), None);
         }
+    }
+}
+
+#[cfg(test)]
+mod r17_relayer_tests {
+    use super::*;
+
+    #[test]
+    fn cors_headers_are_emitted_only_when_configured() {
+        let no_cors = v2_wallet_service::format_http_response(200, "application/json", 2, None);
+        assert!(!no_cors.contains("Access-Control-Allow-Origin"));
+        assert!(!no_cors.contains("Cross-Origin-Resource-Policy"));
+
+        let with_cors = v2_wallet_service::format_http_response(200, "application/json", 2, Some("*"));
+        assert!(with_cors.contains("Access-Control-Allow-Origin: *\r\n"));
+        assert!(with_cors.contains("Access-Control-Allow-Methods: GET, POST, OPTIONS\r\n"));
+        assert!(with_cors.contains("Access-Control-Allow-Headers: Content-Type\r\n"));
+        assert!(with_cors.contains("Cross-Origin-Resource-Policy: cross-origin\r\n"));
+
+        let preflight = v2_wallet_service::format_http_response(204, "text/plain", 0, Some("https://wallet.example.org"));
+        assert!(preflight.starts_with("HTTP/1.1 204 No Content\r\n"));
+        assert!(preflight.contains("Access-Control-Allow-Origin: https://wallet.example.org\r\n"));
+    }
+
+    #[test]
+    fn registry_v1_and_v2_pdas_are_distinct() {
+        let reg = Pubkey::new_from_array([0x11u8; 32]);
+        let master = Pubkey::new_from_array([0x22u8; 32]);
+        let v1 = aspis_pool::registry::pool_v1_verifier_registry_address(&reg, &master).0;
+        let v2 = aspis_pool::registry::pool_v1_verifier_registry_v2_address(&reg, &master).0;
+        assert_ne!(v1, v2);
     }
 }

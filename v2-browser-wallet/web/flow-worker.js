@@ -1,10 +1,10 @@
-import init,{native_vault_address,spl_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,flow_identity,flow_notes_split,flow_change_split,flow_deposit,keys_auth_secret_split,keys_note_nk_split,keys_change_nk_split,keys_pick_uniform,keys_owner_table_split,opfs_seal,opfs_open,BrowserPayment,c1_subtrees_range,c2_subtrees_range,folded_subtrees_range} from './pkg/v2_browser_wallet.js';
+import init,{native_vault_address,spl_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,flow_identity,flow_notes_split,flow_change_split,flow_deposit,keys_auth_secret_split,keys_note_nk_split,keys_change_nk_split,keys_pick_uniform,keys_owner_table_split,opfs_seal,opfs_open,BrowserPayment,c1_subtrees_range,c2_subtrees_range,folded_subtrees_range,self_submit_registry_v2_pda,self_submit_init,self_submit_build_open,self_submit_build_chunk,self_submit_build_settle,self_submit_build_close,self_submit_build_sweep,kora_init,kora_build_open,kora_build_chunk,kora_build_settle,kora_build_close} from './pkg/v2_browser_wallet.js';
 import {scanBalance} from './balance.js';
 import {expirySlot} from './expiry.js';
 import {planSplit,maxPayable,newJournal,journalView,journalDone,remainingAmount,settledParts,unknownParts,checkPart,markSubmitted,markSettled,revertSubmitted,reconcile} from './split.js';
 import {filterSpendableNotes,heldAfterSpend,pickReceivedNote,pickSpendableNote,withdrawChangeFor,settleWithdrawChange,storedWithdrawChanges} from './dupnf.js';
 import {createRpcBridge} from './rpc_bridge.js';
-import {base58} from './ordinary.js';
+import {base58,hex,transferMessage} from './ordinary.js';
 import {pollRelayerStatus,DEFAULT_POLL_TIMEOUT_MS} from './relayer-poll.js';
 import {reconcilePendingDeposit,clearPendingDepositRecords,shouldClearDepositOnError} from './deposit-reconcile.js';
 
@@ -35,7 +35,7 @@ function pickProverThreads(requested,forceSingle){
  const target=Number.isFinite(requested)&&requested>0?Math.trunc(requested):Math.min(8,hw);
  return Math.max(1,Math.min(16,target));
 }
-export const WASM_INTEGRITY='sha256-5T6DuFNRK1nFaF2X22n04ZJ32EVxsTEgvOofSOBToLM=';
+export const WASM_INTEGRITY='sha256-9eIE1w1dlO6ax51sg5KsnSsSHYaeYK4ze9q3NeR0fy0=';
 export async function getWasmModule(){
  if(!cachedWasmModule){
   cachedWasmModule=fetch('./pkg/v2_browser_wallet_bg.wasm',{integrity:WASM_INTEGRITY}).then(r=>{if(!r.ok)throw Error(`wasm fetch ${r.status}`);return r.arrayBuffer();}).then(b=>WebAssembly.compile(b));
@@ -318,7 +318,10 @@ export async function handleFlow(data){
       if(!note){secretBridge.store(skey+'-received',null);throw Error('No unspent received note in the complete Pool scan');}
       secretBridge.store(skey+'-received',note);outcome={value:note.value,commitment:note.commitment,status:note.status,scanned:true};
      }else{
-      const fee={amount:data.step==='payment'?data.fees.transfer:data.fees.withdrawal,payout:data.fees.payout};v.fee=fee;
+      const selfSubmit=!!data.self_submit||!data.relayer;
+      const koraSubmit=!selfSubmit&&data.relay_protocol==='kora';
+      if(selfSubmit){bridge.relayerBase=null;bridge.rpcDestinationFallback=true;}
+      const fee=selfSubmit?{amount:0,payout:'11111111111111111111111111111111'}:{amount:data.step==='payment'?data.fees.transfer:data.fees.withdrawal,payout:data.fees.payout};v.fee=fee;if(data.destination_pays)v.destination_pays_fee=true;
       // One part of an approved split plan: the note is the planned one, the amount is the planned amount.
       const startSplitPart=()=>{
        const sp=data.split;if(!sp)return;
@@ -390,7 +393,7 @@ export async function handleFlow(data){
       postMessage({phase:'proving'});ui({t:'stage',id:'prove',state:'active'});
       const relay=data.relayer;
       // Overlap relayer Stage 1 (staging-account funding) with STARK proving.
-      const prepareP=relay
+      const prepareP=(relay&&!selfSubmit&&!koraSubmit)
        ? fetch(relay+'/prepare',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
           .then(r=>r.ok?r.json():null)
           .then(j=>j&&typeof j.session_id==='string'?j.session_id:null)
@@ -425,32 +428,219 @@ export async function handleFlow(data){
       const pendingRec={owner:v.input.owner,salt:v.input.salt,t:Date.now(),id:null};
       if(part){markSubmitted(journal,data.split.index);saveJournal(journal);secretBridge.store(SPLIT_PROPOSED,null);}
       secretBridge.store(skey+'-pending-spend',pendingRec);
-      const sessionId=await prepareP;
-      const tSubmit=performance.now();
-      const sub=await fetch(relay+'/submit/async'+(sessionId?`?session=${encodeURIComponent(sessionId)}`:''),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body}).catch(()=>{throw Error('Outcome unknown; do not resend');});
-      if(sub.status===409){secretBridge.store(skey+'-pending-spend',null);throw Error('Try again');}
-      if(sub.status===429){secretBridge.store(skey+'-pending-spend',null);throw Error('Too many payments right now; nothing was sent. Try again shortly');}
-      if(!sub.ok)throw Error(`Outcome unknown (${sub.status}); do not resend`);
-      const subJson=await sub.json().catch(()=>{throw Error('Outcome unknown; do not resend');});
-      const id=subJson?.id;if(!id)throw Error('Outcome unknown; do not resend');
-      const submit_ms=Math.round(performance.now()-tSubmit);
-      secretBridge.store(skey+'-pending-spend',{...pendingRec,id});
-      ui({t:'stage',id:'request',state:'done'});postMessage({phase:'settling'});
-      // Defect D5: bounded, r.ok-checked status polling so 404/non-JSON/stalls never crash or hold Web Lock.
-      const tPoll=performance.now();
-      const pollTimeoutMs=Number(data.poll_timeout_ms)||DEFAULT_POLL_TIMEOUT_MS;
-      const {outcomeName,lastStatus}=await pollRelayerStatus(relay,id,{
-       timeoutMs:pollTimeoutMs,
-       intervalMs:50,
-       longPollMs:10_000,
-       onPlan:p=>ui({t:'plan',...p}),
-       onTx:t=>ui({t:'tx',...t}),
-      });
-      const poll_ms=Math.round(performance.now()-tPoll);
-      if(outcomeName==='reprove'){secretBridge.store(skey+'-pending-spend',null);throw Error('Try again');}
-      if(outcomeName==='already_spent'){secretBridge.store(skey+'-pending-spend',null);throw Error('Note already spent');}
-      if(outcomeName!=='settled')throw Error('Outcome unknown; do not resend');
-      const verifyTx=(lastStatus?.txs||[]).find(t=>t.stage==='verify');
+      let sessionId=null,submit_ms=0,poll_ms=0,lastStatus=null,verifyTx=null,selfMeta=null;
+      const waitTx=(sig,wantMeta=false)=>{
+       const dl=performance.now()+120000;
+       while(performance.now()<dl){
+        const r=bridge.selfSubmitRpc('getSignatureStatuses',[[sig],{searchTransactionHistory:true}]).value[0];
+        if(r&&r.err!==null)throw Error(`tx ${sig} failed: ${JSON.stringify(r.err)}`);
+        if(r&&(r.confirmationStatus==='confirmed'||r.confirmationStatus==='finalized')){
+         if(!wantMeta)return {sig,slot:r.slot??null,cu:null};
+         for(let k=0;k<20;k++){const tx=bridge.selfSubmitRpc('getTransaction',[sig,{encoding:'json',commitment:'confirmed',maxSupportedTransactionVersion:(data.tx_version||1)}]);if(tx)return {sig,slot:tx.slot??r.slot??null,cu:tx.meta?.computeUnitsConsumed??null};}
+         return {sig,slot:r.slot??null,cu:null};
+        }
+        const end=performance.now()+300;while(performance.now()<end){}
+       }
+       throw Error('tx confirm timeout '+sig);
+      };
+      if(selfSubmit){
+       const tSubmit=performance.now();
+       const fundingPayer=data.funding_payer||data.connected;
+       const ssBytes=new Uint8Array(32);crypto.getRandomValues(ssBytes);const sessionSeedHex=hex(ssBytes);
+       const srBytes=new Uint8Array(16);crypto.getRandomValues(srBytes);const seedStr=hex(srBytes);
+       const regV2Pda=self_submit_registry_v2_pda(d.registry_program,d.pool,d.mint);
+       const regV2Info=bridge.selfSubmitRpc('getAccountInfo',[regV2Pda,{encoding:'base64',commitment:'confirmed'}]).value;
+       const useRegV1=!regV2Info;
+       const stJson=self_submit_init(body,JSON.stringify(d),sessionSeedHex,seedStr,useRegV1);
+       const st=JSON.parse(stJson);
+       const proofRent=Number(bridge.selfSubmitRpc('getMinimumBalanceForRentExemption',[st.blob_len]));
+       const vcheckRent=Number(bridge.selfSubmitRpc('getMinimumBalanceForRentExemption',[st.vcheck_len]));
+       const markerRent=Number(bridge.selfSubmitRpc('getMinimumBalanceForRentExemption',[48]));
+       const acctRent=Number(bridge.selfSubmitRpc('getMinimumBalanceForRentExemption',[0]));
+       const needLamports=proofRent+vcheckRent+markerRent+acctRent+200000;
+       const bhFund=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+       const fundMsg=transferMessage(fundingPayer,st.session_pk,needLamports,bhFund);
+       const fundMsgHex=hex(fundMsg);
+       const signedFund=await signature({kind:'self-submit-fund',connected:data.connected,funding_payer:fundingPayer,lamports:needLamports,session_pk:st.session_pk,message:fundMsgHex,format:'v0'});
+       const fundSig=bridge.submitSelfFund(signedFund,fundMsgHex,fundingPayer);
+       ui({t:'stage',id:'request',state:'done'});postMessage({phase:'settling'});
+       let openSig=null,closeSig=null,sweepSig=null,uploadSigs=[];
+       try{
+        const bhOpen=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+        const openBuilt=JSON.parse(self_submit_build_open(body,stJson,sessionSeedHex,bhOpen,BigInt(proofRent),BigInt(vcheckRent)));
+        bridge.selfSubmitRpc('sendTransaction',[openBuilt.wire_b64,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);
+        waitTx(openBuilt.sig);openSig=openBuilt.sig;
+        ui({t:'plan',id:'upload',add:st.chunk_count,bytes:st.blob_len});
+        const done=Array(st.chunk_count).fill(null);
+        for(let round=0;round<4;round++){
+         const pend=[];for(let i=0;i<st.chunk_count;i++)if(!done[i])pend.push(i);
+         if(!pend.length)break;
+         const bhUp=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+         const sent=[];
+         for(const i of pend){
+          const ch=JSON.parse(self_submit_build_chunk(body,stJson,sessionSeedHex,bhUp,i));
+          try{bridge.selfSubmitRpc('sendTransaction',[ch.wire_b64,{encoding:'base64',skipPreflight:true,maxRetries:5}]);sent.push({i,sig:ch.sig});}catch{}
+         }
+         const dl=performance.now()+30000;let inflight=sent;
+         while(inflight.length&&performance.now()<dl){
+          const rows=bridge.selfSubmitRpc('getSignatureStatuses',[inflight.map(x=>x.sig),{searchTransactionHistory:true}]).value;
+          const next=[];
+          for(let k=0;k<inflight.length;k++){
+           const row=rows[k];
+           if(row&&row.err===null&&(row.confirmationStatus==='confirmed'||row.confirmationStatus==='finalized')){done[inflight[k].i]=inflight[k].sig;ui({t:'tx',id:'upload',sig:inflight[k].sig,state:'confirmed'});}
+           else if(!row||row.err===null)next.push(inflight[k]);
+          }
+          inflight=next;
+          if(inflight.length){const end=performance.now()+300;while(performance.now()<end){}}
+         }
+        }
+        if(done.some(x=>!x))throw Error('self-submit upload incomplete');
+        uploadSigs=done;
+        const bhSettle=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+        const setBuilt=JSON.parse(self_submit_build_settle(body,stJson,sessionSeedHex,bhSettle));
+        bridge.selfSubmitRpc('sendTransaction',[setBuilt.wire_b64,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);
+        const vres=waitTx(setBuilt.sig,true);
+        verifyTx={stage:'verify',sig:vres.sig,cu:vres.cu,slot:vres.slot};
+        ui({t:'tx',id:'verify',sig:vres.sig,state:'confirmed'});
+       }finally{
+        try{
+         if(openSig){
+          const bhCl=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+          const clBuilt=JSON.parse(self_submit_build_close(body,stJson,sessionSeedHex,bhCl,true,true));
+          if(!clBuilt.noop){bridge.selfSubmitRpc('sendTransaction',[clBuilt.wire_b64,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);waitTx(clBuilt.sig);closeSig=clBuilt.sig;}
+         }
+         const rem=Number(bridge.selfSubmitRpc('getBalance',[st.session_pk,{commitment:'confirmed'}]).value||0);
+         if(rem>5000){
+          const bhSw=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+          const swBuilt=JSON.parse(self_submit_build_sweep(body,stJson,sessionSeedHex,bhSw,fundingPayer,BigInt(rem-5000)));
+          bridge.selfSubmitRpc('sendTransaction',[swBuilt.wire_b64,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);waitTx(swBuilt.sig);sweepSig=swBuilt.sig;
+         }
+        }catch{}
+       }
+       submit_ms=Math.round(performance.now()-tSubmit);
+       selfMeta={self_submitted:true,destination_pays:!!data.destination_pays,funding_payer:fundingPayer,session_payer:st.session_pk,proof_pk:st.proof_pk,vcheck_pk:st.vcheck_pk,fund_sig:fundSig,open_sig:openSig,upload_count:uploadSigs.length,close_sig:closeSig,sweep_sig:sweepSig};
+      }else if(koraSubmit){
+       const tSubmit=performance.now();
+       const koraRpc=async(method,params)=>{
+        const resp=await fetch(relay,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+        if(!resp.ok)throw Error(`Kora HTTP ${resp.status}`);
+        const j=await resp.json();
+        if(j.error)throw Error(`Kora ${method}: ${j.error.message||JSON.stringify(j.error)}`);
+        return j.result;
+       };
+       const koraSigner=data.kora_signer||(await koraRpc('getPayerSigner',{})).signer_address;
+       const srBytes=new Uint8Array(16);crypto.getRandomValues(srBytes);const seedStr=hex(srBytes);
+       const regV2Pda=self_submit_registry_v2_pda(d.registry_program,d.pool,d.mint);
+       const regV2Info=bridge.selfSubmitRpc('getAccountInfo',[regV2Pda,{encoding:'base64',commitment:'confirmed'}]).value;
+       const useRegV1=!regV2Info;
+       const stJson=kora_init(body,JSON.stringify(d),koraSigner,seedStr,useRegV1);
+       const st=JSON.parse(stJson);
+       if(data.relay_paid_gateway){
+        const sr=await fetch(relay+'/aspis/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request_b64:st.request_b64,seed:seedStr,payer:koraSigner,proof_pk:st.proof_pk,vcheck_pk:st.vcheck_pk})});
+        if(!sr.ok)throw Error(`Kora session rejected (${sr.status}): ${await sr.text()}`);
+       }
+       const proofRent=Number(bridge.selfSubmitRpc('getMinimumBalanceForRentExemption',[st.blob_len]));
+       const vcheckRent=Number(bridge.selfSubmitRpc('getMinimumBalanceForRentExemption',[st.vcheck_len]));
+       ui({t:'stage',id:'request',state:'done'});postMessage({phase:'settling'});
+       let openSig=null,closeSig=null,uploadSigs=[];
+       try{
+        const bhOpen=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+        const openBuilt=JSON.parse(kora_build_open(body,stJson,bhOpen,BigInt(proofRent),BigInt(vcheckRent)));
+        const openRes=await koraRpc('signAndSendTransaction',{transaction:openBuilt.wire_b64,signer_key:koraSigner,respond_after:'confirmed'});
+        openSig=openRes.signature;waitTx(openSig);
+        ui({t:'plan',id:'upload',add:st.chunk_count,bytes:st.blob_len});
+        const done=Array(st.chunk_count).fill(null);
+        let useSignOnly=true;
+        for(let round=0;round<4;round++){
+         const pend=[];for(let i=0;i<st.chunk_count;i++)if(!done[i])pend.push(i);
+         if(!pend.length)break;
+         const bhUp=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+         const wires=pend.map(i=>({i,wire_b64:JSON.parse(kora_build_chunk(body,stJson,bhUp,i)).wire_b64}));
+         if(useSignOnly){
+          const signed=[];
+          for(let g=0;g<wires.length;g+=6){
+           const slice=wires.slice(g,g+6);
+           const res=await Promise.all(slice.map(w=>koraRpc('signTransaction',{transaction:w.wire_b64,signer_key:koraSigner}).then(r=>({i:w.i,ok:true,signed:r.signed_transaction})).catch(e=>({i:w.i,ok:false,err:e}))));
+           signed.push(...res);
+          }
+          if(signed.every(x=>!x.ok)){useSignOnly=false;}
+          else{
+           const sent=[];
+           for(const x of signed){
+            if(!x.ok)continue;
+            try{const sig=bridge.selfSubmitRpc('sendTransaction',[x.signed,{encoding:'base64',skipPreflight:true,maxRetries:5}]);if(typeof sig==='string')sent.push({i:x.i,sig});}catch{}
+           }
+           const dl=performance.now()+30000;let inflight=sent;
+           while(inflight.length&&performance.now()<dl){
+            const rows=bridge.selfSubmitRpc('getSignatureStatuses',[inflight.map(x=>x.sig),{searchTransactionHistory:true}]).value;
+            const next=[];
+            for(let k=0;k<inflight.length;k++){
+             const row=rows[k];
+             if(row&&row.err===null&&(row.confirmationStatus==='confirmed'||row.confirmationStatus==='finalized')){done[inflight[k].i]=inflight[k].sig;ui({t:'tx',id:'upload',sig:inflight[k].sig,state:'confirmed'});}
+             else if(!row||row.err===null)next.push(inflight[k]);
+            }
+            inflight=next;
+            if(inflight.length){const end=performance.now()+250;while(performance.now()<end){}}
+           }
+          }
+         }
+         if(!useSignOnly){
+          const pend2=wires.filter(w=>!done[w.i]);
+          for(let g=0;g<pend2.length;g+=4){
+           const slice=pend2.slice(g,g+4);
+           const res=await Promise.all(slice.map(w=>koraRpc('signAndSendTransaction',{transaction:w.wire_b64,signer_key:koraSigner,respond_after:'confirmed'}).then(r=>({i:w.i,sig:r.signature})).catch(()=>null)));
+           for(const r of res){if(r&&r.sig){done[r.i]=r.sig;ui({t:'tx',id:'upload',sig:r.sig,state:'confirmed'});}}
+          }
+         }
+        }
+        if(done.some(x=>!x))throw Error('Kora upload incomplete');
+        uploadSigs=done;
+        const bhSettle=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+        const setBuilt=JSON.parse(kora_build_settle(body,stJson,bhSettle));
+        const setRes=await koraRpc('signAndSendTransaction',{transaction:setBuilt.wire_b64,signer_key:koraSigner,respond_after:'confirmed'});
+        const vres=waitTx(setRes.signature,true);
+        verifyTx={stage:'verify',sig:vres.sig,cu:vres.cu,slot:vres.slot};
+        ui({t:'tx',id:'verify',sig:vres.sig,state:'confirmed'});
+       }finally{
+        try{
+         if(openSig){
+          const bhCl=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+          const clBuilt=JSON.parse(kora_build_close(body,stJson,bhCl,true,true));
+          if(!clBuilt.noop){const clRes=await koraRpc('signAndSendTransaction',{transaction:clBuilt.wire_b64,signer_key:koraSigner,respond_after:'confirmed'});closeSig=clRes.signature;}
+         }
+        }catch{}
+       }
+       submit_ms=Math.round(performance.now()-tSubmit);
+       selfMeta={kora_submitted:true,kora_relayer:relay,kora_signer:koraSigner,proof_pk:st.proof_pk,vcheck_pk:st.vcheck_pk,open_sig:openSig,upload_count:uploadSigs.length,close_sig:closeSig};
+      }else{
+       sessionId=await prepareP;
+       const tSubmit=performance.now();
+       const sub=await fetch(relay+'/submit/async'+(sessionId?`?session=${encodeURIComponent(sessionId)}`:''),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body}).catch(()=>{throw Error('Outcome unknown; do not resend');});
+       if(sub.status===409){secretBridge.store(skey+'-pending-spend',null);throw Error('Try again');}
+       if(sub.status===429){secretBridge.store(skey+'-pending-spend',null);throw Error('Too many payments right now; nothing was sent. Try again shortly');}
+       if(!sub.ok)throw Error(`Outcome unknown (${sub.status}); do not resend`);
+       const subJson=await sub.json().catch(()=>{throw Error('Outcome unknown; do not resend');});
+       const id=subJson?.id;if(!id)throw Error('Outcome unknown; do not resend');
+       submit_ms=Math.round(performance.now()-tSubmit);
+       secretBridge.store(skey+'-pending-spend',{...pendingRec,id});
+       ui({t:'stage',id:'request',state:'done'});postMessage({phase:'settling'});
+       // Defect D5: bounded, r.ok-checked status polling so 404/non-JSON/stalls never crash or hold Web Lock.
+       const tPoll=performance.now();
+       const pollTimeoutMs=Number(data.poll_timeout_ms)||DEFAULT_POLL_TIMEOUT_MS;
+       const polled=await pollRelayerStatus(relay,id,{
+        timeoutMs:pollTimeoutMs,
+        intervalMs:50,
+        longPollMs:10_000,
+        onPlan:p=>ui({t:'plan',...p}),
+        onTx:t=>ui({t:'tx',...t}),
+       });
+       const outcomeName=polled.outcomeName;lastStatus=polled.lastStatus;
+       poll_ms=Math.round(performance.now()-tPoll);
+       if(outcomeName==='reprove'){secretBridge.store(skey+'-pending-spend',null);throw Error('Try again');}
+       if(outcomeName==='already_spent'){secretBridge.store(skey+'-pending-spend',null);throw Error('Note already spent');}
+       if(outcomeName!=='settled')throw Error('Outcome unknown; do not resend');
+       verifyTx=(lastStatus?.txs||[]).find(t=>t.stage==='verify');
+      }
       secretBridge.store(skey+'-pending-spend',null);
       const tSettle=performance.now();
       const settleDeadline=performance.now()+(v.withdrawal?20_000:6_000);
@@ -488,6 +678,7 @@ export async function handleFlow(data){
        closed:settled.closed,
        verify_cu:verifyTx?.cu??lastStatus?.verify_cu??null,
        verify_sig:verifyTx?.sig??null,
+       ...(selfMeta||{}),
        profile:{
         prove_ms:Math.round(proof_seconds*1000),
         submit_ms,

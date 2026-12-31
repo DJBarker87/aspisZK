@@ -2794,7 +2794,6 @@ fn cmd_rekey(args: &[String]) -> Result<(), String> {
 /// a new-mode account: one private transfer to `--to` per note, amount = value - fee.
 fn cmd_migrate(args: &[String]) -> Result<(), String> {
     let store_dir = PathBuf::from(req_arg(args, "--store")?);
-    let relayer_url = req_arg(args, "--relayer")?.to_string();
     let rpc_url = resolve_rpc_arg(req_arg(args, "--rpc")?)?;
     let secret = load_unlock_secret(args, "--passphrase-file", "--passphrase-env", "--store-key-file")?;
     let _ = PqAddressV2::decode(req_arg(args, "--to")?).map_err(|e| format!("invalid aspis1 address: {e:?}"))?;
@@ -2809,7 +2808,10 @@ fn cmd_migrate(args: &[String]) -> Result<(), String> {
             let _ = cmd_scan_inner(&store_dir, &id, &mut store_doc, &mut rpc)?;
             resolve_pending_spends(&store_dir, &id, &mut store_doc)?;
             let asset_id = store_doc["asset_id"].as_u64().ok_or("asset_id")? as u32;
-            let (_p, tr_fee, _wd, _s) = fetch_relayer_fees(&relayer_url, asset_id)?;
+            let tr_fee = match resolve_cli_submission(args, &store_doc, asset_id, false, None)? {
+                SubmissionMode::Relayer { fee, .. } | SubmissionMode::Kora { fee, .. } => fee,
+                SubmissionMode::SelfSubmit { .. } => 0,
+            };
             let spent: BTreeSet<[u8; DIGEST24_BYTES]> = store_doc["spent_nullifiers"]
                 .as_array()
                 .cloned()
@@ -2911,10 +2913,12 @@ fn cmd_deposit(args: &[String]) -> Result<(), String> {
         }
         None => 0,
     };
+    let dep_payer_pk = Pubkey::new_from_array(payer_sk.verifying_key().to_bytes()).to_string();
+    record_deposit_payer(&mut store_doc, &dep_payer_pk);
     if arg_val(args, "--address").is_none() && id.can_derive_more_addresses() {
         store_doc["next_address"] = json!(dep_index + 1);
-        save_store(&store_dir, &id, &store_doc)?;
     }
+    save_store(&store_dir, &id, &store_doc)?;
     let owner_key = dg24(&json!(hex(&id.owner_at(dep_index)?)))?;
 
     let (lane_pks, mut all_lanes) = read_all_8_lanes_24(&mut rpc, &d, &master)?;
@@ -3622,6 +3626,1152 @@ fn apply_settled_spend_locally(
     Ok(true)
 }
 
+
+const PRIVACY_SELF_SUBMIT_NOTE: &str =
+    "Your Solana paying address is visible on chain when you submit a payment yourself.";
+const WITHDRAWAL_LINKAGE_WARNING: &str =
+    "The wallet paying the fee will be publicly linked to the address you withdraw to; use a relayer to avoid this.";
+const WITHDRAWAL_DEST_PAYS_NOTE: &str =
+    "The destination address is paying its own Solana fee (private if its SOL came from an unrelated source).";
+
+const DEVNET_GENESIS_R17: &str = "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG";
+const EDGENET_GENESIS_R17: &str = "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC";
+const MAINNET_GENESIS_R17: &str = "5eykt4UsFv8P8NJdTREpY1vzqKqZKvdpKuc147dw2N9d";
+
+// Built-in test relayer endpoints (Kora + Aspis gateway) for devnet and Edgenet.
+// Mainnet ships empty by design: no owner host is baked in.
+const BUILTIN_DEVNET_RELAYERS: &[&str] = &["https://aspis.djbmaths.uk/relay/devnet"];
+const BUILTIN_EDGENET_RELAYERS: &[&str] = &["https://aspis.djbmaths.uk/relay/edgenet"];
+const BUILTIN_MAINNET_RELAYERS: &[&str] = &[];
+
+fn default_relayers_for_store(store_doc: &Value) -> Vec<String> {
+    let genesis = store_doc
+        .get("expected_genesis")
+        .and_then(Value::as_str)
+        .filter(|s| !s.is_empty())
+        .or_else(|| store_doc.get("genesis_hash").and_then(Value::as_str))
+        .unwrap_or("");
+    let slice: &[&str] = if genesis == DEVNET_GENESIS_R17 {
+        BUILTIN_DEVNET_RELAYERS
+    } else if genesis == EDGENET_GENESIS_R17 {
+        BUILTIN_EDGENET_RELAYERS
+    } else if genesis == MAINNET_GENESIS_R17 {
+        BUILTIN_MAINNET_RELAYERS
+    } else {
+        &[]
+    };
+    slice.iter().map(|s| (*s).to_string()).collect()
+}
+
+fn parse_relayer_list_entries(raw: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    for part in raw.split(|c| c == ',' || c == '\n' || c == '\r') {
+        let s = part.trim().trim_end_matches('/');
+        if s.is_empty() || s.starts_with('#') {
+            continue;
+        }
+        if !out.iter().any(|x| x == s) {
+            out.push(s.to_string());
+        }
+    }
+    out
+}
+
+fn push_unique_relayers(out: &mut Vec<String>, raw: &str) {
+    for s in parse_relayer_list_entries(raw) {
+        if !out.iter().any(|x| x == &s) {
+            out.push(s);
+        }
+    }
+}
+
+fn collect_relayer_candidates(args: &[String], store_doc: &Value) -> Result<Vec<String>, String> {
+    let mut out: Vec<String> = Vec::new();
+    let mut saw_cli_relayer = false;
+    let mut i = 0;
+    while i < args.len() {
+        if (args[i] == "--relayer" || args[i] == "--relayers") && i + 1 < args.len() {
+            saw_cli_relayer = true;
+            push_unique_relayers(&mut out, &args[i + 1]);
+            i += 2;
+            continue;
+        }
+        if args[i] == "--relayers-file" && i + 1 < args.len() {
+            saw_cli_relayer = true;
+            let txt = fs::read_to_string(&args[i + 1])
+                .map_err(|e| format!("read --relayers-file: {e}"))?;
+            if let Ok(Value::Array(arr)) = serde_json::from_str::<Value>(&txt) {
+                for item in arr {
+                    if let Some(u) = item.as_str() {
+                        push_unique_relayers(&mut out, u);
+                    }
+                }
+            } else {
+                push_unique_relayers(&mut out, &txt);
+            }
+            i += 2;
+            continue;
+        }
+        i += 1;
+    }
+    if saw_cli_relayer {
+        return Ok(out);
+    }
+    if let Some(arr) = store_doc.get("relayers").and_then(Value::as_array) {
+        for item in arr {
+            if let Some(u) = item.as_str() {
+                push_unique_relayers(&mut out, u);
+            }
+        }
+        return Ok(out);
+    }
+    Ok(default_relayers_for_store(store_doc))
+}
+
+fn record_deposit_payer(store_doc: &mut Value, payer_pk: &str) {
+    let mut list: Vec<String> = store_doc
+        .get("deposit_payers")
+        .and_then(Value::as_array)
+        .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect())
+        .unwrap_or_default();
+    if !list.iter().any(|x| x == payer_pk) {
+        list.push(payer_pk.to_string());
+        store_doc["deposit_payers"] = json!(list);
+    }
+}
+
+fn is_known_linked_payer(store_doc: &Value, payer_pk: &str) -> bool {
+    store_doc
+        .get("deposit_payers")
+        .and_then(Value::as_array)
+        .map(|a| a.iter().any(|v| v.as_str() == Some(payer_pk)))
+        .unwrap_or(false)
+}
+
+#[derive(Clone, Debug)]
+struct ProbedRelayer {
+    index: usize,
+    url: String,
+    payout: String,
+    transfer_fee: u32,
+    withdrawal_fee: u32,
+    is_kora: bool,
+}
+
+#[derive(Clone, Debug)]
+enum SubmissionMode {
+    Relayer {
+        url: String,
+        payout: String,
+        fee: u32,
+        tried: Vec<Value>,
+    },
+    SelfSubmit {
+        payer_path: PathBuf,
+        fallback: bool,
+        destination_pays: bool,
+        linkage_warning: bool,
+        tried: Vec<Value>,
+    },
+    Kora {
+        url: String,
+        payout: String,
+        fee: u32,
+        paid_gateway: bool,
+        tried: Vec<Value>,
+    },
+}
+
+fn probe_endpoint_fees(url: &str, asset_id: u32) -> Result<(String, u32, u32, bool), String> {
+    let fee_url = format!("{}/fees", url.trim_end_matches('/'));
+    let (st, resp) = curl_json(&fee_url, "GET", None, None, 10)?;
+    if st != 200 {
+        return Err(format!("GET /fees HTTP {st}"));
+    }
+    let v: Value = serde_json::from_slice(&resp).map_err(|_| "bad /fees JSON")?;
+    let payout = v["payout_account"]
+        .as_str()
+        .ok_or("/fees missing payout_account")?
+        .to_string();
+    let is_kora = v.get("protocol").and_then(Value::as_str) == Some("kora")
+        || v.get("mode").and_then(Value::as_str) == Some("kora-paid")
+        || v.get("kora_signer").and_then(Value::as_str).map(|s| !s.is_empty()).unwrap_or(false);
+    let rows = v["fee_table"]
+        .as_array()
+        .ok_or("/fees missing fee_table")?;
+    for r in rows {
+        if let Some(a) = r.as_array() {
+            if a.len() >= 3 && a[0].as_u64() == Some(u64::from(asset_id)) {
+                let tr = a[1].as_u64().ok_or("bad transfer fee")? as u32;
+                let wd = a[2].as_u64().ok_or("bad withdrawal fee")? as u32;
+                return Ok((payout, tr, wd, is_kora));
+            }
+        }
+    }
+    Err(format!("/fees missing asset {asset_id}"))
+}
+
+fn pick_cheapest_probed(mut list: Vec<ProbedRelayer>, is_withdrawal: bool) -> Option<ProbedRelayer> {
+    if list.is_empty() {
+        return None;
+    }
+    list.sort_by_key(|r| (if is_withdrawal { r.withdrawal_fee } else { r.transfer_fee }, r.index));
+    list.into_iter().next()
+}
+
+fn fetch_kora_optional_fees(kora_url: &str, asset_id: u32) -> Result<Option<(String, u32, u32)>, String> {
+    let url = format!("{}/fees", kora_url.trim_end_matches('/'));
+    let (st, resp) = match curl_json(&url, "GET", None, None, 10) {
+        Ok(v) => v,
+        Err(_) => return Ok(None),
+    };
+    if st == 404 || st == 405 {
+        return Ok(None);
+    }
+    if st != 200 {
+        return Err(format!("kora /fees HTTP {st}"));
+    }
+    let v: Value = serde_json::from_slice(&resp).map_err(|_| "bad kora /fees JSON")?;
+    let payout = v["payout_account"]
+        .as_str()
+        .ok_or("kora /fees missing payout_account")?
+        .to_string();
+    let rows = v["fee_table"]
+        .as_array()
+        .ok_or("kora /fees missing fee_table")?;
+    for r in rows {
+        if let Some(a) = r.as_array() {
+            if a.len() >= 3 && a[0].as_u64() == Some(u64::from(asset_id)) {
+                let tr = a[1].as_u64().ok_or("bad kora transfer fee")? as u32;
+                let wd = a[2].as_u64().ok_or("bad kora withdrawal fee")? as u32;
+                return Ok(Some((payout, tr, wd)));
+            }
+        }
+    }
+    Err(format!("kora /fees missing asset {asset_id}"))
+}
+
+fn resolve_withdrawal_self_submit(
+    args: &[String],
+    store_doc: &Value,
+    payer_path: PathBuf,
+    expect_fee: Option<u32>,
+    destination_pays_flag: bool,
+    tried: Vec<Value>,
+) -> Result<SubmissionMode, String> {
+    if let Some(ef) = expect_fee {
+        if ef != 0 {
+            return Err(format!("fee mismatch: self-submit 0 != expected {ef}"));
+        }
+    }
+    let allow_wd_self = args
+        .iter()
+        .any(|a| a == "--allow-withdrawal-self-submit" || a == "--confirm-withdrawal-link");
+    let payer_sk = load_keypair_seed(&payer_path)?;
+    let payer_pk = Pubkey::new_from_array(payer_sk.verifying_key().to_bytes()).to_string();
+    let dest_opt = arg_val(args, "--to");
+    let is_dest_payer = dest_opt.map(|d| d == payer_pk).unwrap_or(false);
+    let is_linked = is_known_linked_payer(store_doc, &payer_pk);
+
+    if destination_pays_flag && !is_dest_payer {
+        return Err(format!(
+            "--destination-pays requires --payer keypair ({payer_pk}) to match --to destination ({})",
+            dest_opt.unwrap_or("<missing>")
+        ));
+    }
+    if is_dest_payer && !is_linked {
+        eprintln!("note: {WITHDRAWAL_DEST_PAYS_NOTE}");
+        return Ok(SubmissionMode::SelfSubmit {
+            payer_path,
+            fallback: false,
+            destination_pays: true,
+            linkage_warning: false,
+            tried,
+        });
+    }
+    if !allow_wd_self {
+        return Err(format!(
+            "withdrawal self-submit refused without explicit opt-in: {WITHDRAWAL_LINKAGE_WARNING} Pass --allow-withdrawal-self-submit to proceed, or use --destination-pays --payer <DEST_KEYPAIR_FILE>."
+        ));
+    }
+    if is_linked {
+        eprintln!("warning: {WITHDRAWAL_LINKAGE_WARNING}");
+    } else {
+        eprintln!("note: {PRIVACY_SELF_SUBMIT_NOTE}");
+    }
+    Ok(SubmissionMode::SelfSubmit {
+        payer_path,
+        fallback: false,
+        destination_pays: is_dest_payer,
+        linkage_warning: is_linked,
+        tried,
+    })
+}
+
+fn resolve_cli_submission(
+    args: &[String],
+    store_doc: &Value,
+    asset_id: u32,
+    is_withdrawal: bool,
+    expect_fee: Option<u32>,
+) -> Result<SubmissionMode, String> {
+    let self_submit_flag = args.iter().any(|a| a == "--self-submit");
+    let dest_pays_flag = args.iter().any(|a| a == "--destination-pays");
+    let kora_opt = arg_val(args, "--kora");
+    if (self_submit_flag || dest_pays_flag) && kora_opt.is_some() {
+        return Err("cannot combine --self-submit / --destination-pays with --kora".into());
+    }
+    if let Some(ku) = kora_opt {
+        let (payout, fee, paid_gateway) = match fetch_kora_optional_fees(ku, asset_id)? {
+            Some((p, tr, wd)) => (p, if is_withdrawal { wd } else { tr }, true),
+            None => (Pubkey::default().to_string(), 0u32, false),
+        };
+        if let Some(ef) = expect_fee {
+            if ef != fee {
+                return Err(format!("fee mismatch: kora {fee} != expected {ef}"));
+            }
+        }
+        return Ok(SubmissionMode::Kora {
+            url: ku.trim_end_matches('/').to_string(),
+            payout,
+            fee,
+            paid_gateway,
+            tried: vec![json!({"url": ku.trim_end_matches('/'), "ok": true, "protocol": "kora"})],
+        });
+    }
+    if dest_pays_flag {
+        if !is_withdrawal {
+            return Err("--destination-pays is only valid for withdrawals".into());
+        }
+        let payer_path = PathBuf::from(
+            arg_val(args, "--payer")
+                .ok_or("--destination-pays requires --payer <DEST_KEYPAIR_FILE>")?,
+        );
+        return resolve_withdrawal_self_submit(args, store_doc, payer_path, expect_fee, true, Vec::new());
+    }
+    if self_submit_flag {
+        let payer_path = PathBuf::from(
+            arg_val(args, "--payer")
+                .ok_or("--self-submit requires --payer <KEYPAIR_FILE>")?,
+        );
+        if is_withdrawal {
+            return resolve_withdrawal_self_submit(args, store_doc, payer_path, expect_fee, false, Vec::new());
+        }
+        if let Some(ef) = expect_fee {
+            if ef != 0 {
+                return Err(format!("fee mismatch: self-submit 0 != expected {ef}"));
+            }
+        }
+        eprintln!("note: {PRIVACY_SELF_SUBMIT_NOTE}");
+        return Ok(SubmissionMode::SelfSubmit {
+            payer_path,
+            fallback: false,
+            destination_pays: false,
+            linkage_warning: false,
+            tried: Vec::new(),
+        });
+    }
+
+    // Automatic mode: probe every candidate relayer (Kora gateway or relayer_v2) and pick the cheapest responsive one.
+    let candidates = collect_relayer_candidates(args, store_doc)?;
+    let mut tried: Vec<Value> = Vec::new();
+    let mut responsive: Vec<ProbedRelayer> = Vec::new();
+    for (index, url) in candidates.iter().enumerate() {
+        match probe_endpoint_fees(url, asset_id) {
+            Ok((payout, tr_fee, wd_fee, is_kora)) => {
+                tried.push(json!({
+                    "url": url,
+                    "ok": true,
+                    "protocol": if is_kora { "kora" } else { "relayer_v2" },
+                    "transfer": tr_fee,
+                    "withdrawal": wd_fee,
+                }));
+                responsive.push(ProbedRelayer {
+                    index,
+                    url: url.clone(),
+                    payout,
+                    transfer_fee: tr_fee,
+                    withdrawal_fee: wd_fee,
+                    is_kora,
+                });
+            }
+            Err(e) => {
+                tried.push(json!({"url": url, "ok": false, "error": e}));
+            }
+        }
+    }
+    if let Some(best) = pick_cheapest_probed(responsive, is_withdrawal) {
+        let fee = if is_withdrawal { best.withdrawal_fee } else { best.transfer_fee };
+        if let Some(ef) = expect_fee {
+            if ef != fee {
+                return Err(format!("fee mismatch: relayer {} {fee} != expected {ef}", best.url));
+            }
+        }
+        if best.is_kora {
+            return Ok(SubmissionMode::Kora {
+                url: best.url,
+                payout: best.payout,
+                fee,
+                paid_gateway: true,
+                tried,
+            });
+        }
+        return Ok(SubmissionMode::Relayer {
+            url: best.url,
+            payout: best.payout,
+            fee,
+            tried,
+        });
+    }
+
+    // No relayer responded.
+    if is_withdrawal {
+        // Withdrawals NEVER self-submit silently when relayers are down.
+        return Err(format!(
+            "no relayer responded for withdrawal (never self-submitting silently). Options: (1) wait and retry with a responsive relayer, (2) have the destination pay its own fee with `--destination-pays --payer <DEST_KEYFILE>`, or (3) pay from another wallet with `--self-submit --payer <KEYFILE> --allow-withdrawal-self-submit` ({WITHDRAWAL_LINKAGE_WARNING}). Tried: {}",
+            serde_json::to_string(&tried).unwrap_or_default()
+        ));
+    }
+
+    if let Some(payer_s) = arg_val(args, "--payer") {
+        if let Some(ef) = expect_fee {
+            if ef != 0 {
+                return Err(format!("fee mismatch: self-submit fallback 0 != expected {ef}"));
+            }
+        }
+        let fallback = !candidates.is_empty();
+        if fallback {
+            eprintln!("note: all configured relayers failed; falling back to self-submit. {PRIVACY_SELF_SUBMIT_NOTE}");
+        } else {
+            eprintln!("note: no relayers configured; using self-submit. {PRIVACY_SELF_SUBMIT_NOTE}");
+        }
+        return Ok(SubmissionMode::SelfSubmit {
+            payer_path: PathBuf::from(payer_s),
+            fallback,
+            destination_pays: false,
+            linkage_warning: false,
+            tried,
+        });
+    }
+    if candidates.is_empty() {
+        Err("no relayer configured; pass --relayer <URL>, configure relayers with `cli_wallet_v2 relayers --set ...`, pass --kora <URL>, or pass --self-submit --payer <KEYPAIR_FILE>".into())
+    } else {
+        Err(format!(
+            "all {} configured relayer(s) failed and no --payer keypair was provided for self-submit fallback: {}",
+            candidates.len(),
+            serde_json::to_string(&tried).unwrap_or_default()
+        ))
+    }
+}
+
+fn cmd_relayers(args: &[String]) -> Result<(), String> {
+    let store_dir = PathBuf::from(req_arg(args, "--store")?);
+    let secret = load_unlock_secret(args, "--passphrase-file", "--passphrase-env", "--store-key-file")?;
+    let _lock = file_lock::LockGuard::acquire(&store_dir.join(".lock"))?;
+    let id = WalletIdentity::load_encrypted(&store_dir.join(IDENTITY_FILE), &secret)?;
+    let mut store_doc = load_store(&store_dir, &id)?;
+    let clear = args.iter().any(|a| a == "--clear");
+    let reset_default = args.iter().any(|a| a == "--reset-default");
+    let set_opt = arg_val(args, "--set");
+    if reset_default {
+        if let Some(obj) = store_doc.as_object_mut() {
+            obj.remove("relayers");
+        }
+        save_store(&store_dir, &id, &store_doc)?;
+    } else if clear {
+        store_doc["relayers"] = json!([]);
+        save_store(&store_dir, &id, &store_doc)?;
+    } else if let Some(raw) = set_opt {
+        let list = parse_relayer_list_entries(raw);
+        store_doc["relayers"] = json!(list);
+        save_store(&store_dir, &id, &store_doc)?;
+    }
+    let current = collect_relayer_candidates(&[], &store_doc)?;
+    let custom = store_doc.get("relayers").is_some();
+    println!("{}", json!({"relayers": current, "custom": custom}));
+    Ok(())
+}
+
+fn cli_self_submit_send_v1_tx(
+    rpc: &CliRpc,
+    wire: &[u8],
+    expected_sig: &str,
+    timeout_s: u64,
+) -> Result<(String, Option<u64>, Option<u64>), String> {
+    let encoded = STANDARD.encode(wire);
+    let returned = rpc
+        .call(
+            "sendTransaction",
+            json!([encoded, {"encoding": "base64", "skipPreflight": false, "preflightCommitment": "confirmed", "maxRetries": 5}]),
+        )?
+        .as_str()
+        .ok_or("sendTransaction missing signature")?
+        .to_string();
+    if returned != expected_sig {
+        return Err(format!("signature mismatch: {returned} != {expected_sig}"));
+    }
+    let deadline = Instant::now() + Duration::from_secs(timeout_s);
+    while Instant::now() < deadline {
+        let st = rpc.call(
+            "getSignatureStatuses",
+            json!([[expected_sig], {"searchTransactionHistory": true}]),
+        )?;
+        let row = &st["value"][0];
+        if !row.is_null() {
+            if !row["err"].is_null() {
+                return Err(format!("tx {expected_sig} failed: {}", row["err"]));
+            }
+            let cs = row["confirmationStatus"].as_str().unwrap_or("");
+            if cs == "confirmed" || cs == "finalized" {
+                let mut cu = None;
+                let mut slot = row["slot"].as_u64();
+                for _ in 0..20 {
+                    if let Ok(tx) = rpc.call(
+                        "getTransaction",
+                        json!([expected_sig, {"encoding": "json", "commitment": "confirmed", "maxSupportedTransactionVersion": 1}]),
+                    ) {
+                        if !tx.is_null() {
+                            cu = tx["meta"]["computeUnitsConsumed"].as_u64();
+                            if tx["slot"].as_u64().is_some() {
+                                slot = tx["slot"].as_u64();
+                            }
+                            break;
+                        }
+                    }
+                    thread::sleep(Duration::from_millis(250));
+                }
+                return Ok((expected_sig.to_string(), cu, slot));
+            }
+        }
+        thread::sleep(Duration::from_millis(300));
+    }
+    Err(format!("timeout waiting for tx {expected_sig}"))
+}
+
+fn cli_get_blockhash_32(rpc: &CliRpc) -> Result<[u8; 32], String> {
+    let bh = rpc
+        .call("getLatestBlockhash", json!([{"commitment": "confirmed"}]))?["value"]["blockhash"]
+        .as_str()
+        .ok_or("missing blockhash")?
+        .to_string();
+    v2_browser_wallet::self_submit_v1::bs58_decode_32(&bh)
+}
+
+fn cli_detect_registry_v1(rpc: &CliRpc, registry: Pubkey, pool: Pubkey, mint: Pubkey) -> bool {
+    let v2_pda = v2_browser_wallet::self_submit_v1::registry_v2_pda(registry, pool, mint);
+    match rpc.call(
+        "getAccountInfo",
+        json!([v2_pda.to_string(), {"encoding": "base64", "commitment": "confirmed"}]),
+    ) {
+        Ok(v) => v["value"].is_null(),
+        Err(_) => false,
+    }
+}
+
+fn cli_self_submit_payment(
+    rpc: &CliRpc,
+    store_doc: &Value,
+    body: &[u8],
+    payer_path: &Path,
+) -> Result<(Option<u64>, Value), String> {
+    use aspis_statement::pool_v1::f5w24_types::PaymentPublic24;
+    use v2_browser_wallet::self_submit_v1::{
+        build_and_sign_v1_tx, parse_relay_body, SelfSubmitPlan, STRICT_CU_LIMIT,
+        VCHECK_ACCOUNT_BYTES,
+    };
+    let payer_sk = load_keypair_seed(payer_path)?;
+    let payer_seed = payer_sk.to_bytes();
+    let payer_pk = Pubkey::new_from_array(payer_sk.verifying_key().to_bytes());
+    let pool = Pubkey::from_str(store_doc["pool"].as_str().ok_or("pool")?).map_err(|e| e.to_string())?;
+    let mint = Pubkey::from_str(store_doc["mint"].as_str().ok_or("mint")?).map_err(|e| e.to_string())?;
+    let registry = Pubkey::from_str(store_doc["registry"].as_str().ok_or("registry")?).map_err(|e| e.to_string())?;
+    let verifier = Pubkey::from_str(store_doc["verifier"].as_str().ok_or("verifier")?).map_err(|e| e.to_string())?;
+    let upload = Pubkey::from_str(store_doc["upload"].as_str().ok_or("upload")?).map_err(|e| e.to_string())?;
+
+    let parsed = parse_relay_body(body)?;
+    // When the withdrawal destination itself pays the fee, use a fresh ephemeral
+    // session keypair funded by `payer_pk` and swept back after closing staging.
+    // This satisfies `aspis-pool`'s `require_unique_accounts` check (`payer != destination`)
+    // without touching any on-chain program, matching the browser wallet's flow.
+    let use_ephemeral = match parsed.request.payment {
+        PaymentPublic24::Withdrawal(w) => w.destination_token_account == payer_pk.to_bytes(),
+        _ => false,
+    };
+    let (active_seed, active_pk) = if use_ephemeral {
+        let mut sess = [0u8; 32];
+        getrandom::fill(&mut sess).map_err(|_| "entropy failed")?;
+        let sess_sk = SigningKey::from_bytes(&sess);
+        let sess_pk = Pubkey::new_from_array(sess_sk.verifying_key().to_bytes());
+        (sess, sess_pk)
+    } else {
+        (payer_seed, payer_pk)
+    };
+
+    let mut seed_raw = [0u8; 16];
+    getrandom::fill(&mut seed_raw).map_err(|_| "entropy failed")?;
+    let seed_str = hex(&seed_raw);
+    let use_reg_v1 = cli_detect_registry_v1(rpc, registry, pool, mint);
+    let plan = SelfSubmitPlan::build(
+        &parsed, pool, mint, registry, verifier, upload, active_pk, seed_str, use_reg_v1,
+    )?;
+
+    let proof_rent = rpc
+        .call("getMinimumBalanceForRentExemption", json!([plan.blob.len()]))?
+        .as_u64()
+        .ok_or("proof rent")?;
+    let vcheck_rent = rpc
+        .call("getMinimumBalanceForRentExemption", json!([VCHECK_ACCOUNT_BYTES]))?
+        .as_u64()
+        .ok_or("vcheck rent")?;
+
+    let mut txs: Vec<Value> = Vec::new();
+    let mut session_fund_sig: Option<String> = None;
+    if use_ephemeral {
+        let marker_rent = rpc
+            .call("getMinimumBalanceForRentExemption", json!([113u64]))?
+            .as_u64()
+            .unwrap_or(1_677_120);
+        let acct_rent = rpc
+            .call("getMinimumBalanceForRentExemption", json!([0u64]))?
+            .as_u64()
+            .unwrap_or(890_880);
+        let session_lamports = proof_rent
+            .saturating_add(vcheck_rent)
+            .saturating_add(marker_rent)
+            .saturating_add(acct_rent)
+            .saturating_add(500_000);
+        let fund_ix = solana_program::system_instruction::transfer(&payer_pk, &active_pk, session_lamports);
+        let bh0 = cli_get_blockhash_32(rpc)?;
+        let (fw, fexp) = build_and_sign_v1_tx(&[fund_ix], &payer_seed, bh0, 200_000)?;
+        let (fsig, fcu, fslot) = cli_self_submit_send_v1_tx(rpc, &fw, &fexp, 120)?;
+        txs.push(json!({"stage": "session_fund", "sig": fsig, "state": "confirmed", "cu": fcu, "slot": fslot}));
+        session_fund_sig = Some(fsig);
+    }
+
+    let open_ixs = plan.open_ixs(proof_rent, vcheck_rent);
+    let bh1 = cli_get_blockhash_32(rpc)?;
+    let (open_wire, open_expected) = build_and_sign_v1_tx(&open_ixs, &active_seed, bh1, 200_000)?;
+    let (open_sig, open_cu, open_slot) = cli_self_submit_send_v1_tx(rpc, &open_wire, &open_expected, 120)?;
+    txs.push(json!({"stage": "fund", "sig": open_sig, "state": "confirmed", "cu": open_cu, "slot": open_slot}));
+
+    let run_upload_and_settle = (|| -> Result<(Option<u64>, Value), String> {
+        let n_chunks = plan.chunk_count();
+        let mut done: Vec<Option<String>> = vec![None; n_chunks];
+        for round in 0..4 {
+            let pending: Vec<usize> = (0..n_chunks).filter(|&i| done[i].is_none()).collect();
+            if pending.is_empty() {
+                break;
+            }
+            let bh = cli_get_blockhash_32(rpc)?;
+            let mut sent_batch: Vec<(usize, String)> = Vec::new();
+            for &idx in &pending {
+                let ix = plan.chunk_ix(idx)?;
+                let (wire, sig) = build_and_sign_v1_tx(&[ix], &active_seed, bh, 200_000)?;
+                let enc = STANDARD.encode(&wire);
+                if rpc
+                    .call(
+                        "sendTransaction",
+                        json!([enc, {"encoding": "base64", "skipPreflight": true, "maxRetries": 5}]),
+                    )
+                    .is_ok()
+                {
+                    sent_batch.push((idx, sig));
+                }
+            }
+            let deadline = Instant::now() + Duration::from_secs(30);
+            let mut inflight = sent_batch;
+            while !inflight.is_empty() && Instant::now() < deadline {
+                let sigs: Vec<String> = inflight.iter().map(|(_, s)| s.clone()).collect();
+                if let Ok(st) = rpc.call(
+                    "getSignatureStatuses",
+                    json!([sigs, {"searchTransactionHistory": true}]),
+                ) {
+                    let mut next = Vec::new();
+                    for ((idx, sig), row) in inflight
+                        .into_iter()
+                        .zip(st["value"].as_array().cloned().unwrap_or_default())
+                    {
+                        if !row.is_null() && row["err"].is_null() {
+                            let cs = row["confirmationStatus"].as_str().unwrap_or("");
+                            if cs == "confirmed" || cs == "finalized" {
+                                done[idx] = Some(sig);
+                                continue;
+                            }
+                        }
+                        if row.is_null() || row["err"].is_null() {
+                            next.push((idx, sig));
+                        }
+                    }
+                    inflight = next;
+                }
+                if !inflight.is_empty() {
+                    thread::sleep(Duration::from_millis(250));
+                }
+            }
+            if round + 1 < 4 && done.iter().any(Option::is_none) {
+                thread::sleep(Duration::from_millis(400));
+            }
+        }
+        if done.iter().any(Option::is_none) {
+            return Err("self-submit upload incomplete".into());
+        }
+        for s in done.into_iter().flatten() {
+            txs.push(json!({"stage": "upload", "sig": s, "state": "confirmed"}));
+        }
+        let mut rb_ok = false;
+        for _ in 0..8 {
+            if let Ok(info) = rpc.call(
+                "getAccountInfo",
+                json!([plan.proof_pk.to_string(), {"encoding": "base64", "commitment": "confirmed"}]),
+            ) {
+                if let Some(b64) = info["value"]["data"][0].as_str() {
+                    if let Ok(raw) = STANDARD.decode(b64) {
+                        if raw == plan.blob {
+                            rb_ok = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            thread::sleep(Duration::from_millis(300));
+        }
+        if !rb_ok {
+            return Err("self-submit staged proof readback mismatch".into());
+        }
+        let settle_ixs = plan.settle_ixs();
+        let bh3 = cli_get_blockhash_32(rpc)?;
+        let (settle_wire, settle_expected) =
+            build_and_sign_v1_tx(&settle_ixs, &active_seed, bh3, STRICT_CU_LIMIT)?;
+        let (verify_sig, verify_cu, verify_slot) =
+            cli_self_submit_send_v1_tx(rpc, &settle_wire, &settle_expected, 120)?;
+        txs.push(json!({
+            "stage": "verify",
+            "sig": verify_sig,
+            "state": "confirmed",
+            "cu": verify_cu,
+            "slot": verify_slot,
+        }));
+        Ok((verify_cu, json!({
+            "outcome": "settled",
+            "fee_payer": active_pk.to_string(),
+            "funding_payer": payer_pk.to_string(),
+            "ephemeral_session": use_ephemeral,
+            "session_fund_sig": session_fund_sig,
+            "proof_pk": plan.proof_pk.to_string(),
+            "vcheck_pk": plan.vcheck_pk.to_string(),
+            "privacy_notice": PRIVACY_SELF_SUBMIT_NOTE,
+            "txs": txs,
+        })))
+    })();
+
+    let close_ixs = plan.close_ixs(true, true);
+    let mut close_sig_opt: Option<String> = None;
+    for _ in 0..3 {
+        if let Ok(bh4) = cli_get_blockhash_32(rpc) {
+            if let Ok((cw, csig)) = build_and_sign_v1_tx(&close_ixs, &active_seed, bh4, 200_000) {
+                if let Ok((sig, _, _)) = cli_self_submit_send_v1_tx(rpc, &cw, &csig, 120) {
+                    close_sig_opt = Some(sig);
+                    break;
+                }
+            }
+        }
+        thread::sleep(Duration::from_millis(500));
+    }
+
+    let mut sweep_sig_opt: Option<String> = None;
+    if use_ephemeral {
+        for _ in 0..4 {
+            if let Ok(bal_v) = rpc.call("getBalance", json!([active_pk.to_string(), {"commitment": "confirmed"}])) {
+                let rem = bal_v["value"].as_u64().unwrap_or(0);
+                if rem <= 5_000 {
+                    break;
+                }
+                if let Ok(bh5) = cli_get_blockhash_32(rpc) {
+                    let sweep_ix = solana_program::system_instruction::transfer(&active_pk, &payer_pk, rem - 5_000);
+                    if let Ok((sw, sexp)) = build_and_sign_v1_tx(&[sweep_ix], &active_seed, bh5, 200_000) {
+                        if let Ok((sig, _, _)) = cli_self_submit_send_v1_tx(rpc, &sw, &sexp, 120) {
+                            sweep_sig_opt = Some(sig);
+                            break;
+                        }
+                    }
+                }
+            }
+            thread::sleep(Duration::from_millis(500));
+        }
+    }
+
+    match run_upload_and_settle {
+        Ok((cu, mut st)) => {
+            if let Some(cs) = close_sig_opt {
+                if let Some(arr) = st["txs"].as_array_mut() {
+                    arr.push(json!({"stage": "close", "sig": cs, "state": "confirmed"}));
+                }
+                st["close_sig"] = json!(cs);
+            }
+            if let Some(ss) = sweep_sig_opt {
+                if let Some(arr) = st["txs"].as_array_mut() {
+                    arr.push(json!({"stage": "session_sweep", "sig": ss, "state": "confirmed"}));
+                }
+                st["session_sweep_sig"] = json!(ss);
+            }
+            Ok((cu, st))
+        }
+        Err(e) => Err(e),
+    }
+}
+
+fn kora_rpc_call(kora_url: &str, method: &str, params: Value) -> Result<Value, String> {
+    let body = json!({"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+        .to_string()
+        .into_bytes();
+    let (st, resp) = curl_json(kora_url, "POST", Some("application/json"), Some(&body), 120)?;
+    if st != 200 {
+        let preview = String::from_utf8_lossy(&resp);
+        return Err(format!("kora HTTP {st}: {preview}"));
+    }
+    let v: Value = serde_json::from_slice(&resp).map_err(|_| "bad kora JSON")?;
+    if !v["error"].is_null() {
+        return Err(format!("kora {method} error: {}", v["error"]));
+    }
+    Ok(v["result"].clone())
+}
+
+fn kora_sign_only(kora_url: &str, signer_pk: &str, wire: &[u8]) -> Result<String, String> {
+    let b64 = STANDARD.encode(wire);
+    let res = kora_rpc_call(
+        kora_url,
+        "signTransaction",
+        json!({
+            "transaction": b64,
+            "signer_key": signer_pk,
+        }),
+    )?;
+    res["signed_transaction"]
+        .as_str()
+        .ok_or_else(|| "kora signTransaction missing signed_transaction".to_string())
+        .map(String::from)
+}
+
+fn kora_sign_and_send(kora_url: &str, signer_pk: &str, wire: &[u8]) -> Result<String, String> {
+    let b64 = STANDARD.encode(wire);
+    let mut last_err = String::new();
+    for attempt in 0..4 {
+        match kora_rpc_call(
+            kora_url,
+            "signAndSendTransaction",
+            json!({
+                "transaction": b64,
+                "signer_key": signer_pk,
+                "respond_after": "confirmed",
+            }),
+        ) {
+            Ok(res) => {
+                return res["signature"]
+                    .as_str()
+                    .ok_or_else(|| "kora response missing signature".to_string())
+                    .map(String::from);
+            }
+            Err(e) => {
+                last_err = e;
+                if attempt + 1 < 4 {
+                    thread::sleep(Duration::from_millis(800));
+                }
+            }
+        }
+    }
+    Err(last_err)
+}
+
+fn kora_register_paid_session(
+    kora_url: &str,
+    request_bytes: &[u8],
+    seed_str: &str,
+    payer_pk: Pubkey,
+    proof_pk: Pubkey,
+    vcheck_pk: Pubkey,
+) -> Result<(), String> {
+    let url = format!("{}/aspis/session", kora_url.trim_end_matches('/'));
+    let payload = json!({
+        "request_b64": STANDARD.encode(request_bytes),
+        "seed": seed_str,
+        "payer": payer_pk.to_string(),
+        "proof_pk": proof_pk.to_string(),
+        "vcheck_pk": vcheck_pk.to_string(),
+    })
+    .to_string()
+    .into_bytes();
+    let (st, resp) = curl_json(&url, "POST", Some("application/json"), Some(&payload), 30)?;
+    if st != 200 {
+        let preview = String::from_utf8_lossy(&resp);
+        return Err(format!("kora /aspis/session HTTP {st}: {preview}"));
+    }
+    Ok(())
+}
+
+fn cli_kora_submit_payment(
+    rpc: &CliRpc,
+    store_doc: &Value,
+    body: &[u8],
+    kora_url: &str,
+    paid_gateway: bool,
+) -> Result<(Option<u64>, Value), String> {
+    use v2_browser_wallet::self_submit_v1::{
+        build_unsigned_v1_tx, parse_relay_body, SelfSubmitPlan, STRICT_CU_LIMIT,
+        VCHECK_ACCOUNT_BYTES,
+    };
+    let ps = kora_rpc_call(kora_url, "getPayerSigner", json!({}))?;
+    let signer_str = ps["signer_address"]
+        .as_str()
+        .ok_or("kora getPayerSigner missing signer_address")?
+        .to_string();
+    let payer_pk = Pubkey::from_str(&signer_str).map_err(|e| format!("bad kora signer: {e}"))?;
+    let pool = Pubkey::from_str(store_doc["pool"].as_str().ok_or("pool")?).map_err(|e| e.to_string())?;
+    let mint = Pubkey::from_str(store_doc["mint"].as_str().ok_or("mint")?).map_err(|e| e.to_string())?;
+    let registry = Pubkey::from_str(store_doc["registry"].as_str().ok_or("registry")?).map_err(|e| e.to_string())?;
+    let verifier = Pubkey::from_str(store_doc["verifier"].as_str().ok_or("verifier")?).map_err(|e| e.to_string())?;
+    let upload = Pubkey::from_str(store_doc["upload"].as_str().ok_or("upload")?).map_err(|e| e.to_string())?;
+
+    let parsed = parse_relay_body(body)?;
+    let mut seed_raw = [0u8; 16];
+    getrandom::fill(&mut seed_raw).map_err(|_| "entropy failed")?;
+    let seed_str = hex(&seed_raw);
+    let use_reg_v1 = cli_detect_registry_v1(rpc, registry, pool, mint);
+    let plan = SelfSubmitPlan::build(
+        &parsed, pool, mint, registry, verifier, upload, payer_pk, seed_str.clone(), use_reg_v1,
+    )?;
+
+    if paid_gateway {
+        kora_register_paid_session(
+            kora_url,
+            &plan.request_bytes,
+            &seed_str,
+            payer_pk,
+            plan.proof_pk,
+            plan.vcheck_pk,
+        )?;
+    }
+
+    let proof_rent = rpc
+        .call("getMinimumBalanceForRentExemption", json!([plan.blob.len()]))?
+        .as_u64()
+        .ok_or("proof rent")?;
+    let vcheck_rent = rpc
+        .call("getMinimumBalanceForRentExemption", json!([VCHECK_ACCOUNT_BYTES]))?
+        .as_u64()
+        .ok_or("vcheck rent")?;
+
+    let mut txs: Vec<Value> = Vec::new();
+    // Stage 1: open staging accounts via Kora
+    let bh1 = cli_get_blockhash_32(rpc)?;
+    let open_wire = build_unsigned_v1_tx(&plan.open_ixs(proof_rent, vcheck_rent), payer_pk, bh1, 200_000)?;
+    let open_sig = kora_sign_and_send(kora_url, &signer_str, &open_wire)?;
+    txs.push(json!({"stage": "fund", "sig": open_sig, "state": "confirmed"}));
+
+    let run_upload_and_settle = (|| -> Result<(Option<u64>, Value), String> {
+        // Stage 2: parallel chunk uploads (Client R17).
+        // First try Kora `signTransaction` in parallel + batched RPC `sendTransaction` +
+        // batched `getSignatureStatuses`; if `signTransaction` is disabled on the Kora server,
+        // fall back cleanly to parallel `signAndSendTransaction` workers.
+        let n_chunks = plan.chunk_count();
+        let mut done: Vec<Option<String>> = vec![None; n_chunks];
+        let mut use_sign_only = true;
+        let t_upload_start = Instant::now();
+        for round in 0..4 {
+            let pending: Vec<usize> = (0..n_chunks).filter(|&i| done[i].is_none()).collect();
+            if pending.is_empty() {
+                break;
+            }
+            let bh = cli_get_blockhash_32(rpc)?;
+            let mut wires: Vec<(usize, Vec<u8>)> = Vec::with_capacity(pending.len());
+            for &idx in &pending {
+                wires.push((idx, build_unsigned_v1_tx(&[plan.chunk_ix(idx)?], payer_pk, bh, 200_000)?));
+            }
+            if use_sign_only {
+                let mut signed_results: Vec<(usize, Result<String, String>)> = Vec::with_capacity(wires.len());
+                for chunk_group in wires.chunks(8) {
+                    let mut handles = Vec::new();
+                    for (idx, w) in chunk_group {
+                        let ku = kora_url.to_string();
+                        let sp = signer_str.clone();
+                        let wb = w.clone();
+                        let i = *idx;
+                        handles.push(thread::spawn(move || (i, kora_sign_only(&ku, &sp, &wb))));
+                    }
+                    for h in handles {
+                        signed_results.push(h.join().map_err(|_| "kora sign worker panicked")?);
+                    }
+                }
+                if signed_results.iter().all(|(_, r)| r.is_err()) {
+                    // Server likely has `sign_transaction = false`; fall back to parallel signAndSendTransaction.
+                    use_sign_only = false;
+                } else {
+                    let mut sent_batch: Vec<(usize, String)> = Vec::new();
+                    for (idx, res) in signed_results {
+                        if let Ok(signed_b64) = res {
+                            if let Ok(sig_v) = rpc.call(
+                                "sendTransaction",
+                                json!([signed_b64, {"encoding": "base64", "skipPreflight": true, "maxRetries": 5}]),
+                            ) {
+                                if let Some(sig) = sig_v.as_str() {
+                                    sent_batch.push((idx, sig.to_string()));
+                                }
+                            }
+                        }
+                    }
+                    let deadline = Instant::now() + Duration::from_secs(30);
+                    let mut inflight = sent_batch;
+                    while !inflight.is_empty() && Instant::now() < deadline {
+                        let sigs: Vec<String> = inflight.iter().map(|(_, s)| s.clone()).collect();
+                        if let Ok(st) = rpc.call(
+                            "getSignatureStatuses",
+                            json!([sigs, {"searchTransactionHistory": true}]),
+                        ) {
+                            let mut next = Vec::new();
+                            for ((idx, sig), row) in inflight
+                                .into_iter()
+                                .zip(st["value"].as_array().cloned().unwrap_or_default())
+                            {
+                                if !row.is_null() && row["err"].is_null() {
+                                    let cs = row["confirmationStatus"].as_str().unwrap_or("");
+                                    if cs == "confirmed" || cs == "finalized" {
+                                        done[idx] = Some(sig);
+                                        continue;
+                                    }
+                                }
+                                if row.is_null() || row["err"].is_null() {
+                                    next.push((idx, sig));
+                                }
+                            }
+                            inflight = next;
+                        }
+                        if !inflight.is_empty() {
+                            thread::sleep(Duration::from_millis(200));
+                        }
+                    }
+                }
+            }
+            if !use_sign_only {
+                let pending2: Vec<(usize, Vec<u8>)> = wires
+                    .into_iter()
+                    .filter(|(idx, _)| done[*idx].is_none())
+                    .collect();
+                for chunk_group in pending2.chunks(6) {
+                    let mut handles = Vec::new();
+                    for (idx, w) in chunk_group {
+                        let ku = kora_url.to_string();
+                        let sp = signer_str.clone();
+                        let wb = w.clone();
+                        let i = *idx;
+                        handles.push(thread::spawn(move || (i, kora_sign_and_send(&ku, &sp, &wb))));
+                    }
+                    for h in handles {
+                        let (idx, res) = h.join().map_err(|_| "kora upload worker panicked")?;
+                        if let Ok(sig) = res {
+                            done[idx] = Some(sig);
+                        }
+                    }
+                }
+            }
+            if round + 1 < 4 && done.iter().any(Option::is_none) {
+                thread::sleep(Duration::from_millis(300));
+            }
+        }
+        if done.iter().any(Option::is_none) {
+            return Err("kora parallel upload incomplete".into());
+        }
+        let upload_ms = t_upload_start.elapsed().as_millis() as u64;
+        for (idx, sig) in done.into_iter().enumerate() {
+            if let Some(s) = sig {
+                txs.push(json!({"stage": "upload", "sig": s, "state": "confirmed", "chunk": idx}));
+            }
+        }
+        // Read back proof_pk before Stage 3
+        let mut rb_ok = false;
+        for _ in 0..10 {
+            if let Ok(info) = rpc.call(
+                "getAccountInfo",
+                json!([plan.proof_pk.to_string(), {"encoding": "base64", "commitment": "confirmed"}]),
+            ) {
+                if let Some(b64) = info["value"]["data"][0].as_str() {
+                    if let Ok(raw) = STANDARD.decode(b64) {
+                        if raw == plan.blob {
+                            rb_ok = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            thread::sleep(Duration::from_millis(250));
+        }
+        if !rb_ok {
+            return Err("kora staged proof readback mismatch".into());
+        }
+        // Stage 3: atomic [ASC8, ASQ2] via Kora
+        let bh3 = cli_get_blockhash_32(rpc)?;
+        let settle_wire = build_unsigned_v1_tx(&plan.settle_ixs(), payer_pk, bh3, STRICT_CU_LIMIT)?;
+        let verify_sig = kora_sign_and_send(kora_url, &signer_str, &settle_wire)?;
+        let mut verify_cu = None;
+        let mut verify_slot = None;
+        for _ in 0..20 {
+            if let Ok(tx) = rpc.call(
+                "getTransaction",
+                json!([verify_sig, {"encoding": "json", "commitment": "confirmed", "maxSupportedTransactionVersion": 1}]),
+            ) {
+                if !tx.is_null() {
+                    verify_cu = tx["meta"]["computeUnitsConsumed"].as_u64();
+                    verify_slot = tx["slot"].as_u64();
+                    break;
+                }
+            }
+            thread::sleep(Duration::from_millis(250));
+        }
+        txs.push(json!({
+            "stage": "verify",
+            "sig": verify_sig,
+            "state": "confirmed",
+            "cu": verify_cu,
+            "slot": verify_slot,
+        }));
+        Ok((verify_cu, json!({
+            "outcome": "settled",
+            "fee_payer": signer_str,
+            "proof_pk": plan.proof_pk.to_string(),
+            "vcheck_pk": plan.vcheck_pk.to_string(),
+            "kora_paid_gateway": paid_gateway,
+            "kora_parallel_upload_ms": upload_ms,
+            "kora_sign_only_uploads": use_sign_only,
+            "txs": txs,
+        })))
+    })();
+
+    // Stage 4: close staging accounts back to Kora signer
+    let mut close_sig_opt = None;
+    for _ in 0..3 {
+        if let Ok(bh4) = cli_get_blockhash_32(rpc) {
+            if let Ok(cw) = build_unsigned_v1_tx(&plan.close_ixs(true, true), payer_pk, bh4, 200_000) {
+                if let Ok(cs) = kora_sign_and_send(kora_url, &signer_str, &cw) {
+                    close_sig_opt = Some(cs);
+                    break;
+                }
+            }
+        }
+        thread::sleep(Duration::from_millis(500));
+    }
+
+    match run_upload_and_settle {
+        Ok((cu, mut st)) => {
+            if let Some(cs) = close_sig_opt {
+                if let Some(arr) = st["txs"].as_array_mut() {
+                    arr.push(json!({"stage": "close", "sig": cs, "state": "confirmed"}));
+                }
+                st["close_sig"] = json!(cs);
+            }
+            Ok((cu, st))
+        }
+        Err(e) => Err(e),
+    }
+}
+
 fn cmd_spend(args: &[String], is_withdrawal: bool) -> Result<(), String> {
     let t_cmd_start = Instant::now();
     if arg_val(args, "--note-commitment").is_some() || args.iter().any(|a| a == "--no-split") {
@@ -3629,7 +4779,6 @@ fn cmd_spend(args: &[String], is_withdrawal: bool) -> Result<(), String> {
     }
     let store_dir = PathBuf::from(req_arg(args, "--store")?);
     let rpc_url = resolve_rpc_arg(req_arg(args, "--rpc")?)?;
-    let relayer_url = req_arg(args, "--relayer")?;
     let amount: u32 = req_arg(args, "--amount")?.parse().map_err(|_| "bad amount")?;
     if amount == 0 || amount >= (1u32 << 30) {
         return Err("amount out of range".into());
@@ -3653,14 +4802,15 @@ fn cmd_spend(args: &[String], is_withdrawal: bool) -> Result<(), String> {
         let t_setup = Instant::now();
         verify_genesis(&mut rpc, &store_doc)?;
         let asset_id = store_doc["asset_id"].as_u64().ok_or("asset_id")? as u32;
-        let (payout, tr_fee, wd_fee, _sponsor) = fetch_relayer_fees(relayer_url, asset_id)?;
-        let fee = if is_withdrawal { wd_fee } else { tr_fee };
-        if let Some(ef) = arg_val(args, "--expect-fee") {
-            let ef: u32 = ef.parse().map_err(|_| "bad expect-fee")?;
-            if ef != fee {
-                return Err(format!("fee mismatch: relayer {fee} != expected {ef}"));
-            }
-        }
+        let expect_fee: Option<u32> = arg_val(args, "--expect-fee")
+            .map(|s| s.parse().map_err(|_| "bad expect-fee"))
+            .transpose()?;
+        let mode = resolve_cli_submission(args, &store_doc, asset_id, is_withdrawal, expect_fee)?;
+        let (relayer_url_owned, payout, fee) = match &mode {
+            SubmissionMode::Relayer { url, payout, fee, .. } => (url.clone(), payout.clone(), *fee),
+            SubmissionMode::Kora { payout, fee, .. } => (String::new(), payout.clone(), *fee),
+            SubmissionMode::SelfSubmit { .. } => (String::new(), Pubkey::default().to_string(), 0),
+        };
         let setup_ms = t_setup.elapsed().as_millis() as u64;
         let t_scan = Instant::now();
         let _ = cmd_scan_inner(&store_dir, &id, &mut store_doc, &mut rpc)?;
@@ -3677,7 +4827,8 @@ fn cmd_spend(args: &[String], is_withdrawal: bool) -> Result<(), String> {
                 &id,
                 &mut store_doc,
                 &mut rpc,
-                relayer_url,
+                &relayer_url_owned,
+                &mode,
                 &payout,
                 fee,
                 t_cmd_start,
@@ -3695,7 +4846,8 @@ fn cmd_spend(args: &[String], is_withdrawal: bool) -> Result<(), String> {
                         &id,
                         &mut store_doc,
                         &mut rpc,
-                        relayer_url,
+                        &relayer_url_owned,
+                        &mode,
                         &payout,
                         fee,
                         t_cmd_start,
@@ -3823,7 +4975,6 @@ fn cmd_spend_one(args: &[String], is_withdrawal: bool) -> Result<(), String> {
     let t_cmd_start = Instant::now();
     let store_dir = PathBuf::from(req_arg(args, "--store")?);
     let rpc_url = resolve_rpc_arg(req_arg(args, "--rpc")?)?;
-    let relayer_url = req_arg(args, "--relayer")?;
     let secret = load_unlock_secret(args, "--passphrase-file", "--passphrase-env", "--store-key-file")?;
     let expect_fee: Option<u32> = arg_val(args, "--expect-fee")
         .map(|s| s.parse().map_err(|_| "bad expect-fee"))
@@ -3840,15 +4991,12 @@ fn cmd_spend_one(args: &[String], is_withdrawal: bool) -> Result<(), String> {
     let t_setup = Instant::now();
     verify_genesis(&mut rpc, &store_doc)?;
     let asset_id = store_doc["asset_id"].as_u64().ok_or("asset_id")? as u32;
-    let (payout, tr_fee, wd_fee, _sponsor) = fetch_relayer_fees(relayer_url, asset_id)?;
-    let fee_amount = if is_withdrawal { wd_fee } else { tr_fee };
-    if let Some(ef) = expect_fee {
-        if ef != fee_amount {
-            return Err(format!(
-                "fee mismatch: relayer {fee_amount} != expected {ef}"
-            ));
-        }
-    }
+    let mode = resolve_cli_submission(args, &store_doc, asset_id, is_withdrawal, expect_fee)?;
+    let (relayer_url_owned, payout, fee_amount) = match &mode {
+        SubmissionMode::Relayer { url, payout, fee, .. } => (url.clone(), payout.clone(), *fee),
+        SubmissionMode::Kora { payout, fee, .. } => (String::new(), payout.clone(), *fee),
+        SubmissionMode::SelfSubmit { .. } => (String::new(), Pubkey::default().to_string(), 0),
+    };
     let setup_ms = t_setup.elapsed().as_millis() as u64;
 
     let t_scan = Instant::now();
@@ -3865,7 +5013,8 @@ fn cmd_spend_one(args: &[String], is_withdrawal: bool) -> Result<(), String> {
         &id,
         &mut store_doc,
         &mut rpc,
-        relayer_url,
+        &relayer_url_owned,
+        &mode,
         &payout,
         fee_amount,
         t_cmd_start,
@@ -3884,6 +5033,7 @@ fn cmd_spend_one_loaded(
     store_doc: &mut Value,
     rpc: &mut CliRpc,
     relayer_url: &str,
+    mode: &SubmissionMode,
     payout: &str,
     fee_amount: u32,
     t_cmd_start: Instant,
@@ -3969,8 +5119,17 @@ fn cmd_spend_one_loaded(
         if fee_amount > 0 && dest.to_string() == payout {
             return Err("cannot withdraw to relayer fee payout address".into());
         }
-        let allow_rpc_dest = args.iter().any(|a| a == ALLOW_RPC_DESTINATION_FLAG);
-        let facts = destination_facts(relayer_url, rpc, &dest, allow_rpc_dest)?;
+        let facts_url: &str = match mode {
+            SubmissionMode::Relayer { url, .. } => url.as_str(),
+            SubmissionMode::Kora { url, paid_gateway: true, .. } => url.as_str(),
+            _ => "",
+        };
+        let allow_rpc_dest = facts_url.is_empty() || args.iter().any(|a| a == ALLOW_RPC_DESTINATION_FLAG);
+        let facts = if facts_url.is_empty() {
+            facts_via_rpc(rpc, &dest)?
+        } else {
+            destination_facts(facts_url, rpc, &dest, allow_rpc_dest)?
+        };
         let before: u64 = if mint == NATIVE_SOL_ASSET_MINT {
             if !facts["exists"].as_bool().unwrap_or(false) {
                 let rent = facts["rent_exempt_min_0"].as_u64().ok_or("rent minimum")?;
@@ -4055,9 +5214,12 @@ fn cmd_spend_one_loaded(
 
     let prepared = prepare_24(&cfg, rpc)?;
     let prep_ms = t_prep.elapsed().as_millis() as u64;
-    // Overlap relayer Stage 1 (staging-account funding) with STARK proving.
-    let prepare_url = relayer_url.to_string();
-    let prepare_handle = thread::spawn(move || relayer_prepare(&prepare_url));
+    let prepare_handle = if !relayer_url.is_empty() {
+        let prepare_url = relayer_url.to_string();
+        Some(thread::spawn(move || relayer_prepare(&prepare_url)))
+    } else {
+        None
+    };
 
     let reserve_err: Arc<Mutex<Option<String>>> = Arc::new(Mutex::new(None));
     let ns_cb = Arc::clone(&nonce_store);
@@ -4115,17 +5277,32 @@ fn cmd_spend_one_loaded(
     )?;
     let input_nf_hex = input_note["nullifier"].as_str().ok_or("input nullifier")?.to_string();
     record_pending_spend(store_dir, id, store_doc, &input_nf_hex, &input_cm_hex)?;
-    let session_id = prepare_handle.join().ok().flatten();
+    let session_id = prepare_handle.and_then(|h| h.join().ok().flatten());
     let t_relay = Instant::now();
-    let (verify_cu, status_val) = match relayer_submit_and_poll(relayer_url, &body, session_id.as_deref()) {
-        Ok(v) => v,
-        Err(e) => {
-            if e.starts_with("relayer conflict (409)") || e.starts_with("relayer rate limited (429)") {
-                // Definite refusal: nothing was accepted, so nothing is pending.
-                clear_pending_spend(store_dir, id, store_doc, &input_nf_hex)?;
-                return Err(e);
+    let (verify_cu, status_val) = match mode {
+        SubmissionMode::SelfSubmit { payer_path, .. } => {
+            match cli_self_submit_payment(rpc, store_doc, &body, payer_path) {
+                Ok(v) => v,
+                Err(e) => return Err(format!("self-submit failed: {e}")),
             }
-            return Err(format!("outcome unknown: {e}; new payments stay blocked until a scan shows this payment spent or its lane advanced"));
+        }
+        SubmissionMode::Kora { url, paid_gateway, .. } => {
+            match cli_kora_submit_payment(rpc, store_doc, &body, url, *paid_gateway) {
+                Ok(v) => v,
+                Err(e) => return Err(format!("kora-submit failed: {e}")),
+            }
+        }
+        SubmissionMode::Relayer { url, .. } => {
+            match relayer_submit_and_poll(url, &body, session_id.as_deref()) {
+                Ok(v) => v,
+                Err(e) => {
+                    if e.starts_with("relayer conflict (409)") || e.starts_with("relayer rate limited (429)") {
+                        clear_pending_spend(store_dir, id, store_doc, &input_nf_hex)?;
+                        return Err(e);
+                    }
+                    return Err(format!("outcome unknown: {e}; new payments stay blocked until a scan shows this payment spent or its lane advanced"));
+                }
+            }
         }
     };
     let relay_ms = t_relay.elapsed().as_millis() as u64;
@@ -4138,16 +5315,29 @@ fn cmd_spend_one_loaded(
     let allow_rpc_dest = args.iter().any(|a| a == ALLOW_RPC_DESTINATION_FLAG);
     let max_vset_wait = if is_withdrawal { Duration::from_secs(20) } else { Duration::from_secs(6) };
     let vset_deadline = Instant::now() + max_vset_wait;
+    let settle_facts_url: &str = match mode {
+        SubmissionMode::Relayer { url, .. } => url.as_str(),
+        SubmissionMode::Kora { url, paid_gateway: true, .. } => url.as_str(),
+        _ => "",
+    };
+    let mut settle_cfg = cfg.clone();
+    if matches!(mode, SubmissionMode::SelfSubmit { destination_pays: true, .. }) {
+        settle_cfg["destination_pays_fee"] = json!(true);
+    }
     let settlement = loop {
-        let res = verify_settlement_24(
-            &cfg,
-            &prepared.request,
-            &mut DestinationViaRelayer {
-                inner: rpc,
-                relayer_url: relayer_url.to_string(),
-                allow_rpc: allow_rpc_dest,
-            },
-        );
+        let res = if settle_facts_url.is_empty() {
+            verify_settlement_24(&settle_cfg, &prepared.request, rpc)
+        } else {
+            verify_settlement_24(
+                &settle_cfg,
+                &prepared.request,
+                &mut DestinationViaRelayer {
+                    inner: rpc,
+                    relayer_url: settle_facts_url.to_string(),
+                    allow_rpc: allow_rpc_dest,
+                },
+            )
+        };
         match res {
             Ok(s) => break s,
             Err(e) => {
@@ -4240,6 +5430,25 @@ fn cmd_spend_one_loaded(
             "proof_seconds": (prove_s * 1000.0).round() / 1000.0,
             "attempt": attempt,
             "verify_cu": verify_cu,
+            "verify_sig": verify_sig,
+            "self_submitted": matches!(mode, SubmissionMode::SelfSubmit { .. }),
+            "fallback_to_self_submit": matches!(mode, SubmissionMode::SelfSubmit { fallback: true, .. }),
+            "destination_pays": matches!(mode, SubmissionMode::SelfSubmit { destination_pays: true, .. }),
+            "withdrawal_linkage_warning": matches!(mode, SubmissionMode::SelfSubmit { linkage_warning: true, .. }),
+            "kora_submitted": matches!(mode, SubmissionMode::Kora { .. }),
+            "kora_url": match mode { SubmissionMode::Kora { url, .. } => json!(url), _ => Value::Null },
+            "kora_paid_gateway": status_val["kora_paid_gateway"],
+            "kora_parallel_upload_ms": status_val["kora_parallel_upload_ms"],
+            "kora_sign_only_uploads": status_val["kora_sign_only_uploads"],
+            "relayer_used": match mode { SubmissionMode::Relayer { url, .. } | SubmissionMode::Kora { url, .. } => json!(url), _ => Value::Null },
+            "relayers_tried": match mode { SubmissionMode::Relayer { tried, .. } | SubmissionMode::SelfSubmit { tried, .. } | SubmissionMode::Kora { tried, .. } => json!(tried), },
+            "privacy_notice": status_val["privacy_notice"],
+            "fee_payer": status_val["fee_payer"],
+            "funding_payer": status_val["funding_payer"],
+            "session_fund_sig": status_val["session_fund_sig"],
+            "session_sweep_sig": status_val["session_sweep_sig"],
+            "close_sig": status_val["close_sig"],
+            "txs": status_val["txs"],
             "nonce_records": nonce_count,
             "settlement": settlement,
         })
@@ -4555,6 +5764,7 @@ fn main() {
         "abandon-split" => cmd_abandon_split(rest),
         "nonce-status" => cmd_nonce_status(rest),
         "rekey" => cmd_rekey(rest),
+        "relayers" => cmd_relayers(rest),
         #[cfg(feature = "test-crash-hooks")]
         "test-try-reserve" => cmd_test_try_reserve(rest),
         #[cfg(feature = "test-crash-hooks")]
@@ -4678,5 +5888,147 @@ mod split_tests {
             }
         }
         assert!(random_below(0).is_err());
+    }
+}
+
+
+#[cfg(test)]
+mod r17_relayer_list_tests {
+    use super::*;
+
+    #[test]
+    fn relayer_list_parses_trims_and_deduplicates_in_order() {
+        let parsed = parse_relayer_list_entries(
+            "# comment\nhttps://a.example.org/, http://127.0.0.1:29611/\nhttps://a.example.org\n",
+        );
+        assert_eq!(parsed, vec!["https://a.example.org", "http://127.0.0.1:29611"]);
+    }
+
+    #[test]
+    fn cluster_defaults_populate_devnet_edgenet_and_keep_mainnet_empty() {
+        let dev = json!({"expected_genesis": DEVNET_GENESIS_R17});
+        let edge = json!({"expected_genesis": EDGENET_GENESIS_R17});
+        let main = json!({"expected_genesis": MAINNET_GENESIS_R17});
+        assert_eq!(default_relayers_for_store(&dev), vec!["https://aspis.djbmaths.uk/relay/devnet"]);
+        assert_eq!(default_relayers_for_store(&edge), vec!["https://aspis.djbmaths.uk/relay/edgenet"]);
+        assert!(default_relayers_for_store(&main).is_empty());
+        assert!(collect_relayer_candidates(&[], &main).unwrap().is_empty());
+    }
+
+    #[test]
+    fn collect_candidates_prefers_cli_flags_then_store_then_cluster_defaults() {
+        let store = json!({"relayers": ["https://store1.example.org/", "https://store2.example.org"]});
+        let from_store = collect_relayer_candidates(&[], &store).unwrap();
+        assert_eq!(from_store, vec!["https://store1.example.org", "https://store2.example.org"]);
+
+        let cli_args: Vec<String> = vec![
+            "--relayer", "https://cli1.example.org/",
+            "--relayer", "https://cli2.example.org",
+            "--relayers", "https://cli2.example.org,https://cli3.example.org/",
+        ]
+        .into_iter()
+        .map(String::from)
+        .collect();
+        let from_cli = collect_relayer_candidates(&cli_args, &store).unwrap();
+        assert_eq!(
+            from_cli,
+            vec!["https://cli1.example.org", "https://cli2.example.org", "https://cli3.example.org"]
+        );
+
+        let cleared_store = json!({"genesis_hash": DEVNET_GENESIS_R17, "relayers": []});
+        assert!(collect_relayer_candidates(&[], &cleared_store).unwrap().is_empty());
+    }
+
+    #[test]
+    fn pick_cheapest_probed_chooses_lowest_fee_and_breaks_ties_by_order() {
+        let list = vec![
+            ProbedRelayer { index: 0, url: "https://a.example".into(), payout: "p1".into(), transfer_fee: 20, withdrawal_fee: 15, is_kora: false },
+            ProbedRelayer { index: 1, url: "https://b.example".into(), payout: "p2".into(), transfer_fee: 10, withdrawal_fee: 12, is_kora: true },
+            ProbedRelayer { index: 2, url: "https://c.example".into(), payout: "p3".into(), transfer_fee: 10, withdrawal_fee: 9, is_kora: true },
+        ];
+        let best_tr = pick_cheapest_probed(list.clone(), false).unwrap();
+        assert_eq!(best_tr.url, "https://b.example");
+        let best_wd = pick_cheapest_probed(list, true).unwrap();
+        assert_eq!(best_wd.url, "https://c.example");
+    }
+
+    #[test]
+    fn empty_relayer_list_with_payer_resolves_to_self_submit_for_transfer_but_refuses_silent_withdrawal() {
+        let args: Vec<String> = vec!["--payer", "/tmp/dummy.key"]
+            .into_iter()
+            .map(String::from)
+            .collect();
+        let mode = resolve_cli_submission(&args, &json!({}), 1, false, Some(0)).unwrap();
+        match mode {
+            SubmissionMode::SelfSubmit { fallback, tried, .. } => {
+                assert!(!fallback);
+                assert!(tried.is_empty());
+            }
+            other => panic!("expected SelfSubmit, got {other:?}"),
+        }
+        let wd_err = resolve_cli_submission(&args, &json!({}), 1, true, None).unwrap_err();
+        assert!(wd_err.contains("never self-submitting silently"));
+        assert!(wd_err.contains("--destination-pays"));
+    }
+
+    #[test]
+    fn withdrawal_linkage_warning_checks_known_depositor_and_destination_pays() {
+        let mut store = json!({});
+        let tmp = std::env::temp_dir().join("aspis_r17_unit_payer.key");
+        let seed = [0x33u8; 32];
+        fs::write(&tmp, seed).unwrap();
+        let payer_pk = Pubkey::new_from_array(
+            ed25519_dalek::SigningKey::from_bytes(&seed).verifying_key().to_bytes(),
+        )
+        .to_string();
+
+        // Destination pays its own fee from an unlinked address -> allowed without opt-in flag
+        let args_dest: Vec<String> = vec![
+            "--destination-pays".into(),
+            "--payer".into(),
+            tmp.display().to_string(),
+            "--to".into(),
+            payer_pk.clone(),
+        ];
+        let m_dest = resolve_cli_submission(&args_dest, &store, 1, true, Some(0)).unwrap();
+        match m_dest {
+            SubmissionMode::SelfSubmit { destination_pays, linkage_warning, .. } => {
+                assert!(destination_pays);
+                assert!(!linkage_warning);
+            }
+            other => panic!("expected SelfSubmit dest pays, got {other:?}"),
+        }
+
+        // Paying for a different destination without opt-in -> refused with linkage warning
+        let args_other: Vec<String> = vec![
+            "--self-submit".into(),
+            "--payer".into(),
+            tmp.display().to_string(),
+            "--to".into(),
+            Pubkey::new_from_array([0x99u8; 32]).to_string(),
+        ];
+        let err = resolve_cli_submission(&args_other, &store, 1, true, None).unwrap_err();
+        assert!(err.contains("publicly linked to the address you withdraw to"));
+
+        // Recording payer as a depositor triggers linkage_warning even with opt-in
+        record_deposit_payer(&mut store, &payer_pk);
+        assert!(is_known_linked_payer(&store, &payer_pk));
+        let mut args_optin = args_other.clone();
+        args_optin.push("--allow-withdrawal-self-submit".into());
+        let m_optin = resolve_cli_submission(&args_optin, &store, 1, true, Some(0)).unwrap();
+        match m_optin {
+            SubmissionMode::SelfSubmit { linkage_warning, .. } => assert!(linkage_warning),
+            other => panic!("expected SelfSubmit opt-in, got {other:?}"),
+        }
+        let _ = fs::remove_file(&tmp);
+    }
+
+    #[test]
+    fn explicit_self_submit_requires_payer_and_rejects_kora_mix() {
+        let args_missing: Vec<String> = vec!["--self-submit".into()];
+        assert!(resolve_cli_submission(&args_missing, &json!({}), 1, false, None).is_err());
+
+        let args_mix: Vec<String> = vec!["--self-submit".into(), "--kora".into(), "http://127.0.0.1:8080".into()];
+        assert!(resolve_cli_submission(&args_mix, &json!({}), 1, false, None).is_err());
     }
 }

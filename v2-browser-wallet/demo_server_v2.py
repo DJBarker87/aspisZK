@@ -16,7 +16,22 @@ RUN = pathlib.Path(C['run'])
 RPC = pathlib.Path(C['rpc_url_file']).read_text().strip()
 DEMO = json.loads((RUN / 'public/demo.json').read_text())
 RECEIPTS = pathlib.Path(C['receipts']); RECEIPTS.mkdir(mode=0o700, parents=True, exist_ok=True)
-RELAYER = C['relayer']
+RELAYER = C.get('relayer')
+HAS_EXPLICIT_RELAYERS = ('relayers' in C) or bool(RELAYER)
+RELAYERS_CFG = C.get('relayers')
+if RELAYERS_CFG is None:
+    RELAYERS_CFG = [RELAYER] if RELAYER else []
+LOCAL_RELAYER_TARGETS = []
+PUBLIC_RELAYERS = []
+for _entry in RELAYERS_CFG:
+    if not _entry:
+        continue
+    if isinstance(_entry, str) and (_entry.startswith('http://') or _entry.startswith('https://') or _entry.startswith('/')):
+        PUBLIC_RELAYERS.append(_entry.rstrip('/') or '/')
+    else:
+        _idx = len(LOCAL_RELAYER_TARGETS)
+        LOCAL_RELAYER_TARGETS.append(_entry)
+        PUBLIC_RELAYERS.append('/relay' if _idx == 0 and len(RELAYERS_CFG) == 1 else f'/relay/{_idx}')
 COSIGNER = C.get('cosigner')
 HOSTS = set(C['public_hosts'])
 POOL, MASTER = DEMO['pool'], DEMO['pool_account']
@@ -355,9 +370,12 @@ class H(http.server.BaseHTTPRequestHandler):
         if n > cap:
             raise BodyTooLarge('body too large')
         return self.rfile.read(n)
-    def relay(self, path, body):
+    def relay(self, path, body, target_override=None):
         base_path = path.split('?', 1)[0]
-        target = COSIGNER if (COSIGNER and base_path == '/cosign-deposit') else RELAYER
+        default_target = LOCAL_RELAYER_TARGETS[0] if LOCAL_RELAYER_TARGETS else RELAYER
+        target = COSIGNER if (COSIGNER and base_path == '/cosign-deposit') else (target_override or default_target)
+        if not target:
+            return self.send(404, b'relayer disabled', 'text/plain')
         c = http.client.HTTPConnection(*target.split(':'), timeout=900)
         c.request(self.command, path, body, {'Content-Length': str(len(body))})
         r = c.getresponse(); b = r.read(); c.close()
@@ -389,7 +407,16 @@ class H(http.server.BaseHTTPRequestHandler):
             if u.path == '/demo': return self.send(301, b'', 'text/plain', [('Location', '/demo/')])
             if u.path.startswith('/relay/'):
                 if not allow('relay_read', ip): return self.send(429, b'rate limit', 'text/plain')
-                return self.relay(u.path[len('/relay'):] + (('?' + u.query) if u.query else ''), b'')
+                sub_r = u.path[len('/relay'):]
+                target_ov = None
+                m_idx = sub_r.split('/', 2)
+                if len(m_idx) >= 3 and m_idx[1].isdigit():
+                    ri = int(m_idx[1])
+                    if ri >= len(LOCAL_RELAYER_TARGETS):
+                        return self.send(404, b'relayer index not found', 'text/plain')
+                    target_ov = LOCAL_RELAYER_TARGETS[ri]
+                    sub_r = '/' + m_idx[2]
+                return self.relay(sub_r + (('?' + u.query) if u.query else ''), b'', target_override=target_ov)
             if not u.path.startswith('/demo/'): return self.send(404, b'not found', 'text/plain')
             sub = u.path[len('/demo/'):]
             if sub == 'config.json':
@@ -406,7 +433,7 @@ class H(http.server.BaseHTTPRequestHandler):
                 if DEMO.get('source_token_account'):
                     d['source_token_account'] = DEMO['source_token_account']
                 return self.j(dict(
-                    endpoint=endpoint, provider='test', relayer='/relay', cluster=C.get('cluster', 'localnet'),
+                    endpoint=endpoint, provider='test', relayer=(PUBLIC_RELAYERS[0] if PUBLIC_RELAYERS else None), relayers=(PUBLIC_RELAYERS if HAS_EXPLICIT_RELAYERS else None), cluster=C.get('cluster', 'localnet'),
                     display=DEMO['display'], deployment=d,
                 ))
             if sub == 'test-provider.json':
@@ -414,7 +441,11 @@ class H(http.server.BaseHTTPRequestHandler):
                 given = (q.get('key') or [''])[0].encode()
                 if not key_file.exists() or not hmac.compare_digest(given, key_file.read_bytes().strip()):
                     return self.send(404, b'not found', 'text/plain')
-                return self.j(dict(seed=(RUN / 'private/user.key').read_bytes().hex()))
+                out_tp = dict(seed=(RUN / 'private/user.key').read_bytes().hex())
+                dp = RUN / 'private/destination.key'
+                if dp.exists():
+                    out_tp['destination_seed'] = dp.read_bytes().hex()
+                return self.j(out_tp)
             if sub == 'pool-index':
                 if not allow('rpc', ip): return self.send(429, b'rate limit', 'text/plain')
                 body = index_body((q.get('after') or [''])[0], created_sig()); extra = ()
@@ -441,13 +472,21 @@ class H(http.server.BaseHTTPRequestHandler):
         try:
             if u.path.startswith('/relay/'):
                 path = u.path[len('/relay'):]
+                target_ov = None
+                m_idx = path.split('/', 2)
+                if len(m_idx) >= 3 and m_idx[1].isdigit():
+                    ri = int(m_idx[1])
+                    if ri >= len(LOCAL_RELAYER_TARGETS):
+                        return self.send(404, b'relayer index not found', 'text/plain')
+                    target_ov = LOCAL_RELAYER_TARGETS[ri]
+                    path = '/' + m_idx[2]
                 route = {'/submit': 'submit', '/submit/async': 'submit', '/prepare': 'prepare', '/cosign-deposit': 'submit', '/account-facts': 'facts'}.get(path)
                 if not route: return self.send(404, b'not found', 'text/plain')
                 # 72,000 B covers 8 + 429 + 848 + 65,372 + 4 + 2 + 1,608 = 68,271 B V2 transfer
                 body = self.body(256 if path in ('/account-facts', '/prepare') else 72000)
                 if not allow(route, ip): return self.send(429, b'rate limit', 'text/plain')
                 target_path = path + (('?' + u.query) if u.query else '')
-                return self.relay(target_path, body)
+                return self.relay(target_path, body, target_override=target_ov)
             if u.path == '/demo/warm-checkpoint':
                 _ = self.body(256)
                 if not allow('checkpoint', ip): return self.send(429, b'rate limit', 'text/plain')

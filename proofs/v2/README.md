@@ -4,13 +4,13 @@
 
 For assumptions, headline theorem signatures and verification steps, start with [TRUST.md](../../TRUST.md), [REVIEWERS.md](../../REVIEWERS.md) and [docs/COVERAGE.md](../../docs/COVERAGE.md).
 
-## Current release records (V2-PIN-9, client R16)
+## Current release records (V2-PIN-9, client R17)
 
 | Area | Records |
 | :--- | :--- |
 | **Release pin, `mod64` reduction and static compute ceiling (1,225,810 CU)** | [V2-PIN-9.md](V2-PIN-9.md), [REDBL.md](REDBL.md), [CUCEIL8.md](CUCEIL8.md), [V2-PIN-8.md](V2-PIN-8.md), [NKSPLIT.md](NKSPLIT.md), [V2-PIN-7.md](V2-PIN-7.md), [VAULTBUMP.md](VAULTBUMP.md), [CUBUDGET.md](CUBUDGET.md), [ELFSIZE.md](ELFSIZE.md) |
 | **Clean-room Lean replay (3,255 targets), split-key model and completeness** | [REPLAY9.md](REPLAY9.md), [COMPLETE9.md](COMPLETE9.md), [NKMODEL.md](NKMODEL.md), [CLOSEOUT8.md](CLOSEOUT8.md) |
-| **Live devnet, post-quantum Edgenet (ML-DSA-44) and relayer-free runs** | [DEVNET9.md](DEVNET9.md), [EDGENET9.md](EDGENET9.md), [EDGENETPQ.md](EDGENETPQ.md), [RELAYFACTS.md](RELAYFACTS.md), [RELAYDEST.md](RELAYDEST.md) |
+| **Live devnet, post-quantum Edgenet (ML-DSA-44) and relayer independence** | [NORELAY.md](NORELAY.md), [RUN-A-RELAYER.md](RUN-A-RELAYER.md), [DEVNET9.md](DEVNET9.md), [EDGENET9.md](EDGENET9.md), [EDGENETPQ.md](EDGENETPQ.md), [RELAYFACTS.md](RELAYFACTS.md), [RELAYDEST.md](RELAYDEST.md) |
 | **STARK soundness and ArkLib BCH+25 Theorem 4.6 proximity** | [PROOF128.md](PROOF128.md), [BCHLINK.md](BCHLINK.md), [ARKLIB.md](ARKLIB.md) |
 | **Wallet privacy, unique note salts and key-tree proofs** | [ZK128.md](ZK128.md), [FGRED.md](FGRED.md), [KEYSPROOF.md](KEYSPROOF.md), [COMPLETE.md](COMPLETE.md), [CLIENTPROOF10.md](CLIENTPROOF10.md) |
 | **Pool custody, note conservation, verifier equivalence and witnesses** | [FUNDS12.md](FUNDS12.md), [COMPOSE.md](COMPOSE.md), [UNIFY10.md](UNIFY10.md), [CLOSEOUT7.md](CLOSEOUT7.md), [REFINE8.md](REFINE8.md), [JOINTWIT.md](JOINTWIT.md) |
@@ -18,10 +18,11 @@ For assumptions, headline theorem signatures and verification steps, start with 
 
 ## Verification and replay
 
-Run from the repository root to check all 794 pinned Rust files, the 39 V2-PIN-9 sources, copy schedules, rank certificates, committed receipts, the 292 relocated Lean sources, the 3,251-module manifest and all public theorem links ([replay/README.md](replay/README.md)):
+Run from the repository root to check all 797 pinned Rust files, the 39 V2-PIN-9 sources, the 16 Client R17 client files, copy schedules, rank certificates, committed receipts, the 292 relocated Lean sources, the 3,251-module manifest and all public theorem links ([replay/README.md](replay/README.md)):
 
 ```sh
 bash proofs/v2/pin_check_main.sh .
+bash proofs/v2/pin_check_r17.sh .
 python3 -B proofs/v2/replay/build_manifest.py --check
 python3 -B proofs/v2/replay/check_main.py
 ```

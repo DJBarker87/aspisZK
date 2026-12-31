@@ -42,6 +42,28 @@
   <p id="disclosure-msg" class="line" role="status"></p>
   <textarea id="disclosure-out" readonly rows="4" hidden></textarea>
  </details>
+ <details id="relayer-box">
+  <summary>Advanced: Submission and relayers</summary>
+  <label class="lab" for="submit-mode">Mode</label>
+  <select id="submit-mode" aria-label="Submission mode">
+   <option value="auto">Automatic (cheapest relayer, recommended)</option>
+   <option value="self">Submit payments myself (no relayer)</option>
+  </select>
+  <label class="lab" for="withdrawal-fee-choice">Withdrawal fee payer</label>
+  <select id="withdrawal-fee-choice" aria-label="Withdrawal fee payer">
+   <option value="relayer">Relayer (default; destination can start empty)</option>
+   <option value="destination">Destination pays its own fee</option>
+   <option value="connected">Pay from connected wallet</option>
+  </select>
+  <p id="relayer-privacy" class="privacy-note" hidden></p>
+  <label class="lab" for="relayer-list">Relayer endpoints (Kora gateways or relayer_v2; cheapest responsive is used)</label>
+  <textarea id="relayer-list" rows="3" spellcheck="false" placeholder="https://relayer.example.org" aria-label="Relayer endpoints"></textarea>
+  <div class="btn-row">
+   <button type="button" id="relayer-save" class="secondary">Save and check</button>
+   <button type="button" id="relayer-reset" class="secondary">Reset default</button>
+  </div>
+  <p id="relayer-status" class="line" role="status"></p>
+ </details>
  <details id="verify-box">
   <summary>Check a payment proof</summary>
   <textarea id="verify-in" rows="4" placeholder="Paste a payment proof" aria-label="Payment proof"></textarea>
@@ -85,6 +107,7 @@
  <select id="pay-type" class="vh" aria-label="Type"><option value="shielded">Private</option><option value="wallet">Public</option></select>
  <div class="seg" role="group" aria-label="Private or public"><button type="button" id="seg-private" class="on">Private</button><button type="button" id="seg-public">Public</button></div>
  <p id="pay-cap" class="line"></p>
+ <p id="send-self-privacy" class="privacy-note" hidden></p>
  <p id="pay-line" class="line">Amount and recipient hidden</p><p id="pay-fee" class="line"></p>
  <button id="prove" disabled>Send privately</button><button id="withdraw" hidden disabled>Send publicly</button><button class="link" data-back>Cancel</button></section>
 
@@ -103,6 +126,20 @@
  <button id="receipt-done">Done</button>
 </section>
 
+<div id="withdrawal-fallback-dialog" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wd-dlg-title" hidden>
+ <div class="modal-card">
+  <h3 id="wd-dlg-title">No relayer responded</h3>
+  <p id="wd-dlg-msg" class="line">No relayer is reachable right now. Choose how to submit this withdrawal.</p>
+  <p id="wd-dlg-warning" class="privacy-note" hidden></p>
+  <p id="wd-dlg-dest-note" class="line" hidden></p>
+  <div class="modal-actions">
+   <button type="button" id="wd-dlg-retry">Wait and retry</button>
+   <button type="button" id="wd-dlg-dest" class="secondary" hidden>Destination pays its own fee</button>
+   <button type="button" id="wd-dlg-connected" class="secondary"></button>
+   <button type="button" id="wd-dlg-cancel" class="link">Cancel</button>
+  </div>
+ </div>
+</div>
 <p id="status" role="status" aria-live="polite"></p>
 <p id="result"></p>
 <div id="wallet-row" class="wallet" hidden><span class="w-dot"></span><span id="wallet-addr"></span><span id="wallet-chip" class="chip"></span></div>

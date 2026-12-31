@@ -3,7 +3,7 @@
 # usage: pin_check_main.sh [REPO_ROOT] [--elf-dir DIR] [--emission-dir DIR] [--wasm-dir DIR]
 #   --elf-dir      directory with the five compiled ELFs (hashes from pin9/receipts/pin9-elf.tsv)
 #   --emission-dir directory with the PIN-9 verifier, prover and client raw Lean emissions (pin9/pin9-raw-lean.sha256)
-#   --wasm-dir     directory with the compiled production WebAssembly binary (pin9/receipts/wasm-prod.tsv)
+#   --wasm-dir     directory with the compiled production WebAssembly binary (r17/evidence/wasm-prod-r17.tsv)
 # Rebuilds no program and no translation.  The layout is: Rust workspace at the repository root (programs/,
 # crates/, v2-browser-wallet/, v2-wallet-service/), cli-wallet/, indexer/, tools/litesvm-rpc/,
 # crates/aspis-v2-hardening/, the Lean material, replay and pin records in proofs/v2/, and the alias
@@ -77,11 +77,24 @@ for f, h in rd(r.parent/"vaultbump/src6.sha256").items():
     assert sha(root/f) == h, f"PIN-7 Pool file mismatch: {f}"
 PY
 
-# 4. V2-PIN-9 sources, check_pin8.py, receipts, and optional rebuilt artefacts
+# 4. V2-PIN-9 sources, check_pin8.py, receipts, Client R17 sources/receipts, and optional rebuilt artefacts
 if bash "$V/pin_check9.sh" "$ROOT" "$@"; then
   ok "PIN-9 sources, schedule/ranks, committed receipts and requested artefacts"
 else
   fail "PIN-9 sources or artefacts"
+fi
+
+R17_ARGS=()
+for ((i=1; i<=$#; i++)); do
+  if [[ "${!i}" == "--wasm-dir" ]]; then
+    j=$((i+1))
+    R17_ARGS+=("--wasm-dir" "${!j}")
+  fi
+done
+if bash "$V/pin_check_r17.sh" "$ROOT" ${R17_ARGS[@]+"${R17_ARGS[@]}"}; then
+  ok "Client R17 sources, endpoint policy, JS tests and committed receipts"
+else
+  fail "Client R17 sources or receipts"
 fi
 
 # 5. REPLAY9 manifest and relocated Lean source hash map

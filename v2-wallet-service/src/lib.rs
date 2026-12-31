@@ -489,9 +489,10 @@ pub fn rpc_call(endpoint: &str, method: &str, params: Value) -> Result<Value, St
     Ok(v["result"].clone())
 }
 
-pub fn respond(stream: &mut TcpStream, status: u16, ctype: &str, body: &[u8]) {
+pub fn format_http_response(status: u16, ctype: &str, body_len: usize, cors_origin: Option<&str>) -> String {
     let reason = match status {
         200 => "OK",
+        204 => "No Content",
         400 => "Bad Request",
         404 => "Not Found",
         409 => "Conflict",
@@ -500,12 +501,33 @@ pub fn respond(stream: &mut TcpStream, status: u16, ctype: &str, body: &[u8]) {
         503 => "Service Unavailable",
         _ => "Error",
     };
-    let head = format!(
-        "HTTP/1.1 {status} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {}\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n",
-        body.len()
-    );
+    let cors_hdrs = match cors_origin {
+        Some(o) if !o.is_empty() => format!(
+            "Access-Control-Allow-Origin: {o}\r\nAccess-Control-Allow-Methods: GET, POST, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\nCross-Origin-Resource-Policy: cross-origin\r\n"
+        ),
+        _ => String::new(),
+    };
+    format!(
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: {ctype}\r\nContent-Length: {body_len}\r\nCache-Control: no-store\r\n{cors_hdrs}Connection: close\r\n\r\n"
+    )
+}
+
+pub fn respond_with_cors(
+    stream: &mut TcpStream,
+    status: u16,
+    ctype: &str,
+    body: &[u8],
+    cors_origin: Option<&str>,
+) {
+    let head = format_http_response(status, ctype, body.len(), cors_origin);
     let _ = stream.write_all(head.as_bytes());
-    let _ = stream.write_all(body);
+    if !body.is_empty() {
+        let _ = stream.write_all(body);
+    }
+}
+
+pub fn respond(stream: &mut TcpStream, status: u16, ctype: &str, body: &[u8]) {
+    respond_with_cors(stream, status, ctype, body, None);
 }
 
 pub fn read_http_request(

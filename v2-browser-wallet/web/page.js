@@ -4,7 +4,8 @@ import {saveMaster} from './seedstore.js';
 import {getWasmModule} from './flow-worker.js';
 import {createProgress,balanceView,explorerUrl} from './progress.js';
 import {hkdf,signIn} from './keys.js';
-import {un58,transaction,hex,unhex,checkedDeposit,validateEndpoint} from './ordinary.js';
+import {un58,transaction,hex,unhex,checkedDeposit,checkedSigned,validateEndpoint} from './ordinary.js';
+import {PRIVACY_SELF_SUBMIT_NOTE,WITHDRAWAL_LINKAGE_WARNING,WITHDRAWAL_DEST_PAYS_NOTE,defaultRelayersForConfig,parseRelayerList,loadRelayerPrefs,saveRelayerPrefs,loadLinkedAddresses,recordLinkedAddress,shouldShowWithdrawalLinkageWarning,resolveSubmissionTarget} from './relayer-config.js';
 import {parsePqAddress} from './pq-address.js';
 import {maxPayable,partCount} from './split.js';
 import {filterSpendableDisplayNotes,formatDuplicateNullifierWarning,receivedBannerAmount} from './dupnf.js';
@@ -18,8 +19,12 @@ if(preview)$('#preview-badge').hidden=false;
 let config,provider,connected,busy=false,parsedRecipient=null,pqCheckSeq=0;
 const short=s=>s&&s.length>12?`${s.slice(0,4)}…${s.slice(-4)}`:s||'';
 const CHIP={signing:'Signing',allowance:'Signing allowance','not-signing':'Not signing',idle:'Connected'};
-const relayedMode=!preview||params.get('relayer')!=='0';
+let relayedMode=params.get('relayer')!=='0';
 let relay=null;
+let relayerPrefs={urls:[],mode:'auto',withdrawalFeeChoice:'relayer'};
+let relayerResolution={mode:'self',relay:null,cheapestTransfer:null,cheapestWithdrawal:null,responsive:[],fallback:false,tried:[]};
+let knownLinkedAddresses=[];
+let activeWithdrawalFallbackDialog=null;
 function wallet(state){const c=$('#wallet-chip');c.textContent=CHIP[state];c.dataset.state=state;$('#wallet-row').hidden=false;}
 {const begin=ui.begin,dispatch=ui.dispatch;
  ui.begin=key=>{begin(key);wallet(key.endsWith('Relayed')?'not-signing':'idle');};
@@ -113,7 +118,9 @@ function payType(){
  $('#prove').hidden=wallet;$('#withdraw').hidden=!wallet;
  $('#seg-private').classList.toggle('on',!wallet);$('#seg-public').classList.toggle('on',wallet);
  $('#pay-line').textContent=wallet?'Visible on Solana':'Amount and recipient hidden';
- $('#pay-fee').textContent=relay?`Fee ${fmt(wallet?relay.withdrawal:relay.transfer)}`:'';
+ const activeR=activeRelayerFor(wallet?'withdrawal':'payment');
+ $('#pay-fee').textContent=activeR?`Fee ${fmt(wallet?activeR.withdrawal:activeR.transfer)}`:(wallet?'No relayer reachable (choose fee option on send)':'Pool fee 0 (you pay Solana transaction fees and temporary rent)');
+ renderSubmissionUi();
  validate(wallet?'withdrawal':'payment');capText();
 }
 $('#pay-type').addEventListener('change',payType);
@@ -362,9 +369,9 @@ function receipt({title,text,see,fee}){
 function afterStep(name,data){
  if(name!=='identity')wallet('idle');
  if(name==='identity'){view('home');$('#scan-select').hidden=false;wallet('idle');$('#wallet-addr').textContent=short(connected);status.textContent='';if(role==='sender'&&!preview)depositLimit();}
- else if(name==='deposit'){const n=pending?.amount;receipt({title:'Shielded',text:`Shielded ${fmt(n)}.`,see:'The amount and your account are visible on Solana.',fee:false});depositLimit();}
- else if(name==='payment'){const n=pending.amount;receipt({title:'Sent',text:`Sent ${fmt(n)} to ${pending.to}, privately.`,see:'A private payment happened. Amount, sender and recipient are hidden.',fee:true});}
- else if(name==='withdrawal'){const n=pending.amount;receipt({title:'Sent',text:`Sent ${fmt(n)} to ${pending.to}. The amount and recipient are visible on Solana.`,see:`${fmt(n)} went to ${pending.to}. The amount and recipient are visible on Solana.`,fee:true});depositLimit();}
+ else if(name==='deposit'){const n=pending?.amount;knownLinkedAddresses=recordLinkedAddress(window.localStorage,connected);receipt({title:'Shielded',text:`Shielded ${fmt(n)}.`,see:'The amount and your account are visible on Solana.',fee:false});depositLimit();}
+ else if(name==='payment'){const n=pending.amount;const selfUsed=!!data?.self_submitted;receipt({title:'Sent',text:`Sent ${fmt(n)} to ${pending.to}, privately.`,see:selfUsed?'Amount and recipient are hidden. Your Solana paying address is visible on chain because you submitted this payment yourself.':'A private payment happened. Amount, sender and recipient are hidden.',fee:true});}
+ else if(name==='withdrawal'){const n=pending.amount;const selfUsed=!!data?.self_submitted;const destPaid=!!data?.destination_pays;receipt({title:'Sent',text:`Sent ${fmt(n)} to ${pending.to}. The amount and recipient are visible on Solana.`,see:selfUsed?(destPaid?`${fmt(n)} went to ${pending.to}. The destination address paid its own Solana fee.`:`${fmt(n)} went to ${pending.to}. The amount, recipient, and your paying address are visible on Solana.`):`${fmt(n)} went to ${pending.to}. The amount and recipient are visible on Solana.`,fee:true});depositLimit();}
  else if(name==='scan'){
   const idx=Number(String($('#scan-select').value).split(':')[1]||0);
   const v=receivedBannerAmount(data,idx,seen);
@@ -522,6 +529,13 @@ async function step(name,opts={}){
   const fee=name==='withdrawal'?(relay?.withdrawal||0):(relay?.transfer||0),vs=heldNotes.map(x=>x.value);
   if(vs.length&&amount+fee>Math.max(...vs)&&maxPayable(vs,fee)>=amount)return splitFlow(name,amount,dest,opts);
  }
+ let stepRelay=null,stepSelfSubmit=false,stepFundingPayer=connected,stepDestPays=false;
+ if(name==='payment'||name==='withdrawal'){
+  const plan=await resolveSendSubmissionPlan(name,dest?.owner||null,opts);
+  if(!plan)return;
+  stepRelay=plan.relay;stepSelfSubmit=plan.selfSubmit;stepFundingPayer=plan.fundingPayer;stepDestPays=plan.destPays;
+  relay=stepRelay;relayedMode=!stepSelfSubmit&&!!stepRelay;
+ }
  if(busy)return;busy=true;if(!bg)window.demoResult=null;if(name==='scan')balanceUi.text('Syncing…');
  setPending(name,amount);
  const button=$({identity:'#connect',deposit:'#deposit',payment:'#prove',scan:'#scan',withdrawal:'#withdraw',balance:'#scan'}[name]);button.disabled=true;button.setAttribute('aria-busy','true');
@@ -536,15 +550,35 @@ async function step(name,opts={}){
    worker.onmessage=async({data})=>{
     if(data.approval){
      try{
-      await init({module_or_path:await getWasmModule()});const a=data.approval;if(a.connected!==connected||provider.publicKey?.toBase58()!==connected)throw Error('wallet account changed');
+      await init({module_or_path:await getWasmModule()});const a=data.approval;
       const expected=unhex(a.message);
-      const expectedSource=settings.source_token_account||settings.source;
-      if(a.kind!=='deposit'||a.value!==amount||a.source!==expectedSource||a.format!=='v0')throw Error('deposit terms changed');
       if(++signatures!==1)throw Error('second provider signature refused');
-      ui.dispatch({t:'stage',id:'sign',state:'active',note:'Waiting for your signature'});
-      const tx=transaction(expected);
-      const signed=await provider.signTransaction(tx);ui.dispatch({t:'stage',id:'sign',state:'done'});if(provider.publicKey?.toBase58()!==connected)throw Error('wallet account changed');
-      worker.postMessage({op:'signed-approval',...checkedDeposit(signed,expected,connected,bridge_verify),provider_signatures:signatures});
+      if(a.kind==='self-submit-fund'){
+       const wantSigner=a.funding_payer||connected;
+       if(a.format!=='v0'||!(a.lamports>0&&a.lamports<=600_000_000))throw Error('self-submit funding terms invalid');
+       ui.dispatch({t:'stage',id:'sign',state:'active',note:wantSigner===connected?'Waiting for your signature':'Waiting for destination wallet signature'});
+       const tx=transaction(expected);
+       let signed;
+       if(typeof provider.signForAccount==='function'){
+        signed=await provider.signForAccount(wantSigner,tx);
+       }else{
+        if(provider.publicKey?.toBase58()!==wantSigner){
+         const c2=await provider.connect();const pk2=(c2?.publicKey||provider.publicKey)?.toBase58();
+         if(pk2!==wantSigner)throw Error(`switch connected wallet to ${short(wantSigner)} to pay the fee`);
+        }
+        signed=await provider.signTransaction(tx);
+       }
+       ui.dispatch({t:'stage',id:'sign',state:'done'});
+       worker.postMessage({op:'signed-approval',...checkedSigned(signed,expected,wantSigner,bridge_verify),funding_payer:wantSigner,message:a.message,provider_signatures:signatures});
+      }else{
+       if(a.connected!==connected||provider.publicKey?.toBase58()!==connected)throw Error('wallet account changed');
+       const expectedSource=settings.source_token_account||settings.source;
+       if(a.kind!=='deposit'||a.value!==amount||a.source!==expectedSource||a.format!=='v0')throw Error('deposit terms changed');
+       ui.dispatch({t:'stage',id:'sign',state:'active',note:'Waiting for your signature'});
+       const tx=transaction(expected);
+       const signed=await provider.signTransaction(tx);ui.dispatch({t:'stage',id:'sign',state:'done'});if(provider.publicKey?.toBase58()!==connected)throw Error('wallet account changed');
+       worker.postMessage({op:'signed-approval',...checkedDeposit(signed,expected,connected,bridge_verify),provider_signatures:signatures});
+      }
      }catch(error){worker.postMessage({op:'signed-approval',error:String(error)});}return;
     }
     if(data.ui){ui.dispatch(data.ui);return;}
@@ -563,11 +597,162 @@ async function step(name,opts={}){
    const identity=accounts[name==='scan'?pickIdx($('#scan-select').value):0];
    const rv=$('#recipient-select').value;
    const rcp=name==='payment'?currentRecipient(opts):undefined;
-   worker.postMessage({op:'flow',coin:params.get('provider')==='test'?params.get('coin'):null,payees_add:opts.payees||null,step:name,endpoint:config.endpoint,connected,run,role,amount,identity,destination:dest,relayer:relay?.base,fees:relay&&{payout:relay.payout,transfer:relay.transfer,withdrawal:relay.withdrawal,deposit_sponsor:relay.deposit_sponsor},recipient:rcp&&{owner:rcp.owner,view_public:rcp.view_public,xwing_public:rcp.xwing_public,address:rcp.address},rpc_destination_fallback:name==='withdrawal'&&(()=>{const e=$('#rpc-dest-optin');return !!e&&e.checked;})(),threads:params.get('threads')?Number(params.get('threads')):undefined,force_single:params.get('no_sab')==='1',config:{...settings,deployment:config.deployment},split:opts.split,test_fail_part:params.get('provider')==='test'&&params.get('split_fail_part')?Number(params.get('split_fail_part')):undefined});
+   worker.postMessage({op:'flow',coin:params.get('provider')==='test'?params.get('coin'):null,payees_add:opts.payees||null,step:name,endpoint:config.endpoint,connected,funding_payer:stepFundingPayer,destination_pays:stepDestPays,run,role,amount,identity,destination:dest,self_submit:stepSelfSubmit,relayer:stepRelay?.base||null,relay_protocol:stepRelay?.protocol||null,kora_signer:stepRelay?.kora_signer||null,relay_paid_gateway:!!stepRelay?.paid_gateway,fees:stepRelay&&{payout:stepRelay.payout,transfer:stepRelay.transfer,withdrawal:stepRelay.withdrawal,deposit_sponsor:stepRelay.deposit_sponsor},recipient:rcp&&{owner:rcp.owner,view_public:rcp.view_public,xwing_public:rcp.xwing_public,address:rcp.address},rpc_destination_fallback:name==='withdrawal'&&(()=>{const e=$('#rpc-dest-optin');return !!e&&e.checked;})(),threads:params.get('threads')?Number(params.get('threads')):undefined,force_single:params.get('no_sab')==='1',config:{...settings,deployment:config.deployment},split:opts.split,test_fail_part:params.get('provider')==='test'&&params.get('split_fail_part')?Number(params.get('split_fail_part')):undefined});
   });
  }catch(error){if(['deposit','payment','withdrawal'].includes(name))ui.fail(error.message);if(name==='scan')balanceUi.text('Unavailable');if(bg){window.syncResult={error:String(error)};balanceUi.text('Unavailable');}else window.demoResult={error:String(error)};status.textContent=`Stopped: ${error.message}`;if(['deposit','payment','withdrawal'].includes(name)&&!opts.split){setTimeout(()=>view(name==='deposit'?'shield':'send'),1500);}}
  finally{busy=false;button.removeAttribute('aria-busy');if(name==='balance')button.disabled=false;if(window.demoResult?.error&&AMT[name])validate(name);}
 }
+const REQUIRED_SELF_SUBMIT_LAMPORTS=180_000_000;
+function activeRelayerFor(kind){
+ if(relayerPrefs.mode==='self')return null;
+ if(kind==='withdrawal'){
+  if(relayerPrefs.withdrawalFeeChoice!=='relayer')return null;
+  return relayerResolution.cheapestWithdrawal||null;
+ }
+ return relayerResolution.cheapestTransfer||null;
+}
+function renderSubmissionUi(){
+ const wallet=$('#pay-type')?.value==='wallet';
+ const activeR=activeRelayerFor(wallet?'withdrawal':'payment');
+ const sm=$('#submit-mode');if(sm)sm.value=relayerPrefs.mode;
+ const wf=$('#withdrawal-fee-choice');if(wf)wf.value=relayerPrefs.withdrawalFeeChoice;
+ const rl=$('#relayer-list');if(rl&&document.activeElement!==rl)rl.value=relayerPrefs.urls.join('\n');
+ const pAdv=$('#relayer-privacy');
+ if(pAdv){
+  if(relayerPrefs.withdrawalFeeChoice==='connected'&&shouldShowWithdrawalLinkageWarning({feePayer:connected,knownLinkedAddresses})){
+   pAdv.textContent=WITHDRAWAL_LINKAGE_WARNING;pAdv.hidden=false;
+  }else if(relayerPrefs.withdrawalFeeChoice==='destination'){
+   pAdv.textContent=WITHDRAWAL_DEST_PAYS_NOTE;pAdv.hidden=false;
+  }else if(relayerPrefs.mode==='self'||!relayerResolution.cheapestTransfer){
+   pAdv.textContent=PRIVACY_SELF_SUBMIT_NOTE;pAdv.hidden=false;
+  }else{pAdv.hidden=true;}
+ }
+ const pSend=$('#send-self-privacy');
+ if(pSend){
+  if(!wallet&&!activeR){
+   pSend.textContent=PRIVACY_SELF_SUBMIT_NOTE;pSend.hidden=false;
+  }else if(wallet&&relayerPrefs.withdrawalFeeChoice==='connected'&&shouldShowWithdrawalLinkageWarning({feePayer:connected,knownLinkedAddresses})){
+   pSend.textContent=WITHDRAWAL_LINKAGE_WARNING;pSend.hidden=false;
+  }else if(wallet&&relayerPrefs.withdrawalFeeChoice==='destination'){
+   pSend.textContent=WITHDRAWAL_DEST_PAYS_NOTE;pSend.hidden=false;
+  }else{pSend.hidden=true;}
+ }
+ const st=$('#relayer-status');
+ if(st){
+  if(relayerPrefs.mode==='self')st.textContent='Manual mode: submitting payments yourself (no relayer).';
+  else if(relayerResolution.responsive?.length){
+   const r=relayerResolution.cheapestTransfer;
+   st.textContent=`Automatic: ${relayerResolution.responsive.length} relayer(s) online · cheapest ${r.base} (${r.protocol}, fee ${fmt(r.transfer)} / ${fmt(r.withdrawal)})`;
+  }else if(relayerResolution.fallback){
+   st.textContent=`Automatic: all ${relayerResolution.tried.length} configured relayer(s) unreachable (transfers fall back to self-submit; withdrawals will prompt).`;
+  }else{st.textContent='Automatic: no relayers configured (transfers self-submit; withdrawals will prompt).';}
+ }
+ window.v2SubmissionState={
+  mode:relayerPrefs.mode,
+  withdrawal_fee_choice:relayerPrefs.withdrawalFeeChoice,
+  resolved_mode:relayerResolution.mode,
+  relayer:relayerResolution.cheapestTransfer?.base||null,
+  relayer_protocol:relayerResolution.cheapestTransfer?.protocol||null,
+  withdrawal_relayer:relayerResolution.cheapestWithdrawal?.base||null,
+  responsive_count:relayerResolution.responsive?.length||0,
+  fallback:!!relayerResolution.fallback,
+  tried:relayerResolution.tried||[],
+  configured:relayerPrefs.urls,
+  known_linked:knownLinkedAddresses,
+  privacy_note:(!activeR)?PRIVACY_SELF_SUBMIT_NOTE:null,
+ };
+}
+async function refreshRelayerTarget(){
+ const assetId=Number(config?.deployment?.asset_id??1);
+ relayerResolution=await resolveSubmissionTarget({relayers:relayerPrefs.urls,mode:relayerPrefs.mode,assetId,kind:'payment'});
+ const wallet=$('#pay-type')?.value==='wallet';
+ relay=activeRelayerFor(wallet?'withdrawal':'payment');
+ relayedMode=!!relay;
+ renderSubmissionUi();
+ if(heldNotes.length){const vs=heldNotes.map(n=>n.value);setLimit('payment',maxPayable(vs,relayerResolution.cheapestTransfer?.transfer||0));setLimit('withdrawal',maxPayable(vs,relayerResolution.cheapestWithdrawal?.withdrawal||0));}
+ capText();
+ $('#pay-fee').textContent=relay?`Fee ${fmt(wallet?relay.withdrawal:relay.transfer)}`:(wallet?'No relayer reachable (choose fee option on send)':'Pool fee 0 (you pay Solana transaction fees and temporary rent)');
+ validate(wallet?'withdrawal':'payment');
+}
+async function checkAccountLamports(addr){
+ try{
+  const r=await fetch(config.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'getBalance',[ 'params' ]:[addr,{commitment:'confirmed'}]})});
+  const j=await r.json();return Number(j?.result?.value||0);
+ }catch{return 0;}
+}
+function openWithdrawalFallbackDialog({destOwner,destBalance,connectedLinked}){
+ return new Promise(resolve=>{
+  const dlg=$('#withdrawal-fallback-dialog');
+  const warn=$('#wd-dlg-warning'),dnote=$('#wd-dlg-dest-note');
+  const bRetry=$('#wd-dlg-retry'),bDest=$('#wd-dlg-dest'),bConn=$('#wd-dlg-connected'),bCancel=$('#wd-dlg-cancel');
+  const destCanPay=!!destOwner&&destBalance>=REQUIRED_SELF_SUBMIT_LAMPORTS;
+  warn.textContent=WITHDRAWAL_LINKAGE_WARNING;
+  warn.hidden=!connectedLinked;
+  bConn.textContent=connectedLinked?`Pay the fee from ${short(connected)} (links it to the destination)`:`Pay the fee from ${short(connected)}`;
+  bDest.hidden=!destCanPay;
+  dnote.textContent=WITHDRAWAL_DEST_PAYS_NOTE;
+  dnote.hidden=!destCanPay;
+  dlg.hidden=false;
+  window.v2WithdrawalDialog={open:true,dest_can_pay:destCanPay,dest_balance:destBalance,linkage_warning_visible:connectedLinked,connected_label:bConn.textContent};
+  const done=choice=>{dlg.hidden=true;window.v2WithdrawalDialog={open:false,choice,dest_can_pay:destCanPay,linkage_warning_visible:connectedLinked};bRetry.onclick=bDest.onclick=bConn.onclick=bCancel.onclick=null;activeWithdrawalFallbackDialog=null;resolve(choice);};
+  activeWithdrawalFallbackDialog=done;
+  bRetry.onclick=()=>done('retry');
+  bDest.onclick=()=>done('destination');
+  bConn.onclick=()=>done('connected');
+  bCancel.onclick=()=>done('cancel');
+ });
+}
+async function resolveSendSubmissionPlan(name,destOwner,opts){
+ if(opts.forceSubmissionPlan)return opts.forceSubmissionPlan;
+ if(name==='payment'){
+  if(relayerPrefs.mode==='self')return {relay:null,selfSubmit:true,fundingPayer:connected,destPays:false};
+  await refreshRelayerTarget();
+  if(relayerResolution.cheapestTransfer)return {relay:relayerResolution.cheapestTransfer,selfSubmit:false,fundingPayer:connected,destPays:false};
+  return {relay:null,selfSubmit:true,fundingPayer:connected,destPays:false};
+ }
+ // Withdrawal: respect explicit Advanced choice, or Automatic with interactive relayer-down dialog.
+ if(relayerPrefs.withdrawalFeeChoice==='destination'){
+  if(!destOwner){status.textContent='Choose a destination address first';return null;}
+  return {relay:null,selfSubmit:true,fundingPayer:destOwner,destPays:true};
+ }
+ if(relayerPrefs.withdrawalFeeChoice==='connected'||relayerPrefs.mode==='self'){
+  return {relay:null,selfSubmit:true,fundingPayer:connected,destPays:destOwner===connected};
+ }
+ while(true){
+  await refreshRelayerTarget();
+  if(relayerResolution.cheapestWithdrawal)return {relay:relayerResolution.cheapestWithdrawal,selfSubmit:false,fundingPayer:connected,destPays:false};
+  const destBalance=destOwner?await checkAccountLamports(destOwner):0;
+  const connectedLinked=shouldShowWithdrawalLinkageWarning({feePayer:connected,knownLinkedAddresses});
+  const choice=await openWithdrawalFallbackDialog({destOwner,destBalance,connectedLinked});
+  if(choice==='retry')continue;
+  if(choice==='destination')return {relay:null,selfSubmit:true,fundingPayer:destOwner,destPays:true};
+  if(choice==='connected')return {relay:null,selfSubmit:true,fundingPayer:connected,destPays:destOwner===connected};
+  status.textContent='Withdrawal cancelled';
+  return null;
+ }
+}
+if($('#submit-mode'))$('#submit-mode').addEventListener('change',async e=>{
+ relayerPrefs={...relayerPrefs,mode:e.target.value==='self'?'self':'auto'};
+ saveRelayerPrefs(window.localStorage,relayerPrefs);
+ await refreshRelayerTarget();
+});
+if($('#withdrawal-fee-choice'))$('#withdrawal-fee-choice').addEventListener('change',async e=>{
+ relayerPrefs={...relayerPrefs,withdrawalFeeChoice:e.target.value};
+ saveRelayerPrefs(window.localStorage,relayerPrefs);
+ await refreshRelayerTarget();
+});
+if($('#relayer-save'))$('#relayer-save').addEventListener('click',async()=>{
+ const parsed=parseRelayerList($('#relayer-list').value);
+ if(parsed.invalid.length){$('#relayer-status').textContent=`Ignored invalid endpoint(s): ${parsed.invalid.join(', ')}`;}
+ relayerPrefs={...relayerPrefs,urls:parsed.urls};
+ saveRelayerPrefs(window.localStorage,relayerPrefs);
+ await refreshRelayerTarget();
+});
+if($('#relayer-reset'))$('#relayer-reset').addEventListener('click',async()=>{
+ relayerPrefs={...relayerPrefs,urls:defaultRelayersForConfig(config),mode:'auto',withdrawalFeeChoice:'relayer'};
+ saveRelayerPrefs(window.localStorage,relayerPrefs);
+ await refreshRelayerTarget();
+});
 $('#connect').addEventListener('click',async()=>{
  if(preview){display=display||PREVIEW_DISPLAY;fakeAccounts();fillProfiles();return previewStep('identity');}
  const connectStart=performance.now();
@@ -577,8 +762,9 @@ $('#connect').addEventListener('click',async()=>{
   const connection=await provider.connect();connected=(connection?.publicKey||provider.publicKey)?.toBase58();if(!connected)throw Error('wallet account unavailable');
   display=config.display||null;
   if(display){for(const el of document.querySelectorAll('.token-line'))el.textContent=`${display.symbol} · ${config.cluster||'Solana'} · Aspis V2`;$('#deposit-amount').placeholder=`Amount (${display.symbol})`;$('#pay-amount').placeholder=`Amount (${display.symbol})`;}
-  const assetId=Number(config.deployment.asset_id??1);
-  if(config.relayer){const f=await(await fetch(config.relayer+'/fees',{cache:'no-store'})).json();const row=f.fee_table.find(r=>r[0]===assetId);if(!row)throw Error('relayer fee table');relay={base:config.relayer,payout:f.payout_account,transfer:row[1],withdrawal:row[2],deposit_sponsor:f.deposit_sponsor||null};}
+  knownLinkedAddresses=loadLinkedAddresses(window.localStorage);
+  relayerPrefs=loadRelayerPrefs(window.localStorage,config,params);
+  await refreshRelayerTarget();
   await init({module_or_path:await getWasmModule()});
   keyState=await chooseKeyMode({params,provider,connected,signIn,verify:bridge_verify,pubkeyBytes:un58(connected),showView:view,status});
   sig=keyState.sig||null;window.v2KeyMode=keyState.mode;wallet('idle');await deriveAccounts();fillProfiles();setupKeyTools();

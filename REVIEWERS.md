@@ -4,7 +4,7 @@ This guide gives everything needed to verify the V2-PIN-9 release pin, rebuild t
 
 ## The release pin
 
-All proofs, tests and live deployments target **V2-PIN-9** ([V2-PIN-9.md](proofs/v2/V2-PIN-9.md)) paired with **client R16**. V2-PIN-9 compiles `red_u64` and `red1` in `crates/aspis-core/src/field/quintic.rs` as `(x % P_U64) as u32` (one `mod64` instruction on sBPF v3) with `v9` verifier bindings on the 139-link, 215-row split-key circuit (`v2-f5h-a2t-gaff-b21-q21-nk1`), while keeping the Pool, Registry and Upload binaries byte-identical to V2-PIN-7 and V2-PIN-8. Client R16 implements pool-scoped HKDF keys, `aspis1...` v4 addresses, `aspisfvk2:` and `aspisivk2:` viewing keys, payment splitting, 900-slot expiry and parallel proof staging.
+All proofs, tests and live deployments target **V2-PIN-9** ([V2-PIN-9.md](proofs/v2/V2-PIN-9.md)), paired with the **client R16** key tree and **client R17** relayer-independent wallets ([NORELAY.md](proofs/v2/NORELAY.md)). V2-PIN-9 compiles `red_u64` and `red1` in `crates/aspis-core/src/field/quintic.rs` as `(x % P_U64) as u32` (one `mod64` instruction on sBPF v3) with `v9` verifier bindings on the 139-link, 215-row split-key circuit (`v2-f5h-a2t-gaff-b21-q21-nk1`), while keeping the Pool, Registry and Upload binaries byte-identical to V2-PIN-7 and V2-PIN-8. Client R16 implements pool-scoped HKDF keys, `aspis1...` v4 addresses, `aspisfvk2:` and `aspisivk2:` viewing keys, payment splitting, 900-slot expiry and parallel proof staging, and client R17 adds default Automatic relayer selection, built-in self-submission, destination-paid withdrawals, Kora gateway integration and zero-owner-host mainnet defaults with zero on-chain changes.
 
 Building the four canonical sBPF v3 programs with Rust `1.94.1` and `cargo-build-sbf 2.3.0` (`--tools-version v1.57 --arch v3`) reproduces these exact digests ([`pin9-elf.tsv`](proofs/v2/pin9/receipts/pin9-elf.tsv)):
 
@@ -15,7 +15,7 @@ Building the four canonical sBPF v3 programs with Rust `1.94.1` and `cargo-build
 | Registry | 179,312 | `0ff3ed91a16fe3b3a30e5a3a6eec09dba9f4d10827c04fc4ec0966d97d01c328` |
 | Upload | 19,512 | `cd59a36ca0425310b96e25a7908f2bdd6bb848af65ac9b324bcea10c7ac7071f` |
 
-The production WebAssembly module `v2_browser_wallet_bg.wasm` is 2,305,599 bytes with SHA-256 `e53e83b853512b59c5685d97db69f4e19277d84571b13120bcea1f48e053a0b3` and SRI `sha256-5T6DuFNRK1nFaF2X22n04ZJ32EVxsTEgvOofSOBToLM=` ([`wasm-prod.tsv`](proofs/v2/pin9/receipts/wasm-prod.tsv)). The deployed devnet verifier (`Co3qeU1zWaLvAZoqgLuYRv8gnKtu5cFBhWFWWAtSuKS4`, SHA-256 `428ed315aab0ab9444b3001e8627a135dd7bc99a0decda3e1e31cc1dbe0f44aa`) differs from the canonical verifier only in 64 bytes at file offsets `0xf0` to `0x12f` storing the devnet pool and registry program IDs.
+The Client R17 production WebAssembly module `v2_browser_wallet_bg.wasm` is 2,451,013 bytes with SHA-256 `f5e204d70d5d94ee9ac79d6c8392ac9d2b121d869e60ae337bdab735e4747f2d` and SRI `sha256-9eIE1w1dlO6ax51sg5KsnSsSHYaeYK4ze9q3NeR0fy0=` ([`wasm-prod-r17.tsv`](proofs/v2/r17/evidence/wasm-prod-r17.tsv); V2-PIN-9 R16 module in [`wasm-prod.tsv`](proofs/v2/pin9/receipts/wasm-prod.tsv)). The deployed devnet verifier (`Co3qeU1zWaLvAZoqgLuYRv8gnKtu5cFBhWFWWAtSuKS4`, SHA-256 `428ed315aab0ab9444b3001e8627a135dd7bc99a0decda3e1e31cc1dbe0f44aa`) differs from the canonical verifier only in 64 bytes at file offsets `0xf0` to `0x12f` storing the devnet pool and registry program IDs.
 
 Charon `0.1.315` (`nightly-2026-09-17`) and Aeneas `0d21a9ec` translate the pinned Rust crates into Lean `4.36.0-rc2` ([`pin9-raw-lean.sha256`](proofs/v2/pin9/pin9-raw-lean.sha256), [REPLAY9.md](proofs/v2/REPLAY9.md)):
 
@@ -27,11 +27,12 @@ Charon `0.1.315` (`nightly-2026-09-17`) and Aeneas `0d21a9ec` translate the pinn
 | Pool (`AspisV2Pool`, unchanged from PIN-7/PIN-8) | `25c09b9f14654ad6422a063f819a745f17bdbb1bcbfe38569c3e22592219f8f4` |
 | R16 key tree (`AspisTree16`) | `69a40d876f03fbc38af008f15b90d722d70293e6dd534f3c30d8b45771e24ce0` |
 
-Verify all 794 Rust-side files ([`main-files.sha256`](proofs/v2/relocate/main-files.sha256)), the 39 V2-PIN-9 files ([`pin9-sources.sha256`](proofs/v2/pin9/pin9-sources.sha256)), the seven PIN-7 pool files ([`src6.sha256`](proofs/v2/vaultbump/src6.sha256)), the 292 relocated Lean sources ([`replay9-lean-hashmap.tsv`](proofs/v2/relocate/replay9-lean-hashmap.tsv)), the 3,251-module manifest and all public theorem links:
+Verify all 797 Rust-side files ([`main-files.sha256`](proofs/v2/relocate/main-files.sha256)), the 39 V2-PIN-9 files ([`pin9-sources.sha256`](proofs/v2/pin9/pin9-sources.sha256)), the 16 Client R17 client files ([`r17-sources.sha256`](proofs/v2/r17/r17-sources.sha256)), the seven PIN-7 pool files ([`src6.sha256`](proofs/v2/vaultbump/src6.sha256)), the 292 relocated Lean sources ([`replay9-lean-hashmap.tsv`](proofs/v2/relocate/replay9-lean-hashmap.tsv)), the 3,251-module manifest and all public theorem links:
 
 ```sh
 bash proofs/v2/pin_check_main.sh .
 bash proofs/v2/pin_check9.sh .
+bash proofs/v2/pin_check_r17.sh .
 python3 -B proofs/v2/replay/build_manifest.py --check
 python3 -B proofs/v2/replay/check_main.py
 ```

@@ -16,6 +16,7 @@ pub mod note_format_v2;
 pub mod pq_address_v2;
 pub mod received_v2;
 pub mod scan_resolve_v2;
+pub mod self_submit_v1;
 
 #[cfg(target_arch = "wasm32")]
 mod balance_v2;

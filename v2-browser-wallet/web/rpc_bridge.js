@@ -188,6 +188,26 @@ export async function createRpcBridge(endpoint, crypto, connected, run, onEvent,
     metrics.provider_signatures=1;metrics.approved=performance.now();
     sendMany([wire],'browser-deposit',false,[txSig]);return txSig;
   };
+  bridge.selfSubmitRpc=(method,params)=>{
+    if(!['getLatestBlockhash','getMinimumBalanceForRentExemption','getAccountInfo','getBalance','sendTransaction','getSignatureStatuses','getTransaction'].includes(method))throw Error('self-submit RPC method refused');
+    return rpc(method,params);
+  };
+  bridge.submitSelfFund=(signed,expected,expectedSigner)=>{
+    const signerAddr=expectedSigner||connected;
+    const wire=unhex(signed.wire),user=wire.subarray(1,65),sent=unhex(signed.message);
+    if(hex(sent)!==hex(unhex(expected))||signed.provider_signatures!==1||!crypto.verify(signerAddr,sent,user)||signed.wire!==hex(concat([1],user,sent))||signed.signature!==base58(user))throw Error('self-submit fund signature mismatch');
+    metrics.provider_signatures=1;metrics.approved=performance.now();
+    const enc=b64(wire);
+    if(rpc('sendTransaction',[enc,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}])!==signed.signature)throw Error('fund signature mismatch');
+    const deadline=performance.now()+120000;
+    while(performance.now()<deadline){
+      const st=rpc('getSignatureStatuses',[[signed.signature],{searchTransactionHistory:true}]).value[0];
+      if(st&&st.err!==null)throw Error('self-submit fund failed: '+JSON.stringify(st.err));
+      if(st&&(st.confirmationStatus==='confirmed'||st.confirmationStatus==='finalized')){metrics.transactions.push({signature:signed.signature,sent:performance.now()});return signed.signature;}
+      sleep(300);
+    }
+    throw Error('self-submit fund timeout');
+  };
   bridge.finish=()=>{
     const closed=performance.now();
     durable({kind:'measurement',approved:metrics.approved,first_sent:metrics.first_sent,closed,transactions:metrics.transactions.length});

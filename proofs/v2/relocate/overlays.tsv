@@ -1,10 +1,11 @@
 # Overlays applied, in order, to the development-layout tree after the V2 payload.  The script is read from the
-# V2 revision.  {tree} = output tree, {sri} = SRI of the V2-PIN-9 wasm module (wasm-integrity.txt).
-# script<TAB>arguments (R12 -> R13 -> R14 -> PIN-7 -> R15 -> PIN-8 / R16 -> PIN-9)
+# V2 revision.  {tree} = output tree, {sri} = SRI of the Client R17 wasm module (wasm-integrity.txt).
+# script<TAB>arguments (R12 -> R13 -> R14 -> PIN-7 -> R15 -> PIN-8 / R16 -> PIN-9 -> R17)
 docs/v2-128/pin18/v2_pin6.py	{tree} --mode client --wasm-integrity sha256-txfvMEmew0faQuxxs4T7m4ppXLzwyHhIb8C2rVtpUS8=
 docs/v2-128/pin20/v2_wallet13.py	{tree}
 docs/v2-128/pin22/v2_wallet14.py	{tree}
 docs/v2-128/vaultbump/client.py	{tree}
 docs/v2-128/pin23/v2_wallet15.py	{tree}
 docs/v2-128/pin24/v2_wallet16.py	{tree}
-docs/v2-128/pin9/overlay_pin9.py	{tree} client --wasm-integrity {sri}
+docs/v2-128/pin9/overlay_pin9.py	{tree} client --wasm-integrity sha256-5T6DuFNRK1nFaF2X22n04ZJ32EVxsTEgvOofSOBToLM=
+docs/v2-128/r17/v2_wallet17.py	{tree} --wasm-integrity {sri}

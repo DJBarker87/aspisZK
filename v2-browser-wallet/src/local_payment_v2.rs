@@ -2116,7 +2116,17 @@ pub fn verify_settlement_24(
             } else {
                 rpc.destination_token_amount(dest, d.token_program, d.mint)?
             };
-            if after != before + u64::from(w.amount) * unit {
+            let expected = before + u64::from(w.amount) * unit;
+            let dest_paid_fee = v
+                .get("destination_pays_fee")
+                .and_then(Value::as_bool)
+                .unwrap_or(false);
+            let ok_delta = if dest_paid_fee && d.is_native_sol() {
+                after <= expected && after >= expected.saturating_sub(5_000_000)
+            } else {
+                after == expected
+            };
+            if !ok_delta {
                 return Err(format!(
                     "destination balance delta mismatch: before={before} after={after} amount={} unit={unit}",
                     w.amount
