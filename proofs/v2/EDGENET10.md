@@ -1,0 +1,125 @@
+# V2-PIN-10-EDGENET-PQ: post-quantum ML-DSA-44 in-place upgrade and acceptance run (EDGENET10)
+
+This record covers the in-place upgrade of the live post-quantum ML-DSA-44 deployment on Anza's public Edgenet cluster (`solana-core 5.0.0-alpha.2`, feature set `1495167912`, genesis `AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC`) from [V2-PIN-9](EDGENET9.md) to [V2-PIN-10](V2-PIN-10.md) on 1 January 2027, together with the live public browser wallet payment, pre-upgrade note spends, eight-payment CLI matrix, and on-chain negative checks. Every transaction in this run uses Solana v2 packets (`0x82`, 8,192-byte cap, SIMD-0385 split layout) fee-paid and signed exclusively by post-quantum ML-DSA-44 accounts under SIMD-0759 (`scheme = 0x01`, FIPS 204, 3,734-byte typed signatures), with zero Ed25519 signers anywhere in the run.
+
+All program IDs, `ProgramData` accounts, pool masters, lanes, vaults, note trees, and on-chain Program Metadata accounts remained in place without closing, recreating, or migrating any pool. The existing Edgenet SOL pool (`11.578891` SOL across `130` leaves including real depositors' notes) and bump-241 SPL pool (`2,284,000` raw units across `15` leaves) were preserved bit for bit across the upgrade. No deposit limit was created or set on either Edgenet pool (`limits_account = None` before, after, and at the end of acceptance). The live public demo (`aspis-v2-demo`), ML-DSA-44 Kora relayer gateway (`aspis-v2-gateway-edgenet`), and ML-DSA-44 checkpoint keeper (`aspis-v2-keeper-edgenet`) remained running throughout with zero restarts or reconfigurations.
+
+Quantities below are measured on Edgenet unless marked as derived by arithmetic or taken from a LiteSVM reference. All builds and on-chain runs executed on `BUILD_HOST` inside individual `systemd-run --user --scope` cgroups (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j 2`, release mode) with zero swaps.
+
+## 1. Programs, in-place upgrades, and before/after state
+
+Before building or upgrading, `bash docs/v2-128/pin10rc/pin_check10.sh .` passed (`PIN_CHECK10: PASS`). Rebuilding the carrier-matched Pool (`ASPIS_DELIVERY_CARRIER_ID = BnhsW8pPs7ueDwo3z2dKvPyUxSDyuzn1bD326F2Tdrh1`) under Profile N with crates.io `solmath-fields = "=0.1.0"` produced a `339,864`-byte ELF (`ece9fb02fd91dd42…`, zero frame diagnostics) differing from the canonical V2-PIN-10 Pool (`d438bf3c9e0187f8…`) in exactly 32 bytes within offsets `0x17fe4` to `0x1806f`. Rebuilding the ID-bound Edgenet verifier (`ASPIS_R1_POOL_PROGRAM_ID = A1QBiZMfVyj2WuV3PmCHzEhASujSoAhsiojM19a8yZcg`, `ASPIS_R1_REGISTRY_PROGRAM_ID = 68yiDoLEye3WwbNfqscsMimdLEyDrDsUB91skkUZ2jxU`) under Profile N produced a `732,504`-byte ELF (`7be9554eee57a565…`, zero frame diagnostics) differing from canonical unbound V2-PIN-10 (`cab013196e4ffb28…`) in 64 bytes within offsets `0xf0` to `0x12f`. The Registry (`0ff3ed91…`), Upload (`cd59a36c…`), Carrier (`36fc201b…`), and negative-test Carrier2 (`36fc201b…`) binaries are byte-identical to V2-PIN-9 and were left untouched.
+
+Before upgrading, I deposited one `100`-unit note on the SOL pool ([`c2a33f05…`](https://explorer.solana.com/tx/c2a33f056b0ddc4c21aa043504cea98df84900feef66f61d30692233341fa81f?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com), `742,825` CU under PIN-9) and one `100`-unit note on the bump-241 SPL pool ([`7b98466d…`](https://explorer.solana.com/tx/7b98466d2a187c9d3b34b7caa1df891e1198e6bf329bacda78c92de7bc09585a?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com), `745,301` CU under PIN-9) so post-upgrade acceptance could spend pre-upgrade notes on both pools ([pre_deposits.json](edgenet10/evidence/pre_deposits.json)). I then captured the finalised pre-upgrade state at slot `4194027` ([pre_upgrade_state.json](edgenet10/evidence/pre_upgrade_state.json)).
+
+Using `pq_ops_up` with the ML-DSA-44 upgrade authority `EpK5o1nH1Luf2RQ31mmbjS5HwJ36cSJBmxTaZGqGMJns`, I extended Pool `ProgramData` (`5XaFrKcT9PzMvPTXxgib8r8bkLsmbVu9LnipQJRgv6my`) by `26,152` bytes via `BPFLoaderUpgradeable::ExtendProgram` ([`357d2ba4…`](https://explorer.solana.com/tx/357d2ba4ef0bdca07b6ee03d79370248d2dc5d80c63bf23f7ec23236a13f12a9?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com), slot `4194069`, `2,520` CU, `3,960` wire bytes, [extend_pool.json](edgenet10/evidence/extend_pool.json)). I then upgraded the Pool in place (`95` ML-DSA-44 v2 write transactions in `14.07 s`, [`9008b4b0…`](https://explorer.solana.com/tx/9008b4b04ef8afc33cd8917843690a3819b876267d7e4c5a53a70704a4734f93?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com), slot `4194165`, `2,370` CU, `4,023` wire bytes, [upgrade_pool.json](edgenet10/evidence/upgrade_pool.json)) and upgraded the Verifier in place (`204` write transactions in `29.11 s`, [`8655a7b2…`](https://explorer.solana.com/tx/8655a7b2e2ad835e60f4a623d317a65b77acc1630d51801fdc38c889e5d76e2e?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com), slot `4194317`, `2,370` CU, `4,023` wire bytes, [upgrade_verifier.json](edgenet10/evidence/upgrade_verifier.json)). Shrinking the Verifier by `124,720` bytes refunded `868,051,200` lamports in `ProgramData` rent, while extending the Pool by `26,152` bytes locked `182,017,920` lamports, yielding a net rent return of `684,503,280` lamports (`+0.684503` SOL after transaction fees) to the ML-DSA-44 authority (`42,017,986,320` to `42,702,489,600` lamports).
+
+Dumping all five active programs at finalised slot `4194324` ([post_upgrade_state.json](edgenet10/evidence/post_upgrade_state.json)) confirmed exact SHA-256 matches with zero trailing bytes on both upgraded binaries, unchanged `ProgramData` addresses and ML-DSA-44 upgrade authority, and byte-identical `Registry`, `Upload`, and `Carrier` binaries. Wire auditing the extend and both upgrade transactions confirmed `version == 2`, version byte `0x82`, and ML-DSA-44 scheme `0x01`.
+
+| Program | Action | Program ID / ProgramData | ELF bytes (before / after) | Deploy slot (before / after) | Dump SHA-256 (after) |
+|---|---|---|---|---|---|
+| Pool (carrier variant) | Extended (+26,152 B), upgraded in place | [`A1QBiZMf…`](https://explorer.solana.com/address/A1QBiZMfVyj2WuV3PmCHzEhASujSoAhsiojM19a8yZcg?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) / `5XaFrKcT…` | 313,712 / 339,864 | 3244939 / 4194165 | `ece9fb02fd91dd42d528347f5631a8a5d5399f9ed9200509ea01a359b450c3b5` |
+| Verifier (ID-bound) | Upgraded in place (-124,720 B) | [`J9VGSXvA…`](https://explorer.solana.com/address/J9VGSXvAC1t5XgtJHEj5rsBfgQQvfNEm5FS1Q6neXk4T?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) / `2FqP49Mi…` | 857,224 / 732,504 | 3245450 / 4194317 | `7be9554eee57a565af9c82f2e0bdbef0f9beb5425dd0835726c08b34cc838829` |
+| Registry | Unchanged (byte-identical to PIN-9) | [`68yiDoLE…`](https://explorer.solana.com/address/68yiDoLEye3WwbNfqscsMimdLEyDrDsUB91skkUZ2jxU?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) / `Bgt3LX1F…` | 179,312 / 179,312 | 3033829 / 3033829 | `0ff3ed91a16fe3b3a30e5a3a6eec09dba9f4d10827c04fc4ec0966d97d01c328` |
+| Upload | Unchanged (byte-identical to PIN-9) | [`HdF6Srqh…`](https://explorer.solana.com/address/HdF6SrqhJLyDqFo82GjjYL7s9jVNoYCQPY2VENNrFhoo?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) / `FqodtVb3…` | 19,512 / 19,512 | 3033847 / 3033847 | `cd59a36ca0425310b96e25a7908f2bdd6bb848af65ac9b324bcea10c7ac7071f` |
+| Carrier (`spl-noop`) | Unchanged (byte-identical to PIN-9) | [`BnhsW8pP…`](https://explorer.solana.com/address/BnhsW8pPs7ueDwo3z2dKvPyUxSDyuzn1bD326F2Tdrh1?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) / `Cxt9LR3S…` | 15,408 / 15,408 | 3033861 / 3033861 | `36fc201be75f111077449c2b9e49928e01e0c44bf4612963992bc0634875953b` |
+
+| Pool state invariant (measured, finalised) | Before upgrade (slot 4194027) | After upgrade (slot 4194324) | Match |
+|---|---:|---:|---|
+| SOL master SHA-256 (`F8fePins…`) | `15711e5eb832de2f…` | `15711e5eb832de2f…` | exact |
+| SOL vault balance (`2yBA9WwM…`, lamports) | 11,578,890,880 | 11,578,890,880 | exact |
+| SOL leaves / next checkpoint seq | 130 / 93 | 130 / 93 | exact |
+| SOL global root (checkpoint 92) | `deafc8698aa63404…` | `deafc8698aa63404…` | exact |
+| SOL limits PDA (`LhzwaAed…`) | unset (`None`) | unset (`None`) | exact |
+| SPL master SHA-256 (`HiXDnUtG…`) | `e2893b41ca7b4362…` | `e2893b41ca7b4362…` | exact |
+| SPL vault balance (`EC4Q4n1R…`, raw) | 2,284,000 | 2,284,000 | exact |
+| SPL leaves / next checkpoint seq | 15 / 7 | 15 / 7 | exact |
+| SPL global root (checkpoint 6) | `a4c7b20e64589551…` | `a4c7b20e64589551…` | exact |
+| SPL limits PDA (`6iG6H1Rq…`) | unset (`None`) | unset (`None`) | exact |
+
+## 2. Live public browser wallet test (unchanged live Edgenet demo)
+
+Without modifying, rebuilding, or restarting `aspis-v2-demo.service`, `aspis-v2-gateway-edgenet.service`, or `aspis-v2-keeper-edgenet.service`, headless Chromium drove the live public URL `https://aspis.djbmaths.uk/demo/edgenet/` (`crossOriginIsolated = true`, 8-thread SharedArrayBuffer proving, unchanged Client R19 ML-DSA-44 WASM) through ML-DSA-44 funding, deposit, live keeper checkpointing, private transfer through `https://aspis.djbmaths.uk/relay/edgenet`, and withdrawal to a fresh empty ML-DSA-44 address ([browser_live_edgenet.json](edgenet10/evidence/browser_live_edgenet.json), `36.11 s`, `107,012 KiB` peak RSS, 0 swaps, 0 page exceptions). Every transaction audited on chain as Solana v2 (`0x82`) with `100%` ML-DSA-44 (`0x01`) and zero Ed25519 signers.
+
+| Browser stage (live `https://aspis.djbmaths.uk/demo/edgenet/`, measured) | CU | Wire (B) | Proof (s) | Wall (s) | Slot | Transaction |
+|---|---:|---:|---:|---:|---:|---|
+| Direct ML-DSA-44 funding (0.100 SOL) | 150 | 3,898 | - | 0.541 | 4194449 | [`9f72e2df…`](https://explorer.solana.com/tx/9f72e2df299ee42fe45a52e4f91e45bb0749b35815ca4da86d31aee7b3a73298?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| Browser WASM deposit (`AS2D`, 0.080 SOL, limits unset) | 242,285 | 4,271 | - | 5.078 | 4194488 | [`7fcd05c7…`](https://explorer.solana.com/tx/7fcd05c7b40652c307f54baed44ada68578d2ade199049a6716c2768a633be39?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| Live keeper checkpoint seq 93 (`AS2C`) | 114,691 | 4,228 | - | - | 4194496 | [`9d575ba1…`](https://explorer.solana.com/tx/9d575ba157f8d081396d512e06fd7e67529faa5a15c1360bcb3b11a0cf4ed323?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| Private transfer (0.030 SOL, live ML-DSA-44 Kora, 16 uploads) | 1,021,131 | 6,397 | 3.889 | 7.303 | 4194547 | [`fc6ed85a…`](https://explorer.solana.com/tx/fc6ed85ac13b718d4c7e024df0944b38210a1af0f0819ceeab3c2ac4ee73bd7c?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| Live keeper checkpoint seq 94 (`AS2C`) | 114,982 | 4,228 | - | - | 4194556 | [`e83bc279…`](https://explorer.solana.com/tx/e83bc2790cbb7afe27f5685d85704f14ba889a65cf238d45e451a7f55f8943c4?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| Withdrawal to empty ML-DSA-44 address (0.020 SOL, live Kora, 16 uploads) | 1,025,312 | 5,182 | 3.229 | 7.198 | 4194606 | [`444fc191…`](https://explorer.solana.com/tx/444fc1919ee8c2f6fc9722c178fad1f851c5ce210fd0d6e004d6a931956f7da0?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+
+Browser deposit compute dropped from `751,833` CU on [V2-PIN-9](EDGENET9.md) to `242,285` CU (`-509,548` CU), keeper checkpoint compute dropped from `264,098` CU to `114,691` and `114,982` CU (`-149,407` CU), and browser private transfer compute dropped from `1,157,427` CU to `1,021,131` CU (`-136,296` CU). The empty destination received exactly `20,000,000` lamports and the SOL pool vault increased by exactly `+40,000,000` lamports (`11,578,890,880` to `11,618,890,880`).
+
+## 3. Pre-upgrade note spends and eight-payment CLI matrix
+
+Both pre-upgrade notes deposited under V2-PIN-9 spent cleanly on the upgraded programs using the unchanged PIN-9 ML-DSA-44 `cli_wallet_v2` and `relayer_v2` binaries ([acceptance_edgenet10.json](edgenet10/evidence/acceptance_edgenet10.json)). For the post-upgrade eight-payment CLI matrix (SOL and bump-241 SPL, transfers and withdrawals), `AS2D` deposits used the PIN-10 ML-DSA-44 `cli_wallet_v2` and `cosigner_v2` binaries (appending the unset trailing `["aspis-deposit-limits", master]` read-only PDA), while all scans, 24-word recovery-phrase restoration (`wallet-sol-a2` recovered exact balance `163`), and spends ran with unchanged PIN-9 `cli_wallet_v2`, `relayer_v2`, and `keeper_v2`. Because Client R19 `aspis-pay` does not yet implement native ML-DSA-44 v2 submission for `Cluster::Edgenet`, the fee-37 relayer path ran through `funding.key`-funded `relayer_v2` (`fee = 37` paid to `payout`) and the fee-0 user-paid path ran through a local `user.key`-funded loopback `relayer_v2` (`fee = 0`, every staging, settlement, and close transaction fee-paid and signed by the user's own ML-DSA-44 key `GwNHFXpS…`). Every verification and settlement executed inside one ML-DSA-44 v2 transaction well below 1,300,000 CU.
+
+| Pool | Operation | Path | Fee | CU (measured) | Headroom to 1,300,000 | Wire (B) | Slot | Transaction |
+|---|---|---|---:|---:|---:|---:|---:|---|
+| SOL | Pre-upgrade note spend (dep `c2a33f05…`) | relayer (PIN-9 CLI) | 0 | 1,018,134 | 281,866 | 6,331 | 4198402 | [`631f66f5…`](https://explorer.solana.com/tx/631f66f54b720e7b817d14805830e7d2431dbf0080429988e339523ad4304c89?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| SPL | Pre-upgrade note spend (dep `7b98466d…`) | relayer (PIN-9 CLI) | 0 | 1,017,755 | 282,245 | 6,331 | 4198597 | [`cb0bed07…`](https://explorer.solana.com/tx/cb0bed07f85e73842bfbe0bc9619a45ba2468a4b06b523fc04d6ba02c1d0e25b?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| SOL | Deposit 300 (`AS2D`, limits unset) | direct | - | 240,888 | 1,059,112 | 4,271 | 4198611 | [`a7a74da4…`](https://explorer.solana.com/tx/a7a74da468923a1577882ac22c23f7d2622aec3c5725c5e8eb5ea549c3e59c69?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| SPL | Deposit 300 (`AS2D`, cosigned, limits unset) | cosigner (2 signers) | - | 240,068 | 1,059,932 | 8,099 | 4202047 | [`a0bd7fce…`](https://explorer.solana.com/tx/a0bd7fcedf493b463fb66bf8191099d6ba02ddfe1c32aeef1a9ae1ef8f2f5a24?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| SPL | Checkpoint seq 7 (`AS2C`) | keeper | - | 116,048 | 1,183,952 | 4,228 | 4202098 | [`4aa98233…`](https://explorer.solana.com/tx/4aa9823306493479dd35f6bc1f384b475fac95314fa060f5b30f14d4ed3da28d?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| SOL | Transfer 100 | relayer | 37 | 1,022,536 | 277,464 | 6,397 | 4199071 | [`4ccf32b0…`](https://explorer.solana.com/tx/4ccf32b0ac14bd8b033e0531f4e1d048748cca9a0cab422978f4c5e673f5ef1f?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| SOL | Transfer 80 | user-paid fee 0 | 0 | 1,019,298 | 280,702 | 6,331 | 4201472 | [`a44a8dca…`](https://explorer.solana.com/tx/a44a8dca3b2113536c269dfc31561ad161f26601b6bafd8b439b8b8a98181872?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| SOL | Withdrawal 30 | relayer | 37 | 1,022,545 | 277,455 | 5,182 | 4201934 | [`f6956c15…`](https://explorer.solana.com/tx/f6956c151dc93df71348d4c72b78a40e2025c0cc08a998d1c28081f58a454de9?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| SOL | Withdrawal 20 | user-paid fee 0 | 0 | 1,021,029 | 278,971 | 5,149 | 4202030 | [`e39f88c1…`](https://explorer.solana.com/tx/e39f88c1dc0a86f52ca5306dea8d75a0aab2ad85d766a94a4d2f5a18a82f06f6?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| SPL | Transfer 100 | relayer | 37 | 1,031,168 | 268,832 | 6,496 | 4202164 | [`ad3d761a…`](https://explorer.solana.com/tx/ad3d761a3fc3ad7e086e45bb3cdc698528ddb11e81d4d2e01c0b4544c3f0584a?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| SPL | Transfer 80 | user-paid fee 0 | 0 | 1,018,866 | 281,134 | 6,331 | 4202245 | [`405ab42d…`](https://explorer.solana.com/tx/405ab42d6d82db8d7bedfe45663ac11475af3ce28012be5a73c2a2a3a90a0e13?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| SPL | Withdrawal 30 | relayer | 37 | 1,036,813 | 263,187 | 5,281 | 4202366 | [`f0a95719…`](https://explorer.solana.com/tx/f0a9571993b858951353878c345dd09fd87c854674810415d1549378517feaba?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| SPL | Withdrawal 20 | user-paid fee 0 | 0 | 1,033,600 | 266,400 | 5,248 | 4202443 | [`80005eec…`](https://explorer.solana.com/tx/80005eecb7c6732e3223ac6a0e4ee959546ee61c04fa07c8bb441e00357622b7?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+
+Peak verify-and-settle compute on Edgenet is `1,036,813` CU (measured on the bump-241 SPL fee-37 withdrawal, leaving `263,187` CU below `1,300,000`, a reduction of `137,307` CU from the `1,174,120` CU peak in [EDGENET9](EDGENET9.md) and below the `1,059,361` CU V2-PIN-10 LiteSVM adversarial peak).
+
+| Operation (Edgenet, measured) | V2-PIN-9 CU | V2-PIN-10 CU | Delta (derived) |
+|---|---:|---:|---:|
+| SOL deposit (`AS2D`) | 739,892 | 240,888 | -499,004 |
+| SPL deposit (`AS2D`, bump 241, cosigned) | 746,769 | 240,068 | -506,701 |
+| Checkpoint (`AS2C`) | 264,098 to 266,986 | 114,691 to 116,048 | -149,407 to -150,938 |
+| Peak verify + settle (`ASQ2`, bump-241 SPL wd fee 37) | 1,174,120 | 1,036,813 | -137,307 |
+| Browser SOL deposit (`AS2D`, live public demo) | 751,833 | 242,285 | -509,548 |
+| Browser SOL transfer (`ASQ2`, live public demo) | 1,157,427 | 1,021,131 | -136,296 |
+
+## 4. Negatives and retired width-8 instructions
+
+Fourteen signed ML-DSA-44 v2 negative transactions ran on Edgenet with `skipPreflight = true` ([acceptance_edgenet10.json](edgenet10/evidence/acceptance_edgenet10.json)). No deposit-limits write was ever submitted by the upgrade authority (`as2l_non_authority` used the non-authority `user.key`, confirming rejection with `0x41532044` and `limits_account = None`). Every rejection confirmed on chain as Solana v2 (`0x82`, ML-DSA-44 `0x01`, zero Ed25519 signers) with the expected error code and left the master, all eight lanes, and vault byte-identical (`state_unchanged = true`).
+
+| Case | Result | CU (measured) | Wire (B) | Slot | Transaction |
+|---|---|---:|---:|---:|---|
+| `retired_pool_as8i` | `InvalidInstructionData` | 675 | 3,930 | 4202461 | [`1b532c8f…`](https://explorer.solana.com/tx/1b532c8fa50d212d5f48a3251cbbf2fd8ea4c1800c88d8328a33630c692f2b37?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `retired_pool_as8c` | `InvalidInstructionData` | 2,062 | 4,224 | 4202468 | [`2d10f8e9…`](https://explorer.solana.com/tx/2d10f8e958c41790643ff67ea6e39467a99e59f9e5ecd845a26ee38e7b88a183?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `retired_pool_as8d` | `InvalidInstructionData` | 1,367 | 4,267 | 4202474 | [`c3bde5a6…`](https://explorer.solana.com/tx/c3bde5a6347c275310d94ea9ff0970584a0d406327c5276343a7b674d564bd9d?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `retired_pool_asq8` | `InvalidInstructionData` | 2,475 | 4,748 | 4202481 | [`3d82c4ca…`](https://explorer.solana.com/tx/3d82c4ca068026d89eb3e95503745d1acd680ed3d6c2b150df06eebd9b051a78?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `retired_verifier_stage1_3_10` | `InvalidInstructionData` | 28 | 3,854 | 4202488 | [`6dadc568…`](https://explorer.solana.com/tx/6dadc568b9b633549b821ad4c58137494b31e75e114898595f9229542ca5d547?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `retired_verifier_stage1_3_11` | `InvalidInstructionData` | 28 | 3,854 | 4202498 | [`9c43557d…`](https://explorer.solana.com/tx/9c43557d4c8d08f3ba9a089f592d2d87a44519b27cf940176e98458dbe76aa7d?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `retired_verifier_asq8` | `InvalidInstructionData` | 36 | 4,281 | 4202508 | [`9f6945ae…`](https://explorer.solana.com/tx/9f6945ae965699c51a43a8769d1e1acdfbb54c3ccd1f23c5ce723744e7815809?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `old_pin9_as2d_list` (omits limits PDA) | `NotEnoughAccountKeys` | 224,801 | 4,234 | 4202518 | [`473ee5c8…`](https://explorer.solana.com/tx/473ee5c8f2b38cf4d6eb08b89b788779890b9e33482fc3a6c7c6c3187dfe9603?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `substituted_limits_pda` | `Custom(1095966787)` (`0x41532043`) | 238,163 | 4,267 | 4202525 | [`fd925a7d…`](https://explorer.solana.com/tx/fd925a7d7d222ace4ee5d48517ff742a28b73f504982c37e2b995e2f60102099?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `as2l_non_authority` | `Custom(1095966788)` (`0x41532044`) | 5,096 | 4,009 | 4202535 | [`a7c75a8d…`](https://explorer.solana.com/tx/a7c75a8d536dc7dbc4bd4f2338d0f917c2a3f7cf598ac3fa8f8fdaf942a464fe?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `replay_asq2_closed_staging` (expired) | `Custom(1095966779)` (`0x4153203B`) | 13,196 | 4,748 | 4202545 | [`a63d3c3c…`](https://explorer.solana.com/tx/a63d3c3cc3c5ea1f67d0e38edbfc74171f190eff9472335f0fe066851246af0f?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `expiry` (`--expiry-window 0`) | `Custom(1095966779)` (`0x4153203B`) | 13,286 | 6,331 | 4202653 | [`3cc1d28c…`](https://explorer.solana.com/tx/3cc1d28cb903f78a20f3eecdea54ea0a97222cba239156056759b20a37e0c1bf?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `wrong_carrier` (Carrier2) | `Custom(1095966776)` (`0x41532038`) | 16,546 | 6,331 | 4203706 | [`fcac5cf2…`](https://explorer.solana.com/tx/fcac5cf257993c6bb1b7ac7e51318c64f93924bbf04a74564d450ff5725769b3?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+| `old_noop_carrier` (legacy SPL Noop) | `ProgramAccountNotFound` | 0 | 6,331 | 4204772 | [`2c1445a9…`](https://explorer.solana.com/tx/2c1445a97a9dbc6f3419506ff6b871daa3ef4b044b12db0ae2d3e0c83fdd745f?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com) |
+
+Auditing all `27` CLI acceptance transactions plus all `6` live browser transactions and the `3` upgrade and extend transactions directly from finalised wire bytes confirmed `all_mldsa44_v2 = true` and `ed25519_signers_total = 0`.
+
+## 5. On-chain Program Metadata
+
+All five canonical `security` metadata accounts under `ProgM6JCCvbYkfKqJYHePx4xxSUSqJp7rh8Lyv7nk7S` already pointed to `main` with no pin-specific version string ([EDGENET9](EDGENET9.md#5-on-chain-program-metadata)). Comparing [pre_upgrade_state.json](edgenet10/evidence/pre_upgrade_state.json) against [post_upgrade_state.json](edgenet10/evidence/post_upgrade_state.json) and [final_state.json](edgenet10/evidence/final_state.json) confirmed all five metadata accounts remained byte-identical across the in-place upgrades (`CAkJ23KB…` 278 B `3c7aced3…` for Pool, `6WsP7tnE…` 282 B `d66e057e…` for Verifier, `FenH8MAd…` 280 B `4f8bea80…` for Registry, `7SJegPnX…` 278 B `2a286a3c…` for Upload, `5W27nKga…` 278 B `fdfc5840…` for Carrier), so no metadata rewrite was required.
+
+## 6. Wallet balances, invariance, and provenance
+
+At finalised slot `4205762` ([final_state.json](edgenet10/evidence/final_state.json)), both Edgenet pools remained unrestricted (`limits_account = None`): SOL vault `11,794,890,880` lamports (`11.794891` SOL, `139` leaves, next checkpoint sequence `102`); SPL vault `2,460,000` raw units (`21` leaves, next checkpoint sequence `11`). Live `aspis-v2-keeper-edgenet.service` reported `last_cu = 115,176`, `last_sequence = 101`, `total_errors = 0`, `status = "ok"`.
+
+| ML-DSA-44 authority checkpoint (finalised, measured) | Slot | Authority lamports (`EpK5o1nH…`) | SOL |
+|---|---:|---:|---:|
+| Pre-upgrade snapshot | 4194027 | 42,017,986,320 | 42.017986 |
+| Post-upgrade snapshot (net `+0.684503` SOL ProgramData rent refund) | 4194324 | 42,702,489,600 | 42.702490 |
+| Final snapshot (after browser funding `-0.100005` SOL and acceptance) | 4205762 | 42,602,484,600 | 42.602485 |
+
+Final ML-DSA-44 wallet balances across all seven accounts (`67,008,752,920` lamports total, [acceptance_edgenet10.json](edgenet10/evidence/acceptance_edgenet10.json)): `payer` (`EpK5o1nH…`) `42.602485` SOL, `funding` (`GZPDV4FM…`) `16.901768` SOL, `user` (`GwNHFXpS…`) `5.834505` SOL, `payout` (`7QTz5wAd…`) `0.719995` SOL, `dest37` (`C4yJzehf…`) `0.630000` SOL, `dest0` (`BWvP9Mfv…`) `0.320000` SOL, and `governance` (`DGGQH6kJ…`) `0` SOL.
+
+Branch `v2-128-deploy10`, V2-PIN-10 record commit `95b20490336`, base Rust commit `43efee80665356da7e07ca4cbb9617f7f1f01cbc`, preflight `bash docs/v2-128/pin10rc/pin_check10.sh .`. All builds and runs executed on `BUILD_HOST` in capped `systemd-run --user --scope` cgroups (`MemoryHigh=6G`, `MemoryMax=8G`, `MemorySwapMax=0`, `-j 2`, release mode) with zero swaps ([edgenet10_builds.tsv](edgenet10/evidence/edgenet10_builds.tsv), [edgenet10_runs.tsv](edgenet10/evidence/edgenet10_runs.tsv)): five build commands totalling `232.65 s` wall time and `655,944 KiB` peak RSS, and six on-chain commands totalling `1,112.99 s` wall time and `107,012 KiB` peak RSS. All scratch Rust source and Cargo target directories on `BUILD_HOST` were deleted after completion while keeping all key files intact.

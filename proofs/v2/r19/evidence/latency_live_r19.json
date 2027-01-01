@@ -1,0 +1,1033 @@
+{
+  "ok": true,
+  "measured_utc": "2027-01-01T07:35Z\u201307:42Z",
+  "live_preflight": {
+    "devnet_get_status": 200,
+    "edgenet_get_status": 200,
+    "isolation_headers_verified": {
+      "cross-origin-embedder-policy": "require-corp",
+      "cross-origin-opener-policy": "same-origin",
+      "cross-origin-resource-policy": "same-origin"
+    },
+    "gateway_devnet_health": "ok",
+    "gateway_edgenet_health": "ok",
+    "relay_status_ok": true
+  },
+  "runs": {
+    "measure_devnet_run1": {
+      "exit": 0,
+      "wall_s": 65.91,
+      "peak_rss_kib": 106784,
+      "swap": 0
+    },
+    "measure_devnet_run2": {
+      "exit": 0,
+      "wall_s": 65.44,
+      "peak_rss_kib": 106356,
+      "swap": 0
+    },
+    "measure_edgenet_run1": {
+      "exit": 0,
+      "wall_s": 27.45,
+      "peak_rss_kib": 106228,
+      "swap": 0
+    },
+    "measure_edgenet_run2": {
+      "exit": 0,
+      "wall_s": 30.07,
+      "peak_rss_kib": 107084,
+      "swap": 0
+    },
+    "visitor_devnet_live": {
+      "exit": 0,
+      "wall_s": 51.52,
+      "peak_rss_kib": 106048,
+      "swap": 0
+    },
+    "visitor_edgenet_live": {
+      "exit": 0,
+      "wall_s": 34.65,
+      "peak_rss_kib": 106968,
+      "swap": 0
+    }
+  },
+  "before": {
+    "source": "proofs/v2/publicdemo/evidence/latency_breakdown.json",
+    "route": "https://aspis.djbmaths.uk/demo/ (live pre-fix R17/public-demo over Cloudflare HTTPS)",
+    "devnet": {
+      "transfer": {
+        "signature": "4PJTjadMjrCffbgac2vNuNRPfojBk146uNqgzkY2F5gh6Bd4ZQBzDEwVrVCYTz125w4QAnu22iUWjUHP4tj9AyD8",
+        "cu": 1162259,
+        "fee_ms": 51,
+        "ckpt_ms": 10931,
+        "ckpt_polls": 6,
+        "boot_ms": 786,
+        "pre_facts_ms": 0,
+        "prove_ms": 3556,
+        "account_prep_ms": 1524,
+        "open_ms": 2280,
+        "upload_sign_ms": 1163,
+        "upload_send_ms": 3705,
+        "upload_confirm_ms": 1325,
+        "upload_confirm_polls": 4,
+        "readback_ms": 0,
+        "settle_ms": 3098,
+        "blocking_close_ms": 3345,
+        "post_verify_ms": 509,
+        "receipt_ui_ms": 52,
+        "post_prove_subtotal_ms": 16948,
+        "wall_ms": 32331
+      },
+      "withdrawal": {
+        "signature": "67NemGAZUFHxknNfp6exJo6xM7E12rg6KCgAp4XQ8xgCu2WW5gWYboShPdMw3UKDd7Nn4WrTDtBpK6SvhC5kk8dy",
+        "cu": 1156214,
+        "fee_ms": 102,
+        "ckpt_ms": 154,
+        "ckpt_polls": 1,
+        "boot_ms": 791,
+        "pre_facts_ms": 916,
+        "prove_ms": 3355,
+        "account_prep_ms": 1525,
+        "open_ms": 1320,
+        "upload_sign_ms": 1008,
+        "upload_send_ms": 3696,
+        "upload_confirm_ms": 916,
+        "upload_confirm_polls": 3,
+        "readback_ms": 0,
+        "settle_ms": 3139,
+        "blocking_close_ms": 1922,
+        "post_verify_ms": 1115,
+        "receipt_ui_ms": 51,
+        "post_prove_subtotal_ms": 14640,
+        "wall_ms": 20015
+      }
+    },
+    "edgenet": {
+      "transfer": {
+        "signature": "46c9e6137536f4a015baf8ee3bd6bd6c6035a4d6c15830f1fb3621a51d9ab71b",
+        "cu": 1158915,
+        "fee_ms": 51,
+        "ckpt_ms": 356,
+        "ckpt_polls": 1,
+        "boot_ms": 741,
+        "pre_facts_ms": 0,
+        "prove_ms": 3606,
+        "account_prep_ms": 612,
+        "open_ms": 406,
+        "upload_sign_ms": 349,
+        "upload_send_ms": 1380,
+        "upload_confirm_ms": 51,
+        "upload_confirm_polls": 1,
+        "readback_ms": 0,
+        "settle_ms": 1329,
+        "blocking_close_ms": 863,
+        "post_verify_ms": 206,
+        "receipt_ui_ms": 52,
+        "post_prove_subtotal_ms": 5196,
+        "wall_ms": 10010
+      },
+      "withdrawal": {
+        "signature": "f22c6524cd4ae84dcfb526a6765de0cc832db28001789eaed8dd76aef1bdbf4f",
+        "cu": 1156308,
+        "fee_ms": 51,
+        "ckpt_ms": 305,
+        "ckpt_polls": 1,
+        "boot_ms": 744,
+        "pre_facts_ms": 292,
+        "prove_ms": 3401,
+        "account_prep_ms": 664,
+        "open_ms": 914,
+        "upload_sign_ms": 404,
+        "upload_send_ms": 1498,
+        "upload_confirm_ms": 408,
+        "upload_confirm_polls": 2,
+        "readback_ms": 0,
+        "settle_ms": 816,
+        "blocking_close_ms": 356,
+        "post_verify_ms": 407,
+        "receipt_ui_ms": 51,
+        "post_prove_subtotal_ms": 5468,
+        "wall_ms": 10334
+      }
+    }
+  },
+  "live_after": {
+    "tool": "proofs/v2/publicdemo/measure_latency.py (browser-devnet / browser-edgenet, script defaults)",
+    "route": "https://aspis.djbmaths.uk/demo/ and https://aspis.djbmaths.uk/demo/edgenet/ (live Client R19 demo + keep-alive Kora gateways over Cloudflare HTTPS/HTTP2)",
+    "devnet": {
+      "run1": {
+        "transfer": {
+          "signature": "2VjM8ECApUVhZTSAjPoSgprZqYNnmym3EDdge9zYgqTFkh5hPxB2y7VRVYPZGCeUCvZVjX5YFxVTnfjK7xus2CqG",
+          "cu": 1151286,
+          "proof_pk": "YDX81XyLHeMsiutRX8sraDD7KvK18RdCHzdAPgu8iMq",
+          "staging_account_closed_onchain": true,
+          "prover_mode": "sab-mt",
+          "prover_threads": 8,
+          "fee_ms": 103.9,
+          "ckpt_ms": 1913.6,
+          "ckpt_polls": 2,
+          "boot_ms": 788.7,
+          "pre_facts_ms": 0.0,
+          "prove_ms": 4171.3,
+          "account_prep_ms": 461.1,
+          "open_ms": 1370.2,
+          "upload_sign_ms": 507.5,
+          "upload_sign_n": 19,
+          "upload_sign_max_concurrent": 19,
+          "upload_sign_overlaps": 171,
+          "upload_send_ms": 820.4,
+          "upload_send_n": 19,
+          "upload_send_max_concurrent": 19,
+          "upload_send_overlaps": 171,
+          "upload_confirm_ms": 866.1,
+          "upload_confirm_polls": 4,
+          "readback_ms": 305.7,
+          "readback_calls": 1,
+          "settle_ms": 1271.1,
+          "blocking_close_ms": 0.0,
+          "background_close_fired": 1,
+          "post_verify_ms": 461.5,
+          "receipt_ui_ms": 52.3,
+          "post_prove_subtotal_ms": 6124.8,
+          "wall_ms": 13154.9,
+          "wall_ex_ckpt_ms": 11241.3,
+          "page_exceptions": []
+        },
+        "withdrawal": {
+          "signature": "2XEZSxCdbWb6mPUekEjezRHvkNTNcLUiYpY923CbsNpwYv9eRHNTdm74tTBgrNw95k6eudJDPUuP5oigkP2pgw8j",
+          "cu": 1157048,
+          "proof_pk": "HWPatcdYAXxjjy9hpTb4ieJ9ZiesXVDWodTksj5TXHuc",
+          "staging_account_closed_onchain": true,
+          "prover_mode": "sab-mt",
+          "prover_threads": 8,
+          "fee_ms": 53.7,
+          "ckpt_ms": 18236.8,
+          "ckpt_polls": 12,
+          "boot_ms": 796.3,
+          "pre_facts_ms": 153.1,
+          "prove_ms": 3864.1,
+          "account_prep_ms": 156.3,
+          "open_ms": 1168.1,
+          "upload_sign_ms": 506.7,
+          "upload_sign_n": 19,
+          "upload_sign_max_concurrent": 19,
+          "upload_sign_overlaps": 171,
+          "upload_send_ms": 856.9,
+          "upload_send_n": 19,
+          "upload_send_max_concurrent": 19,
+          "upload_send_overlaps": 171,
+          "upload_confirm_ms": 816.2,
+          "upload_confirm_polls": 4,
+          "readback_ms": 355.8,
+          "readback_calls": 1,
+          "settle_ms": 1316.7,
+          "blocking_close_ms": 0.0,
+          "background_close_fired": 1,
+          "post_verify_ms": 458.2,
+          "receipt_ui_ms": 51.5,
+          "post_prove_subtotal_ms": 5644.0,
+          "wall_ms": 28799.8,
+          "wall_ex_ckpt_ms": 10563.0,
+          "page_exceptions": []
+        }
+      },
+      "run2": {
+        "transfer": {
+          "signature": "3CAhFhuGE5g7XkGJxYLLgAVzcRUcaYYCpWgBiqM41336JqGgFiZrpqKmfE523GWpJMe3b8ssq7vZbjGKyBCfnN2M",
+          "cu": 1153871,
+          "proof_pk": "5HNribyH26joEY16bhBe1K1xU8cCcBD53MRThGEmLKoQ",
+          "staging_account_closed_onchain": true,
+          "prover_mode": "sab-mt",
+          "prover_threads": 8,
+          "fee_ms": 53.5,
+          "ckpt_ms": 3166.2,
+          "ckpt_polls": 3,
+          "boot_ms": 798.5,
+          "pre_facts_ms": 0.0,
+          "prove_ms": 4015.9,
+          "account_prep_ms": 512.2,
+          "open_ms": 1979.1,
+          "upload_sign_ms": 450.9,
+          "upload_sign_n": 19,
+          "upload_sign_max_concurrent": 19,
+          "upload_sign_overlaps": 171,
+          "upload_send_ms": 814.9,
+          "upload_send_n": 19,
+          "upload_send_max_concurrent": 19,
+          "upload_send_overlaps": 171,
+          "upload_confirm_ms": 865.6,
+          "upload_confirm_polls": 4,
+          "readback_ms": 304.8,
+          "readback_calls": 1,
+          "settle_ms": 1217.1,
+          "blocking_close_ms": 0.0,
+          "background_close_fired": 1,
+          "post_verify_ms": 460.2,
+          "receipt_ui_ms": 52.4,
+          "post_prove_subtotal_ms": 6716.4,
+          "wall_ms": 14803.1,
+          "wall_ex_ckpt_ms": 11636.9,
+          "page_exceptions": []
+        },
+        "withdrawal": {
+          "signature": "2r9hG9QTCJKFkqSmhxCpp37McS2pP7DK7XWmG48n1ovKfwg9BDwCZ92GBsCJhgr4dVJGRnfnKD1LjovimX37NqJ5",
+          "cu": 1154767,
+          "proof_pk": "AbDNmimGkiNvJSHH5a3ENufCXsTFLRqQFwwk7ojAWyfa",
+          "staging_account_closed_onchain": true,
+          "prover_mode": "sab-mt",
+          "prover_threads": 8,
+          "fee_ms": 54.2,
+          "ckpt_ms": 18339.7,
+          "ckpt_polls": 12,
+          "boot_ms": 792.0,
+          "pre_facts_ms": 152.8,
+          "prove_ms": 3559.7,
+          "account_prep_ms": 256.8,
+          "open_ms": 1825.7,
+          "upload_sign_ms": 454.2,
+          "upload_sign_n": 19,
+          "upload_sign_max_concurrent": 19,
+          "upload_sign_overlaps": 171,
+          "upload_send_ms": 922.4,
+          "upload_send_n": 19,
+          "upload_send_max_concurrent": 19,
+          "upload_send_overlaps": 171,
+          "upload_confirm_ms": 867.0,
+          "upload_confirm_polls": 4,
+          "readback_ms": 306.3,
+          "readback_calls": 1,
+          "settle_ms": 1219.7,
+          "blocking_close_ms": 0.0,
+          "background_close_fired": 1,
+          "post_verify_ms": 509.7,
+          "receipt_ui_ms": 52.1,
+          "post_prove_subtotal_ms": 6372.9,
+          "wall_ms": 29324.3,
+          "wall_ex_ckpt_ms": 10984.6,
+          "page_exceptions": []
+        }
+      }
+    },
+    "edgenet": {
+      "run1": {
+        "vault_before_lamports": 11358890880,
+        "vault_after_lamports": 11398890880,
+        "vault_delta_lamports": 40000000,
+        "transfer": {
+          "signature": "e929951dc0b9f1e932f977b6e61b100ecb54cc81b9c00f5db7cf61a8d45af5d8",
+          "cu": 1155511,
+          "proof_pk": "EEUc75orPwmJgsXCq6oZgxeYQ6VfELDR3FDGyni3tajq",
+          "staging_account_closed_onchain": true,
+          "prover_mode": "sab-mt",
+          "prover_threads": 8,
+          "fee_ms": 55.8,
+          "ckpt_ms": 103.4,
+          "ckpt_polls": 1,
+          "boot_ms": 697.1,
+          "pre_facts_ms": 0.0,
+          "prove_ms": 3910.5,
+          "account_prep_ms": 259.3,
+          "open_ms": 254.6,
+          "upload_sign_ms": 138.4,
+          "upload_sign_n": 16,
+          "upload_sign_max_concurrent": 16,
+          "upload_sign_overlaps": 120,
+          "upload_send_ms": 256.3,
+          "upload_send_n": 16,
+          "upload_send_max_concurrent": 16,
+          "upload_send_overlaps": 120,
+          "upload_confirm_ms": 255.2,
+          "upload_confirm_polls": 2,
+          "readback_ms": 153.3,
+          "readback_calls": 1,
+          "settle_ms": 864.1,
+          "blocking_close_ms": 0.0,
+          "background_close_fired": 1,
+          "post_verify_ms": 308.1,
+          "receipt_ui_ms": 2.2,
+          "post_prove_subtotal_ms": 2549.7,
+          "wall_ms": 7319.0,
+          "wall_ex_ckpt_ms": 7215.6,
+          "page_exceptions": []
+        },
+        "withdrawal": {
+          "signature": "e44d459f6437c6db617ae16ebb898f724604b6a90c4cfd94a5074d18719e5ccd",
+          "cu": 1160071,
+          "proof_pk": "6SanutdKhMEtB3Mc9owGRR4Mh6CJRfJQkudM8CH5gwzj",
+          "staging_account_closed_onchain": true,
+          "prover_mode": "sab-mt",
+          "prover_threads": 8,
+          "fee_ms": 53.4,
+          "ckpt_ms": 306.4,
+          "ckpt_polls": 1,
+          "boot_ms": 738.3,
+          "pre_facts_ms": 102.4,
+          "prove_ms": 3557.4,
+          "account_prep_ms": 52.2,
+          "open_ms": 305.3,
+          "upload_sign_ms": 134.5,
+          "upload_sign_n": 16,
+          "upload_sign_max_concurrent": 16,
+          "upload_sign_overlaps": 120,
+          "upload_send_ms": 252.0,
+          "upload_send_n": 16,
+          "upload_send_max_concurrent": 16,
+          "upload_send_overlaps": 120,
+          "upload_confirm_ms": 260.5,
+          "upload_confirm_polls": 2,
+          "readback_ms": 152.9,
+          "readback_calls": 1,
+          "settle_ms": 356.2,
+          "blocking_close_ms": 0.0,
+          "background_close_fired": 1,
+          "post_verify_ms": 256.7,
+          "receipt_ui_ms": 1.7,
+          "post_prove_subtotal_ms": 1779.3,
+          "wall_ms": 6539.2,
+          "wall_ex_ckpt_ms": 6232.8,
+          "page_exceptions": []
+        }
+      },
+      "run2": {
+        "vault_before_lamports": 11398890880,
+        "vault_after_lamports": 11438890880,
+        "vault_delta_lamports": 40000000,
+        "transfer": {
+          "signature": "a4d5c243203ae000b0d5b98e1423cce1330d4ed6295479b989f1f72e7771b6bc",
+          "cu": 1159568,
+          "proof_pk": "9FZfAoMfFRL9N8A1RCoFFRXns8ay8L7dirCd21mcczuh",
+          "staging_account_closed_onchain": true,
+          "prover_mode": "sab-mt",
+          "prover_threads": 8,
+          "fee_ms": 53.2,
+          "ckpt_ms": 1464.7,
+          "ckpt_polls": 2,
+          "boot_ms": 746.9,
+          "pre_facts_ms": 0.0,
+          "prove_ms": 3864.2,
+          "account_prep_ms": 105.8,
+          "open_ms": 762.3,
+          "upload_sign_ms": 98.9,
+          "upload_sign_n": 16,
+          "upload_sign_max_concurrent": 16,
+          "upload_sign_overlaps": 120,
+          "upload_send_ms": 210.7,
+          "upload_send_n": 16,
+          "upload_send_max_concurrent": 16,
+          "upload_send_overlaps": 120,
+          "upload_confirm_ms": 102.2,
+          "upload_confirm_polls": 1,
+          "readback_ms": 154.2,
+          "readback_calls": 1,
+          "settle_ms": 355.1,
+          "blocking_close_ms": 0.0,
+          "background_close_fired": 1,
+          "post_verify_ms": 254.8,
+          "receipt_ui_ms": 51.3,
+          "post_prove_subtotal_ms": 2055.3,
+          "wall_ms": 8236.0,
+          "wall_ex_ckpt_ms": 6771.3,
+          "page_exceptions": []
+        },
+        "withdrawal": {
+          "signature": "34f0e58d5ebb8498897617e238ed3343b4abc4088b58b44746005513a801a5b0",
+          "cu": 1156885,
+          "proof_pk": "FLAt4KKmfNXDMtVDBD1pFUwAD3MWpSjeohjPWdU9py9R",
+          "staging_account_closed_onchain": true,
+          "prover_mode": "sab-mt",
+          "prover_threads": 8,
+          "fee_ms": 52.9,
+          "ckpt_ms": 1606.2,
+          "ckpt_polls": 2,
+          "boot_ms": 738.6,
+          "pre_facts_ms": 102.4,
+          "prove_ms": 3310.7,
+          "account_prep_ms": 105.0,
+          "open_ms": 812.4,
+          "upload_sign_ms": 83.3,
+          "upload_sign_n": 16,
+          "upload_sign_max_concurrent": 16,
+          "upload_sign_overlaps": 120,
+          "upload_send_ms": 254.7,
+          "upload_send_n": 16,
+          "upload_send_max_concurrent": 16,
+          "upload_send_overlaps": 120,
+          "upload_confirm_ms": 255.8,
+          "upload_confirm_polls": 2,
+          "readback_ms": 204.2,
+          "readback_calls": 1,
+          "settle_ms": 356.5,
+          "blocking_close_ms": 0.0,
+          "background_close_fired": 1,
+          "post_verify_ms": 308.6,
+          "receipt_ui_ms": 52.4,
+          "post_prove_subtotal_ms": 2391.0,
+          "wall_ms": 8254.9,
+          "wall_ex_ckpt_ms": 6648.7,
+          "page_exceptions": []
+        }
+      }
+    }
+  },
+  "deltas": {
+    "devnet": {
+      "transfer": {
+        "post_prove_before_ms": 16948.0,
+        "post_prove_after_run1_ms": 6124.8,
+        "post_prove_after_run2_ms": 6716.4,
+        "post_prove_delta_run1_ms": -10823.2,
+        "post_prove_delta_run2_ms": -10231.6,
+        "post_prove_reduction_pct_run1": 63.9,
+        "post_prove_reduction_pct_run2": 60.4,
+        "wall_before_ms": 32331.0,
+        "wall_after_run1_ms": 13154.9,
+        "wall_after_run2_ms": 14803.1,
+        "wall_ex_ckpt_before_ms": 21400.0,
+        "wall_ex_ckpt_after_run1_ms": 11241.3,
+        "wall_ex_ckpt_after_run2_ms": 11636.9
+      },
+      "withdrawal": {
+        "post_prove_before_ms": 14640.0,
+        "post_prove_after_run1_ms": 5644.0,
+        "post_prove_after_run2_ms": 6372.9,
+        "post_prove_delta_run1_ms": -8996.0,
+        "post_prove_delta_run2_ms": -8267.1,
+        "post_prove_reduction_pct_run1": 61.4,
+        "post_prove_reduction_pct_run2": 56.5,
+        "wall_before_ms": 20015.0,
+        "wall_after_run1_ms": 28799.8,
+        "wall_after_run2_ms": 29324.3,
+        "wall_ex_ckpt_before_ms": 19861.0,
+        "wall_ex_ckpt_after_run1_ms": 10563.0,
+        "wall_ex_ckpt_after_run2_ms": 10984.6
+      }
+    },
+    "edgenet": {
+      "transfer": {
+        "post_prove_before_ms": 5196.0,
+        "post_prove_after_run1_ms": 2549.7,
+        "post_prove_after_run2_ms": 2055.3,
+        "post_prove_delta_run1_ms": -2646.3,
+        "post_prove_delta_run2_ms": -3140.7,
+        "post_prove_reduction_pct_run1": 50.9,
+        "post_prove_reduction_pct_run2": 60.4,
+        "wall_before_ms": 10010.0,
+        "wall_after_run1_ms": 7319.0,
+        "wall_after_run2_ms": 8236.0,
+        "wall_ex_ckpt_before_ms": 9654.0,
+        "wall_ex_ckpt_after_run1_ms": 7215.6,
+        "wall_ex_ckpt_after_run2_ms": 6771.3
+      },
+      "withdrawal": {
+        "post_prove_before_ms": 5468.0,
+        "post_prove_after_run1_ms": 1779.3,
+        "post_prove_after_run2_ms": 2391.0,
+        "post_prove_delta_run1_ms": -3688.7,
+        "post_prove_delta_run2_ms": -3077.0,
+        "post_prove_reduction_pct_run1": 67.5,
+        "post_prove_reduction_pct_run2": 56.3,
+        "wall_before_ms": 10334.0,
+        "wall_after_run1_ms": 6539.2,
+        "wall_after_run2_ms": 8254.9,
+        "wall_ex_ckpt_before_ms": 10029.0,
+        "wall_ex_ckpt_after_run1_ms": 6232.8,
+        "wall_ex_ckpt_after_run2_ms": 6648.7
+      }
+    }
+  },
+  "visitor_tests": {
+    "devnet": {
+      "cluster": "devnet",
+      "demo_url": "https://aspis.djbmaths.uk/demo/",
+      "public_relay": "https://aspis.djbmaths.uk/relay/devnet",
+      "max_post_proving_ms": 12000.0,
+      "user_pubkey": "2puzoHuusPdYEoUESxPeT3kRfBcUzu16jcNw9rvgeb3x",
+      "empty_dest_pubkey": "HzkFqUFcFWGdSUPy18BUKxpne6B5R3qzy4Xjo5Xmjf2X",
+      "test_user_fund_sig": "2h5g8McdVTYaGj3YAYdphh9wP93RH1QwCJ82D87nDwCyote7LdVWfnarrnsjP2XwRSnq3GUtur79mABnzgGzpcop",
+      "wallet_detected_text": "Detected: Test Standard Wallet.",
+      "cross_origin_isolated": true,
+      "automatic_initial_state": {
+        "mode": "auto",
+        "withdrawal_fee_choice": "relayer",
+        "resolved_mode": "relayer",
+        "relayer": "https://aspis.djbmaths.uk/relay/devnet",
+        "relayer_protocol": "kora",
+        "withdrawal_relayer": "https://aspis.djbmaths.uk/relay/devnet",
+        "responsive_count": 1,
+        "fallback": false,
+        "tried": [
+          {
+            "base": "https://aspis.djbmaths.uk/relay/devnet",
+            "ok": true,
+            "protocol": "kora",
+            "transfer": 10,
+            "withdrawal": 10
+          }
+        ],
+        "configured": [
+          "https://aspis.djbmaths.uk/relay/devnet"
+        ],
+        "known_linked": [],
+        "privacy_note": null
+      },
+      "deposit_cap_check": {
+        "disabled": true,
+        "hint": "Max 0.500 SOL"
+      },
+      "deposit": {
+        "wall_s": 7.095,
+        "tx": {
+          "signature": "5MzATR7DfLrwqQ53JevH8bPoE7uVRjjex9hpACvbmyaHXMHRKz9wPZstr666uiYMeyH8fAfpj7eszXm3fiX4ZyJV",
+          "slot": 539397980,
+          "version": 0,
+          "err": null,
+          "cu": 747278,
+          "fee_lamports": 5000,
+          "fee_payer": "2puzoHuusPdYEoUESxPeT3kRfBcUzu16jcNw9rvgeb3x",
+          "signers": [
+            "2puzoHuusPdYEoUESxPeT3kRfBcUzu16jcNw9rvgeb3x"
+          ]
+        }
+      },
+      "private_transfer": {
+        "wall_s": 13.838,
+        "proof_seconds": 4.017,
+        "prover_mode": "sab-mt",
+        "prover_threads": 8,
+        "checkpoint_wait": {
+          "waited": true,
+          "polls": 3,
+          "seconds": 3.007079999923706,
+          "checkpoint": 127
+        },
+        "keeper_checkpoint": {
+          "signature": "zL9AVMyeJ9W7HgsBWF8ZtSEhHQv9excVU3DaidgEAnSn4RN9psXesTbsnZfdYauPKHWzoiRjUfDDmn3PUJs5Lvu",
+          "slot": 539398013,
+          "cu": 267477,
+          "fee_payer": "HCkzoFnM3o29Fw2AStpxZVSLSf125rLH6K2pb3pz5DnN"
+        },
+        "kora_relayer": "https://aspis.djbmaths.uk/relay/devnet",
+        "timing": {
+          "phase": "transfer",
+          "wall_ms": 13838.0,
+          "prove_ms": 4017.0,
+          "post_proving_ms": 6002.4,
+          "max_post_proving_ms_threshold": 12000.0,
+          "stages_ms": {
+            "account_prep": 486.4,
+            "open": 1323.3,
+            "upload_sign": 442.1,
+            "upload_send": 864.1,
+            "upload_confirm": 831.3,
+            "readback": 312.0,
+            "settle": 1232.7,
+            "post_settle_verify": 497.1
+          },
+          "counts": {
+            "sign_only": 19,
+            "upload_sends": 19,
+            "upload_confirm_polls": 4,
+            "readback_calls": 1,
+            "sign_and_send_before_settled": 2
+          },
+          "concurrency": {
+            "max_concurrent_signs": 19,
+            "overlapping_sign_pairs": 171,
+            "max_concurrent_sends": 19,
+            "overlapping_send_pairs": 171
+          },
+          "blocking_close_detected": false,
+          "readback_verified": true
+        },
+        "tx": {
+          "signature": "nPM1TGiGf3HAAMmAviPXPHZmfBztFF5pR4yoBsQV8RBcP5fVTb858jnSSho8fxHRL9qnwEr4XP5S8JMUxWTWMHK",
+          "slot": 539398056,
+          "version": 1,
+          "err": null,
+          "cu": 1152820,
+          "fee_lamports": 5000,
+          "fee_payer": "EtyH7jPdGx3FUMpVH58DFWgQRnNFUMDDuCKGNvYXKbdY",
+          "signers": [
+            "EtyH7jPdGx3FUMpVH58DFWgQRnNFUMDDuCKGNvYXKbdY"
+          ]
+        },
+        "proof_pk": "6bRFzsu1snWaYSdS5r5YeaVQ5hnR6Vf78CjznD1eRKwg",
+        "staging_account_closed_onchain": true
+      },
+      "withdrawal_to_empty": {
+        "wall_s": 10.174,
+        "proof_seconds": 3.88,
+        "prover_mode": "sab-mt",
+        "prover_threads": 8,
+        "checkpoint_wait": {
+          "waited": false,
+          "polls": 1,
+          "seconds": 0.17692499995231628,
+          "checkpoint": 128
+        },
+        "keeper_checkpoint": {
+          "signature": "5bcPxiGpxu7W9J8NaivksudhLjXMeDRPqZDJp2PYiJwc44GeARMe84CiSZqxnUyiPBTovz7To8n5vqpSu82RnTip",
+          "slot": 539398064,
+          "cu": 266088,
+          "fee_payer": "HCkzoFnM3o29Fw2AStpxZVSLSf125rLH6K2pb3pz5DnN"
+        },
+        "kora_relayer": "https://aspis.djbmaths.uk/relay/devnet",
+        "dest_before_lamports": 0,
+        "dest_after_lamports": 20000000,
+        "explorer_href": "https://explorer.solana.com/tx/2poCwckWrMG8mfJHgp26j4FPK5TfLZU2MPN86FBKEHrtEKAe84yXC4tn7rhz7XaY1CCUyqD6TUY19qbd7aDnYVWP?cluster=devnet",
+        "timing": {
+          "phase": "withdrawal",
+          "wall_ms": 10174.0,
+          "prove_ms": 3879.6,
+          "post_proving_ms": 5006.2,
+          "max_post_proving_ms_threshold": 12000.0,
+          "stages_ms": {
+            "account_prep": 150.9,
+            "open": 1194.7,
+            "upload_sign": 237.2,
+            "upload_send": 238.7,
+            "upload_confirm": 1076.9,
+            "readback": 311.9,
+            "settle": 1307.3,
+            "post_settle_verify": 476.8
+          },
+          "counts": {
+            "sign_only": 19,
+            "upload_sends": 19,
+            "upload_confirm_polls": 5,
+            "readback_calls": 1,
+            "sign_and_send_before_settled": 2
+          },
+          "concurrency": {
+            "max_concurrent_signs": 19,
+            "overlapping_sign_pairs": 171,
+            "max_concurrent_sends": 19,
+            "overlapping_send_pairs": 171
+          },
+          "blocking_close_detected": false,
+          "readback_verified": true
+        },
+        "tx": {
+          "signature": "2poCwckWrMG8mfJHgp26j4FPK5TfLZU2MPN86FBKEHrtEKAe84yXC4tn7rhz7XaY1CCUyqD6TUY19qbd7aDnYVWP",
+          "slot": 539398118,
+          "version": 1,
+          "err": null,
+          "cu": 1154797,
+          "fee_lamports": 5000,
+          "fee_payer": "EtyH7jPdGx3FUMpVH58DFWgQRnNFUMDDuCKGNvYXKbdY",
+          "signers": [
+            "EtyH7jPdGx3FUMpVH58DFWgQRnNFUMDDuCKGNvYXKbdY"
+          ]
+        },
+        "proof_pk": "DjqhLG5Wbg5VEbRJotrfAVwAx5wFBtzbUAksvRsuYPJA",
+        "staging_account_closed_onchain": true
+      },
+      "page_exceptions": [],
+      "ok": true
+    },
+    "edgenet": {
+      "cluster": "edgenet",
+      "demo_url": "https://aspis.djbmaths.uk/demo/edgenet/",
+      "public_relay": "https://aspis.djbmaths.uk/relay/edgenet",
+      "max_post_proving_ms": 6000.0,
+      "pool_vault_before_lamports": 11438890880,
+      "empty_dest_mldsa44_pubkey": "D1R89R2QRCVLPJTzJh7JCsAtkan4vt1SntaSxuwreWQf",
+      "cross_origin_isolated": true,
+      "faucet": {
+        "mode": "direct_pq_ops_funding",
+        "wall_s": 0.487,
+        "lamports": 100000000,
+        "tx": {
+          "signature": "9a6860c51f566d685027e30ef5204ba4556a85bcd61a633d4108211f53e80c4f",
+          "slot": 3938812,
+          "version": 2,
+          "err": null,
+          "cu": 150,
+          "fee_payer": "ABeXfveLHFkyPbFcHkmXc31ETADLP43nM8bDGUP6Mg52",
+          "wire_bytes": 3898,
+          "all_mldsa44": true,
+          "ed25519_signers": 0
+        }
+      },
+      "user_mldsa44_pubkey": "BQJBchZGEhTBLzoNWuiBskB72qenkPLJSDPoVQCatKH3",
+      "automatic_initial_state": {
+        "mode": "auto",
+        "withdrawal_fee_choice": "relayer",
+        "resolved_mode": "relayer",
+        "relayer": "https://aspis.djbmaths.uk/relay/edgenet",
+        "relayer_protocol": "kora",
+        "withdrawal_relayer": "https://aspis.djbmaths.uk/relay/edgenet",
+        "responsive_count": 1,
+        "fallback": false,
+        "tried": [
+          {
+            "base": "https://aspis.djbmaths.uk/relay/edgenet",
+            "ok": true,
+            "protocol": "kora",
+            "transfer": 10,
+            "withdrawal": 10
+          }
+        ],
+        "configured": [
+          "https://aspis.djbmaths.uk/relay/edgenet"
+        ],
+        "known_linked": [],
+        "privacy_note": null
+      },
+      "deposit": {
+        "wall_s": 4.079,
+        "tx": {
+          "signature": "111206a9088237e38d6323c51d3c1c69a213f02568aa7ecfbbe07262b218b7e2",
+          "slot": 3938846,
+          "version": 2,
+          "err": null,
+          "cu": 751689,
+          "fee_payer": "BQJBchZGEhTBLzoNWuiBskB72qenkPLJSDPoVQCatKH3",
+          "wire_bytes": 4238,
+          "all_mldsa44": true,
+          "ed25519_signers": 0
+        }
+      },
+      "private_transfer": {
+        "wall_s": 7.2,
+        "proof_seconds": 3.956,
+        "prover_mode": "sab-mt",
+        "prover_threads": 8,
+        "checkpoint_wait": {
+          "waited": false,
+          "polls": 1,
+          "seconds": 0.10895000004768371,
+          "checkpoint": 89
+        },
+        "keeper_checkpoint": {
+          "signature": "974a18c4a1f0d227111f4026ef469010f87285320dd44248f5791788426231d1",
+          "slot": 3938863,
+          "version": 2,
+          "err": null,
+          "cu": 265766,
+          "fee_payer": "yvaDc8UeJcXCBK2vgS6ujvQyen6mNYGaxNJGXsSWTzt",
+          "wire_bytes": 4228,
+          "all_mldsa44": true,
+          "ed25519_signers": 0
+        },
+        "kora_relayer": "https://aspis.djbmaths.uk/relay/edgenet",
+        "upload_count": 16,
+        "timing": {
+          "phase": "transfer",
+          "wall_ms": 7200.0,
+          "prove_ms": 3955.7,
+          "post_proving_ms": 2223.5,
+          "max_post_proving_ms_threshold": 6000.0,
+          "stages_ms": {
+            "account_prep": 191.8,
+            "open": 790.1,
+            "upload_sign": 126.9,
+            "upload_send": 212.3,
+            "upload_confirm": 77.1,
+            "readback": 153.0,
+            "settle": 346.8,
+            "post_settle_verify": 312.7
+          },
+          "counts": {
+            "sign_only": 16,
+            "upload_sends": 16,
+            "upload_confirm_polls": 1,
+            "readback_calls": 1,
+            "sign_and_send_before_settled": 2
+          },
+          "concurrency": {
+            "max_concurrent_signs": 16,
+            "overlapping_sign_pairs": 120,
+            "max_concurrent_sends": 16,
+            "overlapping_send_pairs": 120
+          },
+          "blocking_close_detected": false,
+          "readback_verified": true
+        },
+        "tx": {
+          "signature": "d6fb5c7dcc52e8591f99e51094fafab13b1e0d2825c840d663f798a81db4f576",
+          "slot": 3938906,
+          "version": 2,
+          "err": null,
+          "cu": 1153382,
+          "fee_payer": "DfafNtyZQ8HzxkbFNybRZ4dxjMT56i8edJNgzkbrRMrz",
+          "wire_bytes": 6397,
+          "all_mldsa44": true,
+          "ed25519_signers": 0
+        },
+        "proof_pk": "FBNHRZesDDLQHHQFnGW7gNThy76MhiehhAqFf3SY5jRE",
+        "staging_account_closed_onchain": true
+      },
+      "withdrawal_to_empty": {
+        "wall_s": 7.526,
+        "proof_seconds": 3.634,
+        "prover_mode": "sab-mt",
+        "prover_threads": 8,
+        "checkpoint_wait": {
+          "waited": false,
+          "polls": 1,
+          "seconds": 0.0995550000667572,
+          "checkpoint": 90
+        },
+        "keeper_checkpoint": {
+          "signature": "0bd8a6bf381a768e3e3e5213096deb7d0881da8fd24fc60c11e123b836147cbd",
+          "slot": 3938920,
+          "version": 2,
+          "err": null,
+          "cu": 265684,
+          "fee_payer": "yvaDc8UeJcXCBK2vgS6ujvQyen6mNYGaxNJGXsSWTzt",
+          "wire_bytes": 4228,
+          "all_mldsa44": true,
+          "ed25519_signers": 0
+        },
+        "kora_relayer": "https://aspis.djbmaths.uk/relay/edgenet",
+        "upload_count": 16,
+        "dest_before_lamports": 0,
+        "dest_after_lamports": 20000000,
+        "explorer_href": "https://explorer.solana.com/tx/e9a2cb4c46a7cad87cdb4471271069d1a3ea51e400c0d9fdff6ee130f9d91e9f?cluster=custom&customUrl=https%3A%2F%2Fedgenet.solana.com",
+        "timing": {
+          "phase": "withdrawal",
+          "wall_ms": 7526.0,
+          "prove_ms": 3634.5,
+          "post_proving_ms": 2776.7,
+          "max_post_proving_ms_threshold": 6000.0,
+          "stages_ms": {
+            "account_prep": 83.8,
+            "open": 323.8,
+            "upload_sign": 117.9,
+            "upload_send": 235.0,
+            "upload_confirm": 256.3,
+            "readback": 153.6,
+            "settle": 1333.2,
+            "post_settle_verify": 263.4
+          },
+          "counts": {
+            "sign_only": 16,
+            "upload_sends": 16,
+            "upload_confirm_polls": 2,
+            "readback_calls": 1,
+            "sign_and_send_before_settled": 2
+          },
+          "concurrency": {
+            "max_concurrent_signs": 16,
+            "overlapping_sign_pairs": 120,
+            "max_concurrent_sends": 16,
+            "overlapping_send_pairs": 120
+          },
+          "blocking_close_detected": false,
+          "readback_verified": true
+        },
+        "tx": {
+          "signature": "e9a2cb4c46a7cad87cdb4471271069d1a3ea51e400c0d9fdff6ee130f9d91e9f",
+          "slot": 3938961,
+          "version": 2,
+          "err": null,
+          "cu": 1154770,
+          "fee_payer": "DfafNtyZQ8HzxkbFNybRZ4dxjMT56i8edJNgzkbrRMrz",
+          "wire_bytes": 5182,
+          "all_mldsa44": true,
+          "ed25519_signers": 0
+        },
+        "proof_pk": "8ZyeihggJUpDc3SLJJ77KYbPLVJTBcea3t2jF1WwMyU7",
+        "staging_account_closed_onchain": true
+      },
+      "pool_vault_after_lamports": 11478890880,
+      "pool_vault_delta_lamports": 40000000,
+      "all_txs_100pct_mldsa44": true,
+      "page_exceptions": [],
+      "ok": true
+    },
+    "thresholds_passed_unmodified": true,
+    "edgenet_faucet_note": "BUILD_HOST egress IP remained inside the live 24-hour per-IP faucet window from the 31 Dec public run (14.92 hours earlier), so test_public_demo_edgenet.py funded the fresh visitor ML-DSA-44 address via --edgenet-payer-key (pq_ops transfer, wire-audited as 100% ML-DSA-44 v2) without altering live faucet state."
+  },
+  "edgenet_vault_monotonic_lamports": {
+    "vault": "2yBA9WwM5oz5stx6yTN2QXbu8T87fCnvxvfKgAYMBRzn",
+    "sequence": [
+      11358890880,
+      11398890880,
+      11438890880,
+      11478890880
+    ],
+    "per_run_deltas_lamports": [
+      40000000,
+      40000000,
+      40000000
+    ],
+    "total_delta_lamports": 120000000,
+    "strictly_increasing": true
+  },
+  "staging_accounts_verified_closed": [
+    {
+      "run": "measure_devnet_run1",
+      "op": "transfer",
+      "proof_pk": "YDX81XyLHeMsiutRX8sraDD7KvK18RdCHzdAPgu8iMq",
+      "closed_onchain": true
+    },
+    {
+      "run": "measure_devnet_run1",
+      "op": "withdrawal",
+      "proof_pk": "HWPatcdYAXxjjy9hpTb4ieJ9ZiesXVDWodTksj5TXHuc",
+      "closed_onchain": true
+    },
+    {
+      "run": "measure_devnet_run2",
+      "op": "transfer",
+      "proof_pk": "5HNribyH26joEY16bhBe1K1xU8cCcBD53MRThGEmLKoQ",
+      "closed_onchain": true
+    },
+    {
+      "run": "measure_devnet_run2",
+      "op": "withdrawal",
+      "proof_pk": "AbDNmimGkiNvJSHH5a3ENufCXsTFLRqQFwwk7ojAWyfa",
+      "closed_onchain": true
+    },
+    {
+      "run": "measure_edgenet_run1",
+      "op": "transfer",
+      "proof_pk": "EEUc75orPwmJgsXCq6oZgxeYQ6VfELDR3FDGyni3tajq",
+      "closed_onchain": true
+    },
+    {
+      "run": "measure_edgenet_run1",
+      "op": "withdrawal",
+      "proof_pk": "6SanutdKhMEtB3Mc9owGRR4Mh6CJRfJQkudM8CH5gwzj",
+      "closed_onchain": true
+    },
+    {
+      "run": "measure_edgenet_run2",
+      "op": "transfer",
+      "proof_pk": "9FZfAoMfFRL9N8A1RCoFFRXns8ay8L7dirCd21mcczuh",
+      "closed_onchain": true
+    },
+    {
+      "run": "measure_edgenet_run2",
+      "op": "withdrawal",
+      "proof_pk": "FLAt4KKmfNXDMtVDBD1pFUwAD3MWpSjeohjPWdU9py9R",
+      "closed_onchain": true
+    },
+    {
+      "run": "visitor_devnet_live",
+      "op": "transfer",
+      "proof_pk": "6bRFzsu1snWaYSdS5r5YeaVQ5hnR6Vf78CjznD1eRKwg",
+      "closed_onchain": true
+    },
+    {
+      "run": "visitor_devnet_live",
+      "op": "withdrawal",
+      "proof_pk": "DjqhLG5Wbg5VEbRJotrfAVwAx5wFBtzbUAksvRsuYPJA",
+      "closed_onchain": true
+    },
+    {
+      "run": "visitor_edgenet_live",
+      "op": "transfer",
+      "proof_pk": "FBNHRZesDDLQHHQFnGW7gNThy76MhiehhAqFf3SY5jRE",
+      "closed_onchain": true
+    },
+    {
+      "run": "visitor_edgenet_live",
+      "op": "withdrawal",
+      "proof_pk": "8ZyeihggJUpDc3SLJJ77KYbPLVJTBcea3t2jF1WwMyU7",
+      "closed_onchain": true
+    }
+  ]
+}

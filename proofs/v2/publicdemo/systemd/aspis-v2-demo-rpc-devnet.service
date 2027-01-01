@@ -1,0 +1,14 @@
+[Unit]
+Description=Aspis V2 public demo: loopback keep-alive Devnet JSON-RPC forwarder (127.0.0.1:29731)
+
+[Service]
+ExecStart=/usr/bin/python3 DEMO_DIR/bin/rpc_forwarder.py DEVNET_RPC_URL_FILE 29731
+Restart=always
+RestartSec=5
+MemoryHigh=96M
+MemoryMax=128M
+MemorySwapMax=0
+TasksMax=32
+
+[Install]
+WantedBy=default.target

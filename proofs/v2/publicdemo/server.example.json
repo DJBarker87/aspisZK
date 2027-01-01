@@ -1,0 +1,128 @@
+{
+  "port": 29730,
+  "public_hosts": [
+    "aspis.djbmaths.uk"
+  ],
+  "allowed_origins": [
+    "https://aspis.djbmaths.uk"
+  ],
+  "relay_status_file": "KEEPER_STATUS_FILE",
+  "v2_relays": {
+    "/relay/devnet": ["127.0.0.1", 29702],
+    "/relay/edgenet": ["127.0.0.1", 29712]
+  },
+  "limits": {
+    "rpc": [1000, 20000, 180],
+    "send": [240, 3000, 80],
+    "flow": [300, 6000, 60],
+    "status": [300, 6000, 60],
+    "relay_proxy": [1200, 20000, 180]
+  },
+  "clusters": {
+    "devnet": {
+      "web_dir": "DEMO_DIR/web-devnet",
+      "rpc_forward": "127.0.0.1:29731",
+      "tx_version": 1,
+      "provider": "wallet-standard",
+      "relayers": [
+        "https://aspis.djbmaths.uk/relay/devnet"
+      ],
+      "display": {
+        "symbol": "SOL",
+        "per": 1000,
+        "unit": 1000000,
+        "decimals": 3
+      },
+      "caps": {
+        "max_deposit_units": 500,
+        "max_payment_units": 500,
+        "max_withdrawal_units": 500
+      },
+      "deployment": {
+        "pool": "HCPGQStVDi2gTAJmohZGhWgUfUhzxqC3uzppuK7q8ZQ4",
+        "pool_account": "9CFPBaMvnLsZwaThsAH44PMZ39RCJqGmTSF5jXvqpxJG",
+        "vault": "FbjH5JQoAgigmAUyA1ZKzUhDQka8vbEX3cWxoHSH8qeP",
+        "lanes": [
+          "8VKoHydxpUNfHoMM5Sq91yNwZ7w3M7YbVxpk9tuK21Ey",
+          "DrYBo5kSFAcvAa3Te2fK5DkYnnCdSUnu1dfiJ7q3C6HK",
+          "BtpNoGxrjdjzuaBUr8etBpbnvA7Ch7kAtTktFeMV3J3D",
+          "9ow1CFjEjDeL7mUt7m84XABxcTKQnkeq8m7ytd9EgEo3",
+          "7C4852j9R6zrp5iZukBAMqTSdjNTPCp8PB46grJykZX5",
+          "EwSnnnFyYwkenjF1S77qVEyzV4KraKEhan3HMVoCNUYH",
+          "Fr1deJB7i1BnzAtpVVTJtM2FEm2CjpWgftcKpV46WbD4",
+          "FVg5r4SeU7m1cYkRqmJLmSsCGBn9utsj16fFGcP3UvFX"
+        ],
+        "registry_program": "7DSdKPaWmRvboYB1ZjapREFtErRNbkbswGTCf4LFJfip",
+        "verifier": "Co3qeU1zWaLvAZoqgLuYRv8gnKtu5cFBhWFWWAtSuKS4",
+        "upload": "6PYiup2nQ8CoYtRSYwzev4YX2t1n9ZY3wXEC7VYZx7Kk",
+        "domain": "8200b5a37070e66283f8e05197534257ec9abe2c80b761bb1b6167e681ed9d64",
+        "genesis_hash": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+        "mint": "7ZQeDPznstdEYyPSnJAcZ8euB6jPoPFKMmsQFQXZyYZd",
+        "token_program": "7ZQeDPznstdEYyPSnJAcZ8euB6jPoPGADxaZHRYeYgPr",
+        "pool_creation_signature": "25yE3b5pw9b6hPpChypqLaWDTJXKNbN986isL4j25UvBNegdvDLvffWM3byu2YwQhYYqXxQm7NzybbxezPBVYqo8",
+        "asset_id": 1,
+        "unit": 1000000
+      }
+    },
+    "edgenet": {
+      "web_dir": "DEMO_DIR/web-edgenet",
+      "rpc_forward": "127.0.0.1:29732",
+      "tx_version": 2,
+      "provider": "edgenet-mldsa44",
+      "relayers": [
+        "https://aspis.djbmaths.uk/relay/edgenet"
+      ],
+      "display": {
+        "symbol": "SOL",
+        "per": 1000,
+        "unit": 1000000,
+        "decimals": 3
+      },
+      "caps": {
+        "max_deposit_units": 500,
+        "max_payment_units": 500,
+        "max_withdrawal_units": 500
+      },
+      "faucet": {
+        "pq_ops_binary": "DEMO_DIR/bin/pq_ops",
+        "rpc_url_file": "DEMO_DIR/svc/edgenet-rpc-url",
+        "key_path": "DEMO_DIR/keys/edgenet-faucet.key",
+        "faucet_address": "FAUCET_MLDSA44_PUBKEY",
+        "relayer_payout": "HzLb5SPRAoTXxETJ2qBNe7xMoZbdcZusaboeokPoDvNs",
+        "state_file": "DEMO_DIR/state/edgenet-faucet-state.json",
+        "drip_lamports": 100000000,
+        "max_existing_lamports": 50000000,
+        "min_reserve_lamports": 500000000,
+        "window_seconds": 86400,
+        "per_ip_per_window": 1,
+        "per_address_per_window": 1,
+        "global_per_window": 20
+      },
+      "deployment": {
+        "pool": "A1QBiZMfVyj2WuV3PmCHzEhASujSoAhsiojM19a8yZcg",
+        "pool_account": "F8fePinsHVFuivrX4BEfA2FemmGCunih3BZby7C5k8UR",
+        "vault": "2yBA9WwM5oz5stx6yTN2QXbu8T87fCnvxvfKgAYMBRzn",
+        "lanes": [
+          "97xDo4Xcgy4mqjQaMiHLYoQzR2945LUHy9nTCGw91ydf",
+          "CdUAMgS23ScQFL2x9NND4CZhiWScA89egGs3k7qRRRSm",
+          "AS8gTJMW6nCaq4uZ11hQD2wZwmLB9DJxCabS1V7V5F8G",
+          "EMjHWkpcrYhaXkRWVYtCwTQnucsGfe7nGo4w3rw275T1",
+          "48XFrqxDnmVHLXKN2J9CM42eqJCM2Y28toLTJFkHJSeW",
+          "6ENxTCudzvLKNKcMf9ibteTXkRn22LMJ5VmNBZPEatcg",
+          "HLgXUzdZefgZNy6QmjzsWmh9vnTfvtk7aXj6djPwH6Gj",
+          "6DiGWE4UJR9RrBrBX97G41xrAfHJGYJfm88wxvcCxLB"
+        ],
+        "registry_program": "68yiDoLEye3WwbNfqscsMimdLEyDrDsUB91skkUZ2jxU",
+        "verifier": "J9VGSXvAC1t5XgtJHEj5rsBfgQQvfNEm5FS1Q6neXk4T",
+        "upload": "HdF6SrqhJLyDqFo82GjjYL7s9jVNoYCQPY2VENNrFhoo",
+        "domain": "8200b5a37070e66283f8e05197534257ec9abe2c80b761bb1b6167e681ed9d64",
+        "genesis_hash": "AE5oKD8UMTERYvmqBFaUepp6YFXUHzaeZfsxm4swKqFC",
+        "mint": "7ZQeDPznstdEYyPSnJAcZ8euB6jPoPFKMmsQFQXZyYZd",
+        "token_program": "7ZQeDPznstdEYyPSnJAcZ8euB6jPoPGADxaZHRYeYgPr",
+        "pool_creation_signature": "7a8b62e2dc9bcf1d559719e809c764a22c67e80ca71fa2947532052e060a4253",
+        "asset_id": 1,
+        "unit": 1000000
+      }
+    }
+  }
+}

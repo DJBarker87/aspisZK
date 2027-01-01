@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Integrity and reproduction checker for Client R17 on top of V2-PIN-9.
-# Usage: pin_check_r17.sh [REPO_ROOT] [--bin-dir DIR] [--wasm-dir DIR]
+# Integrity checker for Client R18 on top of V2-PIN-9: the wallet logic of cli_wallet_v2 moved
+# into the aspis-pay library (docs/ASPIS-PAY-R18.md); no on-chain or translated source changed.
+# Usage: pin_check_r18.sh [REPO_ROOT] [--bin-dir DIR] [--wasm-dir DIR]
 set -uo pipefail
 
 ROOT=$(cd "${1:-$(dirname "$0")/../..}" && pwd)
@@ -13,17 +14,17 @@ while [[ $# -gt 0 ]]; do
         --bin-dir) BIN_DIR=$(realpath "$2"); shift 2 ;;
         --wasm-dir) WASM_DIR=$(realpath "$2"); shift 2 ;;
         -h|--help)
-            echo "Usage: pin_check_r17.sh [REPO_ROOT] [--bin-dir DIR] [--wasm-dir DIR]"
+            echo "Usage: pin_check_r18.sh [REPO_ROOT] [--bin-dir DIR] [--wasm-dir DIR]"
             exit 0
             ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
     esac
 done
 
-V="$ROOT/docs/v2-128"
-P8="$V/pin24"
+V="$ROOT/proofs/v2"
 P9="$V/pin9"
 R17="$V/r17"
+R18="$V/r18"
 pass=0
 failn=0
 ok() { echo "PASS $*"; pass=$((pass+1)); }
@@ -32,61 +33,53 @@ fail() { echo "FAIL $*"; failn=$((failn+1)); }
 T=$(mktemp -d)
 trap 'rm -rf "$T"' EXIT
 
-SRI_R15="sha256-txfvMEmew0faQuxxs4T7m4ppXLzwyHhIb8C2rVtpUS8="
-SRI_PIN9="sha256-5T6DuFNRK1nFaF2X22n04ZJ32EVxsTEgvOofSOBToLM="
 SRI_R17="sha256-9eIE1w1dlO6ax51sg5KsnSsSHYaeYK4ze9q3NeR0fy0="
+CHECK_TREE="$ROOT"
+CLI_MAIN="$ROOT/crates/aspis-pay/src/engine.rs"
+LIB_ENGINE="$ROOT/crates/aspis-pay/src/engine.rs"
 
-if [[ -L "$ROOT/docs/v2-128" && -d "$ROOT/proofs/v2" && -d "$ROOT/cli-wallet" ]]; then
-    CHECK_TREE="$ROOT"
-    CLI_MAIN="$ROOT/cli-wallet/src/main.rs"
-    python3 -B - "$ROOT" "$R17/r17-sources.sha256" <<'PY' && ok "r17-sources.sha256: all 16 Client R17 source files match SHA-256 (main layout)" || fail "r17-sources.sha256 mismatch (main layout)"
+if [[ ! -d "$ROOT/crates/aspis-pay" || ! -d "$ROOT/cli-wallet" ]]; then
+    echo "pin_check_r18 needs the main layout (crates/aspis-pay and cli-wallet)" >&2
+    exit 2
+fi
+
+if (cd "$ROOT" && shasum -a 256 -c "$R18/r18-sources.sha256" >/dev/null 2>&1); then
+    ok "r18-sources.sha256: all $(grep -c . "$R18/r18-sources.sha256") Client R18 source files match SHA-256"
+else
+    fail "r18-sources.sha256 mismatch"
+fi
+
+if [[ ! -e "$ROOT/cli-wallet/src/store.rs" ]] \
+   && grep -q 'aspis-pay = { path = "../crates/aspis-pay"' "$ROOT/cli-wallet/Cargo.toml" \
+   && ! grep -Eq 'include!|Command::new\("curl"' "$ROOT"/crates/aspis-pay/src/*.rs "$ROOT"/crates/aspis-pay/src/*/*.rs \
+   && [[ ! -e "$ROOT/crates/aspis-pay/build.rs" ]] \
+   && grep -q '^#!\[forbid(unsafe_code)\]' "$ROOT/crates/aspis-pay/src/lib.rs"; then
+    ok "cli_wallet_v2 is a thin binary over aspis-pay (no store.rs, no build.rs, no include!, no curl subprocess, forbid(unsafe_code))"
+else
+    fail "R18 layout: cli-wallet still carries wallet logic or aspis-pay patches/includes sources"
+fi
+
+# Translated (Charon/Aeneas) inputs: the frozen closure list must match byte for byte.
+python3 -B - "$ROOT" <<'PY' && ok "closure-sources-main.sha256: every listed translation input byte-identical" || fail "closure-sources-main.sha256 mismatch"
 import hashlib, sys
 from pathlib import Path
-root, manifest = Path(sys.argv[1]), Path(sys.argv[2])
-for line in manifest.read_text().splitlines():
+root = Path(sys.argv[1])
+n = 0
+for line in (root / "proofs/v2/relocate/closure-sources-main.sha256").read_text().splitlines():
     if not line.strip():
         continue
     want, rel = line.split(maxsplit=1)
-    if rel.startswith("docs/v2-128/cli-wallet/"):
-        rel = "cli-wallet/" + rel[len("docs/v2-128/cli-wallet/"):]
-    p = root / rel
-    assert p.is_file(), f"missing {rel}"
-    got = hashlib.sha256(p.read_bytes()).hexdigest()
-    assert got == want, f"{rel}: {got} != {want}"
+    assert hashlib.sha256((root / rel).read_bytes()).hexdigest() == want, rel
+    n += 1
+assert n > 0
 PY
+
+# Every R17 source file outside the CLI is unchanged in R18.
+grep -v ' docs/v2-128/cli-wallet/' "$R17/r17-sources.sha256" >"$T/r17-noncli.sha256"
+if (cd "$ROOT" && shasum -a 256 -c "$T/r17-noncli.sha256" >/dev/null 2>&1); then
+    ok "the 15 non-CLI Client R17 source files (browser wallet, relayer, service) are unchanged"
 else
-    CHECK_TREE="$T"
-    CLI_MAIN="$T/docs/v2-128/cli-wallet/src/main.rs"
-    python3 -B - "$ROOT" "$T" <<'PY' && ok "scratch tree copied from pinned base" || fail "scratch copy"
-import shutil, sys
-from pathlib import Path
-root, dst = Path(sys.argv[1]), Path(sys.argv[2])
-ign = shutil.ignore_patterns("target", "__pycache__", "node_modules")
-for name in ("Cargo.toml", "Cargo.lock"):
-    shutil.copy2(root / name, dst / name)
-for sub in ("crates", "programs", "v2-browser-wallet", "v2-wallet-service", "docs/v2-128/cli-wallet", "docs/v2-128/wallet/litesvm-rpc"):
-    (dst / sub).parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(root / sub, dst / sub, ignore=ign)
-PY
-
-    if python3 -B "$V/pin18/v2_pin6.py" "$T" --mode client --wasm-integrity "$SRI_R15" >/dev/null 2>&1 \
-       && python3 -B "$V/pin20/v2_wallet13.py" "$T" >/dev/null 2>&1 \
-       && python3 -B "$V/pin22/v2_wallet14.py" "$T" >/dev/null 2>&1 \
-       && python3 -B "$V/vaultbump/client.py" "$T" >/dev/null 2>&1 \
-       && python3 -B "$V/pin23/v2_wallet15.py" "$T" >/dev/null 2>&1 \
-       && python3 -B "$P8/v2_wallet16.py" "$T" >/dev/null 2>&1 \
-       && python3 -B "$P9/overlay_pin9.py" "$T" client --wasm-integrity "$SRI_PIN9" >/dev/null 2>&1 \
-       && python3 -B "$R17/v2_wallet17.py" "$T" >/dev/null 2>&1; then
-        ok "R12 -> R13 -> R14 -> PIN-7 -> R15 -> PIN-8 -> PIN-9 -> R17 overlays applied cleanly"
-    else
-        fail "overlay stack"
-    fi
-
-    if (cd "$T" && shasum -a 256 -c "$R17/r17-sources.sha256" >/dev/null 2>&1); then
-        ok "r17-sources.sha256: all 16 Client R17 source files match SHA-256"
-    else
-        fail "r17-sources.sha256 mismatch"
-    fi
+    fail "a non-CLI Client R17 source file changed"
 fi
 
 # Verify every on-chain and core crate file from PIN-9 is untouched by R17.
@@ -106,10 +99,10 @@ fi
 PRIVACY_SENTENCE="Your Solana paying address is visible on chain when you submit a payment yourself."
 WITHDRAWAL_WARNING="The wallet paying the fee will be publicly linked to the address you withdraw to; use a relayer to avoid this."
 if grep -Fq "$PRIVACY_SENTENCE" "$CHECK_TREE/v2-browser-wallet/web/relayer-config.js" \
-   && grep -Fq "$PRIVACY_SENTENCE" "$CLI_MAIN" \
+   && grep -Fq "$PRIVACY_SENTENCE" "$LIB_ENGINE" \
    && grep -Fq "$WITHDRAWAL_WARNING" "$CHECK_TREE/v2-browser-wallet/web/relayer-config.js" \
-   && grep -Fq "$WITHDRAWAL_WARNING" "$CLI_MAIN"; then
-    ok "explicit self-submit privacy notice and withdrawal linkage warning present in browser and CLI sources"
+   && grep -Fq "$WITHDRAWAL_WARNING" "$LIB_ENGINE"; then
+    ok "explicit self-submit privacy notice and withdrawal linkage warning present in browser and aspis-pay (CLI) sources"
 else
     fail "privacy notice or withdrawal linkage warning missing"
 fi
@@ -118,7 +111,7 @@ fi
 # - Devnet/Edgenet client defaults may reference the public Kora demo gateways (aspis.djbmaths.uk/relay/{devnet,edgenet}).
 # - Mainnet default relayer list MUST be empty ([]) in both browser and CLI.
 # - relayer_v2, demo_server_v2, kora gateway/sweeper, and all config templates MUST contain zero owner hosts.
-python3 -B - "$CHECK_TREE" "$CLI_MAIN" "$R17" <<'PY' && ok "mainnet default relayers empty; zero owner hosts in relayer, gateway, sweeper, and templates" || fail "endpoint policy check failed"
+python3 -B - "$CHECK_TREE" "$LIB_ENGINE" "$R17" <<'PY' && ok "mainnet default relayers empty; zero owner hosts in relayer, gateway, sweeper, and templates" || fail "endpoint policy check failed"
 import re, sys
 from pathlib import Path
 
@@ -141,11 +134,16 @@ def host_allowed(h: str, allow_demo: bool = False) -> bool:
 rc_txt = (t / "v2-browser-wallet/web/relayer-config.js").read_text()
 cli_txt = cli_main.read_text()
 assert "mainnet: Object.freeze([])" in rc_txt, "browser mainnet default relayers must be empty"
-assert "BUILTIN_MAINNET_RELAYERS: &[&str] = &[];" in cli_txt, "CLI mainnet default relayers must be empty"
+assert "BUILTIN_MAINNET_RELAYERS: &[&str] = &[];" in cli_txt, "aspis-pay mainnet default relayers must be empty"
+assert "_ => Vec::new()," in (t / "crates/aspis-pay/src/cluster.rs").read_text(), "aspis-pay cluster defaults: mainnet empty"
 
 demo_allowed_targets = [
     t / "v2-browser-wallet/web/relayer-config.js",
     cli_main,
+    t / "crates/aspis-pay/src/cluster.rs",
+    t / "crates/aspis-pay/src/lib.rs",
+    t / "crates/aspis-pay/src/wallet.rs",
+    t / "cli-wallet/src/main.rs",
 ]
 strict_targets = [
     t / "v2-browser-wallet/demo_server_v2.py",
@@ -172,6 +170,45 @@ for p in strict_targets:
 assert not bad, f"disallowed URLs: {bad}"
 PY
 
+
+# R17 and R18 cli_wallet_v2 binaries through the same signed LiteSVM lifecycle with the PIN-9 ELFs.
+python3 -B - "$P9" "$R18/evidence" <<'PY' && ok "LiteSVM lifecycle: R17 and R18 cli_wallet_v2 pass with identical balances, restores and viewing-key results (PIN-9 ELFs)" || fail "R18 LiteSVM lifecycle"
+import csv, json, sys
+from pathlib import Path
+p9, ev = Path(sys.argv[1]), Path(sys.argv[2])
+elfs9 = {r["artifact"]: r["sha256"] for r in csv.DictReader((p9 / "receipts/pin9-elf.tsv").open(), delimiter="\t")}
+a = json.loads((ev / "wallet-litesvm-r17.json").read_text())
+b = json.loads((ev / "wallet-litesvm-r18.json").read_text())
+for d in (a, b):
+    assert d["passed"] is True
+    for name, h in d["elfs"].items():
+        assert elfs9[name] == h, name
+    for k in ("transfer_bob_verify_cu", "transfer_issued_verify_cu", "withdrawal_bob_verify_cu"):
+        assert 0 < d[k] < 1_300_000
+same = ("alice_unspent", "alice_spent_notes", "fvk_unspent", "fvk_spent_notes", "fvk_spent_status", "ivk_spent_status",
+        "ivk_spent_notes", "bob_unspent", "phrase_restore_match", "solflare_password_restore_match",
+        "transfer_bob_overlapped_prepare", "transfer_bob_local_update", "withdrawal_bob_overlapped_prepare")
+for k in same:
+    assert a[k] == b[k], k
+assert b["alice_unspent"] == 226 and b["bob_unspent"] == 23
+PY
+
+# R18 live devnet record from a project outside the repository.
+python3 -B - "$ROOT/crates/aspis-pay/evidence/devnet-r18-20261231.json" <<'PY' && ok "R18 devnet record: deposit, private pay past uncheckpointed notes, withdrawal to a new empty address, restored history" || fail "R18 devnet record"
+import json, sys
+d = json.load(open(sys.argv[1]))
+assert d["genesis"] == "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG"
+assert "http" not in json.dumps(d["runs"]).replace("https://aspis.djbmaths.uk/relay/devnet", "")
+for run in d["runs"]:
+    assert run["deposit"]["compute_units"] > 0
+    for k in ("pay", "withdraw"):
+        for r in run[k]["receipts"]:
+            assert 0 < r["verify_compute_units"] < 1_300_000 and len(r["verify_signature"]) > 60
+    w = run["withdraw"]
+    assert w["destination_lamports_before"] == 0 and w["destination_lamports_after"] == 12_000_000
+    assert len(run["restored_history"]["outgoing"]) >= 1
+assert any(r["pay"].get("proceeded_with_newer_uncheckpointed_notes") for r in d["runs"])
+PY
 # Run the 9 current browser Node.js unit test suites when Node >= 20 is installed
 # (keys-flow-v2.test.mjs is the pre-R16 single-key regex test left unchanged by R16/PIN-9).
 if command -v node >/dev/null 2>&1; then
@@ -197,7 +234,7 @@ if command -v node >/dev/null 2>&1; then
 fi
 
 # Cross-check committed R17 receipts against V2-PIN-9 ELFs and SRI.
-python3 -B - "$P9" "$R17" "$SRI_R17" <<'PY' && ok "committed R17 receipts: native bins, WASM SRI, LiteSVM, devnet CLI/relayer/Kora/sweeper, devnet & Edgenet public HTTPS browser" || fail "R17 receipt verification"
+python3 -B - "$P9" "$R17" "$SRI_R17" <<'PY' && ok "committed R17 receipts (historical, client R17): native bins, WASM SRI, LiteSVM, devnet CLI/relayer/Kora/sweeper, devnet & Edgenet public HTTPS browser" || fail "R17 receipt verification"
 import csv, json, sys
 from pathlib import Path
 
@@ -348,11 +385,13 @@ for must_zero in (
 PY
 
 if [[ -n "$BIN_DIR" ]]; then
-    python3 -B - "$R17/evidence/native-bins-r17.tsv" "$BIN_DIR" <<'PY' && ok "BIN directory matches native-bins-r17.tsv (5 binaries)" || fail "BIN directory mismatch"
+    python3 -B - "$R17/evidence/native-bins-r17.tsv" "$BIN_DIR" <<'PY' && ok "BIN directory matches native-bins-r17.tsv (4 service binaries; cli_wallet_v2 changed in R18)" || fail "BIN directory mismatch"
 import csv, hashlib, sys
 from pathlib import Path
 with Path(sys.argv[1]).open() as f:
     for row in csv.DictReader(f, delimiter="\t"):
+        if row["artifact"] == "cli_wallet_v2":
+            continue
         d = Path(sys.argv[2]) / row["artifact"]
         assert d.is_file() and d.stat().st_size == int(row["bytes"])
         assert hashlib.sha256(d.read_bytes()).hexdigest() == row["sha256"]
@@ -370,5 +409,5 @@ assert hashlib.sha256(target.read_bytes()).hexdigest() == want
 PY
 fi
 
-echo "pin_check_r17: $pass passed, $failn failed"
+echo "pin_check_r18: $pass passed, $failn failed"
 [[ $failn -eq 0 ]]

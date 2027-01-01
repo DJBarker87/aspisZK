@@ -1,0 +1,16 @@
+[Unit]
+Description=Aspis V2 public demo front server (/demo, /demo/edgenet, /relay/devnet, /relay/edgenet) on 127.0.0.1:29730
+After=aspis-v2-demo-rpc-devnet.service aspis-v2-demo-rpc-edgenet.service
+Wants=aspis-v2-demo-rpc-devnet.service aspis-v2-demo-rpc-edgenet.service
+
+[Service]
+ExecStart=/usr/bin/python3 DEMO_DIR/bin/public_demo_server.py DEMO_DIR/svc/server.json
+Restart=always
+RestartSec=5
+MemoryHigh=384M
+MemoryMax=512M
+MemorySwapMax=0
+TasksMax=128
+
+[Install]
+WantedBy=default.target

@@ -1,0 +1,990 @@
+{
+  "measured_utc": "2026-12-31T16:53Z\u201316:58Z",
+  "runs": {
+    "browser_devnet": {
+      "exit": 0,
+      "wall_s": 73.04,
+      "peak_rss_kib": 105708,
+      "swap": 0
+    },
+    "browser_edgenet": {
+      "exit": 0,
+      "wall_s": 33.94,
+      "peak_rss_kib": 106948,
+      "swap": 0
+    },
+    "cluster_probe": {
+      "exit": 0,
+      "wall_s": 48.7,
+      "peak_rss_kib": 38544,
+      "swap": 0
+    }
+  },
+  "devnet": {
+    "transfer": {
+      "verify_sig": "4PJTjadMjrCffbgac2vNuNRPfojBk146uNqgzkY2F5gh6Bd4ZQBzDEwVrVCYTz125w4QAnu22iUWjUHP4tj9AyD8",
+      "open_sig": "2rYUhAv6RpZM5YrosW82EEjUb8cCTJpb8HT3wJq9A1MR4UHtm9NAqxbHBb74Ufk649Rf69ThYKvvywjnTtu6TjVe",
+      "close_sig": "37PG5Ecpps1uRvbfrPsecrW5ngGoqgfnkserDmL1BUcPfFMNTkYHRQEXhomJp7c7eqeq69tCFevuYzMLjeJt5nTY",
+      "verify_cu": 1154288,
+      "prover_mode": "sab-mt",
+      "prover_threads": 8,
+      "upload_count": 19,
+      "wall_ms": 32330.9,
+      "step_ms": 20491.2,
+      "click_ms": 32254.4,
+      "worker_profile_ms": {
+        "prove_ms": 3525,
+        "submit_ms": 16470,
+        "poll_ms": 0,
+        "settle_ms": 425,
+        "overlapped_prepare": false
+      },
+      "checkpoint_wait": {
+        "waited": true,
+        "polls": 6,
+        "seconds": 10.914140000104904,
+        "checkpoint": 103
+      },
+      "post_confirm_finalisation": {
+        "sig": "4PJTjadMjrCffbgac2vNuNRPfojBk146uNqgzkY2F5gh6Bd4ZQBzDEwVrVCYTz125w4QAnu22iUWjUHP4tj9AyD8",
+        "slot": 539176006,
+        "already_finalized_at_check": true,
+        "wait_to_finalized_ms": 87.2,
+        "polls": 1
+      },
+      "stages_ms": {
+        "fee_quote": 51.3,
+        "checkpoint_wait": 10931.3,
+        "worker_wasm_init": 786.2,
+        "pre_prove_dest_facts": 0.0,
+        "proving": 3556.3,
+        "account_prep": 1523.9,
+        "account_prep_breakdown": {
+          "reg_v2_getAccountInfo": 148.8,
+          "aspis_session": 809.9,
+          "rent_proof_66220": 206.0,
+          "rent_vcheck_1768": 208.9,
+          "open_blockhash": 130.5
+        },
+        "stage1_open": 2279.8,
+        "stage1_open_breakdown": {
+          "kora_signAndSend_confirmed": 2140.3,
+          "browser_waitTx_getSignatureStatuses": 141.2
+        },
+        "stage2a_upload_sign": 1162.9,
+        "stage2a_breakdown": {
+          "upload_blockhash": 131.5,
+          "sign_waves_wall": 1007.9,
+          "waves": [
+            {
+              "count": 6,
+              "wall_ms": 420.4
+            },
+            {
+              "count": 6,
+              "wall_ms": 215.2
+            },
+            {
+              "count": 6,
+              "wall_ms": 214.9
+            },
+            {
+              "count": 1,
+              "wall_ms": 152.8
+            }
+          ]
+        },
+        "stage2b_upload_send_serial": 3704.5,
+        "stage2b_send_per_tx_ms": {
+          "count": 19,
+          "min": 147.0,
+          "median": 208.2,
+          "max": 219.7
+        },
+        "stage2c_upload_confirm_poll": 1324.6,
+        "stage2c_polls": [
+          {
+            "sig_count": 19,
+            "duration_ms": 147.6
+          },
+          {
+            "sig_count": 4,
+            "duration_ms": 144.0
+          },
+          {
+            "sig_count": 1,
+            "duration_ms": 133.3
+          },
+          {
+            "sig_count": 1,
+            "duration_ms": 137.7
+          }
+        ],
+        "stage3_settle": 3098.0,
+        "stage3_breakdown": {
+          "settle_blockhash": 131.6,
+          "kora_signAndSend_confirmed": 2682.4,
+          "browser_waitTx_gss_and_getTransaction": 255.3
+        },
+        "stage4_close_blocking": 3345.4,
+        "stage4_breakdown": {
+          "close_blockhash": 137.3,
+          "kora_signAndSend_confirmed": 3232.2
+        },
+        "post_settle_verify": 508.9,
+        "post_settle_dest_facts": 0.0,
+        "receipt_and_ui_finish": 51.6
+      },
+      "post_prove_subtotal_ms": 16948.0,
+      "request_count": 90
+    },
+    "withdrawal": {
+      "verify_sig": "67NemGAZUFHxknNfp6exJo6xM7E12rg6KCgAp4XQ8xgCu2WW5gWYboShPdMw3UKDd7Nn4WrTDtBpK6SvhC5kk8dy",
+      "open_sig": "4qRE1p2xi8AXJzcrmP2eiHBnDjtqLbNcnCUyFuYi7UM7NSAG7DrMu5PGDtVFeXAKWCMS8jkoeceqEuKcJemiNNzD",
+      "close_sig": "4GDrqfqy3hvteMA2YpXQC1tmZURJ63kLHq1NRghY98vBQftZuPmBsgZeaWoR6XUJ8RNET8tpGjf5KF12Tpt3Jt38",
+      "verify_cu": 1160713,
+      "prover_mode": "sab-mt",
+      "prover_threads": 8,
+      "upload_count": 19,
+      "wall_ms": 20014.7,
+      "step_ms": 18937.9,
+      "click_ms": 19935.2,
+      "worker_profile_ms": {
+        "prove_ms": 3359,
+        "submit_ms": 13524,
+        "poll_ms": 0,
+        "settle_ms": 1062,
+        "overlapped_prepare": false
+      },
+      "checkpoint_wait": {
+        "waited": false,
+        "polls": 1,
+        "seconds": 0.15999000000953675,
+        "checkpoint": 104
+      },
+      "post_confirm_finalisation": {
+        "sig": "67NemGAZUFHxknNfp6exJo6xM7E12rg6KCgAp4XQ8xgCu2WW5gWYboShPdMw3UKDd7Nn4WrTDtBpK6SvhC5kk8dy",
+        "slot": 539176106,
+        "already_finalized_at_check": true,
+        "wait_to_finalized_ms": 85.2,
+        "polls": 1
+      },
+      "stages_ms": {
+        "fee_quote": 102.2,
+        "checkpoint_wait": 153.9,
+        "worker_wasm_init": 791.1,
+        "pre_prove_dest_facts": 916.1,
+        "proving": 3354.9,
+        "account_prep": 1524.5,
+        "account_prep_breakdown": {
+          "reg_v2_getAccountInfo": 145.1,
+          "aspis_session": 811.1,
+          "rent_proof_66220": 212.1,
+          "rent_vcheck_1768": 213.3,
+          "open_blockhash": 129.5
+        },
+        "stage1_open": 1320.2,
+        "stage1_open_breakdown": {
+          "kora_signAndSend_confirmed": 1167.2,
+          "browser_waitTx_getSignatureStatuses": 136.4
+        },
+        "stage2a_upload_sign": 1007.7,
+        "stage2a_breakdown": {
+          "upload_blockhash": 134.9,
+          "sign_waves_wall": 852.1,
+          "waves": [
+            {
+              "count": 6,
+              "wall_ms": 215.3
+            },
+            {
+              "count": 6,
+              "wall_ms": 214.6
+            },
+            {
+              "count": 6,
+              "wall_ms": 214.5
+            },
+            {
+              "count": 1,
+              "wall_ms": 203.2
+            }
+          ]
+        },
+        "stage2b_upload_send_serial": 3696.2,
+        "stage2b_send_per_tx_ms": {
+          "count": 19,
+          "min": 147.2,
+          "median": 209.0,
+          "max": 230.1
+        },
+        "stage2c_upload_confirm_poll": 915.8,
+        "stage2c_polls": [
+          {
+            "sig_count": 19,
+            "duration_ms": 133.3
+          },
+          {
+            "sig_count": 4,
+            "duration_ms": 143.4
+          },
+          {
+            "sig_count": 2,
+            "duration_ms": 137.9
+          }
+        ],
+        "stage3_settle": 3138.9,
+        "stage3_breakdown": {
+          "settle_blockhash": 141.2,
+          "kora_signAndSend_confirmed": 2679.2,
+          "browser_waitTx_gss_and_getTransaction": 305.7
+        },
+        "stage4_close_blocking": 1921.9,
+        "stage4_breakdown": {
+          "close_blockhash": 123.8,
+          "kora_signAndSend_confirmed": 1806.1
+        },
+        "post_settle_verify": 1114.5,
+        "post_settle_dest_facts": 807.8,
+        "receipt_and_ui_finish": 51.4
+      },
+      "post_prove_subtotal_ms": 14639.7,
+      "request_count": 85
+    },
+    "kora_devnet_journal_decomposition": {
+      "transfer": {
+        "sign_and_send": {
+          "open": {
+            "browser_total_ms": 2140.3,
+            "kora_internal_ms": 2085.2,
+            "gateway_and_tunnel_ms": 55.1,
+            "req_to_kora_ms": 30.3
+          },
+          "settle": {
+            "browser_total_ms": 2682.4,
+            "kora_internal_ms": 1842.3,
+            "gateway_and_tunnel_ms": 840.1,
+            "req_to_kora_ms": 814.2
+          },
+          "close": {
+            "browser_total_ms": 3232.2,
+            "kora_internal_ms": 3173.9,
+            "gateway_and_tunnel_ms": 58.3,
+            "req_to_kora_ms": 32.8
+          }
+        },
+        "sign_tx_total_span_ms": 959.1,
+        "sign_tx_waves": [
+          {
+            "count": 6,
+            "kora_wave_ms": 377.9,
+            "per_tx_ms": [
+              148.8,
+              245.7,
+              304.8,
+              363.7,
+              368.3,
+              367.5
+            ]
+          },
+          {
+            "count": 6,
+            "kora_wave_ms": 170.0,
+            "per_tx_ms": [
+              96.5,
+              101.6,
+              150.5,
+              154.0,
+              159.5,
+              165.3
+            ]
+          },
+          {
+            "count": 6,
+            "kora_wave_ms": 169.5,
+            "per_tx_ms": [
+              103.2,
+              103.2,
+              103.2,
+              154.4,
+              157.4,
+              161.9
+            ]
+          },
+          {
+            "count": 1,
+            "kora_wave_ms": 92.9,
+            "per_tx_ms": [
+              92.9
+            ]
+          }
+        ]
+      },
+      "withdrawal": {
+        "sign_and_send": {
+          "open": {
+            "browser_total_ms": 1167.2,
+            "kora_internal_ms": 1112.3,
+            "gateway_and_tunnel_ms": 54.9,
+            "req_to_kora_ms": 35.1
+          },
+          "settle": {
+            "browser_total_ms": 2679.2,
+            "kora_internal_ms": 1845.1,
+            "gateway_and_tunnel_ms": 834.1,
+            "req_to_kora_ms": 811.5
+          },
+          "close": {
+            "browser_total_ms": 1806.1,
+            "kora_internal_ms": 1751.5,
+            "gateway_and_tunnel_ms": 54.6,
+            "req_to_kora_ms": 28.9
+          }
+        },
+        "sign_tx_total_span_ms": 845.0,
+        "sign_tx_waves": [
+          {
+            "count": 6,
+            "kora_wave_ms": 180.9,
+            "per_tx_ms": [
+              97.2,
+              162.8,
+              160.3,
+              164.1,
+              167.4,
+              169.5
+            ]
+          },
+          {
+            "count": 6,
+            "kora_wave_ms": 173.4,
+            "per_tx_ms": [
+              92.4,
+              101.7,
+              162.8,
+              163.0,
+              169.3,
+              168.3
+            ]
+          },
+          {
+            "count": 6,
+            "kora_wave_ms": 176.8,
+            "per_tx_ms": [
+              100.4,
+              100.8,
+              159.8,
+              157.8,
+              161.7,
+              160.8
+            ]
+          },
+          {
+            "count": 1,
+            "kora_wave_ms": 160.3,
+            "per_tx_ms": [
+              160.3
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "edgenet": {
+    "transfer": {
+      "verify_sig": "46c9e6137536f4a015baf8ee3bd6bd6c6035a4d6c15830f1fb3621a51d9ab71b",
+      "open_sig": "f4cc6bf38953d2d61532657e146ee874caa2f57fc76ff0230017adf35c5c2b05",
+      "close_sig": "2015fcc4a5274480222efe45dba6f2ced7fb5ead490289823c18568d3e9c6f67",
+      "verify_cu": 1160263,
+      "prover_mode": "sab-mt",
+      "prover_threads": 8,
+      "upload_count": 16,
+      "wall_ms": 10010.3,
+      "step_ms": 8832.1,
+      "click_ms": 9939.7,
+      "worker_profile_ms": {
+        "prove_ms": 3611,
+        "submit_ms": 4983,
+        "poll_ms": 0,
+        "settle_ms": 174,
+        "overlapped_prepare": false
+      },
+      "checkpoint_wait": {
+        "waited": false,
+        "polls": 1,
+        "seconds": 0.3471400001049042,
+        "checkpoint": 71
+      },
+      "post_confirm_finalisation": {
+        "sig": "46c9e6137536f4a015baf8ee3bd6bd6c6035a4d6c15830f1fb3621a51d9ab71b",
+        "slot": 3659118,
+        "already_finalized_at_check": true,
+        "wait_to_finalized_ms": 24.8,
+        "polls": 1
+      },
+      "stages_ms": {
+        "fee_quote": 51.4,
+        "checkpoint_wait": 355.8,
+        "worker_wasm_init": 741.2,
+        "pre_prove_dest_facts": 0.0,
+        "proving": 3605.7,
+        "account_prep": 611.6,
+        "account_prep_breakdown": {
+          "reg_v2_getAccountInfo": 84.7,
+          "aspis_session": 304.0,
+          "rent_proof_66220": 82.7,
+          "rent_vcheck_1768": 72.5,
+          "open_blockhash": 74.4
+        },
+        "stage1_open": 406.3,
+        "stage1_open_breakdown": {
+          "kora_signAndSend_confirmed": 292.8,
+          "browser_waitTx_getSignatureStatuses": 75.1
+        },
+        "stage2a_upload_sign": 349.4,
+        "stage2a_breakdown": {
+          "upload_blockhash": 70.8,
+          "sign_waves_wall": 295.1,
+          "waves": [
+            {
+              "count": 6,
+              "wall_ms": 116.6
+            },
+            {
+              "count": 6,
+              "wall_ms": 114.1
+            },
+            {
+              "count": 4,
+              "wall_ms": 59.2
+            }
+          ]
+        },
+        "stage2b_upload_send_serial": 1379.7,
+        "stage2b_send_per_tx_ms": {
+          "count": 16,
+          "min": 79.1,
+          "median": 83.6,
+          "max": 96.8
+        },
+        "stage2c_upload_confirm_poll": 51.4,
+        "stage2c_polls": [
+          {
+            "sig_count": 16,
+            "duration_ms": 78.7
+          }
+        ],
+        "stage3_settle": 1329.0,
+        "stage3_breakdown": {
+          "settle_blockhash": 78.2,
+          "kora_signAndSend_confirmed": 1034.8,
+          "browser_waitTx_gss_and_getTransaction": 205.2
+        },
+        "stage4_close_blocking": 862.7,
+        "stage4_breakdown": {
+          "close_blockhash": 74.6,
+          "kora_signAndSend_confirmed": 776.6
+        },
+        "post_settle_verify": 205.7,
+        "post_settle_dest_facts": 0.0,
+        "receipt_and_ui_finish": 51.7
+      },
+      "post_prove_subtotal_ms": 5195.8,
+      "request_count": 76
+    },
+    "withdrawal": {
+      "verify_sig": "f22c6524cd4ae84dcfb526a6765de0cc832db28001789eaed8dd76aef1bdbf4f",
+      "open_sig": "f9c88fe07b048bcef52d5a89fb07b09d36cdbc2ce484e779a168c15bf8144e45",
+      "close_sig": "e6390a3eec07b07cdde7378d205aa4574ad43f0e1a3c7cf059135d7e9651c8ac",
+      "verify_cu": 1156309,
+      "prover_mode": "sab-mt",
+      "prover_threads": 8,
+      "upload_count": 16,
+      "wall_ms": 10333.6,
+      "step_ms": 9182.4,
+      "click_ms": 10241.7,
+      "worker_profile_ms": {
+        "prove_ms": 3392,
+        "submit_ms": 5056,
+        "poll_ms": 0,
+        "settle_ms": 364,
+        "overlapped_prepare": false
+      },
+      "checkpoint_wait": {
+        "waited": false,
+        "polls": 1,
+        "seconds": 0.2798049998283386,
+        "checkpoint": 72
+      },
+      "post_confirm_finalisation": {
+        "sig": "f22c6524cd4ae84dcfb526a6765de0cc832db28001789eaed8dd76aef1bdbf4f",
+        "slot": 3659189,
+        "already_finalized_at_check": true,
+        "wait_to_finalized_ms": 29.5,
+        "polls": 1
+      },
+      "stages_ms": {
+        "fee_quote": 51.1,
+        "checkpoint_wait": 305.3,
+        "worker_wasm_init": 743.8,
+        "pre_prove_dest_facts": 291.9,
+        "proving": 3401.1,
+        "account_prep": 664.1,
+        "account_prep_breakdown": {
+          "reg_v2_getAccountInfo": 78.2,
+          "aspis_session": 304.8,
+          "rent_proof_66220": 70.5,
+          "rent_vcheck_1768": 149.9,
+          "open_blockhash": 110.0
+        },
+        "stage1_open": 914.0,
+        "stage1_open_breakdown": {
+          "kora_signAndSend_confirmed": 827.1,
+          "browser_waitTx_getSignatureStatuses": 80.3
+        },
+        "stage2a_upload_sign": 404.4,
+        "stage2a_breakdown": {
+          "upload_blockhash": 78.3,
+          "sign_waves_wall": 299.1,
+          "waves": [
+            {
+              "count": 6,
+              "wall_ms": 119.7
+            },
+            {
+              "count": 6,
+              "wall_ms": 65.5
+            },
+            {
+              "count": 4,
+              "wall_ms": 109.0
+            }
+          ]
+        },
+        "stage2b_upload_send_serial": 1498.3,
+        "stage2b_send_per_tx_ms": {
+          "count": 16,
+          "min": 73.0,
+          "median": 83.9,
+          "max": 222.7
+        },
+        "stage2c_upload_confirm_poll": 408.2,
+        "stage2c_polls": [
+          {
+            "sig_count": 16,
+            "duration_ms": 71.0
+          },
+          {
+            "sig_count": 1,
+            "duration_ms": 69.0
+          }
+        ],
+        "stage3_settle": 815.8,
+        "stage3_breakdown": {
+          "settle_blockhash": 75.7,
+          "kora_signAndSend_confirmed": 558.3,
+          "browser_waitTx_gss_and_getTransaction": 204.6
+        },
+        "stage4_close_blocking": 356.1,
+        "stage4_breakdown": {
+          "close_blockhash": 69.7,
+          "kora_signAndSend_confirmed": 285.5
+        },
+        "post_settle_verify": 407.0,
+        "post_settle_dest_facts": 286.1,
+        "receipt_and_ui_finish": 51.4
+      },
+      "post_prove_subtotal_ms": 5467.9,
+      "request_count": 78
+    },
+    "vault_before_lamports": 11198890880,
+    "vault_after_lamports": 11238890880,
+    "vault_delta_lamports": 40000000
+  },
+  "cluster_probe": {
+    "rpc_rtt_ms": {
+      "devnet": {
+        "loopback": {
+          "getSlot(confirmed)": {
+            "n": 8,
+            "min": 82.1,
+            "median": 85.3,
+            "mean": 86.0,
+            "max": 93.5,
+            "resp_bytes": 43
+          },
+          "getLatestBlockhash(confirmed)": {
+            "n": 8,
+            "min": 81.6,
+            "median": 85.8,
+            "mean": 86.9,
+            "max": 92.3,
+            "resp_bytes": 166
+          },
+          "getMinimumBalanceForRentExemption(66220)": {
+            "n": 8,
+            "min": 96.6,
+            "median": 152.4,
+            "mean": 146.2,
+            "max": 161.0,
+            "resp_bytes": 44
+          },
+          "getAccountInfo(master,confirmed)": {
+            "n": 8,
+            "min": 82.3,
+            "median": 88.2,
+            "mean": 88.0,
+            "max": 93.3,
+            "resp_bytes": 771
+          },
+          "getMultipleAccounts(8_lanes,confirmed)": {
+            "n": 8,
+            "min": 86.2,
+            "median": 92.3,
+            "mean": 93.3,
+            "max": 100.7,
+            "resp_bytes": 11308
+          },
+          "getProgramAccounts(markers,confirmed)": {
+            "n": 8,
+            "min": 100.1,
+            "median": 103.4,
+            "mean": 113.6,
+            "max": 138.3,
+            "resp_bytes": 26222
+          },
+          "getSignatureStatuses(1)": {
+            "n": 8,
+            "min": 83.8,
+            "median": 86.8,
+            "mean": 87.8,
+            "max": 93.4,
+            "resp_bytes": 179
+          },
+          "getTransaction(confirmed)": {
+            "n": 8,
+            "min": 87.4,
+            "median": 89.1,
+            "mean": 91.3,
+            "max": 96.8,
+            "resp_bytes": 2368
+          }
+        },
+        "public": {
+          "getSlot(confirmed)": {
+            "n": 4,
+            "min": 190.7,
+            "median": 208.6,
+            "mean": 204.6,
+            "max": 210.5
+          },
+          "getLatestBlockhash(confirmed)": {
+            "n": 4,
+            "min": 194.7,
+            "median": 205.1,
+            "mean": 205.1,
+            "max": 215.2
+          },
+          "getMinimumBalanceForRentExemption(66220)": {
+            "n": 4,
+            "min": 214.4,
+            "median": 295.0,
+            "mean": 278.6,
+            "max": 310.1
+          },
+          "getAccountInfo(master,confirmed)": {
+            "n": 4,
+            "min": 200.2,
+            "median": 206.7,
+            "mean": 207.4,
+            "max": 216.0
+          },
+          "getMultipleAccounts(8_lanes,confirmed)": {
+            "n": 4,
+            "min": 215.1,
+            "median": 219.5,
+            "mean": 221.6,
+            "max": 232.3
+          },
+          "getProgramAccounts(markers,confirmed)": {
+            "n": 4,
+            "min": 215.3,
+            "median": 224.0,
+            "mean": 227.2,
+            "max": 245.3
+          },
+          "getSignatureStatuses(1)": {
+            "n": 4,
+            "min": 191.3,
+            "median": 209.8,
+            "mean": 205.7,
+            "max": 211.6
+          },
+          "getTransaction(confirmed)": {
+            "n": 4,
+            "min": 203.1,
+            "median": 208.0,
+            "mean": 208.8,
+            "max": 216.2
+          }
+        }
+      },
+      "edgenet": {
+        "loopback": {
+          "getSlot(confirmed)": {
+            "n": 8,
+            "min": 21.1,
+            "median": 23.9,
+            "mean": 23.8,
+            "max": 26.8,
+            "resp_bytes": 42
+          },
+          "getLatestBlockhash(confirmed)": {
+            "n": 8,
+            "min": 22.0,
+            "median": 22.4,
+            "mean": 23.1,
+            "max": 25.6,
+            "resp_bytes": 192
+          },
+          "getMinimumBalanceForRentExemption(66220)": {
+            "n": 8,
+            "min": 21.7,
+            "median": 25.6,
+            "mean": 24.9,
+            "max": 28.9,
+            "resp_bytes": 44
+          },
+          "getAccountInfo(master,confirmed)": {
+            "n": 8,
+            "min": 22.6,
+            "median": 25.4,
+            "mean": 26.0,
+            "max": 28.9,
+            "resp_bytes": 773
+          },
+          "getMultipleAccounts(8_lanes,confirmed)": {
+            "n": 8,
+            "min": 23.6,
+            "median": 25.7,
+            "mean": 26.1,
+            "max": 28.4,
+            "resp_bytes": 11310
+          },
+          "getProgramAccounts(markers,confirmed)": {
+            "unsupported": "RPC getProgramAccounts: {'code': -32601, 'message': 'Method not found'}"
+          },
+          "getSignatureStatuses(1)": {
+            "n": 8,
+            "min": 21.0,
+            "median": 23.9,
+            "mean": 24.5,
+            "max": 29.2,
+            "resp_bytes": 205
+          },
+          "getTransaction(confirmed)": {
+            "n": 8,
+            "min": 44.5,
+            "median": 53.6,
+            "mean": 55.3,
+            "max": 68.5,
+            "resp_bytes": 6778
+          }
+        },
+        "public": {
+          "getSlot(confirmed)": {
+            "n": 4,
+            "min": 148.6,
+            "median": 155.3,
+            "mean": 156.7,
+            "max": 167.6
+          },
+          "getLatestBlockhash(confirmed)": {
+            "n": 4,
+            "min": 129.4,
+            "median": 136.3,
+            "mean": 136.9,
+            "max": 145.4
+          },
+          "getMinimumBalanceForRentExemption(66220)": {
+            "n": 4,
+            "min": 124.1,
+            "median": 143.3,
+            "mean": 144.0,
+            "max": 165.0
+          },
+          "getAccountInfo(master,confirmed)": {
+            "n": 4,
+            "min": 124.6,
+            "median": 135.2,
+            "mean": 138.7,
+            "max": 159.9
+          },
+          "getMultipleAccounts(8_lanes,confirmed)": {
+            "n": 4,
+            "min": 144.6,
+            "median": 152.1,
+            "mean": 157.4,
+            "max": 180.6
+          },
+          "getProgramAccounts(markers,confirmed)": {
+            "unsupported": "RPC getProgramAccounts: {'code': -32601, 'message': 'Method not found'}"
+          },
+          "getSignatureStatuses(1)": {
+            "n": 4,
+            "min": 123.6,
+            "median": 144.9,
+            "mean": 143.3,
+            "max": 159.5
+          },
+          "getTransaction(confirmed)": {
+            "n": 4,
+            "min": 137.7,
+            "median": 190.6,
+            "mean": 180.2,
+            "max": 202.2
+          }
+        }
+      }
+    },
+    "http_relay_rtt_ms": {
+      "devnet": {
+        "GET /fees": {
+          "n": 5,
+          "min": 114.0,
+          "median": 119.2,
+          "mean": 128.5,
+          "max": 150.4
+        },
+        "POST /account-facts": {
+          "n": 5,
+          "min": 911.3,
+          "median": 946.4,
+          "mean": 952.3,
+          "max": 1009.9
+        }
+      },
+      "edgenet": {
+        "GET /fees": {
+          "n": 5,
+          "min": 106.8,
+          "median": 121.3,
+          "mean": 117.2,
+          "max": 128.9
+        },
+        "POST /account-facts": {
+          "n": 5,
+          "min": 347.5,
+          "median": 362.0,
+          "mean": 364.7,
+          "max": 394.9
+        }
+      }
+    },
+    "slot_cadence": {
+      "devnet": {
+        "elapsed_s": 9.23,
+        "slots_advanced": 39,
+        "ms_per_slot": 236.6,
+        "processed_minus_confirmed_slots": {
+          "n": 12,
+          "min": 1.0,
+          "median": 1.0,
+          "mean": 1.4,
+          "max": 2.0
+        },
+        "confirmed_minus_finalized_slots": {
+          "n": 12,
+          "min": -2.0,
+          "median": 0.0,
+          "mean": -0.6,
+          "max": 0.0
+        },
+        "est_confirmed_to_finalized_ms": 0.0
+      },
+      "edgenet": {
+        "elapsed_s": 6.98,
+        "slots_advanced": 37,
+        "ms_per_slot": 188.7,
+        "processed_minus_confirmed_slots": {
+          "n": 12,
+          "min": 0.0,
+          "median": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "confirmed_minus_finalized_slots": {
+          "n": 12,
+          "min": 0.0,
+          "median": 0.0,
+          "mean": 0.0,
+          "max": 0.0
+        },
+        "est_confirmed_to_finalized_ms": 0.0
+      }
+    },
+    "tx_lifecycle": {
+      "devnet": [
+        {
+          "sig": "HSj6cgKmuTfuBH9x3ttj8XdCWRQc6mkSsA5YCFVwiY4zjJ4e7J5GTDDwVXTNZaxFD8gmjq3UpkzXaTZEwbAmkZ6",
+          "send_rtt_ms": 160.84,
+          "to_processed_ms": 1053.7,
+          "to_confirmed_ms": 1053.7,
+          "get_tx_after_confirm_ms": 88.4,
+          "to_finalized_ms": 1142.1
+        },
+        {
+          "sig": "3ubBcwPCYMtGipeiUPxMe7H8aJjYzBMjAUpktNuT9cdWieqfTTcRojGpNK8YHvLkFqR6DXseCtUPS8NUBwyKSU48",
+          "send_rtt_ms": 165.66,
+          "to_processed_ms": 936.6,
+          "to_confirmed_ms": 936.6,
+          "get_tx_after_confirm_ms": 92.1,
+          "to_finalized_ms": 1028.8
+        },
+        {
+          "sig": "yKNPdwMGc7BJ13eYBPnaCXtL56xSgUZ5z7hK4EJ5v7fr3V2r55FZQ4hMrzUEBdiVLYedH4G1M5kBVoXw1WCVAxQ",
+          "send_rtt_ms": 164.41,
+          "to_processed_ms": 1076.8,
+          "to_confirmed_ms": 1076.8,
+          "get_tx_after_confirm_ms": 94.6,
+          "to_finalized_ms": 1171.5
+        }
+      ],
+      "edgenet": [
+        {
+          "sig": "85e22ab35c4c6a7e95d5f93b5d590cf7abb14ff4be9f7a2b95dacf2bb0548e39",
+          "pq_ops_transfer_ms": 466.7,
+          "after_pq_ops_finalisation": {
+            "sig": "85e22ab35c4c6a7e95d5f93b5d590cf7abb14ff4be9f7a2b95dacf2bb0548e39",
+            "slot": 3659997,
+            "already_finalized_at_check": true,
+            "wait_to_finalized_ms": 26.4,
+            "polls": 1
+          }
+        },
+        {
+          "sig": "fa99ff750b8e5e007b6cad212ea0f34e52289fe94708269b01e3e02a0127c83a",
+          "pq_ops_transfer_ms": 445.9,
+          "after_pq_ops_finalisation": {
+            "sig": "fa99ff750b8e5e007b6cad212ea0f34e52289fe94708269b01e3e02a0127c83a",
+            "slot": 3659999,
+            "already_finalized_at_check": true,
+            "wait_to_finalized_ms": 26.8,
+            "polls": 1
+          }
+        },
+        {
+          "sig": "5b311de68a04bfc71fa6c6c158072a389b07554d42eaf2f4cbc5e44bd32305c7",
+          "pq_ops_transfer_ms": 452.8,
+          "after_pq_ops_finalisation": {
+            "sig": "5b311de68a04bfc71fa6c6c158072a389b07554d42eaf2f4cbc5e44bd32305c7",
+            "slot": 3660002,
+            "already_finalized_at_check": true,
+            "wait_to_finalized_ms": 24.5,
+            "polls": 1
+          }
+        }
+      ]
+    }
+  }
+}

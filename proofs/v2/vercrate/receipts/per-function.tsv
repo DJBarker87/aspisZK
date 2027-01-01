@@ -1,0 +1,33 @@
+variant	description	elf_bytes	frame_diags	peak_cu	delta_vs_foldpin	all_strict_pass
+foldpin	Baseline FOLDPIN (PIN-9 + overlay_foldpin.py)	746248	0	1065065	+0	True
+d_mul	Decic::mul -> solmath_fields::Decic::mul	740472	0	1064126	-939	True
+d_mul_add	Decic::mul_add -> solmath_fields::Decic::mul_add	736504	0	1063503	-1562	True
+d_square	Decic::square -> solmath_fields::Decic::square	746248	0	1065065	+0	True
+d_inv	Decic::try_inv -> solmath_fields::Decic::try_inv	746248	0	1065065	+0	True
+d_all	Decic::{mul, mul_add, square, try_inv}	730728	0	1062564	-2501	True
+m31_add	M31::add -> solmath_fields::M31::add	746080	0	1064821	-244	True
+m31_sub	M31::sub -> solmath_fields::M31::sub	746016	0	1063956	-1109	True
+m31_neg	M31::neg -> solmath_fields::M31::neg	746248	0	1065065	+0	True
+m31_add_sub_red	M31::{add, sub, neg} via M31::reduce	745712	0	1063180	-1885	True
+m31_add_sub_new	M31::{add, sub, neg} via M31::new	745712	0	1063180	-1885	True
+m31_reduce	reduce_u64 -> solmath_fields::M31::reduce	746248	0	1065065	+0	True
+q_add	Quintic::add -> solmath_fields::Quintic::add	727512	0	1063944	-1121	True
+q_sub	Quintic::sub -> solmath_fields::Quintic::sub	747592	0	1064946	-119	True
+q_neg	Quintic::neg -> solmath_fields::Quintic::neg	746248	0	1065065	+0	True
+q_add_m31	Quintic::add_m31 -> solmath_fields::Quintic::add_m31	746088	0	1064735	-330	True
+q_mul	Quintic::{mul, mul_add} -> solmath_fields	746248	0	1065065	+0	True
+q_square	Quintic::square -> solmath_fields::Quintic::square	746248	0	1065065	+0	True
+q_inv	inv_f + circle_point_from_param_f -> solmath_fields	745824	0	1064946	-119	True
+q_prep	Prepared::{new, mul, mul_add} -> solmath_fields	746216	0	1064267	-798	True
+q_pack	pack_base4 -> solmath_fields::quintic::pack_base4	746248	0	1065065	+0	True
+q_scalardot	ScalarDot -> solmath_fields::quintic::ScalarDot	746256	0	1065058	-7	True
+q_mul_m31	Quintic::mul_m31 -> solmath_fields::Quintic::mul_m31	746344	0	1065169	+104	True
+q_densedot	DenseDot -> solmath_fields::quintic::DenseDot	748936	0	1065402	+337	True
+lane_m31_dot	lane_vals_f -> solmath_fields::quintic::m31_dot	749224	0	1083041	+17976	True
+winners	q_add + q_sub + q_add_m31 + q_inv + d_all	733784	0	1064278	-787	True
+all_qd	all Quintic + Decic + reduce_u64	732824	0	1063577	-1488	True
+combo_dm	d_all + m31_add_sub_red	730192	0	1060679	-4386	True
+combo_dmqp	d_all + m31_add_sub_red + q_prep + q_add_m31 + q_inv	729576	0	1059432	-5633	True
+combo_dmqpa	combo_dmqp + q_add	723528	0	1060333	-4732	True
+combo_allwin	combo_dmqpa + q_sub + q_scalardot + m31_reduce	732336	0	1061745	-3320	True
+vc1	overlay_vercrate.py final clean build (combo_dmqp + reduce_u64)	729576	0	1059432	-5633	True

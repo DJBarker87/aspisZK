@@ -1,13 +1,12 @@
 #!/usr/bin/env bash
-# Integrity checker for the V2-PIN-9 tree in the main layout (produced by relocate/relocate.py).
-# usage: pin_check_main.sh [REPO_ROOT] [--elf-dir DIR] [--emission-dir DIR] [--wasm-dir DIR]
-#   --elf-dir      directory with the five compiled ELFs (hashes from pin9/receipts/pin9-elf.tsv)
-#   --emission-dir directory with the PIN-9 verifier, prover and client raw Lean emissions (pin9/pin9-raw-lean.sha256)
-#   --wasm-dir     directory with the compiled production WebAssembly binary (r17/evidence/wasm-prod-r17.tsv)
+# Integrity checker for the V2-PIN-10 + Client R19 tree in the main layout (produced by relocate/relocate.py).
+# usage: pin_check_main.sh [REPO_ROOT] [--wasm-dir DIR]
+#   --wasm-dir     directory with the compiled production WebAssembly binary (Client R19)
 # Rebuilds no program and no translation.  The layout is: Rust workspace at the repository root (programs/,
 # crates/, v2-browser-wallet/, v2-wallet-service/), cli-wallet/, indexer/, tools/litesvm-rpc/,
-# crates/aspis-v2-hardening/, the Lean material, replay and pin records in proofs/v2/, and the alias
-# docs/v2-128 -> ../proofs/v2 (hashed receipts and tables embed that prefix).
+# crates/aspis-v2-hardening/, crates/aspis-pay/, crates/solmath-fields/, packages/aspis-pay/, the Lean
+# material, replay and pin records in proofs/v2/, and the alias docs/v2-128 -> ../proofs/v2 (hashed
+# receipts and tables embed that prefix).
 set -uo pipefail
 ROOT=$(cd "${1:-$(dirname "$0")/../..}" && pwd); if [[ $# -gt 0 && ! $1 =~ ^-- ]]; then shift; fi
 V=$ROOT/proofs/v2; R=$V/relocate
@@ -24,7 +23,8 @@ miss=""; while IFS=$'\t' read -r id dir cmd; do
 done <"$V/release1/manifest.tsv"
 for s in replay.sh common.sh collect.py build_modules.py step_env.sh step_pins.sh step_pin5_base_stage.sh step_pin5_base_build.sh step_stage_inputs.sh step_complete.sh step_keys.sh; do [[ -f $V/release1/$s ]] || miss="$miss release1/$s"; done
 for s in replay/replay_pin9.py replay/collect_pin9.py replay/build_manifest.py replay/SELECTION-PIN9.tsv replay/HEADLINES-PIN9.tsv replay/AuditPin9.lean replay/runs-pin9.tsv replay/axioms-pin9.tsv; do [[ -f $V/$s ]] || miss="$miss $s"; done
-[[ -z $miss ]] && ok "every script and manifest named by release1 and REPLAY9 exists" || fail "missing replay files:$miss"
+for s in V2-PIN-10.md DEVNET10.md EDGENET10.md pin10rc/pin_check10.sh pin10rc/SELECTION-PIN10.tsv pin10rc/AuditPin10.lean pin10rc/AuditSolmath10.lean pin10rc/replay_pin10.py pin10rc/collect_pin10.py pin10rc/build_pool_dual.sh pin10rc/verify_published_crate.sh pin10rc/receipts/runs-pin10.tsv pin10rc/receipts/axioms-pin10.tsv vercrate/build_verifier_dual.sh vercrate/verify_published_crate_verifier.sh; do [[ -f $V/$s ]] || miss="$miss $s"; done
+[[ -z $miss ]] && ok "every script and manifest named by release1, REPLAY9 and REPLAY10 exists" || fail "missing replay files:$miss"
 grep -q 'export V2="$REPO/proofs/v2"' "$V/release1/common.sh" && grep -q pin_check_main.sh "$V/release1/step_pins.sh" \
   && ok "release1/common.sh and step_pins.sh use proofs/v2 and pin_check_main.sh" || fail "release1 entry points still use the development layout"
 
@@ -40,8 +40,8 @@ for ln in (r/"v1-kept.txt").read_text().splitlines():
     if ln.strip() and not ln.startswith("#"): assert (root/ln.split("\t")[0]).exists(), ln
 PY
 
-# 3. Rust-side files = recorded manifest; translation closure = recorded closure; PIN-7 Pool files untouched
-python3 -B - "$ROOT" "$R" <<'PY' && ok "Rust-side tree equals relocate/main-files.sha256; translation closure and untouched PIN-7 Pool sources verified" || fail "Rust-side manifest or translation closure"
+# 3. Rust-side files = recorded manifest; translation closure = recorded closure; crates.io solmath-fields pin; untouched PIN-7 Pool files
+python3 -B - "$ROOT" "$R" <<'PY' && ok "Rust-side tree equals relocate/main-files.sha256; translation closure, crates.io solmath-fields =0.1.0 pin, and untouched PIN-7 Pool sources verified" || fail "Rust-side manifest, crates.io pin, or translation closure"
 import hashlib, sys
 from pathlib import Path
 root, r = Path(sys.argv[1]), Path(sys.argv[2])
@@ -68,43 +68,70 @@ def rd(p):
 m = rd(r/"closure-sources-main.sha256"); o = rd(r.parent/"xclient6/closure-sources6.sha256")
 assert cl == m, sorted(f for f in set(cl)|set(m) if cl.get(f) != m.get(f))[:5]
 p9 = rd(r.parent/"pin9/pin9-sources.sha256")
-expected_diff = {f for f in p9 if f.startswith(("crates/aspis-core/", "crates/aspis-statement/", "crates/aspis-prover/", "crates/aspis-r1-cost-probe/"))} | {
+p10 = rd(r/"pin10-sources.sha256")
+for f, h in p10.items():
+    assert sha(root/f) == h, f"PIN-10 source mismatch: {f}"
+expected_diff = {f for f in (set(p9) | set(p10)) if f.startswith(("crates/aspis-core/", "crates/aspis-statement/", "crates/aspis-prover/", "crates/aspis-r1-cost-probe/"))} | {
     "crates/aspis-statement/src/pool_v1/pair_forest_accounts.rs",
     "crates/aspis-r1-cost-probe/tests/aspis_one_tx_statement_binding.rs",
 }
 assert {f for f in set(m)|set(o) if m.get(f) != o.get(f) and not f.endswith(".md")} == expected_diff
+# Verify Cargo.toml / Cargo.lock pin published crates.io solmath-fields =0.1.0 (82e8b2e6...)
+CRATE_SHA = "82e8b2e649f44a09b300e1d8be231cfe089b2b5edb6491635fe6ef9941e4f354"
+assert 'solmath-fields = "=0.1.0"' in (root/"programs/aspis-pool/Cargo.toml").read_text()
+assert 'solmath-fields = { version = "=0.1.0"' in (root/"crates/aspis-core/Cargo.toml").read_text()
+for lf in ("Cargo.lock", "cli-wallet/Cargo.lock", "crates/aspis-pay/Cargo.lock"):
+    txt = (root/lf).read_text()
+    assert f'name = "solmath-fields"\nversion = "0.1.0"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\nchecksum = "{CRATE_SHA}"\n' in txt, lf
+# Untouched PIN-7 Pool files (pair_forest_w24.rs and processor.rs are updated by PIN-10 poolswap/poolcap)
+pin10_pool_changed = {"programs/aspis-pool/src/pair_forest_w24.rs", "programs/aspis-pool/src/processor.rs"}
 for f, h in rd(r.parent/"vaultbump/src6.sha256").items():
+    if f in pin10_pool_changed:
+        continue
     assert sha(root/f) == h, f"PIN-7 Pool file mismatch: {f}"
 PY
 
-# 4. V2-PIN-9 sources, check_pin8.py, receipts, Client R17 sources/receipts, and optional rebuilt artefacts
-if bash "$V/pin_check9.sh" "$ROOT" "$@"; then
-  ok "PIN-9 sources, schedule/ranks, committed receipts and requested artefacts"
+# 4. V2-PIN-10 receipts, vendored solmath-fields 0.1.0 manifest, ELF/emit/cuceil/replay/axioms
+if bash "$V/pin10rc/pin_check10.sh" "$ROOT" >/dev/null; then
+  ok "PIN-10 vendored solmath-fields 0.1.0, ELF/emit/cuceil receipts, 3,282/3,282 replay and 283/86 axioms audit"
 else
-  fail "PIN-9 sources or artefacts"
+  fail "PIN-10 pin_check10.sh failed"
 fi
 
-R17_ARGS=()
+# 5. Client R19 sources, JS tests, vendor:check, upstream patch, Python tests and committed receipts
+R19_ARGS=()
 for ((i=1; i<=$#; i++)); do
   if [[ "${!i}" == "--wasm-dir" ]]; then
     j=$((i+1))
-    R17_ARGS+=("--wasm-dir" "${!j}")
+    R19_ARGS+=("--wasm-dir" "${!j}")
   fi
 done
-if bash "$V/pin_check_r17.sh" "$ROOT" ${R17_ARGS[@]+"${R17_ARGS[@]}"}; then
-  ok "Client R17 sources, endpoint policy, JS tests and committed receipts"
+if bash "$V/pin_check_r19.sh" "$ROOT" ${R19_ARGS[@]+"${R19_ARGS[@]}"}; then
+  ok "Client R19 sources (unified deposit limits, JS SDK, public demo, reproducible WASM), JS tests and committed receipts"
 else
-  fail "Client R17 sources or receipts"
+  fail "Client R19 sources or receipts"
 fi
 
-# 5. REPLAY9 manifest and relocated Lean source hash map
+# 6. REPLAY10 and REPLAY9 manifests and relocated Lean source hash maps
 if python3 -B "$V/replay/build_manifest.py" --check >/dev/null; then
-  ok "REPLAY9 manifest (3,251 modules, 46 headlines, 291 repo SHA-256) verified"
+  ok "REPLAY9 baseline manifest (3,251 modules, 46 headlines, 291 repo SHA-256) verified"
 else
-  fail "REPLAY9 manifest check"
+  fail "REPLAY9 baseline manifest check"
 fi
 
-python3 -B - "$ROOT" "$R/replay9-lean-hashmap.tsv" <<'PY' && ok "REPLAY9 Lean hash map: all 292 relocated Lean sources byte-identical (0 import changes)" || fail "REPLAY9 Lean hash map"
+python3 -B - "$ROOT" "$R/replay10-lean-hashmap.tsv" <<'PY' && ok "REPLAY10 Lean hash map: all 323 relocated repo-backed Lean sources byte-identical (0 import changes)" || fail "REPLAY10 Lean hash map"
+import csv, hashlib, sys
+from pathlib import Path
+root, path = Path(sys.argv[1]), Path(sys.argv[2])
+rows = list(csv.DictReader(path.open(), delimiter="\t"))
+assert len(rows) == 323, len(rows)
+for r in rows:
+    assert r["status"] == "identical" and r["replay10_sha256"] == r["relocated_sha256"], r["relocated_path"]
+    p = root / r["relocated_path"]
+    assert hashlib.sha256(p.read_bytes()).hexdigest() == r["relocated_sha256"], r["relocated_path"]
+PY
+
+python3 -B - "$ROOT" "$R/replay9-lean-hashmap.tsv" <<'PY' && ok "REPLAY9 Lean hash map: all 292 historical Lean sources remain byte-identical" || fail "REPLAY9 Lean hash map"
 import csv, hashlib, sys
 from pathlib import Path
 root, path = Path(sys.argv[1]), Path(sys.argv[2])

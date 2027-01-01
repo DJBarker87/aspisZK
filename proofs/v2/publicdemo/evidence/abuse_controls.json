@@ -1,0 +1,212 @@
+{
+  "ok": true,
+  "passed": 26,
+  "total": 26,
+  "checks": [
+    {
+      "name": "devnet_coop_coep",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "coop": "same-origin",
+        "coep": "require-corp"
+      }
+    },
+    {
+      "name": "cors_foreign_options_rejected",
+      "ok": true,
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "name": "cors_foreign_post_rejected",
+      "ok": true,
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "name": "cors_foreign_faucet_rejected",
+      "ok": true,
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "name": "cors_allowed_options_exact_origin",
+      "ok": true,
+      "detail": {
+        "status": 204,
+        "acao": "https://aspis.djbmaths.uk"
+      }
+    },
+    {
+      "name": "rpc_disallowed_method",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "body": "{\"jsonrpc\": \"2.0\", \"id\": null, \"error\": {\"code\": -32601, \"message\": \"method not offered\"}}"
+      }
+    },
+    {
+      "name": "rpc_batch_rejected",
+      "ok": true,
+      "detail": {
+        "status": 400
+      }
+    },
+    {
+      "name": "rpc_wrong_program_rejected",
+      "ok": true,
+      "detail": {
+        "status": 400
+      }
+    },
+    {
+      "name": "rpc_wrong_sig_address_rejected",
+      "ok": true,
+      "detail": {
+        "status": 400
+      }
+    },
+    {
+      "name": "rpc_oversized_body_413",
+      "ok": true,
+      "detail": {
+        "status": 413
+      }
+    },
+    {
+      "name": "rpc_per_ip_rate_limit_429",
+      "ok": true,
+      "detail": {
+        "triggered_at_request": 181,
+        "status": 429
+      }
+    },
+    {
+      "name": "faucet_bad_address_400",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "body": "{\"error\": \"Invalid Edgenet address\"}"
+      }
+    },
+    {
+      "name": "faucet_forbidden_vault_400",
+      "ok": true,
+      "detail": {
+        "status": 400,
+        "body": "{\"error\": \"Address not eligible for faucet\"}"
+      }
+    },
+    {
+      "name": "faucet_already_funded_409",
+      "ok": true,
+      "detail": {
+        "status": 409,
+        "body": "{\"error\": \"Address already holds 42.218 SOL.\"}"
+      }
+    },
+    {
+      "name": "faucet_per_ip_24h_limit_429",
+      "ok": true,
+      "detail": {
+        "status": 429,
+        "body": "{\"error\": \"Faucet limit reached for this visitor (1 request per 24 hours).\"}"
+      }
+    },
+    {
+      "name": "no_devnet_test_provider_json",
+      "ok": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "no_devnet_provider_test_js",
+      "ok": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "no_edgenet_test_provider_json",
+      "ok": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "no_edgenet_provider_test_js",
+      "ok": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "no_warm_checkpoint",
+      "ok": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "no_flow_receipt",
+      "ok": true,
+      "detail": {
+        "status": 404
+      }
+    },
+    {
+      "name": "devnet_caps",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "caps": {
+          "max_deposit_units": 500,
+          "max_payment_units": 500,
+          "max_withdrawal_units": 500
+        }
+      }
+    },
+    {
+      "name": "edgenet_caps",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "caps": {
+          "max_deposit_units": 500,
+          "max_payment_units": 500,
+          "max_withdrawal_units": 500
+        }
+      }
+    },
+    {
+      "name": "relay_status_json_served",
+      "ok": true,
+      "detail": {
+        "status": 200
+      }
+    },
+    {
+      "name": "relay_devnet_proxy_preserved",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "protocol": "kora",
+        "scheme": "ed25519"
+      }
+    },
+    {
+      "name": "relay_edgenet_proxy_preserved",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "protocol": "kora",
+        "scheme": "ml-dsa-44"
+      }
+    }
+  ]
+}

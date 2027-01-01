@@ -30,15 +30,20 @@ Runs in front of an unmodified stock Solana Foundation Kora v3.1.0 server bound 
 from __future__ import annotations
 
 import base64
+from collections import deque
+import concurrent.futures
 import hashlib
+import http.client
 import http.server
 import json
 import os
 import pathlib
+import ssl
 import struct
 import sys
 import threading
 import time
+import urllib.parse
 import urllib.request
 from solders.pubkey import Pubkey
 
@@ -187,6 +192,139 @@ def parse_request_24(req: bytes) -> dict:
     }
 
 
+_STALE_CONN_ERRS = (
+    http.client.RemoteDisconnected,
+    http.client.BadStatusLine,
+    http.client.CannotSendRequest,
+    http.client.ResponseNotReady,
+    BrokenPipeError,
+    ConnectionResetError,
+    ConnectionAbortedError,
+)
+
+
+class KeepAliveHttpPool:
+    """Thread-safe HTTP/1.1 keep-alive connection pool (HTTP and HTTPS) with stale-socket retry."""
+
+    def __init__(self, url: str, max_idle: int = 32, idle_ttl: float = 45.0) -> None:
+        u = urllib.parse.urlsplit(url)
+        if u.scheme not in ("http", "https") or not u.hostname:
+            raise ValueError(f"unsupported HTTP pool URL scheme: {u.scheme!r}")
+        self.scheme = u.scheme
+        self.host = u.hostname
+        self.port = u.port or (443 if u.scheme == "https" else 80)
+        self.path = (u.path or "/") + (f"?{u.query}" if u.query else "")
+        self.max_idle = max_idle
+        self.idle_ttl = idle_ttl
+        self._ssl_ctx = ssl.create_default_context() if u.scheme == "https" else None
+        self._lock = threading.Lock()
+        self._idle: deque[tuple[http.client.HTTPConnection, float]] = deque()
+        self.connections_created = 0
+        self.connections_reused = 0
+
+    def _new_conn(self, timeout: float) -> http.client.HTTPConnection:
+        with self._lock:
+            self.connections_created += 1
+        if self.scheme == "https":
+            return http.client.HTTPSConnection(self.host, self.port, timeout=timeout, context=self._ssl_ctx)
+        return http.client.HTTPConnection(self.host, self.port, timeout=timeout)
+
+    def _acquire(self, timeout: float) -> tuple[http.client.HTTPConnection, bool]:
+        now = time.monotonic()
+        stale: list[http.client.HTTPConnection] = []
+        conn: http.client.HTTPConnection | None = None
+        with self._lock:
+            while self._idle:
+                c, ts = self._idle.pop()
+                if c.sock is None or (now - ts) > self.idle_ttl:
+                    stale.append(c)
+                    continue
+                self.connections_reused += 1
+                conn = c
+                break
+        for c in stale:
+            try:
+                c.close()
+            except Exception:
+                pass
+        if conn is not None:
+            conn.timeout = timeout
+            try:
+                conn.sock.settimeout(timeout)
+            except Exception:
+                pass
+            return conn, True
+        return self._new_conn(timeout), False
+
+    def _release(self, conn: http.client.HTTPConnection) -> None:
+        if conn.sock is not None:
+            with self._lock:
+                if len(self._idle) < self.max_idle:
+                    self._idle.append((conn, time.monotonic()))
+                    return
+        try:
+            conn.close()
+        except Exception:
+            pass
+
+    def post(self, body: bytes, timeout: float = 60.0, retry_on_stale: bool = True) -> tuple[int, bytes]:
+        hdrs = {
+            "Content-Type": "application/json",
+            "Content-Length": str(len(body)),
+            "Connection": "keep-alive",
+        }
+        for attempt in (0, 1):
+            conn, reused = self._acquire(timeout)
+            try:
+                conn.request("POST", self.path, body=body, headers=hdrs)
+                resp = conn.getresponse()
+                data = resp.read()
+                will_close = resp.will_close or (resp.getheader("Connection") or "").lower() == "close"
+                if will_close:
+                    try:
+                        conn.close()
+                    except Exception:
+                        pass
+                else:
+                    self._release(conn)
+                return resp.status, data
+            except _STALE_CONN_ERRS:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+                if reused and retry_on_stale and attempt == 0:
+                    continue
+                raise
+            except Exception:
+                try:
+                    conn.close()
+                except Exception:
+                    pass
+                raise
+        raise RuntimeError("unreachable")
+
+    def rpc_post(self, method: str, params, timeout: float = 60.0):
+        body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
+        status, data = self.post(body, timeout=timeout, retry_on_stale=True)
+        if status != 200:
+            raise RuntimeError(f"RPC {method}: HTTP {status}")
+        v = json.loads(data)
+        if "error" in v and v["error"] is not None:
+            raise RuntimeError(f"RPC {method}: {v['error']}")
+        return v["result"]
+
+    def close_all(self) -> None:
+        with self._lock:
+            conns = list(self._idle)
+            self._idle.clear()
+        for c, _ in conns:
+            try:
+                c.close()
+            except Exception:
+                pass
+
+
 def rpc_post(url: str, method: str, params):
     body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": method, "params": params}).encode()
     req = urllib.request.Request(url, body, {"Content-Type": "application/json"})
@@ -245,12 +383,17 @@ class GatewayState:
                 Pubkey.from_string(self.pool),
             )[0]
         )
+        self.rpc_pool = KeepAliveHttpPool(self.rpc_url, max_idle=32)
+        self.kora_pool = KeepAliveHttpPool(self.kora_url, max_idle=32)
+        self.executor = concurrent.futures.ThreadPoolExecutor(max_workers=24, thread_name_prefix="gw-rpc")
+        self._rent_lock = threading.Lock()
+        self._rent_0_cache: tuple[int, float] | None = None
         # Retry briefly at startup in case upstream Kora is still binding its loopback socket.
         ps = None
         last_err = None
         for _ in range(30):
             try:
-                ps = rpc_post(self.kora_url, "getPayerSigner", {})
+                ps = self.kora_pool.rpc_post("getPayerSigner", {})
                 break
             except Exception as e:
                 last_err = e
@@ -275,11 +418,42 @@ class GatewayState:
         for k in expired:
             del self.sessions[k]
 
+    def _get_rent_exempt_min_0(self) -> int:
+        now = time.monotonic()
+        with self._rent_lock:
+            if self._rent_0_cache is not None and (now - self._rent_0_cache[1]) < 3600.0:
+                return self._rent_0_cache[0]
+        rent_0 = int(self.rpc_pool.rpc_post("getMinimumBalanceForRentExemption", [0]))
+        with self._rent_lock:
+            self._rent_0_cache = (rent_0, time.monotonic())
+        return rent_0
+
     def fetch_account_facts(self, address: str) -> dict:
         # Validate base58 pubkey cleanly before touching RPC.
         pk_str = str(Pubkey.from_string(address.strip()))
-        info = rpc_post(self.rpc_url, "getAccountInfo", [pk_str, {"encoding": "base64", "commitment": "finalized"}])
-        rent_0 = int(rpc_post(self.rpc_url, "getMinimumBalanceForRentExemption", [0]))
+        now = time.monotonic()
+        cached_rent: int | None = None
+        with self._rent_lock:
+            if self._rent_0_cache is not None and (now - self._rent_0_cache[1]) < 3600.0:
+                cached_rent = self._rent_0_cache[0]
+        if cached_rent is not None:
+            info = self.rpc_pool.rpc_post(
+                "getAccountInfo", [pk_str, {"encoding": "base64", "commitment": "finalized"}]
+            )
+            rent_0 = cached_rent
+        else:
+            f_info = self.executor.submit(
+                self.rpc_pool.rpc_post,
+                "getAccountInfo",
+                [pk_str, {"encoding": "base64", "commitment": "finalized"}],
+            )
+            f_rent = self.executor.submit(
+                self.rpc_pool.rpc_post, "getMinimumBalanceForRentExemption", [0]
+            )
+            info = f_info.result()
+            rent_0 = int(f_rent.result())
+            with self._rent_lock:
+                self._rent_0_cache = (rent_0, time.monotonic())
         val = info.get("value")
         out: dict = {
             "commitment": "finalized",
@@ -317,15 +491,23 @@ class GatewayState:
             raise ValueError(f"insufficient fee: {parsed['fee_amount']} < required {min_fee}")
         if parsed["fee_amount"] > 0 and parsed["fee_payout"] != self.payout_account:
             raise ValueError(f"wrong fee payout account: {parsed['fee_payout']} != {self.payout_account}")
-        slot = int(rpc_post(self.rpc_url, "getSlot", [{"commitment": "confirmed"}]))
-        if parsed["expiry_slot"] <= slot + self.min_expiry_slots:
-            raise ValueError(f"expiry_slot {parsed['expiry_slot']} too close to slot {slot}")
         marker = derive_marker_24(
             Pubkey.from_string(self.pool),
             Pubkey.from_string(self.master),
             parsed["nullifier_bytes"],
         )
-        info = rpc_post(self.rpc_url, "getAccountInfo", [str(marker), {"encoding": "base64", "commitment": "confirmed"}])
+        f_slot = self.executor.submit(
+            self.rpc_pool.rpc_post, "getSlot", [{"commitment": "confirmed"}]
+        )
+        f_info = self.executor.submit(
+            self.rpc_pool.rpc_post,
+            "getAccountInfo",
+            [str(marker), {"encoding": "base64", "commitment": "confirmed"}],
+        )
+        slot = int(f_slot.result())
+        info = f_info.result()
+        if parsed["expiry_slot"] <= slot + self.min_expiry_slots:
+            raise ValueError(f"expiry_slot {parsed['expiry_slot']} too close to slot {slot}")
         if info["value"] is not None:
             raise ValueError("nullifier already spent on chain")
 
@@ -553,10 +735,8 @@ def make_handler(state: GatewayState):
                 )
 
             try:
-                up_req = urllib.request.Request(state.kora_url, raw, {"Content-Type": "application/json"})
-                with urllib.request.urlopen(up_req, timeout=120) as r:
-                    out = r.read()
-                self.send_response(r.status)
+                status, out = state.kora_pool.post(raw, timeout=120.0, retry_on_stale=True)
+                self.send_response(status)
                 self.send_header("Content-Type", "application/json")
                 self.send_header("Content-Length", str(len(out)))
                 self.send_header("Cache-Control", "no-store")
@@ -573,13 +753,18 @@ def make_handler(state: GatewayState):
     return Handler
 
 
+class _GatewayServer(http.server.ThreadingHTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
 def main() -> None:
     if len(sys.argv) != 2:
         raise SystemExit("usage: kora_aspis_gateway.py <gateway-config.json>")
     cfg = json.loads(pathlib.Path(sys.argv[1]).read_text())
     state = GatewayState(cfg)
     host, port_s = cfg["listen"].rsplit(":", 1)
-    srv = http.server.ThreadingHTTPServer((host, int(port_s)), make_handler(state))
+    srv = _GatewayServer((host, int(port_s)), make_handler(state))
     print(
         f"kora_aspis_gateway ready on {host}:{port_s} "
         f"(tx_version={state.tx_version}, scheme={state.signature_scheme}, "

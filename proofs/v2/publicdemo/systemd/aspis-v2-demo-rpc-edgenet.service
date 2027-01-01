@@ -1,0 +1,14 @@
+[Unit]
+Description=Aspis V2 public demo: loopback keep-alive Edgenet JSON-RPC forwarder (127.0.0.1:29732)
+
+[Service]
+ExecStart=/usr/bin/python3 DEMO_DIR/bin/rpc_forwarder.py DEMO_DIR/svc/edgenet-rpc-url 29732
+Restart=always
+RestartSec=5
+MemoryHigh=96M
+MemoryMax=128M
+MemorySwapMax=0
+TasksMax=32
+
+[Install]
+WantedBy=default.target

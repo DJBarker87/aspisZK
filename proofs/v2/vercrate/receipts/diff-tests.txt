@@ -1,0 +1,45 @@
+     Locking 37 packages to latest compatible versions
+   Compiling solmath-fields v0.1.0 (WORKDIR/diff_crate/solmath-fields)
+warning: function `m31_inv` is never used
+   --> solmath-fields/src/quintic.rs:893:15
+    |
+893 | pub(crate) fn m31_inv(x: M31) -> M31 {
+    |               ^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling vercrate-diff v0.1.0 (WORKDIR/diff_crate)
+warning: `solmath-fields` (lib) generated 1 warning
+warning: unused import: `M31`
+ --> tests/diff.rs:1:40
+  |
+1 | use vercrate_diff::{foldpin, vercrate, M31};
+  |                                        ^^^
+  |
+  = note: `#[warn(unused_imports)]` (part of `#[warn(unused)]`) on by default
+
+warning: `vercrate-diff` (test "diff") generated 1 warning (run `cargo fix --test "diff" -p vercrate-diff` to apply 1 suggestion)
+    Finished `release` profile [optimized] target(s) in 1.12s
+     Running unittests src/lib.rs (target/release/deps/vercrate_diff-f0e10ed9c65bc678)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/diff.rs (target/release/deps/diff-72d3b64f0e67ef4a)
+
+running 5 tests
+test diff_checks_detect_one_unit_mutation ... ok
+test representation_and_encoding_compatibility ... ok
+test diff_m31_swapped_ops_200k_plus_edges ... ok
+test diff_decic_swapped_ops_200k_plus_edges ... ok
+test diff_quintic_swapped_ops_200k_plus_edges ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+   Doc-tests vercrate_diff
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

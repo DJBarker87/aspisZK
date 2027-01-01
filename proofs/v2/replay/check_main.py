@@ -66,9 +66,17 @@ def check_audits():
         pin9[r["theorem"]] = {a.strip() for a in r["axioms"].split(",") if a.strip()}
     require(len(pin9) == 236 and set.union(*pin9.values()) == expected, "PIN-9 axiom audit mismatch")
     require(ref.items() <= pin9.items() and audited.items() <= pin9.items(), "PIN-9 reference mismatch")
+    pin10 = {}
+    for r in rows(HERE.parent / "pin10rc/receipts/axioms-pin10.tsv"):
+        require(r["theorem"] not in pin10, f"Duplicate PIN-10 audit entry for {r['theorem']}")
+        pin10[r["theorem"]] = {a.strip() for a in r["axioms"].split(",") if a.strip()}
+    require(len(pin10) == 283 and set.union(*pin10.values()) == expected, "PIN-10 axiom audit mismatch")
+    require(ref.items() <= pin10.items() and audited.items() <= pin10.items(), "PIN-10 reference mismatch")
+    for decl in pin9.keys() & pin10.keys():
+        require(pin9[decl] == pin10[decl], f"PIN-10 shared axiom mismatch for {decl}")
     print(f"{len(ref)} reference rows, {len(audited)} base replay declarations, "
-          f"{len(extra)} focused declarations, {len(pin8)} PIN-8 and {len(pin9)} PIN-9 audited declarations, {len(expected)} names")
-    return extra, pin9
+          f"{len(extra)} focused declarations, {len(pin8)} PIN-8, {len(pin9)} PIN-9 and {len(pin10)} PIN-10 audited declarations, {len(expected)} names")
+    return extra, pin9 | pin10
 
 
 def check_links(headlines, focused, pin9):
@@ -80,6 +88,22 @@ def check_links(headlines, focused, pin9):
         for r in rows(HERE / hfile):
             key = (ROOT / r["source_path"]).resolve().as_posix()
             by_source.setdefault(key, {})[r["declaration"].split(".")[-1]] = r["declaration"]
+    # Register PIN-10 ported Lean files whose declarations appear in axioms-pin10.tsv
+    pin10_ports = {
+        "proofs/v2/vercrate/lean/nkrefine/Pin9VerifierArith.lean": [
+            "V2.NKRefine.Pin9VerifierArith.eq_pin9_red_u64",
+            "V2.NKRefine.Pin9VerifierArith.red1_eq_of_lt",
+        ],
+        "proofs/v2/pin10rc/lean/nkrefine/PoolCodeNK.lean": [
+            "V2.NKRefine.PoolCode.cross_crate_binding_24_pin8_pool_eq",
+            "V2.NKRefine.PoolCode.starkFailure_code_le",
+            "V2.NKRefine.PoolCode.physicalCustody_code",
+        ],
+    }
+    for rel, decls in pin10_ports.items():
+        key = (ROOT / rel).resolve().as_posix()
+        for d in decls:
+            by_source.setdefault(key, {})[d.split(".")[-1]] = d
     allowed = set(focused) | set(pin9)
     for doc in ("README.md", "REVIEWERS.md", "TRUST.md", "docs/COVERAGE.md"):
         page = ROOT / doc

@@ -1,0 +1,75 @@
+{
+  "ok": true,
+  "passed": 6,
+  "total": 6,
+  "checks": [
+    {
+      "name": "public_devnet_headers",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "coop": "same-origin",
+        "coep": "require-corp",
+        "corp": "same-origin"
+      }
+    },
+    {
+      "name": "public_edgenet_headers",
+      "ok": true,
+      "detail": {
+        "status": 200,
+        "coop": "same-origin",
+        "coep": "require-corp",
+        "corp": "same-origin"
+      }
+    },
+    {
+      "name": "public_foreign_origin_403",
+      "ok": true,
+      "detail": {
+        "status": 403
+      }
+    },
+    {
+      "name": "public_faucet_second_drip_429",
+      "ok": true,
+      "detail": {
+        "status": 429
+      }
+    },
+    {
+      "name": "keepalive_unread_body_closes_cleanly",
+      "ok": true,
+      "detail": {
+        "post_status": 404,
+        "post_conn": "close",
+        "next_get_status": 200,
+        "next_coep": "require-corp"
+      }
+    },
+    {
+      "name": "public_relay_status_watchdog",
+      "ok": true,
+      "detail": {
+        "faucet": [
+          {
+            "cluster": "edgenet",
+            "role": "edgenet-faucet",
+            "address": "ABeXfveLHFkyPbFcHkmXc31ETADLP43nM8bDGUP6Mg52",
+            "balance_lamports": 1799990000,
+            "balance_sol": 1.79999,
+            "low_threshold_sol": 0.5,
+            "low": false,
+            "ok": true
+          }
+        ],
+        "services_ok": [
+          "aspis-v2-demo.service",
+          "aspis-v2-demo-rpc-devnet.service",
+          "aspis-v2-demo-rpc-edgenet.service"
+        ],
+        "ok": true
+      }
+    }
+  ]
+}

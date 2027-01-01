@@ -1,6 +1,8 @@
 # Overlays applied, in order, to the development-layout tree after the V2 payload.  The script is read from the
-# V2 revision.  {tree} = output tree, {sri} = SRI of the Client R17 wasm module (wasm-integrity.txt).
-# script<TAB>arguments (R12 -> R13 -> R14 -> PIN-7 -> R15 -> PIN-8 / R16 -> PIN-9 -> R17)
+# V2 revision.  {tree} = output tree, {sri} = SRI of the Client R19 devnet wasm module (wasm-integrity.txt).
+# Client R18/R19 (crates/aspis-pay, packages/aspis-pay, publicdemo, deposit-limits auto-detection) live directly
+# in the main layout (relocated from archive/client-r19).
+# script<TAB>arguments (R12 -> R13 -> R14 -> PIN-7 -> R15 -> PIN-8 / R16 -> PIN-9 -> R17 -> PIN-10)
 docs/v2-128/pin18/v2_pin6.py	{tree} --mode client --wasm-integrity sha256-txfvMEmew0faQuxxs4T7m4ppXLzwyHhIb8C2rVtpUS8=
 docs/v2-128/pin20/v2_wallet13.py	{tree}
 docs/v2-128/pin22/v2_wallet14.py	{tree}
@@ -8,4 +10,9 @@ docs/v2-128/vaultbump/client.py	{tree}
 docs/v2-128/pin23/v2_wallet15.py	{tree}
 docs/v2-128/pin24/v2_wallet16.py	{tree}
 docs/v2-128/pin9/overlay_pin9.py	{tree} client --wasm-integrity sha256-5T6DuFNRK1nFaF2X22n04ZJ32EVxsTEgvOofSOBToLM=
-docs/v2-128/r17/v2_wallet17.py	{tree} --wasm-integrity {sri}
+docs/v2-128/r17/v2_wallet17.py	{tree} --wasm-integrity sha256-9eIE1w1dlO6ax51sg5KsnSsSHYaeYK4ze9q3NeR0fy0=
+docs/v2-128/poolswap/overlay_poolswap.py	{tree} --solmath-src {tree}/crates/solmath-fields
+docs/v2-128/poolcap/overlay_poolcap.py	{tree}
+docs/v2-128/foldpin/overlay_foldpin.py	{tree}
+docs/v2-128/vercrate/overlay_vercrate_full.py	{tree} --solmath-src {tree}/crates/solmath-fields
+docs/v2-128/vercrate/switch_verifier_to_crates_io.py	{tree} --version 0.1.0 --checksum 82e8b2e649f44a09b300e1d8be231cfe089b2b5edb6491635fe6ef9941e4f354

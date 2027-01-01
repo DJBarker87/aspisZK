@@ -35,11 +35,9 @@ for step in "$@"; do case $step in
   litesvm) ( cd tools/litesvm-rpc
          CARGO_TARGET_DIR=$W/target-litesvm scope litesvm cargo +1.94.1 build --release --locked --offline -j3
          cp "$W/target-litesvm/release/v2-litesvm-rpc" "$W/bins/v2-litesvm-rpc" );;
-  wasm) cp Cargo.lock "$W/logs/Cargo.lock.saved"
-        export RUSTFLAGS="$RUSTFLAGS -C target-feature=+simd128,+bulk-memory"
-        scope wasm cargo +stable build -p v2-browser-wallet --release --offline -j3 --target wasm32-unknown-unknown --lib --config 'patch.crates-io.solana-system-interface.path="demo-solflare-browser/vendor/solana-system-interface-1.0.0"'
-        scope bindgen wasm-bindgen --target web --no-typescript --out-dir "$W/pkg" "$W/target/wasm32-unknown-unknown/release/v2_browser_wallet.wasm"
-        cmp Cargo.lock "$W/logs/Cargo.lock.saved" || cp "$W/logs/Cargo.lock.saved" Cargo.lock
+  wasm) bash "$ROOT/build/programs/build-v2-wasm.sh" devnet "$W/pkg" --work-dir "$W/wasm-work"
         ( cd "$W/pkg" && sha256sum * );;
+  wasm-edgenet) bash "$ROOT/build/programs/build-v2-wasm.sh" edgenet "$W/pkg-edgenet" --work-dir "$W/wasm-edgenet-work"
+        ( cd "$W/pkg-edgenet" && sha256sum * );;
   *) echo "unknown step $step"; exit 2;;
 esac; done

@@ -1,0 +1,311 @@
+{
+  "cpi_caller_elf_sha256": "9a5e33f3e9c4dc1885bc4ca1a3dd8ab7dd02a18e6bdfbc89c94c496566075765",
+  "negative_passed": 28,
+  "pool_elf_sha256": "632b264221ac2e3235c9109afdd647f6ee40faff412e9a66b6c89fd4805e7d66",
+  "positive_passed": 13,
+  "tests": [
+    {
+      "cu": 17209,
+      "kind": "positive",
+      "name": "cpi_as2l_multisig_pda_create_ok",
+      "passed": true
+    },
+    {
+      "expected_code": "0x41532040",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_effect_deposit_paused",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 14421,
+      "kind": "positive",
+      "name": "cpi_as2l_multisig_pda_update_ok",
+      "passed": true
+    },
+    {
+      "expected_code": "0x41532041",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_effect_deposit_above_limit",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 313963,
+      "kind": "positive",
+      "name": "cpi_as2l_effect_deposit_at_limit_ok",
+      "passed": true
+    },
+    {
+      "cu": 14419,
+      "kind": "positive",
+      "name": "cpi_as2l_multisig_pda_clear_ok",
+      "passed": true
+    },
+    {
+      "cu": 15596,
+      "kind": "positive",
+      "name": "cpi_as2l_forwarded_signer_create_ok",
+      "passed": true
+    },
+    {
+      "cu": 12808,
+      "kind": "positive",
+      "name": "cpi_as2l_forwarded_signer_update_ok",
+      "passed": true
+    },
+    {
+      "expected_code": "0x41532044",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_stripped_signer",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532044",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_outer_unsigned",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532044",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_wrong_signer_mallory",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532044",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_wrong_pda_authority",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532044",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_pda_not_invoke_signed",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532044",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_fake_programdata_non_pda",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532044",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_fake_programdata_system_owned",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532044",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_fake_programdata_other_program",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532043",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_wrong_limits_pda_random",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532043",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_wrong_limits_pda_other_pool",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532043",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_wrong_limits_pda_vault",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532043",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_wrong_limits_pda_lane0",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": null,
+      "expected_substr": "InvalidArgument",
+      "kind": "negative",
+      "name": "cpi_as2l_duplicate_master_as_limits",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": null,
+      "expected_substr": "InvalidInstructionData",
+      "kind": "negative",
+      "name": "cpi_as2l_malformed_short_data",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": null,
+      "expected_substr": "InvalidInstructionData",
+      "kind": "negative",
+      "name": "cpi_as2l_malformed_bad_version",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532045",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_as2l_authority_none_revoked",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532036",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_gate_rejects_unknown_magic",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532036",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_gate_rejects_short_magic",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532036",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_gate_rejects_empty_data",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "expected_code": "0x41532036",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_gate_rejects_as2i_sol",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 93096,
+      "kind": "positive",
+      "name": "top_level_as2i_sol_ok",
+      "passed": true
+    },
+    {
+      "expected_code": "0x41532036",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_gate_rejects_as2i_spl",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 129559,
+      "kind": "positive",
+      "name": "top_level_as2i_spl_ok",
+      "passed": true
+    },
+    {
+      "expected_code": "0x41532036",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_gate_rejects_as2d_sol",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 313867,
+      "kind": "positive",
+      "name": "top_level_as2d_sol_ok",
+      "passed": true
+    },
+    {
+      "expected_code": "0x41532036",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_gate_rejects_as2d_spl",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 322955,
+      "kind": "positive",
+      "name": "top_level_as2d_spl_ok",
+      "passed": true
+    },
+    {
+      "expected_code": "0x41532036",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_gate_rejects_as2c_sol",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 141984,
+      "kind": "positive",
+      "name": "top_level_as2c_sol_ok",
+      "passed": true
+    },
+    {
+      "expected_code": "0x41532036",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_gate_rejects_as2c_spl",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 141984,
+      "kind": "positive",
+      "name": "top_level_as2c_spl_ok",
+      "passed": true
+    },
+    {
+      "expected_code": "0x41532036",
+      "expected_substr": null,
+      "kind": "negative",
+      "name": "cpi_gate_rejects_asq2_sol",
+      "passed": true,
+      "state_unchanged": true
+    },
+    {
+      "cu": 1161547,
+      "kind": "positive",
+      "name": "top_level_asq2_sol_ok",
+      "passed": true
+    }
+  ],
+  "total": 41
+}

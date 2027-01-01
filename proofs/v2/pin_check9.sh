@@ -38,18 +38,22 @@ trap 'rm -rf "$T"' EXIT
 SRI_R15="sha256-txfvMEmew0faQuxxs4T7m4ppXLzwyHhIb8C2rVtpUS8="
 SRI_PIN9="sha256-5T6DuFNRK1nFaF2X22n04ZJ32EVxsTEgvOofSOBToLM="
 SRI_R17="sha256-9eIE1w1dlO6ax51sg5KsnSsSHYaeYK4ze9q3NeR0fy0="
+SRI_R19="sha256-G3ntWp+99yp01CR2SnaRBE7J/iKURZLVxokA5Wov8XE="
 WANT_SRI="$SRI_PIN9"
 
 if [[ -L "$ROOT/docs/v2-128" && -d "$ROOT/proofs/v2" && -d "$ROOT/cli-wallet" ]]; then
     # Relocated main layout: overlays are already applied and cli-wallet sits at repo root.
     CHECK_TREE="$ROOT"
-    if [[ -f "$V/r17/r17-sources.sha256" ]]; then
+    if [[ -f "$V/r19/r19-sources.sha256" ]]; then
+        WANT_SRI="$SRI_R19"
+    elif [[ -f "$V/r17/r17-sources.sha256" ]]; then
         WANT_SRI="$SRI_R17"
     fi
-    python3 -B - "$ROOT" "$P9/pin9-sources.sha256" "$V/r17/r17-sources.sha256" <<'PY' && ok "pin9-sources.sha256: all V2-PIN-9 source files (and Client R17 client overlays) match SHA-256 (main layout)" || fail "pin9-sources.sha256 mismatch (main layout)"
+    python3 -B - "$ROOT" "$P9/pin9-sources.sha256" "$V/r17/r17-sources.sha256" "$V/r18/r18-sources.sha256" "$V/r18/r18-removed.txt" "$V/r19/r19-sources.sha256" <<'PY' && ok "pin9-sources.sha256: all V2-PIN-9 source files (and Client R17/R18/R19 client changes) match SHA-256 (main layout)" || fail "pin9-sources.sha256 mismatch (main layout)"
 import hashlib, sys
 from pathlib import Path
 root, manifest, r17_manifest = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+r18_manifest, r18_removed, r19_manifest = Path(sys.argv[4]), Path(sys.argv[5]), Path(sys.argv[6])
 def norm(rel: str) -> str:
     return "cli-wallet/" + rel[len("docs/v2-128/cli-wallet/"):] if rel.startswith("docs/v2-128/cli-wallet/") else rel
 r17 = {}
@@ -59,11 +63,30 @@ if r17_manifest.is_file():
             h, rel = line.split(maxsplit=1)
             assert not rel.startswith(("crates/", "programs/")), f"R17 must not touch on-chain/core path {rel}"
             r17[norm(rel)] = h
+# Client R18 (docs/ASPIS-PAY-R18.md): CLI wallet logic moved into crates/aspis-pay; no on-chain or core path.
+removed = set()
+if r18_manifest.is_file():
+    for line in r18_manifest.read_text().splitlines():
+        if line.strip():
+            h, rel = line.split(maxsplit=1)
+            assert not rel.startswith(("crates/", "programs/")) or rel.startswith("crates/aspis-pay/"), f"R18 must not touch on-chain/core path {rel}"
+            r17[rel] = h
+    removed = {l.strip() for l in r18_removed.read_text().splitlines() if l.strip()}
+# Client R19 (docs/CLIENT-R19.md): unified deposit-limits, client parity, JS SDK + demo; no on-chain or proved crate path.
+if r19_manifest.is_file():
+    for line in r19_manifest.read_text().splitlines():
+        if line.strip():
+            h, rel = line.split(maxsplit=1)
+            assert not rel.startswith(("crates/", "programs/")) or rel.startswith("crates/aspis-pay/"), f"R19 must not touch on-chain/core path {rel}"
+            r17[rel] = h
 for line in manifest.read_text().splitlines():
     if not line.strip():
         continue
     want, rel = line.split(maxsplit=1)
     rel = norm(rel)
+    if rel in removed:
+        assert not (root / rel).exists(), f"{rel} was removed in R18"
+        continue
     if rel in r17:
         want = r17[rel]
     p = root / rel
