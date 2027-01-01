@@ -21,7 +21,7 @@ Run from the repository root to verify the committed repository source manifests
 
 ```sh
 bash proofs/v2/pin_check_main.sh .
-bash proofs/v2/pin_check_r17.sh .
+bash proofs/v2/pin_check_r19.sh .
 python3 -B proofs/v2/replay/build_manifest.py --check
 python3 -B proofs/v2/replay/check_main.py
 ```
