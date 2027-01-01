@@ -7,30 +7,30 @@
 
 use super::M31;
 
-pub const P_U64: u64 = 2_147_483_647;
-pub const P_U32: u32 = 2_147_483_647;
+#[cfg(not(feature = "sbpf-vercrate"))] pub const P_U64: u64 = 2_147_483_647;
+#[cfg(not(feature = "sbpf-vercrate"))] pub const P_U32: u32 = 2_147_483_647;
 
-#[inline(always)]
+#[cfg(not(feature = "sbpf-mod64-fold"))] #[inline(always)]
 pub const fn fold_m31(x: u64) -> u64 {
     (x & P_U64) + (x >> 31u32)
 }
 
 /// Constant-instruction remainder reduction (`mod64` on sBPF v3) for any `x: u64`.
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub const fn red1(x: u64) -> u32 {
     (x % P_U64) as u32
 }
 
 /// Constant-instruction remainder reduction (`mod64` on sBPF v3) for any `x: u64`.
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub const fn red_u64(x: u64) -> u32 {
     (x % P_U64) as u32
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Quintic(pub [u32; 5]);
 
-impl Quintic {
+#[cfg(not(feature = "sbpf-vercrate"))] impl Quintic {
     pub const ZERO: Self = Self([0; 5]);
     pub const ONE: Self = Self([1, 0, 0, 0, 0]);
     pub const X: Self = Self([0, 1, 0, 0, 0]);
@@ -169,14 +169,14 @@ impl Quintic {
         [r0, r1, r2, r3, r4]
     }
 
-    #[inline(always)]
+    #[cfg(not(feature = "sbpf-mod64-fold"))] #[inline(always)]
     pub fn mul(self, rhs: Self) -> Self {
         let r = self.mul_raw(rhs);
         Self([red1(r[0]), red1(r[1]), red1(r[2]), red1(r[3]), red1(r[4])])
     }
 
     /// Fused multiply-add for Horner evaluation: `self * rhs + add`, single final fold.
-    #[inline(always)]
+    #[cfg(not(feature = "sbpf-mod64-fold"))] #[inline(always)]
     pub fn mul_add(self, rhs: Self, add: Self) -> Self {
         let r = self.mul_raw(rhs);
         Self([
@@ -190,7 +190,7 @@ impl Quintic {
 
     /// Dedicated 15-multiplication squaring modulo X^5 - X - 6.
     /// Computes high limbs c5..c8 first to minimize SBF register pressure.
-    #[inline(always)]
+    #[cfg(not(feature = "sbpf-mod64-fold"))] #[inline(always)]
     pub fn square(self) -> Self {
         let a0 = self.0[0] as u64;
         let a1 = self.0[1] as u64;
@@ -249,7 +249,7 @@ impl Quintic {
 /// Precomputed modular multiplication coefficients for a fixed multiplier `b` in
 /// F = M31[X] / (X^5 - X - 6). Computing each output limb sequentially keeps only
 /// `a0..a4` plus two scratch accumulators live in SBF registers.
-#[derive(Clone, Copy)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[derive(Clone, Copy)]
 pub struct Prepared {
     pub value: Quintic,
     m1: u32,
@@ -262,7 +262,7 @@ pub struct Prepared {
     s3: u32,
 }
 
-impl Prepared {
+#[cfg(not(feature = "sbpf-vercrate"))] impl Prepared {
     #[inline(always)]
     pub fn new(value: Quintic) -> Self {
         let [b0, b1, b2, b3, b4] = value.0;
@@ -277,7 +277,7 @@ impl Prepared {
         Self { value, m1, m2, m3, m4, s0, s1, s2, s3 }
     }
 
-    #[inline(always)]
+    #[cfg(not(feature = "sbpf-mod64-fold"))] #[inline(always)]
     pub fn mul_add(&self, x: Quintic, add: Quintic) -> Quintic {
         let a0 = x.0[0] as u64;
         let a1 = x.0[1] as u64;
@@ -313,7 +313,7 @@ impl Prepared {
         Quintic([r0, r1, r2, r3, r4])
     }
 
-    #[inline(always)]
+    #[cfg(not(feature = "sbpf-mod64-fold"))] #[inline(always)]
     pub fn mul(&self, x: Quintic) -> Quintic {
         let a0 = x.0[0] as u64;
         let a1 = x.0[1] as u64;
@@ -346,7 +346,7 @@ impl Prepared {
 }
 
 /// Injective base-4 packing in F using the M31-linearly independent basis {1, X, X^2, X^3}.
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub fn pack_base4(x: &[Quintic]) -> Quintic {
     let x0 = x[0].0;
     let x1 = x[1].0;
@@ -365,12 +365,12 @@ pub fn pack_base4(x: &[Quintic]) -> Quintic {
 
 /// Delayed-reduction dense dot product in F.
 /// Each raw product limb is < 50 * P < 2^37, so up to 4096 terms stay < 2^49 << 2^64.
-#[derive(Clone, Copy)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[derive(Clone, Copy)]
 pub struct DenseDot {
     sums: [u64; 5],
 }
 
-impl DenseDot {
+#[cfg(not(feature = "sbpf-vercrate"))] impl DenseDot {
     #[inline(always)]
     pub fn new() -> Self {
         Self { sums: [0; 5] }
@@ -399,13 +399,13 @@ impl DenseDot {
 }
 
 /// Delayed-reduction scalar dot product in F (4-product fold cadence).
-#[derive(Clone, Copy)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[derive(Clone, Copy)]
 pub struct ScalarDot {
     sums: [u64; 5],
     count: usize,
 }
 
-impl ScalarDot {
+#[cfg(not(feature = "sbpf-vercrate"))] impl ScalarDot {
     #[inline(always)]
     pub fn new() -> Self {
         Self {
@@ -444,7 +444,7 @@ impl ScalarDot {
     }
 }
 
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub fn m31_dot(x: &[Quintic], w: &[M31]) -> Quintic {
     let mut dot = ScalarDot::new();
     let mut i = 0;
@@ -455,7 +455,7 @@ pub fn m31_dot(x: &[Quintic], w: &[M31]) -> Quintic {
     dot.finish()
 }
 
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub fn sum_products3_prepared(x: &[Prepared; 3], y: &[Quintic; 3]) -> Quintic {
     let mut dot = DenseDot::new();
     dot.push(x[0].value, y[0]);
@@ -464,7 +464,7 @@ pub fn sum_products3_prepared(x: &[Prepared; 3], y: &[Quintic; 3]) -> Quintic {
     dot.finish()
 }
 
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub fn sum_products2(x: [Quintic; 2], y: [Quintic; 2]) -> Quintic {
     let mut dot = DenseDot::new();
     dot.push(x[0], y[0]);
@@ -472,7 +472,7 @@ pub fn sum_products2(x: [Quintic; 2], y: [Quintic; 2]) -> Quintic {
     dot.finish()
 }
 
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub fn sum_products3(x: [Quintic; 3], y: [Quintic; 3]) -> Quintic {
     let mut dot = DenseDot::new();
     dot.push(x[0], y[0]);
@@ -481,7 +481,7 @@ pub fn sum_products3(x: [Quintic; 3], y: [Quintic; 3]) -> Quintic {
     dot.finish()
 }
 
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub fn sum_products4(x: [Quintic; 4], y: [Quintic; 4]) -> Quintic {
     let mut dot = DenseDot::new();
     dot.push(x[0], y[0]);
@@ -493,7 +493,7 @@ pub fn sum_products4(x: [Quintic; 4], y: [Quintic; 4]) -> Quintic {
 
 /// Precomputed Frobenius matrices for F = M31[X]/(X^5 - X - 6), p = 2^31 - 1.
 /// FROB1[k] = X^((k+1) * p) mod (X^5 - X - 6) for k = 0..4.
-pub const FROB1: [[u64; 5]; 4] = [
+#[cfg(not(feature = "sbpf-vercrate"))] pub const FROB1: [[u64; 5]; 4] = [
     [89_056_166, 821_439_466, 1_434_984_012, 274_035_591, 962_421_616],
     [1_575_193_960, 802_879_846, 352_792_069, 921_634_472, 178_491_197],
     [1_384_575_885, 125_794_270, 759_165_359, 842_415_153, 2_027_376_526],
@@ -501,14 +501,14 @@ pub const FROB1: [[u64; 5]; 4] = [
 ];
 
 /// FROB2[k] = X^((k+1) * p^2) mod (X^5 - X - 6) for k = 0..4.
-pub const FROB2: [[u64; 5]; 4] = [
+#[cfg(not(feature = "sbpf-vercrate"))] pub const FROB2: [[u64; 5]; 4] = [
     [860_940_477, 237_334_376, 920_720_767, 310_683_805, 534_437_139],
     [1_066_539_686, 1_064_181_584, 1_092_209_854, 460_519_946, 1_888_050_863],
     [850_474_374, 1_721_539_716, 569_344_784, 579_314_972, 10_648_856],
     [238_597_175, 1_745_097_225, 396_497_684, 1_266_063_310, 238_624_444],
 ];
 
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub fn frob_apply(a: Quintic, mat: &[[u64; 5]; 4]) -> Quintic {
     let a0 = a.0[0] as u64;
     let a1 = a.0[1] as u64;
@@ -523,12 +523,12 @@ pub fn frob_apply(a: Quintic, mat: &[[u64; 5]; 4]) -> Quintic {
     Quintic([red1(a0 + s0), red1(s1), red1(s2), red1(s3), red1(s4)])
 }
 
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 fn m31_mul_fast(a: M31, b: M31) -> M31 {
     M31(red1(a.0 as u64 * b.0 as u64))
 }
 
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 fn m31_sqn(mut a: M31, n: usize) -> M31 {
     let mut i = 0;
     while i < n {
@@ -539,7 +539,7 @@ fn m31_sqn(mut a: M31, n: usize) -> M31 {
 }
 
 /// Optimal addition-chain inversion in M31: x^(2^31 - 3).
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub fn m31_inv(x: M31) -> M31 {
     let x2 = m31_mul_fast(m31_mul_fast(x, x), x);
     let x3 = m31_mul_fast(m31_mul_fast(x2, x2), x);
@@ -551,7 +551,7 @@ pub fn m31_inv(x: M31) -> M31 {
 }
 
 /// Itoh-Tsujii inversion in F = M31[X]/(X^5 - X - 6).
-#[inline(never)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(never)]
 pub fn inv_f(x: Quintic) -> Option<Quintic> {
     if x == Quintic::ZERO {
         return None;
@@ -573,13 +573,13 @@ pub fn inv_f(x: Quintic) -> Option<Quintic> {
     Some(adj.mul_m31(n_inv))
 }
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct QuinticCirclePoint {
     pub x: Quintic,
     pub y: Quintic,
 }
 
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub fn double_x_f(x: Quintic) -> Quintic {
     let s = x.square();
     s.add(s).sub(Quintic::ONE)
@@ -588,7 +588,7 @@ pub fn double_x_f(x: Quintic) -> Quintic {
 /// Rational circle parameterisation phi(t) = ((1 - t^2)/(1 + t^2), 2t/(1 + t^2)) over F \ M31.
 /// Because p = 2^31 - 1 == 3 (mod 4) and 5 is odd, -1 is a non-square in F, so 1 + t^2 != 0
 /// on all of F and phi maps F \ M31 bijectively onto C(F) \ C(M31).
-#[inline(never)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(never)]
 pub fn circle_point_from_param_f(t: Quintic) -> Option<QuinticCirclePoint> {
     if (t.0[1] | t.0[2] | t.0[3] | t.0[4]) == 0 {
         return None;
@@ -605,7 +605,7 @@ pub fn circle_point_from_param_f(t: Quintic) -> Option<QuinticCirclePoint> {
 }
 
 /// Sample five base-p digits from a 256-bit block: `rank(block) mod P^5`.
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub fn ordinary_sample_f(block: &[u8; 32]) -> Quintic {
     const M: u64 = P_U64;
     let x0 = u32::from_le_bytes(block[0..4].try_into().unwrap()) as u64;
@@ -652,7 +652,7 @@ pub fn ordinary_sample_f(block: &[u8; 32]) -> Quintic {
 /// Because `P^5 == 1 (mod P^5 - 1)`, write `rank = lo + hi * P^5` where `lo < P^5`
 /// and `hi <= 257 * P^3 < P^5 - 1`. Computing `lo + hi + 1` in base P with one
 /// end-around carry out of digit 4 yields `(rank mod (P^5 - 1)) + 1` exactly.
-#[inline(never)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(never)]
 pub fn gamma_sample_f(block: &[u8; 32]) -> Quintic {
     const M: u64 = P_U64;
     let x0 = u32::from_le_bytes(block[0..4].try_into().unwrap()) as u64;
@@ -746,4 +746,513 @@ pub fn gamma_sample_f(block: &[u8; 32]) -> Quintic {
         }
     }
     Quintic(out)
+}
+
+#[cfg(all(feature = "sbpf-mod64-fold", not(feature = "sbpf-vercrate")))]
+#[inline(always)]
+pub const fn fold_m31(x: u64) -> u64 {
+    x % P_U64
+}
+
+#[cfg(all(feature = "sbpf-mod64-fold", not(feature = "sbpf-vercrate")))]
+impl Quintic {
+    /// Lazy product for canonical limbs (`<= p`): high limbs `c5..c8` are reduced to `< p`,
+    /// giving `r0 <= p^2 + 6p`, `r1 <= 2p^2 + 7p`, `r2 <= 3p^2 + 7p`, `r3 <= 4p^2 + 7p < 2^64`
+    /// and `r4 <= p^2 + 2p` (inner four-product sum reduced first).
+    #[inline(always)]
+    fn mul_lazy(self, rhs: Self) -> [u64; 5] {
+        let a0 = self.0[0] as u64;
+        let a1 = self.0[1] as u64;
+        let a2 = self.0[2] as u64;
+        let a3 = self.0[3] as u64;
+        let a4 = self.0[4] as u64;
+        let b0 = rhs.0[0] as u64;
+        let b1 = rhs.0[1] as u64;
+        let b2 = rhs.0[2] as u64;
+        let b3 = rhs.0[3] as u64;
+        let b4 = rhs.0[4] as u64;
+        let c5 = (a1 * b4 + a2 * b3 + a3 * b2 + a4 * b1) % P_U64;
+        let c6 = (a2 * b4 + a3 * b3 + a4 * b2) % P_U64;
+        let c7 = (a3 * b4 + a4 * b3) % P_U64;
+        let c8 = (a4 * b4) % P_U64;
+        [
+            a0 * b0 + 6 * c5,
+            a0 * b1 + a1 * b0 + c5 + 6 * c6,
+            a0 * b2 + a1 * b1 + a2 * b0 + c6 + 6 * c7,
+            a0 * b3 + a1 * b2 + a2 * b1 + a3 * b0 + c7 + 6 * c8,
+            (a0 * b4 + a1 * b3 + a2 * b2 + a3 * b1) % P_U64 + a4 * b0 + c8,
+        ]
+    }
+
+    #[inline(always)]
+    pub fn mul(self, rhs: Self) -> Self {
+        let r = self.mul_lazy(rhs);
+        Self([red1(r[0]), red1(r[1]), red1(r[2]), red1(r[3]), red1(r[4])])
+    }
+
+    /// Fused multiply-add: with `add` canonical (`< p`), `r3 + add <= 4p^2 + 8p - 8 = 2^64 - 12 < 2^64`.
+    #[inline(always)]
+    pub fn mul_add(self, rhs: Self, add: Self) -> Self {
+        let r = self.mul_lazy(rhs);
+        Self([
+            red1(r[0] + add.0[0] as u64),
+            red1(r[1] + add.0[1] as u64),
+            red1(r[2] + add.0[2] as u64),
+            red1(r[3] + add.0[3] as u64),
+            red1(r[4] + add.0[4] as u64),
+        ])
+    }
+
+    /// Dedicated 15-multiplication squaring modulo X^5 - X - 6 with lazy reduction.
+    #[inline(always)]
+    pub fn square(self) -> Self {
+        let a0 = self.0[0] as u64;
+        let a1 = self.0[1] as u64;
+        let a2 = self.0[2] as u64;
+        let a3 = self.0[3] as u64;
+        let a4 = self.0[4] as u64;
+
+        let c5 = (2 * (a1 * a4 + a2 * a3)) % P_U64;
+        let c6 = (2 * (a2 * a4) + a3 * a3) % P_U64;
+        let c7 = (2 * (a3 * a4)) % P_U64;
+        let c8 = (a4 * a4) % P_U64;
+
+        let r0 = red1(a0 * a0 + 6 * c5);
+        let r1 = red1(2 * (a0 * a1) + c5 + 6 * c6);
+        let r2 = red1(2 * (a0 * a2) + a1 * a1 + c6 + 6 * c7);
+        let r3 = red1(2 * (a0 * a3 + a1 * a2) + c7 + 6 * c8);
+        let r4 = red1((2 * (a0 * a4 + a1 * a3)) % P_U64 + a2 * a2 + c8);
+        Self([r0, r1, r2, r3, r4])
+    }
+}
+
+#[cfg(all(feature = "sbpf-mod64-fold", not(feature = "sbpf-vercrate")))]
+impl Prepared {
+    #[inline(always)]
+    pub fn mul_add(&self, x: Quintic, add: Quintic) -> Quintic {
+        let a0 = x.0[0] as u64;
+        let a1 = x.0[1] as u64;
+        let a2 = x.0[2] as u64;
+        let a3 = x.0[3] as u64;
+        let a4 = x.0[4] as u64;
+        let [b0, b1, b2, b3, b4] = self.value.0;
+        let r0 = red1(
+            (a0 * b0 as u64 + a1 * self.m4 as u64 + a2 * self.m3 as u64) % P_U64
+                + a3 * self.m2 as u64 + a4 * self.m1 as u64
+                + add.0[0] as u64,
+        );
+        let r1 = red1(
+            (a0 * b1 as u64 + a1 * self.s0 as u64 + a2 * self.s3 as u64) % P_U64
+                + a3 * self.s2 as u64 + a4 * self.s1 as u64
+                + add.0[1] as u64,
+        );
+        let r2 = red1(
+            (a0 * b2 as u64 + a1 * b1 as u64 + a2 * self.s0 as u64) % P_U64
+                + a3 * self.s3 as u64 + a4 * self.s2 as u64
+                + add.0[2] as u64,
+        );
+        let r3 = red1(
+            (a0 * b3 as u64 + a1 * b2 as u64 + a2 * b1 as u64) % P_U64
+                + a3 * self.s0 as u64 + a4 * self.s3 as u64
+                + add.0[3] as u64,
+        );
+        let r4 = red1(
+            (a0 * b4 as u64 + a1 * b3 as u64 + a2 * b2 as u64) % P_U64
+                + a3 * b1 as u64 + a4 * self.s0 as u64
+                + add.0[4] as u64,
+        );
+        Quintic([r0, r1, r2, r3, r4])
+    }
+
+    #[inline(always)]
+    pub fn mul(&self, x: Quintic) -> Quintic {
+        let a0 = x.0[0] as u64;
+        let a1 = x.0[1] as u64;
+        let a2 = x.0[2] as u64;
+        let a3 = x.0[3] as u64;
+        let a4 = x.0[4] as u64;
+        let [b0, b1, b2, b3, b4] = self.value.0;
+        let r0 = red1(
+            (a0 * b0 as u64 + a1 * self.m4 as u64 + a2 * self.m3 as u64) % P_U64
+                + a3 * self.m2 as u64 + a4 * self.m1 as u64,
+        );
+        let r1 = red1(
+            (a0 * b1 as u64 + a1 * self.s0 as u64 + a2 * self.s3 as u64) % P_U64
+                + a3 * self.s2 as u64 + a4 * self.s1 as u64,
+        );
+        let r2 = red1(
+            (a0 * b2 as u64 + a1 * b1 as u64 + a2 * self.s0 as u64) % P_U64
+                + a3 * self.s3 as u64 + a4 * self.s2 as u64,
+        );
+        let r3 = red1(
+            (a0 * b3 as u64 + a1 * b2 as u64 + a2 * b1 as u64) % P_U64
+                + a3 * self.s0 as u64 + a4 * self.s3 as u64,
+        );
+        let r4 = red1(
+            (a0 * b4 as u64 + a1 * b3 as u64 + a2 * b2 as u64) % P_U64
+                + a3 * b1 as u64 + a4 * self.s0 as u64,
+        );
+        Quintic([r0, r1, r2, r3, r4])
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+pub use solmath_fields::quintic::{fold_m31, red1, red_u64, FROB1, FROB2, P_U32, P_U64};
+
+#[cfg(feature = "sbpf-vercrate")]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Quintic(pub [u32; 5]);
+
+#[cfg(feature = "sbpf-vercrate")]
+impl Quintic {
+    pub const ZERO: Self = Self(solmath_fields::Quintic::ZERO.0);
+    pub const ONE: Self = Self(solmath_fields::Quintic::ONE.0);
+    pub const X: Self = Self(solmath_fields::Quintic::X.0);
+
+    #[inline(always)]
+    pub const fn from_m31(v: M31) -> Self {
+        Self(solmath_fields::Quintic::from_m31(solmath_fields::M31::reduce(v.0 as u64)).0)
+    }
+
+    #[inline(always)]
+    pub fn from_limbs(limbs: [u32; 5]) -> Option<Self> {
+        match solmath_fields::Quintic::from_limbs(limbs) {
+            Some(v) => Some(Self(v.0)),
+            None => None,
+        }
+    }
+
+    #[inline(always)]
+    pub const fn to_limbs(self) -> [u32; 5] {
+        solmath_fields::Quintic(self.0).to_limbs()
+    }
+
+    #[inline(always)]
+    pub fn from_le_bytes(b: &[u8]) -> Option<Self> {
+        match solmath_fields::Quintic::from_le_bytes(b) {
+            Some(v) => Some(Self(v.0)),
+            None => None,
+        }
+    }
+
+    #[inline(always)]
+    pub fn to_le_bytes(self) -> [u8; 20] {
+        solmath_fields::Quintic(self.0).to_le_bytes()
+    }
+
+    #[inline(always)]
+    pub fn write_le_bytes(self, out: &mut [u8; 20]) {
+        solmath_fields::Quintic(self.0).write_le_bytes(out)
+    }
+
+    #[inline(always)]
+    pub fn add(self, rhs: Self) -> Self {
+        Self(solmath_fields::Quintic(self.0).add(solmath_fields::Quintic(rhs.0)).0)
+    }
+
+    #[inline(always)]
+    pub fn sub(self, rhs: Self) -> Self {
+        Self(solmath_fields::Quintic(self.0).sub(solmath_fields::Quintic(rhs.0)).0)
+    }
+
+    #[inline(always)]
+    pub fn neg(self) -> Self {
+        Self(solmath_fields::Quintic(self.0).neg().0)
+    }
+
+    #[inline(always)]
+    pub fn double(self) -> Self {
+        Self(solmath_fields::Quintic(self.0).double().0)
+    }
+
+    #[inline(always)]
+    pub fn mul_m31(self, rhs: M31) -> Self {
+        Self(
+            solmath_fields::Quintic(self.0)
+                .mul_m31(solmath_fields::M31::reduce(rhs.0 as u64))
+                .0,
+        )
+    }
+
+    #[inline(always)]
+    pub fn mul_raw(self, rhs: Self) -> [u64; 5] {
+        solmath_fields::Quintic(self.0).mul_raw(solmath_fields::Quintic(rhs.0))
+    }
+
+    #[inline(always)]
+    pub fn mul_lazy(self, rhs: Self) -> [u64; 5] {
+        solmath_fields::Quintic(self.0).mul_lazy(solmath_fields::Quintic(rhs.0))
+    }
+
+    #[inline(always)]
+    pub fn mul_double(self, rhs: Self) -> Self {
+        Self(solmath_fields::Quintic(self.0).mul_double(solmath_fields::Quintic(rhs.0)).0)
+    }
+
+    #[inline(always)]
+    pub fn mul(self, rhs: Self) -> Self {
+        Self(solmath_fields::Quintic(self.0).mul(solmath_fields::Quintic(rhs.0)).0)
+    }
+
+    #[inline(always)]
+    pub fn mul_add(self, rhs: Self, add: Self) -> Self {
+        Self(
+            solmath_fields::Quintic(self.0)
+                .mul_add(solmath_fields::Quintic(rhs.0), solmath_fields::Quintic(add.0))
+                .0,
+        )
+    }
+
+    #[inline(always)]
+    pub fn square(self) -> Self {
+        Self(solmath_fields::Quintic(self.0).square().0)
+    }
+
+    #[inline(always)]
+    pub fn pow5(self) -> Self {
+        Self(solmath_fields::Quintic(self.0).pow5().0)
+    }
+
+    #[inline(always)]
+    pub fn pow(self, exp: u64) -> Self {
+        Self(solmath_fields::Quintic(self.0).pow(exp).0)
+    }
+
+    #[inline(always)]
+    pub fn add_m31(self, c: u32) -> Self {
+        Self(solmath_fields::Quintic(self.0).add_m31(c).0)
+    }
+
+    #[inline(always)]
+    pub fn try_inv(self) -> Option<Self> {
+        match solmath_fields::Quintic(self.0).try_inv() {
+            Some(v) => Some(Self(v.0)),
+            None => None,
+        }
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[derive(Clone, Copy)]
+pub struct Prepared(solmath_fields::quintic::Prepared);
+
+#[cfg(feature = "sbpf-vercrate")]
+impl Prepared {
+    #[inline(always)]
+    pub fn new(value: Quintic) -> Self {
+        Self(solmath_fields::quintic::Prepared::new(solmath_fields::Quintic(value.0)))
+    }
+
+    #[inline(always)]
+    pub fn mul_add(&self, x: Quintic, add: Quintic) -> Quintic {
+        Quintic(
+            self.0
+                .mul_add(solmath_fields::Quintic(x.0), solmath_fields::Quintic(add.0))
+                .0,
+        )
+    }
+
+    #[inline(always)]
+    pub fn mul(&self, x: Quintic) -> Quintic {
+        Quintic(self.0.mul(solmath_fields::Quintic(x.0)).0)
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn pack_base4(x: &[Quintic]) -> Quintic {
+    let tmp = [
+        solmath_fields::Quintic(x[0].0),
+        solmath_fields::Quintic(x[1].0),
+        solmath_fields::Quintic(x[2].0),
+        solmath_fields::Quintic(x[3].0),
+    ];
+    Quintic(solmath_fields::quintic::pack_base4(&tmp).0)
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[derive(Clone, Copy)]
+pub struct DenseDot(solmath_fields::quintic::DenseDot);
+
+#[cfg(feature = "sbpf-vercrate")]
+impl DenseDot {
+    #[inline(always)]
+    pub fn new() -> Self {
+        Self(solmath_fields::quintic::DenseDot::new())
+    }
+
+    #[inline(always)]
+    pub fn push(&mut self, x: Quintic, y: Quintic) {
+        self.0
+            .push(solmath_fields::Quintic(x.0), solmath_fields::Quintic(y.0));
+    }
+
+    #[inline(always)]
+    pub fn finish(self) -> Quintic {
+        Quintic(self.0.finish().0)
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[derive(Clone, Copy)]
+pub struct ScalarDot(solmath_fields::quintic::ScalarDot);
+
+#[cfg(feature = "sbpf-vercrate")]
+impl ScalarDot {
+    #[inline(always)]
+    pub fn new() -> Self {
+        Self(solmath_fields::quintic::ScalarDot::new())
+    }
+
+    #[inline(always)]
+    pub fn push(&mut self, x: Quintic, y: M31) {
+        self.0.push(
+            solmath_fields::Quintic(x.0),
+            solmath_fields::M31::reduce(y.0 as u64),
+        );
+    }
+
+    #[inline(always)]
+    pub fn finish(self) -> Quintic {
+        Quintic(self.0.finish().0)
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn m31_dot(x: &[Quintic], w: &[M31]) -> Quintic {
+    let mut dot = ScalarDot::new();
+    let mut i = 0usize;
+    while i < x.len() {
+        dot.push(x[i], w[i]);
+        i += 1;
+    }
+    dot.finish()
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn sum_products3_prepared(x: &[Prepared; 3], y: &[Quintic; 3]) -> Quintic {
+    let xp = [x[0].0, x[1].0, x[2].0];
+    let yp = [
+        solmath_fields::Quintic(y[0].0),
+        solmath_fields::Quintic(y[1].0),
+        solmath_fields::Quintic(y[2].0),
+    ];
+    Quintic(solmath_fields::quintic::sum_products3_prepared(&xp, &yp).0)
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn sum_products2(x: [Quintic; 2], y: [Quintic; 2]) -> Quintic {
+    Quintic(
+        solmath_fields::quintic::sum_products2(
+            [solmath_fields::Quintic(x[0].0), solmath_fields::Quintic(x[1].0)],
+            [solmath_fields::Quintic(y[0].0), solmath_fields::Quintic(y[1].0)],
+        )
+        .0,
+    )
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn sum_products3(x: [Quintic; 3], y: [Quintic; 3]) -> Quintic {
+    Quintic(
+        solmath_fields::quintic::sum_products3(
+            [
+                solmath_fields::Quintic(x[0].0),
+                solmath_fields::Quintic(x[1].0),
+                solmath_fields::Quintic(x[2].0),
+            ],
+            [
+                solmath_fields::Quintic(y[0].0),
+                solmath_fields::Quintic(y[1].0),
+                solmath_fields::Quintic(y[2].0),
+            ],
+        )
+        .0,
+    )
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn sum_products4(x: [Quintic; 4], y: [Quintic; 4]) -> Quintic {
+    Quintic(
+        solmath_fields::quintic::sum_products4(
+            [
+                solmath_fields::Quintic(x[0].0),
+                solmath_fields::Quintic(x[1].0),
+                solmath_fields::Quintic(x[2].0),
+                solmath_fields::Quintic(x[3].0),
+            ],
+            [
+                solmath_fields::Quintic(y[0].0),
+                solmath_fields::Quintic(y[1].0),
+                solmath_fields::Quintic(y[2].0),
+                solmath_fields::Quintic(y[3].0),
+            ],
+        )
+        .0,
+    )
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn frob_apply(a: Quintic, mat: &[[u64; 5]; 4]) -> Quintic {
+    Quintic(solmath_fields::quintic::frob_apply(solmath_fields::Quintic(a.0), mat).0)
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn m31_inv(x: M31) -> M31 {
+    match solmath_fields::M31::reduce(x.0 as u64).try_inv() {
+        Some(v) => M31(v.get()),
+        None => M31::ZERO,
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn inv_f(x: Quintic) -> Option<Quintic> {
+    match solmath_fields::quintic::inv_f(solmath_fields::Quintic(x.0)) {
+        Some(v) => Some(Quintic(v.0)),
+        None => None,
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct QuinticCirclePoint {
+    pub x: Quintic,
+    pub y: Quintic,
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn double_x_f(x: Quintic) -> Quintic {
+    Quintic(solmath_fields::quintic::double_x_f(solmath_fields::Quintic(x.0)).0)
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn circle_point_from_param_f(t: Quintic) -> Option<QuinticCirclePoint> {
+    match solmath_fields::quintic::circle_point_from_param_f(solmath_fields::Quintic(t.0)) {
+        Some(pt) => Some(QuinticCirclePoint {
+            x: Quintic(pt.x.0),
+            y: Quintic(pt.y.0),
+        }),
+        None => None,
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn ordinary_sample_f(block: &[u8; 32]) -> Quintic {
+    Quintic(solmath_fields::quintic::ordinary_sample_f(block).0)
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn gamma_sample_f(block: &[u8; 32]) -> Quintic {
+    Quintic(solmath_fields::quintic::gamma_sample_f(block).0)
 }

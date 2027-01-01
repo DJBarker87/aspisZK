@@ -1,0 +1,35 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>aspis-pay browser live test</title>
+<script type="module">
+import {AspisWallet, devnet} from '/src/index.js';
+// The payer key stays in Node.js: the page signs through window.nodeSign (exposed by the runner),
+// wrapped as a @solana/kit TransactionPartialSigner, as a wallet extension would be.
+const b64 = u => btoa(String.fromCharCode(...u));
+const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+window.runLive = async ({rpcUrl, payerAddress, destination, deposit, pay, withdraw}) => {
+  const ev = {crossOriginIsolated: self.crossOriginIsolated === true, hardwareConcurrency: navigator.hardwareConcurrency, steps: {}};
+  const signer = {address: payerAddress, signTransactions: async txs => Promise.all(txs.map(async t => ({[payerAddress]: unb64(await window.nodeSign(b64(t.messageBytes)))})))};
+  const log = m => console.log('[live] ' + m);
+  const {wallet: alice} = await AspisWallet.create({rpcUrl, deployment: devnet.sol});
+  const {wallet: bob} = await AspisWallet.create({rpcUrl, deployment: devnet.sol});
+  let t = performance.now();
+  const d = await alice.deposit({amount: deposit, signer});
+  ev.steps.deposit = {units: deposit, signature: d.signature, compute_units: d.computeUnits, lane: d.lane, seconds: (performance.now() - t) / 1000};
+  log('deposit ' + d.signature);
+  t = performance.now();
+  const stages = [];
+  const p = (await alice.pay({to: bob.address(), amount: pay, onProgress: e => { if (e.stage === 'upload') stages.push(e.uploaded + '/' + e.total); }})).parts[0];
+  ev.steps.pay = {units: pay, fee: p.fee, signature: p.signature, compute_units: p.computeUnits, proof_seconds: p.proofSeconds, prover_threads: p.proverThreads, checkpoint_wait_seconds: p.checkpointWaitMs / 1000, submitted_by: p.submittedBy, upload_progress_events: stages.length, seconds: (performance.now() - t) / 1000};
+  log('pay ' + p.signature);
+  const bb = await bob.sync();
+  ev.steps.bob_sync = {units: Number(bb.units)};
+  t = performance.now();
+  const w = (await bob.withdraw({to: destination, amount: withdraw})).parts[0];
+  ev.steps.withdraw = {units: withdraw, fee: w.fee, destination, signature: w.signature, compute_units: w.computeUnits, proof_seconds: w.proofSeconds, prover_threads: w.proverThreads, checkpoint_wait_seconds: w.checkpointWaitMs / 1000, submitted_by: w.submittedBy, seconds: (performance.now() - t) / 1000};
+  log('withdraw ' + w.signature);
+  ev.final_balances_units = {alice: Number((await alice.sync()).units), bob: Number((await bob.sync()).units)};
+  return ev;
+};
+window.liveReady = true;
+</script>

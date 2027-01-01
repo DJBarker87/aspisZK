@@ -8,6 +8,7 @@
 //! `+simd128,+bulk-memory` (`cdylib`) for the browser Web Worker.
 
 pub mod balance_summary_v2;
+pub mod deposit_limits_v2;
 pub mod envelope_v2;
 pub mod history_v2;
 pub mod keys_v2;

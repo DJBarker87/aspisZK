@@ -6,16 +6,16 @@
 //! zero constant multiplications for Y^2 = -1.
 #![allow(clippy::should_implement_trait)]
 
-use super::quintic::{gamma_sample_f, inv_f, ordinary_sample_f, red1, DenseDot, Quintic as F, P_U64};
+#[cfg(not(feature = "sbpf-vercrate"))] use super::quintic::{gamma_sample_f, inv_f, ordinary_sample_f, red1, DenseDot, Quintic as F, P_U64};
 use super::M31;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Decic {
     pub lo: F,
     pub hi: F,
 }
 
-impl Decic {
+#[cfg(not(feature = "sbpf-vercrate"))] impl Decic {
     pub const ZERO: Self = Self { lo: F::ZERO, hi: F::ZERO };
     pub const ONE: Self = Self { lo: F::ONE, hi: F::ZERO };
     pub const Y: Self = Self { lo: F::ZERO, hi: F::ONE };
@@ -191,12 +191,12 @@ impl Decic {
 }
 
 /// Delayed-reduction dot product of G elements with F scalars: sum_i g_i * f_i.
-pub struct DenseDotGF {
+#[cfg(not(feature = "sbpf-vercrate"))] pub struct DenseDotGF {
     lo: DenseDot,
     hi: DenseDot,
 }
 
-impl DenseDotGF {
+#[cfg(not(feature = "sbpf-vercrate"))] impl DenseDotGF {
     #[inline(always)]
     pub fn new() -> Self {
         Self { lo: DenseDot::new(), hi: DenseDot::new() }
@@ -214,7 +214,7 @@ impl DenseDotGF {
     }
 }
 
-impl Default for DenseDotGF {
+#[cfg(not(feature = "sbpf-vercrate"))] impl Default for DenseDotGF {
     fn default() -> Self {
         Self::new()
     }
@@ -222,7 +222,7 @@ impl Default for DenseDotGF {
 
 /// Sample a uniform element of G from two domain-separated 256-bit SHA-256 blocks.
 /// Exact maximum atom: a_5^2 = 2^-310.000000.
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub fn ordinary_sample_g(block0: &[u8; 32], block1: &[u8; 32]) -> Decic {
     Decic {
         lo: ordinary_sample_f(block0),
@@ -232,10 +232,339 @@ pub fn ordinary_sample_g(block0: &[u8; 32], block1: &[u8; 32]) -> Decic {
 
 /// Sample a nonzero element of (F \ {0}) x F subset G \ {0} from two 256-bit blocks.
 /// Zero abort probability; exact maximum atom: a_{5,nz} * a_5 = 2^-310.000000.
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 pub fn gamma_sample_g(block0: &[u8; 32], block1: &[u8; 32]) -> Decic {
     Decic {
         lo: gamma_sample_f(block0),
         hi: ordinary_sample_f(block1),
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+use super::quintic::Quintic as F;
+
+#[cfg(feature = "sbpf-vercrate")]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Decic {
+    pub lo: F,
+    pub hi: F,
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+impl Decic {
+    pub const ZERO: Self = Self {
+        lo: F(solmath_fields::Decic::ZERO.lo.0),
+        hi: F(solmath_fields::Decic::ZERO.hi.0),
+    };
+    pub const ONE: Self = Self {
+        lo: F(solmath_fields::Decic::ONE.lo.0),
+        hi: F(solmath_fields::Decic::ONE.hi.0),
+    };
+    pub const Y: Self = Self {
+        lo: F(solmath_fields::Decic::Y.lo.0),
+        hi: F(solmath_fields::Decic::Y.hi.0),
+    };
+
+    #[inline(always)]
+    pub const fn new(lo: F, hi: F) -> Self {
+        let r = solmath_fields::Decic::new(
+            solmath_fields::Quintic(lo.0),
+            solmath_fields::Quintic(hi.0),
+        );
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub const fn from_f(lo: F) -> Self {
+        let r = solmath_fields::Decic::from_f(solmath_fields::Quintic(lo.0));
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub const fn from_m31(v: M31) -> Self {
+        let r = solmath_fields::Decic::from_m31(solmath_fields::M31::reduce(v.0 as u64));
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn from_le_bytes(b: &[u8]) -> Option<Self> {
+        match solmath_fields::Decic::from_le_bytes(b) {
+            Some(r) => Some(Self {
+                lo: F(r.lo.0),
+                hi: F(r.hi.0),
+            }),
+            None => None,
+        }
+    }
+
+    #[inline(always)]
+    pub fn to_le_bytes(self) -> [u8; 40] {
+        solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        )
+        .to_le_bytes()
+    }
+
+    #[inline(always)]
+    pub fn add(self, rhs: Self) -> Self {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        let b = solmath_fields::Decic::new(
+            solmath_fields::Quintic(rhs.lo.0),
+            solmath_fields::Quintic(rhs.hi.0),
+        );
+        let r = a.add(b);
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn add_f(self, rhs: F) -> Self {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        let r = a.add_f(solmath_fields::Quintic(rhs.0));
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn sub(self, rhs: Self) -> Self {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        let b = solmath_fields::Decic::new(
+            solmath_fields::Quintic(rhs.lo.0),
+            solmath_fields::Quintic(rhs.hi.0),
+        );
+        let r = a.sub(b);
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn sub_f(self, rhs: F) -> Self {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        let r = a.sub_f(solmath_fields::Quintic(rhs.0));
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn neg(self) -> Self {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        let r = a.neg();
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn double(self) -> Self {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        let r = a.double();
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn mul_m31(self, rhs: M31) -> Self {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        let r = a.mul_m31(solmath_fields::M31::reduce(rhs.0 as u64));
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn mul_f(self, rhs: F) -> Self {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        let r = a.mul_f(solmath_fields::Quintic(rhs.0));
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn mul_f_add(self, rhs: F, add: Self) -> Self {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        let c = solmath_fields::Decic::new(
+            solmath_fields::Quintic(add.lo.0),
+            solmath_fields::Quintic(add.hi.0),
+        );
+        let r = a.mul_f_add(solmath_fields::Quintic(rhs.0), c);
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn mul(self, rhs: Self) -> Self {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        let b = solmath_fields::Decic::new(
+            solmath_fields::Quintic(rhs.lo.0),
+            solmath_fields::Quintic(rhs.hi.0),
+        );
+        let r = a.mul(b);
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn mul_add(self, rhs: Self, add: Self) -> Self {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        let b = solmath_fields::Decic::new(
+            solmath_fields::Quintic(rhs.lo.0),
+            solmath_fields::Quintic(rhs.hi.0),
+        );
+        let c = solmath_fields::Decic::new(
+            solmath_fields::Quintic(add.lo.0),
+            solmath_fields::Quintic(add.hi.0),
+        );
+        let r = a.mul_add(b, c);
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn square(self) -> Self {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        let r = a.square();
+        Self {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+
+    #[inline(always)]
+    pub fn try_inv(self) -> Option<Self> {
+        let a = solmath_fields::Decic::new(
+            solmath_fields::Quintic(self.lo.0),
+            solmath_fields::Quintic(self.hi.0),
+        );
+        match a.try_inv() {
+            Some(r) => Some(Self {
+                lo: F(r.lo.0),
+                hi: F(r.hi.0),
+            }),
+            None => None,
+        }
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+pub struct DenseDotGF(solmath_fields::decic::DenseDotGF);
+
+#[cfg(feature = "sbpf-vercrate")]
+impl DenseDotGF {
+    #[inline(always)]
+    pub fn new() -> Self {
+        Self(solmath_fields::decic::DenseDotGF::new())
+    }
+
+    #[inline(always)]
+    pub fn push(&mut self, g: Decic, f: F) {
+        self.0.push(
+            solmath_fields::Decic::new(
+                solmath_fields::Quintic(g.lo.0),
+                solmath_fields::Quintic(g.hi.0),
+            ),
+            solmath_fields::Quintic(f.0),
+        );
+    }
+
+    #[inline(always)]
+    pub fn finish(self) -> Decic {
+        let r = self.0.finish();
+        Decic {
+            lo: F(r.lo.0),
+            hi: F(r.hi.0),
+        }
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+impl Default for DenseDotGF {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn ordinary_sample_g(block0: &[u8; 32], block1: &[u8; 32]) -> Decic {
+    let r = solmath_fields::decic::ordinary_sample_g(block0, block1);
+    Decic {
+        lo: F(r.lo.0),
+        hi: F(r.hi.0),
+    }
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+pub fn gamma_sample_g(block0: &[u8; 32], block1: &[u8; 32]) -> Decic {
+    let r = solmath_fields::decic::gamma_sample_g(block0, block1);
+    Decic {
+        lo: F(r.lo.0),
+        hi: F(r.hi.0),
     }
 }

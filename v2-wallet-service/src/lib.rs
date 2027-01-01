@@ -1,6 +1,8 @@
 //! Shared HTTP, RPC, durable-persistence, and sponsored-deposit cosigner logic
 //! for the Aspis V2 local wallet services (`relayer_v2` and `cosigner_v2`).
 
+pub mod deposit_limits;
+
 use aspis_core::field::M31;
 use aspis_pool::pair_forest_w24::{
     decode_pair_forest_deposit_w24_instruction, POOL_V24_DEPOSIT_HEADER_BYTES,
@@ -763,6 +765,7 @@ pub struct CosignPolicy {
     pub mint: Pubkey,
     pub asset_id: u32,
     pub max_priority_lamports: u64,
+    pub include_deposit_limits: bool,
 }
 
 #[derive(Debug, Clone)]
@@ -978,6 +981,11 @@ pub fn validate_cosign_against_lane(
     if is_genesis || is_rollover {
         expected.push((policy.sponsor_pk, true, true));
         expected.push((Pubkey::default(), false, false));
+    }
+    if policy.include_deposit_limits {
+        let limits_pda =
+            deposit_limits::pool_v24_deposit_limits_address(&policy.pool, &master).0;
+        expected.push((limits_pda, false, false));
     }
 
     let mut ix_unique = BTreeSet::new();
@@ -1694,6 +1702,34 @@ pub struct CosignConfig {
     pub mint: Pubkey,
     pub asset_id: u32,
     pub unit: u64,
+    pub deposit_limits_mode: deposit_limits::DepositLimitsMode,
+}
+
+fn fetch_rpc_account_raw_service(
+    rpc_url: &str,
+    pk: &Pubkey,
+    slice: Option<(usize, usize)>,
+) -> Result<Option<deposit_limits::RpcAccountRaw>, String> {
+    let mut opts = json!({"encoding": "base64", "commitment": "confirmed"});
+    if let Some((off, len)) = slice {
+        opts["dataSlice"] = json!({"offset": off, "length": len});
+    }
+    let v = rpc_call(rpc_url, "getAccountInfo", json!([pk.to_string(), opts]))?;
+    let val = &v["value"];
+    if val.is_null() {
+        return Ok(None);
+    }
+    let owner = Pubkey::from_str(val["owner"].as_str().ok_or("account owner")?)
+        .map_err(|e| e.to_string())?;
+    let lamports = val["lamports"].as_u64().unwrap_or(0);
+    let data = STANDARD
+        .decode(val["data"][0].as_str().ok_or("account data")?)
+        .map_err(|e| e.to_string())?;
+    Ok(Some(deposit_limits::RpcAccountRaw {
+        owner,
+        data,
+        lamports,
+    }))
 }
 
 pub fn handle_cosign_deposit(
@@ -1741,12 +1777,27 @@ pub fn handle_cosign_deposit(
     };
 
     let sp_pk = pk_of(&cfg.sponsor);
+    let master = pool_v1_pair_forest_master_address(&cfg.pool, &cfg.mint).0;
+    let (limits_det, limits_acct) = match deposit_limits::detect_pool_deposit_limits(
+        &cfg.pool,
+        &master,
+        cfg.deposit_limits_mode,
+        |pk, slice| fetch_rpc_account_raw_service(&cfg.rpc_url, pk, slice),
+    ) {
+        Ok(v) => v,
+        Err(why) => {
+            let body = json!({"error": format!("pool deposit-limits detection failed: {why}")}).to_string();
+            respond(stream, 503, "application/json", body.as_bytes());
+            return;
+        }
+    };
     let policy = CosignPolicy {
         sponsor_pk: sp_pk,
         pool: cfg.pool,
         mint: cfg.mint,
         asset_id: cfg.asset_id,
         max_priority_lamports: MAX_SPONSOR_PRIORITY_LAMPORTS,
+        include_deposit_limits: limits_det.supports_limits,
     };
 
     // Step 1: Strict v0 decode + instruction/program/AS2D/payload/CU-limit structural checks.
@@ -1819,6 +1870,35 @@ pub fn handle_cosign_deposit(
             return;
         }
     };
+
+    if limits_det.supports_limits {
+        let vault_pk = pool_v1_vault_token_account_address(&cfg.pool, &master).0;
+        let base_units = u64::from(validated.amount).saturating_mul(cfg.unit);
+        if let Err(why) = deposit_limits::check_deposit_limits_before_send(
+            &cfg.pool,
+            &master,
+            limits_acct.as_ref(),
+            base_units,
+            || {
+                let vault = rpc_call(
+                    &cfg.rpc_url,
+                    "getAccountInfo",
+                    json!([vault_pk.to_string(), {"encoding":"base64","commitment":"confirmed"}]),
+                )?;
+                let b64 = vault["value"]["data"][0]
+                    .as_str()
+                    .ok_or("pool SPL vault account data missing")?;
+                let raw = STANDARD.decode(b64).map_err(|e| e.to_string())?;
+                Ok(u64::from_le_bytes(
+                    raw.get(64..72).ok_or("vault token data too short")?.try_into().unwrap(),
+                ))
+            },
+        ) {
+            let body = json!({"error": why}).to_string();
+            respond(stream, 400, "application/json", body.as_bytes());
+            return;
+        }
+    }
 
     // Step 3: Verify on-chain source SPL token account ownership, mint, state, and balance.
     let src_acct = match rpc_call(

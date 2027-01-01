@@ -6,6 +6,8 @@ export const SUBMIT_MODE_STORAGE_KEY = 'aspis-v2-submit-mode';
 export const WITHDRAWAL_FEE_CHOICE_STORAGE_KEY = 'aspis-v2-withdrawal-fee-choice';
 export const LINKED_ADDRESSES_STORAGE_KEY = 'aspis-v2-linked-addresses';
 
+export const DEFAULT_MAX_RELAYER_FEE = 50;
+
 export const PRIVACY_SELF_SUBMIT_NOTE =
   'Your Solana paying address is visible on chain when you submit a payment yourself.';
 export const WITHDRAWAL_LINKAGE_WARNING =
@@ -266,9 +268,11 @@ export async function resolveSubmissionTarget({
   mode = 'auto',
   assetId = 1,
   kind = 'payment',
+  maxRelayerFee = DEFAULT_MAX_RELAYER_FEE,
   fetchImpl = globalThis.fetch,
   timeoutMs = 5000,
 }) {
+  const cap = maxRelayerFee === Infinity ? Infinity : (Number.isSafeInteger(maxRelayerFee) && maxRelayerFee >= 0 ? maxRelayerFee : DEFAULT_MAX_RELAYER_FEE);
   if (mode === 'self') {
     return {
       mode: 'self',
@@ -277,6 +281,8 @@ export async function resolveSubmissionTarget({
       cheapestWithdrawal: null,
       responsive: [],
       fallback: false,
+      feeCapExceeded: false,
+      cap,
       tried: [],
     };
   }
@@ -289,6 +295,8 @@ export async function resolveSubmissionTarget({
       cheapestWithdrawal: null,
       responsive: [],
       fallback: false,
+      feeCapExceeded: false,
+      cap,
       tried: [],
     };
   }
@@ -348,12 +356,29 @@ export async function resolveSubmissionTarget({
       cheapestWithdrawal: null,
       responsive: [],
       fallback: true,
+      feeCapExceeded: false,
+      cap,
       tried,
     };
   }
-  const cheapestTransfer = pickCheapestRelayer(responsive, 'payment');
-  const cheapestWithdrawal = pickCheapestRelayer(responsive, 'withdrawal');
+  const transferWithin = responsive.filter(r => r.transfer <= cap);
+  const withdrawalWithin = responsive.filter(r => r.withdrawal <= cap);
+  const cheapestTransfer = pickCheapestRelayer(transferWithin, 'payment');
+  const cheapestWithdrawal = pickCheapestRelayer(withdrawalWithin, 'withdrawal');
   const relay = kind === 'withdrawal' ? cheapestWithdrawal : cheapestTransfer;
+  if (!relay) {
+    return {
+      mode: 'self',
+      relay: null,
+      cheapestTransfer,
+      cheapestWithdrawal,
+      responsive,
+      fallback: true,
+      feeCapExceeded: true,
+      cap,
+      tried,
+    };
+  }
   return {
     mode: 'relayer',
     relay,
@@ -361,6 +386,8 @@ export async function resolveSubmissionTarget({
     cheapestWithdrawal,
     responsive,
     fallback: false,
+    feeCapExceeded: false,
+    cap,
     tried,
   };
 }

@@ -1,0 +1,54 @@
+[package]
+name = "aspis-pay"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.89"
+license = "MIT OR Apache-2.0"
+description = "Aspis V2 private payments on Solana: wallet, sync, deposit, private pay, withdraw, history and viewing keys"
+repository = "https://github.com/DJBarker87/aspisZK"
+readme = "README.md"
+keywords = ["solana", "privacy", "payments", "stark", "wallet"]
+categories = ["cryptography::cryptocurrencies"]
+publish = false
+
+# Standalone crate: the root workspace, its Cargo.lock and the crates translated by Charon and
+# Aeneas are not touched by building this crate.
+[workspace]
+
+[lib]
+path = "src/lib.rs"
+
+[features]
+default = ["ureq-transport"]
+# HTTP/JSON-RPC transport built on `ureq` (blocking, rustls TLS with webpki roots).
+ureq-transport = ["dep:ureq", "dep:rustls"]
+# `blocking::Wallet`: the same API without futures.
+blocking = []
+# Hooks used only by the CLI wallet's crash-recovery test suites.
+test-hooks = []
+
+[dependencies]
+aspis-core = { path = "../aspis-core", features = ["r0"] }
+aspis-pool = { path = "../../programs/aspis-pool", default-features = false, features = ["no-entrypoint", "v7-pair-forest-one-tx-candidate", "r1-split-checkpoint"] }
+aspis-pq-notes = { path = "../aspis-pq-notes" }
+aspis-prover = { path = "../aspis-prover", features = ["r0"] }
+aspis-r1-cost-probe = { path = "../aspis-r1-cost-probe", features = ["r1p-check", "prover", "aspis"] }
+aspis-statement = { path = "../aspis-statement", features = ["r0", "pool-v1-kernel"] }
+v2-browser-wallet = { path = "../../v2-browser-wallet" }
+base64 = "0.22"
+ed25519-dalek = "=2.2.0"
+getrandom = "=0.3.4"
+hmac = "=0.13.0"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = { version = "=0.11.0", default-features = false }
+solana-program = "=2.3.0"
+zeroize = { version = "=1.8.1", features = ["derive"] }
+ureq = { version = "3", default-features = false, features = ["rustls-no-provider", "rustls-webpki-roots"], optional = true }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"], optional = true }
+
+[dev-dependencies]
+
+[profile.release]
+opt-level = 3
+overflow-checks = true

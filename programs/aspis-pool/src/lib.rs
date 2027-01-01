@@ -17,6 +17,8 @@ extern crate std;
 pub(crate) mod account_write;
 pub mod deposit;
 pub mod deposit_transport;
+#[cfg(feature = "pair-forest-account-evidence")]
+pub mod deposit_limits;
 pub mod empty_roots;
 pub mod error;
 pub mod history;

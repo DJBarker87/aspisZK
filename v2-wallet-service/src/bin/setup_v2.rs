@@ -259,11 +259,54 @@ fn arg_val(args: &[String], flag: &str) -> Option<String> {
     args.windows(2).find(|w| w[0] == flag).map(|w| w[1].clone())
 }
 
+fn fetch_rpc_account_raw(
+    endpoint: &str,
+    pk: &Pubkey,
+    slice: Option<(usize, usize)>,
+) -> Result<Option<v2_wallet_service::deposit_limits::RpcAccountRaw>, String> {
+    let mut opts = json!({"encoding": "base64", "commitment": "confirmed"});
+    if let Some((off, len)) = slice {
+        opts["dataSlice"] = json!({"offset": off, "length": len});
+    }
+    let v = rpc_call(endpoint, "getAccountInfo", json!([pk.to_string(), opts]))?;
+    let val = &v["value"];
+    if val.is_null() {
+        return Ok(None);
+    }
+    let owner = p(val["owner"].as_str().ok_or("account owner")?);
+    let lamports = val["lamports"].as_u64().unwrap_or(0);
+    let data = STANDARD
+        .decode(val["data"][0].as_str().ok_or("account data")?)
+        .map_err(|e| format!("{e}"))?;
+    Ok(Some(v2_wallet_service::deposit_limits::RpcAccountRaw {
+        owner,
+        data,
+        lamports,
+    }))
+}
+
+fn detect_deposit_limits(
+    endpoint: &str,
+    pool: &Pubkey,
+    master: &Pubkey,
+    args: &[String],
+) -> Result<(v2_wallet_service::deposit_limits::PoolDepositLimitsDetection, Option<v2_wallet_service::deposit_limits::RpcAccountRaw>), String> {
+    let mode = match arg_val(args, "--deposit-limits") {
+        Some(s) => v2_wallet_service::deposit_limits::DepositLimitsMode::parse(&s)?,
+        None => v2_wallet_service::deposit_limits::DepositLimitsMode::Auto,
+    };
+    v2_wallet_service::deposit_limits::detect_pool_deposit_limits(
+        pool,
+        master,
+        mode,
+        |pk, slice| fetch_rpc_account_raw(endpoint, pk, slice),
+    )
+}
+
 fn main() -> Result<(), String> {
     let args: Vec<String> = std::env::args().collect();
-    let cmd = args.get(1).ok_or("usage: setup_v2 <setup|checkpoint|inject-deposit> ...")?;
+    let cmd = args.get(1).ok_or("usage: setup_v2 <setup|checkpoint|inject-deposit|limits|set-limits> ...")?;
     let endpoint = arg_val(&args, "--rpc").ok_or("--rpc required")?;
-    let key_dir = PathBuf::from(arg_val(&args, "--key-dir").ok_or("--key-dir required")?);
     let pool = p(&arg_val(&args, "--pool").ok_or("--pool required")?);
     let expected_genesis = arg_val(&args, "--expected-genesis");
 
@@ -276,6 +319,90 @@ fn main() -> Result<(), String> {
             return Err(format!("genesis mismatch: expected {exp}, got {actual}"));
         }
     }
+
+    if cmd == "limits" {
+        let mint = arg_val(&args, "--mint").map(|s| p(&s)).unwrap_or(NATIVE_SOL_ASSET_MINT);
+        let master = pool_v1_pair_forest_master_address(&pool, &mint).0;
+        let (det, limits_acct) = detect_deposit_limits(&endpoint, &pool, &master, &args)?;
+        let limits_pda = v2_wallet_service::deposit_limits::pool_v24_deposit_limits_address(&pool, &master).0;
+        let decoded = limits_acct
+            .as_ref()
+            .filter(|a| a.owner == pool && !a.data.is_empty())
+            .map(|a| v2_wallet_service::deposit_limits::decode_deposit_limits_account_v1(&a.data))
+            .transpose()?;
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&json!({
+                "pool": pool.to_string(),
+                "mint": mint.to_string(),
+                "master": master.to_string(),
+                "limits_pda": limits_pda.to_string(),
+                "supports_limits": det.supports_limits,
+                "source": det.source,
+                "deploy_slot": det.deploy_slot,
+                "elf_sha256": det.elf_sha256,
+                "upgrade_authority": det.upgrade_authority.map(|x| x.to_string()),
+                "initialized": decoded.is_some(),
+                "paused": decoded.map_or(false, |d| d.paused),
+                "max_deposit": decoded.map_or(0, |d| d.max_deposit),
+                "max_total": decoded.map_or(0, |d| d.max_total),
+            }))
+            .unwrap()
+        );
+        return Ok(());
+    }
+
+    if cmd == "set-limits" {
+        let mint = arg_val(&args, "--mint").map(|s| p(&s)).unwrap_or(NATIVE_SOL_ASSET_MINT);
+        let master = pool_v1_pair_forest_master_address(&pool, &mint).0;
+        let auth_path = arg_val(&args, "--authority")
+            .map(PathBuf::from)
+            .or_else(|| arg_val(&args, "--key-dir").map(|d| PathBuf::from(d).join("authority.key")))
+            .ok_or("--authority (or --key-dir with authority.key) required")?;
+        let authority = load_key(&auth_path);
+        let auth_pk = pk_of(&authority);
+        let paused = match arg_val(&args, "--paused") {
+            Some(s) => matches!(s.trim().to_ascii_lowercase().as_str(), "true" | "1" | "yes" | "on"),
+            None => args.iter().any(|a| a == "--paused"),
+        };
+        let max_deposit: u64 = arg_val(&args, "--max-deposit")
+            .map(|s| s.parse().map_err(|_| "bad --max-deposit"))
+            .transpose()?
+            .unwrap_or(0);
+        let max_total: u64 = arg_val(&args, "--max-total")
+            .map(|s| s.parse().map_err(|_| "bad --max-total"))
+            .transpose()?
+            .unwrap_or(0);
+        let limits_ix = v2_wallet_service::deposit_limits::build_set_deposit_limits_instruction_v1(
+            pool,
+            master,
+            auth_pk,
+            paused,
+            max_deposit,
+            max_total,
+        );
+        let limits_pda = v2_wallet_service::deposit_limits::pool_v24_deposit_limits_address(&pool, &master).0;
+        let (sig, cu) = send_and_finalize(&endpoint, "as2l-set-limits", &[cu_limit(1_299_999), limits_ix], &[&authority])?;
+        println!(
+            "{}",
+            serde_json::to_string_pretty(&json!({
+                "signature": sig,
+                "compute_units": cu,
+                "pool": pool.to_string(),
+                "mint": mint.to_string(),
+                "master": master.to_string(),
+                "limits_pda": limits_pda.to_string(),
+                "authority": auth_pk.to_string(),
+                "paused": paused,
+                "max_deposit": max_deposit,
+                "max_total": max_total,
+            }))
+            .unwrap()
+        );
+        return Ok(());
+    }
+
+    let key_dir = PathBuf::from(arg_val(&args, "--key-dir").ok_or("--key-dir required")?);
 
     let payer = load_key(&key_dir.join("payer.key"));
     let payer_pk = pk_of(&payer);
@@ -340,6 +467,11 @@ fn main() -> Result<(), String> {
             if lane_state.tree.next_leaf_index == 0 || next_page_num != cur_page_num {
                 accs.extend([signer(payer_pk, true), ro(Pubkey::default())]);
             }
+        }
+        let (det, _) = detect_deposit_limits(&endpoint, &pool, &master, &args)?;
+        if det.supports_limits {
+            let limits_pda = v2_wallet_service::deposit_limits::pool_v24_deposit_limits_address(&pool, &master).0;
+            accs.push(ro(limits_pda));
         }
         let (sig, cu) = send_and_finalize(&endpoint, "inject-as2d", &[cu_limit(1_299_999), ix(pool, accs, data)], &[&payer])?;
         println!("{sig} {cu}");
@@ -505,6 +637,8 @@ fn main() -> Result<(), String> {
     }
 
     // 3. Provision all 8 lanes via AS2D (1 unit per lane so page 0 exists everywhere)
+    let (prov_limits_det, _) = detect_deposit_limits(&endpoint, &pool, &master, &args)?;
+    let prov_limits_pda = v2_wallet_service::deposit_limits::pool_v24_deposit_limits_address(&pool, &master).0;
     let mut rng = Rng(if is_spl { 0x2026_1220_5910 } else { 0x2026_1220_5010 });
     let mut as2d_peak_cu = 0u64;
     for target_lane in 0..8u8 {
@@ -520,7 +654,7 @@ fn main() -> Result<(), String> {
         let owner = split_owner(&derive_auth_key_24(&sk), &nk);
         let page0 = pool_v1_root_page_address(&pool, &lane_pk, 0).0;
         let data = encode_pair_forest_deposit_w24_instruction(&owner, 1, target_lane, 0).map_err(|e| format!("{e:?}"))?;
-        let (accs, signers_vec): (Vec<AccountMeta>, Vec<&SigningKey>) = if is_spl {
+        let (mut accs, signers_vec): (Vec<AccountMeta>, Vec<&SigningKey>) = if is_spl {
             let da = dep_auth_kp.as_ref().unwrap();
             (
                 vec![
@@ -536,6 +670,9 @@ fn main() -> Result<(), String> {
                 vec![&payer],
             )
         };
+        if prov_limits_det.supports_limits {
+            accs.push(ro(prov_limits_pda));
+        }
         let (_sig, cu) = send_and_finalize(&endpoint, &format!("as2d-prov-{target_lane}"), &[cu_limit(1_299_999), ix(pool, accs, data)], &signers_vec)?;
         as2d_peak_cu = as2d_peak_cu.max(cu);
     }

@@ -596,6 +596,10 @@ impl BrowserPayment {
         Ok(hex(&self.request.encode().map_err(js)?))
     }
 
+    pub fn set_destination_pays_exact_cost(&mut self, cost: u64) {
+        self.config["destination_pays_exact_cost"] = json!(cost);
+    }
+
     pub fn settle(&mut self) -> Result<String, JsValue> {
         let settlement = verify_settlement_24(&self.config, &self.request, &mut self.rpc).map_err(js)?;
         Ok(json!({

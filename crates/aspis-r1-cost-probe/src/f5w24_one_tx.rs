@@ -96,7 +96,7 @@ fn projected_f5(w: &[F; QUERIES], geo: &QueryGeometryF5) -> Result<ProjectedF5, 
 /// Register-resident per-lane query-fold accumulation across all 17 queries.
 /// Each butterfly scalar `m_k[i] = fold_m31(...) <= P + 3 < 2^31 + 3` fits in `u32`,
 /// and summing 3 products plus a previously folded carry stays below `0.76 * 2^64`.
-#[inline(never)]
+#[cfg(not(feature = "sbpf-mod64-fold"))] #[inline(never)]
 fn lane_vals_f<const STRIDE: usize>(
     openings: &[u8],
     at: usize,
@@ -1092,4 +1092,80 @@ pub fn build_certificate_and_hints_f5<H: Digest32>(
     buf[OFF_CERTIFICATE..OFF_GEOMETRY].copy_from_slice(&cert);
     buf[OFF_GEOMETRY..].copy_from_slice(&hints);
     Ok(buf)
+}
+
+#[cfg(feature = "sbpf-mod64-fold")]
+#[inline(never)]
+fn lane_vals_f<const STRIDE: usize>(
+    openings: &[u8],
+    at: usize,
+    circle: &[[F; QUERIES]; 4],
+) -> [F; 4] {
+    let mut m0 = [0u32; QUERIES];
+    let mut m1 = [0u32; QUERIES];
+    let mut m2 = [0u32; QUERIES];
+    let mut m3 = [0u32; QUERIES];
+    let count = openings.len() / OPENING_BYTES;
+    let end = if count < QUERIES { count } else { QUERIES };
+    for i in 0..end {
+        let chunk = &openings[i * OPENING_BYTES..(i + 1) * OPENING_BYTES];
+        let q = &chunk[at..at + 3 * STRIDE + 4];
+        let v0 = u32::from_le_bytes([q[0], q[1], q[2], q[3]]) as u64;
+        let v1 = u32::from_le_bytes([q[STRIDE], q[STRIDE + 1], q[STRIDE + 2], q[STRIDE + 3]]) as u64;
+        let v2 = u32::from_le_bytes([q[2 * STRIDE], q[2 * STRIDE + 1], q[2 * STRIDE + 2], q[2 * STRIDE + 3]]) as u64;
+        let v3 = u32::from_le_bytes([q[3 * STRIDE], q[3 * STRIDE + 1], q[3 * STRIDE + 2], q[3 * STRIDE + 3]]) as u64;
+        let u = v0 + v1;
+        let w = v2 + v3;
+        let x = v0 + P_U64 - v1;
+        let y = v3 + P_U64 - v2;
+        m0[i] = fold_m31(u + w) as u32;
+        m1[i] = fold_m31(x + y) as u32;
+        m2[i] = fold_m31(u + 2 * P_U64 - w) as u32;
+        m3[i] = fold_m31(x + 2 * P_U64 - y) as u32;
+    }
+    let ms = [m0, m1, m2, m3];
+    let mut out = [F::ZERO; 4];
+    let mut k = 0usize;
+    while k < 4 {
+        let ck = &circle[k];
+        let mk = &ms[k];
+        let (mut s0, mut s1, mut s2, mut s3, mut s4) = (0u64, 0u64, 0u64, 0u64, 0u64);
+        const _: () = assert!(QUERIES == 21);
+        for group in 0..5 {
+            let mut j = 0usize;
+            while j < 4 {
+                let c = ck[group * 4 + j].0;
+                let m = mk[group * 4 + j] as u64;
+                s0 += c[0] as u64 * m;
+                s1 += c[1] as u64 * m;
+                s2 += c[2] as u64 * m;
+                s3 += c[3] as u64 * m;
+                s4 += c[4] as u64 * m;
+                j += 1;
+            }
+            s0 %= P_U64;
+            s1 %= P_U64;
+            s2 %= P_U64;
+            s3 %= P_U64;
+            s4 %= P_U64;
+        }
+        {
+            let c = ck[20].0;
+            let m = mk[20] as u64;
+            s0 += c[0] as u64 * m;
+            s1 += c[1] as u64 * m;
+            s2 += c[2] as u64 * m;
+            s3 += c[3] as u64 * m;
+            s4 += c[4] as u64 * m;
+        }
+        out[k] = F([
+            red_u64(s0),
+            red_u64(s1),
+            red_u64(s2),
+            red_u64(s3),
+            red_u64(s4),
+        ]);
+        k += 1;
+    }
+    out
 }

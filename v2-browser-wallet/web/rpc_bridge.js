@@ -188,9 +188,18 @@ export async function createRpcBridge(endpoint, crypto, connected, run, onEvent,
     metrics.provider_signatures=1;metrics.approved=performance.now();
     sendMany([wire],'browser-deposit',false,[txSig]);return txSig;
   };
+  const SELF_SUBMIT_METHODS=['getLatestBlockhash','getMinimumBalanceForRentExemption','getAccountInfo','getBalance','sendTransaction','getSignatureStatuses','getTransaction'];
   bridge.selfSubmitRpc=(method,params)=>{
-    if(!['getLatestBlockhash','getMinimumBalanceForRentExemption','getAccountInfo','getBalance','sendTransaction','getSignatureStatuses','getTransaction'].includes(method))throw Error('self-submit RPC method refused');
+    if(!SELF_SUBMIT_METHODS.includes(method))throw Error('self-submit RPC method refused');
     return rpc(method,params);
+  };
+  bridge.selfSubmitRpcAsync=async(method,params)=>{
+    if(!SELF_SUBMIT_METHODS.includes(method))throw Error('self-submit RPC method refused');
+    const resp=await fetch(url.href,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+    if(!resp.ok)throw Error(`RPC ${method} transport failed`);
+    const result=await resp.json();
+    if(result.id!==1||result.error||!Object.hasOwn(result,'result'))throw Error(`RPC ${method} rejected: ${JSON.stringify(result.error)}`);
+    return result.result;
   };
   bridge.submitSelfFund=(signed,expected,expectedSigner)=>{
     const signerAddr=expectedSigner||connected;
@@ -204,7 +213,7 @@ export async function createRpcBridge(endpoint, crypto, connected, run, onEvent,
       const st=rpc('getSignatureStatuses',[[signed.signature],{searchTransactionHistory:true}]).value[0];
       if(st&&st.err!==null)throw Error('self-submit fund failed: '+JSON.stringify(st.err));
       if(st&&(st.confirmationStatus==='confirmed'||st.confirmationStatus==='finalized')){metrics.transactions.push({signature:signed.signature,sent:performance.now()});return signed.signature;}
-      sleep(300);
+      sleep(100);
     }
     throw Error('self-submit fund timeout');
   };

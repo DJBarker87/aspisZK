@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  DEFAULT_MAX_RELAYER_FEE,
   DEFAULT_RELAYERS_BY_CLUSTER,
   DEVNET_GENESIS,
   EDGENET_GENESIS,
@@ -164,4 +165,41 @@ test('resolveSubmissionTarget falls back to self-submission when all relayers fa
   assert.equal(res.relay, null);
   assert.equal(res.fallback, true);
   assert.equal(res.tried.length, 2);
+});
+
+test('resolveSubmissionTarget enforces default 50-unit relayer fee cap', async () => {
+  assert.equal(DEFAULT_MAX_RELAYER_FEE, 50);
+  const mockFetch = async url => ({
+    ok: true,
+    status: 200,
+    json: async () => ({
+      payout_account: 'ExpensivePayout1111111111111111111111111111',
+      fee_table: [[1, url.includes('over') ? 51 : 50, url.includes('over') ? 51 : 50]],
+    }),
+  });
+  const over = await resolveSubmissionTarget({
+    relayers: ['https://over.example.org'],
+    mode: 'auto',
+    assetId: 1,
+    kind: 'payment',
+    fetchImpl: mockFetch,
+  });
+  assert.equal(over.mode, 'self');
+  assert.equal(over.fallback, true);
+  assert.equal(over.feeCapExceeded, true);
+  assert.equal(over.cap, 50);
+  assert.equal(over.relay, null);
+  assert.equal(over.responsive.length, 1);
+
+  const atCap = await resolveSubmissionTarget({
+    relayers: ['https://over.example.org', 'https://exact.example.org'],
+    mode: 'auto',
+    assetId: 1,
+    kind: 'payment',
+    fetchImpl: mockFetch,
+  });
+  assert.equal(atCap.mode, 'relayer');
+  assert.equal(atCap.feeCapExceeded, false);
+  assert.equal(atCap.relay.base, 'https://exact.example.org');
+  assert.equal(atCap.relay.transfer, 50);
 });

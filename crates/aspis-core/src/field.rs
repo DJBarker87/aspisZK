@@ -20,7 +20,7 @@ pub mod decic;
 pub use decic::Decic;
 
 /// The Mersenne prime 2^31 - 1.
-pub const P: u32 = 0x7fff_ffff;
+#[cfg(not(feature = "sbpf-vercrate"))] pub const P: u32 = 0x7fff_ffff;
 
 /// M31 base field element, canonical representation in [0, P).
 #[derive(Clone, Copy, PartialEq, Eq, Debug, Default)]
@@ -31,7 +31,7 @@ pub const M31_HALF: M31 = M31(0x4000_0000);
 /// 1/4 in M31 (4 * 2^29 = 2^31 = 1 mod P).
 pub const M31_QUARTER: M31 = M31(0x2000_0000);
 
-#[inline(always)]
+#[cfg(not(feature = "sbpf-mod64-fold"))] #[inline(always)]
 fn reduce_u64(x: u64) -> u32 {
     // reference_canonical: two mask/shift folds bring any u64 to at most
     // P+3, then one conditional subtract canonicalizes. Supporting the full
@@ -47,7 +47,7 @@ fn reduce_u64(x: u64) -> u32 {
     }
 }
 
-#[inline(always)]
+#[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
 fn square_n(mut value: M31, count: usize) -> M31 {
     for _ in 0..count {
         value = value.mul(value);
@@ -56,12 +56,12 @@ fn square_n(mut value: M31, count: usize) -> M31 {
 }
 
 impl M31 {
-    pub const ZERO: M31 = M31(0);
-    pub const ONE: M31 = M31(1);
+    #[cfg(not(feature = "sbpf-vercrate"))] pub const ZERO: M31 = M31(0);
+    #[cfg(not(feature = "sbpf-vercrate"))] pub const ONE: M31 = M31(1);
 
     // R91 adds raw-input fallback branches. An explicit call boundary keeps
     // them within SBF's signed branch displacement.
-    #[cfg_attr(feature = "r0-r91-audit", inline(never))]
+    #[cfg(not(feature = "sbpf-vercrate"))] #[cfg_attr(feature = "r0-r91-audit", inline(never))]
     #[cfg_attr(not(feature = "r0-r91-audit"), inline(always))]
     pub fn add(self, rhs: M31) -> M31 {
         #[cfg(feature = "r0-op-count")]
@@ -93,7 +93,7 @@ impl M31 {
 
     // R91 adds raw-input fallback branches. An explicit call boundary keeps
     // them within SBF's signed branch displacement.
-    #[cfg_attr(feature = "r0-r91-audit", inline(never))]
+    #[cfg(not(feature = "sbpf-vercrate"))] #[cfg_attr(feature = "r0-r91-audit", inline(never))]
     #[cfg_attr(not(feature = "r0-r91-audit"), inline(always))]
     pub fn sub(self, rhs: M31) -> M31 {
         #[cfg(feature = "r0-op-count")]
@@ -122,7 +122,7 @@ impl M31 {
         }
     }
 
-    #[inline(always)]
+    #[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
     pub fn neg(self) -> M31 {
         #[cfg(feature = "r0-op-count")]
         let _count = crate::r0_op_count::enter(crate::r0_op_count::Op::FNeg);
@@ -133,7 +133,7 @@ impl M31 {
         }
     }
 
-    #[inline(always)]
+    #[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
     pub fn mul(self, rhs: M31) -> M31 {
         #[cfg(feature = "r0-op-count")]
         let _count = crate::r0_op_count::enter(crate::r0_op_count::Op::FMul);
@@ -145,7 +145,7 @@ impl M31 {
     /// This is the lazy-accumulation boundary used by SBF-specialized linear
     /// layers: several additions or small-constant products can be performed
     /// in `u64` and canonicalized once instead of after every operation.
-    #[inline(always)]
+    #[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
     pub fn reduce_u62(value: u64) -> M31 {
         debug_assert!(value < (1u64 << 62));
         M31(reduce_u64(value))
@@ -153,7 +153,7 @@ impl M31 {
 
     /// Canonically reduce any `u64`. This is used by four-term lazy dot
     /// products whose accumulator may exceed 2^62 but cannot overflow u64.
-    #[inline(always)]
+    #[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
     pub fn reduce_u64(value: u64) -> M31 {
         M31(reduce_u64(value))
     }
@@ -183,7 +183,7 @@ impl M31 {
         M31(reduce_u64((self.0 as u64) << shift))
     }
 
-    #[inline(always)]
+    #[cfg(not(feature = "sbpf-vercrate"))] #[inline(always)]
     pub fn double(self) -> M31 {
         self.add(self)
     }
@@ -214,7 +214,7 @@ impl M31 {
 
     /// Multiplicative inverse via a fixed addition chain for `P - 2`.
     /// Panics on zero.
-    pub fn inv(self) -> M31 {
+    #[cfg(not(feature = "sbpf-vercrate"))] pub fn inv(self) -> M31 {
         #[cfg(feature = "r0-op-count")]
         let _count = crate::r0_op_count::enter(crate::r0_op_count::Op::FInv);
         assert!(self.0 != 0, "inverse of zero");
@@ -240,7 +240,7 @@ impl M31 {
     }
 
     /// Parse from 4 LE bytes; rejects non-canonical encodings (>= P).
-    pub fn from_le_bytes(bytes: [u8; 4]) -> Option<M31> {
+    #[cfg(not(feature = "sbpf-vercrate"))] pub fn from_le_bytes(bytes: [u8; 4]) -> Option<M31> {
         let v = u32::from_le_bytes(bytes);
         if v >= P {
             None
@@ -249,7 +249,7 @@ impl M31 {
         }
     }
 
-    pub fn to_le_bytes(self) -> [u8; 4] {
+    #[cfg(not(feature = "sbpf-vercrate"))] pub fn to_le_bytes(self) -> [u8; 4] {
         self.0.to_le_bytes()
     }
 }
@@ -4075,5 +4075,90 @@ mod pv_aspis_r3c_qm31_pow {
             let e = u64::from(next().0) << 32 | u64::from(next().0) | (i << 62);
             assert_eq!(x.pow(e), pow_pinned(x, e), "{x:?} {e}");
         }
+    }
+}
+
+#[cfg(all(feature = "sbpf-mod64-fold", not(feature = "sbpf-vercrate")))]
+#[inline(always)]
+fn reduce_u64(x: u64) -> u32 {
+    (x % P as u64) as u32
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+pub const P: u32 = solmath_fields::P;
+
+#[cfg(feature = "sbpf-vercrate")]
+#[inline(always)]
+fn reduce_u64(x: u64) -> u32 {
+    solmath_fields::M31::reduce(x).get()
+}
+
+#[cfg(feature = "sbpf-vercrate")]
+impl M31 {
+    pub const ZERO: M31 = M31(solmath_fields::M31::ZERO.get());
+    pub const ONE: M31 = M31(solmath_fields::M31::ONE.get());
+
+    #[inline(always)]
+    pub fn add(self, rhs: M31) -> M31 {
+        let a = solmath_fields::M31::reduce(self.0 as u64);
+        let b = solmath_fields::M31::reduce(rhs.0 as u64);
+        M31(a.add(b).get())
+    }
+
+    #[inline(always)]
+    pub fn sub(self, rhs: M31) -> M31 {
+        let a = solmath_fields::M31::reduce(self.0 as u64);
+        let b = solmath_fields::M31::reduce(rhs.0 as u64);
+        M31(a.sub(b).get())
+    }
+
+    #[inline(always)]
+    pub fn neg(self) -> M31 {
+        let a = solmath_fields::M31::reduce(self.0 as u64);
+        M31(a.neg().get())
+    }
+
+    #[inline(always)]
+    pub fn mul(self, rhs: M31) -> M31 {
+        let a = solmath_fields::M31::reduce(self.0 as u64);
+        let b = solmath_fields::M31::reduce(rhs.0 as u64);
+        M31(a.mul(b).get())
+    }
+
+    #[inline(always)]
+    pub fn reduce_u62(value: u64) -> M31 {
+        M31(solmath_fields::M31::reduce(value).get())
+    }
+
+    #[inline(always)]
+    pub fn reduce_u64(value: u64) -> M31 {
+        M31(solmath_fields::M31::reduce(value).get())
+    }
+
+    #[inline(always)]
+    pub fn double(self) -> M31 {
+        let a = solmath_fields::M31::reduce(self.0 as u64);
+        M31(a.double().get())
+    }
+
+    pub fn inv(self) -> M31 {
+        let a = solmath_fields::M31::reduce(self.0 as u64);
+        match a.try_inv() {
+            Some(v) => M31(v.get()),
+            None => panic!("inverse of zero"),
+        }
+    }
+
+    #[inline(always)]
+    pub fn from_le_bytes(bytes: [u8; 4]) -> Option<M31> {
+        match solmath_fields::M31::from_le_bytes(bytes) {
+            Some(v) => Some(M31(v.get())),
+            None => None,
+        }
+    }
+
+    #[inline(always)]
+    pub fn to_le_bytes(self) -> [u8; 4] {
+        solmath_fields::M31::reduce(self.0 as u64).to_le_bytes()
     }
 }

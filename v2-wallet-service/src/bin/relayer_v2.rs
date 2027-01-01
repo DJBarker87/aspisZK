@@ -3443,6 +3443,13 @@ fn main() {
                 mint: cfg.mint,
                 asset_id: cfg.asset_id,
                 unit: cfg.unit,
+                deposit_limits_mode: v
+                    .get("deposit_limits")
+                    .and_then(Value::as_str)
+                    .map(v2_wallet_service::deposit_limits::DepositLimitsMode::parse)
+                    .transpose()
+                    .expect("invalid deposit_limits mode")
+                    .unwrap_or(v2_wallet_service::deposit_limits::DepositLimitsMode::Auto),
             },
             Arc::new(
                 CosignLimiter::new_persistent(
@@ -3533,6 +3540,7 @@ mod tests {
             mint: Pubkey::new_from_array([0x22; 32]),
             asset_id: 77,
             max_priority_lamports: MAX_SPONSOR_PRIORITY_LAMPORTS,
+            include_deposit_limits: false,
         }
     }
 
@@ -3600,6 +3608,11 @@ mod tests {
             accs.push(signer(pol.sponsor_pk, true));
             accs.push(ro(Pubkey::default()));
         }
+        if pol.include_deposit_limits {
+            let limits_pda =
+                v2_wallet_service::deposit_limits::pool_v24_deposit_limits_address(&pol.pool, &master).0;
+            accs.push(ro(limits_pda));
+        }
         let dep_ix = Instruction {
             program_id: pol.pool,
             accounts: accs,
@@ -3630,6 +3643,51 @@ mod tests {
                 .unwrap(),
         );
         m.serialize()
+    }
+
+    #[test]
+    fn cosign_deposit_limits_enforced_by_pool_mode() {
+        let mut pol_cap = test_policy();
+        pol_cap.include_deposit_limits = true;
+        let pol_old = test_policy();
+        let user = Pubkey::new_from_array([0x33; 32]);
+        let src_tok = Pubkey::new_from_array([0x44; 32]);
+        let payload = valid_asne_change_payload(7);
+
+        for seq in [0u64, 5, 127] {
+            let cap_raw = build_valid_spl_deposit_msg_custom(
+                &pol_cap,
+                user,
+                src_tok,
+                0,
+                seq,
+                seq,
+                Some(STRICT_CU_LIMIT),
+                None,
+                &payload,
+            );
+            // Accepted under POOLCAP policy
+            let st_cap = validate_cosign_structural(&cap_raw, &pol_cap).expect("structural ok");
+            assert!(validate_cosign_against_lane(&st_cap, &pol_cap, seq).is_ok());
+            // Rejected under PIN-9 policy (extra trailing account)
+            let st_old_view = validate_cosign_structural(&cap_raw, &pol_old).expect("structural ok");
+            assert!(validate_cosign_against_lane(&st_old_view, &pol_old, seq).is_err());
+
+            // Old PIN-9 deposit list rejected under POOLCAP policy (missing trailing limits PDA)
+            let old_raw = build_valid_spl_deposit_msg_custom(
+                &pol_old,
+                user,
+                src_tok,
+                0,
+                seq,
+                seq,
+                Some(STRICT_CU_LIMIT),
+                None,
+                &payload,
+            );
+            let st_cap_view = validate_cosign_structural(&old_raw, &pol_cap).expect("structural ok");
+            assert!(validate_cosign_against_lane(&st_cap_view, &pol_cap, seq).is_err());
+        }
     }
 
     #[test]

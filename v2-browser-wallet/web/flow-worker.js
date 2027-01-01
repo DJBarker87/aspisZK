@@ -1,12 +1,35 @@
-import init,{native_vault_address,spl_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,flow_identity,flow_notes_split,flow_change_split,flow_deposit,keys_auth_secret_split,keys_note_nk_split,keys_change_nk_split,keys_pick_uniform,keys_owner_table_split,opfs_seal,opfs_open,BrowserPayment,c1_subtrees_range,c2_subtrees_range,folded_subtrees_range,self_submit_registry_v2_pda,self_submit_init,self_submit_build_open,self_submit_build_chunk,self_submit_build_settle,self_submit_build_close,self_submit_build_sweep,kora_init,kora_build_open,kora_build_chunk,kora_build_settle,kora_build_close} from './pkg/v2_browser_wallet.js';
+import init,{native_vault_address,spl_vault_address,bridge_public,bridge_sign,bridge_verify,bridge_hash,flow_identity,flow_notes_split,flow_change_split,flow_deposit,flow_pool_deposit_limits,flow_anchor_events,flow_note_position,keys_auth_secret_split,keys_note_nk_split,keys_change_nk_split,keys_pick_uniform,keys_owner_table_split,opfs_seal,opfs_open,BrowserPayment,c1_subtrees_range,c2_subtrees_range,folded_subtrees_range,self_submit_registry_v2_pda,self_submit_init,self_submit_build_open,self_submit_build_chunk,self_submit_build_settle,self_submit_build_close,self_submit_build_sweep,kora_init,kora_build_open,kora_build_chunk,kora_build_settle,kora_build_close} from './pkg/v2_browser_wallet.js';
 import {scanBalance} from './balance.js';
 import {expirySlot} from './expiry.js';
 import {planSplit,maxPayable,newJournal,journalView,journalDone,remainingAmount,settledParts,unknownParts,checkPart,markSubmitted,markSettled,revertSubmitted,reconcile} from './split.js';
 import {filterSpendableNotes,heldAfterSpend,pickReceivedNote,pickSpendableNote,withdrawChangeFor,settleWithdrawChange,storedWithdrawChanges} from './dupnf.js';
 import {createRpcBridge} from './rpc_bridge.js';
-import {base58,hex,transferMessage} from './ordinary.js';
+import {base58,hex,unhex,transferMessage} from './ordinary.js';
 import {pollRelayerStatus,DEFAULT_POLL_TIMEOUT_MS} from './relayer-poll.js';
 import {reconcilePendingDeposit,clearPendingDepositRecords,shouldClearDepositOnError} from './deposit-reconcile.js';
+import {extractExpectedBlob,stageChunksParallel,verifyStagedProofReadback} from './parallel-upload.js';
+
+const DEPOSIT_LIMIT_ERRS=[
+ ['1095966784','41532040','deposits to this pool are paused; withdrawals and transfers still work'],
+ ['1095966785','41532041','the amount is above this pool\'s maximum single deposit'],
+ ['1095966786','41532042','this deposit would take the pool above its total cap'],
+ ['1095966787','41532043','the pool rejected the deposit-limits account'],
+ ['1095966788','41532044','only the Pool program\'s current upgrade authority may change deposit limits'],
+ ['1095966789','41532045','the Pool program is immutable; deposit limits are frozen'],
+];
+function mapDepositLimitsError(err){
+ const s=String(err||'').toLowerCase();
+ for(const [dec,hx,msg] of DEPOSIT_LIMIT_ERRS){if(s.includes(dec)||s.includes(hx))return msg;}
+ return null;
+}
+function txBalanceDelta(tx,addr){
+ const m=tx?.transaction?.message;
+ if(!m||!tx.meta)return null;
+ const keys=[...m.accountKeys,...(tx.meta.loadedAddresses?.writable||[]),...(tx.meta.loadedAddresses?.readonly||[])];
+ const i=keys.indexOf(addr);
+ if(i<0)return 0;
+ return tx.meta.postBalances[i]-tx.meta.preBalances[i];
+}
 
 let approve;
 const amountOk=n=>Number.isSafeInteger(n)&&n>=1&&n<2**30;
@@ -35,7 +58,7 @@ function pickProverThreads(requested,forceSingle){
  const target=Number.isFinite(requested)&&requested>0?Math.trunc(requested):Math.min(8,hw);
  return Math.max(1,Math.min(16,target));
 }
-export const WASM_INTEGRITY='sha256-9eIE1w1dlO6ax51sg5KsnSsSHYaeYK4ze9q3NeR0fy0=';
+export const WASM_INTEGRITY='sha256-G3ntWp+99yp01CR2SnaRBE7J/iKURZLVxokA5Wov8XE=';
 export async function getWasmModule(){
  if(!cachedWasmModule){
   cachedWasmModule=fetch('./pkg/v2_browser_wallet_bg.wasm',{integrity:WASM_INTEGRITY}).then(r=>{if(!r.ok)throw Error(`wasm fetch ${r.status}`);return r.arrayBuffer();}).then(b=>WebAssembly.compile(b));
@@ -146,7 +169,7 @@ export async function handleFlow(data){
    const bridge=await createRpcBridge(data.endpoint,{publicKey:bridge_public,sign:bridge_sign,verify:bridge_verify,hash:bridge_hash},data.connected,`v2-${data.run}-${SPLIT_STEPS.includes(data.step)?'balance':data.step}`,ui,secretBox);
    globalThis.demoRpcBridge=bridge;
    bridge.relayerBase=data.relayer||null;bridge.rpcDestinationFallback=data.rpc_destination_fallback===true;
-   let outcome,payment,balance,balance_error,lastHistory=null;
+   let outcome,payment,balance,balance_error,lastHistory=null,pendingBgCleanup=null;
    let revertSplitPart=()=>{};
    const start=performance.now(),d=data.config.deployment;
    const isNative=isNativeMint(d.mint);
@@ -231,7 +254,51 @@ export async function handleFlow(data){
      }catch(error){ui({t:'stage',id:'balance',state:'error',note:String(error)});throw error;}
     };
 
-    if(data.step==='balance'){await refresh();outcome={refreshed:true};}
+    const asyncSleep=ms=>new Promise(r=>setTimeout(r,ms));
+    const recoverPendingSession=async()=>{
+     if(watch)return false;
+     const rec=secretBridge.load(skey+'-self-session');
+     if(!rec)return false;
+     try{
+      const st=JSON.parse(rec.state),body=unhex(rec.body);
+      const bh=async()=>(await bridge.selfSubmitRpcAsync('getLatestBlockhash',[{commitment:'confirmed'}])).value.blockhash;
+      const exists=async a=>!!(await bridge.selfSubmitRpcAsync('getAccountInfo',[a,{encoding:'base64',commitment:'confirmed'}])).value;
+      const send=w=>bridge.selfSubmitRpcAsync('sendTransaction',[w,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);
+      const waitDone=async sig=>{
+       const dl=performance.now()+30000;
+       while(performance.now()<dl){
+        const r=(await bridge.selfSubmitRpcAsync('getSignatureStatuses',[[sig],{searchTransactionHistory:true}])).value[0];
+        if(r&&(r.err!==null||r.confirmationStatus==='confirmed'||r.confirmationStatus==='finalized'))return;
+        await asyncSleep(100);
+       }
+      };
+      const [cp,cv]=await Promise.all([exists(st.proof_pk),exists(st.vcheck_pk)]);
+      if(cp||cv){
+       const cl=JSON.parse(self_submit_build_close(body,rec.state,rec.seed,await bh(),cp,cv));
+       if(!cl.noop){await send(cl.wire_b64);await waitDone(cl.sig);}
+      }
+      const rem=Number((await bridge.selfSubmitRpcAsync('getBalance',[st.session_pk,{commitment:'confirmed'}])).value||0);
+      if(rem>5000){
+       const sw=JSON.parse(self_submit_build_sweep(body,rec.state,rec.seed,await bh(),rec.funding_payer,BigInt(rem-5000)));
+       await send(sw.wire_b64);await waitDone(sw.sig);
+      }
+      secretBridge.store(skey+'-self-session',null);
+      return true;
+     }catch{return false;}
+    };
+
+    if(data.step==='balance'){await recoverPendingSession();await refresh();outcome={refreshed:true};}
+    else if(data.step==='recover-session-bg'){
+     const recovered=await recoverPendingSession();
+     outcome={recovered};
+     if(!balance)balance={display:{},scan_seconds:0,rpc_calls:[],through_slot:null,cursor:null};
+    }
+    else if(data.step==='deposit-limits'){
+     const limCfg={...data.config};
+     if(data.deposit_limits_mode)limCfg.deposit_limits_mode=data.deposit_limits_mode;
+     outcome=JSON.parse(flow_pool_deposit_limits(JSON.stringify(limCfg)));
+     if(!balance)balance={display:{},scan_seconds:0,rpc_calls:[],through_slot:null,cursor:null};
+    }
     else if(data.step==='plan'){
      // Propose the parts of a payment that no single note covers; nothing is saved as a journal until
      // the first part is sent, and nothing is sent here.
@@ -286,6 +353,7 @@ export async function handleFlow(data){
       }
       Object.assign(v,{amount:data.amount,input:{owner:depOwner,value:data.amount,asset:assetId}});
       if(data.lane_id!==undefined)v.lane_id=data.lane_id;
+      if(data.deposit_limits_mode)v.deposit_limits_mode=data.deposit_limits_mode;
       if(data.fees?.deposit_sponsor)v.deposit_sponsor=data.fees.deposit_sponsor;
       const built=JSON.parse(flow_deposit(JSON.stringify(v)));
       const depNotes={input:built.note};
@@ -294,17 +362,17 @@ export async function handleFlow(data){
       if(built.fee_payer&&built.fee_payer!==data.connected){
        const signed=await signature({...bridge.directSponsored(built.message,built.fee_payer),kind:'deposit',value:built.value,source:built.source,commitment:built.commitment});
        const coRes=await fetch(data.relayer+'/cosign-deposit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:signed.message,user_signature:signed.user_signature})});
-       if(!coRes.ok){secretBridge.store(skey+'-notes',null);throw Error(`deposit sponsor refused (${coRes.status})`);}
+       if(!coRes.ok){secretBridge.store(skey+'-notes',null);let det='';try{det=(await coRes.json())?.error||'';}catch{}throw Error(det?`deposit sponsor refused (${coRes.status}): ${det}`:`deposit sponsor refused (${coRes.status})`);}
        const co=await coRes.json();
        const txSig=base58(Uint8Array.from(co.signature.match(/../g),h=>parseInt(h,16)));
        bridge.store(key+'-deposit-pending',{sig:txSig,blockhash:built.blockhash??null,lastValidBlockHeight:built.last_valid_block_height??null});
        bridge.store(key+'-deposit-submitted',txSig);
-       try{sig=bridge.submitSponsored(signed,co.signature,built.fee_payer,built.message);}catch(error){if(shouldClearDepositOnError(error))clearPendingDeposit();throw error;}
+       try{sig=bridge.submitSponsored(signed,co.signature,built.fee_payer,built.message);}catch(error){if(shouldClearDepositOnError(error))clearPendingDeposit();const m=mapDepositLimitsError(error);if(m)throw Error(`deposit refused: ${m}`);throw error;}
       }else{
        const signed=await signature({...bridge.direct(built.message),kind:'deposit',value:built.value,source:built.source,commitment:built.commitment});
        bridge.store(key+'-deposit-pending',{sig:signed.signature,blockhash:built.blockhash??null,lastValidBlockHeight:built.last_valid_block_height??null});
        bridge.store(key+'-deposit-submitted',signed.signature);
-       try{sig=bridge.submitDirect(signed,built.message);}catch(error){if(shouldClearDepositOnError(error))clearPendingDeposit();throw error;}
+       try{sig=bridge.submitDirect(signed,built.message);}catch(error){if(shouldClearDepositOnError(error))clearPendingDeposit();const m=mapDepositLimitsError(error);if(m)throw Error(`deposit refused: ${m}`);throw error;}
       }
       if(!held().some(n=>nid(n)===nid(depNotes.input)))setHeld([...held(),depNotes.input]);
       clearPendingDeposit();
@@ -390,6 +458,20 @@ export async function handleFlow(data){
        Object.assign(v,{input:{...note,key:wnk,auth_secret:wsk},recipient:note,change,withdrawal:true,amount:data.amount});
       }else throw Error('unknown step');
 
+      // Own-note checkpoint coverage and anchor prefix filtering (parity with Rust aspis-pay R18):
+      // only the chosen input note must be covered by the latest checkpoint; newer notes in the
+      // pool do not block this payment because the anchor forest uses each lane's checkpointed prefix.
+      if(Array.isArray(v.checkpoint_lane_sequences)&&v.checkpoint_lane_sequences.length===8&&Array.isArray(v.events)){
+       const evJson=JSON.stringify(v.events);
+       if(v.input?.commitment){
+        const pos=JSON.parse(flow_note_position(evJson,assetId,v.input.commitment));
+        if(!(Number(v.checkpoint_lane_sequences[pos.lane])>Number(pos.index))){
+         throw Error(`CHECKPOINT_PENDING: note at lane ${pos.lane} index ${pos.index} is not yet covered by checkpoint sequence ${v.checkpoint??'none'}`);
+        }
+       }
+       v.anchor_events=JSON.parse(flow_anchor_events(evJson,JSON.stringify(v.checkpoint_lane_sequences)));
+      }
+
       postMessage({phase:'proving'});ui({t:'stage',id:'prove',state:'active'});
       const relay=data.relayer;
       // Overlap relayer Stage 1 (staging-account funding) with STARK proving.
@@ -428,94 +510,128 @@ export async function handleFlow(data){
       const pendingRec={owner:v.input.owner,salt:v.input.salt,t:Date.now(),id:null};
       if(part){markSubmitted(journal,data.split.index);saveJournal(journal);secretBridge.store(SPLIT_PROPOSED,null);}
       secretBridge.store(skey+'-pending-spend',pendingRec);
-      let sessionId=null,submit_ms=0,poll_ms=0,lastStatus=null,verifyTx=null,selfMeta=null;
-      const waitTx=(sig,wantMeta=false)=>{
+      let sessionId=null,submit_ms=0,poll_ms=0,lastStatus=null,verifyTx=null,selfMeta=null,txMetaP=null;
+      const getTxMeta=async(sig,attempts=3)=>{
+       for(let k=0;k<attempts;k++){
+        try{const tx=await bridge.selfSubmitRpcAsync('getTransaction',[sig,{encoding:'json',commitment:'confirmed',maxSupportedTransactionVersion:(data.tx_version||1)}]);if(tx)return tx;}catch{}
+        if(k+1<attempts)await asyncSleep(100);
+       }
+       return null;
+      };
+      const waitTx=async(sig,wantMeta=false)=>{
        const dl=performance.now()+120000;
        while(performance.now()<dl){
-        const r=bridge.selfSubmitRpc('getSignatureStatuses',[[sig],{searchTransactionHistory:true}]).value[0];
+        const r=(await bridge.selfSubmitRpcAsync('getSignatureStatuses',[[sig],{searchTransactionHistory:true}])).value[0];
         if(r&&r.err!==null)throw Error(`tx ${sig} failed: ${JSON.stringify(r.err)}`);
         if(r&&(r.confirmationStatus==='confirmed'||r.confirmationStatus==='finalized')){
          if(!wantMeta)return {sig,slot:r.slot??null,cu:null};
-         for(let k=0;k<20;k++){const tx=bridge.selfSubmitRpc('getTransaction',[sig,{encoding:'json',commitment:'confirmed',maxSupportedTransactionVersion:(data.tx_version||1)}]);if(tx)return {sig,slot:tx.slot??r.slot??null,cu:tx.meta?.computeUnitsConsumed??null};}
+         const tx=await getTxMeta(sig,20);
+         if(tx)return {sig,slot:tx.slot??r.slot??null,cu:tx.meta?.computeUnitsConsumed??null};
          return {sig,slot:r.slot??null,cu:null};
         }
-        const end=performance.now()+300;while(performance.now()<end){}
+        await asyncSleep(100);
        }
        throw Error('tx confirm timeout '+sig);
+      };
+      const prepCacheKey=`v2-prep-${d.genesis_hash||'local'}-${d.pool}-${d.mint}-${d.registry_program}`;
+      const prepCache=bridge.load(prepCacheKey)||{};
+      const cachedRents={...(prepCache.rents||{})};
+      const getRentAsync=space=>{
+       const k=String(space);
+       if(Number.isSafeInteger(cachedRents[k])&&cachedRents[k]>0)return Promise.resolve({val:cachedRents[k],fresh:false});
+       return bridge.selfSubmitRpcAsync('getMinimumBalanceForRentExemption',[space]).then(r=>({val:Number(r),fresh:true}));
+      };
+      const getRegV2Async=()=>{
+       if(prepCache.regV2Exists===true)return Promise.resolve({exists:true,fresh:false});
+       const regV2Pda=self_submit_registry_v2_pda(d.registry_program,d.pool,d.mint);
+       return bridge.selfSubmitRpcAsync('getAccountInfo',[regV2Pda,{encoding:'base64',commitment:'confirmed'}]).then(r=>({exists:!!r?.value,fresh:!!r?.value}));
+      };
+      const savePrepCache=(regRes,rentEntries)=>{
+       let dirty=false;
+       const next={regV2Exists:prepCache.regV2Exists===true||regRes.exists===true,rents:{...cachedRents}};
+       if(regRes.fresh&&!prepCache.regV2Exists)dirty=true;
+       for(const [space,res] of rentEntries){
+        if(res.fresh&&Number.isSafeInteger(res.val)&&res.val>0){next.rents[String(space)]=res.val;dirty=true;}
+       }
+       if(dirty)bridge.store(prepCacheKey,next);
       };
       if(selfSubmit){
        const tSubmit=performance.now();
        const fundingPayer=data.funding_payer||data.connected;
        const ssBytes=new Uint8Array(32);crypto.getRandomValues(ssBytes);const sessionSeedHex=hex(ssBytes);
        const srBytes=new Uint8Array(16);crypto.getRandomValues(srBytes);const seedStr=hex(srBytes);
-       const regV2Pda=self_submit_registry_v2_pda(d.registry_program,d.pool,d.mint);
-       const regV2Info=bridge.selfSubmitRpc('getAccountInfo',[regV2Pda,{encoding:'base64',commitment:'confirmed'}]).value;
-       const useRegV1=!regV2Info;
-       const stJson=self_submit_init(body,JSON.stringify(d),sessionSeedHex,seedStr,useRegV1);
-       const st=JSON.parse(stJson);
-       const proofRent=Number(bridge.selfSubmitRpc('getMinimumBalanceForRentExemption',[st.blob_len]));
-       const vcheckRent=Number(bridge.selfSubmitRpc('getMinimumBalanceForRentExemption',[st.vcheck_len]));
-       const markerRent=Number(bridge.selfSubmitRpc('getMinimumBalanceForRentExemption',[48]));
-       const acctRent=Number(bridge.selfSubmitRpc('getMinimumBalanceForRentExemption',[0]));
+       const st0Json=self_submit_init(body,JSON.stringify(d),sessionSeedHex,seedStr,false);
+       const st0=JSON.parse(st0Json);
+       const [regRes,proofRentRes,vcheckRentRes,markerRentRes,acctRentRes,bhFundRes]=await Promise.all([
+        getRegV2Async(),
+        getRentAsync(st0.blob_len),
+        getRentAsync(st0.vcheck_len),
+        getRentAsync(48),
+        getRentAsync(0),
+        bridge.selfSubmitRpcAsync('getLatestBlockhash',[{commitment:'confirmed'}]),
+       ]);
+       savePrepCache(regRes,[[st0.blob_len,proofRentRes],[st0.vcheck_len,vcheckRentRes],[48,markerRentRes],[0,acctRentRes]]);
+       const useRegV1=!regRes.exists;
+       const stJson=useRegV1?self_submit_init(body,JSON.stringify(d),sessionSeedHex,seedStr,true):st0Json;
+       const st=useRegV1?JSON.parse(stJson):st0;
+       const proofRent=proofRentRes.val,vcheckRent=vcheckRentRes.val,markerRent=markerRentRes.val,acctRent=acctRentRes.val;
+       secretBridge.store(skey+'-self-session',{seed:sessionSeedHex,state:stJson,body:hex(body),funding_payer:fundingPayer,t:Date.now()});
        const needLamports=proofRent+vcheckRent+markerRent+acctRent+200000;
-       const bhFund=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+       const bhFund=bhFundRes.value.blockhash;
        const fundMsg=transferMessage(fundingPayer,st.session_pk,needLamports,bhFund);
        const fundMsgHex=hex(fundMsg);
        const signedFund=await signature({kind:'self-submit-fund',connected:data.connected,funding_payer:fundingPayer,lamports:needLamports,session_pk:st.session_pk,message:fundMsgHex,format:'v0'});
        const fundSig=bridge.submitSelfFund(signedFund,fundMsgHex,fundingPayer);
        ui({t:'stage',id:'request',state:'done'});postMessage({phase:'settling'});
-       let openSig=null,closeSig=null,sweepSig=null,uploadSigs=[];
+       let openSig=null,closeSig=null,sweepSig=null,uploadSigs=[],settledOnChain=false;
        try{
-        const bhOpen=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
-        const openBuilt=JSON.parse(self_submit_build_open(body,stJson,sessionSeedHex,bhOpen,BigInt(proofRent),BigInt(vcheckRent)));
-        bridge.selfSubmitRpc('sendTransaction',[openBuilt.wire_b64,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);
-        waitTx(openBuilt.sig);openSig=openBuilt.sig;
+        const bhOpen=(await bridge.selfSubmitRpcAsync('getLatestBlockhash',[{commitment:'confirmed'}])).value.blockhash;
+        let bhActive=bhOpen,bhAt=performance.now();
+        const openBuilt=JSON.parse(self_submit_build_open(body,stJson,sessionSeedHex,bhActive,BigInt(proofRent),BigInt(vcheckRent)));
+        await bridge.selfSubmitRpcAsync('sendTransaction',[openBuilt.wire_b64,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);
+        await waitTx(openBuilt.sig);openSig=openBuilt.sig;
         ui({t:'plan',id:'upload',add:st.chunk_count,bytes:st.blob_len});
-        const done=Array(st.chunk_count).fill(null);
-        for(let round=0;round<4;round++){
-         const pend=[];for(let i=0;i<st.chunk_count;i++)if(!done[i])pend.push(i);
-         if(!pend.length)break;
-         const bhUp=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
-         const sent=[];
-         for(const i of pend){
-          const ch=JSON.parse(self_submit_build_chunk(body,stJson,sessionSeedHex,bhUp,i));
-          try{bridge.selfSubmitRpc('sendTransaction',[ch.wire_b64,{encoding:'base64',skipPreflight:true,maxRetries:5}]);sent.push({i,sig:ch.sig});}catch{}
-         }
-         const dl=performance.now()+30000;let inflight=sent;
-         while(inflight.length&&performance.now()<dl){
-          const rows=bridge.selfSubmitRpc('getSignatureStatuses',[inflight.map(x=>x.sig),{searchTransactionHistory:true}]).value;
-          const next=[];
-          for(let k=0;k<inflight.length;k++){
-           const row=rows[k];
-           if(row&&row.err===null&&(row.confirmationStatus==='confirmed'||row.confirmationStatus==='finalized')){done[inflight[k].i]=inflight[k].sig;ui({t:'tx',id:'upload',sig:inflight[k].sig,state:'confirmed'});}
-           else if(!row||row.err===null)next.push(inflight[k]);
-          }
-          inflight=next;
-          if(inflight.length){const end=performance.now()+300;while(performance.now()<end){}}
-         }
-        }
-        if(done.some(x=>!x))throw Error('self-submit upload incomplete');
-        uploadSigs=done;
-        const bhSettle=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+        const upRes=await stageChunksParallel({
+         chunkCount:st.chunk_count,
+         buildChunk:(bh,i)=>JSON.parse(self_submit_build_chunk(body,stJson,sessionSeedHex,bh,i)),
+         rpcAsync:bridge.selfSubmitRpcAsync,
+         initialBlockhash:bhActive,
+         pollIntervalMs:100,
+         onConfirmed:(_i,sig)=>ui({t:'tx',id:'upload',sig,state:'confirmed'}),
+        });
+        if(upRes.blockhash&&upRes.blockhash!==bhActive){bhActive=upRes.blockhash;bhAt=performance.now();}
+        uploadSigs=upRes.signatures;
+        await verifyStagedProofReadback({
+         rpcAsync:bridge.selfSubmitRpcAsync,
+         proofPk:st.proof_pk,
+         expectedOwner:d.upload,
+         expectedBlob:extractExpectedBlob(body,st.blob_len),
+        });
+        const bhSettle=(performance.now()-bhAt<15000)?bhActive:(await bridge.selfSubmitRpcAsync('getLatestBlockhash',[{commitment:'confirmed'}])).value.blockhash;
         const setBuilt=JSON.parse(self_submit_build_settle(body,stJson,sessionSeedHex,bhSettle));
-        bridge.selfSubmitRpc('sendTransaction',[setBuilt.wire_b64,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);
-        const vres=waitTx(setBuilt.sig,true);
-        verifyTx={stage:'verify',sig:vres.sig,cu:vres.cu,slot:vres.slot};
+        await bridge.selfSubmitRpcAsync('sendTransaction',[setBuilt.wire_b64,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);
+        const vres=await waitTx(setBuilt.sig,false);
+        verifyTx={stage:'verify',sig:vres.sig,cu:null,slot:vres.slot};
+        txMetaP=getTxMeta(vres.sig,4).catch(()=>null);
         ui({t:'tx',id:'verify',sig:vres.sig,state:'confirmed'});
-       }finally{
+        settledOnChain=true;
+        pendingBgCleanup={kind:'self-recover'};
+       }catch(err){
         try{
          if(openSig){
-          const bhCl=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+          const bhCl=(await bridge.selfSubmitRpcAsync('getLatestBlockhash',[{commitment:'confirmed'}])).value.blockhash;
           const clBuilt=JSON.parse(self_submit_build_close(body,stJson,sessionSeedHex,bhCl,true,true));
-          if(!clBuilt.noop){bridge.selfSubmitRpc('sendTransaction',[clBuilt.wire_b64,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);waitTx(clBuilt.sig);closeSig=clBuilt.sig;}
+          if(!clBuilt.noop){await bridge.selfSubmitRpcAsync('sendTransaction',[clBuilt.wire_b64,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);await waitTx(clBuilt.sig);closeSig=clBuilt.sig;}
          }
-         const rem=Number(bridge.selfSubmitRpc('getBalance',[st.session_pk,{commitment:'confirmed'}]).value||0);
+         const rem=Number((await bridge.selfSubmitRpcAsync('getBalance',[st.session_pk,{commitment:'confirmed'}])).value||0);
          if(rem>5000){
-          const bhSw=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+          const bhSw=(await bridge.selfSubmitRpcAsync('getLatestBlockhash',[{commitment:'confirmed'}])).value.blockhash;
           const swBuilt=JSON.parse(self_submit_build_sweep(body,stJson,sessionSeedHex,bhSw,fundingPayer,BigInt(rem-5000)));
-          bridge.selfSubmitRpc('sendTransaction',[swBuilt.wire_b64,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);waitTx(swBuilt.sig);sweepSig=swBuilt.sig;
+          await bridge.selfSubmitRpcAsync('sendTransaction',[swBuilt.wire_b64,{encoding:'base64',skipPreflight:false,preflightCommitment:'confirmed',maxRetries:5}]);await waitTx(swBuilt.sig);sweepSig=swBuilt.sig;
          }
+         secretBridge.store(skey+'-self-session',null);
         }catch{}
+        throw err;
        }
        submit_ms=Math.round(performance.now()-tSubmit);
        selfMeta={self_submitted:true,destination_pays:!!data.destination_pays,funding_payer:fundingPayer,session_payer:st.session_pk,proof_pk:st.proof_pk,vcheck_pk:st.vcheck_pk,fund_sig:fundSig,open_sig:openSig,upload_count:uploadSigs.length,close_sig:closeSig,sweep_sig:sweepSig};
@@ -530,85 +646,70 @@ export async function handleFlow(data){
        };
        const koraSigner=data.kora_signer||(await koraRpc('getPayerSigner',{})).signer_address;
        const srBytes=new Uint8Array(16);crypto.getRandomValues(srBytes);const seedStr=hex(srBytes);
-       const regV2Pda=self_submit_registry_v2_pda(d.registry_program,d.pool,d.mint);
-       const regV2Info=bridge.selfSubmitRpc('getAccountInfo',[regV2Pda,{encoding:'base64',commitment:'confirmed'}]).value;
-       const useRegV1=!regV2Info;
-       const stJson=kora_init(body,JSON.stringify(d),koraSigner,seedStr,useRegV1);
-       const st=JSON.parse(stJson);
-       if(data.relay_paid_gateway){
-        const sr=await fetch(relay+'/aspis/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request_b64:st.request_b64,seed:seedStr,payer:koraSigner,proof_pk:st.proof_pk,vcheck_pk:st.vcheck_pk})});
-        if(!sr.ok)throw Error(`Kora session rejected (${sr.status}): ${await sr.text()}`);
-       }
-       const proofRent=Number(bridge.selfSubmitRpc('getMinimumBalanceForRentExemption',[st.blob_len]));
-       const vcheckRent=Number(bridge.selfSubmitRpc('getMinimumBalanceForRentExemption',[st.vcheck_len]));
+       const st0Json=kora_init(body,JSON.stringify(d),koraSigner,seedStr,false);
+       const st0=JSON.parse(st0Json);
+       const sessionP=data.relay_paid_gateway
+        ? fetch(relay+'/aspis/session',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({request_b64:st0.request_b64,seed:seedStr,payer:koraSigner,proof_pk:st0.proof_pk,vcheck_pk:st0.vcheck_pk})})
+           .then(async sr=>{if(!sr.ok)throw Error(`Kora session rejected (${sr.status}): ${await sr.text()}`);})
+        : Promise.resolve();
+       const [regRes,proofRentRes,vcheckRentRes,bhOpenRes]=await Promise.all([
+        getRegV2Async(),
+        getRentAsync(st0.blob_len),
+        getRentAsync(st0.vcheck_len),
+        bridge.selfSubmitRpcAsync('getLatestBlockhash',[{commitment:'confirmed'}]),
+        sessionP,
+       ]);
+       savePrepCache(regRes,[[st0.blob_len,proofRentRes],[st0.vcheck_len,vcheckRentRes]]);
+       const useRegV1=!regRes.exists;
+       const stJson=useRegV1?kora_init(body,JSON.stringify(d),koraSigner,seedStr,true):st0Json;
+       const st=useRegV1?JSON.parse(stJson):st0;
+       const proofRent=proofRentRes.val,vcheckRent=vcheckRentRes.val;
+       let bhActive=bhOpenRes.value.blockhash,bhAt=performance.now();
        ui({t:'stage',id:'request',state:'done'});postMessage({phase:'settling'});
-       let openSig=null,closeSig=null,uploadSigs=[];
+       let openSig=null,closeSig=null,uploadSigs=[],settledOnChain=false;
        try{
-        const bhOpen=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
-        const openBuilt=JSON.parse(kora_build_open(body,stJson,bhOpen,BigInt(proofRent),BigInt(vcheckRent)));
+        const openBuilt=JSON.parse(kora_build_open(body,stJson,bhActive,BigInt(proofRent),BigInt(vcheckRent)));
         const openRes=await koraRpc('signAndSendTransaction',{transaction:openBuilt.wire_b64,signer_key:koraSigner,respond_after:'confirmed'});
-        openSig=openRes.signature;waitTx(openSig);
+        openSig=openRes.signature;
         ui({t:'plan',id:'upload',add:st.chunk_count,bytes:st.blob_len});
-        const done=Array(st.chunk_count).fill(null);
-        let useSignOnly=true;
-        for(let round=0;round<4;round++){
-         const pend=[];for(let i=0;i<st.chunk_count;i++)if(!done[i])pend.push(i);
-         if(!pend.length)break;
-         const bhUp=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
-         const wires=pend.map(i=>({i,wire_b64:JSON.parse(kora_build_chunk(body,stJson,bhUp,i)).wire_b64}));
-         if(useSignOnly){
-          const signed=[];
-          for(let g=0;g<wires.length;g+=6){
-           const slice=wires.slice(g,g+6);
-           const res=await Promise.all(slice.map(w=>koraRpc('signTransaction',{transaction:w.wire_b64,signer_key:koraSigner}).then(r=>({i:w.i,ok:true,signed:r.signed_transaction})).catch(e=>({i:w.i,ok:false,err:e}))));
-           signed.push(...res);
-          }
-          if(signed.every(x=>!x.ok)){useSignOnly=false;}
-          else{
-           const sent=[];
-           for(const x of signed){
-            if(!x.ok)continue;
-            try{const sig=bridge.selfSubmitRpc('sendTransaction',[x.signed,{encoding:'base64',skipPreflight:true,maxRetries:5}]);if(typeof sig==='string')sent.push({i:x.i,sig});}catch{}
-           }
-           const dl=performance.now()+30000;let inflight=sent;
-           while(inflight.length&&performance.now()<dl){
-            const rows=bridge.selfSubmitRpc('getSignatureStatuses',[inflight.map(x=>x.sig),{searchTransactionHistory:true}]).value;
-            const next=[];
-            for(let k=0;k<inflight.length;k++){
-             const row=rows[k];
-             if(row&&row.err===null&&(row.confirmationStatus==='confirmed'||row.confirmationStatus==='finalized')){done[inflight[k].i]=inflight[k].sig;ui({t:'tx',id:'upload',sig:inflight[k].sig,state:'confirmed'});}
-             else if(!row||row.err===null)next.push(inflight[k]);
-            }
-            inflight=next;
-            if(inflight.length){const end=performance.now()+250;while(performance.now()<end){}}
-           }
-          }
-         }
-         if(!useSignOnly){
-          const pend2=wires.filter(w=>!done[w.i]);
-          for(let g=0;g<pend2.length;g+=4){
-           const slice=pend2.slice(g,g+4);
-           const res=await Promise.all(slice.map(w=>koraRpc('signAndSendTransaction',{transaction:w.wire_b64,signer_key:koraSigner,respond_after:'confirmed'}).then(r=>({i:w.i,sig:r.signature})).catch(()=>null)));
-           for(const r of res){if(r&&r.sig){done[r.i]=r.sig;ui({t:'tx',id:'upload',sig:r.sig,state:'confirmed'});}}
-          }
-         }
-        }
-        if(done.some(x=>!x))throw Error('Kora upload incomplete');
-        uploadSigs=done;
-        const bhSettle=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+        const upRes=await stageChunksParallel({
+         chunkCount:st.chunk_count,
+         buildChunk:(bh,i)=>JSON.parse(kora_build_chunk(body,stJson,bh,i)),
+         signChunk:wire_b64=>koraRpc('signTransaction',{transaction:wire_b64,signer_key:koraSigner}).then(r=>r.signed_transaction),
+         fallbackSendChunk:wire_b64=>koraRpc('signAndSendTransaction',{transaction:wire_b64,signer_key:koraSigner,respond_after:'confirmed'}).then(r=>r.signature),
+         rpcAsync:bridge.selfSubmitRpcAsync,
+         initialBlockhash:bhActive,
+         pollIntervalMs:100,
+         onConfirmed:(_i,sig)=>ui({t:'tx',id:'upload',sig,state:'confirmed'}),
+        });
+        if(upRes.blockhash&&upRes.blockhash!==bhActive){bhActive=upRes.blockhash;bhAt=performance.now();}
+        uploadSigs=upRes.signatures;
+        await verifyStagedProofReadback({
+         rpcAsync:bridge.selfSubmitRpcAsync,
+         proofPk:st.proof_pk,
+         expectedOwner:d.upload,
+         expectedBlob:extractExpectedBlob(body,st.blob_len),
+        });
+        const bhSettle=(performance.now()-bhAt<15000)?bhActive:(await bridge.selfSubmitRpcAsync('getLatestBlockhash',[{commitment:'confirmed'}])).value.blockhash;
         const setBuilt=JSON.parse(kora_build_settle(body,stJson,bhSettle));
         const setRes=await koraRpc('signAndSendTransaction',{transaction:setBuilt.wire_b64,signer_key:koraSigner,respond_after:'confirmed'});
-        const vres=waitTx(setRes.signature,true);
-        verifyTx={stage:'verify',sig:vres.sig,cu:vres.cu,slot:vres.slot};
-        ui({t:'tx',id:'verify',sig:vres.sig,state:'confirmed'});
-       }finally{
-        try{
-         if(openSig){
-          const bhCl=bridge.selfSubmitRpc('getLatestBlockhash',[{commitment:'confirmed'}]).value.blockhash;
+        verifyTx={stage:'verify',sig:setRes.signature,cu:null,slot:null};
+        txMetaP=getTxMeta(setRes.signature,4).catch(()=>null);
+        ui({t:'tx',id:'verify',sig:setRes.signature,state:'confirmed'});
+        settledOnChain=true;
+        const clBuilt=JSON.parse(kora_build_close(body,stJson,bhSettle,true,true));
+        if(!clBuilt.noop){
+         pendingBgCleanup={kind:'kora-close',relay,kora_signer:koraSigner,wire_b64:clBuilt.wire_b64};
+        }
+       }catch(err){
+        if(!settledOnChain&&openSig){
+         try{
+          const bhCl=(await bridge.selfSubmitRpcAsync('getLatestBlockhash',[{commitment:'confirmed'}])).value.blockhash;
           const clBuilt=JSON.parse(kora_build_close(body,stJson,bhCl,true,true));
           if(!clBuilt.noop){const clRes=await koraRpc('signAndSendTransaction',{transaction:clBuilt.wire_b64,signer_key:koraSigner,respond_after:'confirmed'});closeSig=clRes.signature;}
-         }
-        }catch{}
+         }catch{}
+        }
+        throw err;
        }
        submit_ms=Math.round(performance.now()-tSubmit);
        selfMeta={kora_submitted:true,kora_relayer:relay,kora_signer:koraSigner,proof_pk:st.proof_pk,vcheck_pk:st.vcheck_pk,open_sig:openSig,upload_count:uploadSigs.length,close_sig:closeSig};
@@ -642,6 +743,31 @@ export async function handleFlow(data){
        verifyTx=(lastStatus?.txs||[]).find(t=>t.stage==='verify');
       }
       secretBridge.store(skey+'-pending-spend',null);
+      // Exact destination-pays native-SOL settlement check (parity with Rust aspis-pay R18):
+      // read fund, settle, and sweep txs when available; verify settle credited exact amount
+      // and enforce after == before + credited - (fund_debit - sweep_credit).
+      if(selfSubmit&&v.withdrawal&&v.destination_pays_fee&&isNative&&selfMeta){
+       const destAddr=v.destination;
+       const expectedCredit=Number(v.amount)*unit;
+       const [settleTx,fundTx,sweepTx]=await Promise.all([
+        verifyTx?.sig?(txMetaP||getTxMeta(verifyTx.sig,20)):Promise.resolve(null),
+        selfMeta.fund_sig?getTxMeta(selfMeta.fund_sig,20):Promise.resolve(null),
+        selfMeta.sweep_sig?getTxMeta(selfMeta.sweep_sig,20):Promise.resolve(null),
+       ]);
+       if(settleTx){
+        const cred=txBalanceDelta(settleTx,destAddr);
+        if(cred!==null&&cred!==expectedCredit){
+         throw Error(`destination-pays settlement credited ${cred} lamports, expected ${expectedCredit}`);
+        }
+       }
+       if(fundTx){
+        const spent=txBalanceDelta(fundTx,destAddr);
+        const back=sweepTx?txBalanceDelta(sweepTx,destAddr):0;
+        if(spent!==null&&back!==null&&(-spent-back)>=0){
+         payment.set_destination_pays_exact_cost(BigInt(-spent-back));
+        }
+       }
+      }
       const tSettle=performance.now();
       const settleDeadline=performance.now()+(v.withdrawal?20_000:6_000);
       let settled;
@@ -655,7 +781,7 @@ export async function handleFlow(data){
          const msg=String(err||'');
          const lag=/nullifier marker missing|output lane root or index mismatch|destination balance delta mismatch/.test(msg);
          if(lag&&performance.now()<settleDeadline){
-          await new Promise(r=>setTimeout(r,150));
+          await new Promise(r=>setTimeout(r,100));
           continue;
          }
          throw err;
@@ -663,6 +789,13 @@ export async function handleFlow(data){
        }
       }finally{
        bridge.settleConfirmed=false;
+      }
+      if(txMetaP){
+       const txm=await txMetaP;
+       if(txm&&verifyTx){
+        verifyTx.cu=txm.meta?.computeUnitsConsumed??verifyTx.cu;
+        verifyTx.slot=txm.slot??verifyTx.slot;
+       }
       }
       const settle_ms=Math.round(performance.now()-tSettle);
       // Defect D3: NEVER put change_salt or any secret opening/key into outcome, window globals, or receipts!
@@ -764,7 +897,7 @@ export async function handleFlow(data){
    if(!['scan','balance'].includes(data.step)){
     receiptOutcome.error=receiptOutcome.error?'failed':null;
     // The planning steps of payment splitting send nothing, so they leave no receipt either.
-    if(!SPLIT_STEPS.includes(data.step)){
+    if(!SPLIT_STEPS.includes(data.step)&&data.step!=='recover-session-bg'){
      const retained=await fetch('flow-receipt',{
       method:'POST',
       headers:{'Content-Type':'application/json'},
@@ -773,7 +906,7 @@ export async function handleFlow(data){
      if(!retained.ok&&retained.status!==404)throw Error('receipt retention failed; retain browser profile');
     }
    }
-   postMessage({...publicOutcome,history:lastHistory||undefined,balance:balance?{...balance.display,scan_seconds:balance.scan_seconds,rpc_calls:balance.rpc_calls,through_slot:balance.through_slot,cursor:balance.cursor}:undefined,balance_error});
+   postMessage({...publicOutcome,_bg_cleanup:pendingBgCleanup||undefined,history:lastHistory||undefined,balance:balance?{...balance.display,scan_seconds:balance.scan_seconds,rpc_calls:balance.rpc_calls,through_slot:balance.through_slot,cursor:balance.cursor}:undefined,balance_error});
   });
  }catch(error){postMessage({error:String(error)});}
 }

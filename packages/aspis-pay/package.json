@@ -1,0 +1,31 @@
+{
+  "name": "aspis-pay",
+  "version": "0.1.0",
+  "description": "Private payments on Solana through the Aspis V2 pool: wallet, deposit, private transfer and withdrawal, proved in WebAssembly on the device.",
+  "type": "module",
+  "private": true,
+  "license": "MIT OR Apache-2.0",
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "default": "./src/index.js"
+    },
+    "./wallet/*": "./wallet/*",
+    "./wallet-edgenet/*": "./wallet-edgenet/*"
+  },
+  "types": "./src/index.d.ts",
+  "files": ["src", "wallet", "wallet-edgenet", "upstream", "README.md"],
+  "engines": {"node": ">=20"},
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "vendor:check": "node scripts/vendor.mjs --check",
+    "test:devnet": "node test/devnet.live.mjs",
+    "test:devnet:extra": "node test/devnet-extra.live.mjs",
+    "test:browser": "node test/browser.live.mjs",
+    "test:checkout": "node test/checkout.live.mjs",
+    "test:self": "node test/devnet-self.live.mjs",
+    "test:edgenet": "node test/edgenet.live.mjs",
+    "test:edgenet:browser": "node test/edgenet-browser.live.mjs"
+  },
+  "sideEffects": false
+}

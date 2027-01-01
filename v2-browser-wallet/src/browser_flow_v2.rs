@@ -271,7 +271,7 @@ pub fn flow_deposit(config: &str) -> Result<String, JsValue> {
     } else {
         connected
     };
-    let (accounts, source_str) = if d.is_native_sol() {
+    let (mut accounts, source_str) = if d.is_native_sol() {
         let mut accs = vec![
             AccountMeta::new_readonly(master, false),
             AccountMeta::new(lane_pk, false),
@@ -313,6 +313,39 @@ pub fn flow_deposit(config: &str) -> Result<String, JsValue> {
         }
         (accs, src_token.to_string())
     };
+
+    // Automatic Pool deposit-limits detection and pre-check (V2-PIN-9 vs V2-PIN-10-POOL).
+    let limits_mode = match v.get("deposit_limits_mode").and_then(Value::as_str) {
+        Some(s) => crate::deposit_limits_v2::DepositLimitsMode::parse(s).map_err(js)?,
+        None => crate::deposit_limits_v2::DepositLimitsMode::Auto,
+    };
+    let (limits_det, limits_acct) = crate::deposit_limits_v2::detect_pool_deposit_limits(
+        &d.pool,
+        &master,
+        limits_mode,
+        |pk, slice| {
+            let mut opts = json!({"encoding": "base64", "commitment": "confirmed"});
+            if let Some((off, len)) = slice {
+                opts["dataSlice"] = json!({"offset": off, "length": len});
+            }
+            let resp = rpc.rpc("getAccountInfo", json!([pk.to_string(), opts]))?;
+            parse_rpc_account_raw(&resp["value"])
+        },
+    )
+    .map_err(js)?;
+    if limits_det.supports_limits {
+        let base_units = u64::from(amount).checked_mul(d.unit).ok_or_else(|| js("deposit amount overflow"))?;
+        crate::deposit_limits_v2::check_deposit_limits_before_send(
+            &d.pool,
+            &master,
+            limits_acct.as_ref(),
+            base_units,
+            || read_vault_spendable_bridge(&mut rpc, &d, &vault_pk),
+        )
+        .map_err(js)?;
+        let limits_pk = crate::deposit_limits_v2::pool_v24_deposit_limits_address(&d.pool, &master).0;
+        accounts.push(AccountMeta::new_readonly(limits_pk, false));
+    }
 
     let deposit_ix = Instruction {
         program_id: d.pool,
@@ -367,4 +400,130 @@ pub fn spl_vault_address(pool: &str, mint: &str) -> Result<String, JsValue> {
     let mint_pk = p(mint).map_err(js)?;
     let master = pool_v1_pair_forest_master_address(&pool_pk, &mint_pk).0;
     Ok(pool_v1_vault_token_account_address(&pool_pk, &master).0.to_string())
+}
+
+#[wasm_bindgen]
+pub fn pool_deposit_limits_pda(pool: &str, mint: &str) -> Result<String, JsValue> {
+    let pool_pk = p(pool).map_err(js)?;
+    let mint_pk = p(mint).map_err(js)?;
+    let master = pool_v1_pair_forest_master_address(&pool_pk, &mint_pk).0;
+    Ok(crate::deposit_limits_v2::pool_v24_deposit_limits_address(&pool_pk, &master).0.to_string())
+}
+
+fn parse_rpc_account_raw(val: &Value) -> Result<Option<crate::deposit_limits_v2::RpcAccountRaw>, String> {
+    if val.is_null() {
+        return Ok(None);
+    }
+    let owner = p(val["owner"].as_str().ok_or("account owner")?)?;
+    let lamports = val["lamports"].as_u64().unwrap_or(0);
+    let data_b64 = val["data"][0].as_str().ok_or("account data base64")?;
+    use base64::{engine::general_purpose::STANDARD, Engine};
+    let data = STANDARD.decode(data_b64).map_err(|e| format!("base64: {e}"))?;
+    Ok(Some(crate::deposit_limits_v2::RpcAccountRaw { owner, data, lamports }))
+}
+
+fn read_vault_spendable_bridge(
+    rpc: &mut Bridge24,
+    d: &crate::local_payment_v2::Deployment24,
+    vault_pk: &Pubkey,
+) -> Result<u64, String> {
+    let vault = rpc.rpc(
+        "getAccountInfo",
+        json!([vault_pk.to_string(), {"encoding": "base64", "commitment": "confirmed"}]),
+    )?;
+    let vv = &vault["value"];
+    if vv.is_null() {
+        return Err("pool vault account not found".into());
+    }
+    if d.is_native_sol() {
+        let lamports = vv["lamports"].as_u64().ok_or("vault lamports")?;
+        let rent0 = rpc
+            .rpc("getMinimumBalanceForRentExemption", json!([0]))?
+            .as_u64()
+            .ok_or("rent0")?;
+        Ok(lamports.saturating_sub(rent0))
+    } else {
+        use base64::{engine::general_purpose::STANDARD, Engine};
+        let b64 = vv["data"][0].as_str().ok_or("vault token data")?;
+        let raw = STANDARD.decode(b64).map_err(|e| format!("vault base64: {e}"))?;
+        let slice = raw.get(64..72).ok_or("vault token data too short")?;
+        Ok(u64::from_le_bytes(slice.try_into().unwrap()))
+    }
+}
+
+/// Inspect the deployed Pool's deposit-limits capability, current limits, and vault balance.
+#[wasm_bindgen]
+pub fn flow_pool_deposit_limits(config: &str) -> Result<String, JsValue> {
+    let v: Value = serde_json::from_str(config).map_err(js)?;
+    let d = deployment24(&v).map_err(js)?;
+    let master = d.master();
+    let (vault_pk, _) = d.vault();
+    let mut rpc = Bridge24::new();
+    let mode = match v.get("deposit_limits_mode").and_then(Value::as_str) {
+        Some(s) => crate::deposit_limits_v2::DepositLimitsMode::parse(s).map_err(js)?,
+        None => crate::deposit_limits_v2::DepositLimitsMode::Auto,
+    };
+    let (det, limits_acct) = crate::deposit_limits_v2::detect_pool_deposit_limits(
+        &d.pool,
+        &master,
+        mode,
+        |pk, slice| {
+            let mut opts = json!({"encoding": "base64", "commitment": "confirmed"});
+            if let Some((off, len)) = slice {
+                opts["dataSlice"] = json!({"offset": off, "length": len});
+            }
+            let resp = rpc.rpc("getAccountInfo", json!([pk.to_string(), opts]))?;
+            parse_rpc_account_raw(&resp["value"])
+        },
+    )
+    .map_err(js)?;
+    let limits_pda = crate::deposit_limits_v2::pool_v24_deposit_limits_address(&d.pool, &master).0;
+    let decoded = limits_acct
+        .as_ref()
+        .filter(|a| a.owner == d.pool && !a.data.is_empty())
+        .map(|a| crate::deposit_limits_v2::decode_deposit_limits_account_v1(&a.data))
+        .transpose()
+        .map_err(js)?;
+    let vault_spendable = if det.supports_limits && decoded.is_some() {
+        Some(read_vault_spendable_bridge(&mut rpc, &d, &vault_pk).map_err(js)?)
+    } else {
+        None
+    };
+    Ok(json!({
+        "supports_limits": det.supports_limits,
+        "source": det.source,
+        "deploy_slot": det.deploy_slot,
+        "elf_sha256": det.elf_sha256,
+        "limits_pda": limits_pda.to_string(),
+        "initialized": decoded.is_some(),
+        "paused": decoded.map_or(false, |x| x.paused),
+        "max_deposit": decoded.map_or(0, |x| x.max_deposit),
+        "max_total": decoded.map_or(0, |x| x.max_total),
+        "vault_spendable": vault_spendable,
+        "unit": d.unit,
+    })
+    .to_string())
+}
+
+/// Filter pool events to the exact prefix covered by a checkpoint's 8 lane sequences.
+#[wasm_bindgen]
+pub fn flow_anchor_events(events_json: &str, ckpt_lane_seqs_json: &str) -> Result<String, JsValue> {
+    let events: Vec<Value> = serde_json::from_str(events_json).map_err(js)?;
+    let seqs_v: Vec<u64> = serde_json::from_str(ckpt_lane_seqs_json).map_err(js)?;
+    if seqs_v.len() != 8 {
+        return Err(js("ckpt_lane_seqs must have length 8"));
+    }
+    let seqs: [u64; 8] = seqs_v.try_into().unwrap();
+    let out = crate::local_payment_v2::anchor_events_at_24(&events, &seqs).map_err(js)?;
+    serde_json::to_string(&out).map_err(js)
+}
+
+/// Locate the `(lane, index)` pair position of a note commitment inside the pool event forest.
+#[wasm_bindgen]
+pub fn flow_note_position(events_json: &str, asset_id: u32, commitment_hex: &str) -> Result<String, JsValue> {
+    let events: Vec<Value> = serde_json::from_str(events_json).map_err(js)?;
+    let (lane, index) =
+        crate::local_payment_v2::note_position_24(&events, asset_id, &json!(commitment_hex))
+            .map_err(js)?;
+    Ok(json!({"lane": lane, "index": index}).to_string())
 }

@@ -32,6 +32,8 @@ aspis = [
     "merkle-in-place",
     "lazy-horner",
     "fold-shared",
+    "sbpf-mod64-fold",
+    "sbpf-vercrate",
 ]
 # QM31 multiplication as sixteen limb products with one reduction per limb.
 fast-kmul = ["aspis-core/fast-kmul"]
@@ -57,6 +59,9 @@ merkle-in-place = ["aspis-r1-cost-probe/merkle-in-place"]
 lazy-horner = ["aspis-core/lazy-horner", "aspis-r1-cost-probe/lazy-horner"]
 # Second fold with the edge products shared between the two sums.
 fold-shared = ["aspis-r1-cost-probe/fold-shared"]
+# Verifier-only sBPF v3 mod64 folds, lazy quintic/lane reduction and M31 reduce_u64.
+sbpf-mod64-fold = ["aspis-core/sbpf-mod64-fold", "aspis-r1-cost-probe/sbpf-mod64-fold"]
+sbpf-vercrate = ["aspis-core/sbpf-vercrate"]
 # One transaction through the Pool adapter: the settlement entry verifies the
 # whole proof instead of resuming a checkpoint, and the two-transaction
 # stage 1 entry is not compiled.

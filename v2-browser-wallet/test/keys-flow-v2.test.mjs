@@ -34,8 +34,8 @@ test('a payment reserves its input note before submit and clears it only on a kn
 
 test('coin selection is uniform among sufficient notes and keys are per note', () => {
   assert.match(worker, /keys_pick_uniform\(JSON\.stringify\(list\.map\(n=>n\.value\)\)/);
-  assert.match(worker, /keys_note_nk\(identity\.master/);
-  assert.match(worker, /flow_notes_keyed\(/);
+  assert.match(worker, /keys_note_nk_split\(identity\.master/);
+  assert.match(worker, /flow_notes_split\(/);
   assert.equal(/flow_notes\(/.test(worker), false);
 });
 

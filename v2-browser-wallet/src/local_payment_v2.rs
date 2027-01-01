@@ -254,6 +254,59 @@ pub fn forest24(events: &[Value], asset_id: u32) -> Result<[Vec<PairLeafWitness2
 
 pub use pure::{root_and_path_24, super_root_siblings_24};
 
+/// Lane of a stored Pool event (deposit `AS2D` or terminal request `ASQ2`); each event appends
+/// one pair leaf to that lane.
+pub fn event_lane_24(data: &[u8]) -> Result<usize, String> {
+    if data.starts_with(&POOL_V24_DEPOSIT_MAGIC) {
+        let dep = decode_pair_forest_deposit_w24_instruction(data)
+            .map_err(|e| format!("decode AS2D: {e:?}"))?;
+        Ok(usize::from(dep.lane_id))
+    } else if data.len() >= TERMINAL_REQUEST_24_BYTES && data.starts_with(MAGIC_REQUEST_24) {
+        let req = PairForestTerminalRequest24::decode(&data[..TERMINAL_REQUEST_24_BYTES])
+            .map_err(|_| "decode ASQ2")?;
+        Ok(usize::from(
+            pair_forest_output_lane_24(&req.payment.nullifier())
+                .map_err(|_| "output lane")?,
+        ))
+    } else {
+        Err("unexpected Pool instruction in event list".into())
+    }
+}
+
+/// The pool's events as of a checkpoint: the first `ckpt_lane_seqs[lane]` events of every lane,
+/// in their original order. The anchor forest built from these has the checkpoint's root.
+pub fn anchor_events_at_24(events: &[Value], ckpt_lane_seqs: &[u64; 8]) -> Result<Vec<Value>, String> {
+    let mut counts = [0u64; 8];
+    let mut out = Vec::new();
+    for ev in events {
+        let data = unhex(ev.as_str().ok_or("event hex")?)?;
+        let lane = event_lane_24(&data)?;
+        if counts[lane] < ckpt_lane_seqs[lane] {
+            out.push(ev.clone());
+        }
+        counts[lane] += 1;
+    }
+    if (0..8).any(|i| counts[i] < ckpt_lane_seqs[i]) {
+        return Err("wallet events are behind the pool checkpoint; sync and retry".into());
+    }
+    Ok(out)
+}
+
+/// Lane and pair index of the leaf holding commitment `cm` in the event forest.
+pub fn note_position_24(events: &[Value], asset_id: u32, cm: &Value) -> Result<(usize, u64), String> {
+    let want = dg24(cm)?;
+    let forest = forest24(events, asset_id)?;
+    for (lane, leaves) in forest.iter().enumerate() {
+        if let Some(i) = leaves
+            .iter()
+            .position(|l| l.first_commitment == want || l.second_commitment == want)
+        {
+            return Ok((lane, i as u64));
+        }
+    }
+    Err("input note is not in the wallet's event forest; sync and retry".into())
+}
+
 pub fn withdrawal_amount_24(v: &Value) -> Result<u32, String> {
     let value = v["input"]["value"].as_u64().ok_or("input.value")?;
     let amount = match v.get("amount").filter(|a| !a.is_null()) {
@@ -2121,8 +2174,12 @@ pub fn verify_settlement_24(
                 .get("destination_pays_fee")
                 .and_then(Value::as_bool)
                 .unwrap_or(false);
+            let exact_cost = v.get("destination_pays_exact_cost").and_then(Value::as_u64);
             let ok_delta = if dest_paid_fee && d.is_native_sol() {
-                after <= expected && after >= expected.saturating_sub(5_000_000)
+                match exact_cost {
+                    Some(cost) => expected.checked_sub(cost) == Some(after),
+                    None => after <= expected && after >= expected.saturating_sub(5_000_000),
+                }
             } else {
                 after == expected
             };

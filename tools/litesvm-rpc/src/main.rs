@@ -137,6 +137,67 @@ fn handle_rpc(state: &Arc<Mutex<State>>, req: &Value) -> Value {
                 st.svm.warp_to_slot(slot);
                 Ok(json!(slot))
             }
+            // Test control (Client R19 deposit-limits tests): set UpgradeableLoader ProgramData upgrade authority.
+            "aspisSetProgramAuthority" => {
+                let prog_s = params.first().and_then(Value::as_str).ok_or((-32602, "missing programId".to_string(), None))?;
+                let prog = parse_addr(prog_s).map_err(|e| (-32602, e, None))?;
+                let loader = parse_addr("BPFLoaderUpgradeab1e11111111111111111111111").unwrap();
+                let (pd, _) = Address::find_program_address(&[prog.as_ref()], &loader);
+                let mut acct = st.svm.get_account(&pd).ok_or((-32602, "ProgramData not found".to_string(), None))?;
+                if acct.data.len() < 45 {
+                    return Err((-32602, "ProgramData too short".to_string(), None));
+                }
+                match params.get(1).and_then(Value::as_str) {
+                    Some(auth_s) => {
+                        let auth = parse_addr(auth_s).map_err(|e| (-32602, e, None))?;
+                        acct.data[12] = 1;
+                        acct.data[13..45].copy_from_slice(auth.as_ref());
+                    }
+                    None => {
+                        acct.data[12] = 0;
+                        acct.data[13..45].fill(0);
+                    }
+                }
+                st.svm.set_account(pd, acct).map_err(|e| (-32000, format!("set_account: {e:?}"), None))?;
+                Ok(json!({"programdata": pd.to_string(), "slot": st.slot}))
+            }
+            // Test control (Client R19 mid-session upgrade test): replace program ELF in place,
+            // advance ProgramData deploy_slot, and preserve/set upgrade authority.
+            "aspisUpgradeProgram" => {
+                let prog_s = params.first().and_then(Value::as_str).ok_or((-32602, "missing programId".to_string(), None))?;
+                let elf_path = params.get(1).and_then(Value::as_str).ok_or((-32602, "missing elf path".to_string(), None))?;
+                let prog = parse_addr(prog_s).map_err(|e| (-32602, e, None))?;
+                let elf = fs::read(Path::new(elf_path)).map_err(|e| (-32602, format!("read elf: {e}"), None))?;
+                let loader = parse_addr("BPFLoaderUpgradeab1e11111111111111111111111").unwrap();
+                let (pd, _) = Address::find_program_address(&[prog.as_ref()], &loader);
+                let prev_auth: Option<[u8; 32]> = st.svm.get_account(&pd).and_then(|a| {
+                    if a.data.len() >= 45 && a.data[12] == 1 {
+                        Some(a.data[13..45].try_into().unwrap())
+                    } else {
+                        None
+                    }
+                });
+                st.bump_slot();
+                let new_slot = st.slot;
+                st.svm.add_program(prog, &elf).map_err(|e| (-32000, format!("add_program: {e:?}"), None))?;
+                if let Some(mut pd_acct) = st.svm.get_account(&pd) {
+                    if pd_acct.data.len() >= 45 {
+                        pd_acct.data[4..12].copy_from_slice(&new_slot.to_le_bytes());
+                        if let Some(auth_s) = params.get(2).and_then(Value::as_str) {
+                            let auth = parse_addr(auth_s).map_err(|e| (-32602, e, None))?;
+                            pd_acct.data[12] = 1;
+                            pd_acct.data[13..45].copy_from_slice(auth.as_ref());
+                        } else if let Some(prev) = prev_auth {
+                            pd_acct.data[12] = 1;
+                            pd_acct.data[13..45].copy_from_slice(&prev);
+                        }
+                        st.svm.set_account(pd, pd_acct).map_err(|e| (-32000, format!("set_account: {e:?}"), None))?;
+                    }
+                }
+                let digest: [u8; 32] = Sha256::digest(&elf).into();
+                let hex: String = digest.iter().map(|b| format!("{b:02x}")).collect();
+                Ok(json!({"program": prog.to_string(), "programdata": pd.to_string(), "slot": new_slot, "bytes": elf.len(), "sha256": hex}))
+            }
             "getLatestBlockhash" => {
                 let bh = st.svm.latest_blockhash().to_string();
                 Ok(json!({
@@ -162,7 +223,22 @@ fn handle_rpc(state: &Arc<Mutex<State>>, req: &Value) -> Value {
             "getAccountInfo" => {
                 let addr_s = params.first().and_then(Value::as_str).ok_or((-32602, "missing address".into(), None))?;
                 let addr = parse_addr(addr_s).map_err(|e| (-32602, e, None))?;
-                let val = st.svm.get_account(&addr).map(|a| State::account_to_json(&a));
+                let slice_opt = params.get(1).and_then(|o| o.get("dataSlice")).map(|ds| {
+                    let off = ds.get("offset").and_then(Value::as_u64).unwrap_or(0) as usize;
+                    let len = ds.get("length").and_then(Value::as_u64).unwrap_or(0) as usize;
+                    (off, len)
+                });
+                let val = st.svm.get_account(&addr).map(|mut a| {
+                    let orig_space = a.data.len();
+                    if let Some((off, len)) = slice_opt {
+                        let start = off.min(a.data.len());
+                        let end = start.saturating_add(len).min(a.data.len());
+                        a.data = a.data[start..end].to_vec();
+                    }
+                    let mut j = State::account_to_json(&a);
+                    j["space"] = json!(orig_space);
+                    j
+                });
                 Ok(json!({"context": {"slot": st.slot}, "value": val}))
             }
             "getMultipleAccounts" => {

@@ -92,6 +92,13 @@ fn main() {
         .unwrap_or_else(|| {
             CosignLimiter::default_state_path(Path::new(sponsor_key_path), &sponsor_pk)
         });
+    let deposit_limits_mode = v
+        .get("deposit_limits")
+        .and_then(Value::as_str)
+        .map(v2_wallet_service::deposit_limits::DepositLimitsMode::parse)
+        .transpose()
+        .expect("invalid deposit_limits mode")
+        .unwrap_or(v2_wallet_service::deposit_limits::DepositLimitsMode::Auto);
     let cfg = CosignConfig {
         rpc_url: v2_wallet_service::validate_service_rpc_url(
             v["rpc_url"].as_str().expect("rpc_url required"),
@@ -102,6 +109,7 @@ fn main() {
         mint,
         asset_id,
         unit,
+        deposit_limits_mode,
     };
     let limiter = Arc::new(
         CosignLimiter::new_persistent(

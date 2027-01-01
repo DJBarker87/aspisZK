@@ -1,0 +1,700 @@
+{
+ "record": "aspis-pay R18 live devnet runs from a project outside the repository",
+ "date": "2026-12-31",
+ "genesis": "EtWTRABZaYq6iMfeYKouRu166VU2xqa1wcaWoxPkrZBG",
+ "pool_release": "V2-PIN-9 devnet SOL pool",
+ "client": "aspis-pay 0.1.0 (client R18)",
+ "how": "scratch Cargo project outside the repository with aspis-pay = \"0.1.0\" and [patch.crates-io] pointing at the unpacked .crate files from `cargo package --workspace` of crates/aspis-pay/packaging/stage.py output; binary = the packaged examples/devnet_e2e.rs; RPC URL read from the environment and not recorded",
+ "rustc": "rustc 1.93.0 (254b59607 2026-01-19)",
+ "host": "macOS arm64 (Apple M-series), release build",
+ "run_2_crate_sha256": {
+  "aspis-core-0.1.0.crate": "eb1b0ab7cbbfd3e568d19ee6a2e49a32f2cf019118f2c757a11615ec1d742da9",
+  "aspis-pay-0.1.0.crate": "e0384802e15f816afc50b1c0b15d5988f18daed79a6479b9ffd7e5d3a5bd3c7b",
+  "aspis-pool-0.1.0.crate": "a06e0d6546bb02befd2b35a655e57650c993207560e05fb6c5a47eb1f0e2784e",
+  "aspis-pq-notes-0.1.0.crate": "a0784d898fe8b43998ddb1d06ded4888b327444e968b96dc0fed65d00a3bc954",
+  "aspis-prover-0.1.0.crate": "8c93db5ec5f76733008274006fa33c5baf027e889d594d57feb5575b92eb8f7e",
+  "aspis-r0-block-writer-copies-0.0.0.crate": "987a8e966e5a3b7d709c23c9a8e83999de407487576848b39361687a95aa9626",
+  "aspis-r0-poseidon-copy-0.0.0.crate": "6ccfcc2da8eac06efeae3fb253fcdd10bcf9c791cc72b80dfa97a84a48d114e1",
+  "aspis-r0-writer-copies-0.0.0.crate": "4cb88dd17dd4a0aba941b9193dd9a9c9f584546d857f0e0981094c30db01fd9e",
+  "aspis-r1-cost-probe-0.1.0.crate": "08c8abf78bfe994f38900fa2093d3416d087a67d34c12894e942889b5a10098a",
+  "aspis-statement-0.1.0.crate": "0dc0521768bc7c96db8191e0a17e02d8f0c2de47fb2382dd42e2c2b943b8ac5c",
+  "v2-browser-wallet-0.1.0.crate": "e38858b2fc26d7c0d0227d1739bbc05932f44a6afb9e225a8bf87cd154acf0b5"
+ },
+ "runs": [
+  {
+   "balances_units": {
+    "alice": 25,
+    "bob": 3
+   },
+   "cluster": "devnet",
+   "deposit": {
+    "compute_units": 747240,
+    "lane": 6,
+    "signature": "2AXrk2Gjaz1TTJyD5pkBTaXgtXkEikYWtfmAgmfUePTg4iKTkC7SxaMPeDrHCHesuB98JNCo4ec2Xrd4Hmha1Yaf",
+    "units": 60,
+    "wall_seconds": 20.834739667
+   },
+   "pay": {
+    "receipts": [
+     {
+      "fee_units": 10,
+      "proof_seconds": 10.152,
+      "relayer": "https://aspis.djbmaths.uk/relay/devnet",
+      "transactions": [
+       {
+        "sig": "5NrwzkQuLK1V1n4RD5USQeAJ2vnL4wsd39NcS31qB2uFyUkVHctdy7F3dR6oDh6bNTJrf4zaLjTDtcACzTwBZoUG",
+        "stage": "fund",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 0,
+        "sig": "3WUCxZsARWGUhHkZDSXftyw5TamzTW62ET3EMhpGeLbxyB4nfnbpYMc7vnQ5STAESzZu226TzJWGZEQ7MxG2eL76",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 1,
+        "sig": "3dcKS7YRCe2vsetzendqTj5pUEfa8Aq56HNakcbG1ro1ytQgP6zDyeU8xSHdgZBBK8FvNir7KMULZzz9T5XyNLyV",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 2,
+        "sig": "4DvvQcDdEcYW3eAZUPvcMRm2Gq3Evwp1UXQ69QzYq9gFyNDietGQ84QAWW751bdvCWbaDRGM86apaQq7JFCjSazM",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 3,
+        "sig": "4CDjmqPGZfiAm3QFrMVKFvThbrTEYiGgkvp4wxsMeeKTcxj4aJGgy1sZGyo7zS9LZn1QCjK4TrQGB9w6NgvvY2ZP",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 4,
+        "sig": "f6ZQ6ip8kVPzQGKjXg6pnwxutdKoNn9QFtPnsTZXTWeiRaSYGWsjaR76e418LBWPQ5MGqxPSH85qnYAggP7F4Jm",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 5,
+        "sig": "7mVioTzySmKK1zGTJL9jrpjyvXhPoUb37EE887TiNkTzZE9DGfduiSuLvnrsuTNTVrFWP6uL5KADe9rx7aY4rTr",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 6,
+        "sig": "67eTtBo1XBeaXtCiHcSJJohN2wARnD96c4rWKkyUo5smzBNYn9UUchcQiX96ssoCXz1kLKJZRJB1ar9kfT6VYETL",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 7,
+        "sig": "yNQSpst5rcbiMDt6yUtovsPsHhj6dkp4sT2qS5mEEmBEwEfi9jc9BssEJeABAWrg4pEC2USsnAXdtTtSEKe7B2X",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 8,
+        "sig": "vA282kJMLgLTCmuxtVvdzTLUyMRf8vpdpsdXHLFuB6TeNAgGSe1R2obfRVP5PSSVHhFXAvYYvDexDjYm4DFxvDk",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 9,
+        "sig": "XB7EXF9ruiLyBMutFpa5kYBWAn3oWxrZZ3wAY9XycHeMXRezFAV3VRMj5fBRRQPkXufcRRnUypL9ZWFCQpNMh6t",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 10,
+        "sig": "3MgGA9GayBua1BH3JNoqK9kKBpEa1ogeCFjwpsWN7rnBrjuyTTgSvjNcZ1kh71WyqcHm2y5zYVMcAgTgiH1kTmjG",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 11,
+        "sig": "5xDSAWQuKmZ4EvJhusGLVXBtgYxmNV37y41HpYvhuJaTdtEfVBAf8TtEgTzHt1yvgrFLiftVE1UBVfpTYn9C5Wyx",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 12,
+        "sig": "2KyCAoyNqimw7PfwHCWnaRsiCQAHWihthpQNZETaFz4Pe7s7i14JJQ8LD8fxjpFNcoTv1iP47STXeUjHREqBQNRs",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 13,
+        "sig": "4BaNerHfasuYb1JXh9RNPdryJfKrwcr5Jeg9DShNE9LYzBNH5Bbt9Bgp3YHW2h2bquTkrQarLnCKstoCXAgM8XSn",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 14,
+        "sig": "2zehds5WLSuyAMXxtGwMQf51rsGU1gckL3L4gFyGghvtiZU2v5kNky9MUyxgTBoRn5p6dg2LUW1P8aWDUDyMf221",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 15,
+        "sig": "4VnYPnV6afEyfZvFG77TWDsPasnD5HRearziH9AQsGhWTgrkuFtD6peExdAB2W2wG3eQDwgUwo5q4tLWrD2axxRD",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 16,
+        "sig": "3TBGeMiFpdEsL2kkAzQr1BsMhXYYGDLU95JK7sWMV6V9XuDCbMQAKFfdtF4ufGxYGAknGTtR1G9WYzXXGtvP1J52",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 17,
+        "sig": "4ziqd1Y5LBggrmNWij5n6ZHDGyYy5fdNziFw5Y9eHLD4dKf5FDGhPUnNqNpZ8wnoZjxvNCsqEuxRFcByqFqTn5i5",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 18,
+        "sig": "2xG5735h3PncwEzhWHN1mLBnU1MG1GyvQFTGsHxS2Ha8tbmY7xifYos1Z2HJSubN6YkvxuXGw4t2DMUfTJnmeZjW",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "cu": 1156562,
+        "sig": "4fnkew4vhxaiWokX9HvAJfGk6mrhmXkWwgKdmum8KWF2sFSz8WVKtPxE5vcaPDGkxB5QRz7aRXXiyypg4TH891iN",
+        "slot": 539158010,
+        "stage": "verify",
+        "state": "confirmed"
+       },
+       {
+        "sig": "2gQe3x9yaaB5UYJ5QmHQubLPpWXtvXcAiX2M7GbXkz4psq3tYXVk36CX87cv9TXH11Fdb1qyAp8G4ALx3D1M9b4H",
+        "stage": "close",
+        "state": "confirmed"
+       }
+      ],
+      "verify_compute_units": 1156562,
+      "verify_signature": "4fnkew4vhxaiWokX9HvAJfGk6mrhmXkWwgKdmum8KWF2sFSz8WVKtPxE5vcaPDGkxB5QRz7aRXXiyypg4TH891iN"
+     }
+    ],
+    "units": 25,
+    "wall_seconds": 26.117928459
+   },
+   "pool": "HCPGQStVDi2gTAJmohZGhWgUfUhzxqC3uzppuK7q8ZQ4",
+   "relayers": [
+    "https://aspis.djbmaths.uk/relay/devnet"
+   ],
+   "restored_history": {
+    "incoming": 1,
+    "outgoing": [
+     {
+      "amount": 25,
+      "asset": 1,
+      "change_value": 25,
+      "fee": 10,
+      "input_commitment": "5644f7053bacde189e1eff7153d4e25e1206fb18c321d47fa9fc377c41e8fb2bde0ddd77662b3f25",
+      "input_value": 60,
+      "kind": "transfer",
+      "recipient_commitment": "33681b768c6f521c60ee421ba1875534c11b3865e59a45010385cf136b0653325b76a5029da3ab0b",
+      "recipient_salt": "04c7266c8eb98466f18ca83c43c1997cbc153829711e6d0a56636410b865b2522c092d001981db0a",
+      "signature": "4fnkew4vhxaiWokX9HvAJfGk6mrhmXkWwgKdmum8KWF2sFSz8WVKtPxE5vcaPDGkxB5QRz7aRXXiyypg4TH891iN",
+      "slot": 539158010
+     }
+    ],
+    "wall_seconds": 20.756341709
+   },
+   "total_wall_seconds": 115.690111667,
+   "withdraw": {
+    "destination": "DSwmFJYd1rKz4cnVs8gNXcZCPzE7W9Wet2ZSwxvr9zyR",
+    "destination_lamports_after": 12000000,
+    "destination_lamports_before": 0,
+    "receipts": [
+     {
+      "fee_units": 10,
+      "proof_seconds": 9.633,
+      "relayer": "https://aspis.djbmaths.uk/relay/devnet",
+      "transactions": [
+       {
+        "sig": "5L9A9vXXFS6rTFo89NBHE5tPeyd6BkTVtCxWHZ8caRDCFYWw2menwrbhv8ecNB4G51U9WxDD3gFHzVFAj6s1D3iN",
+        "stage": "fund",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 0,
+        "sig": "21wBPGPeLGebiZqJjwmVTM1ru8MoDs48goU6aQnFhpTpUU5L4HEG8HAP3MoTLQ5uJRZ3BXKRRCBE4jA5nuykGWR2",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 1,
+        "sig": "2KqjczKM4DtLxX6TwmCEATsh59Dis74VL3nvv7xBuSsUEputQD1mQAeR8okSFYjLwQRZeAogypCajr19JurxuXAP",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 2,
+        "sig": "2nqVE2UranMcvCLBdNHR4JYZTjzpQHSkYrqsSqkbAph5BkgG6h3sausjUFHf4MRtFANVnmegtGRUmYtFNLwx6cuN",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 3,
+        "sig": "3M48S559MWnFng1ZPfdntx3nKB5p8HHjC7DL9nvALFsFUu6fQ4dSnXgKdZataKR1vsXwPTQ1qtLUsmjtnvVwEcR6",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 4,
+        "sig": "2M6WiqceyRHpqGySE4L2UsuwuLsa7zWpomFMLj9cj9Qm7jNDwhc5jtawNTgGuxVw3aXdaU1ujShFusDudWGE4D7K",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 5,
+        "sig": "32U84sSf5iPWGHErY3nj6E5M9BDPWkkJ2KTNE1cD2uxyrk9giNxzFDtQU7awF6M8JHzGtEyiomEZ1f59LcrGwSFM",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 6,
+        "sig": "2EJRhNPWXvypVGbAx6cGzAyd97xpRzpzrFaeuU5nXtAKdvfAakfAuruAYL5GYyABb2pRzJuZoGq43EjTxWAd1trV",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 7,
+        "sig": "PZbePagZVMbHHv5L39fntf6DtSYpUJcW7frAto4vkLtatGNKjueMDa3SJJDzEV2ZpXrNMT5BPWeVq5USpfuMgYX",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 8,
+        "sig": "2LQJ6rK3VeWv7S7cAKCrjFM25rcbnkdJHZfL6hz59ocp7bYeoyf8SN9vthPV6fcT2kopEfPwAYNUhWUHTk8kzNiF",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 9,
+        "sig": "4xdPsrGnr4pamdLNHpri2aQ2NVihEy5SkFYNusvsaGGr4WsPZ42Sygfvk3CdqHMWhxDxQisFJiTXJYQpwJtUuLVL",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 10,
+        "sig": "sFcQoC1jNbzFTMdUVLowAAMK5S7va4gjHvmgWyZBLCzmTRxic8r4ntJWz6SYKVa8KCg2XkX1o11SsLvznEmWcXk",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 11,
+        "sig": "45RbgVS16TGLN3e66VKxYktcbvMZ544MDicW3bt9rzF4VxLJSAY9gdbyQCQecDdnV3bQeKQGwGNspXCzKj2vktxy",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 12,
+        "sig": "4W79W9X93ZmVizNvaPdWtFitWWoRkaKHvrQhfofWWWoa8h12Vf3RPXKmXgFBG2e8QNabkwTvJMw2zJMhFsZbyS68",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 13,
+        "sig": "3Rsr2r12dY5MaWYLwqxRcwHuf3eRyNncf2aW2F5Q4AjVc2MZsaFARMv1ybUaAkpy7HNfU8TfuMUqcJufT4USHDCj",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 14,
+        "sig": "332rVbvbzphx5BLqa9NMoAYmgFVWqpkR1hEPvhtjop1CKwSWzmBGdNsmGB1aLqjBfKMdZmevPQ63wtmRzHY3eNrn",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 15,
+        "sig": "2vr7HtptstE86WKV1tWdWTxTiktCbQsSEWFrFU6Fr8C5PeQM4yh9iD1WQTUpzh8nXv753CGEdceWq4m3wGuJuXFo",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 16,
+        "sig": "YK5g6F7Riqi2wFgor5xcJQTUZnULrYwTBJZpw3a1jk3fE8RPUqb16H5YwdgmZJqvMvTEuSKrBXFSKzJQFAUGUaZ",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 17,
+        "sig": "2d9ga66XMVnQeeXf11zKTvXAroRrp4UsDhA4V2AXotMcUYc7YYTQZffSoikrT9aC7EtguhBhE8ve7hezsiNaoxax",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 18,
+        "sig": "5d2xaUwRt4kCYFeqBaUBVVdAGttEBqoNThf61y5JHGEEsC7hNvktKNaQE3AHBr4R5Ftkr1feD4JPj3VNVvqQ7ak1",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "cu": 1154175,
+        "sig": "4UxJpkat7dwSbNAaFwSyAF47ombg59vizYDBYWRUTfpn8rQ3NyoFtQVM98SgdRe3D3U5iB3inesQ8iTbScH9RKTS",
+        "slot": 539158201,
+        "stage": "verify",
+        "state": "confirmed"
+       },
+       {
+        "sig": "5RTqLYUpEcyjVBFieAPDgTqeVj196FZMHMhuQaHPLgNsCHqa4dZScKBHzM9uZVbFMFz5LuAhUQPdsTUtxjwKUymJ",
+        "stage": "close",
+        "state": "confirmed"
+       }
+      ],
+      "verify_compute_units": 1154175,
+      "verify_signature": "4UxJpkat7dwSbNAaFwSyAF47ombg59vizYDBYWRUTfpn8rQ3NyoFtQVM98SgdRe3D3U5iB3inesQ8iTbScH9RKTS"
+     }
+    ],
+    "units": 12,
+    "wall_seconds": 45.305266375
+   },
+   "run": 1
+  },
+  {
+   "balances_units": {
+    "alice": 30,
+    "bob": 3
+   },
+   "cluster": "devnet",
+   "deposit": {
+    "compute_units": 747278,
+    "lane": 7,
+    "signature": "5uhBWFd2qsCeU3jwQyyWssDSRN5A9zNGy4nhcieS6gsWxeiaUVWPga5ZsKbc4VjP9UNgP27V88joqt7kVmK2fvQV",
+    "units": 60,
+    "wall_seconds": 22.080714375
+   },
+   "deposit_uncovered": {
+    "compute_units": 747195,
+    "lane": 0,
+    "signature": "2L133nausrhW7voyd5z7ohfshNYySKQ2PqPcKux7GbWhZbTBi7KeCou7u5xGsggC5Nbk1VNmzdfBwieJYfx47WeN",
+    "units": 5
+   },
+   "pay": {
+    "proceeded_with_newer_uncheckpointed_notes": true,
+    "receipts": [
+     {
+      "fee_units": 10,
+      "proof_seconds": 9.777,
+      "relayer": "https://aspis.djbmaths.uk/relay/devnet",
+      "transactions": [
+       {
+        "sig": "nGQmZHZccG1oGuZ2GEu4Swf8nNTqsAwdVtHyPbL6iatYa5CH8PHH9CJRx1dtYwMUkRcbrmSuXSBFuVSMkHj78k5",
+        "stage": "fund",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 0,
+        "sig": "2sSmFj4Zwg3CUV23v7JCfUDVNdJxcivwXEswBjvhsTDvqVitQCWFiB5TeM6kay6ikzHQSVAYkh6n34Hmc4BFBCxK",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 1,
+        "sig": "66UBBz8rpJs5Sh2oSg5Ai8Bc4aK8Misj56gCLaq5jCynFXX7uQA6ZmpVPk9boFqeythUEhwuFTotjGJSo4GWuvLv",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 2,
+        "sig": "28zXJeXgoZq63iY1Kyv3gZqjb5exBuwh9pch9aC4p6F4xj3F4EkeXhWBvpwUwWjKsoK4SGS3vPk3H98MfSggaqcU",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 3,
+        "sig": "2kMEcde1QaoCGJU4BSPVjrQKxyYh1BVGmYJpNNq9awK12x5m8Jsnvpx4Mgg2PXcC5SS7kNetSFHMnr6YnNEGyPLJ",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 4,
+        "sig": "3vxJ2mybsn7kGLndxjG8dfzvnosife7oFNUt6ZCErsx2FGAvDf4uRLiRHrKbPtAQRtdkGLkT4wxdWzycnLk46jqc",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 5,
+        "sig": "5NtvjM9pFeJBjUnwMsYdGsk17pS1WHDeptJZynyhH1QoFGt9tsaXkHatKtcXWbAUxcKXZwAaUedDZW19dVo5d8wu",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 6,
+        "sig": "291nxGzWGy5sy3BtX4LqfX3UPBhogAfmRgmDVUtrufCvo6jRKejCsUVyCv4Lbu7Sq2Z4j1kkzx4rk2kV3SXrd3EY",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 7,
+        "sig": "2A8vN2XHayvRW2oXjRwt29r6uj5Un3Ay9CNzen3NwkUgYexVPckdz83KqthNQrshFY6Zbb3LU9C5axH6HySSBrLH",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 8,
+        "sig": "cmr6Aq32871ZhTn75GUJomFq68K5S1YDsYCyJTrGFE7L5kRgbNgXWA4JXypUekU4Gg2fs35q2SU6uQqbLa5BGMt",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 9,
+        "sig": "ST2R7Qrv9stzmom2YUD4PBVGicXmXFQ5V8Qfqbsf3AioD8a4WHoEdUS7LnoyNLak513XdGmKY59zDvBWwkRZUNN",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 10,
+        "sig": "5RiLpQkX118SLoBiMPzPx19ocU9uqZqzK7TVXvAJUmcoc2b1q2Tj1Pv5pqSFqkrEbFPHM3CzpeJAr4UpmCNJEr6J",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 11,
+        "sig": "3sFzdnEpKFW4JFmDH5m7utVa8TK3Hh2m1TENyZszPYhfMr1JzgUx7vLfXhymNR1nis5HVkxNNucdQWrenZAMKnaE",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 12,
+        "sig": "AaTeRCFv9tpFZgcaVVLTUbzcLU2R3UvCLhZmCZSEdV1pqhg2Xim43BiXFxYw4rZ4rmhkE1n2ByRwog7WHQ3T8uy",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 13,
+        "sig": "2Mitboj8Xp35xoa9YkzgJik7Vkv9foXDBwtygXPjwxVFfAvsHJXkZRak7KEZUtDgLsx4EMMwuhC4zJJ7tqg79tLE",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 14,
+        "sig": "3VXw4sXa1EEXXyqB8BFCUVdrH2W5nXeV4uUPxK9kNQ8Jc8MSEc5D3UVvuyb9Ps8sjP5eqbzqsxoBbDwTYWcbVHtT",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 15,
+        "sig": "2BZPPF4kGimjHG94aSmgGWPpV3ShC1kqzfGRFGwSEcyy2fnwZurs6yr7ZEubWXHNyeFRxjFGAfAGpTZXzryiw3P1",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 16,
+        "sig": "39UqGyKAXaid56K4mLZUiMbWPJokw3wpcHnd72Hn934AxhhEBPAAZ3yUUeu5Eh7uGNcRnzTNKy3wxRfxZsxUUaH4",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 17,
+        "sig": "4q48vsSSyzfDPw6SybGAD8RqfWu9ZaQEEpuEE6tkrNVL2AFSarPQzmiE96WdhqD4XLVTtzgf55nuAXoyKeUtZMgL",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 18,
+        "sig": "FNcDKerGwtHvwxpv4xSYZ1PF5rcqFZ6akLTGTXZnqcnSvw4gi3rcyP2uajJhFUkjg6p5kDrgbnUjXgoXU98wjsr",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "cu": 1150986,
+        "sig": "58teYqVKL6pFSqKU2Yd8ZkT8o1aNNNhkjHq5bd4eGyXwi9FdS5CNfT7RKnZAkB1RrPUZUCKMW4AVqh9Dy4RpvrPu",
+        "slot": 539158935,
+        "stage": "verify",
+        "state": "confirmed"
+       },
+       {
+        "sig": "4Fi1A9xPAAJ6otiUEBM1qB4GnQNvouq1amnrHNkBiExovPe1FYxFPkrnkL7KZTtbKoCT5QQr4ednCZYmqv2hyg7K",
+        "stage": "close",
+        "state": "confirmed"
+       }
+      ],
+      "verify_compute_units": 1150986,
+      "verify_signature": "58teYqVKL6pFSqKU2Yd8ZkT8o1aNNNhkjHq5bd4eGyXwi9FdS5CNfT7RKnZAkB1RrPUZUCKMW4AVqh9Dy4RpvrPu"
+     }
+    ],
+    "units": 25,
+    "wall_seconds": 23.738649208
+   },
+   "pool": "HCPGQStVDi2gTAJmohZGhWgUfUhzxqC3uzppuK7q8ZQ4",
+   "relayers": [
+    "https://aspis.djbmaths.uk/relay/devnet"
+   ],
+   "restored_history": {
+    "incoming": 2,
+    "outgoing": [
+     {
+      "amount": 25,
+      "asset": 1,
+      "change_value": 25,
+      "fee": 10,
+      "input_commitment": "a047a32ab279525f77a6a513600c3364434e1d1a1ff80f308fd2b603d46ef274d259664938407c54",
+      "input_value": 60,
+      "kind": "transfer",
+      "recipient_commitment": "8b156f7626679c52125cf864ab51475e15f8dc1bd1c1ba27e4bdf84c497e342067756b71c90a1f25",
+      "recipient_salt": "5aa38b558898361603e1a80c488675273eb36a226f719f3fa46460676d6ca32c199c92121feec760",
+      "signature": "58teYqVKL6pFSqKU2Yd8ZkT8o1aNNNhkjHq5bd4eGyXwi9FdS5CNfT7RKnZAkB1RrPUZUCKMW4AVqh9Dy4RpvrPu",
+      "slot": 539158935
+     }
+    ],
+    "wall_seconds": 22.266600292
+   },
+   "total_wall_seconds": 132.1195475,
+   "withdraw": {
+    "destination": "CHDgkBUoNDDtvcphi2AuEhwmBeb7y3h1ejcJ88nTqChr",
+    "destination_lamports_after": 12000000,
+    "destination_lamports_before": 0,
+    "receipts": [
+     {
+      "fee_units": 10,
+      "proof_seconds": 20.481,
+      "relayer": "https://aspis.djbmaths.uk/relay/devnet",
+      "transactions": [
+       {
+        "sig": "5G6cr8CiPe3Af26sWDy1uuJ5LriKXBch9ZxnP66Bi6qTpsKZqJUie3SEpimNpbFB5bWWuhrniorgR7YMnsDP8tNh",
+        "stage": "fund",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 0,
+        "sig": "4XwwrApSSDaDUuvouoobaMmzsdTZrGAhuWY7rDqFzTEKTrokimuA91tHD67YHJABhp2wVDMTeEweRarNfqKCMbQ1",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 1,
+        "sig": "2T9HpQp3AMTz264c2ksRpN6tQXdZ3ZimwuUeEe33zoNtmRZgcXqbYTxsUs6umd3vFBTRGCNNgVSLkAUa8HQx6WDa",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 2,
+        "sig": "VLjLLp1HbyLCXjeVkP1jPtrj3Lcyjrt2wbHZYn4Ph56Ni5vMEAVeoAuzrj4MnqehC2c5p1msHByQTLEysKJg8YS",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 3,
+        "sig": "43BoC3zGjtwdAHsWiz2f8Kw4b5xaBF593MjjD85C9eBQcL6umTimdhk2U1tLas3gCpnJuexp19dYBgL3YkDSHUwu",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 4,
+        "sig": "55CF49JPAjVBNUiWQG2A93C6kmt132KXKmwgbs1KMWibEdNNWBURqYjCytBZJJdLLtNWq9juqWWadA3bjXcgQUg3",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 5,
+        "sig": "DiAPT9oy9RZrXGVPTMKPfZrSodeiypv1qKDfCQvxTf3rQtdmTC6MGpfVGiNnkjNfi8HVFN2heXKEtzZsEugHfgg",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 6,
+        "sig": "2X1iJCUKHz71PCYSHjzrbVD2Ffc4F2pEAdt4gfVYUb7h5VdXiQdVs3nU8xTiJjFp4BmUphQbemr4RAd44xakNKtZ",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 7,
+        "sig": "4uudexxNnta43T75bubxveoqTzEGWYeRRBMAvpkUnEVYUNMMH9rVwscQX7eNz5ewtPJTNujS93LywmwULeCPzmky",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 8,
+        "sig": "2zGVmSB2DLrXnQj5Pj16LNGmFjxVXhA4LKQgtj8B1MBEptGtjcv8tymY2Kqehr217AzSTBvpwv9WRrLJ4wSxyuT3",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 9,
+        "sig": "2rduzm3arBZttw5SDhRNEcyQNXp3z98uCGxwhbdBof7UCQNxo7C6Mrrbo9R1E361cZjVdqNhPhwBHxkXv15M9Jzz",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 10,
+        "sig": "8WZroe91BtCvwuEFQysMkmcRimjE1PhFmu9MpmURp2kRtrHFrUUw3Cornr5aBjppLDJUfwUrkLD1V86JYdxKUhe",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 11,
+        "sig": "32BWbtmnv6xsj6Fg3h6sLQvKytkHEbbeV352oKfqmsjzfHmbAjGBDVyLcfu5WHgp4KPe9C8TXt3h4CjjeHwDM7Jq",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 12,
+        "sig": "2Dxqw9XLfDorAN6Ux3FP2pzaV49GFhzRiv98Ppp1iiuFvYuz3khU7pQJ4D9c3PjxW53wHvs5QdpEjCmym1Qjgva4",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 13,
+        "sig": "5eR5aPb2p6yTAE574v2game1e9KyUjPhzHtE2WQtkZ3xdiFyDPPfgu7mJS85A1JKiiXAA2jpZoCXawHHevJv5zWd",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 14,
+        "sig": "2DcjprTPnogiyfjfLDVZAofoFTiTpW8bhC8EtNXwMmodUeHqBqMhtdSnwh7Wa3BCuJd118zRxPyTYHuGDkkeoV9n",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 15,
+        "sig": "4iuvqHmKC9c1DeMLEkLfRnSHbX2VnBe6aMKCQHP35rcozNG2v3ap8rPwpxZvfD9a8e9TjvrBRHjwSWdPqFVC87ny",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 16,
+        "sig": "3BdvrzStY9jRt8U9S3GNxsVyhZzzJKajTp8tHtwAT5rcp5SWWQgMJy1Zqs3CUpi1mXvhzU9G43SLP1edeAtJRM4W",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 17,
+        "sig": "4htqcMXn1tBu4ZjGTe6Ru7H6NbCq3r9Ln92Ye1WDZdBbm7CXWXDEsUYAqp9y8sipuos1KdnGymW7HYEMyEqXJT3g",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "chunk": 18,
+        "sig": "3kLz7JosPr3fgGuXJ9NkgT5VA4HHGdJaN4GPLmYvgEx55cD5W3nUmyF5B1VRbfkHzXeysNRuhTxpM11jdo4fcrJL",
+        "stage": "upload",
+        "state": "confirmed"
+       },
+       {
+        "cu": 1156133,
+        "sig": "2RHzyjq8aiZd3kD1tZU4GRxJHQFYuv9bkyBVrWDYGovCEU5UPviupj5ywJa8PDGZhPxwGj5kA5w3UmbzVArEwCLD",
+        "slot": 539159176,
+        "stage": "verify",
+        "state": "confirmed"
+       },
+       {
+        "sig": "MFLnGoJrn78dDA5NEoqoPc3QXEtRoV9J4T4QohT3K73ZisE6unpuPFbiksv7hPn4ioYFY5qJ1hfJDngL8z8KvR7",
+        "stage": "close",
+        "state": "confirmed"
+       }
+      ],
+      "verify_compute_units": 1156133,
+      "verify_signature": "2RHzyjq8aiZd3kD1tZU4GRxJHQFYuv9bkyBVrWDYGovCEU5UPviupj5ywJa8PDGZhPxwGj5kA5w3UmbzVArEwCLD"
+     }
+    ],
+    "units": 12,
+    "wall_seconds": 59.410336416
+   },
+   "run": 2
+  }
+ ]
+}

@@ -14,7 +14,7 @@ extern crate alloc;
 use alloc::boxed::Box;
 use alloc::vec;
 use alloc::vec::Vec;
-use aspis_core::field::{M31, P};
+use aspis_core::field::M31;
 use aspis_statement::pool_v1::f5w24_types::{
     pair_forest_output_lane_24, root_history_location_24, IncrementalMerkleTree24,
     PairForestCheckpoint24, PairForestLaneState24, PairForestTerminalRequest24,
@@ -33,8 +33,7 @@ use aspis_statement::pool_v1::{
 use aspis_statement::poseidon2::MERKLE_NODE_COMPRESSION_V3_TWEAK;
 use aspis_statement::poseidon24::{
     decode_digest24_canonical, digest24_canonical, encode_digest24_canonical, Digest24,
-    EXTERNAL_FINAL_24, EXTERNAL_INITIAL_24, INTERNAL_24, INTERNAL_SHIFTS_24, PAIR_EMPTY_ROOTS_24,
-    POSEIDON24_DIGEST_BYTES, POSEIDON24_RATE,
+    PAIR_EMPTY_ROOTS_24, POSEIDON24_DIGEST_BYTES, POSEIDON24_RATE,
 };
 use solana_program::{
     account_info::AccountInfo,
@@ -135,98 +134,19 @@ const PAIR_LEAF_COMPRESSION_TWEAK_24: M31 = M31(0x4153_1006);
 // imported from `aspis_statement::poseidon24`; flat loops only, bit-identical).
 // ============================================================================
 
-#[inline]
-fn sbox5_pool(x: M31) -> M31 {
-    let x2 = x.mul(x);
-    let x4 = x2.mul(x2);
-    x4.mul(x)
-}
-
-#[inline]
-fn external_linear_24_pool(st: &mut [M31; 24]) {
-    let mut g = 0usize;
-    while g < 6 {
-        let s = 4 * g;
-        let a = st[s].0 as u64;
-        let b = st[s + 1].0 as u64;
-        let c = st[s + 2].0 as u64;
-        let d = st[s + 3].0 as u64;
-        st[s] = M31::reduce_u62(2 * a + 3 * b + c + d);
-        st[s + 1] = M31::reduce_u62(a + 2 * b + 3 * c + d);
-        st[s + 2] = M31::reduce_u62(a + b + 2 * c + 3 * d);
-        st[s + 3] = M31::reduce_u62(3 * a + b + c + 2 * d);
-        g += 1;
-    }
-    let mut col = 0usize;
-    while col < 4 {
-        let sum = st[col].0 as u64
-            + st[4 + col].0 as u64
-            + st[8 + col].0 as u64
-            + st[12 + col].0 as u64
-            + st[16 + col].0 as u64
-            + st[20 + col].0 as u64;
-        st[col] = M31::reduce_u62(st[col].0 as u64 + sum);
-        st[4 + col] = M31::reduce_u62(st[4 + col].0 as u64 + sum);
-        st[8 + col] = M31::reduce_u62(st[8 + col].0 as u64 + sum);
-        st[12 + col] = M31::reduce_u62(st[12 + col].0 as u64 + sum);
-        st[16 + col] = M31::reduce_u62(st[16 + col].0 as u64 + sum);
-        st[20 + col] = M31::reduce_u62(st[20 + col].0 as u64 + sum);
-        col += 1;
-    }
-}
-
-#[inline]
-fn internal_linear_24_pool(st: &mut [M31; 24]) {
-    let mut sum = 0u64;
-    let mut i = 0usize;
-    while i < 24 {
-        sum += st[i].0 as u64;
-        i += 1;
-    }
-    let s0 = st[0].0 as u64;
-    let p_u64 = P as u64;
-    st[0] = M31::reduce_u62(sum + 2 * p_u64 - 2 * s0);
-    let mut lane = 1usize;
-    while lane < 24 {
-        let sh = u32::from(INTERNAL_SHIFTS_24[lane - 1]);
-        st[lane] = M31::reduce_u62(sum + ((st[lane].0 as u64) << sh));
-        lane += 1;
-    }
-}
-
-#[inline]
-fn full_round_24_pool(st: &mut [M31; 24], rc: &[u32; 24]) {
-    let mut i = 0usize;
-    while i < 24 {
-        st[i] = sbox5_pool(st[i].add(M31(rc[i])));
-        i += 1;
-    }
-    external_linear_24_pool(st);
-}
-
-#[inline]
-fn internal_round_24_pool(st: &mut [M31; 24], rc: u32) {
-    st[0] = sbox5_pool(st[0].add(M31(rc)));
-    internal_linear_24_pool(st);
-}
-
 #[inline(never)]
 fn permute24_pool(st: &mut [M31; 24]) {
-    external_linear_24_pool(st);
-    let mut r = 0usize;
-    while r < 4 {
-        full_round_24_pool(st, &EXTERNAL_INITIAL_24[r]);
-        r += 1;
+    let mut tmp = [solmath_fields::M31::ZERO; 24];
+    let mut i = 0usize;
+    while i < 24 {
+        tmp[i] = solmath_fields::M31::reduce(st[i].0 as u64);
+        i = i.wrapping_add(1);
     }
-    let mut r = 0usize;
-    while r < 22 {
-        internal_round_24_pool(st, INTERNAL_24[r]);
-        r += 1;
-    }
-    let mut r = 0usize;
-    while r < 4 {
-        full_round_24_pool(st, &EXTERNAL_FINAL_24[r]);
-        r += 1;
+    solmath_fields::poseidon2::permute(&mut tmp);
+    let mut i = 0usize;
+    while i < 24 {
+        st[i] = M31(tmp[i].get());
+        i = i.wrapping_add(1);
     }
 }
 
@@ -3203,11 +3123,65 @@ fn write_deposit_accounts_24(
     write_root_page_24(page_acct, &page_write)
 }
 
-/// Top-level `AS2D` handler (`pair_forest.rs:1208-1278`).
+/// POOLCAP: the deposit limits that apply to this transfer plan (`deposit_limits.rs`). The amount is
+/// the plan's base-unit amount; the pool total is the vault's spendable balance after the deposit
+/// (the token amount for SPL, lamports above the zero-data rent minimum for native SOL).
+#[inline(never)]
+fn enforce_deposit_limits_24(
+    program_id: &Pubkey,
+    master_key: &Pubkey,
+    limits_acct: &AccountInfo<'_>,
+    transfer_plan: &DepositTransferPlan24,
+    rent: &Rent,
+) -> ProgramResult {
+    let (paused, max_deposit, max_total) =
+        match crate::deposit_limits::read_deposit_limits_v1(program_id, master_key, limits_acct) {
+            Ok(v) => v,
+            Err(e) => return Err(e),
+        };
+    let (amount, total_after) = match transfer_plan {
+        DepositTransferPlan24::Spl(plan) => (plan.amount, plan.vault_after),
+        DepositTransferPlan24::Native(plan) => (
+            plan.amount,
+            plan.vault_after.saturating_sub(rent.minimum_balance(0)),
+        ),
+    };
+    crate::deposit_limits::deposit_within_limits_v1(paused, max_deposit, max_total, amount, total_after)
+}
+
+/// Top-level `AS2D` handler (POOLCAP). The deposit-limits PDA is the LAST account; the accounts
+/// before it are exactly the PIN-9 `AS2D` list. A list without it fails the PIN-9 exact account
+/// count, and any other last account fails `read_deposit_limits_v1`.
 #[inline(never)]
 pub(crate) fn process_pair_forest_deposit_w24<'info, R: PoolCpiRuntimeV1>(
     program_id: &Pubkey,
     accounts: &[AccountInfo<'info>],
+    instruction_data: &[u8],
+    rent: &Rent,
+    runtime: &mut R,
+) -> ProgramResult {
+    let count = accounts.len();
+    if count == 0 {
+        return Err(ProgramError::NotEnoughAccountKeys);
+    }
+    let core_accounts = &accounts[0..count - 1];
+    let limits_acct = &accounts[count - 1];
+    process_pair_forest_deposit_limited_w24(
+        program_id,
+        core_accounts,
+        limits_acct,
+        instruction_data,
+        rent,
+        runtime,
+    )
+}
+
+/// The PIN-9 `AS2D` body (`pair_forest.rs:1208-1278`) with the POOLCAP limit check after the transfer plan.
+#[inline(never)]
+fn process_pair_forest_deposit_limited_w24<'info, R: PoolCpiRuntimeV1>(
+    program_id: &Pubkey,
+    accounts: &[AccountInfo<'info>],
+    limits_acct: &AccountInfo<'info>,
     instruction_data: &[u8],
     rent: &Rent,
     runtime: &mut R,
@@ -3243,6 +3217,10 @@ pub(crate) fn process_pair_forest_deposit_w24<'info, R: PoolCpiRuntimeV1>(
         Ok(v) => v,
         Err(e) => return Err(e),
     };
+    match enforce_deposit_limits_24(program_id, accounts[0].key, limits_acct, &transfer_plan, rent) {
+        Ok(()) => {}
+        Err(e) => return Err(e),
+    }
     let (writable_page_idx, created_page_data_len, updated_native_source_lamports) =
         match prepare_deposit_writable_page_24(
             program_id,

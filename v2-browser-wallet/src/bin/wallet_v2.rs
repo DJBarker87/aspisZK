@@ -1718,7 +1718,7 @@ fn cmd_deposit(args: &[String]) -> Result<(), String> {
             .map_err(|e| e.to_string())?;
     }
 
-    let accounts = if d.is_native_sol() {
+    let mut accounts = if d.is_native_sol() {
         let mut a = vec![AccountMeta::new_readonly(master, false), AccountMeta::new(lane_pk, false)];
         if is_rollover {
             a.push(AccountMeta::new_readonly(cur_page_pk, false));
@@ -1751,6 +1751,68 @@ fn cmd_deposit(args: &[String]) -> Result<(), String> {
         }
         a
     };
+
+    let limits_mode = match arg_val(args, "--deposit-limits") {
+        Some(s) => v2_browser_wallet::deposit_limits_v2::DepositLimitsMode::parse(&s)?,
+        None => v2_browser_wallet::deposit_limits_v2::DepositLimitsMode::Auto,
+    };
+    let (limits_det, limits_acct) = v2_browser_wallet::deposit_limits_v2::detect_pool_deposit_limits(
+        &d.pool,
+        &master,
+        limits_mode,
+        |pk, slice| {
+            let mut opts = json!({"encoding": "base64", "commitment": "confirmed"});
+            if let Some((off, len)) = slice {
+                opts["dataSlice"] = json!({"offset": off, "length": len});
+            }
+            let resp = rpc.call("getAccountInfo", json!([pk.to_string(), opts]))?;
+            let val = &resp["value"];
+            if val.is_null() {
+                return Ok(None);
+            }
+            let owner = Pubkey::from_str(val["owner"].as_str().ok_or("account owner")?)
+                .map_err(|e| e.to_string())?;
+            let lamports = val["lamports"].as_u64().unwrap_or(0);
+            let data = STANDARD
+                .decode(val["data"][0].as_str().ok_or("account data")?)
+                .map_err(|e| e.to_string())?;
+            Ok(Some(v2_browser_wallet::deposit_limits_v2::RpcAccountRaw { owner, data, lamports }))
+        },
+    )?;
+    if limits_det.supports_limits {
+        let base_units = u64::from(amount).checked_mul(d.unit).ok_or("deposit amount overflow")?;
+        v2_browser_wallet::deposit_limits_v2::check_deposit_limits_before_send(
+            &d.pool,
+            &master,
+            limits_acct.as_ref(),
+            base_units,
+            || {
+                let vault = rpc.call(
+                    "getAccountInfo",
+                    json!([vault_pk.to_string(), {"encoding": "base64", "commitment": "confirmed"}]),
+                )?;
+                let vv = &vault["value"];
+                if vv.is_null() {
+                    return Err("pool vault account not found".into());
+                }
+                if d.is_native_sol() {
+                    let lamports = vv["lamports"].as_u64().ok_or("vault lamports")?;
+                    let rent0 = rpc
+                        .call("getMinimumBalanceForRentExemption", json!([0]))?
+                        .as_u64()
+                        .ok_or("rent0")?;
+                    Ok(lamports.saturating_sub(rent0))
+                } else {
+                    let raw = STANDARD
+                        .decode(vv["data"][0].as_str().ok_or("vault token data")?)
+                        .map_err(|e| e.to_string())?;
+                    Ok(u64::from_le_bytes(raw.get(64..72).ok_or("vault token data")?.try_into().unwrap()))
+                }
+            },
+        )?;
+        let limits_pk = v2_browser_wallet::deposit_limits_v2::pool_v24_deposit_limits_address(&d.pool, &master).0;
+        accounts.push(AccountMeta::new_readonly(limits_pk, false));
+    }
 
     let dep_ix = Instruction { program_id: d.pool, accounts, data: ix_data };
     let ixs = vec![cu_limit_ix(STRICT_CU_LIMIT), dep_ix];

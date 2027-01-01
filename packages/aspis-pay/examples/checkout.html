@@ -1,0 +1,57 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>aspis-pay checkout example</title>
+<!-- Serve the package root over HTTP(S) (e.g. `npx serve .`) and open /examples/checkout.html.
+     Connects a Wallet Standard wallet (or a legacy injected Solana provider: Phantom, Solflare,
+     Backpack), deposits from it and pays privately. -->
+<p><label>RPC URL <input id="rpc" size="50" placeholder="https://..."></label></p>
+<p><label>Pay to <input id="to" size="60" placeholder="aspis1..."></label>
+   <label>Amount (units of 0.001 SOL) <input id="amt" value="10" size="5"></label></p>
+<button id="connect">Connect wallet</button> <button id="pay" disabled>Pay privately</button>
+<pre id="log"></pre>
+<script type="module">
+import {AspisWallet, devnet} from '../src/index.js';
+const $ = id => document.getElementById(id), log = m => $('log').textContent += m + '\n';
+
+const standardWallets = [];
+const register = w => {
+  if (w?.features?.['solana:signTransaction'] && !standardWallets.includes(w)) standardWallets.push(w);
+  return () => {};
+};
+window.addEventListener('wallet-standard:register-wallet', e => e.detail?.({register}));
+window.dispatchEvent(new CustomEvent('wallet-standard:app-ready', {detail: {register}}));
+
+let signer, wallet;
+$('connect').onclick = async () => {
+  let address;
+  const ws = standardWallets[0];
+  if (ws) {
+    const conn = ws.features['standard:connect'] ? await ws.features['standard:connect'].connect() : {accounts: ws.accounts};
+    const account = conn?.accounts?.[0] || ws.accounts?.[0];
+    if (!account) return log('wallet returned no account');
+    signer = {wallet: ws, account};
+    address = account.address;
+  } else {
+    const provider = window.solana || window.solflare || window.backpack;
+    if (!provider) return log('no Solana wallet found');
+    await provider.connect();
+    signer = provider;
+    address = provider.publicKey.toBase58();
+  }
+  const password = prompt('Aspis password (5+ BIP-39 words):');
+  ({wallet} = await AspisWallet.create({rpcUrl: $('rpc').value, deployment: devnet.sol, seed: {mode: 'password', signer, password}}));
+  log('connected ' + address + '\nAspis address ' + wallet.address());
+  $('pay').disabled = false;
+};
+$('pay').onclick = async () => {
+  const amount = Number($('amt').value);
+  const bal = await wallet.sync();
+  if (bal.units < BigInt(amount + 10)) {
+    log('depositing ' + (amount + 10) + ' units (approve in your wallet)');
+    log('deposit ' + (await wallet.deposit({amount: amount + 10, signer})).signature);
+  }
+  const r = await wallet.pay({to: $('to').value, amount,
+    onProgress: e => e.stage === 'upload' ? log(`upload ${e.uploaded}/${e.total}`) : log(e.stage)});
+  log('paid privately: ' + r.parts.map(p => p.signature).join(', '));
+};
+</script>

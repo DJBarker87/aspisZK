@@ -1264,7 +1264,12 @@ pub fn process_instruction(
     // advancing the append-only tree without a corresponding top-level scan
     // record.  Host unit tests exercise the pure predicate below; LiteSVM and
     // validator release gates exercise the production syscall.
-    require_transaction_level_invocation_v1(runtime_stack_height_v1())?;
+    // POOLCAP: `AS2L` (set deposit limits) touches no tree, vault or marker and is let through, so
+    // that a multisig upgrade authority can sign it through a CPI. Every other instruction is gated
+    // exactly as in PIN-9.
+    if !is_set_deposit_limits_gate_v1(instruction_data) {
+        require_transaction_level_invocation_v1(runtime_stack_height_v1())?;
+    }
     // A length check and a range index instead of `get(..4).ok_or(..)?` (`ok_or` does not
     // elaborate on the native library); `get(..4)` is None exactly when the length is below 4.
     if instruction_data.len() < 4 {
@@ -1465,6 +1470,19 @@ fn dispatch_pool_instruction_v1(
         }
         #[cfg(not(feature = "pair-afterstate-evidence"))]
         unreachable!()
+    } else if cfg!(feature = "pair-forest-account-evidence") && magic == &b"AS2L"[..] {
+        // POOLCAP: set deposit limits / pause (upgrade-authority gated, deposit-only effect).
+        #[cfg(feature = "pair-forest-account-evidence")]
+        {
+            crate::deposit_limits::process_set_deposit_limits_w24(
+                program_id,
+                accounts,
+                instruction_data,
+                &mut runtime,
+            )
+        }
+        #[cfg(not(feature = "pair-forest-account-evidence"))]
+        unreachable!()
     } else {
         Err(ProgramError::InvalidInstructionData)
     })
@@ -1483,6 +1501,20 @@ fn runtime_stack_height_v1() -> usize {
     #[cfg(not(target_os = "solana"))]
     {
         TRANSACTION_LEVEL_STACK_HEIGHT
+    }
+}
+
+/// POOLCAP: `AS2L` on pair-forest builds; false on every other build and for every other instruction.
+#[inline(always)]
+fn is_set_deposit_limits_gate_v1(instruction_data: &[u8]) -> bool {
+    #[cfg(feature = "pair-forest-account-evidence")]
+    {
+        crate::deposit_limits::is_set_deposit_limits_instruction_v1(instruction_data)
+    }
+    #[cfg(not(feature = "pair-forest-account-evidence"))]
+    {
+        let _ = instruction_data;
+        false
     }
 }
 

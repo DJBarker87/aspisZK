@@ -1,0 +1,122 @@
+{
+  "test": "aspis-pay devnet live: split payment, multi-threaded Node proving, and SPL deposit + pay",
+  "date": "2026-12-31T16:02:08.715Z",
+  "node": "v23.1.0",
+  "hardware_concurrency": 8,
+  "split_payment": {
+    "deployment": {
+      "pool": "HCPGQStVDi2gTAJmohZGhWgUfUhzxqC3uzppuK7q8ZQ4",
+      "pool_account": "9CFPBaMvnLsZwaThsAH44PMZ39RCJqGmTSF5jXvqpxJG"
+    },
+    "deposits": [
+      {
+        "units": 25,
+        "signature": "4nTUYVNZxUvMRJfbfekbh5Djmc6VffGBBFnGqFAT11LR6Gui4H6Mv3V3S12zHV4WghbHjWTUm7EwpuXJbwsZoV1i",
+        "compute_units": 747272,
+        "lane": 3
+      },
+      {
+        "units": 25,
+        "signature": "63PcrXUdifuRcLR8vvgsLJgLDtN6E91AGduGPJYFCosuoxm2RrwGFnXDBieTnTUK5kt92p9EkiSMoFK4UM5e7bXq",
+        "compute_units": 747265,
+        "lane": 0
+      }
+    ],
+    "requested_units": 30,
+    "parts_count": 2,
+    "parts": [
+      {
+        "amount": 15,
+        "fee": 10,
+        "signature": "35eRZia8zuF87WZgDHYi9mdoZMhPDbbzAgMDe8HWdC6ddKA4RgQAncV2PeaR9NivCAKqTgKkbnRPqYVdryqwUSiY",
+        "compute_units": 1155268,
+        "proof_bytes": 65372,
+        "proof_seconds": 2.731901041999998,
+        "prover_threads": 8,
+        "checkpoint_wait_seconds": 5.529,
+        "seconds": 46,
+        "submitted_by": {
+          "relayer": "https://aspis.djbmaths.uk/relay/devnet",
+          "protocol": "kora"
+        },
+        "split": {
+          "index": 0,
+          "of": 2,
+          "remaining": 15
+        }
+      },
+      {
+        "amount": 15,
+        "fee": 10,
+        "signature": "2s7CwytGRk7UA1nYJaurFnePxYKnp1M5NU4zjVCkg7E3y9vsXwWX8xsgnhdHRdH4f6sfh1UJDZRmr2ME8KJGrVJD",
+        "compute_units": 1157184,
+        "proof_bytes": 65372,
+        "proof_seconds": 2.684550124999994,
+        "prover_threads": 8,
+        "checkpoint_wait_seconds": 0.124,
+        "seconds": 16.471,
+        "submitted_by": {
+          "relayer": "https://aspis.djbmaths.uk/relay/devnet",
+          "protocol": "kora"
+        },
+        "split": {
+          "index": 1,
+          "of": 2,
+          "remaining": 0
+        }
+      }
+    ],
+    "alice_units_after": 0,
+    "bob_units_after": 30,
+    "bob_notes_after": 2,
+    "wall_seconds": 110.059,
+    "passed": true
+  },
+  "spl_payment": {
+    "public_relayer_fee_table": [
+      [
+        1,
+        10,
+        10
+      ]
+    ],
+    "public_relayer_serves_asset_77": false,
+    "automatic_refused_as_expected": true,
+    "automatic_refusal_code": "NO_RELAYER",
+    "deployment": {
+      "pool": "HCPGQStVDi2gTAJmohZGhWgUfUhzxqC3uzppuK7q8ZQ4",
+      "pool_account": "GGhha4nDjUAy8bWNFQuG2WDM1ckWCEzL8engE2ASYSLW",
+      "mint": "DzYFfZdZeNRgMWY2HZkQKbK7P9HCPGZLXHhv5cWiSSpS",
+      "asset_id": 77
+    },
+    "deposit": {
+      "units": 20,
+      "signature": "243SrM32thu8Kba1xAXtRvy94NJbA19DZWPUcuXvdc8gXa4hdC8MdZN9MZgZ1GnaRcMeo5DPT9XvZE1fujPNPL2W",
+      "compute_units": 745424,
+      "lane": 6,
+      "seconds": 47.474
+    },
+    "pay": {
+      "units": 8,
+      "fee": 0,
+      "signature": "4fj4yUf1QDGx5BxeLnt7QHrTinBSkcogPTNTWqiYoSvCVCctzTywtdyC46FtX8jfBixf8WizwNTiEVF2WnqEuQr5",
+      "compute_units": 1155955,
+      "proof_bytes": 65372,
+      "proof_seconds": 2.684882249999995,
+      "prover_threads": 8,
+      "checkpoint_wait_seconds": 0.292,
+      "seconds": 71.714,
+      "submitted_by": {
+        "selfSubmitted": true,
+        "payer": "CVZJcAv97von8njTJSyLVQ9X33NAKQYbEXFKnAYvst9t",
+        "destinationPays": false
+      }
+    },
+    "alice_units_after": 12,
+    "bob_units_after": 8,
+    "passed": true
+  },
+  "passed": true,
+  "wall_seconds": 285.736,
+  "peak_rss_mib": 324
+}

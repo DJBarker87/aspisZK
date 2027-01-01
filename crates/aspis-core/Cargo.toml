@@ -47,8 +47,14 @@ v7-fixed-canonical-exact-once-audit = ["v7-fixed-canonical-audit"]
 # are unchanged; only the order in which the same scalar products are summed
 # is specialized to reuse each 26-column power row across all four slots.
 v7-gamma-four-slot-block-audit = []
+# Verifier-only sBPF v3 mod64 folds, lazy quintic/prepared reduction and M31 reduce_u64.
+# Enabled only by programs/r1-cost-probe (`aspis` feature); off for Pool, prover, CLI and WASM.
+sbpf-mod64-fold = []
+# Verifier-only full delegation of M31/Quintic/Decic field arithmetic to solmath-fields.
+sbpf-vercrate = ["sbpf-mod64-fold", "dep:solmath-fields"]
 
 [dependencies]
+solmath-fields = { version = "=0.1.0", default-features = false, features = ["m31"], optional = true }
 
 [dev-dependencies]
 num-bigint = "0.4"

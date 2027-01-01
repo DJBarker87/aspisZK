@@ -1,0 +1,68 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>aspis-pay Edgenet ML-DSA-44 browser live test</title>
+<script type="module">
+import {AspisWallet, MlDsa44Keypair, edgenet, EDGENET_RPC_URL} from '/src/index.js';
+import {loadWasm} from '/src/wasm.js';
+import {unhex, concat} from '/wallet-edgenet/ordinary.js';
+
+const b64 = u => { let s = ''; for (let i = 0; i < u.length; i++) s += String.fromCharCode(u[i]); return btoa(s); };
+
+window.runEdgenetLive = async ({rpcUrl = EDGENET_RPC_URL, deposit, pay, withdraw, payerAddress}) => {
+  const log = m => console.log('[edge-live] ' + m);
+  const ev = {crossOriginIsolated: self.crossOriginIsolated === true, hardwareConcurrency: navigator.hardwareConcurrency, steps: {}};
+  // Generate ML-DSA-44 keys IN THE PAGE (no external wallet extension exists for ML-DSA-44 yet).
+  const user = await MlDsa44Keypair.generate();
+  const dest = await MlDsa44Keypair.generate();
+  ev.page_generated_user = user.address;
+  ev.page_generated_dest = dest.address;
+  log('generated page ML-DSA-44 user=' + user.address + ' dest=' + dest.address);
+
+  // Ask Node harness to fund the page's fresh ML-DSA-44 key via an ML-DSA-44 v2 transfer.
+  ev.steps.fund_user = await window.fundPageUser(user.address, (deposit + 20) * edgenet.sol.unit);
+  log('funded user tx=' + ev.steps.fund_user.signature.slice(0, 16));
+
+  const {wallet: alice} = await AspisWallet.create({rpcUrl, deployment: edgenet.sol});
+  const {wallet: bob} = await AspisWallet.create({rpcUrl, deployment: edgenet.sol});
+
+  let t = performance.now();
+  const d = await alice.deposit({amount: deposit, signer: user});
+  ev.steps.deposit = {units: deposit, signature: d.signature, compute_units: d.computeUnits, lane: d.lane, format: d.format, wire_bytes: d.wireBytes, seconds: (performance.now() - t) / 1000};
+  log('deposit ' + d.signature.slice(0, 16));
+
+  t = performance.now();
+  const stages = [];
+  const p = (await alice.pay({to: bob.address(), amount: pay, onProgress: e => { if (e.stage === 'upload') stages.push(e.uploaded + '/' + e.total); }})).parts[0];
+  ev.steps.pay = {units: pay, fee: p.fee, signature: p.signature, compute_units: p.computeUnits, proof_seconds: p.proofSeconds, prover_threads: p.proverThreads, checkpoint_wait_seconds: p.checkpointWaitMs / 1000, submitted_by: p.submittedBy, upload_progress_events: stages.length, seconds: (performance.now() - t) / 1000};
+  log('pay ' + p.signature.slice(0, 16));
+
+  const bb = await bob.sync();
+  ev.steps.bob_sync = {units: Number(bb.units)};
+
+  t = performance.now();
+  const w = (await bob.withdraw({to: dest.address, amount: withdraw})).parts[0];
+  ev.steps.withdraw = {units: withdraw, fee: w.fee, destination: dest.address, signature: w.signature, compute_units: w.computeUnits, proof_seconds: w.proofSeconds, prover_threads: w.proverThreads, checkpoint_wait_seconds: w.checkpointWaitMs / 1000, submitted_by: w.submittedBy, seconds: (performance.now() - t) / 1000};
+  log('withdraw ' + w.signature.slice(0, 16));
+
+  ev.final_balances_units = {alice: Number((await alice.sync()).units), bob: Number((await bob.sync()).units)};
+
+  // Sweep leftover SOL from page-generated keys back to the funding payer via ML-DSA-44 v2 transfers.
+  const wasm = await loadWasm('edgenet');
+  const rpc = async (m, params) => (await (await fetch(rpcUrl, {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({jsonrpc: '2.0', id: 1, method: m, params})})).json()).result;
+  ev.sweep_txs = [];
+  for (const kp of [user, dest]) {
+    const lam = Number((await rpc('getBalance', [kp.address, {commitment: 'confirmed'}])).value || 0);
+    if (lam > 5000) {
+      const bh = (await rpc('getLatestBlockhash', [{commitment: 'confirmed'}])).value.blockhash;
+      const msg = unhex(wasm.self_submit_build_v2_fund_msg(kp.address, payerAddress, BigInt(lam - 5000), bh));
+      const sig = await kp.signBytes(msg);
+      const wire = concat(msg, sig);
+      const txid = wasm.bridge_txid(msg);
+      await rpc('sendTransaction', [b64(wire), {encoding: 'base64', skipPreflight: false, preflightCommitment: 'confirmed'}]);
+      ev.sweep_txs.push(txid);
+    }
+  }
+  return ev;
+};
+window.edgenetLiveReady = true;
+</script>

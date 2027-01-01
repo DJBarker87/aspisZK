@@ -5,7 +5,7 @@ import {getWasmModule} from './flow-worker.js';
 import {createProgress,balanceView,explorerUrl} from './progress.js';
 import {hkdf,signIn} from './keys.js';
 import {un58,transaction,hex,unhex,checkedDeposit,checkedSigned,validateEndpoint} from './ordinary.js';
-import {PRIVACY_SELF_SUBMIT_NOTE,WITHDRAWAL_LINKAGE_WARNING,WITHDRAWAL_DEST_PAYS_NOTE,defaultRelayersForConfig,parseRelayerList,loadRelayerPrefs,saveRelayerPrefs,loadLinkedAddresses,recordLinkedAddress,shouldShowWithdrawalLinkageWarning,resolveSubmissionTarget} from './relayer-config.js';
+import {DEFAULT_MAX_RELAYER_FEE,PRIVACY_SELF_SUBMIT_NOTE,WITHDRAWAL_LINKAGE_WARNING,WITHDRAWAL_DEST_PAYS_NOTE,defaultRelayersForConfig,parseRelayerList,loadRelayerPrefs,saveRelayerPrefs,loadLinkedAddresses,recordLinkedAddress,shouldShowWithdrawalLinkageWarning,resolveSubmissionTarget} from './relayer-config.js';
 import {parsePqAddress} from './pq-address.js';
 import {maxPayable,partCount} from './split.js';
 import {filterSpendableDisplayNotes,formatDuplicateNullifierWarning,receivedBannerAmount} from './dupnf.js';
@@ -583,6 +583,7 @@ async function step(name,opts={}){
     }
     if(data.ui){ui.dispatch(data.ui);return;}
     if(data.balance_progress||data.phase)return;
+    const bgCleanup=data._bg_cleanup;delete data._bg_cleanup;
     worker.terminate();
     if(data.error){if(name==='scan'&&data.balance&&/No unspent received note/.test(data.error)){showBalance(data.balance);window.demoResult={...data,error:undefined,empty:true,value:0};afterStep('scan',{value:0});resolve();return;}reject(Error(`${data.error} ${data.adapter_error||''}`));return;}
     const reveal=()=>{if(data.balance||data.balance_error)showBalance(data.balance,data.balance_error);if(data.history)renderHistory(data.history);};
@@ -591,6 +592,17 @@ async function step(name,opts={}){
     const after=opts.split?()=>wallet('idle'):afterStep;
     if(flowUi)ui.finish({seconds:data.step_seconds,signatures:data.provider_signatures,amount:name==='withdrawal'?data.settlement?.withdrawn:undefined,amountText:name==='withdrawal'&&data.settlement?.withdrawn!==undefined?fmt(data.settlement.withdrawn):undefined}).then(()=>{reveal();after(name,data);});else{reveal();after(name,data);}
     result.textContent=`${name} · ${data.step_seconds.toFixed(1)} s`;resolve();
+    if(bgCleanup?.kind==='kora-close'&&bgCleanup.relay&&bgCleanup.wire_b64){
+     fetch(bgCleanup.relay,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({jsonrpc:'2.0',id:1,method:'signAndSendTransaction',params:{transaction:bgCleanup.wire_b64,signer_key:bgCleanup.kora_signer,respond_after:'confirmed'}})}).catch(()=>{});
+    }else if(bgCleanup?.kind==='self-recover'){
+     setTimeout(()=>{
+      try{
+       const rw=new Worker('./worker.js?flow',{type:'module'});
+       rw.onmessage=()=>rw.terminate();rw.onerror=()=>rw.terminate();
+       rw.postMessage({op:'flow',step:'recover-session-bg',endpoint:config.endpoint,connected,run,role,identity,config:{deployment:config.deployment}});
+      }catch{}
+     },50);
+    }
    };
    worker.onerror=e=>{worker.terminate();reject(Error(e.message));};
    const pickIdx=v=>Number(String(v).split(':')[1]);
@@ -640,7 +652,10 @@ function renderSubmissionUi(){
  const st=$('#relayer-status');
  if(st){
   if(relayerPrefs.mode==='self')st.textContent='Manual mode: submitting payments yourself (no relayer).';
-  else if(relayerResolution.responsive?.length){
+  else if(relayerResolution.feeCapExceeded){
+   const cap=relayerResolution.cap??DEFAULT_MAX_RELAYER_FEE;
+   st.textContent=`Automatic: all ${relayerResolution.responsive.length} responsive relayer(s) exceed the ${fmt(cap)} fee cap (transfers fall back to self-submit; withdrawals will prompt).`;
+  }else if(relayerResolution.responsive?.length&&relayerResolution.cheapestTransfer){
    const r=relayerResolution.cheapestTransfer;
    st.textContent=`Automatic: ${relayerResolution.responsive.length} relayer(s) online · cheapest ${r.base} (${r.protocol}, fee ${fmt(r.transfer)} / ${fmt(r.withdrawal)})`;
   }else if(relayerResolution.fallback){
@@ -664,7 +679,7 @@ function renderSubmissionUi(){
 }
 async function refreshRelayerTarget(){
  const assetId=Number(config?.deployment?.asset_id??1);
- relayerResolution=await resolveSubmissionTarget({relayers:relayerPrefs.urls,mode:relayerPrefs.mode,assetId,kind:'payment'});
+ relayerResolution=await resolveSubmissionTarget({relayers:relayerPrefs.urls,mode:relayerPrefs.mode,assetId,kind:'payment',maxRelayerFee:DEFAULT_MAX_RELAYER_FEE});
  const wallet=$('#pay-type')?.value==='wallet';
  relay=activeRelayerFor(wallet?'withdrawal':'payment');
  relayedMode=!!relay;
